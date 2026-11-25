@@ -17,12 +17,22 @@ from decimal import Decimal
 from typing import Any
 
 from contabench.rules.registry import DEFAULT_REGISTRY
-from contabench.schema import OFFICIAL_BASELINE_SCHEDULE, ProofStep, RateSchedule, q_brl, q_rate
+from contabench.schema import (
+    OFFICIAL_BASELINE_SCHEDULE,
+    ProofStep,
+    RateSchedule,
+    q_aliq_pp,
+    q_brl,
+    q_fiscal,
+    q_rate,
+)
 
 PIS_COFINS_NC = Decimal("0.0925")  # Lucro Real não-cumulativo (1.65% + 7.60%)
 PIS_COFINS_CUM = Decimal("0.0365")  # Lucro Presumido cumulativo (0.65% + 3.00%)
 TEST_CBS_2026 = Decimal("0.009")
-TEST_IBS_2026 = Decimal("0.001")
+TEST_IBS_UF_2026 = Decimal("0.001")  # 2026: IBS test rate is entirely the state share
+TEST_IBS_UF_2027_2028 = Decimal("0.0005")
+TEST_IBS_MUN_2027_2028 = Decimal("0.0005")
 CBS_2027_2028_REDUCER = Decimal("0.001")
 
 
@@ -48,6 +58,33 @@ def _ibs_ramp_factor(year: int) -> Decimal:
         2031: Decimal("0.30"),
         2032: Decimal("0.40"),
     }.get(year, Decimal("1.00"))
+
+
+def reform_nominal_rates_pp(year: int, schedule: RateSchedule) -> dict[str, Decimal]:
+    """Nominal CBS / IBS-UF / IBS-Mun rates in percentage points for a calendar year.
+
+    2026 test rates are statutory (and are the only ones RFB ships as reference data); from 2027
+    the reference rates come from the explicit `RateSchedule`, never from a hardcoded value.
+    """
+    hundred = Decimal("100")
+    if year <= 2025:
+        cbs = uf = mun = Decimal("0")
+    elif year == 2026:
+        cbs, uf, mun = TEST_CBS_2026, TEST_IBS_UF_2026, Decimal("0")
+    elif year in (2027, 2028):
+        cbs = max(Decimal("0"), schedule.cbs_reference_rate - CBS_2027_2028_REDUCER)
+        uf, mun = TEST_IBS_UF_2027_2028, TEST_IBS_MUN_2027_2028
+    else:
+        ramp = _ibs_ramp_factor(year)
+        cbs = schedule.cbs_reference_rate
+        uf = schedule.ibs_uf_reference_rate * ramp
+        mun = schedule.ibs_mun_reference_rate * ramp
+    # The DF-e layout carries nominal rates with at most 4 decimal places (type 3v2-4).
+    return {
+        "cbs": q_aliq_pp(cbs * hundred),
+        "ibs_uf": q_aliq_pp(uf * hundred),
+        "ibs_mun": q_aliq_pp(mun * hundred),
+    }
 
 
 def evaluate_transition(
@@ -165,20 +202,30 @@ def evaluate_transition(
     legacy_tax_brl = q_brl(sub_tax_brl + pis_cofins_brl + ipi_brl)
 
     # 2. Dual VAT (CBS + IBS por fora on V_net — strictly excluding legacy ICMS/ISS/PIS/COFINS!)
-    # and Imposto Seletivo (por fora from 2027; IS enters IBS/CBS base per LC 214 art. 12 § 1º)
+    # and Imposto Seletivo (por fora from 2027; IS enters IBS/CBS base per LC 214 art. 12 § 1º).
+    # Numeric policy follows RFB calculadora-rtc ADR003 (see DECISIONS.md D004): every published
+    # number is rounded once, half-even; the published vIS feeds vBC; the effective rate is
+    # rounded to 4 places in percentage points before it multiplies vBC; IBS is computed per
+    # entity and vIBS = vIBSUF + vIBSMun (NT 2025.002-RTC rule UB54a-10).
     is_rate = (
         schedule.selective_tax_rates.get(is_cat, Decimal("0.00"))
         if year >= 2027
         else Decimal("0.00")
     )
-    is_brl = q_brl(v_net * is_rate)
-    vat_base = v_net + is_brl
+    is_brl = q_fiscal(q_fiscal(v_net) * is_rate)
+    vat_base = q_fiscal(v_net + is_brl)
     multiplier = Decimal("1") - red_pct
+    nominal = reform_nominal_rates_pp(year, schedule)
+    cbs_eff_pp = q_aliq_pp(nominal["cbs"] * multiplier)
+    ibs_uf_eff_pp = q_aliq_pp(nominal["ibs_uf"] * multiplier)
+    ibs_mun_eff_pp = q_aliq_pp(nominal["ibs_mun"] * multiplier)
+    cbs_hl = q_fiscal(vat_base * cbs_eff_pp / 100)
+    ibs_hl = q_fiscal(vat_base * ibs_uf_eff_pp / 100) + q_fiscal(vat_base * ibs_mun_eff_pp / 100)
+    cbs_eff = cbs_eff_pp / 100
+    ibs_eff = (ibs_uf_eff_pp + ibs_mun_eff_pp) / 100
 
     if year <= 2025:
         regime_era = "pre_reform_2025"
-        cbs_hl = Decimal("0.00")
-        ibs_hl = Decimal("0.00")
         cbs_cash = Decimal("0.00")
         ibs_cash = Decimal("0.00")
         if not steps:
@@ -199,8 +246,6 @@ def evaluate_transition(
             )
     elif year == 2026:
         regime_era = "test_year_2026"
-        cbs_hl = q_brl(vat_base * TEST_CBS_2026 * multiplier)
-        ibs_hl = q_brl(vat_base * TEST_IBS_2026 * multiplier)
         # Art. 348 § 1º waiver when accessory obligations are fulfilled
         cbs_cash = Decimal("0.00") if acc_met else cbs_hl
         ibs_cash = Decimal("0.00") if acc_met else ibs_hl
@@ -215,12 +260,6 @@ def evaluate_transition(
         )
     elif year in (2027, 2028):
         regime_era = f"cbs_full_ibs_test_{year}"
-        cbs_eff = (
-            max(Decimal("0"), schedule.cbs_reference_rate - CBS_2027_2028_REDUCER) * multiplier
-        )
-        ibs_eff = TEST_IBS_2026 * multiplier
-        cbs_hl = q_brl(vat_base * cbs_eff)
-        ibs_hl = q_brl(vat_base * ibs_eff)
         cbs_cash = cbs_hl
         ibs_cash = Decimal("0.00") if acc_met else ibs_hl
         steps.append(
@@ -239,10 +278,6 @@ def evaluate_transition(
     elif 2029 <= year <= 2032:
         regime_era = f"dual_transition_{year}"
         ibs_ramp = _ibs_ramp_factor(year)
-        cbs_eff = schedule.cbs_reference_rate * multiplier
-        ibs_eff = schedule.ibs_total_reference_rate * ibs_ramp * multiplier
-        cbs_hl = q_brl(vat_base * cbs_eff)
-        ibs_hl = q_brl(vat_base * ibs_eff)
         cbs_cash = cbs_hl
         ibs_cash = ibs_hl
         steps.append(
@@ -256,10 +291,6 @@ def evaluate_transition(
         )
     else:
         regime_era = "full_dual_vat_2033"
-        cbs_eff = schedule.cbs_reference_rate * multiplier
-        ibs_eff = schedule.ibs_total_reference_rate * multiplier
-        cbs_hl = q_brl(vat_base * cbs_eff)
-        ibs_hl = q_brl(vat_base * ibs_eff)
         cbs_cash = cbs_hl
         ibs_cash = ibs_hl
         steps.append(

@@ -1,0 +1,156 @@
+{
+  "mode": "live_rfb",
+  "regular_url": "http://127.0.0.1:18080",
+  "engine_sha256": "63612cfc75f1f4bef68def1c123c63e58d9a103dbad04bb2ba2cb2392b65e6ad",
+  "rfb_repo": "ReceitaFederal/calculadora-rtc-regime-regular",
+  "rfb_commit_sha": "f1eebd7ce3157423b1a6aaca7dc1d6c3395452c4",
+  "rfb_db_version": {
+    "version": "V0073",
+    "date": "2026-11-09 00:00:00"
+  },
+  "seed": 11,
+  "n_vectors": 10000,
+  "n_compared": 9897,
+  "compared_by_stratum": {
+    "profile": 5000,
+    "table": 4897
+  },
+  "pairs_by_stratum": {
+    "profile": 15,
+    "table": 651
+  },
+  "fields_compared": [
+    "vBC",
+    "vIS",
+    "vCBS",
+    "vIBS",
+    "pRedAliq"
+  ],
+  "tolerance_brl": "0.00",
+  "rfb_rejected": {
+    "table:INCONSISTENCIA_ENTRADA:REG-011": 69,
+    "table:INCONSISTENCIA_ENTRADA:REG-013": 34
+  },
+  "rfb_rejected_samples": [
+    {
+      "key": "table:INCONSISTENCIA_ENTRADA:REG-011",
+      "pair": {
+        "ncm": "03061110",
+        "cst": "200",
+        "c_class_trib": "200034",
+        "reduction_pct": "0.6",
+        "selective_tax_category": "none"
+      }
+    },
+    {
+      "key": "table:INCONSISTENCIA_ENTRADA:REG-011",
+      "pair": {
+        "ncm": "03021100",
+        "cst": "200",
+        "c_class_trib": "200003",
+        "reduction_pct": "1.0",
+        "selective_tax_category": "none"
+      }
+    },
+    {
+      "key": "table:INCONSISTENCIA_ENTRADA:REG-011",
+      "pair": {
+        "ncm": "11042200",
+        "cst": "200",
+        "c_class_trib": "200034",
+        "reduction_pct": "0.6",
+        "selective_tax_category": "none"
+      }
+    },
+    {
+      "key": "table:INCONSISTENCIA_ENTRADA:REG-011",
+      "pair": {
+        "ncm": "11041200",
+        "cst": "200",
+        "c_class_trib": "200034",
+        "reduction_pct": "0.6",
+        "selective_tax_category": "none"
+      }
+    },
+    {
+      "key": "table:INCONSISTENCIA_ENTRADA:REG-011",
+      "pair": {
+        "ncm": "03061110",
+        "cst": "200",
+        "c_class_trib": "200034",
+        "reduction_pct": "0.6",
+        "selective_tax_category": "none"
+      }
+    },
+    {
+      "key": "table:INCONSISTENCIA_ENTRADA:REG-011",
+      "pair": {
+        "ncm": "03021100",
+        "cst": "200",
+        "c_class_trib": "200003",
+        "reduction_pct": "1.0",
+        "selective_tax_category": "none"
+      }
+    },
+    {
+      "key": "table:INCONSISTENCIA_ENTRADA:REG-011",
+      "pair": {
+        "ncm": "11042200",
+        "cst": "200",
+        "c_class_trib": "200034",
+        "reduction_pct": "0.6",
+        "selective_tax_category": "none"
+      }
+    },
+    {
+      "key": "table:INCONSISTENCIA_ENTRADA:REG-011",
+      "pair": {
+        "ncm": "03031100",
+        "cst": "200",
+        "c_class_trib": "200003",
+        "reduction_pct": "1.0",
+        "selective_tax_category": "none"
+      }
+    },
+    {
+      "key": "table:INCONSISTENCIA_ENTRADA:REG-011",
+      "pair": {
+        "ncm": "11010010",
+        "cst": "200",
+        "c_class_trib": "200034",
+        "reduction_pct": "0.6",
+        "selective_tax_category": "none"
+      }
+    },
+    {
+      "key": "table:INCONSISTENCIA_ENTRADA:REG-011",
+      "pair": {
+        "ncm": "03031100",
+        "cst": "200",
+        "c_class_trib": "200003",
+        "reduction_pct": "1.0",
+        "selective_tax_category": "none"
+      }
+    }
+  ],
+  "excluded_not_implemented_by_rfb": [
+    "620001"
+  ],
+  "not_covered": [
+    "legacy ICMS/ISS/PIS/COFINS/IPI",
+    "Simples Nacional DAS (LC 123 progressive formula, Fator R, sublimite)",
+    "credit appropriation (arts. 47, 57)",
+    "art. 348 cash waiver",
+    "ISS situs and withholding"
+  ],
+  "vector_stream_sha256": "877688988182013ceacd3d4bbed4fab0f2d2145db0a8be355e7058d55e2101c8",
+  "discrepancies": 0,
+  "sample_failures": [],
+  "passed": true,
+  "negative_control": {
+    "mutation": "published CBS/IBS/IS values rounded half-up instead of half-even",
+    "n_vectors": 1000,
+    "n_compared": 986,
+    "discrepancies": 11
+  }
+}

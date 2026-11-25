@@ -21,7 +21,7 @@ Every encoded statutory rule MUST carry:
 - `status`: `"verified"` | `"provisional"` (only `"verified"` rules emit benchmark items; provisional future Senate rates are always injected via explicit `RateSchedule`).
 
 Every call to `evaluate(facts, as_of, rate_schedule=None)` returns:
-- `answer`: typed structured ground truth (`Decimal` BRL exact to `0.01`, exact code strings, booleans).
+- `answer`: typed structured ground truth (`Decimal` BRL exact to `0.01`, exact code strings, booleans). CBS, IBS and Imposto Seletivo follow the RFB numeric policy (half-even, per-entity IBS, 4-place effective rate; `DECISIONS.md` D004); legacy taxes round half-up.
 - `proof_dag`: ordered list of `ProofStep(rule_id, citation, inputs, output, formula)` forming a deterministic Citation Proof-DAG.
 
 ---
@@ -88,7 +88,7 @@ $$\ell_\phi(\hat{T}, T^*) = \begin{cases} c_{\text{under}}(\phi)(T^* - \hat{T}) 
 
 | Guard | Requirement |
 |---|---|
-| **G-a** | Differential-fuzz 0.00 BRL discrepancy vs RFB MIT `calculadora-rtc-*` across 10,000 vectors; blinded 200-item Brazilian CPA audit error rate $< 2\%$. |
+| **G-a** | 0.00 BRL discrepancy on CBS, IBS and Imposto Seletivo (`vBC`, `vIS`, `vCBS`, `vIBS`, `pRedAliq`) across 10,000 live differential-fuzz vectors vs the pinned RFB MIT `calculadora-rtc-regime-regular`, with a negative control that must be caught (`data/manifests/rfb_diff_fuzz_receipt.json`, bound to the engine source by `tests/test_rfb_receipt.py`). The RFB calculators do not compute legacy ICMS/ISS/PIS/COFINS/IPI, the Simples Nacional DAS, ISS situs/withholding or credit appropriation; for those the only fidelity evidence is the blinded 200-item Brazilian CPA audit (error rate $< 2\%$) plus worked statutory examples. |
 | **G-b** | Exact SHA-256 overlap $= 0$ AND MinHash Jaccard $< 0.50$ across `dev`/`val_cal` vs `test_frozen`. |
 | **G-c** | Trivial floors (`flag_everything`, `stale_law`) never beat oracle/valid reference on `audit_strict`. |
 | **G-d** | $\ge 95\%$ of Arm 1b/3 legal citations resolve to valid `rule_id`/statutory articles. |

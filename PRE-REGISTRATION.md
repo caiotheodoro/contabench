@@ -8,7 +8,7 @@ Once tagged `prereg-v1`, this document is frozen and never edited in place. Any 
 
 ## 1. Scientific Claim Under Test
 
-`contabench` evaluates frontier and Portuguese-adapted LLMs on **bi-temporal Brazilian statutory tax reasoning (`as_of` 2025–2033)** across T1–T7 and Anchor A, using a deterministic law-as-code engine differential-fuzzed against Receita Federal's MIT-licensed `calculadora-rtc-*` repositories, scored under statutory asymmetric fiscal penalties (**Lei 9.430/1996 art. 44**, 75% *multa de ofício*) and value-aware selective prediction.
+`contabench` evaluates frontier and Portuguese-adapted LLMs on **bi-temporal Brazilian statutory tax reasoning (`as_of` 2025–2033)** across T1–T7 and Anchor A, using a deterministic law-as-code engine whose CBS/IBS/Imposto Seletivo arithmetic is differential-fuzzed against Receita Federal's MIT-licensed `calculadora-rtc-regime-regular`, scored under statutory asymmetric fiscal penalties (**Lei 9.430/1996 art. 44**, 75% *multa de ofício*) and value-aware selective prediction.
 
 ---
 
@@ -47,7 +47,7 @@ Every hypothesis is publishable in either direction (honest negatives stay in th
 
 ## 5. Mandatory Guard Conditions (All Must Hold)
 
-- **G-a (Oracle Fidelity):** 0.00 BRL discrepancy across 10,000 live differential-fuzz vectors vs pinned RFB MIT `calculadora-rtc-*` engines; blinded 200-item Brazilian CPA audit error rate $< 2\%$.
+- **G-a (Oracle Fidelity):** 0.00 BRL discrepancy on CBS, IBS and Imposto Seletivo (`vBC`, `vIS`, `vCBS`, `vIBS`, `pRedAliq`) across 10,000 live differential-fuzz vectors vs the pinned RFB MIT `calculadora-rtc-regime-regular`, with a negative control that must be caught (`data/manifests/rfb_diff_fuzz_receipt.json`, bound to the engine source by `tests/test_rfb_receipt.py`). The RFB calculators do not compute legacy ICMS/ISS/PIS/COFINS/IPI, the Simples Nacional DAS, ISS situs/withholding or credit appropriation; for those the only fidelity evidence is the blinded 200-item Brazilian CPA audit (error rate $< 2\%$) plus worked statutory examples.
 - **G-b (Near-Duplicate Hygiene):** Exact SHA-256 overlap $= 0$ and MinHash Jaccard $< 0.50$ across (`dev` $\cup$ `val_cal`) vs `test_frozen`.
 - **G-c (Floor Sanity):** Trivial floors (`stale_law`, `zero_tax_floor`, `flag_everything`, `schema_only`, `always_abstain`) never beat `oracle_engine` on `audit_strict`.
 - **G-d (Citation Resolution):** $\ge 95\%$ of Arm 1b/3 cited `rule_id`s resolve in `DEFAULT_REGISTRY`.

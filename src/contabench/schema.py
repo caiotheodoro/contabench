@@ -3,18 +3,29 @@
 from __future__ import annotations
 
 from datetime import date
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
 CENT = Decimal("0.01")
 RATE_Q = Decimal("0.000001")
+ALIQ_PP_Q = Decimal("0.0001")
 
 
 def q_brl(value: Decimal) -> Decimal:
     """Round BRL amounts half-up to exact centavos."""
     return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def q_fiscal(value: Decimal) -> Decimal:
+    """Round a published CBS/IBS/IS value half-even to centavos (RFB calculadora-rtc ADR003)."""
+    return value.quantize(CENT, rounding=ROUND_HALF_EVEN)
+
+
+def q_aliq_pp(value: Decimal) -> Decimal:
+    """Round a published CBS/IBS rate in percentage points half-even to 4 places (leiaute 3v2-4)."""
+    return value.quantize(ALIQ_PP_Q, rounding=ROUND_HALF_EVEN)
 
 
 def q_rate(value: Decimal) -> Decimal:

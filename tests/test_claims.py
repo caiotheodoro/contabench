@@ -24,6 +24,33 @@ def test_measurement_card_matches_results_and_readme() -> None:
         assert metrics["efl_bps_audit_strict"] == expected_efl
     if readme_path.exists():
         readme = readme_path.read_text(encoding="utf-8")
-        # Confirm headline stale_law EFL and SLP numbers in README match the committed card
-        stale_efl = f"{card['arms']['stale_law']['efl_bps_audit_strict']:.2f}"
-        assert stale_efl in readme, f"README missing provenance-verified stale_law EFL {stale_efl}"
+        # Every floor row in the README table carries the card's EFL and CI, to 2 decimals.
+        for arm, metrics in card["arms"].items():
+            row = next((ln for ln in readme.splitlines() if ln.startswith(f"| `{arm}`")), None)
+            assert row is not None, f"README has no row for arm {arm}"
+            for key in ("efl_bps_audit_strict", "efl_bps_ci_low", "efl_bps_ci_high"):
+                cell = f"{metrics[key]:.2f}"
+                assert cell in row, f"README row for {arm} is missing {key}={cell}"
+
+
+def test_readme_rfb_fuzz_numbers_match_the_receipt() -> None:
+    receipt = json.loads(
+        (ROOT / "data/manifests/rfb_diff_fuzz_receipt.json").read_text(encoding="utf-8")
+    )
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = readme.split("## Live Differential Fuzz Against Receita Federal's Calculator")[1]
+    section = section.split("\n## ")[0]
+    control = receipt["negative_control"]
+    expected = [
+        f"`{receipt['rfb_commit_sha'][:7]}` / `{receipt['rfb_db_version']['version']}`",
+        f"`{receipt['n_vectors']}` / `{receipt['n_compared']}`",
+        f"| `{receipt['compared_by_stratum']['profile']}` |",
+        f"{receipt['pairs_by_stratum']['table']} NCM",
+        f"| `{receipt['compared_by_stratum']['table']}` |",
+        f"| `{sum(receipt['rfb_rejected'].values())}` |",
+        f"| `{receipt['discrepancies']}` |",
+        f"`{control['discrepancies']}` of `{control['n_compared']}`",
+        f"our {receipt['pairs_by_stratum']['profile']} hand-encoded",
+    ]
+    for text in expected:
+        assert text in section, f"README fuzz section does not match receipt: {text}"

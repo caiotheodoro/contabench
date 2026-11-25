@@ -74,11 +74,17 @@ def diff_fuzz_cmd(
     mode: str = typer.Option("offline", help="offline | live"),
     n: int = typer.Option(1000),
     seed: int = typer.Option(11),
-    regular_url: str = typer.Option("http://localhost:8080"),
+    regular_url: str = typer.Option("http://127.0.0.1:18080"),
+    receipt: Path | None = typer.Option(None, help="Write the full report JSON here."),
 ) -> None:
     """Run offline statutory invariant fuzzing or live RFB calculator differential fuzzing."""
     report = run_diff_fuzz(mode=mode, n=n, seed=seed, regular_url=regular_url)
-    typer.echo(json.dumps(report, indent=2))
+    typer.echo(json.dumps(report, indent=2, ensure_ascii=False))
+    if receipt is not None:
+        receipt.parent.mkdir(parents=True, exist_ok=True)
+        receipt.write_text(
+            json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
     if not report["passed"]:
         raise typer.Exit(code=1)
 

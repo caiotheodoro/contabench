@@ -3,7 +3,7 @@ PYTHON ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; elif [
 PYTEST ?= $(shell if [ -x .venv/bin/pytest ]; then echo .venv/bin/pytest; elif [ -x ../malha/.venv/bin/pytest ]; then echo ../malha/.venv/bin/pytest; else echo pytest; fi)
 RUFF ?= $(shell command -v ruff || echo /Users/caiotheodoro/Library/Python/3.9/bin/ruff)
 
-.PHONY: help install lint test leak-probe privacy-gate check-no-tbd diff-fuzz-offline baselines card cpa-pack validate
+.PHONY: help install lint test leak-probe privacy-gate check-no-tbd diff-fuzz-offline diff-fuzz-live baselines card cpa-pack validate
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -21,8 +21,11 @@ test: ## Run full pytest suite.
 leak-probe: ## Enforce SHA-256 disjointness and MinHash Jaccard < 0.50 across splits (Guard G-b).
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run leak-probe --dev-seed 42 --cal-seed 137 --test-seed 999 --n-per-family 100
 
-diff-fuzz-offline: ## Run offline statutory invariant fuzzing (Guard G-a local gate).
+diff-fuzz-offline: ## Internal algebraic invariants only; not a comparison with RFB.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run diff-fuzz --mode offline --n 1000 --seed 11
+
+diff-fuzz-live: ## Guard G-a live: 10,000 vectors vs the pinned RFB calculator on 127.0.0.1:18080 (see scripts/run_rfb_regular.sh).
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run diff-fuzz --mode live --n 10000 --seed 11 --receipt data/manifests/rfb_diff_fuzz_receipt.json > /dev/null
 
 cpa-pack: ## Export blinded 200-item stratified sample for independent Brazilian CPA review.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run cpa-pack --split dev --n 200 --out data/manifests/cpa_blinded_pack.jsonl
