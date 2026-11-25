@@ -3,8 +3,10 @@
 # Run outside the offline sandbox to record exact commit SHAs and SQLite hashes.
 set -euo pipefail
 
-DEST="${1:-external/rfb-calculators}"
-MANIFEST="data/manifests/rfb_repos_manifest.json"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+DEST="${1:-${REPO_ROOT}/external/rfb-calculators}"
+MANIFEST="${REPO_ROOT}/data/manifests/rfb_repos_manifest.json"
 mkdir -p "$DEST" "$(dirname "$MANIFEST")"
 
 REPOS=(

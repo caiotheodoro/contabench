@@ -12,9 +12,14 @@ import typer
 from contabench.audit.contamination import run_leak_probe
 from contabench.eval.loss import FISCAL_PROFILES, decompose_temporal_errors, score_predictions
 from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
+from contabench.harness.api_runner import run_api_arm
 from contabench.harness.floors import run_floor_arm
 from contabench.validators.cpa_audit_pack import export_blinded_cpa_packet
 from contabench.validators.rfb_diff_fuzz import run_diff_fuzz
+from contabench.validators.rfb_sqlite_sync import (
+    build_rfb_sqlite_from_flyway,
+    export_verified_cclasstrib_snapshot,
+)
 
 app = typer.Typer(help="contabench: bi-temporal Brazilian tax benchmark CLI")
 
@@ -169,3 +174,65 @@ def card(
     }
     out.write_text(json.dumps(measurement_card, indent=2) + "\n", encoding="utf-8")
     typer.echo(f"Wrote {out}")
+
+
+@app.command("sync-rfb")
+def sync_rfb_cmd(
+    regular_repo: Path = typer.Option(
+        Path("external/rfb-calculators/calculadora-rtc-regime-regular")
+    ),
+    out_db: Path = typer.Option(Path("external/rfb-calculators/calculadora-pro.db")),
+    out_json: Path = typer.Option(Path("data/tables/rfb_cclasstrib_verified.json")),
+) -> None:
+    """Build official RFB SQLite DB from Flyway SQL and export verified cClassTrib snapshot."""
+    db_info = build_rfb_sqlite_from_flyway(regular_repo, out_db)
+    snap_info = export_verified_cclasstrib_snapshot(out_db, out_json)
+    typer.echo(json.dumps({"db": db_info, "snapshot": snap_info}, indent=2))
+
+
+@app.command("eval-llm")
+def eval_llm_cmd(
+    arm: str = typer.Option(
+        "arm0_parametric",
+        help="arm0_parametric | arm1a_rag | arm1b_oracle_statute | arm2_code_tool | arm3_neuro_symbolic",
+    ),
+    model_id: str = typer.Option(..., help="OpenAI-compatible model identifier"),
+    split: Literal["dev", "val_cal", "test_frozen"] = typer.Option("dev"),
+    seed: int = typer.Option(0),
+    prompt_variant: int = typer.Option(0),
+    n_per_family: int = typer.Option(100),
+    confirm_single_use_test_999: bool = typer.Option(
+        False,
+        help="Required safety interlock to score frozen test split (seed 999) once.",
+    ),
+    out_dir: Path = typer.Option(Path("results/llm_runs")),
+) -> None:
+    """Run any arm of the 5-arm capability ladder against an OpenAI-compatible API with caching."""
+    if split == "test_frozen" and not confirm_single_use_test_999:
+        typer.echo("Refusing to score test_frozen without --confirm-single-use-test-999.", err=True)
+        raise typer.Exit(code=2)
+    items, trajectories = generate_full_split(split=split, n_per_family=n_per_family)
+    safe_model = model_id.replace("/", "_").replace(":", "_")
+    cache_path = out_dir / f"{safe_model}_{arm}_{split}_s{seed}_p{prompt_variant}.jsonl"
+    preds = run_api_arm(
+        items=items,
+        arm=arm,
+        model_id=model_id,
+        cache_path=cache_path,
+        seed=seed,
+        prompt_variant=prompt_variant,
+    )
+    score = {
+        "model_id": model_id,
+        "arm": arm,
+        "split": split,
+        "seed": seed,
+        "prompt_variant": prompt_variant,
+        "audit_strict": score_predictions(items, preds, "audit_strict", n_bootstrap=1000),
+        "self_correction": score_predictions(items, preds, "self_correction", n_bootstrap=1000),
+        "symmetric_l1": score_predictions(items, preds, "symmetric_l1", n_bootstrap=1000),
+        "temporal_t7": decompose_temporal_errors(trajectories, {p.task_id: p for p in preds}),
+    }
+    summary_path = out_dir / f"{safe_model}_{arm}_{split}_s{seed}_p{prompt_variant}_summary.json"
+    summary_path.write_text(json.dumps(score, indent=2) + "\n", encoding="utf-8")
+    typer.echo(json.dumps(score["audit_strict"], indent=2))

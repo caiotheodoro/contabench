@@ -805,15 +805,15 @@ NCM_CLIFF_TABLE: dict[str, NcmTaxProfile] = {
     "30049099": NcmTaxProfile(
         "30049099",
         "30",
-        "Medicamento de uso humano dosado para venda a retalho (lista SUS/Anexo XIV)",
+        "Medicamento de uso humano dosado para venda a retalho (Anvisa / LC 214)",
         "RGI 1 + RGI 6",
         Decimal("0.00"),
         "monofasico",
         True,
         Decimal("0.60"),
-        "Anexo XIV (Medicamentos -60%)",
+        "Medicamentos registrados na Anvisa (-60%)",
         "none",
-        "200028",
+        "200032",
         "200",
     ),
     "33030010": NcmTaxProfile(
@@ -897,7 +897,7 @@ NCM_CLIFF_TABLE: dict[str, NcmTaxProfile] = {
         Decimal("0.60"),
         "Anexo IV (Dispositivos Médicos -60%)",
         "none",
-        "200027",
+        "200030",
         "200",
     ),
     "31052000": NcmTaxProfile(
@@ -911,7 +911,7 @@ NCM_CLIFF_TABLE: dict[str, NcmTaxProfile] = {
         Decimal("0.60"),
         "Anexo IX (Insumos Agropecuários -60%)",
         "none",
-        "200032",
+        "200038",
         "200",
     ),
     "85044090": NcmTaxProfile(

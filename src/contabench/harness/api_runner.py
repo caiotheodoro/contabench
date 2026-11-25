@@ -1,11 +1,22 @@
-"""Strict 5-arm prompt builder & OpenAI-compatible response parser (zero silent JSON repair)."""
+"""Full 5-arm capability ladder runner (OpenAI-compatible API, safe calculator, neuro-symbolic API)."""
 
 from __future__ import annotations
 
+import ast
 import json
+import os
 import re
+from collections.abc import Callable, Sequence
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from typing import Any
+from urllib.request import Request, urlopen
 
+from contabench.harness.bm25 import StatuteBM25
+from contabench.rules.fiscal_coding import audit_nfse_document, evaluate_fiscal_coding
+from contabench.rules.iss import evaluate_iss
+from contabench.rules.simples import evaluate_simples
+from contabench.rules.transition import evaluate_transition
 from contabench.schema import ModelPrediction, TaskInstance
 
 SYSTEM_PROMPT = (
@@ -14,22 +25,103 @@ SYSTEM_PROMPT = (
     "`confidence` (float 0..1), `abstain` (bool) e `fields` (objeto opcional)."
 )
 
+PROMPT_PARAPHRASES: tuple[str, ...] = (
+    "",
+    "Nota: aplique estritamente a legislação vigente na data `as_of` informada, sem presumir normas revogadas ou futuras.",
+    "Atenção: verifique regimes especiais, reduções de alíquota, retenções e regras de transição válidas exatamente em `as_of`.",
+)
+
+_SAFE_BINOPS: dict[type[ast.operator], Callable[[Decimal, Decimal], Decimal]] = {
+    ast.Add: lambda a, b: a + b,
+    ast.Sub: lambda a, b: a - b,
+    ast.Mult: lambda a, b: a * b,
+    ast.Div: lambda a, b: a / b,
+}
+
+
+def safe_decimal_eval(expr: str) -> Decimal:
+    """Safely evaluate pure arithmetic expressions in Decimal (for Arm 2 calculator tool)."""
+    tree = ast.parse(expr.strip(), mode="eval")
+
+    def _eval(node: ast.AST) -> Decimal:
+        if isinstance(node, ast.Expression):
+            return _eval(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float, str)):
+            return Decimal(str(node.value))
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+            v = _eval(node.operand)
+            return v if isinstance(node.op, ast.UAdd) else -v
+        if isinstance(node, ast.BinOp) and type(node.op) in _SAFE_BINOPS:
+            return _SAFE_BINOPS[type(node.op)](_eval(node.left), _eval(node.right))
+        raise ValueError(f"Unsupported arithmetic AST node: {type(node).__name__}")
+
+    return _eval(tree)
+
+
+def invoke_neuro_symbolic_rule_api(
+    item: TaskInstance, extracted_facts: dict[str, Any]
+) -> tuple[dict[str, Any], list[str]]:
+    """Arm 3 typed rule-API bridge: executes the deterministic bi-temporal engine on model-extracted facts."""
+    if item.family == "T3_simples_nacional":
+        out, steps = evaluate_simples(
+            extracted_facts, as_of=item.as_of, rate_schedule=item.rate_schedule
+        )
+        out["primary_tax_brl"] = out["total_tax_brl"]
+    elif item.family == "T4_iss_lc116":
+        out, steps = evaluate_iss(extracted_facts, as_of=item.as_of)
+        out["primary_tax_brl"] = out["iss_brl"]
+    elif item.family == "T2_fiscal_coding":
+        out, steps = evaluate_fiscal_coding(extracted_facts, as_of=item.as_of)
+        out["primary_tax_brl"] = out["reference_tax_brl"]
+    elif item.family == "T5_nfse_audit":
+        out, steps = audit_nfse_document(extracted_facts, as_of=item.as_of)
+        out["primary_tax_brl"] = out["tax_exposure_brl"]
+    elif item.family in ("T6_transition_calc", "T7_temporal_trajectories"):
+        out, steps = evaluate_transition(
+            extracted_facts, as_of=item.as_of, rate_schedule=item.rate_schedule
+        )
+        out["primary_tax_brl"] = out["net_cash_payable_brl"]
+    else:
+        raise ValueError(f"Arm 3 rule API unsupported for family {item.family}")
+    return out, [s.rule_id for s in steps]
+
 
 def build_arm_prompt(
-    item: TaskInstance, arm: str, retrieved_statutes: list[str] | None = None
+    item: TaskInstance,
+    arm: str,
+    retrieved_statutes: list[str] | None = None,
+    prompt_variant: int = 0,
+    bm25: StatuteBM25 | None = None,
 ) -> str:
     """Build exact prompt for Arm 0, Arm 1a (RAG), Arm 1b (Oracle-Statute), Arm 2, Arm 3."""
+    extra = PROMPT_PARAPHRASES[prompt_variant % len(PROMPT_PARAPHRASES)]
+    suffix = f"\n{extra}" if extra else ""
     if arm == "arm0_parametric":
-        return item.prompt_pt
+        return f"{item.prompt_pt}{suffix}"
     if arm == "arm1b_oracle_statute":
         ctx = "\n".join(item.statute_context)
-        return f"BASE LEGAL VIGENTE EM {item.as_of.isoformat()}:\n{ctx}\n\nCASO:\n{item.prompt_pt}"
+        return f"BASE LEGAL VIGENTE EM {item.as_of.isoformat()}:\n{ctx}\n\nCASO:\n{item.prompt_pt}{suffix}"
     if arm == "arm1a_rag":
-        ctx = "\n".join(retrieved_statutes or [])
-        return f"TRECHOS RECUPERADOS:\n{ctx}\n\nCASO:\n{item.prompt_pt}"
-    if arm in ("arm2_code_tool", "arm3_neuro_symbolic"):
-        ctx = "\n".join(retrieved_statutes or item.statute_context)
-        return f"MODO FERRAMENTA ({arm}). BASE LEGAL:\n{ctx}\n\nCASO:\n{item.prompt_pt}"
+        docs = retrieved_statutes
+        if docs is None:
+            retriever = bm25 or StatuteBM25()
+            docs = retriever.retrieve(item.prompt_pt, top_k=4, as_of=item.as_of)
+        ctx = "\n".join(docs)
+        return f"TRECHOS RECUPERADOS (BM25):\n{ctx}\n\nCASO:\n{item.prompt_pt}{suffix}"
+    if arm == "arm2_code_tool":
+        docs = retrieved_statutes if retrieved_statutes is not None else item.statute_context
+        ctx = "\n".join(docs)
+        return (
+            f"MODO CALCULADORA DECIMAL (inclua opcionalmente `calc_expr` para verificação).\n"
+            f"BASE LEGAL:\n{ctx}\n\nCASO:\n{item.prompt_pt}{suffix}"
+        )
+    if arm == "arm3_neuro_symbolic":
+        ctx = "\n".join(item.statute_context)
+        return (
+            f"MODO NEURO-SIMBÓLICO: extraia os predicados tipados em `fields.extracted_facts` "
+            f"para invocação determinística da API legal em {item.as_of.isoformat()}.\n"
+            f"BASE LEGAL:\n{ctx}\n\nCASO:\n{item.prompt_pt}{suffix}"
+        )
     raise ValueError(f"Unknown arm: {arm}")
 
 
@@ -85,3 +177,123 @@ def parse_strict_json_prediction(
             predicted_tax_brl=None,
             raw_text=raw_text,
         )
+
+
+def _call_openai_compat(
+    base_url: str,
+    api_key: str,
+    model_id: str,
+    user_prompt: str,
+    seed: int,
+    temperature: float,
+    max_tokens: int,
+) -> str:
+    payload = {
+        "model": model_id,
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+        "seed": seed,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user_prompt},
+        ],
+    }
+    req = Request(
+        f"{base_url.rstrip('/')}/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+        },
+        method="POST",
+    )
+    with urlopen(req, timeout=60) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+    return str(body["choices"][0]["message"]["content"])
+
+
+def run_api_arm(
+    items: Sequence[TaskInstance],
+    arm: str,
+    model_id: str,
+    cache_path: Path,
+    seed: int = 0,
+    prompt_variant: int = 0,
+    temperature: float = 0.0,
+    max_tokens: int = 1024,
+    base_url: str | None = None,
+    api_key: str | None = None,
+    completion_fn: Callable[[str], str] | None = None,
+) -> list[ModelPrediction]:
+    """Execute any of Arms 0–3 with append-only JSONL caching and matched budgets."""
+    cached: dict[str, ModelPrediction] = {}
+    if cache_path.exists():
+        with cache_path.open("r", encoding="utf-8") as fh:
+            for line in fh:
+                if line.strip():
+                    p = ModelPrediction.model_validate_json(line)
+                    cached[p.task_id] = p
+
+    resolved_url = base_url or os.environ.get(
+        "CONTABENCH_API_BASE_URL", "https://api.openai.com/v1"
+    )
+    resolved_key = api_key or os.environ.get("CONTABENCH_API_KEY", "")
+    bm25 = StatuteBM25()
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    results: list[ModelPrediction] = []
+
+    with cache_path.open("a", encoding="utf-8") as out_fh:
+        for it in items:
+            if it.task_id in cached:
+                results.append(cached[it.task_id])
+                continue
+            prompt = build_arm_prompt(it, arm=arm, prompt_variant=prompt_variant, bm25=bm25)
+            if completion_fn is not None:
+                raw = completion_fn(prompt)
+            else:
+                if not resolved_key:
+                    raise RuntimeError(
+                        "Set CONTABENCH_API_KEY (or pass completion_fn for local tests)."
+                    )
+                raw = _call_openai_compat(
+                    base_url=resolved_url,
+                    api_key=resolved_key,
+                    model_id=model_id,
+                    user_prompt=prompt,
+                    seed=seed,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                )
+            pred = parse_strict_json_prediction(
+                raw,
+                task_id=it.task_id,
+                arm=arm,
+                model_id=model_id,
+                seed=seed,
+                prompt_variant=prompt_variant,
+            )
+            # Arm 2 optional safe calculator execution if model supplied calc_expr
+            if arm == "arm2_code_tool" and pred.parsed_ok and "calc_expr" in pred.predicted_fields:
+                try:
+                    calc_val = safe_decimal_eval(str(pred.predicted_fields["calc_expr"]))
+                    pred.predicted_tax_brl = calc_val.quantize(Decimal("0.01"))
+                except Exception:
+                    pass
+            # Arm 3 neuro-symbolic execution if model supplied extracted_facts
+            if (
+                arm == "arm3_neuro_symbolic"
+                and pred.parsed_ok
+                and isinstance(pred.predicted_fields.get("extracted_facts"), dict)
+            ):
+                try:
+                    api_out, rule_ids = invoke_neuro_symbolic_rule_api(
+                        it, pred.predicted_fields["extracted_facts"]
+                    )
+                    pred.predicted_tax_brl = Decimal(str(api_out["primary_tax_brl"]))
+                    pred.cited_rule_ids = rule_ids
+                except Exception:
+                    pass
+            out_fh.write(pred.model_dump_json() + "\n")
+            out_fh.flush()
+            results.append(pred)
+    return results

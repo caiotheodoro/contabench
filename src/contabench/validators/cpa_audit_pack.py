@@ -25,10 +25,15 @@ def export_blinded_cpa_packet(
 
     per_fam = max(1, n_sample // max(1, len(by_fam)))
     selected: list[TaskInstance] = []
+    leftovers: list[TaskInstance] = []
     for fam in sorted(by_fam):
         pool = list(by_fam[fam])
         rng.shuffle(pool)
         selected.extend(pool[:per_fam])
+        leftovers.extend(pool[per_fam:])
+    if len(selected) < n_sample and leftovers:
+        rng.shuffle(leftovers)
+        selected.extend(leftovers[: n_sample - len(selected)])
     selected = selected[:n_sample]
 
     out_path.parent.mkdir(parents=True, exist_ok=True)

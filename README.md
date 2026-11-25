@@ -39,8 +39,12 @@ make baselines     # regenerate results/dev_baselines.json and MEASUREMENT_CARD.
 make cpa-pack      # export blinded 200-item stratified packet for CRC CPA audit
 ```
 
-## Remaining Phase-0 / Pre-Freeze Gates (Require Network or Human Reviewer)
+## Sovereign RFB Table Verification (Pinned)
 
-1. Run `scripts/pin_rfb_repos.sh` outside the offline sandbox to pin commit SHAs of `ReceitaFederal/calculadora-rtc-regime-regular`, `calculadora-rtc-simples-nacional`, and `calculadora-rtc-gerador-danfse` (verifying Portaria Cotec nº 342 hashes) and execute live `diff-fuzz --mode live --n 10000`.
-2. Ingest public RFB Soluções de Consulta COSIT/DIANA (`normas.receita.fazenda.gov.br`) for `T1-Real` (including the 2025–2026 post-cutoff split) and primary legal text hashes in `DATA_SOURCES.md`.
-3. Complete the blinded 200-item CRC Brazilian CPA / tax-attorney audit (`data/manifests/cpa_blinded_pack.jsonl`, Guard G-a `< 2%` error), then tag `prereg-v1` before running any LLM on `seed 999`.
+All three MIT-licensed Receita Federal calculators (Portaria Cotec nº 342) are pinned in `data/manifests/rfb_repos_manifest.json` (`calculadora-rtc-regime-regular@f1eebd7`, `calculadora-rtc-simples-nacional@a926d5a`, `calculadora-rtc-gerador-danfse@8d79e6b`). All 73 official Flyway SQLite migrations (through `V0073__nova_tabela_cclasstrib_30_10_2026.sql`) build cleanly in pure Python `sqlite3` (57 tables, 0 FK issues; 15,162 NCMs, 5,573 municipalities, 255 LC 116 items, 202 official `cClassTrib` codes exported to `data/tables/rfb_cclasstrib_verified.json` and unit-tested in `tests/test_rfb_alignment.py`).
+
+## Remaining Pre-Freeze Gates (Before Tagging `prereg-v1` & Scoring `seed 999`)
+
+1. Run live HTTP differential fuzzing (`contabench diff-fuzz --mode live --n 10000`) once Java 25 / Docker runs the pinned RFB Spring Boot containers.
+2. Ingest public RFB Soluções de Consulta COSIT/DIANA (`scripts/scrape_cosit_ncm.py`) for `T1-Real` (including 2025–2026 post-cutoff holdouts) and pin primary Planalto HTML hashes in `DATA_SOURCES.md`.
+3. Complete the blinded 200-item CRC Brazilian CPA / tax-attorney audit (`data/manifests/cpa_blinded_pack.jsonl`, Guard G-a `< 2%` error), then tag `prereg-v1` before running `contabench eval-llm` on `seed 999`.
