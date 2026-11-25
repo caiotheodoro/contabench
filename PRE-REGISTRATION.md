@@ -8,7 +8,7 @@ Once tagged `prereg-v1`, this document is frozen and never edited in place. Any 
 
 ## 1. Scientific Claim Under Test
 
-`contabench` evaluates frontier and Portuguese-adapted LLMs on **bi-temporal Brazilian statutory tax reasoning (`as_of` 2025–2033)** across T1–T7 and Anchor A, using a deterministic law-as-code engine whose CBS/IBS/Imposto Seletivo arithmetic is differential-fuzzed against Receita Federal's MIT-licensed `calculadora-rtc-regime-regular`, scored under statutory asymmetric fiscal penalties (**Lei 9.430/1996 art. 44**, 75% *multa de ofício*) and value-aware selective prediction.
+`contabench` evaluates frontier and Portuguese-adapted LLMs on **bi-temporal Brazilian statutory tax reasoning (`as_of` 2025–2033)** across T1–T7, using a deterministic law-as-code engine whose CBS/IBS/Imposto Seletivo arithmetic is differential-fuzzed against Receita Federal's MIT-licensed `calculadora-rtc-regime-regular`, scored under statutory asymmetric fiscal penalties (**Lei 9.430/1996 art. 44**, 75% *multa de ofício*) and value-aware selective prediction.
 
 ---
 
@@ -16,7 +16,7 @@ Once tagged `prereg-v1`, this document is frozen and never edited in place. Any 
 
 - **Primary Endpoint ($\Delta\text{EFL}_{\text{T7}}$):** Paired difference in `audit_strict` Normalized Expected Fiscal Loss ($\text{EFL}_{\text{bps}}$, $\gamma = 1.75$) on **T7 (5-Date Statutory Trajectories + Null-Flip Controls)** on `test_frozen` (`seed 999`) between the strongest **Arm 1b (Oracle-Statute Context)** model and **Arm 3 (Neuro-Symbolic Typed Rule-API)** — alongside Arm 1b's **Stale-Law Persistence rate ($\text{SLP}_{\text{1b}}$)** on post-2025 trajectory points — estimated via 10,000-resample paired cluster bootstrap over `trajectory_id` (seed 11).
 
-All other families (T1–T6, Anchor A), cost profiles (`audit_strict_selic`, `self_correction`, `risk_adjusted`, `symmetric_l1`), calibration scores, and selective-prediction frontiers are pre-registered **secondary endpoints**, reported in full and never cherry-picked to declare primary support.
+All other families (T1–T6), cost profiles (`audit_strict_selic`, `self_correction`, `risk_adjusted`, `symmetric_l1`), calibration scores, and selective-prediction frontiers are pre-registered **secondary endpoints**, reported in full and never cherry-picked to declare primary support.
 
 ---
 
@@ -30,7 +30,7 @@ Every hypothesis is publishable in either direction (honest negatives stay in th
 - **H3 (Statutory Cliff Discontinuity):** $\text{EFL}_{\text{bps}}$ spikes by $\ge 2.0\times$ in `boundary_cliff` strata ($\pm 2\%$ around Fator R $= 28\%$, Simples R$ 3.6M sublimite, 2026 art. 348 waiver, LC 214 Annex boundaries) relative to `interior` strata.
 - **H4 (Off-the-Shelf Selective Prediction Failure under Penalty Asymmetry):** Under `audit_strict` ($\gamma = 1.75$) and $c_{\text{CPA}} = \text{R\$ 150}$, zero-shot verbalized confidence yields $\text{NEV} \le 0$ for $> 50\%$ of tested models, whereas `val_cal`-recalibrated value-aware Chow abstention achieves $\text{NEV} > 0$ (Holm-adjusted $p < 0.01$).
 - **H5 (Asymmetry-Driven Ranking Reversal):** Kendall's $\tau$ between unweighted exact accuracy and $\text{EFL}_{\text{bps}}$ decreases monotonically as penalty asymmetry $\gamma$ increases across $\{1.00, 1.75, 2.05, 3.43\}$, producing at least one statistically significant pairwise rank reversal (95% cluster-bootstrap CI excluding 0).
-- **H6 (Anchor Contamination):** On Anchor A, models exhibit a statistically significant drop $\Delta_{\text{contam}} = \text{Acc}(\text{canonical}) - \text{Acc}(\text{perturbed}) > 0$ (95% paired CI excluding 0).
+- **H6 (Anchor Contamination) — SUSPENDED, not testable as built (`DECISIONS.md` D006):** no public CFC item has been ingested and Anchor A is in no split. Original text: On Anchor A, models exhibit a statistically significant drop $\Delta_{\text{contam}} = \text{Acc}(\text{canonical}) - \text{Acc}(\text{perturbed}) > 0$ (95% paired CI excluding 0).
 
 ---
 
@@ -48,7 +48,7 @@ Every hypothesis is publishable in either direction (honest negatives stay in th
 ## 5. Mandatory Guard Conditions (All Must Hold)
 
 - **G-a (Oracle Fidelity):** 0.00 BRL discrepancy on CBS, IBS and Imposto Seletivo (`vBC`, `vIS`, `vCBS`, `vIBS`, `pRedAliq`) across 10,000 live differential-fuzz vectors vs the pinned RFB MIT `calculadora-rtc-regime-regular`, with a negative control that must be caught (`data/manifests/rfb_diff_fuzz_receipt.json`, bound to the engine source by `tests/test_rfb_receipt.py`). The RFB calculators do not compute legacy ICMS/ISS/PIS/COFINS/IPI, the Simples Nacional DAS, ISS situs/withholding or credit appropriation; for those the only fidelity evidence is the blinded 200-item Brazilian CPA audit (error rate $< 2\%$) plus worked statutory examples.
-- **G-b (Near-Duplicate Hygiene):** Exact SHA-256 overlap $= 0$ and MinHash Jaccard $< 0.50$ across (`dev` $\cup$ `val_cal`) vs `test_frozen`.
+- **G-b (Near-Duplicate Hygiene):** Zero signature overlap and zero overlap of the decision tuple (family, date, rate schedule, every fact except names and document identifiers) between (`dev` $\cup$ `val_cal`) and `test_frozen`. The share of test items whose non-monetary configuration also occurs in dev/calibration, and the MinHash similarity of rendered prompts, are reported in `data/manifests/leak_probe.json` and not gated: all prompts share one template (`DECISIONS.md` D007).
 - **G-c (Floor Sanity):** Trivial floors (`stale_law`, `zero_tax_floor`, `flag_everything`, `schema_only`, `always_abstain`) never beat `oracle_engine` on `audit_strict`.
 - **G-d (Citation Resolution):** $\ge 95\%$ of Arm 1b/3 cited `rule_id`s resolve in `DEFAULT_REGISTRY`.
 - **G-e (Parse Discipline):** Zero silent JSON repair; raw parse-failure rate reported per model.

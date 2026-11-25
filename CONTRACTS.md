@@ -37,7 +37,7 @@ Every call to `evaluate(facts, as_of, rate_schedule=None)` returns:
 | **T5** | `nfse_audit` | Semantic fiscal-consistency checker over legacy + Padrão Nacional / Grupo UB NFS-e XMLs | `is_valid`, `defect_codes`, `tax_exposure_brl` |
 | **T6** | `transition_calc` | LC 214/2025 art. 12 § 2º mixed *por dentro*/*por fora*, art. 348 waiver vs highlight, art. 47 split-payment credit | `highlighted_tax_brl`, `net_cash_payable_brl`, `recoverable_credit_brl`, `total_invoice_brl` |
 | **T7** | `temporal_trajectories` | 5-date statutory trajectories (`2025-06-15`, `2026-06-15`, `2027-06-15`, `2030-06-15`, `2033-06-15`) + null-flip controls | Per-date `net_cash_payable_brl`, `highlighted_tax_brl`, `regime_label` + 4-way error metrics (`SLP`, `RFL`, `FFO`, `SEF`) |
-| **Anchor A** | `cfc_anchor` | Canonical public CFC items paired with isomorphic perturbed twins | `choice`, `delta_contam` |
+| **Anchor A** *(suspended, in no split; D006)* | `cfc_anchor` | Requires real public CFC items paired with isomorphic perturbed twins; none ingested | `choice`, `delta_contam` |
 
 ---
 
@@ -69,7 +69,7 @@ $$\ell_\phi(\hat{T}, T^*) = \begin{cases} c_{\text{under}}(\phi)(T^* - \hat{T}) 
 | `val_cal` | `137` | Post-hoc confidence recalibration & Chow threshold fitting | Never evaluated for headline scores |
 | `test_frozen` | `999` | Confirmatory evaluation | Signatures committed before scoring; scored once |
 
-- **Leakage gate (Guard G-b):** Zero exact SHA-256 signature overlap AND maximum MinHash Jaccard similarity $< 0.50$ between (`dev` $\cup$ `val_cal`) and `test_frozen`.
+- **Leakage gate (Guard G-b):** Zero signature overlap and zero overlap of the decision tuple (family, date, rate schedule, every fact except names and document identifiers) between (`dev` $\cup$ `val_cal`) and `test_frozen`. The share of test items whose non-monetary configuration also occurs in dev/calibration, and the MinHash similarity of rendered prompts, are reported in `data/manifests/leak_probe.json` and not gated: all prompts share one template (`DECISIONS.md` D007).
 
 ---
 
@@ -89,7 +89,7 @@ $$\ell_\phi(\hat{T}, T^*) = \begin{cases} c_{\text{under}}(\phi)(T^* - \hat{T}) 
 | Guard | Requirement |
 |---|---|
 | **G-a** | 0.00 BRL discrepancy on CBS, IBS and Imposto Seletivo (`vBC`, `vIS`, `vCBS`, `vIBS`, `pRedAliq`) across 10,000 live differential-fuzz vectors vs the pinned RFB MIT `calculadora-rtc-regime-regular`, with a negative control that must be caught (`data/manifests/rfb_diff_fuzz_receipt.json`, bound to the engine source by `tests/test_rfb_receipt.py`). The RFB calculators do not compute legacy ICMS/ISS/PIS/COFINS/IPI, the Simples Nacional DAS, ISS situs/withholding or credit appropriation; for those the only fidelity evidence is the blinded 200-item Brazilian CPA audit (error rate $< 2\%$) plus worked statutory examples. |
-| **G-b** | Exact SHA-256 overlap $= 0$ AND MinHash Jaccard $< 0.50$ across `dev`/`val_cal` vs `test_frozen`. |
+| **G-b** | Zero signature overlap and zero overlap of the decision tuple (family, date, rate schedule, every fact except names and document identifiers) between (`dev` $\cup$ `val_cal`) and `test_frozen`. The share of test items whose non-monetary configuration also occurs in dev/calibration, and the MinHash similarity of rendered prompts, are reported in `data/manifests/leak_probe.json` and not gated: all prompts share one template (`DECISIONS.md` D007). |
 | **G-c** | Trivial floors (`flag_everything`, `stale_law`) never beat oracle/valid reference on `audit_strict`. |
 | **G-d** | $\ge 95\%$ of Arm 1b/3 legal citations resolve to valid `rule_id`/statutory articles. |
 | **G-e** | Unparseable JSON scored strictly wrong/empty; raw parse-failure rate reported per model. |

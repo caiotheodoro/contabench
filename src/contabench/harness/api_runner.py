@@ -6,10 +6,13 @@ import ast
 import json
 import os
 import re
+import time
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from contabench.harness.bm25 import StatuteBM25
@@ -179,6 +182,47 @@ def parse_strict_json_prediction(
         )
 
 
+PROVIDERS: dict[str, dict[str, Any]] = {
+    # OpenCode Go: models carry the `opencode-go/` prefix and the gateway rejects requests
+    # without an x-opencode-session header.
+    "opencode-go/": {
+        "base_url": "https://opencode.ai/zen/v1",
+        "env_key": "OPENCODE_API_KEY",
+        "headers": {"x-opencode-session": "contabench-eval"},
+    },
+}
+RETRYABLE_HTTP = frozenset({408, 409, 425, 429, 500, 502, 503, 504, 529})
+
+
+def load_dotenv(path: Path = Path(".env")) -> None:
+    """Minimal KEY=VALUE loader; existing environment variables win."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip().strip("'\""))
+
+
+def resolve_provider(
+    model_id: str, base_url: str | None, api_key: str | None
+) -> tuple[str, str, dict[str, str]]:
+    load_dotenv()
+    for prefix, cfg in PROVIDERS.items():
+        if model_id.startswith(prefix):
+            return (
+                base_url or cfg["base_url"],
+                api_key or os.environ.get(cfg["env_key"], ""),
+                dict(cfg["headers"]),
+            )
+    return (
+        base_url or os.environ.get("CONTABENCH_API_BASE_URL", "https://api.openai.com/v1"),
+        api_key or os.environ.get("CONTABENCH_API_KEY", ""),
+        {},
+    )
+
+
 def _call_openai_compat(
     base_url: str,
     api_key: str,
@@ -187,7 +231,14 @@ def _call_openai_compat(
     seed: int,
     temperature: float,
     max_tokens: int,
-) -> str:
+    extra_headers: dict[str, str] | None = None,
+    max_retries: int = 6,
+) -> tuple[str, dict[str, Any]]:
+    """One chat completion. Returns (content, call metadata). Transport errors raise.
+
+    A transport failure is never turned into a model answer: after the retries it propagates and
+    the run stops, so an outage cannot be scored as a parse failure.
+    """
     payload = {
         "model": model_id,
         "temperature": temperature,
@@ -198,18 +249,44 @@ def _call_openai_compat(
             {"role": "user", "content": user_prompt},
         ],
     }
-    req = Request(
-        f"{base_url.rstrip('/')}/chat/completions",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-        },
-        method="POST",
-    )
-    with urlopen(req, timeout=60) as resp:
-        body = json.loads(resp.read().decode("utf-8"))
-    return str(body["choices"][0]["message"]["content"])
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}",
+        "User-Agent": "contabench/0.1",
+        **(extra_headers or {}),
+    }
+    last_error: Exception | None = None
+    for attempt in range(max_retries):
+        req = Request(
+            f"{base_url.rstrip('/')}/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urlopen(req, timeout=300) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            choice = body["choices"][0]
+            usage = body.get("usage") or {}
+            meta = {
+                "finish_reason": choice.get("finish_reason"),
+                "prompt_tokens": usage.get("prompt_tokens"),
+                "completion_tokens": usage.get("completion_tokens"),
+                "reasoning_tokens": (usage.get("completion_tokens_details") or {}).get(
+                    "reasoning_tokens"
+                ),
+                "list_cost_usd": (usage.get("opencode") or {}).get("list_cost"),
+                "attempts": attempt + 1,
+            }
+            return str(choice["message"].get("content") or ""), meta
+        except HTTPError as exc:
+            if exc.code not in RETRYABLE_HTTP:
+                raise
+            last_error = exc
+        except (URLError, TimeoutError, json.JSONDecodeError, KeyError) as exc:
+            last_error = exc
+        time.sleep(min(120, 5 * 2**attempt))
+    raise RuntimeError(f"API call failed after {max_retries} attempts: {last_error}")
 
 
 def run_api_arm(
@@ -220,10 +297,11 @@ def run_api_arm(
     seed: int = 0,
     prompt_variant: int = 0,
     temperature: float = 0.0,
-    max_tokens: int = 1024,
+    max_tokens: int = 8192,
     base_url: str | None = None,
     api_key: str | None = None,
     completion_fn: Callable[[str], str] | None = None,
+    workers: int = 1,
 ) -> list[ModelPrediction]:
     """Execute any of Arms 0–3 with append-only JSONL caching and matched budgets."""
     cached: dict[str, ModelPrediction] = {}
@@ -234,36 +312,48 @@ def run_api_arm(
                     p = ModelPrediction.model_validate_json(line)
                     cached[p.task_id] = p
 
-    resolved_url = base_url or os.environ.get(
-        "CONTABENCH_API_BASE_URL", "https://api.openai.com/v1"
-    )
-    resolved_key = api_key or os.environ.get("CONTABENCH_API_KEY", "")
+    resolved_url, resolved_key, extra_headers = resolve_provider(model_id, base_url, api_key)
     bm25 = StatuteBM25()
     cache_path.parent.mkdir(parents=True, exist_ok=True)
+    usage_path = cache_path.with_suffix(".usage.jsonl")
     results: list[ModelPrediction] = []
 
-    with cache_path.open("a", encoding="utf-8") as out_fh:
+    pending = [it for it in items if it.task_id not in cached]
+    prompts = {
+        it.task_id: build_arm_prompt(it, arm=arm, prompt_variant=prompt_variant, bm25=bm25)
+        for it in pending
+    }
+    if pending and completion_fn is None and not resolved_key:
+        raise RuntimeError("No API key: set the provider key in .env or CONTABENCH_API_KEY.")
+
+    def _complete(task_id: str) -> tuple[str, dict[str, Any]]:
+        if completion_fn is not None:
+            return completion_fn(prompts[task_id]), {}
+        return _call_openai_compat(
+            base_url=resolved_url,
+            api_key=resolved_key,
+            model_id=model_id,
+            user_prompt=prompts[task_id],
+            seed=seed,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            extra_headers=extra_headers,
+        )
+
+    with (
+        cache_path.open("a", encoding="utf-8") as out_fh,
+        usage_path.open("a", encoding="utf-8") as usage_fh,
+        ThreadPoolExecutor(max_workers=max(1, workers)) as pool,
+    ):
+        futures = {it.task_id: pool.submit(_complete, it.task_id) for it in pending}
         for it in items:
             if it.task_id in cached:
                 results.append(cached[it.task_id])
                 continue
-            prompt = build_arm_prompt(it, arm=arm, prompt_variant=prompt_variant, bm25=bm25)
-            if completion_fn is not None:
-                raw = completion_fn(prompt)
-            else:
-                if not resolved_key:
-                    raise RuntimeError(
-                        "Set CONTABENCH_API_KEY (or pass completion_fn for local tests)."
-                    )
-                raw = _call_openai_compat(
-                    base_url=resolved_url,
-                    api_key=resolved_key,
-                    model_id=model_id,
-                    user_prompt=prompt,
-                    seed=seed,
-                    temperature=temperature,
-                    max_tokens=max_tokens,
-                )
+            raw, meta = futures[it.task_id].result()
+            if meta:
+                usage_fh.write(json.dumps({"task_id": it.task_id, **meta}) + "\n")
+                usage_fh.flush()
             pred = parse_strict_json_prediction(
                 raw,
                 task_id=it.task_id,

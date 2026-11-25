@@ -212,14 +212,34 @@ def eval_llm_cmd(
         help="Required safety interlock to score frozen test split (seed 999) once.",
     ),
     out_dir: Path = typer.Option(Path("results/llm_runs")),
+    limit_per_family: int = typer.Option(
+        0, help="Pilot subset: first k items per family and first k T7 trajectories. 0 = all."
+    ),
+    workers: int = typer.Option(1),
+    max_tokens: int = typer.Option(32000, help="Completion budget, reasoning tokens included."),
 ) -> None:
     """Run any arm of the 5-arm capability ladder against an OpenAI-compatible API with caching."""
     if split == "test_frozen" and not confirm_single_use_test_999:
         typer.echo("Refusing to score test_frozen without --confirm-single-use-test-999.", err=True)
         raise typer.Exit(code=2)
     items, trajectories = generate_full_split(split=split, n_per_family=n_per_family)
+    if limit_per_family > 0:
+        trajectories = trajectories[:limit_per_family]
+        keep_traj = {it.task_id for tr in trajectories for it in tr.items}
+        seen: dict[str, int] = {}
+        subset = []
+        for it in items:
+            if it.family == "T7_temporal_trajectories":
+                if it.task_id in keep_traj:
+                    subset.append(it)
+                continue
+            seen[it.family] = seen.get(it.family, 0) + 1
+            if seen[it.family] <= limit_per_family:
+                subset.append(it)
+        items = subset
     safe_model = model_id.replace("/", "_").replace(":", "_")
-    cache_path = out_dir / f"{safe_model}_{arm}_{split}_s{seed}_p{prompt_variant}.jsonl"
+    tag = f"_k{limit_per_family}" if limit_per_family > 0 else ""
+    cache_path = out_dir / f"{safe_model}_{arm}_{split}_s{seed}_p{prompt_variant}{tag}.jsonl"
     preds = run_api_arm(
         items=items,
         arm=arm,
@@ -227,8 +247,24 @@ def eval_llm_cmd(
         cache_path=cache_path,
         seed=seed,
         prompt_variant=prompt_variant,
+        workers=workers,
+        max_tokens=max_tokens,
+    )
+    usage_path = cache_path.with_suffix(".usage.jsonl")
+    usage = (
+        [json.loads(ln) for ln in usage_path.read_text("utf-8").splitlines() if ln.strip()]
+        if usage_path.exists()
+        else []
     )
     score = {
+        "n_items": len(items),
+        "n_unparseable": sum(1 for p in preds if not p.parsed_ok),
+        # Token and cost fields cover only the calls logged in the usage sidecar.
+        "n_usage_rows": len(usage),
+        "n_truncated_by_token_budget": sum(1 for u in usage if u["finish_reason"] == "length"),
+        "list_cost_usd": round(sum(u["list_cost_usd"] or 0 for u in usage), 4),
+        "max_tokens": max_tokens,
+        "limit_per_family": limit_per_family,
         "model_id": model_id,
         "arm": arm,
         "split": split,
@@ -239,6 +275,6 @@ def eval_llm_cmd(
         "symmetric_l1": score_predictions(items, preds, "symmetric_l1", n_bootstrap=1000),
         "temporal_t7": decompose_temporal_errors(trajectories, {p.task_id: p for p in preds}),
     }
-    summary_path = out_dir / f"{safe_model}_{arm}_{split}_s{seed}_p{prompt_variant}_summary.json"
+    summary_path = cache_path.with_name(cache_path.stem + "_summary.json")
     summary_path.write_text(json.dumps(score, indent=2) + "\n", encoding="utf-8")
     typer.echo(json.dumps(score["audit_strict"], indent=2))

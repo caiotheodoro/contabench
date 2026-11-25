@@ -1,8 +1,9 @@
-"""Contamination and near-duplicate leakage probes (Guard G-b: SHA-256 + MinHash < 0.50)."""
+"""Leakage probe (Guard G-b): decision-content overlap across splits; rendered MinHash is reported."""
 
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from collections.abc import Sequence
 
@@ -45,10 +46,22 @@ def exact_jaccard(text_a: str, text_b: str) -> float:
     return len(sa & sb) / len(sa | sb)
 
 
-def _canonical_fact_text(item: TaskInstance) -> str:
-    """Serialize rendered prompt + entity/value tokens for surface-form leakage checks."""
-    val_tokens = " ".join(str(v) for _, v in sorted(item.facts.items()))
-    return f"{item.prompt_pt} {val_tokens}"
+_IDENTIFIER_KEYS = frozenset({"entity", "cnpj", "cnpj_prestador", "lot_code", "pair_id", "variant"})
+_MONEY = re.compile(r"^-?\d+(\.\d+)?$")
+
+
+def _decision_tuple(item: TaskInstance, drop_amounts: bool = False) -> str:
+    """Everything that determines the gold answer, without names and document identifiers."""
+    facts = {k: v for k, v in item.facts.items() if k not in _IDENTIFIER_KEYS}
+    if drop_amounts:
+        facts = {k: v for k, v in facts.items() if not (isinstance(v, str) and _MONEY.match(v))}
+    schedule = item.rate_schedule.schedule_id if item.rate_schedule else None
+    payload = json.dumps(
+        {"family": item.family, "as_of": item.as_of.isoformat(), "s": schedule, "f": facts},
+        sort_keys=True,
+        default=str,
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def run_leak_probe(
@@ -56,46 +69,57 @@ def run_leak_probe(
     test_items: Sequence[TaskInstance],
     max_jaccard_threshold: float = 0.50,
     num_perm: int = 64,
-) -> dict[str, float | int | bool]:
-    """Verify Guard G-b: 0 exact SHA-256 overlaps and max MinHash Jaccard < threshold."""
+) -> dict[str, float | int | bool | dict[str, int]]:
+    """Guard G-b: no test item repeats the decision-relevant content of a dev/calibration item.
+
+    Gated: zero signature overlap and zero overlap of the decision tuple (family, date, rate
+    schedule, every fact except names and document identifiers).
+    Reported, not gated: the share of test items whose non-monetary configuration also occurs
+    in dev/calibration, and MinHash similarity of the rendered prompts. Prompts share one
+    template, so rendered-text similarity is high by construction and says nothing about leakage.
+    """
     dev_hashes = {it.signature_sha256 for it in train_or_dev}
-    test_hashes = {it.signature_sha256 for it in test_items}
-    exact_overlap = len(dev_hashes & test_hashes)
+    exact_overlap = len(dev_hashes & {it.signature_sha256 for it in test_items})
 
-    # Compare within same family for fast O(N_f^2) worst-case bound
-    by_fam_dev: dict[str, list[tuple[str, tuple[int, ...]]]] = {}
+    dev_tuples = {_decision_tuple(it) for it in train_or_dev}
+    dev_configs = {_decision_tuple(it, drop_amounts=True) for it in train_or_dev}
+    tuple_hits: dict[str, int] = {}
+    config_hits = 0
+    for it in test_items:
+        if _decision_tuple(it) in dev_tuples:
+            tuple_hits[it.family] = tuple_hits.get(it.family, 0) + 1
+        if _decision_tuple(it, drop_amounts=True) in dev_configs:
+            config_hits += 1
+
+    by_fam_dev: dict[str, list[tuple[int, ...]]] = {}
     for it in train_or_dev:
-        txt = _canonical_fact_text(it)
-        by_fam_dev.setdefault(it.family, []).append((txt, minhash_signature(txt, num_perm)))
-
+        by_fam_dev.setdefault(it.family, []).append(minhash_signature(it.prompt_pt, num_perm))
     max_minhash = 0.0
-    max_exact_j = 0.0
-    violations = 0
+    rendered_near = 0
     for it in test_items:
         candidates = by_fam_dev.get(it.family, [])
         if not candidates:
             continue
-        t_txt = _canonical_fact_text(it)
-        t_sig = minhash_signature(t_txt, num_perm)
-        best_mh = max(approx_jaccard(t_sig, c_sig) for _, c_sig in candidates)
-        if best_mh > max_minhash:
-            max_minhash = best_mh
-        if best_mh >= max_jaccard_threshold:
-            # Verify with exact Jaccard to avoid MinHash hash collision false positives
-            best_ex = max(exact_jaccard(t_txt, c_txt) for c_txt, _ in candidates)
-            if best_ex > max_exact_j:
-                max_exact_j = best_ex
-            if best_ex >= max_jaccard_threshold:
-                violations += 1
+        t_sig = minhash_signature(it.prompt_pt, num_perm)
+        best = max(approx_jaccard(t_sig, c_sig) for c_sig in candidates)
+        max_minhash = max(max_minhash, best)
+        if best >= max_jaccard_threshold:
+            rendered_near += 1
 
-    passed = (exact_overlap == 0) and (violations == 0)
+    violations = sum(tuple_hits.values())
+    n_test = len(test_items)
     return {
         "n_dev": len(train_or_dev),
-        "n_test": len(test_items),
+        "n_test": n_test,
         "exact_sha256_overlap": exact_overlap,
-        "max_minhash_jaccard": round(max_minhash, 4),
-        "max_verified_exact_jaccard": round(max_exact_j, 4),
-        "threshold": max_jaccard_threshold,
+        "decision_tuple_overlap": violations,
+        "decision_tuple_overlap_by_family": dict(sorted(tuple_hits.items())),
         "violations": violations,
-        "passed": passed,
+        "structural_config_overlap_rate": round(config_hits / n_test, 4) if n_test else 0.0,
+        "rendered_minhash_max": round(max_minhash, 4),
+        "rendered_minhash_share_at_or_above_threshold": round(rendered_near / n_test, 4)
+        if n_test
+        else 0.0,
+        "threshold": max_jaccard_threshold,
+        "passed": (exact_overlap == 0) and (violations == 0),
     }

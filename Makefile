@@ -18,8 +18,8 @@ lint: ## Ruff lint and format check over src and tests.
 test: ## Run full pytest suite.
 	PYTHONPATH=src $(PYTEST) -q
 
-leak-probe: ## Enforce SHA-256 disjointness and MinHash Jaccard < 0.50 across splits (Guard G-b).
-	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run leak-probe --dev-seed 42 --cal-seed 137 --test-seed 999 --n-per-family 100
+leak-probe: ## Guard G-b: no decision-content overlap across splits; writes data/manifests/leak_probe.json.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run leak-probe --dev-seed 42 --cal-seed 137 --test-seed 999 --n-per-family 100 > data/manifests/leak_probe.json; status=$$?; cat data/manifests/leak_probe.json; exit $$status
 
 diff-fuzz-offline: ## Internal algebraic invariants only; not a comparison with RFB.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run diff-fuzz --mode offline --n 1000 --seed 11

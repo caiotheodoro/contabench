@@ -54,3 +54,21 @@ def test_readme_rfb_fuzz_numbers_match_the_receipt() -> None:
     ]
     for text in expected:
         assert text in section, f"README fuzz section does not match receipt: {text}"
+
+
+def test_readme_pilot_rows_match_summaries() -> None:
+    """Pilot rows in the README carry the accuracy and EFL of the committed run summaries."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for path in sorted((ROOT / "results" / "llm_runs").glob("*_summary.json")):
+        summary = json.loads(path.read_text(encoding="utf-8"))
+        row = next(
+            (ln for ln in readme.splitlines() if ln.startswith(f"| `{summary['arm']}`")), None
+        )
+        assert row is not None, f"README has no pilot row for {summary['arm']}"
+        strict = summary["audit_strict"]
+        for cell in (
+            f"`{strict['exact_accuracy']:.4f}`",
+            f"`{strict['efl_bps']['mean']:.2f}`",
+            f"`{strict['citation_dag_f1']:.4f}`",
+        ):
+            assert cell in row, f"pilot row {summary['arm']} is missing {cell}"

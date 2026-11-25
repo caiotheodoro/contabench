@@ -14,7 +14,7 @@ uv run contabench generate --split dev --seed 42 --out /tmp/cb_dev
 uv run contabench baselines --split dev --seed 42
 ```
 
-`make validate` = lint + tests + leak-probe (SHA-256 + MinHash) + privacy-gate + check-no-tbd + claims gate. It is the exit condition.
+`make validate` = lint + tests + leak-probe (decision-content overlap) + privacy-gate + check-no-tbd + claims gate. It is the exit condition.
 
 ## Rules that bite
 
@@ -24,6 +24,7 @@ uv run contabench baselines --split dev --seed 42
 4. **Report the floor.** `stale_law`, `majority_class`, `tfidf_nn`, `always_abstain`, `never_abstain`, `flag_everything`, and `schema_only` are first-class arms. Keep unflattering numbers in `README.md`.
 5. **Provisional future rates are never hardcoded as law.** Post-2026 Senate reference rates are passed explicitly via versioned `RateSchedule` blocks (both official baseline estimates and synthetic counterfactual schedules).
 6. **Money is `Decimal`, exact to centavos (`0.01`).** Never use binary floats inside statutory tax calculators. CBS/IBS/IS use `q_fiscal` / `q_aliq_pp` (RFB policy, D004); do not swap them for `q_brl`.
+12. **Prompt contract.** Every engine input is in the prompt's `DADOS` block and the scalar target is declared in `ALVO` (`tests/test_prompt_contract.py`). Never put the subtask or difficulty label in a prompt.
 11. **Touching `schema.py`, `rules/transition.py`, `rules/tables.py` or `validators/rfb_diff_fuzz.py` invalidates the RFB receipt.** Run `scripts/run_rfb_regular.sh` then `make diff-fuzz-live` and commit the new receipt; `make validate` fails otherwise. `make diff-fuzz-offline` checks internal invariants only and is not evidence of agreement with RFB.
 7. **Determinism.** Explicit `--seed` everywhere; identical seed yields byte-identical task JSONL and Proof-DAGs (`tests/test_determinism.py`).
 8. **Clean room.** Public and synthetic data only. Synthetic CNPJs pass check-digit validation and sit in the reserved `99.xxx.xxx` block (matching `malha`). Never import private client invoices.
@@ -37,10 +38,10 @@ uv run contabench baselines --split dev --seed 42
 | Core Pydantic schemas & Proof-DAGs | `src/contabench/schema.py` |
 | Bi-temporal law-as-code rule engine | `src/contabench/rules/` |
 | RFB differential fuzzer & CPA audit pack | `src/contabench/validators/` |
-| Seeded task generators (T1–T7, Anchor A) | `src/contabench/generators/` |
+| Seeded task generators (T1–T7; Anchor A suspended, D006) | `src/contabench/generators/` |
 | Statutory asymmetric fiscal loss & selective prediction | `src/contabench/eval/loss.py` |
 | Calibration (`val_cal`) & Chow escalation | `src/contabench/calibration/` |
 | 5-arm runner & floor baselines | `src/contabench/harness/` |
-| Contamination (SHA-256 + MinHash + Anchor A) | `src/contabench/audit/` |
+| Leak probe (decision-content overlap; MinHash reported) | `src/contabench/audit/` |
 | Frozen hypotheses & guards | `PRE-REGISTRATION.md` |
 | Verified public data & RFB hashes | `DATA_SOURCES.md` |

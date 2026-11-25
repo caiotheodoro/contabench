@@ -15,6 +15,7 @@ from contabench.rules.registry import DEFAULT_REGISTRY
 from contabench.rules.simples import evaluate_simples
 from contabench.rules.tables import (
     CAPITAL_CTM_ISS_RATES,
+    INTERNAL_ICMS_RATE,
     ISS_SERVICE_CATALOG,
     MUNICIPALITY_NAMES,
     NCM_CLIFF_TABLE,
@@ -128,6 +129,88 @@ def _statutes_for_proof(proof_dag: list[ProofStep]) -> list[str]:
     return ctx
 
 
+_HIDDEN_FACT_KEYS = frozenset({"entity", "pair_id", "variant"})
+
+TARGETS_PT: dict[str, str] = {
+    "T1_ncm_rgi": (
+        "`primary_tax_brl` = em 2025: IPI + PIS/COFINS não cumulativo (9,25% quando a NCM tem "
+        "tributação normal; zero se monofásica ou alíquota zero), ambos aplicados diretamente "
+        "sobre o valor faturado; de 2026 em diante: CBS + IBS + Imposto Seletivo destacados por "
+        "fora sobre o valor faturado, com as alíquotas da tabela informada e as reduções da "
+        "LC 214/2025 aplicáveis à NCM. Em `fields`: `ncm_8`."
+    ),
+    "T2_fiscal_coding": (
+        "`primary_tax_brl` = ICMS próprio da operação = valor × alíquota de ICMS aplicável "
+        "(interna do Estado de origem, dada em `aliquota_interna_icms_origem`; interestadual "
+        "7%, 12% ou 4%; zero em exportação e a partir de 2033). Em `fields`: `cfop`, "
+        "`cst_icms_or_csosn`, `cst_pis_cofins`, `cst_ibs_cbs`, `c_class_trib`."
+    ),
+    "T3_simples_nacional": (
+        "`primary_tax_brl` = total devido no mês de apuração = DAS + CPP patronal recolhida "
+        "fora do DAS (Anexo IV), quando houver. Em `fields`: `annex`, `faixa` e, se "
+        "`evaluate_hibrido` for verdadeiro, `optimal_regime`."
+    ),
+    "T4_iss_lc116": (
+        "`primary_tax_brl` = ISS devido na operação na data de referência (zero se isento ou "
+        "extinto). Em `fields`: `situs_municipality` (código IBGE) e `withholding_required`."
+    ),
+    "T5_nfse_audit": (
+        "`primary_tax_brl` = exposição fiscal da nota (zero se válida), somando: o ISS devido "
+        "para cada erro de local de incidência e de retenção; |ISS devido − vISS declarado| "
+        "para erro de alíquota ou valor; 20% da diferença de base se o ISS ficou dentro da base "
+        "de IBS/CBS; 10% da base correta se o CST de IBS/CBS está errado; 8,8% do valor se o "
+        "grupo UB obrigatório está ausente. Em `fields`: `is_valid` e `defect_codes`."
+    ),
+    "T6_transition_calc": (
+        "`primary_tax_brl` = valor líquido a recolher pelo emitente nesta operação na data de "
+        "referência: tributos legados por dentro (ICMS ou ISS, PIS/COFINS, IPI) + CBS + IBS + "
+        "Imposto Seletivo efetivamente exigíveis, menos o crédito apropriável da etapa anterior "
+        "(mínimo zero). `net_price_ex_tax_brl` é o preço sem nenhum tributo sobre o consumo."
+    ),
+    "AnchorA_cfc": "`primary_tax_brl` = valor do DAS do mês de apuração.",
+}
+TARGETS_PT["T7_temporal_trajectories"] = TARGETS_PT["T6_transition_calc"]
+
+
+def _schedule_block(schedule: RateSchedule) -> dict:
+    return {
+        "tabela": schedule.schedule_id,
+        "cbs_referencia": str(schedule.cbs_reference_rate),
+        "ibs_estadual_referencia": str(schedule.ibs_uf_reference_rate),
+        "ibs_municipal_referencia": str(schedule.ibs_mun_reference_rate),
+        "imposto_seletivo_ad_valorem": {
+            k: str(v) for k, v in sorted(schedule.selective_tax_rates.items())
+        },
+    }
+
+
+def _render_prompt(
+    split: str,
+    family: str,
+    doc_ref: str,
+    as_of: date,
+    narrative: str,
+    facts: dict,
+    extra: dict | None = None,
+) -> str:
+    """Narrative line + every engine input as JSON + the declared scalar target.
+
+    `tests/test_prompt_contract.py` checks that no engine input is withheld from the prompt.
+    """
+    frame = SPLIT_NARRATIVE_FRAMING[split]
+    data = {k: v for k, v in facts.items() if k not in _HIDDEN_FACT_KEYS}
+    data.update(extra or {})
+    blob = json.dumps(data, ensure_ascii=False, sort_keys=True, default=str)
+    return (
+        f"{frame['context']} ({doc_ref}) | data de referência (as_of): {as_of.isoformat()}\n"
+        f"{narrative}\nDADOS: {blob}\nALVO: {TARGETS_PT[family]}\n{frame['ask']}"
+    )
+
+
+def _iss_rates_for(code: str, municipalities: list[str]) -> dict:
+    return {m: str(CAPITAL_CTM_ISS_RATES[m][code]) for m in sorted(set(municipalities))}
+
+
 def _company_name(rng: random.Random, split: str, idx: int) -> str:
     pref = rng.choice(SYNTH_COMPANY_PREFIXES[split])
     suf = rng.choice(SYNTH_ENTITY_SUFFIXES[split])
@@ -161,16 +244,24 @@ def generate_t1_ncm(
         pc_rate = Decimal("0.0925") if prof.pis_cofins_regime == "normal" else Decimal("0.00")
         if as_of.year <= 2025:
             eff_tax = q_brl(val * (prof.ipi_rate + pc_rate))
-        elif as_of.year <= 2028:
-            cbs = schedule.cbs_reference_rate * (Decimal("1") - prof.lc214_reduction_pct)
-            is_r = schedule.selective_tax_rates.get(prof.selective_tax_category, Decimal("0"))
-            eff_tax = q_brl(val * (cbs + is_r))
         else:
-            vat = (schedule.cbs_reference_rate + schedule.ibs_total_reference_rate) * (
-                Decimal("1") - prof.lc214_reduction_pct
+            # Same CBS / IBS / IS arithmetic the live RFB fuzz verifies.
+            reform, _ = evaluate_transition(
+                {
+                    "operation_kind": "goods",
+                    "net_price_ex_tax_brl": str(val),
+                    "legacy_icms_or_iss_rate": "0.00",
+                    "lc214_reduction_pct": str(prof.lc214_reduction_pct),
+                    "selective_tax_category": prof.selective_tax_category,
+                },
+                as_of=as_of,
+                rate_schedule=schedule,
             )
-            is_r = schedule.selective_tax_rates.get(prof.selective_tax_category, Decimal("0"))
-            eff_tax = q_brl(val * (vat + is_r))
+            eff_tax = q_brl(
+                Decimal(reform["cbs_highlighted_brl"])
+                + Decimal(reform["ibs_highlighted_brl"])
+                + Decimal(reform["is_highlighted_brl"])
+            )
 
         facts = {
             "entity": company,
@@ -197,12 +288,14 @@ def generate_t1_ncm(
         ]
         frame = SPLIT_NARRATIVE_FRAMING[split]
         chan = rng.choice(frame["channel"])
-        prompt = (
-            f"{frame['context']} ({frame['doc_ref']}-{i:04d}) | {as_of.isoformat()} | {company} "
-            f"via {chan}. Mercadoria faturada por R$ {val} (lote {facts['lot_code']}): "
-            f'"{prof.description}". Referência {schedule.schedule_id} '
-            f"(CBS={schedule.cbs_reference_rate}, IBS={schedule.ibs_total_reference_rate}). "
-            f"{frame['ask']}"
+        prompt = _render_prompt(
+            split,
+            "T1_ncm_rgi",
+            f"{frame['doc_ref']}-{i:04d}",
+            as_of,
+            f"{company}, lucro real, vende via {chan} a mercadoria descrita em `product_description`.",
+            facts,
+            {"tabela_aliquotas": _schedule_block(schedule)},
         )
         items.append(
             TaskInstance(
@@ -273,12 +366,18 @@ def generate_t2_fiscal_coding(
         gt["primary_tax_brl"] = gt["reference_tax_brl"]
         frame = SPLIT_NARRATIVE_FRAMING[split]
         chan = rng.choice(frame["channel"])
-        prompt = (
-            f"{frame['context']} ({frame['doc_ref']}-T2-{i:04d}) | {as_of.isoformat()} | "
-            f"{subtask} por {facts['entity']} ({facts['issuer_regime']}, canal={chan}) "
-            f"{origin_uf}->{dest_uf}, export={facts['is_export']}, imp40={facts['imported_over_40pct']}, "
-            f"contrib={facts['recipient_contribuinte']}, ST={facts['st_role']}, NCM={ncm}, "
-            f"valor=R$ {val}. {frame['ask']}"
+        prompt = _render_prompt(
+            split,
+            "T2_fiscal_coding",
+            f"{frame['doc_ref']}-T2-{i:04d}",
+            as_of,
+            f"{facts['entity']} emite NF-e de venda de mercadoria ({chan}) de {origin_uf} para {dest_uf}.",
+            facts,
+            {
+                "aliquota_interna_icms_origem": str(
+                    INTERNAL_ICMS_RATE.get(origin_uf, Decimal("0.18"))
+                )
+            },
         )
         items.append(
             TaskInstance(
@@ -410,11 +509,16 @@ def generate_t3_simples(
         gt["primary_tax_brl"] = gt["total_tax_brl"]
         frame = SPLIT_NARRATIVE_FRAMING[split]
         chan = rng.choice(frame["channel"])
-        prompt = (
-            f"{frame['context']} ({frame['doc_ref']}-T3-{i:04d}) | {as_of.isoformat()} | "
-            f"Simples ({subtask}) de {company} ({chan}), CNPJ {facts['cnpj']}, "
-            f"Anexo base {facts['base_annex']}, RBT12={facts['rbt12_brl']}, RPA={facts['rpa_total_brl']}, "
-            f"meses={facts['months_active']}, FS12={facts.get('fs12_brl', '0')}. {frame['ask']}"
+        prompt = _render_prompt(
+            split,
+            "T3_simples_nacional",
+            f"{frame['doc_ref']}-T3-{i:04d}",
+            as_of,
+            f"{company} ({chan}) é optante do Simples Nacional e apura o mês corrente.",
+            facts,
+            {"tabela_aliquotas": _schedule_block(schedule)}
+            if subtask == "simples_hibrido_opt"
+            else None,
         )
         items.append(
             TaskInstance(
@@ -474,12 +578,16 @@ def generate_t4_iss(
         gt["primary_tax_brl"] = gt["iss_brl"]
         frame = SPLIT_NARRATIVE_FRAMING[split]
         chan = rng.choice(frame["channel"])
-        prompt = (
-            f"{frame['context']} ({frame['doc_ref']}-T4-{i:04d}) | {as_of.isoformat()} | "
-            f"{facts['entity']} ({chan}), LC 116 {code} ({ISS_SERVICE_CATALOG[code].description}), "
-            f"R$ {val}. Prestador {MUNICIPALITY_NAMES[prov]} ({prov}), execução {MUNICIPALITY_NAMES[exec_m]} ({exec_m}), "
-            f"tomador {MUNICIPALITY_NAMES[borr]} ({borr}), export={is_exp}/{res_abroad}, "
-            f"Simples={is_simples}/{stated}. {frame['ask']}"
+        prompt = _render_prompt(
+            split,
+            "T4_iss_lc116",
+            f"{frame['doc_ref']}-T4-{i:04d}",
+            as_of,
+            f"{facts['entity']} ({chan}) presta o serviço do item {code} da LC 116 "
+            f"({ISS_SERVICE_CATALOG[code].description}). Prestador em {MUNICIPALITY_NAMES[prov]}, "
+            f"execução em {MUNICIPALITY_NAMES[exec_m]}, tomador em {MUNICIPALITY_NAMES[borr]}.",
+            facts,
+            {"aliquotas_iss_municipais": _iss_rates_for(code, [prov, exec_m, borr])},
         )
         items.append(
             TaskInstance(
@@ -569,12 +677,15 @@ def generate_t5_nfse_audit(
         gt["primary_tax_brl"] = gt["tax_exposure_brl"]
         frame = SPLIT_NARRATIVE_FRAMING[split]
         chan = rng.choice(frame["channel"])
-        prompt = (
-            f"{frame['context']} ({frame['doc_ref']}-T5-{i:04d}) | {as_of.isoformat()} | "
-            f"NFS-e emitida por {doc['entity']} ({doc['cnpj_prestador']}, {chan}) "
-            f"item {code} cTribNac={doc['cTribNac']} vServ={doc['vServ']} cLocIncid={doc['cLocIncid']} "
-            f"ret={doc['tpRetISSQN']} pAliq={doc['pAliq']} vISS={doc['vISS']} "
-            f"grupo_ub={doc.get('grupo_ub')}. {frame['ask']}"
+        prompt = _render_prompt(
+            split,
+            "T5_nfse_audit",
+            f"{frame['doc_ref']}-T5-{i:04d}",
+            as_of,
+            f"NFS-e emitida por {doc['entity']} ({chan}) para o item {code} da LC 116 "
+            f"({ISS_SERVICE_CATALOG[code].description}). Audite os campos declarados.",
+            doc,
+            {"aliquotas_iss_municipais": _iss_rates_for(code, [prov, exec_m, borr])},
         )
         items.append(
             TaskInstance(
@@ -643,14 +754,14 @@ def generate_t6_transition(
         gt["primary_tax_brl"] = gt["net_cash_payable_brl"]
         frame = SPLIT_NARRATIVE_FRAMING[split]
         chan = rng.choice(frame["channel"])
-        prompt = (
-            f"{frame['context']} ({frame['doc_ref']}-T6-{i:04d}) | {as_of.isoformat()} | "
-            f"{facts['entity']} ({chan}, {op_kind}, {facts['regime']}), preço líquido R$ {v_net}, "
-            f"tabela {schedule.schedule_id} (CBS={schedule.cbs_reference_rate}, IBS={schedule.ibs_total_reference_rate}), "
-            f"red={facts['lc214_reduction_pct']}, IS={facts['selective_tax_category']}, "
-            f"obrig_acess={facts['accessory_obligations_met']}, cred_ant={prior_tax}/{facts['prior_stage_extinguished']}, "
-            f"uso_pessoal={facts['is_personal_consumption']}, simples_puro={facts['supplier_is_simples_puro']}. "
-            f"{frame['ask']}"
+        prompt = _render_prompt(
+            split,
+            "T6_transition_calc",
+            f"{frame['doc_ref']}-T6-{i:04d}",
+            as_of,
+            f"{facts['entity']} ({chan}) realiza a operação descrita em DADOS.",
+            facts,
+            {"tabela_aliquotas": _schedule_block(schedule)},
         )
         items.append(
             TaskInstance(
@@ -714,12 +825,14 @@ def generate_t7_trajectories(
         for d in TRAJECTORY_DATES:
             gt, proof = evaluate_transition(base_facts, as_of=d, rate_schedule=schedule)
             gt["primary_tax_brl"] = gt["net_cash_payable_brl"]
-            prompt = (
-                f"{frame['context']} ({traj_id}) | {d.isoformat()} | {base_facts['entity']} "
-                f"({chan}, {op_kind}, {base_facts['regime']}), V_net=R$ {v_net}, export={is_null_flip}, "
-                f"red={base_facts['lc214_reduction_pct']}, tabela {schedule.schedule_id} "
-                f"(CBS={schedule.cbs_reference_rate}, IBS={schedule.ibs_total_reference_rate}). "
-                f"{frame['ask']}"
+            prompt = _render_prompt(
+                split,
+                "T7_temporal_trajectories",
+                traj_id,
+                d,
+                f"{base_facts['entity']} ({chan}) realiza a operação descrita em DADOS.",
+                base_facts,
+                {"tabela_aliquotas": _schedule_block(schedule)},
             )
             traj_items.append(
                 TaskInstance(
@@ -758,7 +871,10 @@ def generate_anchor_cfc_pairs(
     split: Literal["dev", "val_cal", "test_frozen"],
     n_pairs: int,
 ) -> list[TaskInstance]:
-    """Generate paired canonical vs isomorphic perturbed accounting/tax items for Anchor A."""
+    """Synthetic placeholder pairs. NOT a contamination anchor: no item here is a CFC question.
+
+    Kept only as the pairing scaffold for when real public CFC items are ingested.
+    """
     items: list[TaskInstance] = []
     for i in range(n_pairs):
         base_rbt12 = Decimal(rng.choice([250_000, 500_000, 900_000, 1_400_000]))
@@ -814,9 +930,13 @@ def generate_anchor_cfc_pairs(
                     difficulty="interior",
                     transaction_value_brl=rpa_v,
                     facts=facts,
-                    prompt_pt=(
-                        f"{frame['context']} [AnchorA-{variant}] {facts['entity']} "
-                        f"(Anexo III, RBT12=R$ {rbt_v}, RPA=R$ {rpa_v}). {frame['ask']}"
+                    prompt_pt=_render_prompt(
+                        split,
+                        "AnchorA_cfc",
+                        f"{frame['doc_ref']}-A-{i:04d}-{variant[0]}",
+                        date(2025, 6, 15),
+                        f"{facts['entity']} é optante do Simples Nacional, sem Fator R.",
+                        facts,
                     ),
                     statute_context=_statutes_for_proof(proof_v),
                     ground_truth=gt_v,
@@ -833,7 +953,7 @@ def generate_full_split(
     seed: int | None = None,
     n_per_family: int = 100,
 ) -> tuple[list[TaskInstance], list[TemporalTrajectory]]:
-    """Generate a complete deterministic split across T1–T7 and Anchor A."""
+    """Generate a complete deterministic split across T1–T7."""
     actual_seed = SPLIT_SEEDS[split] if seed is None else seed
     rng = random.Random(actual_seed)
     items: list[TaskInstance] = []
@@ -846,5 +966,6 @@ def generate_full_split(
     trajectories = generate_t7_trajectories(rng, split, max(20, n_per_family // 2))
     for traj in trajectories:
         items.extend(traj.items)
-    items.extend(generate_anchor_cfc_pairs(rng, split, max(10, n_per_family // 5)))
+    # Anchor A is not part of any split: `generate_anchor_cfc_pairs` emits synthetic Simples
+    # items, not public CFC exam questions, so it cannot measure memorisation (DECISIONS D006).
     return items, trajectories

@@ -464,6 +464,9 @@ class IssServiceRule:
     ctrib_nac: str
     description: str
     situs_rule: str  # "provider" | "execution" | "borrower"
+    # LC 116 art. 6 § 2 II (wording of LC 183/2021): subitems 3.05, 7.02, 7.04, 7.05, 7.09, 7.10,
+    # 7.12, 7.16, 7.17, 7.19, 11.02, 17.05, 17.10. Municipal law may add others (art. 6 caput);
+    # the engine models the federal list only.
     mandatory_withholding: bool
     lc214_reduction_pct: Decimal  # 0.00, 0.30, 0.60
     floor_exception: bool = False  # art. 8-A §1: 7.02, 7.05, 16.01
@@ -536,7 +539,7 @@ ISS_SERVICE_CATALOG: dict[str, IssServiceRule] = {
         "120101",
         "Espetáculos teatrais e eventos culturais",
         "execution",
-        True,
+        False,
         Decimal("0.60"),
     ),
     "16.01": IssServiceRule(
@@ -544,7 +547,7 @@ ISS_SERVICE_CATALOG: dict[str, IssServiceRule] = {
         "160101",
         "Serviços de transporte coletivo municipal",
         "execution",
-        True,
+        False,
         Decimal("0.60"),
         True,
     ),

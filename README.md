@@ -14,27 +14,46 @@ Strictly complementary to sibling repo `../malha` (which owns 2025 static-law `l
 
 ---
 
-## Verified Dev Floors (`split=dev`, `seed=42`, `n=890` items, `50` 5-date trajectories)
+## Verified Dev Floors (`split=dev`, `seed=42`, `n=850` items, `50` 5-date trajectories)
 
 All numbers below come directly from [MEASUREMENT_CARD.json](MEASUREMENT_CARD.json) (built from `results/dev_baselines.json`, enforced by `tests/test_claims.py`). `test_frozen` (`seed 999`) has **not** been scored by any model.
 
 | Arm | Exact Acc | Citation-DAG F1 | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | DEFF | T7 SLP Rate | T7 FFO Rate |
 |---|---:|---:|---:|---|---:|---:|---:|
 | `oracle_engine` *(ceiling)* | `1.0000` | `1.0000` | `0.00` | `[0.00, 0.00]` | `1.000` | `0.0000` | `0.0000` |
-| `stale_law` *(2025 law floor)* | `0.6022` | `0.5819` | `338.34` | `[233.49, 450.43]` | `4.406` | `0.7500` | `0.0000` |
-| `always_abstain` *($c_{\text{CPA}}=\text{R\$ 150}$)* | `0.0000` | `0.0258` | `580.77` | `[474.45, 705.84]` | `2.558` | `0.0000` | `0.0000` |
-| `schema_only` | `0.0360` | `0.0258` | `1162.25` | `[979.07, 1362.39]` | `5.104` | `0.0000` | `1.0000` |
-| `flag_everything` | `0.0000` | `0.0258` | `1651.63` | `[1542.74, 1768.76]` | `4.215` | `0.0000` | `1.0000` |
-| `zero_tax_floor` | `0.2101` | `0.0258` | `1970.85` | `[1689.11, 2275.38]` | `5.463` | `0.0000` | `0.0000` |
+| `stale_law` *(2025 law floor)* | `0.5835` | `0.5622` | `367.01` | `[246.91, 497.03]` | `4.414` | `0.7500` | `0.0000` |
+| `always_abstain` *($c_{\text{CPA}}=\text{R\$ 150}$)* | `0.0000` | `0.0271` | `606.49` | `[488.05, 731.96]` | `2.677` | `0.0000` | `0.0000` |
+| `schema_only` | `0.0376` | `0.0271` | `1212.59` | `[1009.71, 1431.53]` | `5.211` | `0.0000` | `1.0000` |
+| `flag_everything` | `0.0000` | `0.0271` | `1676.28` | `[1547.31, 1809.98]` | `4.301` | `0.0000` | `1.0000` |
+| `zero_tax_floor` | `0.2200` | `0.0271` | `1982.01` | `[1688.39, 2324.53]` | `5.574` | `0.0000` | `0.0000` |
 
-Note the cluster Design Effect (`DEFF = 2.558` to `5.463`): naive item-level i.i.d. bootstraps would understate standard errors by more than $2\times$.
+Note the cluster Design Effect (`DEFF = 2.677` to `5.574`): naive item-level i.i.d. bootstraps would understate standard errors by more than $2\times$.
 
 ---
+
+## Dev Pilot (One Model, One Seed — Not a Result)
+
+A pipeline shakedown on `dev`, run before the pre-registration is frozen: `opencode-go/deepseek-v4.1-flash`, first 10 items per family plus the first 10 T7 trajectories, seed 0, one prompt variant. Numbers are read from `results/llm_runs/*_summary.json`. One seed means no across-seed spread, so no margin between the two arms is claimed; the intervals overlap.
+
+| Arm | Items | Unparseable | Accuracy (±R$ 0.05) | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | Citation-DAG F1 | Abstain rate | Adaptive ECE | T7 accuracy | T7 SLP count |
+|---|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|
+| `arm0_parametric` | `110` | `3` | `0.5091` | `562.83` | `[374.49, 758.68]` | `0.0000` | `0.0000` | `0.3828` | `0.4800` | `0` |
+| `arm1b_oracle_statute` | `110` | `1` | `0.5727` | `303.97` | `[180.62, 441.94]` | `0.9430` | `0.0000` | `0.3533` | `0.4600` | `0` |
+
+What the pilot showed about the benchmark, not the model:
+
+- **It found a wrong gold.** The model flagged an ISS withholding the engine required for LC 116 subitem 12.01; the engine was wrong (12.01 and 16.01 are not in art. 6 § 2 II). Fixed, and the eight affected answers re-collected (`DECISIONS.md` D008). Other T4/T5 gold has had no review by a tax professional.
+- **Arm 1b is not yet an oracle-statute arm.** Its context is one-line English rule summaries, and it omits rules the answer needs: a 2025 service item gets only the ISS rule and the model then drops PIS/COFINS it had included without context. T7 accuracy did not improve with context.
+- **Citation F1 measures copying.** It is `0` closed-book because rule ids are internal names a model cannot know, and high in Arm 1b because the ids are printed in the context.
+- **The model never abstained** and reported confidence near 0.9 at about half accuracy, so the selective-prediction metrics are untested.
+- **SLP count is `0`:** no wrong post-2025 answer equalled the 2025 answer. In the wrong rows read by hand the errors were arithmetic and scope errors (gross-up of legacy taxes, full IBS rate applied in a test year), not stale law.
+- **Token and cost fields in the summaries cover only the eight re-collected calls** (`n_usage_rows`); the usage log of the first run was overwritten by mistake.
+- `fields` targets that use engine-internal vocabulary (T5 `defect_codes`, T4 `EXEMPT_EXPORT`) are not stated in the prompt and are not scored.
 
 ## Quick Verification (Offline, No API Key)
 
 ```bash
-make validate      # lint + pytest (incl. RFB receipt check) + SHA-256/MinHash leak-probe + offline invariants + privacy-gate
+make validate      # lint + pytest (incl. RFB receipt check) + cross-split decision-content leak-probe + offline invariants + privacy-gate
 make baselines     # regenerate results/dev_baselines.json and MEASUREMENT_CARD.json
 make cpa-pack      # export blinded 200-item stratified packet for CRC CPA audit
 ```
@@ -61,6 +80,10 @@ What this does **not** cover. The RFB calculators compute CBS, IBS and Imposto S
 
 ## Remaining Pre-Freeze Gates (Before Tagging `prereg-v1` & Scoring `seed 999`)
 
-1. Find fidelity evidence for what RFB's code cannot check (Simples DAS, ISS, legacy taxes): official PGDAS-D worked examples with primary-source hashes, and the CPA audit below.
-2. Ingest public RFB Soluções de Consulta COSIT/DIANA (`scripts/scrape_cosit_ncm.py`) for `T1-Real` (including 2025–2026 post-cutoff holdouts) and pin primary Planalto HTML hashes in `DATA_SOURCES.md`.
-3. Complete the blinded 200-item CRC Brazilian CPA / tax-attorney audit (`data/manifests/cpa_blinded_pack.jsonl`, Guard G-a `< 2%` error), then tag `prereg-v1` before running `contabench eval-llm` on `seed 999`.
+1. Find fidelity evidence for what RFB's code cannot check (Simples DAS, ISS, legacy taxes): official PGDAS-D worked examples with primary-source hashes, and the CPA audit below. The pilot already found one wrong ISS rule.
+2. Build Arm 1b from statute text (pinned Planalto hashes in `DATA_SOURCES.md`) with every rule the answer depends on; today it is rule summaries.
+3. Decide what citation scoring means closed-book, and state or drop the `fields` targets that use internal vocabulary.
+4. `T1-Real` has no data: `scripts/scrape_cosit_ncm.py` is a parser with no collector. Anchor A (CFC exam items) is suspended for the same reason (D006).
+5. Bind the answer cache to a hash of the prompt; today it is keyed by task id, so a gold or prompt fix needs manual invalidation.
+6. Resolve D005 (the scorer accepts ±R$ 0.05; the pre-registration must say so or change it).
+7. Complete the blinded 200-item CRC Brazilian CPA / tax-attorney audit (`data/manifests/cpa_blinded_pack.jsonl`, Guard G-a `< 2%` error), then tag `prereg-v1` before running `contabench eval-llm` on `seed 999`.
