@@ -69,6 +69,6 @@ def test_readme_pilot_rows_match_summaries() -> None:
         for cell in (
             f"`{strict['exact_accuracy']:.4f}`",
             f"`{strict['efl_bps']['mean']:.2f}`",
-            f"`{strict['citation_dag_f1']:.4f}`",
+            "`n/a`" if strict["citation_dag_f1"] is None else f"`{strict['citation_dag_f1']:.4f}`",
         ):
             assert cell in row, f"pilot row {summary['arm']} is missing {cell}"

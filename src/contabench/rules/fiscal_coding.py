@@ -57,8 +57,9 @@ def evaluate_fiscal_coding(
     else:
         cfop = f"{prefix}102"
 
-    # 2. ICMS CST vs CSOSN (origin digit 0 domestic, 1/2 imported >40%)
-    origin_digit = "2" if imported_over_40 else "0"
+    # 2. ICMS CST vs CSOSN. Origin digit (Convênio s/nº 1970, Tabela A): 0 domestic; 3 domestic
+    # with import content above 40% and up to 70%, which is what `imported_over_40pct` states.
+    origin_digit = "3" if imported_over_40 else "0"
     if issuer_regime == "simples":
         if is_export:
             cst_icms_or_csosn = "300"

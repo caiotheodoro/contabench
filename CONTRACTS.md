@@ -78,7 +78,7 @@ $$\ell_\phi(\hat{T}, T^*) = \begin{cases} c_{\text{under}}(\phi)(T^* - \hat{T}) 
 - **Floors:** `majority_class`, `stale_law` (2025 engine applied unconditionally), `never_abstain`, `always_abstain`, `flag_everything` (T5), `schema_only` (T5), `oracle_engine` (upper bound).
 - **Arm 0:** Closed-book parametric (facts + `as_of` + provisional `rate_schedule`).
 - **Arm 1a:** Realistic Statute RAG (BM25 over versioned legal corpus).
-- **Arm 1b:** Oracle-Statute Context (exact valid statutory articles injected verbatim).
+- **Arm 1b:** Oracle-Statute Context: Planalto compiled text of every rule the task family can need (`data/statutes/corpus.json`), the same for all items of a family, so it includes rules that do not apply to a given item or date.
 - **Arm 2:** Arm 1a/1b + sandboxed Python calculator tool.
 - **Arm 3:** Neuro-Symbolic Typed Rule-API (model extracts typed predicates and invokes `evaluate(facts, as_of)`).
 

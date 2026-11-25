@@ -563,7 +563,7 @@ ISS_SERVICE_CATALOG: dict[str, IssServiceRule] = {
         "17.05",
         "170501",
         "Fornecimento de mão-de-obra temporária",
-        "execution",
+        "borrower",
         True,
         Decimal("0.00"),
     ),

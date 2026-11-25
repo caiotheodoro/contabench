@@ -9,7 +9,9 @@ import random
 from collections import defaultdict
 from collections.abc import Sequence
 from decimal import Decimal
+from typing import Any
 
+from contabench.generators.suite import TARGET_FIELDS
 from contabench.schema import FiscalCostProfile, ModelPrediction, TaskInstance, TemporalTrajectory
 
 # ---------------------------------------------------------------------------
@@ -367,14 +369,35 @@ def holm_bonferroni(p_values: Sequence[float]) -> list[float]:
     return adjusted
 
 
+# `primary_tax_brl` is a sum of up to five published values (legacy, CBS, IBS-UF, IBS-Mun, IS) and
+# NT 2025.002-RTC validates each published value within R$ 0.01, so the sum is accepted within
+# R$ 0.05. `centavo_accuracy` reports the strict count beside it (DECISIONS.md D005, D009).
+ACCURACY_TOLERANCE_BRL = Decimal("0.05")
+
+
+def _norm_field(value: Any) -> Any:
+    """Compare declared `fields` across harmless format differences (dots, case, list order)."""
+    if isinstance(value, list | tuple | set):
+        return sorted(str(_norm_field(v)) for v in value)
+    if isinstance(value, bool) or value is None:
+        return value
+    text = str(value).strip().upper().replace(".", "").replace("-", "")
+    return {"TRUE": True, "FALSE": False}.get(text, text)
+
+
 def score_predictions(
     items: Sequence[TaskInstance],
     predictions: Sequence[ModelPrediction],
     profile_name: str = "audit_strict",
     cpa_cost_brl: Decimal = Decimal("150.00"),
     n_bootstrap: int = 1000,
+    score_citations: bool = True,
 ) -> dict:
-    """Score a full prediction set under a statutory fiscal cost profile."""
+    """Score a full prediction set under a statutory fiscal cost profile.
+
+    `score_citations=False` is for arms where the rule ids are never shown to the model: an F1
+    over internal identifiers it cannot know is reported as null, not as zero.
+    """
     profile = FISCAL_PROFILES[profile_name]
     pred_map = {p.task_id: p for p in predictions}
     losses_bps: list[float] = []
@@ -382,6 +405,8 @@ def score_predictions(
     never_abs_brl: list[float] = []
     clusters: list[str] = []
     exact_hits: list[bool] = []
+    centavo_hits = 0
+    field_scores: list[float] = []
     dag_f1s: list[float] = []
     confs: list[float] = []
     parse_ok_count = 0
@@ -418,9 +443,17 @@ def score_predictions(
             pred.parsed_ok
             and (not pred.abstained)
             and pred.predicted_tax_brl is not None
-            and abs(pred.predicted_tax_brl - truth) <= Decimal("0.05")
+            and abs(pred.predicted_tax_brl - truth) <= ACCURACY_TOLERANCE_BRL
         )
         exact_hits.append(hit)
+        centavo_hits += int(hit and pred.predicted_tax_brl == truth)
+        wanted = TARGET_FIELDS.get(it.family, ())
+        if wanted:
+            got = pred.predicted_fields if (pred.parsed_ok and not pred.abstained) else {}
+            field_scores.append(
+                sum(_norm_field(got.get(k)) == _norm_field(it.ground_truth.get(k)) for k in wanted)
+                / len(wanted)
+            )
         gold_rules = [s.rule_id for s in it.proof_dag]
         dag_f1s.append(citation_dag_f1(pred.cited_rule_ids, gold_rules))
         confs.append(pred.confidence if pred.confidence is not None else 0.5)
@@ -439,7 +472,13 @@ def score_predictions(
         "parse_rate": round(parse_ok_count / n, 4) if n else 0.0,
         "abstain_rate": round(abstain_count / n, 4) if n else 0.0,
         "exact_accuracy": round(sum(exact_hits) / n, 4) if n else 0.0,
-        "citation_dag_f1": round(sum(dag_f1s) / n, 4) if n else 0.0,
+        "accuracy_tolerance_brl": str(ACCURACY_TOLERANCE_BRL),
+        "centavo_accuracy": round(centavo_hits / n, 4) if n else 0.0,
+        "fields_accuracy": round(sum(field_scores) / len(field_scores), 4)
+        if field_scores
+        else None,
+        "n_items_with_fields": len(field_scores),
+        "citation_dag_f1": (round(sum(dag_f1s) / n, 4) if n else 0.0) if score_citations else None,
         "efl_bps": efl_stats,
         "nev": nev,
         "calibration": calib,

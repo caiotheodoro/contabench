@@ -24,7 +24,7 @@ All other families (T1–T6), cost profiles (`audit_strict_selic`, `self_correct
 
 Every hypothesis is publishable in either direction (honest negatives stay in the README and headline):
 
-- **H1 (Knowledge-Conflict Dominance):** Under Arm 1b (exact valid LC 214/2025 statute verbatim in context), frontier models exhibit $\text{SLP}_{\text{1b}} > 10\%$ on T7 post-2025 transitions (95% cluster-bootstrap lower bound $> 10\%$).
+- **H1 (Knowledge-Conflict Dominance):** Under Arm 1b (compiled statute text of every rule the task family can need, in context; see D009), frontier models exhibit $\text{SLP}_{\text{1b}} > 10\%$ on T7 post-2025 transitions (95% cluster-bootstrap lower bound $> 10\%$).
   - *If falsified:* Publish as evidence that verbatim statutory context overcomes pre-reform parametric priors.
 - **H2 (Temporal Error Asymmetry — SLP vs. FFO):** Moving from Arm 0 (Closed-Book) to Arm 1b (Oracle-Statute) significantly reduces $\text{SLP}$ ($\Delta\text{SLP} < 0$) while significantly increasing False-Flip Over-Correction on null-flip controls ($\Delta\text{FFO} > 0$, Holm-adjusted $p < 0.05$).
 - **H3 (Statutory Cliff Discontinuity):** $\text{EFL}_{\text{bps}}$ spikes by $\ge 2.0\times$ in `boundary_cliff` strata ($\pm 2\%$ around Fator R $= 28\%$, Simples R$ 3.6M sublimite, 2026 art. 348 waiver, LC 214 Annex boundaries) relative to `interior` strata.
@@ -50,6 +50,7 @@ Every hypothesis is publishable in either direction (honest negatives stay in th
 - **G-a (Oracle Fidelity):** 0.00 BRL discrepancy on CBS, IBS and Imposto Seletivo (`vBC`, `vIS`, `vCBS`, `vIBS`, `pRedAliq`) across 10,000 live differential-fuzz vectors vs the pinned RFB MIT `calculadora-rtc-regime-regular`, with a negative control that must be caught (`data/manifests/rfb_diff_fuzz_receipt.json`, bound to the engine source by `tests/test_rfb_receipt.py`). The RFB calculators do not compute legacy ICMS/ISS/PIS/COFINS/IPI, the Simples Nacional DAS, ISS situs/withholding or credit appropriation; for those the only fidelity evidence is the blinded 200-item Brazilian CPA audit (error rate $< 2\%$) plus worked statutory examples.
 - **G-b (Near-Duplicate Hygiene):** Zero signature overlap and zero overlap of the decision tuple (family, date, rate schedule, every fact except names and document identifiers) between (`dev` $\cup$ `val_cal`) and `test_frozen`. The share of test items whose non-monetary configuration also occurs in dev/calibration, and the MinHash similarity of rendered prompts, are reported in `data/manifests/leak_probe.json` and not gated: all prompts share one template (`DECISIONS.md` D007).
 - **G-c (Floor Sanity):** Trivial floors (`stale_law`, `zero_tax_floor`, `flag_everything`, `schema_only`, `always_abstain`) never beat `oracle_engine` on `audit_strict`.
-- **G-d (Citation Resolution):** $\ge 95\%$ of Arm 1b/3 cited `rule_id`s resolve in `DEFAULT_REGISTRY`.
+- **G-d (Citation Resolution):** $\ge 95\%$ of Arm 1b/3 cited `rule_id`s resolve in `DEFAULT_REGISTRY`. Citation F1 is not computed for Arm 0 or Arm 1a, where the rule ids are never shown (D010).
+- **Accuracy tolerance:** an answer is correct within R$ 0.05 of gold on `primary_tax_brl`; the centavo-exact share is reported beside it (D010, closes D005).
 - **G-e (Parse Discipline):** Zero silent JSON repair; raw parse-failure rate reported per model.
 - **G-f (`assay` Audit Gate — Phase 2):** Zero unresolved `CRITICAL` defects in `audit/assay_card.json`.

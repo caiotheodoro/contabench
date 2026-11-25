@@ -130,8 +130,8 @@ def evaluate_transition(
     if is_export:
         steps.append(
             ProofStep(
-                rule_id="LC214_REDUCED_RATES_ANNEXES",
-                citation=DEFAULT_REGISTRY.get("LC214_REDUCED_RATES_ANNEXES").citation,
+                rule_id="EXPORT_IMMUNITY_ALL_REGIMES",
+                citation=DEFAULT_REGISTRY.get("EXPORT_IMMUNITY_ALL_REGIMES").citation,
                 formula="Direct exports are immune/zero-rated across pre- and post-reform regimes",
                 inputs={"is_export": True, "as_of": as_of.isoformat()},
                 output="0.00",
@@ -146,6 +146,7 @@ def evaluate_transition(
             "highlighted_tax_brl": "0.00",
             "net_cash_payable_brl": "0.00",
             "recoverable_credit_brl": "0.00",
+            "pis_cofins_compensation_2026_brl": "0.00",
             "total_invoice_brl": str(q_brl(v_net)),
         }, steps
 
@@ -200,6 +201,32 @@ def evaluate_transition(
     ipi_active_rate = legacy_ipi_rate if (year <= 2026 or is_zfm) else Decimal("0.00")
     ipi_brl = q_brl(p_por_dentro * ipi_active_rate) if op_kind == "goods" else Decimal("0.00")
     legacy_tax_brl = q_brl(sub_tax_brl + pis_cofins_brl + ipi_brl)
+    if sub_tax_brl > 0:
+        sub_rule = "LC87_ART13_ICMS_POR_DENTRO" if op_kind == "goods" else "LC116_ART7_ISS_BASE"
+        steps.append(
+            ProofStep(
+                rule_id=sub_rule,
+                citation=DEFAULT_REGISTRY.get(sub_rule).citation,
+                formula="The tax is part of its own base: gross = net / (1 - por dentro burden)",
+                inputs={"rate": str(eff_sub_rate), "net_price": str(q_brl(v_net))},
+                output=str(sub_tax_brl),
+            )
+        )
+    if pis_cofins_brl > 0:
+        pc_rule = (
+            "LEI10637_10833_PIS_COFINS_NC"
+            if regime == "lucro_real"
+            else "LEI9718_9715_PIS_COFINS_CUM"
+        )
+        steps.append(
+            ProofStep(
+                rule_id=pc_rule,
+                citation=DEFAULT_REGISTRY.get(pc_rule).citation,
+                formula="PIS/COFINS on gross revenue (through 2026)",
+                inputs={"rate": str(pis_cofins_rate)},
+                output=str(pis_cofins_brl),
+            )
+        )
 
     # 2. Dual VAT (CBS + IBS por fora on V_net — strictly excluding legacy ICMS/ISS/PIS/COFINS!)
     # and Imposto Seletivo (por fora from 2027; IS enters IBS/CBS base per LC 214 art. 12 § 1º).
@@ -214,6 +241,16 @@ def evaluate_transition(
     )
     is_brl = q_fiscal(q_fiscal(v_net) * is_rate)
     vat_base = q_fiscal(v_net + is_brl)
+    if is_brl > 0:
+        steps.append(
+            ProofStep(
+                rule_id="LC214_ART409_IMPOSTO_SELETIVO",
+                citation=DEFAULT_REGISTRY.get("LC214_ART409_IMPOSTO_SELETIVO").citation,
+                formula="IS ad valorem on the sale value, outside its own base; enters the IBS/CBS base",
+                inputs={"category": is_cat, "rate": str(is_rate)},
+                output=str(is_brl),
+            )
+        )
     multiplier = Decimal("1") - red_pct
     nominal = reform_nominal_rates_pp(year, schedule)
     cbs_eff_pp = q_aliq_pp(nominal["cbs"] * multiplier)
@@ -224,36 +261,23 @@ def evaluate_transition(
     cbs_eff = cbs_eff_pp / 100
     ibs_eff = (ibs_uf_eff_pp + ibs_mun_eff_pp) / 100
 
+    compensation_2026 = Decimal("0.00")
     if year <= 2025:
         regime_era = "pre_reform_2025"
         cbs_cash = Decimal("0.00")
         ibs_cash = Decimal("0.00")
-        if not steps:
-            steps.append(
-                ProofStep(
-                    rule_id="LC116_ART3_SITUS_GENERAL"
-                    if op_kind == "service"
-                    else "STF_TEMA69_ICMS_EX_PIS_COFINS",
-                    citation=DEFAULT_REGISTRY.get(
-                        "LC116_ART3_SITUS_GENERAL"
-                        if op_kind == "service"
-                        else "STF_TEMA69_ICMS_EX_PIS_COFINS"
-                    ).citation,
-                    formula="Pre-reform 2025 legacy por dentro taxation (zero IBS/CBS)",
-                    inputs={"operation_kind": op_kind, "as_of": as_of.isoformat()},
-                    output=str(legacy_tax_brl),
-                )
-            )
     elif year == 2026:
         regime_era = "test_year_2026"
-        # Art. 348 § 1º waiver when accessory obligations are fulfilled
+        # Art. 348 § 1º: no payment when accessory obligations are fulfilled. Otherwise the amount
+        # paid is offset against PIS/COFINS due in the same period (art. 348, I; ADCT art. 125 § 1º).
         cbs_cash = Decimal("0.00") if acc_met else cbs_hl
         ibs_cash = Decimal("0.00") if acc_met else ibs_hl
+        compensation_2026 = min(cbs_cash + ibs_cash, pis_cofins_brl)
         steps.append(
             ProofStep(
                 rule_id="LC214_ART348_2026_TEST_WAIVER",
                 citation=DEFAULT_REGISTRY.get("LC214_ART348_2026_TEST_WAIVER").citation,
-                formula="2026: highlight CBS 0.9% + IBS 0.1%; waive cash payment iff accessory obligations met",
+                formula="2026: CBS 0.9% + IBS 0.1%; no payment iff accessory obligations met, else offset against PIS/COFINS",
                 inputs={"accessory_obligations_met": acc_met, "reduction_pct": str(red_pct)},
                 output={"cbs_hl": str(cbs_hl), "ibs_hl": str(ibs_hl), "cash_waived": acc_met},
             )
@@ -261,18 +285,18 @@ def evaluate_transition(
     elif year in (2027, 2028):
         regime_era = f"cbs_full_ibs_test_{year}"
         cbs_cash = cbs_hl
-        ibs_cash = Decimal("0.00") if acc_met else ibs_hl
+        ibs_cash = ibs_hl  # LC 214 art. 344: charged at 0.05% + 0.05%; the waiver is 2026 only
         steps.append(
             ProofStep(
                 rule_id="LC214_2027_CBS_FULL_PIS_EXTINCT",
                 citation=DEFAULT_REGISTRY.get("LC214_2027_CBS_FULL_PIS_EXTINCT").citation,
-                formula="2027–2028: PIS/COFINS=0, CBS=(ref-0.1%)*(1-red), IBS=0.1% test, IS active",
+                formula="2027–2028: PIS/COFINS=0, CBS=(ref-0.1pp)*(1-red), IBS 0.05% + 0.05% charged, IS active",
                 inputs={
                     "cbs_eff": str(q_rate(cbs_eff)),
                     "ibs_eff": str(q_rate(ibs_eff)),
                     "is_brl": str(is_brl),
                 },
-                output={"cbs_cash": str(cbs_cash), "ibs_hl": str(ibs_hl)},
+                output={"cbs_cash": str(cbs_cash), "ibs_cash": str(ibs_cash)},
             )
         )
     elif 2029 <= year <= 2032:
@@ -359,7 +383,10 @@ def evaluate_transition(
 
     highlighted_tax = q_brl(legacy_tax_brl + cbs_hl + ibs_hl + is_brl)
     net_cash_payable = q_brl(
-        max(Decimal("0.00"), legacy_tax_brl + cbs_cash + ibs_cash + is_brl - recoverable_credit)
+        max(
+            Decimal("0.00"),
+            legacy_tax_brl + cbs_cash + ibs_cash - compensation_2026 + is_brl - recoverable_credit,
+        )
     )
     total_invoice = q_brl(p_por_dentro + ipi_brl + is_brl + cbs_hl + ibs_hl)
 
@@ -372,5 +399,6 @@ def evaluate_transition(
         "highlighted_tax_brl": str(highlighted_tax),
         "net_cash_payable_brl": str(net_cash_payable),
         "recoverable_credit_brl": str(recoverable_credit),
+        "pis_cofins_compensation_2026_brl": str(q_brl(compensation_2026)),
         "total_invoice_brl": str(total_invoice),
     }, steps

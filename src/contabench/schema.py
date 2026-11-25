@@ -203,6 +203,7 @@ class ModelPrediction(BaseModel):
     cited_rule_ids: list[str] = Field(default_factory=list)
     confidence: float | None = None
     raw_text: str = ""
+    prompt_sha256: str = ""
 
 
 class FiscalCostProfile(BaseModel):

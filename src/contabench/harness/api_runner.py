@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import os
 import re
@@ -19,6 +20,7 @@ from contabench.harness.bm25 import StatuteBM25
 from contabench.rules.fiscal_coding import audit_nfse_document, evaluate_fiscal_coding
 from contabench.rules.iss import evaluate_iss
 from contabench.rules.simples import evaluate_simples
+from contabench.rules.statute_corpus import oracle_context
 from contabench.rules.transition import evaluate_transition
 from contabench.schema import ModelPrediction, TaskInstance
 
@@ -89,6 +91,18 @@ def invoke_neuro_symbolic_rule_api(
     return out, [s.rule_id for s in steps]
 
 
+ORACLE_HEADER = (
+    "BASE LEGAL (texto compilado do Planalto; inclui dispositivos que podem não se aplicar ao caso "
+    "ou à data de referência). Em `cited_rule_ids` use os identificadores entre colchetes dos "
+    "dispositivos que fundamentam a resposta:"
+)
+
+
+def prompt_sha256(prompt: str) -> str:
+    """Identity of one model call's text: system prompt plus user prompt."""
+    return hashlib.sha256(f"{SYSTEM_PROMPT}\x00{prompt}".encode()).hexdigest()
+
+
 def build_arm_prompt(
     item: TaskInstance,
     arm: str,
@@ -102,8 +116,7 @@ def build_arm_prompt(
     if arm == "arm0_parametric":
         return f"{item.prompt_pt}{suffix}"
     if arm == "arm1b_oracle_statute":
-        ctx = "\n".join(item.statute_context)
-        return f"BASE LEGAL VIGENTE EM {item.as_of.isoformat()}:\n{ctx}\n\nCASO:\n{item.prompt_pt}{suffix}"
+        return f"{ORACLE_HEADER}\n{oracle_context(item.family)}\n\nCASO:\n{item.prompt_pt}{suffix}"
     if arm == "arm1a_rag":
         docs = retrieved_statutes
         if docs is None:
@@ -112,14 +125,17 @@ def build_arm_prompt(
         ctx = "\n".join(docs)
         return f"TRECHOS RECUPERADOS (BM25):\n{ctx}\n\nCASO:\n{item.prompt_pt}{suffix}"
     if arm == "arm2_code_tool":
-        docs = retrieved_statutes if retrieved_statutes is not None else item.statute_context
-        ctx = "\n".join(docs)
+        ctx = (
+            "\n".join(retrieved_statutes)
+            if retrieved_statutes is not None
+            else oracle_context(item.family)
+        )
         return (
             f"MODO CALCULADORA DECIMAL (inclua opcionalmente `calc_expr` para verificação).\n"
             f"BASE LEGAL:\n{ctx}\n\nCASO:\n{item.prompt_pt}{suffix}"
         )
     if arm == "arm3_neuro_symbolic":
-        ctx = "\n".join(item.statute_context)
+        ctx = oracle_context(item.family)
         return (
             f"MODO NEURO-SIMBÓLICO: extraia os predicados tipados em `fields.extracted_facts` "
             f"para invocação determinística da API legal em {item.as_of.isoformat()}.\n"
@@ -318,11 +334,15 @@ def run_api_arm(
     usage_path = cache_path.with_suffix(".usage.jsonl")
     results: list[ModelPrediction] = []
 
-    pending = [it for it in items if it.task_id not in cached]
+    # A cached answer counts only for the exact prompt it answered: a gold or prompt fix that
+    # changes the text sends the item back to the model.
     prompts = {
         it.task_id: build_arm_prompt(it, arm=arm, prompt_variant=prompt_variant, bm25=bm25)
-        for it in pending
+        for it in items
     }
+    hashes = {tid: prompt_sha256(text) for tid, text in prompts.items()}
+    cached = {tid: p for tid, p in cached.items() if p.prompt_sha256 == hashes.get(tid)}
+    pending = [it for it in items if it.task_id not in cached]
     if pending and completion_fn is None and not resolved_key:
         raise RuntimeError("No API key: set the provider key in .env or CONTABENCH_API_KEY.")
 
@@ -352,7 +372,8 @@ def run_api_arm(
                 continue
             raw, meta = futures[it.task_id].result()
             if meta:
-                usage_fh.write(json.dumps({"task_id": it.task_id, **meta}) + "\n")
+                row = {"task_id": it.task_id, "prompt_sha256": hashes[it.task_id], **meta}
+                usage_fh.write(json.dumps(row) + "\n")
                 usage_fh.flush()
             pred = parse_strict_json_prediction(
                 raw,
@@ -362,6 +383,7 @@ def run_api_arm(
                 seed=seed,
                 prompt_variant=prompt_variant,
             )
+            pred.prompt_sha256 = hashes[it.task_id]
             # Arm 2 optional safe calculator execution if model supplied calc_expr
             if arm == "arm2_code_tool" and pred.parsed_ok and "calc_expr" in pred.predicted_fields:
                 try:

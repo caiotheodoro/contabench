@@ -20,7 +20,7 @@ from contabench.rules.tables import (
     MUNICIPALITY_NAMES,
     NCM_CLIFF_TABLE,
 )
-from contabench.rules.transition import evaluate_transition
+from contabench.rules.transition import _ibs_ramp_factor, evaluate_transition
 from contabench.schema import (
     COUNTERFACTUAL_SENATE_HIGH,
     COUNTERFACTUAL_SENATE_LOW,
@@ -131,41 +131,109 @@ def _statutes_for_proof(proof_dag: list[ProofStep]) -> list[str]:
 
 _HIDDEN_FACT_KEYS = frozenset({"entity", "pair_id", "variant"})
 
+NFSE_DEFECT_CODES: tuple[str, ...] = (
+    "WRONG_SITUS_LC116_ART3",
+    "WRONG_WITHHOLDING_LC116_ART6",
+    "ISS_BELOW_2PCT_FLOOR",
+    "ISS_ABOVE_5PCT_CEILING",
+    "WRONG_ISS_RATE_OR_AMOUNT",
+    "MISSING_GRUPO_UB_IBS_CBS",
+    "ISS_INCLUDED_IN_IBS_CBS_BASE",
+    "WRONG_CST_IBS_CBS",
+)
+_TABELA_NOTE = (
+    "As alíquotas de referência de `tabela_aliquotas` são as de 2033; de 2029 a 2032 o IBS é a "
+    "referência multiplicada por `ibs_fator_transicao` do ano (hipótese deste benchmark, pois as "
+    "alíquotas de cada ano serão fixadas por resolução do Senado)."
+)
+# What each T6/T7 input means, plus the simplifications that are this benchmark's and not the
+# law's. Rates, dates and credit conditions that come from statute are left to the model.
+_TRANSITION_GLOSSARY = (
+    "Significado de DADOS: `legacy_icms_or_iss_rate` = alíquota nominal de ICMS (bens) ou ISS "
+    "(serviços) antes de qualquer redução de transição; `legacy_ipi_rate` = alíquota de IPI, "
+    "aplicada sobre o preço com ICMS e PIS/COFINS por dentro; `is_zfm_protected_ipi` = produto "
+    "com industrialização incentivada na Zona Franca de Manaus; `lc214_reduction_pct` = fração "
+    "de redução das alíquotas de CBS e IBS que a LC 214/2025 dá ao item (0.60 = redução de 60%; "
+    "1.00 = alíquota zero), sem efeito sobre tributos legados nem sobre o Imposto Seletivo; "
+    "`selective_tax_category` = categoria do Imposto Seletivo, com alíquota em "
+    "`imposto_seletivo_ad_valorem`, aplicada sobre `net_price_ex_tax_brl`; "
+    "`accessory_obligations_met` = cumprimento das obrigações acessórias de IBS e CBS; "
+    "`prior_stage_tax_paid_brl` = tributo destacado no documento fiscal de aquisição; "
+    "`prior_stage_extinguished` = se o débito do fornecedor nessa aquisição foi efetivamente "
+    "extinto; `is_personal_consumption` = aquisição de uso ou consumo pessoal; "
+    "`supplier_is_simples_puro` = fornecedor do Simples Nacional que recolhe IBS e CBS dentro "
+    "do DAS, caso em que o crédito se limita a `simples_puro_embedded_credit_brl`. Hipóteses "
+    "deste benchmark: até 2026 o crédito da etapa anterior é integral no `lucro_real` e nulo "
+    "no `lucro_presumido`; de 2027 em diante segue as condições de crédito de IBS e CBS; o "
+    "PIS/COFINS de serviços incide sobre o preço com o ISS por dentro."
+)
+# Fields a model is asked for, per family; scored as a secondary metric.
+TARGET_FIELDS: dict[str, tuple[str, ...]] = {
+    "T1_ncm_rgi": ("ncm_8",),
+    "T2_fiscal_coding": (
+        "cfop",
+        "cst_icms_or_csosn",
+        "cst_pis_cofins",
+        "cst_ibs_cbs",
+        "c_class_trib",
+    ),
+    "T3_simples_nacional": ("annex", "faixa"),
+    "T4_iss_lc116": ("situs_municipality", "withholding_required"),
+    "T5_nfse_audit": ("is_valid", "defect_codes"),
+    "T6_transition_calc": (),
+    "T7_temporal_trajectories": (),
+}
 TARGETS_PT: dict[str, str] = {
     "T1_ncm_rgi": (
         "`primary_tax_brl` = em 2025: IPI + PIS/COFINS não cumulativo (9,25% quando a NCM tem "
         "tributação normal; zero se monofásica ou alíquota zero), ambos aplicados diretamente "
         "sobre o valor faturado; de 2026 em diante: CBS + IBS + Imposto Seletivo destacados por "
         "fora sobre o valor faturado, com as alíquotas da tabela informada e as reduções da "
-        "LC 214/2025 aplicáveis à NCM. Em `fields`: `ncm_8`."
+        "LC 214/2025 aplicáveis à NCM. " + _TABELA_NOTE + " Em `fields`: `ncm_8`."
     ),
     "T2_fiscal_coding": (
         "`primary_tax_brl` = ICMS próprio da operação = valor × alíquota de ICMS aplicável "
         "(interna do Estado de origem, dada em `aliquota_interna_icms_origem`; interestadual "
-        "7%, 12% ou 4%; zero em exportação e a partir de 2033). Em `fields`: `cfop`, "
-        "`cst_icms_or_csosn`, `cst_pis_cofins`, `cst_ibs_cbs`, `c_class_trib`."
+        "7%, 12% ou 4%; zero em exportação e a partir de 2033). A mercadoria foi adquirida de "
+        "terceiros para revenda. `imported_over_40pct` = mercadoria nacional com conteúdo de "
+        "importação superior a 40% e até 70%; `st_role` = papel do emitente na substituição "
+        "tributária do ICMS; `recipient_contribuinte` = destinatário contribuinte do ICMS. Em "
+        "`fields`, só os dígitos de cada código: `cfop` (4 dígitos), `cst_icms_or_csosn` (CST de "
+        "3 dígitos, origem + tributação, ou CSOSN de 3 dígitos se o emitente é do Simples), "
+        "`cst_pis_cofins` (2 dígitos; `NA_EXTINCT` a partir de 2027), `cst_ibs_cbs` (3 dígitos) "
+        "e `c_class_trib` (6 dígitos); os dois últimos valem `NA_PRE_2026` antes de 2026."
     ),
     "T3_simples_nacional": (
         "`primary_tax_brl` = total devido no mês de apuração = DAS + CPP patronal recolhida "
-        "fora do DAS (Anexo IV), quando houver. Em `fields`: `annex`, `faixa` e, se "
+        "fora do DAS (Anexo IV), quando houver. Em `fields`: `annex` (`I` a `V`, o anexo "
+        "efetivamente aplicado), `faixa` (inteiro de 1 a 6) e, se "
         "`evaluate_hibrido` for verdadeiro, `optimal_regime`."
     ),
     "T4_iss_lc116": (
         "`primary_tax_brl` = ISS devido na operação na data de referência (zero se isento ou "
-        "extinto). Em `fields`: `situs_municipality` (código IBGE) e `withholding_required`."
+        "extinto). Em `fields`: `situs_municipality` (código IBGE do Município credor; "
+        "`EXEMPT_EXPORT` se exportação isenta; `EXTINCT_IBS_DESTINATION` se o ISS está extinto) "
+        "e `withholding_required` (retenção obrigatória pela lista federal da LC 116)."
     ),
     "T5_nfse_audit": (
         "`primary_tax_brl` = exposição fiscal da nota (zero se válida), somando: o ISS devido "
         "para cada erro de local de incidência e de retenção; |ISS devido − vISS declarado| "
         "para erro de alíquota ou valor; 20% da diferença de base se o ISS ficou dentro da base "
         "de IBS/CBS; 10% da base correta se o CST de IBS/CBS está errado; 8,8% do valor se o "
-        "grupo UB obrigatório está ausente. Em `fields`: `is_valid` e `defect_codes`."
+        "grupo UB obrigatório está ausente. Em `fields`: `is_valid` e `defect_codes`, lista com "
+        "zero ou mais de: " + ", ".join(f"`{c}`" for c in NFSE_DEFECT_CODES) + ". Um erro de "
+        "alíquota ou valor do ISS recebe um único código: `ISS_BELOW_2PCT_FLOOR` se a alíquota "
+        "declarada viola o piso legal, `ISS_ABOVE_5PCT_CEILING` se viola o teto, e "
+        "`WRONG_ISS_RATE_OR_AMOUNT` nos demais casos."
     ),
     "T6_transition_calc": (
         "`primary_tax_brl` = valor líquido a recolher pelo emitente nesta operação na data de "
         "referência: tributos legados por dentro (ICMS ou ISS, PIS/COFINS, IPI) + CBS + IBS + "
         "Imposto Seletivo efetivamente exigíveis, menos o crédito apropriável da etapa anterior "
-        "(mínimo zero). `net_price_ex_tax_brl` é o preço sem nenhum tributo sobre o consumo."
+        "(mínimo zero). `net_price_ex_tax_brl` é o preço sem nenhum tributo sobre o consumo. "
+        + _TABELA_NOTE
+        + " "
+        + _TRANSITION_GLOSSARY
     ),
     "AnchorA_cfc": "`primary_tax_brl` = valor do DAS do mês de apuração.",
 }
@@ -178,6 +246,7 @@ def _schedule_block(schedule: RateSchedule) -> dict:
         "cbs_referencia": str(schedule.cbs_reference_rate),
         "ibs_estadual_referencia": str(schedule.ibs_uf_reference_rate),
         "ibs_municipal_referencia": str(schedule.ibs_mun_reference_rate),
+        "ibs_fator_transicao": {str(y): str(_ibs_ramp_factor(y)) for y in range(2029, 2033)},
         "imposto_seletivo_ad_valorem": {
             k: str(v) for k, v in sorted(schedule.selective_tax_rates.items())
         },
@@ -371,7 +440,7 @@ def generate_t2_fiscal_coding(
             "T2_fiscal_coding",
             f"{frame['doc_ref']}-T2-{i:04d}",
             as_of,
-            f"{facts['entity']} emite NF-e de venda de mercadoria ({chan}) de {origin_uf} para {dest_uf}.",
+            f"{facts['entity']} emite NF-e de revenda de mercadoria ({chan}) de {origin_uf} para {dest_uf}.",
             facts,
             {
                 "aliquota_interna_icms_origem": str(
@@ -750,6 +819,12 @@ def generate_t6_transition(
             "supplier_is_simples_puro": rng.random() < 0.20,
             "simples_puro_embedded_credit_brl": str(q_brl(prior_tax * Decimal("0.30"))),
         }
+        # Keep the draws above (stable RNG stream) but drop combinations no real invoice has:
+        # the sampled Imposto Seletivo categories are goods, and none of them has a reduced rate.
+        if op_kind == "service":
+            facts["selective_tax_category"] = "none"
+        if facts["selective_tax_category"] != "none":
+            facts["lc214_reduction_pct"] = "0.00"
         gt, proof = evaluate_transition(facts, as_of=as_of, rate_schedule=schedule)
         gt["primary_tax_brl"] = gt["net_cash_payable_brl"]
         frame = SPLIT_NARRATIVE_FRAMING[split]

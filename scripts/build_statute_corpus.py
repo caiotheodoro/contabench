@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""Build data/statutes/corpus.json: the wording in force of every article the engine cites.
+
+Sources are the compiled texts on planalto.gov.br (Brazilian federal law, public domain under
+Lei 9.610/1998 art. 8, IV). The raw pages are cached in data/statutes/raw/ (not committed); their
+SHA-256 goes in the corpus so a later fetch that differs is visible.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from datetime import date
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from statute_text import articles, planalto_text  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "statutes" / "raw"
+BASE = "https://www.planalto.gov.br/ccivil_03/"
+SOURCES: dict[str, tuple[str, str]] = {
+    "lc214": ("LC 214/2025", BASE + "leis/lcp/lcp214.htm"),
+    "lc116": ("LC 116/2003", BASE + "leis/lcp/lcp116.htm"),
+    "lc123": ("LC 123/2006", BASE + "leis/lcp/lcp123.htm"),
+    "lc87": ("LC 87/1996", BASE + "leis/lcp/lcp87.htm"),
+    "ec132": ("EC 132/2023", BASE + "constituicao/emendas/emc/emc132.htm"),
+    "l10637": ("Lei 10.637/2002", BASE + "leis/2002/l10637.htm"),
+    "l10833": ("Lei 10.833/2003", BASE + "leis/2003/l10.833.htm"),
+    "l9718": ("Lei 9.718/1998", BASE + "leis/l9718.htm"),
+    "l9715": ("Lei 9.715/1998", BASE + "leis/l9715.htm"),
+}
+
+# rule_id -> [(source, article, parts)]; parts None = whole article, else caput / paragraph labels.
+ADCT = "adct"  # marks the ADCT articles that EC 132 inserts as quoted text
+LOCATORS: dict[str, list[tuple[str, str, list[str] | None]]] = {
+    "LC123_ART18_PROG_FORMULA": [
+        ("lc123", "18", ["caput", "§1", "§1-A", "§1-B", "§3"]),
+        ("lc123", "anexo:I", None),
+        ("lc123", "anexo:II", None),
+        ("lc123", "anexo:III", None),
+        ("lc123", "anexo:IV", None),
+        ("lc123", "anexo:V", None),
+    ],
+    "LC123_ART18_PROP_RBT12": [("lc123", "18", ["§2"])],
+    "LC123_ART18_FATOR_R": [("lc123", "18", ["§5-J", "§5-K", "§5-M", "§24"])],
+    "LC123_ART13A_SUBLIMITE_3600K": [("lc123", "13-A", None), ("lc123", "19", None)],
+    "LC123_ART18_SEGREGACAO": [("lc123", "18", ["§4", "§4-A"])],
+    "LC123_ART18_ANEXO_IV_CPP": [("lc123", "18", ["§5-C"]), ("lc123", "13", ["caput"])],
+    "LC123_ART18_ISS_CAP_5PCT": [
+        ("lc123", "anexo:III", None),
+        ("lc123", "anexo:IV", None),
+        ("lc123", "anexo:V", None),
+    ],
+    "LC214_ART41_SIMPLES_HIBRIDO": [("lc214", "41", None), ("lc214", "47", ["§3", "§9"])],
+    "LC116_ART3_SITUS_GENERAL": [("lc116", "3", None), ("lc116", "4", None)],
+    "LC116_ART3_SITUS_EXCEPTIONS": [("lc116", "3", None)],
+    "LC116_ART6_RETENCAO": [("lc116", "6", None)],
+    "LC123_ART21_SIMPLES_ISS_5PCT_PENALTY": [("lc123", "21", ["§4", "§4-A"])],
+    "LC116_ART8A_FLOOR_CEILING": [("lc116", "8", None), ("lc116", "8-A", None)],
+    "LC116_ART2_EXPORT_RESULTADO": [("lc116", "2", None)],
+    "LC116_ART7_ISS_BASE": [("lc116", "7", ["caput"])],
+    "EC87_2015_DIFAL": [("lc87", "4", ["§2"]), ("lc87", "11", ["caput"])],
+    "LC87_ART13_ICMS_POR_DENTRO": [("lc87", "13", ["§1"])],
+    "LC214_ART12_POR_FORA": [("lc214", "12", ["caput", "§1", "§2"])],
+    "LC214_ART348_2026_TEST_WAIVER": [
+        ("ec132", ADCT + ":125", None),
+        ("lc214", "343", None),
+        ("lc214", "346", None),
+        ("lc214", "348", None),
+    ],
+    "LC214_2027_CBS_FULL_PIS_EXTINCT": [
+        ("ec132", ADCT + ":126", None),
+        ("ec132", ADCT + ":127", None),
+        ("lc214", "344", None),
+        ("lc214", "347", None),
+    ],
+    "EC132_ADCT128_STEPDOWN_2029_2032": [("ec132", ADCT + ":128", None)],
+    "EC132_2033_FULL_DUAL_VAT": [("ec132", ADCT + ":129", None)],
+    "LC214_ART47_SPLIT_PAYMENT_CREDIT": [
+        ("lc214", "47", ["caput", "§1", "§2", "§3", "§9"]),
+        ("lc214", "27", None),
+    ],
+    "LC214_ART57_PERSONAL_CONSUMPTION": [("lc214", "57", None)],
+    "EXPORT_IMMUNITY_ALL_REGIMES": [
+        ("lc87", "3", ["caput"]),
+        ("lc116", "2", None),
+        ("l10637", "5", ["caput"]),
+        ("l10833", "6", ["caput"]),
+        ("lc214", "8", None),
+        ("lc214", "79", None),
+    ],
+    "LC214_REDUCED_RATES_ANNEXES": [
+        ("lc214", "125", None),
+        ("lc214", "126", None),
+        ("lc214", "127", None),
+        ("lc214", "128", None),
+    ],
+    "LC214_ART409_IMPOSTO_SELETIVO": [
+        ("lc214", "409", None),
+        ("lc214", "410", None),
+        ("lc214", "414", ["caput"]),
+        ("lc214", "415", None),
+        ("lc214", "417", None),
+        ("lc214", "422", None),
+    ],
+    "LEI10637_10833_PIS_COFINS_NC": [("l10637", "2", ["caput"]), ("l10833", "2", ["caput"])],
+    "LEI9718_9715_PIS_COFINS_CUM": [("l9715", "8", ["caput"]), ("l9718", "8", ["caput"])],
+}
+MISSING: dict[str, str] = {
+    "STF_TEMA69_ICMS_EX_PIS_COFINS": "court thesis, not statute text",
+    "SENADO_RES13_2012_4PCT": "Senate resolution, not on planalto.gov.br",
+    "NT2025_002_CST_CCLASSTRIB": "technical note (PDF), not ingested",
+    "ATO_CONJUNTO_7_2026_NFSE_FIELDS": "act not located in a primary source",
+    "NCM_RGI_SH": "TIPI decree annex, not ingested",
+}
+# Annexes that only one family needs; rendered after that family's rule excerpts.
+# Anexo XIV is absent: the page shows it revoked by LC 227/2026.
+FAMILY_EXTRAS: dict[str, list[tuple[str, str, None]]] = {
+    "T1_ncm_rgi": [
+        ("lc214", f"anexo:{n}", None)
+        for n in ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII")
+        + ("XIII", "XV", "XVII")
+    ],
+}
+
+_PARA = re.compile(r"^(?:§\s*(\d+)\s*[ºo°]?(?:\s*-\s*([A-Z])\b|\s([A-Z])\.)?|(Parágrafo único))")
+_ROMAN = "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII".split()
+
+
+def fetch(key: str, refresh: bool) -> bytes:
+    path = RAW / f"{key}.htm"
+    if refresh or not path.exists():
+        req = Request(SOURCES[key][1], headers={"User-Agent": "Mozilla/5.0 (research client)"})
+        with urlopen(req, timeout=120) as resp:  # noqa: S310 - fixed https URLs
+            RAW.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(resp.read())
+    return path.read_bytes()
+
+
+def parts_of(body: str) -> list[tuple[str, str]]:
+    """Split an article into (label, text): caput first, then each paragraph."""
+    out: list[tuple[str, list[str]]] = [("caput", [])]
+    for line in body.split("\n"):
+        m = _PARA.match(line)
+        if m:
+            label = "pu" if m.group(4) else "§" + m.group(1)
+            letter = m.group(2) or m.group(3)
+            out.append((label + (f"-{letter}" if letter else ""), [line]))
+        else:
+            out[-1][1].append(line)
+    return [(label, "\n".join(lines)) for label, lines in out]
+
+
+def article_body(text: str, source: str, art: str) -> str:
+    want_quoted = art.startswith(ADCT + ":")
+    label = art.split(":")[-1]
+    for found, start, end in articles(text):
+        quoted = text[start] in '"“'
+        if found == label and quoted == want_quoted:
+            body = text[start:end].strip().strip('"“”')
+            # An article that closes a chapter drags the next heading along; drop it.
+            lines = body.split("\n")
+            while (
+                lines
+                and re.match(
+                    r"^(Seção|Subseção|CAPÍTULO|Capítulo|TÍTULO|Título|LIVRO|Livro)\b", lines[-1]
+                )
+                or (
+                    lines
+                    and len(lines) > 1
+                    and lines[-1].startswith(("Da ", "Do ", "Das ", "Dos ", "Disposições"))
+                )
+            ):
+                lines.pop()
+            return "\n".join(lines)
+    raise KeyError(f"{source}: article {art} not found")
+
+
+def annex_body(text: str, source: str, roman: str) -> str:
+    pat = r"^ANEXO %s\b[^\n]*"
+    start = re.search(pat % roman, text, re.MULTILINE)
+    if start is None:
+        raise KeyError(f"{source}: annex {roman} not found")
+    nxt = _ROMAN[_ROMAN.index(roman) + 1]
+    end = re.compile(pat % nxt, re.MULTILINE).search(text, start.end())
+    body = text[start.start() : end.start() if end else len(text)]
+    # LC 123 keeps superseded annex tables after the one in force, under a lowercase marker.
+    old = re.search(r"^\(vigência: ", body, re.MULTILINE)
+    return (body[: old.start()] if old else body).strip()
+
+
+def excerpt(texts: dict[str, str], source: str, art: str, parts: list[str] | None) -> dict:
+    text = texts[source]
+    if art.startswith("anexo:"):
+        body = annex_body(text, source, art.split(":")[1])
+        locator = f"{SOURCES[source][0]}, Anexo {art.split(':')[1]}"
+    else:
+        body = article_body(text, source, art)
+        label = art.split(":")[-1]
+        locator = f"{'ADCT' if art.startswith(ADCT) else SOURCES[source][0]}, art. {label}"
+        if art.startswith(ADCT):
+            locator += f" (redação da {SOURCES[source][0]})"
+        if parts is not None:
+            got = parts_of(body)
+            have = {lbl for lbl, _ in got}
+            absent = [p for p in parts if p not in have]
+            if absent:
+                raise KeyError(f"{source} art. {art}: parts not found {absent}")
+            body = "\n".join(txt for lbl, txt in got if lbl in parts)
+            locator += " (" + ", ".join(parts) + ")"
+    if not body.strip():
+        raise ValueError(f"{source} {art}: empty excerpt")
+    return {
+        "source": source,
+        "locator": locator,
+        "text": body,
+        "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--refresh", action="store_true", help="Fetch the pages again.")
+    ap.add_argument("--out", type=Path, default=ROOT / "data" / "statutes" / "corpus.json")
+    args = ap.parse_args()
+
+    sources, texts = {}, {}
+    previous = json.loads(args.out.read_text("utf-8"))["sources"] if args.out.exists() else {}
+    for key, (name, url) in SOURCES.items():
+        raw = fetch(key, args.refresh)
+        digest = hashlib.sha256(raw).hexdigest()
+        same = previous.get(key, {}).get("sha256") == digest
+        sources[key] = {
+            "name": name,
+            "url": url,
+            "sha256": digest,
+            "bytes": len(raw),
+            "fetched_on": previous[key]["fetched_on"] if same else date.today().isoformat(),
+        }
+        texts[key] = planalto_text(RAW / f"{key}.htm")
+    corpus = {
+        "sources": sources,
+        "excerpts": {
+            rule: [excerpt(texts, *loc) for loc in locs] for rule, locs in LOCATORS.items()
+        },
+        "family_extras": {
+            fam: [excerpt(texts, *loc) for loc in locs] for fam, locs in FAMILY_EXTRAS.items()
+        },
+        "missing": MISSING,
+    }
+    args.out.write_text(json.dumps(corpus, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    sizes = {r: sum(len(e["text"]) for e in ex) for r, ex in corpus["excerpts"].items()}
+    print(json.dumps({"rules": len(sizes), "chars": sizes, "missing": sorted(MISSING)}, indent=1))
+
+
+if __name__ == "__main__":
+    main()

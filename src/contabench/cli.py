@@ -256,12 +256,18 @@ def eval_llm_cmd(
         if usage_path.exists()
         else []
     )
+    # Closed-book and retrieval arms never see the internal rule ids, so citation F1 is null there.
+    cites = arm not in ("arm0_parametric", "arm1a_rag")
+    current = {p.prompt_sha256 for p in preds}
     score = {
         "n_items": len(items),
         "n_unparseable": sum(1 for p in preds if not p.parsed_ok),
-        # Token and cost fields cover only the calls logged in the usage sidecar.
+        # Cost covers every call logged in the usage sidecar, including answers later replaced;
+        # the truncation count covers only the calls behind the answers scored here.
         "n_usage_rows": len(usage),
-        "n_truncated_by_token_budget": sum(1 for u in usage if u["finish_reason"] == "length"),
+        "n_truncated_by_token_budget": sum(
+            1 for u in usage if u["finish_reason"] == "length" and u.get("prompt_sha256") in current
+        ),
         "list_cost_usd": round(sum(u["list_cost_usd"] or 0 for u in usage), 4),
         "max_tokens": max_tokens,
         "limit_per_family": limit_per_family,
@@ -270,9 +276,15 @@ def eval_llm_cmd(
         "split": split,
         "seed": seed,
         "prompt_variant": prompt_variant,
-        "audit_strict": score_predictions(items, preds, "audit_strict", n_bootstrap=1000),
-        "self_correction": score_predictions(items, preds, "self_correction", n_bootstrap=1000),
-        "symmetric_l1": score_predictions(items, preds, "symmetric_l1", n_bootstrap=1000),
+        "audit_strict": score_predictions(
+            items, preds, "audit_strict", n_bootstrap=1000, score_citations=cites
+        ),
+        "self_correction": score_predictions(
+            items, preds, "self_correction", n_bootstrap=1000, score_citations=cites
+        ),
+        "symmetric_l1": score_predictions(
+            items, preds, "symmetric_l1", n_bootstrap=1000, score_citations=cites
+        ),
         "temporal_t7": decompose_temporal_errors(trajectories, {p.task_id: p for p in preds}),
     }
     summary_path = cache_path.with_name(cache_path.stem + "_summary.json")
