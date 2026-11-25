@@ -1,0 +1,55 @@
+# Targets are the table of contents. validate needs no API key and no GPU.
+PYTHON ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; elif [ -x ../malha/.venv/bin/python ]; then echo ../malha/.venv/bin/python; else echo python3; fi)
+PYTEST ?= $(shell if [ -x .venv/bin/pytest ]; then echo .venv/bin/pytest; elif [ -x ../malha/.venv/bin/pytest ]; then echo ../malha/.venv/bin/pytest; else echo pytest; fi)
+RUFF ?= $(shell command -v ruff || echo /Users/caiotheodoro/Library/Python/3.9/bin/ruff)
+
+.PHONY: help install lint test leak-probe privacy-gate check-no-tbd diff-fuzz-offline baselines card cpa-pack validate
+
+help: ## List targets.
+	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
+
+install: ## Sync environment with dev extras (requires network or populated uv cache).
+	uv sync --extra dev
+
+lint: ## Ruff lint and format check over src and tests.
+	$(RUFF) check src tests
+	$(RUFF) format --check src tests
+
+test: ## Run full pytest suite.
+	PYTHONPATH=src $(PYTEST) -q
+
+leak-probe: ## Enforce SHA-256 disjointness and MinHash Jaccard < 0.50 across splits (Guard G-b).
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run leak-probe --dev-seed 42 --cal-seed 137 --test-seed 999 --n-per-family 100
+
+diff-fuzz-offline: ## Run offline statutory invariant fuzzing (Guard G-a local gate).
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run diff-fuzz --mode offline --n 1000 --seed 11
+
+cpa-pack: ## Export blinded 200-item stratified sample for independent Brazilian CPA review.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run cpa-pack --split dev --n 200 --out data/manifests/cpa_blinded_pack.jsonl
+
+privacy-gate: ## Fail if a key-shaped string appears in tracked or non-ignored files.
+	@files="$$(git ls-files -co --exclude-standard)"; \
+	if [ -z "$$files" ]; then echo "privacy-gate: no files"; exit 0; fi; \
+	if echo "$$files" | xargs grep -nE '(sk-[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9._-]{20,}|AKIA[0-9A-Z]{16})' -- 2>/dev/null; then \
+	  echo "privacy-gate: secret-looking string found" >&2; exit 1; fi; \
+	echo "privacy-gate: clean"
+
+check-no-tbd: ## Fail on placeholder markers in markdown.
+	@if grep -rnE '\b(TBD|TODO)\b' *.md 2>/dev/null; then \
+	  echo "check-no-tbd: placeholder found" >&2; exit 1; fi
+	@echo "check-no-tbd: clean"
+
+baselines: ## Run all deterministic floor baselines on dev split and write MEASUREMENT_CARD.json.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run baselines --split dev --seed 42 --n-per-family 100 --out results/dev_baselines.json
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run card --results results/dev_baselines.json --out MEASUREMENT_CARD.json
+
+card: ## Rebuild MEASUREMENT_CARD.json from committed results.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run card --results results/dev_baselines.json --out MEASUREMENT_CARD.json
+
+validate: ## Exit condition.
+	$(MAKE) lint
+	$(MAKE) test
+	$(MAKE) leak-probe
+	$(MAKE) diff-fuzz-offline
+	$(MAKE) privacy-gate
+	$(MAKE) check-no-tbd

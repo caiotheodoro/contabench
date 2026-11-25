@@ -1,0 +1,96 @@
+# contabench — Contracts (v1.0.0)
+
+Frozen specification of schemas, bi-temporal statutory DSL, task families, loss profiles, experimental arms, data splits, and guard conditions.
+
+---
+
+## 1. Scope & Non-Overlap with `malha`
+
+- `../malha` owns **2025 static-law `lucro_real` SPED auditing** (ECD + EFD-Contribuições + NF-e XML reconciliation priced in Lei 8.218/1991 art. 12 fines).
+- `contabench` owns **bi-temporal statutory regime transitions (`as_of` 2025–2033)** across NCM/RGI, legacy+reform fiscal coding (`CFOP/CST/CSOSN` & `CST-IBS/CBS` + `cClassTrib`), Simples Nacional / Simples Híbrido, ISS (LC 116/2003), NFS-e semantic fiscal validation, 2026–2033 dual-regime transition algebra, 5-date statutory trajectories + null-flip controls, and Anchor A (canonical vs perturbed CFC).
+
+---
+
+## 2. Bi-Temporal Rule Engine Contract (`src/contabench/rules/`)
+
+Every encoded statutory rule MUST carry:
+- `rule_id`: globally unique identifier (e.g., `LC214_ART348_2026_TEST`, `LC123_ART18_FATOR_R`).
+- `citation`: exact primary statutory reference (statute, article, paragraph/inciso).
+- `valid_from: date` and `valid_to: date | None` (inclusive statutory validity window).
+- `enacted_at: date` (bi-temporal enactment timestamp; supports retroactive rules under CTN art. 106).
+- `status`: `"verified"` | `"provisional"` (only `"verified"` rules emit benchmark items; provisional future Senate rates are always injected via explicit `RateSchedule`).
+
+Every call to `evaluate(facts, as_of, rate_schedule=None)` returns:
+- `answer`: typed structured ground truth (`Decimal` BRL exact to `0.01`, exact code strings, booleans).
+- `proof_dag`: ordered list of `ProofStep(rule_id, citation, inputs, output, formula)` forming a deterministic Citation Proof-DAG.
+
+---
+
+## 3. Task Families
+
+| Family | Code | Core Oracle | Primary Output Fields |
+|---|---|---|---|
+| **T1** | `ncm_rgi` | RGI 1–6 / COSIT rulings + Multi-tax cliff table (TIPI + EFD 4.3.10/13 + CEST + LC 214 Annexes) | `ncm_8`, `rgi_applied`, `tax_regime_flags`, `effective_tax_brl` |
+| **T2a/b/c** | `fiscal_coding` | Legacy CFOP/CST/CSOSN/PIS-COFINS + NT 2025.002 `CST-IBS/CBS` & `cClassTrib` + Dual 2026–32 | `cfop`, `cst_icms_or_csosn`, `cst_pis_cofins`, `cst_ibs_cbs`, `c_class_trib` |
+| **T3 / T3-Opt** | `simples_nacional` | LC 123/2006 + Res. CGSN 140/2018 + LC 214 art. 41 § 3º / art. 47 § 9º Simples Híbrido | `annex`, `effective_rate`, `das_brl`, `outside_das_brl`, `optimal_regime` |
+| **T4** | `iss_lc116` | LC 116/2003 (art. 3º 25 exceptions, art. 6º § 2º, 2%/5% bounds, art. 2º export) + versioned CTM rates | `situs_municipality`, `withholding_required`, `iss_rate`, `iss_brl` |
+| **T5** | `nfse_audit` | Semantic fiscal-consistency checker over legacy + Padrão Nacional / Grupo UB NFS-e XMLs | `is_valid`, `defect_codes`, `tax_exposure_brl` |
+| **T6** | `transition_calc` | LC 214/2025 art. 12 § 2º mixed *por dentro*/*por fora*, art. 348 waiver vs highlight, art. 47 split-payment credit | `highlighted_tax_brl`, `net_cash_payable_brl`, `recoverable_credit_brl`, `total_invoice_brl` |
+| **T7** | `temporal_trajectories` | 5-date statutory trajectories (`2025-06-15`, `2026-06-15`, `2027-06-15`, `2030-06-15`, `2033-06-15`) + null-flip controls | Per-date `net_cash_payable_brl`, `highlighted_tax_brl`, `regime_label` + 4-way error metrics (`SLP`, `RFL`, `FFO`, `SEF`) |
+| **Anchor A** | `cfc_anchor` | Canonical public CFC items paired with isomorphic perturbed twins | `choice`, `delta_contam` |
+
+---
+
+## 4. Statutory Asymmetric Fiscal Loss Profiles (`src/contabench/eval/loss.py`)
+
+Grounded in **Lei 9.430/1996 art. 44** (as amended by **Lei 14.689/2023**):
+
+$$\ell_\phi(\hat{T}, T^*) = \begin{cases} c_{\text{under}}(\phi)(T^* - \hat{T}) + c_{\text{fixed}}(\phi)\mathbb{I}[\hat{T} < T^*] & \hat{T} < T^* \\ c_{\text{over}}(\phi)(\hat{T} - T^*) & \hat{T} > T^* \\ 0 & \hat{T} = T^* \end{cases}$$
+
+| Profile | $c_{\text{under}}$ | $c_{\text{over}}$ | $c_{\text{fixed}}$ | Asymmetry $\gamma$ | Newsvendor $q^*$ |
+|---|---:|---:|---:|---:|---:|
+| `audit_strict` *(primary)* | `1.75` | `1.00` | `0.00` | `1.75` | `0.6364` |
+| `audit_strict_selic` | `2.05` | `1.00` | `0.00` | `2.05` | `0.6721` |
+| `self_correction` | `1.20` | `0.35` | `0.00` | `3.43` | `0.7742` |
+| `risk_adjusted` | `0.60` | `0.35` | `0.00` | `1.71` | `0.6316` |
+| `symmetric_l1` *(floor)* | `1.00` | `1.00` | `0.00` | `1.00` | `0.5000` |
+
+- Scale-normalized primary metric: $\text{EFL}_{\text{bps}}(\phi) = 10^4 \cdot \mathbb{E}[\ell_\phi(\hat{T}, T^*) / V]$.
+- Selective prediction CPA review cost grid: $c_{\text{CPA}} \in \{\text{R\$ 50}, \text{R\$ 150}, \text{R\$ 300}\}$ (primary: `150.00`).
+- Net Economic Value: $\text{NEV} = \min(\text{EL}(\text{never\_abstain}), \text{EL}(\text{always\_abstain})) - \text{EL}(\text{policy})$.
+
+---
+
+## 5. Data Splits & Contamination Rules
+
+| Split | Seed | Purpose | Single-Use Rule |
+|---|---:|---|---|
+| `dev` | `42` | Rule development, prompt engineering, debugging | Unrestricted |
+| `val_cal` | `137` | Post-hoc confidence recalibration & Chow threshold fitting | Never evaluated for headline scores |
+| `test_frozen` | `999` | Confirmatory evaluation | Signatures committed before scoring; scored once |
+
+- **Leakage gate (Guard G-b):** Zero exact SHA-256 signature overlap AND maximum MinHash Jaccard similarity $< 0.50$ between (`dev` $\cup$ `val_cal`) and `test_frozen`.
+
+---
+
+## 6. Five-Arm Capability Ladder & Floors
+
+- **Floors:** `majority_class`, `stale_law` (2025 engine applied unconditionally), `never_abstain`, `always_abstain`, `flag_everything` (T5), `schema_only` (T5), `oracle_engine` (upper bound).
+- **Arm 0:** Closed-book parametric (facts + `as_of` + provisional `rate_schedule`).
+- **Arm 1a:** Realistic Statute RAG (BM25 over versioned legal corpus).
+- **Arm 1b:** Oracle-Statute Context (exact valid statutory articles injected verbatim).
+- **Arm 2:** Arm 1a/1b + sandboxed Python calculator tool.
+- **Arm 3:** Neuro-Symbolic Typed Rule-API (model extracts typed predicates and invokes `evaluate(facts, as_of)`).
+
+---
+
+## 7. Guard Conditions (G-a through G-f)
+
+| Guard | Requirement |
+|---|---|
+| **G-a** | Differential-fuzz 0.00 BRL discrepancy vs RFB MIT `calculadora-rtc-*` across 10,000 vectors; blinded 200-item Brazilian CPA audit error rate $< 2\%$. |
+| **G-b** | Exact SHA-256 overlap $= 0$ AND MinHash Jaccard $< 0.50$ across `dev`/`val_cal` vs `test_frozen`. |
+| **G-c** | Trivial floors (`flag_everything`, `stale_law`) never beat oracle/valid reference on `audit_strict`. |
+| **G-d** | $\ge 95\%$ of Arm 1b/3 legal citations resolve to valid `rule_id`/statutory articles. |
+| **G-e** | Unparseable JSON scored strictly wrong/empty; raw parse-failure rate reported per model. |
+| **G-f** | Phase 2 OpenEnv extension passes `assay audit` with zero unresolved `CRITICAL` defects. |

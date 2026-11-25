@@ -1,0 +1,270 @@
+"""Full statutory Simples Nacional & Simples Híbrido engine (LC 123/2006 + LC 214/2025)."""
+
+from __future__ import annotations
+
+from datetime import date
+from decimal import Decimal
+from typing import Any
+
+from contabench.rules.registry import DEFAULT_REGISTRY
+from contabench.rules.tables import SIMPLES_TABLES, SimplesBand
+from contabench.schema import OFFICIAL_BASELINE_SCHEDULE, ProofStep, RateSchedule, q_brl, q_rate
+
+SUBLIMITE_BRL = Decimal("3600000.00")
+CEILING_BRL = Decimal("4800000.00")
+FATOR_R_THRESHOLD = Decimal("0.28")
+ISS_CAP_RATE = Decimal("0.05")
+ANEXO_IV_CPP_RATE = Decimal("0.20")
+
+
+def _select_band(annex: str, rbt12: Decimal) -> SimplesBand:
+    for band in SIMPLES_TABLES[annex]:
+        if rbt12 <= band.upper_rbt12:
+            return band
+    return SIMPLES_TABLES[annex][-1]
+
+
+def evaluate_simples(
+    facts: dict[str, Any],
+    as_of: date,
+    rate_schedule: RateSchedule | None = None,
+) -> tuple[dict[str, Any], list[ProofStep]]:
+    """Evaluate Simples Nacional DAS + outside-DAS obligations + Simples Híbrido break-even.
+
+    Expected `facts` keys:
+      - base_annex: "I" | "II" | "III" | "IV" | "V"
+      - subject_to_fator_r: bool
+      - rbt12_brl: Decimal (or string)
+      - months_active: int (1..12; <12 triggers 1st-year proportional RBT12)
+      - prior_revenue_sum_brl: Decimal (optional, used if months_active < 12)
+      - fs12_brl: Decimal (12-month payroll + pró-labore + FGTS + CPP)
+      - monthly_payroll_brl: Decimal (used for Anexo IV outside-DAS CPP)
+      - rpa_total_brl: Decimal (current month gross revenue)
+      - rpa_icms_st_brl: Decimal = 0
+      - rpa_monofasico_brl: Decimal = 0
+      - rpa_iss_retido_brl: Decimal = 0
+      - rpa_export_brl: Decimal = 0
+      - b2b_share: Decimal = 0 (for T3-Opt Simples Híbrido)
+      - creditable_inputs_ratio: Decimal = 0 (inputs / revenue for T3-Opt)
+      - b2b_buyer_discount_without_credit: Decimal = 1.0 (fraction of lost VAT credit passed back as price cut)
+    """
+    steps: list[ProofStep] = []
+    schedule = rate_schedule or OFFICIAL_BASELINE_SCHEDULE
+
+    base_annex = str(facts["base_annex"])
+    subject_to_fator_r = bool(facts.get("subject_to_fator_r", False))
+    months_active = int(facts.get("months_active", 12))
+    rpa_total = Decimal(str(facts["rpa_total_brl"]))
+
+    # 1. Proportionalized RBT12 for first-year companies (LC 123 art. 18 § 2º)
+    if months_active < 12:
+        if months_active == 1:
+            rbt12 = q_brl(rpa_total * Decimal("12"))
+            formula = "RBT12_prop = RPA_month1 * 12"
+        else:
+            prior_sum = Decimal(str(facts["prior_revenue_sum_brl"]))
+            rbt12 = q_brl((prior_sum / Decimal(months_active - 1)) * Decimal("12"))
+            formula = "RBT12_prop = (prior_revenue_sum / (months_active - 1)) * 12"
+        steps.append(
+            ProofStep(
+                rule_id="LC123_ART18_PROP_RBT12",
+                citation=DEFAULT_REGISTRY.get("LC123_ART18_PROP_RBT12").citation,
+                formula=formula,
+                inputs={"months_active": months_active, "rpa_total_brl": str(rpa_total)},
+                output=str(rbt12),
+            )
+        )
+    else:
+        rbt12 = Decimal(str(facts["rbt12_brl"]))
+
+    # 2. Fator R discontinuity (LC 123 art. 18 § 5º-J)
+    fs12 = Decimal(str(facts.get("fs12_brl", "0")))
+    fator_r = q_rate(fs12 / rbt12) if rbt12 > 0 else Decimal("0")
+    effective_annex = base_annex
+    if subject_to_fator_r and base_annex in ("III", "V"):
+        effective_annex = "III" if fator_r >= FATOR_R_THRESHOLD else "V"
+        steps.append(
+            ProofStep(
+                rule_id="LC123_ART18_FATOR_R",
+                citation=DEFAULT_REGISTRY.get("LC123_ART18_FATOR_R").citation,
+                formula="Anexo III if FS12/RBT12 >= 0.28 else Anexo V",
+                inputs={"fs12_brl": str(fs12), "rbt12_brl": str(rbt12), "fator_r": str(fator_r)},
+                output=effective_annex,
+            )
+        )
+
+    # 3. Progressive bracket formula (LC 123 art. 18 § 1º-A)
+    band = _select_band(effective_annex, rbt12)
+    if rbt12 <= Decimal("0"):
+        eff_rate_raw = band.aliq_nom
+    else:
+        eff_rate_raw = (rbt12 * band.aliq_nom - band.pd) / rbt12
+    eff_rate = q_rate(eff_rate_raw)
+    steps.append(
+        ProofStep(
+            rule_id="LC123_ART18_PROG_FORMULA",
+            citation=DEFAULT_REGISTRY.get("LC123_ART18_PROG_FORMULA").citation,
+            formula="(RBT12 * AliqNom - PD) / RBT12",
+            inputs={
+                "annex": effective_annex,
+                "faixa": band.faixa,
+                "rbt12_brl": str(rbt12),
+                "aliq_nom": str(band.aliq_nom),
+                "pd": str(band.pd),
+            },
+            output=str(eff_rate),
+        )
+    )
+
+    # 4. Effective per-tax slices with 5% ISS cap redistribution (Faixa 5 Anexos III-V)
+    slices: dict[str, Decimal] = {
+        tax: eff_rate_raw * weight for tax, weight in band.repartition.items()
+    }
+    if "ISS" in slices and slices["ISS"] > ISS_CAP_RATE:
+        excess = slices["ISS"] - ISS_CAP_RATE
+        slices["ISS"] = ISS_CAP_RATE
+        other_weight = sum(w for t, w in band.repartition.items() if t != "ISS")
+        for tax, weight in band.repartition.items():
+            if tax != "ISS" and other_weight > 0:
+                slices[tax] += excess * (weight / other_weight)
+        steps.append(
+            ProofStep(
+                rule_id="LC123_ART18_ISS_CAP_5PCT",
+                citation=DEFAULT_REGISTRY.get("LC123_ART18_ISS_CAP_5PCT").citation,
+                formula="Cap ISS slice at 5.00% and redistribute excess proportionally",
+                inputs={"uncapped_iss": str(q_rate(eff_rate_raw * band.repartition["ISS"]))},
+                output=str(ISS_CAP_RATE),
+            )
+        )
+
+    # 5. Sublimite R$ 3.6M check (ICMS/ISS outside DAS in Faixa 6)
+    exceeds_sublimite = rbt12 > SUBLIMITE_BRL
+    if exceeds_sublimite:
+        steps.append(
+            ProofStep(
+                rule_id="LC123_ART13A_SUBLIMITE_3600K",
+                citation=DEFAULT_REGISTRY.get("LC123_ART13A_SUBLIMITE_3600K").citation,
+                formula="RBT12 > 3,600,000 => ICMS/ISS collected outside DAS (Faixa 6 federal slices)",
+                inputs={"rbt12_brl": str(rbt12)},
+                output=True,
+            )
+        )
+
+    # 6. Segregação de receitas (LC 123 art. 18 § 4º-A)
+    rpa_st = Decimal(str(facts.get("rpa_icms_st_brl", "0")))
+    rpa_mono = Decimal(str(facts.get("rpa_monofasico_brl", "0")))
+    rpa_iss_ret = Decimal(str(facts.get("rpa_iss_retido_brl", "0")))
+    rpa_export = Decimal(str(facts.get("rpa_export_brl", "0")))
+    rpa_normal = rpa_total - rpa_st - rpa_mono - rpa_iss_ret - rpa_export
+    if rpa_normal < 0:
+        raise ValueError("Segregated revenues exceed total RPA")
+
+    def bucket_rate(zero_taxes: set[str]) -> Decimal:
+        return sum((r for t, r in slices.items() if t not in zero_taxes), Decimal("0"))
+
+    das_normal = rpa_normal * bucket_rate(set())
+    das_st = rpa_st * bucket_rate({"ICMS"})
+    das_mono = rpa_mono * bucket_rate({"PIS", "COFINS"})
+    das_iss_ret = rpa_iss_ret * bucket_rate({"ISS"})
+    das_export = rpa_export * bucket_rate({"ICMS", "ISS", "PIS", "COFINS", "IPI"})
+    das_brl = q_brl(das_normal + das_st + das_mono + das_iss_ret + das_export)
+
+    if any(x > 0 for x in (rpa_st, rpa_mono, rpa_iss_ret, rpa_export)):
+        steps.append(
+            ProofStep(
+                rule_id="LC123_ART18_SEGREGACAO",
+                citation=DEFAULT_REGISTRY.get("LC123_ART18_SEGREGACAO").citation,
+                formula="Sum(bucket_revenue * (eff_rate - excluded_tax_slices))",
+                inputs={
+                    "normal": str(rpa_normal),
+                    "icms_st": str(rpa_st),
+                    "monofasico": str(rpa_mono),
+                    "iss_retido": str(rpa_iss_ret),
+                    "export": str(rpa_export),
+                },
+                output=str(das_brl),
+            )
+        )
+
+    # 7. Anexo IV outside-DAS employer CPP (20% of monthly payroll)
+    outside_das_brl = Decimal("0.00")
+    monthly_payroll = Decimal(str(facts.get("monthly_payroll_brl", "0")))
+    if effective_annex == "IV" and monthly_payroll > 0:
+        cpp_outside = q_brl(monthly_payroll * ANEXO_IV_CPP_RATE)
+        outside_das_brl += cpp_outside
+        steps.append(
+            ProofStep(
+                rule_id="LC123_ART18_ANEXO_IV_CPP",
+                citation=DEFAULT_REGISTRY.get("LC123_ART18_ANEXO_IV_CPP").citation,
+                formula="Anexo IV outside-DAS CPP = 0.20 * monthly_payroll",
+                inputs={"monthly_payroll_brl": str(monthly_payroll)},
+                output=str(cpp_outside),
+            )
+        )
+
+    total_tax_brl = q_brl(das_brl + outside_das_brl)
+
+    # 8. Optional T3-Opt: Simples Puro vs Simples Híbrido (LC 214 art. 41 § 3º & art. 47 § 9º)
+    result: dict[str, Any] = {
+        "annex": effective_annex,
+        "faixa": band.faixa,
+        "rbt12_used_brl": str(q_brl(rbt12)),
+        "fator_r": str(fator_r),
+        "effective_rate": str(eff_rate),
+        "exceeds_sublimite_3600k": exceeds_sublimite,
+        "das_brl": str(das_brl),
+        "outside_das_brl": str(outside_das_brl),
+        "total_tax_brl": str(total_tax_brl),
+    }
+
+    if as_of >= date(2027, 1, 1) and facts.get("evaluate_hibrido", False):
+        b2b_share = Decimal(str(facts.get("b2b_share", "0")))
+        input_ratio = Decimal(str(facts.get("creditable_inputs_ratio", "0")))
+        pass_back = Decimal(str(facts.get("b2b_buyer_discount_without_credit", "1.0")))
+        vat_rate = (
+            schedule.cbs_reference_rate
+            if as_of.year < 2033
+            else (schedule.cbs_reference_rate + schedule.ibs_total_reference_rate)
+        )
+        # Under Simples Puro: firm pays DAS, but B2B buyers only get credit for DAS-embedded
+        # PIS/COFINS/ICMS/ISS slice, demanding a price discount for the missing VAT credit.
+        das_vat_slice = sum(
+            (slices.get(t, Decimal("0")) for t in ("PIS", "COFINS", "ICMS", "ISS")),
+            Decimal("0"),
+        )
+        credit_gap_rate = max(Decimal("0"), vat_rate - das_vat_slice)
+        puro_economic_cost = q_brl(
+            total_tax_brl + rpa_total * b2b_share * credit_gap_rate * pass_back
+        )
+        # Under Simples Híbrido: firm excludes VAT slices from DAS, pays net regular VAT
+        # (vat_rate * (1 - input_ratio) * rpa_total), and transfers 100% credit to B2B buyers.
+        das_no_vat = q_brl(rpa_total * bucket_rate({"PIS", "COFINS", "ICMS", "ISS"}))
+        net_regular_vat = q_brl(rpa_total * vat_rate * (Decimal("1") - input_ratio))
+        hibrido_economic_cost = q_brl(das_no_vat + outside_das_brl + net_regular_vat)
+        optimal_regime = (
+            "simples_hibrido" if hibrido_economic_cost < puro_economic_cost else "simples_puro"
+        )
+        steps.append(
+            ProofStep(
+                rule_id="LC214_ART41_SIMPLES_HIBRIDO",
+                citation=DEFAULT_REGISTRY.get("LC214_ART41_SIMPLES_HIBRIDO").citation,
+                formula="Compare Simples Puro (DAS + B2B lost-credit discount) vs Híbrido (reduced DAS + net VAT)",
+                inputs={
+                    "vat_rate": str(q_rate(vat_rate)),
+                    "b2b_share": str(b2b_share),
+                    "input_ratio": str(input_ratio),
+                    "puro_cost_brl": str(puro_economic_cost),
+                    "hibrido_cost_brl": str(hibrido_economic_cost),
+                },
+                output=optimal_regime,
+            )
+        )
+        result.update(
+            {
+                "puro_economic_cost_brl": str(puro_economic_cost),
+                "hibrido_economic_cost_brl": str(hibrido_economic_cost),
+                "optimal_regime": optimal_regime,
+            }
+        )
+
+    return result, steps

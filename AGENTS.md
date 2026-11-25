@@ -1,0 +1,45 @@
+# contabench — orientation for agents
+
+**Bi-temporal executable Brazilian tax benchmark:** law-as-code oracles (`as_of` 2025–2033), differential-fuzzed against Receita Federal's MIT-licensed `calculadora-rtc-*` engines, scored under statutory asymmetric fiscal penalties (Lei 9.430/1996 art. 44) and value-aware selective prediction.
+
+Strictly complementary to sibling repo `../malha` (which owns 2025 static-law `lucro_real` SPED ECD/EFD-Contribuições auditing).
+
+`README.md` is the argument. `CONTRACTS.md` is the frozen specification — schemas, bi-temporal DSL, statutory loss profiles, 5-arm ladder, splits, and guards. `PRE-REGISTRATION.md` (tagged `prereg-v1`) fixes the confirmatory hypotheses and decision rules; frozen text is never edited.
+
+## Verify in 60 seconds (no GPU, no API key)
+
+```bash
+uv sync --extra dev && make validate
+uv run contabench generate --split dev --seed 42 --out /tmp/cb_dev
+uv run contabench baselines --split dev --seed 42
+```
+
+`make validate` = lint + tests + leak-probe (SHA-256 + MinHash) + privacy-gate + check-no-tbd + claims gate. It is the exit condition.
+
+## Rules that bite
+
+1. **Read `CONTRACTS.md` before editing.** Cross module boundaries only through shared Pydantic schemas in `src/contabench/schema.py`.
+2. **Frozen text is never edited.** After `prereg-v1`, any change is a dated `DECISIONS.md` entry with a reversal clause; affected analyses are labeled exploratory.
+3. **No transcribed numbers.** Every number in `README.md` or `paper/` comes from `MEASUREMENT_CARD.json` (generated from committed `results/*.json`), enforced by `tests/test_claims.py`.
+4. **Report the floor.** `stale_law`, `majority_class`, `tfidf_nn`, `always_abstain`, `never_abstain`, `flag_everything`, and `schema_only` are first-class arms. Keep unflattering numbers in `README.md`.
+5. **Provisional future rates are never hardcoded as law.** Post-2026 Senate reference rates are passed explicitly via versioned `RateSchedule` blocks (both official baseline estimates and synthetic counterfactual schedules).
+6. **Money is `Decimal`, exact to centavos (`0.01`).** Never use binary floats inside statutory tax calculators.
+7. **Determinism.** Explicit `--seed` everywhere; identical seed yields byte-identical task JSONL and Proof-DAGs (`tests/test_determinism.py`).
+8. **Clean room.** Public and synthetic data only. Synthetic CNPJs pass check-digit validation and sit in the reserved `99.xxx.xxx` block (matching `malha`). Never import private client invoices.
+9. **Strict parsing.** Unparseable model outputs are scored as wrong/empty; never silently repair malformed JSON.
+10. **Check `git ls-files`, not `ls`.** Author email is repo-local (`48462974+caiotheodoro@users.noreply.github.com`); no AI attribution lines.
+
+## Where things are
+
+| Question | File |
+|---|---|
+| Core Pydantic schemas & Proof-DAGs | `src/contabench/schema.py` |
+| Bi-temporal law-as-code rule engine | `src/contabench/rules/` |
+| RFB differential fuzzer & CPA audit pack | `src/contabench/validators/` |
+| Seeded task generators (T1–T7, Anchor A) | `src/contabench/generators/` |
+| Statutory asymmetric fiscal loss & selective prediction | `src/contabench/eval/loss.py` |
+| Calibration (`val_cal`) & Chow escalation | `src/contabench/calibration/` |
+| 5-arm runner & floor baselines | `src/contabench/harness/` |
+| Contamination (SHA-256 + MinHash + Anchor A) | `src/contabench/audit/` |
+| Frozen hypotheses & guards | `PRE-REGISTRATION.md` |
+| Verified public data & RFB hashes | `DATA_SOURCES.md` |

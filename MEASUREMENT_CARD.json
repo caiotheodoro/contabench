@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "source_artifact": "results/dev_baselines.json",
+  "split": "dev",
+  "seed": 42,
+  "n_items": 890,
+  "n_trajectories": 50,
+  "profiles_defined": [
+    "audit_strict",
+    "audit_strict_selic",
+    "self_correction",
+    "risk_adjusted",
+    "symmetric_l1"
+  ],
+  "arms": {
+    "oracle_engine": {
+      "exact_accuracy": 1.0,
+      "citation_dag_f1": 1.0,
+      "efl_bps_audit_strict": 0.0,
+      "efl_bps_ci_low": 0.0,
+      "efl_bps_ci_high": 0.0,
+      "deff": 1.0,
+      "t7_slp_rate": 0.0,
+      "t7_ffo_rate": 0.0
+    },
+    "stale_law": {
+      "exact_accuracy": 0.6022,
+      "citation_dag_f1": 0.5819,
+      "efl_bps_audit_strict": 338.338,
+      "efl_bps_ci_low": 233.4878,
+      "efl_bps_ci_high": 450.4337,
+      "deff": 4.406,
+      "t7_slp_rate": 0.75,
+      "t7_ffo_rate": 0.0
+    },
+    "schema_only": {
+      "exact_accuracy": 0.036,
+      "citation_dag_f1": 0.0258,
+      "efl_bps_audit_strict": 1162.2493,
+      "efl_bps_ci_low": 979.0671,
+      "efl_bps_ci_high": 1362.3935,
+      "deff": 5.104,
+      "t7_slp_rate": 0.0,
+      "t7_ffo_rate": 1.0
+    },
+    "flag_everything": {
+      "exact_accuracy": 0.0,
+      "citation_dag_f1": 0.0258,
+      "efl_bps_audit_strict": 1651.6292,
+      "efl_bps_ci_low": 1542.7408,
+      "efl_bps_ci_high": 1768.7624,
+      "deff": 4.215,
+      "t7_slp_rate": 0.0,
+      "t7_ffo_rate": 1.0
+    },
+    "always_abstain": {
+      "exact_accuracy": 0.0,
+      "citation_dag_f1": 0.0258,
+      "efl_bps_audit_strict": 580.7713,
+      "efl_bps_ci_low": 474.4523,
+      "efl_bps_ci_high": 705.8437,
+      "deff": 2.558,
+      "t7_slp_rate": 0.0,
+      "t7_ffo_rate": 0.0
+    },
+    "zero_tax_floor": {
+      "exact_accuracy": 0.2101,
+      "citation_dag_f1": 0.0258,
+      "efl_bps_audit_strict": 1970.8553,
+      "efl_bps_ci_low": 1689.1141,
+      "efl_bps_ci_high": 2275.3852,
+      "deff": 5.463,
+      "t7_slp_rate": 0.0,
+      "t7_ffo_rate": 0.0
+    }
+  },
+  "status": "DEV_BASELINES_VERIFIED"
+}
