@@ -61,10 +61,9 @@ def test_readme_pilot_rows_match_summaries() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for path in sorted((ROOT / "results" / "llm_runs").glob("*_summary.json")):
         summary = json.loads(path.read_text(encoding="utf-8"))
-        row = next(
-            (ln for ln in readme.splitlines() if ln.startswith(f"| `{summary['arm']}`")), None
-        )
-        assert row is not None, f"README has no pilot row for {summary['arm']}"
+        key = f"| `{summary['arm']}` | `{summary['split']}` | `{summary['seed']}` |"
+        row = next((ln for ln in readme.splitlines() if ln.startswith(key)), None)
+        assert row is not None, f"README has no pilot row starting with {key}"
         strict = summary["audit_strict"]
         for cell in (
             f"`{strict['exact_accuracy']:.4f}`",

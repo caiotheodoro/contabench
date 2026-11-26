@@ -33,12 +33,10 @@ def evaluate_fiscal_coding(
     prefix = "7" if is_export else ("6" if interstate else "5")
 
     # 1. CFOP selection
+    # CFOP table (Convênio s/nº 1970, Anexo), note to 6.108: "Quaisquer operações de venda
+    # destinadas a não contribuintes deverão ser classificadas neste código", so it comes first.
     if is_export:
         cfop = "7102"
-    elif st_role == "substituto":
-        cfop = f"{prefix}403"
-    elif st_role == "substituido":
-        cfop = "5405" if not interstate else "6404"
     elif interstate and not recipient_contribuinte:
         cfop = "6108"
         steps.append(
@@ -54,6 +52,10 @@ def evaluate_fiscal_coding(
                 output="6108",
             )
         )
+    elif st_role == "substituto":
+        cfop = f"{prefix}403"
+    elif st_role == "substituido":
+        cfop = "5405" if not interstate else "6404"
     else:
         cfop = f"{prefix}102"
 
@@ -103,6 +105,14 @@ def evaluate_fiscal_coding(
         cst_pis_cofins = "08"
     elif profile.pis_cofins_regime == "monofasico":
         cst_pis_cofins = "04"
+    elif profile.pis_cofins_regime == "substituicao_tributaria":
+        # Resale of cigarettes: Guia Prático EFD-Contribuições, "informar o valor 05".
+        cst_pis_cofins = "05"
+    elif issuer_regime == "simples":
+        # RFB, Perguntas e Respostas EFD-Contribuições: "Vendas tributadas no regime do Simples
+        # Nacional (Recolhimento único): CST 49". A federal zero rate does not reach the DAS
+        # (LC 123 art. 24 § 1º), so a zero-rate NCM is 49 as well; that step is our reading.
+        cst_pis_cofins = "49"
     elif profile.pis_cofins_regime == "aliquota_zero":
         cst_pis_cofins = "06"
     else:
@@ -143,6 +153,22 @@ def evaluate_fiscal_coding(
         "c_class_trib": c_class_trib,
         "reference_tax_brl": str(est_tax),
     }, steps
+
+
+NFSE_LATE_SUBITEMS = frozenset({"1.03", "1.05", "1.09", "16.01"})
+
+
+def nfse_ibs_cbs_mandatory_from(service_item: str, is_platform: bool, is_simples: bool) -> date:
+    """First date the NFS-e must carry IBS/CBS for an LC 116 list service.
+
+    Ato Conjunto RFB/CGIBS 4/2026 art. 1º III: 2026-10-01 for list services (alínea d); 2027-03-01
+    for digital platforms and subitems 1.03, 1.05, 1.09 and 16.01 (alíneas a–c, as amended by Ato
+    Conjunto 7/2026). § 1º, as amended: Simples Nacional providers start on 2027-01-01 for alínea
+    d and on 2027-03-01 for alíneas a–c.
+    """
+    if is_platform or service_item in NFSE_LATE_SUBITEMS:
+        return date(2027, 3, 1)
+    return date(2027, 1, 1) if is_simples else date(2026, 10, 1)
 
 
 def audit_nfse_document(
@@ -202,11 +228,16 @@ def audit_nfse_document(
             defects.append("WRONG_ISS_RATE_OR_AMOUNT")
         exposure_brl += abs(Decimal(gold_iss["iss_brl"]) - declared_viss)
 
-    # Check 4: Post-2026 IBS/CBS Grupo UB rules (Ato Conjunto RFB/CGIBS 7/2026 & LC 214 art. 12 § 2º)
-    if as_of >= date(2027, 1, 1):
+    # Check 4: IBS/CBS Grupo UB (Ato Conjunto RFB/CGIBS 4/2026 art. 1º III & § 1º, as amended by
+    # Ato Conjunto 7/2026) and its base (LC 214 art. 12 § 2º). A group that is present is checked
+    # from 2026 on; a missing group is a defect only from the date it became mandatory.
+    if as_of >= date(2026, 1, 1):
         grupo_ub = doc.get("grupo_ub")
         is_platform = bool(doc.get("is_digital_platform", False))
-        mandatory_ub = (not is_platform) or (as_of >= date(2027, 3, 1))
+        mandatory_from = nfse_ibs_cbs_mandatory_from(
+            service_item, is_platform, bool(doc.get("provider_is_simples", False))
+        )
+        mandatory_ub = as_of >= mandatory_from
         if mandatory_ub and not grupo_ub:
             defects.append("MISSING_GRUPO_UB_IBS_CBS")
             exposure_brl += q_brl(val * Decimal("0.088"))
@@ -214,8 +245,12 @@ def audit_nfse_document(
                 ProofStep(
                     rule_id="ATO_CONJUNTO_7_2026_NFSE_FIELDS",
                     citation=DEFAULT_REGISTRY.get("ATO_CONJUNTO_7_2026_NFSE_FIELDS").citation,
-                    formula="Grupo UB mandatory from 2027-01-01 (2027-03-01 for platforms)",
-                    inputs={"as_of": as_of.isoformat(), "is_platform": is_platform},
+                    formula="Grupo UB mandatory from the date set for the service and provider",
+                    inputs={
+                        "as_of": as_of.isoformat(),
+                        "is_platform": is_platform,
+                        "mandatory_from": mandatory_from.isoformat(),
+                    },
                     output="MISSING_GRUPO_UB_IBS_CBS",
                 )
             )

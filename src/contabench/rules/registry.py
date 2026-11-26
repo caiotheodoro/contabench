@@ -167,7 +167,7 @@ def build_default_registry() -> RuleRegistry:
         # --- Legacy Consumption & Coding ---
         RuleMetadata(
             rule_id="STF_TEMA69_ICMS_EX_PIS_COFINS",
-            citation="STF RE 574.706 (Tema 69); IN RFB 2.121/2022",
+            citation="STF RE 574.706 (Tema 69); Lei 10.637/2002 art. 1º § 3º XIV; Lei 10.833/2003 art. 1º § 3º XIII",
             statute="Jurisprudência STF / RFB",
             valid_from=date(2017, 3, 15),
             valid_to=date(2026, 12, 31),
@@ -277,11 +277,11 @@ def build_default_registry() -> RuleRegistry:
         ),
         RuleMetadata(
             rule_id="ATO_CONJUNTO_7_2026_NFSE_FIELDS",
-            citation="Ato Conjunto RFB/CGIBS nº 7/2026",
-            statute="Ato Conjunto RFB/CGIBS 7/2026",
-            valid_from=date(2027, 1, 1),
-            enacted_at=date(2026, 10, 1),
-            summary="Staggers mandatory IBS/CBS NFS-e fields to 2027-01-01 (general services/rentals) and 2027-03-01 (digital platforms, art. 22).",
+            citation="Ato Conjunto RFB/CGIBS nº 4/2026 art. 1º III & § 1º, com a redação do Ato Conjunto nº 7/2026",
+            statute="Ato Conjunto RFB/CGIBS 4/2026",
+            valid_from=date(2026, 10, 1),
+            enacted_at=date(2026, 7, 30),
+            summary="NFS-e with IBS/CBS fields is mandatory from 2026-10-01 for LC 116 list services, 2027-03-01 for digital platforms and subitems 1.03, 1.05, 1.09 and 16.01; Simples Nacional providers from 2027-01-01 (2027-03-01 for the late group).",
         ),
         RuleMetadata(
             rule_id="LC87_ART13_ICMS_POR_DENTRO",
@@ -329,7 +329,7 @@ def build_default_registry() -> RuleRegistry:
         ),
         RuleMetadata(
             rule_id="NCM_RGI_SH",
-            citation="TEC / TIPI Regras Gerais de Interpretação (RGI 1–6) & RGC 1–2",
+            citation="TIPI (Decreto 11.158/2022) Regras Gerais para Interpretação do SH (RGI 1–6), RGC 1–2 & RGC/TIPI",
             statute="Decreto 11.158/2022 (TIPI)",
             valid_from=date(2022, 7, 29),
             enacted_at=date(2022, 7, 29),

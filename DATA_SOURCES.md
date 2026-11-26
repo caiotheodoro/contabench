@@ -15,11 +15,14 @@ Clean-room attestation (Home Rule 7): **100% public and synthetic data only.** Z
 | S7 | RFB `calculadora-rtc-regime-regular` (Portaria Cotec nº 342) | `https://github.com/ReceitaFederal/calculadora-rtc-regime-regular` | MIT | 2026-11-25 | `f1eebd7ce3157423b1a6aaca7dc1d6c3395452c4` | **Pinned; built with RFB's Flyway + Maven (Java 25); live differential fuzz receipt `data/manifests/rfb_diff_fuzz_receipt.json`; the pure-Python rebuild of the database equals the Flyway build in all 57 tables except migration timestamps in `VERSAO_BASE_DADO`** |
 | S8 | RFB `calculadora-rtc-simples-nacional` (Portaria Cotec nº 342) | `https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional` | MIT | 2026-11-25 | `a926d5a76095ac0295a6612a9a54db7ffead2396` | **Pinned; not usable as a T3 oracle: takes effective Simples rates as input, does not compute the DAS (D004)** |
 | S9 | RFB `calculadora-rtc-gerador-danfse` (Portaria Cotec nº 342) | `https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse` | MIT | 2026-11-25 | `8d79e6b2f7fad6375340afcb51c85ed370c64a14` | **Pinned** |
-| S10 | RFB Soluções de Consulta COSIT & DIANA (Classificação de Mercadorias) | `http://normas.receita.fazenda.gov.br` | Public Domain (BR Official Rulings) | 2026-11-25 | **No data.** Parser only (`scripts/scrape_cosit_ncm.py`); the site returns an empty shell to a plain HTTP client | Real-world T1-Real source (incl. 2025–2026 split) |
+| S10 | RFB Ceclam, Compêndio de Ementas (Soluções de Consulta e de Divergência de classificação de mercadorias) | `https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/classificacao-fiscal-de-mercadorias/compedio-ceclam.pdf` | Public Domain (BR Official Rulings) | 2026-11-25 | `77e4d27dc225f4d9` (PDF, updated to 29/08/2025) | **Collected:** `scripts/collect_ceclam_rulings.py` writes `data/cosit/ceclam_rulings.jsonl` (4555 rulings, 223 numbered 2025); counts in `data/manifests/ceclam_rulings.json`. Year only, no publication date, no RGI citations. Not yet a scored family |
 | S11 | NT 2025.002 / SVRS `CST-IBS/CBS` & `cClassTrib` Tables | Official RFB SQLite (`V0073__nova_tabela_cclasstrib_30_10_2026.sql`) | MIT / Public Domain | 2026-11-25 | Exported in `data/tables/rfb_cclasstrib_verified.json` (202 codes) | **100% synced & unit-tested against RFB SQLite** |
 | S12 | TIPI (Decreto 11.158/2022), RFB EFD 4.3.10/4.3.13, CEST (Conv. ICMS 142/2018) | `gov.br/receitafederal` & CONFAZ | Public Domain | 2026-11-25 | Curated multi-tax cliff table in `data/tables/` | Expanded from full official tables in Phase 1 |
 | S13 | Public CFC Exame de Suficiência / EQT Items (Anchor A) | `cfc.org.br` / Consulplan / FBC | Public Exam Archive | 2026-11-25 | **Not ingested. No `data/anchor/` exists; the generator's pairs are synthetic Simples items (D006)** | Verify reuse terms before redistributing raw texts |
 | S14 | Public `nfse-synth` Synthetic Layouts (`caiotheodoro/nfse-synth`) | Hugging Face / Apache-2.0 `nfse_canvas.synth` | CC BY 4.0 / Apache-2.0 | 2026-11-25 | Synthetic XML fixtures only (zero private LGPD data) | Clean-room verified |
+| S15 | RFB "Perguntas e Respostas Simples Nacional" (worked examples) | `https://www8.receita.fazenda.gov.br/SimplesNacional/Arquivos/manual/PerguntaoSN.pdf` | Public Domain (BR Official Guidance) | 2026-11-25 | `08667b6c34527f12` (PDF, not committed) | Six numeric examples (Q 5.3.1, Q 5.4.1) encoded in `tests/test_simples_official_examples.py`; the engine reproduces all six. No example covers Fator R arithmetic, Anexo IV CPP, sublimite or segregation |
+| S16 | CONFAZ, Convênio s/nº de 1970: CFOP table, Tabela A (origem), Tabela B (CST), Anexo III-A (CSOSN) | `https://www.confaz.fazenda.gov.br/legislacao/ajustes/sinief/cfop_cvsn_1-6.24` and `.../cvsn_70` | Public Domain (BR Official Acts) | 2026-11-25 | Read, not committed | T2 CFOP order, origin digit and CSOSN checked against it (D015) |
+| S17 | RFB, Perguntas e Respostas EFD-Contribuições; Guia Prático EFD-Contribuições v1.35 | `http://sped.rfb.gov.br/` | Public Domain (BR Official Guidance) | 2026-11-25 | `2b0b094f6faa8042` and `60eace4591692388` (PDFs, not committed) | Source of the T2 PIS/COFINS codes for Simples issuers (49), monophasic resale (04) and cigarette resale (05). The Q&A is dated 2014 |
 
 ## Statute Text for the Oracle-Statute Arm
 
@@ -37,5 +40,16 @@ Clean-room attestation (Home Rule 7): **100% public and synthetic data only.** Z
 | `l9718` | Lei 9.718/1998 | `leis/l9718.htm` | `2ddb69d581a5ac1e` | 2026-11-25 |
 | `l9715` | Lei 9.715/1998 | `leis/l9715.htm` | `4be9664ffea31736` | 2026-11-25 |
 
-No text in the corpus (stated in each prompt as not included): `STF_TEMA69_ICMS_EX_PIS_COFINS` (court thesis, not statute text), `SENADO_RES13_2012_4PCT` (Senate resolution, not on planalto.gov.br), `NT2025_002_CST_CCLASSTRIB` (technical note (PDF), not ingested), `ATO_CONJUNTO_7_2026_NFSE_FIELDS` (act not located in a primary source), `NCM_RGI_SH` (TIPI decree annex, not ingested). Also outside it: the TIPI and the monophasic PIS/COFINS laws behind T1's 2025 answers, Senate Resolution 22/1989 (interstate ICMS rates), Resolução CGSN 140/2018, and Lei 8.212/1991 art. 22 (the 20% CPP rate).
+Official documents that are not article-structured statutes (PDFs read with `pdftotext`):
+
+| Key | Document | Host | SHA-256 (first 16) | Fetched |
+|---|---|---|---|---|
+| `rsf13` | Resolução do Senado Federal 13/2012 | `planalto.gov.br` | `21612f5b179cb657` | 2026-11-25 |
+| `ato4` | Ato Conjunto RFB/CGIBS 4/2026 | `cgibs.gov.br` | `4a76f0afbf306557` | 2026-11-25 |
+| `ato7` | Ato Conjunto RFB/CGIBS 7/2026 | `cgibs.gov.br` | `6a8c6a2605435333` | 2026-11-25 |
+| `tipi` | Decreto 11.158/2022 (TIPI), Anexo I | `planalto.gov.br` | `b2ca40a400a19c74` | 2026-11-25 |
+
+The `cClassTrib` table printed for `NT2025_002_CST_CCLASSTRIB` is rendered from `data/tables/rfb_cclasstrib_verified.json` (S11), not from the technical note.
+
+Every rule a proof can cite now has text. For `STF_TEMA69_ICMS_EX_PIS_COFINS` the text is the ICMS exclusion that Lei 14.592/2023 wrote into Lei 10.637 art. 1 § 3 and Lei 10.833 art. 1 § 3, not the court thesis, and it covers the non-cumulative regime only.
 

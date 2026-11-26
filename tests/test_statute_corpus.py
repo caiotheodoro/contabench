@@ -107,3 +107,28 @@ def test_iss_situs_matches_lc116_art3() -> None:
         else:
             assert len(hits) == 1, (code, hits)
             assert ("tomador" in hits[0]) == (rule.situs_rule == "borrower"), (code, hits[0])
+
+
+def test_nfse_ibs_cbs_dates_match_the_ato_conjunto_text() -> None:
+    """The engine's NFS-e obligation dates are the ones printed in Ato Conjunto 4/2026 and 7/2026."""
+    from datetime import date
+
+    from contabench.rules.fiscal_coding import nfse_ibs_cbs_mandatory_from
+
+    original, amended = (
+        e["text"] for e in load_corpus()["excerpts"]["ATO_CONJUNTO_7_2026_NFSE_FIELDS"]
+    )
+    flat_original = " ".join(original.split())
+    flat_amended = " ".join(amended.split())
+    assert "não incluídos nas alíneas “a”, “b” e “c”: 1º de outubro de 2026" in flat_original
+    assert "subitens 1.03, 1.05 e 1.09" in flat_amended
+    assert "subitem 16.01 da lista de serviços" in flat_amended
+    assert flat_amended.count("1º de março de 2027") >= 3
+    assert (
+        "I - 1º de janeiro de 2027, em relação às hipóteses de que tratam as alíneas “d” a “h”"
+        in flat_amended
+    )
+    assert nfse_ibs_cbs_mandatory_from("7.02", False, False) == date(2026, 10, 1)
+    assert nfse_ibs_cbs_mandatory_from("7.02", False, True) == date(2027, 1, 1)
+    assert nfse_ibs_cbs_mandatory_from("16.01", False, False) == date(2027, 3, 1)
+    assert nfse_ibs_cbs_mandatory_from("7.02", True, True) == date(2027, 3, 1)

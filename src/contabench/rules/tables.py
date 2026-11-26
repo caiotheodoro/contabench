@@ -697,7 +697,7 @@ class NcmTaxProfile:
     description: str
     rgi_rule: str
     ipi_rate: Decimal
-    pis_cofins_regime: str  # "normal" | "monofasico" | "aliquota_zero"
+    pis_cofins_regime: str  # "normal" | "monofasico" | "substituicao_tributaria" | "aliquota_zero"
     cest_st: bool
     lc214_reduction_pct: Decimal  # 0.00, 0.60, 1.00
     lc214_annex: str
@@ -797,7 +797,7 @@ NCM_CLIFF_TABLE: dict[str, NcmTaxProfile] = {
         "Cigarros contendo tabaco",
         "RGI 1 + RGI 6",
         Decimal("0.30"),
-        "monofasico",
+        "substituicao_tributaria",
         True,
         Decimal("0.00"),
         "Regime Geral + Imposto Seletivo",

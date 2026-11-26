@@ -164,7 +164,7 @@ _TRANSITION_GLOSSARY = (
     "`supplier_is_simples_puro` = fornecedor do Simples Nacional que recolhe IBS e CBS dentro "
     "do DAS, caso em que o crédito se limita a `simples_puro_embedded_credit_brl`. Hipóteses "
     "deste benchmark: até 2026 o crédito da etapa anterior é integral no `lucro_real` e nulo "
-    "no `lucro_presumido`; de 2027 em diante segue as condições de crédito de IBS e CBS; o "
+    "no `lucro_presumido` ou em aquisição de uso ou consumo pessoal; de 2027 em diante segue as condições de crédito de IBS e CBS; o "
     "PIS/COFINS de serviços incide sobre o preço com o ISS por dentro."
 )
 # Fields a model is asked for, per family; scored as a secondary metric.
@@ -185,8 +185,10 @@ TARGET_FIELDS: dict[str, tuple[str, ...]] = {
 }
 TARGETS_PT: dict[str, str] = {
     "T1_ncm_rgi": (
-        "`primary_tax_brl` = em 2025: IPI + PIS/COFINS não cumulativo (9,25% quando a NCM tem "
-        "tributação normal; zero se monofásica ou alíquota zero), ambos aplicados diretamente "
+        "`primary_tax_brl` = em 2025: IPI (alíquota dada em `aliquota_ipi`, hipótese deste "
+        "benchmark) + PIS/COFINS não cumulativo (9,25% quando a NCM tem "
+        "tributação normal; zero se monofásica, sujeita a substituição tributária ou alíquota "
+        "zero), ambos aplicados diretamente "
         "sobre o valor faturado; de 2026 em diante: CBS + IBS + Imposto Seletivo destacados por "
         "fora sobre o valor faturado, com as alíquotas da tabela informada e as reduções da "
         "LC 214/2025 aplicáveis à NCM. " + _TABELA_NOTE + " Em `fields`: `ncm_8`."
@@ -196,8 +198,11 @@ TARGETS_PT: dict[str, str] = {
         "(interna do Estado de origem, dada em `aliquota_interna_icms_origem`; interestadual "
         "7%, 12% ou 4%; zero em exportação e a partir de 2033). A mercadoria foi adquirida de "
         "terceiros para revenda. `imported_over_40pct` = mercadoria nacional com conteúdo de "
-        "importação superior a 40% e até 70%; `st_role` = papel do emitente na substituição "
-        "tributária do ICMS; `recipient_contribuinte` = destinatário contribuinte do ICMS. Em "
+        "importação superior a 40% e até 70% (se falso, nacional sem conteúdo de importação); "
+        "`st_role` = papel do emitente na substituição tributária do ICMS; "
+        "`recipient_contribuinte` = destinatário contribuinte do ICMS, não optante do Simples "
+        "Nacional, que adquire para comercialização (o crédito do art. 23 da LC 123/2006 é "
+        "permitido quando o emitente é do Simples). Em "
         "`fields`, só os dígitos de cada código: `cfop` (4 dígitos), `cst_icms_or_csosn` (CST de "
         "3 dígitos, origem + tributação, ou CSOSN de 3 dígitos se o emitente é do Simples), "
         "`cst_pis_cofins` (2 dígitos; `NA_EXTINCT` a partir de 2027), `cst_ibs_cbs` (3 dígitos) "
@@ -364,7 +369,7 @@ def generate_t1_ncm(
             as_of,
             f"{company}, lucro real, vende via {chan} a mercadoria descrita em `product_description`.",
             facts,
-            {"tabela_aliquotas": _schedule_block(schedule)},
+            {"tabela_aliquotas": _schedule_block(schedule), "aliquota_ipi": str(prof.ipi_rate)},
         )
         items.append(
             TaskInstance(
@@ -431,6 +436,10 @@ def generate_t2_fiscal_coding(
             "ncm": ncm,
             "transaction_value_brl": str(val),
         }
+        # Keep the draws (stable RNG stream); a substitute retains ICMS for later sales, so its
+        # customer is a taxpayer.
+        if facts["st_role"] == "substituto":
+            facts["recipient_contribuinte"] = True
         gt, proof = evaluate_fiscal_coding(facts, as_of=as_of)
         gt["primary_tax_brl"] = gt["reference_tax_brl"]
         frame = SPLIT_NARRATIVE_FRAMING[split]

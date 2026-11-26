@@ -2,8 +2,9 @@
 """Build data/statutes/corpus.json: the wording in force of every article the engine cites.
 
 Sources are the compiled texts on planalto.gov.br (Brazilian federal law, public domain under
-Lei 9.610/1998 art. 8, IV). The raw pages are cached in data/statutes/raw/ (not committed); their
-SHA-256 goes in the corpus so a later fetch that differs is visible.
+Lei 9.610/1998 art. 8, IV), plus a few official documents that are not statutes (DOCUMENTS). The
+raw files are cached in data/statutes/raw/ (not committed); their SHA-256 goes in the corpus so a
+later fetch that differs is visible. PDF sources need `pdftotext` (poppler) on PATH.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -108,16 +110,56 @@ LOCATORS: dict[str, list[tuple[str, str, list[str] | None]]] = {
         ("lc214", "417", None),
         ("lc214", "422", None),
     ],
+    # The thesis itself is not statute text; Lei 14.592/2023 wrote it into the non-cumulative laws.
+    "STF_TEMA69_ICMS_EX_PIS_COFINS": [("l10637", "1", ["§3"]), ("l10833", "1", ["§3"])],
     "LEI10637_10833_PIS_COFINS_NC": [("l10637", "2", ["caput"]), ("l10833", "2", ["caput"])],
     "LEI9718_9715_PIS_COFINS_CUM": [("l9715", "8", ["caput"]), ("l9718", "8", ["caput"])],
 }
-MISSING: dict[str, str] = {
-    "STF_TEMA69_ICMS_EX_PIS_COFINS": "court thesis, not statute text",
-    "SENADO_RES13_2012_4PCT": "Senate resolution, not on planalto.gov.br",
-    "NT2025_002_CST_CCLASSTRIB": "technical note (PDF), not ingested",
-    "ATO_CONJUNTO_7_2026_NFSE_FIELDS": "act not located in a primary source",
-    "NCM_RGI_SH": "TIPI decree annex, not ingested",
+MISSING: dict[str, str] = {}
+# Official documents that are not article-structured statutes: (name, url, kind).
+CGIBS = "https://www.cgibs.gov.br/upload/arquivos/"
+DOCUMENTS: dict[str, tuple[str, str, str]] = {
+    "rsf13": (
+        "Resolução do Senado Federal 13/2012",
+        BASE + "_Ato2011-2014/2012/Congresso/RSF-13-2012.htm",
+        "htm",
+    ),
+    "ato4": (
+        "Ato Conjunto RFB/CGIBS 4/2026",
+        CGIBS
+        + "202607/31091735-20260730-16h30-ato-conjunto-rfb-cgibs-na-c2-ba-4-260731-090909.pdf",
+        "pdf",
+    ),
+    "ato7": (
+        "Ato Conjunto RFB/CGIBS 7/2026",
+        CGIBS + "202611/13061456-ato-conjunto-7-rfb-cgibs-alteracao-ato-4.pdf",
+        "pdf",
+    ),
+    "tipi": (
+        "Decreto 11.158/2022 (TIPI), Anexo I",
+        BASE + "_ato2019-2022/2022/decreto/Anexo/d11158-anexo1.pdf",
+        "pdf",
+    ),
 }
+# rule_id -> [(document, label, regex of the first line kept, regex of the first line dropped)]
+DOC_LOCATORS: dict[str, list[tuple[str, str, str, str]]] = {
+    "SENADO_RES13_2012_4PCT": [("rsf13", "arts. 1 e 2", r"^Art\. 1º", r"^Art\. 3º")],
+    "ATO_CONJUNTO_7_2026_NFSE_FIELDS": [
+        ("ato4", "art. 1 (redação original)", r"^Art\. 1º", r"^Art\. 2º"),
+        ("ato7", "art. 1 (alterações ao Ato Conjunto 4/2026)", r"^Art\. 1º", r"^Art\. 2º"),
+    ],
+    "NCM_RGI_SH": [
+        (
+            "tipi",
+            "Regras Gerais para Interpretação do Sistema Harmonizado, RGC e RGC/TIPI",
+            r"^REGRAS GERAIS PARA INTERPRETAÇÃO DO SISTEMA HARMONIZADO$",
+            r"^_{10,}$",
+        )
+    ],
+}
+# The cClassTrib table of NT 2025.002 as shipped in RFB's calculator database (pinned in
+# data/manifests/rfb_sqlite_manifest.json), rendered one code per line.
+CCLASSTRIB_TABLE = ROOT / "data" / "tables" / "rfb_cclasstrib_verified.json"
 # Annexes that only one family needs; rendered after that family's rule excerpts.
 # Anexo XIV is absent: the page shows it revoked by LC 227/2026.
 FAMILY_EXTRAS: dict[str, list[tuple[str, str, None]]] = {
@@ -140,6 +182,60 @@ def fetch(key: str, refresh: bool) -> bytes:
             RAW.mkdir(parents=True, exist_ok=True)
             path.write_bytes(resp.read())
     return path.read_bytes()
+
+
+def fetch_document(key: str, refresh: bool) -> tuple[bytes, str]:
+    """Raw bytes and line-normalised text of a DOCUMENTS entry."""
+    _, url, kind = DOCUMENTS[key]
+    path = RAW / f"{key}.{kind}"
+    if refresh or not path.exists():
+        req = Request(url, headers={"User-Agent": "Mozilla/5.0 (research client)"})
+        with urlopen(req, timeout=180) as resp:  # noqa: S310 - fixed https URLs
+            RAW.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(resp.read())
+    if kind == "pdf":
+        text = subprocess.run(  # noqa: S603, S607 - fixed argv, local file
+            ["pdftotext", "-layout", str(path), "-"], check=True, capture_output=True
+        ).stdout.decode("utf-8")
+    else:
+        text = planalto_text(path)
+    lines = [re.sub(r"\s+", " ", ln).strip() for ln in text.replace("\x0c", "\n").split("\n")]
+    return path.read_bytes(), "\n".join(ln for ln in lines if ln)
+
+
+def document_excerpt(text: str, key: str, label: str, start: str, stop: str) -> dict:
+    lines = text.split("\n")
+    first = next((i for i, ln in enumerate(lines) if re.search(start, ln)), None)
+    if first is None:
+        raise KeyError(f"{key}: start {start!r} not found")
+    last = next((i for i in range(first + 1, len(lines)) if re.search(stop, lines[i])), None)
+    if last is None:
+        raise KeyError(f"{key}: stop {stop!r} not found")
+    body = "\n".join(lines[first:last])
+    return {
+        "source": key,
+        "locator": f"{DOCUMENTS[key][0]}, {label}",
+        "text": body,
+        "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
+    }
+
+
+def cclasstrib_excerpt() -> dict:
+    table = json.loads(CCLASSTRIB_TABLE.read_text("utf-8"))
+    rows = ["cClassTrib | CST | situação tributária | descrição | redução máxima (%)"]
+    for code, row in sorted(table["cclasstrib_ibscbs"].items()):
+        desc = re.sub(r"\s+", " ", row["descricao"]).strip()
+        rows.append(
+            f"{code} | {row['cst']} | {row['cst_desc']} | {desc} | {row['max_reduction_pct']}"
+        )
+    body = "\n".join(rows)
+    return {
+        "source": "rfb_cclasstrib",
+        "locator": "Tabela cClassTrib IBS/CBS (base da calculadora RFB, "
+        f"sha256 {table['source_db_sha256'][:12]})",
+        "text": body,
+        "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
+    }
 
 
 def parts_of(body: str) -> list[tuple[str, str]]:
@@ -243,11 +339,25 @@ def main() -> None:
             "fetched_on": previous[key]["fetched_on"] if same else date.today().isoformat(),
         }
         texts[key] = planalto_text(RAW / f"{key}.htm")
+    doc_texts = {}
+    for key, (name, url, _kind) in DOCUMENTS.items():
+        raw, doc_texts[key] = fetch_document(key, args.refresh)
+        digest = hashlib.sha256(raw).hexdigest()
+        same = previous.get(key, {}).get("sha256") == digest
+        sources[key] = {
+            "name": name,
+            "url": url,
+            "sha256": digest,
+            "bytes": len(raw),
+            "fetched_on": previous[key]["fetched_on"] if same else date.today().isoformat(),
+        }
+    excerpts = {rule: [excerpt(texts, *loc) for loc in locs] for rule, locs in LOCATORS.items()}
+    for rule, locs in DOC_LOCATORS.items():
+        excerpts[rule] = [document_excerpt(doc_texts[k], k, *rest) for k, *rest in locs]
+    excerpts["NT2025_002_CST_CCLASSTRIB"] = [cclasstrib_excerpt()]
     corpus = {
         "sources": sources,
-        "excerpts": {
-            rule: [excerpt(texts, *loc) for loc in locs] for rule, locs in LOCATORS.items()
-        },
+        "excerpts": excerpts,
         "family_extras": {
             fam: [excerpt(texts, *loc) for loc in locs] for fam, locs in FAMILY_EXTRAS.items()
         },
