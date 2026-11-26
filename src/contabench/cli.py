@@ -10,9 +10,10 @@ from typing import Literal
 import typer
 
 from contabench.audit.contamination import run_leak_probe
+from contabench.eval import t1_real
 from contabench.eval.loss import FISCAL_PROFILES, decompose_temporal_errors, score_predictions
 from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
-from contabench.harness.api_runner import run_api_arm
+from contabench.harness.api_runner import _call_openai_compat, resolve_provider, run_api_arm
 from contabench.harness.floors import run_floor_arm
 from contabench.validators.cpa_audit_pack import export_blinded_cpa_packet
 from contabench.validators.rfb_diff_fuzz import run_diff_fuzz
@@ -290,3 +291,49 @@ def eval_llm_cmd(
     summary_path = cache_path.with_name(cache_path.stem + "_summary.json")
     summary_path.write_text(json.dumps(score, indent=2) + "\n", encoding="utf-8")
     typer.echo(json.dumps(score["audit_strict"], indent=2))
+
+
+@app.command("eval-t1-real")
+def eval_t1_real_cmd(
+    model_id: str = typer.Option(..., help="OpenAI-compatible model identifier"),
+    split: Literal["dev", "val_cal", "test_frozen"] = typer.Option("dev"),
+    n_per_stratum: int = typer.Option(60, help="Rulings per contamination stratum."),
+    seed: int = typer.Option(0),
+    confirm_single_use_test: bool = typer.Option(
+        False, help="Required to score the test_frozen third of the rulings."
+    ),
+    out_dir: Path = typer.Option(Path("results/t1_real")),
+    workers: int = typer.Option(1),
+    max_tokens: int = typer.Option(32000, help="Completion budget, reasoning tokens included."),
+) -> None:
+    """T1-Real diagnostic: closed-book NCM classification of real Ceclam rulings."""
+    if split == "test_frozen" and not confirm_single_use_test:
+        typer.echo("Refusing to score test_frozen without --confirm-single-use-test.", err=True)
+        raise typer.Exit(code=2)
+    items = t1_real.sample_items(split, n_per_stratum, seed=seed)
+    url, key, headers = resolve_provider(model_id, None, None)
+    if not key:
+        typer.echo("No API key: set the provider key in .env or CONTABENCH_API_KEY.", err=True)
+        raise typer.Exit(code=2)
+
+    def complete(system_prompt: str, user_prompt: str) -> tuple[str, dict]:
+        return _call_openai_compat(
+            url, key, model_id, user_prompt, seed, 0.0, max_tokens, headers, 6, system_prompt
+        )
+
+    safe_model = model_id.replace("/", "_").replace(":", "_")
+    cache_path = out_dir / f"{safe_model}_{split}_s{seed}_n{n_per_stratum}.jsonl"
+    answers = t1_real.run(items, cache_path, complete, workers=workers)
+    summary = {
+        "model_id": model_id,
+        "split": split,
+        "seed": seed,
+        "n_per_stratum": n_per_stratum,
+        "min_ruling_year": t1_real.MIN_YEAR,
+        "n_truncated_by_token_budget": sum(a["finish_reason"] == "length" for a in answers),
+        "list_cost_usd": round(sum(a["list_cost_usd"] or 0 for a in answers), 4),
+        "strata": t1_real.score(items, answers),
+    }
+    out_path = cache_path.with_name(cache_path.stem + "_summary.json")
+    out_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    typer.echo(json.dumps(summary, indent=2))

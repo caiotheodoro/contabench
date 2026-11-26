@@ -249,6 +249,7 @@ def _call_openai_compat(
     max_tokens: int,
     extra_headers: dict[str, str] | None = None,
     max_retries: int = 6,
+    system_prompt: str | None = None,
 ) -> tuple[str, dict[str, Any]]:
     """One chat completion. Returns (content, call metadata). Transport errors raise.
 
@@ -261,7 +262,7 @@ def _call_openai_compat(
         "max_tokens": max_tokens,
         "seed": seed,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt or SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt},
         ],
     }
@@ -280,7 +281,8 @@ def _call_openai_compat(
             method="POST",
         )
         try:
-            with urlopen(req, timeout=300) as resp:
+            # Reasoning models can take longer than five minutes on one item.
+            with urlopen(req, timeout=900) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
             choice = body["choices"][0]
             usage = body.get("usage") or {}

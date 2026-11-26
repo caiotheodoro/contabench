@@ -61,7 +61,10 @@ def test_readme_pilot_rows_match_summaries() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for path in sorted((ROOT / "results" / "llm_runs").glob("*_summary.json")):
         summary = json.loads(path.read_text(encoding="utf-8"))
-        key = f"| `{summary['arm']}` | `{summary['split']}` | `{summary['seed']}` |"
+        key = (
+            f"| `{summary['model_id']}` | `{summary['arm']}` | `{summary['split']}` "
+            f"| `{summary['seed']}` |"
+        )
         row = next((ln for ln in readme.splitlines() if ln.startswith(key)), None)
         assert row is not None, f"README has no pilot row starting with {key}"
         strict = summary["audit_strict"]
@@ -71,3 +74,18 @@ def test_readme_pilot_rows_match_summaries() -> None:
             "`n/a`" if strict["citation_dag_f1"] is None else f"`{strict['citation_dag_f1']:.4f}`",
         ):
             assert cell in row, f"pilot row {summary['arm']} is missing {cell}"
+
+
+def test_readme_t1_real_rows_match_summaries() -> None:
+    """T1-Real rows in the README carry the agreement rates of the committed summaries."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    paths = sorted((ROOT / "results" / "t1_real").glob("*_summary.json"))
+    assert paths, "no T1-Real summary committed"
+    for path in paths:
+        summary = json.loads(path.read_text(encoding="utf-8"))
+        for stratum, block in summary["strata"].items():
+            key = f"| `{summary['model_id']}` | `{summary['split']}` | `{stratum}` |"
+            row = next((ln for ln in readme.splitlines() if ln.startswith(key)), None)
+            assert row is not None, f"README has no T1-Real row starting with {key}"
+            for level in ("chapter_2", "heading_4", "subheading_6", "ncm_8"):
+                assert f"`{block[level]['mean']:.4f}`" in row, f"{key} is missing {level}"

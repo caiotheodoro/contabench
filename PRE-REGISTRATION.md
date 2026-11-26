@@ -34,6 +34,14 @@ Every hypothesis is publishable in either direction (honest negatives stay in th
 
 ---
 
+### Descriptive Diagnostic Outside the Hypotheses: T1-Real (`DECISIONS.md` D016)
+
+Real classification rulings from RFB's Ceclam compendium (`data/cosit/ceclam_rulings.jsonl`), scored closed-book by `contabench eval-t1-real`. It is not a seventh hypothesis and no claim rests on it.
+
+- **Items:** rulings numbered 2023 or later whose description does not state a code; one ruling per cluster of near-identical goods; split by hash of the description (50% `dev`, 25% `val_cal`, 25% `test_frozen`).
+- **Metric:** share of answers agreeing with the ruling at 2, 4, 6 and 8 digits, with cluster-bootstrap 95% intervals. No tax amount exists, so no EFL.
+- **Strata:** rulings numbered 2025 against those numbered 2023–2024, reported side by side. The 2025 rulings predate the training cutoff of current models and the two strata differ in product mix, so a gap between them is not evidence about contamination in either direction.
+
 ## 4. Matched Conditions & Variance Protocol
 
 1. **Identical frozen test pool (`seed 999`):** Scored once per model-arm; signatures committed before scoring.
