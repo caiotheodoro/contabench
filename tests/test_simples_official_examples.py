@@ -161,3 +161,64 @@ def test_fator_r_side_is_not_tied_to_the_date() -> None:
         sides[item.as_of.year].add(ratio >= Decimal("0.28"))
     assert set(sides) == {2025, 2027}
     assert all(s == {True, False} for s in sides.values())
+
+
+def test_q5_4_1_month_12_is_still_a_start_of_activity_month() -> None:
+    """Q 5.4.1 item 2: the 11 months after the first use the average of prior months times 12."""
+    history = ["10000.00"] * 11
+    out, _ = evaluate_simples(
+        {
+            "base_annex": "I",
+            "months_active": 12,
+            "monthly_revenue_history_brl": history,
+            "rpa_total_brl": "50000.00",
+        },
+        as_of=AS_OF,
+    )
+    assert Decimal(out["rbt12_used_brl"]) == Decimal("120000.00")
+
+
+@pytest.mark.parametrize("months", [12, 13])
+def test_from_2027_months_12_and_13_need_the_history(months: int) -> None:
+    with pytest.raises(ValueError, match="months_active - 1"):
+        evaluate_simples(
+            {
+                "base_annex": "I",
+                "months_active": months,
+                "rbt12_brl": "120000.00",
+                "rpa_total_brl": "10000.00",
+            },
+            as_of=date(2027, 6, 15),
+        )
+
+
+@pytest.mark.parametrize(
+    ("as_of", "months"), [(AS_OF, 3), (AS_OF, 12), (date(2027, 6, 15), 1), (date(2027, 6, 15), 13)]
+)
+def test_fator_r_during_a_start_of_activity_is_refused(as_of: date, months: int) -> None:
+    """No gold without a source: Res. CGSN 140 art. 26 is not in the statute corpus."""
+    with pytest.raises(ValueError, match="Fator R during a start of activity"):
+        evaluate_simples(
+            {
+                "base_annex": "V",
+                "subject_to_fator_r": True,
+                "months_active": months,
+                "monthly_revenue_history_brl": ["10000.00"] * (months - 1),
+                "monthly_payroll_history_brl": ["3000.00"] * (months - 1),
+                "rpa_total_brl": "10000.00",
+            },
+            as_of=as_of,
+        )
+
+
+def test_segregation_from_2027_is_refused() -> None:
+    """The tables carry the split of the DAS among taxes in force through 2026 only."""
+    facts = {
+        "base_annex": "I",
+        "rbt12_brl": "500000.00",
+        "rpa_total_brl": "40000.00",
+        "rpa_monofasico_brl": "5000.00",
+    }
+    evaluate_simples(facts, as_of=AS_OF)
+    with pytest.raises(ValueError, match="segregation from 2027"):
+        evaluate_simples(facts, as_of=date(2027, 6, 15))

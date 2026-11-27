@@ -43,7 +43,7 @@ def _offline_invariants(n: int, seed: int) -> dict[str, Any]:
             "base_annex": "I",
             "subject_to_fator_r": False,
             "rbt12_brl": "300000.00",
-            "months_active": 12,
+            "months_active": 36,
             "rpa_total_brl": "50000.00",
         },
         as_of=date(2025, 6, 15),
@@ -58,7 +58,7 @@ def _offline_invariants(n: int, seed: int) -> dict[str, Any]:
             "subject_to_fator_r": True,
             "rbt12_brl": "150000.00",
             "fs12_brl": "41985.00",  # 27.99%
-            "months_active": 12,
+            "months_active": 36,
             "rpa_total_brl": "10000.00",
         },
         as_of=date(2025, 6, 15),
@@ -69,7 +69,7 @@ def _offline_invariants(n: int, seed: int) -> dict[str, Any]:
             "subject_to_fator_r": True,
             "rbt12_brl": "150000.00",
             "fs12_brl": "42000.00",  # 28.00%
-            "months_active": 12,
+            "months_active": 36,
             "rpa_total_brl": "10000.00",
         },
         as_of=date(2025, 6, 15),

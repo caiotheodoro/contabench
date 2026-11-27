@@ -18,13 +18,12 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **What:** `RFB_PR_SN_START_OF_ACTIVITY_2027` rests on RFB's Q&A item 5.4.2. The Q&A says CGSN Resolution 140 is still to be amended.
 - **Closes when:** the amended resolution is the excerpt in `data/statutes/corpus.json`, the rule is `verified`, and the engine matches it.
 
-## 4. Simples rules still not modelled in T3 (#4)
+## 4. Simples cases the engine refuses (D024) (#4)
 
-- Through 2026 the engine treats `months_active = 12` as an established firm; RFB's Q&A 5.4.1 says month 12 is still a start-of-activity month. The generator never produces it.
-- Segregation items take `rbt12_brl` as a given and are all dated 2025; from 2027 the split of the DAS among taxes changes (CBS and IBS), which the tables do not carry.
-- Whether the first-bracket rule changes Fator R in months 1 and 2 from 2027 is not stated in the Q&A.
-- From 2027, `months_active` of 12 or 13 with `rbt12_brl` and no history raises; a Fator R firm in its first 13 months raises on a short payroll history, and in months 1 and 2 gets Fator R 0 (Anexo V) without a source saying so. The generator produces none of these.
-- **Closes when:** each has a source and a test, or a line in `DECISIONS.md` saying it stays out.
+- Fator R during a start of activity: needs Resolução CGSN 140 art. 26 in the statute corpus, and a source for how the 2027 first-bracket rule meets it.
+- Revenue segregation dated 2027 or later: needs the split of the DAS among taxes that applies from 2027.
+- The totals of the Simples tables from 2027 are taken as unchanged; not checked against the amended annexes.
+- **Closes when:** each has a source in the corpus and a test, and the engine stops raising for it.
 
 ## 5. Cigarette IPI is an assumption (D018) (#6)
 

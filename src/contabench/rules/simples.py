@@ -51,7 +51,7 @@ def evaluate_simples(
       - subject_to_fator_r: bool
       - rbt12_brl: Decimal (or string), already measured under the rule in force at `as_of`
       - months_active: int, months of activity counting the assessment month; absent = an
-        established firm. Through 2026, < 12 triggers the proportional RBT12. From 2027 the first
+        established firm. Through 2026, months 1 to 12 use the proportional RBT12 (RFB Q&A 5.4.1). From 2027 the first
         two months use the first bracket and months 3 to 13 a proportional RBT12 that leaves out
         the previous month (RFB Q&A 5.4.2).
       - monthly_revenue_history_brl: list, revenue of each month before the assessment month,
@@ -82,6 +82,19 @@ def evaluate_simples(
     revenue_history = _history(facts, "monthly_revenue_history_brl")
     first_bracket_only = False
 
+    starting = months_active is not None and months_active <= (13 if shifted else 12)
+    if starting and subject_to_fator_r and base_annex in ("III", "V"):
+        # Res. CGSN 140/2018 art. 26 has its own Fator R rules for a start of activity; they are
+        # not in the statute corpus, so no gold is produced rather than a guessed one.
+        raise ValueError("Fator R during a start of activity is not modelled")
+    if shifted and any(
+        Decimal(str(facts.get(k, "0"))) > 0
+        for k in ("rpa_icms_st_brl", "rpa_monofasico_brl", "rpa_iss_retido_brl", "rpa_export_brl")
+    ):
+        # From 2027 the DAS is shared among different taxes (CBS replaces PIS/COFINS); the tables
+        # here carry only the split in force through 2026.
+        raise ValueError("Revenue segregation from 2027 is not modelled")
+
     # 1. RBT12: start of activity (LC 123 art. 18 § 2º) or the 12-month window (§ 1º)
     if shifted and months_active is not None and months_active <= 2:
         # No proportional RBT12 in the first two months; the first bracket applies.
@@ -110,7 +123,7 @@ def evaluate_simples(
                 output=str(rbt12),
             )
         )
-    elif not shifted and months_active is not None and months_active < 12:
+    elif not shifted and months_active is not None and months_active <= 12:
         if months_active == 1:
             rbt12 = q_brl(rpa_total * Decimal("12"))
             formula = "RBT12_prop = RPA_month1 * 12"
