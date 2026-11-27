@@ -139,3 +139,25 @@ def test_fator_r_payroll_window_moves_with_the_revenue_window() -> None:
     new, _ = evaluate_simples(facts, as_of=date(2027, 1, 15))
     assert (old["fator_r"], old["annex"]) == ("0.200000", "V")
     assert (new["fator_r"], new["annex"]) == ("0.258333", "V")
+
+
+def test_fator_r_side_is_not_tied_to_the_date() -> None:
+    """Each date must have Fator R items on both sides of 28% (issue: date/side confound)."""
+    import random
+    from collections import defaultdict
+    from decimal import Decimal
+
+    from contabench.generators.suite import generate_t3_simples
+
+    sides: dict[int, set[bool]] = defaultdict(set)
+    for item in generate_t3_simples(random.Random(42), "dev", 100):
+        if item.subtask != "fator_r_cliff":
+            continue
+        revenue = [Decimal(x) for x in item.facts["monthly_revenue_history_brl"]]
+        payroll = [Decimal(x) for x in item.facts["monthly_payroll_history_brl"]]
+        shifted = item.as_of.year >= 2027
+        window = slice(0, 12) if shifted else slice(1, 13)
+        ratio = sum(payroll[window], Decimal("0")) / sum(revenue[window], Decimal("0"))
+        sides[item.as_of.year].add(ratio >= Decimal("0.28"))
+    assert set(sides) == {2025, 2027}
+    assert all(s == {True, False} for s in sides.values())

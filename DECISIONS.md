@@ -134,3 +134,10 @@ Every design choice made before or after `PRE-REGISTRATION.md` freezes is logged
 - **Rationale:** The draft promises three seeds and three paraphrases; the pilot has only the seeds. A third vendor would be a further check that a pattern is not one model's.
 - **Known limits:** Seven runs were launched at once and the gateway answered HTTP 429 until each gave up, with between 30 and 49 of 110 or 120 answers collected. Partial answer files are not committed, because a subset chosen by where a run died is not a sample. All pilot answers to items changed by D017 and D018 were collected again before that. Every run uses the same first 10 items per family, so nothing in the pilot measures item sampling beyond the cluster bootstrap.
 - **Reversal clause:** If the confirmatory runs use a temperature above 0, the seed clause in the pre-registration goes back to meaning sampling spread, and the pilot's seed rows stop being comparable.
+
+## 2026-11-27 — D020: Fator R Side No Longer Follows the Date
+
+- **Decision:** In `generate_t3_simples` the side of the 28% Fator R threshold is drawn from `((i // 5) + (i // 10)) % 2` instead of `i % 2`, so over each 20 items both dates (2025 and 2027) carry one item below and one above the threshold. A test fails if either date has only one side.
+- **Rationale:** A read-only review of the D017 change found that every Fator R item dated 2027 sat above the threshold and every one dated 2025 below it. A difference between the dates could then be the window rule or the side, with no way to tell them apart.
+- **Known limits:** The first ten T3 items per split are unchanged by the new formula, so the pilot (which reads only those) holds one 2025 item below and one 2027 item above: within the pilot the two are still tied, and no pilot answer was collected again. The floors in `MEASUREMENT_CARD.json` and the blinded review pack were regenerated.
+- **Reversal clause:** None expected; if the T3 pattern cycle changes, the test names what must still hold.

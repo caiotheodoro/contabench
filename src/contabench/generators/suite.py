@@ -518,7 +518,10 @@ def generate_t3_simples(
             shifted = i % 10 == 5
             as_of = date(2027, 6, 15) if shifted else date(2025, 6, 15)
             rbt12 = q_brl(Decimal(rng.randint(240_000, 1_500_000)))
-            fator = Decimal("0.278") if (i % 2 == 0) else Decimal("0.282")
+            # The side of the 28% threshold must not follow the date: over each 20 items both
+            # dates get one item on each side.
+            below = ((i // 5) + (i // 10)) % 2 == 0
+            fator = Decimal("0.278") if below else Decimal("0.282")
             revenue = _t3_history(rbt12, i, shifted)
             in_window = sum(revenue[:12] if shifted else revenue[1:], Decimal("0"))
             payroll = q_brl(in_window * fator / Decimal("12"))
