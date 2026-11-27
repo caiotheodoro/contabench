@@ -148,3 +148,10 @@ Every design choice made before or after `PRE-REGISTRATION.md` freezes is logged
 - **Rationale:** D019 left all seven runs open. They were resumed two at a time with four workers and no request was refused.
 - **Known limits:** Each finished run resumed from the answers cached on 2026-11-26, so its 110 answers were collected on two days. The batch was stopped by the operating system for low memory while the third and fourth runs were under way; the stop is unrelated to the gateway. With only the closed-book arm done, the paraphrases say nothing about the statute-text arm. Partial answer files stay on disk as resume caches and are not committed; commit `e65f8c9` included thirteen of them by mistake and `dc89a2d` removed them.
 - **Reversal clause:** None; the remaining runs are added when each has a summary.
+
+## 2026-11-27 — D022: Statute-Text Paraphrase Runs and a Third Model's Closed-Book Run; Its Token Budget Was Too Small
+
+- **Decision:** The statute-text runs for prompt variants 1 and 2 and the closed-book run of `opencode-go/glm-5.3-flash` finished and are in the README table. The README now states, per run, how many answers hit the token budget.
+- **Rationale:** With both arms done, the pilot has the three paraphrases the pre-registration draft promises, for one model. The third model's row is kept because dropping a run after seeing it would be selection.
+- **Known limits:** In the `glm-5.3-flash` closed-book run 50 of 110 answers stopped at the 32,000-token budget while still reasoning and count as unparseable, so its accuracy and EFL are not comparable with the other models' and say little about what it knows. Its statute-text run (90 of 110 answers cached) and T1-Real run (66 of 120) were stopped by the operating system for low memory a second time and are not reported. One run per paraphrase gives a range, not an interval.
+- **Reversal clause:** If `glm-5.3-flash` is run again with a larger budget, that run is a new row with its `max_tokens`; this one stays.

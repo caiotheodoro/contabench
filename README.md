@@ -31,9 +31,9 @@ Note the cluster Design Effect (`DEFF = 2.677` to `5.709`): naive item-level i.i
 
 ---
 
-## Dev and Val-Cal Pilot (Two Models — Not a Result)
+## Dev and Val-Cal Pilot (Three Models — Not a Result)
 
-A pipeline shakedown run before the pre-registration is frozen: `opencode-go/deepseek-v4.1-flash` on both splits, with three seeds on `val_cal`, and `opencode-go/qwen3.8-flash` on `val_cal` once. Every run takes the first 10 items per family plus the first 10 T7 trajectories (`110` items), one prompt variant, at temperature 0. Numbers are read from `results/llm_runs/*_summary.json`. The `dev` prompts were revised after reading this model's answers (`DECISIONS.md` D009, D012, D013, D015). `val_cal` was first run after those revisions; three more fixes then came from reading it (D015), and the T3 items were rebuilt and answered again after D017, so neither split is untouched. `test_frozen` is.
+A pipeline shakedown run before the pre-registration is frozen: `opencode-go/deepseek-v4.1-flash` on both splits, with three seeds on `val_cal`, and `opencode-go/glm-5.3-flash` and `opencode-go/qwen3.8-flash` on `val_cal` once. Every run takes the first 10 items per family plus the first 10 T7 trajectories (`110` items), one prompt variant, at temperature 0. Numbers are read from `results/llm_runs/*_summary.json`. The `dev` prompts were revised after reading this model's answers (`DECISIONS.md` D009, D012, D013, D015). `val_cal` was first run after those revisions; three more fixes then came from reading it (D015), and the T3 items were rebuilt and answered again after D017, so neither split is untouched. `test_frozen` is.
 
 | Model | Arm | Split | Seed | Prompt variant | Unparseable | Accuracy (±R$ 0.05) | Accuracy (±R$ 0.01) | `fields` accuracy (50 items) | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | Citation-DAG F1 | Abstain rate | Adaptive ECE | T7 accuracy | T7 SLP count |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|
@@ -47,24 +47,35 @@ A pipeline shakedown run before the pre-registration is frozen: `opencode-go/dee
 | `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.8818` | `0.8000` | `0.8980` | `64.35` | `[27.59, 111.81]` | `0.7325` | `0.0000` | `0.0992` | `0.9600` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `1` | `0` | `0` | `0.8727` | `0.7909` | `0.9100` | `61.70` | `[24.69, 107.74]` | `0.7372` | `0.0000` | `0.0844` | `0.9200` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `2` | `0` | `0` | `0.9091` | `0.8364` | `0.9520` | `38.17` | `[13.00, 75.00]` | `0.7349` | `0.0000` | `0.0607` | `0.9600` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `1` | `0` | `0.9091` | `0.8273` | `0.8640` | `59.71` | `[18.68, 113.25]` | `0.7631` | `0.0000` | `0.0706` | `0.9600` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `2` | `0` | `0.8636` | `0.7727` | `0.9200` | `71.33` | `[32.55, 121.50]` | `0.7263` | `0.0000` | `0.1042` | `0.9400` | `0` |
+| `opencode-go/glm-5.3-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `51` | `0.2455` | `0.2364` | `0.2820` | `1080.40` | `[766.85, 1444.03]` | `n/a` | `0.0000` | `0.4431` | `0.3200` | `0` |
 | `opencode-go/qwen3.8-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `0` | `0.3455` | `0.3455` | `0.7000` | `629.95` | `[411.86, 836.99]` | `n/a` | `0.0000` | `0.4251` | `0.3400` | `0` |
 | `opencode-go/qwen3.8-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.7364` | `0.7091` | `0.8560` | `87.86` | `[49.77, 136.47]` | `0.6497` | `0.0000` | `0.1614` | `0.7000` | `0` |
 
 Across the three seeds of `deepseek-v4.1-flash` on `val_cal` (prompt variant 0), accuracy ranged `0.4727`–`0.4818` closed-book and `0.8727`–`0.9091` with statute text; EFL ranged `231.83`–`285.34` and `38.17`–`64.35` bps. At temperature 0 the seeds measure the provider's run-to-run variation on the same items, not sampling spread and not item variance, so no margin is claimed from them.
 
-Across the three prompt paraphrases closed-book (seed 0, `val_cal`), accuracy ranged `0.4727`–`0.5000` and EFL `208.95`–`267.51` bps. The paraphrases have no statute-text run yet, so nothing is said about how wording moves that arm.
+Across the three prompt paraphrases (seed 0, `val_cal`), closed-book accuracy ranged `0.4727`–`0.5000` and EFL `208.95`–`267.51` bps; with statute text accuracy ranged `0.8636`–`0.9091` and EFL `59.71`–`71.33` bps. One run per paraphrase, so this is a range, not an interval.
+
+`opencode-go/deepseek-v4.1-flash` `arm0_parametric` (dev, seed 0, variant 0): `3` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`3` unparseable in all).
+
+`opencode-go/deepseek-v4.1-flash` `arm0_parametric` (val_cal, seed 0, variant 1): `1` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`1` unparseable in all).
+
+`opencode-go/deepseek-v4.1-flash` `arm0_parametric` (val_cal, seed 0, variant 2): `3` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`3` unparseable in all).
+
+`opencode-go/glm-5.3-flash` `arm0_parametric` (val_cal, seed 0, variant 0): `50` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`51` unparseable in all). That row measures the budget as much as the model.
 
 What the pilot showed about the benchmark, not the model:
 
 - **It found wrong gold repeatedly.** Reading answers against primary sources turned up errors in ISS withholding, the 2027–2028 IBS charge, the 2026 PIS/COFINS offset, the situs of subitem 17.05, NFS-e obligation dates, and three NF-e coding rules (D008, D009, D013, D015). All sat in rules no government calculator checks, and no tax professional has reviewed the rest.
 - **It found an underspecified contract.** Inputs without a stated meaning and answer formats without a stated vocabulary were scored as model errors until D012 and D015. The glossary added there makes T6/T7 easier than before.
 - **EFL is unstable at this size.** It is dominated by a few large misses: with statute text, runs on the same `val_cal` items differ by a factor of `1.69`. Accuracy moves much less.
-- **Closed-book, no model is clearly better than the stale-law floor** (`370.84` bps on all 850 dev items; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `629.95` bps (`opencode-go/qwen3.8-flash`), above the floor.
+- **Closed-book, no model is clearly better than the stale-law floor** (`370.84` bps on all 850 dev items; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1080.40` bps (`opencode-go/glm-5.3-flash`), above the floor.
 - **Citation F1 is not scored closed-book** (rule ids are never shown there). With statute text the ids are printed in the context, so the F1 measures selection among them.
 - **Abstention is untested:** the highest abstain rate in any run is `0.0000`.
 - **SLP count is `0` over all runs:** no wrong post-2025 answer equalled the 2025 answer. The temporal failure this benchmark is built around was not observed in any model on these subsets.
 - **Other models change the level, and the pilot cannot say more.** Their rows are above; with one run per arm no difference between models is claimed.
-- **Cost:** the usage logs hold `2290` calls at a list cost of US$ `17.75`, including calls whose prompts were later superseded.
+- **Cost:** the usage logs hold `2620` calls at a list cost of US$ `20.55`, including calls whose prompts were later superseded.
 
 ### T1-Real: real classification rulings (descriptive)
 
@@ -119,4 +130,4 @@ Open:
 2. **T1-Real is data, not a family.** `data/cosit/ceclam_rulings.jsonl` holds `4555` real classification rulings from RFB's Ceclam compendium (`223` numbered 2025, the latest year it covers). They carry no tax amount, so they are scored as a descriptive diagnostic outside the hypotheses (D016), and nothing in the file postdates current models' training.
 3. **The 2027 start-of-activity rule is provisional.** T3 now models the 2027 revenue window from the statute and the start-of-activity rule from RFB's Q&A (D017); CGSN Resolution 140 has not been amended yet, and segregation items still take RBT12 as a given.
 4. **Unverified inputs remain:** several T2 codes rest on a 2014 RFB Q&A (D015); T5 exposure weights are this benchmark's convention; the cigarette IPI rate is a stated assumption, the one code of `16` that does not match RFB's compiled TIPI (`data/manifests/tipi_ipi_check.json`, D018).
-5. **Prompt variants are half done and the third model is not in the pilot.** The two paraphrases have closed-book runs only; their statute-text runs and both arms of `opencode-go/glm-5.3-flash` did not finish (D019, D021, `ISSUES.md`). Seeds at temperature 0 measure run-to-run variation only, and nothing varies the sampled items. Then tag `prereg-v1`, and only then run `contabench eval-llm` on `seed 999`.
+5. **The third model's pilot is incomplete.** `opencode-go/glm-5.3-flash` has a closed-book run in which nearly half the answers hit the token budget; its statute-text run and its T1-Real run did not finish (D019, D021, D022, `ISSUES.md`). Seeds at temperature 0 measure run-to-run variation only, and nothing varies the sampled items. Then tag `prereg-v1`, and only then run `contabench eval-llm` on `seed 999`.
