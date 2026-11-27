@@ -42,6 +42,8 @@ A pipeline shakedown run before the pre-registration is frozen: `opencode-go/dee
 | `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `0` | `0.4727` | `0.4273` | `0.7800` | `259.85` | `[178.89, 351.87]` | `n/a` | `0.0000` | `0.4209` | `0.4800` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `1` | `0` | `0` | `0.4818` | `0.4636` | `0.7660` | `231.83` | `[149.57, 317.21]` | `n/a` | `0.0000` | `0.4091` | `0.4600` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `2` | `0` | `0` | `0.4727` | `0.4545` | `0.8000` | `285.34` | `[184.96, 411.61]` | `n/a` | `0.0000` | `0.4254` | `0.5200` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `1` | `1` | `0.5000` | `0.4818` | `0.8060` | `208.95` | `[121.73, 320.55]` | `n/a` | `0.0000` | `0.3968` | `0.4600` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `2` | `3` | `0.4818` | `0.4636` | `0.7400` | `267.51` | `[138.97, 466.32]` | `n/a` | `0.0000` | `0.4191` | `0.4200` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.8818` | `0.8000` | `0.8980` | `64.35` | `[27.59, 111.81]` | `0.7325` | `0.0000` | `0.0992` | `0.9600` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `1` | `0` | `0` | `0.8727` | `0.7909` | `0.9100` | `61.70` | `[24.69, 107.74]` | `0.7372` | `0.0000` | `0.0844` | `0.9200` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `2` | `0` | `0` | `0.9091` | `0.8364` | `0.9520` | `38.17` | `[13.00, 75.00]` | `0.7349` | `0.0000` | `0.0607` | `0.9600` | `0` |
@@ -49,6 +51,8 @@ A pipeline shakedown run before the pre-registration is frozen: `opencode-go/dee
 | `opencode-go/qwen3.8-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.7364` | `0.7091` | `0.8560` | `87.86` | `[49.77, 136.47]` | `0.6497` | `0.0000` | `0.1614` | `0.7000` | `0` |
 
 Across the three seeds of `deepseek-v4.1-flash` on `val_cal` (prompt variant 0), accuracy ranged `0.4727`–`0.4818` closed-book and `0.8727`–`0.9091` with statute text; EFL ranged `231.83`–`285.34` and `38.17`–`64.35` bps. At temperature 0 the seeds measure the provider's run-to-run variation on the same items, not sampling spread and not item variance, so no margin is claimed from them.
+
+Across the three prompt paraphrases closed-book (seed 0, `val_cal`), accuracy ranged `0.4727`–`0.5000` and EFL `208.95`–`267.51` bps. The paraphrases have no statute-text run yet, so nothing is said about how wording moves that arm.
 
 What the pilot showed about the benchmark, not the model:
 
@@ -60,7 +64,7 @@ What the pilot showed about the benchmark, not the model:
 - **Abstention is untested:** the highest abstain rate in any run is `0.0000`.
 - **SLP count is `0` over all runs:** no wrong post-2025 answer equalled the 2025 answer. The temporal failure this benchmark is built around was not observed in any model on these subsets.
 - **Other models change the level, and the pilot cannot say more.** Their rows are above; with one run per arm no difference between models is claimed.
-- **Cost:** the usage logs hold `2070` calls at a list cost of US$ `15.87`, including calls whose prompts were later superseded.
+- **Cost:** the usage logs hold `2290` calls at a list cost of US$ `17.75`, including calls whose prompts were later superseded.
 
 ### T1-Real: real classification rulings (descriptive)
 
@@ -115,4 +119,4 @@ Open:
 2. **T1-Real is data, not a family.** `data/cosit/ceclam_rulings.jsonl` holds `4555` real classification rulings from RFB's Ceclam compendium (`223` numbered 2025, the latest year it covers). They carry no tax amount, so they are scored as a descriptive diagnostic outside the hypotheses (D016), and nothing in the file postdates current models' training.
 3. **The 2027 start-of-activity rule is provisional.** T3 now models the 2027 revenue window from the statute and the start-of-activity rule from RFB's Q&A (D017); CGSN Resolution 140 has not been amended yet, and segregation items still take RBT12 as a given.
 4. **Unverified inputs remain:** several T2 codes rest on a 2014 RFB Q&A (D015); T5 exposure weights are this benchmark's convention; the cigarette IPI rate is a stated assumption, the one code of `16` that does not match RFB's compiled TIPI (`data/manifests/tipi_ipi_check.json`, D018).
-5. **Prompt variants and a third model are not in the pilot.** Runs for two paraphrases and for `opencode-go/glm-5.3-flash` were started and stopped by the gateway's rate limit before finishing (D019, `ISSUES.md`); seeds at temperature 0 measure run-to-run variation only, and nothing varies the sampled items. Then tag `prereg-v1`, and only then run `contabench eval-llm` on `seed 999`.
+5. **Prompt variants are half done and the third model is not in the pilot.** The two paraphrases have closed-book runs only; their statute-text runs and both arms of `opencode-go/glm-5.3-flash` did not finish (D019, D021, `ISSUES.md`). Seeds at temperature 0 measure run-to-run variation only, and nothing varies the sampled items. Then tag `prereg-v1`, and only then run `contabench eval-llm` on `seed 999`.

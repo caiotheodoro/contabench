@@ -141,3 +141,10 @@ Every design choice made before or after `PRE-REGISTRATION.md` freezes is logged
 - **Rationale:** A read-only review of the D017 change found that every Fator R item dated 2027 sat above the threshold and every one dated 2025 below it. A difference between the dates could then be the window rule or the side, with no way to tell them apart.
 - **Known limits:** The first ten T3 items per split are unchanged by the new formula, so the pilot (which reads only those) holds one 2025 item below and one 2027 item above: within the pilot the two are still tied, and no pilot answer was collected again. The floors in `MEASUREMENT_CARD.json` and the blinded review pack were regenerated.
 - **Reversal clause:** None expected; if the T3 pattern cycle changes, the test names what must still hold.
+
+## 2026-11-27 — D021: Closed-Book Runs for Two Prompt Paraphrases; the Other Five Runs Still Open
+
+- **Decision:** The closed-book runs for prompt variants 1 and 2 (`opencode-go/deepseek-v4.1-flash`, `val_cal`, seed 0) finished and are in the README table. The statute-text runs for the same variants, both arms of `opencode-go/glm-5.3-flash` and its T1-Real run are still unfinished and not reported.
+- **Rationale:** D019 left all seven runs open. They were resumed two at a time with four workers and no request was refused.
+- **Known limits:** Each finished run resumed from the answers cached on 2026-11-26, so its 110 answers were collected on two days. The batch was stopped by the operating system for low memory while the third and fourth runs were under way; the stop is unrelated to the gateway. With only the closed-book arm done, the paraphrases say nothing about the statute-text arm. Partial answer files stay on disk as resume caches and are not committed; commit `e65f8c9` included thirteen of them by mistake and `dc89a2d` removed them.
+- **Reversal clause:** None; the remaining runs are added when each has a summary.

@@ -46,10 +46,11 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **What:** the newest rulings in RFB's Ceclam compendium are numbered 2025. RFB's rulings search API would give publication dates, but access to it was not approved in the session that built the collector.
 - **Closes when:** rulings with publication dates after a tested model's cutoff are collected, and T1-Real is proposed as a hypothesis in a new pre-registration version.
 
-## 9b. Finish the prompt-variant and third-model runs (D019) (#11)
+## 9b. Finish the prompt-variant and third-model runs (D019, D021) (#11)
 
-- **What:** `eval-llm` for prompt variants 1 and 2 (`opencode-go/deepseek-v4.1-flash`, `val_cal`, seed 0, arms `arm0_parametric` and `arm1b_oracle_statute`), the same two arms for `opencode-go/glm-5.3-flash`, and `eval-t1-real` on `dev` for that model. Seven runs at once hit the gateway's rate limit (HTTP 429) on 2026-11-26 and none finished.
-- **How:** two runs at a time, four workers each, as the earlier runs were; the README generator then needs its prompt-variant paragraph back.
+- **Done:** closed-book runs for prompt variants 1 and 2 (`opencode-go/deepseek-v4.1-flash`, `val_cal`, seed 0).
+- **Open:** `arm1b_oracle_statute` for variants 1 and 2 (97 and 43 of 110 answers cached), both arms of `opencode-go/glm-5.3-flash` (67 and 42 of 110), and `eval-t1-real` on `dev` for that model (46 of 120). The caches are untracked files in `results/`.
+- **How:** two runs at a time, four workers each. One answer takes 10,000 to 30,000 reasoning tokens, so a run takes long even with no request refused.
 - **Closes when:** each run has a committed summary and the README table carries its row.
 
 ## 10. Pilot width (#12)
