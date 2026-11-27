@@ -62,3 +62,75 @@ def test_q5_4_1_start_of_activity(
     )
     assert Decimal(out["rbt12_used_brl"]) == Decimal(rbt12)
     assert out["faixa"] == faixa
+
+
+@pytest.mark.parametrize(
+    ("history", "rpa", "rbt12"),
+    [
+        (["8000.00", "7000.00"], "9000.00", "96000.00"),  # Q 5.4.2, third month (PA 05/2027)
+        (["8000.00", "7000.00", "9000.00"], "5000.00", "90000.00"),  # fourth month (PA 06/2027)
+    ],
+)
+def test_q5_4_2_start_of_activity_from_2027(history: list[str], rpa: str, rbt12: str) -> None:
+    """Q 5.4.2: the proportional RBT12 leaves out the month before the assessment month."""
+    out, steps = evaluate_simples(
+        {
+            "base_annex": "I",
+            "months_active": len(history) + 1,
+            "monthly_revenue_history_brl": history,
+            "rpa_total_brl": rpa,
+        },
+        as_of=date(2027, 6, 15),
+    )
+    assert Decimal(out["rbt12_used_brl"]) == Decimal(rbt12)
+    assert steps[0].rule_id == "RFB_PR_SN_START_OF_ACTIVITY_2027"
+
+
+@pytest.mark.parametrize(("history", "rpa"), [([], "8000.00"), (["8000.00"], "7000.00")])
+def test_q5_4_2_first_two_months_use_the_first_bracket(history: list[str], rpa: str) -> None:
+    """Q 5.4.2: "RBT12p = Não há" in months 1 and 2; the first bracket's rate applies."""
+    out, _ = evaluate_simples(
+        {
+            "base_annex": "I",
+            "months_active": len(history) + 1,
+            "monthly_revenue_history_brl": history,
+            "rpa_total_brl": rpa,
+        },
+        as_of=date(2027, 4, 15),
+    )
+    assert out["faixa"] == 1
+    assert Decimal(out["effective_rate"]) == SIMPLES_TABLES["I"][0].aliq_nom
+    assert Decimal(out["das_brl"]) == (Decimal(rpa) * SIMPLES_TABLES["I"][0].aliq_nom).quantize(
+        Decimal("0.01")
+    )
+
+
+def test_window_moves_back_one_month_from_2027() -> None:
+    """LC 123 art. 18 § 1º as rewritten by LC 214 art. 517: no worked example in the Q&A.
+
+    Thirteen months of history, the oldest 99.000 and the rest 10.000: through 2026 the window is
+    the last twelve (120.000); from 2027 it drops the latest and reaches the oldest (209.000).
+    """
+    history = ["99000.00"] + ["10000.00"] * 12
+    facts = {"base_annex": "I", "monthly_revenue_history_brl": history, "rpa_total_brl": "1.00"}
+    old, old_steps = evaluate_simples(facts, as_of=date(2026, 12, 15))
+    new, new_steps = evaluate_simples(facts, as_of=date(2027, 1, 15))
+    assert Decimal(old["rbt12_used_brl"]) == Decimal("120000.00")
+    assert Decimal(new["rbt12_used_brl"]) == Decimal("209000.00")
+    assert "LC123_ART18_WINDOW_2027" not in [s.rule_id for s in old_steps]
+    assert "LC123_ART18_WINDOW_2027" in [s.rule_id for s in new_steps]
+
+
+def test_fator_r_payroll_window_moves_with_the_revenue_window() -> None:
+    """Art. 18 § 5º-K in the same rewrite: FS12 and RBT12 use the same twelve months."""
+    facts = {
+        "base_annex": "V",
+        "subject_to_fator_r": True,
+        "monthly_revenue_history_brl": ["10000.00"] * 13,
+        "monthly_payroll_history_brl": ["9000.00"] + ["2000.00"] * 12,
+        "rpa_total_brl": "10000.00",
+    }
+    old, _ = evaluate_simples(facts, as_of=date(2026, 12, 15))
+    new, _ = evaluate_simples(facts, as_of=date(2027, 1, 15))
+    assert (old["fator_r"], old["annex"]) == ("0.200000", "V")
+    assert (new["fator_r"], new["annex"]) == ("0.258333", "V")

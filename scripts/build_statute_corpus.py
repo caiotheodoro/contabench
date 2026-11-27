@@ -49,6 +49,11 @@ LOCATORS: dict[str, list[tuple[str, str, list[str] | None]]] = {
         ("lc123", "anexo:V", None),
     ],
     "LC123_ART18_PROP_RBT12": [("lc123", "18", ["§2"])],
+    # The compiled LC 123 page does not carry this wording yet; it is quoted in LC 214 art. 517.
+    "LC123_ART18_WINDOW_2027": [
+        ("lc214", "517>18", ["§1", "§1-A", "§5-K"]),
+        ("lc214", "544", ["caput"]),
+    ],
     "LC123_ART18_FATOR_R": [("lc123", "18", ["§5-J", "§5-K", "§5-M", "§24"])],
     "LC123_ART13A_SUBLIMITE_3600K": [("lc123", "13-A", None), ("lc123", "19", None)],
     "LC123_ART18_SEGREGACAO": [("lc123", "18", ["§4", "§4-A"])],
@@ -116,6 +121,8 @@ LOCATORS: dict[str, list[tuple[str, str, list[str] | None]]] = {
     "LEI9718_9715_PIS_COFINS_CUM": [("l9715", "8", ["caput"]), ("l9718", "8", ["caput"])],
 }
 MISSING: dict[str, str] = {}
+# (source, amending article) -> the law whose articles it quotes, for `M>N` locators.
+AMENDED_BY: dict[tuple[str, str], str] = {("lc214", "517"): "LC 123/2006"}
 # Official documents that are not article-structured statutes: (name, url, kind).
 CGIBS = "https://www.cgibs.gov.br/upload/arquivos/"
 DOCUMENTS: dict[str, tuple[str, str, str]] = {
@@ -135,6 +142,11 @@ DOCUMENTS: dict[str, tuple[str, str, str]] = {
         CGIBS + "202611/13061456-ato-conjunto-7-rfb-cgibs-alteracao-ato-4.pdf",
         "pdf",
     ),
+    "perguntao_sn": (
+        "RFB, Perguntas e Respostas Simples Nacional (atualizado em 9/10/2026)",
+        "https://www8.receita.fazenda.gov.br/SimplesNacional/Arquivos/manual/PerguntaoSN.pdf",
+        "pdf",
+    ),
     "tipi": (
         "Decreto 11.158/2022 (TIPI), Anexo I",
         BASE + "_ato2019-2022/2022/decreto/Anexo/d11158-anexo1.pdf",
@@ -147,6 +159,14 @@ DOC_LOCATORS: dict[str, list[tuple[str, str, str, str]]] = {
     "ATO_CONJUNTO_7_2026_NFSE_FIELDS": [
         ("ato4", "art. 1 (redação original)", r"^Art\. 1º", r"^Art\. 2º"),
         ("ato7", "art. 1 (alterações ao Ato Conjunto 4/2026)", r"^Art\. 1º", r"^Art\. 2º"),
+    ],
+    "RFB_PR_SN_START_OF_ACTIVITY_2027": [
+        (
+            "perguntao_sn",
+            "item 5.4.2",
+            r"^5\.4\.2\. Regra a partir de 2027$",
+            r"^5\.5\. Nas hipóteses",
+        )
     ],
     "NCM_RGI_SH": [
         (
@@ -253,12 +273,21 @@ def parts_of(body: str) -> list[tuple[str, str]]:
 
 
 def article_body(text: str, source: str, art: str) -> str:
-    want_quoted = art.startswith(ADCT + ":")
-    label = art.split(":")[-1]
+    """`N` = article N; `adct:N` = first quoted article N; `M>N` = quoted article N inside M."""
+    want_quoted = art.startswith(ADCT + ":") or ">" in art
+    label = art.split(":")[-1].split(">")[-1]
+    after = 0
+    if ">" in art:
+        host = art.split(">")[0]
+        after = next(s for found, s, _ in articles(text) if found == host and text[s] not in '"“')
     for found, start, end in articles(text):
         quoted = text[start] in '"“'
-        if found == label and quoted == want_quoted:
+        if found == label and quoted == want_quoted and start >= after:
             body = text[start:end].strip().strip('"“”')
+            # The last article of a law runs into the signature block and the annexes.
+            signed = re.search(r"^Brasília, \d", body, re.MULTILINE)
+            if signed:
+                body = body[: signed.start()].strip()
             # An article that closes a chapter drags the next heading along; drop it.
             lines = body.split("\n")
             while (
@@ -298,7 +327,14 @@ def excerpt(texts: dict[str, str], source: str, art: str, parts: list[str] | Non
     else:
         body = article_body(text, source, art)
         label = art.split(":")[-1]
-        locator = f"{'ADCT' if art.startswith(ADCT) else SOURCES[source][0]}, art. {label}"
+        if ">" in art:
+            host, label = art.split(">")
+            locator = (
+                f"{AMENDED_BY[source, host]}, art. {label}, na redação dada pela "
+                f"{SOURCES[source][0]}, art. {host}"
+            )
+        else:
+            locator = f"{'ADCT' if art.startswith(ADCT) else SOURCES[source][0]}, art. {label}"
         if art.startswith(ADCT):
             locator += f" (redação da {SOURCES[source][0]})"
         if parts is not None:

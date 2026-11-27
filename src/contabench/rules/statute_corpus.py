@@ -65,6 +65,8 @@ FAMILY_RULES: dict[str, tuple[str, ...]] = {
     "T3_simples_nacional": (
         "LC123_ART18_PROG_FORMULA",
         "LC123_ART18_PROP_RBT12",
+        "LC123_ART18_WINDOW_2027",
+        "RFB_PR_SN_START_OF_ACTIVITY_2027",
         "LC123_ART18_FATOR_R",
         "LC123_ART18_SEGREGACAO",
         "LC123_ART18_ANEXO_IV_CPP",

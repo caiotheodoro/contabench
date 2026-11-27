@@ -98,7 +98,6 @@ def test_simples_hibrido_break_even_b2b() -> None:
             "base_annex": "III",
             "subject_to_fator_r": False,
             "rbt12_brl": "1200000.00",
-            "months_active": 12,
             "rpa_total_brl": "100000.00",
             "evaluate_hibrido": True,
             "b2b_share": "0.95",

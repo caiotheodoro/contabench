@@ -15,6 +15,21 @@ CEILING_BRL = Decimal("4800000.00")
 FATOR_R_THRESHOLD = Decimal("0.28")
 ISS_CAP_RATE = Decimal("0.05")
 ANEXO_IV_CPP_RATE = Decimal("0.20")
+# LC 214/2025 art. 517 rewrites LC 123 art. 18 §§ 1º, 1º-A and 5º-K with effect from this date
+# (art. 544, III): the 12-month windows end one month earlier.
+WINDOW_SHIFT_FROM = date(2027, 1, 1)
+
+
+def _history(facts: dict[str, Any], key: str) -> list[Decimal]:
+    """Monthly amounts before the assessment month, oldest first (last = previous month)."""
+    return [Decimal(str(x)) for x in facts.get(key) or []]
+
+
+def _window_12(history: list[Decimal], shifted: bool, key: str) -> Decimal:
+    need = 13 if shifted else 12
+    if len(history) < need:
+        raise ValueError(f"{key} needs at least {need} months, got {len(history)}")
+    return q_brl(sum(history[-13:-1] if shifted else history[-12:], Decimal("0")))
 
 
 def _select_band(annex: str, rbt12: Decimal) -> SimplesBand:
@@ -34,10 +49,17 @@ def evaluate_simples(
     Expected `facts` keys:
       - base_annex: "I" | "II" | "III" | "IV" | "V"
       - subject_to_fator_r: bool
-      - rbt12_brl: Decimal (or string)
-      - months_active: int (1..12; <12 triggers 1st-year proportional RBT12)
-      - prior_revenue_sum_brl: Decimal (optional, used if months_active < 12)
-      - fs12_brl: Decimal (12-month payroll + pró-labore + FGTS + CPP)
+      - rbt12_brl: Decimal (or string), already measured under the rule in force at `as_of`
+      - months_active: int, months of activity counting the assessment month; absent = an
+        established firm. Through 2026, < 12 triggers the proportional RBT12. From 2027 the first
+        two months use the first bracket and months 3 to 13 a proportional RBT12 that leaves out
+        the previous month (RFB Q&A 5.4.2).
+      - monthly_revenue_history_brl: list, revenue of each month before the assessment month,
+        oldest first. Replaces `rbt12_brl` (13+ entries) and `prior_revenue_sum_brl`; required
+        for a start of activity dated 2027 or later.
+      - prior_revenue_sum_brl: Decimal (start of activity through 2026, if no history is given)
+      - fs12_brl: Decimal (12-month payroll + pró-labore + FGTS + CPP), measured as `rbt12_brl`
+      - monthly_payroll_history_brl: list, same months as the revenue history; replaces `fs12_brl`
       - monthly_payroll_brl: Decimal (used for Anexo IV outside-DAS CPP)
       - rpa_total_brl: Decimal (current month gross revenue)
       - rpa_icms_st_brl: Decimal = 0
@@ -53,16 +75,54 @@ def evaluate_simples(
 
     base_annex = str(facts["base_annex"])
     subject_to_fator_r = bool(facts.get("subject_to_fator_r", False))
-    months_active = int(facts.get("months_active", 12))
+    months_raw = facts.get("months_active")
+    months_active = int(months_raw) if months_raw is not None else None
     rpa_total = Decimal(str(facts["rpa_total_brl"]))
+    shifted = as_of >= WINDOW_SHIFT_FROM
+    revenue_history = _history(facts, "monthly_revenue_history_brl")
+    first_bracket_only = False
 
-    # 1. Proportionalized RBT12 for first-year companies (LC 123 art. 18 § 2º)
-    if months_active < 12:
+    # 1. RBT12: start of activity (LC 123 art. 18 § 2º) or the 12-month window (§ 1º)
+    if shifted and months_active is not None and months_active <= 2:
+        # No proportional RBT12 in the first two months; the first bracket applies.
+        rbt12 = Decimal("0.00")
+        first_bracket_only = True
+        steps.append(
+            ProofStep(
+                rule_id="RFB_PR_SN_START_OF_ACTIVITY_2027",
+                citation=DEFAULT_REGISTRY.get("RFB_PR_SN_START_OF_ACTIVITY_2027").citation,
+                formula="months 1 and 2 of activity: first bracket, no proportional RBT12",
+                inputs={"months_active": months_active},
+                output="faixa 1",
+            )
+        )
+    elif shifted and months_active is not None and months_active <= 13:
+        if len(revenue_history) != months_active - 1:
+            raise ValueError("monthly_revenue_history_brl must hold months_active - 1 months")
+        base = sum(revenue_history[:-1], Decimal("0"))
+        rbt12 = q_brl((base / Decimal(months_active - 2)) * Decimal("12"))
+        steps.append(
+            ProofStep(
+                rule_id="RFB_PR_SN_START_OF_ACTIVITY_2027",
+                citation=DEFAULT_REGISTRY.get("RFB_PR_SN_START_OF_ACTIVITY_2027").citation,
+                formula="RBT12_prop = (revenue before the previous month / (NMIA - 2)) * 12",
+                inputs={"months_active": months_active, "revenue_before_previous": str(base)},
+                output=str(rbt12),
+            )
+        )
+    elif not shifted and months_active is not None and months_active < 12:
         if months_active == 1:
             rbt12 = q_brl(rpa_total * Decimal("12"))
             formula = "RBT12_prop = RPA_month1 * 12"
         else:
-            prior_sum = Decimal(str(facts["prior_revenue_sum_brl"]))
+            if revenue_history:
+                if len(revenue_history) != months_active - 1:
+                    raise ValueError(
+                        "monthly_revenue_history_brl must hold months_active - 1 months"
+                    )
+                prior_sum = sum(revenue_history, Decimal("0"))
+            else:
+                prior_sum = Decimal(str(facts["prior_revenue_sum_brl"]))
             rbt12 = q_brl((prior_sum / Decimal(months_active - 1)) * Decimal("12"))
             formula = "RBT12_prop = (prior_revenue_sum / (months_active - 1)) * 12"
         steps.append(
@@ -74,11 +134,28 @@ def evaluate_simples(
                 output=str(rbt12),
             )
         )
+    elif revenue_history:
+        rbt12 = _window_12(revenue_history, shifted, "monthly_revenue_history_brl")
     else:
         rbt12 = Decimal(str(facts["rbt12_brl"]))
 
+    payroll_history = _history(facts, "monthly_payroll_history_brl")
+    if shifted and not first_bracket_only and (len(revenue_history) >= 13 or payroll_history):
+        steps.append(
+            ProofStep(
+                rule_id="LC123_ART18_WINDOW_2027",
+                citation=DEFAULT_REGISTRY.get("LC123_ART18_WINDOW_2027").citation,
+                formula="12 months preceding the month before the assessment month",
+                inputs={"as_of": as_of.isoformat()},
+                output=str(rbt12),
+            )
+        )
+
     # 2. Fator R discontinuity (LC 123 art. 18 § 5º-J)
-    fs12 = Decimal(str(facts.get("fs12_brl", "0")))
+    if payroll_history:
+        fs12 = _window_12(payroll_history, shifted, "monthly_payroll_history_brl")
+    else:
+        fs12 = Decimal(str(facts.get("fs12_brl", "0")))
     fator_r = q_rate(fs12 / rbt12) if rbt12 > 0 else Decimal("0")
     effective_annex = base_annex
     if subject_to_fator_r and base_annex in ("III", "V"):

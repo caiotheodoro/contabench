@@ -62,6 +62,23 @@ def build_default_registry() -> RuleRegistry:
             summary="First-year proportionalized RBT12 equals average prior months * 12 (or month 1 * 12).",
         ),
         RuleMetadata(
+            rule_id="LC123_ART18_WINDOW_2027",
+            citation="LC 123/2006 art. 18 §§ 1º, 1º-A e 5º-K (redação da LC 214/2025 art. 517)",
+            statute="LC 123/2006",
+            valid_from=date(2027, 1, 1),
+            enacted_at=date(2025, 1, 16),
+            summary="From 2027, RBT12 and FS12 cover the 12 months preceding the month before the assessment month.",
+        ),
+        RuleMetadata(
+            rule_id="RFB_PR_SN_START_OF_ACTIVITY_2027",
+            citation="RFB, Perguntas e Respostas Simples Nacional, item 5.4.2",
+            statute="LC 123/2006",
+            valid_from=date(2027, 1, 1),
+            enacted_at=date(2026, 10, 9),
+            status="provisional",
+            summary="Start of activity from 2027: first bracket in months 1 and 2; months 3 to 13 use (revenue before the previous month / (months - 2)) * 12.",
+        ),
+        RuleMetadata(
             rule_id="LC123_ART18_FATOR_R",
             citation="LC 123/2006 art. 18 § 5º-J",
             statute="LC 123/2006",

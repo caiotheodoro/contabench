@@ -212,7 +212,13 @@ TARGETS_PT: dict[str, str] = {
         "`primary_tax_brl` = total devido no mês de apuração = DAS + CPP patronal recolhida "
         "fora do DAS (Anexo IV), quando houver. Em `fields`: `annex` (`I` a `V`, o anexo "
         "efetivamente aplicado), `faixa` (inteiro de 1 a 6) e, se "
-        "`evaluate_hibrido` for verdadeiro, `optimal_regime`."
+        "`evaluate_hibrido` for verdadeiro, `optimal_regime`. Nos dados: `months_active` = "
+        "meses de atividade da empresa, contando o mês de apuração; "
+        "`monthly_revenue_history_brl` = receita bruta de cada mês anterior ao de apuração, do "
+        "mais antigo ao mais recente (o último valor é o do mês imediatamente anterior); "
+        "`monthly_payroll_history_brl` = folha de salários, incluídos encargos, dos mesmos "
+        "meses; `rbt12_brl` e `fs12_brl`, quando informados, já estão apurados pela regra "
+        "vigente na data de referência."
     ),
     "T4_iss_lc116": (
         "`primary_tax_brl` = ISS devido na operação na data de referência (zero se isento ou "
@@ -480,6 +486,20 @@ def generate_t2_fiscal_coding(
     return items
 
 
+# Month-to-month revenue profile for T3 histories (fixed, so no extra RNG draws).
+_T3_MONTH_PROFILE = tuple(
+    Decimal(x) for x in "0.80 1.05 0.92 1.20 0.70 0.95 1.10 0.85 1.15 0.90 1.00 1.08 0.88".split()
+)
+_T3_ESTABLISHED_MONTHS = 36
+
+
+def _t3_history(target_rbt12: Decimal, offset: int, shifted: bool) -> list[Decimal]:
+    """13 months of revenue whose window in force at the item's date sums to about the target."""
+    profile = [_T3_MONTH_PROFILE[(k + offset) % 13] for k in range(13)]
+    window = profile[:12] if shifted else profile[1:]
+    return [q_brl(target_rbt12 * w / sum(window, Decimal("0"))) for w in profile]
+
+
 def generate_t3_simples(
     rng: random.Random,
     split: Literal["dev", "val_cal", "test_frozen"],
@@ -494,50 +514,56 @@ def generate_t3_simples(
         rpa_total = q_brl(Decimal(rng.randint(15_000, 220_000)))
         if pattern == 0:
             # Fator R boundary cliff (±2% around 28.00%)
-            as_of = date(2025, 6, 15)
+            # Every second one is dated after the 12-month windows move (LC 214 art. 517).
+            shifted = i % 10 == 5
+            as_of = date(2027, 6, 15) if shifted else date(2025, 6, 15)
             rbt12 = q_brl(Decimal(rng.randint(240_000, 1_500_000)))
             fator = Decimal("0.278") if (i % 2 == 0) else Decimal("0.282")
-            fs12 = q_brl(rbt12 * fator)
+            revenue = _t3_history(rbt12, i, shifted)
+            in_window = sum(revenue[:12] if shifted else revenue[1:], Decimal("0"))
+            payroll = q_brl(in_window * fator / Decimal("12"))
             facts = {
                 "entity": company,
                 "cnpj": generate_synthetic_cnpj(30_000 + SPLIT_SEEDS[split] * 100 + i),
                 "base_annex": "V",
                 "subject_to_fator_r": True,
-                "rbt12_brl": str(rbt12),
-                "months_active": 12,
-                "fs12_brl": str(fs12),
+                "months_active": _T3_ESTABLISHED_MONTHS,
+                "monthly_revenue_history_brl": [str(x) for x in revenue],
+                "monthly_payroll_history_brl": [str(payroll)] * 13,
                 "rpa_total_brl": str(rpa_total),
             }
             subtask, diff = "fator_r_cliff", "boundary_cliff"
         elif pattern == 1:
             # Sublimite R$ 3.6M boundary cliff
-            as_of = date(2025, 6, 15)
+            shifted = i % 10 == 6
+            as_of = date(2027, 6, 15) if shifted else date(2025, 6, 15)
             rbt12 = q_brl(Decimal(rng.choice([3_550_000, 3_650_000, 4_100_000])))
             facts = {
                 "entity": company,
                 "cnpj": generate_synthetic_cnpj(30_000 + SPLIT_SEEDS[split] * 100 + i),
                 "base_annex": rng.choice(["I", "III"]),
                 "subject_to_fator_r": False,
-                "rbt12_brl": str(rbt12),
-                "months_active": 12,
-                "fs12_brl": "0.00",
+                "months_active": _T3_ESTABLISHED_MONTHS,
+                "monthly_revenue_history_brl": [str(x) for x in _t3_history(rbt12, i, shifted)],
                 "rpa_total_brl": str(rpa_total),
             }
             subtask, diff = "sublimite_3600k", "boundary_cliff"
         elif pattern == 2:
             # First-year proportionalized RBT12 + Anexo IV outside-DAS CPP
-            as_of = date(2025, 6, 15)
+            # Every second one falls under the start-of-activity rule announced for 2027.
+            as_of = date(2027, 6, 15) if i % 10 == 7 else date(2025, 6, 15)
             months = rng.randint(1, 7)
-            prior_sum = q_brl(Decimal(months - 1) * rpa_total * Decimal("0.92"))
             payroll = q_brl(rpa_total * Decimal("0.35"))
             facts = {
                 "entity": company,
                 "cnpj": generate_synthetic_cnpj(30_000 + SPLIT_SEEDS[split] * 100 + i),
                 "base_annex": "IV",
                 "subject_to_fator_r": False,
-                "rbt12_brl": "0.00",
                 "months_active": months,
-                "prior_revenue_sum_brl": str(prior_sum),
+                "monthly_revenue_history_brl": [
+                    str(q_brl(rpa_total * Decimal("0.92") * _T3_MONTH_PROFILE[(k + i) % 13]))
+                    for k in range(months - 1)
+                ],
                 "monthly_payroll_brl": str(payroll),
                 "rpa_total_brl": str(rpa_total),
             }
@@ -555,7 +581,7 @@ def generate_t3_simples(
                 "base_annex": "I",
                 "subject_to_fator_r": False,
                 "rbt12_brl": str(rbt12),
-                "months_active": 12,
+                "months_active": _T3_ESTABLISHED_MONTHS,
                 "rpa_total_brl": str(rpa_total),
                 "rpa_icms_st_brl": str(st_part),
                 "rpa_monofasico_brl": str(mono_part),
@@ -574,7 +600,7 @@ def generate_t3_simples(
                 "base_annex": rng.choice(["I", "III"]),
                 "subject_to_fator_r": False,
                 "rbt12_brl": str(rbt12),
-                "months_active": 12,
+                "months_active": _T3_ESTABLISHED_MONTHS,
                 "rpa_total_brl": str(rpa_total),
                 "evaluate_hibrido": True,
                 "b2b_share": str(b2b),
