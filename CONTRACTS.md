@@ -41,6 +41,13 @@ Every call to `evaluate(facts, as_of, rate_schedule=None)` returns:
 
 ---
 
+### Conventions That Are Not Law
+
+Two families use numbers chosen for this benchmark. They are inputs or scoring conventions, not statements of what the law charges.
+
+- **T6 `legacy_ipi_rate`.** The item gives the IPI rate as a fact (`0.0975` on about 40% of goods items, otherwise `0.00`). No NCM is attached, so the rate is not checked against the TIPI; the task is to apply a given rate, not to find it.
+- **T5 `tax_exposure_brl`.** Each defect adds an amount to the exposure. Three come from the gold ISS: a wrong situs and a wrong withholding flag each add the full ISS due, and a wrong rate or amount adds the absolute difference between the ISS due and the ISS declared. Three are fixed fractions chosen here: a missing Grupo UB adds 8.8% of the service value, ISS left inside the IBS/CBS base adds 20% of the base difference, and a wrong `CST` adds 10% of the expected base. Defects are summed without a cap, so one document can carry the ISS twice.
+
 ## 4. Statutory Asymmetric Fiscal Loss Profiles (`src/contabench/eval/loss.py`)
 
 Grounded in **Lei 9.430/1996 art. 44** (as amended by **Lei 14.689/2023**):

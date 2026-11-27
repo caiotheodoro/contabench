@@ -41,11 +41,6 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **What:** several CST PIS/COFINS choices come from RFB's EFD-Contribuições Q&A of 2014; no newer official source was found.
 - **Closes when:** a current official source confirms or corrects them, or the professional review (issue 1) covers those items.
 
-## 8. T6 `legacy_ipi_rate` and T5 exposure weights are conventions (#9)
-
-- **What:** T6 takes a 9.75% IPI rate as a given input; T5 prices defects with weights chosen for this benchmark.
-- **Closes when:** each is sourced, or stated as a convention in `CONTRACTS.md` and the pre-registration.
-
 ## 9. T1-Real has nothing after any model's training cutoff (D016) (#10)
 
 - **What:** the newest rulings in RFB's Ceclam compendium are numbered 2025. RFB's rulings search API would give publication dates, but access to it was not approved in the session that built the collector.

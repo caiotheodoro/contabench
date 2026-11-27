@@ -18,6 +18,8 @@ Once tagged `prereg-v1`, this document is frozen and never edited in place. Any 
 
 All other families (T1–T6), cost profiles (`audit_strict_selic`, `self_correction`, `risk_adjusted`, `symmetric_l1`), calibration scores, and selective-prediction frontiers are pre-registered **secondary endpoints**, reported in full and never cherry-picked to declare primary support.
 
+Two secondary families rest on conventions rather than law: T6 takes its IPI rate as a given input, and T5 prices defects with weights chosen for this benchmark (`CONTRACTS.md`, "Conventions That Are Not Law"). Their EFL is reported with that caveat.
+
 ---
 
 ## 3. Six Falsifiable Pre-Registered Hypotheses
