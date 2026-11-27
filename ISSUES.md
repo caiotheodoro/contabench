@@ -34,6 +34,7 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 
 - **What:** `scripts/verify_ipi_tipi.py` compares base rows only. Cars `8703.23.10` have an exception at 9.78% and a new base rate from 2025-11-01 (Decreto 12.549/2025); medical instruments `9018.90.99` have several exceptions at 0%.
 - **Closes when:** the table holds a rate per date and exception, or T1 descriptions are worded so only the base row can apply. Needed before any T1 item using IPI is dated after 2025-10-31.
+- **Guard:** `tests/test_tipi_ipi_check.py` fails if the T1 generator dates an item that charges IPI on or after 2025-11-01. Today the only such date is 2025-06-15.
 
 ## 7. T2 codes that rest on a 2014 RFB Q&A (D015) (#8)
 
@@ -59,3 +60,8 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 
 - **Order:** issues 1 and 3 closed or explicitly waived in `DECISIONS.md`; then tag `prereg-v1`; then `contabench eval-llm` on `test_frozen` (seed 999) once per model and arm.
 - `test_frozen` has never been scored.
+
+## 12. Partial run files remain in pushed history (#14)
+
+- **What:** commit `e65f8c9` included 13 partial run files under `results/llm_runs/`; `dc89a2d` removed them from the tree, but they are still in the history on `origin/main`.
+- **Closes when:** the history is rewritten and force-pushed, or it is decided to leave them (the repo is private and the files hold only model answers to synthetic items).
