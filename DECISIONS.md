@@ -155,3 +155,10 @@ Every design choice made before or after `PRE-REGISTRATION.md` freezes is logged
 - **Rationale:** With both arms done, the pilot has the three paraphrases the pre-registration draft promises, for one model. The third model's row is kept because dropping a run after seeing it would be selection.
 - **Known limits:** In the `glm-5.3-flash` closed-book run 50 of 110 answers stopped at the 32,000-token budget while still reasoning and count as unparseable, so its accuracy and EFL are not comparable with the other models' and say little about what it knows. Its statute-text run (90 of 110 answers cached) and T1-Real run (66 of 120) were stopped by the operating system for low memory a second time and are not reported. One run per paraphrase gives a range, not an interval.
 - **Reversal clause:** If `glm-5.3-flash` is run again with a larger budget, that run is a new row with its `max_tokens`; this one stays.
+
+## 2026-11-27 — D023: The Runs Left Open in D019 Are All In; the Third Model Stays Budget-Limited
+
+- **Decision:** The statute-text run and the T1-Real run of `opencode-go/glm-5.3-flash` finished and are reported. All seven runs opened in D019 now have a committed summary.
+- **Rationale:** Closing the set removes the partial files from the working tree, and the pilot has a third vendor in every table.
+- **Known limits:** That model hit the 32,000-token budget on 50 of 110 closed-book answers, 23 of 110 statute-text answers and 37 of 120 T1-Real rulings; all count as unparseable. Its numbers are a lower bound set by the budget and are not compared with the other models'. Each of these runs was collected over two days from resumed caches.
+- **Reversal clause:** A rerun with a larger `--max-tokens` is a new row that states its budget; these rows stay.

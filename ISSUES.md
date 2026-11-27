@@ -46,19 +46,13 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **What:** the newest rulings in RFB's Ceclam compendium are numbered 2025. RFB's rulings search API would give publication dates, but access to it was not approved in the session that built the collector.
 - **Closes when:** rulings with publication dates after a tested model's cutoff are collected, and T1-Real is proposed as a hypothesis in a new pre-registration version.
 
-## 9b. Finish the third-model runs (D019, D021, D022) (#11)
-
-- **Done:** both arms for prompt variants 1 and 2 (`opencode-go/deepseek-v4.1-flash`, `val_cal`, seed 0); `arm0_parametric` for `opencode-go/glm-5.3-flash`.
-- **Open:** `arm1b_oracle_statute` for `opencode-go/glm-5.3-flash` (90 of 110 answers cached) and `eval-t1-real` on `dev` for that model (66 of 120). The caches are untracked files in `results/`.
-- **Also open:** 50 of 110 closed-book answers from that model hit the 32,000-token budget. A rerun with a larger `--max-tokens` would be a new row (D022).
-- **Closes when:** both runs have a committed summary and the README table carries the row, and the budget question is decided.
-
 ## 10. Pilot width (#12)
 
 - All three pilot models are low-cost ones reached through one gateway; frontier models are not in it.
 - Every run uses the same first 10 items per family; nothing varies the sampled items.
 - Within those 10, the one 2025 Fator R item is below the threshold and the one 2027 item above it (D020), so the pilot cannot separate date from side.
 - Abstention was never exercised and no SLP was observed on T7, so the selective-prediction and SLP analyses are unrehearsed on real output.
+- `opencode-go/glm-5.3-flash` lost 50 of 110 closed-book answers, 23 of 110 statute-text answers and 37 of 120 T1-Real rulings to the 32,000-token budget (D023). A rerun with a larger `--max-tokens` would be a new row.
 - Arms `arm1a_rag`, `arm2_code_tool` and `arm3` have no pilot run.
 - **Closes when:** at least one frontier model and the remaining arms have a `val_cal` run, and a run with a different item subset exists.
 
