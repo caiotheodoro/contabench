@@ -63,7 +63,7 @@ def test_readme_pilot_rows_match_summaries() -> None:
         summary = json.loads(path.read_text(encoding="utf-8"))
         key = (
             f"| `{summary['model_id']}` | `{summary['arm']}` | `{summary['split']}` "
-            f"| `{summary['seed']}` |"
+            f"| `{summary['seed']}` | `{summary['prompt_variant']}` |"
         )
         row = next((ln for ln in readme.splitlines() if ln.startswith(key)), None)
         assert row is not None, f"README has no pilot row starting with {key}"

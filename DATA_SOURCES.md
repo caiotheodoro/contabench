@@ -23,6 +23,7 @@ Clean-room attestation (Home Rule 7): **100% public and synthetic data only.** Z
 | S15 | RFB "Perguntas e Respostas Simples Nacional" (worked examples) | `https://www8.receita.fazenda.gov.br/SimplesNacional/Arquivos/manual/PerguntaoSN.pdf` | Public Domain (BR Official Guidance) | 2026-11-25 | `08667b6c34527f12` (PDF, not committed) | Eight numeric examples (Q 5.3.1, Q 5.4.1, Q 5.4.2) encoded in `tests/test_simples_official_examples.py`; the engine reproduces all eight. Item 5.4.2 is also the excerpt for the provisional 2027 start-of-activity rule in `data/statutes/corpus.json` (D017). No example covers Fator R arithmetic, Anexo IV CPP, sublimite or segregation |
 | S16 | CONFAZ, Convênio s/nº de 1970: CFOP table, Tabela A (origem), Tabela B (CST), Anexo III-A (CSOSN) | `https://www.confaz.fazenda.gov.br/legislacao/ajustes/sinief/cfop_cvsn_1-6.24` and `.../cvsn_70` | Public Domain (BR Official Acts) | 2026-11-25 | Read, not committed | T2 CFOP order, origin digit and CSOSN checked against it (D015) |
 | S17 | RFB, Perguntas e Respostas EFD-Contribuições; Guia Prático EFD-Contribuições v1.35 | `http://sped.rfb.gov.br/` | Public Domain (BR Official Guidance) | 2026-11-25 | `2b0b094f6faa8042` and `60eace4591692388` (PDFs, not committed) | Source of the T2 PIS/COFINS codes for Simples issuers (49), monophasic resale (04) and cigarette resale (05). The Q&A is dated 2014 |
+| S18 | RFB, TIPI compiled with later changes (`tipi.xlsx`) | `https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/legislacao/documentos-e-arquivos/tipi.xlsx` | Public Domain (BR Official Act) | 2026-11-26 | `d155f1baafb4039d` (xlsx, not committed) | IPI rate of every NCM in the benchmark, compared by `scripts/verify_ipi_tipi.py` into `data/manifests/tipi_ipi_check.json` (D018). Base rows only; the file's own update list ends at ADE RFB 1/2026 |
 
 ## Statute Text for the Oracle-Statute Arm
 
@@ -48,6 +49,7 @@ Official documents that are not article-structured statutes (PDFs read with `pdf
 | `ato4` | Ato Conjunto RFB/CGIBS 4/2026 | `cgibs.gov.br` | `4a76f0afbf306557` | 2026-11-25 |
 | `ato7` | Ato Conjunto RFB/CGIBS 7/2026 | `cgibs.gov.br` | `6a8c6a2605435333` | 2026-11-25 |
 | `tipi` | Decreto 11.158/2022 (TIPI), Anexo I | `planalto.gov.br` | `b2ca40a400a19c74` | 2026-11-25 |
+| `perguntao_sn` | RFB, Perguntas e Respostas Simples Nacional (item 5.4.2) | `www8.receita.fazenda.gov.br` | `08667b6c34527f12` | 2026-11-25 |
 
 The `cClassTrib` table printed for `NT2025_002_CST_CCLASSTRIB` is rendered from `data/tables/rfb_cclasstrib_verified.json` (S11), not from the technical note.
 

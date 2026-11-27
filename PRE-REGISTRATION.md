@@ -48,7 +48,7 @@ Real classification rulings from RFB's Ceclam compendium (`data/cosit/ceclam_rul
 2. **Matched decode & tool budgets:** Identical max tokens, temperature schedule, and tool budgets across arms; unparseable JSON outputs scored strictly as wrong (`parsed_ok=False`), never silently repaired (Guard G-e).
 3. **Three-way variance decomposition (never conflated):**
    - Cluster-robust paired bootstrap ($B = 10{,}000$, seed 11) + Design Effect (`DEFF`);
-   - Decoding spread across $S = 3$ seeds + $P = 3$ legal prompt paraphrases on a 20% diagnostic stratum (reporting median, mean, and worst-run tail);
+   - Decoding spread across $S = 3$ seeds + $P = 3$ legal prompt paraphrases on a 20% diagnostic stratum (reporting median, mean, and worst-run tail). Runs are at temperature 0, so the seeds capture the provider's run-to-run variation on fixed items, not sampling spread (`DECISIONS.md` D019);
    - Phase 2 RLVR (`T8`): $\ge 3$ independent training seeds evaluated at **$\text{mean} - 1\text{ SD}$**.
 
 ---

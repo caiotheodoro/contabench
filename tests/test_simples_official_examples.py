@@ -86,10 +86,14 @@ def test_q5_4_2_start_of_activity_from_2027(history: list[str], rpa: str, rbt12:
     assert steps[0].rule_id == "RFB_PR_SN_START_OF_ACTIVITY_2027"
 
 
-@pytest.mark.parametrize(("history", "rpa"), [([], "8000.00"), (["8000.00"], "7000.00")])
+@pytest.mark.parametrize(("history", "rpa"), [([], "40000.00"), (["40000.00"], "45000.00")])
 def test_q5_4_2_first_two_months_use_the_first_bracket(history: list[str], rpa: str) -> None:
-    """Q 5.4.2: "RBT12p = Não há" in months 1 and 2; the first bracket's rate applies."""
-    out, _ = evaluate_simples(
+    """Q 5.4.2: "RBT12p = Não há" in months 1 and 2; the first bracket's rate applies.
+
+    The amounts are ours: under the rule through 2026 they would annualise to R$ 480.000, the
+    third bracket, so the first bracket here can only come from the 2027 rule.
+    """
+    out, steps = evaluate_simples(
         {
             "base_annex": "I",
             "months_active": len(history) + 1,
@@ -99,6 +103,7 @@ def test_q5_4_2_first_two_months_use_the_first_bracket(history: list[str], rpa: 
         as_of=date(2027, 4, 15),
     )
     assert out["faixa"] == 1
+    assert steps[0].rule_id == "RFB_PR_SN_START_OF_ACTIVITY_2027"
     assert Decimal(out["effective_rate"]) == SIMPLES_TABLES["I"][0].aliq_nom
     assert Decimal(out["das_brl"]) == (Decimal(rpa) * SIMPLES_TABLES["I"][0].aliq_nom).quantize(
         Decimal("0.01")
