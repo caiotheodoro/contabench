@@ -13,14 +13,14 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **What:** no public CFC item is in the repo; the generator's anchor pairs are synthetic placeholders.
 - **Closes when:** real items with source and licence are in `data/anchor/`, or H6 is removed from the pre-registration draft.
 
-## 3. Replace the provisional 2027 start-of-activity rule (D017) (#3)
+## 3. Replace the provisional 2027 start-of-activity rules with the resolution's text (D017, D025) (#3)
 
-- **What:** `RFB_PR_SN_START_OF_ACTIVITY_2027` rests on RFB's Q&A item 5.4.2. The Q&A says CGSN Resolution 140 is still to be amended.
-- **Closes when:** the amended resolution is the excerpt in `data/statutes/corpus.json`, the rule is `verified`, and the engine matches it.
+- **What:** `RFB_PR_SN_START_OF_ACTIVITY_2027` and `RFB_CURSO_SN_FATOR_R_START_2027` rest on RFB's Q&A item 5.4.2 and on an RFB course slide about Resolução CGSN 190/2026. The resolution itself is on RFB's normas site (`link.action?idAto=152832`; compiled Resolução CGSN 140 at `idAto=92278`), which is rendered by scripts and was not read.
+- **Closes when:** the resolution's text is the excerpt in `data/statutes/corpus.json`, both rules are `verified`, and the engine matches it. A person saving the two pages as HTML or PDF into `data/statutes/raw/` is enough to start.
 
-## 4. Simples cases the engine refuses (D024) (#4)
+## 4. Simples cases the engine refuses (D024, D025) (#4)
 
-- Fator R during a start of activity: needs Resolução CGSN 140 art. 26 in the statute corpus, and a source for how the 2027 first-bracket rule meets it.
+- Fator R during a start of activity, except months 1 and 2 from 2027: needs Resolução CGSN 140 art. 26 as amended (same pages as issue 3).
 - Revenue segregation dated 2027 or later: needs the split of the DAS among taxes that applies from 2027.
 - The totals of the Simples tables from 2027 are taken as unchanged; not checked against the amended annexes.
 - **Closes when:** each has a source in the corpus and a test, and the engine stops raising for it.
@@ -51,7 +51,7 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - Every run uses the same first 10 items per family; nothing varies the sampled items.
 - Within those 10, the one 2025 Fator R item is below the threshold and the one 2027 item above it (D020), so the pilot cannot separate date from side.
 - Abstention was never exercised and no SLP was observed on T7, so the selective-prediction and SLP analyses are unrehearsed on real output.
-- `opencode-go/glm-5.3-flash` lost 50 of 110 closed-book answers, 23 of 110 statute-text answers and 37 of 120 T1-Real rulings to the 32,000-token budget (D023). A rerun with a larger `--max-tokens` would be a new row.
+- `opencode-go/glm-5.3-flash` lost 50 of 110 closed-book answers, 22 of 110 statute-text answers and 37 of 120 T1-Real rulings to the 32,000-token budget (D023, D025). A rerun with a larger `--max-tokens` would be a new row.
 - Arms `arm1a_rag`, `arm2_code_tool` and `arm3` have no pilot run.
 - **Closes when:** at least one frontier model and the remaining arms have a `val_cal` run, and a run with a different item subset exists.
 

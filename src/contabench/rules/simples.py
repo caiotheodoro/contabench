@@ -83,9 +83,16 @@ def evaluate_simples(
     first_bracket_only = False
 
     starting = months_active is not None and months_active <= (13 if shifted else 12)
-    if starting and subject_to_fator_r and base_annex in ("III", "V"):
-        # Res. CGSN 140/2018 art. 26 has its own Fator R rules for a start of activity; they are
-        # not in the statute corpus, so no gold is produced rather than a guessed one.
+    fator_r_fixed = (
+        shifted
+        and months_active is not None
+        and months_active <= 2
+        and subject_to_fator_r
+        and base_annex in ("III", "V")
+    )
+    if starting and subject_to_fator_r and base_annex in ("III", "V") and not fator_r_fixed:
+        # Res. CGSN 140/2018 art. 26 has its own Fator R rules for a start of activity; only the
+        # 2027 rule for months 1 and 2 has a source here, so no gold is produced for the rest.
         raise ValueError("Fator R during a start of activity is not modelled")
     if shifted and any(
         Decimal(str(facts.get(k, "0"))) > 0
@@ -171,7 +178,19 @@ def evaluate_simples(
         fs12 = Decimal(str(facts.get("fs12_brl", "0")))
     fator_r = q_rate(fs12 / rbt12) if rbt12 > 0 else Decimal("0")
     effective_annex = base_annex
-    if subject_to_fator_r and base_annex in ("III", "V"):
+    if fator_r_fixed:
+        fator_r = q_rate(FATOR_R_THRESHOLD)
+        effective_annex = "III"
+        steps.append(
+            ProofStep(
+                rule_id="RFB_CURSO_SN_FATOR_R_START_2027",
+                citation=DEFAULT_REGISTRY.get("RFB_CURSO_SN_FATOR_R_START_2027").citation,
+                formula="months 1 and 2 of activity: Fator R taken as 0.28 => Anexo III",
+                inputs={"months_active": months_active},
+                output=effective_annex,
+            )
+        )
+    elif subject_to_fator_r and base_annex in ("III", "V"):
         effective_annex = "III" if fator_r >= FATOR_R_THRESHOLD else "V"
         steps.append(
             ProofStep(

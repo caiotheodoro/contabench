@@ -147,12 +147,27 @@ DOCUMENTS: dict[str, tuple[str, str, str]] = {
         "https://www8.receita.fazenda.gov.br/SimplesNacional/Arquivos/manual/PerguntaoSN.pdf",
         "pdf",
     ),
+    "curso_rtc_sn": (
+        "RFB, curso Reforma Tributária do Consumo, módulo Temas Complementares: "
+        "As novas Resoluções CGSN (22/9/2026)",
+        "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/"
+        "reforma-tributaria-do-consumo/curso/material-de-apoio/modulos-do-curso/"
+        "rtc-cfc-18-modulo-temas-complementares-gustavo-salton-rotunno.pdf",
+        "pdf",
+    ),
     "tipi": (
         "Decreto 11.158/2022 (TIPI), Anexo I",
         BASE + "_ato2019-2022/2022/decreto/Anexo/d11158-anexo1.pdf",
         "pdf",
     ),
 }
+# RFB's summary of Resolução CGSN 190/2026 on a start of activity (rates and Fator R).
+_CURSO_START_OF_ACTIVITY = (
+    "curso_rtc_sn",
+    "slide 10 (Resolução CGSN 190/26: alíquotas e fator r, início de atividade)",
+    r"^• Alíquotas e fator .r. - empresas em início de atividade;$",
+    r"^10$",
+)
 # rule_id -> [(document, label, regex of the first line kept, regex of the first line dropped)]
 DOC_LOCATORS: dict[str, list[tuple[str, str, str, str]]] = {
     "SENADO_RES13_2012_4PCT": [("rsf13", "arts. 1 e 2", r"^Art\. 1º", r"^Art\. 3º")],
@@ -166,8 +181,10 @@ DOC_LOCATORS: dict[str, list[tuple[str, str, str, str]]] = {
             "item 5.4.2",
             r"^5\.4\.2\. Regra a partir de 2027$",
             r"^5\.5\. Nas hipóteses",
-        )
+        ),
+        _CURSO_START_OF_ACTIVITY,
     ],
+    "RFB_CURSO_SN_FATOR_R_START_2027": [_CURSO_START_OF_ACTIVITY],
     "NCM_RGI_SH": [
         (
             "tipi",

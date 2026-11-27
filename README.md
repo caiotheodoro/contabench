@@ -38,25 +38,25 @@ A pipeline shakedown run before the pre-registration is frozen: `opencode-go/dee
 | Model | Arm | Split | Seed | Prompt variant | Unparseable | Accuracy (±R$ 0.05) | Accuracy (±R$ 0.01) | `fields` accuracy (50 items) | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | Citation-DAG F1 | Abstain rate | Adaptive ECE | T7 accuracy | T7 SLP count |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|
 | `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `dev` | `0` | `0` | `3` | `0.5182` | `0.4636` | `0.7520` | `303.47` | `[192.31, 440.80]` | `n/a` | `0.0000` | `0.3796` | `0.5200` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `dev` | `0` | `0` | `0` | `0.8727` | `0.7364` | `0.8740` | `46.78` | `[16.16, 95.17]` | `0.7574` | `0.0000` | `0.0926` | `0.9400` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `dev` | `0` | `0` | `0` | `0.8818` | `0.7545` | `0.8840` | `41.48` | `[11.54, 84.95]` | `0.7541` | `0.0000` | `0.0763` | `0.9400` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `0` | `0.4727` | `0.4273` | `0.7800` | `259.85` | `[178.89, 351.87]` | `n/a` | `0.0000` | `0.4209` | `0.4800` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `1` | `0` | `0` | `0.4818` | `0.4636` | `0.7660` | `231.83` | `[149.57, 317.21]` | `n/a` | `0.0000` | `0.4091` | `0.4600` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `2` | `0` | `0` | `0.4727` | `0.4545` | `0.8000` | `285.34` | `[184.96, 411.61]` | `n/a` | `0.0000` | `0.4254` | `0.5200` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `1` | `1` | `0.5000` | `0.4818` | `0.8060` | `208.95` | `[121.73, 320.55]` | `n/a` | `0.0000` | `0.3968` | `0.4600` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `2` | `3` | `0.4818` | `0.4636` | `0.7400` | `267.51` | `[138.97, 466.32]` | `n/a` | `0.0000` | `0.4191` | `0.4200` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.8818` | `0.8000` | `0.8980` | `64.35` | `[27.59, 111.81]` | `0.7325` | `0.0000` | `0.0992` | `0.9600` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `1` | `0` | `0` | `0.8727` | `0.7909` | `0.9100` | `61.70` | `[24.69, 107.74]` | `0.7372` | `0.0000` | `0.0844` | `0.9200` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `2` | `0` | `0` | `0.9091` | `0.8364` | `0.9520` | `38.17` | `[13.00, 75.00]` | `0.7349` | `0.0000` | `0.0607` | `0.9600` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `1` | `0` | `0.9091` | `0.8273` | `0.8640` | `59.71` | `[18.68, 113.25]` | `0.7631` | `0.0000` | `0.0706` | `0.9600` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `2` | `0` | `0.8636` | `0.7727` | `0.9200` | `71.33` | `[32.55, 121.50]` | `0.7263` | `0.0000` | `0.1042` | `0.9400` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.8818` | `0.8000` | `0.8980` | `64.35` | `[27.59, 111.81]` | `0.7320` | `0.0000` | `0.0990` | `0.9600` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `1` | `0` | `0` | `0.8818` | `0.8000` | `0.9200` | `49.77` | `[17.60, 86.54]` | `0.7372` | `0.0000` | `0.0801` | `0.9200` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `2` | `0` | `0` | `0.9091` | `0.8364` | `0.9520` | `38.17` | `[13.00, 75.00]` | `0.7337` | `0.0000` | `0.0580` | `0.9600` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `1` | `0` | `0.9000` | `0.8182` | `0.8640` | `59.78` | `[18.74, 113.32]` | `0.7588` | `0.0000` | `0.0791` | `0.9600` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `2` | `0` | `0.8818` | `0.7909` | `0.9300` | `59.32` | `[27.98, 100.87]` | `0.7234` | `0.0000` | `0.0895` | `0.9400` | `0` |
 | `opencode-go/glm-5.3-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `51` | `0.2455` | `0.2364` | `0.2820` | `1080.40` | `[766.85, 1444.03]` | `n/a` | `0.0000` | `0.4431` | `0.3200` | `0` |
-| `opencode-go/glm-5.3-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `25` | `0.5636` | `0.5182` | `0.5620` | `426.71` | `[258.93, 643.26]` | `0.5187` | `0.0000` | `0.2314` | `0.6000` | `0` |
+| `opencode-go/glm-5.3-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `26` | `0.5545` | `0.5091` | `0.5420` | `463.92` | `[290.86, 686.62]` | `0.5088` | `0.0000` | `0.2496` | `0.6000` | `0` |
 | `opencode-go/qwen3.8-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `0` | `0.3455` | `0.3455` | `0.7000` | `629.95` | `[411.86, 836.99]` | `n/a` | `0.0000` | `0.4251` | `0.3400` | `0` |
-| `opencode-go/qwen3.8-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.7364` | `0.7091` | `0.8560` | `87.86` | `[49.77, 136.47]` | `0.6497` | `0.0000` | `0.1614` | `0.7000` | `0` |
+| `opencode-go/qwen3.8-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.7364` | `0.7091` | `0.8560` | `87.36` | `[49.21, 136.43]` | `0.6364` | `0.0000` | `0.1616` | `0.7000` | `0` |
 
-Across the three seeds of `deepseek-v4.1-flash` on `val_cal` (prompt variant 0), accuracy ranged `0.4727`–`0.4818` closed-book and `0.8727`–`0.9091` with statute text; EFL ranged `231.83`–`285.34` and `38.17`–`64.35` bps. At temperature 0 the seeds measure the provider's run-to-run variation on the same items, not sampling spread and not item variance, so no margin is claimed from them.
+Across the three seeds of `deepseek-v4.1-flash` on `val_cal` (prompt variant 0), accuracy ranged `0.4727`–`0.4818` closed-book and `0.8818`–`0.9091` with statute text; EFL ranged `231.83`–`285.34` and `38.17`–`64.35` bps. At temperature 0 the seeds measure the provider's run-to-run variation on the same items, not sampling spread and not item variance, so no margin is claimed from them.
 
-Across the three prompt paraphrases (seed 0, `val_cal`), closed-book accuracy ranged `0.4727`–`0.5000` and EFL `208.95`–`267.51` bps; with statute text accuracy ranged `0.8636`–`0.9091` and EFL `59.71`–`71.33` bps. One run per paraphrase, so this is a range, not an interval.
+Across the three prompt paraphrases (seed 0, `val_cal`), closed-book accuracy ranged `0.4727`–`0.5000` and EFL `208.95`–`267.51` bps; with statute text accuracy ranged `0.8818`–`0.9000` and EFL `59.32`–`64.35` bps. One run per paraphrase, so this is a range, not an interval.
 
 `opencode-go/deepseek-v4.1-flash` `arm0_parametric` (dev, seed 0, variant 0): `3` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`3` unparseable in all).
 
@@ -66,7 +66,7 @@ Across the three prompt paraphrases (seed 0, `val_cal`), closed-book accuracy ra
 
 `opencode-go/glm-5.3-flash` `arm0_parametric` (val_cal, seed 0, variant 0): `50` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`51` unparseable in all). That row measures the budget as much as the model.
 
-`opencode-go/glm-5.3-flash` `arm1b_oracle_statute` (val_cal, seed 0, variant 0): `23` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`25` unparseable in all). That row measures the budget as much as the model.
+`opencode-go/glm-5.3-flash` `arm1b_oracle_statute` (val_cal, seed 0, variant 0): `22` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`26` unparseable in all). That row measures the budget as much as the model.
 
 What the pilot showed about the benchmark, not the model:
 
@@ -78,7 +78,7 @@ What the pilot showed about the benchmark, not the model:
 - **Abstention is untested:** the highest abstain rate in any run is `0.0000`.
 - **SLP count is `0` over all runs:** no wrong post-2025 answer equalled the 2025 answer. The temporal failure this benchmark is built around was not observed in any model on these subsets.
 - **Other models change the level, and the pilot cannot say more.** Their rows are above; with one run per arm no difference between models is claimed.
-- **Cost:** the usage logs hold `2730` calls at a list cost of US$ `22.43`, including calls whose prompts were later superseded.
+- **Cost:** the usage logs hold `2810` calls at a list cost of US$ `23.00`, including calls whose prompts were later superseded.
 
 ### T1-Real: real classification rulings (descriptive)
 
@@ -134,6 +134,6 @@ Open:
 
 1. **Professional review.** The blinded 200-item CRC accountant / tax-attorney audit (`data/manifests/cpa_blinded_pack.jsonl`, Guard G-a `< 2%` error) has no reviewer. Gold errors kept turning up without one (D008–D015), which is the argument for not freezing before it. Anchor A (CFC exam items) stays suspended (D006).
 2. **T1-Real is data, not a family.** `data/cosit/ceclam_rulings.jsonl` holds `4555` real classification rulings from RFB's Ceclam compendium (`223` numbered 2025, the latest year it covers). They carry no tax amount, so they are scored as a descriptive diagnostic outside the hypotheses (D016), and nothing in the file postdates current models' training.
-3. **The 2027 start-of-activity rule is provisional.** T3 now models the 2027 revenue window from the statute and the start-of-activity rule from RFB's Q&A (D017); CGSN Resolution 140 has not been amended yet, and segregation items still take RBT12 as a given.
+3. **The 2027 start-of-activity rule is provisional.** T3 models the 2027 revenue window from the statute and the start-of-activity rule from RFB's Q&A and an RFB course slide (D017, D025). Resolução CGSN 190/2026 amended Resolução CGSN 140 for 2027, but its text was not read, so both rules stay `provisional`; the engine refuses Fator R in other start-of-activity months and revenue segregation from 2027 (D024).
 4. **Unverified inputs remain:** several T2 codes rest on a 2014 RFB Q&A (D015); T5 exposure weights are this benchmark's convention; the cigarette IPI rate is a stated assumption, the one code of `16` that does not match RFB's compiled TIPI (`data/manifests/tipi_ipi_check.json`, D018).
-5. **The third model's runs are cut short by the token budget.** `opencode-go/glm-5.3-flash` hit the 32,000-token budget on 50 of 110 closed-book answers, 23 of 110 with statute text and 37 of 120 T1-Real rulings, so its rows are not comparable with the other models' (D022, D023, `ISSUES.md`). Seeds at temperature 0 measure run-to-run variation only, and nothing varies the sampled items. Then tag `prereg-v1`, and only then run `contabench eval-llm` on `seed 999`.
+5. **The third model's runs are cut short by the token budget.** `opencode-go/glm-5.3-flash` hit the 32,000-token budget on 50 of 110 closed-book answers, 22 of 110 with statute text and 37 of 120 T1-Real rulings, so its rows are not comparable with the other models' (D022, D023, D025, `ISSUES.md`). Seeds at temperature 0 measure run-to-run variation only, and nothing varies the sampled items. Then tag `prereg-v1`, and only then run `contabench eval-llm` on `seed 999`.

@@ -50,6 +50,7 @@ Official documents that are not article-structured statutes (PDFs read with `pdf
 | `ato7` | Ato Conjunto RFB/CGIBS 7/2026 | `cgibs.gov.br` | `6a8c6a2605435333` | 2026-11-25 |
 | `tipi` | Decreto 11.158/2022 (TIPI), Anexo I | `planalto.gov.br` | `b2ca40a400a19c74` | 2026-11-25 |
 | `perguntao_sn` | RFB, Perguntas e Respostas Simples Nacional (item 5.4.2) | `www8.receita.fazenda.gov.br` | `08667b6c34527f12` | 2026-11-25 |
+| `curso_rtc_sn` | RFB, curso Reforma Tributária do Consumo, módulo Temas Complementares: As novas Resoluções CGSN, 22/9/2026 (slide 10) | `gov.br/receitafederal` | `12159dec6dd88702` | 2026-11-27 |
 
 The `cClassTrib` table printed for `NT2025_002_CST_CCLASSTRIB` is rendered from `data/tables/rfb_cclasstrib_verified.json` (S11), not from the technical note.
 

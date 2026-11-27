@@ -67,6 +67,7 @@ FAMILY_RULES: dict[str, tuple[str, ...]] = {
         "LC123_ART18_PROP_RBT12",
         "LC123_ART18_WINDOW_2027",
         "RFB_PR_SN_START_OF_ACTIVITY_2027",
+        "RFB_CURSO_SN_FATOR_R_START_2027",
         "LC123_ART18_FATOR_R",
         "LC123_ART18_SEGREGACAO",
         "LC123_ART18_ANEXO_IV_CPP",

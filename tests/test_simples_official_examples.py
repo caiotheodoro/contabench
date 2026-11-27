@@ -193,7 +193,7 @@ def test_from_2027_months_12_and_13_need_the_history(months: int) -> None:
 
 
 @pytest.mark.parametrize(
-    ("as_of", "months"), [(AS_OF, 3), (AS_OF, 12), (date(2027, 6, 15), 1), (date(2027, 6, 15), 13)]
+    ("as_of", "months"), [(AS_OF, 3), (AS_OF, 12), (date(2027, 6, 15), 3), (date(2027, 6, 15), 13)]
 )
 def test_fator_r_during_a_start_of_activity_is_refused(as_of: date, months: int) -> None:
     """No gold without a source: Res. CGSN 140 art. 26 is not in the statute corpus."""
@@ -222,3 +222,23 @@ def test_segregation_from_2027_is_refused() -> None:
     evaluate_simples(facts, as_of=AS_OF)
     with pytest.raises(ValueError, match="segregation from 2027"):
         evaluate_simples(facts, as_of=date(2027, 6, 15))
+
+
+@pytest.mark.parametrize("months", [1, 2])
+def test_fator_r_is_028_in_the_first_two_months_from_2027(months: int) -> None:
+    """RFB course slide on Resolução CGSN 190/2026: 0,28 in the first two months of activity."""
+    out, steps = evaluate_simples(
+        {
+            "base_annex": "V",
+            "subject_to_fator_r": True,
+            "months_active": months,
+            "monthly_revenue_history_brl": ["10000.00"] * (months - 1),
+            "rpa_total_brl": "10000.00",
+        },
+        as_of=date(2027, 6, 15),
+    )
+    first = SIMPLES_TABLES["III"][0]
+    assert out["annex"] == "III"
+    assert Decimal(out["fator_r"]) == Decimal("0.28")
+    assert Decimal(out["effective_rate"]) == first.aliq_nom
+    assert "RFB_CURSO_SN_FATOR_R_START_2027" in [s.rule_id for s in steps]

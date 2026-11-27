@@ -79,6 +79,16 @@ def build_default_registry() -> RuleRegistry:
             summary="Start of activity from 2027: first bracket in months 1 and 2; months 3 to 13 use (revenue before the previous month / (months - 2)) * 12.",
         ),
         RuleMetadata(
+            rule_id="RFB_CURSO_SN_FATOR_R_START_2027",
+            citation="RFB, curso Reforma Tributária do Consumo, As novas Resoluções CGSN, slide 10 "
+            "(Resolução CGSN 190/2026)",
+            statute="LC 123/2006",
+            valid_from=date(2027, 1, 1),
+            enacted_at=date(2026, 9, 22),
+            status="provisional",
+            summary="Start of activity from 2027: Fator R is taken as 0.28 in months 1 and 2.",
+        ),
+        RuleMetadata(
             rule_id="LC123_ART18_FATOR_R",
             citation="LC 123/2006 art. 18 § 5º-J",
             statute="LC 123/2006",
