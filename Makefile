@@ -1,7 +1,7 @@
 # Targets are the table of contents. validate needs no API key and no GPU.
-PYTHON ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; elif [ -x ../malha/.venv/bin/python ]; then echo ../malha/.venv/bin/python; else echo python3; fi)
-PYTEST ?= $(shell if [ -x .venv/bin/pytest ]; then echo .venv/bin/pytest; elif [ -x ../malha/.venv/bin/pytest ]; then echo ../malha/.venv/bin/pytest; else echo pytest; fi)
-RUFF ?= $(shell command -v ruff || echo /Users/caiotheodoro/Library/Python/3.9/bin/ruff)
+PYTHON ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
+PYTEST ?= $(shell if [ -x .venv/bin/pytest ]; then echo .venv/bin/pytest; else echo pytest; fi)
+RUFF ?= $(shell if [ -x .venv/bin/ruff ]; then echo .venv/bin/ruff; else echo ruff; fi)
 
 .PHONY: help install lint test leak-probe privacy-gate check-no-tbd diff-fuzz-offline diff-fuzz-live baselines card cpa-pack validate
 
