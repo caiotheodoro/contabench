@@ -1,0 +1,59 @@
+  10  uv run contabench eval-llm --arm arm0_parametric --model-id opencode-go/glm-5.3-flash --split val_cal --seed 0 --prompt-variant 0 --limit-per-family 10 --max-tokens 32000
+  20  uv run contabench eval-llm --arm arm1b_oracle_statute --model-id opencode-go/glm-5.3-flash --split val_cal --seed 0 --prompt-variant 0 --limit-per-family 10 --max-tokens 32000
+{"run": "opencode-go_glm-5.3-flash_arm0_parametric_val_cal_s0_p0_k10", "n_rows_appended": 0, "ok": false, "error": "RuntimeError: API call failed after 6 attempts: HTTP Error 429: Too Many Requests"}
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/contabench-closure-work/recollect-glm/src/contabench/harness/api_runner.py", line 406, in run_api_arm
+    raw, meta = futures[it.task_id].result()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/contabench-closure-work/recollect-glm/src/contabench/harness/api_runner.py", line 385, in _complete
+    return _call_openai_compat(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/contabench-closure-work/recollect-glm/src/contabench/harness/api_runner.py", line 333, in _call_openai_compat
+    raise RuntimeError(f"API call failed after {max_retries} attempts: {last_error}")
+RuntimeError: API call failed after 6 attempts: HTTP Error 429: Too Many Requests
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/contabench-closure-work/recollect-glm/data/recollection/logs/glm/collect_glm.py", line 158, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/ubuntu/repos/contabench-closure-work/recollect-glm/data/recollection/logs/glm/collect_glm.py", line 103, in main
+    summary = llm_run_summary(
+              ^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/contabench-closure-work/recollect-glm/src/contabench/harness/summaries.py", line 178, in llm_run_summary
+    preds = run_api_arm(
+            ^^^^^^^^^^^^
+  File "/home/ubuntu/repos/contabench-closure-work/recollect-glm/src/contabench/harness/api_runner.py", line 399, in run_api_arm
+    ThreadPoolExecutor(max_workers=max(1, workers)) as pool,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 647, in __exit__
+    self.shutdown(wait=True)
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py", line 239, in shutdown
+    t.join()
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/threading.py", line 1149, in join
+    self._wait_for_tstate_lock()
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/threading.py", line 1169, in _wait_for_tstate_lock
+    if lock.acquire(block, timeout):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+Exception ignored in: <module 'threading' from '/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/threading.py'>
+Traceback (most recent call last):
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/threading.py", line 1594, in _shutdown
+    atexit_call()
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py", line 31, in _python_exit
+    t.join()
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/threading.py", line 1149, in join
+    self._wait_for_tstate_lock()
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/threading.py", line 1169, in _wait_for_tstate_lock
+    if lock.acquire(block, timeout):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt: 
