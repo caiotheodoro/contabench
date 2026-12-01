@@ -3,7 +3,7 @@ PYTHON ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else e
 PYTEST ?= $(shell if [ -x .venv/bin/pytest ]; then echo .venv/bin/pytest; else echo pytest; fi)
 RUFF ?= $(shell if [ -x .venv/bin/ruff ]; then echo .venv/bin/ruff; else echo ruff; fi)
 
-.PHONY: help install lint test leak-probe privacy-gate check-no-tbd diff-fuzz-offline diff-fuzz-live baselines card cpa-pack validate
+.PHONY: help install lint test leak-probe privacy-gate check-no-tbd diff-fuzz-offline diff-fuzz-live baselines card cpa-pack confirmatory-planted validate
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -48,6 +48,9 @@ baselines: ## Run all deterministic floor baselines on dev split and write MEASU
 
 card: ## Rebuild MEASUREMENT_CARD.json from committed results.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run card --results results/dev_baselines.json --out MEASUREMENT_CARD.json
+
+confirmatory-planted: ## Rebuild the planted-effect check of the decision function (no model data).
+	PYTHONPATH=src $(PYTHON) -m contabench.analysis.planted --out data/manifests/confirmatory_planted_effects.json
 
 validate: ## Exit condition.
 	$(MAKE) lint

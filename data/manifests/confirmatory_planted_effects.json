@@ -1,0 +1,116 @@
+{
+  "what": "planted-effect operating characteristics of the decision function; no model data",
+  "procedure_sha256": "ea0b0362f4a1547cda44ee56fe7921844d9d1970bd79447cbd4ac612dec31064",
+  "seed": 11,
+  "reps": 1000,
+  "model": {
+    "icc": 0.3,
+    "answers_per_trajectory_scored_dates": 9,
+    "answers_per_trajectory_2025": 3,
+    "statute_text_base_rate": 0.01,
+    "planted_date_control_removal": 0.9,
+    "heterogeneity": "independent trajectories"
+  },
+  "cells": {
+    "coverage|closed_book_rate|n=72|rate=0.02": {
+      "coverage": 0.862
+    },
+    "coverage|closed_book_rate|n=72|rate=0.05": {
+      "coverage": 0.923
+    },
+    "coverage|closed_book_rate|n=72|rate=0.1": {
+      "coverage": 0.926
+    },
+    "coverage|closed_minus_statute|n=72|delta=0.0": {
+      "coverage": 0.978,
+      "lower_bound_above_zero": 0.01
+    },
+    "coverage|closed_minus_statute|n=72|delta=0.05": {
+      "coverage": 0.949,
+      "lower_bound_above_zero": 0.837
+    },
+    "coverage|closed_minus_statute|n=72|delta=0.1": {
+      "coverage": 0.936,
+      "lower_bound_above_zero": 0.999
+    },
+    "coverage|closed_book_rate|n=144|rate=0.02": {
+      "coverage": 0.921
+    },
+    "coverage|closed_book_rate|n=144|rate=0.05": {
+      "coverage": 0.924
+    },
+    "coverage|closed_book_rate|n=144|rate=0.1": {
+      "coverage": 0.944
+    },
+    "coverage|closed_minus_statute|n=144|delta=0.0": {
+      "coverage": 0.957,
+      "lower_bound_above_zero": 0.026
+    },
+    "coverage|closed_minus_statute|n=144|delta=0.05": {
+      "coverage": 0.939,
+      "lower_bound_above_zero": 0.978
+    },
+    "coverage|closed_minus_statute|n=144|delta=0.1": {
+      "coverage": 0.948,
+      "lower_bound_above_zero": 1.0
+    },
+    "k1|two_models|n=72->144|rate=0.0": {
+      "decided_at_stage_1": 1.0,
+      "k1_fired_on_evidence": 1.0
+    },
+    "k1|two_models|n=72->144|rate=0.02": {
+      "decided_at_stage_1": 0.553,
+      "k1_fired_by_default": 0.133,
+      "k1_fired_on_evidence": 0.867
+    },
+    "k1|two_models|n=72->144|rate=0.05": {
+      "decided_at_stage_1": 0.017,
+      "k1_fired_by_default": 0.965,
+      "k1_fired_on_evidence": 0.011,
+      "k1_passed": 0.024
+    },
+    "k1|two_models|n=72->144|rate=0.1": {
+      "decided_at_stage_1": 0.872,
+      "k1_fired_by_default": 0.002,
+      "k1_passed": 0.998
+    },
+    "k1|two_models|n=72->144|rate=0.15": {
+      "decided_at_stage_1": 1.0,
+      "k1_passed": 1.0
+    },
+    "direction|adds_every_listed_tax|n=72|rate=0.15": {
+      "ablations_pending": 0.011,
+      "direction_fired": 0.972,
+      "k1_indeterminate_extend": 0.005,
+      "k2_gate_closed_extend": 0.012
+    },
+    "direction|adds_every_listed_tax|n=72|rate=0.5": {
+      "ablations_pending": 0.023,
+      "direction_fired": 0.977
+    },
+    "k2|one_model|n=72|rate=0.2|wording_removal=0.0": {
+      "k2_gate_closed_extend": 0.034,
+      "temporal_knowledge_gap": 0.966
+    },
+    "k2|one_model|n=72|rate=0.2|wording_removal=0.5": {
+      "k2_fired": 0.061,
+      "k2_gate_closed_extend": 0.033,
+      "k2_open": 0.289,
+      "temporal_knowledge_gap": 0.617
+    },
+    "k2|one_model|n=72|rate=0.2|wording_removal=0.8": {
+      "k2_fired": 0.949,
+      "k2_gate_closed_extend": 0.051
+    },
+    "k2|one_model|n=72|rate=0.6|wording_removal=0.0": {
+      "temporal_knowledge_gap": 1.0
+    },
+    "k2|one_model|n=72|rate=0.6|wording_removal=0.5": {
+      "k2_fired": 0.045,
+      "temporal_knowledge_gap": 0.955
+    },
+    "k2|one_model|n=72|rate=0.6|wording_removal=0.8": {
+      "k2_fired": 1.0
+    }
+  }
+}
