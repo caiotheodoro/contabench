@@ -4,7 +4,7 @@
 
 Strictly complementary to sibling repo `../malha` (which owns 2025 static-law `lucro_real` SPED ECD/EFD-Contribuições auditing).
 
-`README.md` is the argument. `CONTRACTS.md` is the frozen specification — schemas, bi-temporal DSL, statutory loss profiles, 5-arm ladder, splits, and guards. `PRE-REGISTRATION.md` (tagged `prereg-v1`) fixes the confirmatory hypotheses and decision rules; frozen text is never edited.
+`README.md` is the argument. `CONTRACTS.md` is the specification — schemas, bi-temporal DSL, statutory loss profiles, 5-arm ladder, splits, and guards; a change to it is a dated `DECISIONS.md` entry. `PRE-REGISTRATION.md` is a draft and is not tagged: the tag `prereg-v1` does not exist, and no committed result is on `test_frozen`. It states the confirmatory hypotheses and decision rules that the tag will freeze; once tagged, frozen text is never edited.
 
 ## Verify in 60 seconds (no GPU, no API key)
 
@@ -14,23 +14,23 @@ uv run contabench generate --split dev --seed 42 --out /tmp/cb_dev
 uv run contabench baselines --split dev --seed 42
 ```
 
-`make validate` = lint + tests + leak-probe (decision-content overlap) + privacy-gate + check-no-tbd + claims gate. It is the exit condition.
+`make validate` = `lint` + `test` + `leak-probe` + `diff-fuzz-offline` + `privacy-gate` + `check-no-tbd`. It is the exit condition. There is no separate claims target: the claims gate is `tests/test_claims.py` and runs inside `test`. `leak-probe` gates decision-content overlap. `diff-fuzz-offline` checks internal invariants only.
 
 ## Rules that bite
 
 1. **Read `CONTRACTS.md` before editing.** Cross module boundaries only through shared Pydantic schemas in `src/contabench/schema.py`.
-2. **Frozen text is never edited.** After `prereg-v1`, any change is a dated `DECISIONS.md` entry with a reversal clause; affected analyses are labeled exploratory.
-3. **No transcribed numbers.** Every number in `README.md` or `paper/` comes from `MEASUREMENT_CARD.json` (generated from committed `results/*.json`), enforced by `tests/test_claims.py`.
-4. **Report the floor.** `stale_law`, `majority_class`, `tfidf_nn`, `always_abstain`, `never_abstain`, `flag_everything`, and `schema_only` are first-class arms. Keep unflattering numbers in `README.md`.
-5. **Provisional future rates are never hardcoded as law.** Post-2026 Senate reference rates are passed explicitly via versioned `RateSchedule` blocks (both official baseline estimates and synthetic counterfactual schedules).
+2. **Frozen text is never edited.** Nothing is tagged yet. Until `prereg-v1` exists, a change to `PRE-REGISTRATION.md` or `CONTRACTS.md` still gets a dated `DECISIONS.md` entry with a reversal clause. After the tag, the pre-registration is not edited at all, and affected analyses are labeled exploratory.
+3. **No transcribed numbers.** A number in `README.md` comes from a committed artifact. `tests/test_claims.py` gates four blocks: the floor table against `MEASUREMENT_CARD.json` (built from `results/dev_baselines.json`), the RFB fuzz section against `data/manifests/rfb_diff_fuzz_receipt.json`, and the pilot and T1-Real rows against the summaries under `results/`. Other README figures are not gated. There is no paper directory in the tree; one needs its own gate before it carries a number.
+4. **Report the floor.** `oracle_engine`, `stale_law`, `schema_only`, `flag_everything`, `always_abstain`, and `zero_tax_floor` are the arms `src/contabench/harness/floors.py` implements, and all are first-class. `majority_class` and `never_abstain` are named in `CONTRACTS.md` and not implemented as arms. Keep unflattering numbers in `README.md`.
+5. **Provisional future rates are never hardcoded as law.** Post-2026 Senate reference rates are passed explicitly via versioned `RateSchedule` blocks (both official baseline estimates and synthetic counterfactual schedules). One number is outside the schedule: the 2029–2032 IBS factor is fixed in `src/contabench/rules/transition.py` and is declared in `CONTRACTS.md` "Conventions That Are Not Law", with the assumption that CBS and IBS stay out of the ICMS and ISS base. Do not describe either as law.
 6. **Money is `Decimal`, exact to centavos (`0.01`).** Never use binary floats inside statutory tax calculators. CBS/IBS/IS use `q_fiscal` / `q_aliq_pp` (RFB policy, D004); do not swap them for `q_brl`.
-13. **Statute text is built, not typed.** `data/statutes/corpus.json` comes from `scripts/build_statute_corpus.py`; never edit an excerpt by hand. A new rule in the registry needs a locator there or an entry in `MISSING`, and a place in `FAMILY_RULES` (`tests/test_statute_corpus.py`). Changing a prompt or context invalidates cached answers by design.
-12. **Prompt contract.** Every engine input is in the prompt's `DADOS` block and the scalar target is declared in `ALVO` (`tests/test_prompt_contract.py`). Never put the subtask or difficulty label in a prompt.
-11. **Touching `schema.py`, `rules/transition.py`, `rules/tables.py` or `validators/rfb_diff_fuzz.py` invalidates the RFB receipt.** Run `scripts/run_rfb_regular.sh` then `make diff-fuzz-live` and commit the new receipt; `make validate` fails otherwise. `make diff-fuzz-offline` checks internal invariants only and is not evidence of agreement with RFB.
-7. **Determinism.** Explicit `--seed` everywhere; identical seed yields byte-identical task JSONL and Proof-DAGs (`tests/test_determinism.py`).
+7. **Determinism.** Explicit `--seed` everywhere; identical seed yields byte-identical serialized task items, Proof-DAGs included, and trajectories (`tests/test_determinism_and_leakage.py`).
 8. **Clean room.** Public and synthetic data only. Synthetic CNPJs pass check-digit validation and sit in the reserved `99.xxx.xxx` block (matching `malha`). Never import private client invoices.
 9. **Strict parsing.** Unparseable model outputs are scored as wrong/empty; never silently repair malformed JSON.
-10. **Check `git ls-files`, not `ls`.** Author email is repo-local (`48462974+caiotheodoro@users.noreply.github.com`); no AI attribution lines.
+10. **Check `git ls-files`, not `ls`.** Set the author email repo-locally (`48462974+caiotheodoro@users.noreply.github.com`); no AI attribution lines.
+11. **Touching `schema.py`, `rules/transition.py`, `rules/tables.py` or `validators/rfb_diff_fuzz.py` invalidates the RFB receipt.** Run `scripts/run_rfb_regular.sh` then `make diff-fuzz-live` and commit the new receipt; `make validate` fails otherwise. `make diff-fuzz-offline` checks internal invariants only and is not evidence of agreement with RFB.
+12. **Prompt contract.** Every engine input is in the prompt's `DADOS` block and the scalar target is declared in `ALVO` (`tests/test_prompt_contract.py`). Never put the subtask or difficulty label in a prompt.
+13. **Statute text is built, not typed.** `data/statutes/corpus.json` comes from `scripts/build_statute_corpus.py`; never edit an excerpt by hand. A new rule in the registry needs a locator there or an entry in `MISSING`, and a place in `FAMILY_RULES` (`tests/test_statute_corpus.py`). Changing a prompt or context invalidates cached answers by design.
 
 ## Where things are
 
@@ -43,6 +43,9 @@ uv run contabench baselines --split dev --seed 42
 | Statutory asymmetric fiscal loss & selective prediction | `src/contabench/eval/loss.py` |
 | Calibration (`val_cal`) & Chow escalation | `src/contabench/calibration/` |
 | 5-arm runner & floor baselines | `src/contabench/harness/` |
+| Benchmark conventions that are not law | `CONTRACTS.md` §3 |
 | Leak probe (decision-content overlap; MinHash reported) | `src/contabench/audit/` |
-| Frozen hypotheses & guards | `PRE-REGISTRATION.md` |
-| Verified public data & RFB hashes | `DATA_SOURCES.md` |
+| Draft hypotheses & guards (untagged) | `PRE-REGISTRATION.md` |
+| Public data sources, hashes, and downloads still pending | `DATA_SOURCES.md` |
+| Decisions and their reversal clauses | `DECISIONS.md` |
+| Open issues and what closes each | `ISSUES.md` |
