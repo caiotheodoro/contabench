@@ -4,6 +4,8 @@ Implements:
 - Pre-reform por dentro ICMS + STF Tema 69 PIS/COFINS (ICMS excluded from PIS/COFINS base) + IPI
 - 2026 test year (LC 214 art. 348 § 1º): CBS 0.9% + IBS 0.1% highlighted, cash payment waived
 - 2027–2028: PIS/COFINS extinct, CBS full (-0.1pp transitional reduction), IS starts, IBS 0.1% test
+- 2027–2032: the Imposto Seletivo is part of the ICMS base (LC 87/1996 art. 13 § 1º, III, added by
+  LC 227/2026), while ICMS stays out of the Imposto Seletivo base (LC 214 art. 417 § 4º)
 - 2029–2032: ICMS/ISS stepped down 90%→60% (por dentro) while CBS+IBS ramp (por fora),
   with mutually excluded bases (LC 214 art. 12 § 2º)
 - 2033+: Full dual VAT (CBS + IBS por fora) + IS; ICMS/ISS extinct
@@ -192,13 +194,72 @@ def evaluate_transition(
     else:
         eff_in_burden = eff_sub_rate + pis_cofins_rate
 
-    p_por_dentro = v_net / (Decimal("1") - eff_in_burden) if eff_in_burden < Decimal("1") else v_net
-    sub_tax_brl = q_brl(p_por_dentro * eff_sub_rate)
+    # Imposto Seletivo (from 2027): ad valorem on the price without consumption taxes. ICMS and ISS
+    # are outside its base through 2032 (LC 214 art. 417 § 4º), so it does not depend on them and
+    # is computed first. The published (rounded) amount is the one that feeds every other base.
+    is_rate = (
+        schedule.selective_tax_rates.get(is_cat, Decimal("0.00"))
+        if year >= 2027
+        else Decimal("0.00")
+    )
+    is_brl = q_fiscal(q_fiscal(v_net) * is_rate)
+    is_step = ProofStep(
+        rule_id="LC214_ART409_IMPOSTO_SELETIVO",
+        citation=DEFAULT_REGISTRY.get("LC214_ART409_IMPOSTO_SELETIVO").citation,
+        formula="IS ad valorem on the sale value, outside its own base; enters the IBS/CBS base",
+        inputs={"category": is_cat, "rate": str(is_rate)},
+        output=str(is_brl),
+    )
+
+    # LC 87/1996 art. 13 § 1º, III (LC 227/2026): from 2027-01-01 the Imposto Seletivo is part of
+    # the ICMS base. ICMS ends in 2033 (eff_sub_rate is 0), so the window is 2027–2032.
+    is_in_sub_base = is_brl > 0 and eff_sub_rate > 0
+    if is_in_sub_base and op_kind != "goods":
+        # The corpus has no text putting the Imposto Seletivo in the ISS base (LC 116 art. 7º does
+        # not mention it), and no generated item is a service with a selective category.
+        raise ValueError(
+            "Imposto Seletivo on a service that still pays ISS (2027–2032) is not modelled: "
+            "no statute text in the corpus says whether it enters the ISS base"
+        )
+    ipi_active_rate = legacy_ipi_rate if (year <= 2026 or is_zfm) else Decimal("0.00")
+    if is_in_sub_base and ipi_active_rate > 0:
+        # IPI survives 2027 only for ZFM-protected goods; how its base treats the Imposto Seletivo
+        # is not in the corpus either.
+        raise ValueError(
+            "IPI together with Imposto Seletivo inside the ICMS base (ZFM goods, 2027–2032) "
+            "is not modelled"
+        )
+
+    if is_in_sub_base:
+        # PIS/COFINS are extinct from 2027, so the only por dentro tax is ICMS:
+        # base = V_net + IS + ICMS  =>  base = (V_net + IS) / (1 - icms).
+        steps.append(is_step)
+        sub_base = (v_net + is_brl) / (Decimal("1") - eff_in_burden)
+        sub_tax_brl = q_brl(sub_base * eff_sub_rate)
+        # Price with ICMS inside and without the Imposto Seletivo, which is charged on top.
+        p_por_dentro = sub_base - is_brl
+        steps.append(
+            ProofStep(
+                rule_id="LC87_ART13_IS_IN_ICMS_BASE_2027",
+                citation=DEFAULT_REGISTRY.get("LC87_ART13_IS_IN_ICMS_BASE_2027").citation,
+                formula="ICMS base = (net price + Imposto Seletivo) / (1 - icms)",
+                inputs={
+                    "net_price": str(q_brl(v_net)),
+                    "imposto_seletivo": str(is_brl),
+                    "icms": str(eff_sub_rate),
+                },
+                output=str(q_brl(sub_base)),
+            )
+        )
+    else:
+        p_por_dentro = (
+            v_net / (Decimal("1") - eff_in_burden) if eff_in_burden < Decimal("1") else v_net
+        )
+        sub_tax_brl = q_brl(p_por_dentro * eff_sub_rate)
     pc_base = p_por_dentro * (Decimal("1") - eff_sub_rate) if op_kind == "goods" else p_por_dentro
     pis_cofins_brl = q_brl(pc_base * pis_cofins_rate)
 
     # IPI (zeroed from 2027 except ZFM-protected items)
-    ipi_active_rate = legacy_ipi_rate if (year <= 2026 or is_zfm) else Decimal("0.00")
     ipi_brl = q_brl(p_por_dentro * ipi_active_rate) if op_kind == "goods" else Decimal("0.00")
     legacy_tax_brl = q_brl(sub_tax_brl + pis_cofins_brl + ipi_brl)
     if sub_tax_brl > 0:
@@ -207,7 +268,11 @@ def evaluate_transition(
             ProofStep(
                 rule_id=sub_rule,
                 citation=DEFAULT_REGISTRY.get(sub_rule).citation,
-                formula="The tax is part of its own base: gross = net / (1 - por dentro burden)",
+                formula=(
+                    "The tax is part of its own base: tax = rate * ICMS base"
+                    if is_in_sub_base
+                    else "The tax is part of its own base: gross = net / (1 - por dentro burden)"
+                ),
                 inputs={"rate": str(eff_sub_rate), "net_price": str(q_brl(v_net))},
                 output=str(sub_tax_brl),
             )
@@ -229,28 +294,14 @@ def evaluate_transition(
         )
 
     # 2. Dual VAT (CBS + IBS por fora on V_net — strictly excluding legacy ICMS/ISS/PIS/COFINS!)
-    # and Imposto Seletivo (por fora from 2027; IS enters IBS/CBS base per LC 214 art. 12 § 1º).
+    # The Imposto Seletivo computed above enters the IBS/CBS base (LC 214 art. 12 § 1º).
     # Numeric policy follows RFB calculadora-rtc ADR003 (see DECISIONS.md D004): every published
     # number is rounded once, half-even; the published vIS feeds vBC; the effective rate is
     # rounded to 4 places in percentage points before it multiplies vBC; IBS is computed per
     # entity and vIBS = vIBSUF + vIBSMun (NT 2025.002-RTC rule UB54a-10).
-    is_rate = (
-        schedule.selective_tax_rates.get(is_cat, Decimal("0.00"))
-        if year >= 2027
-        else Decimal("0.00")
-    )
-    is_brl = q_fiscal(q_fiscal(v_net) * is_rate)
     vat_base = q_fiscal(v_net + is_brl)
-    if is_brl > 0:
-        steps.append(
-            ProofStep(
-                rule_id="LC214_ART409_IMPOSTO_SELETIVO",
-                citation=DEFAULT_REGISTRY.get("LC214_ART409_IMPOSTO_SELETIVO").citation,
-                formula="IS ad valorem on the sale value, outside its own base; enters the IBS/CBS base",
-                inputs={"category": is_cat, "rate": str(is_rate)},
-                output=str(is_brl),
-            )
-        )
+    if is_brl > 0 and not is_in_sub_base:
+        steps.append(is_step)
     multiplier = Decimal("1") - red_pct
     nominal = reform_nominal_rates_pp(year, schedule)
     cbs_eff_pp = q_aliq_pp(nominal["cbs"] * multiplier)

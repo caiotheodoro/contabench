@@ -23,11 +23,11 @@ All numbers below come directly from [MEASUREMENT_CARD.json](MEASUREMENT_CARD.js
 | Arm | Exact Acc | Citation-DAG F1 | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | DEFF | T7 SLP Rate | T7 FFO Rate |
 |---|---:|---:|---:|---|---:|---:|---:|
 | `oracle_engine` *(ceiling)* | `1.0000` | `1.0000` | `0.00` | `[0.00, 0.00]` | `1.000` | `0.0000` | `0.0000` |
-| `stale_law` *(2025 law floor)* | `0.5282` | `0.6375` | `370.84` | `[255.70, 490.14]` | `4.352` | `0.7500` | `0.0000` |
+| `stale_law` *(2025 law floor)* | `0.5282` | `0.6367` | `379.20` | `[261.39, 504.51]` | `4.384` | `0.7500` | `0.0000` |
 | `always_abstain` *($c_{\text{CPA}}=\text{R\$ 150}$)* | `0.0000` | `0.0259` | `606.49` | `[488.05, 731.96]` | `2.677` | `0.0000` | `0.0000` |
-| `schema_only` | `0.0376` | `0.0259` | `1243.60` | `[1030.47, 1483.30]` | `5.390` | `0.0000` | `1.0000` |
-| `flag_everything` | `0.0000` | `0.0259` | `1713.82` | `[1589.26, 1850.10]` | `4.065` | `0.0000` | `1.0000` |
-| `zero_tax_floor` | `0.2259` | `0.0259` | `1997.35` | `[1676.78, 2368.30]` | `5.709` | `0.0000` | `0.0000` |
+| `schema_only` | `0.0376` | `0.0259` | `1253.78` | `[1037.62, 1506.51]` | `5.382` | `0.0000` | `1.0000` |
+| `flag_everything` | `0.0000` | `0.0259` | `1723.99` | `[1600.54, 1861.88]` | `3.960` | `0.0000` | `1.0000` |
+| `zero_tax_floor` | `0.2259` | `0.0259` | `2007.53` | `[1687.95, 2375.75]` | `5.715` | `0.0000` | `0.0000` |
 
 Note the cluster Design Effect (`DEFF = 2.677` to `5.709`): naive item-level i.i.d. bootstraps would understate standard errors by more than $2\times$.
 
@@ -75,7 +75,8 @@ What the pilot showed about the benchmark, not the model:
 - **It found wrong gold repeatedly.** Reading answers against primary sources turned up errors in ISS withholding, the 2027–2028 IBS charge, the 2026 PIS/COFINS offset, the situs of subitem 17.05, NFS-e obligation dates, and three NF-e coding rules (D008, D009, D013, D015). All sat in rules no government calculator checks, and no tax professional has reviewed the rest.
 - **It found an underspecified contract.** Inputs without a stated meaning and answer formats without a stated vocabulary were scored as model errors until D012 and D015. The glossary added there makes T6/T7 easier than before.
 - **EFL is unstable at this size.** It is dominated by a few large misses: with statute text, runs on the same `val_cal` items differ by a factor of `1.69`. Accuracy moves much less.
-- **Closed-book, no model is clearly better than the stale-law floor** (`370.84` bps on all 850 dev items; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1080.40` bps (`opencode-go/glm-5.3-flash`), above the floor.
+- **The pilot rows predate one gold fix.** D026 put the Imposto Seletivo in the ICMS base from 2027 and changed the gold of one T6 item in each pilot subset; the rows above were not rescored and no model was called again (`data/manifests/gold_diff_d026.json`, `ISSUES.md` 13). The floor table is on the current gold.
+- **Closed-book, no model is clearly better than the stale-law floor** (`379.20` bps on all 850 dev items; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1080.40` bps (`opencode-go/glm-5.3-flash`), above the floor.
 - **Citation F1 is not scored closed-book** (rule ids are never shown there). With statute text the ids are printed in the context, so the F1 measures selection among them.
 - **Abstention is untested:** the highest abstain rate in any run is `0.0000`.
 - **SLP count is `0` over all runs:** no wrong post-2025 answer equalled the 2025 answer. The temporal failure this benchmark is built around was not observed in any model on these subsets.
@@ -130,7 +131,7 @@ What this does **not** cover. The RFB calculators compute CBS, IBS and Imposto S
 
 ## Remaining Pre-Freeze Gates (Before Tagging `prereg-v1` & Scoring `seed 999`)
 
-Closed since the first pilot: the oracle-statute arm is built from hashed primary text and every cited rule has an excerpt (`data/statutes/corpus.json`, D009, D013, D015); citation, tolerance and `fields` scoring are decided (D010); the answer cache is bound to the prompt hash; RFB's Simples Nacional Q&A gives T3 its first outside check (D014); T3 has a temporal shift of its own (D017); IPI rates are checked against RFB's compiled TIPI (D018).
+Closed since the first pilot: the Imposto Seletivo is in the ICMS base from 2027 (D026); the oracle-statute arm is built from hashed primary text and every cited rule has an excerpt (`data/statutes/corpus.json`, D009, D013, D015); citation, tolerance and `fields` scoring are decided (D010); the answer cache is bound to the prompt hash; RFB's Simples Nacional Q&A gives T3 its first outside check (D014); T3 has a temporal shift of its own (D017); IPI rates are checked against RFB's compiled TIPI (D018).
 
 Open:
 

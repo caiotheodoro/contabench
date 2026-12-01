@@ -65,3 +65,8 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 
 - **What:** commit `e65f8c9` included 13 partial run files under `results/llm_runs/`; `dc89a2d` removed them from the tree, but they are still in the history on `origin/main`.
 - **Closes when:** the history is rewritten and force-pushed, or it is decided to leave them (the repo is private and the files hold only model answers to synthetic items).
+
+## 13. Pilot summaries predate the Imposto Seletivo fix; two T6 combinations are refused (D026)
+
+- **What:** `results/llm_runs/*_summary.json` and the README pilot rows are scored against the gold before D026, which changed one T6 item of each pilot subset (`data/manifests/gold_diff_d026.json`). Cached T6 statute-text answers no longer match the current prompt. The engine refuses a service with a selective category while ISS is due, and Zona Franca IPI together with Imposto Seletivo inside the ICMS base.
+- **Closes when:** the pilot is rerun on the current gold and prompts, and each refused case has a source in the corpus with a test or is declared out of scope in `CONTRACTS.md`.
