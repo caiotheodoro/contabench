@@ -23,13 +23,13 @@ All numbers below come directly from [MEASUREMENT_CARD.json](MEASUREMENT_CARD.js
 | Arm | Exact Acc | Citation-DAG F1 | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | DEFF | T7 SLP Rate | T7 FFO Rate |
 |---|---:|---:|---:|---|---:|---:|---:|
 | `oracle_engine` *(ceiling)* | `1.0000` | `1.0000` | `0.00` | `[0.00, 0.00]` | `1.000` | `0.0000` | `0.0000` |
-| `stale_law` *(2025 law floor)* | `0.5282` | `0.6375` | `370.84` | `[255.70, 490.14]` | `4.352` | `0.7500` | `0.0000` |
+| `stale_law` *(2025 law floor)* | `0.4918` | `0.6346` | `378.06` | `[264.06, 497.94]` | `4.329` | `0.7500` | `0.0000` |
 | `always_abstain` *($c_{\text{CPA}}=\text{R\$ 150}$)* | `0.0000` | `0.0259` | `606.49` | `[488.05, 731.96]` | `2.677` | `0.0000` | `0.0000` |
-| `schema_only` | `0.0376` | `0.0259` | `1243.60` | `[1030.47, 1483.30]` | `5.390` | `0.0000` | `1.0000` |
-| `flag_everything` | `0.0000` | `0.0259` | `1713.82` | `[1589.26, 1850.10]` | `4.065` | `0.0000` | `1.0000` |
-| `zero_tax_floor` | `0.2259` | `0.0259` | `1997.35` | `[1676.78, 2368.30]` | `5.709` | `0.0000` | `0.0000` |
+| `schema_only` | `0.0376` | `0.0259` | `1236.72` | `[1022.97, 1478.06]` | `5.389` | `0.0000` | `1.0000` |
+| `flag_everything` | `0.0000` | `0.0259` | `1721.04` | `[1598.33, 1856.63]` | `4.084` | `0.0000` | `1.0000` |
+| `zero_tax_floor` | `0.2259` | `0.0259` | `1984.71` | `[1664.76, 2351.56]` | `5.724` | `0.0000` | `0.0000` |
 
-Note the cluster Design Effect (`DEFF = 2.677` to `5.709`): naive item-level i.i.d. bootstraps would understate standard errors by more than $2\times$.
+Note the cluster Design Effect (`DEFF = 2.677` to `5.724`): naive item-level i.i.d. bootstraps would understate standard errors by more than $2\times$.
 
 ---
 
@@ -75,7 +75,7 @@ What the pilot showed about the benchmark, not the model:
 - **It found wrong gold repeatedly.** Reading answers against primary sources turned up errors in ISS withholding, the 2027–2028 IBS charge, the 2026 PIS/COFINS offset, the situs of subitem 17.05, NFS-e obligation dates, and three NF-e coding rules (D008, D009, D013, D015). All sat in rules no government calculator checks, and no tax professional has reviewed the rest.
 - **It found an underspecified contract.** Inputs without a stated meaning and answer formats without a stated vocabulary were scored as model errors until D012 and D015. The glossary added there makes T6/T7 easier than before.
 - **EFL is unstable at this size.** It is dominated by a few large misses: with statute text, runs on the same `val_cal` items differ by a factor of `1.69`. Accuracy moves much less.
-- **Closed-book, no model is clearly better than the stale-law floor** (`370.84` bps on all 850 dev items; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1080.40` bps (`opencode-go/glm-5.3-flash`), above the floor.
+- **Closed-book, no model is clearly better than the stale-law floor** (`378.06` bps on all 850 dev items; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1080.40` bps (`opencode-go/glm-5.3-flash`), above the floor.
 - **Citation F1 is not scored closed-book** (rule ids are never shown there). With statute text the ids are printed in the context, so the F1 measures selection among them.
 - **Abstention is untested:** the highest abstain rate in any run is `0.0000`.
 - **SLP count is `0` over all runs:** no wrong post-2025 answer equalled the 2025 answer. The temporal failure this benchmark is built around was not observed in any model on these subsets.

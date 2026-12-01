@@ -196,7 +196,8 @@ TARGETS_PT: dict[str, str] = {
     "T2_fiscal_coding": (
         "`primary_tax_brl` = ICMS próprio da operação = valor × alíquota de ICMS aplicável "
         "(interna do Estado de origem, dada em `aliquota_interna_icms_origem`; interestadual "
-        "7%, 12% ou 4%; zero em exportação e a partir de 2033). A mercadoria foi adquirida de "
+        "7%, 12% ou 4%; de 2029 a 2032, essa alíquota na proporção fixada para o ano no art. 128 "
+        "do ADCT; zero em exportação e a partir de 2033). A mercadoria foi adquirida de "
         "terceiros para revenda. `imported_over_40pct` = mercadoria nacional com conteúdo de "
         "importação superior a 40% e até 70% (se falso, nacional sem conteúdo de importação); "
         "`st_role` = papel do emitente na substituição tributária do ICMS; "
