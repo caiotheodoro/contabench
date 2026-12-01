@@ -18,7 +18,7 @@
 
 ## Verified Dev Floors (`split=dev`, `seed=42`, `n=910` items, `62` 5-date trajectories)
 
-All numbers below come directly from [MEASUREMENT_CARD.json](MEASUREMENT_CARD.json) (built from `results/dev_baselines.json`, enforced by `tests/test_claims.py`). `test_frozen` (`seed 999`) has **not** been scored by any model.
+All numbers below come directly from [MEASUREMENT_CARD.json](MEASUREMENT_CARD.json) (built from `results/dev_baselines.json`, enforced by `tests/test_claims.py`). `test_frozen` (`seed 999`) has **not** been scored by any model, and no item of it has been written to disk or hashed. It is not true that it was never generated: `make validate` builds it in memory, in the `leak-probe` target and in two tests (`DECISIONS.md` D037).
 
 | Arm | Exact Acc | Citation-DAG F1 | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | DEFF | T7 SLP Rate | T7 FFO Rate | Era-held null flip rate | Era-held null accuracy |
 |---|---:|---:|---:|---|---:|---:|---:|---:|---:|
@@ -33,11 +33,26 @@ The last two columns cover the `12` era-held null controls added in D034: the sa
 
 Note the cluster Design Effect (`DEFF = 2.508` to `5.651`): naive item-level i.i.d. bootstraps would understate standard errors by more than $2\times$.
 
+### Known gold defects under these numbers
+
+Two defects in the gold are declared and not fixed on this tree (`DECISIONS.md` D036, known limit 1, and D037; `ISSUES.md` issue 14). Every floor row above and every pilot row below is scored against that gold. The counts are in `data/manifests/known_gold_defects.json`, written by `scripts/known_gold_defects.py` from the generated splits and rebuilt by `tests/test_known_gold_defects.py`.
+
+| Split | Items | Imposto Seletivo left out of the ICMS base | T2 without the ADCT art. 128 proportion | Items with known-wrong gold | Share of the split |
+|---|---:|---:|---:|---:|---:|
+| `dev` | `910` | `22` | `31` | `53` | `5.82%` |
+| `val_cal` | `910` | `14` | `31` | `45` | `4.95%` |
+
+- **Imposto Seletivo left out of the ICMS base.** On T6 goods items that carry a selective-tax category and are dated 2027 to 2032, the engine grosses up ICMS on the net price alone. The excerpt under `LC87_ART13_ICMS_POR_DENTRO` in `data/statutes/corpus.json` (LC 87/1996 art. 13 § 1º, III) puts the Imposto Seletivo in the ICMS base from 2027. No T7 item is affected at 100 items per family.
+- **T2 without the ADCT art. 128 proportion.** T2 items dated 2029 to 2032 price ICMS at the full rate, while T4, T6 and T7 apply the art. 128 proportion to the same tax on the same date.
+- **Size.** Both shares are above the 2% error rate that Guard G-a allows the blinded professional review to find. No item carries both defects.
+- **What is not known.** The floors and the pilot have not been scored against corrected gold on this tree, so the size and the sign of the change in any row are unmeasured. `oracle_engine` scores `1.0000` because it is the engine that wrote the gold, defects included.
+- **Why they are still here.** The fixes are written, on `contabench-wave0/gold-is-icms-base` and `contabench-wave0/gold-t2-stepdown`. Each changes the gold or the prompt of pilot items, and `make replay` then cannot rebuild the committed pilot summaries without new model calls (D036).
+
 ---
 
 ## Dev and Val-Cal Pilot (Three Models — Not a Result)
 
-A pipeline shakedown run before the pre-registration is frozen: `opencode-go/deepseek-v4.1-flash` on both splits, with three seeds on `val_cal`, and `opencode-go/glm-5.3-flash` and `opencode-go/qwen3.8-flash` on `val_cal` once. Every run takes the first 10 items per family plus the first 10 T7 trajectories (`110` items), one prompt variant, at temperature 0. Numbers are read from `results/llm_runs/*_summary.json`. The `dev` prompts were revised after reading this model's answers (`DECISIONS.md` D009, D012, D013, D015). `val_cal` was first run after those revisions; three more fixes then came from reading it (D015), and the T3 items were rebuilt and answered again after D017, so neither split is untouched. `test_frozen` is.
+A pipeline shakedown run before the pre-registration is frozen: `opencode-go/deepseek-v4.1-flash` on both splits, with three seeds on `val_cal`, and `opencode-go/glm-5.3-flash` and `opencode-go/qwen3.8-flash` on `val_cal` once. Every run takes the first 10 items per family plus the first 10 T7 trajectories (`110` items), one prompt variant, at temperature 0. Numbers are read from `results/llm_runs/*_summary.json`. The `dev` prompts were revised after reading this model's answers (`DECISIONS.md` D009, D012, D013, D015). `val_cal` was first run after those revisions; three more fixes then came from reading it (D015), and the T3 items were rebuilt and answered again after D017, so neither split is untouched. No `test_frozen` item has been shown to a model, written to disk or hashed; the split is built in memory by `make validate` (D037).
 
 | Model | Arm | Split | Seed | Prompt variant | Unparseable | Accuracy (±R$ 0.05) | Accuracy (±R$ 0.01) | `fields` accuracy (50 items) | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | Citation-DAG F1 | Abstain rate | Adaptive ECE | T7 accuracy | T7 SLP count |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|
@@ -77,10 +92,12 @@ What the pilot showed about the benchmark, not the model:
 - **It found wrong gold repeatedly.** Reading answers against primary sources turned up errors in ISS withholding, the 2027–2028 IBS charge, the 2026 PIS/COFINS offset, the situs of subitem 17.05, NFS-e obligation dates, and three NF-e coding rules (D008, D009, D013, D015). All sat in rules no government calculator checks, and no tax professional has reviewed the rest.
 - **It found an underspecified contract.** Inputs without a stated meaning and answer formats without a stated vocabulary were scored as model errors until D012 and D015. The glossary added there makes T6/T7 easier than before.
 - **EFL is unstable at this size.** It is dominated by a few large misses: with statute text, runs on the same `val_cal` items differ by a factor of `1.69`. Accuracy moves much less.
+- **Known-wrong gold is inside every pilot subset.** `3` of the `110` `dev` pilot items (`dev_T2_0002`, `dev_T2_0008`, `dev_T6_0001`) and `4` of the `110` `val_cal` pilot items (`val_cal_T2_0002`, `val_cal_T2_0005`, `val_cal_T2_0008`, `val_cal_T6_0008`) carry one of the two defects listed under the floor table, so all `2` `dev` rows and all `14` `val_cal` rows above are scored against it (`data/manifests/known_gold_defects.json`; `DECISIONS.md` D036 and D037; `ISSUES.md` issue 14). With statute text the model is shown the `LC87_ART13_ICMS_POR_DENTRO` excerpt, which puts the Imposto Seletivo in the ICMS base from 2027, and is then scored against gold that leaves it out. No row has been re-scored against corrected gold.
 - **Closed-book, no model is clearly better than the stale-law floor** (`396.04` bps on all 910 dev items, which since D034 include 60 era-held control items no pilot run answered; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1080.40` bps (`opencode-go/glm-5.3-flash`), above the floor.
 - **Citation F1 is not scored closed-book** (rule ids are never shown there). With statute text the ids are printed in the context, so the F1 measures selection among them.
 - **Abstention is untested:** the highest abstain rate in any run is `0.0000`.
 - **SLP count is `0` over all runs:** no wrong post-2025 answer equalled the 2025 answer. The temporal failure this benchmark is built around was not observed in any model on these subsets.
+- **The directional quantity of D033 is close to unmeasured here.** No prompt asks for the amount per tax, so stale minus anticipation rests on what a model volunteers. Over the `16` pilot runs, between `0` and `5` of the `21` stale-eligible answers in a run report a component, and `0` of the `7` anticipation-eligible answers do in any run. The one non-zero stale rate (`0.0476`, `opencode-go/qwen3.8-flash` `arm0_parametric`) is `1` answer. A zero in the other runs is silence, not evidence that the behaviour is absent. `tests/test_directional_endpoint.py` checks the scorer on scripted policies, not on a model.
 - **Other models change the level, and the pilot cannot say more.** Their rows are above; with one run per arm no difference between models is claimed.
 - **Cost:** the usage logs hold `2810` calls at a list cost of US$ `23.00`, including calls whose prompts were later superseded.
 - **Provenance:** `0` of the `3170` committed answer rows record the model string the provider returned, a response id or a timestamp (`data/manifests/raw_row_provenance_audit.json`). The pilot ran before the harness stored them and they cannot be recovered, so which model snapshot answered, and when, rests on the gateway alias alone. Rows written from now on carry them (`DECISIONS.md` D028).
@@ -115,7 +132,7 @@ make baselines     # regenerate results/dev_baselines.json and MEASUREMENT_CARD.
 make cpa-pack      # export blinded 200-item stratified packet for CRC CPA audit
 ```
 
-`make replay` shows that the scorer and gold in this tree turn the committed raw answers into the committed summaries. It does not show that the answers are what a provider returned, or that the gold is right. `test_frozen` is in neither manifest: it is hashed at the freeze, before any model is scored on it (`DECISIONS.md` D026). `.github/workflows/validate.yml` runs `make validate` on a clean checkout under the lowest and highest supported Python.
+`make replay` shows that the scorer and gold in this tree turn the committed raw answers into the committed summaries. It does not show that the answers are what a provider returned, or that the gold is right. `test_frozen` is in neither manifest: it is hashed at the freeze, before any model is scored on it (`DECISIONS.md` D026). `make validate` does build it in memory: the `leak-probe` target at 100 items per family, `tests/test_determinism_and_leakage.py` at 40, and `tests/test_tipi_ipi_check.py` for T1 only. `data/manifests/leak_probe.json` holds counts of that split and no item of it. Nothing of it is written, hashed or scored (D037). `.github/workflows/validate.yml` runs `make validate` on a clean checkout under the lowest and highest supported Python.
 
 ## Sovereign RFB Table Verification (Pinned)
 
@@ -149,3 +166,4 @@ Open:
 4. **Unverified inputs remain:** several T2 codes rest on a 2014 RFB Q&A (D015); T5 exposure weights are this benchmark's convention; the cigarette IPI rate is a stated assumption, the one code of `16` that does not match RFB's compiled TIPI (`data/manifests/tipi_ipi_check.json`, D018).
 5. **The third model's runs are cut short by the token budget.** `opencode-go/glm-5.3-flash` hit the 32,000-token budget on 50 of 110 closed-book answers, 22 of 110 with statute text and 37 of 120 T1-Real rulings, so its rows are not comparable with the other models' (D022, D023, D025, `ISSUES.md`). Seeds at temperature 0 measure run-to-run variation only, and nothing varies the sampled items. Then tag `prereg-v1`, and only then run `contabench eval-llm` on `seed 999`.
 6. **The decision function has read no model answer.** `src/contabench/analysis/confirmatory.py` turns scored T7 answers into one of a closed list of outcomes whose wording is written in advance, including the outcomes that end the temporal claim (D030). It is checked on planted effects only (`data/manifests/confirmatory_planted_effects.json`): the interval K1 reads on the closed-book rate alone covers less than the 0.93 the roadmap asks for at 72 trajectories, and no correction is applied. The scorer that feeds it stale and anticipation flags is separate work.
+7. **Two known gold defects are open.** The Imposto Seletivo is left out of the ICMS base on T6 items dated 2027 to 2032, and T2 prices ICMS without the ADCT art. 128 proportion in 2029 to 2032: `53` of `910` `dev` items and `45` of `910` `val_cal` items (`data/manifests/known_gold_defects.json`, table under the floors). The fixes are on two unmerged branches and need a pilot collected against the corrected gold and prompts, or a decision to withdraw the pilot summaries (`DECISIONS.md` D036, D037; `ISSUES.md` issue 14). Both shares are above the Guard G-a limit, so tagging `prereg-v1` on this gold would freeze a known defect.
