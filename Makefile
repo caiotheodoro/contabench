@@ -38,6 +38,10 @@ audit-provenance: ## Audit provider provenance in committed raw answer rows; wri
 named-defects: ## Plant each named defect in a copy of the tree and record which tests fail (minutes; not part of validate).
 	PYTHONPATH=src $(PYTHON) scripts/named_defects.py
 
+.PHONY: components-manifest
+components-manifest: ## T6/T7 component identities and gold hashes on dev and val_cal; writes data/manifests/transition_components.json.
+	PYTHONPATH=src $(PYTHON) -m contabench.validators.transition_components --out data/manifests/transition_components.json > /dev/null
+
 privacy-gate: ## Fail if a key-shaped string appears in tracked or non-ignored files.
 	@files="$$(git ls-files -co --exclude-standard)"; \
 	if [ -z "$$files" ]; then echo "privacy-gate: no files"; exit 0; fi; \

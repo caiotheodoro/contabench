@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import re
+from collections.abc import Mapping
 from datetime import date
 from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 CENT = Decimal("0.01")
 RATE_Q = Decimal("0.000001")
@@ -143,6 +145,56 @@ COUNTERFACTUAL_SENATE_LOW = RateSchedule(
     ibs_uf_reference_rate=Decimal("0.108"),
     ibs_mun_reference_rate=Decimal("0.055"),
 )
+
+
+# Per-tax components of `net_cash_payable_brl` in T6/T7 gold (DECISIONS.md D032). They are gold
+# only: no prompt asks for them and `TARGET_FIELDS` does not score them.
+TRANSITION_COMPONENT_FIELDS: tuple[str, ...] = (
+    "legacy_icms_iss_brl",
+    "legacy_pis_cofins_brl",
+    "legacy_ipi_brl",
+    "cbs_cash_brl",
+    "ibs_cash_brl",
+    "is_brl",
+)
+
+_CENTS_TEXT = re.compile(r"\d+\.\d{2}")
+
+
+class TransitionComponents(BaseModel):
+    """The six per-tax amounts paid on one T6/T7 operation, before the 2026 offset and credits.
+
+    Parsing is strict: each value must be a string of digits with exactly two decimal places,
+    as the engine writes it. A float, a negative amount, a missing or an extra field is an error.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    legacy_icms_iss_brl: Decimal
+    legacy_pis_cofins_brl: Decimal
+    legacy_ipi_brl: Decimal
+    cbs_cash_brl: Decimal
+    ibs_cash_brl: Decimal
+    is_brl: Decimal
+
+    @field_validator(*TRANSITION_COMPONENT_FIELDS, mode="before")
+    @classmethod
+    def _cents_text(cls, value: Any) -> Any:
+        if not isinstance(value, str) or _CENTS_TEXT.fullmatch(value) is None:
+            raise ValueError(f"expected a non-negative amount with two decimals as text: {value!r}")
+        return value
+
+    @classmethod
+    def from_answer(cls, answer: Mapping[str, Any]) -> TransitionComponents:
+        """Read the six fields from an engine answer or gold record; `KeyError` if one is absent."""
+        return cls(**{key: answer[key] for key in TRANSITION_COMPONENT_FIELDS})
+
+    @property
+    def gross_brl(self) -> Decimal:
+        """Sum of the six components."""
+        return sum(
+            (getattr(self, key) for key in TRANSITION_COMPONENT_FIELDS), start=Decimal("0.00")
+        )
 
 
 class TaskInstance(BaseModel):

@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "engine": {
-    "sha256": "98db236695d583978fce5c634573239237eac623faa324b37663589a7dc13770",
-    "n_files": 40,
+    "sha256": "0e58d12ab839b2b4f113378a1e082b1981bb0c3d208b861328cfd2a5a8556919",
+    "n_files": 41,
     "files": {
       "data/cosit/ceclam_rulings.jsonl": "a3c423c1761ed3169697c1b6a9015b6c80b8525a654985b5b424d7a230bd104f",
       "data/statutes/corpus.json": "5b1781ca40f7ac25817e9119f7f95d396384134b302712de559f90154bff4f8a",
@@ -37,12 +37,13 @@
       "src/contabench/rules/simples.py": "0b1a3abb04afa4659d8e2c9a320d38e5c54ad6be3463e30ad5b0334d4a50c17d",
       "src/contabench/rules/statute_corpus.py": "11a32bc4f34914c6d0590525c9b21ac42f9becb9eaaa09f471e8ec744f95e979",
       "src/contabench/rules/tables.py": "dd7107d3acdceff78726f5c199cbd8cebbc109234d67e55e2ed3a5f8759d2a41",
-      "src/contabench/rules/transition.py": "bd5fdb93aeaa8925d2014884ed7e424ac5eb988ee950a07684b73cfa9579aba0",
-      "src/contabench/schema.py": "5ab394d0354a6927c5d3401ebbe6fbf029acb00d9212ccea64c2de4f5af305e7",
+      "src/contabench/rules/transition.py": "8a3abc393c8c931c5e0b54d21ba60dc4b2899d8b6c60b4d48e215bb7c7cd6f32",
+      "src/contabench/schema.py": "8dd3f64a7c60b333fa17500a3703697db5555e305b71bab4d6305443eda82c3a",
       "src/contabench/validators/__init__.py": "a2f3156deac87e1677db4725500559a532c27a3a8c8120f6c8aac9b357d83734",
       "src/contabench/validators/cpa_audit_pack.py": "9f44a3837e9f380b64e828becadbe2fb08aea5aa4a54a3327cc9448b0ff1bbd3",
       "src/contabench/validators/rfb_diff_fuzz.py": "2b8d5adbfd0836150ac4fa0235d262f8f790f718e968366df299166efa897893",
       "src/contabench/validators/rfb_sqlite_sync.py": "236a109028acbd91d0388f7213f9eee782a627029bf6ea16aa4d552980303cd4",
+      "src/contabench/validators/transition_components.py": "82323eb3357473bdc4be240cf400ac904ca6ec2c4bde8739c2c32c072de26dcc",
       "uv.lock": "2252e22d63a5faf78a1cf6af197b377d4425bd2ffc16635f7855e0f9872f989c"
     }
   },
@@ -52,8 +53,8 @@
       "n_per_family": 100,
       "n_tasks": 850,
       "n_trajectories": 50,
-      "tasks_jsonl_sha256": "e6c86122379e2976ae974c7a5e39521db7228226d42a3d2e25f5e9f8a648d3f5",
-      "trajectories_jsonl_sha256": "f1a8d5ca584db0e6b9919b9e39249ba08dc99c8fca9eb4b81c8b3512e077efd8",
+      "tasks_jsonl_sha256": "68ec49418d613d035b3c4bf32cdde101e04a85b0b860913fadd2b75a429c5c75",
+      "trajectories_jsonl_sha256": "5bb399e2c11bb7952996257d83ec55c78f5f405babe50a328374eaa2ddcafc71",
       "families": {
         "T1_ncm_rgi": {
           "n_items": 100,
@@ -87,14 +88,14 @@
         },
         "T6_transition_calc": {
           "n_items": 100,
-          "items_sha256": "1bed9ee01acd8a9ff2b582c0600845c5e692e13b7aa12a031e2608b11f94c5d7",
-          "gold_sha256": "0b73654e7b1538d4926563b07c73185d36d54b78099fac4dc57d875addf9bd16",
+          "items_sha256": "4d463e396ddc1392345f0c9d37f482e7fc1e0cbccec58457bb8c2358883bc569",
+          "gold_sha256": "4eea7477a253e34473f21501c32e5c1b568f7219127204a754cde55d267812bb",
           "inputs_sha256": "ebfa1bae7e9f8cb05a27ae1e955eaff35f4b38a9028f935358e0a94983df2131"
         },
         "T7_temporal_trajectories": {
           "n_items": 250,
-          "items_sha256": "e19f85c8b116cc1b1e65dc6b39e589477ea9a7c76d4e7544af3f19390cbfbf38",
-          "gold_sha256": "aeaa28d5f7fd6cc82ac919229709e4355d324f1205b77a59560440f30f3c4cf6",
+          "items_sha256": "db6831a363a12e1dc347150147aa3f70ea781ce769f1a6313e576d9841f65753",
+          "gold_sha256": "b69b2d38a54b49ad3d447552d5ec749b9a6bb61fbf46e686dd90888e87765869",
           "inputs_sha256": "d60e956626b34962604856fe4f18018e261b85ca27ef82bb6c95a2295273daa2"
         }
       }
@@ -104,8 +105,8 @@
       "n_per_family": 100,
       "n_tasks": 850,
       "n_trajectories": 50,
-      "tasks_jsonl_sha256": "10e3af249447cc44ec560cf6f0959e895f981d9ceaae9f2214eb7ea5e8a31504",
-      "trajectories_jsonl_sha256": "55f3e066c81c7d4649c4f146850e4c0bb301085b41c8fce50df04f77673069e5",
+      "tasks_jsonl_sha256": "89681c87c784e009707468c70010f364af885e90fda6c3ac1ee05da8824b6652",
+      "trajectories_jsonl_sha256": "674214c4daf7dbfd0ce52db1302fd9f494ebc3e85788825b3af40edf4ff436ec",
       "families": {
         "T1_ncm_rgi": {
           "n_items": 100,
@@ -139,14 +140,14 @@
         },
         "T6_transition_calc": {
           "n_items": 100,
-          "items_sha256": "1b5bacad5fd8394c275e2ace444b4d0e626e2e4e7847f61c2261371816dc3ffa",
-          "gold_sha256": "8d936b107ea0281b5d799c7f7731bfa7f74c98f6910e14ab4015bd07ef39709c",
+          "items_sha256": "f6b5689c45261759e51c9e3da54e15bfbd5edf38af82eadffbf68c52fadd794f",
+          "gold_sha256": "c857c63e6a5c7121546a1ec02f0daf90e13f85453aec9236bc4b3b542a65dadb",
           "inputs_sha256": "64f244a7254901c56ff9be0def18a9ec142a40aa07ea5540b1325b1c8f2f9d40"
         },
         "T7_temporal_trajectories": {
           "n_items": 250,
-          "items_sha256": "139cecacad46103f3fbac2ca61890bbf25936ccdf075e8a24d1eeb80153f849a",
-          "gold_sha256": "081de23ffb466643011120361cf16dccb478c2b7938d1f46991d907f53cb8936",
+          "items_sha256": "f7f798f7d900fbb97b9e594c566d7b12efd9cab001a84d6f1de4e78b9f912b31",
+          "gold_sha256": "309a7df615eaea9203ce49e73cc2bef5ff82c05b6c16d78a5b627dcedfdb64bb",
           "inputs_sha256": "45012defc69ddb5ffbd86b2b45f6b1f9d2a522c63411ff3b2585d0a6007cc4f7"
         }
       }
