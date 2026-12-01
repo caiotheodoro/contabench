@@ -68,19 +68,21 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 
 ## 13. Cross-family rate consistency: three gaps the test holds open (D035)
 
-- **T2 ignores ADCT art. 128.** ICMS is priced at the full rate in 2029–2032 (31 `dev` items). Owned by the T2 step-down fix; `T2_STEPDOWN_OPEN` in `tests/test_rate_consistency.py` is strict and must be deleted with the fix.
+- **T2 ignores ADCT art. 128.** Fixed by D040, merged under D041; `T2_STEPDOWN_OPEN` is deleted from `tests/test_rate_consistency.py`.
 - **T2 cites `EC87_2015_DIFAL` from 2033**, after ICMS is extinct and with `difal_required` false. No item is dated 2033. `T2_DIFAL_CITATION_OPEN` is strict.
 - **T1 items dated 2025 cite `LC214_REDUCED_RATES_ANNEXES`**, in force from 2026. Changing it changes T1 proofs and the review pack.
-- **How the test holds them (D037).** The suite reports 10 expected failures, all in `tests/test_rate_consistency.py` and all added by D035. Six are parameters under the two strict markers (`T2_STEPDOWN_OPEN` for 2029 to 2032, `T2_DIFAL_CITATION_OPEN` for 2033 and 2034): a fix makes the suite fail until the marker is deleted. Four are `pytest.xfail(...)` calls inside `test_generated_gold_carries_the_same_proportion` and `test_generated_proofs_cite_only_rules_in_force` (`dev` and `val_cal` each): they are not strict, and each turns into a pass when its defect is gone. The T1 citation gap has no marker, only the second of those calls.
+- **How the test holds them (D037, D041).** With the T2 fix merged the suite reports 4 expected failures, all in `tests/test_rate_consistency.py`. Two are parameters under the strict marker `T2_DIFAL_CITATION_OPEN` (2033 and 2034): a fix makes the suite fail until the marker is deleted. Two are the `pytest.xfail(...)` call inside `test_generated_proofs_cite_only_rules_in_force` (`dev` and `val_cal`): not strict, and each turns into a pass when the T1 citation gap is gone. The T1 citation gap has no marker, only that call.
 - **Not law, only agreed between families:** the IBS proportion of the reference rate in 2029–2032.
-- **Closes when:** both markers and both `pytest.xfail` calls are gone from the test and the IBS proportion has a source in the corpus or a line in `CONTRACTS.md` "Conventions That Are Not Law".
+- **Closes when:** the remaining marker and the remaining `pytest.xfail` call are gone from the test and the IBS proportion has a source in the corpus or a line in `CONTRACTS.md` "Conventions That Are Not Law".
 
-## 14. One gold fix is merged and its statute-text pilot rows are stale; one is not merged (D036, D039) (not filed on GitHub)
+## 14. Both gold fixes are merged; the pilot answers they invalidate are not collected (D036, D039, D040, D041) (not filed on GitHub)
 
-- **Imposto Seletivo in the ICMS base: merged on branch `contabench-wave0/merge-is-gold` (D039).** T6 gold changed on the items in `data/manifests/gold_diff_d039.json`. The closed-book pilot summaries were re-scored from the committed answers. The eight statute-text summaries were not: the T6 context gained a rule, their T6 answers were given to the old prompt, and `make replay` fails on them (80 answers missing). The engine refuses a service with a selective category while ISS is due, and Zona Franca IPI together with Imposto Seletivo inside the ICMS base.
-- **T2 step-down.** Issue 13, first item. The fix is on branch `contabench-wave0/gold-t2-stepdown` and is not in this branch.
-- **Why the T2 fix waits:** it changes T2 prompts of pilot items, and `make replay` then fails on more pilot summaries. No model call was made in either merge.
-- **Closes when:** the T2 lane is merged, the missing pilot answers are collected against the corrected prompts and gold (or the operator withdraws the affected runs in a `DECISIONS.md` entry), `make replay` passes, and each refused T6 case has a source in the corpus with a test or is declared out of scope in `CONTRACTS.md`.
+- **Imposto Seletivo in the ICMS base (D039).** Merged. T6 gold changed on the items in `data/manifests/gold_diff_d039.json`. The engine refuses a service with a selective category while ISS is due, and Zona Franca IPI together with Imposto Seletivo inside the ICMS base.
+- **T2 step-down (D040).** Merged. Issue 13, first item; issue 15. T2 gold and prompts changed on the items in `data/manifests/t2_stepdown_gold_diff.json`.
+- **What fails:** `make replay`, and with it `make validate` and `tests/test_replay.py`. `240` committed pilot answers in `16` runs were given to prompts this tree no longer renders: every T2 answer, and every T6 answer of the statute-text runs (`data/manifests/recollection_inventory.json`, `totals.both`). `data/manifests/replay_receipt.json` is still the receipt of `3a9dc37` and is stale. No model call was made in the merge (D041).
+- **State of the pilot summaries:** the eight `arm0_parametric` summaries were re-scored against the Imposto Seletivo fix alone under D039; the eight `arm1b_oracle_statute` summaries are as they were on `3a9dc37`. None is scored against the current T2 gold. The README says so in the pilot notes and in open gate 7 (`tests/test_pilot_disclosure.py`).
+- **Not merged:** commit `59c5e3d` of `contabench-wave0/merge-t2-gold`, which collected the 160 T2 answers from a model on a tree without the Imposto Seletivo fix. Its rows are not in this branch.
+- **Closes when:** the pending answers are collected in the order `docs/RECOLLECTION.md` gives, with the operator's approval (or the operator withdraws the affected runs in a `DECISIONS.md` entry), `make replay` passes, the receipt is rewritten by `make manifests`, and each refused T6 case has a source in the corpus with a test or is declared out of scope in `CONTRACTS.md`.
 
 ## 15. T2 after the art. 128 fix (D040) (not filed on GitHub)
 

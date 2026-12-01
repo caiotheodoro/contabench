@@ -1,6 +1,6 @@
 # Selective recollection of the pilot after the two gold fixes
 
-Status: a plan. No model was called to write it and no answer has been collected.
+Status: a plan. No model was called to write it and no answer has been collected. Since `DECISIONS.md` D041 both fixes are merged on this tree (D039, D040), `scripts/recollection.py check --expect-state both` passes on it, and `make replay` fails until step 3 below is run. The text below was written before the merge and names the entries as D036 knew them.
 
 Two fixes are written and unmerged (`DECISIONS.md` D036, `ISSUES.md` issue 14): `contabench-wave0/gold-is-icms-base` and `contabench-wave0/gold-t2-stepdown`. Each changes prompts or gold of pilot items, so `make replay` fails with either merged. This file says which committed pilot rows each fix invalidates and how many model calls put them back. The numbers are in `data/manifests/recollection_inventory.json`; the tables below are generated from it by `scripts/recollection.py inventory` and checked by `tests/test_recollection.py`.
 

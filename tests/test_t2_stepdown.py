@@ -227,7 +227,10 @@ def test_gold_diff_artifact_names_exactly_the_items_the_rule_reaches() -> None:
     assert diff["statute_context_changed"] == ["T2_fiscal_coding"]
     assert diff["task_ids_added_or_removed"] == []
     pilot = diff["pilot_answers_superseded"]
-    assert set(pilot["superseded_by_family"]) == {"T2_fiscal_coding"}
+    # On the merged tree the T6 answers of the statute-text runs are superseded too: D039 added a
+    # rule to the T6 statute context (DECISIONS.md D041). Every T2 answer is superseded by D040.
+    assert set(pilot["superseded_by_family"]) == {"T2_fiscal_coding", "T6_transition_calc"}
+    assert pilot["superseded_by_family"]["T2_fiscal_coding"] == 10 * pilot["n_runs"]
     readme = (root / "README.md").read_text("utf-8")
-    assert f"`{pilot['n_superseded']}` of the `{pilot['n_answers']}` pilot answers" in readme
+    assert f"`{pilot['n_superseded']}` committed answers in `{pilot['n_runs']}` runs" in readme
     assert f"`{pilot['n_answers_scored_against_gold_that_changed']}` were scored" in readme
