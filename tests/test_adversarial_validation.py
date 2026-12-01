@@ -324,9 +324,12 @@ def test_well_formed_output_is_read_as_written() -> None:
 
 def test_committed_raw_answers_parse_to_the_stored_predictions() -> None:
     """The parser still reads every committed answer the way it was scored."""
+    # The pilot rows are kept unchanged outside results/ while their summaries are withdrawn
+    # (DECISIONS.md D043); rows collected later land in results/llm_runs again.
     paths = [
         p
-        for p in sorted((ROOT / "results" / "llm_runs").glob("*.jsonl"))
+        for folder in ("results/llm_runs", "data/withdrawn/pilot_d043/llm_runs")
+        for p in sorted((ROOT / folder).glob("*.jsonl"))
         if not p.name.endswith(".usage.jsonl")
     ]
     assert paths, "no committed pilot answers"

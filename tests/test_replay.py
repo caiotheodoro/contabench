@@ -16,26 +16,63 @@ from contabench.harness import api_runner, summaries
 
 ROOT = Path(__file__).resolve().parents[1]
 RECEIPT = json.loads((ROOT / "data/manifests/replay_receipt.json").read_text(encoding="utf-8"))
-LLM_STEM = "opencode-go_deepseek-v4.1-flash_arm0_parametric_dev_s0_p0_k10"
+# No model-run summary is committed while the pilot is withdrawn (DECISIONS.md D043), so the
+# model-run rule is exercised on a run written here by a scripted completion function. Its rows
+# carry no provenance and never reach the repository.
+LLM_MODEL = "synthetic/replay-fixture"
+LLM_STEM = "synthetic_replay-fixture_arm0_parametric_dev_s0_p0_k10"
 T1_STEM = "opencode-go_deepseek-v4.1-flash_dev_s0_n60"
 LLM_SUMMARY = f"results/llm_runs/{LLM_STEM}_summary.json"
 T1_SUMMARY = f"results/t1_real/{T1_STEM}_summary.json"
 
 
+@pytest.fixture(scope="module")
+def scripted_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """One closed-book `dev` run answered by a script: raw rows, empty usage sidecar, summary."""
+    out_dir = tmp_path_factory.mktemp("scripted_run")
+    cache = summaries.llm_cache_path(out_dir, LLM_MODEL, "arm0_parametric", "dev", 0, 0, 10)
+    assert cache.name == f"{LLM_STEM}.jsonl"
+    calls = 0
+
+    def scripted(prompt: str) -> str:
+        nonlocal calls
+        calls += 1
+        if calls % 9 == 0:
+            return "not json"
+        amount = f"{(calls * 137) % 5000}.00"
+        return json.dumps(
+            {"primary_tax_brl": amount, "cited_rule_ids": [], "confidence": 0.5, "abstain": False}
+        )
+
+    summary = summaries.llm_run_summary(
+        arm="arm0_parametric",
+        model_id=LLM_MODEL,
+        split="dev",
+        seed=0,
+        prompt_variant=0,
+        limit_per_family=10,
+        max_tokens=32000,
+        cache_path=cache,
+        completion_fn=scripted,
+    )
+    assert calls == summary["n_items"] > 0
+    cache.with_suffix(".usage.jsonl").write_text("", encoding="utf-8")
+    summaries.summary_path_for(cache).write_text(summaries.render_json(summary), encoding="utf-8")
+    return out_dir
+
+
 @pytest.fixture
-def tree(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """A copy of one model run, one T1-Real run, the floors and the card; a key is present."""
+def tree(tmp_path: Path, scripted_run: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A copy of the scripted model run, one T1-Real run, the floors and the card; a key is present."""
     for rel in (
         "MEASUREMENT_CARD.json",
         "results/dev_baselines.json",
-        f"results/llm_runs/{LLM_STEM}.jsonl",
-        f"results/llm_runs/{LLM_STEM}.usage.jsonl",
-        LLM_SUMMARY,
         f"results/t1_real/{T1_STEM}.jsonl",
         T1_SUMMARY,
     ):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / rel, tmp_path / rel)
+    shutil.copytree(scripted_run, tmp_path / "results/llm_runs")
     # A configured key must make no difference: replay may not use it.
     monkeypatch.setenv("OPENCODE_API_KEY", "replay-test-placeholder")
     monkeypatch.setenv("CONTABENCH_API_KEY", "replay-test-placeholder")
@@ -238,6 +275,55 @@ def test_committed_receipt_covers_every_committed_artifact_as_it_is_now() -> Non
     named |= {rel for entry in RECEIPT["artifacts"] for rel in entry["inputs"]}
     files = {p.relative_to(ROOT).as_posix() for p in (ROOT / "results").rglob("*") if p.is_file()}
     assert files <= named
+
+
+def test_committed_tree_replays_with_the_pilot_withdrawn() -> None:
+    """`make replay` on the committed files: every artifact rebuilds and no summary is refused.
+
+    The 16 pilot summaries are withdrawn (DECISIONS.md D043): none is under `results/`, so
+    none is an artifact here, and their rows are outside `results/`.
+    """
+    report = replay.replay_all(ROOT)
+    assert report["passed"] is True, [a for a in report["artifacts"] if a["status"] != "reproduced"]
+    assert report["n_answers_refused"] == 0
+    assert report["unaccounted_files"] == []
+    kinds = sorted(entry["kind"] for entry in report["artifacts"])
+    assert kinds == ["floor_baselines", "measurement_card", "t1_real", "t1_real", "t1_real"]
+    assert replay.render_receipt(report) == (ROOT / "data/manifests/replay_receipt.json").read_text(
+        encoding="utf-8"
+    )
+
+
+def test_withdrawn_rows_put_back_without_their_summaries_fail_replay(tree: Path) -> None:
+    """The withdrawal cannot be half-reversed: rows in `results/` need a summary that rebuilds."""
+    manifest = json.loads((ROOT / "data/manifests/pilot_withdrawal.json").read_text("utf-8"))
+    run = manifest["runs"][0]
+    for kind in ("raw_rows", "usage_rows"):
+        shutil.copyfile(ROOT / run[kind]["withdrawn_path"], tree / run[kind]["original_path"])
+    report = replay.replay_all(tree)
+    assert report["passed"] is False
+    assert len(report["unaccounted_files"]) == 2
+    assert all(run["run"] in line for line in report["unaccounted_files"])
+
+
+def test_a_withdrawn_summary_put_back_is_refused_for_its_missing_answers(tree: Path) -> None:
+    """A stale summary cannot return to `results/` with its old rows: replay refuses the answers
+    given to prompts this tree no longer renders, as many as the withdrawal manifest names."""
+    manifest = json.loads((ROOT / "data/manifests/pilot_withdrawal.json").read_text("utf-8"))
+    run = manifest["runs"][0]
+    for kind in ("raw_rows", "usage_rows"):
+        shutil.copyfile(ROOT / run[kind]["withdrawn_path"], tree / run[kind]["original_path"])
+    # Parameters only: the withdrawn scores are not in the tree and are not needed to be refused.
+    stub = {key: run[key] for key in ("model_id", "arm", "split", "seed", "prompt_variant")}
+    stub.update(limit_per_family=run["limit_per_family"], max_tokens=run["max_tokens"])
+    rel = run["summary"]["original_path"]
+    (tree / rel).write_text(summaries.render_json(stub), encoding="utf-8")
+    entry = _status(replay.replay_all(tree), rel)
+    assert entry["status"] == "error"
+    assert "ReplayCacheMiss" in entry["detail"]
+    # The runner stops at the first missing answer, so one refusal is recorded, not the count.
+    assert entry["n_answers_missing"] >= 1
+    assert run["n_pending"] >= 1
 
 
 def test_t1_real_cli_needs_no_key_when_every_answer_is_cached(

@@ -103,7 +103,7 @@ only if the review bound exists [C-GOLD-REVIEW].
 | Slot | Claim | Source | Today |
 |---|---|---|---|
 | Every floor, every table | [C-FLOORS] | `MEASUREMENT_CARD.json` | exists on the development split |
-| Pilot rows, labelled not a result | [C-PILOT-NO-STALE] | `results/llm_runs/` | exists; component counts missing |
+| Pilot rows, labelled not a result | [C-PILOT-NO-STALE] | none in the tree | withdrawn (`DECISIONS.md` D043); rows kept under `data/withdrawn/pilot_d043/`; to be collected again |
 | Rehearsal outcome that fired the trigger, in the fixed wording | [C-TEMPORAL-FINDING] | decision entry, analysis script output | missing |
 
 ### Limitations

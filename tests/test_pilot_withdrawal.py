@@ -1,0 +1,219 @@
+"""The pilot withdrawal (DECISIONS.md D043): `data/manifests/pilot_withdrawal.json` and the tree.
+
+No test here calls a model or generates `test_frozen`. The reversal is rehearsed in a temporary
+copy; nothing it moves reaches the repository.
+"""
+
+from __future__ import annotations
+
+import copy
+import importlib.util
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+from contabench.audit import replay
+from contabench.harness.provenance import audit_results
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load(name: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f"scripts/{name}.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+withdrawal = _load("pilot_withdrawal")
+recollection = sys.modules.get("recollection") or _load("recollection")
+
+MANIFEST = json.loads((ROOT / withdrawal.MANIFEST).read_text(encoding="utf-8"))
+INVENTORY = json.loads((ROOT / withdrawal.INVENTORY).read_text(encoding="utf-8"))
+
+
+def _copy_tree(dest: Path) -> Path:
+    for rel in (withdrawal.MANIFEST, withdrawal.INVENTORY):
+        (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / rel, dest / rel)
+    shutil.copytree(ROOT / withdrawal.WITHDRAWN_ROOT, dest / withdrawal.WITHDRAWN_ROOT)
+    shutil.copytree(ROOT / "results", dest / "results")
+    shutil.copytree(ROOT / "data/recollection", dest / "data/recollection")
+    shutil.copyfile(ROOT / "MEASUREMENT_CARD.json", dest / "MEASUREMENT_CARD.json")
+    return dest
+
+
+def test_the_tree_is_the_withdrawn_state_the_manifest_describes() -> None:
+    assert withdrawal.check(ROOT) == []
+    assert MANIFEST["decision"] == "D043" and MANIFEST["status"] == "withdrawn"
+    assert len(MANIFEST["runs"]) == 16
+    assert not list((ROOT / "results").rglob("llm_runs/*")), "a model-run file is under results/"
+
+
+def test_manifest_names_exactly_the_planned_model_runs_and_their_pending_rows() -> None:
+    planned = {run["run"]: run for run in INVENTORY["runs"] if run["kind"] == "llm_run"}
+    assert {run["run"] for run in MANIFEST["runs"]} == set(planned)
+    expected = recollection.expected_pending(INVENTORY, "both")
+    for run in MANIFEST["runs"]:
+        assert run["pending_keys"] == expected[run["run"]]
+        assert run["n_pending"] == len(run["pending_keys"]) > 0
+        assert run["raw_rows"]["sha256"] == planned[run["run"]]["raw_rows_sha256"]
+        assert run["raw_rows"]["n_rows"] == planned[run["run"]]["n_raw_rows"]
+        for field in ("model_id", "arm", "split", "seed", "prompt_variant", "limit_per_family"):
+            assert run[field] == planned[run["run"]][field]
+        assert run["split"] in ("dev", "val_cal")
+        assert run["summary"]["removed_from_tree"] is True
+    pending = MANIFEST["reason"]["pending_answers"]
+    both = INVENTORY["totals"]["both"]
+    assert pending["n_pending"] == both["min_api_calls"] == 240
+    assert pending["n_runs"] == both["n_runs_needing_calls"] == 16
+    assert pending["n_rescore_only"] == both["n_rescore_only"]
+    assert sum(pending["by_family"].values()) == sum(pending["by_model"].values()) == 240
+    assert pending["n_answers_in_withdrawn_summaries"] == 16 * 110
+
+
+def test_manifest_records_mixed_gold_and_the_provider_refusal() -> None:
+    mixed = MANIFEST["reason"]["mixed_gold"]
+    assert mixed["n_summaries_scored_against_current_gold"] == 0
+    assert set(mixed["by_arm"]) == {run["arm"] for run in MANIFEST["runs"]}
+    assert len({arm["scored_against"] for arm in mixed["by_arm"].values()}) == 2
+    for run in MANIFEST["runs"]:
+        assert run["summary"]["scored_against"] == mixed["by_arm"][run["arm"]]["scored_against"]
+    by_family = mixed["n_answers_scored_against_superseded_gold_by_family"]
+    assert sum(by_family.values()) == mixed["n_answers_scored_against_superseded_gold"]
+    t2 = json.loads((ROOT / "data/manifests/t2_stepdown_gold_diff.json").read_text("utf-8"))
+    assert (
+        by_family["T2_fiscal_coding"]
+        == t2["pilot_answers_superseded"]["n_answers_scored_against_gold_that_changed"]
+    )
+    quota = MANIFEST["reason"]["provider_quota"]
+    assert (quota["http_status"], quota["n_answers_collected"]) == (429, 0)
+    assert {item["model_id"] for item in quota["evidence"]} == {
+        run["model_id"] for run in MANIFEST["runs"]
+    }
+    for item in quota["evidence"]:
+        text = (ROOT / item["path"]).read_text(encoding="utf-8")
+        assert "429" in text, item["path"]
+    assert any(
+        quota["error_type"] in (ROOT / item["path"]).read_text("utf-8")
+        for item in quota["evidence"]
+    )
+
+
+def test_withdrawn_rows_are_the_rows_of_the_base_commit() -> None:
+    problems = withdrawal.check_history(ROOT)
+    if problems is None:
+        pytest.skip("the base commit is not in this clone (shallow or CI clone)")
+    assert problems == []
+
+
+def test_withdrawn_rows_carry_no_provenance_and_the_counts_in_the_manifest() -> None:
+    audit = audit_results(ROOT / withdrawal.WITHDRAWN_ROOT)
+    assert audit["passed"] is True
+    assert audit["n_files"] == len(MANIFEST["runs"])
+    assert audit["n_rows"] == MANIFEST["tree_effect"]["n_raw_rows"]
+    assert audit["n_rows_with_provenance"] == 0
+
+
+def test_check_catches_each_way_the_withdrawal_can_rot(tmp_path: Path) -> None:
+    """Negative controls: a changed row, a summary put back, a stray file, an edited count."""
+    tree = _copy_tree(tmp_path / "tree")
+    assert withdrawal.check(tree) == []
+    run = MANIFEST["runs"][0]
+
+    raw = tree / run["raw_rows"]["withdrawn_path"]
+    original = raw.read_bytes()
+    raw.write_bytes(original + b"{}\n")
+    assert any("bytes differ" in line for line in withdrawal.check(tree))
+    raw.write_bytes(original)
+
+    summary = tree / run["summary"]["original_path"]
+    summary.parent.mkdir(parents=True, exist_ok=True)
+    summary.write_text("{}\n", encoding="utf-8")
+    assert any("withdrawn summary is in the tree" in line for line in withdrawal.check(tree))
+    summary.unlink()
+
+    stray = tree / withdrawal.WITHDRAWN_RUNS / "extra.jsonl"
+    stray.write_text("{}\n", encoding="utf-8")
+    assert any("not in the manifest" in line for line in withdrawal.check(tree))
+    stray.unlink()
+
+    (tree / run["usage_rows"]["withdrawn_path"]).unlink()
+    assert any("withdrawn file is missing" in line for line in withdrawal.check(tree))
+    shutil.copyfile(
+        ROOT / run["usage_rows"]["withdrawn_path"], tree / run["usage_rows"]["withdrawn_path"]
+    )
+
+    evidence = tree / MANIFEST["reason"]["provider_quota"]["evidence"][0]["path"]
+    evidence.write_text("edited\n", encoding="utf-8")
+    assert any("quota evidence differs" in line for line in withdrawal.check(tree))
+    shutil.copyfile(ROOT / evidence.relative_to(tree), evidence)
+
+    edited = copy.deepcopy(MANIFEST)
+    edited["reason"]["pending_answers"]["n_pending"] = 0
+    assert any("pending total" in line for line in withdrawal.check(tree, edited))
+    edited = copy.deepcopy(MANIFEST)
+    edited["runs"][0]["pending_keys"] = edited["runs"][0]["pending_keys"][1:]
+    edited["runs"][0]["n_pending"] -= 1
+    assert any("pending keys differ" in line for line in withdrawal.check(tree, edited))
+    assert withdrawal.check(tree) == []
+
+
+def test_pending_rows_in_this_tree_are_the_ones_the_manifest_names() -> None:
+    """Rendered now, with this engine, against the withdrawn rows: not a copy of the inventory."""
+    report = recollection.pending_in_tree(ROOT)
+    assert recollection.diff_against_inventory(report, INVENTORY, "both") == []
+    named = {run["run"]: run["pending_keys"] for run in MANIFEST["runs"]}
+    seen = {run["run"]: run["pending"] for run in report["runs"] if run["kind"] == "llm_run"}
+    assert seen == named
+    assert report["total"] == MANIFEST["reason"]["pending_answers"]["n_pending"]
+    assert all(run.get("withdrawn") for run in report["runs"] if run["kind"] == "llm_run")
+
+
+def test_collect_refuses_withdrawn_rows_before_any_call() -> None:
+    calls: list[str] = []
+
+    def never(prompt: str) -> str:
+        calls.append(prompt)
+        return "{}"
+
+    total = INVENTORY["totals"]["both"]["min_api_calls"]
+    with pytest.raises(recollection.RecollectionError, match="pilot_withdrawal.py restore"):
+        recollection.collect(ROOT, INVENTORY, "both", total, execute=True, completion_fn=never)
+    assert calls == []
+    assert withdrawal.check(ROOT) == []
+
+
+def test_reversal_step_one_puts_the_rows_back_and_replay_then_refuses_them(tmp_path: Path) -> None:
+    """`restore` moves every file back with its bytes checked. The tree is then deliberately
+    not valid: replay accounts for no restored file until the collection writes summaries."""
+    tree = _copy_tree(tmp_path / "tree")
+    moved = withdrawal.restore(tree)
+    assert len(moved) == 2 * len(MANIFEST["runs"])
+    for run in MANIFEST["runs"]:
+        for kind in ("raw_rows", "usage_rows"):
+            entry = run[kind]
+            assert withdrawal.sha256_file(tree / entry["original_path"]) == entry["sha256"]
+            assert not (tree / entry["withdrawn_path"]).exists()
+    runs = recollection.discover_runs(tree)
+    restored = [run for run in runs if run["kind"] == "llm_run"]
+    assert len(restored) == len(MANIFEST["runs"])
+    assert not any(run.get("withdrawn") for run in restored)
+    assert all(run["raw_rows"].startswith("results/llm_runs/") for run in restored)
+    report = replay.replay_all(tree)
+    assert report["passed"] is False
+    assert len(report["unaccounted_files"]) == len(moved)
+    with pytest.raises(withdrawal.WithdrawalError):
+        withdrawal.restore(tree)
+    # A changed withdrawn file is not restored.
+    other = _copy_tree(tmp_path / "other")
+    target = other / MANIFEST["runs"][3]["raw_rows"]["withdrawn_path"]
+    target.write_bytes(target.read_bytes()[:-2])
+    with pytest.raises(withdrawal.WithdrawalError, match="bytes differ"):
+        withdrawal.restore(other)
+    assert not (other / "results/llm_runs").exists()

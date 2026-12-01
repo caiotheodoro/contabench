@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
-  "engine_sha256": "2cd09ee0f127375ee2b9abc7225f4bec43c2d403a562872582e798f57499e4e6",
+  "engine_sha256": "11df9cb50c10e001decb0d34c10d9a9ec4d7e858d04ec6a4e6d2b3efa71a6a8e",
   "n_answers_refused": 0,
-  "n_artifacts": 21,
-  "n_reproduced": 21,
+  "n_artifacts": 5,
+  "n_reproduced": 5,
   "unaccounted_files": [],
   "passed": true,
   "artifacts": [
@@ -12,176 +12,16 @@
       "kind": "floor_baselines",
       "inputs": {},
       "status": "reproduced",
-      "sha256": "b7205f703d26291d94beecda8ce15cab86c72b69fd277cc77af5affd707df817"
+      "sha256": "60d18d1605cf9d48d95e5b8739c9217c6e6a3b241a649a89681e9c4fd4e7ce62"
     },
     {
       "artifact": "MEASUREMENT_CARD.json",
       "kind": "measurement_card",
       "inputs": {
-        "results/dev_baselines.json": "b7205f703d26291d94beecda8ce15cab86c72b69fd277cc77af5affd707df817"
+        "results/dev_baselines.json": "60d18d1605cf9d48d95e5b8739c9217c6e6a3b241a649a89681e9c4fd4e7ce62"
       },
       "status": "reproduced",
-      "sha256": "615f2a1a07aa47664929c62a61ad43b7d5c37f3d48f2773a45e801bbc827f4bd"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_dev_s0_p0_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_dev_s0_p0_k10.jsonl": "6b9e080c305d687ef3e6a865d0e98054ef14aa75130aa2afdac0e69e1ed2c4b9",
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_dev_s0_p0_k10.usage.jsonl": "790e534070c91bb900b7a0a9abd4b0a25cc27d75a44db7a0eb192ba224287449"
-      },
-      "status": "reproduced",
-      "sha256": "3b0e436d9e6c2ddc3c5c1bc3fb1e18955fcf4cec73f009ede4a351c5db43fedd"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p0_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p0_k10.jsonl": "f51818c4bd058ff0d7c49413a121ea31ed54210a461b7f286c2d4c840ebd3255",
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p0_k10.usage.jsonl": "2029d646009cd6d7dd8ef25ba6ada2efaf6ad01adf6a01528fccadf2d1628ecc"
-      },
-      "status": "reproduced",
-      "sha256": "9057b533b18008de486e9d3f97edb2afad48343a551bab64ceb48d5813581f3c"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p1_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p1_k10.jsonl": "f76e67f924e4705bd7505e2c4780ad47bea6f4f81c6930d3c5066abdce47b8d2",
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p1_k10.usage.jsonl": "e8ba9759d77e297c4c7bdf42a2d5c1ea773a4dd8e77a7f661df55b9e03c661fc"
-      },
-      "status": "reproduced",
-      "sha256": "8506c408b4afa616622216701bdb75576c18c814ff7f2e3b97f5e60c366048e5"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p2_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p2_k10.jsonl": "4b5b86adb2f8262b2836acf96412d31273143c8b35d64ea876494c3e4dbbe7f3",
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p2_k10.usage.jsonl": "a332bfde5b4b54a1be6844016c0d727f025a3e2939ebafc656d1e7f87bd8836c"
-      },
-      "status": "reproduced",
-      "sha256": "79018abb42317674830deb29ad9fec58f99503017e97a48259ac1360eb269777"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s1_p0_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s1_p0_k10.jsonl": "c391bfe296dc22929c8a712849c611fd0b6dda69da02c6729dc3085bdeeca1e6",
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s1_p0_k10.usage.jsonl": "10ed2aa86db971c255dda725b496e90ff5309013ebc6a737199bccd7ea16d980"
-      },
-      "status": "reproduced",
-      "sha256": "d340e7698864b54a78a7813c3c32e2bbc4f968d67e338574e64c5d919f4a77f8"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s2_p0_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s2_p0_k10.jsonl": "ee11c17c350fb2dc30de35f74e7c9accf90246f47a5521202c6c5f6efc78041f",
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s2_p0_k10.usage.jsonl": "937dbde2e9a0f5f208dfbc516b2a7e680cfebcf81482d486b9188c09a855c318"
-      },
-      "status": "reproduced",
-      "sha256": "96d53cd6ca5314c2d941ba0938ed5acbc5aabab6bb97752bb0289874c179d975"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_dev_s0_p0_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_dev_s0_p0_k10.jsonl": "4b33c5d7640f8d946c9e07bce38a8b3ce5363a5412e78eb6560bbca665956f4c",
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_dev_s0_p0_k10.usage.jsonl": "076cd72e4615231dfb965aac4e094ed54ee1243f1a8fd2f6c6e2f1ad242ba671"
-      },
-      "status": "reproduced",
-      "sha256": "0a4a635b5d477167f16982e8b76b6b9549212a00d0262743c7918c0de7774e75"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p0_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.jsonl": "66da624712cbd0cea65a3e5f2ff5f52fd860c39454eca6e92d22d160bd938d8c",
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.usage.jsonl": "a4bab26e307dde382c559319577a174904d7ccf94b2e2451b53605931c6ed43d"
-      },
-      "status": "reproduced",
-      "sha256": "1ddf205bfc16343b278a9b3040d55bf60dc47d6d78e4018f0876e3d14395e558"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p1_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p1_k10.jsonl": "8994938351ac75388771d991aa2ef54fd39c649569273a26c5311c23f68cd44d",
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p1_k10.usage.jsonl": "271b4c01608bf1bd7941cba475bc884a618084cd85f6399d6d289041d24e4c59"
-      },
-      "status": "reproduced",
-      "sha256": "0b25d75ebc4d389d5f3b804fed97b6db77a5db352e136d46acbff8ebea3f99d6"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p2_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p2_k10.jsonl": "52e92fc41d7e28a7f23742a9bf452bd52d59c3ad13da6726aa13a198dd027d86",
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p2_k10.usage.jsonl": "db9ea8172063a3d3c1154da2e94eab1fabc9a554c60aeafa1571a92e8096cd7d"
-      },
-      "status": "reproduced",
-      "sha256": "107be38acbceae4568455c91d9c2fa21e50a93556370250addf565c4b0df3ca7"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s1_p0_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s1_p0_k10.jsonl": "d3155b2d4685dea1fd5736f8ffb4b31fd78da4a90899f7016670bc00850dc788",
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s1_p0_k10.usage.jsonl": "75f2970d0df4b10191bcfaf7e2fdef98a2162f1145ee69cb76742b47b54963ac"
-      },
-      "status": "reproduced",
-      "sha256": "d31100b038a27eb9e4a91b1bfe9222f4636e48e1818192c80ca602967c8571fc"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s2_p0_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s2_p0_k10.jsonl": "c1115299cb86f77bbd2d764bcea02bf2f964e5c0738d2a486a2dff37cdf5fecc",
-        "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s2_p0_k10.usage.jsonl": "b3f7e24442d471deba12195d4892e66a04675f6f0bf6a021196f37bbfec790dc"
-      },
-      "status": "reproduced",
-      "sha256": "b9b58c83881dd0efb28c8380fb1ca7c1ed3723be3dec9b8c2175f91d0d3291df"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_glm-5.3-flash_arm0_parametric_val_cal_s0_p0_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_glm-5.3-flash_arm0_parametric_val_cal_s0_p0_k10.jsonl": "6b180169d2eae78419beead06df7829e7a5c0d005f8c9a13cecb298577417d77",
-        "results/llm_runs/opencode-go_glm-5.3-flash_arm0_parametric_val_cal_s0_p0_k10.usage.jsonl": "decbc13ff47d683c22facb609830172c08bdcc9c6a040e882bd150d955f8b0bc"
-      },
-      "status": "reproduced",
-      "sha256": "28522b27cf8fc562f81e94b553a78a2ad355a55eeddf7619c82f17a9f4ef56e8"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_glm-5.3-flash_arm1b_oracle_statute_val_cal_s0_p0_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_glm-5.3-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.jsonl": "518eb3cfb4ef1a944eb142e286dc8cfabee52200e535fcd8993d284baf52148a",
-        "results/llm_runs/opencode-go_glm-5.3-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.usage.jsonl": "bbb248afa9c3bee9eccc8120391fff4d363c5fa5c0a10292bd8e320fbf346570"
-      },
-      "status": "reproduced",
-      "sha256": "c8100267050bf530a073c224967e40dc268b59aab3da3122d1209cced1c24ec8"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_qwen3.8-flash_arm0_parametric_val_cal_s0_p0_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_qwen3.8-flash_arm0_parametric_val_cal_s0_p0_k10.jsonl": "4df9ca09c376cbb72f81b403203254b4fd55afe34cc9776bae48e045e22635f1",
-        "results/llm_runs/opencode-go_qwen3.8-flash_arm0_parametric_val_cal_s0_p0_k10.usage.jsonl": "55dcb64b181a91715a001304872c56e45561cea0ca7eeb63a90ca9f698eb491b"
-      },
-      "status": "reproduced",
-      "sha256": "f8926c7d515de9c3b60c1f0adfa33a89332f0f81635f4f030e68a3ed09546b8d"
-    },
-    {
-      "artifact": "results/llm_runs/opencode-go_qwen3.8-flash_arm1b_oracle_statute_val_cal_s0_p0_k10_summary.json",
-      "kind": "llm_run",
-      "inputs": {
-        "results/llm_runs/opencode-go_qwen3.8-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.jsonl": "6d18d16d47ebc6abce416367fc8505af7922e300e4e9d2334f7c9e378907666b",
-        "results/llm_runs/opencode-go_qwen3.8-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.usage.jsonl": "cd1efb3e036f03df0befe6453005bf758f4f59a97f133b75f5c02701e063868b"
-      },
-      "status": "reproduced",
-      "sha256": "fbf14429d52be7982f8b957c5c58a3f3dc7ceaa70b64e27a921357386d43715e"
+      "sha256": "f0bfb1d9baab64034b581d0d66c0bfbd85e2ec164ea285944d0bcbacdc4e34d4"
     },
     {
       "artifact": "results/t1_real/opencode-go_deepseek-v4.1-flash_dev_s0_n60_summary.json",

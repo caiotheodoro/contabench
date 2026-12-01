@@ -56,24 +56,93 @@ def test_readme_rfb_fuzz_numbers_match_the_receipt() -> None:
         assert text in section, f"README fuzz section does not match receipt: {text}"
 
 
-def test_readme_pilot_rows_match_summaries() -> None:
-    """Pilot rows in the README carry the accuracy and EFL of the committed run summaries."""
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for path in sorted((ROOT / "results" / "llm_runs").glob("*_summary.json")):
-        summary = json.loads(path.read_text(encoding="utf-8"))
+PILOT_ARMS = ("arm0_parametric", "arm1a_rag", "arm1b_oracle_statute", "arm2_code_tool", "arm3")
+
+
+def pilot_row_problems(readme: str, summaries: list[dict]) -> list[str]:
+    """Why the README's model-arm rows are not the given run summaries; empty when they are.
+
+    Both directions: every summary has a row carrying its accuracy, EFL and citation F1, and
+    every model-arm row in the README belongs to a summary. With no summary (the pilot is
+    withdrawn, DECISIONS.md D043) any model-arm row is a problem.
+    """
+    problems = []
+    keys = set()
+    for summary in summaries:
         key = (
             f"| `{summary['model_id']}` | `{summary['arm']}` | `{summary['split']}` "
             f"| `{summary['seed']}` | `{summary['prompt_variant']}` |"
         )
+        keys.add(key)
         row = next((ln for ln in readme.splitlines() if ln.startswith(key)), None)
-        assert row is not None, f"README has no pilot row starting with {key}"
+        if row is None:
+            problems.append(f"README has no pilot row starting with {key}")
+            continue
         strict = summary["audit_strict"]
         for cell in (
             f"`{strict['exact_accuracy']:.4f}`",
             f"`{strict['efl_bps']['mean']:.2f}`",
             "`n/a`" if strict["citation_dag_f1"] is None else f"`{strict['citation_dag_f1']:.4f}`",
         ):
-            assert cell in row, f"pilot row {summary['arm']} is missing {cell}"
+            if cell not in row:
+                problems.append(f"pilot row {summary['arm']} is missing {cell}")
+    for line in readme.splitlines():
+        cells = [c.strip() for c in line.split("|")]
+        if len(cells) > 3 and cells[2].strip("`") in PILOT_ARMS and cells[1].startswith("`"):
+            if not any(line.startswith(key) for key in keys):
+                problems.append(f"README model-arm row has no committed summary: {line[:90]}")
+    return problems
+
+
+def _committed_llm_summaries() -> list[dict]:
+    return [
+        json.loads(path.read_text(encoding="utf-8"))
+        for path in sorted((ROOT / "results" / "llm_runs").glob("*_summary.json"))
+    ]
+
+
+def test_readme_pilot_rows_match_summaries() -> None:
+    """The README carries a model-arm row for each committed run summary and for nothing else.
+
+    While the pilot is withdrawn there is no summary, so there is no row.
+    """
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    summaries = _committed_llm_summaries()
+    withdrawn = (ROOT / "data/manifests/pilot_withdrawal.json").exists()
+    assert summaries or withdrawn, "no model-run summary and no withdrawal manifest"
+    assert pilot_row_problems(readme, summaries) == []
+
+
+def test_pilot_row_gate_catches_a_row_without_a_summary_and_a_wrong_cell() -> None:
+    """Negative controls for the gate above, on planted text."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    summary = {
+        "model_id": "opencode-go/deepseek-v4.1-flash",
+        "arm": "arm0_parametric",
+        "split": "dev",
+        "seed": 0,
+        "prompt_variant": 0,
+        "audit_strict": {
+            "exact_accuracy": 0.5,
+            "efl_bps": {"mean": 123.45},
+            "citation_dag_f1": None,
+        },
+    }
+    row = (
+        "| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `dev` | `0` | `0` | `3` "
+        "| `0.5000` | `0.4636` | `0.7520` | `123.45` | `[1.00, 2.00]` | `n/a` |"
+    )
+    # A withdrawn row put back into the README with no summary behind it.
+    planted = pilot_row_problems(readme + "\n" + row + "\n", _committed_llm_summaries())
+    assert any("no committed summary" in problem for problem in planted)
+    # With its summary the same row passes; with another number in the summary it does not.
+    current = _committed_llm_summaries()
+    assert pilot_row_problems(readme + "\n" + row + "\n", [*current, summary]) == []
+    summary["audit_strict"]["exact_accuracy"] = 0.6
+    wrong = pilot_row_problems(readme + "\n" + row + "\n", [*current, summary])
+    assert any("is missing `0.6000`" in problem for problem in wrong)
+    # A summary with no row at all.
+    assert any("has no pilot row" in p for p in pilot_row_problems(readme, [*current, summary]))
 
 
 def test_readme_t1_real_rows_match_summaries() -> None:

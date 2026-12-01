@@ -1,18 +1,22 @@
-"""README statements about the pilot that no other gate holds (DECISIONS.md D037, D041).
+"""README statements about the pilot that no other gate holds (DECISIONS.md D037, D041, D043).
 
-Both gold fixes are merged and the pilot answers they invalidate are not collected again. The
-README says so with counts from `data/manifests/recollection_inventory.json`; this file ties the
-sentences to that inventory, keeps the directional coverage figures on the committed summaries,
-and keeps the wording about `test_frozen` literal.
+The 16 pilot summaries are withdrawn: the answers two gold fixes invalidated could not be
+collected. The README says so with counts from `data/manifests/recollection_inventory.json` and
+`data/manifests/pilot_withdrawal.json`; this file ties the sentences to those files, keeps
+withdrawn figures out of the README, and keeps the wording about `test_frozen` literal.
 """
 
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ROOT / "data" / "manifests" / "recollection_inventory.json"
+WITHDRAWAL = ROOT / "data" / "manifests" / "pilot_withdrawal.json"
 PILOT_HEADING = "## Dev and Val-Cal Pilot"
 GATES_HEADING = "## Remaining Pre-Freeze Gates"
 
@@ -28,19 +32,38 @@ def _both() -> dict:
     return json.loads(INVENTORY.read_text(encoding="utf-8"))["totals"]["both"]
 
 
-def test_readme_pilot_section_says_the_rows_are_stale_with_the_inventory_counts() -> None:
-    both = _both()
+def _withdrawal() -> dict:
+    return json.loads(WITHDRAWAL.read_text(encoding="utf-8"))
+
+
+def test_readme_pilot_section_says_the_summaries_are_withdrawn_with_the_manifest_counts() -> None:
+    both, manifest = _both(), _withdrawal()
     calls, runs = both["min_api_calls"], both["n_runs_needing_calls"]
-    assert calls > 0 and runs > 0
+    assert calls > 0 and runs == len(manifest["runs"])
     section = _section(PILOT_HEADING)
-    assert "**Every pilot row above is stale and does not replay.**" in section
+    assert "(Withdrawn — No Current Model Number)" in section.splitlines()[0]
+    assert "**The pilot's model-arm summaries are withdrawn" in section
     assert f"`{calls}` committed answers in `{runs}` runs" in section
-    assert f"`make replay` fails on all `{runs}` pilot summaries" in section
-    for needle in ("D039", "D040", "D041", "data/manifests/recollection_inventory.json"):
+    assert f"`make replay` refused all `{runs}` summaries" in section
+    stale = manifest["reason"]["mixed_gold"]["n_answers_scored_against_superseded_gold"]
+    assert f"the count is `{stale}`" in section
+    assert f"hold `{manifest['tree_effect']['n_usage_rows']}` calls" in section
+    assert f"commit `{manifest['base_commit'][:7]}`" in section
+    for needle in (
+        "D039",
+        "D040",
+        "D042",
+        "D043",
+        "data/manifests/recollection_inventory.json",
+        "data/manifests/pilot_withdrawal.json",
+        manifest["tree_effect"]["withdrawn_dir"],
+        "HTTP 429",
+        "No model was called to withdraw the pilot",
+    ):
         assert needle in section, needle
 
 
-def test_readme_gates_list_the_recollection_with_the_inventory_counts() -> None:
+def test_readme_gates_list_the_withdrawal_with_the_inventory_counts() -> None:
     both = _both()
     section = _section(GATES_HEADING)
     expected = (
@@ -49,6 +72,55 @@ def test_readme_gates_list_the_recollection_with_the_inventory_counts() -> None:
     )
     assert expected in section, expected
     assert "`ISSUES.md` issue 14" in section
+    assert "D043" in section
+    assert "`prereg-v1` is not tagged before it has" in section
+
+
+def withdrawn_figures_in(text: str, withdrawn_summaries: list[dict]) -> list[str]:
+    """Headline figures of withdrawn summaries that `text` still prints, as `0.5182`-style cells.
+
+    Four-decimal accuracies and two-decimal EFLs are specific enough to search for; a figure
+    the floor table or the T1-Real table also prints is not counted against the pilot.
+    """
+    found = []
+    for summary in withdrawn_summaries:
+        strict = summary["audit_strict"]
+        cells = [f"`{strict['exact_accuracy']:.4f}`", f"`{strict['efl_bps']['mean']:.2f}`"]
+        if strict.get("citation_dag_f1") is not None:
+            cells.append(f"`{strict['citation_dag_f1']:.4f}`")
+        found += [cell for cell in cells if cell in text]
+    return found
+
+
+def _withdrawn_summaries_from_history() -> list[dict] | None:
+    manifest = _withdrawal()
+    out = []
+    for run in manifest["runs"]:
+        done = subprocess.run(
+            ["git", "show", f"{manifest['base_commit']}:{run['summary']['original_path']}"],
+            cwd=ROOT,
+            capture_output=True,
+        )
+        if done.returncode != 0:
+            return None
+        out.append(json.loads(done.stdout))
+    return out
+
+
+def test_readme_pilot_section_prints_no_withdrawn_figure() -> None:
+    """No accuracy, EFL or F1 of a withdrawn summary is left in the pilot section."""
+    section = _section(PILOT_HEADING, level="\n### ")
+    assert "| Model | Arm |" not in section, "the pilot table is back without summaries"
+    assert not list((ROOT / "results").glob("llm_runs/*_summary.json")) or not WITHDRAWAL.exists()
+    for word in ("Accuracy (±R$", "Adaptive ECE", "95% Cluster CI", "T7 SLP count |"):
+        assert word not in section, word
+    history = _withdrawn_summaries_from_history()
+    if history is None:
+        pytest.skip("the withdrawn summaries' commit is not in this clone (shallow or CI clone)")
+    assert withdrawn_figures_in(section, history) == []
+    # Negative control: the figures are findable when they are there.
+    planted = section + f" `{history[0]['audit_strict']['exact_accuracy']:.4f}`"
+    assert withdrawn_figures_in(planted, history) != []
 
 
 def test_readme_no_longer_describes_the_gold_fixes_as_unmerged() -> None:
@@ -57,30 +129,13 @@ def test_readme_no_longer_describes_the_gold_fixes_as_unmerged() -> None:
     assert "unmerged branches" not in readme
 
 
-def test_readme_directional_coverage_matches_the_pilot_summaries() -> None:
-    """Say how little of the directional quantity was observed (D037, correction 3)."""
-    blocks = []
-    for path in sorted((ROOT / "results" / "llm_runs").glob("*_summary.json")):
-        summary = json.loads(path.read_text(encoding="utf-8"))
-        blocks.append((summary, summary["temporal_t7"]))
-    assert blocks
-    stale_n = {t["stale_component_n"] for _, t in blocks}
-    ant_n = {t["anticipation_component_n"] for _, t in blocks}
-    assert len(stale_n) == 1 and len(ant_n) == 1
-    reported = [t["stale_component_reported"] for _, t in blocks]
-    ant_reported = [t["anticipation_component_reported"] for _, t in blocks]
-    nonzero = [(s, t) for s, t in blocks if t["stale_minus_anticipation"] != 0]
-    assert len(nonzero) == 1, "the README sentence speaks of one non-zero run"
-    summary, t = nonzero[0]
-    assert len(set(ant_reported)) == 1
-    expected = (
-        f"Over the `{len(blocks)}` pilot runs, between `{min(reported)}` and `{max(reported)}` "
-        f"of the `{stale_n.pop()}` stale-eligible answers in a run report a component, and "
-        f"`{ant_reported[0]}` of the `{ant_n.pop()}` anticipation-eligible answers do in any run. "
-        f"The one non-zero stale rate (`{t['stale_component_rate']:.4f}`, "
-        f"`{summary['model_id']}` `{summary['arm']}`) is `{t['stale_component_count']}` answer."
-    )
-    assert expected in _section(PILOT_HEADING), expected
+def test_readme_reports_no_directional_coverage_while_no_summary_is_committed() -> None:
+    """The coverage sentence of D037 (correction 3) was read from the summaries; it goes with
+    them. It returns, from the new summaries, when the withdrawal is reversed (D043)."""
+    assert not list((ROOT / "results" / "llm_runs").glob("*_summary.json"))
+    section = _section(PILOT_HEADING)
+    assert "stale-eligible answers in a run report a component" not in section
+    assert "no directional quantity (D033) is reported" in section
 
 
 def test_readme_does_not_say_test_frozen_was_never_generated() -> None:

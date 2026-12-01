@@ -48,11 +48,12 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 
 ## 10. Pilot width (#12)
 
+- The model-arm pilot is withdrawn (D043, issue 14); what follows describes the runs as they were made and what a new collection inherits.
 - All three pilot models are low-cost ones reached through one gateway; frontier models are not in it.
 - Every run uses the same first 10 items per family; nothing varies the sampled items.
 - Within those 10, the one 2025 Fator R item is below the threshold and the one 2027 item above it (D020), so the pilot cannot separate date from side.
 - Abstention was never exercised and no SLP was observed on T7, so the selective-prediction and SLP analyses are unrehearsed on real output.
-- `opencode-go/glm-5.3-flash` lost 50 of 110 closed-book answers, 22 of 110 statute-text answers and 37 of 120 T1-Real rulings to the 32,000-token budget (D023, D025). A rerun with a larger `--max-tokens` would be a new row.
+- `opencode-go/glm-5.3-flash` lost 37 of 120 T1-Real rulings to the 32,000-token budget (D023, D025). Its model-arm runs lost answers the same way; those counts were in the summaries withdrawn under D043 and are not restated here. A rerun with a larger `--max-tokens` would be a new row.
 - Arms `arm1a_rag`, `arm2_code_tool` and `arm3` have no pilot run.
 - **Closes when:** at least one frontier model and the remaining arms have a `val_cal` run, and a run with a different item subset exists.
 
@@ -75,19 +76,19 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **Not law, only agreed between families:** the IBS proportion of the reference rate in 2029–2032.
 - **Closes when:** the remaining marker and the remaining `pytest.xfail` call are gone from the test and the IBS proportion has a source in the corpus or a line in `CONTRACTS.md` "Conventions That Are Not Law".
 
-## 14. Both gold fixes are merged; the pilot answers they invalidate are not collected (D036, D039, D040, D041, D042) (not filed on GitHub)
+## 14. The pilot is withdrawn; no model-arm number exists on the current gold (D036, D039, D040, D041, D042, D043) (not filed on GitHub)
 
 - **Imposto Seletivo in the ICMS base (D039).** Merged. T6 gold changed on the items in `data/manifests/gold_diff_d039.json`. The engine refuses a service with a selective category while ISS is due, and Zona Franca IPI together with Imposto Seletivo inside the ICMS base.
 - **T2 step-down (D040).** Merged. Issue 13, first item; issue 15. T2 gold and prompts changed on the items in `data/manifests/t2_stepdown_gold_diff.json`.
-- **What fails:** `make replay`, and with it `make validate` and `tests/test_replay.py`. `240` committed pilot answers in `16` runs were given to prompts this tree no longer renders: every T2 answer, and every T6 answer of the statute-text runs (`data/manifests/recollection_inventory.json`, `totals.both`). `data/manifests/replay_receipt.json` is still the receipt of `3a9dc37` and is stale. No model call was made in the merge (D041).
-- **State of the pilot summaries:** the eight `arm0_parametric` summaries were re-scored against the Imposto Seletivo fix alone under D039; the eight `arm1b_oracle_statute` summaries are as they were on `3a9dc37`. None is scored against the current T2 gold. The README says so in the pilot notes and in open gate 7 (`tests/test_pilot_disclosure.py`).
+- **What failed, and what was done (D043).** `240` committed pilot answers in `16` runs were given to prompts this tree no longer renders (`data/manifests/recollection_inventory.json`, `totals.both`), so `make replay` refused all `16` summaries. The collection was attempted on 2026-12-01 and refused by the provider's weekly limit (HTTP 429, D042). The operator chose D042's choice (e): the `16` summaries are removed from the tree and the README pilot table and the claims read from it are gone. The answer rows and usage sidecars are unchanged under `data/withdrawn/pilot_d043/llm_runs/`. `data/manifests/pilot_withdrawal.json` names every file, the pending answers, the gold each arm was scored against and the refusals. No model call was made.
+- **State now:** `make replay` passes on 5 artifacts (floors, card, three T1-Real runs) and `data/manifests/replay_receipt.json` is current. No accuracy, EFL, calibration or T7 figure for any model is published. The withdrawn summaries are in history at `95465d7`; they are stale and on mixed gold.
 - **Not merged:** commit `59c5e3d` of `contabench-wave0/merge-t2-gold`, which collected the 160 T2 answers from a model on a tree without the Imposto Seletivo fix. Its rows are not in this branch.
-- **Collection attempted and blocked (D042).** On 2026-12-01 three lanes ran the plan for one model family each, with the operator's key. The provider refused every call with HTTP 429, `GoUsageLimitError`, weekly limit; no answer row, usage row or summary was written (`data/recollection/deepseek/BLOCKED.md`, `data/recollection/qwen/STATUS.md`, `data/recollection/logs/glm/BLOCKED.md`). All `240` answers are still pending, and `scripts/recollection.py check --expect-state both` still passes. The choice between waiting for the limit, paying for extra usage, using the answers of `59c5e3d`, collecting everything again, or withdrawing the pilot is the operator's and is not made.
-- **Closes when:** the pending answers are collected in the order `docs/RECOLLECTION.md` gives, with the operator's approval (or the operator withdraws the affected runs in a `DECISIONS.md` entry), `make replay` passes, the receipt is rewritten by `make manifests`, and each refused T6 case has a source in the corpus with a test or is declared out of scope in `CONTRACTS.md`.
+- **What the withdrawal costs:** the pipeline (harness, scorer, calibration, T7 decomposition) has not produced a committed model-arm summary on the current gold. T1-Real is the only committed model output.
+- **Closes when:** the pending answers are collected in the order `docs/RECOLLECTION.md` gives, starting with `python scripts/pilot_withdrawal.py restore`, with the operator's approval; `make replay` passes with the summaries back; a `DECISIONS.md` entry reverses D043; and each refused T6 case has a source in the corpus with a test or is declared out of scope in `CONTRACTS.md`. Or: the operator decides the pilot is not to be collected again and a new run design replaces it.
 
 ## 15. T2 after the art. 128 fix (D040) (not filed on GitHub)
 
-- **Pilot:** the T2 answers of every committed pilot run were given to the prompt as it was before D040 and are not re-collected (`data/manifests/t2_stepdown_gold_diff.json`, `pilot_answers_superseded`).
+- **Pilot:** the T2 answers of every committed pilot run were given to the prompt as it was before D040 and are not re-collected (`data/manifests/t2_stepdown_gold_diff.json`, `pilot_answers_superseded`). The pilot summaries are withdrawn for that reason among others (D043, issue 14).
 - **Stake:** the T2 amount is value times rate for every issuer, a reference stake and not the ICMS due (Simples Nacional, substitution, DIFAL and single-phase fuel are not priced).
 - **Reading:** the step-down is applied to the interstate rates as well as to the internal rate; no implementing act was read.
-- **Closes when:** a run collected after D040 replaces the pilot rows, and the professional review (issue 1) covers T2 items dated 2030 and says whether the stake and the reading stand.
+- **Closes when:** a run collected after D040 exists, and the professional review (issue 1) covers T2 items dated 2030 and says whether the stake and the reading stand.

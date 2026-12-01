@@ -287,10 +287,17 @@ def test_t1_real_rows_carry_provenance(tmp_path: Path) -> None:
 
 
 def test_committed_rows_still_load_and_the_audit_manifest_is_current() -> None:
-    """Pilot rows predate D028: they load with `provenance=None` and are counted as such."""
-    for path in sorted((ROOT / "results" / "llm_runs").glob("*.jsonl")):
-        if path.name.endswith(".usage.jsonl"):
-            continue
+    """Pilot rows predate D028: they load with `provenance=None` and are counted as such.
+
+    Their summaries are withdrawn and the rows sit outside results/ (DECISIONS.md D043)."""
+    paths = [
+        p
+        for folder in ("results/llm_runs", "data/withdrawn/pilot_d043/llm_runs")
+        for p in sorted((ROOT / folder).glob("*.jsonl"))
+        if not p.name.endswith(".usage.jsonl")
+    ]
+    assert len(paths) >= 16, "committed answer files are missing"
+    for path in paths:
         for line in path.read_text("utf-8").splitlines():
             row = RawModelRow.model_validate_json(line)
             assert row.provenance is None or provenance_defects(json.loads(line)) == []
@@ -312,3 +319,7 @@ def test_readme_provenance_sentence_matches_the_manifest() -> None:
     line = next(ln for ln in readme.splitlines() if ln.startswith("- **Provenance:**"))
     expected = f"`{manifest['n_rows_with_provenance']}` of the `{manifest['n_rows']}` committed answer rows"
     assert expected in line, f"README provenance bullet does not match the manifest: {expected}"
+    # The withdrawn pilot rows (DECISIONS.md D043) are outside results/ and audited where they are.
+    withdrawn = audit_results(ROOT / "data/withdrawn/pilot_d043")
+    assert withdrawn["passed"] is True and withdrawn["n_rows_with_provenance"] == 0
+    assert f"none of the `{withdrawn['n_rows']}` withdrawn rows does" in line

@@ -1,0 +1,1142 @@
+{
+ "schema_version": "1.0.0",
+ "written_by": "scripts/pilot_withdrawal.py withdraw",
+ "decision": "D043",
+ "withdrawn_on": "2026-12-01",
+ "status": "withdrawn",
+ "what_is_withdrawn": "The 16 pilot run summaries under results/llm_runs and the README pilot rows and claims read from them. A temporary withdrawal of a measurement: the answer rows and usage sidecars are kept unchanged outside results/, and the summaries stay in git history.",
+ "base_commit": "95465d75e513bd833f378b6e0b5985589a9d890c",
+ "base_branch": "contabench-wave0-closure",
+ "reason": {
+  "replay": "make replay could not rebuild any of the 16 summaries: answers were missing for prompts the tree renders (ReplayCacheMiss), 5 of 21 artifacts reproduced.",
+  "pending_answers": {
+   "source": "data/manifests/recollection_inventory.json (totals.both)",
+   "n_pending": 240,
+   "n_runs": 16,
+   "n_answers_in_withdrawn_summaries": 1760,
+   "by_family": {
+    "T2_fiscal_coding": 160,
+    "T6_transition_calc": 80
+   },
+   "by_model": {
+    "opencode-go/deepseek-v4.1-flash": 180,
+    "opencode-go/glm-5.3-flash": 30,
+    "opencode-go/qwen3.8-flash": 30
+   },
+   "n_rescore_only": 8
+  },
+  "mixed_gold": {
+   "status": "the withdrawn summaries were not scored against one gold",
+   "by_arm": {
+    "arm0_parametric": {
+     "scored_against": "gold_after_D039_before_D040",
+     "summary_written_on_commit": "7bf9cd72c8f5999e58d51029e0cf354f445a4a0d",
+     "note": "Re-scored under D039 (Imposto Seletivo in the ICMS base); T2 still scored against the gold D040 replaced."
+    },
+    "arm1b_oracle_statute": {
+     "scored_against": "gold_before_D039_and_D040",
+     "summary_written_on_commit": "3a9dc37a92c0a3f8197d6d5efe4956e283a66a81",
+     "note": "As scored before both gold fixes."
+    }
+   },
+   "current_gold_decisions": [
+    "D039",
+    "D040"
+   ],
+   "n_summaries_scored_against_current_gold": 0,
+   "n_answers_scored_against_superseded_gold": 54,
+   "n_answers_scored_against_superseded_gold_by_family": {
+    "T2_fiscal_coding": 46,
+    "T6_transition_calc": 8
+   }
+  },
+  "provider_quota": {
+   "decision": "D042",
+   "attempted_on": "2026-12-01",
+   "http_status": 429,
+   "error_type": "GoUsageLimitError",
+   "limit": "weekly",
+   "n_answers_collected": 0,
+   "evidence": [
+    {
+     "model_id": "opencode-go/deepseek-v4.1-flash",
+     "path": "data/recollection/deepseek/provider_429.json",
+     "sha256": "01b9b29d1fab04a4c594c5f7c43cc9aa23a5004ee88b6184509acb6a08860369"
+    },
+    {
+     "model_id": "opencode-go/deepseek-v4.1-flash",
+     "path": "data/recollection/deepseek/BLOCKED.md",
+     "sha256": "aef3aeb8995e77f0ebbd997103f4ea35b7715a2da0722df0d87c9f761b5afe1d"
+    },
+    {
+     "model_id": "opencode-go/qwen3.8-flash",
+     "path": "data/recollection/qwen/provider_probe_429.txt",
+     "sha256": "66c19169bfe17c408b54255184714040829dc863b24cdabd0746fa98595c336d"
+    },
+    {
+     "model_id": "opencode-go/qwen3.8-flash",
+     "path": "data/recollection/qwen/STATUS.md",
+     "sha256": "cea68595ccebd65a9eee3cb87f2758eb1ed726f6a0708a593a6fbbad46791309"
+    },
+    {
+     "model_id": "opencode-go/glm-5.3-flash",
+     "path": "data/recollection/logs/glm/03_provider_probe.log",
+     "sha256": "b9dd0a87dcdaba9e59e21276be0bde810a810323de5d79b6953d6d11ed2cfaf3"
+    },
+    {
+     "model_id": "opencode-go/glm-5.3-flash",
+     "path": "data/recollection/logs/glm/BLOCKED.md",
+     "sha256": "b31ff9f5f6a43218d338167ec2c8b810c40135bad6b0acb0fca1ec2e765e107a"
+    }
+   ]
+  }
+ },
+ "tree_effect": {
+  "summaries_removed_from_tree": 16,
+  "raw_rows_moved_unchanged": 16,
+  "usage_sidecars_moved_unchanged": 16,
+  "withdrawn_dir": "data/withdrawn/pilot_d043/llm_runs",
+  "why_moved": "CONTRACTS.md section 8: every file under results/ is a result artifact with a rebuild rule or an input of one. Rows without a summary are neither, so they leave results/ and the replay gate is unchanged.",
+  "n_raw_rows": 2810,
+  "n_usage_rows": 2810
+ },
+ "not_withdrawn": [
+  "results/dev_baselines.json",
+  "MEASUREMENT_CARD.json",
+  "results/t1_real (3 runs; no gold fix touched them and they replay)"
+ ],
+ "reversal": {
+  "condition": "The pending answers are collected with the operator's approval, by any of choices (a) to (d) of D042, and make replay passes with the summaries back.",
+  "steps": [
+   "python scripts/pilot_withdrawal.py restore  (moves the answer rows and usage sidecars back to results/llm_runs, each checked against its SHA-256 here; summaries are not restored)",
+   "make recollection-check STATE=both  (must list exactly the pending rows named here)",
+   "python scripts/recollection.py collect --expect-state both --max-calls 240 --execute  (needs the operator's approval and provider quota; rewrites all 16 summaries)",
+   "make baselines; contabench replay --rewrite-artifacts; delete this manifest and data/withdrawn/pilot_d043; make manifests; make audit-provenance",
+   "README pilot rows from the new summaries; restore the summary-backed checks in tests/test_claims.py and tests/test_pilot_disclosure.py; a DECISIONS.md entry that reverses D043 and names the rows replaced"
+  ]
+ },
+ "runs": [
+  {
+   "run": "opencode-go_deepseek-v4.1-flash_arm0_parametric_dev_s0_p0_k10",
+   "model_id": "opencode-go/deepseek-v4.1-flash",
+   "arm": "arm0_parametric",
+   "split": "dev",
+   "seed": 0,
+   "prompt_variant": 0,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_dev_s0_p0_k10_summary.json",
+    "sha256": "02484677ea520ff22174992afc0cc657eba1c134dd9dbde9ff210189151342ff",
+    "n_bytes": 5614,
+    "git_blob": "4ac8ecf2474c387c972fe27b2425f80daff4aa4c",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_dev_s0_p0_k10_summary.json",
+    "scored_against": "gold_after_D039_before_D040",
+    "summary_written_on_commit": "7bf9cd72c8f5999e58d51029e0cf354f445a4a0d"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_dev_s0_p0_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_dev_s0_p0_k10.jsonl",
+    "sha256": "6b9e080c305d687ef3e6a865d0e98054ef14aa75130aa2afdac0e69e1ed2c4b9",
+    "n_bytes": 353857,
+    "n_rows": 292
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_dev_s0_p0_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_dev_s0_p0_k10.usage.jsonl",
+    "sha256": "790e534070c91bb900b7a0a9abd4b0a25cc27d75a44db7a0eb192ba224287449",
+    "n_bytes": 76153,
+    "n_rows": 292
+   },
+   "n_pending": 10,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10
+   },
+   "pending_keys": [
+    "dev_T2_0000",
+    "dev_T2_0001",
+    "dev_T2_0002",
+    "dev_T2_0003",
+    "dev_T2_0004",
+    "dev_T2_0005",
+    "dev_T2_0006",
+    "dev_T2_0007",
+    "dev_T2_0008",
+    "dev_T2_0009"
+   ],
+   "rescore_only_keys": [
+    "dev_T6_0001"
+   ],
+   "answers_scored_against_superseded_gold": [
+    "dev_T2_0002",
+    "dev_T2_0008"
+   ]
+  },
+  {
+   "run": "opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p0_k10",
+   "model_id": "opencode-go/deepseek-v4.1-flash",
+   "arm": "arm0_parametric",
+   "split": "val_cal",
+   "seed": 0,
+   "prompt_variant": 0,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p0_k10_summary.json",
+    "sha256": "7b1ac3bd3606bf04e80564d787bf3bb61cc109c489cbc58d5c041ef7cf6dc636",
+    "n_bytes": 5604,
+    "git_blob": "b9f243086e5a6e0a08c69f3bbc7de52ca9c1a2d0",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p0_k10_summary.json",
+    "scored_against": "gold_after_D039_before_D040",
+    "summary_written_on_commit": "7bf9cd72c8f5999e58d51029e0cf354f445a4a0d"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p0_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p0_k10.jsonl",
+    "sha256": "f51818c4bd058ff0d7c49413a121ea31ed54210a461b7f286c2d4c840ebd3255",
+    "n_bytes": 283313,
+    "n_rows": 202
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p0_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p0_k10.usage.jsonl",
+    "sha256": "2029d646009cd6d7dd8ef25ba6ada2efaf6ad01adf6a01528fccadf2d1628ecc",
+    "n_bytes": 53510,
+    "n_rows": 202
+   },
+   "n_pending": 10,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10
+   },
+   "pending_keys": [
+    "val_cal_T2_0000",
+    "val_cal_T2_0001",
+    "val_cal_T2_0002",
+    "val_cal_T2_0003",
+    "val_cal_T2_0004",
+    "val_cal_T2_0005",
+    "val_cal_T2_0006",
+    "val_cal_T2_0007",
+    "val_cal_T2_0008",
+    "val_cal_T2_0009"
+   ],
+   "rescore_only_keys": [
+    "val_cal_T6_0008"
+   ],
+   "answers_scored_against_superseded_gold": [
+    "val_cal_T2_0002",
+    "val_cal_T2_0005",
+    "val_cal_T2_0008"
+   ]
+  },
+  {
+   "run": "opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p1_k10",
+   "model_id": "opencode-go/deepseek-v4.1-flash",
+   "arm": "arm0_parametric",
+   "split": "val_cal",
+   "seed": 0,
+   "prompt_variant": 1,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p1_k10_summary.json",
+    "sha256": "ab1c9e8f6dc55ca8933ddc42af8414441a6a38e1328c2d5817a8f39ccf8ac3f1",
+    "n_bytes": 5585,
+    "git_blob": "0f5ad3fbc039017368ce70c9387265b1e6c8ce65",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p1_k10_summary.json",
+    "scored_against": "gold_after_D039_before_D040",
+    "summary_written_on_commit": "7bf9cd72c8f5999e58d51029e0cf354f445a4a0d"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p1_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p1_k10.jsonl",
+    "sha256": "f76e67f924e4705bd7505e2c4780ad47bea6f4f81c6930d3c5066abdce47b8d2",
+    "n_bytes": 137097,
+    "n_rows": 110
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p1_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p1_k10.usage.jsonl",
+    "sha256": "e8ba9759d77e297c4c7bdf42a2d5c1ea773a4dd8e77a7f661df55b9e03c661fc",
+    "n_bytes": 29071,
+    "n_rows": 110
+   },
+   "n_pending": 10,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10
+   },
+   "pending_keys": [
+    "val_cal_T2_0000",
+    "val_cal_T2_0001",
+    "val_cal_T2_0002",
+    "val_cal_T2_0003",
+    "val_cal_T2_0004",
+    "val_cal_T2_0005",
+    "val_cal_T2_0006",
+    "val_cal_T2_0007",
+    "val_cal_T2_0008",
+    "val_cal_T2_0009"
+   ],
+   "rescore_only_keys": [
+    "val_cal_T6_0008"
+   ],
+   "answers_scored_against_superseded_gold": [
+    "val_cal_T2_0002",
+    "val_cal_T2_0005",
+    "val_cal_T2_0008"
+   ]
+  },
+  {
+   "run": "opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p2_k10",
+   "model_id": "opencode-go/deepseek-v4.1-flash",
+   "arm": "arm0_parametric",
+   "split": "val_cal",
+   "seed": 0,
+   "prompt_variant": 2,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p2_k10_summary.json",
+    "sha256": "26ad2a6d3c4581ccd5494f42d4738639ae045dabe6c05ad700543adea12c7314",
+    "n_bytes": 5615,
+    "git_blob": "d79fb9aa5df256b45420f1b6fdbd7c132ee0d617",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p2_k10_summary.json",
+    "scored_against": "gold_after_D039_before_D040",
+    "summary_written_on_commit": "7bf9cd72c8f5999e58d51029e0cf354f445a4a0d"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p2_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p2_k10.jsonl",
+    "sha256": "4b5b86adb2f8262b2836acf96412d31273143c8b35d64ea876494c3e4dbbe7f3",
+    "n_bytes": 147735,
+    "n_rows": 110
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p2_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s0_p2_k10.usage.jsonl",
+    "sha256": "a332bfde5b4b54a1be6844016c0d727f025a3e2939ebafc656d1e7f87bd8836c",
+    "n_bytes": 29125,
+    "n_rows": 110
+   },
+   "n_pending": 10,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10
+   },
+   "pending_keys": [
+    "val_cal_T2_0000",
+    "val_cal_T2_0001",
+    "val_cal_T2_0002",
+    "val_cal_T2_0003",
+    "val_cal_T2_0004",
+    "val_cal_T2_0005",
+    "val_cal_T2_0006",
+    "val_cal_T2_0007",
+    "val_cal_T2_0008",
+    "val_cal_T2_0009"
+   ],
+   "rescore_only_keys": [
+    "val_cal_T6_0008"
+   ],
+   "answers_scored_against_superseded_gold": [
+    "val_cal_T2_0002",
+    "val_cal_T2_0005",
+    "val_cal_T2_0008"
+   ]
+  },
+  {
+   "run": "opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s1_p0_k10",
+   "model_id": "opencode-go/deepseek-v4.1-flash",
+   "arm": "arm0_parametric",
+   "split": "val_cal",
+   "seed": 1,
+   "prompt_variant": 0,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s1_p0_k10_summary.json",
+    "sha256": "c09af4fa279e09fa58369dd9f52b8268af30e6ac6301671b1d1b984bfdc0478b",
+    "n_bytes": 5604,
+    "git_blob": "c129a6586b30e4590e23d8973e5bc803ec73a38d",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s1_p0_k10_summary.json",
+    "scored_against": "gold_after_D039_before_D040",
+    "summary_written_on_commit": "7bf9cd72c8f5999e58d51029e0cf354f445a4a0d"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s1_p0_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s1_p0_k10.jsonl",
+    "sha256": "c391bfe296dc22929c8a712849c611fd0b6dda69da02c6729dc3085bdeeca1e6",
+    "n_bytes": 281421,
+    "n_rows": 202
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s1_p0_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s1_p0_k10.usage.jsonl",
+    "sha256": "10ed2aa86db971c255dda725b496e90ff5309013ebc6a737199bccd7ea16d980",
+    "n_bytes": 53561,
+    "n_rows": 202
+   },
+   "n_pending": 10,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10
+   },
+   "pending_keys": [
+    "val_cal_T2_0000",
+    "val_cal_T2_0001",
+    "val_cal_T2_0002",
+    "val_cal_T2_0003",
+    "val_cal_T2_0004",
+    "val_cal_T2_0005",
+    "val_cal_T2_0006",
+    "val_cal_T2_0007",
+    "val_cal_T2_0008",
+    "val_cal_T2_0009"
+   ],
+   "rescore_only_keys": [
+    "val_cal_T6_0008"
+   ],
+   "answers_scored_against_superseded_gold": [
+    "val_cal_T2_0002",
+    "val_cal_T2_0005",
+    "val_cal_T2_0008"
+   ]
+  },
+  {
+   "run": "opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s2_p0_k10",
+   "model_id": "opencode-go/deepseek-v4.1-flash",
+   "arm": "arm0_parametric",
+   "split": "val_cal",
+   "seed": 2,
+   "prompt_variant": 0,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s2_p0_k10_summary.json",
+    "sha256": "25c8701ab21c7ff3746eb87407dac4756c910ff4efd4860e236dd1e7c7ec0633",
+    "n_bytes": 5600,
+    "git_blob": "d0bef25f1422f7716e14fec8f4d521d5ab735823",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s2_p0_k10_summary.json",
+    "scored_against": "gold_after_D039_before_D040",
+    "summary_written_on_commit": "7bf9cd72c8f5999e58d51029e0cf354f445a4a0d"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s2_p0_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s2_p0_k10.jsonl",
+    "sha256": "ee11c17c350fb2dc30de35f74e7c9accf90246f47a5521202c6c5f6efc78041f",
+    "n_bytes": 282350,
+    "n_rows": 202
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s2_p0_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm0_parametric_val_cal_s2_p0_k10.usage.jsonl",
+    "sha256": "937dbde2e9a0f5f208dfbc516b2a7e680cfebcf81482d486b9188c09a855c318",
+    "n_bytes": 53541,
+    "n_rows": 202
+   },
+   "n_pending": 10,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10
+   },
+   "pending_keys": [
+    "val_cal_T2_0000",
+    "val_cal_T2_0001",
+    "val_cal_T2_0002",
+    "val_cal_T2_0003",
+    "val_cal_T2_0004",
+    "val_cal_T2_0005",
+    "val_cal_T2_0006",
+    "val_cal_T2_0007",
+    "val_cal_T2_0008",
+    "val_cal_T2_0009"
+   ],
+   "rescore_only_keys": [
+    "val_cal_T6_0008"
+   ],
+   "answers_scored_against_superseded_gold": [
+    "val_cal_T2_0002",
+    "val_cal_T2_0005",
+    "val_cal_T2_0008"
+   ]
+  },
+  {
+   "run": "opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_dev_s0_p0_k10",
+   "model_id": "opencode-go/deepseek-v4.1-flash",
+   "arm": "arm1b_oracle_statute",
+   "split": "dev",
+   "seed": 0,
+   "prompt_variant": 0,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_dev_s0_p0_k10_summary.json",
+    "sha256": "0a4a635b5d477167f16982e8b76b6b9549212a00d0262743c7918c0de7774e75",
+    "n_bytes": 5590,
+    "git_blob": "a0dbf74967aa719e8c46fc19d324770cb9f2697f",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_dev_s0_p0_k10_summary.json",
+    "scored_against": "gold_before_D039_and_D040",
+    "summary_written_on_commit": "3a9dc37a92c0a3f8197d6d5efe4956e283a66a81"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_dev_s0_p0_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_dev_s0_p0_k10.jsonl",
+    "sha256": "4b33c5d7640f8d946c9e07bce38a8b3ce5363a5412e78eb6560bbca665956f4c",
+    "n_bytes": 368553,
+    "n_rows": 332
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_dev_s0_p0_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_dev_s0_p0_k10.usage.jsonl",
+    "sha256": "076cd72e4615231dfb965aac4e094ed54ee1243f1a8fd2f6c6e2f1ad242ba671",
+    "n_bytes": 86877,
+    "n_rows": 332
+   },
+   "n_pending": 20,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10,
+    "T6_transition_calc": 10
+   },
+   "pending_keys": [
+    "dev_T2_0000",
+    "dev_T2_0001",
+    "dev_T2_0002",
+    "dev_T2_0003",
+    "dev_T2_0004",
+    "dev_T2_0005",
+    "dev_T2_0006",
+    "dev_T2_0007",
+    "dev_T2_0008",
+    "dev_T2_0009",
+    "dev_T6_0000",
+    "dev_T6_0001",
+    "dev_T6_0002",
+    "dev_T6_0003",
+    "dev_T6_0004",
+    "dev_T6_0005",
+    "dev_T6_0006",
+    "dev_T6_0007",
+    "dev_T6_0008",
+    "dev_T6_0009"
+   ],
+   "rescore_only_keys": [],
+   "answers_scored_against_superseded_gold": [
+    "dev_T2_0002",
+    "dev_T2_0008",
+    "dev_T6_0001"
+   ]
+  },
+  {
+   "run": "opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p0_k10",
+   "model_id": "opencode-go/deepseek-v4.1-flash",
+   "arm": "arm1b_oracle_statute",
+   "split": "val_cal",
+   "seed": 0,
+   "prompt_variant": 0,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p0_k10_summary.json",
+    "sha256": "1ddf205bfc16343b278a9b3040d55bf60dc47d6d78e4018f0876e3d14395e558",
+    "n_bytes": 5577,
+    "git_blob": "703728c062f88402b73e2c5301f21506218cd5ed",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p0_k10_summary.json",
+    "scored_against": "gold_before_D039_and_D040",
+    "summary_written_on_commit": "3a9dc37a92c0a3f8197d6d5efe4956e283a66a81"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.jsonl",
+    "sha256": "66da624712cbd0cea65a3e5f2ff5f52fd860c39454eca6e92d22d160bd938d8c",
+    "n_bytes": 246716,
+    "n_rows": 212
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.usage.jsonl",
+    "sha256": "a4bab26e307dde382c559319577a174904d7ccf94b2e2451b53605931c6ed43d",
+    "n_bytes": 56308,
+    "n_rows": 212
+   },
+   "n_pending": 20,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10,
+    "T6_transition_calc": 10
+   },
+   "pending_keys": [
+    "val_cal_T2_0000",
+    "val_cal_T2_0001",
+    "val_cal_T2_0002",
+    "val_cal_T2_0003",
+    "val_cal_T2_0004",
+    "val_cal_T2_0005",
+    "val_cal_T2_0006",
+    "val_cal_T2_0007",
+    "val_cal_T2_0008",
+    "val_cal_T2_0009",
+    "val_cal_T6_0000",
+    "val_cal_T6_0001",
+    "val_cal_T6_0002",
+    "val_cal_T6_0003",
+    "val_cal_T6_0004",
+    "val_cal_T6_0005",
+    "val_cal_T6_0006",
+    "val_cal_T6_0007",
+    "val_cal_T6_0008",
+    "val_cal_T6_0009"
+   ],
+   "rescore_only_keys": [],
+   "answers_scored_against_superseded_gold": [
+    "val_cal_T2_0002",
+    "val_cal_T2_0005",
+    "val_cal_T2_0008",
+    "val_cal_T6_0008"
+   ]
+  },
+  {
+   "run": "opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p1_k10",
+   "model_id": "opencode-go/deepseek-v4.1-flash",
+   "arm": "arm1b_oracle_statute",
+   "split": "val_cal",
+   "seed": 0,
+   "prompt_variant": 1,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p1_k10_summary.json",
+    "sha256": "0b25d75ebc4d389d5f3b804fed97b6db77a5db352e136d46acbff8ebea3f99d6",
+    "n_bytes": 5569,
+    "git_blob": "ac33842b7f335f95d0c742783853637707a6a28c",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p1_k10_summary.json",
+    "scored_against": "gold_before_D039_and_D040",
+    "summary_written_on_commit": "3a9dc37a92c0a3f8197d6d5efe4956e283a66a81"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p1_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p1_k10.jsonl",
+    "sha256": "8994938351ac75388771d991aa2ef54fd39c649569273a26c5311c23f68cd44d",
+    "n_bytes": 131648,
+    "n_rows": 120
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p1_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p1_k10.usage.jsonl",
+    "sha256": "271b4c01608bf1bd7941cba475bc884a618084cd85f6399d6d289041d24e4c59",
+    "n_bytes": 31818,
+    "n_rows": 120
+   },
+   "n_pending": 20,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10,
+    "T6_transition_calc": 10
+   },
+   "pending_keys": [
+    "val_cal_T2_0000",
+    "val_cal_T2_0001",
+    "val_cal_T2_0002",
+    "val_cal_T2_0003",
+    "val_cal_T2_0004",
+    "val_cal_T2_0005",
+    "val_cal_T2_0006",
+    "val_cal_T2_0007",
+    "val_cal_T2_0008",
+    "val_cal_T2_0009",
+    "val_cal_T6_0000",
+    "val_cal_T6_0001",
+    "val_cal_T6_0002",
+    "val_cal_T6_0003",
+    "val_cal_T6_0004",
+    "val_cal_T6_0005",
+    "val_cal_T6_0006",
+    "val_cal_T6_0007",
+    "val_cal_T6_0008",
+    "val_cal_T6_0009"
+   ],
+   "rescore_only_keys": [],
+   "answers_scored_against_superseded_gold": [
+    "val_cal_T2_0002",
+    "val_cal_T2_0005",
+    "val_cal_T2_0008",
+    "val_cal_T6_0008"
+   ]
+  },
+  {
+   "run": "opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p2_k10",
+   "model_id": "opencode-go/deepseek-v4.1-flash",
+   "arm": "arm1b_oracle_statute",
+   "split": "val_cal",
+   "seed": 0,
+   "prompt_variant": 2,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p2_k10_summary.json",
+    "sha256": "107be38acbceae4568455c91d9c2fa21e50a93556370250addf565c4b0df3ca7",
+    "n_bytes": 5591,
+    "git_blob": "533d21a441f71b86fd859cbe87661e04f454fa61",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p2_k10_summary.json",
+    "scored_against": "gold_before_D039_and_D040",
+    "summary_written_on_commit": "3a9dc37a92c0a3f8197d6d5efe4956e283a66a81"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p2_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p2_k10.jsonl",
+    "sha256": "52e92fc41d7e28a7f23742a9bf452bd52d59c3ad13da6726aa13a198dd027d86",
+    "n_bytes": 138179,
+    "n_rows": 120
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p2_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s0_p2_k10.usage.jsonl",
+    "sha256": "db9ea8172063a3d3c1154da2e94eab1fabc9a554c60aeafa1571a92e8096cd7d",
+    "n_bytes": 31835,
+    "n_rows": 120
+   },
+   "n_pending": 20,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10,
+    "T6_transition_calc": 10
+   },
+   "pending_keys": [
+    "val_cal_T2_0000",
+    "val_cal_T2_0001",
+    "val_cal_T2_0002",
+    "val_cal_T2_0003",
+    "val_cal_T2_0004",
+    "val_cal_T2_0005",
+    "val_cal_T2_0006",
+    "val_cal_T2_0007",
+    "val_cal_T2_0008",
+    "val_cal_T2_0009",
+    "val_cal_T6_0000",
+    "val_cal_T6_0001",
+    "val_cal_T6_0002",
+    "val_cal_T6_0003",
+    "val_cal_T6_0004",
+    "val_cal_T6_0005",
+    "val_cal_T6_0006",
+    "val_cal_T6_0007",
+    "val_cal_T6_0008",
+    "val_cal_T6_0009"
+   ],
+   "rescore_only_keys": [],
+   "answers_scored_against_superseded_gold": [
+    "val_cal_T2_0002",
+    "val_cal_T2_0005",
+    "val_cal_T2_0008",
+    "val_cal_T6_0008"
+   ]
+  },
+  {
+   "run": "opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s1_p0_k10",
+   "model_id": "opencode-go/deepseek-v4.1-flash",
+   "arm": "arm1b_oracle_statute",
+   "split": "val_cal",
+   "seed": 1,
+   "prompt_variant": 0,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s1_p0_k10_summary.json",
+    "sha256": "d31100b038a27eb9e4a91b1bfe9222f4636e48e1818192c80ca602967c8571fc",
+    "n_bytes": 5575,
+    "git_blob": "751bb89815d18d68aa79ec7b8d89781ca7b94290",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s1_p0_k10_summary.json",
+    "scored_against": "gold_before_D039_and_D040",
+    "summary_written_on_commit": "3a9dc37a92c0a3f8197d6d5efe4956e283a66a81"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s1_p0_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s1_p0_k10.jsonl",
+    "sha256": "d3155b2d4685dea1fd5736f8ffb4b31fd78da4a90899f7016670bc00850dc788",
+    "n_bytes": 243945,
+    "n_rows": 212
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s1_p0_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s1_p0_k10.usage.jsonl",
+    "sha256": "75f2970d0df4b10191bcfaf7e2fdef98a2162f1145ee69cb76742b47b54963ac",
+    "n_bytes": 56320,
+    "n_rows": 212
+   },
+   "n_pending": 20,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10,
+    "T6_transition_calc": 10
+   },
+   "pending_keys": [
+    "val_cal_T2_0000",
+    "val_cal_T2_0001",
+    "val_cal_T2_0002",
+    "val_cal_T2_0003",
+    "val_cal_T2_0004",
+    "val_cal_T2_0005",
+    "val_cal_T2_0006",
+    "val_cal_T2_0007",
+    "val_cal_T2_0008",
+    "val_cal_T2_0009",
+    "val_cal_T6_0000",
+    "val_cal_T6_0001",
+    "val_cal_T6_0002",
+    "val_cal_T6_0003",
+    "val_cal_T6_0004",
+    "val_cal_T6_0005",
+    "val_cal_T6_0006",
+    "val_cal_T6_0007",
+    "val_cal_T6_0008",
+    "val_cal_T6_0009"
+   ],
+   "rescore_only_keys": [],
+   "answers_scored_against_superseded_gold": [
+    "val_cal_T2_0002",
+    "val_cal_T2_0005",
+    "val_cal_T2_0008",
+    "val_cal_T6_0008"
+   ]
+  },
+  {
+   "run": "opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s2_p0_k10",
+   "model_id": "opencode-go/deepseek-v4.1-flash",
+   "arm": "arm1b_oracle_statute",
+   "split": "val_cal",
+   "seed": 2,
+   "prompt_variant": 0,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s2_p0_k10_summary.json",
+    "sha256": "b9b58c83881dd0efb28c8380fb1ca7c1ed3723be3dec9b8c2175f91d0d3291df",
+    "n_bytes": 5566,
+    "git_blob": "6a93f10a2c01b37e860e7fbea1a1d40f2017fd49",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s2_p0_k10_summary.json",
+    "scored_against": "gold_before_D039_and_D040",
+    "summary_written_on_commit": "3a9dc37a92c0a3f8197d6d5efe4956e283a66a81"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s2_p0_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s2_p0_k10.jsonl",
+    "sha256": "c1115299cb86f77bbd2d764bcea02bf2f964e5c0738d2a486a2dff37cdf5fecc",
+    "n_bytes": 247164,
+    "n_rows": 212
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s2_p0_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_deepseek-v4.1-flash_arm1b_oracle_statute_val_cal_s2_p0_k10.usage.jsonl",
+    "sha256": "b3f7e24442d471deba12195d4892e66a04675f6f0bf6a021196f37bbfec790dc",
+    "n_bytes": 56326,
+    "n_rows": 212
+   },
+   "n_pending": 20,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10,
+    "T6_transition_calc": 10
+   },
+   "pending_keys": [
+    "val_cal_T2_0000",
+    "val_cal_T2_0001",
+    "val_cal_T2_0002",
+    "val_cal_T2_0003",
+    "val_cal_T2_0004",
+    "val_cal_T2_0005",
+    "val_cal_T2_0006",
+    "val_cal_T2_0007",
+    "val_cal_T2_0008",
+    "val_cal_T2_0009",
+    "val_cal_T6_0000",
+    "val_cal_T6_0001",
+    "val_cal_T6_0002",
+    "val_cal_T6_0003",
+    "val_cal_T6_0004",
+    "val_cal_T6_0005",
+    "val_cal_T6_0006",
+    "val_cal_T6_0007",
+    "val_cal_T6_0008",
+    "val_cal_T6_0009"
+   ],
+   "rescore_only_keys": [],
+   "answers_scored_against_superseded_gold": [
+    "val_cal_T2_0002",
+    "val_cal_T2_0005",
+    "val_cal_T2_0008",
+    "val_cal_T6_0008"
+   ]
+  },
+  {
+   "run": "opencode-go_glm-5.3-flash_arm0_parametric_val_cal_s0_p0_k10",
+   "model_id": "opencode-go/glm-5.3-flash",
+   "arm": "arm0_parametric",
+   "split": "val_cal",
+   "seed": 0,
+   "prompt_variant": 0,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_glm-5.3-flash_arm0_parametric_val_cal_s0_p0_k10_summary.json",
+    "sha256": "d07481b00e8d942d5f46eaf257658582ebcb9932dcc7994464aa549910c7db10",
+    "n_bytes": 5641,
+    "git_blob": "868d2fe6cf565e9c8502f2b47910cad6f970a02f",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_glm-5.3-flash_arm0_parametric_val_cal_s0_p0_k10_summary.json",
+    "scored_against": "gold_after_D039_before_D040",
+    "summary_written_on_commit": "7bf9cd72c8f5999e58d51029e0cf354f445a4a0d"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_glm-5.3-flash_arm0_parametric_val_cal_s0_p0_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_glm-5.3-flash_arm0_parametric_val_cal_s0_p0_k10.jsonl",
+    "sha256": "6b180169d2eae78419beead06df7829e7a5c0d005f8c9a13cecb298577417d77",
+    "n_bytes": 204237,
+    "n_rows": 110
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_glm-5.3-flash_arm0_parametric_val_cal_s0_p0_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_glm-5.3-flash_arm0_parametric_val_cal_s0_p0_k10.usage.jsonl",
+    "sha256": "decbc13ff47d683c22facb609830172c08bdcc9c6a040e882bd150d955f8b0bc",
+    "n_bytes": 29248,
+    "n_rows": 110
+   },
+   "n_pending": 10,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10
+   },
+   "pending_keys": [
+    "val_cal_T2_0000",
+    "val_cal_T2_0001",
+    "val_cal_T2_0002",
+    "val_cal_T2_0003",
+    "val_cal_T2_0004",
+    "val_cal_T2_0005",
+    "val_cal_T2_0006",
+    "val_cal_T2_0007",
+    "val_cal_T2_0008",
+    "val_cal_T2_0009"
+   ],
+   "rescore_only_keys": [
+    "val_cal_T6_0008"
+   ],
+   "answers_scored_against_superseded_gold": [
+    "val_cal_T2_0002",
+    "val_cal_T2_0005",
+    "val_cal_T2_0008"
+   ]
+  },
+  {
+   "run": "opencode-go_glm-5.3-flash_arm1b_oracle_statute_val_cal_s0_p0_k10",
+   "model_id": "opencode-go/glm-5.3-flash",
+   "arm": "arm1b_oracle_statute",
+   "split": "val_cal",
+   "seed": 0,
+   "prompt_variant": 0,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_glm-5.3-flash_arm1b_oracle_statute_val_cal_s0_p0_k10_summary.json",
+    "sha256": "c8100267050bf530a073c224967e40dc268b59aab3da3122d1209cced1c24ec8",
+    "n_bytes": 5619,
+    "git_blob": "6f39f6187e205f1650f79ff74c36cd77202112c0",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_glm-5.3-flash_arm1b_oracle_statute_val_cal_s0_p0_k10_summary.json",
+    "scored_against": "gold_before_D039_and_D040",
+    "summary_written_on_commit": "3a9dc37a92c0a3f8197d6d5efe4956e283a66a81"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_glm-5.3-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_glm-5.3-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.jsonl",
+    "sha256": "518eb3cfb4ef1a944eb142e286dc8cfabee52200e535fcd8993d284baf52148a",
+    "n_bytes": 295723,
+    "n_rows": 120
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_glm-5.3-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_glm-5.3-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.usage.jsonl",
+    "sha256": "bbb248afa9c3bee9eccc8120391fff4d363c5fa5c0a10292bd8e320fbf346570",
+    "n_bytes": 31927,
+    "n_rows": 120
+   },
+   "n_pending": 20,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10,
+    "T6_transition_calc": 10
+   },
+   "pending_keys": [
+    "val_cal_T2_0000",
+    "val_cal_T2_0001",
+    "val_cal_T2_0002",
+    "val_cal_T2_0003",
+    "val_cal_T2_0004",
+    "val_cal_T2_0005",
+    "val_cal_T2_0006",
+    "val_cal_T2_0007",
+    "val_cal_T2_0008",
+    "val_cal_T2_0009",
+    "val_cal_T6_0000",
+    "val_cal_T6_0001",
+    "val_cal_T6_0002",
+    "val_cal_T6_0003",
+    "val_cal_T6_0004",
+    "val_cal_T6_0005",
+    "val_cal_T6_0006",
+    "val_cal_T6_0007",
+    "val_cal_T6_0008",
+    "val_cal_T6_0009"
+   ],
+   "rescore_only_keys": [],
+   "answers_scored_against_superseded_gold": [
+    "val_cal_T2_0002",
+    "val_cal_T2_0005",
+    "val_cal_T2_0008",
+    "val_cal_T6_0008"
+   ]
+  },
+  {
+   "run": "opencode-go_qwen3.8-flash_arm0_parametric_val_cal_s0_p0_k10",
+   "model_id": "opencode-go/qwen3.8-flash",
+   "arm": "arm0_parametric",
+   "split": "val_cal",
+   "seed": 0,
+   "prompt_variant": 0,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_qwen3.8-flash_arm0_parametric_val_cal_s0_p0_k10_summary.json",
+    "sha256": "19bfab0140d82ee44d64b6073bc23789f73f0194c7c9633b00692cb6d3906142",
+    "n_bytes": 5630,
+    "git_blob": "996381512e1fbeeb5b440d305e8d7d4b6cba4312",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_qwen3.8-flash_arm0_parametric_val_cal_s0_p0_k10_summary.json",
+    "scored_against": "gold_after_D039_before_D040",
+    "summary_written_on_commit": "7bf9cd72c8f5999e58d51029e0cf354f445a4a0d"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_qwen3.8-flash_arm0_parametric_val_cal_s0_p0_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_qwen3.8-flash_arm0_parametric_val_cal_s0_p0_k10.jsonl",
+    "sha256": "4df9ca09c376cbb72f81b403203254b4fd55afe34cc9776bae48e045e22635f1",
+    "n_bytes": 204493,
+    "n_rows": 122
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_qwen3.8-flash_arm0_parametric_val_cal_s0_p0_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_qwen3.8-flash_arm0_parametric_val_cal_s0_p0_k10.usage.jsonl",
+    "sha256": "55dcb64b181a91715a001304872c56e45561cea0ca7eeb63a90ca9f698eb491b",
+    "n_bytes": 32333,
+    "n_rows": 122
+   },
+   "n_pending": 10,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10
+   },
+   "pending_keys": [
+    "val_cal_T2_0000",
+    "val_cal_T2_0001",
+    "val_cal_T2_0002",
+    "val_cal_T2_0003",
+    "val_cal_T2_0004",
+    "val_cal_T2_0005",
+    "val_cal_T2_0006",
+    "val_cal_T2_0007",
+    "val_cal_T2_0008",
+    "val_cal_T2_0009"
+   ],
+   "rescore_only_keys": [
+    "val_cal_T6_0008"
+   ],
+   "answers_scored_against_superseded_gold": [
+    "val_cal_T2_0002",
+    "val_cal_T2_0005",
+    "val_cal_T2_0008"
+   ]
+  },
+  {
+   "run": "opencode-go_qwen3.8-flash_arm1b_oracle_statute_val_cal_s0_p0_k10",
+   "model_id": "opencode-go/qwen3.8-flash",
+   "arm": "arm1b_oracle_statute",
+   "split": "val_cal",
+   "seed": 0,
+   "prompt_variant": 0,
+   "limit_per_family": 10,
+   "max_tokens": 32000,
+   "n_items": 110,
+   "summary": {
+    "original_path": "results/llm_runs/opencode-go_qwen3.8-flash_arm1b_oracle_statute_val_cal_s0_p0_k10_summary.json",
+    "sha256": "fbf14429d52be7982f8b957c5c58a3f3dc7ceaa70b64e27a921357386d43715e",
+    "n_bytes": 5592,
+    "git_blob": "efd0ce18908a4ae9ed7e82446f6a8518013f9e3e",
+    "removed_from_tree": true,
+    "recover_with": "git show 95465d75e513bd833f378b6e0b5985589a9d890c:results/llm_runs/opencode-go_qwen3.8-flash_arm1b_oracle_statute_val_cal_s0_p0_k10_summary.json",
+    "scored_against": "gold_before_D039_and_D040",
+    "summary_written_on_commit": "3a9dc37a92c0a3f8197d6d5efe4956e283a66a81"
+   },
+   "raw_rows": {
+    "original_path": "results/llm_runs/opencode-go_qwen3.8-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_qwen3.8-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.jsonl",
+    "sha256": "6d18d16d47ebc6abce416367fc8505af7922e300e4e9d2334f7c9e378907666b",
+    "n_bytes": 184145,
+    "n_rows": 132
+   },
+   "usage_rows": {
+    "original_path": "results/llm_runs/opencode-go_qwen3.8-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.usage.jsonl",
+    "withdrawn_path": "data/withdrawn/pilot_d043/llm_runs/opencode-go_qwen3.8-flash_arm1b_oracle_statute_val_cal_s0_p0_k10.usage.jsonl",
+    "sha256": "cd1efb3e036f03df0befe6453005bf758f4f59a97f133b75f5c02701e063868b",
+    "n_bytes": 35080,
+    "n_rows": 132
+   },
+   "n_pending": 20,
+   "pending_by_family": {
+    "T2_fiscal_coding": 10,
+    "T6_transition_calc": 10
+   },
+   "pending_keys": [
+    "val_cal_T2_0000",
+    "val_cal_T2_0001",
+    "val_cal_T2_0002",
+    "val_cal_T2_0003",
+    "val_cal_T2_0004",
+    "val_cal_T2_0005",
+    "val_cal_T2_0006",
+    "val_cal_T2_0007",
+    "val_cal_T2_0008",
+    "val_cal_T2_0009",
+    "val_cal_T6_0000",
+    "val_cal_T6_0001",
+    "val_cal_T6_0002",
+    "val_cal_T6_0003",
+    "val_cal_T6_0004",
+    "val_cal_T6_0005",
+    "val_cal_T6_0006",
+    "val_cal_T6_0007",
+    "val_cal_T6_0008",
+    "val_cal_T6_0009"
+   ],
+   "rescore_only_keys": [],
+   "answers_scored_against_superseded_gold": [
+    "val_cal_T2_0002",
+    "val_cal_T2_0005",
+    "val_cal_T2_0008",
+    "val_cal_T6_0008"
+   ]
+  }
+ ]
+}
