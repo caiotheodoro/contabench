@@ -3,6 +3,7 @@
 from contabench.eval.loss import (
     CPA_COST_GRID,
     FISCAL_PROFILES,
+    TEMPORAL_COMPONENT_FIELDS,
     calibration_metrics,
     citation_dag_f1,
     cluster_bootstrap_mean,
@@ -13,11 +14,13 @@ from contabench.eval.loss import (
     net_economic_value,
     risk_coverage_aurc,
     score_predictions,
+    temporal_direction_records,
 )
 
 __all__ = [
     "CPA_COST_GRID",
     "FISCAL_PROFILES",
+    "TEMPORAL_COMPONENT_FIELDS",
     "calibration_metrics",
     "citation_dag_f1",
     "cluster_bootstrap_mean",
@@ -28,4 +31,5 @@ __all__ = [
     "net_economic_value",
     "risk_coverage_aurc",
     "score_predictions",
+    "temporal_direction_records",
 ]

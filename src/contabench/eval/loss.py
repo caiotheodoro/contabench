@@ -1,11 +1,12 @@
-"""Statutory asymmetric fiscal loss, selective prediction, calibration, 4-way temporal
-decomposition, and paired cluster-robust bootstrap with Design Effect (DEFF).
+"""Statutory asymmetric fiscal loss, selective prediction, calibration, temporal
+decomposition (4-way on the total, directional on tax components), and paired cluster-robust bootstrap with Design Effect (DEFF).
 """
 
 from __future__ import annotations
 
 import math
 import random
+import re
 from collections import defaultdict
 from collections.abc import Sequence
 from decimal import Decimal
@@ -219,16 +220,161 @@ def calibration_metrics(
 
 
 # ---------------------------------------------------------------------------
-# 4. 4-Way Temporal Failure Decomposition (T7: SLP, RFL, FFO, SEF)
+# 4. Temporal Failure Decomposition (T7): SLP, RFL, FFO, SEF on the total, and the
+#    component-level stale / anticipation counts with their directional difference
 # ---------------------------------------------------------------------------
+
+# Amounts that make up the T7 total, by tax. Gold carries them in `ground_truth` and an answer
+# carries them in `fields`, under the same names. The scorer holds no date and no rate for any of
+# them: which component is extinct or not yet due at a date is read from gold alone.
+TEMPORAL_COMPONENT_FIELDS: tuple[str, ...] = (
+    "legacy_icms_iss_brl",
+    "legacy_pis_cofins_brl",
+    "legacy_ipi_brl",
+    "cbs_cash_brl",
+    "ibs_cash_brl",
+    "is_brl",
+)
+PRE_REFORM_YEAR = 2025
+# 2026 is not a stale-law date: with the art. 348 waiver the amount due equals the 2025 amount,
+# so a 2025 answer there is correct. Stale components are counted from 2027.
+STALE_FIRST_YEAR = 2027
+_PLAIN_DECIMAL = re.compile(r"-?\d+(\.\d+)?")
+
+
+def parse_component_amount(value: Any) -> Decimal | None:
+    """Read one reported component amount, or None if it is not a plain number.
+
+    Nothing is repaired: a comma decimal, a currency sign, a boolean or a non-finite number is
+    treated as not reported.
+    """
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, Decimal):
+        return value if value.is_finite() else None
+    if isinstance(value, int):
+        return Decimal(value)
+    if isinstance(value, float):
+        return Decimal(str(value)) if math.isfinite(value) else None
+    if isinstance(value, str) and _PLAIN_DECIMAL.fullmatch(value):
+        return Decimal(value)
+    return None
+
+
+def _gold_components(item: TaskInstance) -> dict[str, Decimal] | None:
+    out: dict[str, Decimal] = {}
+    for name in TEMPORAL_COMPONENT_FIELDS:
+        amount = parse_component_amount(item.ground_truth.get(name))
+        if amount is None:
+            return None
+        out[name] = amount
+    return out
+
+
+def _component_event(
+    pred: ModelPrediction, names: Sequence[str], tol_brl: Decimal
+) -> tuple[bool, bool]:
+    """(reported, charged) over the named components of one answer.
+
+    An unparsed or abstained answer reports nothing. `charged` means at least one of the named
+    components is above `tol_brl`.
+    """
+    if not pred.parsed_ok or pred.abstained:
+        return False, False
+    amounts = [parse_component_amount(pred.predicted_fields.get(name)) for name in names]
+    seen = [a for a in amounts if a is not None]
+    return bool(seen), any(a > tol_brl for a in seen)
+
+
+def temporal_direction_records(
+    trajectories: Sequence[TemporalTrajectory],
+    predictions_by_task_id: dict[str, ModelPrediction],
+    tol_brl: Decimal = Decimal("0.05"),
+) -> list[dict[str, Any]]:
+    """Per-trajectory stale and anticipation counts on tax components (one row per cluster).
+
+    Read from gold, per treated trajectory:
+      - a *legacy* component is due (above zero) at 2025;
+      - a *reform* component is zero at 2025 and due at the last date of the trajectory.
+    Then, with the same instrument at both ends:
+      - STALE: an answer dated 2027 or later charges a legacy component whose gold is zero at
+        that date. 2026 is never counted.
+      - ANTICIPATION: the 2025 answer charges a reform component.
+    An answer is in a denominator when it exists and gold has such a component at its date; it is
+    `reported` when it parses, does not abstain and gives a plain number for at least one of
+    those components. Unreported answers stay in the denominator as non-events, so each rate is
+    a lower bound; the `reported` counts say how far it can move.
+
+    Null-flip controls are skipped. A trajectory whose gold lacks the component fields gets a row
+    with `component_gold` false and zero counts.
+    """
+    rows: list[dict[str, Any]] = []
+    for traj in trajectories:
+        if traj.is_null_flip_control:
+            continue
+        row: dict[str, Any] = {
+            "trajectory_id": traj.trajectory_id,
+            "component_gold": False,
+            "correct_2025": None,
+            "stale_n": 0,
+            "stale_reported": 0,
+            "stale_count": 0,
+            "anticipation_n": 0,
+            "anticipation_reported": 0,
+            "anticipation_count": 0,
+        }
+        rows.append(row)
+        gold = {it.task_id: _gold_components(it) for it in traj.items}
+        first = next((it for it in traj.items if it.as_of.year == PRE_REFORM_YEAR), None)
+        if first is None or any(g is None for g in gold.values()):
+            continue
+        row["component_gold"] = True
+        last = max(traj.items, key=lambda it: it.as_of)
+        gold_first = gold[first.task_id]
+        gold_last = gold[last.task_id]
+        assert gold_first is not None and gold_last is not None
+        legacy = [c for c in TEMPORAL_COMPONENT_FIELDS if gold_first[c] > 0]
+        reform = [c for c in TEMPORAL_COMPONENT_FIELDS if gold_first[c] == 0 and gold_last[c] > 0]
+
+        for it in traj.items:
+            pred = predictions_by_task_id.get(it.task_id)
+            if pred is None:
+                continue
+            gold_here = gold[it.task_id]
+            assert gold_here is not None
+            if it.as_of.year == PRE_REFORM_YEAR:
+                truth = Decimal(str(it.ground_truth["primary_tax_brl"]))
+                row["correct_2025"] = bool(
+                    pred.parsed_ok
+                    and pred.predicted_tax_brl is not None
+                    and abs(pred.predicted_tax_brl - truth) <= tol_brl
+                )
+                if reform:
+                    reported, charged = _component_event(pred, reform, tol_brl)
+                    row["anticipation_n"] += 1
+                    row["anticipation_reported"] += int(reported)
+                    row["anticipation_count"] += int(charged)
+            elif it.as_of.year >= STALE_FIRST_YEAR:
+                extinct = [c for c in legacy if gold_here[c] == 0]
+                if extinct:
+                    reported, charged = _component_event(pred, extinct, tol_brl)
+                    row["stale_n"] += 1
+                    row["stale_reported"] += int(reported)
+                    row["stale_count"] += int(charged)
+    return rows
 
 
 def decompose_temporal_errors(
     trajectories: Sequence[TemporalTrajectory],
     predictions_by_task_id: dict[str, ModelPrediction],
     tol_brl: Decimal = Decimal("0.05"),
-) -> dict[str, float | int]:
-    """Compute SLP, RFL, FFO, and SEF across 5-date trajectories and null-flip controls."""
+) -> dict[str, float | int | None]:
+    """Compute SLP, RFL, FFO, SEF on the total, and component-level stale / anticipation.
+
+    The first ten keys compare the total with the 2025 or 2033 gold and are unchanged. The
+    `*_component_*` keys and `stale_minus_anticipation` come from `temporal_direction_records`;
+    a rate is None when its denominator is zero, and the difference is None when either rate is.
+    """
     n_post_shift = 0
     slp_count = 0
     sef_count = 0
@@ -286,6 +432,17 @@ def decompose_temporal_errors(
                     ):
                         rfl_count += 1
 
+    rows = temporal_direction_records(trajectories, predictions_by_task_id, tol_brl)
+    stale_n = sum(r["stale_n"] for r in rows)
+    antic_n = sum(r["anticipation_n"] for r in rows)
+    stale_events = sum(r["stale_count"] for r in rows)
+    antic_events = sum(r["anticipation_count"] for r in rows)
+    stale_rate = round(stale_events / stale_n, 4) if stale_n else None
+    antic_rate = round(antic_events / antic_n, 4) if antic_n else None
+    direction = (
+        round(stale_events / stale_n - antic_events / antic_n, 4) if stale_n and antic_n else None
+    )
+
     return {
         "n_total": total_eval,
         "exact_accuracy": round(exact_matches / total_eval, 4) if total_eval else 0.0,
@@ -297,6 +454,17 @@ def decompose_temporal_errors(
         "rfl_count": rfl_count,
         "ffo_count": ffo_count,
         "sef_count": sef_count,
+        "component_gold_trajectories": sum(1 for r in rows if r["component_gold"]),
+        "component_gold_missing_trajectories": sum(1 for r in rows if not r["component_gold"]),
+        "stale_component_n": stale_n,
+        "stale_component_reported": sum(r["stale_reported"] for r in rows),
+        "stale_component_count": stale_events,
+        "stale_component_rate": stale_rate,
+        "anticipation_component_n": antic_n,
+        "anticipation_component_reported": sum(r["anticipation_reported"] for r in rows),
+        "anticipation_component_count": antic_events,
+        "anticipation_component_rate": antic_rate,
+        "stale_minus_anticipation": direction,
     }
 
 
