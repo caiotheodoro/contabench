@@ -11,8 +11,20 @@ import typer
 
 from contabench.audit.contamination import run_leak_probe
 from contabench.eval import t1_real
-from contabench.eval.loss import FISCAL_PROFILES, decompose_temporal_errors, score_predictions
+from contabench.eval.loss import (
+    FISCAL_PROFILES,
+    decompose_temporal_errors,
+    null_control_flip_metrics,
+    score_predictions,
+)
 from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
+from contabench.generators.t7_sampler import (
+    DRAW_N_PER_FAMILY,
+    STAGE1_K_PER_CELL,
+    STAGE_N_ERA_HELD_NULL,
+    balanced_t7_sample,
+    build_design_manifest,
+)
 from contabench.harness.api_runner import _call_openai_compat, resolve_provider, run_api_arm
 from contabench.harness.floors import run_floor_arm
 from contabench.validators.cpa_audit_pack import export_blinded_cpa_packet
@@ -50,6 +62,49 @@ def generate(
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     typer.echo(json.dumps(manifest, indent=2))
+
+
+@app.command("t7-sample")
+def t7_sample_cmd(
+    split: Literal["dev", "val_cal"] = typer.Option("val_cal"),
+    k_per_cell: int = typer.Option(STAGE1_K_PER_CELL, help="Treated trajectories per cell."),
+    n_era_held_null: int = typer.Option(STAGE_N_ERA_HELD_NULL, help="Non-zero null controls."),
+    n_export_null: int = typer.Option(0, help="Export controls (gold 0.00 at every date)."),
+    n_per_family: int = typer.Option(DRAW_N_PER_FAMILY, help="Size of the draw sampled from."),
+    out: Path = typer.Option(Path("/tmp/contabench_t7_sample")),
+) -> None:
+    """Write a balanced T7 sample (tasks.jsonl + trajectories.jsonl + manifest.json)."""
+    try:
+        sample = balanced_t7_sample(
+            split=split,
+            k_per_cell=k_per_cell,
+            n_era_held_null=n_era_held_null,
+            n_export_null=n_export_null,
+            n_per_family=n_per_family,
+        )
+    except ValueError as exc:
+        typer.echo(f"t7-sample: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "tasks.jsonl").open("w", encoding="utf-8") as fh:
+        for it in sample.items:
+            fh.write(it.model_dump_json() + "\n")
+    with (out / "trajectories.jsonl").open("w", encoding="utf-8") as fh:
+        for tr in sample.trajectories:
+            fh.write(tr.model_dump_json() + "\n")
+    manifest = sample.manifest()
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    typer.echo(json.dumps(manifest, indent=2))
+
+
+@app.command("t7-design")
+def t7_design_cmd(
+    out: Path = typer.Option(Path("data/manifests/t7_balanced_design.json")),
+) -> None:
+    """Profile the dev and val_cal draws and the balanced samples they allow (no test_frozen)."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(build_design_manifest(), indent=2) + "\n", encoding="utf-8")
+    typer.echo(f"Wrote {out}")
 
 
 @app.command("leak-probe")
@@ -140,7 +195,11 @@ def baselines(
             for pname in ("audit_strict", "self_correction", "symmetric_l1")
         }
         temporal = decompose_temporal_errors(trajectories, pred_map)
-        results["arms"][arm] = {"profiles": profiles_out, "temporal_t7": temporal}
+        results["arms"][arm] = {
+            "profiles": profiles_out,
+            "temporal_t7": temporal,
+            "null_controls_t7": null_control_flip_metrics(trajectories, pred_map),
+        }
 
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
@@ -167,6 +226,10 @@ def card(
             "deff": strict["efl_bps"]["deff"],
             "t7_slp_rate": t7["slp_rate"],
             "t7_ffo_rate": t7["ffo_rate"],
+            "t7_era_held_null": {
+                key: data["null_controls_t7"]["era_held_all"][key]
+                for key in ("n_trajectories", "flipped", "flip_rate", "item_accuracy")
+            },
         }
     measurement_card = {
         "schema_version": "1.0.0",
@@ -287,6 +350,7 @@ def eval_llm_cmd(
             items, preds, "symmetric_l1", n_bootstrap=1000, score_citations=cites
         ),
         "temporal_t7": decompose_temporal_errors(trajectories, {p.task_id: p for p in preds}),
+        "null_controls_t7": null_control_flip_metrics(trajectories, {p.task_id: p for p in preds}),
     }
     summary_path = cache_path.with_name(cache_path.stem + "_summary.json")
     summary_path.write_text(json.dumps(score, indent=2) + "\n", encoding="utf-8")

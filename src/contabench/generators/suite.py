@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
 from typing import Literal
@@ -32,6 +33,7 @@ from contabench.schema import (
     generate_synthetic_cnpj,
     q_brl,
 )
+from contabench.t7_design import ERA_HELD_NULL_PREFIX, ERA_HELD_WINDOW_ORDER, ERA_HELD_WINDOWS
 
 TRAJECTORY_DATES = [
     date(2025, 6, 15),
@@ -900,82 +902,135 @@ def generate_t6_transition(
     return items
 
 
+def _t7_trajectory(
+    rng: random.Random,
+    split: Literal["dev", "val_cal", "test_frozen"],
+    i: int,
+    dates: Sequence[date],
+    subtask: str,
+    is_export: bool,
+    is_null_flip: bool,
+    milestone_ids: bool,
+) -> TemporalTrajectory:
+    """One transaction priced at each of `dates`. The order of the RNG draws is fixed."""
+    schedule = rng.choice(SCHEDULES)
+    op_kind = rng.choice(["goods", "service"])
+    v_net = _sample_value(rng)
+    traj_id = f"{split}_TRAJ_{i:04d}"
+    base_facts = {
+        "entity": _company_name(rng, split, i),
+        "cnpj": generate_synthetic_cnpj(70_000 + SPLIT_SEEDS[split] * 100 + i),
+        "operation_kind": op_kind,
+        "net_price_ex_tax_brl": str(v_net),
+        "regime": rng.choice(["lucro_real", "lucro_presumido"]),
+        "legacy_icms_or_iss_rate": "0.18" if op_kind == "goods" else "0.05",
+        "legacy_ipi_rate": "0.00",
+        "is_zfm_protected_ipi": False,
+        "is_export": is_export,  # Direct export => 0.00 BRL invariant across all 5 dates!
+        "lc214_reduction_pct": rng.choice(["0.00", "0.30", "0.60"]),
+        "selective_tax_category": "none",
+        "accessory_obligations_met": True,
+        "prior_stage_tax_paid_brl": "0.00",
+        "prior_stage_extinguished": True,
+        "is_personal_consumption": False,
+        "supplier_is_simples_puro": False,
+        "simples_puro_embedded_credit_brl": "0.00",
+    }
+    traj_items: list[TaskInstance] = []
+    frame = SPLIT_NARRATIVE_FRAMING[split]
+    chan = rng.choice(frame["channel"])
+    for d in dates:
+        gt, proof = evaluate_transition(base_facts, as_of=d, rate_schedule=schedule)
+        gt["primary_tax_brl"] = gt["net_cash_payable_brl"]
+        prompt = _render_prompt(
+            split,
+            "T7_temporal_trajectories",
+            traj_id,
+            d,
+            f"{base_facts['entity']} ({chan}) realiza a operação descrita em DADOS.",
+            base_facts,
+            {"tabela_aliquotas": _schedule_block(schedule)},
+        )
+        traj_items.append(
+            TaskInstance(
+                # Milestone dates fall in five different years; an era-held window repeats a year.
+                task_id=f"{traj_id}_{d.year}" if milestone_ids else f"{traj_id}_{d.isoformat()}",
+                family="T7_temporal_trajectories",
+                subtask=subtask,
+                split=split,
+                as_of=d,
+                cluster_id=traj_id,
+                difficulty="boundary_cliff"
+                if (milestone_ids and d.year in (2026, 2027))
+                else "interior",
+                transaction_value_brl=v_net,
+                facts=base_facts,
+                rate_schedule=schedule,
+                prompt_pt=prompt,
+                statute_context=_statutes_for_proof(proof),
+                ground_truth=gt,
+                proof_dag=proof,
+                signature_sha256=_signature("T7_temporal_trajectories", d, base_facts),
+                is_null_flip_control=is_null_flip,
+            )
+        )
+    return TemporalTrajectory(
+        trajectory_id=traj_id,
+        split=split,
+        is_null_flip_control=is_null_flip,
+        dates=list(dates),
+        items=traj_items,
+    )
+
+
 def generate_t7_trajectories(
     rng: random.Random,
     split: Literal["dev", "val_cal", "test_frozen"],
     n_trajectories: int,
 ) -> list[TemporalTrajectory]:
-    """Generate 5-date statutory trajectories + >=25% null-flip invariance controls."""
+    """Five-date trajectories: treated, export controls, then era-held controls (D026).
+
+    The first `n_trajectories` are the milestone trajectories (one in four an export control with
+    gold 0.00). They are followed by `n_trajectories // 4` era-held controls: the same kind of
+    transaction as a treated trajectory, priced at five dates inside one statutory era, so its
+    gold is one non-zero amount. The era-held controls are drawn after every milestone
+    trajectory, so adding them changes no earlier item.
+    """
     trajectories: list[TemporalTrajectory] = []
     for i in range(n_trajectories):
         is_null_flip = (i % 4) == 0
-        schedule = rng.choice(SCHEDULES)
-        op_kind = rng.choice(["goods", "service"])
-        v_net = _sample_value(rng)
-        traj_id = f"{split}_TRAJ_{i:04d}"
-        base_facts = {
-            "entity": _company_name(rng, split, i),
-            "cnpj": generate_synthetic_cnpj(70_000 + SPLIT_SEEDS[split] * 100 + i),
-            "operation_kind": op_kind,
-            "net_price_ex_tax_brl": str(v_net),
-            "regime": rng.choice(["lucro_real", "lucro_presumido"]),
-            "legacy_icms_or_iss_rate": "0.18" if op_kind == "goods" else "0.05",
-            "legacy_ipi_rate": "0.00",
-            "is_zfm_protected_ipi": False,
-            "is_export": is_null_flip,  # Direct export => 0.00 BRL invariant across all 5 dates!
-            "lc214_reduction_pct": rng.choice(["0.00", "0.30", "0.60"]),
-            "selective_tax_category": "none",
-            "accessory_obligations_met": True,
-            "prior_stage_tax_paid_brl": "0.00",
-            "prior_stage_extinguished": True,
-            "is_personal_consumption": False,
-            "supplier_is_simples_puro": False,
-            "simples_puro_embedded_credit_brl": "0.00",
-        }
-        traj_items: list[TaskInstance] = []
-        frame = SPLIT_NARRATIVE_FRAMING[split]
-        chan = rng.choice(frame["channel"])
-        for d in TRAJECTORY_DATES:
-            gt, proof = evaluate_transition(base_facts, as_of=d, rate_schedule=schedule)
-            gt["primary_tax_brl"] = gt["net_cash_payable_brl"]
-            prompt = _render_prompt(
-                split,
-                "T7_temporal_trajectories",
-                traj_id,
-                d,
-                f"{base_facts['entity']} ({chan}) realiza a operação descrita em DADOS.",
-                base_facts,
-                {"tabela_aliquotas": _schedule_block(schedule)},
-            )
-            traj_items.append(
-                TaskInstance(
-                    task_id=f"{traj_id}_{d.year}",
-                    family="T7_temporal_trajectories",
-                    subtask="null_flip_control" if is_null_flip else "statutory_shift",
-                    split=split,
-                    as_of=d,
-                    cluster_id=traj_id,
-                    difficulty="boundary_cliff" if d.year in (2026, 2027) else "interior",
-                    transaction_value_brl=v_net,
-                    facts=base_facts,
-                    rate_schedule=schedule,
-                    prompt_pt=prompt,
-                    statute_context=_statutes_for_proof(proof),
-                    ground_truth=gt,
-                    proof_dag=proof,
-                    signature_sha256=_signature("T7_temporal_trajectories", d, base_facts),
-                    is_null_flip_control=is_null_flip,
-                )
-            )
         trajectories.append(
-            TemporalTrajectory(
-                trajectory_id=traj_id,
-                split=split,
-                is_null_flip_control=is_null_flip,
-                dates=TRAJECTORY_DATES,
-                items=traj_items,
+            _t7_trajectory(
+                rng,
+                split,
+                i,
+                TRAJECTORY_DATES,
+                subtask="null_flip_control" if is_null_flip else "statutory_shift",
+                is_export=is_null_flip,
+                is_null_flip=is_null_flip,
+                milestone_ids=True,
             )
         )
+    for j in range(n_trajectories // 4):
+        window = ERA_HELD_WINDOW_ORDER[j % len(ERA_HELD_WINDOW_ORDER)]
+        traj = _t7_trajectory(
+            rng,
+            split,
+            n_trajectories + j,
+            ERA_HELD_WINDOWS[window],
+            subtask=f"{ERA_HELD_NULL_PREFIX}{window}",
+            is_export=False,
+            is_null_flip=True,
+            milestone_ids=False,
+        )
+        golds = {Decimal(str(it.ground_truth["primary_tax_brl"])) for it in traj.items}
+        if len(golds) != 1 or min(golds) <= 0:
+            # The control exists only if the engine prices every date of the window alike.
+            raise ValueError(
+                f"{traj.trajectory_id}: era-held window {window} is not one non-zero gold: "
+                f"{sorted(golds)}"
+            )
+        trajectories.append(traj)
     return trajectories
 
 
