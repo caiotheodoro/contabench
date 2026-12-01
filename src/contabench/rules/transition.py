@@ -12,6 +12,7 @@ Implements:
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -19,8 +20,10 @@ from typing import Any
 from contabench.rules.registry import DEFAULT_REGISTRY
 from contabench.schema import (
     OFFICIAL_BASELINE_SCHEDULE,
+    TRANSITION_COMPONENT_FIELDS,
     ProofStep,
     RateSchedule,
+    TransitionComponents,
     q_aliq_pp,
     q_brl,
     q_fiscal,
@@ -148,6 +151,7 @@ def evaluate_transition(
             "recoverable_credit_brl": "0.00",
             "pis_cofins_compensation_2026_brl": "0.00",
             "total_invoice_brl": str(q_brl(v_net)),
+            **dict.fromkeys(TRANSITION_COMPONENT_FIELDS, "0.00"),
         }, steps
 
     # 1. Legacy taxes (ICMS/ISS por dentro, PIS/COFINS through 2026 under STF Tema 69, IPI)
@@ -401,4 +405,86 @@ def evaluate_transition(
         "recoverable_credit_brl": str(recoverable_credit),
         "pis_cofins_compensation_2026_brl": str(q_brl(compensation_2026)),
         "total_invoice_brl": str(total_invoice),
+        # Components of the amount paid, one per tax (DECISIONS.md D026). Each is the value
+        # already computed above; none is rounded again.
+        "legacy_icms_iss_brl": str(sub_tax_brl),
+        "legacy_pis_cofins_brl": str(pis_cofins_brl),
+        "legacy_ipi_brl": str(ipi_brl),
+        "cbs_cash_brl": str(cbs_cash),
+        "ibs_cash_brl": str(ibs_cash),
+        "is_brl": str(is_brl),
     }, steps
+
+
+def transition_component_violations(
+    answer: Mapping[str, Any],
+    as_of: date,
+    facts: Mapping[str, Any],
+) -> list[str]:
+    """Check the component fields of one `evaluate_transition` answer; return what fails.
+
+    An empty list means every check holds. The checks are:
+
+    1. The six fields exist and parse strictly (`TransitionComponents`).
+    2. `legacy_tax_brl` is the sum of the three legacy components.
+    3. `net_cash_payable_brl` is max(0, sum of the six components
+       - `pis_cofins_compensation_2026_brl` - `recoverable_credit_brl`). The components do not
+       sum to the net amount by themselves: the 2026 offset and the input credit are subtracted
+       and the result is floored at zero.
+    4. `is_brl` equals `is_highlighted_brl`; `cbs_cash_brl` and `ibs_cash_brl` are either zero
+       or the highlighted amount.
+    5. Calendar zeros: no CBS, IBS or Imposto Seletivo paid in 2025; no Imposto Seletivo before
+       2027; no PIS/COFINS from 2027; no IPI from 2027 outside the Zona Franca case; no ICMS/ISS
+       from 2033; every component zero on an export.
+    """
+    try:
+        comp = TransitionComponents.from_answer(answer)
+    except (KeyError, ValueError) as exc:
+        return [f"components do not parse: {exc}"]
+
+    def money(key: str) -> Decimal:
+        return Decimal(str(answer[key]))
+
+    zero = Decimal("0.00")
+    out: list[str] = []
+    legacy = comp.legacy_icms_iss_brl + comp.legacy_pis_cofins_brl + comp.legacy_ipi_brl
+    if legacy != money("legacy_tax_brl"):
+        out.append(
+            f"legacy components sum to {legacy}, legacy_tax_brl is {answer['legacy_tax_brl']}"
+        )
+    expected_net = max(
+        zero,
+        comp.gross_brl
+        - money("pis_cofins_compensation_2026_brl")
+        - money("recoverable_credit_brl"),
+    )
+    if expected_net != money("net_cash_payable_brl"):
+        out.append(
+            f"components give net {expected_net}, net_cash_payable_brl is "
+            f"{answer['net_cash_payable_brl']}"
+        )
+    if comp.is_brl != money("is_highlighted_brl"):
+        out.append("is_brl differs from is_highlighted_brl")
+    if comp.cbs_cash_brl not in (zero, money("cbs_highlighted_brl")):
+        out.append("cbs_cash_brl is neither zero nor cbs_highlighted_brl")
+    if comp.ibs_cash_brl not in (zero, money("ibs_highlighted_brl")):
+        out.append("ibs_cash_brl is neither zero nor ibs_highlighted_brl")
+
+    year = as_of.year
+    must_be_zero: list[str] = []
+    if bool(facts.get("is_export", False)):
+        must_be_zero.extend(TRANSITION_COMPONENT_FIELDS)
+    if year <= 2025:
+        must_be_zero.extend(["cbs_cash_brl", "ibs_cash_brl"])
+    if year <= 2026:
+        must_be_zero.append("is_brl")
+    if year >= 2027:
+        must_be_zero.append("legacy_pis_cofins_brl")
+        if not bool(facts.get("is_zfm_protected_ipi", False)):
+            must_be_zero.append("legacy_ipi_brl")
+    if year >= 2033:
+        must_be_zero.append("legacy_icms_iss_brl")
+    for key in dict.fromkeys(must_be_zero):
+        if getattr(comp, key) != zero:
+            out.append(f"{key} is {getattr(comp, key)} in {year}, expected 0.00")
+    return out

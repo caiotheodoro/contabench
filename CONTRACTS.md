@@ -39,6 +39,8 @@ Every call to `evaluate(facts, as_of, rate_schedule=None)` returns:
 | **T7** | `temporal_trajectories` | 5-date statutory trajectories (`2025-06-15`, `2026-06-15`, `2027-06-15`, `2030-06-15`, `2033-06-15`) + null-flip controls | Per-date `net_cash_payable_brl`, `highlighted_tax_brl`, `regime_label` + 4-way error metrics (`SLP`, `RFL`, `FFO`, `SEF`) |
 | **Anchor A** *(suspended, in no split; D006)* | `cfc_anchor` | Requires real public CFC items paired with isomorphic perturbed twins; none ingested | `choice`, `delta_contam` |
 
+T6 and T7 gold also carries the amount paid per tax (`DECISIONS.md` D026): `legacy_icms_iss_brl`, `legacy_pis_cofins_brl`, `legacy_ipi_brl`, `cbs_cash_brl`, `ibs_cash_brl`, `is_brl` (`TRANSITION_COMPONENT_FIELDS` in `src/contabench/schema.py`). `net_cash_payable_brl` equals the larger of zero and their sum less `pis_cofins_compensation_2026_brl` and `recoverable_credit_brl`. These fields are gold only: no prompt asks for them and they are not scored.
+
 ---
 
 ### Conventions That Are Not Law
