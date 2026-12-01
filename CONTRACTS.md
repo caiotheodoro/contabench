@@ -36,7 +36,7 @@ Every call to `evaluate(facts, as_of, rate_schedule=None)` returns:
 | **T4** | `iss_lc116` | LC 116/2003 (art. 3º 25 exceptions, art. 6º § 2º, 2%/5% bounds, art. 2º export) + versioned CTM rates | `situs_municipality`, `withholding_required`, `iss_rate`, `iss_brl` |
 | **T5** | `nfse_audit` | Semantic fiscal-consistency checker over legacy + Padrão Nacional / Grupo UB NFS-e XMLs | `is_valid`, `defect_codes`, `tax_exposure_brl` |
 | **T6** | `transition_calc` | LC 214/2025 art. 12 § 2º mixed *por dentro*/*por fora*, art. 348 waiver vs highlight, art. 47 split-payment credit | `highlighted_tax_brl`, `net_cash_payable_brl`, `recoverable_credit_brl`, `total_invoice_brl` |
-| **T7** | `temporal_trajectories` | 5-date statutory trajectories (`2025-06-15`, `2026-06-15`, `2027-06-15`, `2030-06-15`, `2033-06-15`) + null-flip controls: exports (gold 0.00) and era-held controls priced at five dates inside one era (non-zero gold; `DECISIONS.md` D026) | Per-date `net_cash_payable_brl`, `highlighted_tax_brl`, `regime_label` + 4-way error metrics (`SLP`, `RFL`, `FFO`, `SEF`) |
+| **T7** | `temporal_trajectories` | 5-date statutory trajectories (`2025-06-15`, `2026-06-15`, `2027-06-15`, `2030-06-15`, `2033-06-15`) + null-flip controls: exports (gold 0.00) and era-held controls priced at five dates inside one era (non-zero gold; `DECISIONS.md` D034) | Per-date `net_cash_payable_brl`, `highlighted_tax_brl`, `regime_label` + 4-way error metrics (`SLP`, `RFL`, `FFO`, `SEF`) |
 | **Anchor A** *(suspended, in no split; D006)* | `cfc_anchor` | Requires real public CFC items paired with isomorphic perturbed twins; none ingested | `choice`, `delta_contam` |
 
 ---

@@ -1,4 +1,4 @@
-"""T7 design constants shared by the generator, the sampler and the scorer (DECISIONS D026).
+"""T7 design constants shared by the generator, the sampler and the scorer (DECISIONS D034).
 
 A T7 trajectory is one transaction priced at five dates. Three kinds exist:
 

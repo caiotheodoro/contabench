@@ -988,7 +988,7 @@ def generate_t7_trajectories(
     split: Literal["dev", "val_cal", "test_frozen"],
     n_trajectories: int,
 ) -> list[TemporalTrajectory]:
-    """Five-date trajectories: treated, export controls, then era-held controls (D026).
+    """Five-date trajectories: treated, export controls, then era-held controls (D034).
 
     The first `n_trajectories` are the milestone trajectories (one in four an export control with
     gold 0.00). They are followed by `n_trajectories // 4` era-held controls: the same kind of

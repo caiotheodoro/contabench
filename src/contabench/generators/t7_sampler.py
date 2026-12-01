@@ -3,7 +3,7 @@
 The sample is a deterministic function of (split, seed, draw size, k, number of controls). It
 uses no random number of its own: within a cell or a control stratum it keeps generation order,
 so the sample at k = 2 is contained in the sample at k = 4. It never returns a short cell: if the
-draw cannot supply k trajectories somewhere, it raises (DECISIONS D026).
+draw cannot supply k trajectories somewhere, it raises (DECISIONS D034).
 """
 
 from __future__ import annotations
@@ -245,7 +245,7 @@ def build_design_manifest(
     """Everything a document may quote about the balanced design, for `dev` and `val_cal`."""
     out: dict = {
         "schema_version": "1.0.0",
-        "decision": "D026",
+        "decision": "D034",
         "n_cells": N_T7_CELLS,
         "draw_n_per_family": DRAW_N_PER_FAMILY,
         "era_held_windows": {

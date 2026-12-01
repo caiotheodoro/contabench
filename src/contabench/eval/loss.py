@@ -247,7 +247,7 @@ def decompose_temporal_errors(
     for traj in trajectories:
         if era_held_window(traj) is not None:
             # Era-held controls have no 2025 or 2033 milestone; `null_control_flip_metrics`
-            # scores them. Skipping them keeps these counts equal to the pre-D026 ones.
+            # scores them. Skipping them keeps these counts equal to the pre-D034 ones.
             continue
         by_year = {it.as_of.year: it for it in traj.items}
         gold_2025 = Decimal(str(by_year[2025].ground_truth["primary_tax_brl"]))
