@@ -56,3 +56,11 @@ validate: ## Exit condition.
 	$(MAKE) diff-fuzz-offline
 	$(MAKE) privacy-gate
 	$(MAKE) check-no-tbd
+
+.PHONY: prior-art claims-gate
+prior-art: ## Rebuild the generated blocks of docs/SURVEY.md from data/prior_art (offline; --fetch refetches).
+	$(PYTHON) scripts/build_prior_art.py
+
+claims-gate: ## Claims gate over docs/SURVEY.md, docs/CLAIMS.md and the fallback outline (also run by make test).
+	$(PYTHON) scripts/build_prior_art.py --check
+	$(PYTHON) scripts/check_claims.py
