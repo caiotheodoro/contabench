@@ -313,10 +313,10 @@ def t1_reference_tax_brl(
     2026 is refused. The target sentence in the prompt says "de 2026 em diante" for the CBS/IBS
     side, but PIS/COFINS and IPI are still charged in 2026 (ADCT art. 126 starts in 2027) and T6/T7
     charge them, so a 2026 answer under that sentence would contradict them. No T1 item is dated
-    2026 (`DECISIONS.md` D026).
+    2026 (`DECISIONS.md` D035).
     """
     if as_of.year == 2026:
-        raise ValueError("T1 has no target for 2026: PIS/COFINS and IPI still apply (D026)")
+        raise ValueError("T1 has no target for 2026: PIS/COFINS and IPI still apply (D035)")
     if as_of.year <= 2025:
         pc_rate = PIS_COFINS_NC if prof.pis_cofins_regime == "normal" else Decimal("0.00")
         return q_brl(value * (prof.ipi_rate + pc_rate))

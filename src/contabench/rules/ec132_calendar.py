@@ -3,7 +3,7 @@
 ADCT arts. 125 to 129 fix what each tax charges in each year of 2026 to 2033. A family that needs
 one of those rates calls a function here instead of holding its own copy, so two families cannot
 disagree about the same rule on the same date (`tests/test_rate_consistency.py`, `DECISIONS.md`
-D026).
+D035).
 
 The numbers stay in `rules/transition.py`, which the live comparison with the RFB calculator is
 bound to; this module only forwards to it. What is statute and what is not:

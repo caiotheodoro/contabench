@@ -332,7 +332,7 @@ def evaluate_simples(
         input_ratio = Decimal(str(facts.get("creditable_inputs_ratio", "0")))
         pass_back = Decimal(str(facts.get("b2b_buyer_discount_without_credit", "1.0")))
         # LC 214 art. 41 § 3º: the option puts the firm under the regular regime, so the rate is
-        # the one the regular regime charges on this date (same source as T6/T7; D026).
+        # the one the regular regime charges on this date (same source as T6/T7; D035).
         vat_rate = reform_vat_rate(as_of, schedule)
         # Under Simples Puro: firm pays DAS, but B2B buyers only get credit for DAS-embedded
         # PIS/COFINS/ICMS/ISS slice, demanding a price discount for the missing VAT credit.

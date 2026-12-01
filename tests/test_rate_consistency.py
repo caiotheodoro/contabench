@@ -361,7 +361,7 @@ def _sub_rate_in_proof(steps: list) -> Decimal:
 # item 3, fixed on its own branch with its own gold diff. Strict, so the marker dies with the bug.
 T2_STEPDOWN_OPEN = pytest.mark.xfail(
     strict=True,
-    reason="T2 ignores the ADCT art. 128 proportion in 2029-2032 (DECISIONS.md D026, open)",
+    reason="T2 ignores the ADCT art. 128 proportion in 2029-2032 (DECISIONS.md D035, open)",
 )
 
 
@@ -513,7 +513,7 @@ def test_generated_gold_carries_the_same_proportion(split: str) -> None:
     if t2_gap:
         pytest.xfail(
             f"{len(t2_gap)} {split} T2 items priced without the ADCT art. 128 proportion "
-            "(DECISIONS.md D026, open)"
+            "(DECISIONS.md D035, open)"
         )
 
 
@@ -660,9 +660,9 @@ def test_t4_and_t6_proofs_cite_only_rules_in_force(year: int) -> None:
 
 # From 2033 T2 still writes the EC 87/2015 step for an interstate sale to a non-taxpayer, while
 # its own `difal_required` is false and the registry ends that rule in 2032. No T2 item is dated
-# 2033; `rules/fiscal_coding.py` belongs to the roadmap's item 3 (DECISIONS.md D026, open).
+# 2033; `rules/fiscal_coding.py` belongs to the roadmap's item 3 (DECISIONS.md D035, open).
 T2_DIFAL_CITATION_OPEN = pytest.mark.xfail(
-    strict=True, reason="T2 cites EC87_2015_DIFAL after ICMS is extinct (DECISIONS.md D026, open)"
+    strict=True, reason="T2 cites EC87_2015_DIFAL after ICMS is extinct (DECISIONS.md D035, open)"
 )
 
 
