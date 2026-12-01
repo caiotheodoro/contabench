@@ -73,3 +73,10 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **T1 items dated 2025 cite `LC214_REDUCED_RATES_ANNEXES`**, in force from 2026. Changing it changes T1 proofs and the review pack.
 - **Not law, only agreed between families:** the IBS proportion of the reference rate in 2029–2032.
 - **Closes when:** the three markers are gone from the test and the IBS proportion has a source in the corpus or a line in `CONTRACTS.md` "Conventions That Are Not Law".
+
+## 14. Two gold fixes are written and not merged (D036) (not filed on GitHub)
+
+- **Imposto Seletivo in the ICMS base.** From 2027 to 2032 the engine prices ICMS on the net price alone for T6/T7 goods with a selective category; the excerpt under `LC87_ART13_ICMS_POR_DENTRO` says the selective tax is in the base. The fix is on branch `contabench-wave0/gold-is-icms-base`.
+- **T2 step-down.** Issue 13, first item. The fix is on branch `contabench-wave0/gold-t2-stepdown`.
+- **Why they wait:** each changes prompts or gold of pilot items, and `make replay` then fails on the committed pilot summaries. No model call was allowed in the integration.
+- **Closes when:** both lanes are merged together with a pilot collected against the corrected prompts and gold, and `make replay` passes.
