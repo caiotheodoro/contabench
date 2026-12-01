@@ -513,10 +513,10 @@ def test_planted_effects_come_out_as_planted() -> None:
 
 
 def test_decision_entry_quotes_the_artifact() -> None:
-    """Figures D026 quotes from the planted-effect artifact are the artifact's."""
+    """Figures D030 quotes from the planted-effect artifact are the artifact's."""
     cells = _artifact()["cells"]
     text = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
-    entry = text.split("D026:")[1].split("\n## ")[0]
+    entry = text.split("D030:")[1].split("\n## ")[0]
     quoted = [
         cells[f"coverage|closed_book_rate|n=72|rate={rate}"]["coverage"]
         for rate in (0.02, 0.05, 0.1)

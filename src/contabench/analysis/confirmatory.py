@@ -19,7 +19,7 @@ freedom). The population is the benchmark's own fact patterns. The same interval
 cell means is reported beside it as the reading for new fact patterns and enters no verdict. The
 exact sign-flip permutation p-value is reported beside every paired contrast and enters no verdict.
 
-Rules (`DECISIONS.md` D026 records where each comes from and which choices were made here):
+Rules (`DECISIONS.md` D030 records where each comes from and which choices were made here):
 
 - Suppression, read first: if S0 answers exist and the upper bound of mean(A0 - S0) stale rate is
   below 0 on a frontier model, nothing else is read.
