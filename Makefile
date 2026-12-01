@@ -3,7 +3,7 @@ PYTHON ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else e
 PYTEST ?= $(shell if [ -x .venv/bin/pytest ]; then echo .venv/bin/pytest; else echo pytest; fi)
 RUFF ?= $(shell if [ -x .venv/bin/ruff ]; then echo .venv/bin/ruff; else echo ruff; fi)
 
-.PHONY: help install lint test leak-probe privacy-gate check-no-tbd diff-fuzz-offline diff-fuzz-live baselines card cpa-pack gold-check replay manifests validate
+.PHONY: help install lint test leak-probe privacy-gate check-no-tbd diff-fuzz-offline diff-fuzz-live baselines card cpa-pack gold-check replay manifests confirmatory-planted validate
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -66,6 +66,9 @@ replay: ## Rebuild every committed result artifact from committed raw rows and c
 manifests: ## Rewrite gold_hashes.json and replay_receipt.json. A gold-hash change needs a DECISIONS.md entry.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run gold-hashes --write
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m typer contabench.cli run replay --write-receipt
+
+confirmatory-planted: ## Rebuild the planted-effect check of the decision function (no model data).
+	PYTHONPATH=src $(PYTHON) -m contabench.analysis.planted --out data/manifests/confirmatory_planted_effects.json
 
 validate: ## Exit condition.
 	$(MAKE) lint
