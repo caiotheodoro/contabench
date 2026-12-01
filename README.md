@@ -41,26 +41,26 @@ A pipeline shakedown run before the pre-registration is frozen: `opencode-go/dee
 
 | Model | Arm | Split | Seed | Prompt variant | Unparseable | Accuracy (±R$ 0.05) | Accuracy (±R$ 0.01) | `fields` accuracy (50 items) | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | Citation-DAG F1 | Abstain rate | Adaptive ECE | T7 accuracy | T7 SLP count |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|
-| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `dev` | `0` | `0` | `3` | `0.5182` | `0.4636` | `0.7520` | `303.47` | `[192.31, 440.80]` | `n/a` | `0.0000` | `0.3796` | `0.5200` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `dev` | `0` | `0` | `0` | `0.8818` | `0.7545` | `0.8840` | `41.48` | `[11.54, 84.95]` | `0.7541` | `0.0000` | `0.0763` | `0.9400` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `0` | `0.4727` | `0.4273` | `0.7800` | `259.85` | `[178.89, 351.87]` | `n/a` | `0.0000` | `0.4209` | `0.4800` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `1` | `0` | `0` | `0.4818` | `0.4636` | `0.7660` | `231.83` | `[149.57, 317.21]` | `n/a` | `0.0000` | `0.4091` | `0.4600` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `2` | `0` | `0` | `0.4727` | `0.4545` | `0.8000` | `285.34` | `[184.96, 411.61]` | `n/a` | `0.0000` | `0.4254` | `0.5200` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `1` | `1` | `0.5000` | `0.4818` | `0.8060` | `208.95` | `[121.73, 320.55]` | `n/a` | `0.0000` | `0.3968` | `0.4600` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `2` | `3` | `0.4818` | `0.4636` | `0.7400` | `267.51` | `[138.97, 466.32]` | `n/a` | `0.0000` | `0.4191` | `0.4200` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.8818` | `0.8000` | `0.8980` | `64.35` | `[27.59, 111.81]` | `0.7320` | `0.0000` | `0.0990` | `0.9600` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `1` | `0` | `0` | `0.8818` | `0.8000` | `0.9200` | `49.77` | `[17.60, 86.54]` | `0.7372` | `0.0000` | `0.0801` | `0.9200` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `2` | `0` | `0` | `0.9091` | `0.8364` | `0.9520` | `38.17` | `[13.00, 75.00]` | `0.7337` | `0.0000` | `0.0580` | `0.9600` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `1` | `0` | `0.9000` | `0.8182` | `0.8640` | `59.78` | `[18.74, 113.32]` | `0.7588` | `0.0000` | `0.0791` | `0.9600` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `2` | `0` | `0.8818` | `0.7909` | `0.9300` | `59.32` | `[27.98, 100.87]` | `0.7234` | `0.0000` | `0.0895` | `0.9400` | `0` |
-| `opencode-go/glm-5.3-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `51` | `0.2455` | `0.2364` | `0.2820` | `1080.40` | `[766.85, 1444.03]` | `n/a` | `0.0000` | `0.4431` | `0.3200` | `0` |
-| `opencode-go/glm-5.3-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `26` | `0.5545` | `0.5091` | `0.5420` | `463.92` | `[290.86, 686.62]` | `0.5088` | `0.0000` | `0.2496` | `0.6000` | `0` |
-| `opencode-go/qwen3.8-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `0` | `0.3455` | `0.3455` | `0.7000` | `629.95` | `[411.86, 836.99]` | `n/a` | `0.0000` | `0.4251` | `0.3400` | `0` |
-| `opencode-go/qwen3.8-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.7364` | `0.7091` | `0.8560` | `87.36` | `[49.21, 136.43]` | `0.6364` | `0.0000` | `0.1616` | `0.7000` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `dev` | `0` | `0` | `3` | `0.5091` | `0.4545` | `0.7560` | `322.56` | `[203.94, 460.39]` | `n/a` | `0.0000` | `0.3912` | `0.5200` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `dev` | `0` | `0` | `0` | `0.9000` | `0.7727` | `0.8960` | `33.30` | `[7.15, 75.49]` | `0.7653` | `0.0000` | `0.0753` | `0.9400` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `0` | `0.4818` | `0.4364` | `0.7880` | `239.17` | `[157.98, 336.47]` | `n/a` | `0.0000` | `0.4145` | `0.4800` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `1` | `0` | `0` | `0.4909` | `0.4727` | `0.7740` | `212.06` | `[139.02, 292.67]` | `n/a` | `0.0000` | `0.3996` | `0.4600` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `2` | `0` | `0` | `0.4909` | `0.4727` | `0.8080` | `273.52` | `[173.15, 398.49]` | `n/a` | `0.0000` | `0.4047` | `0.5200` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `1` | `1` | `0.5000` | `0.4818` | `0.8140` | `208.95` | `[121.90, 320.55]` | `n/a` | `0.0000` | `0.3964` | `0.4600` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `2` | `3` | `0.4909` | `0.4727` | `0.7400` | `255.74` | `[133.42, 439.83]` | `n/a` | `0.0000` | `0.4084` | `0.4200` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.9091` | `0.8273` | `0.8980` | `43.89` | `[15.19, 83.75]` | `0.7389` | `0.0000` | `0.0795` | `0.9600` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `1` | `0` | `0` | `0.8727` | `0.7909` | `0.9200` | `57.95` | `[24.60, 102.10]` | `0.7350` | `0.0000` | `0.0861` | `0.9200` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `2` | `0` | `0` | `0.9091` | `0.8364` | `0.9320` | `39.99` | `[13.27, 74.20]` | `0.7406` | `0.0000` | `0.0749` | `0.9600` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `1` | `0` | `0.9000` | `0.8182` | `0.8640` | `45.24` | `[16.39, 82.23]` | `0.7641` | `0.0000` | `0.0998` | `0.9600` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `2` | `1` | `0.8818` | `0.7909` | `0.9180` | `81.19` | `[26.71, 154.29]` | `0.7209` | `0.0000` | `0.1006` | `0.9400` | `0` |
+| `opencode-go/glm-5.3-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `46` | `0.2545` | `0.2455` | `0.3020` | `1041.96` | `[725.05, 1401.94]` | `n/a` | `0.0000` | `0.4418` | `0.3200` | `0` |
+| `opencode-go/glm-5.3-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `20` | `0.6000` | `0.5545` | `0.5980` | `366.64` | `[191.16, 583.91]` | `0.5055` | `0.0000` | `0.2250` | `0.6000` | `0` |
+| `opencode-go/qwen3.8-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `0` | `0.3455` | `0.3455` | `0.6920` | `611.26` | `[396.71, 819.92]` | `n/a` | `0.0000` | `0.4280` | `0.3400` | `0` |
+| `opencode-go/qwen3.8-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.7273` | `0.7000` | `0.8480` | `96.91` | `[55.09, 145.94]` | `0.6437` | `0.0000` | `0.1529` | `0.7000` | `0` |
 
-Across the three seeds of `deepseek-v4.1-flash` on `val_cal` (prompt variant 0), accuracy ranged `0.4727`–`0.4818` closed-book and `0.8818`–`0.9091` with statute text; EFL ranged `231.83`–`285.34` and `38.17`–`64.35` bps. At temperature 0 the seeds measure the provider's run-to-run variation on the same items, not sampling spread and not item variance, so no margin is claimed from them.
+Across the three seeds of `deepseek-v4.1-flash` on `val_cal` (prompt variant 0), accuracy ranged `0.4818`–`0.4909` closed-book and `0.8727`–`0.9091` with statute text; EFL ranged `212.06`–`273.52` and `39.99`–`57.95` bps. At temperature 0 the seeds measure the provider's run-to-run variation on the same items, not sampling spread and not item variance, so no margin is claimed from them.
 
-Across the three prompt paraphrases (seed 0, `val_cal`), closed-book accuracy ranged `0.4727`–`0.5000` and EFL `208.95`–`267.51` bps; with statute text accuracy ranged `0.8818`–`0.9000` and EFL `59.32`–`64.35` bps. One run per paraphrase, so this is a range, not an interval.
+Across the three prompt paraphrases (seed 0, `val_cal`), closed-book accuracy ranged `0.4818`–`0.5000` and EFL `208.95`–`255.74` bps; with statute text accuracy ranged `0.8818`–`0.9091` and EFL `43.89`–`81.19` bps. One run per paraphrase, so this is a range, not an interval.
 
 `opencode-go/deepseek-v4.1-flash` `arm0_parametric` (dev, seed 0, variant 0): `3` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`3` unparseable in all).
 
@@ -68,23 +68,25 @@ Across the three prompt paraphrases (seed 0, `val_cal`), closed-book accuracy ra
 
 `opencode-go/deepseek-v4.1-flash` `arm0_parametric` (val_cal, seed 0, variant 2): `3` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`3` unparseable in all).
 
-`opencode-go/glm-5.3-flash` `arm0_parametric` (val_cal, seed 0, variant 0): `50` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`51` unparseable in all). That row measures the budget as much as the model.
+`opencode-go/deepseek-v4.1-flash` `arm1b_oracle_statute` (val_cal, seed 0, variant 2): `1` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`1` unparseable in all).
 
-`opencode-go/glm-5.3-flash` `arm1b_oracle_statute` (val_cal, seed 0, variant 0): `22` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`26` unparseable in all). That row measures the budget as much as the model.
+`opencode-go/glm-5.3-flash` `arm0_parametric` (val_cal, seed 0, variant 0): `45` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`46` unparseable in all). That row measures the budget as much as the model.
+
+`opencode-go/glm-5.3-flash` `arm1b_oracle_statute` (val_cal, seed 0, variant 0): `15` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`20` unparseable in all). That row measures the budget as much as the model.
 
 What the pilot showed about the benchmark, not the model:
 
 - **It found wrong gold repeatedly.** Reading answers against primary sources turned up errors in ISS withholding, the 2027–2028 IBS charge, the 2026 PIS/COFINS offset, the situs of subitem 17.05, NFS-e obligation dates, and three NF-e coding rules (D008, D009, D013, D015). A later read-only review found T2 pricing 2030 items without the ICMS step-down (D037). All sat in rules no government calculator checks, and no tax professional has reviewed the rest.
 - **It found an underspecified contract.** Inputs without a stated meaning and answer formats without a stated vocabulary were scored as model errors until D012 and D015. The glossary added there makes T6/T7 easier than before.
-- **EFL is unstable at this size.** It is dominated by a few large misses: with statute text, runs on the same `val_cal` items differ by a factor of `1.69`. Accuracy moves much less.
-- **Closed-book, no model is clearly better than the stale-law floor** (`402.79` bps on all 910 dev items, which since D034 include 60 era-held control items no pilot run answered; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1080.40` bps (`opencode-go/glm-5.3-flash`), above the floor.
+- **EFL is unstable at this size.** It is dominated by a few large misses: with statute text, runs on the same `val_cal` items differ by a factor of `2.03`. Accuracy moves much less.
+- **Closed-book, no model is clearly better than the stale-law floor** (`402.79` bps on all 910 dev items, which since D034 include 60 era-held control items no pilot run answered; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1041.96` bps (`opencode-go/glm-5.3-flash`), above the floor.
 - **Citation F1 is not scored closed-book** (rule ids are never shown there). With statute text the ids are printed in the context, so the F1 measures selection among them.
 - **Abstention is untested:** the highest abstain rate in any run is `0.0000`.
 - **SLP count is `0` over all runs:** no wrong post-2025 answer equalled the 2025 answer. The temporal failure this benchmark is built around was not observed in any model on these subsets.
 - **Other models change the level, and the pilot cannot say more.** Their rows are above; with one run per arm no difference between models is claimed.
-- **The T2 answers predate a gold fix.** T2 now applies the ADCT art. 128 step-down (D037). `160` of the `1760` pilot answers (every T2 answer) were given to the earlier T2 prompt, and `46` were scored against gold that has since changed (`data/manifests/t2_stepdown_gold_diff.json`). They were not collected again, so every row above still includes them.
-- **Cost:** the usage logs hold `2810` calls at a list cost of US$ `23.00`, including calls whose prompts were later superseded.
-- **Provenance:** `0` of the `3170` committed answer rows record the model string the provider returned, a response id or a timestamp (`data/manifests/raw_row_provenance_audit.json`). The pilot ran before the harness stored them and they cannot be recovered, so which model snapshot answered, and when, rests on the gateway alias alone. Rows written from now on carry them (`DECISIONS.md` D028).
+- **The T2 answers were collected again after a gold fix.** T2 now applies the ADCT art. 128 step-down (D037). `160` of the `1760` pilot answers (every T2 answer) were given to the earlier T2 prompt, and `46` were scored against gold that has since changed (`data/manifests/t2_stepdown_gold_diff.json`). Those `160` were asked again on 2026-12-01 with the corrected prompt and every row above is rescored (D038); the earlier answers stay in the raw files and are not scored. Each row therefore mixes T2 answers from that date with answers to the other families collected earlier, under a gateway alias that records no snapshot for the earlier ones, so a row is not one run of one model snapshot.
+- **Cost:** the usage logs hold `2970` calls at a list cost of US$ `25.03`, including calls whose prompts were later superseded.
+- **Provenance:** `160` of the `3330` committed answer rows record the model string the provider returned, a response id or a timestamp (`data/manifests/raw_row_provenance_audit.json`); they are the T2 answers collected under D038. The rest of the pilot ran before the harness stored them and they cannot be recovered, so which model snapshot answered those, and when, rests on the gateway alias alone (`DECISIONS.md` D028).
 
 ### T1-Real: real classification rulings (descriptive)
 

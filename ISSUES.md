@@ -68,22 +68,22 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 
 ## 13. Cross-family rate consistency: three gaps the test holds open (D035)
 
-- **T2 ignores ADCT art. 128.** ICMS is priced at the full rate in 2029–2032 (31 `dev` items). Owned by the T2 step-down fix; `T2_STEPDOWN_OPEN` in `tests/test_rate_consistency.py` is strict and must be deleted with the fix.
+- **T2 ignores ADCT art. 128.** Fixed by D037, merged under D038; `T2_STEPDOWN_OPEN` is deleted.
 - **T2 cites `EC87_2015_DIFAL` from 2033**, after ICMS is extinct and with `difal_required` false. No item is dated 2033. `T2_DIFAL_CITATION_OPEN` is strict.
 - **T1 items dated 2025 cite `LC214_REDUCED_RATES_ANNEXES`**, in force from 2026. Changing it changes T1 proofs and the review pack.
 - **Not law, only agreed between families:** the IBS proportion of the reference rate in 2029–2032.
-- **Closes when:** the three markers are gone from the test and the IBS proportion has a source in the corpus or a line in `CONTRACTS.md` "Conventions That Are Not Law".
+- **Closes when:** the two remaining markers are gone from the test and the IBS proportion has a source in the corpus or a line in `CONTRACTS.md` "Conventions That Are Not Law".
 
 ## 14. Two gold fixes are written and not merged (D036) (not filed on GitHub)
 
 - **Imposto Seletivo in the ICMS base.** From 2027 to 2032 the engine prices ICMS on the net price alone for T6/T7 goods with a selective category; the excerpt under `LC87_ART13_ICMS_POR_DENTRO` says the selective tax is in the base. The fix is on branch `contabench-wave0/gold-is-icms-base`.
-- **T2 step-down.** Issue 13, first item. The fix is on branch `contabench-wave0/gold-t2-stepdown`.
+- **T2 step-down.** Merged with its T2 pilot answers collected again (D037, D038); `make replay` passes with it in.
 - **Why they wait:** each changes prompts or gold of pilot items, and `make replay` then fails on the committed pilot summaries. No model call was allowed in the integration.
-- **Closes when:** both lanes are merged together with a pilot collected against the corrected prompts and gold, and `make replay` passes.
+- **Closes when:** `contabench-wave0/gold-is-icms-base` is merged with the pilot answers it supersedes collected again, and `make replay` passes.
 
 ## 15. T2 after the art. 128 fix (D037) (not filed on GitHub)
 
-- **Pilot:** the T2 answers of every committed pilot run were given to the prompt as it was before D037 and are not re-collected (`data/manifests/t2_stepdown_gold_diff.json`, `pilot_answers_superseded`).
+- **Pilot:** the T2 answers of every committed pilot run were collected again under D038 (`data/manifests/t2_stepdown_gold_diff.json`, `pilot_answers_superseded`, counts what they replaced). Each pilot row now mixes two collection dates.
 - **Stake:** the T2 amount is value times rate for every issuer, a reference stake and not the ICMS due (Simples Nacional, substitution, DIFAL and single-phase fuel are not priced).
 - **Reading:** the step-down is applied to the interstate rates as well as to the internal rate; no implementing act was read.
-- **Closes when:** a run collected after D037 replaces the pilot rows, and the professional review (issue 1) covers T2 items dated 2030 and says whether the stake and the reading stand.
+- **Closes when:** a run collected whole after D037 replaces the pilot rows, and the professional review (issue 1) covers T2 items dated 2030 and says whether the stake and the reading stand.
