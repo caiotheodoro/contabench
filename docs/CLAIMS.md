@@ -2,7 +2,7 @@
 
 **Status: infrastructure, in force for the documents listed in `data/claims/claims.json`
 (`gated_documents`).** It does not yet gate `README.md`, which `tests/test_claims.py` covers,
-or a `paper/` directory, which does not exist. `DECISIONS.md` D026 records the choice.
+or a `paper/` directory, which does not exist. `DECISIONS.md` D031 records the choice.
 
 ## Taxonomy
 

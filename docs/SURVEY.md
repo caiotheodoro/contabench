@@ -3,7 +3,7 @@
 **Status: skeleton, not a related-work section.** It fixes which works are on the table, what
 each is known to say, and which claims contabench may and may not make against them. Nothing
 here is a result. The paper's related-work section is written from this file after the gates
-in `docs/CLAIMS.md` pass; `DECISIONS.md` D026 records why it exists before the freeze.
+in `docs/CLAIMS.md` pass; `DECISIONS.md` D031 records why it exists before the freeze.
 
 ## How this file is built
 
