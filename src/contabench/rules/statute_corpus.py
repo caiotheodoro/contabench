@@ -60,6 +60,7 @@ FAMILY_RULES: dict[str, tuple[str, ...]] = {
         "EC87_2015_DIFAL",
         "SENADO_RES13_2012_4PCT",
         "NT2025_002_CST_CCLASSTRIB",
+        "EC132_ADCT128_STEPDOWN_2029_2032",
         "EC132_2033_FULL_DUAL_VAT",
     ),
     "T3_simples_nacional": (

@@ -81,3 +81,10 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **T2 step-down.** Issue 13, first item. The fix is on branch `contabench-wave0/gold-t2-stepdown` and is not in this branch.
 - **Why the T2 fix waits:** it changes T2 prompts of pilot items, and `make replay` then fails on more pilot summaries. No model call was made in either merge.
 - **Closes when:** the T2 lane is merged, the missing pilot answers are collected against the corrected prompts and gold (or the operator withdraws the affected runs in a `DECISIONS.md` entry), `make replay` passes, and each refused T6 case has a source in the corpus with a test or is declared out of scope in `CONTRACTS.md`.
+
+## 15. T2 after the art. 128 fix (D040) (not filed on GitHub)
+
+- **Pilot:** the T2 answers of every committed pilot run were given to the prompt as it was before D040 and are not re-collected (`data/manifests/t2_stepdown_gold_diff.json`, `pilot_answers_superseded`).
+- **Stake:** the T2 amount is value times rate for every issuer, a reference stake and not the ICMS due (Simples Nacional, substitution, DIFAL and single-phase fuel are not priced).
+- **Reading:** the step-down is applied to the interstate rates as well as to the internal rate; no implementing act was read.
+- **Closes when:** a run collected after D040 replaces the pilot rows, and the professional review (issue 1) covers T2 items dated 2030 and says whether the stake and the reading stand.

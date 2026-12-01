@@ -373,23 +373,9 @@ def _sub_rate_in_proof(steps: list) -> Decimal:
     return rates[0] if rates else ZERO
 
 
-# The ADCT art. 128 proportion is missing from T2 (`rules/fiscal_coding.py` step 3): the roadmap's
-# item 3, fixed on its own branch with its own gold diff. Strict, so the marker dies with the bug.
-T2_STEPDOWN_OPEN = pytest.mark.xfail(
-    strict=True,
-    reason="T2 ignores the ADCT art. 128 proportion in 2029-2032 (DECISIONS.md D035, open)",
-)
-
-
-def _years_with_t2_gap() -> list:
-    st = statute()
-    return [
-        pytest.param(y, marks=T2_STEPDOWN_OPEN) if st.step_first <= y <= st.step_last else y
-        for y in YEARS
-    ]
-
-
-@pytest.mark.parametrize("year", _years_with_t2_gap())
+# T2 applies the ADCT art. 128 proportion since DECISIONS.md D040; the strict marker that held this
+# test open under D035 (`T2_STEPDOWN_OPEN`) was deleted with the fix, as D035 and D036 require.
+@pytest.mark.parametrize("year", YEARS)
 def test_icms_proportion_in_t2(year: int) -> None:
     for d in _dates(year):
         factor = statute().legacy_factor(d)
