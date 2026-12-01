@@ -30,6 +30,10 @@ diff-fuzz-live: ## Guard G-a live: 10,000 vectors vs the pinned RFB calculator o
 cpa-pack: ## Export blinded 200-item stratified sample for independent Brazilian CPA review.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run cpa-pack --split dev --n 200 --out data/manifests/cpa_blinded_pack.jsonl
 
+.PHONY: audit-provenance
+audit-provenance: ## Audit provider provenance in committed raw answer rows; writes data/manifests/raw_row_provenance_audit.json. Reads files only.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run audit-provenance --results results --out data/manifests/raw_row_provenance_audit.json > /dev/null
+
 privacy-gate: ## Fail if a key-shaped string appears in tracked or non-ignored files.
 	@files="$$(git ls-files -co --exclude-standard)"; \
 	if [ -z "$$files" ]; then echo "privacy-gate: no files"; exit 0; fi; \

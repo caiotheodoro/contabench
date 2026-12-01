@@ -101,3 +101,28 @@ $$\ell_\phi(\hat{T}, T^*) = \begin{cases} c_{\text{under}}(\phi)(T^* - \hat{T}) 
 | **G-d** | $\ge 95\%$ of Arm 1b/3 legal citations resolve to valid `rule_id`/statutory articles. |
 | **G-e** | Unparseable JSON scored strictly wrong/empty; raw parse-failure rate reported per model. |
 | **G-f** | Phase 2 OpenEnv extension passes `assay audit` with zero unresolved `CRITICAL` defects. |
+
+---
+
+## 8. Raw Model Rows & Call Provenance (`src/contabench/harness/provenance.py`)
+
+Added by `DECISIONS.md` D026. An answer file (`results/llm_runs/*.jsonl`, `results/t1_real/*.jsonl`) is append-only, one JSON object per model response. Each row written by the harness carries a `provenance` object next to the scored fields:
+
+| Field | Source | Meaning |
+|---|---|---|
+| `provider_model` | response `model` | Model string the provider returned; may differ from the alias requested |
+| `response_id` | response `id` | Provider's identifier for the response |
+| `provider_created_unix` | response `created` | Provider clock, Unix seconds |
+| `system_fingerprint` | response `system_fingerprint` | Backend configuration tag, where the provider sends one |
+| `finish_reason` | response `choices[0]` | `stop`, `length`, ... |
+| `requested_model`, `endpoint`, `request_seed`, `temperature`, `max_tokens` | request | What was asked; `endpoint` is scheme, host and path without credentials or query |
+| `request_started_utc`, `response_received_utc` | client clock | ISO-8601 UTC with `Z`, for the attempt that returned the response |
+| `attempts` | harness | Transport attempts up to and including the successful one |
+| `response_body_sha256`, `raw_text_sha256` | harness | SHA-256 of the response body bytes as received and of the stored `raw_text` |
+| `schema_version` | harness | `1` |
+
+- A field the provider does not return, or returns with another type, is stored as `null`. Nothing is inferred; the requested alias is never copied into `provider_model`.
+- `provenance` is `null` on rows written before D026 and on rows produced by an injected completion function (tests, offline replays).
+- The usage sidecar (`*.usage.jsonl`) carries the same object for every call, including calls whose answers were later superseded.
+- The scored fields of a row are a function of `raw_text` and the item alone; provenance never enters a score.
+- `contabench audit-provenance` (`make audit-provenance`) checks every row that has a `provenance` object: `provider_model` and `response_id` present, `raw_text_sha256` equal to the hash of `raw_text`, requested model and seed equal to the row's, timestamps well-formed and ordered, response ids unique within a file, and one matching sidecar row. Rows without provenance are counted. `--strict` fails if any audited row lacks it; `--only test_frozen --strict` is the check for the confirmatory run. The audit of the committed files is `data/manifests/raw_row_provenance_audit.json`, kept current by `tests/test_provenance.py`.

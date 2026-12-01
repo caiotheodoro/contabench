@@ -15,6 +15,7 @@ from contabench.eval.loss import FISCAL_PROFILES, decompose_temporal_errors, sco
 from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
 from contabench.harness.api_runner import _call_openai_compat, resolve_provider, run_api_arm
 from contabench.harness.floors import run_floor_arm
+from contabench.harness.provenance import audit_results
 from contabench.validators.cpa_audit_pack import export_blinded_cpa_packet
 from contabench.validators.rfb_diff_fuzz import run_diff_fuzz
 from contabench.validators.rfb_sqlite_sync import (
@@ -337,3 +338,24 @@ def eval_t1_real_cmd(
     out_path = cache_path.with_name(cache_path.stem + "_summary.json")
     out_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     typer.echo(json.dumps(summary, indent=2))
+
+
+@app.command("audit-provenance")
+def audit_provenance_cmd(
+    results: Path = typer.Option(Path("results"), help="Directory holding llm_runs/ and t1_real/."),
+    out: Path | None = typer.Option(None, help="Write the audit JSON here as well as to stdout."),
+    strict: bool = typer.Option(
+        False, help="Also fail when any audited row has no provenance block (wave-5 gate 5a)."
+    ),
+    only: str = typer.Option(
+        "", help="Audit only answer files whose path contains this text (e.g. `test_frozen`)."
+    ),
+) -> None:
+    """Check the provider provenance stored in raw answer rows. Reads files; calls no model."""
+    report = audit_results(results, only=only)
+    text = json.dumps(report, indent=2) + "\n"
+    if out is not None:
+        out.write_text(text, encoding="utf-8")
+    typer.echo(text, nl=False)
+    if not (report["passed_strict"] if strict else report["passed"]):
+        raise typer.Exit(code=1)

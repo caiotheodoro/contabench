@@ -81,6 +81,7 @@ What the pilot showed about the benchmark, not the model:
 - **SLP count is `0` over all runs:** no wrong post-2025 answer equalled the 2025 answer. The temporal failure this benchmark is built around was not observed in any model on these subsets.
 - **Other models change the level, and the pilot cannot say more.** Their rows are above; with one run per arm no difference between models is claimed.
 - **Cost:** the usage logs hold `2810` calls at a list cost of US$ `23.00`, including calls whose prompts were later superseded.
+- **Provenance:** `0` of the `3170` committed answer rows record the model string the provider returned, a response id or a timestamp (`data/manifests/raw_row_provenance_audit.json`). The pilot ran before the harness stored them and they cannot be recovered, so which model snapshot answered, and when, rests on the gateway alias alone. Rows written from now on carry them (`DECISIONS.md` D026).
 
 ### T1-Real: real classification rulings (descriptive)
 

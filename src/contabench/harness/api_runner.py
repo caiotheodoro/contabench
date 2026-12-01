@@ -17,6 +17,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from contabench.harness.bm25 import StatuteBM25
+from contabench.harness.provenance import RawModelRow, build_provenance, utc_now_iso
 from contabench.rules.fiscal_coding import audit_nfse_document, evaluate_fiscal_coding
 from contabench.rules.iss import evaluate_iss
 from contabench.rules.simples import evaluate_simples
@@ -253,6 +254,10 @@ def _call_openai_compat(
 ) -> tuple[str, dict[str, Any]]:
     """One chat completion. Returns (content, call metadata). Transport errors raise.
 
+    The metadata carries a `provenance` block (`harness/provenance.py`): the model string and
+    response id the provider returned, client timestamps, request parameters and hashes of the
+    response body and of the answer text. A field the provider omits is stored as null.
+
     A transport failure is never turned into a model answer: after the retries it propagates and
     the run stops, so an outage cannot be scored as a parse failure.
     """
@@ -282,10 +287,27 @@ def _call_openai_compat(
         )
         try:
             # Reasoning models can take longer than five minutes on one item.
+            started_utc = utc_now_iso()
             with urlopen(req, timeout=900) as resp:
-                body = json.loads(resp.read().decode("utf-8"))
+                body_bytes = resp.read()
+            received_utc = utc_now_iso()
+            body = json.loads(body_bytes.decode("utf-8"))
             choice = body["choices"][0]
             usage = body.get("usage") or {}
+            content = str(choice["message"].get("content") or "")
+            provenance = build_provenance(
+                body=body,
+                body_bytes=body_bytes,
+                raw_text=content,
+                requested_model=model_id,
+                base_url=base_url,
+                request_seed=seed,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                request_started_utc=started_utc,
+                response_received_utc=received_utc,
+                attempts=attempt + 1,
+            )
             meta = {
                 "finish_reason": choice.get("finish_reason"),
                 "prompt_tokens": usage.get("prompt_tokens"),
@@ -295,8 +317,9 @@ def _call_openai_compat(
                 ),
                 "list_cost_usd": (usage.get("opencode") or {}).get("list_cost"),
                 "attempts": attempt + 1,
+                "provenance": provenance.model_dump(mode="json"),
             }
-            return str(choice["message"].get("content") or ""), meta
+            return content, meta
         except HTTPError as exc:
             if exc.code not in RETRYABLE_HTTP:
                 raise
@@ -321,13 +344,18 @@ def run_api_arm(
     completion_fn: Callable[[str], str] | None = None,
     workers: int = 1,
 ) -> list[ModelPrediction]:
-    """Execute any of Arms 0–3 with append-only JSONL caching and matched budgets."""
+    """Execute any of Arms 0–3 with append-only JSONL caching and matched budgets.
+
+    Each answer row is a `RawModelRow`: the prediction plus the provenance of the call that
+    produced it. The same block goes to the usage sidecar, which also keeps superseded calls.
+    Rows from `completion_fn` carry `provenance: null`, since no provider answered.
+    """
     cached: dict[str, ModelPrediction] = {}
     if cache_path.exists():
         with cache_path.open("r", encoding="utf-8") as fh:
             for line in fh:
                 if line.strip():
-                    p = ModelPrediction.model_validate_json(line)
+                    p = RawModelRow.model_validate_json(line)
                     cached[p.task_id] = p
 
     resolved_url, resolved_key, extra_headers = resolve_provider(model_id, base_url, api_key)
@@ -377,7 +405,7 @@ def run_api_arm(
                 row = {"task_id": it.task_id, "prompt_sha256": hashes[it.task_id], **meta}
                 usage_fh.write(json.dumps(row) + "\n")
                 usage_fh.flush()
-            pred = parse_strict_json_prediction(
+            parsed = parse_strict_json_prediction(
                 raw,
                 task_id=it.task_id,
                 arm=arm,
@@ -385,6 +413,7 @@ def run_api_arm(
                 seed=seed,
                 prompt_variant=prompt_variant,
             )
+            pred = RawModelRow(**parsed.model_dump(), provenance=meta.get("provenance"))
             pred.prompt_sha256 = hashes[it.task_id]
             # Arm 2 optional safe calculator execution if model supplied calc_expr
             if arm == "arm2_code_tool" and pred.parsed_ok and "calc_expr" in pred.predicted_fields:
