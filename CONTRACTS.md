@@ -101,3 +101,20 @@ $$\ell_\phi(\hat{T}, T^*) = \begin{cases} c_{\text{under}}(\phi)(T^* - \hat{T}) 
 | **G-d** | $\ge 95\%$ of Arm 1b/3 legal citations resolve to valid `rule_id`/statutory articles. |
 | **G-e** | Unparseable JSON scored strictly wrong/empty; raw parse-failure rate reported per model. |
 | **G-f** | Phase 2 OpenEnv extension passes `assay audit` with zero unresolved `CRITICAL` defects. |
+
+---
+
+## 8. Reproducibility Artifacts (added by `DECISIONS.md` D026)
+
+| Artifact | Written by | Checked by | What it binds |
+|---|---|---|---|
+| `uv.lock` | `uv lock` | `uv sync --locked` in CI | Resolved dependency versions; also part of the engine fingerprint. |
+| `data/manifests/gold_hashes.json` | `make manifests` | `make gold-check`, `tests/test_provenance.py` | `engine`: SHA-256 per file over `src/contabench/**/*.py`, the data files the package reads at run time and `uv.lock`, plus one combined digest. `splits`: for `dev` and `val_cal` at 100 items per family, the SHA-256 of `tasks.jsonl` and `trajectories.jsonl` as `contabench generate` writes them and, per family, `items_sha256` (whole items), `gold_sha256` (`task_id`, `family`, `as_of`, `cluster_id`, `transaction_value_brl`, `ground_truth`, `proof_dag`, `is_null_flip_control`) and `inputs_sha256` (`task_id`, `as_of`, `facts`, `rate_schedule`, `prompt_pt`, `statute_context`). `test_frozen` is listed under `not_hashed`. |
+| `data/manifests/replay_receipt.json` | `make manifests` | `make replay`, `tests/test_replay.py` | Every result artifact (`results/dev_baselines.json`, `MEASUREMENT_CARD.json`, each `*_summary.json`) with its SHA-256 and the SHA-256 of the raw rows it is rebuilt from. |
+
+Rules:
+
+- A change to any fingerprinted file requires `make manifests`. A change in a `gold_sha256` requires a `DECISIONS.md` entry naming the families that moved.
+- Replay calls no model and reads no key. An answer that is not in the committed rows for the prompt the tree renders is an error, never a request.
+- Every file under `results/` is a result artifact with a rebuild rule in `src/contabench/audit/replay.py` or an input of one. Anything else fails `make replay`.
+- `validators.rfb_diff_fuzz.engine_fingerprint` (four files) remains the fingerprint bound to the RFB receipt of Guard G-a; the wider one does not replace it.

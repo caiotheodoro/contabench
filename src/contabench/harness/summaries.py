@@ -1,0 +1,237 @@
+"""Builders for every committed result artifact, shared by the CLI and by `contabench replay`.
+
+The CLI commands write what these functions return; replay calls the same functions on the
+committed raw rows and compares bytes. Keeping one code path is the point: a summary that
+replay reproduces was produced by the scorer in this tree, not by a copy of it.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable, Sequence
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from contabench.eval import t1_real
+from contabench.eval.loss import FISCAL_PROFILES, decompose_temporal_errors, score_predictions
+from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
+from contabench.harness.api_runner import run_api_arm
+from contabench.harness.floors import run_floor_arm
+from contabench.schema import TaskInstance, TemporalTrajectory
+
+FLOOR_ARMS: tuple[str, ...] = (
+    "oracle_engine",
+    "stale_law",
+    "schema_only",
+    "flag_everything",
+    "always_abstain",
+    "zero_tax_floor",
+)
+# `eval-llm` generates the split at this size before taking the first k items per family.
+# Summaries do not record it; every committed run used the default.
+DEFAULT_N_PER_FAMILY = 100
+
+
+class MissingApiKey(RuntimeError):
+    """An answer is not cached and no provider key is configured."""
+
+
+def render_json(payload: Any) -> str:
+    """The exact text every result artifact is written as."""
+    return json.dumps(payload, indent=2) + "\n"
+
+
+def safe_model_name(model_id: str) -> str:
+    return model_id.replace("/", "_").replace(":", "_")
+
+
+def llm_cache_path(
+    out_dir: Path, model_id: str, arm: str, split: str, seed: int, prompt_variant: int, limit: int
+) -> Path:
+    tag = f"_k{limit}" if limit > 0 else ""
+    return (
+        out_dir / f"{safe_model_name(model_id)}_{arm}_{split}_s{seed}_p{prompt_variant}{tag}.jsonl"
+    )
+
+
+def t1_real_cache_path(
+    out_dir: Path, model_id: str, split: str, seed: int, n_per_stratum: int
+) -> Path:
+    return out_dir / f"{safe_model_name(model_id)}_{split}_s{seed}_n{n_per_stratum}.jsonl"
+
+
+def summary_path_for(cache_path: Path) -> Path:
+    return cache_path.with_name(cache_path.stem + "_summary.json")
+
+
+def pilot_subset(
+    items: Sequence[TaskInstance],
+    trajectories: Sequence[TemporalTrajectory],
+    limit_per_family: int,
+) -> tuple[list[TaskInstance], list[TemporalTrajectory]]:
+    """First k items per family and first k T7 trajectories; 0 keeps everything."""
+    if limit_per_family <= 0:
+        return list(items), list(trajectories)
+    trajectories = list(trajectories[:limit_per_family])
+    keep_traj = {it.task_id for tr in trajectories for it in tr.items}
+    seen: dict[str, int] = {}
+    subset = []
+    for it in items:
+        if it.family == "T7_temporal_trajectories":
+            if it.task_id in keep_traj:
+                subset.append(it)
+            continue
+        seen[it.family] = seen.get(it.family, 0) + 1
+        if seen[it.family] <= limit_per_family:
+            subset.append(it)
+    return subset, trajectories
+
+
+def baseline_results(split: str, seed: int | None, n_per_family: int) -> dict[str, Any]:
+    """Floor arms and the oracle ceiling on one split (`results/dev_baselines.json`)."""
+    items, trajectories = generate_full_split(split=split, seed=seed, n_per_family=n_per_family)
+    results: dict[str, Any] = {
+        "split": split,
+        "seed": SPLIT_SEEDS[split] if seed is None else seed,
+        "n_items": len(items),
+        "n_trajectories": len(trajectories),
+        "arms": {},
+    }
+    for arm in FLOOR_ARMS:
+        preds = run_floor_arm(arm, items)
+        pred_map = {p.task_id: p for p in preds}
+        profiles_out = {
+            pname: score_predictions(
+                items,
+                preds,
+                profile_name=pname,
+                cpa_cost_brl=Decimal("150.00"),
+                n_bootstrap=500,
+            )
+            for pname in ("audit_strict", "self_correction", "symmetric_l1")
+        }
+        temporal = decompose_temporal_errors(trajectories, pred_map)
+        results["arms"][arm] = {"profiles": profiles_out, "temporal_t7": temporal}
+    return results
+
+
+def measurement_card(raw: dict[str, Any], source_artifact: str) -> dict[str, Any]:
+    """MEASUREMENT_CARD.json from a baseline results payload (zero transcribed numbers)."""
+    summary_arms = {}
+    for arm, data in raw["arms"].items():
+        strict = data["profiles"]["audit_strict"]
+        t7 = data["temporal_t7"]
+        summary_arms[arm] = {
+            "exact_accuracy": strict["exact_accuracy"],
+            "citation_dag_f1": strict["citation_dag_f1"],
+            "efl_bps_audit_strict": strict["efl_bps"]["mean"],
+            "efl_bps_ci_low": strict["efl_bps"]["ci_low"],
+            "efl_bps_ci_high": strict["efl_bps"]["ci_high"],
+            "deff": strict["efl_bps"]["deff"],
+            "t7_slp_rate": t7["slp_rate"],
+            "t7_ffo_rate": t7["ffo_rate"],
+        }
+    return {
+        "schema_version": "1.0.0",
+        "source_artifact": source_artifact,
+        "split": raw["split"],
+        "seed": raw["seed"],
+        "n_items": raw["n_items"],
+        "n_trajectories": raw["n_trajectories"],
+        "profiles_defined": list(FISCAL_PROFILES.keys()),
+        "arms": summary_arms,
+        "status": "DEV_BASELINES_VERIFIED",
+    }
+
+
+def llm_run_summary(
+    *,
+    arm: str,
+    model_id: str,
+    split: str,
+    seed: int,
+    prompt_variant: int,
+    limit_per_family: int,
+    max_tokens: int,
+    cache_path: Path,
+    n_per_family: int = DEFAULT_N_PER_FAMILY,
+    workers: int = 1,
+    completion_fn: Callable[[str], str] | None = None,
+) -> dict[str, Any]:
+    """Answer (from cache where the prompt hash matches) and score one model-arm run."""
+    items, trajectories = generate_full_split(split=split, n_per_family=n_per_family)
+    items, trajectories = pilot_subset(items, trajectories, limit_per_family)
+    preds = run_api_arm(
+        items=items,
+        arm=arm,
+        model_id=model_id,
+        cache_path=cache_path,
+        seed=seed,
+        prompt_variant=prompt_variant,
+        workers=workers,
+        max_tokens=max_tokens,
+        completion_fn=completion_fn,
+    )
+    usage_path = cache_path.with_suffix(".usage.jsonl")
+    usage = (
+        [json.loads(ln) for ln in usage_path.read_text("utf-8").splitlines() if ln.strip()]
+        if usage_path.exists()
+        else []
+    )
+    # Closed-book and retrieval arms never see the internal rule ids, so citation F1 is null there.
+    cites = arm not in ("arm0_parametric", "arm1a_rag")
+    current = {p.prompt_sha256 for p in preds}
+    return {
+        "n_items": len(items),
+        "n_unparseable": sum(1 for p in preds if not p.parsed_ok),
+        # Cost covers every call logged in the usage sidecar, including answers later replaced;
+        # the truncation count covers only the calls behind the answers scored here.
+        "n_usage_rows": len(usage),
+        "n_truncated_by_token_budget": sum(
+            1 for u in usage if u["finish_reason"] == "length" and u.get("prompt_sha256") in current
+        ),
+        "list_cost_usd": round(sum(u["list_cost_usd"] or 0 for u in usage), 4),
+        "max_tokens": max_tokens,
+        "limit_per_family": limit_per_family,
+        "model_id": model_id,
+        "arm": arm,
+        "split": split,
+        "seed": seed,
+        "prompt_variant": prompt_variant,
+        "audit_strict": score_predictions(
+            items, preds, "audit_strict", n_bootstrap=1000, score_citations=cites
+        ),
+        "self_correction": score_predictions(
+            items, preds, "self_correction", n_bootstrap=1000, score_citations=cites
+        ),
+        "symmetric_l1": score_predictions(
+            items, preds, "symmetric_l1", n_bootstrap=1000, score_citations=cites
+        ),
+        "temporal_t7": decompose_temporal_errors(trajectories, {p.task_id: p for p in preds}),
+    }
+
+
+def t1_real_summary(
+    *,
+    model_id: str,
+    split: str,
+    seed: int,
+    n_per_stratum: int,
+    cache_path: Path,
+    completion_fn: Callable[[str, str], tuple[str, dict[str, Any]]],
+    workers: int = 1,
+) -> dict[str, Any]:
+    """Answer (from cache where the prompt hash matches) and score one T1-Real run."""
+    items = t1_real.sample_items(split, n_per_stratum, seed=seed)
+    answers = t1_real.run(items, cache_path, completion_fn, workers=workers)
+    return {
+        "model_id": model_id,
+        "split": split,
+        "seed": seed,
+        "n_per_stratum": n_per_stratum,
+        "min_ruling_year": t1_real.MIN_YEAR,
+        "n_truncated_by_token_budget": sum(a["finish_reason"] == "length" for a in answers),
+        "list_cost_usd": round(sum(a["list_cost_usd"] or 0 for a in answers), 4),
+        "strata": t1_real.score(items, answers),
+    }

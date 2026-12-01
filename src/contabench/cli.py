@@ -1,20 +1,36 @@
-"""contabench CLI: generate, leak-probe, diff-fuzz, cpa-pack, baselines, and measurement card."""
+"""contabench CLI: generate, leak-probe, diff-fuzz, cpa-pack, baselines, card, gold-hashes, replay."""
 
 from __future__ import annotations
 
 import json
-from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
 import typer
 
 from contabench.audit.contamination import run_leak_probe
-from contabench.eval import t1_real
-from contabench.eval.loss import FISCAL_PROFILES, decompose_temporal_errors, score_predictions
+from contabench.audit.provenance import (
+    GOLD_MANIFEST_PATH,
+    REGENERATE_HINT,
+    build_gold_manifest,
+    diff_manifests,
+    hash_split,
+    render_manifest,
+)
+from contabench.audit.replay import RECEIPT_PATH, render_receipt, replay_all
 from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
-from contabench.harness.api_runner import _call_openai_compat, resolve_provider, run_api_arm
-from contabench.harness.floors import run_floor_arm
+from contabench.harness.api_runner import _call_openai_compat, resolve_provider
+from contabench.harness.summaries import (
+    MissingApiKey,
+    baseline_results,
+    llm_cache_path,
+    llm_run_summary,
+    measurement_card,
+    render_json,
+    summary_path_for,
+    t1_real_cache_path,
+    t1_real_summary,
+)
 from contabench.validators.cpa_audit_pack import export_blinded_cpa_packet
 from contabench.validators.rfb_diff_fuzz import run_diff_fuzz
 from contabench.validators.rfb_sqlite_sync import (
@@ -47,6 +63,8 @@ def generate(
         "n_tasks": len(items),
         "n_trajectories": len(trajectories),
         "families": sorted({it.family for it in items}),
+        "n_per_family": n_per_family,
+        "hashes": hash_split(items, trajectories),
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     typer.echo(json.dumps(manifest, indent=2))
@@ -110,41 +128,13 @@ def baselines(
     out: Path = typer.Option(Path("results/dev_baselines.json")),
 ) -> None:
     """Evaluate all deterministic floor arms and oracle ceiling across statutory cost profiles."""
-    items, trajectories = generate_full_split(split=split, seed=seed, n_per_family=n_per_family)
-    arms = [
-        "oracle_engine",
-        "stale_law",
-        "schema_only",
-        "flag_everything",
-        "always_abstain",
-        "zero_tax_floor",
-    ]
-    results: dict = {
-        "split": split,
-        "seed": SPLIT_SEEDS[split] if seed is None else seed,
-        "n_items": len(items),
-        "n_trajectories": len(trajectories),
-        "arms": {},
-    }
-    for arm in arms:
-        preds = run_floor_arm(arm, items)
-        pred_map = {p.task_id: p for p in preds}
-        profiles_out = {
-            pname: score_predictions(
-                items,
-                preds,
-                profile_name=pname,
-                cpa_cost_brl=Decimal("150.00"),
-                n_bootstrap=500,
-            )
-            for pname in ("audit_strict", "self_correction", "symmetric_l1")
-        }
-        temporal = decompose_temporal_errors(trajectories, pred_map)
-        results["arms"][arm] = {"profiles": profiles_out, "temporal_t7": temporal}
-
+    results = baseline_results(split, seed, n_per_family)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
-    typer.echo(f"Wrote baseline results to {out} ({len(items)} items across {len(arms)} arms)")
+    out.write_text(render_json(results), encoding="utf-8")
+    typer.echo(
+        f"Wrote baseline results to {out} "
+        f"({results['n_items']} items across {len(results['arms'])} arms)"
+    )
 
 
 @app.command()
@@ -154,32 +144,7 @@ def card(
 ) -> None:
     """Build MEASUREMENT_CARD.json from committed result artifacts (zero transcribed numbers)."""
     raw = json.loads(results.read_text(encoding="utf-8"))
-    summary_arms = {}
-    for arm, data in raw["arms"].items():
-        strict = data["profiles"]["audit_strict"]
-        t7 = data["temporal_t7"]
-        summary_arms[arm] = {
-            "exact_accuracy": strict["exact_accuracy"],
-            "citation_dag_f1": strict["citation_dag_f1"],
-            "efl_bps_audit_strict": strict["efl_bps"]["mean"],
-            "efl_bps_ci_low": strict["efl_bps"]["ci_low"],
-            "efl_bps_ci_high": strict["efl_bps"]["ci_high"],
-            "deff": strict["efl_bps"]["deff"],
-            "t7_slp_rate": t7["slp_rate"],
-            "t7_ffo_rate": t7["ffo_rate"],
-        }
-    measurement_card = {
-        "schema_version": "1.0.0",
-        "source_artifact": str(results),
-        "split": raw["split"],
-        "seed": raw["seed"],
-        "n_items": raw["n_items"],
-        "n_trajectories": raw["n_trajectories"],
-        "profiles_defined": list(FISCAL_PROFILES.keys()),
-        "arms": summary_arms,
-        "status": "DEV_BASELINES_VERIFIED",
-    }
-    out.write_text(json.dumps(measurement_card, indent=2) + "\n", encoding="utf-8")
+    out.write_text(render_json(measurement_card(raw, str(results))), encoding="utf-8")
     typer.echo(f"Wrote {out}")
 
 
@@ -223,73 +188,23 @@ def eval_llm_cmd(
     if split == "test_frozen" and not confirm_single_use_test_999:
         typer.echo("Refusing to score test_frozen without --confirm-single-use-test-999.", err=True)
         raise typer.Exit(code=2)
-    items, trajectories = generate_full_split(split=split, n_per_family=n_per_family)
-    if limit_per_family > 0:
-        trajectories = trajectories[:limit_per_family]
-        keep_traj = {it.task_id for tr in trajectories for it in tr.items}
-        seen: dict[str, int] = {}
-        subset = []
-        for it in items:
-            if it.family == "T7_temporal_trajectories":
-                if it.task_id in keep_traj:
-                    subset.append(it)
-                continue
-            seen[it.family] = seen.get(it.family, 0) + 1
-            if seen[it.family] <= limit_per_family:
-                subset.append(it)
-        items = subset
-    safe_model = model_id.replace("/", "_").replace(":", "_")
-    tag = f"_k{limit_per_family}" if limit_per_family > 0 else ""
-    cache_path = out_dir / f"{safe_model}_{arm}_{split}_s{seed}_p{prompt_variant}{tag}.jsonl"
-    preds = run_api_arm(
-        items=items,
+    cache_path = llm_cache_path(
+        out_dir, model_id, arm, split, seed, prompt_variant, limit_per_family
+    )
+    score = llm_run_summary(
         arm=arm,
         model_id=model_id,
-        cache_path=cache_path,
+        split=split,
         seed=seed,
         prompt_variant=prompt_variant,
-        workers=workers,
+        limit_per_family=limit_per_family,
         max_tokens=max_tokens,
+        cache_path=cache_path,
+        n_per_family=n_per_family,
+        workers=workers,
     )
-    usage_path = cache_path.with_suffix(".usage.jsonl")
-    usage = (
-        [json.loads(ln) for ln in usage_path.read_text("utf-8").splitlines() if ln.strip()]
-        if usage_path.exists()
-        else []
-    )
-    # Closed-book and retrieval arms never see the internal rule ids, so citation F1 is null there.
-    cites = arm not in ("arm0_parametric", "arm1a_rag")
-    current = {p.prompt_sha256 for p in preds}
-    score = {
-        "n_items": len(items),
-        "n_unparseable": sum(1 for p in preds if not p.parsed_ok),
-        # Cost covers every call logged in the usage sidecar, including answers later replaced;
-        # the truncation count covers only the calls behind the answers scored here.
-        "n_usage_rows": len(usage),
-        "n_truncated_by_token_budget": sum(
-            1 for u in usage if u["finish_reason"] == "length" and u.get("prompt_sha256") in current
-        ),
-        "list_cost_usd": round(sum(u["list_cost_usd"] or 0 for u in usage), 4),
-        "max_tokens": max_tokens,
-        "limit_per_family": limit_per_family,
-        "model_id": model_id,
-        "arm": arm,
-        "split": split,
-        "seed": seed,
-        "prompt_variant": prompt_variant,
-        "audit_strict": score_predictions(
-            items, preds, "audit_strict", n_bootstrap=1000, score_citations=cites
-        ),
-        "self_correction": score_predictions(
-            items, preds, "self_correction", n_bootstrap=1000, score_citations=cites
-        ),
-        "symmetric_l1": score_predictions(
-            items, preds, "symmetric_l1", n_bootstrap=1000, score_citations=cites
-        ),
-        "temporal_t7": decompose_temporal_errors(trajectories, {p.task_id: p for p in preds}),
-    }
-    summary_path = cache_path.with_name(cache_path.stem + "_summary.json")
-    summary_path.write_text(json.dumps(score, indent=2) + "\n", encoding="utf-8")
+    summary_path = summary_path_for(cache_path)
+    summary_path.write_text(render_json(score), encoding="utf-8")
     typer.echo(json.dumps(score["audit_strict"], indent=2))
 
 
@@ -310,30 +225,101 @@ def eval_t1_real_cmd(
     if split == "test_frozen" and not confirm_single_use_test:
         typer.echo("Refusing to score test_frozen without --confirm-single-use-test.", err=True)
         raise typer.Exit(code=2)
-    items = t1_real.sample_items(split, n_per_stratum, seed=seed)
     url, key, headers = resolve_provider(model_id, None, None)
-    if not key:
-        typer.echo("No API key: set the provider key in .env or CONTABENCH_API_KEY.", err=True)
-        raise typer.Exit(code=2)
 
     def complete(system_prompt: str, user_prompt: str) -> tuple[str, dict]:
+        # Checked here, after the cache lookup: a run whose answers are all cached needs no key.
+        if not key:
+            raise MissingApiKey("No API key: set the provider key in .env or CONTABENCH_API_KEY.")
         return _call_openai_compat(
             url, key, model_id, user_prompt, seed, 0.0, max_tokens, headers, 6, system_prompt
         )
 
-    safe_model = model_id.replace("/", "_").replace(":", "_")
-    cache_path = out_dir / f"{safe_model}_{split}_s{seed}_n{n_per_stratum}.jsonl"
-    answers = t1_real.run(items, cache_path, complete, workers=workers)
-    summary = {
-        "model_id": model_id,
-        "split": split,
-        "seed": seed,
-        "n_per_stratum": n_per_stratum,
-        "min_ruling_year": t1_real.MIN_YEAR,
-        "n_truncated_by_token_budget": sum(a["finish_reason"] == "length" for a in answers),
-        "list_cost_usd": round(sum(a["list_cost_usd"] or 0 for a in answers), 4),
-        "strata": t1_real.score(items, answers),
-    }
-    out_path = cache_path.with_name(cache_path.stem + "_summary.json")
-    out_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    cache_path = t1_real_cache_path(out_dir, model_id, split, seed, n_per_stratum)
+    try:
+        summary = t1_real_summary(
+            model_id=model_id,
+            split=split,
+            seed=seed,
+            n_per_stratum=n_per_stratum,
+            cache_path=cache_path,
+            completion_fn=complete,
+            workers=workers,
+        )
+    except MissingApiKey as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=2) from exc
+    summary_path_for(cache_path).write_text(render_json(summary), encoding="utf-8")
     typer.echo(json.dumps(summary, indent=2))
+
+
+@app.command("gold-hashes")
+def gold_hashes_cmd(
+    manifest: Path = typer.Option(GOLD_MANIFEST_PATH, help="Committed manifest to check or write."),
+    write: bool = typer.Option(False, help="Rewrite the manifest instead of checking it."),
+) -> None:
+    """Check (default) or write the engine fingerprint and the per-split gold hashes."""
+    current = build_gold_manifest()
+    if write:
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        manifest.write_text(render_manifest(current), encoding="utf-8")
+        typer.echo(f"Wrote {manifest} (engine {current['engine']['sha256'][:12]})")
+        return
+    if not manifest.exists():
+        typer.echo(f"gold-hashes: {manifest} is missing; {REGENERATE_HINT}", err=True)
+        raise typer.Exit(code=1)
+    differences = diff_manifests(json.loads(manifest.read_text(encoding="utf-8")), current)
+    if differences:
+        for line in differences:
+            typer.echo(f"gold-hashes: {line}", err=True)
+        typer.echo(f"gold-hashes: {len(differences)} difference(s); {REGENERATE_HINT}", err=True)
+        raise typer.Exit(code=1)
+    typer.echo(
+        f"gold-hashes: engine {current['engine']['sha256'][:12]} over "
+        f"{current['engine']['n_files']} files and {len(current['splits'])} splits match {manifest}"
+    )
+
+
+@app.command("replay")
+def replay_cmd(
+    receipt: Path = typer.Option(RECEIPT_PATH, help="Committed receipt to check or write."),
+    write_receipt: bool = typer.Option(False, help="Write the receipt instead of checking it."),
+    rewrite_artifacts: bool = typer.Option(
+        False,
+        help="Overwrite artifacts that differ with the rebuilt text. Never fills a missing answer.",
+    ),
+) -> None:
+    """Rebuild every committed result artifact from committed raw rows. No model call, no key."""
+    report = replay_all(write=rewrite_artifacts)
+    for entry in report["artifacts"]:
+        if entry["status"] != "reproduced":
+            detail = f" ({entry['detail']})" if "detail" in entry else ""
+            typer.echo(f"replay: {entry['status']}: {entry['artifact']}{detail}", err=True)
+    for line in report["unaccounted_files"]:
+        typer.echo(f"replay: {line}", err=True)
+    if rewrite_artifacts:
+        n = sum(e["status"] == "rewritten" for e in report["artifacts"])
+        typer.echo(f"replay: rewrote {n} artifact(s); run replay again to check them")
+        raise typer.Exit(code=0 if n or report["passed"] else 1)
+    if not report["passed"]:
+        typer.echo(
+            f"replay: FAILED, {report['n_reproduced']} of {report['n_artifacts']} reproduced",
+            err=True,
+        )
+        raise typer.Exit(code=1)
+    text = render_receipt(report)
+    if write_receipt:
+        receipt.parent.mkdir(parents=True, exist_ok=True)
+        receipt.write_text(text, encoding="utf-8")
+        typer.echo(f"Wrote {receipt}")
+    elif not receipt.exists() or receipt.read_text(encoding="utf-8") != text:
+        typer.echo(
+            f"replay: all artifacts reproduce, but {receipt} is missing or stale; "
+            "run `make manifests` and commit it",
+            err=True,
+        )
+        raise typer.Exit(code=1)
+    typer.echo(
+        f"replay: {report['n_reproduced']} of {report['n_artifacts']} artifacts reproduced "
+        f"byte for byte, {report['n_answers_refused']} answers requested from a model"
+    )

@@ -1,0 +1,271 @@
+"""`contabench replay`: rebuild every committed result artifact from committed inputs.
+
+No model is called and no key is read. Every model answer comes from the committed raw rows; a
+row that is missing, or that answers a prompt the current tree no longer renders, is a failure
+and is never fetched. The rebuilt artifact is compared with the committed file byte for byte.
+
+What a pass means: the scorer, the generators and the gold in this tree turn the committed raw
+rows into the committed summaries. What it does not mean: that the raw rows are what a provider
+returned (they carry no response id), or that the gold is right.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import tempfile
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
+
+from contabench.audit.provenance import REPO_ROOT, engine_fingerprint_full, sha256_file
+from contabench.harness import api_runner
+from contabench.harness.summaries import (
+    DEFAULT_N_PER_FAMILY,
+    baseline_results,
+    llm_cache_path,
+    llm_run_summary,
+    measurement_card,
+    render_json,
+    summary_path_for,
+    t1_real_cache_path,
+    t1_real_summary,
+)
+
+RESULTS_DIR = "results"
+BASELINES = "results/dev_baselines.json"
+CARD = "MEASUREMENT_CARD.json"
+LLM_RUNS = "results/llm_runs"
+T1_REAL = "results/t1_real"
+RECEIPT_PATH = REPO_ROOT / "data" / "manifests" / "replay_receipt.json"
+SCHEMA_VERSION = "1.0.0"
+REPLAYABLE_SPLITS = ("dev", "val_cal")
+
+
+class ReplayError(Exception):
+    """A committed artifact cannot be rebuilt from committed inputs."""
+
+
+class ReplayCacheMiss(ReplayError):
+    """Replay asked for an answer that is not in the committed raw rows."""
+
+
+class _Refusals:
+    """Counts the answers replay was asked to fetch and refused."""
+
+    def __init__(self) -> None:
+        self.count = 0
+
+    def llm(self, prompt: str) -> str:
+        self.count += 1
+        raise ReplayCacheMiss("no committed answer for a prompt this tree renders")
+
+    def t1(self, system_prompt: str, user_prompt: str) -> tuple[str, dict[str, Any]]:
+        self.count += 1
+        raise ReplayCacheMiss("no committed answer for a prompt this tree renders")
+
+
+def _refuse_network(*args: Any, **kwargs: Any) -> Any:
+    raise ReplayError("replay attempted a network call")
+
+
+@contextmanager
+def _network_disabled() -> Iterator[None]:
+    """Second lock behind the refusing completion functions: the runner's HTTP opener raises."""
+    original = api_runner.urlopen
+    api_runner.urlopen = _refuse_network
+    try:
+        yield
+    finally:
+        api_runner.urlopen = original
+
+
+def _rel(path: Path, root: Path) -> str:
+    return path.relative_to(root).as_posix()
+
+
+def _require_replayable_split(split: str) -> None:
+    if split not in REPLAYABLE_SPLITS:
+        raise ReplayError(
+            f"split {split!r} is not replayed: replay generates only {REPLAYABLE_SPLITS} "
+            "(DECISIONS.md D026)"
+        )
+
+
+def _copy_inputs(paths: list[Path], workdir: Path) -> dict[Path, Path]:
+    copies = {}
+    for src in paths:
+        dst = workdir / src.name
+        shutil.copyfile(src, dst)
+        copies[src] = dst
+    return copies
+
+
+def _assert_untouched(copies: dict[Path, Path]) -> None:
+    for src, dst in copies.items():
+        if src.read_bytes() != dst.read_bytes():
+            raise ReplayError(f"replay changed its copy of {src.name}: rows were appended")
+
+
+def _rebuild_llm_run(summary: Path, workdir: Path, refusals: _Refusals) -> tuple[str, list[Path]]:
+    meta = json.loads(summary.read_text(encoding="utf-8"))
+    _require_replayable_split(meta["split"])
+    raw = llm_cache_path(
+        summary.parent,
+        meta["model_id"],
+        meta["arm"],
+        meta["split"],
+        meta["seed"],
+        meta["prompt_variant"],
+        meta["limit_per_family"],
+    )
+    if summary_path_for(raw) != summary:
+        raise ReplayError(f"file name does not match its own parameters (expected {raw.name})")
+    usage = raw.with_suffix(".usage.jsonl")
+    for needed in (raw, usage):
+        if not needed.exists():
+            raise ReplayError(f"missing input {needed.name}")
+    copies = _copy_inputs([raw, usage], workdir)
+    rebuilt = llm_run_summary(
+        arm=meta["arm"],
+        model_id=meta["model_id"],
+        split=meta["split"],
+        seed=meta["seed"],
+        prompt_variant=meta["prompt_variant"],
+        limit_per_family=meta["limit_per_family"],
+        max_tokens=meta["max_tokens"],
+        cache_path=copies[raw],
+        n_per_family=DEFAULT_N_PER_FAMILY,
+        completion_fn=refusals.llm,
+    )
+    _assert_untouched(copies)
+    return render_json(rebuilt), [raw, usage]
+
+
+def _rebuild_t1_real(summary: Path, workdir: Path, refusals: _Refusals) -> tuple[str, list[Path]]:
+    meta = json.loads(summary.read_text(encoding="utf-8"))
+    _require_replayable_split(meta["split"])
+    raw = t1_real_cache_path(
+        summary.parent, meta["model_id"], meta["split"], meta["seed"], meta["n_per_stratum"]
+    )
+    if summary_path_for(raw) != summary:
+        raise ReplayError(f"file name does not match its own parameters (expected {raw.name})")
+    if not raw.exists():
+        raise ReplayError(f"missing input {raw.name}")
+    copies = _copy_inputs([raw], workdir)
+    rebuilt = t1_real_summary(
+        model_id=meta["model_id"],
+        split=meta["split"],
+        seed=meta["seed"],
+        n_per_stratum=meta["n_per_stratum"],
+        cache_path=copies[raw],
+        completion_fn=refusals.t1,
+    )
+    _assert_untouched(copies)
+    return render_json(rebuilt), [raw]
+
+
+def _rebuild_baselines(
+    artifact: Path, workdir: Path, refusals: _Refusals
+) -> tuple[str, list[Path]]:
+    meta = json.loads(artifact.read_text(encoding="utf-8"))
+    _require_replayable_split(meta["split"])
+    rebuilt = baseline_results(meta["split"], meta["seed"], DEFAULT_N_PER_FAMILY)
+    return render_json(rebuilt), []
+
+
+def _rebuild_card(artifact: Path, workdir: Path, root: Path) -> tuple[str, list[Path]]:
+    meta = json.loads(artifact.read_text(encoding="utf-8"))
+    source = root / meta["source_artifact"]
+    if not source.exists():
+        raise ReplayError(f"missing input {meta['source_artifact']}")
+    raw = json.loads(source.read_text(encoding="utf-8"))
+    return render_json(measurement_card(raw, meta["source_artifact"])), [source]
+
+
+def _plan(root: Path) -> tuple[list[tuple[str, Path, Callable[..., Any]]], list[str]]:
+    """Every artifact to rebuild, and every file under `results/` that no rule accounts for."""
+    jobs: list[tuple[str, Path, Callable[..., Any]]] = []
+    accounted: set[Path] = set()
+    problems: list[str] = []
+
+    baselines = root / BASELINES
+    if baselines.exists():
+        jobs.append(("floor_baselines", baselines, _rebuild_baselines))
+        accounted.add(baselines)
+    card = root / CARD
+    if card.exists():
+        jobs.append(
+            ("measurement_card", card, lambda art, work, _refusals: _rebuild_card(art, work, root))
+        )
+
+    for kind, folder, rebuild, sidecars in (
+        ("llm_run", root / LLM_RUNS, _rebuild_llm_run, (".usage.jsonl",)),
+        ("t1_real", root / T1_REAL, _rebuild_t1_real, ()),
+    ):
+        if not folder.is_dir():
+            continue
+        for summary in sorted(folder.glob("*_summary.json")):
+            jobs.append((kind, summary, rebuild))
+            raw = summary.with_name(summary.name.removesuffix("_summary.json") + ".jsonl")
+            accounted.update({summary, raw, *(raw.with_suffix(s) for s in sidecars)})
+
+    results = root / RESULTS_DIR
+    if results.is_dir():
+        for path in sorted(p for p in results.rglob("*") if p.is_file()):
+            if path not in accounted:
+                problems.append(
+                    f"{_rel(path, root)}: no replay rule and no summary accounts for this file"
+                )
+    return jobs, problems
+
+
+def replay_all(root: Path = REPO_ROOT, write: bool = False) -> dict[str, Any]:
+    """Rebuild every committed artifact under `root` and compare bytes.
+
+    With `write`, an artifact that differs is overwritten with the rebuilt text. Rebuilding
+    still refuses on any missing answer, so `write` can re-score committed rows under changed
+    gold or a changed scorer but can never fill a gap.
+    """
+    jobs, problems = _plan(root)
+    artifacts: list[dict[str, Any]] = []
+    refusals = _Refusals()
+    with _network_disabled(), tempfile.TemporaryDirectory(prefix="contabench-replay-") as tmp:
+        for index, (kind, artifact, rebuild) in enumerate(jobs):
+            workdir = Path(tmp) / f"{index:03d}"
+            workdir.mkdir()
+            entry: dict[str, Any] = {"artifact": _rel(artifact, root), "kind": kind}
+            refused_before = refusals.count
+            try:
+                text, inputs = rebuild(artifact, workdir, refusals)
+            except (ReplayError, KeyError, ValueError, OSError) as exc:
+                entry.update(status="error", detail=f"{type(exc).__name__}: {exc}")
+                if refusals.count > refused_before:
+                    entry["n_answers_missing"] = refusals.count - refused_before
+            else:
+                entry["inputs"] = {_rel(p, root): sha256_file(p) for p in inputs}
+                if text.encode("utf-8") == artifact.read_bytes():
+                    entry["status"] = "reproduced"
+                elif write:
+                    artifact.write_text(text, encoding="utf-8")
+                    entry["status"] = "rewritten"
+                else:
+                    entry["status"] = "differs"
+                entry["sha256"] = sha256_file(artifact)
+            artifacts.append(entry)
+    n_ok = sum(a["status"] == "reproduced" for a in artifacts)
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "engine_sha256": engine_fingerprint_full()["sha256"],
+        "n_answers_refused": refusals.count,
+        "n_artifacts": len(artifacts),
+        "n_reproduced": n_ok,
+        "unaccounted_files": problems,
+        "passed": bool(artifacts) and n_ok == len(artifacts) and not problems,
+        "artifacts": artifacts,
+    }
+
+
+def render_receipt(report: dict[str, Any]) -> str:
+    return json.dumps(report, indent=2, ensure_ascii=False) + "\n"

@@ -103,10 +103,16 @@ Closed-book NCM classification of rulings from RFB's Ceclam compendium, `dev` th
 ## Quick Verification (Offline, No API Key)
 
 ```bash
-make validate      # lint + pytest (incl. RFB receipt check) + cross-split decision-content leak-probe + offline invariants + privacy-gate
+uv sync --locked --extra dev   # install from the tracked uv.lock
+make validate      # lint + pytest (incl. RFB receipt check) + cross-split decision-content leak-probe + gold-check + replay + offline invariants + privacy-gate
+make replay        # rebuild every committed result artifact from the committed raw rows and compare bytes; no model call, no key
+make gold-check    # engine fingerprint and dev/val_cal gold hashes match data/manifests/gold_hashes.json
+make manifests     # rewrite both manifests after an engine, gold or result change (a gold-hash change needs a DECISIONS.md entry)
 make baselines     # regenerate results/dev_baselines.json and MEASUREMENT_CARD.json
 make cpa-pack      # export blinded 200-item stratified packet for CRC CPA audit
 ```
+
+`make replay` shows that the scorer and gold in this tree turn the committed raw answers into the committed summaries. It does not show that the answers are what a provider returned, or that the gold is right. `test_frozen` is in neither manifest: it is hashed at the freeze, before any model is scored on it (`DECISIONS.md` D026). `.github/workflows/validate.yml` runs `make validate` on a clean checkout under the lowest and highest supported Python.
 
 ## Sovereign RFB Table Verification (Pinned)
 
