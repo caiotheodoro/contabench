@@ -1,0 +1,1129 @@
+{
+ "schema_version": "1.0.0",
+ "retrieved_on": "2026-12-01",
+ "arxiv_api": "https://export.arxiv.org/api/query",
+ "crossref_api": "https://api.crossref.org/works",
+ "works": {
+  "arxiv:2005.05257": {
+   "source": "arxiv_api",
+   "version": "2005.05257v3",
+   "published": "2020-05-11",
+   "title": "A Dataset for Statutory Reasoning in Tax Law Entailment and Question Answering",
+   "authors": [
+    "Nils Holzenberger",
+    "Andrew Blair-Stanek",
+    "Benjamin Van Durme"
+   ],
+   "comment": null,
+   "abstract": "Legislation can be viewed as a body of prescriptive rules expressed in natural language. The application of legislation to facts of a case we refer to as statutory reasoning, where those facts are also expressed in natural language. Computational statutory reasoning is distinct from most existing work in machine reading, in that much of the information needed for deciding a case is declared exactly once (a law), while the information needed in much of machine reading tends to be learned through distributional language statistics. To investigate the performance of natural language understanding approaches on statutory reasoning, we introduce a dataset, together with a legal-domain text corpus. Straightforward application of machine reading models exhibits low out-of-the-box performance on our questions, whether or not they have been fine-tuned to the legal domain. We contrast this with a hand-constructed Prolog-based system, designed to fully solve the task. These experiments support a discussion of the challenges facing statutory reasoning moving forward, which we argue is an interesting real-world task that can motivate the development of models able to utilize prescriptive rules specified in natural language.",
+   "abstract_sha256": "8055e11938de36750dc0aaace32cb78f2d3549c4d16b8ba93f0818bf59bf52e0"
+  },
+  "arxiv:2011.07966": {
+   "source": "arxiv_api",
+   "version": "2011.07966v3",
+   "published": "2020-11-16",
+   "title": "A Modern Compiler for the French Tax Code",
+   "authors": [
+    "Denis Merigoux",
+    "Raphaël Monat",
+    "Jonathan Protzenko"
+   ],
+   "comment": null,
+   "abstract": "In France, income tax is computed from taxpayers' individual returns, using an algorithm that is authored, designed and maintained by the French Public Finances Directorate (DGFiP). This algorithm relies on a legacy custom language and compiler originally designed in 1990, which unlike French wine, did not age well with time. Owing to the shortcomings of the input language and the technical limitations of the compiler, the algorithm is proving harder and harder to maintain, relying on ad-hoc behaviors and workarounds to implement the most recent changes in tax law. Competence loss and aging code also mean that the system does not benefit from any modern compiler techniques that would increase confidence in the implementation. We overhaul this infrastructure and present Mlang, an open-source compiler toolchain whose goal is to replace the existing infrastructure. Mlang is based on a reverse-engineered formalization of the DGFiP's system, and has been thoroughly validated against the private DGFiP test suite. As such, Mlang has a formal semantics; eliminates previous handwritten workarounds in C; compiles to modern languages (Python); and enables a variety of instrumentations, providing deep insights about the essence of French income tax computation. The DGFiP is now officially transitioning to Mlang for their production system.",
+   "abstract_sha256": "6fe5659fabb5832f5b151c000b98a85999f0424e77d9d3e5712a5302bb32ec3c"
+  },
+  "arxiv:2103.03198": {
+   "source": "arxiv_api",
+   "version": "2103.03198v2",
+   "published": "2021-03-04",
+   "title": "Catala: A Programming Language for the Law",
+   "authors": [
+    "Denis Merigoux",
+    "Nicolas Chataing",
+    "Jonathan Protzenko"
+   ],
+   "comment": null,
+   "abstract": "Law at large underpins modern society, codifying and governing many aspects of citizens' daily lives. Oftentimes, law is subject to interpretation, debate and challenges throughout various courts and jurisdictions. But in some other areas, law leaves little room for interpretation, and essentially aims to rigorously describe a computation, a decision procedure or, simply said, an algorithm. Unfortunately, prose remains a woefully inadequate tool for the job. The lack of formalism leaves room for ambiguities; the structure of legal statutes, with many paragraphs and sub-sections spread across multiple pages, makes it hard to compute the intended outcome of the algorithm underlying a given text; and, as with any other piece of poorly-specified critical software, the use of informal language leaves corner cases unaddressed. We introduce Catala, a new programming language that we specifically designed to allow a straightforward and systematic translation of statutory law into an executable implementation. Catala aims to bring together lawyers and programmers through a shared medium, which together they can understand, edit and evolve, bridging a gap that often results in dramatically incorrect implementations of the law. We have implemented a compiler for Catala, and have proven the correctness of its core compilation steps using the F* proof assistant. We evaluate Catala on several legal texts that are algorithms in disguise, notably section 121 of the US federal income tax and the byzantine French family benefits; in doing so, we uncover a bug in the official implementation. We observe as a consequence of the formalization process that using Catala enables rich interactions between lawyers and programmers, leading to a greater understanding of the original legislative intent, while producing a correct-by-construction executable specification reusable by the greater software ecosystem.",
+   "abstract_sha256": "3788c1527915540578a25d315c57360348bfaf5bd01aab526f254d3f03a376df"
+  },
+  "arxiv:2105.07903": {
+   "source": "arxiv_api",
+   "version": "2105.07903v1",
+   "published": "2021-05-17",
+   "title": "Factoring Statutory Reasoning as Language Understanding Challenges",
+   "authors": [
+    "Nils Holzenberger",
+    "Benjamin Van Durme"
+   ],
+   "comment": "18 pages, 3 figures. To appear in ACL 2021",
+   "abstract": "Statutory reasoning is the task of determining whether a legal statute, stated in natural language, applies to the text description of a case. Prior work introduced a resource that approached statutory reasoning as a monolithic textual entailment problem, with neural baselines performing nearly at-chance. To address this challenge, we decompose statutory reasoning into four types of language-understanding challenge problems, through the introduction of concepts and structure found in Prolog programs. Augmenting an existing benchmark, we provide annotations for the four tasks, and baselines for three of them. Models for statutory reasoning are shown to benefit from the additional structure, improving on prior baselines. Further, the decomposition into subtasks facilitates finer-grained model diagnostics and clearer incremental progress.",
+   "abstract_sha256": "80d91955c1cb8662e583e863a65f3b4961d829b9e14fde892c40761b687eb8f4"
+  },
+  "arxiv:2106.15110": {
+   "source": "arxiv_api",
+   "version": "2106.15110v2",
+   "published": "2021-06-29",
+   "title": "Time-Aware Language Models as Temporal Knowledge Bases",
+   "authors": [
+    "Bhuwan Dhingra",
+    "Jeremy R. Cole",
+    "Julian Martin Eisenschlos",
+    "Daniel Gillick",
+    "Jacob Eisenstein",
+    "William W. Cohen"
+   ],
+   "comment": "Version accepted to TACL",
+   "abstract": "Many facts come with an expiration date, from the name of the President to the basketball team Lebron James plays for. But language models (LMs) are trained on snapshots of data collected at a specific moment in time, and this can limit their utility, especially in the closed-book setting where the pretraining corpus must contain the facts the model should memorize. We introduce a diagnostic dataset aimed at probing LMs for factual knowledge that changes over time and highlight problems with LMs at either end of the spectrum -- those trained on specific slices of temporal data, as well as those trained on a wide range of temporal data. To mitigate these problems, we propose a simple technique for jointly modeling text with its timestamp. This improves memorization of seen facts from the training time period, as well as calibration on predictions about unseen facts from future time periods. We also show that models trained with temporal context can be efficiently \"refreshed\" as new data arrives, without the need for retraining from scratch.",
+   "abstract_sha256": "adb47c6316ef249ef1e4b6924d1b7c510dfd4ed5f0978b7841387dfa629d1a4c"
+  },
+  "arxiv:2109.05052": {
+   "source": "arxiv_api",
+   "version": "2109.05052v2",
+   "published": "2021-09-10",
+   "title": "Entity-Based Knowledge Conflicts in Question Answering",
+   "authors": [
+    "Shayne Longpre",
+    "Kartik Perisetla",
+    "Anthony Chen",
+    "Nikhil Ramesh",
+    "Chris DuBois",
+    "Sameer Singh"
+   ],
+   "comment": "Accepted to Empirical Methods in Natural Language Processing (EMNLP) 2021",
+   "abstract": "Knowledge-dependent tasks typically use two sources of knowledge: parametric, learned at training time, and contextual, given as a passage at inference time. To understand how models use these sources together, we formalize the problem of knowledge conflicts, where the contextual information contradicts the learned information. Analyzing the behaviour of popular models, we measure their over-reliance on memorized information (the cause of hallucinations), and uncover important factors that exacerbate this behaviour. Lastly, we propose a simple method to mitigate over-reliance on parametric knowledge, which minimizes hallucination, and improves out-of-distribution generalization by 4%-7%. Our findings demonstrate the importance for practitioners to evaluate model tendency to hallucinate rather than read, and show that our mitigation strategy encourages generalization to evolving information (i.e., time-dependent queries). To encourage these practices, we have released our framework for generating knowledge conflicts.",
+   "abstract_sha256": "0d623544853b87539992e1153b9862769bcb863406c58be6dff10fd96b981d94"
+  },
+  "arxiv:2205.04998": {
+   "source": "arxiv_api",
+   "version": "2205.04998v2",
+   "published": "2022-05-10",
+   "title": "Metamorphic Testing and Debugging of Tax Preparation Software",
+   "authors": [
+    "Saeid Tizpaz-Niari",
+    "Verya Monjezi",
+    "Morgan Wagner",
+    "Shiva Darian",
+    "Krystia Reed",
+    "Ashutosh Trivedi"
+   ],
+   "comment": "2023 IEEE/ACM 45th International Conference on Software Engineering: Software Engineering in Society (ICSE-SEIS)",
+   "abstract": "This paper presents a data-driven framework to improve the trustworthiness of US tax preparation software systems. Given the legal implications of bugs in such software on its users, ensuring compliance and trustworthiness of tax preparation software is of paramount importance. The key barriers in developing debugging aids for tax preparation systems are the unavailability of explicit specifications and the difficulty of obtaining oracles. We posit that, since the US tax law adheres to the legal doctrine of precedent, the specifications about the outcome of tax preparation software for an individual taxpayer must be viewed in comparison with individuals that are deemed similar. Consequently, these specifications are naturally available as properties on the software requiring similar inputs provide similar outputs. Inspired by the metamorphic testing paradigm, we dub these relations metamorphic relations. In collaboration with legal and tax experts, we explicated metamorphic relations for a set of challenging properties from various US Internal Revenue Services (IRS) publications including Publication 596 (Earned Income Tax Credit), Schedule 8812 (Qualifying Children/Other Dependents), and Form 8863 (Education Credits). We focus on an open-source tax preparation software for our case study and develop a randomized test-case generation strategy to systematically validate the correctness of tax preparation software guided by metamorphic relations. We further aid this test-case generation by visually explaining the behavior of software on suspicious instances using easy to-interpret decision-tree models. Our tool uncovered several accountability bugs with varying severity ranging from non-robust behavior in corner-cases (unreliable behavior when tax returns are close to zero) to missing eligibility conditions in the updated versions of software.",
+   "abstract_sha256": "5a8a90569c9da6925cf972922b00ea5e64290b8a44351c65fa11a1b3cdaf4a9b"
+  },
+  "arxiv:2302.06100": {
+   "source": "arxiv_api",
+   "version": "2302.06100v2",
+   "published": "2023-02-13",
+   "title": "Can GPT-3 Perform Statutory Reasoning?",
+   "authors": [
+    "Andrew Blair-Stanek",
+    "Nils Holzenberger",
+    "Benjamin Van Durme"
+   ],
+   "comment": "10 pages",
+   "abstract": "Statutory reasoning is the task of reasoning with facts and statutes, which are rules written in natural language by a legislature. It is a basic legal skill. In this paper we explore the capabilities of the most capable GPT-3 model, text-davinci-003, on an established statutory-reasoning dataset called SARA. We consider a variety of approaches, including dynamic few-shot prompting, chain-of-thought prompting, and zero-shot prompting. While we achieve results with GPT-3 that are better than the previous best published results, we also identify several types of clear errors it makes. We investigate why these errors happen. We discover that GPT-3 has imperfect prior knowledge of the actual U.S. statutes on which SARA is based. More importantly, we create simple synthetic statutes, which GPT-3 is guaranteed not to have seen during training. We find GPT-3 performs poorly at answering straightforward questions about these simple synthetic statutes.",
+   "abstract_sha256": "824ad1e1db8fb27fce7963030bd004fac680d70e4803695c2a125f5b0df918c5"
+  },
+  "arxiv:2306.07075": {
+   "source": "arxiv_api",
+   "version": "2306.07075v1",
+   "published": "2023-06-12",
+   "title": "Large Language Models as Tax Attorneys: A Case Study in Legal Capabilities Emergence",
+   "authors": [
+    "John J. Nay",
+    "David Karamardian",
+    "Sarah B. Lawsky",
+    "Wenting Tao",
+    "Meghana Bhat",
+    "Raghav Jain",
+    "Aaron Travis Lee",
+    "Jonathan H. Choi",
+    "Jungo Kasai"
+   ],
+   "comment": null,
+   "abstract": "Better understanding of Large Language Models' (LLMs) legal analysis abilities can contribute to improving the efficiency of legal services, governing artificial intelligence, and leveraging LLMs to identify inconsistencies in law. This paper explores LLM capabilities in applying tax law. We choose this area of law because it has a structure that allows us to set up automated validation pipelines across thousands of examples, requires logical reasoning and maths skills, and enables us to test LLM capabilities in a manner relevant to real-world economic lives of citizens and companies. Our experiments demonstrate emerging legal understanding capabilities, with improved performance in each subsequent OpenAI model release. We experiment with retrieving and utilising the relevant legal authority to assess the impact of providing additional legal context to LLMs. Few-shot prompting, presenting examples of question-answer pairs, is also found to significantly enhance the performance of the most advanced model, GPT-4. The findings indicate that LLMs, particularly when combined with prompting enhancements and the correct legal texts, can perform at high levels of accuracy but not yet at expert tax lawyer levels. As LLMs continue to advance, their ability to reason about law autonomously could have significant implications for the legal profession and AI governance.",
+   "abstract_sha256": "7ae5398ad7e9e54f3473c2aa4991f96750a08f38011159ad4242c81e1c1933b8"
+  },
+  "arxiv:2309.09992": {
+   "source": "arxiv_api",
+   "version": "2309.09992v2",
+   "published": "2023-09-15",
+   "title": "OpenAI Cribbed Our Tax Example, But Can GPT-4 Really Do Tax?",
+   "authors": [
+    "Andrew Blair-Stanek",
+    "Nils Holzenberger",
+    "Benjamin Van Durme"
+   ],
+   "comment": "5 pages",
+   "abstract": "The authors explain where OpenAI got the tax law example in its livestream demonstration of GPT-4, why GPT-4 got the wrong answer, and how it fails to reliably calculate taxes.",
+   "abstract_sha256": "fc128d3a7cba8cc0fddb3de8f7a41c95ec9a150f33b017ee6bb5e5c659733722"
+  },
+  "arxiv:2311.11979": {
+   "source": "arxiv_api",
+   "version": "2311.11979v1",
+   "published": "2023-11-20",
+   "title": "On the Potential and Limitations of Few-Shot In-Context Learning to Generate Metamorphic Specifications for Tax Preparation Software",
+   "authors": [
+    "Dananjay Srinivas",
+    "Rohan Das",
+    "Saeid Tizpaz-Niari",
+    "Ashutosh Trivedi",
+    "Maria Leonor Pacheco"
+   ],
+   "comment": "Accepted to the Proceedings of the Natural Legal Language Processing Workshop, EMNLP 2023",
+   "abstract": "Due to the ever-increasing complexity of income tax laws in the United States, the number of US taxpayers filing their taxes using tax preparation software (henceforth, tax software) continues to increase. According to the U.S. Internal Revenue Service (IRS), in FY22, nearly 50% of taxpayers filed their individual income taxes using tax software. Given the legal consequences of incorrectly filing taxes for the taxpayer, ensuring the correctness of tax software is of paramount importance. Metamorphic testing has emerged as a leading solution to test and debug legal-critical tax software due to the absence of correctness requirements and trustworthy datasets. The key idea behind metamorphic testing is to express the properties of a system in terms of the relationship between one input and its slightly metamorphosed twinned input. Extracting metamorphic properties from IRS tax publications is a tedious and time-consuming process. As a response, this paper formulates the task of generating metamorphic specifications as a translation task between properties extracted from tax documents - expressed in natural language - to a contrastive first-order logic form. We perform a systematic analysis on the potential and limitations of in-context learning with Large Language Models(LLMs) for this task, and outline a research agenda towards automating the generation of metamorphic specifications for tax preparation software.",
+   "abstract_sha256": "db6c26737dbc6533ef69e719593debc84540c326dad89f87b1f11bc14e6316b3"
+  },
+  "arxiv:2403.08935": {
+   "source": "arxiv_api",
+   "version": "2403.08935v1",
+   "published": "2024-03-13",
+   "title": "Formalizing Date Arithmetic and Statically Detecting Ambiguities for the Law",
+   "authors": [
+    "Raphaël Monat",
+    "Aymeric Fromherz",
+    "Denis Merigoux"
+   ],
+   "comment": "30 pages",
+   "abstract": "Legal expert systems routinely rely on date computations to determine the eligibility of a citizen to social benefits or whether an application has been filed on time. Unfortunately, date arithmetic exhibits many corner cases, which are handled differently from one library to the other, making faithfully transcribing the law into code error-prone, and possibly leading to heavy financial and legal consequences for users. In this work, we aim to provide a solid foundation for date arithmetic working on days, months and years. We first present a novel, formal semantics for date computations, and formally establish several semantic properties through a mechanization in the F* proof assistant. Building upon this semantics, we then propose a static analysis by abstract interpretation to automatically detect ambiguities in date computations. We finally integrate our approach in the Catala language, a recent domain-specific language for formalizing computational law, and use it to analyze the Catala implementation of the French housing benefits, leading to the discovery of several date-related ambiguities.",
+   "abstract_sha256": "70e019e4a3817284bc8dd00bc6f1bad3224bbf65a1edfa98a45b2bcdece67d88"
+  },
+  "arxiv:2403.12958": {
+   "source": "arxiv_api",
+   "version": "2403.12958v2",
+   "published": "2024-03-19",
+   "title": "Dated Data: Tracing Knowledge Cutoffs in Large Language Models",
+   "authors": [
+    "Jeffrey Cheng",
+    "Marc Marone",
+    "Orion Weller",
+    "Dawn Lawrie",
+    "Daniel Khashabi",
+    "Benjamin Van Durme"
+   ],
+   "comment": null,
+   "abstract": "Released Large Language Models (LLMs) are often paired with a claimed knowledge cutoff date, or the dates at which training data was gathered. Such information is crucial for applications where the LLM must provide up to date information. However, this statement only scratches the surface: do all resources in the training data share the same knowledge cutoff date? Does the model's demonstrated knowledge for these subsets closely align to their cutoff dates? In this work, we define the notion of an effective cutoff. This is distinct from the LLM designer reported cutoff and applies separately to sub-resources and topics. We propose a simple approach to estimate effective cutoffs on the resource-level temporal alignment of an LLM by probing across versions of the data. Using this analysis, we find that effective cutoffs often differ from reported cutoffs. To understand the root cause of this observation, we conduct a direct large-scale analysis on open pre-training datasets. Our analysis reveals two reasons for these inconsistencies: (1) temporal biases of CommonCrawl data due to non-trivial amounts of old data in new dumps and (2) complications in LLM deduplication schemes involving semantic duplicates and lexical near-duplicates. Overall, our results show that knowledge cutoffs are not as simple as they have seemed and that care must be taken both by LLM dataset curators as well as practitioners who seek to use information from these models.",
+   "abstract_sha256": "ba01cebacf020983fac8d38f63b9deb62ad2a6aeffb0f0395e654fcc6a908c15"
+  },
+  "arxiv:2404.10198": {
+   "source": "arxiv_api",
+   "version": "2404.10198v3",
+   "published": "2024-04-16",
+   "title": "ClashEval: Quantifying the tug-of-war between an LLM's internal prior and external evidence",
+   "authors": [
+    "Kevin Wu",
+    "Eric Wu",
+    "James Zou"
+   ],
+   "comment": "Revised June 9 2024",
+   "abstract": "Retrieval augmented generation (RAG) is frequently used to mitigate hallucinations and provide up-to-date knowledge for large language models (LLMs). However, given that document retrieval is an imprecise task and sometimes results in erroneous or even harmful content being presented in context, this raises the question of how LLMs handle retrieved information: If the provided content is incorrect, does the model know to ignore it, or does it recapitulate the error? Conversely, when the model's initial response is incorrect, does it always know to use the retrieved information to correct itself, or does it insist on its wrong prior response? To answer this, we curate a dataset of over 1200 questions across six domains (e.g., drug dosages, Olympic records, locations) along with content relevant to answering each question. We further apply precise perturbations to the answers in the content that range from subtle to blatant errors. We benchmark six top-performing LLMs, including GPT-4o, on this dataset and find that LLMs are susceptible to adopting incorrect retrieved content, overriding their own correct prior knowledge over 60% of the time. However, the more unrealistic the retrieved content is (i.e. more deviated from truth), the less likely the model is to adopt it. Also, the less confident a model is in its initial response (via measuring token probabilities), the more likely it is to adopt the information in the retrieved content. We exploit this finding and demonstrate simple methods for improving model accuracy where there is conflicting retrieved content. Our results highlight a difficult task and benchmark for LLMs -- namely, their ability to correctly discern when it is wrong in light of correct retrieved content and to reject cases when the provided content is incorrect.",
+   "abstract_sha256": "b0132e4065ad173dceb8b8708a86bc063515e74c3dd205c21ea18fa1326d5c92"
+  },
+  "arxiv:2407.18418": {
+   "source": "arxiv_api",
+   "version": "2407.18418v3",
+   "published": "2024-07-25",
+   "title": "Know Your Limits: A Survey of Abstention in Large Language Models",
+   "authors": [
+    "Bingbing Wen",
+    "Jihan Yao",
+    "Shangbin Feng",
+    "Chenjun Xu",
+    "Yulia Tsvetkov",
+    "Bill Howe",
+    "Lucy Lu Wang"
+   ],
+   "comment": "TACL 2024",
+   "abstract": "Abstention, the refusal of large language models (LLMs) to provide an answer, is increasingly recognized for its potential to mitigate hallucinations and enhance safety in LLM systems. In this survey, we introduce a framework to examine abstention from three perspectives: the query, the model, and human values. We organize the literature on abstention methods, benchmarks, and evaluation metrics using this framework, and discuss merits and limitations of prior work. We further identify and motivate areas for future research, such as whether abstention can be achieved as a meta-capability that transcends specific tasks or domains, and opportunities to optimize abstention abilities in specific contexts. In doing so, we aim to broaden the scope and impact of abstention methodologies in AI systems.",
+   "abstract_sha256": "bb7a59b946a855d9dbf96a08e1e2845a92d9ab1cedfba72242d6ad604dece3cd"
+  },
+  "arxiv:2408.03936": {
+   "source": "arxiv_api",
+   "version": "2408.03936v1",
+   "published": "2024-08-07",
+   "title": "SLIM-RAFT: A Novel Fine-Tuning Approach to Improve Cross-Linguistic Performance for Mercosur Common Nomenclature",
+   "authors": [
+    "Vinícius Di Oliveira",
+    "Yuri Façanha Bezerra",
+    "Li Weigang",
+    "Pedro Carvalho Brom",
+    "Victor Rafael R. Celestino"
+   ],
+   "comment": "13 pages, 1 figure, to be publish in International Conference on Web Information Systems and Technologies - WEBIST 2024 proceedings",
+   "abstract": "Natural language processing (NLP) has seen significant advancements with the advent of large language models (LLMs). However, substantial improvements are still needed for languages other than English, especially for specific domains like the applications of Mercosur Common Nomenclature (NCM), a Brazilian Harmonized System (HS). To address this gap, this study uses TeenyTineLLaMA, a foundational Portuguese LLM, as an LLM source to implement the NCM application processing. Additionally, a simplified Retrieval-Augmented Fine-Tuning (RAFT) technique, termed SLIM-RAFT, is proposed for task-specific fine-tuning of LLMs. This approach retains the chain-of-thought (CoT) methodology for prompt development in a more concise and streamlined manner, utilizing brief and focused documents for training. The proposed model demonstrates an efficient and cost-effective alternative for fine-tuning smaller LLMs, significantly outperforming TeenyTineLLaMA and ChatGPT-4 in the same task. Although the research focuses on NCM applications, the methodology can be easily adapted for HS applications worldwide.",
+   "abstract_sha256": "6c736835907d94edafdd69984b7baddf09a0fc30c82cfbb33d14d83eea4f30a1"
+  },
+  "arxiv:2408.12076": {
+   "source": "arxiv_api",
+   "version": "2408.12076v1",
+   "published": "2024-08-22",
+   "title": "ConflictBank: A Benchmark for Evaluating the Influence of Knowledge Conflicts in LLM",
+   "authors": [
+    "Zhaochen Su",
+    "Jun Zhang",
+    "Xiaoye Qu",
+    "Tong Zhu",
+    "Yanshu Li",
+    "Jiashuo Sun",
+    "Juntao Li",
+    "Min Zhang",
+    "Yu Cheng"
+   ],
+   "comment": "Under Review",
+   "abstract": "Large language models (LLMs) have achieved impressive advancements across numerous disciplines, yet the critical issue of knowledge conflicts, a major source of hallucinations, has rarely been studied. Only a few research explored the conflicts between the inherent knowledge of LLMs and the retrieved contextual knowledge. However, a thorough assessment of knowledge conflict in LLMs is still missing. Motivated by this research gap, we present ConflictBank, the first comprehensive benchmark developed to systematically evaluate knowledge conflicts from three aspects: (i) conflicts encountered in retrieved knowledge, (ii) conflicts within the models' encoded knowledge, and (iii) the interplay between these conflict forms. Our investigation delves into four model families and twelve LLM instances, meticulously analyzing conflicts stemming from misinformation, temporal discrepancies, and semantic divergences. Based on our proposed novel construction framework, we create 7,453,853 claim-evidence pairs and 553,117 QA pairs. We present numerous findings on model scale, conflict causes, and conflict types. We hope our ConflictBank benchmark will help the community better understand model behavior in conflicts and develop more reliable LLMs.",
+   "abstract_sha256": "9f6be826c85d523b883fd12087beb74f3a3966fca8e1fab452261bf31a81019d"
+  },
+  "arxiv:2409.16140": {
+   "source": "arxiv_api",
+   "version": "2409.16140v2",
+   "published": "2024-09-24",
+   "title": "Metamorphic Debugging for Accountable Software",
+   "authors": [
+    "Saeid Tizpaz-Niari",
+    "Shiva Darian",
+    "Ashutosh Trivedi"
+   ],
+   "comment": "In the 3rd International Workshop on Programming Languages and the Law (ProLaLa'24)",
+   "abstract": "As the laws have become more complicated and enormous, the role of software systems in navigating and understanding these intricacies has become more critical. Given their socio-economic and legally critical implications, ensuring software accountability -- encompassing qualities such as legal compliance, explainability, perceptions of procedural justice, fairness of outcomes, and confidentiality/privacy -- is of paramount social importance. Moreover, software that accurately interprets its requirements, complies with legal standards and upholds social fairness can serve as a surrogate for legal and social norms, enabling policymakers to inquire about the law as seamlessly as a software engineer conducts a test. However, ensuring software accountability faces three key challenges: i) Translating legalese into formal specifications, ii) Lack of a definitive 'truth' for queries (the oracle problem), and iii) Scarcity of trustworthy datasets due to privacy and legal concerns. Drawing from the experiences in debugging U.S. tax preparation software, we propose that these challenges can be tackled by focusing on relational specifications. While the exact output for a given input may be unknown, the relationship between the outputs of two related inputs may be easier to express. This observation resembles i) the legal doctrine of precedent, meaning that similar cases must yield similar rulings; and ii) metamorphic relation (MR) in software engineering that requires a specific relation between software inputs and outputs. We propose metamorphic debugging as the foundation for detecting, explaining, and repairing socio-legal software for these relations. We showcase recent results that leverage metamorphic debugging to detect and explain accountability bugs in tax prep and poverty management software systems.",
+   "abstract_sha256": "1bea306e06feff21a23f9c188d7d71b18dfcd654610af53e8a5d285ea78695df"
+  },
+  "arxiv:2409.18645": {
+   "source": "arxiv_api",
+   "version": "2409.18645v1",
+   "published": "2024-09-27",
+   "title": "The Craft of Selective Prediction: Towards Reliable Case Outcome Classification -- An Empirical Study on European Court of Human Rights Cases",
+   "authors": [
+    "T. Y. S. S. Santosh",
+    "Irtiza Chowdhury",
+    "Shanshan Xu",
+    "Matthias Grabmair"
+   ],
+   "comment": "Accepted to EMNLP Findings",
+   "abstract": "In high-stakes decision-making tasks within legal NLP, such as Case Outcome Classification (COC), quantifying a model's predictive confidence is crucial. Confidence estimation enables humans to make more informed decisions, particularly when the model's certainty is low, or where the consequences of a mistake are significant. However, most existing COC works prioritize high task performance over model reliability. This paper conducts an empirical investigation into how various design choices including pre-training corpus, confidence estimator and fine-tuning loss affect the reliability of COC models within the framework of selective prediction. Our experiments on the multi-label COC task, focusing on European Court of Human Rights (ECtHR) cases, highlight the importance of a diverse yet domain-specific pre-training corpus for better calibration. Additionally, we demonstrate that larger models tend to exhibit overconfidence, Monte Carlo dropout methods produce reliable confidence estimates, and confident error regularization effectively mitigates overconfidence. To our knowledge, this is the first systematic exploration of selective prediction in legal NLP. Our findings underscore the need for further research on enhancing confidence measurement and improving the trustworthiness of models in the legal domain.",
+   "abstract_sha256": "a50b329553fc8cf67df14e22ee178e8e635b69e02afdc3b00dc2869e4f214bc7"
+  },
+  "arxiv:2410.18212": {
+   "source": "arxiv_api",
+   "version": "2410.18212v2",
+   "published": "2024-10-23",
+   "title": "CUTECat: Concolic Execution for Computational Law",
+   "authors": [
+    "Pierre Goutagny",
+    "Aymeric Fromherz",
+    "Raphaël Monat"
+   ],
+   "comment": null,
+   "abstract": "Many legal computations, including the amount of tax owed by a citizen, whether they are eligible to social benefits, or the wages due to civil state servants, are specified by computational laws. Their application, however, is performed by expert computer programs intended to faithfully transcribe the law into computer code. Bugs in these programs can lead to dramatic societal impact, e.g., paying employees incorrect amounts, or not awarding benefits to families in need. To address this issue, we consider concolic unit testing, a combination of concrete execution with SMT-based symbolic execution, and propose CUTECat, a concolic execution tool targeting implementations of computational laws. Such laws typically follow a pattern where a base case is later refined by many exceptions in following law articles, a pattern that can be formally modeled using default logic. We show how to handle default logic inside a concolic execution tool, and implement our approach in the context of Catala, a recent domain-specific language tailored to implement computational laws. We evaluate CUTECat on several programs, including the Catala implementation of the French housing benefits and Section 132 of the US tax code. We show that CUTECat can successfully generate hundreds of thousands of testcases covering all branches of these bodies of law. Through several heuristics, we improve CUTECat's scalability and usability, making the testcases understandable by lawyers and programmers alike. We believe CUTECat thus paves the way for the use of formal methods during legislative processes.",
+   "abstract_sha256": "2a56857d2c9e4e0bd7fc6824c103a43b866e67d5e95d5b5b9e5ca88d4d577088"
+  },
+  "arxiv:2411.00640": {
+   "source": "arxiv_api",
+   "version": "2411.00640v1",
+   "published": "2024-11-01",
+   "title": "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations",
+   "authors": [
+    "Evan Miller"
+   ],
+   "comment": "14 pages",
+   "abstract": "Evaluations are critical for understanding the capabilities of large language models (LLMs). Fundamentally, evaluations are experiments; but the literature on evaluations has largely ignored the literature from other sciences on experiment analysis and planning. This article shows researchers with some training in statistics how to think about and analyze data from language model evaluations. Conceptualizing evaluation questions as having been drawn from an unseen super-population, we present formulas for analyzing evaluation data, measuring differences between two models, and planning an evaluation experiment. We make a number of specific recommendations for running language model evaluations and reporting experiment results in a way that minimizes statistical noise and maximizes informativeness.",
+   "abstract_sha256": "5ce0e07b68e793e8d84c00a35edc05d5f02330245092a41608521fad71172261"
+  },
+  "arxiv:2412.08972": {
+   "source": "arxiv_api",
+   "version": "2412.08972v2",
+   "published": "2024-12-12",
+   "title": "RuleArena: A Benchmark for Rule-Guided Reasoning with LLMs in Real-World Scenarios",
+   "authors": [
+    "Ruiwen Zhou",
+    "Wenyue Hua",
+    "Liangming Pan",
+    "Sitao Cheng",
+    "Xiaobao Wu",
+    "En Yu",
+    "William Yang Wang"
+   ],
+   "comment": "ACL 2025 Main Conference",
+   "abstract": "This paper introduces RuleArena, a novel and challenging benchmark designed to evaluate the ability of large language models (LLMs) to follow complex, real-world rules in reasoning. Covering three practical domains -- airline baggage fees, NBA transactions, and tax regulations -- RuleArena assesses LLMs' proficiency in handling intricate natural language instructions that demand long-context understanding, logical reasoning, and accurate mathematical computation. Two key attributes distinguish RuleArena from traditional rule-based reasoning benchmarks: (1) it extends beyond standard first-order logic representations, and (2) it is grounded in authentic, practical scenarios, providing insights into the suitability and reliability of LLMs for real-world applications. Our findings reveal several notable limitations in LLMs: (1) they struggle to identify and apply the appropriate rules, frequently becoming confused by similar but distinct regulations, (2) they cannot consistently perform accurate mathematical computations, even when they correctly identify the relevant rules, and (3) in general, they perform poorly in the benchmark. We also observe a significant performance boost when LLMs are provided with external tools for oracle math and logic operations. These results highlight significant challenges and promising research directions in advancing LLMs' rule-guided reasoning capabilities in real-life applications. Our codes and data are publicly available on https://github.com/skyriver-2000/RuleArena.",
+   "abstract_sha256": "a3ea90c5bf7ccadbf22b8fec7df4d9fb2790b92c5219076174bf99b9f8d0dcc4"
+  },
+  "arxiv:2502.16357": {
+   "source": "arxiv_api",
+   "version": "2502.16357v1",
+   "published": "2025-02-22",
+   "title": "LegalBench.PT: A Benchmark for Portuguese Law",
+   "authors": [
+    "Beatriz Canaverde",
+    "Telmo Pessoa Pires",
+    "Leonor Melo Ribeiro",
+    "André F. T. Martins"
+   ],
+   "comment": null,
+   "abstract": "The recent application of LLMs to the legal field has spurred the creation of benchmarks across various jurisdictions and languages. However, no benchmark has yet been specifically designed for the Portuguese legal system. In this work, we present LegalBench.PT, the first comprehensive legal benchmark covering key areas of Portuguese law. To develop LegalBench.PT, we first collect long-form questions and answers from real law exams, and then use GPT-4o to convert them into multiple-choice, true/false, and matching formats. Once generated, the questions are filtered and processed to improve the quality of the dataset. To ensure accuracy and relevance, we validate our approach by having a legal professional review a sample of the generated questions. Although the questions are synthetically generated, we show that their basis in human-created exams and our rigorous filtering and processing methods applied result in a reliable benchmark for assessing LLMs' legal knowledge and reasoning abilities. Finally, we evaluate the performance of leading LLMs on LegalBench.PT and investigate potential biases in GPT-4o's responses. We also assess the performance of Portuguese lawyers on a sample of questions to establish a baseline for model comparison and validate the benchmark.",
+   "abstract_sha256": "2dbc3a1a9835e9d617387291a9a87e47b13e213d7a15727ddd76544653fb7dc7"
+  },
+  "arxiv:2503.03444": {
+   "source": "arxiv_api",
+   "version": "2503.03444v2",
+   "published": "2025-03-05",
+   "title": "Taxation Perspectives from Large Language Models: A Case Study on Additional Tax Penalties",
+   "authors": [
+    "Eunkyung Choi",
+    "Youngjin Suh",
+    "Siun Lee",
+    "Hongseok Oh",
+    "Juheon Kang",
+    "Won Hur",
+    "Hun Park",
+    "Wonseok Hwang"
+   ],
+   "comment": "9 pages",
+   "abstract": "How capable are large language models (LLMs) in the domain of taxation? Although numerous studies have explored the legal domain, research dedicated to taxation remains scarce. Moreover, the datasets used in these studies are either simplified, failing to reflect the real-world complexities, or not released as open-source. To address this gap, we introduce PLAT, a new benchmark designed to assess the ability of LLMs to predict the legitimacy of additional tax penalties. PLAT comprises 300 examples: (1) 100 binary-choice questions, (2) 100 multiple-choice questions, and (3) 100 essay-type questions, all derived from 100 Korean court precedents. PLAT is constructed to evaluate not only LLMs' understanding of tax law but also their performance in legal cases that require complex reasoning beyond straightforward application of statutes. Our systematic experiments with multiple LLMs reveal that (1) their baseline capabilities are limited, especially in cases involving conflicting issues that require a comprehensive understanding (not only of the statutes but also of the taxpayer's circumstances), and (2) LLMs struggle particularly with the \"AC\" stages of \"IRAC\" even for advanced reasoning models like o3, which actively employ inference-time scaling. The dataset is publicly available at: https://huggingface.co/collections/sma1-rmarud/plat-predicting-the-legitimacy-of-punitive-additional-tax",
+   "abstract_sha256": "d5860079120772af722d51a7debce09ee00fece033cf9c912d8b7fa91f194c4d"
+  },
+  "arxiv:2503.08379": {
+   "source": "arxiv_api",
+   "version": "2503.08379v2",
+   "published": "2025-03-11",
+   "title": "JurisTCU: A Brazilian Portuguese Information Retrieval Dataset with Query Relevance Judgments",
+   "authors": [
+    "Leandro Carísio Fernandes",
+    "Leandro dos Santos Ribeiro",
+    "Marcos Vinícius Borela de Castro",
+    "Leonardo Augusto da Silva Pacheco",
+    "Edans Flávius de Oliveira Sandes"
+   ],
+   "comment": "23 pages",
+   "abstract": "This paper introduces JurisTCU, a Brazilian Portuguese dataset for legal information retrieval (LIR). The dataset is freely available and consists of 16,045 jurisprudential documents from the Brazilian Federal Court of Accounts, along with 150 queries annotated with relevance judgments. It addresses the scarcity of Portuguese-language LIR datasets with query relevance annotations. The queries are organized into three groups: real user keyword-based queries, synthetic keyword-based queries, and synthetic question-based queries. Relevance judgments were produced through a hybrid approach combining LLM-based scoring with expert domain validation. We used JurisTCU in 14 experiments using lexical search (document expansion methods) and semantic search (BERT-based and OpenAI embeddings). We show that the document expansion methods significantly improve the performance of standard BM25 search on this dataset, with improvements exceeding 45% in P@10, R@10, and nDCG@10 metrics when evaluating short keyword-based queries. Among the embedding models, the OpenAI models produced the best results, with improvements of approximately 70% in P@10, R@10, and nDCG@10 metrics for short keyword-based queries, suggesting that these dense embeddings capture semantic relationships in this domain, surpassing the reliance on lexical terms. Besides offering a dataset for the Portuguese-language IR research community, suitable for evaluating search systems, the results also contribute to enhancing a search system highly relevant to Brazilian citizens.",
+   "abstract_sha256": "b280634b312d6a5e7ca0b5fb26927730c7faec975e06038b3b26f075c055d452"
+  },
+  "arxiv:2504.18693": {
+   "source": "arxiv_api",
+   "version": "2504.18693v1",
+   "published": "2025-04-25",
+   "title": "Technical Challenges in Maintaining Tax Prep Software with Large Language Models",
+   "authors": [
+    "Sina Gogani-Khiabani",
+    "Varsha Dewangan",
+    "Nina Olson",
+    "Ashutosh Trivedi",
+    "Saeid Tizpaz-Niari"
+   ],
+   "comment": "Accepted to 14th Annual IRS/TPC Joint Research Conference on Tax Administration (IRS-TPC 2024)",
+   "abstract": "As the US tax law evolves to adapt to ever-changing politico-economic realities, tax preparation software plays a significant role in helping taxpayers navigate these complexities. The dynamic nature of tax regulations poses a significant challenge to accurately and timely maintaining tax software artifacts. The state-of-the-art in maintaining tax prep software is time-consuming and error-prone as it involves manual code analysis combined with an expert interpretation of tax law amendments. We posit that the rigor and formality of tax amendment language, as expressed in IRS publications, makes it amenable to automatic translation to executable specifications (code). Our research efforts focus on identifying, understanding, and tackling technical challenges in leveraging Large Language Models (LLMs), such as ChatGPT and Llama, to faithfully extract code differentials from IRS publications and automatically integrate them with the prior version of the code to automate tax prep software maintenance.",
+   "abstract_sha256": "3cc43d020de3629bdd74d72b4621c1b0ee4b16eeaeeb96ab968c3fb88e2952fe"
+  },
+  "arxiv:2505.00039": {
+   "source": "arxiv_api",
+   "version": "2505.00039v5",
+   "published": "2025-04-29",
+   "title": "An Ontology-Driven Graph RAG for Legal Norms: A Structural, Temporal, and Deterministic Approach",
+   "authors": [
+    "Hudson de Martim"
+   ],
+   "comment": "Major revision for clarity and academic precision. Updated title and abstract. Refined core terminology, contributions, related work, and shifted the implementation to a conceptual architecture. Added new arguments to strengthen the paper's thesis",
+   "abstract": "Retrieval-Augmented Generation (RAG) systems in the legal domain face a critical challenge: standard, flat-text retrieval is blind to the hierarchical, diachronic, and causal structure of law, leading to anachronistic and unreliable answers. This paper introduces the Structure-Aware Temporal Graph RAG (SAT-Graph RAG), an ontology-driven framework designed to overcome these limitations by explicitly modeling the formal structure and diachronic nature of legal norms. We ground our knowledge graph in a formal, LRMoo-inspired model that distinguishes abstract legal Works from their versioned Expressions. We model temporal states as efficient aggregations that reuse the versioned expressions (CTVs) of unchanged components, and we reify legislative events as first-class Action nodes to make causality explicit and queryable. This structured backbone enables a unified, planner-guided query strategy that applies explicit policies to deterministically resolve complex requests for (i) point-in-time retrieval, (ii) hierarchical impact analysis, and (iii) auditable provenance reconstruction. Through a case study on the Brazilian Constitution, we demonstrate how this approach provides a verifiable, temporally-correct substrate for LLMs, enabling higher-order analytical capabilities while drastically reducing the risk of factual errors. The result is a practical framework for building more trustworthy and explainable legal AI systems.",
+   "abstract_sha256": "e3074831a05fbe049dd90ab40ebdc38054518c800cbd47bb313d886de361211e"
+  },
+  "arxiv:2505.15916": {
+   "source": "arxiv_api",
+   "version": "2505.15916v1",
+   "published": "2025-05-21",
+   "title": "BR-TaxQA-R: A Dataset for Question Answering with References for Brazilian Personal Income Tax Law, including case law",
+   "authors": [
+    "Juvenal Domingos Júnior",
+    "Augusto Faria",
+    "E. Seiti de Oliveira",
+    "Erick de Brito",
+    "Matheus Teotonio",
+    "Andre Assumpção",
+    "Diedre Carmo",
+    "Roberto Lotufo",
+    "Jayr Pereira"
+   ],
+   "comment": null,
+   "abstract": "This paper presents BR-TaxQA-R, a novel dataset designed to support question answering with references in the context of Brazilian personal income tax law. The dataset contains 715 questions from the 2024 official Q\\&A document published by Brazil's Internal Revenue Service, enriched with statutory norms and administrative rulings from the Conselho Administrativo de Recursos Fiscais (CARF). We implement a Retrieval-Augmented Generation (RAG) pipeline using OpenAI embeddings for searching and GPT-4o-mini for answer generation. We compare different text segmentation strategies and benchmark our system against commercial tools such as ChatGPT and Perplexity.ai using RAGAS-based metrics. Results show that our custom RAG pipeline outperforms commercial systems in Response Relevancy, indicating stronger alignment with user queries, while commercial models achieve higher scores in Factual Correctness and fluency. These findings highlight a trade-off between legally grounded generation and linguistic fluency. Crucially, we argue that human expert evaluation remains essential to ensure the legal validity of AI-generated answers in high-stakes domains such as taxation. BR-TaxQA-R is publicly available at https://huggingface.co/datasets/unicamp-dl/BR-TaxQA-R.",
+   "abstract_sha256": "631ca73e5b58e77a036bc33c50e6c5b96bd5bee34132de304664d2b7e10be318"
+  },
+  "arxiv:2506.07853": {
+   "source": "arxiv_api",
+   "version": "2506.07853v5",
+   "published": "2025-06-09",
+   "title": "Modeling the Diachronic Evolution of Legal Norms: An LRMoo-Based, Component-Level, Event-Centric Approach to Legal Knowledge Graphs",
+   "authors": [
+    "Hudson de Martim"
+   ],
+   "comment": "Revised version. Refined ontological modeling of legislative events (adopted F27/E64 joint typing over E11). Introduced technical distinctions for bitemporal modeling in legal knowledge graphs and enriched the critical analysis of related standards in Section 2",
+   "abstract": "Representing the temporal evolution of legal norms is a critical challenge for automated processing. While foundational frameworks exist, they lack a formal pattern for granular, component-level versioning, hindering the deterministic point-in-time reconstruction of legal texts required by reliable AI applications. This paper proposes a structured, temporal modeling pattern grounded in the LRMoo ontology. Our approach models a norm's evolution as a diachronic chain of versioned F1 Works, distinguishing between language-agnostic Temporal Versions (TV), each being a distinct Work, and their monolingual Language Versions (LV), modeled as F2 Expressions. The legislative amendment process is formalized through event-centric modeling, allowing changes to be traced precisely. Using the Brazilian Constitution as a case study, we demonstrate that our architecture enables the exact reconstruction of any part of a legal text as it existed on a specific date. This provides a verifiable semantic backbone for legal knowledge graphs, offering a deterministic foundation for trustworthy legal AI.",
+   "abstract_sha256": "d3d9f02b5119aac3a1572c923c372fbd1c89dd7e34300799ef22bf82138a52f7"
+  },
+  "arxiv:2506.09038": {
+   "source": "arxiv_api",
+   "version": "2506.09038v1",
+   "published": "2025-06-10",
+   "title": "AbstentionBench: Reasoning LLMs Fail on Unanswerable Questions",
+   "authors": [
+    "Polina Kirichenko",
+    "Mark Ibrahim",
+    "Kamalika Chaudhuri",
+    "Samuel J. Bell"
+   ],
+   "comment": null,
+   "abstract": "For Large Language Models (LLMs) to be reliably deployed in both everyday and high-stakes domains, knowing when not to answer is equally critical as answering correctly. Real-world user queries, which can be underspecified, ill-posed, or fundamentally unanswerable, require LLMs to reason about uncertainty and selectively abstain -- i.e., refuse to answer definitively. However, abstention remains understudied, without a systematic evaluation framework for modern LLMs. In this work, we introduce AbstentionBench, a large-scale benchmark for holistically evaluating abstention across 20 diverse datasets, including questions with unknown answers, underspecification, false premises, subjective interpretations, and outdated information. Evaluating 20 frontier LLMs reveals abstention is an unsolved problem, and one where scaling models is of little use. While recent reasoning LLMs have shown impressive results in complex problem solving, surprisingly, we find that reasoning fine-tuning degrades abstention (by $24\\%$ on average), even for math and science domains on which reasoning models are explicitly trained. We find that while a carefully crafted system prompt can boost abstention in practice, it does not resolve models' fundamental inability to reason about uncertainty. We release AbstentionBench to foster research into advancing LLM reliability.",
+   "abstract_sha256": "46ff1a2e51753f54a5a662a3c70d057e3d0b37c87f098fb054f4307cd5c913d5"
+  },
+  "arxiv:2507.08468": {
+   "source": "arxiv_api",
+   "version": "2507.08468v2",
+   "published": "2025-07-11",
+   "title": "Using Large Language Models for Legal Decision-Making in Austrian Value-Added Tax Law: A Comparative Study",
+   "authors": [
+    "Marina Luketina",
+    "Andrea Benkel",
+    "Christoph G. Schuetz"
+   ],
+   "comment": "43 pages, 5 figures, 6 tables. Published open access in Journal of Business Analytics under a CC BY-NC-ND 4.0 license. Author's accepted manuscript (incorporating peer-review changes)",
+   "abstract": "This paper provides an experimental evaluation of the capability of large language models (LLMs) to assist in legal decision-making within the framework of Austrian and European Union value-added tax (VAT) law. In tax consulting practice, clients often describe cases in natural language, making LLMs a prime candidate for supporting automated decision-making and reducing the workload of tax professionals. Given the requirement for legally grounded and well-justified analyses, the propensity of LLMs to hallucinate presents a considerable challenge. The experiments focus on two common methods for enhancing LLM performance: fine-tuning and retrieval-augmented generation (RAG). In this study, these methods are applied on both textbook cases and real-world cases from a tax consulting firm to systematically determine the best configurations of LLM-based systems and assess the legal-reasoning capabilities of LLMs. The findings highlight the potential of using LLMs to support tax consultants by automating routine tasks and providing initial analyses, although current prototypes are not ready for full automation due to the sensitivity of the legal domain. The findings indicate that LLMs, when properly configured, can effectively support tax professionals in VAT tasks and provide legally grounded justifications for decisions. However, limitations remain regarding the handling of implicit client knowledge and context-specific documentation, underscoring the need for future integration of structured background information.",
+   "abstract_sha256": "257bec3785f092b3fbd48fb25776b62776167b8f100fe57033358cfe783a0dc7"
+  },
+  "arxiv:2507.10880": {
+   "source": "arxiv_api",
+   "version": "2507.10880v3",
+   "published": "2025-07-15",
+   "title": "Domain-Adaptive Small Language Models for Structured Tax Code Prediction",
+   "authors": [
+    "Souvik Nath",
+    "Sumit Wadhwa",
+    "Luis Perez"
+   ],
+   "comment": "8 pages, 3 figures, 4 tables. v3: added related work, ablation study, and cost analysis. This work has been submitted to the IEEE for possible publication",
+   "abstract": "Every day, multinational firms process thousands of transactions, each of which must adhere to tax regulations that vary by jurisdiction and are often nuanced. The determination of product and service tax codes, such as HSN or SAC is a major use case in Tax compliance. An accurate determination of such codes is imperative to avoid any tax penalties. This paper proposes a domain-adaptive small language model (SLM) with an encoder-decoder architecture for the enhanced prediction of product and service tax codes. In this approach, we address the problem of predicting hierarchical tax code sequences using unstructured product and services data. We employ an SLM based upon encoder-decoder architecture as this enables sequential generation of tax codes to capture the hierarchical dependencies present within the tax codes. Our experiments demonstrate that encoder-decoder SLMs can be successfully applied to the sequential prediction of structured tax codes, a domain that remains comparatively unexplored in current NLP research. In this paper, we demonstrate the superior performance of the domain-adaptive encoder-decoder SLMs over flat classifiers when applied to the Harmonized System of Nomenclature (HSN), and achieve superior results compared to decoder-only and encoder-only architectures for structured sequence generation tasks. This approach can also be scaled to other government-mandated tax commodity codes, such as United Nations Standard Products and Services Codes (UNSPSC), or Brazil's Nomenclatura Comum do Mercosul (NCM).",
+   "abstract_sha256": "9d76a4663411f70e2a7985466a565ae4facecb036f377e876ba4e3dc5c7137fb"
+  },
+  "arxiv:2507.16126": {
+   "source": "arxiv_api",
+   "version": "2507.16126v1",
+   "published": "2025-07-22",
+   "title": "TaxCalcBench: Evaluating Frontier Models on the Tax Calculation Task",
+   "authors": [
+    "Michael R. Bock",
+    "Kara Molisee",
+    "Zachary Ozer",
+    "Sumit Shah"
+   ],
+   "comment": null,
+   "abstract": "Can AI file your taxes? Not yet. Calculating US personal income taxes is a task that requires building an understanding of vast amounts of English text and using that knowledge to carefully compute results. We propose TaxCalcBench, a benchmark for determining models' abilities to calculate personal income tax returns given all of the necessary information. Our experiment shows that state-of-the-art models succeed in calculating less than a third of federal income tax returns even on this simplified sample set. Our analysis concludes that models consistently misuse tax tables, make errors in tax calculation, and incorrectly determine eligibility. Our findings point to the need for additional infrastructure to apply LLMs to the personal income tax calculation task.",
+   "abstract_sha256": "664a43a0dc62fe9aa21f5e3dbb74534723d3cc5345c5b0bcd661eecadaf68d8f"
+  },
+  "arxiv:2508.15926": {
+   "source": "arxiv_api",
+   "version": "2508.15926v1",
+   "published": "2025-08-21",
+   "title": "Noise, Adaptation, and Strategy: Assessing LLM Fidelity in Decision-Making",
+   "authors": [
+    "Yuanjun Feng",
+    "Vivek Choudhary",
+    "Yash Raj Shrestha"
+   ],
+   "comment": "Accepted to EMNLP 2025 (Main Conference)",
+   "abstract": "Large language models (LLMs) are increasingly used in social science simulations. While their performance on reasoning and optimization tasks has been extensively evaluated, less attention has been paid to their ability to simulate human decision-making's variability and adaptability. We propose a process-oriented evaluation framework with progressive interventions (Intrinsicality, Instruction, and Imitation) to examine how LLM agents adapt under different levels of external guidance and human-derived noise. We validate the framework on two classic economics tasks, irrationality in the second-price auction and decision bias in the newsvendor problem, showing behavioral gaps between LLMs and humans. We find that LLMs, by default, converge on stable and conservative strategies that diverge from observed human behaviors. Risk-framed instructions impact LLM behavior predictably but do not replicate human-like diversity. Incorporating human data through in-context learning narrows the gap but fails to reach human subjects' strategic variability. These results highlight a persistent alignment gap in behavioral fidelity and suggest that future LLM evaluations should consider more process-level realism. We present a process-oriented approach for assessing LLMs in dynamic decision-making tasks, offering guidance for their application in synthetic data for social science research.",
+   "abstract_sha256": "9590d2373c1f789bbb06ac9d0d1524fc55fcbdc2757e23542f516a4846f65d3a"
+  },
+  "arxiv:2508.20097": {
+   "source": "arxiv_api",
+   "version": "2508.20097v2",
+   "published": "2025-08-10",
+   "title": "Can LLMs Identify Tax Abuse?",
+   "authors": [
+    "Andrew Blair-Stanek",
+    "Nils Holzenberger",
+    "Benjamin Van Durme"
+   ],
+   "comment": "9 pages",
+   "abstract": "We investigate whether large language models can discover and analyze U.S. tax-minimization strategies. This real-world domain challenges even seasoned human experts, and progress can reduce tax revenue lost from well-advised, wealthy taxpayers. We evaluate the most advanced LLMs on their ability to (1) interpret and verify tax strategies, (2) fill in gaps in partially specified strategies, and (3) generate complete, end-to-end strategies from scratch. This domain should be of particular interest to the LLM reasoning community: unlike synthetic challenge problems or scientific reasoning tasks, U.S. tax law involves navigating hundreds of thousands of pages of statutes, case law, and administrative guidance, all updated regularly. Notably, LLM-based reasoning identified an entirely novel tax strategy, highlighting these models' potential to revolutionize tax agencies' fight against tax abuse.",
+   "abstract_sha256": "77cc6ae60b8e62b62e7a0f0332bffb0856be4fa5711d0ee69d76a2b0bc9ecec5"
+  },
+  "arxiv:2508.21051": {
+   "source": "arxiv_api",
+   "version": "2508.21051v3",
+   "published": "2025-08-28",
+   "title": "Language Models and Logic Programs for Trustworthy Tax Reasoning",
+   "authors": [
+    "William Jurayj",
+    "Nils Holzenberger",
+    "Benjamin Van Durme"
+   ],
+   "comment": "Accepted to AAAI 2026",
+   "abstract": "According to the United States Internal Revenue Service, ``the average American spends $\\$270$ and 13 hours filing their taxes''. Even beyond the U.S., tax filing requires complex reasoning, combining application of overlapping rules with numerical calculations. Because errors can incur costly penalties, any automated system must deliver high accuracy and auditability, making modern large language models (LLMs) poorly suited for this task. We propose an approach that integrates LLMs with a symbolic solver to calculate tax obligations. We evaluate variants of this system on the challenging StAtutory Reasoning Assessment (SARA) dataset, and include a novel method for estimating the cost of deploying such a system based on real-world penalties for tax errors. We further show how combining up-front translation of plain-text rules into formal logic programs, combined with intelligently retrieved exemplars for formal case representations, can dramatically improve performance on this task and reduce costs to well below real-world averages. Our results demonstrate the effectiveness of applying semantic parsing methods to statutory reasoning, and show promising economic feasibility of neuro-symbolic architectures for increasing access to reliable tax assistance.",
+   "abstract_sha256": "9608226d5c5cd4a8e65788377a710f1beabb9bea7c51130e9c81bf678130c8e1"
+  },
+  "arxiv:2509.13471": {
+   "source": "arxiv_api",
+   "version": "2509.13471v2",
+   "published": "2025-09-16",
+   "title": "An LLM Agentic Approach for Legal-Critical Software: A Case Study for Tax Prep Software",
+   "authors": [
+    "Sina Gogani-Khiabani",
+    "Ashutosh Trivedi",
+    "Diptikalyan Saha",
+    "Saeid Tizpaz-Niari"
+   ],
+   "comment": "To appear at ICSE 26. 12 pages",
+   "abstract": "Large language models (LLMs) show promise for translating natural-language statutes into executable logic, but reliability in legally critical settings remains challenging due to ambiguity and hallucinations. We present an agentic approach for developing legal-critical software, using U.S. federal tax preparation as a case study. The key challenge is test-case generation under the oracle problem, where correct outputs require interpreting law. Building on metamorphic testing, we introduce higher-order metamorphic relations that compare system outputs across structured shifts among similar individuals. Because authoring such relations is tedious and error-prone, we use an LLM-driven, role-based framework to automate test generation and code synthesis. We implement a multi-agent system that translates tax code into executable software and incorporates a metamorphic-testing agent that searches for counterexamples. In experiments, our framework using a smaller model (GPT-4o-mini) achieves a worst-case pass rate of 45%, outperforming frontier models (GPT-4o and Claude 3.5, 9-15%) on complex tax-code tasks. These results support agentic LLM methodologies as a path to robust, trustworthy legal-critical software from natural-language specifications.",
+   "abstract_sha256": "a4a3927c469e62b57f1dec7d473e8e621b78cd83e73be1a7e69213cf03c0d582"
+  },
+  "arxiv:2509.18400": {
+   "source": "arxiv_api",
+   "version": "2509.18400v1",
+   "published": "2025-09-22",
+   "title": "ATLAS: Benchmarking and Adapting LLMs for Global Trade via Harmonized Tariff Code Classification",
+   "authors": [
+    "Pritish Yuvraj",
+    "Siva Devarakonda"
+   ],
+   "comment": null,
+   "abstract": "Accurate classification of products under the Harmonized Tariff Schedule (HTS) is a critical bottleneck in global trade, yet it has received little attention from the machine learning community. Misclassification can halt shipments entirely, with major postal operators suspending deliveries to the U.S. due to incomplete customs documentation. We introduce the first benchmark for HTS code classification, derived from the U.S. Customs Rulings Online Search System (CROSS). Evaluating leading LLMs, we find that our fine-tuned Atlas model (LLaMA-3.3-70B) achieves 40 percent fully correct 10-digit classifications and 57.5 percent correct 6-digit classifications, improvements of 15 points over GPT-5-Thinking and 27.5 points over Gemini-2.5-Pro-Thinking. Beyond accuracy, Atlas is roughly five times cheaper than GPT-5-Thinking and eight times cheaper than Gemini-2.5-Pro-Thinking, and can be self-hosted to guarantee data privacy in high-stakes trade and compliance workflows. While Atlas sets a strong baseline, the benchmark remains highly challenging, with only 40 percent 10-digit accuracy. By releasing both dataset and model, we aim to position HTS classification as a new community benchmark task and invite future work in retrieval, reasoning, and alignment.",
+   "abstract_sha256": "470688d7c033d1f9f3b547f1f5a89900e5c0d56a0bbdd5fc3869bf5a010cae4f"
+  },
+  "arxiv:2510.06002": {
+   "source": "arxiv_api",
+   "version": "2510.06002v3",
+   "published": "2025-10-07",
+   "title": "Deterministic Legal Agents: A Canonical Primitive API for Auditable Reasoning over Temporal Knowledge Graphs",
+   "authors": [
+    "Hudson de Martim"
+   ],
+   "comment": "Substantially revised version consolidating the paper as a formal SAT-Graph API specification: clarifies Probability Isolation and post-anchoring determinism, broadens semantic anchoring to open and thematic legal queries, refines the data models and temporal primitives, and strengthens the use cases, limitations, and bibliography",
+   "abstract": "In high-stakes legal domains, retrieval must preserve not only semantic relevance, but also the hierarchy, temporality, and causal provenance of legal norms. Standard Retrieval-Augmented Generation (RAG), based mainly on semantic similarity over text fragments, cannot reliably provide this level of control. Prior work on SAT-Graph RAG addressed the representation problem by modeling legal materials as structure-aware temporal knowledge graphs. This paper addresses the next problem: how an LLM-based reasoning agent can interact with such a graph without reintroducing unreliable retrieval behavior. We specify the SAT-Graph API, a canonical primitive interface for auditable reasoning over temporal knowledge graphs, developed and illustrated in the legal domain. The API exposes typed, atomic, and composable primitives that mediate between a probabilistic language model and a deterministic symbolic substrate. Its design follows Probability Isolation: uncertainty is confined to intent translation, semantic anchoring, and final narrative synthesis, while structural, temporal, and causal graph traversals are executed through deterministic operations over canonical anchors. The interface shifts legal RAG from single-shot Retrieve-then-Generate to active Reason-Act-Observe. An agent decomposes a legal question into an explicit execution plan, invokes primitives for point-in-time retrieval, context reconstruction, provenance tracing, and impact analysis, and produces an answer grounded in an auditable log of graph operations. The result is a formal architectural specification, not an empirical benchmark: a secure interaction protocol that decouples legal knowledge representation from agentic reasoning. Although illustrated in law, the primitive model is domain-portable to other temporally versioned, provenance-sensitive, and authority-governed knowledge bases.",
+   "abstract_sha256": "a236143584317a6dadd0c5d67b5134286a8072c42b8438e3e951caf4c922df5f"
+  },
+  "arxiv:2510.19172": {
+   "source": "arxiv_api",
+   "version": "2510.19172v2",
+   "published": "2025-10-22",
+   "title": "When Facts Change: Probing LLMs on Evolving Knowledge with evolveQA",
+   "authors": [
+    "Nishanth Sridhar Nakshatri",
+    "Shamik Roy",
+    "Manoj Ghuhan Arivazhagan",
+    "Hanhan Zhou",
+    "Vinayshekhar Bannihatti Kumar",
+    "Rashmi Gangadharaiah"
+   ],
+   "comment": "Under submission",
+   "abstract": "LLMs often fail to handle temporal knowledge conflicts--contradictions arising when facts evolve over time within their training data. Existing studies evaluate this phenomenon through benchmarks built on structured knowledge bases like Wikidata, but they focus on widely-covered, easily-memorized popular entities and lack the dynamic structure needed to fairly evaluate LLMs with different knowledge cut-off dates. We introduce evolveQA, a benchmark specifically designed to evaluate LLMs on temporally evolving knowledge, constructed from 3 real-world, time-stamped corpora: AWS updates, Azure changes, and WHO disease outbreak reports. Our framework identifies naturally occurring knowledge evolution and generates questions with gold answers tailored to different LLM knowledge cut-off dates. Through extensive evaluation of 12 open and closed-source LLMs across 3 knowledge probing formats, we demonstrate significant performance drops of up to 31% on evolveQA compared to static knowledge questions.",
+   "abstract_sha256": "cc4e1e025eed18fd3e8ac44ae12ca920de428ed4a688603491eb3cda1e9a4234"
+  },
+  "arxiv:2510.19631": {
+   "source": "arxiv_api",
+   "version": "2510.19631v1",
+   "published": "2025-10-22",
+   "title": "HSCodeComp: A Realistic and Expert-level Benchmark for Deep Search Agents in Hierarchical Rule Application",
+   "authors": [
+    "Yiqian Yang",
+    "Tian Lan",
+    "Qianghuai Jia",
+    "Li Zhu",
+    "Hui Jiang",
+    "Hang Zhu",
+    "Longyue Wang",
+    "Weihua Luo",
+    "Kaifu Zhang"
+   ],
+   "comment": null,
+   "abstract": "Effective deep search agents must not only access open-domain and domain-specific knowledge but also apply complex rules-such as legal clauses, medical manuals and tariff rules. These rules often feature vague boundaries and implicit logic relationships, making precise application challenging for agents. However, this critical capability is largely overlooked by current agent benchmarks. To fill this gap, we introduce HSCodeComp, the first realistic, expert-level e-commerce benchmark designed to evaluate deep search agents in hierarchical rule application. In this task, the deep reasoning process of agents is guided by these rules to predict 10-digit Harmonized System Code (HSCode) of products with noisy but realistic descriptions. These codes, established by the World Customs Organization, are vital for global supply chain efficiency. Built from real-world data collected from large-scale e-commerce platforms, our proposed HSCodeComp comprises 632 product entries spanning diverse product categories, with these HSCodes annotated by several human experts. Extensive experimental results on several state-of-the-art LLMs, open-source, and closed-source agents reveal a huge performance gap: best agent achieves only 46.8% 10-digit accuracy, far below human experts at 95.0%. Besides, detailed analysis demonstrates the challenges of hierarchical rule application, and test-time scaling fails to improve performance further.",
+   "abstract_sha256": "746ce504e89a4cba01a19abb35fee46e266e5e78742d6cddb6f8a49034faeea1"
+  },
+  "arxiv:2511.11954": {
+   "source": "arxiv_api",
+   "version": "2511.11954v1",
+   "published": "2025-11-15",
+   "title": "LLM-Assisted Formalization Enables Deterministic Detection of Statutory Inconsistency in the Internal Revenue Code",
+   "authors": [
+    "Borchuluun Yadamsuren",
+    "Steven Keith Platt",
+    "Miguel Diaz"
+   ],
+   "comment": "29 pages, 3 appendices with Prolog code and full codebase available at: https://github.com/borchuluun/section121-inconsistency-detection",
+   "abstract": "This study introduces a hybrid neuro-symbolic framework that achieves deterministic detection of statutory inconsistency in complex law. We use the U.S. Internal Revenue Code (IRC) as a case study because its complexity makes it a fertile domain for identifying conflicts. Our research offers a solution for detecting inconsistent provisions by combining Large Language Models (LLMs) with symbolic logic. LLM-based methods can support compliance, fairness, and statutory drafting, yet tax-specific applications remain sparse. A key challenge is that such models struggle with hierarchical processing and deep structured reasoning, especially over long text. This research addresses these gaps through experiments using GPT-4o, GPT-5, and Prolog. GPT-4o was first used to translate Section 121 into Prolog rules and refine them in SWISH. These rules were then incorporated into prompts to test whether Prolog-augmented prompting improved GPT-4o's inconsistency detection. GPT-4o, whether prompted with natural language alone or with Prolog augmentation, detected the inconsistency in only one of three strategies (33 percent accuracy), but its reasoning quality differed: natural-language prompting achieved 100 percent rule coverage, while Prolog-augmented prompting achieved 66 percent, indicating more incomplete statutory analysis. In contrast to probabilistic prompting, the hybrid Prolog model produced deterministic and reproducible results. Guided by GPT-5 for refinement, the model formalized the IRC section's competing interpretations and successfully detected an inconsistency zone. Validation tests confirm that the Prolog implementation is accurate, internally consistent, deterministic, and capable of autonomously identifying inconsistencies. These findings show that LLM-assisted formalization, anchored in symbolic logic, enables transparent and reliable statutory inconsistency detection.",
+   "abstract_sha256": "364b54e9c68c3244e2ca02efdeff9fa0fc60f111b725787ffc440746520025de"
+  },
+  "arxiv:2512.12552": {
+   "source": "arxiv_api",
+   "version": "2512.12552v1",
+   "published": "2025-12-14",
+   "title": "Large Language Newsvendor: Decision Biases and Cognitive Mechanisms",
+   "authors": [
+    "Jifei Liu",
+    "Zhi Chen",
+    "Yuanguang Zhong"
+   ],
+   "comment": null,
+   "abstract": "Problem definition: Although large language models (LLMs) are increasingly integrated into business decision making, their potential to replicate and even amplify human cognitive biases cautions a significant, yet not well-understood, risk. This is particularly critical in high-stakes operational contexts like supply chain management. To address this, we investigate the decision-making patterns of leading LLMs using the canonical newsvendor problem in a dynamic setting, aiming to identify the nature and origins of their cognitive biases. Methodology/results: Through dynamic, multi-round experiments with GPT-4, GPT-4o, and LLaMA-8B, we tested for five established decision biases. We found that LLMs consistently replicated the classic ``Too Low/Too High'' ordering bias and significantly amplified other tendencies like demand-chasing behavior compared to human benchmarks. Our analysis uncovered a ``paradox of intelligence'': the more sophisticated GPT-4 demonstrated the greatest irrationality through overthinking, while the efficiency-optimized GPT-4o performed near-optimally. Because these biases persist even when optimal formulas are provided, we conclude they stem from architectural constraints rather than knowledge gaps. Managerial implications: First, managers should select models based on the specific task, as our results show that efficiency-optimized models can outperform more complex ones on certain optimization problems. Second, the significant amplification of bias by LLMs highlights the urgent need for robust human-in-the-loop oversight in high-stakes decisions to prevent costly errors. Third, our findings suggest that designing structured, rule-based prompts is a practical and effective strategy for managers to constrain models' heuristic tendencies and improve the reliability of AI-assisted decisions.",
+   "abstract_sha256": "5c75ae6358b727ff2b8090e78b4dc07cac473a9aefeb13694e56362f52ce121a"
+  },
+  "arxiv:2601.08418": {
+   "source": "arxiv_api",
+   "version": "2601.08418v2",
+   "published": "2026-01-13",
+   "title": "Taxon: Hierarchical Tax Code Prediction with Semantically Aligned LLM Expert Guidance",
+   "authors": [
+    "Jihang Li",
+    "Qing Liu",
+    "Zulong Chen",
+    "Jing Wang",
+    "Wei Wang",
+    "Chuanfei Xu",
+    "Zeyi Wen"
+   ],
+   "comment": null,
+   "abstract": "Tax code prediction is a crucial yet underexplored task in automating invoicing and compliance management for large-scale e-commerce platforms. Each product must be accurately mapped to a node within a multi-level taxonomic hierarchy defined by national standards, where errors lead to financial inconsistencies and regulatory risks. This paper presents Taxon, a semantically aligned and expert-guided framework for hierarchical tax code prediction. Taxon integrates (i) a feature-gating mixture-of-experts architecture that adaptively routes multi-modal features across taxonomy levels, and (ii) a semantic consistency model distilled from large language models acting as domain experts to verify alignment between product titles and official tax definitions. To address noisy supervision in real business records, we design a multi-source training pipeline that combines curated tax databases, invoice validation logs, and merchant registration data to provide both structural and semantic supervision. Extensive experiments on the proprietary TaxCode dataset and public benchmarks demonstrate that Taxon achieves state-of-the-art performance, outperforming strong baselines. Further, an additional full hierarchical paths reconstruction procedure significantly improves structural consistency, yielding the highest overall F1 scores. Taxon has been deployed in production within Alibaba's tax service system, handling an average of over 500,000 tax code queries per day and reaching peak volumes above five million requests during business event with improved accuracy, interpretability, and robustness.",
+   "abstract_sha256": "67155968265e3515bbb663e6e41a88f65311d9d714e56a88448079bc3e700c09"
+  },
+  "arxiv:2602.11081": {
+   "source": "arxiv_api",
+   "version": "2602.11081v1",
+   "published": "2026-02-11",
+   "title": "SteuerLLM: Local specialized large language model for German tax law analysis",
+   "authors": [
+    "Sebastian Wind",
+    "Jeta Sopa",
+    "Laurin Schmid",
+    "Quirin Jackl",
+    "Sebastian Kiefer",
+    "Fei Wu",
+    "Martin Mayr",
+    "Harald Köstler",
+    "Gerhard Wellein",
+    "Andreas Maier",
+    "Soroosh Tayebi Arasteh"
+   ],
+   "comment": null,
+   "abstract": "Large language models (LLMs) demonstrate strong general reasoning and language understanding, yet their performance degrades in domains governed by strict formal rules, precise terminology, and legally binding structure. Tax law exemplifies these challenges, as correct answers require exact statutory citation, structured legal argumentation, and numerical accuracy under rigid grading schemes. We algorithmically generate SteuerEx, the first open benchmark derived from authentic German university tax law examinations. SteuerEx comprises 115 expert-validated examination questions spanning six core tax law domains and multiple academic levels, and employs a statement-level, partial-credit evaluation framework that closely mirrors real examination practice. We further present SteuerLLM, a domain-adapted LLM for German tax law trained on a large-scale synthetic dataset generated from authentic examination material using a controlled retrieval-augmented pipeline. SteuerLLM (28B parameters) consistently outperforms general-purpose instruction-tuned models of comparable size and, in several cases, substantially larger systems, demonstrating that domain-specific data and architectural adaptation are more decisive than parameter scale for performance on realistic legal reasoning tasks. All benchmark data, training datasets, model weights, and evaluation code are released openly to support reproducible research in domain-specific legal artificial intelligence. A web-based demo of SteuerLLM is available at https://steuerllm.i5.ai.fau.de.",
+   "abstract_sha256": "764e947ae81a7981f56928158e9fd1b16524cea3576765a7a6804e5010f976d3"
+  },
+  "arxiv:2604.04443": {
+   "source": "arxiv_api",
+   "version": "2604.04443v1",
+   "published": "2026-04-06",
+   "title": "DeonticBench: A Benchmark for Reasoning over Rules",
+   "authors": [
+    "Guangyao Dou",
+    "Luis Brena",
+    "Akhil Deo",
+    "William Jurayj",
+    "Jingyu Zhang",
+    "Nils Holzenberger",
+    "Benjamin Van Durme"
+   ],
+   "comment": null,
+   "abstract": "Reasoning with complex, context-specific rules remains challenging for large language models (LLMs). In legal and policy settings, this manifests as deontic reasoning: reasoning about obligations, permissions, and prohibitions under explicit rules. While many recent benchmarks emphasize short-context mathematical reasoning, fewer focus on long-context, high-stakes deontic reasoning. To address this gap, we introduce DEONTICBENCH, a benchmark of 6,232 tasks across U.S. federal taxes, airline baggage policies, U.S. immigration administration, and U.S. state housing law. These tasks can be approached in multiple ways, including direct reasoning in language or with the aid of symbolic computation. Besides free-form chain-of-thought reasoning, DEONTICBENCH enables an optional solver-based workflow in which models translate statutes and case facts into executable Prolog, leading to formal problem interpretations and an explicit program trace. We release reference Prolog programs for all instances. Across frontier LLMs and coding models, best hard-subset performance reaches only 44.4% on SARA Numeric and 46.6 macro-F1 on Housing. We further study training with supervised fine-tuning and reinforcement learning for symbolic program generation. Although training improves Prolog generation quality, current RL methods still fail to solve these tasks reliably. Overall, DEONTICBENCH provides a benchmark for studying context-grounded rule reasoning in real-world domains under both symbolic and non-symbolic settings.",
+   "abstract_sha256": "831be2da8ec5f021a45475c76bc6294e37f0c713262f385a19ec9aef17ffc1b0"
+  },
+  "arxiv:2604.08948": {
+   "source": "arxiv_api",
+   "version": "2604.08948v2",
+   "published": "2026-04-10",
+   "title": "TaxPraBen: A Scalable Benchmark for Structured Evaluation of LLMs in Chinese Real-World Tax Practice",
+   "authors": [
+    "Gang Hu",
+    "Yating Chen",
+    "Haiyan Ding",
+    "Wang Gao",
+    "Jiajia Huang",
+    "Min Peng",
+    "Qianqian Xie",
+    "Kun Yue"
+   ],
+   "comment": null,
+   "abstract": "While Large Language Models (LLMs) excel in various general domains, they exhibit notable gaps in the highly specialized, knowledge-intensive, and legally regulated Chinese tax domain. Consequently, while tax-related benchmarks are gaining attention, many focus on isolated NLP tasks, neglecting real-world practical capabilities. To address this issue, we introduce TaxPraBen, the first dedicated benchmark for Chinese taxation practice. It combines 10 traditional application tasks, along with 3 pioneering real-world scenarios: tax risk prevention, tax inspection analysis, and tax strategy planning, sourced from 14 datasets totaling 7.3K instances. TaxPraBen features a scalable structured evaluation paradigm designed through process of \"structured parsing-field alignment extraction-numerical and textual matching\", enabling end-to-end tax practice assessment while being extensible to other domains. We evaluate 19 LLMs based on Bloom's taxonomy. The results indicate significant performance disparities: all closed-source large-parameter LLMs excel, and Chinese LLMs like Qwen2.5 generally exceed multilingual LLMs, while the YaYi2 LLM, fine-tuned with some tax data, shows only limited improvement. TaxPraBen serves as a vital resource for advancing evaluations of LLMs in practical applications.",
+   "abstract_sha256": "3a42bed11402b84ff7c00524300ffa026cbb406f8c3cd834dd7e69f9fad96490"
+  },
+  "arxiv:2604.18878": {
+   "source": "arxiv_api",
+   "version": "2604.18878v1",
+   "published": "2026-04-20",
+   "title": "LegalBench-BR: A Benchmark for Evaluating Large Language Models on Brazilian Legal Decision Classification",
+   "authors": [
+    "Pedro Barbosa de Carvalho Neto"
+   ],
+   "comment": "8 pages, 1 figure. Preprint. First public benchmark for Brazilian legal text classification. Dataset and model available on Hugging Face",
+   "abstract": "We introduce LegalBench-BR, the first public benchmark for evaluating language models on Brazilian legal text classification. The dataset comprises 3,105 appellate proceedings from the Santa Catarina State Court (TJSC), collected via the DataJud API (CNJ) and annotated across five legal areas through LLM-assisted labeling with heuristic validation. On a class-balanced test set, BERTimbau-LoRA, updating only 0.3% of model parameters, achieves 87.6% accuracy and 0.87 macro-F1 (+22pp over Claude 3.5 Haiku, +28pp over GPT-4o mini). The gap is most striking on administrativo (administrative law): GPT-4o mini scores F1 = 0.00 and Claude 3.5 Haiku scores F1 = 0.08 on this class, while the fine-tuned model reaches F1 = 0.91. Both commercial LLMs exhibit a systematic bias toward civel (civil law), absorbing ambiguous classes rather than discriminating them, a failure mode that domain-adapted fine-tuning eliminates. These results demonstrate that general-purpose LLMs cannot substitute for domain-adapted models in Brazilian legal classification, even when the task is a simple 5-class problem, and that LoRA fine-tuning on a consumer GPU closes the gap at zero marginal inference cost. We release the full dataset, model, and pipeline to enable reproducible research in Portuguese legal NLP.",
+   "abstract_sha256": "6fdf2890c3615059ad4010ef21e05868243ac773bd1485c5eccbebeede0aec30"
+  },
+  "arxiv:2605.16052": {
+   "source": "arxiv_api",
+   "version": "2605.16052v1",
+   "published": "2026-05-15",
+   "title": "Reasoners or Translators? Contamination-aware Evaluation and Neuro-Symbolic Robustness in Tax Law",
+   "authors": [
+    "Parisa Kordjamshidi",
+    "Samer Aslan",
+    "Madhavan Seshadri",
+    "Leslie Barrett",
+    "Enrico Santus"
+   ],
+   "comment": null,
+   "abstract": "Recent advances in large language models (LLMs) have significantly enhanced automated legal reasoning. Yet, it remains unclear whether their performance reflects genuine legal reasoning ability or artifacts of data contamination. We present a comprehensive empirical study of tax law reasoning approaches and implement a contamination detection protocol to rigorously assess LLM reliability. We show that performance can be inflated by contamination. Building on this analysis, we conduct a systematic evaluation, comparing monolithic LLMs with hybrid systems that translate statutory text into formal representations and delegate inference to symbolic solvers. We build a novel test suite designed to probe generalization to unseen documents via case and rule variations. Our findings indicate that legal reasoning is inherently compositional and that neuro-symbolic frameworks offer a more reliable and robust foundation for legal AI, as well as improved generalization to unobserved situations.",
+   "abstract_sha256": "f780d9fe5899b79cf4beb4a218e70a4f7fa3d13a46eb8e319c2b5c64d276a144"
+  },
+  "arxiv:2605.23497": {
+   "source": "arxiv_api",
+   "version": "2605.23497v2",
+   "published": "2026-05-22",
+   "title": "Asking For An Old Friend: Diagnosing and Mitigating Temporal Failure Modes in LLM-based Statutory Question Answering",
+   "authors": [
+    "Max Prior",
+    "Andreas Schultz",
+    "Matthias Grabmair"
+   ],
+   "comment": "Accepted as full paper at ICAIL 2026. Nominated for the Best Paper Award",
+   "abstract": "Large language models are increasingly used for legal research, yet their fixed training cutoffs and reliance on static parametric knowledge are at odds with the evolving nature of statutory law. We study two temporal failure modes: post-cutoff staleness, where models apply superseded rules after legislative amendments, and recency bias, where models prefer newer provisions even when a historical version governs the fact pattern. To this end, we present a benchmark of 312 expert-validated, time-sensitive German statutory QA pairs spanning three categories: Post-Cutoff Amendment Questions, Pre-Amendment Questions, and Multi-Provision Pre-Amendment Questions. We evaluate five LLMs by OpenAI, Anthropic and DeepSeek under four inference settings: Vanilla, Web-search, and two retrieval-augmented variants that enforce temporal validity via a fact date extraction and version filtering. Using an LLM-as-a-judge validated against human expert ratings, we find severe degradation in the Vanilla post-cutoff setting. Both RAG approaches substantially improve performance across all question types, while web search yields unstable gains and exhibits a marked recency bias on historically anchored tasks. Our results indicate that reliable legal QA requires treating temporal validity as a hard constraint.",
+   "abstract_sha256": "2c1d21d03b393d618fa1a8e2478e3188576b6d005da70594ff331de2f2ccd6f2"
+  },
+  "arxiv:2605.25920": {
+   "source": "arxiv_api",
+   "version": "2605.25920v2",
+   "published": "2026-05-25",
+   "title": "Can LLMs Time Travel? Enhancing Temporal Consistency in Legal Agentic Search through Reinforcement Learning",
+   "authors": [
+    "Wei Fan",
+    "Yining Zhou",
+    "Mufan Zhang",
+    "Yanbing Weng",
+    "Yiran HU",
+    "Tianshi Zheng",
+    "Baixuan Xu",
+    "Chunyang Li",
+    "Jianhui Yang",
+    "Haoran Li",
+    "Yangqiu Song"
+   ],
+   "comment": "Accepted by EMNLP NLLP 2026",
+   "abstract": "While large language models (LLMs) augmented with agentic search capabilities show promise for legal reasoning, they overlook a fundamental constraint that applicable law must match the temporal context of each case, as retroactive application of statutes violates core legal principles and leads to erroneous conclusions. Our observations reveal that current legal LLMs suffer from temporal bias anchored to their training cutoff, while search agents rarely incorporate temporal constraints into queries, and that web search alone cannot provide the precise statute and precedent citations that legal reasoning demands. To address these challenges, we propose LegalSearch-R1, an end-to-end reinforcement learning framework that pairs local statute RAG for precise article matching with online web search for broader legal knowledge, trained on temporally-indexed data spanning multiple amendment periods to enforce temporal consistency. Extensive experiments on our benchmark covering 13 legal tasks demonstrate that our 7B-parameter agent outperforms state-of-the-art deep research frameworks and specialized legal LLMs by 12.9% to 29.8%, surpasses baselines by 57.7% to 80.3% on temporal consistency, and exhibits robust out-of-domain generalization. The code and data are available at https://github.com/AlexFanw/LegalSearch-R1.",
+   "abstract_sha256": "7c00994c4a89a158516da2824f370b48a08e0ee5ce84cc857fafd6324f3c332b"
+  },
+  "arxiv:2606.16987": {
+   "source": "arxiv_api",
+   "version": "2606.16987v1",
+   "published": "2026-06-15",
+   "title": "Consensus-based Agentic Large Language Model Framework for Harmonized Tariff Schedule Code Classification",
+   "authors": [
+    "Truong Thanh Hung Nguyen",
+    "Khanh Van Quynh Nguyen",
+    "Hoang-Loc Cao",
+    "Tri Duong",
+    "Phuc Ho",
+    "Van Pham",
+    "Loc Nguyen",
+    "Hung Cao"
+   ],
+   "comment": "Accepted at the 3rd International Conference of Resilience by Technology and Design (RTD 2026)",
+   "abstract": "Accurate Harmonized Tariff Schedule (HTS) code classification is essential for customs clearance, duty assessment, trade statistics, and regulatory compliance in maritime logistics. However, exact HTS classification remains challenging because product descriptions are often short, incomplete, or ambiguous, while correct classification depends on hierarchical tariff structures, legal notes, and jurisdiction-specific rules. This paper proposes an agentic large language model (LLM) framework for Canadian 10-digit HTS code classification in smart-port and maritime logistics environments. The framework integrates multi-agent information retrieval, semantic retrieval over official tariff documents, evidence-grounded reasoning, consensus-based validation, element-wise voting across hierarchical code components, confidence estimation, and human-in-the-loop escalation. We evaluate the framework on a private dataset of 3,300 domain-expert-labeled product records collected from logistics and delivery contexts. Experimental results show that exact 10-digit classification remains difficult even for advanced LLMs, with performance decreasing from coarse chapter-level prediction to fine-grained tariff and statistical suffix assignment. These findings demonstrate the need for evidence-grounded, uncertainty-aware, and human-centered classification workflows rather than fully autonomous single-step prediction. The proposed framework supports more interpretable, accountable, and compliance-oriented HTS classification for maritime logistics and smart-port operations. Our code is available at https://github.com/Analytics-Everywhere-Lab/hts.",
+   "abstract_sha256": "223ab974a6217a8e5315c8e1850eb3ae1dff82ef9e3fa2d483fa905fd418fa8f"
+  },
+  "arxiv:2606.23913": {
+   "source": "arxiv_api",
+   "version": "2606.23913v1",
+   "published": "2026-06-22",
+   "title": "Closing the Loop: Formally Verified Law as a Reward Signal for Self-Improving Legal AI",
+   "authors": [
+    "Armin Heydari",
+    "Torben Leowald"
+   ],
+   "comment": "14 pages, no figures",
+   "abstract": "This article develops an architecture that creates a formally verifiable reward signal to train legal AI, adapting the LLM proposes, verifier disposes paradigm from mathematical AI to the distinctive demands of law. We present an architecture comprising LLM-driven autoformalization into a formal legal calculus extending Catala, a verification kernel, and explanation generation grounded in formal proof traces. For the computational components of law, the architecture provides provable correctness. For open-textured legal analysis, it provides structural guarantees: every required stage of the legal argument is addressed, argumentation is exercised at the correct stages and not omitted, and the deductive links between steps are valid. We demonstrate the architecture on procedural deadline calculations in German law, Commerce Clause analysis in U.S. constitutional law, and cross-jurisdictional sanction proportionality. We further show that the same architecture has a structural advantage for legal AI training: a deterministic external verifier supplies verifiable outcomes for legal problems and thereby closes the traditional reinforcement-learning loop gap in law.",
+   "abstract_sha256": "a08ee8a6fc4902a46f502e61691f73111394628acdcb4d4458b3cbf8e6379371"
+  },
+  "arxiv:2607.04429": {
+   "source": "arxiv_api",
+   "version": "2607.04429v1",
+   "published": "2026-07-05",
+   "title": "evalci: A Python Library for Statistically Rigorous Comparison of Language Model Evaluations",
+   "authors": [
+    "Shreyas K Chandrahas"
+   ],
+   "comment": "7 pages, 1 figure. Software: https://pypi.org/project/evalci/ (source: https://github.com/Shreyaskc/evalci, Zenodo DOI: 10.5281/zenodo.21201815)",
+   "abstract": "The dominant practice in language model evaluation is to report a single accuracy number per model and declare the higher one better, without testing whether the gap could plausibly be sampling noise. On benchmarks of a few thousand items, and under temperature sampling where a model can differ from itself run to run by more than the reported gap between models, this practice routinely overstates confidence in headline claims. The statistical machinery to fix this -- confidence intervals, paired significance tests, power analysis, clustered standard errors, multiple-comparison correction -- is well established, but no standard, pip-installable tool packages it in the shape an evaluation actually takes: a per-item results table. We present evalci, a pure-Python library (numpy/scipy/pandas only) that turns a per-item results table into a publication-ready claim -- e.g., \"Model A beats Model B, $Δ=3.1$ pts, 95% CI [1.2, 5.0], paired permutation $p=0.002$, $n=1{,}319$\" -- in one function call, with adapters for lm-evaluation-harness and HELM output. Every routine is validated against an independent reference (statsmodels, or brute-force exact enumeration) rather than only against itself. As a case study, we re-analyze a public comparison of nine language models' MMLU accuracy and find that 3 of the 8 adjacent leaderboard-rank gaps are not statistically significant after correcting for the 36 pairwise comparisons the ranking implies. evalci is available at https://pypi.org/project/evalci/ (source: https://github.com/Shreyaskc/evalci, DOI: https://doi.org/10.5281/zenodo.21201815)",
+   "abstract_sha256": "0215cf5ef2ee534e4cb6f5b90fc081fb0092f9fd73fa3a989b1563da0f19b967"
+  },
+  "arxiv:2607.10588": {
+   "source": "arxiv_api",
+   "version": "2607.10588v1",
+   "published": "2026-07-12",
+   "title": "Constraint-Aware Hierarchical Search for Regulation-Driven Fine-Grained Classification",
+   "authors": [
+    "Siyu Wang",
+    "Wei Tan",
+    "Lulu Chen"
+   ],
+   "comment": null,
+   "abstract": "Tasks such as customs tariff classification, export control categorization, and standards-based equipment coding require assigning an input instance to a fine-grained class under an explicit regulatory hierarchy. Unlike standard text classification, the correct label in these tasks is not determined by semantic similarity alone, but by rule-defined boundaries, threshold conditions, exclusion clauses, definitions, and local exceptions. As a result, two highly similar inputs may require different labels, while a retrieved passage that appears relevant may still be inapplicable under the governing rules. Existing flat classifiers, hierarchical text classification methods, and retrieval-augmented LLM systems are not designed to jointly enforce hierarchical validity, rule consistency, and fine-grained boundary reasoning. In this paper, we formulate this setting as regulation-driven fine-grained hierarchical classification, where an external instance must be assigned to a fine-grained class through a valid path in a regulatory hierarchy and supported by auditable evidence. We construct four benchmark datasets from representative regulation-intensive scenarios and validate the annotations through an expert-in-the-loop process. We further propose a constraint-aware hierarchical search framework that converts regulatory documents into a searchable tree, retrieves only valid local candidate nodes, and uses structured regulatory fields with evidence snippets to guide each next-hop decision. Experiments show that our method achieves the best mean accuracy on all four datasets and provides interpretable decision paths, with the largest gains on cases involving fine-grained neighboring categories and rule-based boundary conditions.",
+   "abstract_sha256": "f4bf9e520dc6171d3f1973365a7749f35b707f2397739874e5c857057e80cdb8"
+  },
+  "arxiv:2608.04464": {
+   "source": "arxiv_api",
+   "version": "2608.04464v3",
+   "published": "2026-08-05",
+   "title": "Trie Constraints and Hierarchy-Aware Semantic Alignment for HS Code Prediction with Small Language Models",
+   "authors": [
+    "Minseop Kim",
+    "Taekhyun Park",
+    "Kikun Park",
+    "Hyerim Bae"
+   ],
+   "comment": null,
+   "abstract": "Harmonized System (HS) code prediction (HSP) from commodity text is essential to international trade, and its importance continues to grow in port logistics. Recently, large language models (LLMs) have been actively investigated for this task, owing especially to their strong language-understanding capabilities. However, their high computational cost limits deployment in constrained environments such as container terminals. Small language models (SLMs) offer a practical alternative, but their smaller scale makes them prone to generating invalid HS codes and to overlooking the hierarchical semantics between commodity text and HS codes. To address these limitations, this study proposes TRIE-HSA, which combines trie-constrained token prediction with hierarchy-aware semantic alignment (HSA). This framework constrains the SLM to predict only valid digits under the HS taxonomy and aligns commodity text representations with the hierarchical structure of HS codes. In extensive experiments on data collected from an operational container terminal, TRIE-HSA improved average HS6 accuracy by 49.96% over zero-shot inference and exceeded the strongest task-specific benchmark by 11.94%. These results demonstrate that accurate and structurally valid HSP is achievable with fewer than 10 billion parameters. Therefore, TRIE-HSA offers a practical basis for deployment of HSP in port logistics operations that cannot support large scale LLMs.",
+   "abstract_sha256": "ad69c44914306b1f371b48cc52245dd773fc5244c6300d40650b7b2b4a34c1ca"
+  },
+  "arxiv:2608.08512": {
+   "source": "arxiv_api",
+   "version": "2608.08512v3",
+   "published": "2026-08-09",
+   "title": "Time Present and Time Past: Benchmarking Large Language Models on Temporally Evolving Document Understanding",
+   "authors": [
+    "Mahbub E Sobhani",
+    "Md. Faiyaz Abdullah Sayeedi",
+    "Fahmid Hasan Chowdhury",
+    "Md Adnan Arefeen",
+    "Farig Sadeque",
+    "Md. Faizul Bari",
+    "Swakkhar Shatabda"
+   ],
+   "comment": null,
+   "abstract": "Evolving documents, such as laws, tax codes, and software documentation, are amended, replaced, and sometimes reverted over time, so a question has different correct answers at different dates. In contrast to encyclopedic knowledge, where an old fact is simply overwritten, an amendment is itself an official text that states what it replaces and when it takes effect, and the earlier version stays correct for its validity period. The central challenge is therefore version resolution, that is, identifying the version in force on the queried date. Existing temporal QA datasets treat time only as an annotation, so version resolution stays untested. We present TIDE, an expert-verified benchmark of 3,050 QA pairs over 644 official customs instruments issued between 1969 and 2025 by the Government of Bangladesh, covering eight task types over deeply code-mixed documents that are heterogeneous in layout and dated in two calendars. In addition, we evaluate nine recent LLMs under a single protocol across parametric, gold-context, and retrieval access, scored by a three-judge LLM council with a hard date gate separating correct meaning from correct time. The best macro-averaged accuracy is only 68.5%. Resolving a version from an implicit date reaches 59.7%, and detecting that the supplied version does not govern the query reaches only 26.7%. Models are more likely to find correct versions than to reject incorrect ones, and they tend to follow a confident parametric answer over the supplied authoritative text. All code and data are available at https://github.com/icsetepa44/TIDE",
+   "abstract_sha256": "fe08df371e51d455ce3968713af554cecf9c815c77157f95c0ab03d0f5abd237"
+  },
+  "arxiv:2608.09106": {
+   "source": "arxiv_api",
+   "version": "2608.09106v2",
+   "published": "2026-08-10",
+   "title": "LexKairos: Benchmarking Legal Temporal Capabilities in LLMs",
+   "authors": [
+    "Chenyang Li",
+    "Zejia Feng",
+    "Yuqin Huang",
+    "Yuxiao Ye",
+    "Huiyuan Xie"
+   ],
+   "comment": "15 pages, 5 figures",
+   "abstract": "Large language models (LLMs) have demonstrated strong performance across a wide range of legal tasks. In legal practice, time is a critical concept that governs the validity of statutes, the progression of legal cases, and the enforcement of procedural deadlines. However, legal temporal capabilities remain underexplored in existing legal AI benchmarks. To address this gap, we propose LexKairos, a comprehensive benchmark for evaluating the temporal capabilities of LLMs in the Chinese legal context across three dimensions: statutory temporal knowledge, case temporal modeling, and statute-case temporal reasoning. LexKairos comprises nine sub-tasks drawn from real-world Chinese judicial cases and statutes. We conduct systematic evaluations of eight LLMs under multiple inference settings, including vanilla, Chain-of-Thought (CoT), and thinking modes. Our results show that Gemini-3-Flash achieves the strongest overall performance, yet even the best-performing model exhibits notable limitations on tasks demanding precise time-sensitive statutory metadata recall or complex reasoning in time limits, indicating that legal temporal knowledge and reasoning remain open challenges for current LLMs. Data and code are available at https://github.com/thunlp/LexKairos.",
+   "abstract_sha256": "57069e2ccabf9b9c5089c2264578240c6fdd78b90de6787da20dd508397bb11e"
+  },
+  "arxiv:2608.09393": {
+   "source": "arxiv_api",
+   "version": "2608.09393v1",
+   "published": "2026-08-10",
+   "title": "Temporal Misgrounding in Legal RAG: A Versioned-Corpus Benchmark for French Tax Law",
+   "authors": [
+    "Rose Cymbler",
+    "Daniel Guez",
+    "Laurent Fabre"
+   ],
+   "comment": "13 pages, 1 figure, 4 tables. Accepted at the ICML 2026 Workshop on AI for Law (AI4Law), Seoul. Code and data: https://github.com/rosecymbler/fiscal-fr-bench",
+   "abstract": "We identify and quantify temporal misgrounding: the systematic retrieval and citation of the currently in-force version of a legal article when the applicable version is an earlier or future one. Standard legal RAG treats the corpus as static; we argue legal question answering is a temporally-indexed retrieval problem. We introduce FiscalQA Pro, pairing a versioned corpus of 32,436 article-versions of the French tax code (93 years, 1938-2031) with an all-model-hard temporal-reasoning track: 209 scored, expert-reviewed questions across 33 CGI articles (221 released; twelve flagged out of the answerable scope). At selection time, no evaluated model recovered its date-applicable answer closed-book in any of four sampling draws, and the currently in-force text lacks the gold value for all but one of the scored questions. Answers are scored deterministically via atomic ground-truth \"nuggets\" (regex and numeric-with-tolerance), never LLM-as-judge: an LLM judge would inherit the temporal bias it is meant to score. Across eleven models (five frontier closed-API systems plus Gemini 2.5 Pro as a substitute entry, and five open-weight), parametric knowledge yields 3.0% mean strict accuracy and RAG over a static current-version corpus 2.7%. Static RAG retrieves the date-applicable version 0% of the time, confidently citing a real but inapplicable version. Our end-to-end retriever over a multi-version index, with no oracle, reaches 98.3% mean strict; an oracle-article ablation reaches 99.1%, locating the residual gap in first-stage recall, not version selection. We additionally release a version-aware jurisprudence dataset of 69,208 citation links, together with the corpus, benchmark, model responses, and pipeline code.",
+   "abstract_sha256": "54f99aa813412cb7c2824d2efd4bb3049494df148770a763815e95e3c5c364a4"
+  },
+  "arxiv:2608.14610": {
+   "source": "arxiv_api",
+   "version": "2608.14610v2",
+   "published": "2026-07-08",
+   "title": "When Do LLMs Apply the Wrong Law? Diagnosing LLM Failures in Temporal Legal Reasoning",
+   "authors": [
+    "Yiqian Huang",
+    "Yang Zhou",
+    "Qianying Liu",
+    "Shaowen Peng",
+    "Yuntao Kong",
+    "Kotaro Funakoshi",
+    "Chuan Xiao",
+    "Manabu Okumura",
+    "Yang Cao",
+    "Shuyuan Zheng"
+   ],
+   "comment": null,
+   "abstract": "Legal reasoning requires identifying which version of a statute applies to a case, typically based on when the legally relevant events occurred rather than when the case is adjudicated. Yet whether large language models (LLMs) can reliably perform such temporal legal reasoning remains largely unexplored. We formalize this task as Temporal Applicable-Law Determination (TALD), and construct a TALD-Bench, a benchmark of 51,956 Chinese civil judgments spanning the enactment of the Civil Code. Evaluating nine advanced LLMs, we identify three key findings. First, models exhibit a strong bias toward newer law, achieving over 70% accuracy on new-law cases but below 25% on old-law cases. Second, models demonstrate substantial knowledge of statutory versions and temporal-effect rules, yet struggle to apply this knowledge to cases. Stronger general reasoning performance does not consistently translate into better TALD accuracy, whereas temporal-law hints yield substantial improvements, suggesting a bottleneck in how models deploy their existing capabilities. Third, temporal-law hints also increase uncertainty during statutory-version reasoning, suggesting that they may help models reconsider their default preference for newer law. Our findings highlight the importance of adapting how LLMs apply existing capabilities, rather than relying solely on improvements in legal knowledge or general reasoning.",
+   "abstract_sha256": "4019563386b0f60a3e3fe936b2c8c6f2c9a0bb0202e1042c6638adfe693adfd6"
+  },
+  "arxiv:2608.21409": {
+   "source": "arxiv_api",
+   "version": "2608.21409v1",
+   "published": "2026-08-10",
+   "title": "Sycophants in the Courtroom: Are LLMs Fragile to Juridical Authority and Evolving Legal Standards?",
+   "authors": [
+    "Lorenzo Molfetta",
+    "Alessio Cocchieri",
+    "Luca Ragazzi",
+    "Ilaria Bartolini",
+    "Marco Patella",
+    "Gianluca Moro"
+   ],
+   "comment": "Please cite the definitive, peer-reviewed version of this article published in the Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), edited by Maria Liakata et al., Association for Computational Linguistics, pp. 10865-10886, 2026. DOI: https://doi.org/10.18653/v1/2026.acl-long.497",
+   "abstract": "In medicine, claims remain valid when supported by empirical evidence grounded in stable biological reality. In law, by contrast, truth is contingent, defined by jurisdiction, temporal validity, and the hierarchy of authoritative sources. The recent success of large language models (LLMs) on medical licensing examinations has encouraged an expectation of comparable legal competence. This analogy, however, obscures a critical distinction between domains. Unlike in medicine, legal performance often depends less on inference than on determining when external authority is applicable, valid, and non-contradictory. We introduce a comparative diagnostic framework evaluating legal reasoning against medical baselines along four axes (knowledge recall, grounding, confidence, and robustness), uncovering a sharp domain asymmetry when applied to a new benchmark that encodes temporal validity and normative relationships. While medical LLMs reliably benefit from verified sources, legal LLMs struggle to assess when retrieved citations are useful or misleading, exhibiting overconfidence in perturbed contexts and sensitivity to superficial formatting cues. Increased model scale amplifies this tendency, revealing that stronger instruction following can coincide with weaker resistance to authoritative perturbations. These findings show that LLMs treat law as unstructured text rather than binding precedent, while revealing a tendency to over-trust authoritative but false information when external references conflict with a model's internal knowledge.",
+   "abstract_sha256": "421147d573bb53348c384c18b5b98ebed4bca096fc0d88a66b8e05f0d4372741"
+  },
+  "arxiv:2609.05928": {
+   "source": "arxiv_api",
+   "version": "2609.05928v1",
+   "published": "2026-09-05",
+   "title": "Solving versus Verifying: Catching Contradictions in Tax Reasoning Systems",
+   "authors": [
+    "Albert Sadowski",
+    "Jarosław A. Chudziak"
+   ],
+   "comment": "Accepted for the 38th IEEE International Conference on Tools with Artificial Intelligence (ICTAI 2026)",
+   "abstract": "Large language models now compute correct tax liabilities on over 90% of well-formed cases in statutory benchmarks, which makes them candidates for the tax-advisory and compliance systems that consume such an answer directly. Real legal inputs, however, are frequently defective: required facts are missing, or stated facts contradict one another. Accuracy on clean benchmarks says nothing about how a model behaves then, and a system that computes straight through a defective input returns a confident number with no sign that anything is wrong. This raises two questions: does a model asked to solve a case abstain when the input is defective, and when it does not, can the same model catch the defect when asked instead to verify the input? We study six recent models on SARA-derived tax cases under missing-fact and contradictory-fact perturbations. The strongest models abstain when a fact is missing but compute through injected contradictions, returning the clean-input answer 63-76% of the time with no signal of the conflict; asked instead to verify the same input, they flag most of those contradictions. We wire that verification call into a simple contradiction gate: one extra call that abstains when the model reports a conflict. Across all six models it recovers most of the missed contradiction abstention at a clean-accuracy cost of at most about 5 percentage points, with no training and no external tooling. High accuracy on well-formed inputs is therefore an incomplete measure of reliability, and the detection the solver misses is cheaply recoverable with a single self-check.",
+   "abstract_sha256": "607099d0221c1aace8011ecb98ada145799d8a27d6006020edc063d0580e307e"
+  },
+  "arxiv:2610.02792": {
+   "source": "arxiv_api",
+   "version": "2610.02792v1",
+   "published": "2026-10-02",
+   "title": "Law And Order: Tax Law Autoformalization",
+   "authors": [
+    "Sophia Simeng Han",
+    "Yoshiki Takashima",
+    "Anjiang Wei",
+    "Zhaoyu Li",
+    "Michael Genesereth"
+   ],
+   "comment": null,
+   "abstract": "Legal systems are increasingly implemented through software, yet scalable methods for translating legal texts into accurate symbolic representations remain underdeveloped. We study this problem through tax law, where forms and filing instructions define large computational structures involving arithmetic, branching, recursion, and tabular reasoning. We propose Law&Order, a neuro-symbolic framework for automatically formalizing tax forms and instructions into executable symbolic programs. Our approach establishes two forms of correspondence between law and logic: structural correspondence, which aligns legal and symbolic components such as cells and schedules, and denotational correspondence, which requires symbolic components to implement the computations specified by their legal counterparts. We combine large language model synthesis with cell-level verification and iterative localized error repair using human-written OpenTaxSolver tax returns. We then evaluate the resulting formalizations on independently authored, held-out TaxCalcBench returns, that are never exposed during generation or repair. Although the most advanced LLM achieves only 66% accuracy, Law&Order achieves 100% cell-level and form-level accuracy on 51 held-out returns, demonstrating the effectiveness of combining LLM-based synthesis with symbolic verification for scalable and verifiable large-scale legal autoformalization compared with using an LLM alone.",
+   "abstract_sha256": "2e01c129fab4f517347088275ec387b3fc9ea10d0fc60ad767d473cd532471f4"
+  },
+  "arxiv:2611.03576": {
+   "source": "arxiv_api",
+   "version": "2611.03576v3",
+   "published": "2026-11-02",
+   "title": "NitiBench+: A Temporal Thai Legal Question Answering Benchmark Across 17 Domains",
+   "authors": [
+    "Pawitsapak Akarajaradwong",
+    "Sarana Nutanong",
+    "Chompakorn Chaksangchaichot"
+   ],
+   "comment": "Under review",
+   "abstract": "Law changes over time. A court decides a case under the law in force on that day, and legal QA benchmarks grade answers against today's law. We checked 156,650 decisions of four Thai courts. Up to 67% of them cite law that has since been amended or repealed. We introduce Nitibench+, the sequel of our NitiBench, a Thai legal QA benchmark with 1,670 items across 17 domains, built from decisions of three courts. For each cited section it holds both the text in force on the decision date and the current text, and its retrieval corpus holds every dated version of every Thai statute section. Answers are graded on the Thai Bar Council rubric, the Bar-standard score, and on the overlap between the cited sections and the court's. The report has two parts. Part I measures the cost of the wrong text on 13 open-weight models. Reading the current text of amended law drops the Bar-standard score by 0.25 and missing repealed law drops it by 0.79. The penalty comes from rule changes, 0.45 on the 428 rule-changed items and none on the 331 wording-only items, and Citation F1 does not see it. The text in force is the fair setting. Part II benchmarks today's models on that setting. A public leaderboard ranks 33 models on a held-out test split of 500 items stratified by domain, with a validation split of the same shape released for public use, from memory alone, with the court's sections provided, and as a retrieval agent over the law in force, with the cost per item and the hallucinated citations. The best model scores 7.78 out of 10 and the best open-weight model 6.39. Without a search tool only five open-weight models recall any Thai law, and with it 27 of the 33 models gain and six lose. Leaderboard will take new models as they are released. Legal benchmarks must track dates, and on the right text today's models still leave a wide gap on Thai law.",
+   "abstract_sha256": "abf34b79c6d7f54eea539cb6a08f2cd8da87b79df40a9927a566d38f97c23854"
+  },
+  "doi:10.1007/978-3-031-79029-4_32": {
+   "source": "crossref_api",
+   "title": "Evaluating Large Language Models for Tax Law Reasoning",
+   "authors": [
+    "João Paulo Cavalcante Presa",
+    "Celso Gonçalves Camilo Junior",
+    "Sávio Salvarino Teles de Oliveira"
+   ],
+   "published": "2025",
+   "container": "Lecture Notes in Computer Science Intelligent Systems",
+   "comment": null,
+   "abstract": null,
+   "abstract_sha256": null
+  },
+  "doi:10.16930/2237-7662202435251": {
+   "source": "crossref_api",
+   "title": "Sucesso ou Fracasso? desempenho do ChatGPT nas habilidades conceituais, procedimentais e atitudinais do exame de suficiência do CFC",
+   "authors": [
+    "Crislaine de Fátima Gonçalves Godke",
+    "Oscar Lopes da Silva",
+    "Romualdo Douglas Colauto",
+    "Jacqueline Veneroso Alves da Cunha",
+    "Samuel de Oliveira Durso"
+   ],
+   "published": "2024-11-22",
+   "container": "Revista Catarinense da Ciência Contábil",
+   "comment": null,
+   "abstract": null,
+   "abstract_sha256": null
+  },
+  "doi:10.3390/bdcc6010008": {
+   "source": "crossref_api",
+   "title": "An Empirical Comparison of Portuguese and Multilingual BERT Models for Auto-Classification of NCM Codes in International Trade",
+   "authors": [
+    "Roberta Rodrigues de Lima",
+    "Anita M. R. Fernandes",
+    "James Roberto Bombasar",
+    "Bruno Alves da Silva",
+    "Paul Crocker",
+    "Valderi Reis Quietinho Leithardt"
+   ],
+   "published": "2022-01-10",
+   "container": "Big Data and Cognitive Computing",
+   "comment": null,
+   "abstract": null,
+   "abstract_sha256": null
+  }
+ },
+ "absence_queries": [
+  {
+   "query": "all:\"reforma tributária\"",
+   "total_results": 0,
+   "ids": []
+  },
+  {
+   "query": "all:IBS AND all:CBS AND all:Brazil",
+   "total_results": 0,
+   "ids": []
+  },
+  {
+   "query": "all:\"Simples Nacional\"",
+   "total_results": 0,
+   "ids": []
+  },
+  {
+   "query": "all:\"Exame de Suficiência\"",
+   "total_results": 0,
+   "ids": []
+  },
+  {
+   "query": "all:SPED AND all:Brazil",
+   "total_results": 0,
+   "ids": []
+  },
+  {
+   "query": "all:Brazil AND all:tax AND all:\"large language model\"",
+   "total_results": 0,
+   "ids": []
+  },
+  {
+   "query": "all:ContaBench",
+   "total_results": 0,
+   "ids": []
+  },
+  {
+   "query": "all:tax AND all:\"differential testing\"",
+   "total_results": 0,
+   "ids": []
+  },
+  {
+   "query": "all:OpenFisca",
+   "total_results": 0,
+   "ids": []
+  }
+ ],
+ "positive_control_queries": [
+  {
+   "query": "all:TaxCalcBench",
+   "total_results": 3,
+   "ids": [
+    "2507.16126",
+    "2605.08327",
+    "2610.02792"
+   ]
+  },
+  {
+   "query": "all:\"tax law\" AND all:LLM",
+   "total_results": 14,
+   "ids": [
+    "2306.07075",
+    "2502.10868",
+    "2503.03444",
+    "2504.18693",
+    "2507.08468",
+    "2508.20097",
+    "2602.11081",
+    "2605.16052",
+    "2608.09393",
+    "2610.02792"
+   ]
+  }
+ ]
+}

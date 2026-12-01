@@ -1,0 +1,92 @@
+# Claim taxonomy and claims gate
+
+**Status: infrastructure, in force for the documents listed in `data/claims/claims.json`
+(`gated_documents`).** It does not yet gate `README.md`, which `tests/test_claims.py` covers,
+or a `paper/` directory, which does not exist. `DECISIONS.md` D031 records the choice.
+
+## Taxonomy
+
+Each claim has one class. The class fixes what must exist before the claim may be marked
+`supported`.
+
+| Class | What it asserts | Required before `supported` |
+|---|---|---|
+| `artifact` | a property of the code or data | a committed file, and a pointer into it when a value is quoted |
+| `validation` | gold or engine correctness, within a stated scope | a committed receipt or test, and the scope |
+| `construct` | what an instrument measures | a committed test of the instrument on scripted policies or generated items |
+| `negative` | a floor, a null or a defect that is reported | the committed result |
+| `limitation` | something the benchmark does not establish | the committed file that shows it |
+| `pilot` | an observation on pilot runs | a committed summary; status is `pilot_only` at most, never `supported` |
+| `confirmatory` | model behaviour on the frozen split | cannot leave `open` before a tagged freeze and a single scoring |
+| `delta` | something not found in prior art | recorded zero-hit queries, own evidence, and a scope that says what was searched |
+| `extension` | something that extends a named work | the work's key in `data/prior_art/registry.json` and own evidence |
+| `retired` | a label the code does not support | the reason and the terms that may no longer be used |
+
+Status is one of `supported`, `pilot_only`, `open` (names what it is blocked on) and `retired`.
+
+## Rules the gate enforces
+
+Implemented in `src/contabench/audit/claims_gate.py`, run by `tests/test_positioning.py` and
+`make claims-gate`.
+
+- **Register.** Every claim has a known class and status, a statement and a scope. Evidence
+  entries resolve: the file exists, the JSON pointer resolves, and a stated `equals` holds.
+  Prior-art keys exist in the registry. A delta's queries are recorded with zero hits.
+- **References.** A claim reference in square brackets in a gated document resolves, and every registered
+  claim is cited by at least one gated document.
+- **Numbers.** A number in hand-written text must equal the rendered evidence of a claim cited
+  on the same line. Identifiers, dates, statute numbers and text in backticks are not numbers.
+  Generated blocks are exempt because they are rebuilt from the artifacts and checked for
+  staleness.
+- **Retired terms.** A retired claim's terms may appear only on a line that cites that claim.
+- **Planted errors.** The tests plant a wrong number, an unregistered identifier, a venue name,
+  an altered quote and a retired term, and require the gate to fail on each.
+
+## What the gate does not establish
+
+- It checks that a number matches its artifact. It does not check that the sentence around the
+  number says what the artifact means.
+- A delta rests on the recorded queries only. The gate cannot see work the queries missed.
+- `extension` checks that the named work is registered, not that the description of it is fair;
+  that needs a full-text reading.
+- `README.md`, `CONTRACTS.md`, `PRE-REGISTRATION.md` and source docstrings still use terms
+  retired here ([C-RET-BITEMPORAL], [C-RET-NEWSVENDOR], [C-RET-CATALA-LINEAGE]). Renaming them is
+  an operator decision and is not made by this file.
+
+## Extending the gate to the paper
+
+When `paper/` exists: add each source file to `gated_documents`; give every table and figure a
+generated block built from a committed result; add one `confirmatory` claim per registered
+hypothesis, each `open` until the tag exists; keep the planted-error tests. A claim that changes
+class or status after the freeze is a dated `DECISIONS.md` entry.
+
+## Register
+
+Values in the evidence column are read from the artifacts when the block is rendered
+(`scripts/check_claims.py --write`).
+
+<!-- BEGIN GENERATED: claim-register -->
+| Claim | Class | Status | Statement | Scope | Evidence (value read from the artifact) | Blocked on |
+|---|---|---|---|---|---|---|
+| C-RFB-AGREE | validation | supported | The engine's CBS, IBS and Imposto Seletivo arithmetic agrees with the pinned Receita Federal calculator on every compared vector of the live differential fuzz. | CBS, IBS and Imposto Seletivo fields only; the vectors the calculator accepted; one pinned calculator commit. | `data/manifests/rfb_diff_fuzz_receipt.json` `/n_vectors` = 10000; `data/manifests/rfb_diff_fuzz_receipt.json` `/n_compared` = 9897; `data/manifests/rfb_diff_fuzz_receipt.json` `/discrepancies` = 0; `data/manifests/rfb_diff_fuzz_receipt.json` `/passed` = True; `tests/test_rfb_receipt.py` | nothing |
+| C-RFB-NEGCTRL | validation | supported | A planted rounding change in the engine is detected by the same comparison. | One mutation; it shows the comparison can fail, not how sensitive it is. | `data/manifests/rfb_diff_fuzz_receipt.json` `/negative_control/discrepancies` = 11; `data/manifests/rfb_diff_fuzz_receipt.json` `/negative_control/n_compared` = 986 | nothing |
+| C-GOLD-COVERAGE | limitation | supported | Outside CBS, IBS and Imposto Seletivo arithmetic no authority calculator checks the gold, and the review pack carries no reviewer marks. | Legacy taxes, Simples Nacional, ISS, fiscal coding, credit rules. | `data/manifests/rfb_diff_fuzz_receipt.json` `/not_covered/0` = legacy ICMS/ISS/PIS/COFINS/IPI; `data/manifests/cpa_blinded_pack.jsonl`; `ISSUES.md` | nothing |
+| C-GOLD-REVIEW | validation | open | Gold error under independent professional review is at or below a bound registered in advance. | Every scored field of every family, two reviewers. | none | wave 3 gates; no reviewer engaged |
+| C-TRAJECTORIES | construct | supported | The same transaction is evaluated at each date of a legislated phase-in, with matched controls whose law does not change. | Synthetic items from one template per family; the fact patterns the generator emits. | `MEASUREMENT_CARD.json` `/n_trajectories` = 50; `MEASUREMENT_CARD.json` `/n_items` = 850; `src/contabench/generators/suite.py`; `tests/test_determinism_and_leakage.py` | nothing |
+| C-ENDPOINT-DIRECTIONAL | construct | open | The temporal endpoint is zero for every policy that ignores the date. | Scripted policies: oracle, stale-law, copy of the prompt data, sum of every listed tax, anticipation. | none | wave 1 scripted-policy test; no-go criterion NG2 |
+| C-FLOORS | negative | supported | Deterministic floors are reported beside every result, including the floor that applies the earliest law at every date. | The development split only. | `MEASUREMENT_CARD.json` `/arms/stale_law/efl_bps_audit_strict` = 370.84; `MEASUREMENT_CARD.json` `/arms/stale_law/t7_slp_rate` = 0.75; `MEASUREMENT_CARD.json` `/split` = dev | nothing |
+| C-PILOT-NO-STALE | pilot | open | Under the metric as registered, the pilot runs show no stale-law answer. | Three low-cost models, a fixed subset of two splits; not a result. | none | wave 1 component-level decomposition writing its counts to a committed summary; today the count is a README column only |
+| C-LEAK | limitation | supported | Splits share no decision content, and most test configurations also occur in the other splits. | One template per family; rendered prompts are near-duplicates by construction. | `data/manifests/leak_probe.json` `/decision_tuple_overlap` = 0; `data/manifests/leak_probe.json` `/structural_config_overlap_rate` = 0.6082; `data/manifests/leak_probe.json` `/rendered_minhash_max` = 0.9219 | nothing |
+| C-TEMPORAL-FINDING | confirmatory | open | Any statement about how models behave across the transition. | Decided by data that does not exist. | none | waves 2 to 5: frontier rehearsal, gold review, tagged freeze, confirmatory run; no-go criteria NG4, NG5, NG6 |
+| C-DELTA-AUTHORITY-GATE | delta | supported | Among the works registered here and the recorded queries, none gates benchmark gold on a differential test against a tax authority's own open-source calculator. | What was searched: the arXiv API with the recorded queries, and the abstracts of the registered works. Not searched: full texts, proceedings, repositories. | `data/manifests/rfb_diff_fuzz_receipt.json` `/rfb_repo` = ReceitaFederal/calculadora-rtc-regime-regular; prior art `arxiv:2011.07966`; prior art `arxiv:2507.16126`; prior art `arxiv:2610.02792`; zero-hit query `all:tax AND all:"differential testing"` | nothing |
+| C-DELTA-BRAZIL-REFORM | delta | supported | The recorded arXiv queries return no work on Brazil's consumption-tax reform or Simples Nacional. | What was searched: the arXiv API with the recorded queries. Not searched: Portuguese-language venues, proceedings, repositories. | `data/statutes/corpus.json`; prior art `arxiv:2505.15916`; prior art `doi:10.1007/978-3-031-79029-4_32`; zero-hit query `all:"reforma tributária"`; zero-hit query `all:IBS AND all:CBS AND all:Brazil`; zero-hit query `all:"Simples Nacional"`; zero-hit query `all:Brazil AND all:tax AND all:"large language model"` | nothing |
+| C-EXT-PRICED-LOSS | extension | supported | Scoring tax errors by statutory penalty, with a cost for deferring to a professional, extends an existing construction to several Brazilian profiles. | The profiles are modelling choices; no professional has signed their derivation. | `MEASUREMENT_CARD.json` `/profiles_defined/0` = audit_strict; `src/contabench/eval/loss.py`; prior art `arxiv:2508.21051` | nothing |
+| C-EXT-TEMPORAL-TAXONOMY | extension | supported | The temporal error labels adapt published failure modes; the label for a false change on a matched control is the added cell. | Labels exist in code; no model result supports any of them. | `src/contabench/eval/loss.py`; prior art `arxiv:2605.23497`; prior art `arxiv:2608.09393`; prior art `arxiv:2608.14610`; prior art `arxiv:2611.03576` | nothing |
+| C-EXT-EXECUTABLE-ORACLE | extension | supported | An executable statutory oracle with a rule trace per item follows an established line of work. | The trace is an ordered list of steps. | `src/contabench/rules/registry.py`; prior art `arxiv:2005.05257`; prior art `arxiv:2604.04443`; prior art `arxiv:2412.08972`; prior art `arxiv:2011.07966` | nothing |
+| C-EXT-CLUSTER-CI | extension | supported | Cluster-aware intervals and the design effect apply published guidance on evaluation uncertainty. | Reported for floors on the development split. | `MEASUREMENT_CARD.json` `/arms/stale_law/deff` = 4.352; prior art `arxiv:2411.00640` | nothing |
+| C-RET-BITEMPORAL | retired | retired | The engine is described by its valid-time axis only. | Positioning documents; README and CONTRACTS wording is the operator's decision. | none | no generator, prompt or test varies what was known when |
+| C-RET-NEWSVENDOR | retired | retired | The loss is described as an asymmetric piecewise-linear loss. | Positioning documents. | none | no scoring, abstention or calibration path uses the quantile |
+| C-RET-CATALA-LINEAGE | retired | retired | The rule registry is described as dated metadata records. | Positioning documents. | none | the registry implements no prioritised default logic |
+| C-RET-FIRST-BRAZILIAN | retired | retired | Priority is claimed only as a delta with its search scope. | Positioning documents. | none | Brazilian tax question-answering work is registered here and one of its sources was not read |
+| C-RET-CONTAMINATION-FREE | retired | retired | Items dated after the reform's enactment are described as enacted law not yet in force. | Positioning documents. | none | the reform was enacted before the pilot models were trained, so its text can be in training data |
+<!-- END GENERATED: claim-register -->

@@ -1,0 +1,557 @@
+{
+ "schema_version": "1.0.0",
+ "note": "Hand-kept list of identifiers. Titles, authors, dates and abstracts are fetched into registry.json by scripts/build_prior_art.py --fetch and never typed. read_depth is what the maintainers of this file have read: every entry is 'abstract' until someone reads the full text and records a locator for each fact taken from it.",
+ "areas": {
+  "temporal_legal": "Temporal validity of law: which version governs at a date",
+  "temporal_general": "Temporal knowledge and conflict between parametric and supplied knowledge, outside law",
+  "priced_selective": "Priced error, abstention and uncertainty reporting",
+  "executable_law": "Executable law, statutory-reasoning benchmarks and testing of legal software",
+  "brazil_portuguese": "Brazilian and Portuguese-language legal and tax work",
+  "tariff_classification": "Tariff and product-code classification",
+  "other_tax": "Tax benchmarks and studies in other jurisdictions",
+  "terminology": "Terminology check: existing uses of 'newsvendor' with language models"
+ },
+ "works": [
+  {
+   "kind": "arxiv",
+   "id": "2608.09393",
+   "area": "temporal_legal",
+   "read_depth": "abstract",
+   "short_name": "FiscalQA Pro",
+   "quotes": [
+    "the systematic retrieval and citation of the currently in-force version of a legal article when the applicable version is an earlier or future one",
+    "Answers are scored deterministically via atomic ground-truth \"nuggets\" (regex and numeric-with-tolerance), never LLM-as-judge"
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2605.23497",
+   "area": "temporal_legal",
+   "read_depth": "abstract",
+   "quotes": [
+    "post-cutoff staleness, where models apply superseded rules after legislative amendments, and recency bias, where models prefer newer provisions even when a historical version governs the fact pattern",
+    "Both RAG approaches substantially improve performance across all question types"
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2608.08512",
+   "area": "temporal_legal",
+   "read_depth": "abstract",
+   "short_name": "TIDE",
+   "quotes": [
+    "The central challenge is therefore version resolution, that is, identifying the version in force on the queried date.",
+    "they tend to follow a confident parametric answer over the supplied authoritative text"
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2608.14610",
+   "area": "temporal_legal",
+   "read_depth": "abstract",
+   "short_name": "TALD-Bench",
+   "quotes": [
+    "models exhibit a strong bias toward newer law"
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2611.03576",
+   "area": "temporal_legal",
+   "read_depth": "abstract",
+   "short_name": "NitiBench+",
+   "quotes": [
+    "For each cited section it holds both the text in force on the decision date and the current text"
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2608.09106",
+   "area": "temporal_legal",
+   "read_depth": "abstract",
+   "short_name": "LexKairos"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2605.25920",
+   "area": "temporal_legal",
+   "read_depth": "abstract",
+   "short_name": "LegalSearch-R1"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2608.21409",
+   "area": "temporal_legal",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2106.15110",
+   "area": "temporal_general",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2109.05052",
+   "area": "temporal_general",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2404.10198",
+   "area": "temporal_general",
+   "read_depth": "abstract",
+   "short_name": "ClashEval"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2403.12958",
+   "area": "temporal_general",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2510.19172",
+   "area": "temporal_general",
+   "read_depth": "abstract",
+   "short_name": "evolveQA"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2408.12076",
+   "area": "temporal_general",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2508.21051",
+   "area": "priced_selective",
+   "read_depth": "abstract",
+   "quotes": [
+    "a novel method for estimating the cost of deploying such a system based on real-world penalties for tax errors"
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2609.05928",
+   "area": "priced_selective",
+   "read_depth": "abstract",
+   "quotes": [
+    "does a model asked to solve a case abstain when the input is defective"
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2409.18645",
+   "area": "priced_selective",
+   "read_depth": "abstract",
+   "quotes": [
+    "To our knowledge, this is the first systematic exploration of selective prediction in legal NLP."
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2506.09038",
+   "area": "priced_selective",
+   "read_depth": "abstract",
+   "short_name": "AbstentionBench"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2407.18418",
+   "area": "priced_selective",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2411.00640",
+   "area": "priced_selective",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2607.04429",
+   "area": "priced_selective",
+   "read_depth": "abstract",
+   "short_name": "evalci"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2005.05257",
+   "area": "executable_law",
+   "read_depth": "abstract",
+   "quotes": [
+    "We contrast this with a hand-constructed Prolog-based system, designed to fully solve the task."
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2105.07903",
+   "area": "executable_law",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2302.06100",
+   "area": "executable_law",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2309.09992",
+   "area": "executable_law",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2604.04443",
+   "area": "executable_law",
+   "read_depth": "abstract",
+   "short_name": "DeonticBench",
+   "quotes": [
+    "We release reference Prolog programs for all instances."
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2412.08972",
+   "area": "executable_law",
+   "read_depth": "abstract",
+   "short_name": "RuleArena",
+   "quotes": [
+    "We also observe a significant performance boost when LLMs are provided with external tools for oracle math and logic operations."
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2507.16126",
+   "area": "executable_law",
+   "read_depth": "abstract",
+   "short_name": "TaxCalcBench"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2610.02792",
+   "area": "executable_law",
+   "read_depth": "abstract",
+   "short_name": "Law&Order",
+   "quotes": [
+    "cell-level verification and iterative localized error repair using human-written OpenTaxSolver tax returns"
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2605.16052",
+   "area": "executable_law",
+   "read_depth": "abstract",
+   "quotes": [
+    "comparing monolithic LLMs with hybrid systems that translate statutory text into formal representations and delegate inference to symbolic solvers"
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2103.03198",
+   "area": "executable_law",
+   "read_depth": "abstract",
+   "short_name": "Catala"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2011.07966",
+   "area": "executable_law",
+   "read_depth": "abstract",
+   "short_name": "Mlang",
+   "quotes": [
+    "has been thoroughly validated against the private DGFiP test suite"
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2410.18212",
+   "area": "executable_law",
+   "read_depth": "abstract",
+   "short_name": "CUTECat"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2403.08935",
+   "area": "executable_law",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2205.04998",
+   "area": "executable_law",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2311.11979",
+   "area": "executable_law",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2409.16140",
+   "area": "executable_law",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2504.18693",
+   "area": "executable_law",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2509.13471",
+   "area": "executable_law",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2606.23913",
+   "area": "executable_law",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2505.00039",
+   "area": "executable_law",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2506.07853",
+   "area": "executable_law",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2510.06002",
+   "area": "executable_law",
+   "read_depth": "abstract",
+   "quotes": [
+    "The result is a formal architectural specification, not an empirical benchmark"
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2511.11954",
+   "area": "executable_law",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2505.15916",
+   "area": "brazil_portuguese",
+   "read_depth": "abstract",
+   "short_name": "BR-TaxQA-R",
+   "quotes": [
+    "question answering with references in the context of Brazilian personal income tax law"
+   ]
+  },
+  {
+   "kind": "arxiv",
+   "id": "2408.03936",
+   "area": "brazil_portuguese",
+   "read_depth": "abstract",
+   "short_name": "SLIM-RAFT"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2502.16357",
+   "area": "brazil_portuguese",
+   "read_depth": "abstract",
+   "short_name": "LegalBench.PT"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2604.18878",
+   "area": "brazil_portuguese",
+   "read_depth": "abstract",
+   "short_name": "LegalBench-BR"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2503.08379",
+   "area": "brazil_portuguese",
+   "read_depth": "abstract",
+   "short_name": "JurisTCU"
+  },
+  {
+   "kind": "doi",
+   "id": "10.1007/978-3-031-79029-4_32",
+   "area": "brazil_portuguese",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "doi",
+   "id": "10.16930/2237-7662202435251",
+   "area": "brazil_portuguese",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "doi",
+   "id": "10.3390/bdcc6010008",
+   "area": "brazil_portuguese",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2510.19631",
+   "area": "tariff_classification",
+   "read_depth": "abstract",
+   "short_name": "HSCodeComp"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2509.18400",
+   "area": "tariff_classification",
+   "read_depth": "abstract",
+   "short_name": "ATLAS"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2606.16987",
+   "area": "tariff_classification",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2607.10588",
+   "area": "tariff_classification",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2608.04464",
+   "area": "tariff_classification",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2601.08418",
+   "area": "tariff_classification",
+   "read_depth": "abstract",
+   "short_name": "Taxon"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2507.10880",
+   "area": "tariff_classification",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2602.11081",
+   "area": "other_tax",
+   "read_depth": "abstract",
+   "short_name": "SteuerLLM"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2604.08948",
+   "area": "other_tax",
+   "read_depth": "abstract",
+   "short_name": "TaxPraBen"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2503.03444",
+   "area": "other_tax",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2507.08468",
+   "area": "other_tax",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2306.07075",
+   "area": "other_tax",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2508.20097",
+   "area": "other_tax",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2512.12552",
+   "area": "terminology",
+   "read_depth": "abstract"
+  },
+  {
+   "kind": "arxiv",
+   "id": "2508.15926",
+   "area": "terminology",
+   "read_depth": "abstract"
+  }
+ ],
+ "absence_queries": [
+  "all:\"reforma tributária\"",
+  "all:IBS AND all:CBS AND all:Brazil",
+  "all:\"Simples Nacional\"",
+  "all:\"Exame de Suficiência\"",
+  "all:SPED AND all:Brazil",
+  "all:Brazil AND all:tax AND all:\"large language model\"",
+  "all:ContaBench",
+  "all:tax AND all:\"differential testing\"",
+  "all:OpenFisca"
+ ],
+ "unverified": [
+  {
+   "label": "Chow 1970",
+   "needed_for": "reject option; the escalation rule in src/contabench/calibration is named after it"
+  },
+  {
+   "label": "El-Yaniv and Wiener 2010",
+   "needed_for": "risk-coverage trade-off for selective prediction"
+  },
+  {
+   "label": "Geifman and El-Yaniv 2017",
+   "needed_for": "area under the risk-coverage curve"
+  },
+  {
+   "label": "Elkan 2001",
+   "needed_for": "cost-sensitive learning"
+  },
+  {
+   "label": "Mozannar and Sontag 2020",
+   "needed_for": "learning to defer to an expert"
+  },
+  {
+   "label": "Koenker and Bassett 1978",
+   "needed_for": "asymmetric linear loss and its quantile minimiser"
+  },
+  {
+   "label": "Granger 1969",
+   "needed_for": "prediction under asymmetric loss"
+  },
+  {
+   "label": "Christoffersen and Diebold 1997",
+   "needed_for": "prediction under asymmetric loss"
+  },
+  {
+   "label": "Snodgrass",
+   "needed_for": "database meaning of bitemporal: valid time and transaction time"
+  },
+  {
+   "label": "Jensen and Snodgrass",
+   "needed_for": "database meaning of bitemporal: valid time and transaction time"
+  },
+  {
+   "label": "OpenFisca",
+   "needed_for": "rules-as-code tax and benefit engine; no publication identified"
+  }
+ ],
+ "positive_control_queries": [
+  "all:TaxCalcBench",
+  "all:\"tax law\" AND all:LLM"
+ ]
+}

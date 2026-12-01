@@ -1,0 +1,348 @@
+{
+ "schema_version": "1.0.0",
+ "gated_documents": [
+  "docs/SURVEY.md",
+  "docs/CLAIMS.md",
+  "docs/PAPER_OUTLINE_FALLBACK.md"
+ ],
+ "claims": [
+  {
+   "id": "C-RFB-AGREE",
+   "class": "validation",
+   "status": "supported",
+   "statement": "The engine's CBS, IBS and Imposto Seletivo arithmetic agrees with the pinned Receita Federal calculator on every compared vector of the live differential fuzz.",
+   "scope": "CBS, IBS and Imposto Seletivo fields only; the vectors the calculator accepted; one pinned calculator commit.",
+   "evidence": [
+    {
+     "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+     "pointer": "/n_vectors"
+    },
+    {
+     "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+     "pointer": "/n_compared"
+    },
+    {
+     "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+     "pointer": "/discrepancies",
+     "equals": 0
+    },
+    {
+     "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+     "pointer": "/passed",
+     "equals": true
+    },
+    {
+     "artifact": "tests/test_rfb_receipt.py"
+    }
+   ]
+  },
+  {
+   "id": "C-RFB-NEGCTRL",
+   "class": "validation",
+   "status": "supported",
+   "statement": "A planted rounding change in the engine is detected by the same comparison.",
+   "scope": "One mutation; it shows the comparison can fail, not how sensitive it is.",
+   "evidence": [
+    {
+     "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+     "pointer": "/negative_control/discrepancies"
+    },
+    {
+     "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+     "pointer": "/negative_control/n_compared"
+    }
+   ]
+  },
+  {
+   "id": "C-GOLD-COVERAGE",
+   "class": "limitation",
+   "status": "supported",
+   "statement": "Outside CBS, IBS and Imposto Seletivo arithmetic no authority calculator checks the gold, and the review pack carries no reviewer marks.",
+   "scope": "Legacy taxes, Simples Nacional, ISS, fiscal coding, credit rules.",
+   "evidence": [
+    {
+     "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+     "pointer": "/not_covered/0"
+    },
+    {
+     "artifact": "data/manifests/cpa_blinded_pack.jsonl"
+    },
+    {
+     "artifact": "ISSUES.md"
+    }
+   ]
+  },
+  {
+   "id": "C-GOLD-REVIEW",
+   "class": "validation",
+   "status": "open",
+   "statement": "Gold error under independent professional review is at or below a bound registered in advance.",
+   "scope": "Every scored field of every family, two reviewers.",
+   "blocked_on": "wave 3 gates; no reviewer engaged"
+  },
+  {
+   "id": "C-TRAJECTORIES",
+   "class": "construct",
+   "status": "supported",
+   "statement": "The same transaction is evaluated at each date of a legislated phase-in, with matched controls whose law does not change.",
+   "scope": "Synthetic items from one template per family; the fact patterns the generator emits.",
+   "evidence": [
+    {
+     "artifact": "MEASUREMENT_CARD.json",
+     "pointer": "/n_trajectories"
+    },
+    {
+     "artifact": "MEASUREMENT_CARD.json",
+     "pointer": "/n_items"
+    },
+    {
+     "artifact": "src/contabench/generators/suite.py"
+    },
+    {
+     "artifact": "tests/test_determinism_and_leakage.py"
+    }
+   ]
+  },
+  {
+   "id": "C-ENDPOINT-DIRECTIONAL",
+   "class": "construct",
+   "status": "open",
+   "statement": "The temporal endpoint is zero for every policy that ignores the date.",
+   "scope": "Scripted policies: oracle, stale-law, copy of the prompt data, sum of every listed tax, anticipation.",
+   "blocked_on": "wave 1 scripted-policy test; no-go criterion NG2"
+  },
+  {
+   "id": "C-FLOORS",
+   "class": "negative",
+   "status": "supported",
+   "statement": "Deterministic floors are reported beside every result, including the floor that applies the earliest law at every date.",
+   "scope": "The development split only.",
+   "evidence": [
+    {
+     "artifact": "MEASUREMENT_CARD.json",
+     "pointer": "/arms/stale_law/efl_bps_audit_strict",
+     "format": "{:.2f}"
+    },
+    {
+     "artifact": "MEASUREMENT_CARD.json",
+     "pointer": "/arms/stale_law/t7_slp_rate",
+     "format": "{:.2f}"
+    },
+    {
+     "artifact": "MEASUREMENT_CARD.json",
+     "pointer": "/split"
+    }
+   ]
+  },
+  {
+   "id": "C-PILOT-NO-STALE",
+   "class": "pilot",
+   "status": "open",
+   "statement": "Under the metric as registered, the pilot runs show no stale-law answer.",
+   "scope": "Three low-cost models, a fixed subset of two splits; not a result.",
+   "blocked_on": "wave 1 component-level decomposition writing its counts to a committed summary; today the count is a README column only"
+  },
+  {
+   "id": "C-LEAK",
+   "class": "limitation",
+   "status": "supported",
+   "statement": "Splits share no decision content, and most test configurations also occur in the other splits.",
+   "scope": "One template per family; rendered prompts are near-duplicates by construction.",
+   "evidence": [
+    {
+     "artifact": "data/manifests/leak_probe.json",
+     "pointer": "/decision_tuple_overlap",
+     "equals": 0
+    },
+    {
+     "artifact": "data/manifests/leak_probe.json",
+     "pointer": "/structural_config_overlap_rate"
+    },
+    {
+     "artifact": "data/manifests/leak_probe.json",
+     "pointer": "/rendered_minhash_max"
+    }
+   ]
+  },
+  {
+   "id": "C-TEMPORAL-FINDING",
+   "class": "confirmatory",
+   "status": "open",
+   "statement": "Any statement about how models behave across the transition.",
+   "scope": "Decided by data that does not exist.",
+   "blocked_on": "waves 2 to 5: frontier rehearsal, gold review, tagged freeze, confirmatory run; no-go criteria NG4, NG5, NG6"
+  },
+  {
+   "id": "C-DELTA-AUTHORITY-GATE",
+   "class": "delta",
+   "status": "supported",
+   "statement": "Among the works registered here and the recorded queries, none gates benchmark gold on a differential test against a tax authority's own open-source calculator.",
+   "scope": "What was searched: the arXiv API with the recorded queries, and the abstracts of the registered works. Not searched: full texts, proceedings, repositories.",
+   "absence_queries": [
+    "all:tax AND all:\"differential testing\""
+   ],
+   "prior_art": [
+    "arxiv:2011.07966",
+    "arxiv:2507.16126",
+    "arxiv:2610.02792"
+   ],
+   "evidence": [
+    {
+     "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+     "pointer": "/rfb_repo"
+    }
+   ]
+  },
+  {
+   "id": "C-DELTA-BRAZIL-REFORM",
+   "class": "delta",
+   "status": "supported",
+   "statement": "The recorded arXiv queries return no work on Brazil's consumption-tax reform or Simples Nacional.",
+   "scope": "What was searched: the arXiv API with the recorded queries. Not searched: Portuguese-language venues, proceedings, repositories.",
+   "absence_queries": [
+    "all:\"reforma tributária\"",
+    "all:IBS AND all:CBS AND all:Brazil",
+    "all:\"Simples Nacional\"",
+    "all:Brazil AND all:tax AND all:\"large language model\""
+   ],
+   "prior_art": [
+    "arxiv:2505.15916",
+    "doi:10.1007/978-3-031-79029-4_32"
+   ],
+   "evidence": [
+    {
+     "artifact": "data/statutes/corpus.json"
+    }
+   ]
+  },
+  {
+   "id": "C-EXT-PRICED-LOSS",
+   "class": "extension",
+   "status": "supported",
+   "statement": "Scoring tax errors by statutory penalty, with a cost for deferring to a professional, extends an existing construction to several Brazilian profiles.",
+   "scope": "The profiles are modelling choices; no professional has signed their derivation.",
+   "prior_art": [
+    "arxiv:2508.21051"
+   ],
+   "evidence": [
+    {
+     "artifact": "MEASUREMENT_CARD.json",
+     "pointer": "/profiles_defined/0"
+    },
+    {
+     "artifact": "src/contabench/eval/loss.py"
+    }
+   ]
+  },
+  {
+   "id": "C-EXT-TEMPORAL-TAXONOMY",
+   "class": "extension",
+   "status": "supported",
+   "statement": "The temporal error labels adapt published failure modes; the label for a false change on a matched control is the added cell.",
+   "scope": "Labels exist in code; no model result supports any of them.",
+   "prior_art": [
+    "arxiv:2605.23497",
+    "arxiv:2608.09393",
+    "arxiv:2608.14610",
+    "arxiv:2611.03576"
+   ],
+   "evidence": [
+    {
+     "artifact": "src/contabench/eval/loss.py"
+    }
+   ]
+  },
+  {
+   "id": "C-EXT-EXECUTABLE-ORACLE",
+   "class": "extension",
+   "status": "supported",
+   "statement": "An executable statutory oracle with a rule trace per item follows an established line of work.",
+   "scope": "The trace is an ordered list of steps.",
+   "prior_art": [
+    "arxiv:2005.05257",
+    "arxiv:2604.04443",
+    "arxiv:2412.08972",
+    "arxiv:2011.07966"
+   ],
+   "evidence": [
+    {
+     "artifact": "src/contabench/rules/registry.py"
+    }
+   ]
+  },
+  {
+   "id": "C-EXT-CLUSTER-CI",
+   "class": "extension",
+   "status": "supported",
+   "statement": "Cluster-aware intervals and the design effect apply published guidance on evaluation uncertainty.",
+   "scope": "Reported for floors on the development split.",
+   "prior_art": [
+    "arxiv:2411.00640"
+   ],
+   "evidence": [
+    {
+     "artifact": "MEASUREMENT_CARD.json",
+     "pointer": "/arms/stale_law/deff"
+    }
+   ]
+  },
+  {
+   "id": "C-RET-BITEMPORAL",
+   "class": "retired",
+   "status": "retired",
+   "statement": "The engine is described by its valid-time axis only.",
+   "scope": "Positioning documents; README and CONTRACTS wording is the operator's decision.",
+   "reason": "no generator, prompt or test varies what was known when",
+   "forbidden_terms": [
+    "bi-temporal",
+    "bitemporal"
+   ]
+  },
+  {
+   "id": "C-RET-NEWSVENDOR",
+   "class": "retired",
+   "status": "retired",
+   "statement": "The loss is described as an asymmetric piecewise-linear loss.",
+   "scope": "Positioning documents.",
+   "reason": "no scoring, abstention or calibration path uses the quantile",
+   "forbidden_terms": [
+    "newsvendor"
+   ]
+  },
+  {
+   "id": "C-RET-CATALA-LINEAGE",
+   "class": "retired",
+   "status": "retired",
+   "statement": "The rule registry is described as dated metadata records.",
+   "scope": "Positioning documents.",
+   "reason": "the registry implements no prioritised default logic",
+   "forbidden_terms": [
+    "Catala-lineage"
+   ]
+  },
+  {
+   "id": "C-RET-FIRST-BRAZILIAN",
+   "class": "retired",
+   "status": "retired",
+   "statement": "Priority is claimed only as a delta with its search scope.",
+   "scope": "Positioning documents.",
+   "reason": "Brazilian tax question-answering work is registered here and one of its sources was not read",
+   "forbidden_terms": [
+    "first Brazilian",
+    "first benchmark"
+   ]
+  },
+  {
+   "id": "C-RET-CONTAMINATION-FREE",
+   "class": "retired",
+   "status": "retired",
+   "statement": "Items dated after the reform's enactment are described as enacted law not yet in force.",
+   "scope": "Positioning documents.",
+   "reason": "the reform was enacted before the pilot models were trained, so its text can be in training data",
+   "forbidden_terms": [
+    "contamination-free",
+    "post-cutoff"
+   ]
+  }
+ ]
+}
