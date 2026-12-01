@@ -20,6 +20,7 @@ from contabench.audit.provenance import (
 from contabench.audit.replay import RECEIPT_PATH, render_receipt, replay_all
 from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
 from contabench.harness.api_runner import _call_openai_compat, resolve_provider
+from contabench.harness.provenance import audit_results
 from contabench.harness.summaries import (
     MissingApiKey,
     baseline_results,
@@ -323,3 +324,24 @@ def replay_cmd(
         f"replay: {report['n_reproduced']} of {report['n_artifacts']} artifacts reproduced "
         f"byte for byte, {report['n_answers_refused']} answers requested from a model"
     )
+
+
+@app.command("audit-provenance")
+def audit_provenance_cmd(
+    results: Path = typer.Option(Path("results"), help="Directory holding llm_runs/ and t1_real/."),
+    out: Path | None = typer.Option(None, help="Write the audit JSON here as well as to stdout."),
+    strict: bool = typer.Option(
+        False, help="Also fail when any audited row has no provenance block (wave-5 gate 5a)."
+    ),
+    only: str = typer.Option(
+        "", help="Audit only answer files whose path contains this text (e.g. `test_frozen`)."
+    ),
+) -> None:
+    """Check the provider provenance stored in raw answer rows. Reads files; calls no model."""
+    report = audit_results(results, only=only)
+    text = json.dumps(report, indent=2) + "\n"
+    if out is not None:
+        out.write_text(text, encoding="utf-8")
+    typer.echo(text, nl=False)
+    if not (report["passed_strict"] if strict else report["passed"]):
+        raise typer.Exit(code=1)

@@ -134,6 +134,9 @@ def run(
             "raw_text": text,
             "finish_reason": meta.get("finish_reason"),
             "list_cost_usd": meta.get("list_cost_usd"),
+            # Provider model string, response id, timestamps and hashes (harness/provenance.py);
+            # null when the completion function reports none.
+            "provenance": meta.get("provenance"),
         }
 
     with (
