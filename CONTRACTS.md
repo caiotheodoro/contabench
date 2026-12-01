@@ -104,7 +104,7 @@ $$\ell_\phi(\hat{T}, T^*) = \begin{cases} c_{\text{under}}(\phi)(T^* - \hat{T}) 
 
 ---
 
-## 8. Raw Model Rows & Call Provenance (`src/contabench/harness/provenance.py`)
+## 9. Raw Model Rows & Call Provenance (`src/contabench/harness/provenance.py`)
 
 Added by `DECISIONS.md` D028. An answer file (`results/llm_runs/*.jsonl`, `results/t1_real/*.jsonl`) is append-only, one JSON object per model response. Each row written by the harness carries a `provenance` object next to the scored fields:
 
