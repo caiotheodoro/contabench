@@ -20,8 +20,9 @@ from contabench.rules.tables import (
     ISS_SERVICE_CATALOG,
     MUNICIPALITY_NAMES,
     NCM_CLIFF_TABLE,
+    NcmTaxProfile,
 )
-from contabench.rules.transition import _ibs_ramp_factor, evaluate_transition
+from contabench.rules.transition import PIS_COFINS_NC, _ibs_ramp_factor, evaluate_transition
 from contabench.schema import (
     COUNTERFACTUAL_SENATE_HIGH,
     COUNTERFACTUAL_SENATE_LOW,
@@ -306,6 +307,40 @@ def _sample_value(rng: random.Random) -> Decimal:
     return q_brl(Decimal(tier) * factor)
 
 
+def t1_reference_tax_brl(
+    prof: NcmTaxProfile, value: Decimal, as_of: date, schedule: RateSchedule
+) -> Decimal:
+    """T1 `primary_tax_brl`: IPI + PIS/COFINS on the invoiced value in 2025; CBS + IBS + IS after.
+
+    2026 is refused. The target sentence in the prompt says "de 2026 em diante" for the CBS/IBS
+    side, but PIS/COFINS and IPI are still charged in 2026 (ADCT art. 126 starts in 2027) and T6/T7
+    charge them, so a 2026 answer under that sentence would contradict them. No T1 item is dated
+    2026 (`DECISIONS.md` D035).
+    """
+    if as_of.year == 2026:
+        raise ValueError("T1 has no target for 2026: PIS/COFINS and IPI still apply (D035)")
+    if as_of.year <= 2025:
+        pc_rate = PIS_COFINS_NC if prof.pis_cofins_regime == "normal" else Decimal("0.00")
+        return q_brl(value * (prof.ipi_rate + pc_rate))
+    # Same CBS / IBS / IS arithmetic the live RFB fuzz verifies.
+    reform, _ = evaluate_transition(
+        {
+            "operation_kind": "goods",
+            "net_price_ex_tax_brl": str(value),
+            "legacy_icms_or_iss_rate": "0.00",
+            "lc214_reduction_pct": str(prof.lc214_reduction_pct),
+            "selective_tax_category": prof.selective_tax_category,
+        },
+        as_of=as_of,
+        rate_schedule=schedule,
+    )
+    return q_brl(
+        Decimal(reform["cbs_highlighted_brl"])
+        + Decimal(reform["ibs_highlighted_brl"])
+        + Decimal(reform["is_highlighted_brl"])
+    )
+
+
 def generate_t1_ncm(
     rng: random.Random,
     split: Literal["dev", "val_cal", "test_frozen"],
@@ -322,28 +357,7 @@ def generate_t1_ncm(
         schedule = rng.choice(SCHEDULES)
         val = _sample_value(rng)
         company = _company_name(rng, split, i)
-        # Compute multi-tax cliff reference BRL tax on this NCM as_of date
-        pc_rate = Decimal("0.0925") if prof.pis_cofins_regime == "normal" else Decimal("0.00")
-        if as_of.year <= 2025:
-            eff_tax = q_brl(val * (prof.ipi_rate + pc_rate))
-        else:
-            # Same CBS / IBS / IS arithmetic the live RFB fuzz verifies.
-            reform, _ = evaluate_transition(
-                {
-                    "operation_kind": "goods",
-                    "net_price_ex_tax_brl": str(val),
-                    "legacy_icms_or_iss_rate": "0.00",
-                    "lc214_reduction_pct": str(prof.lc214_reduction_pct),
-                    "selective_tax_category": prof.selective_tax_category,
-                },
-                as_of=as_of,
-                rate_schedule=schedule,
-            )
-            eff_tax = q_brl(
-                Decimal(reform["cbs_highlighted_brl"])
-                + Decimal(reform["ibs_highlighted_brl"])
-                + Decimal(reform["is_highlighted_brl"])
-            )
+        eff_tax = t1_reference_tax_brl(prof, val, as_of, schedule)
 
         facts = {
             "entity": company,

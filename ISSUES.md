@@ -65,3 +65,11 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 
 - **What:** commit `e65f8c9` included 13 partial run files under `results/llm_runs/`; `dc89a2d` removed them from the tree, but they are still in the history on `origin/main`.
 - **Closes when:** the history is rewritten and force-pushed, or it is decided to leave them (the repo is private and the files hold only model answers to synthetic items).
+
+## 13. Cross-family rate consistency: three gaps the test holds open (D035)
+
+- **T2 ignores ADCT art. 128.** ICMS is priced at the full rate in 2029–2032 (31 `dev` items). Owned by the T2 step-down fix; `T2_STEPDOWN_OPEN` in `tests/test_rate_consistency.py` is strict and must be deleted with the fix.
+- **T2 cites `EC87_2015_DIFAL` from 2033**, after ICMS is extinct and with `difal_required` false. No item is dated 2033. `T2_DIFAL_CITATION_OPEN` is strict.
+- **T1 items dated 2025 cite `LC214_REDUCED_RATES_ANNEXES`**, in force from 2026. Changing it changes T1 proofs and the review pack.
+- **Not law, only agreed between families:** the IBS proportion of the reference rate in 2029–2032.
+- **Closes when:** the three markers are gone from the test and the IBS proportion has a source in the corpus or a line in `CONTRACTS.md` "Conventions That Are Not Law".

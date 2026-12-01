@@ -6,6 +6,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
+from contabench.rules.ec132_calendar import legacy_icms_iss_factor
 from contabench.rules.registry import DEFAULT_REGISTRY
 from contabench.rules.tables import CAPITAL_CTM_ISS_RATES, ISS_SERVICE_CATALOG
 from contabench.schema import ProofStep, q_brl, q_rate
@@ -160,13 +161,8 @@ def evaluate_iss(
         )
         applied_rate = clamped
 
-    # 6. 2029–2032 EC 132 ADCT art. 128 step-down (90% / 80% / 70% / 60%)
-    step_factor = {
-        2029: Decimal("0.90"),
-        2030: Decimal("0.80"),
-        2031: Decimal("0.70"),
-        2032: Decimal("0.60"),
-    }.get(as_of.year, Decimal("1.00"))
+    # 6. 2029–2032 EC 132 ADCT art. 128 step-down, from the calendar every family shares
+    step_factor = legacy_icms_iss_factor(as_of)
     if step_factor != Decimal("1.00"):
         applied_rate = q_rate(applied_rate * step_factor)
         steps.append(
