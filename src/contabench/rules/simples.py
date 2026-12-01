@@ -6,6 +6,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
+from contabench.rules.ec132_calendar import reform_vat_rate
 from contabench.rules.registry import DEFAULT_REGISTRY
 from contabench.rules.tables import SIMPLES_TABLES, SimplesBand
 from contabench.schema import OFFICIAL_BASELINE_SCHEDULE, ProofStep, RateSchedule, q_brl, q_rate
@@ -330,11 +331,9 @@ def evaluate_simples(
         b2b_share = Decimal(str(facts.get("b2b_share", "0")))
         input_ratio = Decimal(str(facts.get("creditable_inputs_ratio", "0")))
         pass_back = Decimal(str(facts.get("b2b_buyer_discount_without_credit", "1.0")))
-        vat_rate = (
-            schedule.cbs_reference_rate
-            if as_of.year < 2033
-            else (schedule.cbs_reference_rate + schedule.ibs_total_reference_rate)
-        )
+        # LC 214 art. 41 § 3º: the option puts the firm under the regular regime, so the rate is
+        # the one the regular regime charges on this date (same source as T6/T7; D026).
+        vat_rate = reform_vat_rate(as_of, schedule)
         # Under Simples Puro: firm pays DAS, but B2B buyers only get credit for DAS-embedded
         # PIS/COFINS/ICMS/ISS slice, demanding a price discount for the missing VAT credit.
         das_vat_slice = sum(
