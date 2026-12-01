@@ -73,6 +73,7 @@ LOCATORS: dict[str, list[tuple[str, str, list[str] | None]]] = {
     "LC116_ART7_ISS_BASE": [("lc116", "7", ["caput"])],
     "EC87_2015_DIFAL": [("lc87", "4", ["§2"]), ("lc87", "11", ["caput"])],
     "LC87_ART13_ICMS_POR_DENTRO": [("lc87", "13", ["§1"])],
+    "LC87_ART13_IS_IN_ICMS_BASE_2027": [("lc87", "13", ["§1"]), ("lc214", "417", ["§4"])],
     "LC214_ART12_POR_FORA": [("lc214", "12", ["caput", "§1", "§2"])],
     "LC214_ART348_2026_TEST_WAIVER": [
         ("ec132", ADCT + ":125", None),

@@ -320,8 +320,13 @@ def _t6(as_of: date, schedule=None, **facts) -> tuple[dict, list]:
     return evaluate_transition({**base, **facts}, as_of, schedule or SCHEDULES[0])
 
 
-def _expected_legacy_brl(facts: dict, as_of: date) -> tuple[Decimal, Decimal]:
-    """ICMS/ISS + PIS/COFINS + IPI recomputed from the statute calendar; also the ICMS/ISS rate."""
+def _expected_legacy_brl(facts: dict, as_of: date, schedule=None) -> tuple[Decimal, Decimal]:
+    """ICMS/ISS + PIS/COFINS + IPI recomputed from the statute calendar; also the ICMS/ISS rate.
+
+    From the year the Imposto Seletivo starts, a good that pays it has it inside the ICMS base
+    (LC 87/1996 art. 13 § 1º, III; DECISIONS.md D039). The selective rate is a benchmark input,
+    read from the item's rate schedule.
+    """
     st = statute()
     goods = facts["operation_kind"] == "goods"
     v_net = Decimal(str(facts["net_price_ex_tax_brl"]))
@@ -339,6 +344,17 @@ def _expected_legacy_brl(facts: dict, as_of: date) -> tuple[Decimal, Decimal]:
             else PIS_COFINS_CUM
         )
     burden = sub + pc * (1 - sub) if goods else sub + pc
+    category = facts.get("selective_tax_category", "none")
+    selective = ZERO
+    if category != "none" and st.selective_in_force(as_of):
+        selective = q_fiscal(
+            q_fiscal(v_net) * (schedule or SCHEDULES[0]).selective_tax_rates[category]
+        )
+    if selective > 0 and sub > 0:
+        # Only goods pay ICMS, and PIS/COFINS end the year the selective tax starts.
+        assert goods and pc == 0, (facts, as_of)
+        assert not st.ipi_in_force(as_of, bool(facts.get("is_zfm_protected_ipi", False)))
+        return q_brl((v_net + selective) / (1 - sub) * sub), sub
     gross = v_net / (1 - burden)
     total = q_brl(gross * sub) + q_brl((gross * (1 - sub) if goods else gross) * pc)
     zfm = bool(facts.get("is_zfm_protected_ipi", False))
@@ -496,7 +512,9 @@ def test_generated_gold_carries_the_same_proportion(split: str) -> None:
             if it.facts.get("is_export"):
                 assert Decimal(it.ground_truth["legacy_tax_brl"]) == 0, it.task_id
             else:
-                expected_brl, expected_rate = _expected_legacy_brl(it.facts, it.as_of)
+                expected_brl, expected_rate = _expected_legacy_brl(
+                    it.facts, it.as_of, it.rate_schedule
+                )
                 assert _sub_rate_in_proof(it.proof_dag) == expected_rate, it.task_id
                 assert Decimal(it.ground_truth["legacy_tax_brl"]) == expected_brl, it.task_id
         else:
@@ -641,7 +659,28 @@ def _other_proofs(as_of: date):
             {"prior_stage_tax_paid_brl": "5000.00", "is_personal_consumption": True},
             {"prior_stage_tax_paid_brl": "5000.00", "prior_stage_extinguished": False},
         ):
+            if _selective_refused(case, extra, as_of):
+                # D039: the corpus does not say whether the selective tax enters the ISS base, or
+                # how the surviving ZFM IPI treats it, so the engine refuses instead of pricing.
+                with pytest.raises(ValueError, match="not modelled"):
+                    _t6(as_of, **case, **extra)
+                continue
             yield _t6(as_of, **case, **extra)[1]
+
+
+def _selective_refused(case: dict, extra: dict, as_of: date) -> bool:
+    """A selective category on a service that still pays ISS, or on a ZFM good that pays IPI."""
+    st = statute()
+    if extra.get("selective_tax_category", "none") == "none":
+        return False
+    if not (st.selective_in_force(as_of) and st.legacy_factor(as_of) > 0):
+        return False
+    if case["operation_kind"] == "service":
+        return True
+    zfm_ipi = (
+        bool(case.get("is_zfm_protected_ipi")) and Decimal(case.get("legacy_ipi_rate", "0")) > 0
+    )
+    return zfm_ipi
 
 
 def _assert_in_force(proofs, as_of: date) -> None:

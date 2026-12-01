@@ -139,6 +139,7 @@ def test_identities_hold_over_an_engine_grid() -> None:
         (OFFICIAL_BASELINE_SCHEDULE, COUNTERFACTUAL_SENATE_HIGH, COUNTERFACTUAL_SENATE_LOW),
     )
     n = 0
+    n_refused = 0
     floor_hit = False
     for kind, regime, year, red, cat, ipi, zfm, export, acc, credit, schedule in grid:
         prior, extinguished, personal, simples = credit
@@ -160,12 +161,25 @@ def test_identities_hold_over_an_engine_grid() -> None:
             simples_puro_embedded_credit_brl="240.00",
         )
         as_of = date(year, 6, 15)
+        # DECISIONS.md D039: with the Imposto Seletivo inside the ICMS base (2027 to 2032), the
+        # engine refuses a service that still pays ISS and a Zona Franca good that still pays
+        # IPI, because the corpus has no text on either base. A refusal has no components.
+        selective_in_legacy_window = cat != "none" and not export and 2027 <= year <= 2032
+        refused = selective_in_legacy_window and (kind == "service" or (zfm and Decimal(ipi) > 0))
+        if refused:
+            with pytest.raises(ValueError, match="not modelled"):
+                evaluate_transition(facts, as_of, schedule)
+            n_refused += 1
+            continue
         out, _ = evaluate_transition(facts, as_of, schedule)
         assert transition_component_violations(out, as_of, facts) == [], (facts, year)
         comp = TransitionComponents.from_answer(out)
         floor_hit |= comp.gross_brl > 0 and out["net_cash_payable_brl"] == "0.00"
         n += 1
-    assert n == 2 * 2 * 10 * 4 * 2 * 2 * 2 * 2 * 2 * 6 * 3
+    assert n + n_refused == 2 * 2 * 10 * 4 * 2 * 2 * 2 * 2 * 2 * 6 * 3
+    # service: 2 regimes x 6 years x 4 reductions x 2 IPI rates x 2 ZFM flags x 2 accessory
+    # x 6 credit cases x 3 schedules; goods: the same with IPI rate and ZFM flag fixed.
+    assert n_refused == (2 * 6 * 4 * 2 * 2 * 2 * 6 * 3) + (2 * 6 * 4 * 2 * 6 * 3)
     assert floor_hit, "the grid must reach a case where the credit floors the net amount at zero"
 
 

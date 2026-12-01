@@ -77,7 +77,9 @@ FAMILY_RULES: dict[str, tuple[str, ...]] = {
     ),
     "T4_iss_lc116": _ISS,
     "T5_nfse_audit": (*_ISS, "LC214_ART12_POR_FORA", "ATO_CONJUNTO_7_2026_NFSE_FIELDS"),
-    "T6_transition_calc": _TRANSITION,
+    # Only T6 samples a selective category, so only T6 can cite the Imposto Seletivo inside the
+    # ICMS base; T7 fixes the category to "none" and keeps its context unchanged (D039).
+    "T6_transition_calc": (*_TRANSITION, "LC87_ART13_IS_IN_ICMS_BASE_2027"),
     "T7_temporal_trajectories": _TRANSITION,
 }
 
