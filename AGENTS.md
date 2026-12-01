@@ -14,7 +14,7 @@ uv run contabench generate --split dev --seed 42 --out /tmp/cb_dev
 uv run contabench baselines --split dev --seed 42
 ```
 
-`make validate` = lint + tests + leak-probe (decision-content overlap) + privacy-gate + check-no-tbd + claims gate. It is the exit condition.
+`make validate` = lint + tests + leak-probe (decision-content overlap) + gold-check + replay + privacy-gate + check-no-tbd + claims gate. It is the exit condition, and CI (`.github/workflows/validate.yml`) runs it on a clean checkout.
 
 ## Rules that bite
 
@@ -30,6 +30,7 @@ uv run contabench baselines --split dev --seed 42
 7. **Determinism.** Explicit `--seed` everywhere; identical seed yields byte-identical task JSONL and Proof-DAGs (`tests/test_determinism.py`).
 8. **Clean room.** Public and synthetic data only. Synthetic CNPJs pass check-digit validation and sit in the reserved `99.xxx.xxx` block (matching `malha`). Never import private client invoices.
 9. **Strict parsing.** Unparseable model outputs are scored as wrong/empty; never silently repair malformed JSON.
+14. **Manifests follow the code.** Any change under `src/contabench`, to a data file it reads, or to `uv.lock` requires `make manifests` (`data/manifests/gold_hashes.json`, `data/manifests/replay_receipt.json`). A moved gold hash needs a `DECISIONS.md` entry naming the families. `make replay` never calls a model; a result file it cannot rebuild from committed rows is not committed (`CONTRACTS.md` §8, D026).
 10. **Check `git ls-files`, not `ls`.** Author email is repo-local (`48462974+caiotheodoro@users.noreply.github.com`); no AI attribution lines.
 
 ## Where things are

@@ -3,13 +3,13 @@ PYTHON ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else e
 PYTEST ?= $(shell if [ -x .venv/bin/pytest ]; then echo .venv/bin/pytest; else echo pytest; fi)
 RUFF ?= $(shell if [ -x .venv/bin/ruff ]; then echo .venv/bin/ruff; else echo ruff; fi)
 
-.PHONY: help install lint test leak-probe privacy-gate check-no-tbd diff-fuzz-offline diff-fuzz-live baselines card cpa-pack validate
+.PHONY: help install lint test leak-probe privacy-gate check-no-tbd diff-fuzz-offline diff-fuzz-live baselines card cpa-pack gold-check replay manifests validate
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
 
-install: ## Sync environment with dev extras (requires network or populated uv cache).
-	uv sync --extra dev
+install: ## Sync environment with dev extras from uv.lock (requires network or populated uv cache).
+	uv sync --locked --extra dev
 
 lint: ## Ruff lint and format check over src and tests.
 	$(RUFF) check src tests
@@ -49,10 +49,22 @@ baselines: ## Run all deterministic floor baselines on dev split and write MEASU
 card: ## Rebuild MEASUREMENT_CARD.json from committed results.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run card --results results/dev_baselines.json --out MEASUREMENT_CARD.json
 
+gold-check: ## Engine fingerprint and dev/val_cal gold hashes match data/manifests/gold_hashes.json.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run gold-hashes
+
+replay: ## Rebuild every committed result artifact from committed raw rows and compare bytes. No model call, no key.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m typer contabench.cli run replay
+
+manifests: ## Rewrite gold_hashes.json and replay_receipt.json. A gold-hash change needs a DECISIONS.md entry.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run gold-hashes --write
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m typer contabench.cli run replay --write-receipt
+
 validate: ## Exit condition.
 	$(MAKE) lint
 	$(MAKE) test
 	$(MAKE) leak-probe
+	$(MAKE) gold-check
+	$(MAKE) replay
 	$(MAKE) diff-fuzz-offline
 	$(MAKE) privacy-gate
 	$(MAKE) check-no-tbd
