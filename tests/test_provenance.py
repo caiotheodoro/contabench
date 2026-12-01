@@ -1,4 +1,4 @@
-"""Raw model rows carry the provider model string, response id and timestamps (D026).
+"""Raw model rows carry the provider model string, response id and timestamps (D028).
 
 No test here reaches a model: the HTTP layer is replaced by a canned response.
 """
@@ -287,7 +287,7 @@ def test_t1_real_rows_carry_provenance(tmp_path: Path) -> None:
 
 
 def test_committed_rows_still_load_and_the_audit_manifest_is_current() -> None:
-    """Pilot rows predate D026: they load with `provenance=None` and are counted as such."""
+    """Pilot rows predate D028: they load with `provenance=None` and are counted as such."""
     for path in sorted((ROOT / "results" / "llm_runs").glob("*.jsonl")):
         if path.name.endswith(".usage.jsonl"):
             continue

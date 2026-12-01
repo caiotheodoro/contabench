@@ -106,7 +106,7 @@ $$\ell_\phi(\hat{T}, T^*) = \begin{cases} c_{\text{under}}(\phi)(T^* - \hat{T}) 
 
 ## 8. Raw Model Rows & Call Provenance (`src/contabench/harness/provenance.py`)
 
-Added by `DECISIONS.md` D026. An answer file (`results/llm_runs/*.jsonl`, `results/t1_real/*.jsonl`) is append-only, one JSON object per model response. Each row written by the harness carries a `provenance` object next to the scored fields:
+Added by `DECISIONS.md` D028. An answer file (`results/llm_runs/*.jsonl`, `results/t1_real/*.jsonl`) is append-only, one JSON object per model response. Each row written by the harness carries a `provenance` object next to the scored fields:
 
 | Field | Source | Meaning |
 |---|---|---|
@@ -122,7 +122,7 @@ Added by `DECISIONS.md` D026. An answer file (`results/llm_runs/*.jsonl`, `resul
 | `schema_version` | harness | `1` |
 
 - A field the provider does not return, or returns with another type, is stored as `null`. Nothing is inferred; the requested alias is never copied into `provider_model`.
-- `provenance` is `null` on rows written before D026 and on rows produced by an injected completion function (tests, offline replays).
+- `provenance` is `null` on rows written before D028 and on rows produced by an injected completion function (tests, offline replays).
 - The usage sidecar (`*.usage.jsonl`) carries the same object for every call, including calls whose answers were later superseded.
 - The scored fields of a row are a function of `raw_text` and the item alone; provenance never enters a score.
 - `contabench audit-provenance` (`make audit-provenance`) checks every row that has a `provenance` object: `provider_model` and `response_id` present, `raw_text_sha256` equal to the hash of `raw_text`, requested model and seed equal to the row's, timestamps well-formed and ordered, response ids unique within a file, and one matching sidecar row. Rows without provenance are counted. `--strict` fails if any audited row lacks it; `--only test_frozen --strict` is the check for the confirmatory run. The audit of the committed files is `data/manifests/raw_row_provenance_audit.json`, kept current by `tests/test_provenance.py`.

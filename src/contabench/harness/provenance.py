@@ -7,7 +7,7 @@ provider did not return are stored as null; nothing is inferred or filled in.
 
 These models live outside `contabench.schema` on purpose: that file is part of the engine
 fingerprint behind the live RFB receipt, and a model-call record is not engine code
-(`DECISIONS.md` D026).
+(`DECISIONS.md` D028).
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ class CallProvenance(BaseModel):
 class RawModelRow(ModelPrediction):
     """One line of an answer file: the scored prediction plus the provenance of its call.
 
-    `provenance` is null for rows written before D026 and for rows produced by an injected
+    `provenance` is null for rows written before D028 and for rows produced by an injected
     completion function (tests, offline replays): no provider was called, so there is none.
     """
 
@@ -269,7 +269,7 @@ def audit_results(results_dir: Path, only: str = "") -> dict[str, Any]:
         **totals,
         "n_files_with_defects": n_structural,
         # Default gate: no row that claims provenance may be defective. Rows without provenance
-        # predate D026 and are counted, not excused: the strict gate fails on them.
+        # predate D028 and are counted, not excused: the strict gate fails on them.
         "passed": bool(files) and n_structural == 0,
         "passed_strict": bool(files)
         and n_structural == 0
