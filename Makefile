@@ -34,6 +34,10 @@ cpa-pack: ## Export blinded 200-item stratified sample for independent Brazilian
 audit-provenance: ## Audit provider provenance in committed raw answer rows; writes data/manifests/raw_row_provenance_audit.json. Reads files only.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run audit-provenance --results results --out data/manifests/raw_row_provenance_audit.json > /dev/null
 
+.PHONY: named-defects
+named-defects: ## Plant each named defect in a copy of the tree and record which tests fail (minutes; not part of validate).
+	PYTHONPATH=src $(PYTHON) scripts/named_defects.py
+
 privacy-gate: ## Fail if a key-shaped string appears in tracked or non-ignored files.
 	@files="$$(git ls-files -co --exclude-standard)"; \
 	if [ -z "$$files" ]; then echo "privacy-gate: no files"; exit 0; fi; \
