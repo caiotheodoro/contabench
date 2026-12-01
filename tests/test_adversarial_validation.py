@@ -1,7 +1,7 @@
 """Negative controls on the scorer, the parser, determinism, the leak probe and the RFB fingerprint.
 
 Each test plants a defect or a hand-computable case that the rest of the suite let through
-(DECISIONS.md D-AV1). Expected values are either definitions (basis points, Jaccard), parsed from
+(DECISIONS.md D029). Expected values are either definitions (basis points, Jaccard), parsed from
 `CONTRACTS.md` and `AGENTS.md`, or small enough to check by hand in the comment beside them.
 """
 
