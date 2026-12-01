@@ -1,0 +1,35 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://opencode.ai/zen/v1/chat/completions",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "max_tokens": 1,
+    "messages": [
+      {
+        "role": "user",
+        "content": "ping"
+      }
+    ],
+    "note": "diagnostic request, not a benchmark item; headers as the harness sends them; no completion was returned"
+  },
+  "response_status": 429,
+  "response_headers": [
+    "HTTP/2 429",
+    "date: Tue, 01 Dec 2026 07:41:16 GMT",
+    "content-type: application/json",
+    "retry-after: 490724",
+    "x-opencode-log-id: 01a2308d-00b6-77ee-a66f-353dfbf10a23"
+  ],
+  "response_body_redacted": {
+    "type": "error",
+    "error": {
+      "type": "GoUsageLimitError",
+      "message": "OpenCode Go usage limit reached (weekly, resets in 5d 16h). To keep going now, turn on Extra Usage or upgrade to Go Plus at https://opencode.ai/console/wrk_REDACTED/go."
+    },
+    "metadata": {
+      "workspace": "wrk_REDACTED",
+      "limitName": "weekly"
+    }
+  },
+  "redaction": "workspace id replaced by wrk_REDACTED"
+}
