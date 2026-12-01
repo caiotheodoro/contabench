@@ -205,3 +205,29 @@ def test_stale_law_floor_now_misses_the_step_down() -> None:
     item = next(it for it in items if it.task_id == "dev_T2_0002")
     stale_tax, _ = _predict_under_2025_law(item)
     assert stale_tax > Decimal(item.ground_truth["primary_tax_brl"])
+
+
+def test_gold_diff_artifact_names_exactly_the_items_the_rule_reaches() -> None:
+    """`data/manifests/t2_stepdown_gold_diff.json` (D026) lists the T2 items that cite the rule,
+    and the README sentence about superseded pilot answers carries its counts."""
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    diff = json.loads((root / "data/manifests/t2_stepdown_gold_diff.json").read_text("utf-8"))
+    citing = sorted(
+        it.task_id
+        for split in ("dev", "val_cal")
+        for it in _split(split)
+        if it.family == "T2_fiscal_coding" and RULE in {s.rule_id for s in it.proof_dag}
+    )
+    assert diff["gold_changed_task_ids"] == citing
+    assert diff["primary_tax_changed"]["n"] == len(citing)
+    assert diff["rules_added_to_proofs"] == {RULE: len(citing)}
+    assert diff["statute_context_changed"] == ["T2_fiscal_coding"]
+    assert diff["task_ids_added_or_removed"] == []
+    pilot = diff["pilot_answers_superseded"]
+    assert set(pilot["superseded_by_family"]) == {"T2_fiscal_coding"}
+    readme = (root / "README.md").read_text("utf-8")
+    assert f"`{pilot['n_superseded']}` of the `{pilot['n_answers']}` pilot answers" in readme
+    assert f"`{pilot['n_answers_scored_against_gold_that_changed']}` were scored" in readme

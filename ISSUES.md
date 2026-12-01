@@ -65,3 +65,10 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 
 - **What:** commit `e65f8c9` included 13 partial run files under `results/llm_runs/`; `dc89a2d` removed them from the tree, but they are still in the history on `origin/main`.
 - **Closes when:** the history is rewritten and force-pushed, or it is decided to leave them (the repo is private and the files hold only model answers to synthetic items).
+
+## 13. T2 after the art. 128 fix (D026) (not filed on GitHub)
+
+- **Pilot:** the T2 answers of every committed pilot run were given to the prompt as it was before D026 and are not re-collected (`data/manifests/t2_stepdown_gold_diff.json`, `pilot_answers_superseded`).
+- **Stake:** the T2 amount is value times rate for every issuer, a reference stake and not the ICMS due (Simples Nacional, substitution, DIFAL and single-phase fuel are not priced).
+- **Reading:** the step-down is applied to the interstate rates as well as to the internal rate; no implementing act was read.
+- **Closes when:** a run collected after D026 replaces the pilot rows, and the professional review (issue 1) covers T2 items dated 2030 and says whether the stake and the reading stand.

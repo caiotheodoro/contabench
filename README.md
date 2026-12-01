@@ -72,7 +72,7 @@ Across the three prompt paraphrases (seed 0, `val_cal`), closed-book accuracy ra
 
 What the pilot showed about the benchmark, not the model:
 
-- **It found wrong gold repeatedly.** Reading answers against primary sources turned up errors in ISS withholding, the 2027–2028 IBS charge, the 2026 PIS/COFINS offset, the situs of subitem 17.05, NFS-e obligation dates, and three NF-e coding rules (D008, D009, D013, D015). All sat in rules no government calculator checks, and no tax professional has reviewed the rest.
+- **It found wrong gold repeatedly.** Reading answers against primary sources turned up errors in ISS withholding, the 2027–2028 IBS charge, the 2026 PIS/COFINS offset, the situs of subitem 17.05, NFS-e obligation dates, and three NF-e coding rules (D008, D009, D013, D015). A later read-only review found T2 pricing 2030 items without the ICMS step-down (D026). All sat in rules no government calculator checks, and no tax professional has reviewed the rest.
 - **It found an underspecified contract.** Inputs without a stated meaning and answer formats without a stated vocabulary were scored as model errors until D012 and D015. The glossary added there makes T6/T7 easier than before.
 - **EFL is unstable at this size.** It is dominated by a few large misses: with statute text, runs on the same `val_cal` items differ by a factor of `1.69`. Accuracy moves much less.
 - **Closed-book, no model is clearly better than the stale-law floor** (`378.06` bps on all 850 dev items; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1080.40` bps (`opencode-go/glm-5.3-flash`), above the floor.
@@ -80,6 +80,7 @@ What the pilot showed about the benchmark, not the model:
 - **Abstention is untested:** the highest abstain rate in any run is `0.0000`.
 - **SLP count is `0` over all runs:** no wrong post-2025 answer equalled the 2025 answer. The temporal failure this benchmark is built around was not observed in any model on these subsets.
 - **Other models change the level, and the pilot cannot say more.** Their rows are above; with one run per arm no difference between models is claimed.
+- **The T2 answers predate a gold fix.** T2 now applies the ADCT art. 128 step-down (D026). `160` of the `1760` pilot answers (every T2 answer) were given to the earlier T2 prompt, and `46` were scored against gold that has since changed (`data/manifests/t2_stepdown_gold_diff.json`). They were not collected again, so every row above still includes them.
 - **Cost:** the usage logs hold `2810` calls at a list cost of US$ `23.00`, including calls whose prompts were later superseded.
 
 ### T1-Real: real classification rulings (descriptive)
