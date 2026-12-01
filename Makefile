@@ -94,3 +94,10 @@ prior-art: ## Rebuild the generated blocks of docs/SURVEY.md from data/prior_art
 claims-gate: ## Claims gate over docs/SURVEY.md, docs/CLAIMS.md and the fallback outline (also run by make test).
 	$(PYTHON) scripts/build_prior_art.py --check
 	$(PYTHON) scripts/check_claims.py
+
+.PHONY: recollection-inventory recollection-check
+recollection-inventory: ## Which pilot rows the two gold-fix lanes invalidate and the calls needed; writes data/manifests/recollection_inventory.json and the block in docs/RECOLLECTION.md. No model call.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL $(PYTHON) scripts/recollection.py inventory
+
+recollection-check: ## Rows eval-llm would send to a model in this tree; with STATE=both fails unless they are the inventory's. No model call.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/recollection.py check $(if $(STATE),--expect-state $(STATE),)

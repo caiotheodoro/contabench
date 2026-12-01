@@ -1,0 +1,66 @@
+diff --git a/src/contabench/generators/suite.py b/src/contabench/generators/suite.py
+index 7e48cc1..dd76ca4 100644
+--- a/src/contabench/generators/suite.py
++++ b/src/contabench/generators/suite.py
+@@ -196,7 +196,8 @@ TARGETS_PT: dict[str, str] = {
+     "T2_fiscal_coding": (
+         "`primary_tax_brl` = ICMS próprio da operação = valor × alíquota de ICMS aplicável "
+         "(interna do Estado de origem, dada em `aliquota_interna_icms_origem`; interestadual "
+-        "7%, 12% ou 4%; zero em exportação e a partir de 2033). A mercadoria foi adquirida de "
++        "7%, 12% ou 4%; de 2029 a 2032, essa alíquota na proporção fixada para o ano no art. 128 "
++        "do ADCT; zero em exportação e a partir de 2033). A mercadoria foi adquirida de "
+         "terceiros para revenda. `imported_over_40pct` = mercadoria nacional com conteúdo de "
+         "importação superior a 40% e até 70% (se falso, nacional sem conteúdo de importação); "
+         "`st_role` = papel do emitente na substituição tributária do ICMS; "
+diff --git a/src/contabench/rules/fiscal_coding.py b/src/contabench/rules/fiscal_coding.py
+index 1d1036a..d90ff50 100644
+--- a/src/contabench/rules/fiscal_coding.py
++++ b/src/contabench/rules/fiscal_coding.py
+@@ -9,7 +9,10 @@ from typing import Any
+ from contabench.rules.iss import evaluate_iss
+ from contabench.rules.registry import DEFAULT_REGISTRY
+ from contabench.rules.tables import ISS_SERVICE_CATALOG, NCM_CLIFF_TABLE, interstate_icms_rate
+-from contabench.schema import ProofStep, q_brl
++
++# One factor table for every family that prices ICMS (T2 here, T6/T7 in `transition`); DECISIONS D026.
++from contabench.rules.transition import _legacy_step_factor
++from contabench.schema import ProofStep, q_brl, q_rate
+ 
+ 
+ def evaluate_fiscal_coding(
+@@ -98,6 +101,23 @@ def evaluate_fiscal_coding(
+             )
+         )
+ 
++    # 3b. ADCT art. 128 (EC 132/2023): from 2029 to 2032 the ICMS rate is 9/10, 8/10, 7/10 and
++    # 6/10 of the rate fixed in the legislation. Applied to the internal rate and to the
++    # interstate rates alike (DECISIONS D026), as T6/T7 apply it to the rate they are given.
++    step_factor = _legacy_step_factor(as_of.year)
++    if icms_rate > 0 and Decimal("0.00") < step_factor < Decimal("1.00"):
++        statutory_rate = icms_rate
++        icms_rate = q_rate(statutory_rate * step_factor)
++        steps.append(
++            ProofStep(
++                rule_id="EC132_ADCT128_STEPDOWN_2029_2032",
++                citation=DEFAULT_REGISTRY.get("EC132_ADCT128_STEPDOWN_2029_2032").citation,
++                formula=f"statutory ICMS rate * {step_factor}",
++                inputs={"base_rate": str(statutory_rate), "year": as_of.year},
++                output=str(icms_rate),
++            )
++        )
++
+     # 4. PIS/COFINS CST (extinct from 2027)
+     if as_of >= date(2027, 1, 1):
+         cst_pis_cofins = "NA_EXTINCT"
+diff --git a/src/contabench/rules/statute_corpus.py b/src/contabench/rules/statute_corpus.py
+index 727b144..f1a2d11 100644
+--- a/src/contabench/rules/statute_corpus.py
++++ b/src/contabench/rules/statute_corpus.py
+@@ -60,6 +60,7 @@ FAMILY_RULES: dict[str, tuple[str, ...]] = {
+         "EC87_2015_DIFAL",
+         "SENADO_RES13_2012_4PCT",
+         "NT2025_002_CST_CCLASSTRIB",
++        "EC132_ADCT128_STEPDOWN_2029_2032",
+         "EC132_2033_FULL_DUAL_VAT",
+     ),
+     "T3_simples_nacional": (
