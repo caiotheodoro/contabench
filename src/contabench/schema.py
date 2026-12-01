@@ -147,7 +147,7 @@ COUNTERFACTUAL_SENATE_LOW = RateSchedule(
 )
 
 
-# Per-tax components of `net_cash_payable_brl` in T6/T7 gold (DECISIONS.md D026). They are gold
+# Per-tax components of `net_cash_payable_brl` in T6/T7 gold (DECISIONS.md D032). They are gold
 # only: no prompt asks for them and `TARGET_FIELDS` does not score them.
 TRANSITION_COMPONENT_FIELDS: tuple[str, ...] = (
     "legacy_icms_iss_brl",

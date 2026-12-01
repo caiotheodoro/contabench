@@ -405,7 +405,7 @@ def evaluate_transition(
         "recoverable_credit_brl": str(recoverable_credit),
         "pis_cofins_compensation_2026_brl": str(q_brl(compensation_2026)),
         "total_invoice_brl": str(total_invoice),
-        # Components of the amount paid, one per tax (DECISIONS.md D026). Each is the value
+        # Components of the amount paid, one per tax (DECISIONS.md D032). Each is the value
         # already computed above; none is rounded again.
         "legacy_icms_iss_brl": str(sub_tax_brl),
         "legacy_pis_cofins_brl": str(pis_cofins_brl),

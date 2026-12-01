@@ -1,4 +1,4 @@
-"""Component fields of T6/T7 gold: identity checks and a hash manifest (DECISIONS.md D026).
+"""Component fields of T6/T7 gold: identity checks and a hash manifest (DECISIONS.md D032).
 
 `build_manifest` regenerates `dev` and `val_cal` and reports, per split:
 

@@ -1,4 +1,4 @@
-"""Component fields of `evaluate_transition` and of T6/T7 gold (DECISIONS.md D026)."""
+"""Component fields of `evaluate_transition` and of T6/T7 gold (DECISIONS.md D032)."""
 
 from __future__ import annotations
 
@@ -236,7 +236,7 @@ def test_components_are_gold_only_and_reach_every_t6_t7_item_without_touching_th
         if it.family in TRANSITION_FAMILIES:
             seen += 1
             assert transition_component_violations(it.ground_truth, it.as_of, it.facts) == []
-            # No prompt asks for a component (asking could change the answer; DECISIONS.md D026).
+            # No prompt asks for a component (asking could change the answer; DECISIONS.md D032).
             assert not any(key in it.prompt_pt for key in TRANSITION_COMPONENT_FIELDS)
         else:
             assert not any(key in it.ground_truth for key in TRANSITION_COMPONENT_FIELDS)
