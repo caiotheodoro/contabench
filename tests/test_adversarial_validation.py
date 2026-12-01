@@ -577,6 +577,10 @@ def test_named_defect_report_is_for_the_current_list() -> None:
     assert report["unmodified_tree_passes_both"] is True
     assert report["n_defects"] == len(listed)
     assert report["caught_by_prior_suite"] == sum(r["prior_suite_fails"] for r in report["defects"])
+    assert report["byte_change_gates"] == list(module.BYTE_CHANGE_GATES)
+    assert report["caught_by_prior_suite_besides_byte_change_gates"] == sum(
+        module.prior_suite_fails_on_behaviour(r) for r in report["defects"]
+    )
     assert report["caught_by_new_tests"] == sum(r["new_tests_fail"] for r in report["defects"])
     assert report["caught_by_neither"] == [
         r["id"] for r in report["defects"] if not (r["prior_suite_fails"] or r["new_tests_fail"])

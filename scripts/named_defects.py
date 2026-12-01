@@ -114,6 +114,41 @@ def _pytest(tree: Path, args: list[str]) -> tuple[bool, list[str]]:
     return proc.returncode == 0, [re.sub(r"\[.*\]$", "", f) for f in failed]
 
 
+# Two tests compare committed hashes with the tree, so they fail on any edit to a fingerprinted
+# file, a correct one included. A defect that only they report was noticed as a change, not as
+# a wrong result; the report counts those separately.
+BYTE_CHANGE_GATES: tuple[str, ...] = (
+    "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+    "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+)
+
+
+def prior_suite_fails_on_behaviour(row: dict) -> bool:
+    """True when a prior test other than the byte-change gates fails for this defect."""
+    return any(t not in BYTE_CHANGE_GATES for t in row["prior_suite_failing_tests"])
+
+
+def summarise(rows: list[dict]) -> dict:
+    return {
+        "what": "one textual defect at a time; which tests fail",
+        "prior_suite": f"tests/ without {NEW_TESTS}",
+        "new_tests": NEW_TESTS,
+        "new_tests_left_out": list(SELF_TESTS),
+        "unmodified_tree_passes_both": True,
+        "n_defects": len(rows),
+        "caught_by_prior_suite": sum(r["prior_suite_fails"] for r in rows),
+        "byte_change_gates": list(BYTE_CHANGE_GATES),
+        "caught_by_prior_suite_besides_byte_change_gates": sum(
+            prior_suite_fails_on_behaviour(r) for r in rows
+        ),
+        "caught_by_new_tests": sum(r["new_tests_fail"] for r in rows),
+        "caught_by_neither": [
+            r["id"] for r in rows if not (r["prior_suite_fails"] or r["new_tests_fail"])
+        ],
+        "defects": rows,
+    }
+
+
 def _run_one(defect: tuple[str, str, str, str, str] | None) -> dict:
     with tempfile.TemporaryDirectory(prefix="cb-named-") as tmp:
         tree = Path(tmp)
@@ -141,8 +176,21 @@ def _run_one(defect: tuple[str, str, str, str, str] | None) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument(
+        "--resummarise",
+        action="store_true",
+        help="recompute the report's totals from its committed per-defect rows; runs no test",
+    )
     parser.add_argument("--only", default="", help="comma-separated defect ids; no report written")
     args = parser.parse_args()
+
+    if args.resummarise:
+        rows = json.loads(REPORT.read_text(encoding="utf-8"))["defects"]
+        REPORT.write_text(
+            json.dumps(summarise(rows), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        print(f"rewrote the totals of {REPORT.relative_to(ROOT)}")
+        return 0
 
     bad = anchors_apply()
     if bad:
@@ -163,20 +211,7 @@ def main() -> int:
         {"id": d[0], "file": d[1], "defect": d[2], **res}
         for d, res in zip(defects, results, strict=True)
     ]
-    report = {
-        "what": "one textual defect at a time; which tests fail",
-        "prior_suite": f"tests/ without {NEW_TESTS}",
-        "new_tests": NEW_TESTS,
-        "new_tests_left_out": list(SELF_TESTS),
-        "unmodified_tree_passes_both": True,
-        "n_defects": len(rows),
-        "caught_by_prior_suite": sum(r["prior_suite_fails"] for r in rows),
-        "caught_by_new_tests": sum(r["new_tests_fail"] for r in rows),
-        "caught_by_neither": [
-            r["id"] for r in rows if not (r["prior_suite_fails"] or r["new_tests_fail"])
-        ],
-        "defects": rows,
-    }
+    report = summarise(rows)
     text = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
     if wanted:
         sys.stdout.write(text)
@@ -184,7 +219,9 @@ def main() -> int:
         REPORT.write_text(text, encoding="utf-8")
         print(f"wrote {REPORT.relative_to(ROOT)}")
         print(
-            f"{report['n_defects']} defects: prior suite {report['caught_by_prior_suite']}, "
+            f"{report['n_defects']} defects: prior suite {report['caught_by_prior_suite']} "
+            f"({report['caught_by_prior_suite_besides_byte_change_gates']} besides the "
+            "byte-change gates), "
             f"new tests {report['caught_by_new_tests']}, neither {report['caught_by_neither']}"
         )
     return 0
