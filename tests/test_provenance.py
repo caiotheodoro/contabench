@@ -22,6 +22,8 @@ MANIFEST = json.loads((ROOT / "data/manifests/gold_hashes.json").read_text(encod
 NOT_RUNTIME_INPUTS = {
     "data/manifests": "manifests and receipts are outputs of the package",
     "data/tables/rfb_cclasstrib_verified.json": "written by `sync-rfb`; read only by tests",
+    "data/claims": "read by the documentation claims gate (`audit/claims_gate.py`) only",
+    "data/prior_art": "read by the survey gate (`audit/positioning.py`) only",
 }
 
 
