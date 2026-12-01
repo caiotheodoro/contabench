@@ -23,15 +23,15 @@ All numbers below come directly from [MEASUREMENT_CARD.json](MEASUREMENT_CARD.js
 | Arm | Exact Acc | Citation-DAG F1 | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | DEFF | T7 SLP Rate | T7 FFO Rate | Era-held null flip rate | Era-held null accuracy |
 |---|---:|---:|---:|---|---:|---:|---:|---:|---:|
 | `oracle_engine` *(ceiling)* | `1.0000` | `1.0000` | `0.00` | `[0.00, 0.00]` | `1.000` | `0.0000` | `0.0000` | `0.0000` | `1.0000` |
-| `stale_law` *(2025 law floor)* | `0.5154` | `0.6268` | `396.04` | `[277.53, 522.62]` | `4.507` | `0.7500` | `0.0000` | `0.0000` | `0.3333` |
+| `stale_law` *(2025 law floor)* | `0.5154` | `0.6260` | `403.85` | `[284.19, 531.75]` | `4.544` | `0.7500` | `0.0000` | `0.0000` | `0.3333` |
 | `always_abstain` *($c_{\text{CPA}}=\text{R\$ 150}$)* | `0.0000` | `0.0242` | `623.94` | `[514.31, 760.53]` | `2.508` | `0.0000` | `0.0000` | `n/a` | `0.0000` |
-| `schema_only` | `0.0352` | `0.0242` | `1265.74` | `[1069.21, 1502.34]` | `5.396` | `0.0000` | `1.0000` | `0.0000` | `0.0000` |
-| `flag_everything` | `0.0000` | `0.0242` | `1676.69` | `[1560.32, 1810.28]` | `4.312` | `0.0000` | `1.0000` | `0.0000` | `0.0000` |
-| `zero_tax_floor` | `0.2110` | `0.0242` | `2083.03` | `[1784.90, 2442.21]` | `5.651` | `0.0000` | `0.0000` | `0.0000` | `0.0000` |
+| `schema_only` | `0.0352` | `0.0242` | `1275.25` | `[1071.33, 1517.16]` | `5.405` | `0.0000` | `1.0000` | `0.0000` | `0.0000` |
+| `flag_everything` | `0.0000` | `0.0242` | `1686.20` | `[1567.29, 1817.70]` | `4.235` | `0.0000` | `1.0000` | `0.0000` | `0.0000` |
+| `zero_tax_floor` | `0.2110` | `0.0242` | `2092.54` | `[1792.05, 2454.83]` | `5.664` | `0.0000` | `0.0000` | `0.0000` | `0.0000` |
 
 The last two columns cover the `12` era-held null controls added in D034: the same kind of transaction as a treated trajectory, priced at five dates inside one statutory era, so the gold is one non-zero amount. The flip rate is the share of those trajectories whose answers moved between dates; `n/a` means no trajectory could be read (every answer was an abstention). `stale_law` never flips and is wrong on the two windows after 2025, and `zero_tax_floor`, which is right on every export control, is right on none of them. The T7 SLP and FFO columns still cover only the milestone trajectories and the export controls, and `FFO` there counts any wrong answer on an export, not a change of answer. No model has answered an era-held control. A balanced T7 sample (2 treated trajectories in each of the 36 fact patterns plus 25 era-held controls, from a draw of 800 items per family) exists for `dev` and `val_cal`; the extension to 4 per fact pattern exists for `val_cal` and not for `dev`, where the smallest cell holds `2` (`data/manifests/t7_balanced_design.json`, `contabench t7-sample`).
 
-Note the cluster Design Effect (`DEFF = 2.508` to `5.651`): naive item-level i.i.d. bootstraps would understate standard errors by more than $2\times$.
+Note the cluster Design Effect (`DEFF = 2.508` to `5.664`): naive item-level i.i.d. bootstraps would understate standard errors by more than $2\times$.
 
 ---
 
@@ -41,26 +41,26 @@ A pipeline shakedown run before the pre-registration is frozen: `opencode-go/dee
 
 | Model | Arm | Split | Seed | Prompt variant | Unparseable | Accuracy (±R$ 0.05) | Accuracy (±R$ 0.01) | `fields` accuracy (50 items) | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | Citation-DAG F1 | Abstain rate | Adaptive ECE | T7 accuracy | T7 SLP count |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|
-| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `dev` | `0` | `0` | `3` | `0.5182` | `0.4636` | `0.7520` | `303.47` | `[192.31, 440.80]` | `n/a` | `0.0000` | `0.3796` | `0.5200` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `dev` | `0` | `0` | `3` | `0.5182` | `0.4636` | `0.7520` | `302.47` | `[192.23, 439.66]` | `n/a` | `0.0000` | `0.3796` | `0.5200` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `dev` | `0` | `0` | `0` | `0.8818` | `0.7545` | `0.8840` | `41.48` | `[11.54, 84.95]` | `0.7541` | `0.0000` | `0.0763` | `0.9400` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `0` | `0.4727` | `0.4273` | `0.7800` | `259.85` | `[178.89, 351.87]` | `n/a` | `0.0000` | `0.4209` | `0.4800` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `1` | `0` | `0` | `0.4818` | `0.4636` | `0.7660` | `231.83` | `[149.57, 317.21]` | `n/a` | `0.0000` | `0.4091` | `0.4600` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `2` | `0` | `0` | `0.4727` | `0.4545` | `0.8000` | `285.34` | `[184.96, 411.61]` | `n/a` | `0.0000` | `0.4254` | `0.5200` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `1` | `1` | `0.5000` | `0.4818` | `0.8060` | `208.95` | `[121.73, 320.55]` | `n/a` | `0.0000` | `0.3968` | `0.4600` | `0` |
-| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `2` | `3` | `0.4818` | `0.4636` | `0.7400` | `267.51` | `[138.97, 466.32]` | `n/a` | `0.0000` | `0.4191` | `0.4200` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `0` | `0.4727` | `0.4273` | `0.7800` | `258.97` | `[177.40, 351.87]` | `n/a` | `0.0000` | `0.4209` | `0.4800` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `1` | `0` | `0` | `0.4818` | `0.4636` | `0.7660` | `233.37` | `[152.17, 318.92]` | `n/a` | `0.0000` | `0.4091` | `0.4600` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `2` | `0` | `0` | `0.4727` | `0.4545` | `0.8000` | `286.87` | `[184.96, 413.07]` | `n/a` | `0.0000` | `0.4254` | `0.5200` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `1` | `1` | `0.5000` | `0.4818` | `0.8060` | `208.07` | `[120.70, 320.24]` | `n/a` | `0.0000` | `0.3968` | `0.4600` | `0` |
+| `opencode-go/deepseek-v4.1-flash` | `arm0_parametric` | `val_cal` | `0` | `2` | `3` | `0.4818` | `0.4636` | `0.7400` | `266.64` | `[138.16, 465.45]` | `n/a` | `0.0000` | `0.4191` | `0.4200` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.8818` | `0.8000` | `0.8980` | `64.35` | `[27.59, 111.81]` | `0.7320` | `0.0000` | `0.0990` | `0.9600` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `1` | `0` | `0` | `0.8818` | `0.8000` | `0.9200` | `49.77` | `[17.60, 86.54]` | `0.7372` | `0.0000` | `0.0801` | `0.9200` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `2` | `0` | `0` | `0.9091` | `0.8364` | `0.9520` | `38.17` | `[13.00, 75.00]` | `0.7337` | `0.0000` | `0.0580` | `0.9600` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `1` | `0` | `0.9000` | `0.8182` | `0.8640` | `59.78` | `[18.74, 113.32]` | `0.7588` | `0.0000` | `0.0791` | `0.9600` | `0` |
 | `opencode-go/deepseek-v4.1-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `2` | `0` | `0.8818` | `0.7909` | `0.9300` | `59.32` | `[27.98, 100.87]` | `0.7234` | `0.0000` | `0.0895` | `0.9400` | `0` |
-| `opencode-go/glm-5.3-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `51` | `0.2455` | `0.2364` | `0.2820` | `1080.40` | `[766.85, 1444.03]` | `n/a` | `0.0000` | `0.4431` | `0.3200` | `0` |
+| `opencode-go/glm-5.3-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `51` | `0.2455` | `0.2364` | `0.2820` | `1079.52` | `[765.98, 1442.96]` | `n/a` | `0.0000` | `0.4431` | `0.3200` | `0` |
 | `opencode-go/glm-5.3-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `26` | `0.5545` | `0.5091` | `0.5420` | `463.92` | `[290.86, 686.62]` | `0.5088` | `0.0000` | `0.2496` | `0.6000` | `0` |
-| `opencode-go/qwen3.8-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `0` | `0.3455` | `0.3455` | `0.7000` | `629.95` | `[411.86, 836.99]` | `n/a` | `0.0000` | `0.4251` | `0.3400` | `0` |
+| `opencode-go/qwen3.8-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `0` | `0.3455` | `0.3455` | `0.7000` | `629.07` | `[411.86, 836.19]` | `n/a` | `0.0000` | `0.4251` | `0.3400` | `0` |
 | `opencode-go/qwen3.8-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.7364` | `0.7091` | `0.8560` | `87.36` | `[49.21, 136.43]` | `0.6364` | `0.0000` | `0.1616` | `0.7000` | `0` |
 
-Across the three seeds of `deepseek-v4.1-flash` on `val_cal` (prompt variant 0), accuracy ranged `0.4727`–`0.4818` closed-book and `0.8818`–`0.9091` with statute text; EFL ranged `231.83`–`285.34` and `38.17`–`64.35` bps. At temperature 0 the seeds measure the provider's run-to-run variation on the same items, not sampling spread and not item variance, so no margin is claimed from them.
+Across the three seeds of `deepseek-v4.1-flash` on `val_cal` (prompt variant 0), accuracy ranged `0.4727`–`0.4818` closed-book and `0.8818`–`0.9091` with statute text; EFL ranged `233.37`–`286.87` and `38.17`–`64.35` bps. At temperature 0 the seeds measure the provider's run-to-run variation on the same items, not sampling spread and not item variance, so no margin is claimed from them.
 
-Across the three prompt paraphrases (seed 0, `val_cal`), closed-book accuracy ranged `0.4727`–`0.5000` and EFL `208.95`–`267.51` bps; with statute text accuracy ranged `0.8818`–`0.9000` and EFL `59.32`–`64.35` bps. One run per paraphrase, so this is a range, not an interval.
+Across the three prompt paraphrases (seed 0, `val_cal`), closed-book accuracy ranged `0.4727`–`0.5000` and EFL `208.07`–`266.64` bps; with statute text accuracy ranged `0.8818`–`0.9000` and EFL `59.32`–`64.35` bps. One run per paraphrase, so this is a range, not an interval.
 
 `opencode-go/deepseek-v4.1-flash` `arm0_parametric` (dev, seed 0, variant 0): `3` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`3` unparseable in all).
 
@@ -77,7 +77,8 @@ What the pilot showed about the benchmark, not the model:
 - **It found wrong gold repeatedly.** Reading answers against primary sources turned up errors in ISS withholding, the 2027–2028 IBS charge, the 2026 PIS/COFINS offset, the situs of subitem 17.05, NFS-e obligation dates, and three NF-e coding rules (D008, D009, D013, D015). All sat in rules no government calculator checks, and no tax professional has reviewed the rest.
 - **It found an underspecified contract.** Inputs without a stated meaning and answer formats without a stated vocabulary were scored as model errors until D012 and D015. The glossary added there makes T6/T7 easier than before.
 - **EFL is unstable at this size.** It is dominated by a few large misses: with statute text, runs on the same `val_cal` items differ by a factor of `1.69`. Accuracy moves much less.
-- **Closed-book, no model is clearly better than the stale-law floor** (`396.04` bps on all 910 dev items, which since D034 include 60 era-held control items no pilot run answered; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1080.40` bps (`opencode-go/glm-5.3-flash`), above the floor.
+- **The statute-text rows predate one gold fix and do not replay.** D038 put the Imposto Seletivo in the ICMS base from 2027 and changed the gold of one T6 item in each pilot subset (`data/manifests/gold_diff_d038.json`). The `arm0_parametric` rows above were re-scored against the corrected gold from the committed answers; their prompts did not change. The `arm1b_oracle_statute` rows were not: the T6 statute context gained a rule, so their T6 answers were given to a prompt this tree no longer renders, no model was called again, and `make replay` fails on those eight summaries until the answers are collected (`ISSUES.md` 14). Closed-book and statute-text rows are therefore not scored against the same gold on that item. The floor table is on the current gold.
+- **Closed-book, no model is clearly better than the stale-law floor** (`403.85` bps on all 910 dev items, which since D034 include 60 era-held control items no pilot run answered; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1079.52` bps (`opencode-go/glm-5.3-flash`), above the floor.
 - **Citation F1 is not scored closed-book** (rule ids are never shown there). With statute text the ids are printed in the context, so the F1 measures selection among them.
 - **Abstention is untested:** the highest abstain rate in any run is `0.0000`.
 - **SLP count is `0` over all runs:** no wrong post-2025 answer equalled the 2025 answer. The temporal failure this benchmark is built around was not observed in any model on these subsets.
@@ -139,7 +140,7 @@ What this does **not** cover. The RFB calculators compute CBS, IBS and Imposto S
 
 ## Remaining Pre-Freeze Gates (Before Tagging `prereg-v1` & Scoring `seed 999`)
 
-Closed since the first pilot: the oracle-statute arm is built from hashed primary text and every cited rule has an excerpt (`data/statutes/corpus.json`, D009, D013, D015); citation, tolerance and `fields` scoring are decided (D010); the answer cache is bound to the prompt hash; RFB's Simples Nacional Q&A gives T3 its first outside check (D014); T3 has a temporal shift of its own (D017); IPI rates are checked against RFB's compiled TIPI (D018).
+Closed since the first pilot: the Imposto Seletivo is in the ICMS base from 2027 (D038); the oracle-statute arm is built from hashed primary text and every cited rule has an excerpt (`data/statutes/corpus.json`, D009, D013, D015); citation, tolerance and `fields` scoring are decided (D010); the answer cache is bound to the prompt hash; RFB's Simples Nacional Q&A gives T3 its first outside check (D014); T3 has a temporal shift of its own (D017); IPI rates are checked against RFB's compiled TIPI (D018).
 
 Open:
 

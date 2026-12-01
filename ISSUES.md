@@ -74,9 +74,9 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **Not law, only agreed between families:** the IBS proportion of the reference rate in 2029–2032.
 - **Closes when:** the three markers are gone from the test and the IBS proportion has a source in the corpus or a line in `CONTRACTS.md` "Conventions That Are Not Law".
 
-## 14. Two gold fixes are written and not merged (D036) (not filed on GitHub)
+## 14. One gold fix is merged and its statute-text pilot rows are stale; one is not merged (D036, D038) (not filed on GitHub)
 
-- **Imposto Seletivo in the ICMS base.** From 2027 to 2032 the engine prices ICMS on the net price alone for T6/T7 goods with a selective category; the excerpt under `LC87_ART13_ICMS_POR_DENTRO` says the selective tax is in the base. The fix is on branch `contabench-wave0/gold-is-icms-base`.
-- **T2 step-down.** Issue 13, first item. The fix is on branch `contabench-wave0/gold-t2-stepdown`.
-- **Why they wait:** each changes prompts or gold of pilot items, and `make replay` then fails on the committed pilot summaries. No model call was allowed in the integration.
-- **Closes when:** both lanes are merged together with a pilot collected against the corrected prompts and gold, and `make replay` passes.
+- **Imposto Seletivo in the ICMS base: merged on branch `contabench-wave0/merge-is-gold` (D038).** T6 gold changed on the items in `data/manifests/gold_diff_d038.json`. The closed-book pilot summaries were re-scored from the committed answers. The eight statute-text summaries were not: the T6 context gained a rule, their T6 answers were given to the old prompt, and `make replay` fails on them (80 answers missing). The engine refuses a service with a selective category while ISS is due, and Zona Franca IPI together with Imposto Seletivo inside the ICMS base.
+- **T2 step-down.** Issue 13, first item. The fix is on branch `contabench-wave0/gold-t2-stepdown` and is not in this branch.
+- **Why the T2 fix waits:** it changes T2 prompts of pilot items, and `make replay` then fails on more pilot summaries. No model call was made in either merge.
+- **Closes when:** the T2 lane is merged, the missing pilot answers are collected against the corrected prompts and gold (or the operator withdraws the affected runs in a `DECISIONS.md` entry), `make replay` passes, and each refused T6 case has a source in the corpus with a test or is declared out of scope in `CONTRACTS.md`.

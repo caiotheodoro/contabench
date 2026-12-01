@@ -320,6 +320,15 @@ def build_default_registry() -> RuleRegistry:
             summary="ICMS is part of its own calculation base (por dentro).",
         ),
         RuleMetadata(
+            rule_id="LC87_ART13_IS_IN_ICMS_BASE_2027",
+            citation="LC 87/1996 art. 13 § 1º, III (incluído pela LC 227/2026); LC 214/2025 art. 417 § 4º",
+            statute="LC 87/1996",
+            valid_from=date(2027, 1, 1),
+            valid_to=date(2032, 12, 31),
+            enacted_at=date(2026, 1, 13),
+            summary="From 2027 the Imposto Seletivo is part of the ICMS base; ICMS stays out of the Imposto Seletivo base through 2032.",
+        ),
+        RuleMetadata(
             rule_id="LC116_ART7_ISS_BASE",
             citation="LC 116/2003 art. 7º",
             statute="LC 116/2003",
