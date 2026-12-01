@@ -6,10 +6,13 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
+# One calendar for every family that prices ICMS or ISS (T2 here, T4 in `iss`, T6/T7 in
+# `transition`); DECISIONS D035 and D037.
+from contabench.rules.ec132_calendar import legacy_icms_iss_factor
 from contabench.rules.iss import evaluate_iss
 from contabench.rules.registry import DEFAULT_REGISTRY
 from contabench.rules.tables import ISS_SERVICE_CATALOG, NCM_CLIFF_TABLE, interstate_icms_rate
-from contabench.schema import ProofStep, q_brl
+from contabench.schema import ProofStep, q_brl, q_rate
 
 
 def evaluate_fiscal_coding(
@@ -95,6 +98,23 @@ def evaluate_fiscal_coding(
                 formula="Interstate imported goods (>40% foreign content) => 4% ICMS",
                 inputs={"origin_uf": origin_uf, "dest_uf": dest_uf, "imported_over_40pct": True},
                 output="0.04",
+            )
+        )
+
+    # 3b. ADCT art. 128 (EC 132/2023): from 2029 to 2032 the ICMS rate is 9/10, 8/10, 7/10 and
+    # 6/10 of the rate fixed in the legislation. Applied to the internal rate and to the
+    # interstate rates alike (DECISIONS D037), as T6/T7 apply it to the rate they are given.
+    step_factor = legacy_icms_iss_factor(as_of)
+    if icms_rate > 0 and Decimal("0.00") < step_factor < Decimal("1.00"):
+        statutory_rate = icms_rate
+        icms_rate = q_rate(statutory_rate * step_factor)
+        steps.append(
+            ProofStep(
+                rule_id="EC132_ADCT128_STEPDOWN_2029_2032",
+                citation=DEFAULT_REGISTRY.get("EC132_ADCT128_STEPDOWN_2029_2032").citation,
+                formula=f"statutory ICMS rate * {step_factor}",
+                inputs={"base_rate": str(statutory_rate), "year": as_of.year},
+                output=str(icms_rate),
             )
         )
 

@@ -23,15 +23,15 @@ All numbers below come directly from [MEASUREMENT_CARD.json](MEASUREMENT_CARD.js
 | Arm | Exact Acc | Citation-DAG F1 | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | DEFF | T7 SLP Rate | T7 FFO Rate | Era-held null flip rate | Era-held null accuracy |
 |---|---:|---:|---:|---|---:|---:|---:|---:|---:|
 | `oracle_engine` *(ceiling)* | `1.0000` | `1.0000` | `0.00` | `[0.00, 0.00]` | `1.000` | `0.0000` | `0.0000` | `0.0000` | `1.0000` |
-| `stale_law` *(2025 law floor)* | `0.5154` | `0.6268` | `396.04` | `[277.53, 522.62]` | `4.507` | `0.7500` | `0.0000` | `0.0000` | `0.3333` |
+| `stale_law` *(2025 law floor)* | `0.4813` | `0.6241` | `402.79` | `[284.65, 528.43]` | `4.488` | `0.7500` | `0.0000` | `0.0000` | `0.3333` |
 | `always_abstain` *($c_{\text{CPA}}=\text{R\$ 150}$)* | `0.0000` | `0.0242` | `623.94` | `[514.31, 760.53]` | `2.508` | `0.0000` | `0.0000` | `n/a` | `0.0000` |
-| `schema_only` | `0.0352` | `0.0242` | `1265.74` | `[1069.21, 1502.34]` | `5.396` | `0.0000` | `1.0000` | `0.0000` | `0.0000` |
-| `flag_everything` | `0.0000` | `0.0242` | `1676.69` | `[1560.32, 1810.28]` | `4.312` | `0.0000` | `1.0000` | `0.0000` | `0.0000` |
-| `zero_tax_floor` | `0.2110` | `0.0242` | `2083.03` | `[1784.90, 2442.21]` | `5.651` | `0.0000` | `0.0000` | `0.0000` | `0.0000` |
+| `schema_only` | `0.0352` | `0.0242` | `1259.31` | `[1063.11, 1494.00]` | `5.394` | `0.0000` | `1.0000` | `0.0000` | `0.0000` |
+| `flag_everything` | `0.0000` | `0.0242` | `1683.44` | `[1564.23, 1814.75]` | `4.333` | `0.0000` | `1.0000` | `0.0000` | `0.0000` |
+| `zero_tax_floor` | `0.2110` | `0.0242` | `2071.23` | `[1771.43, 2428.86]` | `5.666` | `0.0000` | `0.0000` | `0.0000` | `0.0000` |
 
 The last two columns cover the `12` era-held null controls added in D034: the same kind of transaction as a treated trajectory, priced at five dates inside one statutory era, so the gold is one non-zero amount. The flip rate is the share of those trajectories whose answers moved between dates; `n/a` means no trajectory could be read (every answer was an abstention). `stale_law` never flips and is wrong on the two windows after 2025, and `zero_tax_floor`, which is right on every export control, is right on none of them. The T7 SLP and FFO columns still cover only the milestone trajectories and the export controls, and `FFO` there counts any wrong answer on an export, not a change of answer. No model has answered an era-held control. A balanced T7 sample (2 treated trajectories in each of the 36 fact patterns plus 25 era-held controls, from a draw of 800 items per family) exists for `dev` and `val_cal`; the extension to 4 per fact pattern exists for `val_cal` and not for `dev`, where the smallest cell holds `2` (`data/manifests/t7_balanced_design.json`, `contabench t7-sample`).
 
-Note the cluster Design Effect (`DEFF = 2.508` to `5.651`): naive item-level i.i.d. bootstraps would understate standard errors by more than $2\times$.
+Note the cluster Design Effect (`DEFF = 2.508` to `5.666`): naive item-level i.i.d. bootstraps would understate standard errors by more than $2\times$.
 
 ---
 
@@ -74,14 +74,15 @@ Across the three prompt paraphrases (seed 0, `val_cal`), closed-book accuracy ra
 
 What the pilot showed about the benchmark, not the model:
 
-- **It found wrong gold repeatedly.** Reading answers against primary sources turned up errors in ISS withholding, the 2027–2028 IBS charge, the 2026 PIS/COFINS offset, the situs of subitem 17.05, NFS-e obligation dates, and three NF-e coding rules (D008, D009, D013, D015). All sat in rules no government calculator checks, and no tax professional has reviewed the rest.
+- **It found wrong gold repeatedly.** Reading answers against primary sources turned up errors in ISS withholding, the 2027–2028 IBS charge, the 2026 PIS/COFINS offset, the situs of subitem 17.05, NFS-e obligation dates, and three NF-e coding rules (D008, D009, D013, D015). A later read-only review found T2 pricing 2030 items without the ICMS step-down (D037). All sat in rules no government calculator checks, and no tax professional has reviewed the rest.
 - **It found an underspecified contract.** Inputs without a stated meaning and answer formats without a stated vocabulary were scored as model errors until D012 and D015. The glossary added there makes T6/T7 easier than before.
 - **EFL is unstable at this size.** It is dominated by a few large misses: with statute text, runs on the same `val_cal` items differ by a factor of `1.69`. Accuracy moves much less.
-- **Closed-book, no model is clearly better than the stale-law floor** (`396.04` bps on all 910 dev items, which since D034 include 60 era-held control items no pilot run answered; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1080.40` bps (`opencode-go/glm-5.3-flash`), above the floor.
+- **Closed-book, no model is clearly better than the stale-law floor** (`402.79` bps on all 910 dev items, which since D034 include 60 era-held control items no pilot run answered; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1080.40` bps (`opencode-go/glm-5.3-flash`), above the floor.
 - **Citation F1 is not scored closed-book** (rule ids are never shown there). With statute text the ids are printed in the context, so the F1 measures selection among them.
 - **Abstention is untested:** the highest abstain rate in any run is `0.0000`.
 - **SLP count is `0` over all runs:** no wrong post-2025 answer equalled the 2025 answer. The temporal failure this benchmark is built around was not observed in any model on these subsets.
 - **Other models change the level, and the pilot cannot say more.** Their rows are above; with one run per arm no difference between models is claimed.
+- **The T2 answers predate a gold fix.** T2 now applies the ADCT art. 128 step-down (D037). `160` of the `1760` pilot answers (every T2 answer) were given to the earlier T2 prompt, and `46` were scored against gold that has since changed (`data/manifests/t2_stepdown_gold_diff.json`). They were not collected again, so every row above still includes them.
 - **Cost:** the usage logs hold `2810` calls at a list cost of US$ `23.00`, including calls whose prompts were later superseded.
 - **Provenance:** `0` of the `3170` committed answer rows record the model string the provider returned, a response id or a timestamp (`data/manifests/raw_row_provenance_audit.json`). The pilot ran before the harness stored them and they cannot be recovered, so which model snapshot answered, and when, rests on the gateway alias alone. Rows written from now on carry them (`DECISIONS.md` D028).
 
