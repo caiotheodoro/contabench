@@ -1,0 +1,6 @@
+engine 11df9cb50c10e001decb0d34c10d9a9ec4d7e858d04ec6a4e6d2b3efa71a6a8e; family 'qwen'; 30 call(s) pending
+  10  opencode-go_qwen3.8-flash_arm0_parametric_val_cal_s0_p0_k10
+      uv run contabench eval-llm --arm arm0_parametric --model-id opencode-go/qwen3.8-flash --split val_cal --seed 0 --prompt-variant 0 --limit-per-family 10 --max-tokens 32000
+  20  opencode-go_qwen3.8-flash_arm1b_oracle_statute_val_cal_s0_p0_k10
+      uv run contabench eval-llm --arm arm1b_oracle_statute --model-id opencode-go/qwen3.8-flash --split val_cal --seed 0 --prompt-variant 0 --limit-per-family 10 --max-tokens 32000
+dry run: nothing sent

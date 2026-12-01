@@ -1,0 +1,36 @@
+start 2026-12-01T07:32:31Z
+$ uv run python scripts/recollect_qwen.py --max-calls 30 --workers 10 --execute
+engine 11df9cb50c10e001decb0d34c10d9a9ec4d7e858d04ec6a4e6d2b3efa71a6a8e; family 'qwen'; 30 call(s) pending
+  10  opencode-go_qwen3.8-flash_arm0_parametric_val_cal_s0_p0_k10
+      uv run contabench eval-llm --arm arm0_parametric --model-id opencode-go/qwen3.8-flash --split val_cal --seed 0 --prompt-variant 0 --limit-per-family 10 --max-tokens 32000
+  20  opencode-go_qwen3.8-flash_arm1b_oracle_statute_val_cal_s0_p0_k10
+      uv run contabench eval-llm --arm arm1b_oracle_statute --model-id opencode-go/qwen3.8-flash --split val_cal --seed 0 --prompt-variant 0 --limit-per-family 10 --max-tokens 32000
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/contabench-closure-work/recollect-qwen/scripts/recollect_qwen.py", line 170, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/ubuntu/repos/contabench-closure-work/recollect-qwen/scripts/recollect_qwen.py", line 101, in main
+    summary = llm_run_summary(
+              ^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/contabench-closure-work/recollect-qwen/src/contabench/harness/summaries.py", line 178, in llm_run_summary
+    preds = run_api_arm(
+            ^^^^^^^^^^^^
+  File "/home/ubuntu/repos/contabench-closure-work/recollect-qwen/src/contabench/harness/api_runner.py", line 406, in run_api_arm
+    raw, meta = futures[it.task_id].result()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/contabench-closure-work/recollect-qwen/src/contabench/harness/api_runner.py", line 385, in _complete
+    return _call_openai_compat(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/contabench-closure-work/recollect-qwen/src/contabench/harness/api_runner.py", line 333, in _call_openai_compat
+    raise RuntimeError(f"API call failed after {max_retries} attempts: {last_error}")
+RuntimeError: API call failed after 6 attempts: HTTP Error 429: Too Many Requests
+exit 1
+end 2026-12-01T07:37:10Z

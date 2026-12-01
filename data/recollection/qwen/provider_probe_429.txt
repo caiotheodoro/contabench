@@ -1,0 +1,15 @@
+Probe made after the failed attempt, same endpoint, headers and model as the harness
+(POST https://opencode.ai/zen/v1/chat/completions, model opencode-go/qwen3.8-flash, max_tokens 16,
+one user message "ping"). The workspace id is replaced by <workspace>; nothing else is edited.
+
+HTTP/2 429
+date: Tue, 01 Dec 2026 07:37:22 GMT
+content-type: application/json
+content-length: 331
+retry-after: 490958
+x-opencode-log-id: 01a23089-6dca-7c8f-a36a-ecd396f41913
+
+{"type":"error","error":{"type":"GoUsageLimitError","message":"OpenCode Go usage limit reached (weekly, resets in 5d 16h). To keep going now, turn on Extra Usage or upgrade to Go Plus at https://opencode.ai/console/<workspace>/go."},"metadata":{"workspace":"<workspace>","limitName":"weekly"}}
+
+GET https://opencode.ai/zen/v1/models with the same key returned 200 at about 07:30Z and listed
+qwen3.8-flash, so the key is accepted; the refusal is the plan's weekly usage limit.
