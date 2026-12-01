@@ -30,6 +30,10 @@ diff-fuzz-live: ## Guard G-a live: 10,000 vectors vs the pinned RFB calculator o
 cpa-pack: ## Export blinded 200-item stratified sample for independent Brazilian CPA review.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run cpa-pack --split dev --n 200 --out data/manifests/cpa_blinded_pack.jsonl
 
+.PHONY: named-defects
+named-defects: ## Plant each named defect in a copy of the tree and record which tests fail (minutes; not part of validate).
+	PYTHONPATH=src $(PYTHON) scripts/named_defects.py
+
 privacy-gate: ## Fail if a key-shaped string appears in tracked or non-ignored files.
 	@files="$$(git ls-files -co --exclude-standard)"; \
 	if [ -z "$$files" ]; then echo "privacy-gate: no files"; exit 0; fi; \

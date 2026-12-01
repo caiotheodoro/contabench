@@ -1,0 +1,282 @@
+{
+  "what": "one textual defect at a time; which tests fail",
+  "prior_suite": "tests/ without tests/test_adversarial_validation.py",
+  "new_tests": "tests/test_adversarial_validation.py",
+  "new_tests_left_out": [
+    "test_named_defect_report_is_for_the_current_list",
+    "test_named_defects_still_apply"
+  ],
+  "unmodified_tree_passes_both": true,
+  "n_defects": 23,
+  "caught_by_prior_suite": 3,
+  "caught_by_new_tests": 23,
+  "caught_by_neither": [],
+  "defects": [
+    {
+      "id": "S01",
+      "file": "src/contabench/eval/loss.py",
+      "defect": "abstention is free",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_abstained_or_unparsed_answers_never_count_as_accurate",
+        "tests/test_adversarial_validation.py::test_abstention_costs_the_review_fee_and_nothing_else"
+      ]
+    },
+    {
+      "id": "S02",
+      "file": "src/contabench/eval/loss.py",
+      "defect": "unparseable output is scored as the right answer",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_abstained_or_unparsed_answers_never_count_as_accurate",
+        "tests/test_adversarial_validation.py::test_malformed_output_is_unparseable_and_scored_as_zero",
+        "tests/test_adversarial_validation.py::test_unparseable_output_is_charged_as_a_zero_declaration"
+      ]
+    },
+    {
+      "id": "S03",
+      "file": "src/contabench/eval/loss.py",
+      "defect": "accuracy tolerance R$ 0.05 becomes R$ 5.00",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_accuracy_tolerance_boundary"
+      ]
+    },
+    {
+      "id": "S04",
+      "file": "src/contabench/eval/loss.py",
+      "defect": "bootstrap treats every item as its own cluster",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_bootstrap_resamples_clusters_not_items"
+      ]
+    },
+    {
+      "id": "S05",
+      "file": "src/contabench/eval/loss.py",
+      "defect": "an abstained answer can count as accurate",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_abstained_or_unparsed_answers_never_count_as_accurate"
+      ]
+    },
+    {
+      "id": "S06",
+      "file": "src/contabench/eval/loss.py",
+      "defect": "basis points scaled by 1,000 instead of 10,000",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_basis_points_are_ten_thousandths_of_the_transaction_value",
+        "tests/test_adversarial_validation.py::test_score_reports_the_loss_of_one_item_in_basis_points"
+      ]
+    },
+    {
+      "id": "S07",
+      "file": "src/contabench/eval/loss.py",
+      "defect": "risk-coverage curve keeps the riskiest answers first",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_risk_coverage_keeps_the_lowest_risk_first"
+      ]
+    },
+    {
+      "id": "S08",
+      "file": "src/contabench/eval/loss.py",
+      "defect": "NEV floor is the dearer trivial policy",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_net_economic_value_uses_the_cheaper_trivial_policy"
+      ]
+    },
+    {
+      "id": "S09",
+      "file": "src/contabench/eval/loss.py",
+      "defect": "audit_strict underpayment cost 1.75 becomes 1.50",
+      "prior_suite_fails": true,
+      "prior_suite_failing_tests": [
+        "tests/test_loss_and_calibration.py::test_asymmetric_fiscal_penalty_and_newsvendor_quantile"
+      ],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_loss_profiles_are_the_contract_table"
+      ]
+    },
+    {
+      "id": "S10",
+      "file": "src/contabench/eval/loss.py",
+      "defect": "overpayment is charged at the underpayment rate",
+      "prior_suite_fails": true,
+      "prior_suite_failing_tests": [
+        "tests/test_loss_and_calibration.py::test_asymmetric_fiscal_penalty_and_newsvendor_quantile"
+      ],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_loss_is_linear_and_asymmetric_in_every_profile",
+        "tests/test_adversarial_validation.py::test_score_reports_the_loss_of_one_item_in_basis_points"
+      ]
+    },
+    {
+      "id": "S11",
+      "file": "src/contabench/eval/loss.py",
+      "defect": "an unparsed answer can count as accurate",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_abstained_or_unparsed_answers_never_count_as_accurate"
+      ]
+    },
+    {
+      "id": "S12",
+      "file": "src/contabench/eval/loss.py",
+      "defect": "a missing prediction is skipped instead of raising",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_a_missing_prediction_is_an_error_not_a_skip"
+      ]
+    },
+    {
+      "id": "P01",
+      "file": "src/contabench/harness/api_runner.py",
+      "defect": "parser pulls a JSON object out of surrounding prose",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_committed_raw_answers_parse_to_the_stored_predictions",
+        "tests/test_adversarial_validation.py::test_malformed_output_is_unparseable_and_scored_as_zero"
+      ]
+    },
+    {
+      "id": "P02",
+      "file": "src/contabench/harness/api_runner.py",
+      "defect": "parser coerces `abstain` with bool(), so \"false\" abstains",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_malformed_output_is_unparseable_and_scored_as_zero"
+      ]
+    },
+    {
+      "id": "P03",
+      "file": "src/contabench/harness/api_runner.py",
+      "defect": "parser repairs comma decimals",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_malformed_output_is_unparseable_and_scored_as_zero"
+      ]
+    },
+    {
+      "id": "P04",
+      "file": "src/contabench/harness/api_runner.py",
+      "defect": "unparseable output is recorded as an abstention",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_committed_raw_answers_parse_to_the_stored_predictions",
+        "tests/test_adversarial_validation.py::test_malformed_output_is_unparseable_and_scored_as_zero"
+      ]
+    },
+    {
+      "id": "P05",
+      "file": "src/contabench/harness/api_runner.py",
+      "defect": "parser accepts a JSON list holding the answer",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_malformed_output_is_unparseable_and_scored_as_zero"
+      ]
+    },
+    {
+      "id": "L01",
+      "file": "src/contabench/audit/contamination.py",
+      "defect": "leak probe keeps company names in the decision tuple",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_leak_probe_finds_a_planted_copy"
+      ]
+    },
+    {
+      "id": "L02",
+      "file": "src/contabench/audit/contamination.py",
+      "defect": "leak probe passes on decision-tuple overlap",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_leak_probe_finds_a_planted_copy"
+      ]
+    },
+    {
+      "id": "L03",
+      "file": "src/contabench/audit/contamination.py",
+      "defect": "leak probe ignores the date",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_leak_probe_finds_a_planted_copy"
+      ]
+    },
+    {
+      "id": "L04",
+      "file": "src/contabench/audit/contamination.py",
+      "defect": "leak probe ignores monetary amounts when gating",
+      "prior_suite_fails": true,
+      "prior_suite_failing_tests": [
+        "tests/test_determinism_and_leakage.py::test_guard_gb_zero_overlap_and_minhash_below_half"
+      ],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_leak_probe_finds_a_planted_copy"
+      ]
+    },
+    {
+      "id": "G01",
+      "file": "src/contabench/generators/suite.py",
+      "defect": "generator seed depends on the process hash seed",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_generation_is_identical_across_processes_and_hash_seeds"
+      ]
+    },
+    {
+      "id": "G02",
+      "file": "src/contabench/generators/suite.py",
+      "defect": "generator ignores the seed argument",
+      "prior_suite_fails": false,
+      "prior_suite_failing_tests": [],
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_the_seed_changes_the_items"
+      ]
+    }
+  ]
+}

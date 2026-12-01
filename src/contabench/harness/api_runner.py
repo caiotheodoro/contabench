@@ -160,7 +160,10 @@ def parse_strict_json_prediction(
         obj = json.loads(candidate)
         if not isinstance(obj, dict) or "primary_tax_brl" not in obj:
             raise ValueError("Missing primary_tax_brl")
-        abstained = bool(obj.get("abstain", False))
+        abstained = obj.get("abstain", False)
+        if not isinstance(abstained, bool):
+            # `bool("false")` is True: coercing would turn a refusal to abstain into an abstention.
+            raise ValueError("abstain must be a JSON boolean")
         raw_tax = obj["primary_tax_brl"]
         tax_val = None if (abstained or raw_tax is None) else Decimal(str(raw_tax))
         cited = (
