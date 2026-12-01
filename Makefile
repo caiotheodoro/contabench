@@ -3,7 +3,7 @@ PYTHON ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else e
 PYTEST ?= $(shell if [ -x .venv/bin/pytest ]; then echo .venv/bin/pytest; else echo pytest; fi)
 RUFF ?= $(shell if [ -x .venv/bin/ruff ]; then echo .venv/bin/ruff; else echo ruff; fi)
 
-.PHONY: help install lint test leak-probe privacy-gate check-no-tbd diff-fuzz-offline diff-fuzz-live baselines card cpa-pack gold-check replay manifests confirmatory-planted validate
+.PHONY: help install lint test leak-probe privacy-gate check-no-tbd diff-fuzz-offline diff-fuzz-live baselines card cpa-pack gold-check replay manifests confirmatory-planted t7-design validate
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -26,6 +26,9 @@ diff-fuzz-offline: ## Internal algebraic invariants only; not a comparison with 
 
 diff-fuzz-live: ## Guard G-a live: 10,000 vectors vs the pinned RFB calculator on 127.0.0.1:18080 (see scripts/run_rfb_regular.sh).
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run diff-fuzz --mode live --n 10000 --seed 11 --receipt data/manifests/rfb_diff_fuzz_receipt.json > /dev/null
+
+t7-design: ## Profile dev/val_cal draws and balanced T7 samples; writes data/manifests/t7_balanced_design.json.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run t7-design --out data/manifests/t7_balanced_design.json
 
 cpa-pack: ## Export blinded 200-item stratified sample for independent Brazilian CPA review.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run cpa-pack --split dev --n 200 --out data/manifests/cpa_blinded_pack.jsonl

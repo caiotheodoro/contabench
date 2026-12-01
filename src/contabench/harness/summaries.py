@@ -14,7 +14,12 @@ from pathlib import Path
 from typing import Any
 
 from contabench.eval import t1_real
-from contabench.eval.loss import FISCAL_PROFILES, decompose_temporal_errors, score_predictions
+from contabench.eval.loss import (
+    FISCAL_PROFILES,
+    decompose_temporal_errors,
+    null_control_flip_metrics,
+    score_predictions,
+)
 from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
 from contabench.harness.api_runner import run_api_arm
 from contabench.harness.floors import run_floor_arm
@@ -112,7 +117,11 @@ def baseline_results(split: str, seed: int | None, n_per_family: int) -> dict[st
             for pname in ("audit_strict", "self_correction", "symmetric_l1")
         }
         temporal = decompose_temporal_errors(trajectories, pred_map)
-        results["arms"][arm] = {"profiles": profiles_out, "temporal_t7": temporal}
+        results["arms"][arm] = {
+            "profiles": profiles_out,
+            "temporal_t7": temporal,
+            "null_controls_t7": null_control_flip_metrics(trajectories, pred_map),
+        }
     return results
 
 
@@ -131,6 +140,10 @@ def measurement_card(raw: dict[str, Any], source_artifact: str) -> dict[str, Any
             "deff": strict["efl_bps"]["deff"],
             "t7_slp_rate": t7["slp_rate"],
             "t7_ffo_rate": t7["ffo_rate"],
+            "t7_era_held_null": {
+                key: data["null_controls_t7"]["era_held_all"][key]
+                for key in ("n_trajectories", "flipped", "flip_rate", "item_accuracy")
+            },
         }
     return {
         "schema_version": "1.0.0",
@@ -209,6 +222,7 @@ def llm_run_summary(
             items, preds, "symmetric_l1", n_bootstrap=1000, score_citations=cites
         ),
         "temporal_t7": decompose_temporal_errors(trajectories, {p.task_id: p for p in preds}),
+        "null_controls_t7": null_control_flip_metrics(trajectories, {p.task_id: p for p in preds}),
     }
 
 

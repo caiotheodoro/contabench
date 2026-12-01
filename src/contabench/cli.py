@@ -19,6 +19,13 @@ from contabench.audit.provenance import (
 )
 from contabench.audit.replay import RECEIPT_PATH, render_receipt, replay_all
 from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
+from contabench.generators.t7_sampler import (
+    DRAW_N_PER_FAMILY,
+    STAGE1_K_PER_CELL,
+    STAGE_N_ERA_HELD_NULL,
+    balanced_t7_sample,
+    build_design_manifest,
+)
 from contabench.harness.api_runner import _call_openai_compat, resolve_provider
 from contabench.harness.provenance import audit_results
 from contabench.harness.summaries import (
@@ -69,6 +76,49 @@ def generate(
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     typer.echo(json.dumps(manifest, indent=2))
+
+
+@app.command("t7-sample")
+def t7_sample_cmd(
+    split: Literal["dev", "val_cal"] = typer.Option("val_cal"),
+    k_per_cell: int = typer.Option(STAGE1_K_PER_CELL, help="Treated trajectories per cell."),
+    n_era_held_null: int = typer.Option(STAGE_N_ERA_HELD_NULL, help="Non-zero null controls."),
+    n_export_null: int = typer.Option(0, help="Export controls (gold 0.00 at every date)."),
+    n_per_family: int = typer.Option(DRAW_N_PER_FAMILY, help="Size of the draw sampled from."),
+    out: Path = typer.Option(Path("/tmp/contabench_t7_sample")),
+) -> None:
+    """Write a balanced T7 sample (tasks.jsonl + trajectories.jsonl + manifest.json)."""
+    try:
+        sample = balanced_t7_sample(
+            split=split,
+            k_per_cell=k_per_cell,
+            n_era_held_null=n_era_held_null,
+            n_export_null=n_export_null,
+            n_per_family=n_per_family,
+        )
+    except ValueError as exc:
+        typer.echo(f"t7-sample: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "tasks.jsonl").open("w", encoding="utf-8") as fh:
+        for it in sample.items:
+            fh.write(it.model_dump_json() + "\n")
+    with (out / "trajectories.jsonl").open("w", encoding="utf-8") as fh:
+        for tr in sample.trajectories:
+            fh.write(tr.model_dump_json() + "\n")
+    manifest = sample.manifest()
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    typer.echo(json.dumps(manifest, indent=2))
+
+
+@app.command("t7-design")
+def t7_design_cmd(
+    out: Path = typer.Option(Path("data/manifests/t7_balanced_design.json")),
+) -> None:
+    """Profile the dev and val_cal draws and the balanced samples they allow (no test_frozen)."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(build_design_manifest(), indent=2) + "\n", encoding="utf-8")
+    typer.echo(f"Wrote {out}")
 
 
 @app.command("leak-probe")

@@ -16,20 +16,22 @@
 
 ---
 
-## Verified Dev Floors (`split=dev`, `seed=42`, `n=850` items, `50` 5-date trajectories)
+## Verified Dev Floors (`split=dev`, `seed=42`, `n=910` items, `62` 5-date trajectories)
 
 All numbers below come directly from [MEASUREMENT_CARD.json](MEASUREMENT_CARD.json) (built from `results/dev_baselines.json`, enforced by `tests/test_claims.py`). `test_frozen` (`seed 999`) has **not** been scored by any model.
 
-| Arm | Exact Acc | Citation-DAG F1 | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | DEFF | T7 SLP Rate | T7 FFO Rate |
-|---|---:|---:|---:|---|---:|---:|---:|
-| `oracle_engine` *(ceiling)* | `1.0000` | `1.0000` | `0.00` | `[0.00, 0.00]` | `1.000` | `0.0000` | `0.0000` |
-| `stale_law` *(2025 law floor)* | `0.5282` | `0.6375` | `370.84` | `[255.70, 490.14]` | `4.352` | `0.7500` | `0.0000` |
-| `always_abstain` *($c_{\text{CPA}}=\text{R\$ 150}$)* | `0.0000` | `0.0259` | `606.49` | `[488.05, 731.96]` | `2.677` | `0.0000` | `0.0000` |
-| `schema_only` | `0.0376` | `0.0259` | `1243.60` | `[1030.47, 1483.30]` | `5.390` | `0.0000` | `1.0000` |
-| `flag_everything` | `0.0000` | `0.0259` | `1713.82` | `[1589.26, 1850.10]` | `4.065` | `0.0000` | `1.0000` |
-| `zero_tax_floor` | `0.2259` | `0.0259` | `1997.35` | `[1676.78, 2368.30]` | `5.709` | `0.0000` | `0.0000` |
+| Arm | Exact Acc | Citation-DAG F1 | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | DEFF | T7 SLP Rate | T7 FFO Rate | Era-held null flip rate | Era-held null accuracy |
+|---|---:|---:|---:|---|---:|---:|---:|---:|---:|
+| `oracle_engine` *(ceiling)* | `1.0000` | `1.0000` | `0.00` | `[0.00, 0.00]` | `1.000` | `0.0000` | `0.0000` | `0.0000` | `1.0000` |
+| `stale_law` *(2025 law floor)* | `0.5154` | `0.6268` | `396.04` | `[277.53, 522.62]` | `4.507` | `0.7500` | `0.0000` | `0.0000` | `0.3333` |
+| `always_abstain` *($c_{\text{CPA}}=\text{R\$ 150}$)* | `0.0000` | `0.0242` | `623.94` | `[514.31, 760.53]` | `2.508` | `0.0000` | `0.0000` | `n/a` | `0.0000` |
+| `schema_only` | `0.0352` | `0.0242` | `1265.74` | `[1069.21, 1502.34]` | `5.396` | `0.0000` | `1.0000` | `0.0000` | `0.0000` |
+| `flag_everything` | `0.0000` | `0.0242` | `1676.69` | `[1560.32, 1810.28]` | `4.312` | `0.0000` | `1.0000` | `0.0000` | `0.0000` |
+| `zero_tax_floor` | `0.2110` | `0.0242` | `2083.03` | `[1784.90, 2442.21]` | `5.651` | `0.0000` | `0.0000` | `0.0000` | `0.0000` |
 
-Note the cluster Design Effect (`DEFF = 2.677` to `5.709`): naive item-level i.i.d. bootstraps would understate standard errors by more than $2\times$.
+The last two columns cover the `12` era-held null controls added in D034: the same kind of transaction as a treated trajectory, priced at five dates inside one statutory era, so the gold is one non-zero amount. The flip rate is the share of those trajectories whose answers moved between dates; `n/a` means no trajectory could be read (every answer was an abstention). `stale_law` never flips and is wrong on the two windows after 2025, and `zero_tax_floor`, which is right on every export control, is right on none of them. The T7 SLP and FFO columns still cover only the milestone trajectories and the export controls, and `FFO` there counts any wrong answer on an export, not a change of answer. No model has answered an era-held control. A balanced T7 sample (2 treated trajectories in each of the 36 fact patterns plus 25 era-held controls, from a draw of 800 items per family) exists for `dev` and `val_cal`; the extension to 4 per fact pattern exists for `val_cal` and not for `dev`, where the smallest cell holds `2` (`data/manifests/t7_balanced_design.json`, `contabench t7-sample`).
+
+Note the cluster Design Effect (`DEFF = 2.508` to `5.651`): naive item-level i.i.d. bootstraps would understate standard errors by more than $2\times$.
 
 ---
 
@@ -75,7 +77,7 @@ What the pilot showed about the benchmark, not the model:
 - **It found wrong gold repeatedly.** Reading answers against primary sources turned up errors in ISS withholding, the 2027–2028 IBS charge, the 2026 PIS/COFINS offset, the situs of subitem 17.05, NFS-e obligation dates, and three NF-e coding rules (D008, D009, D013, D015). All sat in rules no government calculator checks, and no tax professional has reviewed the rest.
 - **It found an underspecified contract.** Inputs without a stated meaning and answer formats without a stated vocabulary were scored as model errors until D012 and D015. The glossary added there makes T6/T7 easier than before.
 - **EFL is unstable at this size.** It is dominated by a few large misses: with statute text, runs on the same `val_cal` items differ by a factor of `1.69`. Accuracy moves much less.
-- **Closed-book, no model is clearly better than the stale-law floor** (`370.84` bps on all 850 dev items; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1080.40` bps (`opencode-go/glm-5.3-flash`), above the floor.
+- **Closed-book, no model is clearly better than the stale-law floor** (`396.04` bps on all 910 dev items, which since D034 include 60 era-held control items no pilot run answered; the pilot is a 110-item subset, so the comparison is rough). The highest closed-book EFL among the other models is `1080.40` bps (`opencode-go/glm-5.3-flash`), above the floor.
 - **Citation F1 is not scored closed-book** (rule ids are never shown there). With statute text the ids are printed in the context, so the F1 measures selection among them.
 - **Abstention is untested:** the highest abstain rate in any run is `0.0000`.
 - **SLP count is `0` over all runs:** no wrong post-2025 answer equalled the 2025 answer. The temporal failure this benchmark is built around was not observed in any model on these subsets.

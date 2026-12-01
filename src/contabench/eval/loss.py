@@ -14,6 +14,7 @@ from typing import Any
 
 from contabench.generators.suite import TARGET_FIELDS
 from contabench.schema import FiscalCostProfile, ModelPrediction, TaskInstance, TemporalTrajectory
+from contabench.t7_design import ERA_HELD_WINDOW_ORDER, era_held_window
 
 # ---------------------------------------------------------------------------
 # 1. Pre-registered Statutory Penalty Profiles (Lei 9.430/1996 art. 44)
@@ -374,6 +375,10 @@ def decompose_temporal_errors(
     The first ten keys compare the total with the 2025 or 2033 gold and are unchanged. The
     `*_component_*` keys and `stale_minus_anticipation` come from `temporal_direction_records`;
     a rate is None when its denominator is zero, and the difference is None when either rate is.
+
+    `ffo_rate` counts any wrong answer on an export control dated 2026 or later; it does not
+    check that the answer moved between dates. Era-held controls are not counted here, in the
+    total-level keys or in the component-level ones.
     """
     n_post_shift = 0
     slp_count = 0
@@ -386,6 +391,10 @@ def decompose_temporal_errors(
     total_eval = 0
 
     for traj in trajectories:
+        if era_held_window(traj) is not None:
+            # Era-held controls have no 2025 or 2033 milestone; `null_control_flip_metrics`
+            # scores them. Skipping them keeps these counts equal to the pre-D034 ones.
+            continue
         by_year = {it.as_of.year: it for it in traj.items}
         gold_2025 = Decimal(str(by_year[2025].ground_truth["primary_tax_brl"]))
         gold_2033 = Decimal(str(by_year[2033].ground_truth["primary_tax_brl"]))
@@ -652,3 +661,86 @@ def score_predictions(
         "calibration": calib,
         "selective": aurc,
     }
+
+
+def null_control_flip_metrics(
+    trajectories: Sequence[TemporalTrajectory],
+    predictions_by_task_id: dict[str, ModelPrediction],
+    tol_brl: Decimal = Decimal("0.05"),
+) -> dict[str, dict[str, float | int | None]]:
+    """False flips on null controls: did the answer move between dates when the gold did not?
+
+    Groups: one per era-held window, `era_held_all`, and `export_immunity`. An answer is usable
+    when it was parsed, is not an abstention and carries an amount; an unparseable answer is
+    never read as R$ 0.00. Per trajectory:
+
+    - flipped: two usable answers differ by more than `2 * tol_brl` (so five answers that are
+      each within `tol_brl` of the gold can never count as a flip);
+    - constant: all answers usable and within `2 * tol_brl` of each other;
+    - unevaluable: otherwise (the missing answers could still hide a flip).
+
+    `flip_rate` is flipped / (flipped + constant), None when that is 0 / 0. `flip_rate_low` and
+    `flip_rate_high` count every unevaluable trajectory as constant and as flipped.
+    """
+    groups: dict[str, dict[str, int]] = {
+        name: {
+            "n_trajectories": 0,
+            "flipped": 0,
+            "constant": 0,
+            "constant_correct": 0,
+            "unevaluable": 0,
+            "n_items": 0,
+            "n_items_correct": 0,
+        }
+        for name in (*ERA_HELD_WINDOW_ORDER, "era_held_all", "export_immunity")
+    }
+    for traj in trajectories:
+        if not traj.is_null_flip_control:
+            continue
+        window = era_held_window(traj)
+        names = ("export_immunity",) if window is None else (window, "era_held_all")
+        usable: list[Decimal] = []
+        n_correct = 0
+        for it in traj.items:
+            pred = predictions_by_task_id.get(it.task_id)
+            if (
+                pred is None
+                or not pred.parsed_ok
+                or pred.abstained
+                or pred.predicted_tax_brl is None
+            ):
+                continue
+            usable.append(pred.predicted_tax_brl)
+            truth = Decimal(str(it.ground_truth["primary_tax_brl"]))
+            if abs(pred.predicted_tax_brl - truth) <= tol_brl:
+                n_correct += 1
+        moved = len(usable) >= 2 and (max(usable) - min(usable)) > 2 * tol_brl
+        complete = len(usable) == len(traj.items)
+        for name in names:
+            g = groups[name]
+            g["n_trajectories"] += 1
+            g["n_items"] += len(traj.items)
+            g["n_items_correct"] += n_correct
+            if moved:
+                g["flipped"] += 1
+            elif complete:
+                g["constant"] += 1
+                if n_correct == len(traj.items):
+                    g["constant_correct"] += 1
+            else:
+                g["unevaluable"] += 1
+
+    out: dict[str, dict[str, float | int | None]] = {}
+    for name, g in groups.items():
+        decided = g["flipped"] + g["constant"]
+        n = g["n_trajectories"]
+        out[name] = {
+            **g,
+            "flip_rate": round(g["flipped"] / decided, 4) if decided else None,
+            "flip_rate_low": round(g["flipped"] / n, 4) if n else None,
+            "flip_rate_high": round((g["flipped"] + g["unevaluable"]) / n, 4) if n else None,
+            "item_accuracy": round(g["n_items_correct"] / g["n_items"], 4)
+            if g["n_items"]
+            else None,
+        }
+    return out

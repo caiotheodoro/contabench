@@ -1,0 +1,235 @@
+{
+  "schema_version": "1.0.0",
+  "decision": "D034",
+  "n_cells": 36,
+  "draw_n_per_family": 800,
+  "era_held_windows": {
+    "2025": [
+      "2025-02-15",
+      "2025-04-15",
+      "2025-06-15",
+      "2025-09-15",
+      "2025-11-15"
+    ],
+    "2027_2028": [
+      "2027-03-15",
+      "2027-06-15",
+      "2027-10-15",
+      "2028-03-15",
+      "2028-10-15"
+    ],
+    "2033": [
+      "2033-02-15",
+      "2033-04-15",
+      "2033-06-15",
+      "2033-09-15",
+      "2033-11-15"
+    ]
+  },
+  "splits": {
+    "dev": {
+      "draws": {
+        "100": {
+          "n_per_family": 100,
+          "n_trajectories": 62,
+          "n_treated": 37,
+          "n_export_null": 13,
+          "n_era_held_null": 12,
+          "cells_present": 24,
+          "min_treated_per_cell": 0,
+          "max_treated_per_cell": 5,
+          "cells_with_at_least_2": 7,
+          "cells_with_at_least_4": 1,
+          "max_cell_share_of_treated": "0.1351",
+          "min_era_held_null_per_stratum": 0,
+          "era_held_null_items_with_zero_gold": 0
+        },
+        "400": {
+          "n_per_family": 400,
+          "n_trajectories": 250,
+          "n_treated": 150,
+          "n_export_null": 50,
+          "n_era_held_null": 50,
+          "cells_present": 34,
+          "min_treated_per_cell": 0,
+          "max_treated_per_cell": 11,
+          "cells_with_at_least_2": 30,
+          "cells_with_at_least_4": 19,
+          "max_cell_share_of_treated": "0.0733",
+          "min_era_held_null_per_stratum": 2,
+          "era_held_null_items_with_zero_gold": 0
+        },
+        "600": {
+          "n_per_family": 600,
+          "n_trajectories": 375,
+          "n_treated": 225,
+          "n_export_null": 75,
+          "n_era_held_null": 75,
+          "cells_present": 36,
+          "min_treated_per_cell": 1,
+          "max_treated_per_cell": 14,
+          "cells_with_at_least_2": 35,
+          "cells_with_at_least_4": 29,
+          "max_cell_share_of_treated": "0.0622",
+          "min_era_held_null_per_stratum": 2,
+          "era_held_null_items_with_zero_gold": 0
+        },
+        "800": {
+          "n_per_family": 800,
+          "n_trajectories": 500,
+          "n_treated": 300,
+          "n_export_null": 100,
+          "n_era_held_null": 100,
+          "cells_present": 36,
+          "min_treated_per_cell": 2,
+          "max_treated_per_cell": 16,
+          "cells_with_at_least_2": 36,
+          "cells_with_at_least_4": 33,
+          "max_cell_share_of_treated": "0.0533",
+          "min_era_held_null_per_stratum": 6,
+          "era_held_null_items_with_zero_gold": 0
+        }
+      },
+      "samples": {
+        "stage1": {
+          "available": true,
+          "split": "dev",
+          "seed": 42,
+          "n_per_family": 800,
+          "k_per_cell": 2,
+          "n_treated": 72,
+          "n_cells": 36,
+          "n_era_held_null": 25,
+          "era_held_null_by_window": {
+            "2025": 9,
+            "2027_2028": 8,
+            "2033": 8
+          },
+          "era_held_null_min_per_stratum": 2,
+          "era_held_null_max_per_stratum": 3,
+          "n_export_null": 0,
+          "n_trajectories": 97,
+          "n_items": 485,
+          "trajectory_ids_sha256": "3c29f4639571a99b2231ba15328ca176a014cfa1579cb784099154539de8cc73",
+          "items_sha256": "cf54e29b8d0cd71660da9187e7d4067346b3f7b34c83c9337779ccb1dfe44bef"
+        },
+        "extension": {
+          "available": false,
+          "reason": "draw cannot give 4 treated trajectories in every cell; short cells: {'goods|lucro_real|0.60|cf_senate_28_0': 3, 'service|lucro_real|0.60|mf_nota_tecnica_est_26_5': 3, 'service|lucro_presumido|0.30|cf_senate_24_5': 2}"
+        }
+      },
+      "stage1_contained_in_extension": null
+    },
+    "val_cal": {
+      "draws": {
+        "100": {
+          "n_per_family": 100,
+          "n_trajectories": 62,
+          "n_treated": 37,
+          "n_export_null": 13,
+          "n_era_held_null": 12,
+          "cells_present": 25,
+          "min_treated_per_cell": 0,
+          "max_treated_per_cell": 4,
+          "cells_with_at_least_2": 9,
+          "cells_with_at_least_4": 1,
+          "max_cell_share_of_treated": "0.1081",
+          "min_era_held_null_per_stratum": 0,
+          "era_held_null_items_with_zero_gold": 0
+        },
+        "400": {
+          "n_per_family": 400,
+          "n_trajectories": 250,
+          "n_treated": 150,
+          "n_export_null": 50,
+          "n_era_held_null": 50,
+          "cells_present": 36,
+          "min_treated_per_cell": 1,
+          "max_treated_per_cell": 8,
+          "cells_with_at_least_2": 34,
+          "cells_with_at_least_4": 22,
+          "max_cell_share_of_treated": "0.0533",
+          "min_era_held_null_per_stratum": 2,
+          "era_held_null_items_with_zero_gold": 0
+        },
+        "600": {
+          "n_per_family": 600,
+          "n_trajectories": 375,
+          "n_treated": 225,
+          "n_export_null": 75,
+          "n_era_held_null": 75,
+          "cells_present": 35,
+          "min_treated_per_cell": 0,
+          "max_treated_per_cell": 12,
+          "cells_with_at_least_2": 35,
+          "cells_with_at_least_4": 31,
+          "max_cell_share_of_treated": "0.0533",
+          "min_era_held_null_per_stratum": 2,
+          "era_held_null_items_with_zero_gold": 0
+        },
+        "800": {
+          "n_per_family": 800,
+          "n_trajectories": 500,
+          "n_treated": 300,
+          "n_export_null": 100,
+          "n_era_held_null": 100,
+          "cells_present": 36,
+          "min_treated_per_cell": 4,
+          "max_treated_per_cell": 15,
+          "cells_with_at_least_2": 36,
+          "cells_with_at_least_4": 36,
+          "max_cell_share_of_treated": "0.0500",
+          "min_era_held_null_per_stratum": 5,
+          "era_held_null_items_with_zero_gold": 0
+        }
+      },
+      "samples": {
+        "stage1": {
+          "available": true,
+          "split": "val_cal",
+          "seed": 137,
+          "n_per_family": 800,
+          "k_per_cell": 2,
+          "n_treated": 72,
+          "n_cells": 36,
+          "n_era_held_null": 25,
+          "era_held_null_by_window": {
+            "2025": 9,
+            "2027_2028": 8,
+            "2033": 8
+          },
+          "era_held_null_min_per_stratum": 2,
+          "era_held_null_max_per_stratum": 3,
+          "n_export_null": 0,
+          "n_trajectories": 97,
+          "n_items": 485,
+          "trajectory_ids_sha256": "efe7df4f8fd35b4911050c13af59b73ba62d5da1d3b745f7194b1c807b77a584",
+          "items_sha256": "4d34ba79b8820dc74d3730edf469ece4ba1b068ee9465e26bafa23c10aebc486"
+        },
+        "extension": {
+          "available": true,
+          "split": "val_cal",
+          "seed": 137,
+          "n_per_family": 800,
+          "k_per_cell": 4,
+          "n_treated": 144,
+          "n_cells": 36,
+          "n_era_held_null": 25,
+          "era_held_null_by_window": {
+            "2025": 9,
+            "2027_2028": 8,
+            "2033": 8
+          },
+          "era_held_null_min_per_stratum": 2,
+          "era_held_null_max_per_stratum": 3,
+          "n_export_null": 0,
+          "n_trajectories": 169,
+          "n_items": 845,
+          "trajectory_ids_sha256": "c35c8c35adcc48f867fdfae4d152d30de75efcccb4bf8e4ad6c0df28a62d47f1",
+          "items_sha256": "b196fc4eb184c3f50a3ba1a6a7dd5b6fe671c3878e09fd475972bfd302c2ae03"
+        }
+      },
+      "stage1_contained_in_extension": true
+    }
+  }
+}
