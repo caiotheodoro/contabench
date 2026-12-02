@@ -53,7 +53,7 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - Every run uses the same first 10 items per family; nothing varies the sampled items.
 - Within those 10, the one 2025 Fator R item is below the threshold and the one 2027 item above it (D020), so the pilot cannot separate date from side.
 - Abstention was never exercised and no SLP was observed on T7, so the selective-prediction and SLP analyses are unrehearsed on real output.
-  - They are rehearsed on scripted and simulated answers only (D044, `tests/test_selective_abstention.py`, `data/manifests/selective_planted_effects.json`). That shows the readings recover what was planted; it says nothing about any model.
+  - They are rehearsed on scripted and simulated answers only (D050, `tests/test_selective_abstention.py`, `data/manifests/selective_planted_effects.json`). That shows the readings recover what was planted; it says nothing about any model.
 - `opencode-go/glm-5.3-flash` lost 37 of 120 T1-Real rulings to the 32,000-token budget (D023, D025). Its model-arm runs lost answers the same way; those counts were in the summaries withdrawn under D043 and are not restated here. A rerun with a larger `--max-tokens` would be a new row.
 - Arms `arm1a_rag`, `arm2_code_tool` and `arm3` have no pilot run.
 - **Closes when:** at least one frontier model and the remaining arms have a `val_cal` run, and a run with a different item subset exists.
@@ -94,7 +94,7 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **Reading:** the step-down is applied to the interstate rates as well as to the internal rate; no implementing act was read.
 - **Closes when:** a run collected after D040 exists, and the professional review (issue 1) covers T2 items dated 2030 and says whether the stake and the reading stand.
 
-## 16. Two sets of selective-prediction figures (D044) (not filed on GitHub)
+## 16. Two sets of selective-prediction figures (D050) (not filed on GitHub)
 
 - **What:** `score_predictions` (`src/contabench/eval/loss.py`) still gives an answer with no confidence the value 0.5, prices a self-abstention as a zero declaration in the never-abstain reference, breaks confidence ties by item order in the risk-coverage area, and puts abstentions in the stale-law denominator and in `sef_count`. `src/contabench/analysis/selective.py` does none of these. The floor table, `MEASUREMENT_CARD.json` and `results/dev_baselines.json` come from the first.
 - **Why it was left:** changing `score_predictions` moves committed floor figures and the README table. That is a change to merge on one branch with `make baselines`, not in a lane.

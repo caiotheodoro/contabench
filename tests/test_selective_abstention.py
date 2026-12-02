@@ -1,4 +1,4 @@
-"""Abstention, selective prediction, confidence parsing and loss-profile sign (DECISIONS D044).
+"""Abstention, selective prediction, confidence parsing and loss-profile sign (DECISIONS D050).
 
 Every answer here is scripted or simulated. No model output is scored and `test_frozen` is not
 generated.
@@ -188,7 +188,7 @@ def _committed_raw_texts() -> list[str]:
 
 
 def test_strict_confidence_changes_the_parse_of_no_committed_row() -> None:
-    """The stricter reading (D044) is not a re-scoring: no committed or withdrawn answer has a
+    """The stricter reading (D050) is not a re-scoring: no committed or withdrawn answer has a
     confidence the old `float()` accepted and the new rule rejects."""
     texts = _committed_raw_texts()
     assert texts, "no committed raw answer found"

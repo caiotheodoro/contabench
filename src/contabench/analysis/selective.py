@@ -3,7 +3,7 @@
 Reads parsed answers and gold; calls no model. Amounts are `Decimal`, means are `Fraction`, and a
 float appears only in the Student-t arithmetic borrowed from `contabench.analysis.confirmatory`.
 
-What this module does that `contabench.eval.loss.score_predictions` does not (DECISIONS.md D044):
+What this module does that `contabench.eval.loss.score_predictions` does not (DECISIONS.md D050):
 
 - the loss an abstaining answer would have had is not known (the parser drops the amount when
   `abstain` is true), so the never-abstain reference and the NEV are given as a low and a high

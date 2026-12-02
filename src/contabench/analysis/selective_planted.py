@@ -3,7 +3,7 @@
 No model data and no benchmark item enters. Each cell simulates answers with a planted error
 rate, error direction, confidence quality and abstention rate, and reads them through
 `contabench.analysis.selective`. The output is a design calculation about the procedure, not a
-result about any model (DECISIONS.md D044).
+result about any model (DECISIONS.md D050).
 
 Simulation model: the cluster is the unit. Each of `N_CLUSTERS` clusters has `ITEMS_PER_CLUSTER`
 items and its own error propensity, drawn from a Beta distribution with the planted mean and an

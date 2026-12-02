@@ -151,7 +151,7 @@ def strict_confidence(value: Any) -> float | None:
     An absent key and `null` give None. Anything else that is not a finite number in [0, 1]
     raises, which makes the whole answer unparseable: a string ("0.9", "alta"), a boolean, NaN,
     an infinity, a percentage such as 95, a negative number. Nothing is coerced or clamped
-    (DECISIONS.md D044).
+    (DECISIONS.md D050).
     """
     if value is None:
         return None
