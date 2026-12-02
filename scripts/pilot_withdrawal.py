@@ -31,6 +31,9 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "data/manifests/pilot_withdrawal.json"
 INVENTORY = "data/manifests/recollection_inventory.json"
+# Rows that became pending after the withdrawal (`scripts/recollection.py amend`). The manifest
+# is a record of its date and is not rewritten; the number pending now is this file's total.
+AMENDMENTS = "data/manifests/pilot_pending_amendments.json"
 LLM_RUNS = "results/llm_runs"
 WITHDRAWN_ROOT = "data/withdrawn/pilot_d043"
 WITHDRAWN_RUNS = f"{WITHDRAWN_ROOT}/llm_runs"
@@ -379,7 +382,54 @@ def check(root: Path = ROOT, manifest: dict[str, Any] | None = None) -> list[str
             problems.append(f"{item['path']}: quota evidence is missing")
         elif sha256_file(path) != item["sha256"]:
             problems.append(f"{item['path']}: quota evidence differs from the manifest")
+    try:
+        pending_counts(root, manifest)
+    except WithdrawalError as exc:
+        problems.append(str(exc))
     return problems
+
+
+def pending_counts(root: Path = ROOT, manifest: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Answers pending, read from the two files that hold the counts. Nothing is typed here.
+
+    `in_manifest` is the manifest's total, as written on the day of the withdrawal. `added` is
+    what `AMENDMENTS` adds since, by decision, and `now` is that file's total. Without the
+    register, nothing was added and `now` is the manifest's total.
+    """
+    manifest = load_manifest(root) if manifest is None else manifest
+    if manifest is None:
+        raise WithdrawalError(f"{MANIFEST} is missing")
+    in_manifest = manifest["reason"]["pending_answers"]["n_pending"]
+    path = root / AMENDMENTS
+    if not path.exists():
+        return {"in_manifest": in_manifest, "added": 0, "decisions": [], "now": in_manifest}
+    register = json.loads(path.read_text(encoding="utf-8"))
+    totals = register["totals"]
+    added = sum(entry["n_rows"] for entry in register["amendments"])
+    if totals["n_pending_in_inventory"] != in_manifest:
+        raise WithdrawalError(f"{AMENDMENTS}: n_pending_in_inventory differs from the manifest")
+    if totals["n_pending_added"] != added:
+        raise WithdrawalError(f"{AMENDMENTS}: n_pending_added is not the sum over amendments")
+    if totals["n_pending"] != in_manifest + added:
+        raise WithdrawalError(
+            f"{AMENDMENTS}: n_pending is not the manifest's total plus the rows added"
+        )
+    return {
+        "in_manifest": in_manifest,
+        "added": added,
+        "decisions": [entry["decision"] for entry in register["amendments"]],
+        "now": totals["n_pending"],
+    }
+
+
+def pending_line(counts: dict[str, Any]) -> str:
+    """The sentence `check` prints about pending answers."""
+    if not counts["added"]:
+        return f"{counts['now']} answers pending (the manifest's count; no later amendment)"
+    return (
+        f"{counts['now']} answers pending: {counts['in_manifest']} named in the manifest as "
+        f"written, {counts['added']} added since by {', '.join(counts['decisions'])} ({AMENDMENTS})"
+    )
 
 
 def check_history(root: Path = ROOT, manifest: dict[str, Any] | None = None) -> list[str] | None:
@@ -456,11 +506,11 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         manifest = load_manifest(ROOT)
         assert manifest is not None
-        pending = manifest["reason"]["pending_answers"]
         note = "" if history is not None else "; base commit not in this clone, history not checked"
         print(
             f"pilot withdrawal: {len(manifest['runs'])} runs withdrawn ({DECISION}), "
-            f"{pending['n_pending']} answers pending, rows unchanged under {WITHDRAWN_RUNS}{note}"
+            f"{pending_line(pending_counts(ROOT, manifest))}; "
+            f"rows unchanged under {WITHDRAWN_RUNS}{note}"
         )
         return 0
     except WithdrawalError as exc:

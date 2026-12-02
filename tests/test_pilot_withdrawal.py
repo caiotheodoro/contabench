@@ -266,3 +266,43 @@ def test_reversal_step_one_puts_the_rows_back_and_replay_then_refuses_them(tmp_p
     with pytest.raises(withdrawal.WithdrawalError, match="bytes differ"):
         withdrawal.restore(other)
     assert not (other / "results/llm_runs").exists()
+
+
+def test_check_prints_the_pending_counts_the_two_files_hold(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The printed line is the manifest's count, the rows added since and their sum, each read
+    from its file (DECISIONS.md D058). The manifest's count alone understated what is pending."""
+    counts = withdrawal.pending_counts(ROOT)
+    totals = AMENDMENTS["totals"]
+    assert counts["in_manifest"] == MANIFEST["reason"]["pending_answers"]["n_pending"]
+    assert counts["added"] == totals["n_pending_added"] > 0
+    assert counts["now"] == totals["n_pending"] == recollection.pending_in_tree(ROOT)["total"]
+    assert counts["decisions"] == [entry["decision"] for entry in AMENDMENTS["amendments"]]
+    assert withdrawal.main(["check"]) == 0
+    line = capsys.readouterr().out
+    assert withdrawal.pending_line(counts) in line
+    for field in ("now", "in_manifest", "added"):
+        assert f"{counts[field]} " in withdrawal.pending_line(counts)
+    assert line.index(f"{counts['now']} answers pending") < line.index("named in the manifest")
+    assert all(decision in line for decision in counts["decisions"])
+
+    # Without the register nothing was added, and the line says whose count it is.
+    tree = _copy_tree(tmp_path / "tree")
+    alone = withdrawal.pending_counts(tree)
+    assert (alone["now"], alone["added"]) == (counts["in_manifest"], 0)
+    assert "no later amendment" in withdrawal.pending_line(alone)
+
+    # A register that disagrees with the manifest or with itself fails the check.
+    register = tree / withdrawal.AMENDMENTS
+    for field, needle in (
+        ("n_pending_in_inventory", "differs from the manifest"),
+        ("n_pending_added", "not the sum over amendments"),
+        ("n_pending", "plus the rows added"),
+    ):
+        edited = copy.deepcopy(AMENDMENTS)
+        edited["totals"][field] += 1
+        register.write_text(json.dumps(edited), encoding="utf-8")
+        assert any(needle in problem for problem in withdrawal.check(tree)), field
+    register.write_text(json.dumps(AMENDMENTS), encoding="utf-8")
+    assert withdrawal.check(tree) == []
