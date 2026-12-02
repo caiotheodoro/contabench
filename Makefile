@@ -45,7 +45,7 @@ review-kit: ## Write one reviewer's files, checksums and zip: make review-kit RE
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-kit --reviewer $(REVIEWER) --out $(OUT)
 
 .PHONY: review-kit-verify review-import review-status review-dry-run review-dry-run-check
-review-kit-verify: ## Compare a kit directory with this tree's kit: make review-kit-verify REVIEWER=A KIT=/tmp/kit_A
+review-kit-verify: ## Compare a kit directory, or the kit archive as bytes, with this tree's kit: make review-kit-verify REVIEWER=A KIT=/tmp/kit_A (or KIT=/tmp/kit_revisor_A.zip)
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-kit-verify --reviewer $(REVIEWER) --kit $(KIT)
 
 review-import: ## Take a returned respostas.json into data/review unchanged: make review-import RESPONSE=path. Reads no gold; never overwrites.
