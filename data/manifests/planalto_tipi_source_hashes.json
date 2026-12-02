@@ -1,0 +1,82 @@
+{
+ "what": "Hashes of the Planalto HTML pages scripts/verify_ipi_tipi.py reads to build data/tipi/tipi_rates.json. Written by scripts/planalto_source_hashes.py --write --set tipi from the cached fetches whose raw SHA-256 tipi_rates.json records. tipi_rates.json is not changed by it.",
+ "definitions": {
+  "raw": "SHA-256 and size of the page as fetched, copied from the `sources` block of data/tipi/tipi_rates.json. Not reproducible: the page carries an F5 element with a per-request token. That file records no fetch date, so none is given here.",
+  "cached_as": "The file name scripts/verify_ipi_tipi.py caches the page under in data/tipi/raw: the last segment of the URL.",
+  "token_stripped": "SHA-256 and size of the same bytes after removing every <script id=\"f5_cspm\">...</script> element and nothing else. Pins markup, struck-through wording and encoding; depends on no parser.",
+  "text_in_force": "SHA-256, size and line count of the UTF-8 text scripts/statute_text.py::text_in_force returns: decoded as cp1252, script, style, head and struck-through elements dropped, whitespace collapsed, one paragraph per line. scripts/verify_ipi_tipi.py reads the page through that function and takes every date, annex row and excerpt from this text. Depends on that module and on Python's html.parser.",
+  "f5": "Number of F5 elements found in the fetch, their total size, and the length of the token. The token itself is not stored."
+ },
+ "n_sources": 3,
+ "sources": {
+  "decreto_12549_2025": {
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/D12549.htm",
+   "cached_as": "D12549.htm",
+   "raw": {
+    "sha256": "ff5a35a0209fb95a8f06016e83e17b10caba57464e8de26390bce391f73e9800",
+    "bytes": 208893,
+    "reproducible": false
+   },
+   "f5": {
+    "blocks": 1,
+    "block_bytes": 1559,
+    "token_chars": 128
+   },
+   "token_stripped": {
+    "sha256": "bba7d35b5dba0dee226c9b1737fc61f2be97ee4124ce83c54e658e3c893bf269",
+    "bytes": 207334
+   },
+   "text_in_force": {
+    "sha256": "28c8651c15dbb632f19f206b860ea441cf5b3111562296509bad36c16c3a4166",
+    "bytes": 27563,
+    "lines": 444
+   }
+  },
+  "decreto_12665_2025": {
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/D12665.htm",
+   "cached_as": "D12665.htm",
+   "raw": {
+    "sha256": "af7907813d6522381593e3ffeba24e4700719741efcc3274a404dc76da6da93a",
+    "bytes": 17479,
+    "reproducible": false
+   },
+   "f5": {
+    "blocks": 1,
+    "block_bytes": 1559,
+    "token_chars": 128
+   },
+   "token_stripped": {
+    "sha256": "056d475e8bfbacd788f80121f5965f27521de73b672a88e067f37a5c32314318",
+    "bytes": 15920
+   },
+   "text_in_force": {
+    "sha256": "f471780d6800d3bcdc6f225ab496e3f01a1843edfdf6bd2c54255541603be0a2",
+    "bytes": 1561,
+    "lines": 31
+   }
+  },
+  "lei_12546_2011": {
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12546.htm",
+   "cached_as": "l12546.htm",
+   "raw": {
+    "sha256": "38935124438236a2d91578a45256b18e52450df1cf9be6a30ff8a24fe863b5b5",
+    "bytes": 3282759,
+    "reproducible": false
+   },
+   "f5": {
+    "blocks": 1,
+    "block_bytes": 1559,
+    "token_chars": 128
+   },
+   "token_stripped": {
+    "sha256": "9df699e94281b0bb61f351018a9fc0348f5365cc6e5a438c29520f81391b5dac",
+    "bytes": 3281200
+   },
+   "text_in_force": {
+    "sha256": "d1203a4f1c263c76e57d33faee5b28b57707b3c84ec0dce21f1a9547abb096da",
+    "bytes": 77231,
+    "lines": 493
+   }
+  }
+ }
+}
