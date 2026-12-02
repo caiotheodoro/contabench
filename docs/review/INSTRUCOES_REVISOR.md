@@ -56,7 +56,7 @@ Nos itens de transição (os que definem `net_price_ex_tax_brl`), além do valor
 
 ## Perguntas sobre premissas
 
-Em `conventions` há perguntas sobre premissas que o gabarito adota e que nenhuma fonte do projeto resolve. O texto de cada pergunta está no fim destas instruções. Responda em `answer` com `"concordo"`, `"discordo"` ou `"sem_opiniao"`, e escreva o fundamento em `basis_pt` (obrigatório se discordar).
+Em `conventions` há perguntas sobre premissas que o gabarito adota e que nenhuma fonte do projeto resolve. Responda em `answer` com `"concordo"`, `"discordo"` ou `"sem_opiniao"`, e escreva o fundamento em `basis_pt` (obrigatório se discordar).
 
 - `CONV_CBS_IBS_OUT_OF_ICMS_ISS_BASE`: nos itens de transição datados de 2026 a 2032, o gabarito calcula o ICMS e o ISS (por dentro) sem incluir a CBS nem o IBS na base de cálculo desses tributos. O(a) senhor(a) concorda que, nesses anos, a CBS e o IBS não integram a base de cálculo do ICMS nem a do ISS?
 - `CONV_IBS_RATE_2029_2032`: nos itens datados de 2029 a 2032, o enunciado manda aplicar ao IBS a alíquota de referência de 2033 multiplicada por um fator dado nos dados (`ibs_fator_transicao`) e cobrar a CBS pela alíquota de referência integral, e declara isso como hipótese. O(a) senhor(a) conhece norma vigente que fixe outra regra para esses anos? Responda `"concordo"` se a hipótese não contraria norma vigente.

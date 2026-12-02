@@ -30,8 +30,17 @@ diff-fuzz-live: ## Guard G-a live: 10,000 vectors vs the pinned RFB calculator o
 t7-design: ## Profile dev/val_cal draws and balanced T7 samples; writes data/manifests/t7_balanced_design.json.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run t7-design --out data/manifests/t7_balanced_design.json
 
-cpa-pack: ## Export blinded 200-item stratified sample for independent Brazilian CPA review.
-	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run cpa-pack --split dev --n 200 --out data/manifests/cpa_blinded_pack.jsonl
+.PHONY: review-pack review-pack-check review-kit
+review-pack: ## Build the blinded professional-review pack (items, key, coverage, error-bound design) under data/manifests/review_pack. No reviewer data.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-pack
+
+review-pack-check: ## The committed review pack is what this tree builds and nothing a reviewer receives names the key or gold.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-pack --check
+
+review-kit: ## Write one reviewer's files: make review-kit REVIEWER=A OUT=/tmp/kit_A
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-kit --reviewer $(REVIEWER) --out $(OUT)
+
+cpa-pack: review-pack ## Former name of review-pack (D044).
 
 .PHONY: audit-provenance
 audit-provenance: ## Audit provider provenance in committed raw answer rows; writes data/manifests/raw_row_provenance_audit.json. Reads files only.
@@ -82,6 +91,7 @@ validate: ## Exit condition.
 	$(MAKE) test
 	$(MAKE) leak-probe
 	$(MAKE) gold-check
+	$(MAKE) review-pack-check
 	$(MAKE) replay
 	$(MAKE) diff-fuzz-offline
 	$(MAKE) privacy-gate

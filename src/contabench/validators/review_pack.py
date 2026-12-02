@@ -199,7 +199,9 @@ FIELD_SPECS: dict[str, FieldSpec] = {
             None,
             "`true` se a retenção do ISS pelo tomador é obrigatória pela LC 116; senão `false`.",
         ),
-        FieldSpec("is_valid", "bool", None, None, "`true` se a nota não tem defeito; senão `false`."),
+        FieldSpec(
+            "is_valid", "bool", None, None, "`true` se a nota não tem defeito; senão `false`."
+        ),
         FieldSpec(
             "defect_codes",
             "code_list",
@@ -571,8 +573,7 @@ def render_coverage_md(manifest: dict[str, Any]) -> str:
         "",
         "## By family and rule",
         "",
-        "A rule is counted for an item when the item's proof cites it. `status` is the "
-        "registry's.",
+        "A rule is counted for an item when the item's proof cites it. `status` is the registry's.",
         "",
         *_md_table(
             ("family", "rule", "status", "population", "random", "coverage", "pack"),
@@ -866,8 +867,7 @@ def build_review_pack(
             "Blinding is of the answer, not of the item: the prompt keeps the document "
             "reference a model sees, and the repository that computes the gold is public. "
             "A reviewer is asked not to open it.",
-            "Gold fields that no score reads are not reviewed "
-            "(coverage.gold_fields_not_reviewed).",
+            "Gold fields that no score reads are not reviewed (coverage.gold_fields_not_reviewed).",
         ],
     }
     coverage_md = render_coverage_md(manifest)
@@ -940,14 +940,16 @@ def _field_help(name: str) -> str:
         "code": f"texto, formato `{spec.pattern}`",
         "bool": "`true` ou `false`",
         "int": "número inteiro",
-        "code_list": "lista de textos, por exemplo `[]` ou `[\"CODIGO\"]`",
+        "code_list": 'lista de textos, por exemplo `[]` ou `["CODIGO"]`',
     }[spec.kind]
     return f"`{name}` ({form}): {spec.description_pt}"
 
 
 def render_booklet(pack: ReviewPack, slot: str) -> str:
     order = pack.manifest["reviewers"][slot]["order"]
-    rows = {json.loads(line)["review_id"]: json.loads(line) for line in pack.items_jsonl.splitlines()}
+    rows = {
+        json.loads(line)["review_id"]: json.loads(line) for line in pack.items_jsonl.splitlines()
+    }
     lines = [
         f"# Caderno de itens — revisor {slot}",
         "",
@@ -1040,7 +1042,8 @@ def write_kit(pack: ReviewPack, slot: str, out_dir: Path) -> dict[str, str]:
     return files
 
 
-_KEY_LEAK = re.compile(r"dev_T\d_\d{4}|dev_TRAJ_\d{4}|val_cal_|test_frozen")
+# The prompt is printed as a model sees it, and a T7 prompt carries its trajectory reference.
+_KEY_LEAK = re.compile(r"dev_T\d_\d{4}|val_cal_|test_frozen")
 
 
 def blinding_problems(pack: ReviewPack) -> list[str]:
@@ -1053,7 +1056,7 @@ def blinding_problems(pack: ReviewPack) -> list[str]:
             problems.append(f"{row.get('review_id')}: keys {sorted(set(row) ^ allowed)}")
         if BLINDED_KEYS & set(row):
             problems.append(f"{row['review_id']}: blinded key present")
-    hidden = {it.subtask for it in pack.selected} | {it.cluster_id for it in pack.selected}
+    hidden = {it.subtask for it in pack.selected}
     hidden |= {rule for row in pack.key_rows for rule in row["rules"]}
     for slot in pack.manifest["reviewers"]:
         for name, text in render_kit(pack, slot).items():

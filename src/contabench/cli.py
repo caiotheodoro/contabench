@@ -1,4 +1,4 @@
-"""contabench CLI: generate, leak-probe, diff-fuzz, cpa-pack, baselines, card, gold-hashes, replay."""
+"""contabench CLI: generate, leak-probe, diff-fuzz, review-pack, baselines, card, gold-hashes, replay."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ from contabench.harness.summaries import (
     t1_real_cache_path,
     t1_real_summary,
 )
-from contabench.validators.cpa_audit_pack import export_blinded_cpa_packet
+from contabench.validators import review_pack, review_score
 from contabench.validators.rfb_diff_fuzz import run_diff_fuzz
 from contabench.validators.rfb_sqlite_sync import (
     build_rfb_sqlite_from_flyway,
@@ -159,16 +159,97 @@ def diff_fuzz_cmd(
         raise typer.Exit(code=1)
 
 
-@app.command("cpa-pack")
-def cpa_pack_cmd(
-    split: Literal["dev", "val_cal", "test_frozen"] = typer.Option("dev"),
-    n: int = typer.Option(200),
-    out: Path = typer.Option(Path("data/manifests/cpa_blinded_pack.jsonl")),
+@app.command("review-pack")
+def review_pack_cmd(
+    out: Path = typer.Option(review_pack.PACK_DIR),
+    check: bool = typer.Option(False, help="Compare the committed pack with a fresh build."),
 ) -> None:
-    """Export a blinded 200-item stratified sample for independent Brazilian CPA review."""
-    items, _ = generate_full_split(split=split, n_per_family=max(40, n // 5))
-    summary = export_blinded_cpa_packet(items, out_path=out, n_sample=n)
-    typer.echo(json.dumps(summary, indent=2))
+    """Build the blinded professional-review pack from the hashed dev split (no reviewer data)."""
+    pack = review_pack.build_review_pack()
+    leaks = review_pack.blinding_problems(pack)
+    if leaks:
+        typer.echo("\n".join(leaks), err=True)
+        raise typer.Exit(code=1)
+    if check:
+        problems = review_pack.check_review_pack(out, pack)
+        if problems:
+            typer.echo("\n".join(problems), err=True)
+            raise typer.Exit(code=1)
+        typer.echo("review-pack: the committed pack is what this tree builds")
+        return
+    review_pack.write_review_pack(out, pack)
+    typer.echo(json.dumps(pack.manifest["sample"], indent=2))
+
+
+@app.command("review-kit")
+def review_kit_cmd(
+    reviewer: str = typer.Option(..., help="Reviewer slot of the pack, for example A."),
+    out: Path = typer.Option(..., help="Directory to write the reviewer's three files to."),
+) -> None:
+    """Write what one reviewer receives: instructions, item booklet, response template."""
+    files = review_pack.write_kit(review_pack.build_review_pack(), reviewer, out)
+    typer.echo(json.dumps({"out": str(out), "files": sorted(files)}, indent=2))
+
+
+@app.command("review-check")
+def review_check_cmd(response: Path = typer.Argument(...)) -> None:
+    """Check the format of one reviewer's response file. Reads no gold and repairs nothing."""
+    try:
+        parsed = review_score.parse_response(
+            response.read_text(encoding="utf-8"), review_pack.build_review_pack(), response.name
+        )
+    except review_score.ReviewInputError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=1) from exc
+    left = sum(item["status"] == "not_reviewed" for item in parsed["items"])
+    typer.echo(f"review-check: format accepted; {left} item(s) still marked not_reviewed")
+
+
+@app.command("review-score")
+def review_score_cmd(
+    responses: list[Path] = typer.Argument(..., help="One response file per reviewer."),
+    adjudication: Path | None = typer.Option(None),
+    decisions: Path = typer.Option(Path("DECISIONS.md")),
+    template_out: Path | None = typer.Option(
+        None, help="Write the unblinded adjudication worksheet here. Fixes the answers."
+    ),
+    out: Path | None = typer.Option(None),
+) -> None:
+    """Compare committed reviewer answers with gold, bound the error rate, report the gate."""
+    pack = review_pack.build_review_pack()
+    population = review_pack.population_items()
+    texts = {path.name: path.read_text(encoding="utf-8") for path in responses}
+    try:
+        if template_out is not None:
+            parsed = {
+                name: review_score.parse_response(text, pack, name) for name, text in texts.items()
+            }
+            by_slot = {resp["reviewer"]["slot"]: resp for resp in parsed.values()}
+            hashes = {
+                parsed[name]["reviewer"]["slot"]: review_score.sha256_text(text)
+                for name, text in texts.items()
+            }
+            worksheet = review_score.adjudication_template(pack, population, by_slot, hashes)
+            template_out.write_text(
+                json.dumps(worksheet, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
+        report = review_score.build_report(
+            pack,
+            population,
+            texts,
+            adjudication.read_text(encoding="utf-8") if adjudication else None,
+            decisions.read_text(encoding="utf-8") if decisions.exists() else None,
+        )
+    except review_score.ReviewInputError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=1) from exc
+    rendered = review_score.render_report(report)
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(rendered, encoding="utf-8")
+    typer.echo(rendered)
+    if not report["gate"]["passed"]:
+        raise typer.Exit(code=1)
 
 
 @app.command()
