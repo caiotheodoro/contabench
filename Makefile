@@ -228,3 +228,7 @@ wave2-synthetic: ## Planted synthetic answers through the audit, scorer, decisio
 
 wave2-synthetic-check: ## Rebuild every scenario of the synthetic rehearsal and compare bytes (minutes). make test rebuilds three scenarios and checks the source hash.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m contabench.rehearsal.synthetic --config data/rehearsal/wave2_config.mock.json --usage-dir data/withdrawn/pilot_d043/llm_runs --out data/manifests/wave2_synthetic_rehearsal.json --check
+
+.PHONY: index-leak-audit
+index-leak-audit: ## Count val_cal answers reproduced from dev gold by the item number a prompt prints; writes data/manifests/index_leak_audit.json. No model call, no test_frozen.
+	PYTHONPATH=src $(PYTHON) scripts/index_leak_audit.py > /dev/null

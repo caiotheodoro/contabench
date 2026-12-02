@@ -46,9 +46,9 @@
     "survivors": []
   },
   "readme": {
-    "n_numbers": 281,
-    "n_caught": 248,
-    "n_not_gated": 33,
+    "n_numbers": 308,
+    "n_caught": 274,
+    "n_not_gated": 34,
     "by_section": {
       "(before the first heading)": {
         "n_numbers": 2,
@@ -59,8 +59,8 @@
         "n_caught": 0
       },
       "Verified Dev Floors (`split=dev`, `seed=42`, `n=910` items, `62` 5-date trajectories)": {
-        "n_numbers": 75,
-        "n_caught": 72
+        "n_numbers": 101,
+        "n_caught": 98
       },
       "Dev and Val-Cal Pilot (Withdrawn — No Current Model Number)": {
         "n_numbers": 151,
@@ -79,16 +79,17 @@
         "n_caught": 11
       },
       "Remaining Pre-Freeze Gates (Before Tagging `prereg-v1` & Scoring `seed 999`)": {
-        "n_numbers": 24,
+        "n_numbers": 25,
         "n_caught": 15
       }
     },
     "caught_by_test": {
-      "tests/test_claims.py::test_measurement_card_matches_results_and_readme": 65,
+      "tests/test_claims.py::test_measurement_card_matches_results_and_readme": 91,
       "tests/test_claims.py::test_pilot_row_gate_catches_a_row_without_a_summary_and_a_wrong_cell": 0,
       "tests/test_claims.py::test_readme_pilot_rows_match_summaries": 0,
       "tests/test_claims.py::test_readme_rfb_fuzz_numbers_match_the_receipt": 10,
       "tests/test_claims.py::test_readme_t1_real_rows_match_summaries": 126,
+      "tests/test_claims.py::test_selective_gate_catches_a_wrong_cell_a_missing_row_and_a_legacy_artifact": 0,
       "tests/test_pilot_disclosure.py::test_readme_does_not_say_test_frozen_was_never_generated": 0,
       "tests/test_pilot_disclosure.py::test_readme_gates_list_the_withdrawal_with_the_inventory_counts": 6,
       "tests/test_pilot_disclosure.py::test_readme_no_longer_describes_the_gold_fixes_as_unmerged": 0,
@@ -106,10 +107,10 @@
     ]
   },
   "readme_inputs_sha256": {
-    "README.md": "3ca2e84ef2d4d976c49fac6d99009597893b68075025db24bf634393acc1dc1c",
-    "tests/test_claims.py": "7d85ff70378763bbe9300e68fae358da37cb934ff1b680995f10766b678a100e",
+    "README.md": "77aebbb22f0db5e91469122ff8fa44fa3699af64a892daf4f3dce7f92860f27f",
+    "tests/test_claims.py": "52c1f33b0e5fc9ed9a806d76df7981b38bb58ce6617ace9f7e818c16d7ecf5b1",
     "tests/test_pilot_disclosure.py": "9715de55ae6f378c860f5a61bf95b410024606fbb55aab523d768f732d3e4305",
-    "tests/test_readme_figures.py": "8b026afef1e2c40096428aa55bf7042649a86149f2062469360f4d3740a71ba3",
+    "tests/test_readme_figures.py": "7f7326ecc17cc7158a3a3dd3c31c1a311616e7712624e1c4553f1e887b9eb0e3",
     "tests/test_raw_row_provenance.py": "de50994284b11f990bdda1f9f61ca31d316b0ce6d4c3a1058e3ae7ef151a95aa",
     "tests/test_t2_stepdown.py": "0426c9e3c3c67e10dd74594861bff1bc0090b80128182178ec5e1f4b951cc8e6",
     "tests/test_t7_nulls_and_sampler.py": "a70f4cb16db24746097cdd2573c6a441fd1c668b9588a8581300c00404a99567"
