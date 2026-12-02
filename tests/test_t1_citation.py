@@ -1,4 +1,4 @@
-"""The committed record of the T1 citation fix (D044) describes this tree.
+"""The committed record of the T1 citation fix (D047) describes this tree.
 
 `data/manifests/t1_citation_gold_diff.json` is written by `scripts/gold_snapshot_diff.py`. The
 entry in `DECISIONS.md` quotes it, so it has to stay true: the items it names are the T1 items

@@ -718,7 +718,7 @@ def test_generated_proofs_cite_only_rules_in_force(split: str) -> None:
 
 
 def test_t1_proofs_price_under_a_rule_in_force_and_never_cite_lc214_before_2026() -> None:
-    """D044: the LC 214 reductions take effect in 2026 (art. 544), so a 2025 item cannot cite them.
+    """D047: the LC 214 reductions take effect in 2026 (art. 544), so a 2025 item cannot cite them.
 
     The corpus must still carry art. 544 with 2026 as the date for the articles it does not list;
     if that text goes, the registry date this test leans on has lost its source.

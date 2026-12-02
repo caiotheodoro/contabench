@@ -67,15 +67,15 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **What:** commit `e65f8c9` included 13 partial run files under `results/llm_runs/`; `dc89a2d` removed them from the tree, but they are still in the history on `origin/main`.
 - **Closes when:** the history is rewritten and force-pushed, or it is decided to leave them (the repo is private and the files hold only model answers to synthetic items).
 
-## 13. Cross-family rate consistency: the gaps the test holds open (D035, D044)
+## 13. Cross-family rate consistency: the gaps the test holds open (D035, D047)
 
 - **T2 ignores ADCT art. 128.** Fixed by D040, merged under D041; `T2_STEPDOWN_OPEN` is deleted from `tests/test_rate_consistency.py`.
 - **T2 cites `EC87_2015_DIFAL` from 2033**, after ICMS is extinct and with `difal_required` false. No item is dated 2033. `T2_DIFAL_CITATION_OPEN` is strict.
-- **T1 items dated 2025 cited `LC214_REDUCED_RATES_ANNEXES`**, in force from 2026. Fixed by D044: they cite the pre-reform rule that prices them, and no amount or prompt moved (`data/manifests/t1_citation_gold_diff.json`). The review pack is byte-identical.
-- **Left open by D044:** the registry has no rule for the IPI rate or for the single-phase, substitution and zero-rate PIS/COFINS regimes, so a 2025 T1 item of those regimes cites the TIPI decree for an amount of IPI alone and the proof says the missing PIS/COFINS has no rule behind it.
-- **How the test holds them (D037, D041, D044).** `tests/test_rate_consistency.py` reports 2 expected failures, both parameters under the strict marker `T2_DIFAL_CITATION_OPEN` (2033 and 2034): a fix makes the suite fail until the marker is deleted. The `pytest.xfail(...)` call in `test_generated_proofs_cite_only_rules_in_force` is deleted; the test fails on any generated proof that cites a rule out of force.
+- **T1 items dated 2025 cited `LC214_REDUCED_RATES_ANNEXES`**, in force from 2026. Fixed by D047: they cite the pre-reform rule that prices them, and no amount or prompt moved (`data/manifests/t1_citation_gold_diff.json`). The review pack is byte-identical.
+- **Left open by D047:** the registry has no rule for the IPI rate or for the single-phase, substitution and zero-rate PIS/COFINS regimes, so a 2025 T1 item of those regimes cites the TIPI decree for an amount of IPI alone and the proof says the missing PIS/COFINS has no rule behind it.
+- **How the test holds them (D037, D041, D047).** `tests/test_rate_consistency.py` reports 2 expected failures, both parameters under the strict marker `T2_DIFAL_CITATION_OPEN` (2033 and 2034): a fix makes the suite fail until the marker is deleted. The `pytest.xfail(...)` call in `test_generated_proofs_cite_only_rules_in_force` is deleted; the test fails on any generated proof that cites a rule out of force.
 - **Not law, only agreed between families:** the IBS proportion of the reference rate in 2029–2032.
-- **Closes when:** the remaining marker is gone from the test, the regimes D044 left without a rule have one in the registry and the corpus or are declared in `CONTRACTS.md`, and the IBS proportion has a source in the corpus or a line in `CONTRACTS.md` "Conventions That Are Not Law".
+- **Closes when:** the remaining marker is gone from the test, the regimes D047 left without a rule have one in the registry and the corpus or are declared in `CONTRACTS.md`, and the IBS proportion has a source in the corpus or a line in `CONTRACTS.md` "Conventions That Are Not Law".
 
 ## 14. The pilot is withdrawn; no model-arm number exists on the current gold (D036, D039, D040, D041, D042, D043) (not filed on GitHub)
 

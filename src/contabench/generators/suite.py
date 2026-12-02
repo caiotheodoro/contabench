@@ -350,7 +350,7 @@ def _t1_amount_step(prof: NcmTaxProfile, ncm: str, as_of: date, eff_tax: Decimal
     non-cumulative regime the step cites Lei 10.637/10.833 art. 2; with any other regime the
     amount is IPI alone and the step cites the TIPI decree, the only source the registry has for
     it. The registry has no rule for the single-phase, substitution or zero-rate PIS/COFINS
-    regimes, and the formula says so (`DECISIONS.md` D044).
+    regimes, and the formula says so (`DECISIONS.md` D047).
     """
     rule_id = "LC214_REDUCED_RATES_ANNEXES"
     if DEFAULT_REGISTRY.is_active(rule_id, as_of):
