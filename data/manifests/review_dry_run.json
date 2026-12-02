@@ -2,8 +2,8 @@
   "what_this_is": "Negative controls of the review workflow on scripted files. Not a review and not evidence about the gold: no reviewer has answered.",
   "evidence_status": "scripted_negative_controls_not_a_review",
   "pack_items_sha256": "7979b3150dabbe3552db1e2eab0d80da84d688ee044a1bc065cb6d03984ebc00",
-  "n_controls": 17,
-  "n_held": 17,
+  "n_controls": 27,
+  "n_held": 27,
   "all_held": true,
   "controls": [
     {
@@ -209,6 +209,162 @@
         "order_missing_an_item_flagged": true
       },
       "held": true
+    },
+    {
+      "control": "personal_identifiers_refused_at_import",
+      "planted": "a pseudonym or a free text carrying an e-mail address, a registration number, a CPF or a telephone number, one at a time; and two files with none",
+      "expected": "each is refused, in whichever free text it is; a plain pseudonym and a statute citation with numbers are taken",
+      "observed": {
+        "plain_pseudonym_accepted": true,
+        "pseudonym_formatted_cpf": true,
+        "pseudonym_telephone": true,
+        "pseudonym_e_mail_full_width_at": true,
+        "pseudonym_registration": true,
+        "e_mail_in_an_objection": true,
+        "e_mail_in_a_convention_basis": true,
+        "registration_number_in_a_note": true,
+        "cpf_in_a_legal_basis": true,
+        "statute_citation_with_numbers_accepted": true
+      },
+      "held": true
+    },
+    {
+      "control": "scorer_holds_a_file_that_skipped_the_import_to_the_import_rules",
+      "planted": "response files given to the scorer directly: out of kit order, both slots under one pseudonym written in another case, an e-mail address in a note",
+      "expected": "the report is built, lists the problem under intake and its gate check fails",
+      "observed": {
+        "clean_files_pass_the_check": true,
+        "items_in_another_order": true,
+        "one_pseudonym_in_another_case_for_both_slots": true,
+        "e_mail_in_a_note": true
+      },
+      "held": true
+    },
+    {
+      "control": "reviewer_text_names_other_labels_of_the_key",
+      "planted": "a note naming a family, a rule id in lower case, a difficulty label, a cluster label and a task id; then a reference the booklet prints and an ordinary note",
+      "expected": "each label of the key is flagged; a quotation of the booklet and an ordinary note are not",
+      "observed": {
+        "family_name": true,
+        "rule_id_in_lower_case": true,
+        "difficulty_label": true,
+        "cluster_label_no_item_prints": true,
+        "task_id_no_item_prints": true,
+        "reference_the_booklet_prints_is_not_flagged": true,
+        "ordinary_note_is_not_flagged": true
+      },
+      "held": true
+    },
+    {
+      "control": "reviewer_order_manipulations",
+      "planted": "orders derived from the registered ones: reversed, halves swapped, grouped by year or by cluster, one item twice, a shared opening of 40 items",
+      "expected": "every one is flagged",
+      "observed": {
+        "second_order_is_the_first_reversed": true,
+        "second_order_is_the_first_with_halves_swapped": true,
+        "order_grouped_by_year": true,
+        "order_grouped_by_cluster": true,
+        "order_with_an_item_twice": true,
+        "both_orders_share_their_first_40_items": true,
+        "shared_opening_flagged_by_length": {
+          "5": false,
+          "10": true,
+          "20": true,
+          "40": true
+        }
+      },
+      "held": true
+    },
+    {
+      "control": "inconsistent_resolution_files_are_refused",
+      "planted": "one inconsistency at a time in a resolved worksheet",
+      "expected": "the clean worksheet is taken and each inconsistent one is refused; none yields a report",
+      "observed": {
+        "the_clean_resolution_is_taken": true,
+        "decision_number_only_mentioned_in_another_heading": true,
+        "adjudicator_named_by_e_mail": true,
+        "one_adjudicator_twice_in_another_case": true,
+        "e_mail_in_a_rationale": true,
+        "gold_flag_on_the_worksheet_rewritten_as_a_number": true,
+        "task_id_on_the_worksheet_edited": true,
+        "response_hash_edited": true,
+        "position_for_a_slot_that_does_not_exist": true,
+        "position_that_is_not_a_verdict": true,
+        "gold_wrong_without_a_field": true,
+        "gold_right_naming_a_wrong_field": true,
+        "wrong_field_that_is_not_the_items": true
+      },
+      "held": true
+    },
+    {
+      "control": "verdict_that_no_reviewer_holds",
+      "planted": "the verdict says gold_wrong while both reviewers' own positions are gold_right",
+      "expected": "the item is an error and is listed as a verdict no reviewer holds; it is not cleared",
+      "observed": {
+        "errors": 1,
+        "listed": 1
+      },
+      "held": true
+    },
+    {
+      "control": "clearance_after_both_reviewers_gave_the_same_other_answer",
+      "planted": "both reviewers answer alike and unlike the gold, then both say gold_right with the gold in view",
+      "expected": "the item is cleared as registered, is listed for the reader, and the bound before resolution still counts it",
+      "observed": {
+        "errors": 0,
+        "errors_before_resolution": 1
+      },
+      "held": true
+    },
+    {
+      "control": "split_is_an_error_under_every_verdict",
+      "planted": "reviewer A's position is gold_wrong and B's is gold_right, under each of the three verdicts",
+      "expected": "an error each time, and the split is listed whatever the verdict says",
+      "observed": {
+        "gold_right": true,
+        "gold_wrong": true,
+        "item_defective": true
+      },
+      "held": true
+    },
+    {
+      "control": "kit_archive_checked_as_bytes",
+      "planted": "the kit archive as written, then with a byte appended, a file added, a file outside the folder, the booklet stored twice, the same files under another date, and bytes that are no archive",
+      "expected": "only the archive as written matches; a second copy of the booklet is not read as the kit",
+      "observed": {
+        "archive_as_written_matches": true,
+        "archive_read_as_the_other_slots": true,
+        "one_byte_appended": true,
+        "extra_file_added": true,
+        "file_outside_the_folder_added": true,
+        "booklet_stored_a_second_time": true,
+        "same_files_under_another_date": true,
+        "not_an_archive": true
+      },
+      "held": true
+    },
+    {
+      "control": "error_bound_misuse",
+      "planted": "calls and readings that would move the bound: a float where a Decimal is registered, an impossible count, one error read at a lower confidence, a defective item dropped from the sample",
+      "expected": "each call is refused; the gate reads the registered confidence and sample size, and one error closes the bound check even though a lower confidence would not",
+      "observed": {
+        "float_target_refused": true,
+        "float_bound_refused": true,
+        "float_confidence_refused": true,
+        "not_a_number_confidence_refused": true,
+        "more_errors_than_items_refused": true,
+        "empty_sample_refused": true,
+        "gate_reads_the_registered_confidence": true,
+        "one_error_closes_the_bound_check": true,
+        "defective_item_stays_in_the_denominator": true,
+        "coverage_part_has_no_bound": true,
+        "per_family_bounds_are_labelled_not_the_gate": true,
+        "upper_bound_one_error_registered_confidence": "0.023499",
+        "upper_bound_one_error_at_0_90": "0.019309",
+        "lower_confidence_would_pass_one_error": true,
+        "finite_population_share_one_error_not_the_gate": "0.020880"
+      },
+      "held": true
     }
   ],
   "limits_demonstrated": [
@@ -220,6 +376,58 @@
         "evidence_status": "professional_review"
       },
       "reading": "The gate opens. Who a reviewer is and whether they worked blind is the operator's record outside the repository; the scorer cannot check it."
+    },
+    {
+      "limit": "gate_passes_with_a_gold_fix_owed_in_the_coverage_part",
+      "demonstration": "two scripted files relabelled professional, in memory; reviewer A differs from gold on one coverage item and both then say gold_wrong",
+      "observed": {
+        "gate_passed": true,
+        "gold_fixes_owed": 1,
+        "errors_in_the_coverage_part": 1
+      },
+      "reading": "The registered gate reads the random part and whether each open item has a verdict and an entry. A gold shown wrong in the coverage part does not close it; the report counts it under gate.not_gated. Whether that report may be called passed is the operator's to register."
+    },
+    {
+      "limit": "gate_passes_with_a_split_in_the_coverage_part",
+      "demonstration": "the same two files; on the coverage item reviewer A's position is gold_wrong and B's is gold_right",
+      "observed": {
+        "gate_passed": true,
+        "items_with_reviewers_split_after_unblinding": 1,
+        "errors_in_the_coverage_part": 1
+      },
+      "reading": "A split costs an error where the item is, and the coverage part has no bound, so a split there costs the gate nothing."
+    },
+    {
+      "limit": "a_name_written_as_a_pseudonym_is_not_detected",
+      "demonstration": "a response whose pseudonym is a first name and two surnames",
+      "observed": {
+        "import_refused": false
+      },
+      "reading": "The screen knows the shape of an address, a registration and a long number. It cannot tell a name from a nickname; the operator reads the pseudonym before the file is committed."
+    },
+    {
+      "limit": "response_and_receipt_rewritten_together_before_the_worksheet",
+      "demonstration": "an imported response replaced by another valid file in a temporary directory and the receipt rebuilt from it",
+      "observed": {
+        "review_status_reports_no_problem": true
+      },
+      "reading": "The receipt is a function of the response files, so it follows them. Before the worksheet names the response hashes, only the commit that added the response fixes it."
+    },
+    {
+      "limit": "items_print_a_reference_that_tells_trajectory_items_apart",
+      "demonstration": "task-id-shaped references in the item text every reviewer is sent",
+      "observed": {
+        "distinct_references_printed": 46
+      },
+      "reading": "A reviewer can tell these items belong to a trajectory, and a note that quotes such a reference is not flagged. The prompt is shown as a model sees it; changing it is a prompt change (ISSUES.md issues 19 and 26)."
+    },
+    {
+      "limit": "a_short_shared_opening_is_below_the_order_audit",
+      "demonstration": "reviewer B's order rewritten to open with reviewer A's first 5 items",
+      "observed": {
+        "flagged": false
+      },
+      "reading": "The audit compares whole orders with reference permutations. The control reviewer_order_manipulations gives the opening lengths tried and which were flagged."
     }
   ]
 }

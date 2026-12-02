@@ -259,9 +259,11 @@ def review_kit_cmd(
 @app.command("review-kit-verify")
 def review_kit_verify_cmd(
     reviewer: str = typer.Option(..., help="Reviewer slot the kit was built for."),
-    kit: Path = typer.Option(..., help="Kit directory to compare with this tree's kit."),
+    kit: Path = typer.Option(
+        ..., help="Kit directory, or kit archive, to compare with this tree's."
+    ),
 ) -> None:
-    """Compare a kit directory, byte for byte, with the kit this tree builds for the slot."""
+    """Compare a kit directory or archive, byte for byte, with the kit this tree builds."""
     pack = review_pack.build_review_pack()
     try:
         problems = review_pack.kit_problems(pack, reviewer, kit)

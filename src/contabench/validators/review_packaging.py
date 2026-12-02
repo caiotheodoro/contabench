@@ -63,12 +63,56 @@ def deterministic_zip(files: Mapping[str, str], folder: str) -> bytes:
 
 
 def read_zip(data: bytes) -> dict[str, str]:
-    """`name -> text` of a kit archive, folder stripped."""
+    """`name -> text` of a kit archive, folder stripped. A name listed twice is an error."""
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        names = [info.filename for info in archive.infolist()]
+        if len(set(names)) != len(names) or any("/" not in name for name in names):
+            raise ValueError("not a kit archive: an entry is repeated or is outside the folder")
         return {
             info.filename.split("/", 1)[1]: archive.read(info).decode("utf-8")
             for info in archive.infolist()
         }
+
+
+def archive_problems(expected: Mapping[str, str], folder: str, data: bytes) -> list[str]:
+    """How an archive differs from `deterministic_zip(expected, folder)`. Empty is byte equality.
+
+    The bytes are compared first and decide. The entry list is read only to say what differs:
+    an archive whose files are right and whose bytes are not (another date, a comment, an
+    entry stored twice, a deflated entry) is still not the kit.
+    """
+    if data == deterministic_zip(expected, folder):
+        return []
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            infos = archive.infolist()
+            contents = [(info.filename, archive.read(info)) for info in infos]
+            comment = archive.comment
+    except (zipfile.BadZipFile, ValueError, NotImplementedError, RuntimeError, OSError) as exc:
+        return [f"not a readable zip archive: {exc}"]
+    problems = []
+    names = [name for name, _ in contents]
+    wanted = {f"{folder}/{name}": text.encode("utf-8") for name, text in expected.items()}
+    for name in sorted({n for n in names if names.count(n) > 1}):
+        problems.append(f"{name}: stored more than once")
+    for name in sorted(set(names) - set(wanted)):
+        problems.append(f"{name}: not a file of the kit")
+    for name in sorted(set(wanted) - set(names)):
+        problems.append(f"{name}: missing")
+    for name, body in contents:
+        if name in wanted and body != wanted[name]:
+            problems.append(f"{name}: not the file this tree builds")
+    if comment:
+        problems.append("the archive carries a comment")
+    if any(info.date_time != _ZIP_EPOCH for info in infos):
+        problems.append("an entry carries a date other than the fixed one")
+    if any(info.compress_type != zipfile.ZIP_STORED for info in infos):
+        problems.append("an entry is compressed; the kit archive stores its entries")
+    if any(info.extra for info in infos):
+        problems.append("an entry carries an extra field")
+    return problems or [
+        "the files are the kit's and the archive bytes are not the ones this tree writes"
+    ]
 
 
 def directory_problems(expected: Mapping[str, str], directory: Path) -> list[str]:
