@@ -12,7 +12,7 @@ import json
 import subprocess
 from pathlib import Path
 
-import pytest
+from history import missing_history
 
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ROOT / "data" / "manifests" / "recollection_inventory.json"
@@ -116,7 +116,7 @@ def test_readme_pilot_section_prints_no_withdrawn_figure() -> None:
         assert word not in section, word
     history = _withdrawn_summaries_from_history()
     if history is None:
-        pytest.skip("the withdrawn summaries' commit is not in this clone (shallow or CI clone)")
+        missing_history("the withdrawn summaries' commit is not in this clone (shallow clone)")
     assert withdrawn_figures_in(section, history) == []
     # Negative control: the figures are findable when they are there.
     planted = section + f" `{history[0]['audit_strict']['exact_accuracy']:.4f}`"
@@ -147,3 +147,32 @@ def test_readme_does_not_say_test_frozen_was_never_generated() -> None:
     assert "--test-seed 999" in makefile, "leak-probe no longer builds the split; reword README"
     tracked = (ROOT / "data").rglob("*")
     assert not [p for p in tracked if "test_frozen" in p.name]
+
+
+# Sentences that described the pilot as present after it was withdrawn (found in D044), as
+# whitespace-normalised text. They may return only with summaries that replay.
+STALE_PILOT_PROSE = {
+    "docs/SURVEY.md": ("contabench has pilot runs only",),
+    "docs/PAPER_OUTLINE_FALLBACK.md": ("Pilot rows are shown as a pipeline check",),
+    "ISSUES.md": ("Abstention was never exercised and no SLP was observed",),
+}
+
+
+def stale_pilot_prose(texts: dict[str, str]) -> list[str]:
+    found = []
+    for name, phrases in STALE_PILOT_PROSE.items():
+        flat = " ".join(texts[name].split())
+        found += [f"{name}: {phrase}" for phrase in phrases if phrase in flat]
+    return found
+
+
+def test_documents_do_not_describe_the_withdrawn_pilot_as_present() -> None:
+    assert WITHDRAWAL.exists(), "the withdrawal is reversed: delete this test with D043's checks"
+    texts = {name: (ROOT / name).read_text(encoding="utf-8") for name in STALE_PILOT_PROSE}
+    assert stale_pilot_prose(texts) == []
+    for name in STALE_PILOT_PROSE:
+        assert "D043" in texts[name], f"{name} no longer names the withdrawal"
+    # Negative control: the phrase is found across a line break.
+    planted = dict(texts)
+    planted["docs/SURVEY.md"] += "\ncontabench has pilot\nruns only\n"
+    assert stale_pilot_prose(planted) == ["docs/SURVEY.md: contabench has pilot runs only"]

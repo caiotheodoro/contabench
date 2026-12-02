@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from history import missing_history
 
 from contabench.audit import replay
 from contabench.harness.provenance import audit_results
@@ -108,7 +109,7 @@ def test_manifest_records_mixed_gold_and_the_provider_refusal() -> None:
 def test_withdrawn_rows_are_the_rows_of_the_base_commit() -> None:
     problems = withdrawal.check_history(ROOT)
     if problems is None:
-        pytest.skip("the base commit is not in this clone (shallow or CI clone)")
+        missing_history("the base commit is not in this clone (shallow clone)")
     assert problems == []
 
 

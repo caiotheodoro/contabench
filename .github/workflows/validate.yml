@@ -29,6 +29,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Full history: the withdrawal checks read the withdrawn summaries and rows from the
+          # base commit (data/manifests/pilot_withdrawal.json). In a shallow clone they would
+          # skip; with CI set they fail instead (tests/history.py, DECISIONS.md D044).
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           version: "0.13.10"

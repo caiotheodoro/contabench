@@ -52,7 +52,7 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - All three pilot models are low-cost ones reached through one gateway; frontier models are not in it.
 - Every run uses the same first 10 items per family; nothing varies the sampled items.
 - Within those 10, the one 2025 Fator R item is below the threshold and the one 2027 item above it (D020), so the pilot cannot separate date from side.
-- Abstention was never exercised and no SLP was observed on T7, so the selective-prediction and SLP analyses are unrehearsed on real output.
+- The withdrawn summaries reported no abstention and no SLP on T7. Those observations are withdrawn with the rest (D043) and are not a finding; the selective-prediction and SLP analyses are unrehearsed on real output either way.
 - `opencode-go/glm-5.3-flash` lost 37 of 120 T1-Real rulings to the 32,000-token budget (D023, D025). Its model-arm runs lost answers the same way; those counts were in the summaries withdrawn under D043 and are not restated here. A rerun with a larger `--max-tokens` would be a new row.
 - Arms `arm1a_rag`, `arm2_code_tool` and `arm3` have no pilot run.
 - **Closes when:** at least one frontier model and the remaining arms have a `val_cal` run, and a run with a different item subset exists.
@@ -92,3 +92,9 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **Stake:** the T2 amount is value times rate for every issuer, a reference stake and not the ICMS due (Simples Nacional, substitution, DIFAL and single-phase fuel are not priced).
 - **Reading:** the step-down is applied to the interstate rates as well as to the internal rate; no implementing act was read.
 - **Closes when:** a run collected after D040 exists, and the professional review (issue 1) covers T2 items dated 2030 and says whether the stake and the reading stand.
+
+## 16. `make validate` as one target is unconfirmed: `leak_probe.json` predates two prompt changes (D041, D042, D043, D044) (not filed on GitHub)
+
+- **What:** `data/manifests/leak_probe.json` is the file of `3a9dc37`. Since then the T2 prompt and the T6 statute context changed (D039, D040). `make leak-probe` rewrites the file, and CI requires a clean tree after `make validate`, so CI fails at that step if the rewritten file differs. Nobody has run the target on the current tree: it builds `test_frozen` in memory, and every session since D041 was told not to.
+- **Also not run for the same reason:** `tests/test_determinism_and_leakage.py::test_guard_gb_zero_overlap_and_minhash_below_half` and `tests/test_tipi_ipi_check.py::test_no_t1_item_charges_ipi_after_the_checked_tipi_date`.
+- **Closes when:** with the operator's permission to build the split in memory once, `make validate` is run as one target on a clean clone, `data/manifests/leak_probe.json` is committed if it moved, and CI is observed green on both interpreters.
