@@ -20,6 +20,8 @@ Two kinds of statement are kept apart:
 
 **Note of 2026-12-02, wave 2 (D063).** Section 1 and the first item of section 4 are superseded. The mutation run was completed on the wave-1 integrated tree: `data/manifests/statute_mutants_report.json` decides every mutant, and the interrupted log is deleted. Its `survivors` are M15 and nine mutants among M31 to M51; the nine are closed by tests in `tests/test_statute_mutants.py` and M15 stays explained (`recheck_of_survivors`). The mutants under `killed_only_by_regeneration_gate` fail only a test that compares a committed manifest with a regeneration, so they are not pinned by a stated rule (`ISSUES.md` 21). The Guard G-b test was not run on any mutant because it builds `test_frozen`. Findings A1 to A7 are unchanged.
 
+**Note of 2026-12-02, wave 3 (D072).** The run was repeated in full after D064 changed `iss.py`, on a tree that holds the closing tests, and the whole suite was run on every mutant that only a regeneration gate caught. `survivors` in the report is M15 alone. `killed_only_by_regeneration_gate` is M01, M14, M19, M22, M37, M41 and M48: every test that fails on them compares a committed file with a regeneration, and the report lists those tests under `regeneration_gates`. The note of wave 2 above describes the report of D063, which this one replaces. Findings A1 to A7 are unchanged.
+
 ## 1. Mutation run: partial
 
 `scripts/statute_mutants.py` holds 51 mutants: one wrong rate, date boundary, rounding mode or rule
