@@ -84,12 +84,12 @@ Closed-book NCM classification of rulings from RFB's Ceclam compendium, `dev` th
 
 ```bash
 uv sync --locked --extra dev   # install from the tracked uv.lock
-make validate      # lint + pytest (incl. RFB receipt check) + cross-split decision-content leak-probe + gold-check + replay + offline invariants + privacy-gate
+make validate      # lint + pytest (incl. RFB receipt check) + cross-split decision-content leak-probe + gold-check + review-pack-check + replay + offline invariants + privacy-gate
 make replay        # rebuild every committed result artifact from the committed raw rows and compare bytes; no model call, no key
 make gold-check    # engine fingerprint and dev/val_cal gold hashes match data/manifests/gold_hashes.json
 make manifests     # rewrite both manifests after an engine, gold or result change (a gold-hash change needs a DECISIONS.md entry)
 make baselines     # regenerate results/dev_baselines.json and MEASUREMENT_CARD.json
-make cpa-pack      # export blinded 200-item stratified packet for CRC CPA audit
+make review-pack   # rebuild the blinded professional-review pack under data/manifests/review_pack (design only; holds no reviewer answer)
 ```
 
 `make replay` shows that the scorer and gold in this tree turn the committed raw answers into the committed summaries. It does not show that the answers are what a provider returned, or that the gold is right. `test_frozen` is in neither manifest: it is hashed at the freeze, before any model is scored on it (`DECISIONS.md` D026). `make validate` does build it in memory: the `leak-probe` target at 100 items per family, `tests/test_determinism_and_leakage.py` at 40, and `tests/test_tipi_ipi_check.py` for T1 only. `data/manifests/leak_probe.json` holds counts of that split and no item of it. Nothing of it is written, hashed or scored (D037). `.github/workflows/validate.yml` runs `make validate` on a clean checkout under the lowest and highest supported Python.
@@ -120,7 +120,7 @@ Closed since the first pilot: the Imposto Seletivo is in the ICMS base from 2027
 
 Open:
 
-1. **Professional review.** The blinded 200-item CRC accountant / tax-attorney audit (`data/manifests/cpa_blinded_pack.jsonl`, Guard G-a `< 2%` error) has no reviewer. Gold errors kept turning up without one (D008–D015), which is the argument for not freezing before it. Anchor A (CFC exam items) stays suspended (D006).
+1. **Professional review.** The blinded review by two CRC accountants or tax attorneys has no reviewer and no answer. What exists is its design: the pack, the response format, the scorer and the rule for the bound (`data/manifests/review_pack/manifest.json`, `docs/REVIEW_PROTOCOL.md`, `CONTRACTS.md` §10). Guard G-a's `< 2%` is read there as an upper confidence bound, not a point estimate; the manifest's `error_bound_design` lists how many gold errors the registered sample tolerates, and that no bound for T7 alone can pass at this sample size. Gold errors kept turning up without a reviewer (D008–D015), which is the argument for not freezing before it. Anchor A (CFC exam items) stays suspended (D006).
 2. **T1-Real is data, not a family.** `data/cosit/ceclam_rulings.jsonl` holds `4555` real classification rulings from RFB's Ceclam compendium (`223` numbered 2025, the latest year it covers). They carry no tax amount, so they are scored as a descriptive diagnostic outside the hypotheses (D016), and nothing in the file postdates current models' training.
 3. **The 2027 start-of-activity rule is provisional.** T3 models the 2027 revenue window from the statute and the start-of-activity rule from RFB's Q&A and an RFB course slide (D017, D025). Resolução CGSN 190/2026 amended Resolução CGSN 140 for 2027, but its text was not read, so both rules stay `provisional`; the engine refuses Fator R in other start-of-activity months and revenue segregation from 2027 (D024).
 4. **Unverified inputs remain:** several T2 codes rest on a 2014 RFB Q&A (D015); T5 exposure weights are this benchmark's convention; the cigarette IPI rate is a stated assumption, the one code of `16` that does not match RFB's compiled TIPI (`data/manifests/tipi_ipi_check.json`, D018).

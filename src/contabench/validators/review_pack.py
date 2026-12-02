@@ -71,7 +71,7 @@ MIN_PER_CELL = 2
 MAX_VALUE_CELLS = 12
 REVIEWER_SLOTS: tuple[str, ...] = ("A", "B")
 # Guard G-a asks for an error rate under 2%. Read here as the one-sided upper bound, which is
-# stricter than the point estimate (`DECISIONS.md` D044).
+# stricter than the point estimate (`DECISIONS.md`, "Blinded Review Pack Rebuilt on the Hashed Dev Split").
 GATE_UPPER_BOUND_BELOW = Decimal("0.02")
 GATE_CONFIDENCE = Decimal("0.95")
 DESIGN_TARGETS: tuple[Decimal, ...] = (Decimal("0.02"), Decimal("0.05"), Decimal("0.10"))
@@ -797,7 +797,7 @@ def build_review_pack(
         "protocol": {
             "document": "docs/REVIEW_PROTOCOL.md",
             "reviewer_instructions": "docs/review/INSTRUCOES_REVISOR.md",
-            "decision": "DECISIONS.md D044",
+            "decision": "DECISIONS.md, entry titled 'Blinded Review Pack Rebuilt on the Hashed Dev Split'",
             "min_professional_reviewers": MIN_PROFESSIONAL_REVIEWERS,
             "money_tolerance_brl": str(ACCURACY_TOLERANCE_BRL),
             "max_value_cells": MAX_VALUE_CELLS,
@@ -814,7 +814,7 @@ def build_review_pack(
             ),
             "upper_bound_below": str(GATE_UPPER_BOUND_BELOW),
             "confidence_one_sided": str(GATE_CONFIDENCE),
-            "source": "CONTRACTS.md section 7, Guard G-a; DECISIONS.md D044",
+            "source": "CONTRACTS.md sections 7 (Guard G-a) and 10",
             "per_family_gate": None,
             "per_family_gate_note": (
                 "No per-family value is registered. A bound for T7 alone is reported and not "

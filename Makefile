@@ -40,7 +40,11 @@ review-pack-check: ## The committed review pack is what this tree builds and not
 review-kit: ## Write one reviewer's files: make review-kit REVIEWER=A OUT=/tmp/kit_A
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-kit --reviewer $(REVIEWER) --out $(OUT)
 
-cpa-pack: review-pack ## Former name of review-pack (D044).
+.PHONY: review-score
+review-score: ## Score committed reviewer answers: make review-score RESPONSES="a.json b.json" [ADJUDICATION=f] [TEMPLATE=f] [OUT=f]
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-score $(RESPONSES) $(if $(ADJUDICATION),--adjudication $(ADJUDICATION)) $(if $(TEMPLATE),--template-out $(TEMPLATE)) $(if $(OUT),--out $(OUT))
+
+cpa-pack: review-pack ## Former name of review-pack.
 
 .PHONY: audit-provenance
 audit-provenance: ## Audit provider provenance in committed raw answer rows; writes data/manifests/raw_row_provenance_audit.json. Reads files only.

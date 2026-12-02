@@ -432,7 +432,7 @@ def parse_adjudication(
 
     def check_ref(where: str, ref: Any) -> None:
         if not isinstance(ref, str) or _DECISION_REF.fullmatch(ref) is None:
-            problems.append(f"{where}: decision_ref must name a DECISIONS.md entry, like D044")
+            problems.append(f"{where}: decision_ref must name a DECISIONS.md entry, like D012")
         elif decisions_text is not None and not re.search(
             rf"^## .*\b{ref}\b", decisions_text, flags=re.MULTILINE
         ):
@@ -497,10 +497,10 @@ def parse_adjudication(
 
 
 def _is_error(row: dict[str, Any], verdict: dict[str, Any] | None) -> tuple[bool, str]:
-    if row["state"] == "concordant":
-        return False, "concordant"
     if row["blind_reviews"] < MIN_PROFESSIONAL_REVIEWERS:
         return True, "fewer_blind_reviews_than_required"
+    if row["state"] == "concordant":
+        return False, "concordant"
     if verdict is None:
         return True, "open_not_adjudicated"
     return verdict["verdict"] != "gold_right", f"adjudicated_{verdict['verdict']}"
