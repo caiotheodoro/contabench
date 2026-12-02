@@ -215,6 +215,7 @@ def test_kit_is_deterministic_and_the_template_is_all_unanswered(pack) -> None:
         "caderno.md",
         "respostas.json",
         "kit_manifest.json",
+        "SHA256SUMS",
     }
     template = json.loads(kit["respostas.json"])
     assert all(item["status"] == "not_reviewed" for item in template["items"])
@@ -303,10 +304,15 @@ def test_adjudication_clears_only_with_a_verdict_a_decision_entry_and_two_blind_
     filled["adjudicators"] = ["fixture-A", "fixture-B"]
     for entry in filled["items"]:
         entry.update(
-            verdict="gold_right", rationale_pt="x", legal_basis_pt="y", decision_ref="D049"
+            verdict="gold_right",
+            reviewer_positions={"A": "gold_right", "B": "gold_right"},
+            rationale_pt="x",
+            legal_basis_pt="y",
+            decision_ref="D049",
         )
     by_id = {entry["review_id"]: entry for entry in filled["items"]}
     by_id[rnd[3]].update(verdict="gold_wrong", fields_wrong=["primary_tax_brl"])
+    by_id[rnd[3]]["reviewer_positions"] = {"A": "gold_wrong", "B": "gold_wrong"}
     by_id[rnd[2]].update(verdict="item_defective")
     filled["conventions"][0].update(
         verdict="convention_stands", rationale_pt="x", decision_ref="D049"
