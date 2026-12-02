@@ -177,3 +177,13 @@ statute-mutants: ## Plant each statutory mutant in a copy of the tree and record
 
 adversarial-audit: ## Recount the findings of docs/ADVERSARIAL_AUDIT.md on dev and val_cal; writes data/manifests/adversarial_statute_audit.json. No model call.
 	PYTHONPATH=src $(PYTHON) scripts/adversarial_statute_audit.py > /dev/null
+
+.PHONY: ci-receipt ci-receipt-fetch ci-receipt-check
+ci-receipt: ## Rebuild data/manifests/ci_receipt.json from the committed CI evidence (offline; make test checks it is current).
+	$(PYTHON) scripts/ci_receipt.py build
+
+ci-receipt-fetch: ## Record the GitHub Actions run of one pushed commit: make ci-receipt-fetch SHA=<commit>. Read-only `gh api`; needs network. Not part of validate.
+	$(PYTHON) scripts/ci_receipt.py fetch --sha $(SHA)
+
+ci-receipt-check: ## The committed CI receipt is what the committed evidence gives, and every observation in it is green (offline).
+	$(PYTHON) scripts/ci_receipt.py check

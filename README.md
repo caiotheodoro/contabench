@@ -4,7 +4,7 @@
 
 - **Interactive web simulator (Hack Brasil 2026 — Track 05):** https://somi-fiscal.vercel.app · [`caiotheodoro/somi-fiscal`](https://github.com/caiotheodoro/somi-fiscal) (`Apache-2.0`)
 - **Companion open-access research preprint (SPED ECD/EFD-Contribuições under Lei 8.218/1991, exploratory, outside Hack Brasil submitted code):** https://doi.org/10.5281/zenodo.24697525 (*Priced, not passed*, CC-BY-4.0)
-- **Quick offline audit:** `make validate` runs `ruff`, `pytest`, `leak-probe`, `diff-fuzz-offline`, `privacy-gate`, `gold-check`, `replay`, and `check-no-tbd` with zero API keys. `make validate` was run as one target on the integrated wave-1 tree and exited 0 (`DECISIONS.md` D057); its `leak-probe` step and two tests build `test_frozen` items in memory for the overlap check, and nothing of that split is written or scored. It has not been observed in CI on this branch.
+- **Quick offline audit:** `make validate` runs `ruff`, `pytest`, `leak-probe`, `diff-fuzz-offline`, `privacy-gate`, `gold-check`, `replay`, and `check-no-tbd` with zero API keys. `make validate` was run as one target on the integrated wave-1 tree and exited 0 (`DECISIONS.md` D057); its `leak-probe` step and two tests build `test_frozen` items in memory for the overlap check, and nothing of that split is written or scored. GitHub Actions ran it on that tree (`f0e8fd4`) on both interpreters of the matrix and it passed, with the tree clean afterwards; the run, its jobs and their logs are in `data/manifests/ci_receipt.json` (`DECISIONS.md` D058). A commit the receipt does not name is unobserved.
 
 ---
 
