@@ -128,3 +128,9 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **Not held out.** T1–T6 cluster identifiers recur across splits (`cluster_ids`); a cluster bootstrap resamples kinds of case, and the same kinds are in every split.
 - **`test_frozen`.** Its levels against the other splits under D052's definitions are not measured; `data/manifests/leak_probe.json` has only the gate counts and a MinHash share with no baseline.
 - **Closes when:** a decision either unifies the frame across splits (prompts and input hashes move) or declares it kept and says so in the pre-registration draft; `dev` against `val_cal` is gated or G-b's scope is stated to exclude it; and the freeze procedure includes the held-out measurement of `test_frozen`.
+
+## 20. Wave-2 rehearsal: built and dry-run, not collected (D053) (not filed on GitHub)
+
+- **What exists:** configuration records, the staged plan with call counts, the C1 design, fixed wording for NG4, NG5 and NG6, provenance checks and a dry run on scripted answers (`src/contabench/rehearsal/`, `data/manifests/wave2_rehearsal_plan.json`).
+- **What does not:** a recorded frontier model, price or budget (`data/rehearsal/wave2_config.json` is empty of them, so NG9 is not evaluable); a transport that can send a second turn; approved Portuguese wording for C1, C2, C3, the component system prompt and the S0 second turn; a definition of the S0 consistency gate where credits apply; any model answer.
+- **Closes when:** the operator records at least two frontier models with prices and a budget and approves the wording and the collection in a `DECISIONS.md` entry; the transport is added and its rows pass `audit_rehearsal_rows` with mock rows refused; and the reading is recorded as an entry in the fixed wording, whatever the outcome.

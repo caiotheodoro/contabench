@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "split": "val_cal",
+  "budget_usd": null,
+  "budget_source": null,
+  "providers": [
+    {"provider_id": "mock", "base_url": "https://mock.invalid/v1", "api_key_env": "MOCK_KEY_NEVER_READ"}
+  ],
+  "models": [
+    {"model_id": "mock/frontier-a", "provider_id": "mock", "role": "frontier", "provider_model_allowed": ["mock-frontier-a-snapshot"], "max_tokens": 32000},
+    {"model_id": "mock/frontier-b", "provider_id": "mock", "role": "frontier", "provider_model_allowed": ["mock-frontier-b-snapshot"], "max_tokens": 32000},
+    {"model_id": "mock/reported-c", "provider_id": "mock", "role": "reported", "provider_model_allowed": ["mock-reported-c-snapshot"], "max_tokens": 32000}
+  ],
+  "operator_decisions_pending": ["this file names no real model; it exists for the dry run and its tests"]
+}

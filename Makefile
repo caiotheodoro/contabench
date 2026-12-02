@@ -162,3 +162,13 @@ paper-infra: ## After a change to claims, README or the gated documents: rebuild
 	PYTHONPATH=src $(PYTHON) scripts/freeze_tools.py check --write
 	PYTHONPATH=src $(PYTHON) scripts/check_claims.py --write
 	PYTHONPATH=src $(PYTHON) scripts/build_evidence_matrix.py
+
+.PHONY: wave2-plan wave2-plan-check wave2-dry-run
+wave2-plan: ## Staged wave-2 plan, call counts, token readings, C1 design and NG wording; writes data/manifests/wave2_rehearsal_plan.json. No model call.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m contabench.rehearsal plan --config data/rehearsal/wave2_config.json --usage-dir data/withdrawn/pilot_d043/llm_runs --out data/manifests/wave2_rehearsal_plan.json
+
+wave2-plan-check: ## Fail if the committed wave-2 plan is not what the tree produces (also a test).
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m contabench.rehearsal plan --config data/rehearsal/wave2_config.json --usage-dir data/withdrawn/pilot_d043/llm_runs --out data/manifests/wave2_rehearsal_plan.json --check
+
+wave2-dry-run: ## Walk the staged plan with a scripted policy (POLICY=oracle|stale_law|stale_unless_dated|wording_artefact) on mock model records; writes /tmp/contabench_wave2_dry_run. Not a result.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m contabench.rehearsal dry-run --config data/rehearsal/wave2_config.mock.json --policy $(or $(POLICY),oracle) --out-dir /tmp/contabench_wave2_dry_run
