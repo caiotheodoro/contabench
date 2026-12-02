@@ -29,6 +29,7 @@ from contabench.rules.registry import DEFAULT_REGISTRY
 from contabench.rules.simples import evaluate_simples
 from contabench.rules.statute_corpus import FAMILY_RULES, load_corpus
 from contabench.rules.tables import CAPITAL_CTM_ISS_RATES, ISS_SERVICE_CATALOG, NCM_CLIFF_TABLE
+from contabench.rules.tipi import TipiUnsupported, ipi_rate, t1_excluded_reason
 from contabench.rules.transition import evaluate_transition
 from contabench.schema import q_brl, q_fiscal, q_rate
 
@@ -562,6 +563,18 @@ def test_t1_charges_what_t6_charges(year: int) -> None:
                     with pytest.raises(ValueError):
                         t1_reference_tax_brl(prof, BIG, d, schedule)
                     continue
+                # T1 takes IPI from the dated TIPI table: it refuses a code it does not use
+                # and a date that charges IPI without a priced row (D044).
+                ipi = ZERO
+                if t1_excluded_reason(prof.ncm) is None and st.ipi_in_force(d, zfm=False):
+                    try:
+                        ipi = ipi_rate(prof.ncm, d)
+                    except TipiUnsupported:
+                        ipi = None
+                if t1_excluded_reason(prof.ncm) is not None or ipi is None:
+                    with pytest.raises(TipiUnsupported):
+                        t1_reference_tax_brl(prof, BIG, d, schedule)
+                    continue
                 got = t1_reference_tax_brl(prof, BIG, d, schedule)
                 t6, _ = _t6(
                     d,
@@ -577,8 +590,7 @@ def test_t1_charges_what_t6_charges(year: int) -> None:
                 legacy = ZERO
                 if st.pis_cofins_in_force(d) and prof.pis_cofins_regime == "normal":
                     legacy += st.pis_cofins_nc
-                if st.ipi_in_force(d, zfm=False):
-                    legacy += prof.ipi_rate
+                legacy += ipi
                 assert got == q_brl(BIG * legacy) + reform, (d, prof.ncm, schedule.schedule_id)
 
 

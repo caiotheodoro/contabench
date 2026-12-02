@@ -4,6 +4,8 @@ Status: a plan, attempted once, blocked, and now suspended by a withdrawal. No m
 
 Two fixes are written and unmerged (`DECISIONS.md` D036, `ISSUES.md` issue 14): `contabench-wave0/gold-is-icms-base` and `contabench-wave0/gold-t2-stepdown`. Each changes prompts or gold of pilot items, so `make replay` fails with either merged. This file says which committed pilot rows each fix invalidates and how many model calls put them back. The numbers are in `data/manifests/recollection_inventory.json`; the tables below are generated from it by `scripts/recollection.py inventory` and checked by `tests/test_recollection.py`.
 
+**Amended after the plan (`DECISIONS.md` D044).** The inventory below was planned on the tree before the two fixes were merged and cannot be rebuilt on the merged tree. A later change that moves a pilot prompt records its rows in `data/manifests/pilot_pending_amendments.json` (`python scripts/recollection.py amend --decision <id> --reason <text>`; `--check` compares). Those rows add to the `both` state: `check --expect-state both` and `collect --expect-state both` expect the inventory's rows plus the amended ones, and `--max-calls` is `totals.n_pending` of that file, not the `both` row of the table below. D044 changed every T1 prompt, so the ten T1 rows of each of the 16 runs are pending as well. The tables and step counts below are the inventory's and do not include them.
+
 ## What invalidates a row
 
 The runner keeps a committed answer only while the SHA-256 of the system prompt plus the prompt the tree renders equals the `prompt_sha256` stored in the row (`run_api_arm` in `src/contabench/harness/api_runner.py`). Three cases follow:

@@ -22,6 +22,13 @@ from contabench.rules.tables import (
     NCM_CLIFF_TABLE,
     NcmTaxProfile,
 )
+from contabench.rules.tipi import (
+    T1_LEGACY_IPI_DATE,
+    TipiUnsupported,
+    ipi_rate,
+    t1_excluded_reason,
+    t1_ncms,
+)
 from contabench.rules.transition import PIS_COFINS_NC, _ibs_ramp_factor, evaluate_transition
 from contabench.schema import (
     COUNTERFACTUAL_SENATE_HIGH,
@@ -188,8 +195,10 @@ TARGET_FIELDS: dict[str, tuple[str, ...]] = {
 }
 TARGETS_PT: dict[str, str] = {
     "T1_ncm_rgi": (
-        "`primary_tax_brl` = em 2025: IPI (alíquota dada em `aliquota_ipi`, hipótese deste "
-        "benchmark) + PIS/COFINS não cumulativo (9,25% quando a NCM tem "
+        "`primary_tax_brl` = em 2025: IPI (alíquota dada em `aliquota_ipi`, que é a da linha "
+        "da TIPI vigente em 15/06/2025 para o destaque informado em `tipi_ex`, sem alteração "
+        "por Nota Complementar; aplicá-la ao valor faturado é hipótese deste benchmark) + "
+        "PIS/COFINS não cumulativo (9,25% quando a NCM tem "
         "tributação normal; zero se monofásica, sujeita a substituição tributária ou alíquota "
         "zero), ambos aplicados diretamente "
         "sobre o valor faturado; de 2026 em diante: CBS + IBS + Imposto Seletivo destacados por "
@@ -308,10 +317,32 @@ def _sample_value(rng: random.Random) -> Decimal:
     return q_brl(Decimal(tier) * factor)
 
 
+_T1_VALUE_RESIDUE = {"dev": 0, "val_cal": 1, "test_frozen": 2}
+
+
+def _sample_t1_value(rng: random.Random, split: str) -> Decimal:
+    """A T1 base on a grid of factors that no other split uses.
+
+    Same tiers, range and draws as `_sample_value`, so the stream the later families read is
+    unchanged. The factor, in hundredths, is then moved to the residue modulo 3 fixed by the
+    split, so two T1 items of different splits never carry the same amount and cannot have the
+    same decision content. T1 has 15 codes, 3 dates and 3 schedules; with one shared grid a
+    cross-split repeat is a matter of chance, and one occurred (D044).
+    """
+    tier = rng.choice([500, 5_000, 50_000, 250_000])
+    drawn = int(Decimal(str(round(rng.uniform(0.65, 1.85), 2))) * 100)
+    hundredths = 65 + 3 * ((drawn - 65) // 3 % 40) + _T1_VALUE_RESIDUE[split]
+    return q_brl(Decimal(tier) * Decimal(hundredths) / Decimal(100))
+
+
 def t1_reference_tax_brl(
     prof: NcmTaxProfile, value: Decimal, as_of: date, schedule: RateSchedule
 ) -> Decimal:
     """T1 `primary_tax_brl`: IPI + PIS/COFINS on the invoiced value in 2025; CBS + IBS + IS after.
+
+    The IPI rate is the base row of the dated TIPI table on `as_of` (`rules/tipi.py`). A code T1
+    does not use (cigarettes, D044) is refused at every date, and a 2025 date for which the table
+    has no priced row is refused (`TipiUnsupported`, a `ValueError`).
 
     2026 is refused. The target sentence in the prompt says "de 2026 em diante" for the CBS/IBS
     side, but PIS/COFINS and IPI are still charged in 2026 (ADCT art. 126 starts in 2027) and T6/T7
@@ -320,9 +351,12 @@ def t1_reference_tax_brl(
     """
     if as_of.year == 2026:
         raise ValueError("T1 has no target for 2026: PIS/COFINS and IPI still apply (D035)")
+    excluded = t1_excluded_reason(prof.ncm)
+    if excluded is not None:
+        raise TipiUnsupported(f"T1 does not price NCM {prof.ncm}: {excluded}")
     if as_of.year <= 2025:
         pc_rate = PIS_COFINS_NC if prof.pis_cofins_regime == "normal" else Decimal("0.00")
-        return q_brl(value * (prof.ipi_rate + pc_rate))
+        return q_brl(value * (ipi_rate(prof.ncm, as_of, ex=None) + pc_rate))
     # Same CBS / IBS / IS arithmetic the live RFB fuzz verifies.
     reform, _ = evaluate_transition(
         {
@@ -347,18 +381,24 @@ def generate_t1_ncm(
     split: Literal["dev", "val_cal", "test_frozen"],
     n: int,
 ) -> list[TaskInstance]:
-    """Generate T1 NCM classification & multi-tax fiscal cliff items."""
-    ncms = list(NCM_CLIFF_TABLE.keys())
-    dates = [date(2025, 6, 15), date(2027, 6, 15), date(2033, 6, 15)]
+    """Generate T1 NCM classification & multi-tax fiscal cliff items.
+
+    Every item is the base row of its code (`tipi_ex` is "none"), and `aliquota_ipi` is that
+    row's rate on `T1_LEGACY_IPI_DATE` whatever the item's date. The only date that charges IPI
+    is that same date.
+    """
+    ncms = t1_ncms()
+    dates = [T1_LEGACY_IPI_DATE, date(2027, 6, 15), date(2033, 6, 15)]
     items: list[TaskInstance] = []
     for i in range(n):
         ncm = ncms[i % len(ncms)]
         prof = NCM_CLIFF_TABLE[ncm]
         as_of = rng.choice(dates)
         schedule = rng.choice(SCHEDULES)
-        val = _sample_value(rng)
+        val = _sample_t1_value(rng, split)
         company = _company_name(rng, split, i)
         eff_tax = t1_reference_tax_brl(prof, val, as_of, schedule)
+        legacy_ipi = ipi_rate(ncm, T1_LEGACY_IPI_DATE, ex=None)
 
         facts = {
             "entity": company,
@@ -366,6 +406,8 @@ def generate_t1_ncm(
             "product_description": prof.description,
             "lot_code": f"{split.upper()}-NCM-{i:04d}",
             "transaction_value_brl": str(val),
+            # The product fits no "Ex" row of its code: only the base row can apply.
+            "tipi_ex": "none",
         }
         proof = [
             ProofStep(
@@ -392,7 +434,7 @@ def generate_t1_ncm(
             as_of,
             f"{company}, lucro real, vende via {chan} a mercadoria descrita em `product_description`.",
             facts,
-            {"tabela_aliquotas": _schedule_block(schedule), "aliquota_ipi": str(prof.ipi_rate)},
+            {"tabela_aliquotas": _schedule_block(schedule), "aliquota_ipi": str(legacy_ipi)},
         )
         items.append(
             TaskInstance(
@@ -412,7 +454,7 @@ def generate_t1_ncm(
                     "ncm_8": ncm,
                     "chapter": prof.chapter,
                     "rgi_applied": prof.rgi_rule,
-                    "ipi_rate": str(prof.ipi_rate),
+                    "ipi_rate": str(legacy_ipi),
                     "pis_cofins_regime": prof.pis_cofins_regime,
                     "cest_st": prof.cest_st,
                     "lc214_reduction_pct": str(prof.lc214_reduction_pct),

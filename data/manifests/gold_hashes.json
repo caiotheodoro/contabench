@@ -1,11 +1,12 @@
 {
   "schema_version": "1.0.0",
   "engine": {
-    "sha256": "11df9cb50c10e001decb0d34c10d9a9ec4d7e858d04ec6a4e6d2b3efa71a6a8e",
-    "n_files": 44,
+    "sha256": "f3bc2c457cc9b7d984a347e87f0d5def020b286ac51c4a3e640523bab88733ab",
+    "n_files": 46,
     "files": {
       "data/cosit/ceclam_rulings.jsonl": "a3c423c1761ed3169697c1b6a9015b6c80b8525a654985b5b424d7a230bd104f",
       "data/statutes/corpus.json": "99e7839b000e68a6818d7b0b7be4cdc7f6f9021cf688931457863d9130994f53",
+      "data/tipi/tipi_rates.json": "e218d22539cc3b70ec8693420f3f7970fae92569875fc8795e8a42ef218974b5",
       "src/contabench/__init__.py": "e42d69472eb62877e934a9fb929220f0dbc7eff88d1f8e1250ed632beab7c04d",
       "src/contabench/analysis/__init__.py": "62789f573714b49460821c911685a0241571f4a47e55cf595fa847136934b39a",
       "src/contabench/analysis/confirmatory.py": "154ab139905e8454f38594c84c81ca5ed8393adacbc537a4795dcc18f45a18b6",
@@ -14,7 +15,7 @@
       "src/contabench/audit/claims_gate.py": "d07a4097dd652c42a0031535c3e8d435bd029e6f8353989f49c95deeed2f2901",
       "src/contabench/audit/contamination.py": "f18250d2d36472e5c2a5249aeb49f6306782c0eb1a00d05ecc102a2bb1ca22a5",
       "src/contabench/audit/positioning.py": "d55ec877faa2f624e0afd87ea184dfc25daf74838ac64a440c32579d1f53320c",
-      "src/contabench/audit/provenance.py": "e8596fc005d3fb11e3eb1686f2c7ae1f62ae4517b803aea863f4c79babb6561d",
+      "src/contabench/audit/provenance.py": "bb37aebef33cfb8c440db8f0d38e1b138f349cc89911258e9a83617b38695ee6",
       "src/contabench/audit/replay.py": "9f1787fb9888f09d3a467e13516202c7be759803e23532e21d7bcad330c0e9fd",
       "src/contabench/calibration/__init__.py": "f04086fa18b0b613a16b8ed7763529be6dd97877cc650c25caaeb980dbe723c8",
       "src/contabench/calibration/calibrator.py": "e2ab12c291d9b31c1c4885cb0ffcd6df69ec6e10f28be3844f535b94eab9247a",
@@ -23,7 +24,7 @@
       "src/contabench/eval/loss.py": "e1d705069a6d81b125b142428dc479359ef3defffa56e5a1a57d760bc06ee424",
       "src/contabench/eval/t1_real.py": "f1be924069cf5d5226791fa320012f976b11df1ae85bd1177838f3ba2d15ce06",
       "src/contabench/generators/__init__.py": "cd8ff34449a5e45ccffb714a2b57b57cba76f1f37ce620611a5c2fc694135ef5",
-      "src/contabench/generators/suite.py": "a4f9aea5c8926df27eb49b79f62465daba4dd0465b161e1b0790744f175427c3",
+      "src/contabench/generators/suite.py": "b2b33b996599eb16f938919cb748a18c40e812005852ba7b1669644a4e90ec49",
       "src/contabench/generators/t7_sampler.py": "0988e341a745bbeaee441178d72c1762afcd5ef9204eec31e6140fcd6f40ca0c",
       "src/contabench/harness/__init__.py": "5654e9ba3caee7dd794a98d3396f78841f3b36bab9525f801b36b62f87647768",
       "src/contabench/harness/api_runner.py": "901b397264bf6239610b3c02dd58a91d05ed77daf74522a6e4bb30f479c8f05e",
@@ -39,6 +40,7 @@
       "src/contabench/rules/simples.py": "ffad3fa9c402825dcd1bd553ee6c98903a9b25c07de009f5841cf0e2ee935be7",
       "src/contabench/rules/statute_corpus.py": "c51d0af03eae95783684c7af9ba26ff693b6be49680acef5de1d4cdfd98bab42",
       "src/contabench/rules/tables.py": "dd7107d3acdceff78726f5c199cbd8cebbc109234d67e55e2ed3a5f8759d2a41",
+      "src/contabench/rules/tipi.py": "18895e65e24af69f422b0c58f850a1e87971f31afbb5d7f59791435ce031b7e8",
       "src/contabench/rules/transition.py": "fc7687c8cbcb5fd83c9a051c91f11ef5f0620574483deb75977d768db3123750",
       "src/contabench/schema.py": "8dd3f64a7c60b333fa17500a3703697db5555e305b71bab4d6305443eda82c3a",
       "src/contabench/t7_design.py": "010fc608ba23cf5ef3a45a512df21e528a167485a1ea1e070f0afc225d48f243",
@@ -56,14 +58,14 @@
       "n_per_family": 100,
       "n_tasks": 910,
       "n_trajectories": 62,
-      "tasks_jsonl_sha256": "078edf97c1ac83d5707e4441f93795094c07d580ecddd0daaacd5d39fe86773a",
+      "tasks_jsonl_sha256": "760a90d4d8edb9074ef2674f3ca7aac0e3eaabbc9efaf8b7ffd4b1df8c18729a",
       "trajectories_jsonl_sha256": "6dbee5bf23c639f6e2ef03be036d51e6e7c72970647be70dbb9a10105bb2733c",
       "families": {
         "T1_ncm_rgi": {
           "n_items": 100,
-          "items_sha256": "fbfa770b1e14968724f669fdd10e5cb24318b83559b86d745e3a211e8ce6e465",
-          "gold_sha256": "9645c7d9d0b650d9f30a8ea039d0669110b0a9ac707b43d673f394dae8f9bb37",
-          "inputs_sha256": "0dab3c394fbec54b74d0e5693c5ab82616e0b99e72b9298d2db4df9a7dc5a243"
+          "items_sha256": "e3108a33db68d9593dd1d2f3d33d6c58f2e55efe5678725542026a5da642fb5a",
+          "gold_sha256": "db4934cc0854ea950216c884708bb34c19e8a86efc749b89fd75b75e0fea77f5",
+          "inputs_sha256": "c166c15943165fc1979b15450f088ca0cc8cf31848bbb61e489932fa4e366694"
         },
         "T2_fiscal_coding": {
           "n_items": 100,
@@ -108,14 +110,14 @@
       "n_per_family": 100,
       "n_tasks": 910,
       "n_trajectories": 62,
-      "tasks_jsonl_sha256": "33f75fce156410313a2a41eb6f413245c76627a47b5cb896f317ece3fc3ed3e1",
+      "tasks_jsonl_sha256": "413ec7dd61be4b9647f56038f38d1c99cc24866c257765c41dee7055b593cce5",
       "trajectories_jsonl_sha256": "8436d751cd53551ff2c245b7e39d832f09a01ce34e8984a17cc52d2bd35e2987",
       "families": {
         "T1_ncm_rgi": {
           "n_items": 100,
-          "items_sha256": "59b1a340342045ed77b1f4a09e773d1362fa09ea9887197af62d5c2d217535e7",
-          "gold_sha256": "86674be72b74cfc91b6b926ca720119c57bc828bcce9ae6fd33120015412f9e5",
-          "inputs_sha256": "9912f8976075984991fe7bb842fde04793524d3b251881145891dfb2217fb0c2"
+          "items_sha256": "01bcb215ccdc82d960a958887c2e3b4b0d25eaaf2fe5d24783aaff26dcb7a285",
+          "gold_sha256": "56ef54a93d81345e221e68807288e35542d51de330ad3413df344bdda7568ea9",
+          "inputs_sha256": "8bc5fb9cb7b576fc20d00ffaa81cfafbe888969d56bfe0895ec8226b9803de26"
         },
         "T2_fiscal_coding": {
           "n_items": 100,

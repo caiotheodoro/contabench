@@ -35,6 +35,9 @@ recollection = sys.modules.get("recollection") or _load("recollection")
 
 MANIFEST = json.loads((ROOT / withdrawal.MANIFEST).read_text(encoding="utf-8"))
 INVENTORY = json.loads((ROOT / withdrawal.INVENTORY).read_text(encoding="utf-8"))
+# Rows that became pending after the withdrawal, by decision (scripts/recollection.py amend).
+AMENDMENTS = recollection.load_amendments(ROOT)
+AMENDED = recollection.amended_pending(ROOT)
 
 
 def _copy_tree(dest: Path) -> Path:
@@ -58,9 +61,11 @@ def test_the_tree_is_the_withdrawn_state_the_manifest_describes() -> None:
 def test_manifest_names_exactly_the_planned_model_runs_and_their_pending_rows() -> None:
     planned = {run["run"]: run for run in INVENTORY["runs"] if run["kind"] == "llm_run"}
     assert {run["run"] for run in MANIFEST["runs"]} == set(planned)
+    # The manifest names the inventory's rows; rows amended later are not in it.
     expected = recollection.expected_pending(INVENTORY, "both")
     for run in MANIFEST["runs"]:
-        assert run["pending_keys"] == expected[run["run"]]
+        inventory_rows = sorted(set(expected[run["run"]]) - set(AMENDED.get(run["run"], [])))
+        assert run["pending_keys"] == inventory_rows
         assert run["n_pending"] == len(run["pending_keys"]) > 0
         assert run["raw_rows"]["sha256"] == planned[run["run"]]["raw_rows_sha256"]
         assert run["raw_rows"]["n_rows"] == planned[run["run"]]["n_raw_rows"]
@@ -168,11 +173,49 @@ def test_pending_rows_in_this_tree_are_the_ones_the_manifest_names() -> None:
     """Rendered now, with this engine, against the withdrawn rows: not a copy of the inventory."""
     report = recollection.pending_in_tree(ROOT)
     assert recollection.diff_against_inventory(report, INVENTORY, "both") == []
-    named = {run["run"]: run["pending_keys"] for run in MANIFEST["runs"]}
+    named = {
+        run["run"]: sorted({*run["pending_keys"], *AMENDED.get(run["run"], [])})
+        for run in MANIFEST["runs"]
+    }
     seen = {run["run"]: run["pending"] for run in report["runs"] if run["kind"] == "llm_run"}
     assert seen == named
-    assert report["total"] == MANIFEST["reason"]["pending_answers"]["n_pending"]
+    assert report["total"] == AMENDMENTS["totals"]["n_pending"]
+    assert (
+        AMENDMENTS["totals"]["n_pending_in_inventory"]
+        == MANIFEST["reason"]["pending_answers"]["n_pending"]
+    )
     assert all(run.get("withdrawn") for run in report["runs"] if run["kind"] == "llm_run")
+
+
+def test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree() -> None:
+    """The register is what `amend` writes for this tree, entry by entry, and adds to the
+    manifest's rows without repeating one. D044 moved T1 prompts and nothing else."""
+    named = {run["run"]: set(run["pending_keys"]) for run in MANIFEST["runs"]}
+    assert AMENDMENTS["inventory_state"] == withdrawal.PENDING_STATE
+    seen: dict[str, set[str]] = {}
+    for entry in AMENDMENTS["amendments"]:
+        assert entry["n_rows"] == sum(len(keys) for keys in entry["rows"].values()) > 0
+        assert entry["n_rows"] == sum(entry["by_family"].values())
+        assert entry["n_runs"] == len(entry["rows"])
+        for run, keys in entry["rows"].items():
+            assert keys == sorted(set(keys))
+            assert not set(keys) & named[run], (entry["decision"], run)
+            assert not set(keys) & seen.setdefault(run, set()), (entry["decision"], run)
+            seen[run].update(keys)
+    totals = AMENDMENTS["totals"]
+    assert totals["n_pending_added"] == sum(e["n_rows"] for e in AMENDMENTS["amendments"])
+    assert totals["n_pending"] == totals["n_pending_in_inventory"] + totals["n_pending_added"]
+    assert totals["n_pending_in_inventory"] == INVENTORY["totals"]["both"]["min_api_calls"]
+    d044 = next(e for e in AMENDMENTS["amendments"] if e["decision"] == "D044")
+    assert set(d044["by_family"]) == {"T1_ncm_rgi"}
+    assert all("_T1_" in key for keys in d044["rows"].values() for key in keys)
+    # Recomputing an entry for this tree must give the file back.
+    report = recollection.pending_in_tree(ROOT)
+    for entry in AMENDMENTS["amendments"]:
+        rebuilt = recollection.build_amendments(ROOT, entry["decision"], None, report=report)
+        assert recollection.render_json(rebuilt) == (ROOT / recollection.AMENDMENTS).read_text(
+            encoding="utf-8"
+        )
 
 
 def test_collect_refuses_withdrawn_rows_before_any_call() -> None:
@@ -182,7 +225,7 @@ def test_collect_refuses_withdrawn_rows_before_any_call() -> None:
         calls.append(prompt)
         return "{}"
 
-    total = INVENTORY["totals"]["both"]["min_api_calls"]
+    total = AMENDMENTS["totals"]["n_pending"]
     with pytest.raises(recollection.RecollectionError, match="pilot_withdrawal.py restore"):
         recollection.collect(ROOT, INVENTORY, "both", total, execute=True, completion_fn=never)
     assert calls == []
