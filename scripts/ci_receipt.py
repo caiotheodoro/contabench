@@ -356,9 +356,11 @@ def summarise_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
             "head_branch": r["head_branch"],
             "head_sha": r["head_sha"],
             "created_at": r["created_at"],
+            "conclusion": r["conclusion"],
             "jobs": [
                 {
                     "name": j["name"],
+                    "conclusion": j["conclusion"],
                     "failed_step": j["failed_steps"],
                     "failed_subtarget": j["failed_subtarget"],
                     "failed_tests": j["failed_tests"],
@@ -535,7 +537,9 @@ def fetch_ledger(root: Path) -> dict[str, Any]:
             "Projection, written by scripts/ci_receipt.py fetch, of every run of "
             f"{WORKFLOW_PATH} the GitHub Actions API listed for {REPOSITORY} at fetched_at. "
             "Not the raw API response: the fields kept are the ones below. failed_subtarget "
-            "and failed_tests are read from the failed job's log, which is not stored."
+            "and failed_tests are read from the log of a job that did not succeed, which is "
+            "not stored; for a cancelled job failed_subtarget is the sub-target that was "
+            "running when the job was cancelled, not one that failed."
         ),
         "fetched_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "runs": out,
