@@ -58,7 +58,7 @@ Official documents that are not article-structured statutes (PDFs read with `pdf
 | `cgsn196_anexo_iv` | Resolução CGSN 196/2026, art. 3º: Anexo IV da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694) | `normasinternet2.receita.fazenda.gov.br` | `f43abf935606d16a` | 2026-12-02 |
 | `cgsn196_anexo_v` | Resolução CGSN 196/2026, art. 3º: Anexo V da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694) | `normasinternet2.receita.fazenda.gov.br` | `c5bad9145121eed3` | 2026-12-02 |
 
-The `cgsn*` rows come from RFB's normas API (`api/consulta-externa/ato/<idAto>`), which serves an act as JSON segments and its annexes as PDF. Segments flagged as superseded or struck are left out. `data/tables/simples_annexes_2027.json` is built from the annex excerpts by `scripts/build_simples_annexes.py` (D044). RFB's Simples Nacional Q&A (S15) is still the source of the worked examples in `tests/test_simples_official_examples.py`; it and the course slide are no longer in the corpus.
+The `cgsn*` rows come from RFB's normas API (`api/consulta-externa/ato/<idAto>`), which serves an act as JSON segments and its annexes as PDF. Segments flagged as superseded or struck are left out. `data/tables/simples_annexes_2027.json` is built from the annex excerpts by `scripts/build_simples_annexes.py` (D055). RFB's Simples Nacional Q&A (S15) is still the source of the worked examples in `tests/test_simples_official_examples.py`; it and the course slide are no longer in the corpus.
 
 The `cClassTrib` table printed for `NT2025_002_CST_CCLASSTRIB` is rendered from `data/tables/rfb_cclasstrib_verified.json` (S11), not from the technical note.
 

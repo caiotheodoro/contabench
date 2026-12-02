@@ -1,4 +1,4 @@
-"""Simples Nacional from 2027 against Resolução CGSN 140/2018 as amended (D044, issues 3 and 4).
+"""Simples Nacional from 2027 against Resolução CGSN 140/2018 as amended (D055, issues 3 and 4).
 
 Every expected figure is read from `data/statutes/corpus.json` or computed from the facts of the
 test; the amounts in the facts are ours.

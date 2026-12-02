@@ -189,7 +189,7 @@ DOCUMENTS: dict[str, tuple[str, str, str]] = {
         "pdf",
     ),
 }
-# D044: Resolução CGSN 140/2018 and its amending acts, from RFB's normas API. RFB's Q&A item 5.4.2
+# D055: Resolução CGSN 140/2018 and its amending acts, from RFB's normas API. RFB's Q&A item 5.4.2
 # and the course slide (D017, D025) are no longer sources.
 _CGSN190_EFFECT = (
     "cgsn190",
@@ -211,7 +211,7 @@ DOC_LOCATORS: dict[str, list[tuple[str, str, str, str | None]]] = {
         ("ato4", "art. 1 (redação original)", r"^Art\. 1º", r"^Art\. 2º"),
         ("ato7", "art. 1 (alterações ao Ato Conjunto 4/2026)", r"^Art\. 1º", r"^Art\. 2º"),
     ],
-    # D044: the resolution's text replaces RFB's Q&A item 5.4.2 and the course slide (D017, D025).
+    # D055: the resolution's text replaces RFB's Q&A item 5.4.2 and the course slide (D017, D025).
     "RFB_PR_SN_START_OF_ACTIVITY_2027": [
         (
             "cgsn190",

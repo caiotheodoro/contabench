@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write data/manifests/gold_diff_d044.json: T3 gold before and after D044, item by item.
+"""Write data/manifests/gold_diff_d044.json: T3 gold before and after D055, item by item.
 
     git archive <base> src data/tables data/statutes/corpus.json | tar -x -C /tmp/base
     PYTHONPATH=src python scripts/simples_gold_diff.py --base /tmp/base
@@ -73,7 +73,7 @@ def main() -> None:
         elif o["rules"] != n["rules"]:
             proof_only += 1
     doc = {
-        "decision": "D044",
+        "decision": "D055",
         "base_commit": args.base_commit,
         "family": "T3_simples_nacional",
         "n_per_family": 100,
