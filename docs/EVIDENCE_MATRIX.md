@@ -25,17 +25,25 @@ whether a machine reads it.
 <!-- BEGIN GENERATED: claim-evidence-matrix -->
 | Claim | Class | Status | Values read from artifacts | Files named without a value | Prior art (read depth) | Zero-hit queries | Planted wrong value | Cited in | Missing for `supported` |
 |---|---|---|---:|---:|---|---:|---|---|---|
-| C-RFB-AGREE | validation | supported | 4 | 1 | none | 0 | caught | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md` | nothing |
-| C-RFB-NEGCTRL | validation | supported | 2 | 0 | none | 0 | caught | `docs/SURVEY.md` | nothing |
-| C-GOLD-COVERAGE | limitation | supported | 2 | 1 | none | 0 | no numeric value | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md` | nothing |
-| C-GOLD-REVIEW | validation | open | 0 | 0 | none | 0 | no numeric value | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md` | wave 3 gates; no reviewer engaged |
-| C-TRAJECTORIES | construct | supported | 2 | 2 | none | 0 | caught | `docs/SURVEY.md` | nothing |
+| C-RFB-AGREE | validation | supported | 4 | 1 | none | 0 | caught | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md`, `paper/main.tex` | nothing |
+| C-RFB-NEGCTRL | validation | supported | 2 | 0 | none | 0 | caught | `docs/SURVEY.md`, `paper/main.tex` | nothing |
+| C-GOLD-COVERAGE | limitation | supported | 2 | 1 | none | 0 | no numeric value | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md`, `paper/main.tex` | nothing |
+| C-GOLD-REVIEW | validation | open | 0 | 0 | none | 0 | no numeric value | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md`, `paper/main.tex` | wave 3 gates; no reviewer engaged |
+| C-TRAJECTORIES | construct | supported | 2 | 2 | none | 0 | caught | `docs/SURVEY.md`, `paper/main.tex` | nothing |
 | C-ENDPOINT-DIRECTIONAL | construct | open | 0 | 0 | none | 0 | no numeric value | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md` | wave 1 scripted-policy test; no-go criterion NG2 |
-| C-FLOORS | negative | supported | 3 | 0 | none | 0 | caught | `docs/SURVEY.md` | nothing |
-| C-PILOT-NO-STALE | pilot | open | 0 | 0 | none | 0 | no numeric value | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md` | a pilot collected again: the 16 run summaries are withdrawn (DECISIONS.md D043) and no count is published; then wave 1 component-level decomposition writing its counts to a committed summary |
-| C-LEAK | limitation | supported | 3 | 0 | none | 0 | caught | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md`, `docs/FREEZE.md` | nothing |
-| C-TEMPORAL-FINDING | confirmatory | open | 0 | 0 | none | 0 | no numeric value | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md`, `docs/FREEZE.md` | waves 2 to 5: frontier rehearsal, gold review, tagged freeze, confirmatory run; no-go criteria NG4, NG5, NG6 |
-| C-GATE-PLANTED | validation | supported | 5 | 1 | none | 0 | caught | `docs/CLAIMS.md`, `docs/FREEZE.md` | nothing |
+| C-FLOORS | negative | supported | 3 | 0 | none | 0 | caught | `docs/SURVEY.md`, `docs/CLAIMS.md`, `paper/main.tex` | nothing |
+| C-PILOT-NO-STALE | pilot | open | 0 | 0 | none | 0 | no numeric value | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md`, `paper/main.tex` | a pilot collected again: the 16 run summaries are withdrawn (DECISIONS.md D043) and no count is published; then wave 1 component-level decomposition writing its counts to a committed summary |
+| C-PILOT-WITHDRAWN | negative | supported | 6 | 1 | none | 0 | caught | `docs/CLAIMS.md`, `paper/main.tex` | nothing |
+| C-NOT-FROZEN | limitation | supported | 3 | 1 | none | 0 | caught | `docs/CLAIMS.md`, `paper/main.tex` | nothing |
+| C-LEAK | limitation | supported | 3 | 0 | none | 0 | caught | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md`, `docs/FREEZE.md`, `paper/main.tex` | nothing |
+| C-TEMPORAL-FINDING | confirmatory | open | 0 | 0 | none | 0 | no numeric value | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md`, `docs/FREEZE.md`, `paper/main.tex` | waves 2 to 5: frontier rehearsal, gold review, tagged freeze, confirmatory run; no-go criteria NG4, NG5, NG6 |
+| C-HYP-H1 | confirmatory | open | 0 | 0 | none | 0 | no numeric value | `docs/CLAIMS.md`, `paper/main.tex` | the tag prereg-v1 and a single scoring of the held-out split; neither exists |
+| C-HYP-H2 | confirmatory | open | 0 | 0 | none | 0 | no numeric value | `docs/CLAIMS.md`, `paper/main.tex` | the tag prereg-v1 and a single scoring of the held-out split; neither exists |
+| C-HYP-H3 | confirmatory | open | 0 | 0 | none | 0 | no numeric value | `docs/CLAIMS.md`, `paper/main.tex` | the tag prereg-v1 and a single scoring of the held-out split; neither exists |
+| C-HYP-H4 | confirmatory | open | 0 | 0 | none | 0 | no numeric value | `docs/CLAIMS.md`, `paper/main.tex` | the tag prereg-v1 and a single scoring of the held-out split; neither exists |
+| C-HYP-H5 | confirmatory | open | 0 | 0 | none | 0 | no numeric value | `docs/CLAIMS.md`, `paper/main.tex` | the tag prereg-v1 and a single scoring of the held-out split; neither exists |
+| C-HYP-H6 | confirmatory | open | 0 | 0 | none | 0 | no numeric value | `docs/CLAIMS.md`, `paper/main.tex` | suspended and not testable as built (DECISIONS.md D006); then the tag prereg-v1 and a single scoring |
+| C-GATE-PLANTED | validation | supported | 5 | 1 | none | 0 | caught | `docs/CLAIMS.md`, `docs/FREEZE.md`, `paper/main.tex` | nothing |
 | C-OUTSIDE-RESCORE | validation | open | 0 | 0 | none | 0 | no numeric value | `docs/FREEZE.md`, `docs/OUTSIDE_RESCORE.md` | no party outside the project has run scripts/outside_rescore.py; a rehearsal by the project does not count |
 | C-DELTA-AUTHORITY-GATE | delta | supported | 1 | 0 | 3 abstract | 1 | no numeric value | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md`, `docs/EVIDENCE_MATRIX.md` | nothing |
 | C-DELTA-BRAZIL-REFORM | delta | supported | 0 | 1 | 2 abstract | 4 | no numeric value | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md`, `docs/EVIDENCE_MATRIX.md` | nothing |

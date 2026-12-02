@@ -34,7 +34,7 @@ def test_every_claim_and_every_named_work_has_a_row() -> None:
 
 def test_a_slot_reads_exists_only_when_every_need_is_met() -> None:
     assert bem.need_state({"path": "uv.lock"}) is None
-    assert "not in the tree" in bem.need_state({"path": "paper/main.tex"})
+    assert "not in the tree" in bem.need_state({"path": "paper/not_written.tex"})
     card = {"path": "MEASUREMENT_CARD.json", "pointer": "/split"}
     assert bem.need_state({**card, "equals": "dev"}) is None
     assert bem.need_state({**card, "equals": "test_frozen"})

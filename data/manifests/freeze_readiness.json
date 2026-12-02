@@ -15,8 +15,8 @@
       "manual": 0
     },
     "before_paper": {
-      "pass": 0,
-      "fail": 2,
+      "pass": 1,
+      "fail": 1,
       "manual": 0
     }
   },
@@ -131,7 +131,7 @@
       "statement": "A wrong number planted in any gated document or claim value fails the claims gate.",
       "source": "data/manifests/claims_gate_mutation.json",
       "status": "pass",
-      "detail": "17 claim values and 0 document numbers planted, 0 survived"
+      "detail": "21 claim values and 0 document numbers planted, 0 survived"
     },
     {
       "id": "leak-evidence-current",
@@ -170,8 +170,8 @@
       "stage": "before_paper",
       "statement": "Every paper source is a gated document of the claims gate.",
       "source": "data/claims/claims.json gated_documents",
-      "status": "fail",
-      "detail": "no paper directory in the tree"
+      "status": "pass",
+      "detail": "10 paper sources, 0 not gated"
     }
   ]
 }

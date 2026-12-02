@@ -1,0 +1,341 @@
+{
+ "schema_version": "1.0.0",
+ "what": "every value and table the paper scaffold may print, each bound to a registered claim and a committed artifact; scripts/paper.py renders paper/generated from it",
+ "rounding": "ROUND_HALF_EVEN",
+ "values": [
+  {
+   "key": "card-split",
+   "claim": "C-FLOORS",
+   "artifact": "MEASUREMENT_CARD.json",
+   "pointer": "/split",
+   "format": {
+    "kind": "text"
+   }
+  },
+  {
+   "key": "card-items",
+   "claim": "C-TRAJECTORIES",
+   "artifact": "MEASUREMENT_CARD.json",
+   "pointer": "/n_items",
+   "format": {
+    "kind": "int"
+   }
+  },
+  {
+   "key": "card-trajectories",
+   "claim": "C-TRAJECTORIES",
+   "artifact": "MEASUREMENT_CARD.json",
+   "pointer": "/n_trajectories",
+   "format": {
+    "kind": "int"
+   }
+  },
+  {
+   "key": "rfb-vectors",
+   "claim": "C-RFB-AGREE",
+   "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+   "pointer": "/n_vectors",
+   "format": {
+    "kind": "int"
+   }
+  },
+  {
+   "key": "rfb-compared",
+   "claim": "C-RFB-AGREE",
+   "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+   "pointer": "/n_compared",
+   "format": {
+    "kind": "int"
+   }
+  },
+  {
+   "key": "rfb-discrepancies",
+   "claim": "C-RFB-AGREE",
+   "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+   "pointer": "/discrepancies",
+   "format": {
+    "kind": "int"
+   },
+   "equals": 0
+  },
+  {
+   "key": "rfb-negctrl-compared",
+   "claim": "C-RFB-NEGCTRL",
+   "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+   "pointer": "/negative_control/n_compared",
+   "format": {
+    "kind": "int"
+   }
+  },
+  {
+   "key": "rfb-negctrl-discrepancies",
+   "claim": "C-RFB-NEGCTRL",
+   "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+   "pointer": "/negative_control/discrepancies",
+   "format": {
+    "kind": "int"
+   }
+  },
+  {
+   "key": "pilot-status",
+   "claim": "C-PILOT-WITHDRAWN",
+   "artifact": "data/manifests/pilot_withdrawal.json",
+   "pointer": "/status",
+   "format": {
+    "kind": "text"
+   },
+   "equals": "withdrawn"
+  },
+  {
+   "key": "pilot-decision",
+   "claim": "C-PILOT-WITHDRAWN",
+   "artifact": "data/manifests/pilot_withdrawal.json",
+   "pointer": "/decision",
+   "format": {
+    "kind": "text"
+   }
+  },
+  {
+   "key": "pilot-withdrawn-on",
+   "claim": "C-PILOT-WITHDRAWN",
+   "artifact": "data/manifests/pilot_withdrawal.json",
+   "pointer": "/withdrawn_on",
+   "format": {
+    "kind": "date"
+   }
+  },
+  {
+   "key": "pilot-runs",
+   "claim": "C-PILOT-WITHDRAWN",
+   "artifact": "data/manifests/pilot_withdrawal.json",
+   "pointer": "/reason/pending_answers/n_runs",
+   "format": {
+    "kind": "int"
+   }
+  },
+  {
+   "key": "pilot-summaries-on-current-gold",
+   "claim": "C-PILOT-WITHDRAWN",
+   "artifact": "data/manifests/pilot_withdrawal.json",
+   "pointer": "/reason/mixed_gold/n_summaries_scored_against_current_gold",
+   "format": {
+    "kind": "int"
+   },
+   "equals": 0
+  },
+  {
+   "key": "pilot-pending",
+   "claim": "C-PILOT-WITHDRAWN",
+   "artifact": "data/manifests/pilot_pending_amendments.json",
+   "pointer": "/totals/n_pending",
+   "format": {
+    "kind": "int"
+   }
+  },
+  {
+   "key": "prereg-tag",
+   "claim": "C-NOT-FROZEN",
+   "artifact": "data/manifests/freeze_readiness.json",
+   "pointer": "/tag",
+   "format": {
+    "kind": "text"
+   }
+  }
+ ],
+ "tables": [
+  {
+   "name": "tab-floors",
+   "claim": "C-FLOORS",
+   "artifact": "MEASUREMENT_CARD.json",
+   "rows_pointer": "/arms",
+   "label": "tab:floors",
+   "row_header": "Arm",
+   "caption": "Deterministic floors and the engine ceiling on the \\cb{card-split} split: accuracy, citation overlap and expected fiscal loss under the strict audit profile, with the cluster interval and design effect the artifact carries. Every arm of the artifact has a row.",
+   "columns": [
+    {
+     "header": "Exact acc.",
+     "pointer": "/exact_accuracy",
+     "format": {
+      "kind": "decimal",
+      "places": 4
+     }
+    },
+    {
+     "header": "Citation F",
+     "pointer": "/citation_dag_f1",
+     "format": {
+      "kind": "decimal",
+      "places": 4
+     }
+    },
+    {
+     "header": "EFL (bps)",
+     "pointer": "/efl_bps_audit_strict",
+     "format": {
+      "kind": "decimal",
+      "places": 2
+     }
+    },
+    {
+     "header": "Interval low",
+     "pointer": "/efl_bps_ci_low",
+     "format": {
+      "kind": "decimal",
+      "places": 2
+     }
+    },
+    {
+     "header": "Interval high",
+     "pointer": "/efl_bps_ci_high",
+     "format": {
+      "kind": "decimal",
+      "places": 2
+     }
+    },
+    {
+     "header": "DEFF",
+     "pointer": "/deff",
+     "format": {
+      "kind": "decimal",
+      "places": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "tab-floors-temporal",
+   "claim": "C-FLOORS",
+   "artifact": "MEASUREMENT_CARD.json",
+   "rows_pointer": "/arms",
+   "label": "tab:floors-temporal",
+   "row_header": "Arm",
+   "caption": "Temporal readings of the same arms on the \\cb{card-split} split: stale-law and false-flip rates on the transition family, and the era-held null controls. A cell reading not defined is null in the artifact.",
+   "columns": [
+    {
+     "header": "SLP rate",
+     "pointer": "/t7_slp_rate",
+     "format": {
+      "kind": "decimal",
+      "places": 4
+     }
+    },
+    {
+     "header": "FFO rate",
+     "pointer": "/t7_ffo_rate",
+     "format": {
+      "kind": "decimal",
+      "places": 4
+     }
+    },
+    {
+     "header": "Null controls",
+     "pointer": "/t7_era_held_null/n_trajectories",
+     "format": {
+      "kind": "int"
+     }
+    },
+    {
+     "header": "Null flip rate",
+     "pointer": "/t7_era_held_null/flip_rate",
+     "format": {
+      "kind": "decimal",
+      "places": 4
+     },
+     "null_text": "not defined"
+    },
+    {
+     "header": "Null accuracy",
+     "pointer": "/t7_era_held_null/item_accuracy",
+     "format": {
+      "kind": "decimal",
+      "places": 4
+     }
+    }
+   ]
+  },
+  {
+   "name": "tab-floors-selective",
+   "claim": "C-FLOORS",
+   "artifact": "MEASUREMENT_CARD.json",
+   "rows_pointer": "/arms",
+   "label": "tab:floors-selective",
+   "row_header": "Arm",
+   "caption": "Selective-prediction readings of the same arms on the \\cb{card-split} split, answers as given. Amounts are in reais. A cell reading not defined is null in the artifact.",
+   "columns": [
+    {
+     "header": "Abstained",
+     "pointer": "/selective/n_self_abstained",
+     "format": {
+      "kind": "int"
+     }
+    },
+    {
+     "header": "NEV low",
+     "pointer": "/selective/nev_low_brl",
+     "format": {
+      "kind": "decimal",
+      "places": 4
+     }
+    },
+    {
+     "header": "NEV high",
+     "pointer": "/selective/nev_high_brl",
+     "format": {
+      "kind": "decimal",
+      "places": 4
+     }
+    },
+    {
+     "header": "Identified",
+     "pointer": "/selective/nev_identified",
+     "format": {
+      "kind": "bool"
+     }
+    },
+    {
+     "header": "Ranked",
+     "pointer": "/selective/n_answers_ranked",
+     "format": {
+      "kind": "int"
+     }
+    },
+    {
+     "header": "AURC (bps)",
+     "pointer": "/selective/aurc_bps",
+     "format": {
+      "kind": "decimal",
+      "places": 4
+     },
+     "null_text": "not defined"
+    },
+    {
+     "header": "E-AURC (bps)",
+     "pointer": "/selective/e_aurc_bps",
+     "format": {
+      "kind": "decimal",
+      "places": 4
+     },
+     "null_text": "not defined"
+    }
+   ]
+  }
+ ],
+ "required_inputs": [
+  "generated/values",
+  "generated/status",
+  "generated/tab-floors",
+  "generated/tab-floors-temporal",
+  "generated/tab-floors-selective",
+  "generated/tab-open-claims",
+  "generated/tab-provenance",
+  "generated/references"
+ ],
+ "required_claims": [
+  "C-FLOORS",
+  "C-PILOT-WITHDRAWN",
+  "C-NOT-FROZEN",
+  "C-GOLD-COVERAGE",
+  "C-TEMPORAL-FINDING",
+  "C-PILOT-NO-STALE"
+ ]
+}

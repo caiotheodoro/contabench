@@ -1,8 +1,9 @@
 # Claim taxonomy and claims gate
 
 **Status: infrastructure, in force for the documents listed in `data/claims/claims.json`
-(`gated_documents`).** It does not yet gate `README.md`, which `tests/test_claims.py` covers,
-or a `paper/` directory, which does not exist. `DECISIONS.md` D031 records the choice.
+(`gated_documents`).** It does not gate `README.md`, which `tests/test_claims.py` covers.
+The sources under `paper/` are gated documents and have a stricter gate of their own
+(`docs/PAPER.md`). `DECISIONS.md` D031 and D084 record the choices.
 
 ## Taxonomy
 
@@ -53,12 +54,18 @@ Implemented in `src/contabench/audit/claims_gate.py`, run by `tests/test_positio
   retired here ([C-RET-BITEMPORAL], [C-RET-NEWSVENDOR], [C-RET-CATALA-LINEAGE]). Renaming them is
   an operator decision and is not made by this file.
 
-## Extending the gate to the paper
+## The gate on the paper
 
-When `paper/` exists: add each source file to `gated_documents`; give every table and figure a
-generated block built from a committed result; add one `confirmatory` claim per registered
-hypothesis, each `open` until the tag exists; keep the planted-error tests. A claim that changes
-class or status after the freeze is a dated `DECISIONS.md` entry.
+`paper/` exists as a scaffold (`docs/PAPER.md`, `DECISIONS.md` D084). Every source under it is
+in `gated_documents`. Each generated file is a single generated block rebuilt from the artifacts by
+`scripts/paper.py`, and `tests/test_paper.py` compares it with the tree. A hand-written source
+carries no number at all: a value is printed by a macro bound to a `supported` claim
+[C-FLOORS], and the withdrawn pilot [C-PILOT-WITHDRAWN] and the missing tag [C-NOT-FROZEN]
+are stated in a block the scaffold must include. The registered hypotheses each have a
+`confirmatory` claim, `open` until the tag exists and the held-out split is scored
+[C-HYP-H1], [C-HYP-H2], [C-HYP-H3], [C-HYP-H4], [C-HYP-H5]; the suspended hypothesis has
+its own [C-HYP-H6]. A claim that changes class or status after the freeze is a dated
+`DECISIONS.md` entry.
 
 ## Planted wrong numbers
 
@@ -87,8 +94,16 @@ Values in the evidence column are read from the artifacts when the block is rend
 | C-ENDPOINT-DIRECTIONAL | construct | open | The temporal endpoint is zero for every policy that ignores the date. | Scripted policies: oracle, stale-law, copy of the prompt data, sum of every listed tax, anticipation. | none | wave 1 scripted-policy test; no-go criterion NG2 |
 | C-FLOORS | negative | supported | Deterministic floors are reported beside every result, including the floor that applies the earliest law at every date. | The development split only. | `MEASUREMENT_CARD.json` `/arms/stale_law/efl_bps_audit_strict` = 387.22; `MEASUREMENT_CARD.json` `/arms/stale_law/t7_slp_rate` = 0.75; `MEASUREMENT_CARD.json` `/split` = dev | nothing |
 | C-PILOT-NO-STALE | pilot | open | Under the metric as registered, the pilot runs show no stale-law answer. | Three low-cost models, a fixed subset of two splits; not a result. | none | a pilot collected again: the 16 run summaries are withdrawn (DECISIONS.md D043) and no count is published; then wave 1 component-level decomposition writing its counts to a committed summary |
+| C-PILOT-WITHDRAWN | negative | supported | The model-arm pilot is withdrawn: no run summary is in the tree, none was scored against the current gold, and answers are pending collection. | The pilot runs named in the withdrawal manifest; the answer rows are kept outside the results directory and are not a result. The classification-ruling runs are a separate measurement and are not withdrawn. | `data/manifests/pilot_withdrawal.json` `/status` = withdrawn; `data/manifests/pilot_withdrawal.json` `/decision` = D043; `data/manifests/pilot_withdrawal.json` `/withdrawn_on` = 2026-12-01; `data/manifests/pilot_withdrawal.json` `/reason/pending_answers/n_runs` = 16; `data/manifests/pilot_withdrawal.json` `/reason/mixed_gold/n_summaries_scored_against_current_gold` = 0; `data/manifests/pilot_pending_amendments.json` `/totals/n_pending` = 480; `tests/test_pilot_withdrawal.py` | nothing |
+| C-NOT-FROZEN | limitation | supported | The pre-registration is an untagged draft and the tree is not ready for the tag; no result on the held-out split exists. | The freeze checklist as read from committed files; items marked manual are not machine-checked. | `data/manifests/freeze_readiness.json` `/ready_to_tag` = False; `data/manifests/freeze_readiness.json` `/tag` = prereg-v1; `data/manifests/freeze_readiness.json` `/by_stage/before_tag/fail` = 7; `tests/test_freeze_tools.py` | nothing |
 | C-LEAK | limitation | supported | Splits share no decision content, and most test configurations also occur in the other splits. | One template per family; rendered prompts are near-duplicates by construction. | `data/manifests/leak_probe.json` `/decision_tuple_overlap` = 0; `data/manifests/leak_probe.json` `/structural_config_overlap_rate` = 0.6143; `data/manifests/leak_probe.json` `/rendered_minhash_max` = 0.9219 | nothing |
 | C-TEMPORAL-FINDING | confirmatory | open | Any statement about how models behave across the transition. | Decided by data that does not exist. | none | waves 2 to 5: frontier rehearsal, gold review, tagged freeze, confirmatory run; no-go criteria NG4, NG5, NG6 |
+| C-HYP-H1 | confirmatory | open | The outcome of hypothesis H1 of the draft pre-registration, read by its own decision rule. | The held-out split, scored once after the tag. The hypothesis text is in PRE-REGISTRATION.md and is not restated here. | none | the tag prereg-v1 and a single scoring of the held-out split; neither exists |
+| C-HYP-H2 | confirmatory | open | The outcome of hypothesis H2 of the draft pre-registration, read by its own decision rule. | The held-out split, scored once after the tag. The hypothesis text is in PRE-REGISTRATION.md and is not restated here. | none | the tag prereg-v1 and a single scoring of the held-out split; neither exists |
+| C-HYP-H3 | confirmatory | open | The outcome of hypothesis H3 of the draft pre-registration, read by its own decision rule. | The held-out split, scored once after the tag. The hypothesis text is in PRE-REGISTRATION.md and is not restated here. | none | the tag prereg-v1 and a single scoring of the held-out split; neither exists |
+| C-HYP-H4 | confirmatory | open | The outcome of hypothesis H4 of the draft pre-registration, read by its own decision rule. | The held-out split, scored once after the tag. The hypothesis text is in PRE-REGISTRATION.md and is not restated here. | none | the tag prereg-v1 and a single scoring of the held-out split; neither exists |
+| C-HYP-H5 | confirmatory | open | The outcome of hypothesis H5 of the draft pre-registration, read by its own decision rule. | The held-out split, scored once after the tag. The hypothesis text is in PRE-REGISTRATION.md and is not restated here. | none | the tag prereg-v1 and a single scoring of the held-out split; neither exists |
+| C-HYP-H6 | confirmatory | open | The outcome of hypothesis H6 of the draft pre-registration, read by its own decision rule. | Suspended: the anchor set it needs is in no split. The hypothesis text is in PRE-REGISTRATION.md and is not restated here. | none | suspended and not testable as built (DECISIONS.md D006); then the tag prereg-v1 and a single scoring |
 | C-GATE-PLANTED | validation | supported | A wrong number planted at any value a registered claim renders, or in the hand-written text of a gated document, fails the claims gate; most numbers in the README are read by no gate. | The last digit of each number moved by one. Gated documents and claim values only; the README is measured, not gated; numbers inside code spans are not read by the gate. | `data/manifests/claims_gate_mutation.json` `/claim_evidence/n_values` = 17; `data/manifests/claims_gate_mutation.json` `/claim_evidence/n_survivors` = 0; `data/manifests/claims_gate_mutation.json` `/gated_documents/n_survivors` = 0; `data/manifests/claims_gate_mutation.json` `/readme/n_numbers` = 311; `data/manifests/claims_gate_mutation.json` `/readme/n_caught` = 274; `tests/test_claims_mutation.py` | nothing |
 | C-OUTSIDE-RESCORE | validation | open | A party outside the project rebuilds every committed result from the committed raw rows on a clean export and gets the committed bytes. | The commit named in the report; replay uses the project's own scorer, so it shows the rows give the results, not that the scorer or the gold is right. | none | no party outside the project has run scripts/outside_rescore.py; a rehearsal by the project does not count |
 | C-DELTA-AUTHORITY-GATE | delta | supported | Among the works registered here and the recorded queries, none gates benchmark gold on a differential test against a tax authority's own open-source calculator. | What was searched: the arXiv API with the recorded queries, and the abstracts of the registered works. Not searched: full texts, proceedings, repositories. | `data/manifests/rfb_diff_fuzz_receipt.json` `/rfb_repo` = ReceitaFederal/calculadora-rtc-regime-regular; prior art `arxiv:2011.07966`; prior art `arxiv:2507.16126`; prior art `arxiv:2610.02792`; zero-hit query `all:tax AND all:"differential testing"` | nothing |

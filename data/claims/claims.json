@@ -6,7 +6,17 @@
   "docs/PAPER_OUTLINE_FALLBACK.md",
   "docs/EVIDENCE_MATRIX.md",
   "docs/FREEZE.md",
-  "docs/OUTSIDE_RESCORE.md"
+  "docs/OUTSIDE_RESCORE.md",
+  "paper/main.tex",
+  "paper/contabench.tex",
+  "paper/generated/values.tex",
+  "paper/generated/status.tex",
+  "paper/generated/tab-floors.tex",
+  "paper/generated/tab-floors-temporal.tex",
+  "paper/generated/tab-floors-selective.tex",
+  "paper/generated/tab-open-claims.tex",
+  "paper/generated/tab-provenance.tex",
+  "paper/generated/references.tex"
  ],
  "claims": [
   {
@@ -147,6 +157,69 @@
    "blocked_on": "a pilot collected again: the 16 run summaries are withdrawn (DECISIONS.md D043) and no count is published; then wave 1 component-level decomposition writing its counts to a committed summary"
   },
   {
+   "id": "C-PILOT-WITHDRAWN",
+   "class": "negative",
+   "status": "supported",
+   "statement": "The model-arm pilot is withdrawn: no run summary is in the tree, none was scored against the current gold, and answers are pending collection.",
+   "scope": "The pilot runs named in the withdrawal manifest; the answer rows are kept outside the results directory and are not a result. The classification-ruling runs are a separate measurement and are not withdrawn.",
+   "evidence": [
+    {
+     "artifact": "data/manifests/pilot_withdrawal.json",
+     "pointer": "/status",
+     "equals": "withdrawn"
+    },
+    {
+     "artifact": "data/manifests/pilot_withdrawal.json",
+     "pointer": "/decision"
+    },
+    {
+     "artifact": "data/manifests/pilot_withdrawal.json",
+     "pointer": "/withdrawn_on"
+    },
+    {
+     "artifact": "data/manifests/pilot_withdrawal.json",
+     "pointer": "/reason/pending_answers/n_runs"
+    },
+    {
+     "artifact": "data/manifests/pilot_withdrawal.json",
+     "pointer": "/reason/mixed_gold/n_summaries_scored_against_current_gold",
+     "equals": 0
+    },
+    {
+     "artifact": "data/manifests/pilot_pending_amendments.json",
+     "pointer": "/totals/n_pending"
+    },
+    {
+     "artifact": "tests/test_pilot_withdrawal.py"
+    }
+   ]
+  },
+  {
+   "id": "C-NOT-FROZEN",
+   "class": "limitation",
+   "status": "supported",
+   "statement": "The pre-registration is an untagged draft and the tree is not ready for the tag; no result on the held-out split exists.",
+   "scope": "The freeze checklist as read from committed files; items marked manual are not machine-checked.",
+   "evidence": [
+    {
+     "artifact": "data/manifests/freeze_readiness.json",
+     "pointer": "/ready_to_tag",
+     "equals": false
+    },
+    {
+     "artifact": "data/manifests/freeze_readiness.json",
+     "pointer": "/tag"
+    },
+    {
+     "artifact": "data/manifests/freeze_readiness.json",
+     "pointer": "/by_stage/before_tag/fail"
+    },
+    {
+     "artifact": "tests/test_freeze_tools.py"
+    }
+   ]
+  },
+  {
    "id": "C-LEAK",
    "class": "limitation",
    "status": "supported",
@@ -175,6 +248,54 @@
    "statement": "Any statement about how models behave across the transition.",
    "scope": "Decided by data that does not exist.",
    "blocked_on": "waves 2 to 5: frontier rehearsal, gold review, tagged freeze, confirmatory run; no-go criteria NG4, NG5, NG6"
+  },
+  {
+   "id": "C-HYP-H1",
+   "class": "confirmatory",
+   "status": "open",
+   "statement": "The outcome of hypothesis H1 of the draft pre-registration, read by its own decision rule.",
+   "scope": "The held-out split, scored once after the tag. The hypothesis text is in PRE-REGISTRATION.md and is not restated here.",
+   "blocked_on": "the tag prereg-v1 and a single scoring of the held-out split; neither exists"
+  },
+  {
+   "id": "C-HYP-H2",
+   "class": "confirmatory",
+   "status": "open",
+   "statement": "The outcome of hypothesis H2 of the draft pre-registration, read by its own decision rule.",
+   "scope": "The held-out split, scored once after the tag. The hypothesis text is in PRE-REGISTRATION.md and is not restated here.",
+   "blocked_on": "the tag prereg-v1 and a single scoring of the held-out split; neither exists"
+  },
+  {
+   "id": "C-HYP-H3",
+   "class": "confirmatory",
+   "status": "open",
+   "statement": "The outcome of hypothesis H3 of the draft pre-registration, read by its own decision rule.",
+   "scope": "The held-out split, scored once after the tag. The hypothesis text is in PRE-REGISTRATION.md and is not restated here.",
+   "blocked_on": "the tag prereg-v1 and a single scoring of the held-out split; neither exists"
+  },
+  {
+   "id": "C-HYP-H4",
+   "class": "confirmatory",
+   "status": "open",
+   "statement": "The outcome of hypothesis H4 of the draft pre-registration, read by its own decision rule.",
+   "scope": "The held-out split, scored once after the tag. The hypothesis text is in PRE-REGISTRATION.md and is not restated here.",
+   "blocked_on": "the tag prereg-v1 and a single scoring of the held-out split; neither exists"
+  },
+  {
+   "id": "C-HYP-H5",
+   "class": "confirmatory",
+   "status": "open",
+   "statement": "The outcome of hypothesis H5 of the draft pre-registration, read by its own decision rule.",
+   "scope": "The held-out split, scored once after the tag. The hypothesis text is in PRE-REGISTRATION.md and is not restated here.",
+   "blocked_on": "the tag prereg-v1 and a single scoring of the held-out split; neither exists"
+  },
+  {
+   "id": "C-HYP-H6",
+   "class": "confirmatory",
+   "status": "open",
+   "statement": "The outcome of hypothesis H6 of the draft pre-registration, read by its own decision rule.",
+   "scope": "Suspended: the anchor set it needs is in no split. The hypothesis text is in PRE-REGISTRATION.md and is not restated here.",
+   "blocked_on": "suspended and not testable as built (DECISIONS.md D006); then the tag prereg-v1 and a single scoring"
   },
   {
    "id": "C-GATE-PLANTED",

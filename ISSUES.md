@@ -230,3 +230,10 @@ Still refused or open:
 - **Reach:** no `dev` or `val_cal` gold value depends on (a) or (b); `tests/test_simples_official_examples.py::test_no_gold_sits_on_the_two_open_simples_edges` fails if one comes to. Not measured on `test_frozen`. (c) is wording: what the sentence defines is what is scored.
 - **Why it is left:** each is a statement about the law, and no primary text was read for it here.
 - **Closes when:** an entry citing the text fixes the comparison in both branches and either refuses a revenue above the limit or models it, with the two tests changed to match; and the T3 target sentence either names what it leaves out or the entry says the present wording stands. A change to the sentence moves every T3 prompt and is reported as such.
+
+## 30. The paper is a scaffold; what stands between it and a draft (D084) (not filed on GitHub)
+
+- **What:** `paper/` compiles and every value in it is rendered from a committed artifact (`docs/PAPER.md`). It holds no model result, no related-work text, no figure and no section of argument. `make paper-submission-check` fails, as it should, while the pilot is withdrawn and freeze items do not pass.
+- **Not machine-checked:** whether a sentence says what its artifact means; quantities written as "one", "first" or "most"; layout. Hosted CI has no LaTeX, so the compilation runs only where `pdflatex` is installed.
+- **Operator decisions still open:** which paper is written (temporal or the fallback outline); whether T1-Real gets a registered claim and a table; the wording of the status block; whether CI should install LaTeX so the compilation is a hard gate; under which claim class a re-collected pilot row may be printed.
+- **Closes when:** the choice of paper is a dated entry, the sections of the chosen outline whose slots read "exists" are drafted through the value specification, and the submission check passes or its remaining failures are each named in the paper's limitations.

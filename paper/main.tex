@@ -1,0 +1,87 @@
+% contabench paper scaffold. See docs/PAPER.md.
+%
+% Rules scripts/paper.py check enforces on this file: no typed number and no number word; a
+% value is printed with the cb macro on a line that cites its claim with the claim macro; the
+% generated status block, floor tables and table of open claims stay included.
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{fullpage}
+\usepackage{booktabs}
+\usepackage{longtable}
+\input{contabench}
+\input{generated/values}
+
+\title{contabench: scaffold of the paper, built from committed artifacts}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{generated/status}
+
+\section{What this document is}
+
+This is the frame a paper will be written in, not a draft of that paper.
+Which paper is written, the temporal one or the fallback on the engine and its validation, is the operator's decision and is not made here.
+Every value below is read from a committed file when the document is built, and Table~\ref{tab:provenance} lists the file and pointer of each.
+The sections say what the artifacts support today and what they do not.
+
+\section{What the artifacts support}
+
+\paragraph{Agreement with the authority's calculator.}
+The live differential fuzz drew \cb{rfb-vectors} vectors, compared \cb{rfb-compared} of them with the pinned calculator and recorded \cb{rfb-discrepancies} discrepancies \claim[C-RFB-AGREE].
+The comparison covers the reform taxes only, on the vectors the calculator accepted, at the pinned calculator commit \claim[C-RFB-AGREE].
+A rounding change planted in the engine produced \cb{rfb-negctrl-discrepancies} discrepancies on \cb{rfb-negctrl-compared} compared vectors \claim[C-RFB-NEGCTRL].
+That shows the comparison can fail; it does not measure how sensitive it is \claim[C-RFB-NEGCTRL].
+
+\paragraph{Construction.}
+The \cb{card-split} split \claim[C-FLOORS] holds \cb{card-items} items in \cb{card-trajectories} trajectories \claim[C-TRAJECTORIES].
+The items are synthetic and come from a single template per family \claim[C-TRAJECTORIES].
+
+\section{Floors}
+
+Tables~\ref{tab:floors}, \ref{tab:floors-temporal} and~\ref{tab:floors-selective} give every deterministic arm of the measurement card on the \cb{card-split} split \claim[C-FLOORS].
+They are the reference any later model row is read against, and a row that loses to a floor is reported as losing \claim[C-FLOORS].
+No model row stands beside them in this document \claim[C-PILOT-WITHDRAWN].
+
+\input{generated/tab-floors}
+\input{generated/tab-floors-temporal}
+\input{generated/tab-floors-selective}
+
+\section{What this document does not claim}
+
+\paragraph{No model-arm result.}
+The pilot is \cb{pilot-status} by decision \cb{pilot-decision} of \cb{pilot-withdrawn-on} \claim[C-PILOT-WITHDRAWN].
+It covered \cb{pilot-runs} runs, \cb{pilot-summaries-on-current-gold} of their summaries were scored against the current gold, and \cb{pilot-pending} answers are pending collection \claim[C-PILOT-WITHDRAWN].
+The answer rows are kept as history and no value in this document is read from them \claim[C-PILOT-WITHDRAWN].
+The earlier reading that the pilot showed no stale-law answer is not made \claim[C-PILOT-NO-STALE].
+
+\paragraph{No confirmatory result.}
+The tag \cb{prereg-tag} does not exist and the tree is not ready for it \claim[C-NOT-FROZEN].
+No statement about how models behave across the transition is made \claim[C-TEMPORAL-FINDING].
+The registered hypotheses are open, and each stays open until the tag and a single scoring of the held-out split \claim[C-HYP-H1] \claim[C-HYP-H2] \claim[C-HYP-H3] \claim[C-HYP-H4] \claim[C-HYP-H5].
+A further hypothesis is suspended because the data it needs is in no split \claim[C-HYP-H6].
+
+\paragraph{No bound on gold error.}
+Outside the reform arithmetic no authority calculator checks the gold, and no professional has reviewed it \claim[C-GOLD-COVERAGE] \claim[C-GOLD-REVIEW].
+
+Table~\ref{tab:open-claims} lists every registered claim that is open or retired, with what each waits for.
+
+\input{generated/tab-open-claims}
+
+\section{Limitations}
+
+The splits share no decision content, and prompts of different splits are near-duplicates by construction \claim[C-LEAK].
+The floors are reported for the development split only \claim[C-FLOORS].
+Reference rates after the opening reform year are inputs to the engine, not law \claim[C-GOLD-COVERAGE].
+The wrong-number test of the claims gate reaches the gated documents and the claim values; it does not test whether a sentence says what its artifact means \claim[C-GATE-PLANTED].
+
+\appendix
+\section{Provenance of every printed value}
+
+\input{generated/tab-provenance}
+
+\input{generated/references}
+
+\end{document}
