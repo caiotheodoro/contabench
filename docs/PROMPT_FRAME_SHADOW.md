@@ -1,6 +1,6 @@
 # Prompt frame: shadow comparison and operator packet
 
-`DECISIONS.md` D072. Nothing in this document changes a prompt. It is what the operator reads
+`DECISIONS.md` D082. Nothing in this document changes a prompt. It is what the operator reads
 before deciding issue 19.
 
 ## The question

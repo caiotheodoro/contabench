@@ -234,7 +234,7 @@ index-leak-audit: ## Count val_cal answers reproduced from dev gold by the item 
 	PYTHONPATH=src $(PYTHON) scripts/index_leak_audit.py > /dev/null
 
 .PHONY: prompt-frame-shadow prompt-frame-shadow-check
-prompt-frame-shadow: ## Compare candidate prompt frames with the tree's on dev and val_cal, in memory; writes data/manifests/prompt_frame_shadow.json and the block in docs/PROMPT_FRAME_SHADOW.md. Changes no prompt; no model call; no test_frozen (DECISIONS.md D072).
+prompt-frame-shadow: ## Compare candidate prompt frames with the tree's on dev and val_cal, in memory; writes data/manifests/prompt_frame_shadow.json and the block in docs/PROMPT_FRAME_SHADOW.md. Changes no prompt; no model call; no test_frozen (DECISIONS.md D082).
 	PYTHONPATH=src $(PYTHON) scripts/prompt_frame_shadow.py build --write
 
 prompt-frame-shadow-check: ## The committed shadow comparison is what this tree gives, and the rewrite still equals the unmerged lane's hashes. Writes nothing; about a minute; not part of validate.

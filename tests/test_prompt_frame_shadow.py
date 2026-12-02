@@ -1,4 +1,4 @@
-"""The shadow frame comparison changes no prompt and builds no `test_frozen` item (D072).
+"""The shadow frame comparison changes no prompt and builds no `test_frozen` item (D082).
 
 The full rebuild is `make prompt-frame-shadow-check` (about a minute; not part of validate).
 These tests hold the rewrite to the lane's committed hashes on the families that are cheap to

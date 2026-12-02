@@ -1,4 +1,4 @@
-"""Shadow comparison of a candidate prompt frame against the one the tree renders (D072).
+"""Shadow comparison of a candidate prompt frame against the one the tree renders (D082).
 
 The prompt-frame redesign of the lane `contabench-wave2/prompt-split-leakage-redesign` (commit
 `a054d33`) was not merged (DECISIONS.md D070). This script shows what adopting a frame like it
@@ -49,7 +49,7 @@ from contabench.schema import (  # noqa: E402
 )
 
 SCHEMA_VERSION = "1.0.0"
-DECISION = "D072"
+DECISION = "D082"
 SHADOW_SPLITS: tuple[str, ...] = ("dev", "val_cal")
 MANIFEST_REL = "data/manifests/prompt_frame_shadow.json"
 LANE_REFERENCE_REL = "data/manifests/prompt_frame_lane_reference.json"
