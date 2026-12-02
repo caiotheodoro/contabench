@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Receipt of hosted CI runs of `make validate` (DECISIONS.md D058; ISSUES.md issue 16).
+"""Receipt of hosted CI runs of `make validate` (DECISIONS.md D062; ISSUES.md issue 16).
 
 `fetch` asks the GitHub Actions API, read-only, for the `validate` workflow run of one commit and
 stores what it returns under `data/manifests/ci_evidence/<commit>/`: the job records and each

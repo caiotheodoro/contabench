@@ -1,4 +1,4 @@
-"""The CI receipt (DECISIONS.md D058): `data/manifests/ci_receipt.json` and its evidence.
+"""The CI receipt (DECISIONS.md D062): `data/manifests/ci_receipt.json` and its evidence.
 
 Everything here is offline. The receipt is rebuilt from the committed evidence and compared byte
 for byte, each way a run can fail to be green is planted in a copy, and the prose that closes
