@@ -159,3 +159,10 @@ Still refused or open:
 - **Operator decisions open:** (1) whether the accesses before D058 are accepted as they stand (D058 records them as a deviation from the session constraint and not as an event that spends the split); (2) when to authorize the one probe the freeze needs, on the final engine; (3) the seed decision of `docs/FREEZE.md`, which D058 does not take.
 - **Not covered by the guard:** the family generators can be called directly; `eval-t1-real --split test_frozen` is a third of the real rulings and has its own interlock; `tests/test_tipi_ipi_check.py` draws amounts on the split's T1 grid.
 - **Closes when:** an entry carrying `AUTHORIZES-TEST-FROZEN-ACCESS: <id> leak_probe` exists, `make leak-probe DECISION=<id>` has been run on the engine to be tagged, its record is in `data/manifests/leak_probe_access.json`, and `leak-evidence-current` passes in `make freeze-check`.
+||||||| f0e8fd4
+
+## 23. Contract wording after D059: what the correction left open (D059) (not filed on GitHub)
+
+- **Corrected:** `CONTRACTS.md` no longer promises that the Arm 2 tool runs Python in a sandbox and no longer says the six T6/T7 per-tax amounts are not scored (`tests/test_contracts_wording.py`).
+- **Open:** the comment above `TRANSITION_COMPONENT_FIELDS` in `src/contabench/schema.py` omits the D033 reading, and editing it invalidates the RFB receipt. The arm name `arm2_code_tool` names a tool that does not exist. The T7 component reading is in every run summary, depends on what a model volunteers, and is not registered. `PRE-REGISTRATION.md` speaks of "tool budgets" across arms while one arm has a tool.
+- **Closes when:** the comment is corrected in a change that reruns the live RFB comparison anyway; the arm is renamed, or the label is kept by a decision, in an entry that regenerates the arm manifest; and the pre-registration, before it is tagged, either registers the component reading with the prompt that asks for it or calls it exploratory, and states the tool budget of the one arm that has one.
