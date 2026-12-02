@@ -60,11 +60,27 @@ Not held out at any level:
 - **The kind of case.** `577` of `910` `val_cal` items sit in a cluster identifier that `dev` also uses. In T1 to T6 a cluster names a kind of case (an NCM chapter, a service code), not a draw. T7 clusters are trajectories and are never shared.
 - **The engine and the rules.** One engine prices every split.
 
-Different in every split, and so a marker of the split and not held-out content:
+## The frame is one for every split (D058)
 
-- **The split frame.** The opening line, the document prefix, the sales channels, the closing request and the company-name lists are fixed per split in `src/contabench/generators/suite.py`. `1820` of `1820` prompts name their own split through the opening line and closing request, and none of the three compared frame fields is equal in `dev` and `val_cal`.
+Until `DECISIONS.md` D058 the opening line, the document prefix, the sales channels, the closing request and the company-name lists were fixed per split, and every prompt named its split (D052; the manifest at commit `f0e8fd4` has the count). The frame is now one (`src/contabench/generators/prompt_frame.py`, version `2`), the renderer takes no split, and the CNPJ digits, the T1 lot code and the T7 document reference no longer carry the split. The closing request is the same sentence in `dev`, `val_cal` and `test_frozen`.
 
-Two consequences. A model can tell from a prompt which split it is in. And the closing request differs by split, so a confidence threshold fitted on `val_cal` is fitted under one wording of the request and applied on `test_frozen` under another; the effect of that wording on answers or confidence has not been measured.
+What `data/manifests/heldout_dev_val_cal.json` (`split_markers`) measures on `dev` and `val_cal`:
+
+- `0` of `1820` prompts carry a word or phrase that names a split. Gated at zero by `tests/test_prompt_frame.py`.
+- `0` shingles are constant in one split's family and not in the other's. Gated at zero.
+- A guess of the split from the prompt alone, by two-fold cross-validation over tokens only one split's training half uses, is right on `516`, wrong on `378` and undecided on `926` of the `1820` prompts. Reported, not gated.
+
+| Family | Guess right | Guess wrong | Undecided |
+|---|---:|---:|---:|
+| `T1_ncm_rgi` | `71` | `36` | `93` |
+| `T2_fiscal_coding` | `57` | `56` | `87` |
+| `T3_simples_nacional` | `32` | `46` | `122` |
+| `T4_iss_lc116` | `56` | `48` | `96` |
+| `T5_nfse_audit` | `66` | `56` | `78` |
+| `T6_transition_calc` | `64` | `56` | `80` |
+| `T7_temporal_trajectories` | `170` | `80` | `370` |
+
+Reading. Nothing constant separates the splits. The guess is a program with no fitted parameter; it is not a model and has no test of significance attached. In T1 it is right more often than wrong by design: T1 amounts sit on a grid that is disjoint by split (D046), which is what keeps a T1 case from repeating across splits. In T7 the five prompts of a trajectory share their tokens and are guessed together, so the T7 counts are of 5-prompt groups counted five times; right exceeds wrong there and the cause is not established. The variable part of a prompt can still differ between splits through what the seeds happened to draw.
 
 ## Prompt similarity
 
@@ -72,21 +88,22 @@ Nearest-neighbour Jaccard over 3-word shingles of the rendered prompt, median ov
 
 | Family | Whole prompt, across | Whole prompt, inside `dev` | Variable part, across | Variable part, inside `dev` |
 |---|---:|---:|---:|---:|
-| `T1_ncm_rgi` | `0.7000` | `0.8362` | `0.3412` | `0.3623` |
-| `T2_fiscal_coding` | `0.6775` | `0.8141` | `0.2099` | `0.2468` |
-| `T3_simples_nacional` | `0.5466` | `0.6733` | `0.1806` | `0.1972` |
-| `T4_iss_lc116` | `0.4605` | `0.6269` | `0.3932` | `0.3802` |
-| `T5_nfse_audit` | `0.5993` | `0.7491` | `0.3426` | `0.3592` |
-| `T6_transition_calc` | `0.7854` | `0.8803` | `0.3854` | `0.4105` |
-| `T7_temporal_trajectories` | `0.8281` | `0.9125` | `0.3913` | `0.4203` |
+| `T1_ncm_rgi` | `0.8357` | `0.8264` | `0.3718` | `0.3521` |
+| `T2_fiscal_coding` | `0.8105` | `0.8046` | `0.2564` | `0.2405` |
+| `T3_simples_nacional` | `0.7162` | `0.6605` | `0.2286` | `0.1918` |
+| `T4_iss_lc116` | `0.6310` | `0.6066` | `0.4107` | `0.3750` |
+| `T5_nfse_audit` | `0.7336` | `0.7366` | `0.3524` | `0.3524` |
+| `T6_transition_calc` | `0.8745` | `0.8766` | `0.3958` | `0.4062` |
+| `T7_temporal_trajectories` | `0.9117` | `0.9097` | `0.4203` | `0.4143` |
 
-The share of items whose nearest MinHash neighbour is at or above `0.5000`, with the leak probe's signature, is `0.8670` across the splits and `1.0000` inside `dev`.
+The share of items whose nearest MinHash neighbour is at or above `0.5000`, with the leak probe's signature, is `1.0000` across the splits and `0.9989` inside `dev`.
 
-Reading. On the whole prompt, a `val_cal` item is farther from `dev` than a `dev` item is from the rest of `dev`. On the variable part the two are close. So the distance between the splits on the whole prompt is mostly the frame. The high MinHash share that `data/manifests/leak_probe.json` reports for `test_frozen` is of the same kind as the figure inside one split: it measures the family text, and a threshold on it separates nothing. The variable part still includes the company names and channels, which are split-specific, so it is not a pure measure of content.
+Reading. Under the one frame the constant text of a family is the same in both splits, and on the whole prompt and on the variable part the figure across the splits is close to the figure inside `dev`. Under frame version 1 the whole-prompt figure across was lower than inside, and that distance was the frame (the manifest at `f0e8fd4`). The MinHash share measures the family text in either case, and a threshold on it separates nothing. `data/manifests/leak_probe.json` was written under frame version 1 and its two MinHash fields are stale until `make leak-probe` is run (D058); its gate counts depend on decision content, which did not move.
 
 ## Not done
 
 - No subset of `test_frozen` is defined, and the split is not generated by any code added under D052.
-- The frame was not changed. Changing it moves every prompt and every `inputs_sha256`.
+- The frame was changed by D058; every prompt and every `inputs_sha256` of `dev` and `val_cal` moved and no `gold_sha256` did (`data/manifests/prompt_frame_migration.json`).
+- `test_frozen` was not generated under the new frame. That its prompts carry the same frame follows from the code (the renderer takes no split), not from a measurement.
 - Nothing gates `dev` against `val_cal`; that no item repeats on this tree is a count, not a guarantee.
 - No paraphrase-robust or embedding similarity was computed; the measure is lexical.

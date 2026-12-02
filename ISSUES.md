@@ -127,13 +127,15 @@ Still refused or open:
 - **Not done:** `PRE-REGISTRATION.md` H4 still reads "NEV > 0" with no statement of the test or of what NEV is when a model abstains by itself. No `contabench` command writes `selective_report`; it is a function and a test. The Chow fit in `src/contabench/calibration/calibrator.py` still imputes 0.5 for a missing confidence and clamps at `1e-6`.
 - **Closes when:** one of the two is chosen for the registered endpoints in a decision entry, H4 names the test and the abstention rule before the tag, and the unused one is removed or marked diagnostic.
 
-## 19. Prompts name their split; nothing gates `dev` against `val_cal` (D052) (not filed on GitHub)
+## 19. Split markers in prompts; `dev` against `val_cal` (D052, D058) (not filed on GitHub)
 
-- **Frame.** The opening line, document prefix, channels, closing request and company names are fixed per split, so every prompt names its split, and the closing request on `val_cal` is not the one on `test_frozen` (`data/manifests/heldout_dev_val_cal.json`, `split_frame`). Calibration fitted under one request is applied under another; the effect is unmeasured.
-- **Repeat.** On the lane's tree one T1 `val_cal` item had the decision tuple of a `dev` item. After D046 none does (`heldout_levels`), but G-b still does not gate `dev` against `val_cal`, so nothing keeps it that way.
-- **Not held out.** T1–T6 cluster identifiers recur across splits (`cluster_ids`); a cluster bootstrap resamples kinds of case, and the same kinds are in every split.
-- **`test_frozen`.** Its levels against the other splits under D052's definitions are not measured; `data/manifests/leak_probe.json` has only the gate counts and a MinHash share with no baseline.
-- **Closes when:** a decision either unifies the frame across splits (prompts and input hashes move) or declares it kept and says so in the pre-registration draft; `dev` against `val_cal` is gated or G-b's scope is stated to exclude it; and the freeze procedure includes the held-out measurement of `test_frozen`.
+- **Done by D058.** One prompt frame for every split, versioned (`src/contabench/generators/prompt_frame.py`, `data/manifests/prompt_manifest.json`). No prompt of `dev` or `val_cal` names its split and their constant text is equal (`tests/test_prompt_frame.py`). `dev` against `val_cal` is gated at zero repeated decision tuples. No gold moved (`data/manifests/prompt_frame_migration.json`).
+- **Cost.** Every prompt moved, so all `1760` withdrawn pilot rows are pending (`data/manifests/pilot_pending_amendments.json`); the review pack and the Arm 1a retrieval counts were rebuilt.
+- **Stale.** `data/manifests/leak_probe.json` was written under frame version 1. Its two MinHash fields are stale; `make leak-probe` (part of `make validate`) rewrites it and builds `test_frozen` in memory, which the lane did not do.
+- **Not measured.** `test_frozen` under the new frame: that it carries the same frame follows from the code only. Its held-out levels against the other splits under D052's definitions are still not measured. `docs/FREEZE.md` now has the step (`frozen-split-heldout-measured`, before the run), and it fails: no code in the tree writes that measurement, because `contabench heldout` refuses `test_frozen`.
+- **Not held out, unchanged.** T1–T6 cluster identifiers recur across splits (`cluster_ids`). T1 amounts mark the split by design (D046). The split guess is right more often than wrong in T7 and the cause is not established (`docs/SAMPLING.md`).
+- **Wording.** The frame text (`Caso fiscal`, the closing request) was chosen in the lane and no operator approved it. The effect of the closing request on answers or confidence is unmeasured; it is now the same in every split.
+- **Closes when:** the operator accepts the frame wording or replaces it under a new version; `make leak-probe` is run on the merged tree and committed; the three rows D058 added to `docs/FREEZE.md` pass, which needs a command that measures `test_frozen` against the other splits after the tag; and the pre-registration draft states what held out means under the one frame.
 
 ## 20. Wave-2 rehearsal: built and dry-run, not collected (D053) (not filed on GitHub)
 
