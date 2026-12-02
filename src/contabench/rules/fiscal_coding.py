@@ -35,6 +35,13 @@ def evaluate_fiscal_coding(
     interstate = (origin_uf != dest_uf) and not is_export
     prefix = "7" if is_export else ("6" if interstate else "5")
 
+    # ADCT art. 129 (EC 132/2023): ICMS is extinct from 2033. One predicate decides the rate, the
+    # DIFAL flag and every ICMS-only citation, so a proof cannot cite a rule the output denies
+    # (DECISIONS D044).
+    step_factor = legacy_icms_iss_factor(as_of)
+    icms_in_force = step_factor > Decimal("0.00")
+    difal_required = interstate and (not recipient_contribuinte) and icms_in_force
+
     # 1. CFOP selection
     # CFOP table (Convênio s/nº 1970, Anexo), note to 6.108: "Quaisquer operações de venda
     # destinadas a não contribuintes deverão ser classificadas neste código", so it comes first.
@@ -42,19 +49,22 @@ def evaluate_fiscal_coding(
         cfop = "7102"
     elif interstate and not recipient_contribuinte:
         cfop = "6108"
-        steps.append(
-            ProofStep(
-                rule_id="EC87_2015_DIFAL",
-                citation=DEFAULT_REGISTRY.get("EC87_2015_DIFAL").citation,
-                formula="Interstate sale to non-contribuinte => CFOP 6108 + DIFAL",
-                inputs={
-                    "origin_uf": origin_uf,
-                    "dest_uf": dest_uf,
-                    "recipient_contribuinte": False,
-                },
-                output="6108",
+        # The CFOP comes from the table's own note and has no date in it. The DIFAL is ICMS
+        # (LC 87 art. 4 § 2º), so its step is written only while `difal_required` is true.
+        if difal_required:
+            steps.append(
+                ProofStep(
+                    rule_id="EC87_2015_DIFAL",
+                    citation=DEFAULT_REGISTRY.get("EC87_2015_DIFAL").citation,
+                    formula="Interstate sale to non-contribuinte => CFOP 6108 + DIFAL",
+                    inputs={
+                        "origin_uf": origin_uf,
+                        "dest_uf": dest_uf,
+                        "recipient_contribuinte": False,
+                    },
+                    output="6108",
+                )
             )
-        )
     elif st_role == "substituto":
         cfop = f"{prefix}403"
     elif st_role == "substituido":
@@ -87,10 +97,10 @@ def evaluate_fiscal_coding(
     # 3. Interstate ICMS rate check (Res. Senado 13/2012 4% rule)
     icms_rate = (
         Decimal("0.00")
-        if is_export or as_of >= date(2033, 1, 1)
+        if is_export or not icms_in_force
         else interstate_icms_rate(origin_uf, dest_uf, imported_over_40)
     )
-    if interstate and imported_over_40 and as_of < date(2033, 1, 1):
+    if interstate and imported_over_40 and icms_in_force:
         steps.append(
             ProofStep(
                 rule_id="SENADO_RES13_2012_4PCT",
@@ -104,7 +114,6 @@ def evaluate_fiscal_coding(
     # 3b. ADCT art. 128 (EC 132/2023): from 2029 to 2032 the ICMS rate is 9/10, 8/10, 7/10 and
     # 6/10 of the rate fixed in the legislation. Applied to the internal rate and to the
     # interstate rates alike (DECISIONS D040), as T6/T7 apply it to the rate they are given.
-    step_factor = legacy_icms_iss_factor(as_of)
     if icms_rate > 0 and Decimal("0.00") < step_factor < Decimal("1.00"):
         statutory_rate = icms_rate
         icms_rate = q_rate(statutory_rate * step_factor)
@@ -115,6 +124,18 @@ def evaluate_fiscal_coding(
                 formula=f"statutory ICMS rate * {step_factor}",
                 inputs={"base_rate": str(statutory_rate), "year": as_of.year},
                 output=str(icms_rate),
+            )
+        )
+
+    # 3c. ADCT art. 129: from 2033 the zero rate and the absent DIFAL have a rule to cite.
+    if not icms_in_force:
+        steps.append(
+            ProofStep(
+                rule_id="EC132_2033_FULL_DUAL_VAT",
+                citation=DEFAULT_REGISTRY.get("EC132_2033_FULL_DUAL_VAT").citation,
+                formula="ICMS extinct from 2033 => icms_rate 0.00, no DIFAL",
+                inputs={"year": as_of.year},
+                output={"icms_rate": str(icms_rate), "difal_required": difal_required},
             )
         )
 
@@ -160,7 +181,6 @@ def evaluate_fiscal_coding(
         c_class_trib = "NA_PRE_2026"
 
     # Priced fiscal stake (tax exposure if misclassified)
-    difal_required = interstate and (not recipient_contribuinte) and (as_of < date(2033, 1, 1))
     est_tax = q_brl(value * icms_rate)
 
     return {
