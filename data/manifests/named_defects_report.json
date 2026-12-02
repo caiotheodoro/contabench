@@ -122,32 +122,42 @@
     },
     {
       "id": "S07",
-      "file": "src/contabench/eval/loss.py",
+      "file": "src/contabench/analysis/selective.py",
       "defect": "risk-coverage curve keeps the riskiest answers first",
       "prior_suite_fails": true,
       "prior_suite_failing_tests": [
+        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
         "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
-        "tests/test_replay.py::test_a_planted_wrong_number_in_a_summary_fails",
         "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
-        "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact",
-        "tests/test_replay.py::test_write_restores_a_tampered_summary_from_the_raw_rows"
+        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
+        "tests/test_selective_abstention.py::test_planted_artifact_recomputes",
+        "tests/test_selective_abstention.py::test_risk_coverage_constant_perfect_and_empty",
+        "tests/test_selective_abstention.py::test_risk_coverage_ties_are_the_mean_over_every_order"
       ],
       "new_tests_fail": true,
       "new_failing_tests": [
-        "tests/test_adversarial_validation.py::test_risk_coverage_keeps_the_lowest_risk_first"
+        "tests/test_adversarial_validation.py::test_risk_coverage_keeps_the_most_confident_first"
       ]
     },
     {
       "id": "S08",
-      "file": "src/contabench/eval/loss.py",
+      "file": "src/contabench/analysis/selective.py",
       "defect": "NEV floor is the dearer trivial policy",
       "prior_suite_fails": true,
       "prior_suite_failing_tests": [
+        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
         "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
         "tests/test_replay.py::test_a_planted_wrong_number_in_a_summary_fails",
         "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
         "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact",
-        "tests/test_replay.py::test_write_restores_a_tampered_summary_from_the_raw_rows"
+        "tests/test_selective_abstention.py::test_always_abstain_floor_has_an_unidentified_never_abstain_reference",
+        "tests/test_selective_abstention.py::test_nev_test_needs_both_trivial_policies_beaten",
+        "tests/test_selective_abstention.py::test_never_abstain_on_the_oracle_is_free_and_always_abstain_costs_the_fee",
+        "tests/test_selective_abstention.py::test_never_and_always_abstain_never_have_positive_nev",
+        "tests/test_selective_abstention.py::test_self_abstention_is_reviewed_whatever_the_policy_and_widens_the_nev",
+        "tests/test_selective_abstention.py::test_without_abstentions_the_reference_is_a_single_value",
+        "tests/test_selective_figures.py::test_h4_reading_holds_on_a_planted_informative_confidence_and_fails_on_its_controls"
       ],
       "new_tests_fail": true,
       "new_failing_tests": [
