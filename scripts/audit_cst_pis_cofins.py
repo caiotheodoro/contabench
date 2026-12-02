@@ -94,7 +94,10 @@ BRANCHES: dict[str, tuple[str, str, list[str], str, list[tuple[str, str]]]] = {
         [
             ("l13097", r"^Art\. 25\. As alíquotas das contribuições incidentes sobre a receita"),
             ("efd_nt005_2015", r"^6\. Como regra geral de tributação, devem as pessoas jurídicas"),
-            ("efd_nt005_2015", r"^Considerando que determinada empresa fabricante \(ou atacadista\)"),
+            (
+                "efd_nt005_2015",
+                r"^Considerando que determinada empresa fabricante \(ou atacadista\)",
+            ),
             ("efd_nt005_2015", r"^02\s+CST\s+02\s+02$"),
         ],
     ),
@@ -145,7 +148,10 @@ BRANCHES: dict[str, tuple[str, str, list[str], str, list[tuple[str, str]]]] = {
         "The Q&A file RFB serves today was written in December 2022 and keeps the answer of the "
         "2014 edition. The NF-e portal answer that gave 99 (D015) was not reached in this audit.",
         [
-            ("efd_contrib_pr", r"^- Vendas tributadas no regime do Simples Nacional \(Recolhimento"),
+            (
+                "efd_contrib_pr",
+                r"^- Vendas tributadas no regime do Simples Nacional \(Recolhimento",
+            ),
             ("efd_tab433", r"^49\s+Outras Operações de Saída"),
         ],
     ),
