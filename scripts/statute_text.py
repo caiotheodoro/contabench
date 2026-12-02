@@ -1,7 +1,14 @@
-"""Planalto HTML -> plain text in force (struck-through wording removed), and article lookup."""
+"""Planalto HTML -> plain text in force (struck-through wording removed), and article lookup.
+
+Also the hashes of a fetched page (`page_hashes`). planalto.gov.br sits behind an F5 load balancer
+that appends one `<script id="f5_cspm">` element after `</html>`; it holds a token that is new on
+every request and has a fixed length. Two fetches of an unchanged page therefore have the same
+size and never the same SHA-256. The two normalised hashes below leave the token out.
+"""
 
 from __future__ import annotations
 
+import hashlib
 import re
 from html.parser import HTMLParser
 from pathlib import Path
@@ -11,6 +18,9 @@ _BLOCK = {"p", "br", "div", "tr", "table", "li", "blockquote", "h1", "h2", "h3",
 _VOID = {"br", "img", "hr", "meta", "link", "input", "col", "wbr", "area", "base"}
 _SKIP = {"script", "style", "head", "title"}
 _STRUCK_TAGS = {"strike", "s", "del"}
+# The whole element goes, not only the token: its script body is F5's, not the page's.
+_F5_BLOCK = re.compile(rb'<script id="f5_cspm">.*?</script>', re.DOTALL)
+_F5_TOKEN = re.compile(rb"f5_p:'([A-P]+)'")
 
 
 class _InForce(HTMLParser):
@@ -55,13 +65,53 @@ class _InForce(HTMLParser):
             self.out.append(re.sub(r"\s+", " ", data))
 
 
-def planalto_text(path: Path) -> str:
+def strip_f5(raw: bytes) -> tuple[bytes, list[bytes]]:
+    """The page bytes without the F5 element(s), and the elements removed.
+
+    Nothing else is touched: no other script, no whitespace, no re-encoding.
+    """
+    return _F5_BLOCK.sub(b"", raw), _F5_BLOCK.findall(raw)
+
+
+def text_in_force(raw: bytes) -> str:
     """Decode a Planalto page and return the wording in force, one paragraph per line."""
     parser = _InForce()
-    parser.feed(path.read_bytes().decode("cp1252", errors="replace"))
+    parser.feed(raw.decode("cp1252", errors="replace"))
     text = "".join(parser.out).replace("\xa0", " ")
     lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in text.split("\n")]
     return "\n".join(ln for ln in lines if ln)
+
+
+def planalto_text(path: Path) -> str:
+    """`text_in_force` of a cached page. This is the text every excerpt is cut from."""
+    return text_in_force(path.read_bytes())
+
+
+def page_hashes(raw: bytes) -> dict:
+    """Raw, token-stripped and text hashes of one fetched Planalto page.
+
+    `raw` is the fetch as received and is not reproducible while the F5 element is served.
+    `token_stripped` is the same bytes without the F5 element: it pins markup, struck-through
+    wording and encoding, and depends on no parser. `text_in_force` is the UTF-8 text the corpus
+    builder reads (`text_in_force`); it depends on this module and on `html.parser`.
+    """
+    stripped, blocks = strip_f5(raw)
+    text = text_in_force(raw).encode("utf-8")
+    tokens = [m.group(1) for block in blocks for m in _F5_TOKEN.finditer(block)]
+    return {
+        "raw": {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)},
+        "f5": {
+            "blocks": len(blocks),
+            "block_bytes": sum(len(b) for b in blocks),
+            "token_chars": sum(len(t) for t in tokens),
+        },
+        "token_stripped": {"sha256": hashlib.sha256(stripped).hexdigest(), "bytes": len(stripped)},
+        "text_in_force": {
+            "sha256": hashlib.sha256(text).hexdigest(),
+            "bytes": len(text),
+            "lines": text.count(b"\n") + 1 if text else 0,
+        },
+    }
 
 
 def articles(text: str) -> list[tuple[str, int, int]]:
