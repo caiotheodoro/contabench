@@ -181,6 +181,26 @@ def test_a_missing_answer_is_an_error_and_is_never_fetched(tree: Path) -> None:
     assert raw.read_bytes() == before
 
 
+def test_an_edited_t1_real_row_is_refused_and_write_does_not_score_it(tree: Path) -> None:
+    """D075: before it, `--write` rebuilt the summary from the edited code and passed after."""
+    raw = tree / f"results/t1_real/{T1_STEM}.jsonl"
+    summary = tree / T1_SUMMARY
+    committed = summary.read_bytes()
+    rows = [json.loads(ln) for ln in raw.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    index = next(i for i, row in enumerate(rows) if row["predicted_ncm_8"] is not None)
+    for change in ({"predicted_ncm_8": "00000000"}, {"abstained": not rows[index]["abstained"]}):
+        _rewrite_row(raw, index, change)
+        for write in (False, True):
+            report = replay.replay_all(tree, write=write)
+            entry = _status(report, T1_SUMMARY)
+            assert entry["status"] == "error", entry
+            assert "differs from what this tree derives" in entry["detail"]
+            assert report["passed"] is False and report["n_answers_refused"] == 0
+        assert summary.read_bytes() == committed
+        _rewrite_row(raw, index, {k: rows[index][k] for k in change})
+    assert _status(replay.replay_all(tree), T1_SUMMARY)["status"] == "reproduced"
+
+
 def test_write_restores_a_tampered_summary_from_the_raw_rows(tree: Path) -> None:
     path = tree / LLM_SUMMARY
     committed = path.read_bytes()

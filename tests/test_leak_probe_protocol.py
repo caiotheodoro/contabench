@@ -364,6 +364,33 @@ def test_check_fails_when_dev_and_val_cal_share_decision_content(
     assert any("val_cal against dev" in p for p in report["problems"])
 
 
+def test_a_sentence_that_mentions_the_authorization_line_grants_nothing(tmp_path: Path) -> None:
+    """D075: before it, each of these issued an access; the natural way to deny one granted it."""
+    line = f"{frozen.MARKER}: D900 leak_probe"
+    mentions = [
+        f"This entry does not carry {line} and grants nothing.",
+        f"**Reversal clause:** to grant the probe, add the line `{line}`.",
+        f"> {line}",
+        f"{line}-not-yet",
+        f"{line} once the operator signs",
+        f"`{line}",
+        f"NOT {line}",
+    ]
+    for text in mentions:
+        with pytest.raises(frozen.FrozenSplitAccessError):
+            frozen.authorize("leak_probe", "D900", _decisions(tmp_path, text))
+        assert frozen.authorizations(f"{ENTRY}{text}\n") == []
+    # `_decisions` writes each as a list item; the bare line is checked beside it.
+    for text in (line, f"`{line}`", f"**Access:** `{line}`", f"{line}  "):
+        assert frozen.authorize("leak_probe", "D900", _decisions(tmp_path, text)).decision == "D900"
+        assert frozen.authorizations(f"{ENTRY}{text}\n") == [("D900", "leak_probe")]
+
+
+def test_no_committed_entry_grants_an_access() -> None:
+    text = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
+    assert frozen.authorizations(text) == []
+
+
 # ---------------------------------------------------------------------------
 # 6. The authorized probe records its access; it is not run on the real split here
 # ---------------------------------------------------------------------------
