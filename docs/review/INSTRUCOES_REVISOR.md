@@ -2,6 +2,8 @@
 
 O(a) senhor(a) recebeu três arquivos: estas instruções, `caderno.md` (os itens) e `respostas.json` (onde responder). O objetivo é saber se o gabarito de um conjunto de questões tributárias sintéticas está certo. O gabarito não está em nenhum desses arquivos, e é assim de propósito: precisamos da sua resposta, obtida sem vê-lo.
 
+O pacote traz ainda `kit_manifest.json` e `SHA256SUMS`. Servem só para conferir que os arquivos chegaram íntegros (`sha256sum -c SHA256SUMS`); não é preciso abri-los. Ao terminar, devolva apenas `respostas.json`, com esse nome.
+
 ## O que pedimos
 
 1. Responda cada item do caderno na ordem em que aparece, com o seu próprio conhecimento e as fontes que usaria no seu trabalho (legislação, tabelas oficiais, soluções de consulta).
@@ -21,7 +23,7 @@ Cada item reproduz, palavra por palavra, o enunciado que um modelo de linguagem 
 
 ## Como preencher `respostas.json`
 
-O arquivo é texto no formato JSON. Abra-o em um editor de texto simples (não em planilha: planilhas apagam zeros à esquerda de códigos). Altere apenas os valores; não apague nem renomeie chaves, não acrescente itens.
+O arquivo é texto no formato JSON. Abra-o em um editor de texto simples (não em planilha: planilhas apagam zeros à esquerda de códigos). Altere apenas os valores; não apague nem renomeie chaves, não acrescente itens. Não mude a ordem dos itens: ela identifica o seu caderno. Salve como UTF-8 sem BOM.
 
 No início, em `reviewer`:
 

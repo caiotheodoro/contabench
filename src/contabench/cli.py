@@ -45,7 +45,7 @@ from contabench.harness.summaries import (
     t1_real_cache_path,
     t1_real_summary,
 )
-from contabench.validators import review_pack, review_score
+from contabench.validators import review_dry_run, review_pack, review_score, review_workflow
 from contabench.validators.rfb_diff_fuzz import run_diff_fuzz
 from contabench.validators.rfb_sqlite_sync import (
     build_rfb_sqlite_from_flyway,
@@ -220,6 +220,10 @@ def review_pack_cmd(
         if problems:
             typer.echo("\n".join(problems), err=True)
             raise typer.Exit(code=1)
+        audit = pack.randomization_audit or {}
+        if not audit.get("passed"):
+            typer.echo(f"reviewer orders flagged: {audit.get('flags')}", err=True)
+            raise typer.Exit(code=1)
         typer.echo("review-pack: the committed pack is what this tree builds")
         return
     review_pack.write_review_pack(out, pack)
@@ -231,21 +235,113 @@ def review_kit_cmd(
     reviewer: str = typer.Option(..., help="Reviewer slot of the pack, for example A."),
     out: Path = typer.Option(..., help="Directory to write the reviewer's three files to."),
 ) -> None:
-    """Write what one reviewer receives: instructions, item booklet, response template."""
-    files = review_pack.write_kit(review_pack.build_review_pack(), reviewer, out)
-    typer.echo(json.dumps({"out": str(out), "files": sorted(files)}, indent=2))
-
-
-@app.command("review-check")
-def review_check_cmd(response: Path = typer.Argument(...)) -> None:
-    """Check the format of one reviewer's response file. Reads no gold and repairs nothing."""
+    """Write what one reviewer receives, with checksums, and the same files as one zip."""
+    pack = review_pack.build_review_pack()
     try:
-        parsed = review_score.parse_response(
-            response.read_text(encoding="utf-8"), review_pack.build_review_pack(), response.name
+        files = review_pack.write_kit(pack, reviewer, out)
+    except review_pack.ReviewPackError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=1) from exc
+    block = (pack.kits or {})["slots"][reviewer]
+    typer.echo(
+        json.dumps(
+            {
+                "out": str(out),
+                "files": sorted(files),
+                "archive": str(out.parent / block["archive_name"]),
+                "archive_sha256": block["archive_sha256"],
+            },
+            indent=2,
+        )
+    )
+
+
+@app.command("review-kit-verify")
+def review_kit_verify_cmd(
+    reviewer: str = typer.Option(..., help="Reviewer slot the kit was built for."),
+    kit: Path = typer.Option(..., help="Kit directory to compare with this tree's kit."),
+) -> None:
+    """Compare a kit directory, byte for byte, with the kit this tree builds for the slot."""
+    pack = review_pack.build_review_pack()
+    try:
+        problems = review_pack.kit_problems(pack, reviewer, kit)
+    except review_pack.ReviewPackError as exc:
+        problems = [str(exc)]
+    if problems:
+        typer.echo("\n".join(problems), err=True)
+        raise typer.Exit(code=1)
+    typer.echo(f"review-kit-verify: {kit} is kit {reviewer} of this tree")
+
+
+@app.command("review-import")
+def review_import_cmd(
+    response: Path = typer.Argument(..., help="The respostas.json a reviewer returned."),
+    review_dir: Path = typer.Option(review_workflow.REVIEW_DIR),
+) -> None:
+    """Take a reviewer's file into the tree unchanged. Reads no gold; never overwrites."""
+    try:
+        target = review_workflow.import_response(
+            response, review_pack.build_review_pack(), review_dir
         )
     except review_score.ReviewInputError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(code=1) from exc
+    typer.echo(f"review-import: {target} written; {review_workflow.RECEIPT_NAME} rewritten")
+
+
+@app.command("review-status")
+def review_status_cmd(review_dir: Path = typer.Option(review_workflow.REVIEW_DIR)) -> None:
+    """Which step the review is at, read from the files. Reads no gold and scores nothing."""
+    status = review_workflow.review_status(review_dir, review_pack.build_review_pack())
+    typer.echo(json.dumps(status, indent=2, ensure_ascii=False))
+    if status["problems"]:
+        raise typer.Exit(code=1)
+
+
+@app.command("review-archive-round")
+def review_archive_round_cmd(
+    tree_commit: str = typer.Option(..., help="Commit whose tree rebuilds the round's report."),
+    review_dir: Path = typer.Option(review_workflow.REVIEW_DIR),
+    pack_dir: Path = typer.Option(review_pack.PACK_DIR),
+) -> None:
+    """Close a round before a gold fix: move it and its pack under rounds/<n>/ with checksums."""
+    try:
+        target = review_workflow.archive_round(review_dir, pack_dir, tree_commit)
+    except review_score.ReviewInputError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"review-archive-round: {target}")
+
+
+@app.command("review-dry-run")
+def review_dry_run_cmd(
+    out: Path = typer.Option(review_dry_run.DRY_RUN_PATH),
+    check: bool = typer.Option(False, help="Compare the committed file with a fresh run."),
+) -> None:
+    """Negative controls of the review workflow on scripted files. Not a review."""
+    population = review_pack.population_items()
+    result = review_dry_run.run_controls(review_pack.build_review_pack(population), population)
+    rendered = review_dry_run.render(result)
+    if check:
+        if not out.exists() or out.read_text(encoding="utf-8") != rendered:
+            typer.echo(f"{out} is not what this tree gives; run `make review-dry-run`", err=True)
+            raise typer.Exit(code=1)
+    else:
+        out.write_text(rendered, encoding="utf-8")
+    typer.echo(f"review-dry-run: {result['n_held']} of {result['n_controls']} controls held")
+    if not result["all_held"]:
+        raise typer.Exit(code=1)
+
+
+@app.command("review-check")
+def review_check_cmd(response: Path = typer.Argument(...)) -> None:
+    """Check one reviewer's file as `review-import` will. Reads no gold and repairs nothing."""
+    parsed, problems = review_workflow.import_problems(
+        response.read_bytes(), review_pack.build_review_pack(), response.name
+    )
+    if problems or parsed is None:
+        typer.echo(f"{response.name}: {len(problems)} problem(s)\n" + "\n".join(problems), err=True)
+        raise typer.Exit(code=1)
     left = sum(item["status"] == "not_reviewed" for item in parsed["items"])
     typer.echo(f"review-check: format accepted; {left} item(s) still marked not_reviewed")
 

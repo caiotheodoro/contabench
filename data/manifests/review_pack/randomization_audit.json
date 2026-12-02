@@ -1,0 +1,530 @@
+{
+  "what_this_is": "Audit of the reviewer orders of the review pack against reference permutations. It reads review ids and key labels only: no answer, no gold.",
+  "seed": 20261202,
+  "n_items": 236,
+  "reference": {
+    "draws": 1000,
+    "construction": "sorted by sha256('<seed>|audit-reference|<single or partner>|<j>|<review_id>')",
+    "rule": "a statistic is flagged when it is beyond every reference draw on the side that means structure",
+    "chance_an_unstructured_order_is_flagged_on_one_statistic": "1/1001",
+    "statistics_read": 50
+  },
+  "labels": [
+    "cluster",
+    "family",
+    "part",
+    "subtask",
+    "year"
+  ],
+  "structure_problems": [],
+  "orders": {
+    "items_file_order": {
+      "cluster": {
+        "adjacent_pairs_with_same_label": {
+          "value": "0",
+          "structure_is": "high",
+          "reference_min": "0",
+          "reference_median": "1",
+          "reference_max": "7",
+          "reference_draws_at_least_as_extreme": 1000,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "1",
+          "structure_is": "high",
+          "reference_min": "1",
+          "reference_median": "2",
+          "reference_max": "3",
+          "reference_draws_at_least_as_extreme": 1000,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "511/1416",
+          "structure_is": "high",
+          "reference_min": "37/118",
+          "reference_median": "203/472",
+          "reference_max": "117/236",
+          "reference_draws_at_least_as_extreme": 962,
+          "flagged": false
+        }
+      },
+      "family": {
+        "adjacent_pairs_with_same_label": {
+          "value": "31",
+          "structure_is": "high",
+          "reference_min": "24",
+          "reference_median": "41",
+          "reference_max": "58",
+          "reference_draws_at_least_as_extreme": 978,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "3",
+          "structure_is": "high",
+          "reference_min": "3",
+          "reference_median": "4",
+          "reference_max": "8",
+          "reference_draws_at_least_as_extreme": 1000,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "227/2832",
+          "structure_is": "high",
+          "reference_min": "135/5192",
+          "reference_median": "1093/12744",
+          "reference_max": "2377/10856",
+          "reference_draws_at_least_as_extreme": 576,
+          "flagged": false
+        }
+      },
+      "part": {
+        "adjacent_pairs_with_same_label": {
+          "value": "173",
+          "structure_is": "high",
+          "reference_min": "163",
+          "reference_median": "174",
+          "reference_max": "189",
+          "reference_draws_at_least_as_extreme": 663,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "20",
+          "structure_is": "high",
+          "reference_min": "12",
+          "reference_median": "23",
+          "reference_max": "57",
+          "reference_draws_at_least_as_extreme": 775,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "419/8496",
+          "structure_is": "high",
+          "reference_min": "0",
+          "reference_median": "67/2124",
+          "reference_max": "725/4248",
+          "reference_draws_at_least_as_extreme": 271,
+          "flagged": false
+        }
+      },
+      "subtask": {
+        "adjacent_pairs_with_same_label": {
+          "value": "15",
+          "structure_is": "high",
+          "reference_min": "7",
+          "reference_median": "18",
+          "reference_max": "31",
+          "reference_draws_at_least_as_extreme": 794,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "3",
+          "structure_is": "high",
+          "reference_min": "2",
+          "reference_median": "3",
+          "reference_max": "7",
+          "reference_draws_at_least_as_extreme": 783,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "29/118",
+          "structure_is": "high",
+          "reference_min": "411/3304",
+          "reference_median": "139/472",
+          "reference_max": "231/472",
+          "reference_draws_at_least_as_extreme": 756,
+          "flagged": false
+        }
+      },
+      "year": {
+        "adjacent_pairs_with_same_label": {
+          "value": "47",
+          "structure_is": "high",
+          "reference_min": "28",
+          "reference_median": "52",
+          "reference_max": "72",
+          "reference_draws_at_least_as_extreme": 828,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "4",
+          "structure_is": "high",
+          "reference_min": "3",
+          "reference_median": "5",
+          "reference_max": "10",
+          "reference_draws_at_least_as_extreme": 923,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "209/944",
+          "structure_is": "high",
+          "reference_min": "17/280",
+          "reference_median": "1/4",
+          "reference_max": "117/236",
+          "reference_draws_at_least_as_extreme": 609,
+          "flagged": false
+        }
+      }
+    },
+    "A": {
+      "cluster": {
+        "adjacent_pairs_with_same_label": {
+          "value": "1",
+          "structure_is": "high",
+          "reference_min": "0",
+          "reference_median": "1",
+          "reference_max": "7",
+          "reference_draws_at_least_as_extreme": 788,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "2",
+          "structure_is": "high",
+          "reference_min": "1",
+          "reference_median": "2",
+          "reference_max": "3",
+          "reference_draws_at_least_as_extreme": 788,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "189/472",
+          "structure_is": "high",
+          "reference_min": "37/118",
+          "reference_median": "203/472",
+          "reference_max": "117/236",
+          "reference_draws_at_least_as_extreme": 782,
+          "flagged": false
+        }
+      },
+      "family": {
+        "adjacent_pairs_with_same_label": {
+          "value": "41",
+          "structure_is": "high",
+          "reference_min": "24",
+          "reference_median": "41",
+          "reference_max": "58",
+          "reference_draws_at_least_as_extreme": 543,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "4",
+          "structure_is": "high",
+          "reference_min": "3",
+          "reference_median": "4",
+          "reference_max": "8",
+          "reference_draws_at_least_as_extreme": 829,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "661/11800",
+          "structure_is": "high",
+          "reference_min": "135/5192",
+          "reference_median": "1093/12744",
+          "reference_max": "2377/10856",
+          "reference_draws_at_least_as_extreme": 868,
+          "flagged": false
+        }
+      },
+      "part": {
+        "adjacent_pairs_with_same_label": {
+          "value": "169",
+          "structure_is": "high",
+          "reference_min": "163",
+          "reference_median": "174",
+          "reference_max": "189",
+          "reference_draws_at_least_as_extreme": 939,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "39",
+          "structure_is": "high",
+          "reference_min": "12",
+          "reference_median": "23",
+          "reference_max": "57",
+          "reference_draws_at_least_as_extreme": 26,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "37/2832",
+          "structure_is": "high",
+          "reference_min": "0",
+          "reference_median": "67/2124",
+          "reference_max": "725/4248",
+          "reference_draws_at_least_as_extreme": 791,
+          "flagged": false
+        }
+      },
+      "subtask": {
+        "adjacent_pairs_with_same_label": {
+          "value": "16",
+          "structure_is": "high",
+          "reference_min": "7",
+          "reference_median": "18",
+          "reference_max": "31",
+          "reference_draws_at_least_as_extreme": 701,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "3",
+          "structure_is": "high",
+          "reference_min": "2",
+          "reference_median": "3",
+          "reference_max": "7",
+          "reference_draws_at_least_as_extreme": 783,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "431/1416",
+          "structure_is": "high",
+          "reference_min": "411/3304",
+          "reference_median": "139/472",
+          "reference_max": "231/472",
+          "reference_draws_at_least_as_extreme": 448,
+          "flagged": false
+        }
+      },
+      "year": {
+        "adjacent_pairs_with_same_label": {
+          "value": "53",
+          "structure_is": "high",
+          "reference_min": "28",
+          "reference_median": "52",
+          "reference_max": "72",
+          "reference_draws_at_least_as_extreme": 471,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "4",
+          "structure_is": "high",
+          "reference_min": "3",
+          "reference_median": "5",
+          "reference_max": "10",
+          "reference_draws_at_least_as_extreme": 923,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "11/59",
+          "structure_is": "high",
+          "reference_min": "17/280",
+          "reference_median": "1/4",
+          "reference_max": "117/236",
+          "reference_draws_at_least_as_extreme": 733,
+          "flagged": false
+        }
+      },
+      "position": {
+        "footrule_distance_to_items_file_order": {
+          "value": "18420",
+          "structure_is": "low",
+          "reference_min": "15472",
+          "reference_median": "18558",
+          "reference_max": "20802",
+          "reference_draws_at_least_as_extreme": 416,
+          "flagged": false
+        }
+      }
+    },
+    "B": {
+      "cluster": {
+        "adjacent_pairs_with_same_label": {
+          "value": "1",
+          "structure_is": "high",
+          "reference_min": "0",
+          "reference_median": "1",
+          "reference_max": "7",
+          "reference_draws_at_least_as_extreme": 788,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "2",
+          "structure_is": "high",
+          "reference_min": "1",
+          "reference_median": "2",
+          "reference_max": "3",
+          "reference_draws_at_least_as_extreme": 788,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "155/472",
+          "structure_is": "high",
+          "reference_min": "37/118",
+          "reference_median": "203/472",
+          "reference_max": "117/236",
+          "reference_draws_at_least_as_extreme": 994,
+          "flagged": false
+        }
+      },
+      "family": {
+        "adjacent_pairs_with_same_label": {
+          "value": "37",
+          "structure_is": "high",
+          "reference_min": "24",
+          "reference_median": "41",
+          "reference_max": "58",
+          "reference_draws_at_least_as_extreme": 808,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "4",
+          "structure_is": "high",
+          "reference_min": "3",
+          "reference_median": "4",
+          "reference_max": "8",
+          "reference_draws_at_least_as_extreme": 829,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "719/5192",
+          "structure_is": "high",
+          "reference_min": "135/5192",
+          "reference_median": "1093/12744",
+          "reference_max": "2377/10856",
+          "reference_draws_at_least_as_extreme": 68,
+          "flagged": false
+        }
+      },
+      "part": {
+        "adjacent_pairs_with_same_label": {
+          "value": "167",
+          "structure_is": "high",
+          "reference_min": "163",
+          "reference_median": "174",
+          "reference_max": "189",
+          "reference_draws_at_least_as_extreme": 982,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "16",
+          "structure_is": "high",
+          "reference_min": "12",
+          "reference_median": "23",
+          "reference_max": "57",
+          "reference_draws_at_least_as_extreme": 977,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "37/1416",
+          "structure_is": "high",
+          "reference_min": "0",
+          "reference_median": "67/2124",
+          "reference_max": "725/4248",
+          "reference_draws_at_least_as_extreme": 582,
+          "flagged": false
+        }
+      },
+      "subtask": {
+        "adjacent_pairs_with_same_label": {
+          "value": "21",
+          "structure_is": "high",
+          "reference_min": "7",
+          "reference_median": "18",
+          "reference_max": "31",
+          "reference_draws_at_least_as_extreme": 248,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "3",
+          "structure_is": "high",
+          "reference_min": "2",
+          "reference_median": "3",
+          "reference_max": "7",
+          "reference_draws_at_least_as_extreme": 783,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "499/2360",
+          "structure_is": "high",
+          "reference_min": "411/3304",
+          "reference_median": "139/472",
+          "reference_max": "231/472",
+          "reference_draws_at_least_as_extreme": 885,
+          "flagged": false
+        }
+      },
+      "year": {
+        "adjacent_pairs_with_same_label": {
+          "value": "48",
+          "structure_is": "high",
+          "reference_min": "28",
+          "reference_median": "52",
+          "reference_max": "72",
+          "reference_draws_at_least_as_extreme": 780,
+          "flagged": false
+        },
+        "longest_run_of_one_label": {
+          "value": "4",
+          "structure_is": "high",
+          "reference_min": "3",
+          "reference_median": "5",
+          "reference_max": "10",
+          "reference_draws_at_least_as_extreme": 923,
+          "flagged": false
+        },
+        "largest_shift_of_a_label_from_the_centre": {
+          "value": "109/472",
+          "structure_is": "high",
+          "reference_min": "17/280",
+          "reference_median": "1/4",
+          "reference_max": "117/236",
+          "reference_draws_at_least_as_extreme": 570,
+          "flagged": false
+        }
+      },
+      "position": {
+        "footrule_distance_to_items_file_order": {
+          "value": "19680",
+          "structure_is": "low",
+          "reference_min": "15472",
+          "reference_median": "18558",
+          "reference_max": "20802",
+          "reference_draws_at_least_as_extreme": 920,
+          "flagged": false
+        }
+      }
+    }
+  },
+  "pairs": {
+    "A_B": {
+      "footrule_distance_between_orders": {
+        "value": "20966",
+        "structure_is": "low",
+        "reference_min": "16094",
+        "reference_median": "18576",
+        "reference_max": "21058",
+        "reference_draws_at_least_as_extreme": 999,
+        "flagged": false
+      },
+      "adjacent_pairs_shared_by_both_orders": {
+        "value": "3",
+        "structure_is": "high",
+        "reference_min": "0",
+        "reference_median": "2",
+        "reference_max": "7",
+        "reference_draws_at_least_as_extreme": 318,
+        "flagged": false
+      },
+      "items_at_the_same_position": {
+        "value": "0",
+        "structure_is": "high",
+        "reference_min": "0",
+        "reference_median": "1",
+        "reference_max": "6",
+        "reference_draws_at_least_as_extreme": 1000,
+        "flagged": false
+      }
+    }
+  },
+  "flags": [],
+  "passed": true,
+  "random_part_clusters": {
+    "note": "Items of one cluster share a rule path, so a gold error can repeat inside a cluster. The bound is on the share of wrong items in the population, with the chance coming from the draw, so it holds as stated; what it does not give is a count of independent rule paths checked. That count is at most the number of clusters here.",
+    "items": 200,
+    "clusters": 122,
+    "clusters_by_items_drawn": {
+      "1": 72,
+      "2": 30,
+      "3": 15,
+      "4": 4,
+      "7": 1
+    }
+  }
+}

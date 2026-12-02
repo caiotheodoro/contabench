@@ -29,6 +29,7 @@ No function here reads a reviewer's answer; `review_score` does that.
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import re
@@ -55,7 +56,14 @@ from contabench.generators.suite import (
 from contabench.rules.registry import DEFAULT_REGISTRY
 from contabench.rules.statute_corpus import FAMILY_RULES
 from contabench.schema import TaskInstance
-from contabench.validators.error_bound import design_table
+from contabench.validators.error_bound import design_table, finite_population_report
+from contabench.validators.review_packaging import (
+    SUMS_NAME,
+    deterministic_zip,
+    directory_problems,
+    sha256sums,
+)
+from contabench.validators.review_randomization import audit_orders
 
 SCHEMA_VERSION = "1.0.0"
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -77,6 +85,8 @@ GATE_CONFIDENCE = Decimal("0.95")
 DESIGN_TARGETS: tuple[Decimal, ...] = (Decimal("0.02"), Decimal("0.05"), Decimal("0.10"))
 MIN_PROFESSIONAL_REVIEWERS = 2
 
+RANDOMIZATION_AUDIT_NAME = "randomization_audit.json"
+KITS_NAME = "kits.json"
 PRIMARY_FIELD = "primary_tax_brl"
 # T6 and T7 gold carries the amount per tax and the temporal endpoint reads which of them is
 # zero at a date from gold alone (`eval/loss.py`), so a reviewer answers them too.
@@ -357,18 +367,29 @@ class ReviewPack:
     coverage_md: str
     selected: tuple[TaskInstance, ...]
     key_rows: tuple[dict[str, Any], ...]
+    randomization_audit: dict[str, Any] | None = None
+    kits: dict[str, Any] | None = None
 
     @property
     def manifest_json(self) -> str:
         return json.dumps(self.manifest, indent=2, ensure_ascii=False) + "\n"
 
     def files(self) -> dict[str, str]:
-        return {
+        out = {
             "items.jsonl": self.items_jsonl,
             "key.jsonl": self.key_jsonl,
             "manifest.json": self.manifest_json,
             "COVERAGE.md": self.coverage_md,
         }
+        if self.randomization_audit is not None:
+            out[RANDOMIZATION_AUDIT_NAME] = _json_text(self.randomization_audit)
+        if self.kits is not None:
+            out[KITS_NAME] = _json_text(self.kits)
+        return out
+
+
+def _json_text(payload: Any) -> str:
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
 
 def _sha(text: str) -> str:
@@ -832,6 +853,18 @@ def build_review_pack(
             DESIGN_TARGETS,
             GATE_CONFIDENCE,
         ),
+        "finite_population_reading": {
+            "note": (
+                "Not the gate. The exact bound a simple random sample of the population would "
+                "give, drawn without replacement, beside the registered binomial bound. The "
+                "random part is stratified by family, so this is a sensitivity reading: it "
+                "shows how much of the registered bound is the binomial approximation."
+            ),
+            "by_errors": {
+                str(k): finite_population_report(k, n_random, len(pool), GATE_CONFIDENCE)
+                for k in range(min(3, n_random) + 1)
+            },
+        },
         "field_specs": {
             name: {
                 "kind": spec.kind,
@@ -872,14 +905,63 @@ def build_review_pack(
     }
     coverage_md = render_coverage_md(manifest)
     manifest["files"]["COVERAGE.md"] = {"sha256": _sha(coverage_md), "sent": False}
-    return ReviewPack(
+    pack = ReviewPack(
         items_jsonl=items_jsonl,
         key_jsonl=key_jsonl,
         manifest=manifest,
         coverage_md=coverage_md,
         selected=tuple(selected),
         key_rows=tuple(key_rows),
+        randomization_audit=randomization_audit(
+            seed, review_ids, orders, key_rows, {rid[it.task_id]: it for it in selected}
+        ),
     )
+    return dataclasses.replace(pack, kits=kits_block(pack))
+
+
+def audit_labels(
+    key_rows: Sequence[dict[str, Any]], items: dict[str, TaskInstance]
+) -> dict[str, dict[str, str]]:
+    """Key labels by review id that an order must not group by. None of them is sent."""
+    return {
+        "family": {row["review_id"]: row["family"] for row in key_rows},
+        "part": {row["review_id"]: row["part"] for row in key_rows},
+        "subtask": {row["review_id"]: f"{row['family']}|{row['subtask']}" for row in key_rows},
+        "year": {row["review_id"]: row["as_of"][:4] for row in key_rows},
+        "cluster": {row["review_id"]: items[row["review_id"]].cluster_id for row in key_rows},
+    }
+
+
+def randomization_audit(
+    seed: int,
+    review_ids: Sequence[str],
+    orders: dict[str, list[str]],
+    key_rows: Sequence[dict[str, Any]],
+    items: dict[str, TaskInstance],
+) -> dict[str, Any]:
+    """The reviewer orders against reference permutations, plus how the random part clusters."""
+    audit = audit_orders(seed, review_ids, orders, audit_labels(key_rows, items))
+    sizes: dict[str, int] = {}
+    for row in key_rows:
+        if row["part"] == "random":
+            cluster = items[row["review_id"]].cluster_id
+            sizes[cluster] = sizes.get(cluster, 0) + 1
+    by_size: dict[int, int] = {}
+    for size in sizes.values():
+        by_size[size] = by_size.get(size, 0) + 1
+    audit["random_part_clusters"] = {
+        "note": (
+            "Items of one cluster share a rule path, so a gold error can repeat inside a "
+            "cluster. The bound is on the share of wrong items in the population, with the "
+            "chance coming from the draw, so it holds as stated; what it does not give is a "
+            "count of independent rule paths checked. That count is at most the number of "
+            "clusters here."
+        ),
+        "items": sum(sizes.values()),
+        "clusters": len(sizes),
+        "clusters_by_items_drawn": {str(size): by_size[size] for size in sorted(by_size)},
+    }
+    return audit
 
 
 def write_review_pack(out_dir: Path = PACK_DIR, pack: ReviewPack | None = None) -> ReviewPack:
@@ -1031,15 +1113,60 @@ def render_kit(pack: ReviewPack, slot: str) -> dict[str, str]:
         )
         + "\n"
     )
+    files[SUMS_NAME] = sha256sums(files)
     return files
+
+
+def kit_folder(slot: str) -> str:
+    return f"kit_revisor_{slot}"
+
+
+def kit_archive(pack: ReviewPack, slot: str) -> bytes:
+    """The kit as one zip. Its bytes depend on the kit's files and nothing else."""
+    return deterministic_zip(render_kit(pack, slot), kit_folder(slot))
+
+
+def kits_block(pack: ReviewPack) -> dict[str, Any]:
+    """Checksums of every reviewer's kit, committed with the pack so a sent kit can be traced."""
+    slots = {}
+    for slot in pack.manifest["reviewers"]:
+        files = render_kit(pack, slot)
+        archive = kit_archive(pack, slot)
+        slots[slot] = {
+            "archive_name": f"{kit_folder(slot)}.zip",
+            "archive_sha256": hashlib.sha256(archive).hexdigest(),
+            "archive_bytes": len(archive),
+            "files": {name: _sha(text) for name, text in sorted(files.items())},
+            "response_template_sha256": _sha(files["respostas.json"]),
+        }
+    return {
+        "what_this_is": (
+            "Checksums of what each reviewer is sent, as this tree builds it. No file here "
+            "holds an answer. A kit whose checksums differ was built from another tree."
+        ),
+        "pack_items_sha256": pack.manifest["files"]["items.jsonl"]["sha256"],
+        "instructions_sha256": _sha(INSTRUCTIONS_PATH.read_text(encoding="utf-8")),
+        "archive_format": "zip, entries stored, sorted by name, dated 1980-01-01",
+        "slots": slots,
+    }
 
 
 def write_kit(pack: ReviewPack, slot: str, out_dir: Path) -> dict[str, str]:
+    """Write the kit's files into `out_dir` and the archive beside it. Refuses to overwrite."""
     files = render_kit(pack, slot)
+    archive = out_dir.parent / f"{kit_folder(slot)}.zip"
+    if out_dir.exists() and any(out_dir.iterdir()):
+        raise ReviewPackError(f"{out_dir} is not empty; a kit is written to a new directory")
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
-        (out_dir / name).write_text(text, encoding="utf-8")
+        (out_dir / name).write_bytes(text.encode("utf-8"))
+    archive.write_bytes(kit_archive(pack, slot))
     return files
+
+
+def kit_problems(pack: ReviewPack, slot: str, directory: Path) -> list[str]:
+    """How a kit directory differs from the kit this tree builds for `slot`."""
+    return directory_problems(render_kit(pack, slot), directory)
 
 
 # The prompt is printed as a model sees it, and a T7 prompt carries its trajectory reference.

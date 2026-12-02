@@ -1,0 +1,225 @@
+{
+  "what_this_is": "Negative controls of the review workflow on scripted files. Not a review and not evidence about the gold: no reviewer has answered.",
+  "evidence_status": "scripted_negative_controls_not_a_review",
+  "pack_items_sha256": "7979b3150dabbe3552db1e2eab0d80da84d688ee044a1bc065cb6d03984ebc00",
+  "n_controls": 17,
+  "n_held": 17,
+  "all_held": true,
+  "controls": [
+    {
+      "control": "scripted_files_copying_gold",
+      "planted": "nothing; both scripted files equal the gold",
+      "expected": "zero errors, the bound of zero errors, and a closed gate because no professional answered",
+      "observed": {
+        "errors": 0,
+        "upper_bound": "0.014868",
+        "gate_passed": false,
+        "evidence_status": "not_a_professional_review"
+      },
+      "held": true
+    },
+    {
+      "control": "one_reviewer_only",
+      "planted": "the second reviewer's file is absent",
+      "expected": "every item is an error: one reviewer clears nothing",
+      "observed": {
+        "errors": 200,
+        "gate_passed": false
+      },
+      "held": true
+    },
+    {
+      "control": "planted_wrong_answers_random_part_1",
+      "planted": "reviewer A differs from gold on 1 item(s) of the random part",
+      "expected": "that many errors, their exact bound, and the bound check as the design table has it",
+      "observed": {
+        "errors": 1,
+        "upper_bound": "0.023499",
+        "bound_check": false
+      },
+      "held": true
+    },
+    {
+      "control": "planted_wrong_answers_random_part_2",
+      "planted": "reviewer A differs from gold on 2 item(s) of the random part",
+      "expected": "that many errors, their exact bound, and the bound check as the design table has it",
+      "observed": {
+        "errors": 2,
+        "upper_bound": "0.031143",
+        "bound_check": false
+      },
+      "held": true
+    },
+    {
+      "control": "planted_wrong_answers_random_part_3",
+      "planted": "reviewer A differs from gold on 3 item(s) of the random part",
+      "expected": "that many errors, their exact bound, and the bound check as the design table has it",
+      "observed": {
+        "errors": 3,
+        "upper_bound": "0.038310",
+        "bound_check": false
+      },
+      "held": true
+    },
+    {
+      "control": "planted_wrong_answer_coverage_part",
+      "planted": "reviewer A differs from gold on one item of the coverage part",
+      "expected": "no error in the random part, one counted in the coverage part, which has no bound",
+      "observed": {
+        "random_errors": 0,
+        "coverage_errors": 1
+      },
+      "held": true
+    },
+    {
+      "control": "both_reviewers_differ_from_gold_the_same_way",
+      "planted": "both reviewers give the same answer, which is not the gold's",
+      "expected": "an open item and an error: agreement between reviewers does not clear a difference",
+      "observed": {
+        "errors": 1,
+        "reasons": [
+          "reviewer_differs_from_gold"
+        ]
+      },
+      "held": true
+    },
+    {
+      "control": "amount_at_and_beyond_the_tolerance",
+      "planted": "an amount off by the scoring tolerance, then by one cent more",
+      "expected": "no error at the tolerance, one error beyond it",
+      "observed": {
+        "errors_at_tolerance": 0,
+        "errors_one_cent_beyond": 1
+      },
+      "held": true
+    },
+    {
+      "control": "unanimous_resolution_clears_and_is_shown",
+      "planted": "three open items (a difference, a skipped item, an objection), all resolved gold_right by both reviewers with a decision entry",
+      "expected": "the difference and the objection are cleared, the skipped item stays an error, and the bound before resolution still counts all three",
+      "observed": {
+        "outcomes": [
+          "adjudicated_gold_right",
+          "fewer_blind_reviews_than_required",
+          "adjudicated_gold_right"
+        ],
+        "errors": 1,
+        "errors_before_resolution": 3
+      },
+      "held": true
+    },
+    {
+      "control": "reviewers_split_after_seeing_the_gold",
+      "planted": "the verdict says gold_right while reviewer A's own position is gold_wrong",
+      "expected": "the item stays an error: no rule is registered for a split",
+      "observed": {
+        "outcome": "reviewers_split_after_unblinding",
+        "errors": 3
+      },
+      "held": true
+    },
+    {
+      "control": "gold_wrong_verdict_is_an_error_and_a_fix_owed",
+      "planted": "every open item resolved gold_wrong",
+      "expected": "all three are errors; the two that both reviewers examined are listed as gold fixes owed, and the skipped one is not, because nobody can say its gold is wrong",
+      "observed": {
+        "errors": 3,
+        "gold_fixes_owed": 2
+      },
+      "held": true
+    },
+    {
+      "control": "resolution_files_that_are_refused",
+      "planted": "one defect at a time in a resolved worksheet, or in a response after it",
+      "expected": "each is refused with a list of problems; none yields a report",
+      "observed": {
+        "decision_entry_that_does_not_exist": true,
+        "verdict_without_rationale": true,
+        "verdict_without_a_reviewer_position": true,
+        "verdict_with_no_adjudicator_named": true,
+        "gold_shown_on_the_worksheet_edited": true,
+        "reviewer_answer_on_the_worksheet_edited": true,
+        "open_item_removed_from_the_worksheet": true,
+        "response_edited_after_the_worksheet": true
+      },
+      "held": true
+    },
+    {
+      "control": "import_of_a_returned_file",
+      "planted": "a file as a reviewer would return it, then one defect at a time",
+      "expected": "the clean file is copied unchanged; every defect is refused or reported; nothing is repaired",
+      "observed": {
+        "accepted_file_is_copied_byte_for_byte": true,
+        "receipt_is_rebuilt_from_the_files": true,
+        "second_file_for_the_same_slot": true,
+        "response_changed_after_import_is_reported": true,
+        "scripted_file": true,
+        "items_in_another_order_than_the_kit": true,
+        "slot_relabelled": true,
+        "answers_to_another_pack": true,
+        "byte_order_mark": true,
+        "utf_16": true,
+        "comma_decimal": true,
+        "amount_as_a_number": true,
+        "amount_in_non_ascii_digits": true,
+        "duplicate_key": true,
+        "untouched_template": true,
+        "pseudonym_that_identifies": true
+      },
+      "held": true
+    },
+    {
+      "control": "reviewer_text_names_a_rule_id_of_the_key",
+      "planted": "a note that names a rule id only the key and the repository contain",
+      "expected": "the place is listed and the gate check on material outside the kit fails",
+      "observed": {
+        "flags": 1
+      },
+      "held": true
+    },
+    {
+      "control": "gold_moved_after_the_pack_was_built",
+      "planted": "one pack item's gold differs from the hash in the key",
+      "expected": "no report: the pack is stale",
+      "observed": {},
+      "held": true
+    },
+    {
+      "control": "kit_checksums",
+      "planted": "a kit as written, the same kit read as the other reviewer's, and one byte appended",
+      "expected": "the written kit and its archive match the committed checksums; the other two do not",
+      "observed": {
+        "written_kit_matches": true,
+        "other_slot_differs": true,
+        "appended_byte_seen": true
+      },
+      "held": true
+    },
+    {
+      "control": "reviewer_order_audit",
+      "planted": "the registered orders, then orders with structure planted",
+      "expected": "the registered orders pass and every planted order is flagged",
+      "observed": {
+        "registered_orders_not_flagged": true,
+        "order_grouped_by_family_flagged": true,
+        "random_part_before_coverage_part_flagged": true,
+        "same_order_for_both_reviewers_flagged": true,
+        "order_moved_by_one_position_flagged": true,
+        "items_file_order_given_to_a_reviewer_flagged": true,
+        "order_missing_an_item_flagged": true
+      },
+      "held": true
+    }
+  ],
+  "limits_demonstrated": [
+    {
+      "limit": "a_file_that_declares_a_professional_is_believed",
+      "demonstration": "two scripted files relabelled professional and attesting, in memory, with no difference from gold",
+      "observed": {
+        "gate_passed": true,
+        "evidence_status": "professional_review"
+      },
+      "reading": "The gate opens. Who a reviewer is and whether they worked blind is the operator's record outside the repository; the scorer cannot check it."
+    }
+  ]
+}

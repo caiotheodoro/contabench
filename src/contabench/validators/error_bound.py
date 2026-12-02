@@ -153,6 +153,57 @@ def max_errors_allowed(
     return allowed
 
 
+def _hypergeom_cdf_at_most(errors: int, n: int, population: int, wrong: int) -> Fraction:
+    """P(X <= errors) when `n` of `population` items are drawn without replacement, `wrong` bad."""
+    total = sum(
+        comb(wrong, i) * comb(population - wrong, n - i) for i in range(min(errors, wrong) + 1)
+    )
+    return Fraction(total, comb(population, n))
+
+
+def finite_population_upper_errors(
+    errors: int, n: int, population: int, confidence: Decimal = DEFAULT_CONFIDENCE
+) -> int:
+    """Largest count of wrong items in a finite population not excluded by a simple random sample.
+
+    The largest `K` with `P(X <= errors | population, K, n) > 1 - confidence`, `X` hypergeometric.
+    It is the exact one-sided bound for a simple random sample drawn without replacement. The
+    review pack's random part is stratified by family, so for the pack this is a sensitivity
+    reading beside the registered binomial bound and never replaces it.
+    """
+    _check_counts(errors, n)
+    alpha = _alpha(confidence)
+    if isinstance(population, bool) or not isinstance(population, int) or population < n:
+        raise BoundInputError(f"population must be an int of at least n: {population!r}")
+    low, high = errors, population - (n - errors) + 1  # cdf(low) = 1 > alpha; cdf(high) = 0
+    while high - low > 1:
+        mid = (low + high) // 2
+        if _hypergeom_cdf_at_most(errors, n, population, mid) > alpha:
+            low = mid
+        else:
+            high = mid
+    return low
+
+
+def finite_population_report(
+    errors: int, n: int, population: int, confidence: Decimal = DEFAULT_CONFIDENCE
+) -> dict[str, Any]:
+    """The finite-population reading as text, with the binomial bound it is compared with."""
+    wrong = finite_population_upper_errors(errors, n, population, confidence)
+    share_up = -((-wrong * GRID) // population)  # ceiling, in grid units
+    binomial = upper_bound(errors, n, confidence)
+    return {
+        "n": n,
+        "errors": errors,
+        "population": population,
+        "upper_wrong_items_in_population": wrong,
+        "upper_share_of_population": str(_to_decimal(share_up)),
+        "binomial_upper_bound": str(binomial),
+        "binomial_is_not_tighter": _to_decimal(share_up) <= binomial,
+        "method": "hypergeometric_one_sided_exact_simple_random_sample",
+    }
+
+
 def bound_report(errors: int, n: int, confidence: Decimal = DEFAULT_CONFIDENCE) -> dict[str, Any]:
     """Counts, point estimate and both one-sided bounds as text, ready for a JSON artifact."""
     upper = upper_bound(errors, n, confidence)

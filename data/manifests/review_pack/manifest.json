@@ -266,6 +266,51 @@
       }
     }
   },
+  "finite_population_reading": {
+    "note": "Not the gate. The exact bound a simple random sample of the population would give, drawn without replacement, beside the registered binomial bound. The random part is stratified by family, so this is a sensitivity reading: it shows how much of the registered bound is the binomial approximation.",
+    "by_errors": {
+      "0": {
+        "n": 200,
+        "errors": 0,
+        "population": 910,
+        "upper_wrong_items_in_population": 11,
+        "upper_share_of_population": "0.012088",
+        "binomial_upper_bound": "0.014868",
+        "binomial_is_not_tighter": true,
+        "method": "hypergeometric_one_sided_exact_simple_random_sample"
+      },
+      "1": {
+        "n": 200,
+        "errors": 1,
+        "population": 910,
+        "upper_wrong_items_in_population": 19,
+        "upper_share_of_population": "0.020880",
+        "binomial_upper_bound": "0.023499",
+        "binomial_is_not_tighter": true,
+        "method": "hypergeometric_one_sided_exact_simple_random_sample"
+      },
+      "2": {
+        "n": 200,
+        "errors": 2,
+        "population": 910,
+        "upper_wrong_items_in_population": 26,
+        "upper_share_of_population": "0.028572",
+        "binomial_upper_bound": "0.031143",
+        "binomial_is_not_tighter": true,
+        "method": "hypergeometric_one_sided_exact_simple_random_sample"
+      },
+      "3": {
+        "n": 200,
+        "errors": 3,
+        "population": 910,
+        "upper_wrong_items_in_population": 32,
+        "upper_share_of_population": "0.035165",
+        "binomial_upper_bound": "0.038310",
+        "binomial_is_not_tighter": true,
+        "method": "hypergeometric_one_sided_exact_simple_random_sample"
+      }
+    }
+  },
   "field_specs": {
     "primary_tax_brl": {
       "kind": "money",

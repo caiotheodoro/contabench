@@ -24,6 +24,7 @@ NOT_RUNTIME_INPUTS = {
     "data/tables/rfb_cclasstrib_verified.json": "written by `sync-rfb`; read only by tests",
     "data/claims": "read by the documentation claims gate (`audit/claims_gate.py`) only",
     "data/prior_art": "read by the survey gate (`audit/positioning.py`) only",
+    "data/review": "reviewer answers, when one exists; read by the review workflow, never by the engine",
 }
 
 
