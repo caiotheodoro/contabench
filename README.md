@@ -90,8 +90,6 @@ make gold-check    # engine fingerprint and dev/val_cal gold hashes match data/m
 make manifests     # rewrite both manifests after an engine, gold or result change (a gold-hash change needs a DECISIONS.md entry)
 make baselines     # regenerate results/dev_baselines.json and MEASUREMENT_CARD.json
 make review-pack   # rebuild the blinded professional-review pack under data/manifests/review_pack (design only; holds no reviewer answer)
-make review-dry-run  # negative controls of the review workflow on scripted files -> data/manifests/review_dry_run.json (not a review)
-make review-status   # which step of docs/REVIEW_PROTOCOL.md the review is at (now: designed_not_run)
 make item-subsets  # registered item subsets of dev and val_cal and the floor arms on each (data/manifests/item_subsets.json)
 make heldout       # held-out levels, split frame and prompt similarity of val_cal against dev (data/manifests/heldout_dev_val_cal.json)
 ```
