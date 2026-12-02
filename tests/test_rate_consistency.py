@@ -741,9 +741,52 @@ def test_generated_proofs_cite_only_rules_in_force(split: str) -> None:
             if not DEFAULT_REGISTRY.is_active(step.rule_id, it.as_of)
         }
     )
-    # Known and open (ISSUES.md): the T1 generator writes the LC 214 reduction step on every
-    # item, 2025 included, where it multiplies nothing. Anything else is a new defect.
-    known = [("T1_ncm_rgi", "LC214_REDUCED_RATES_ANNEXES", 2025)]
-    assert [s for s in stale if s not in known] == []
-    if stale:
-        pytest.xfail(f"{split}: T1 items dated 2025 cite LC214_REDUCED_RATES_ANNEXES (open)")
+    assert stale == []
+
+
+def test_t1_proofs_price_under_a_rule_in_force_and_never_cite_lc214_before_2026() -> None:
+    """D047: the LC 214 reductions take effect in 2026 (art. 544), so a 2025 item cannot cite them.
+
+    The corpus must still carry art. 544 with 2026 as the date for the articles it does not list;
+    if that text goes, the registry date this test leans on has lost its source.
+    """
+    art_544 = [
+        ex["text"]
+        for excerpts in load_corpus()["excerpts"].values()
+        for ex in excerpts
+        if ex["locator"].startswith("LC 214/2025, art. 544")
+    ]
+    assert art_544, "LC 214 art. 544 is not in the corpus"
+    assert re.search(r"1º de janeiro de 2026, em relação aos demais dispositivos", art_544[0])
+    reduced = DEFAULT_REGISTRY.get("LC214_REDUCED_RATES_ANNEXES")
+    assert reduced.valid_from == date(2026, 1, 1)
+
+    seen: set[tuple[bool, str]] = set()
+    for split in ("dev", "val_cal"):
+        items, _ = generate_full_split(split=split, n_per_family=100)
+        for it in (i for i in items if i.family == "T1_ncm_rgi"):
+            rules = [s.rule_id for s in it.proof_dag]
+            assert rules[0] == "NCM_RGI_SH" and len(rules) == 2, it.task_id
+            assert set(rules) <= set(FAMILY_RULES["T1_ncm_rgi"]), it.task_id
+            pricing = it.proof_dag[-1]
+            assert pricing.output == it.ground_truth["primary_tax_brl"], it.task_id
+            assert DEFAULT_REGISTRY.is_active(pricing.rule_id, it.as_of), it.task_id
+            pre_reform = it.as_of < reduced.valid_from
+            regime = it.ground_truth["pis_cofins_regime"]
+            if not pre_reform:
+                expected = "LC214_REDUCED_RATES_ANNEXES"
+            elif regime == "normal":
+                expected = "LEI10637_10833_PIS_COFINS_NC"
+            else:
+                expected = "NCM_RGI_SH"
+            assert pricing.rule_id == expected, (it.task_id, regime)
+            # The context an item carries names the rules of its own proof and no other.
+            cited = set(re.findall(r"^\[([A-Z0-9_]+)\]", "\n".join(it.statute_context), re.M))
+            assert cited == set(rules), it.task_id
+            seen.add((pre_reform, expected))
+    # Each branch is exercised, so none of the assertions above is vacuous.
+    assert seen == {
+        (True, "LEI10637_10833_PIS_COFINS_NC"),
+        (True, "NCM_RGI_SH"),
+        (False, "LC214_REDUCED_RATES_ANNEXES"),
+    }

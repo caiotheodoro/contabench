@@ -376,6 +376,52 @@ def t1_reference_tax_brl(
     )
 
 
+def _t1_amount_step(prof: NcmTaxProfile, ncm: str, as_of: date, eff_tax: Decimal) -> ProofStep:
+    """The step that prices a T1 item, under a rule in force on `as_of`.
+
+    The LC 214 reductions produce effects from 2026 (LC 214 art. 544), so an item dated 2025 does
+    not cite them: its amount is IPI plus PIS/COFINS (`t1_reference_tax_brl`). With the
+    non-cumulative regime the step cites Lei 10.637/10.833 art. 2; with any other regime the
+    amount is IPI alone and the step cites the TIPI decree, the only source the registry has for
+    it. The registry has no rule for the single-phase, substitution or zero-rate PIS/COFINS
+    regimes, and the formula says so (`DECISIONS.md` D047).
+    """
+    rule_id = "LC214_REDUCED_RATES_ANNEXES"
+    if DEFAULT_REGISTRY.is_active(rule_id, as_of):
+        return ProofStep(
+            rule_id=rule_id,
+            citation=DEFAULT_REGISTRY.get(rule_id).citation,
+            formula=f"LC 214 annex: {prof.lc214_annex}; reduction={prof.lc214_reduction_pct}",
+            inputs={"ncm": ncm, "as_of": as_of.isoformat()},
+            output=str(eff_tax),
+        )
+    # The rate is the dated TIPI row `t1_reference_tax_brl` charges (D046), not the profile's.
+    inputs = {
+        "ncm": ncm,
+        "as_of": as_of.isoformat(),
+        "ipi_rate": str(ipi_rate(ncm, as_of, ex=None)),
+    }
+    if prof.pis_cofins_regime == "normal":
+        rule_id = "LEI10637_10833_PIS_COFINS_NC"
+        formula = "Pre-reform: V * (IPI rate of the NCM + non-cumulative PIS/COFINS rate)"
+        inputs["pis_cofins_rate"] = str(PIS_COFINS_NC)
+    else:
+        rule_id = "NCM_RGI_SH"
+        formula = (
+            "Pre-reform: V * IPI rate of the NCM in the TIPI; no PIS/COFINS charged on this sale "
+            f"under regime {prof.pis_cofins_regime} (benchmark table, no rule in the registry)"
+        )
+    if not DEFAULT_REGISTRY.is_active(rule_id, as_of):
+        raise ValueError(f"T1 has no pricing rule in force on {as_of.isoformat()}: {rule_id}")
+    return ProofStep(
+        rule_id=rule_id,
+        citation=DEFAULT_REGISTRY.get(rule_id).citation,
+        formula=formula,
+        inputs=inputs,
+        output=str(eff_tax),
+    )
+
+
 def generate_t1_ncm(
     rng: random.Random,
     split: Literal["dev", "val_cal", "test_frozen"],
@@ -417,13 +463,7 @@ def generate_t1_ncm(
                 inputs={"description": prof.description},
                 output=ncm,
             ),
-            ProofStep(
-                rule_id="LC214_REDUCED_RATES_ANNEXES",
-                citation=DEFAULT_REGISTRY.get("LC214_REDUCED_RATES_ANNEXES").citation,
-                formula=f"LC 214 annex: {prof.lc214_annex}; reduction={prof.lc214_reduction_pct}",
-                inputs={"ncm": ncm, "as_of": as_of.isoformat()},
-                output=str(eff_tax),
-            ),
+            _t1_amount_step(prof, ncm, as_of, eff_tax),
         ]
         frame = SPLIT_NARRATIVE_FRAMING[split]
         chan = rng.choice(frame["channel"])
