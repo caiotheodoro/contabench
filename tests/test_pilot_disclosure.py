@@ -152,12 +152,13 @@ def test_readme_reports_no_directional_coverage_while_no_summary_is_committed() 
 
 
 def test_readme_does_not_say_test_frozen_was_never_generated() -> None:
-    """`make validate` builds the split in memory; only writing, hashing and scoring are absent."""
+    """The split was built in memory by `make validate` until D058; the README keeps saying so."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "`test_frozen` is.\n" not in readme
-    assert "builds it in memory" in readme
+    assert "It is not true that it was never generated" in readme
+    assert "built it in memory" in readme
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
-    assert "--test-seed 999" in makefile, "leak-probe no longer builds the split; reword README"
+    assert "--test-seed 999" not in makefile, "validate builds the split again; reword README"
     tracked = (ROOT / "data").rglob("*")
     assert not [p for p in tracked if "test_frozen" in p.name]
 

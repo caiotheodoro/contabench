@@ -10,6 +10,8 @@ from datetime import date
 from decimal import Decimal
 from typing import Literal
 
+from contabench.frozen import FrozenAccess
+from contabench.frozen import require as require_frozen_access
 from contabench.rules.fiscal_coding import audit_nfse_document, evaluate_fiscal_coding
 from contabench.rules.iss import evaluate_iss
 from contabench.rules.registry import DEFAULT_REGISTRY
@@ -1221,8 +1223,15 @@ def generate_full_split(
     split: Literal["dev", "val_cal", "test_frozen"],
     seed: int | None = None,
     n_per_family: int = 100,
+    *,
+    frozen_access: FrozenAccess | None = None,
 ) -> tuple[list[TaskInstance], list[TemporalTrajectory]]:
-    """Generate a complete deterministic split across T1–T7."""
+    """Generate a complete deterministic split across T1–T7.
+
+    `test_frozen` is refused, at any seed and any size, unless `frozen_access` was issued by
+    `contabench.frozen.authorize` (DECISIONS.md D058). The check comes before the first draw.
+    """
+    require_frozen_access(split, frozen_access)
     actual_seed = SPLIT_SEEDS[split] if seed is None else seed
     rng = random.Random(actual_seed)
     items: list[TaskInstance] = []

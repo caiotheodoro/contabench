@@ -4,7 +4,7 @@
 
 - **Interactive web simulator (Hack Brasil 2026 — Track 05):** https://somi-fiscal.vercel.app · [`caiotheodoro/somi-fiscal`](https://github.com/caiotheodoro/somi-fiscal) (`Apache-2.0`)
 - **Companion open-access research preprint (SPED ECD/EFD-Contribuições under Lei 8.218/1991, exploratory, outside Hack Brasil submitted code):** https://doi.org/10.5281/zenodo.24697525 (*Priced, not passed*, CC-BY-4.0)
-- **Quick offline audit:** `make validate` runs `ruff`, `pytest`, `leak-probe`, `diff-fuzz-offline`, `privacy-gate`, `gold-check`, `replay`, and `check-no-tbd` with zero API keys. `make validate` was run as one target on the integrated wave-1 tree and exited 0 (`DECISIONS.md` D057); its `leak-probe` step and two tests build `test_frozen` items in memory for the overlap check, and nothing of that split is written or scored. It has not been observed in CI on this branch.
+- **Quick offline audit:** `make validate` runs `ruff`, `pytest`, `leak-probe-check`, `gold-check`, `review-pack-check`, `replay`, `diff-fuzz-offline`, `privacy-gate`, and `check-no-tbd` with zero API keys. `make validate` was run as one target on the integrated wave-1 tree and exited 0 (`DECISIONS.md` D057); in that run the `leak-probe` step and one test built `test_frozen` items in memory for the overlap check, and nothing of that split was written or scored. Since `DECISIONS.md` D058 no step of `make validate` builds the split, and `make validate` has not been run as one target on the tree with D058. It has not been observed in CI on this branch.
 
 ---
 
@@ -18,7 +18,7 @@
 
 ## Verified Dev Floors (`split=dev`, `seed=42`, `n=910` items, `62` 5-date trajectories)
 
-All numbers below come directly from [MEASUREMENT_CARD.json](MEASUREMENT_CARD.json) (built from `results/dev_baselines.json`, enforced by `tests/test_claims.py`). `test_frozen` (`seed 999`) has **not** been scored by any model, and no item of it has been written to disk or hashed. It is not true that it was never generated: `make validate` builds it in memory, in the `leak-probe` target and in two tests (`DECISIONS.md` D037).
+All numbers below come directly from [MEASUREMENT_CARD.json](MEASUREMENT_CARD.json) (built from `results/dev_baselines.json`, enforced by `tests/test_claims.py`). `test_frozen` (`seed 999`) has **not** been scored by any model, and no item of it has been written to disk or hashed. It is not true that it was never generated: until `DECISIONS.md` D058 `make validate` built it in memory, in the `leak-probe` target and in one test (D037, corrected in D058). D058 counts that as an access to the split and ends it: building `test_frozen` now needs a decision entry that authorizes it, and each authorized probe is recorded in `data/manifests/leak_probe_access.json`.
 
 | Arm | Exact Acc | Citation-DAG F1 | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | DEFF | T7 SLP Rate | T7 FFO Rate | Era-held null flip rate | Era-held null accuracy |
 |---|---:|---:|---:|---|---:|---:|---:|---:|---:|
@@ -84,7 +84,7 @@ Closed-book NCM classification of rulings from RFB's Ceclam compendium, `dev` th
 
 ```bash
 uv sync --locked --extra dev   # install from the tracked uv.lock
-make validate      # lint + pytest (incl. RFB receipt check) + cross-split decision-content leak-probe + gold-check + review-pack-check + replay + offline invariants + privacy-gate
+make validate      # lint + pytest (incl. RFB receipt check) + leak-probe-check (recorded G-b evidence, dev vs val_cal overlap; builds no test_frozen item) + gold-check + review-pack-check + replay + offline invariants + privacy-gate
 make replay        # rebuild every committed result artifact from the committed raw rows and compare bytes; no model call, no key
 make gold-check    # engine fingerprint and dev/val_cal gold hashes match data/manifests/gold_hashes.json
 make manifests     # rewrite both manifests after an engine, gold or result change (a gold-hash change needs a DECISIONS.md entry)
@@ -96,7 +96,7 @@ make heldout       # held-out levels, split frame and prompt similarity of val_c
 
 Item subsets, the population they are drawn from and what "held out" means between splits are in `docs/SAMPLING.md` (`DECISIONS.md` D052). Every prompt names its split through a per-split frame, and nothing gates `dev` against `val_cal` (`ISSUES.md` issue 19).
 
-`make replay` shows that the scorer and gold in this tree turn the committed raw answers into the committed summaries. It does not show that the answers are what a provider returned, or that the gold is right. `test_frozen` is in neither manifest: it is hashed at the freeze, before any model is scored on it (`DECISIONS.md` D026). `make validate` does build it in memory: the `leak-probe` target at 100 items per family, `tests/test_determinism_and_leakage.py` at 40, and `tests/test_tipi_ipi_check.py` for T1 only. `data/manifests/leak_probe.json` holds counts of that split and no item of it. Nothing of it is written, hashed or scored (D037). `.github/workflows/validate.yml` runs `make validate` on a clean checkout under the lowest and highest supported Python.
+`make replay` shows that the scorer and gold in this tree turn the committed raw answers into the committed summaries. It does not show that the answers are what a provider returned, or that the gold is right. `test_frozen` is in neither manifest: it is hashed at the freeze, before any model is scored on it (`DECISIONS.md` D026). Until D058 `make validate` built it in memory: the `leak-probe` target at 100 items per family and `tests/test_determinism_and_leakage.py` at 40 (`tests/test_tipi_ipi_check.py` draws amounts on the split's T1 grid and builds no item). `data/manifests/leak_probe.json` holds counts of that split and no item of it; it is the file the wave-1 integration wrote, it has not been reproduced since, and `make leak-probe-check` prints whether the engine has moved since it was measured (`stale`). On this tree it has: the Guard G-b counts are evidence about the wave-1 engine, not about this one, and a new measurement is an access the operator authorizes in a decision entry (D058, `ISSUES.md` issue 22). Nothing of the split is written, hashed or scored. `.github/workflows/validate.yml` runs `make validate` on a clean checkout under the lowest and highest supported Python.
 
 ## Sovereign RFB Table Verification (Pinned)
 

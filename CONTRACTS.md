@@ -90,6 +90,17 @@ $$\ell_\phi(\hat{T}, T^*) = \begin{cases} c_{\text{under}}(\phi)(T^* - \hat{T}) 
 
 - **Leakage gate (Guard G-b):** Zero signature overlap and zero overlap of the decision tuple (family, date, rate schedule, every fact except names and document identifiers) between (`dev` $\cup$ `val_cal`) and `test_frozen`. The share of test items whose non-monetary configuration also occurs in dev/calibration, and the MinHash similarity of rendered prompts, are reported in `data/manifests/leak_probe.json` and not gated: all prompts share one template (`DECISIONS.md` D007).
 
+### Access to `test_frozen` and the G-b Evidence (added by `DECISIONS.md` D058)
+
+The G-b sentence above and the G-b row of §7 are not edited. This is how they are measured.
+
+- **An access** is any construction of a `test_frozen` item, in memory or on disk, at any seed. `generate_full_split` refuses the split unless it is handed an access issued by `contabench.frozen.authorize`, which requires the line `AUTHORIZES-TEST-FROZEN-ACCESS: <entry id> <purpose>` inside the `DECISIONS.md` entry named. Purposes: `leak_probe`, `freeze_generation`, `confirmatory_run`. The guard prevents an access nobody decided on; it is not secrecy, since the seed is printed in the table above.
+- **The probe** (`make leak-probe DECISION=D0NN`) is the only measurement of G-b. It builds the split in memory, writes counts and shares to `data/manifests/leak_probe.json`, writes no item, and appends a record to `data/manifests/leak_probe_access.json`: the authorizing entry, the SHA-256 of the evidence file, and the binding (whole-engine fingerprint, hashes of the generator and probe sources, per-family `items_sha256` of `dev` and `val_cal`).
+- **The check** (`make leak-probe-check`, a step of `make validate`) builds no `test_frozen` item and writes nothing. It fails when the evidence file is not the one the last record names, when the evidence did not pass, when the log is malformed or names an entry that grants nothing, or when `val_cal` repeats a signature or decision tuple of `dev`. It prints `current` when the engine fingerprint equals the recorded one and `stale` otherwise. `stale` does not fail `make validate`; it fails the freeze item `leak-evidence-current`.
+- **What `stale` means.** The G-b counts in the tree are of the engine recorded, not of the tree. No statement that G-b holds on a tree is made from stale evidence.
+- **`dev` against `val_cal`** is now gated on the two counts G-b gates (D052 reported them only). It is not a measurement of `test_frozen`.
+- **Records before D058** are not complete: runs of `make validate` and of the test suite built the split and were not logged. The first record adopts the evidence file as committed, names the entry that asserted it, and is marked not reproduced.
+
 ### Population, Item Subsets and Held-Out Levels (added by `DECISIONS.md` D052)
 
 - **Population.** The population of a split is `generate_full_split(split, n_per_family=100)` at the split's seed. The sampling unit is the item in T1–T6 and the trajectory (five items) in T7. It is a population of generator draws; nothing in it is weighted by a real frequency.

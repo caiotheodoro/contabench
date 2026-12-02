@@ -24,6 +24,7 @@ the tree does (`make freeze-check`, `tests/test_freeze_tools.py`).
 | `seed-commitment` | before tag | If the seed is private, its commitment is in the tree and the seed is not. | data/manifests/frozen_seed_commitment.json | fail | no commitment record in the tree |
 | `no-frozen-answer-in-tree` | before tag | No answer file or summary for test_frozen exists before the tag. | results/, data/ | pass | 0 files named for test_frozen under results/ and data/ |
 | `claims-gate-catches-planted-numbers` | before tag | A wrong number planted in any gated document or claim value fails the claims gate. | data/manifests/claims_gate_mutation.json | pass | 17 claim values and 0 document numbers planted, 0 survived |
+| `leak-evidence-current` | before tag | The Guard G-b counts in the tree were measured on the engine being tagged, by an access a decision entry authorized. | data/manifests/leak_probe_access.json; DECISIONS.md D058 | fail | access 1 (adopted from f0e8fd4) was authorized by no entry; it measured another engine |
 | `frozen-split-hashed` | before run | Hashes of the confirmatory split are committed before any model is scored on it. | data/manifests/gold_hashes.json; DECISIONS.md D026 reversal clause | fail | test_frozen is listed under not_hashed |
 | `replay-admits-frozen-split` | before run | Replay can rebuild a test_frozen summary, so a second party can re-score the run. | src/contabench/audit/replay.py REPLAYABLE_SPLITS | fail | replay rebuilds dev, val_cal |
 | `outside-reproduction` | before paper | A party outside the project re-scored from raw rows on a clean export and the report is committed. | data/reproductions/ | fail | 0 reports, 0 passed and not a rehearsal |
@@ -36,17 +37,20 @@ named file is in the stated condition, not that the work behind it is sufficient
 
 ## The seed
 
-The confirmatory seed in `CONTRACTS.md` section 5 is printed in the tree, in the `Makefile`
-and in the tests, and `make leak-probe` builds the split in memory on every run. Anyone with a
-clone can therefore produce every confirmatory item and its gold before the run. Whether that
+The confirmatory seed in `CONTRACTS.md` section 5 is printed in the tree. Until
+`DECISIONS.md` D058 `make leak-probe` and one test built the split in memory on every run of
+`make validate`; since D058 the generator refuses the split without an entry that authorizes
+the access, and each probe is recorded (`data/manifests/leak_probe_access.json`). That guard
+stops an access nobody decided on. It is not secrecy: anyone with a clone can still produce
+every confirmatory item and its gold before the run by calling the family generators. Whether that
 is acceptable is the operator's decision (`seed-decision` above). Two ways to close it:
 
 - **Keep the published seed.** Record it in `DECISIONS.md` with the consequence: the split is
   held out by rule and by the single-use interlock only, and the paper says so.
 - **Take a private seed.** The commitment scheme below. It needs a change to
   `CONTRACTS.md` section 5, to the single-use interlock in `src/contabench/cli.py`, to
-  `make leak-probe` (which must then read the seed from outside the tree) and to
-  `tests/test_determinism_and_leakage.py`, all in one dated entry before the tag.
+  `make leak-probe` (which must then read the seed from outside the tree), all in one dated
+  entry before the tag.
 
 Under a private seed:
 
@@ -66,7 +70,10 @@ Under a private seed:
 
 ## Before the tag
 
-Every `before tag` row above passes or has its entry. Then, in one commit:
+Every `before tag` row above passes or has its entry. `leak-evidence-current` is among them:
+the Guard G-b counts must have been measured on the engine being tagged. That takes one
+authorized probe (`make leak-probe DECISION=D0NN`) on the final engine, in the entry that
+authorizes it, and no engine change after it. Then, in one commit:
 
 1. `PRE-REGISTRATION.md` loses the word draft and states one claim, the population, what is
    written under each outcome, and what held-out means given the measured prompt similarity
@@ -81,7 +88,9 @@ and the affected analysis is exploratory.
 
 ## Between the tag and the run
 
-1. The confirmatory split is generated once, outside `results/`, by the operator.
+1. The confirmatory split is generated once, outside `results/`, by the operator, under an
+   entry that authorizes the purpose `freeze_generation`; the run itself needs one for
+   `confirmatory_run`.
 2. Its hashes go into `data/manifests/gold_hashes.json` (keyed digests if the seed is private),
    as the reversal clause of `DECISIONS.md` D026 requires, before any model sees an item.
 3. Replay is extended to rebuild a `test_frozen` summary. Today it refuses the split

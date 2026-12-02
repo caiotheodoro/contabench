@@ -117,6 +117,7 @@ Still refused or open:
 ## 16. `make validate` as one target: run locally on the integrated tree, not yet observed in CI (D041, D042, D043, D044, D057) (not filed on GitHub)
 
 - **State:** D057 ran `make validate` as one target on the integrated wave-1 tree; it exited 0, and `data/manifests/leak_probe.json` was rewritten and committed. The step builds `test_frozen` in memory (`--test-seed 999`); nothing of the split is written, hashed or scored.
+- **Since D058:** the `validate` step is `leak-probe-check`, which builds no `test_frozen` item and writes nothing, so the step can no longer dirty the tree in CI. `make validate` has not been run as one target on the tree with D058.
 - **Still open:** GitHub Actions has not been observed on this tree, on either interpreter of the matrix. What was and was not run on the second interpreter locally is in D057.
 - **Closes when:** CI is observed green on both interpreters with a clean tree after `make validate`.
 
@@ -133,6 +134,7 @@ Still refused or open:
 - **Repeat.** On the lane's tree one T1 `val_cal` item had the decision tuple of a `dev` item. After D046 none does (`heldout_levels`), but G-b still does not gate `dev` against `val_cal`, so nothing keeps it that way.
 - **Not held out.** T1–T6 cluster identifiers recur across splits (`cluster_ids`); a cluster bootstrap resamples kinds of case, and the same kinds are in every split.
 - **`test_frozen`.** Its levels against the other splits under D052's definitions are not measured; `data/manifests/leak_probe.json` has only the gate counts and a MinHash share with no baseline.
+- **Since D058:** `make leak-probe-check` gates signature and decision-tuple overlap of `val_cal` against `dev`. The frame, the cluster identifiers and the `test_frozen` levels are as above.
 - **Closes when:** a decision either unifies the frame across splits (prompts and input hashes move) or declares it kept and says so in the pre-registration draft; `dev` against `val_cal` is gated or G-b's scope is stated to exclude it; and the freeze procedure includes the held-out measurement of `test_frozen`.
 
 ## 20. Wave-2 rehearsal: built and dry-run, not collected (D053) (not filed on GitHub)
@@ -149,3 +151,11 @@ Still refused or open:
 - **T5 design:** three defect codes never occur in gold; a copy-`vISS` policy is right on the items priced at the ISS due and no floor arm measures it.
 - **Details and counts:** `docs/ADVERSARIAL_AUDIT.md`, `data/manifests/adversarial_statute_audit.json`.
 - **Closes when:** the mutant report is committed with every survivor closed or explained; A1 and A2 have a source in the corpus or go to the professional review (issue 1); A3 is fixed with a test; T5 gold exercises every defect code or the unused codes leave the task; a copy-`vISS` floor is reported.
+
+## 22. The Guard G-b evidence is stale and a new measurement is the operator's to authorize (D058) (not filed on GitHub)
+
+- **What:** `data/manifests/leak_probe.json` is the file the wave-1 integration wrote (D057). Nobody has reproduced it. D058 added a guard to the generator, so the engine fingerprint moved and `make leak-probe-check` prints `stale`; the per-family item hashes of `dev` and `val_cal` did not move. Any later change under `src/contabench` keeps it stale.
+- **Why it is left:** measuring G-b builds `test_frozen`. D058 counts that as an access and no session may take it on its own.
+- **Operator decisions open:** (1) whether the accesses before D058 are accepted as they stand (D058 records them as a deviation from the session constraint and not as an event that spends the split); (2) when to authorize the one probe the freeze needs, on the final engine; (3) the seed decision of `docs/FREEZE.md`, which D058 does not take.
+- **Not covered by the guard:** the family generators can be called directly; `eval-t1-real --split test_frozen` is a third of the real rulings and has its own interlock; `tests/test_tipi_ipi_check.py` draws amounts on the split's T1 grid.
+- **Closes when:** an entry carrying `AUTHORIZES-TEST-FROZEN-ACCESS: <id> leak_probe` exists, `make leak-probe DECISION=<id>` has been run on the engine to be tagged, its record is in `data/manifests/leak_probe_access.json`, and `leak-evidence-current` passes in `make freeze-check`.

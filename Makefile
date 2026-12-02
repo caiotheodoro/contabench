@@ -3,7 +3,7 @@ PYTHON ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else e
 PYTEST ?= $(shell if [ -x .venv/bin/pytest ]; then echo .venv/bin/pytest; else echo pytest; fi)
 RUFF ?= $(shell if [ -x .venv/bin/ruff ]; then echo .venv/bin/ruff; else echo ruff; fi)
 
-.PHONY: help install lint test leak-probe privacy-gate check-no-tbd diff-fuzz-offline diff-fuzz-live baselines card cpa-pack gold-check replay manifests confirmatory-planted t7-design validate
+.PHONY: help install lint test leak-probe leak-probe-check privacy-gate check-no-tbd diff-fuzz-offline diff-fuzz-live baselines card cpa-pack gold-check replay manifests confirmatory-planted t7-design validate
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -18,8 +18,12 @@ lint: ## Ruff lint and format check over src and tests.
 test: ## Run full pytest suite.
 	PYTHONPATH=src $(PYTEST) -q
 
-leak-probe: ## Guard G-b: no decision-content overlap across splits; writes data/manifests/leak_probe.json.
-	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run leak-probe --dev-seed 42 --cal-seed 137 --test-seed 999 --n-per-family 100 > data/manifests/leak_probe.json; status=$$?; cat data/manifests/leak_probe.json; exit $$status
+leak-probe-check: ## Guard G-b without building test_frozen: the committed evidence is the recorded one and passed, its state (current or stale) is printed, and dev against val_cal has no decision-content overlap. Writes nothing.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run leak-probe-check
+
+leak-probe: ## Guard G-b on test_frozen. Builds the split in memory and appends an access record: make leak-probe DECISION=D0NN, where the entry authorizes it (DECISIONS.md D058). Not a step of validate.
+	@if [ -z "$(DECISION)" ]; then echo "leak-probe builds test_frozen and needs DECISION=<DECISIONS.md entry that authorizes it>; make validate runs leak-probe-check instead (DECISIONS.md D058)" >&2; exit 2; fi
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run leak-probe --frozen-access-decision $(DECISION)
 
 diff-fuzz-offline: ## Internal algebraic invariants only; not a comparison with RFB.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run diff-fuzz --mode offline --n 1000 --seed 11
@@ -104,7 +108,7 @@ selective-planted: ## Rebuild the planted-effect check of the selective-predicti
 validate: ## Exit condition.
 	$(MAKE) lint
 	$(MAKE) test
-	$(MAKE) leak-probe
+	$(MAKE) leak-probe-check
 	$(MAKE) gold-check
 	$(MAKE) review-pack-check
 	$(MAKE) replay
