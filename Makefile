@@ -45,6 +45,15 @@ review-score: ## Score committed reviewer answers: make review-score RESPONSES="
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-score $(RESPONSES) $(if $(ADJUDICATION),--adjudication $(ADJUDICATION)) $(if $(TEMPLATE),--template-out $(TEMPLATE)) $(if $(OUT),--out $(OUT))
 
 cpa-pack: review-pack ## Former name of review-pack.
+.PHONY: item-subsets heldout
+item-subsets: ## Registered item subsets of dev and val_cal with the floor arms on each; writes data/manifests/item_subsets.json. No model call, no test_frozen.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run item-subsets --out data/manifests/item_subsets.json
+
+heldout: ## Held-out levels, split frame and prompt similarity of val_cal against dev; writes data/manifests/heldout_dev_val_cal.json. No test_frozen.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run heldout --out data/manifests/heldout_dev_val_cal.json
+
+cpa-pack: ## Export blinded 200-item stratified sample for independent Brazilian CPA review.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run cpa-pack --split dev --n 200 --out data/manifests/cpa_blinded_pack.jsonl
 
 .PHONY: audit-provenance
 audit-provenance: ## Audit provider provenance in committed raw answer rows; writes data/manifests/raw_row_provenance_audit.json. Reads files only.

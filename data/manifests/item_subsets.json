@@ -1,0 +1,2963 @@
+{
+  "schema_version": "1.0.0",
+  "decision": "D052",
+  "design": {
+    "version": "item-subsets-v1",
+    "design_seed": 20261202,
+    "k_units_per_family": 10,
+    "n_replicates": 5,
+    "subset_ids": [
+      "first10",
+      "r1",
+      "r2",
+      "r3",
+      "r4",
+      "r5"
+    ],
+    "strata": {
+      "T1-T6": "as_of year",
+      "T7_temporal_trajectories": "trajectory kind (treated, export_null, era_held_null_<window>)"
+    },
+    "floor_profile": "audit_strict",
+    "floor_bootstrap_resamples": 500
+  },
+  "splits": {
+    "dev": {
+      "seed": 42,
+      "n_per_family": 100,
+      "population": {
+        "n_items": 910,
+        "n_trajectories": 62,
+        "families": {
+          "T1_ncm_rgi": {
+            "unit": "item",
+            "n_units": 100,
+            "n_units_outside_first10": 90,
+            "replicate_step": 9,
+            "units_by_stratum": {
+              "2025": 35,
+              "2027": 34,
+              "2033": 31
+            }
+          },
+          "T2_fiscal_coding": {
+            "unit": "item",
+            "n_units": 100,
+            "n_units_outside_first10": 90,
+            "replicate_step": 9,
+            "units_by_stratum": {
+              "2025": 34,
+              "2027": 33,
+              "2030": 33
+            }
+          },
+          "T3_simples_nacional": {
+            "unit": "item",
+            "n_units": 100,
+            "n_units_outside_first10": 90,
+            "replicate_step": 9,
+            "units_by_stratum": {
+              "2025": 50,
+              "2027": 39,
+              "2033": 11
+            }
+          },
+          "T4_iss_lc116": {
+            "unit": "item",
+            "n_units": 100,
+            "n_units_outside_first10": 90,
+            "replicate_step": 9,
+            "units_by_stratum": {
+              "2025": 25,
+              "2030": 40,
+              "2033": 35
+            }
+          },
+          "T5_nfse_audit": {
+            "unit": "item",
+            "n_units": 100,
+            "n_units_outside_first10": 90,
+            "replicate_step": 9,
+            "units_by_stratum": {
+              "2025": 34,
+              "2027": 31,
+              "2030": 35
+            }
+          },
+          "T6_transition_calc": {
+            "unit": "item",
+            "n_units": 100,
+            "n_units_outside_first10": 90,
+            "replicate_step": 9,
+            "units_by_stratum": {
+              "2026": 17,
+              "2027": 17,
+              "2029": 17,
+              "2030": 17,
+              "2032": 16,
+              "2033": 16
+            }
+          },
+          "T7_temporal_trajectories": {
+            "unit": "trajectory",
+            "n_units": 62,
+            "n_units_outside_first10": 52,
+            "replicate_step": 5,
+            "units_by_stratum": {
+              "era_held_null_2025": 4,
+              "era_held_null_2027_2028": 4,
+              "era_held_null_2033": 4,
+              "export_null": 13,
+              "treated": 37
+            }
+          }
+        },
+        "floors": {
+          "oracle_engine": {
+            "exact_accuracy": 1.0,
+            "efl_bps_mean": 0.0,
+            "efl_bps_ci_low": 0.0,
+            "efl_bps_ci_high": 0.0
+          },
+          "stale_law": {
+            "exact_accuracy": 0.4835,
+            "efl_bps_mean": 387.2165,
+            "efl_bps_ci_low": 278.0642,
+            "efl_bps_ci_high": 537.9535
+          },
+          "schema_only": {
+            "exact_accuracy": 0.0352,
+            "efl_bps_mean": 1214.3807,
+            "efl_bps_ci_low": 1021.1154,
+            "efl_bps_ci_high": 1413.7004
+          },
+          "flag_everything": {
+            "exact_accuracy": 0.0,
+            "efl_bps_mean": 1650.1344,
+            "efl_bps_ci_low": 1547.9006,
+            "efl_bps_ci_high": 1743.5345
+          },
+          "always_abstain": {
+            "exact_accuracy": 0.0,
+            "efl_bps_mean": 624.5158,
+            "efl_bps_ci_low": 506.8362,
+            "efl_bps_ci_high": 762.0368
+          },
+          "zero_tax_floor": {
+            "exact_accuracy": 0.2154,
+            "efl_bps_mean": 2028.3276,
+            "efl_bps_ci_low": 1759.7138,
+            "efl_bps_ci_high": 2323.2737
+          }
+        }
+      },
+      "subsets": {
+        "first10": {
+          "n_units": 70,
+          "n_items": 110,
+          "n_trajectories": 10,
+          "n_clusters": 60,
+          "task_ids_sha256": "41547674c8c26551c519d5acc5e248fa9e1fa8862ccd83518fe072770f388c04",
+          "items_sha256": "67762e94c79f90f9cc83d3a16d267e3d396d484c94e5febf3d25e28368481bcd",
+          "families": {
+            "T1_ncm_rgi": {
+              "unit_ids": [
+                "dev_T1_0000",
+                "dev_T1_0001",
+                "dev_T1_0002",
+                "dev_T1_0003",
+                "dev_T1_0004",
+                "dev_T1_0005",
+                "dev_T1_0006",
+                "dev_T1_0007",
+                "dev_T1_0008",
+                "dev_T1_0009"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 2,
+                "2027": 3,
+                "2033": 5
+              }
+            },
+            "T2_fiscal_coding": {
+              "unit_ids": [
+                "dev_T2_0000",
+                "dev_T2_0001",
+                "dev_T2_0002",
+                "dev_T2_0003",
+                "dev_T2_0004",
+                "dev_T2_0005",
+                "dev_T2_0006",
+                "dev_T2_0007",
+                "dev_T2_0008",
+                "dev_T2_0009"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T3_simples_nacional": {
+              "unit_ids": [
+                "dev_T3_0000",
+                "dev_T3_0001",
+                "dev_T3_0002",
+                "dev_T3_0003",
+                "dev_T3_0004",
+                "dev_T3_0005",
+                "dev_T3_0006",
+                "dev_T3_0007",
+                "dev_T3_0008",
+                "dev_T3_0009"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 6,
+              "units_by_stratum": {
+                "2025": 5,
+                "2027": 4,
+                "2033": 1
+              }
+            },
+            "T4_iss_lc116": {
+              "unit_ids": [
+                "dev_T4_0000",
+                "dev_T4_0001",
+                "dev_T4_0002",
+                "dev_T4_0003",
+                "dev_T4_0004",
+                "dev_T4_0005",
+                "dev_T4_0006",
+                "dev_T4_0007",
+                "dev_T4_0008",
+                "dev_T4_0009"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "2025": 1,
+                "2030": 5,
+                "2033": 4
+              }
+            },
+            "T5_nfse_audit": {
+              "unit_ids": [
+                "dev_T5_0000",
+                "dev_T5_0001",
+                "dev_T5_0002",
+                "dev_T5_0003",
+                "dev_T5_0004",
+                "dev_T5_0005",
+                "dev_T5_0006",
+                "dev_T5_0007",
+                "dev_T5_0008",
+                "dev_T5_0009"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T6_transition_calc": {
+              "unit_ids": [
+                "dev_T6_0000",
+                "dev_T6_0001",
+                "dev_T6_0002",
+                "dev_T6_0003",
+                "dev_T6_0004",
+                "dev_T6_0005",
+                "dev_T6_0006",
+                "dev_T6_0007",
+                "dev_T6_0008",
+                "dev_T6_0009"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 6,
+              "units_by_stratum": {
+                "2026": 2,
+                "2027": 2,
+                "2029": 2,
+                "2030": 2,
+                "2032": 1,
+                "2033": 1
+              }
+            },
+            "T7_temporal_trajectories": {
+              "unit_ids": [
+                "dev_TRAJ_0000",
+                "dev_TRAJ_0001",
+                "dev_TRAJ_0002",
+                "dev_TRAJ_0003",
+                "dev_TRAJ_0004",
+                "dev_TRAJ_0005",
+                "dev_TRAJ_0006",
+                "dev_TRAJ_0007",
+                "dev_TRAJ_0008",
+                "dev_TRAJ_0009"
+              ],
+              "n_units": 10,
+              "n_items": 50,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "export_null": 3,
+                "treated": 7
+              }
+            }
+          },
+          "floors": {
+            "oracle_engine": {
+              "exact_accuracy": 1.0,
+              "efl_bps_mean": 0.0,
+              "efl_bps_ci_low": 0.0,
+              "efl_bps_ci_high": 0.0
+            },
+            "stale_law": {
+              "exact_accuracy": 0.5364,
+              "efl_bps_mean": 317.4689,
+              "efl_bps_ci_low": 205.0324,
+              "efl_bps_ci_high": 445.3674
+            },
+            "schema_only": {
+              "exact_accuracy": 0.0182,
+              "efl_bps_mean": 1104.9727,
+              "efl_bps_ci_low": 842.2989,
+              "efl_bps_ci_high": 1448.8238
+            },
+            "flag_everything": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 1603.0059,
+              "efl_bps_ci_low": 1370.5701,
+              "efl_bps_ci_high": 1833.1986
+            },
+            "always_abstain": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 726.7373,
+              "efl_bps_ci_low": 403.5876,
+              "efl_bps_ci_high": 1105.4148
+            },
+            "zero_tax_floor": {
+              "exact_accuracy": 0.2909,
+              "efl_bps_mean": 1817.4745,
+              "efl_bps_ci_low": 1278.8689,
+              "efl_bps_ci_high": 2425.4065
+            }
+          }
+        },
+        "r1": {
+          "n_units": 70,
+          "n_items": 110,
+          "n_trajectories": 10,
+          "n_clusters": 56,
+          "task_ids_sha256": "92bc1fe88c4e2ccbdd59bafc1a4cdcec845cd1b93b014d45af12c09677ef5ea0",
+          "items_sha256": "ed526c6ea1ae4c1342317108c1a35fe2f947dfdd58801fddfbe1e935079fd4aa",
+          "families": {
+            "T1_ncm_rgi": {
+              "unit_ids": [
+                "dev_T1_0016",
+                "dev_T1_0020",
+                "dev_T1_0033",
+                "dev_T1_0040",
+                "dev_T1_0060",
+                "dev_T1_0061",
+                "dev_T1_0065",
+                "dev_T1_0068",
+                "dev_T1_0091",
+                "dev_T1_0099"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 7,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 4,
+                "2033": 2
+              }
+            },
+            "T2_fiscal_coding": {
+              "unit_ids": [
+                "dev_T2_0013",
+                "dev_T2_0017",
+                "dev_T2_0021",
+                "dev_T2_0033",
+                "dev_T2_0036",
+                "dev_T2_0044",
+                "dev_T2_0049",
+                "dev_T2_0070",
+                "dev_T2_0084",
+                "dev_T2_0092"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T3_simples_nacional": {
+              "unit_ids": [
+                "dev_T3_0019",
+                "dev_T3_0031",
+                "dev_T3_0038",
+                "dev_T3_0055",
+                "dev_T3_0058",
+                "dev_T3_0067",
+                "dev_T3_0069",
+                "dev_T3_0088",
+                "dev_T3_0097",
+                "dev_T3_0098"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 6,
+              "units_by_stratum": {
+                "2025": 5,
+                "2027": 4,
+                "2033": 1
+              }
+            },
+            "T4_iss_lc116": {
+              "unit_ids": [
+                "dev_T4_0017",
+                "dev_T4_0019",
+                "dev_T4_0028",
+                "dev_T4_0045",
+                "dev_T4_0058",
+                "dev_T4_0075",
+                "dev_T4_0086",
+                "dev_T4_0094",
+                "dev_T4_0095",
+                "dev_T4_0099"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 7,
+              "units_by_stratum": {
+                "2025": 3,
+                "2030": 4,
+                "2033": 3
+              }
+            },
+            "T5_nfse_audit": {
+              "unit_ids": [
+                "dev_T5_0010",
+                "dev_T5_0014",
+                "dev_T5_0021",
+                "dev_T5_0024",
+                "dev_T5_0048",
+                "dev_T5_0051",
+                "dev_T5_0063",
+                "dev_T5_0076",
+                "dev_T5_0088",
+                "dev_T5_0092"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T6_transition_calc": {
+              "unit_ids": [
+                "dev_T6_0012",
+                "dev_T6_0015",
+                "dev_T6_0041",
+                "dev_T6_0052",
+                "dev_T6_0054",
+                "dev_T6_0055",
+                "dev_T6_0058",
+                "dev_T6_0068",
+                "dev_T6_0079",
+                "dev_T6_0081"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2026": 2,
+                "2027": 2,
+                "2029": 1,
+                "2030": 2,
+                "2032": 2,
+                "2033": 1
+              }
+            },
+            "T7_temporal_trajectories": {
+              "unit_ids": [
+                "dev_TRAJ_0011",
+                "dev_TRAJ_0016",
+                "dev_TRAJ_0023",
+                "dev_TRAJ_0027",
+                "dev_TRAJ_0029",
+                "dev_TRAJ_0030",
+                "dev_TRAJ_0040",
+                "dev_TRAJ_0051",
+                "dev_TRAJ_0052",
+                "dev_TRAJ_0053"
+              ],
+              "n_units": 10,
+              "n_items": 50,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "era_held_null_2025": 1,
+                "era_held_null_2027_2028": 1,
+                "era_held_null_2033": 1,
+                "export_null": 2,
+                "treated": 5
+              }
+            }
+          },
+          "floors": {
+            "oracle_engine": {
+              "exact_accuracy": 1.0,
+              "efl_bps_mean": 0.0,
+              "efl_bps_ci_low": 0.0,
+              "efl_bps_ci_high": 0.0
+            },
+            "stale_law": {
+              "exact_accuracy": 0.5091,
+              "efl_bps_mean": 391.4973,
+              "efl_bps_ci_low": 218.7428,
+              "efl_bps_ci_high": 619.2163
+            },
+            "schema_only": {
+              "exact_accuracy": 0.0091,
+              "efl_bps_mean": 1280.3589,
+              "efl_bps_ci_low": 905.1508,
+              "efl_bps_ci_high": 1663.9427
+            },
+            "flag_everything": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 1564.8627,
+              "efl_bps_ci_low": 1294.52,
+              "efl_bps_ci_high": 1859.4959
+            },
+            "always_abstain": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 645.9089,
+              "efl_bps_ci_low": 270.6345,
+              "efl_bps_ci_high": 1037.2483
+            },
+            "zero_tax_floor": {
+              "exact_accuracy": 0.1909,
+              "efl_bps_mean": 2131.4966,
+              "efl_bps_ci_low": 1545.6033,
+              "efl_bps_ci_high": 2753.3174
+            }
+          }
+        },
+        "r2": {
+          "n_units": 70,
+          "n_items": 110,
+          "n_trajectories": 10,
+          "n_clusters": 58,
+          "task_ids_sha256": "15ef7c4af36658d84f35c97f5f7735b699a3a3e8721b0bd674520a2de4682655",
+          "items_sha256": "72b0921852f82cd74531e52f5beaa822b8158e223cd2bfa3a143163ca2e8ed79",
+          "families": {
+            "T1_ncm_rgi": {
+              "unit_ids": [
+                "dev_T1_0011",
+                "dev_T1_0013",
+                "dev_T1_0014",
+                "dev_T1_0022",
+                "dev_T1_0035",
+                "dev_T1_0044",
+                "dev_T1_0049",
+                "dev_T1_0051",
+                "dev_T1_0062",
+                "dev_T1_0066"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 7,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2033": 3
+              }
+            },
+            "T2_fiscal_coding": {
+              "unit_ids": [
+                "dev_T2_0024",
+                "dev_T2_0026",
+                "dev_T2_0037",
+                "dev_T2_0040",
+                "dev_T2_0048",
+                "dev_T2_0052",
+                "dev_T2_0056",
+                "dev_T2_0078",
+                "dev_T2_0083",
+                "dev_T2_0096"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T3_simples_nacional": {
+              "unit_ids": [
+                "dev_T3_0012",
+                "dev_T3_0013",
+                "dev_T3_0016",
+                "dev_T3_0024",
+                "dev_T3_0025",
+                "dev_T3_0053",
+                "dev_T3_0060",
+                "dev_T3_0064",
+                "dev_T3_0065",
+                "dev_T3_0073"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 6,
+              "units_by_stratum": {
+                "2025": 5,
+                "2027": 4,
+                "2033": 1
+              }
+            },
+            "T4_iss_lc116": {
+              "unit_ids": [
+                "dev_T4_0030",
+                "dev_T4_0035",
+                "dev_T4_0043",
+                "dev_T4_0049",
+                "dev_T4_0051",
+                "dev_T4_0063",
+                "dev_T4_0077",
+                "dev_T4_0088",
+                "dev_T4_0089",
+                "dev_T4_0096"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2025": 3,
+                "2030": 4,
+                "2033": 3
+              }
+            },
+            "T5_nfse_audit": {
+              "unit_ids": [
+                "dev_T5_0016",
+                "dev_T5_0018",
+                "dev_T5_0020",
+                "dev_T5_0035",
+                "dev_T5_0046",
+                "dev_T5_0053",
+                "dev_T5_0054",
+                "dev_T5_0058",
+                "dev_T5_0075",
+                "dev_T5_0086"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T6_transition_calc": {
+              "unit_ids": [
+                "dev_T6_0024",
+                "dev_T6_0034",
+                "dev_T6_0063",
+                "dev_T6_0072",
+                "dev_T6_0073",
+                "dev_T6_0077",
+                "dev_T6_0085",
+                "dev_T6_0086",
+                "dev_T6_0087",
+                "dev_T6_0088"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2026": 2,
+                "2027": 2,
+                "2029": 1,
+                "2030": 2,
+                "2032": 2,
+                "2033": 1
+              }
+            },
+            "T7_temporal_trajectories": {
+              "unit_ids": [
+                "dev_TRAJ_0010",
+                "dev_TRAJ_0028",
+                "dev_TRAJ_0032",
+                "dev_TRAJ_0038",
+                "dev_TRAJ_0041",
+                "dev_TRAJ_0046",
+                "dev_TRAJ_0049",
+                "dev_TRAJ_0050",
+                "dev_TRAJ_0054",
+                "dev_TRAJ_0055"
+              ],
+              "n_units": 10,
+              "n_items": 50,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "era_held_null_2025": 1,
+                "era_held_null_2027_2028": 1,
+                "era_held_null_2033": 1,
+                "export_null": 2,
+                "treated": 5
+              }
+            }
+          },
+          "floors": {
+            "oracle_engine": {
+              "exact_accuracy": 1.0,
+              "efl_bps_mean": 0.0,
+              "efl_bps_ci_low": 0.0,
+              "efl_bps_ci_high": 0.0
+            },
+            "stale_law": {
+              "exact_accuracy": 0.4909,
+              "efl_bps_mean": 493.7388,
+              "efl_bps_ci_low": 195.0811,
+              "efl_bps_ci_high": 887.8458
+            },
+            "schema_only": {
+              "exact_accuracy": 0.0545,
+              "efl_bps_mean": 1332.9557,
+              "efl_bps_ci_low": 882.043,
+              "efl_bps_ci_high": 1799.3695
+            },
+            "flag_everything": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 1605.6026,
+              "efl_bps_ci_low": 1361.4759,
+              "efl_bps_ci_high": 1868.3298
+            },
+            "always_abstain": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 745.4037,
+              "efl_bps_ci_low": 379.9544,
+              "efl_bps_ci_high": 1184.805
+            },
+            "zero_tax_floor": {
+              "exact_accuracy": 0.2182,
+              "efl_bps_mean": 2236.4189,
+              "efl_bps_ci_low": 1562.3043,
+              "efl_bps_ci_high": 2869.6404
+            }
+          }
+        },
+        "r3": {
+          "n_units": 70,
+          "n_items": 110,
+          "n_trajectories": 10,
+          "n_clusters": 54,
+          "task_ids_sha256": "be1e82df02f166ea9b7651754c0d259dd9a080d42e3c1de18c99c7317e3af21a",
+          "items_sha256": "4bc126f04c2ab144ccba9a564c06e0c4d9719b6827ec701c2677acf8c424a3e6",
+          "families": {
+            "T1_ncm_rgi": {
+              "unit_ids": [
+                "dev_T1_0010",
+                "dev_T1_0045",
+                "dev_T1_0048",
+                "dev_T1_0058",
+                "dev_T1_0059",
+                "dev_T1_0072",
+                "dev_T1_0073",
+                "dev_T1_0079",
+                "dev_T1_0083",
+                "dev_T1_0092"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2033": 3
+              }
+            },
+            "T2_fiscal_coding": {
+              "unit_ids": [
+                "dev_T2_0015",
+                "dev_T2_0028",
+                "dev_T2_0032",
+                "dev_T2_0045",
+                "dev_T2_0051",
+                "dev_T2_0059",
+                "dev_T2_0075",
+                "dev_T2_0082",
+                "dev_T2_0086",
+                "dev_T2_0091"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T3_simples_nacional": {
+              "unit_ids": [
+                "dev_T3_0011",
+                "dev_T3_0014",
+                "dev_T3_0020",
+                "dev_T3_0045",
+                "dev_T3_0049",
+                "dev_T3_0056",
+                "dev_T3_0061",
+                "dev_T3_0074",
+                "dev_T3_0081",
+                "dev_T3_0091"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 3,
+              "units_by_stratum": {
+                "2025": 5,
+                "2027": 4,
+                "2033": 1
+              }
+            },
+            "T4_iss_lc116": {
+              "unit_ids": [
+                "dev_T4_0013",
+                "dev_T4_0021",
+                "dev_T4_0041",
+                "dev_T4_0052",
+                "dev_T4_0061",
+                "dev_T4_0062",
+                "dev_T4_0071",
+                "dev_T4_0082",
+                "dev_T4_0091",
+                "dev_T4_0097"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 6,
+              "units_by_stratum": {
+                "2025": 3,
+                "2030": 4,
+                "2033": 3
+              }
+            },
+            "T5_nfse_audit": {
+              "unit_ids": [
+                "dev_T5_0011",
+                "dev_T5_0028",
+                "dev_T5_0034",
+                "dev_T5_0037",
+                "dev_T5_0040",
+                "dev_T5_0061",
+                "dev_T5_0068",
+                "dev_T5_0069",
+                "dev_T5_0071",
+                "dev_T5_0073"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T6_transition_calc": {
+              "unit_ids": [
+                "dev_T6_0013",
+                "dev_T6_0014",
+                "dev_T6_0027",
+                "dev_T6_0028",
+                "dev_T6_0030",
+                "dev_T6_0037",
+                "dev_T6_0053",
+                "dev_T6_0066",
+                "dev_T6_0070",
+                "dev_T6_0075"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2026": 2,
+                "2027": 2,
+                "2029": 1,
+                "2030": 2,
+                "2032": 2,
+                "2033": 1
+              }
+            },
+            "T7_temporal_trajectories": {
+              "unit_ids": [
+                "dev_TRAJ_0012",
+                "dev_TRAJ_0018",
+                "dev_TRAJ_0021",
+                "dev_TRAJ_0024",
+                "dev_TRAJ_0025",
+                "dev_TRAJ_0026",
+                "dev_TRAJ_0034",
+                "dev_TRAJ_0037",
+                "dev_TRAJ_0056",
+                "dev_TRAJ_0057"
+              ],
+              "n_units": 10,
+              "n_items": 50,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "era_held_null_2025": 1,
+                "era_held_null_2027_2028": 1,
+                "export_null": 2,
+                "treated": 6
+              }
+            }
+          },
+          "floors": {
+            "oracle_engine": {
+              "exact_accuracy": 1.0,
+              "efl_bps_mean": 0.0,
+              "efl_bps_ci_low": 0.0,
+              "efl_bps_ci_high": 0.0
+            },
+            "stale_law": {
+              "exact_accuracy": 0.5091,
+              "efl_bps_mean": 330.7403,
+              "efl_bps_ci_low": 204.5796,
+              "efl_bps_ci_high": 481.8832
+            },
+            "schema_only": {
+              "exact_accuracy": 0.0273,
+              "efl_bps_mean": 1106.944,
+              "efl_bps_ci_low": 842.7768,
+              "efl_bps_ci_high": 1401.6645
+            },
+            "flag_everything": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 1576.4767,
+              "efl_bps_ci_low": 1365.2037,
+              "efl_bps_ci_high": 1844.0733
+            },
+            "always_abstain": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 459.5981,
+              "efl_bps_ci_low": 248.4862,
+              "efl_bps_ci_high": 724.676
+            },
+            "zero_tax_floor": {
+              "exact_accuracy": 0.2273,
+              "efl_bps_mean": 1975.4249,
+              "efl_bps_ci_low": 1437.6262,
+              "efl_bps_ci_high": 2461.1459
+            }
+          }
+        },
+        "r4": {
+          "n_units": 70,
+          "n_items": 110,
+          "n_trajectories": 10,
+          "n_clusters": 59,
+          "task_ids_sha256": "2b846f084b9960ef3a49dd8ceb7e446291898359bf6a7531d7c18e89e9dcae28",
+          "items_sha256": "6a7eadf838d7837dc98a0265cb0e44df680f12490cb733e0beb6bcd40d3163dd",
+          "families": {
+            "T1_ncm_rgi": {
+              "unit_ids": [
+                "dev_T1_0015",
+                "dev_T1_0024",
+                "dev_T1_0031",
+                "dev_T1_0036",
+                "dev_T1_0046",
+                "dev_T1_0047",
+                "dev_T1_0069",
+                "dev_T1_0070",
+                "dev_T1_0086",
+                "dev_T1_0098"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2033": 3
+              }
+            },
+            "T2_fiscal_coding": {
+              "unit_ids": [
+                "dev_T2_0025",
+                "dev_T2_0029",
+                "dev_T2_0050",
+                "dev_T2_0054",
+                "dev_T2_0069",
+                "dev_T2_0073",
+                "dev_T2_0077",
+                "dev_T2_0087",
+                "dev_T2_0094",
+                "dev_T2_0097"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 3,
+                "2027": 4,
+                "2030": 3
+              }
+            },
+            "T3_simples_nacional": {
+              "unit_ids": [
+                "dev_T3_0026",
+                "dev_T3_0030",
+                "dev_T3_0035",
+                "dev_T3_0039",
+                "dev_T3_0040",
+                "dev_T3_0052",
+                "dev_T3_0054",
+                "dev_T3_0077",
+                "dev_T3_0080",
+                "dev_T3_0093"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 6,
+              "units_by_stratum": {
+                "2025": 5,
+                "2027": 4,
+                "2033": 1
+              }
+            },
+            "T4_iss_lc116": {
+              "unit_ids": [
+                "dev_T4_0010",
+                "dev_T4_0018",
+                "dev_T4_0032",
+                "dev_T4_0036",
+                "dev_T4_0053",
+                "dev_T4_0056",
+                "dev_T4_0060",
+                "dev_T4_0064",
+                "dev_T4_0067",
+                "dev_T4_0090"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 3,
+                "2030": 4,
+                "2033": 3
+              }
+            },
+            "T5_nfse_audit": {
+              "unit_ids": [
+                "dev_T5_0036",
+                "dev_T5_0059",
+                "dev_T5_0074",
+                "dev_T5_0078",
+                "dev_T5_0080",
+                "dev_T5_0083",
+                "dev_T5_0084",
+                "dev_T5_0090",
+                "dev_T5_0094",
+                "dev_T5_0095"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 3,
+                "2027": 4,
+                "2030": 3
+              }
+            },
+            "T6_transition_calc": {
+              "unit_ids": [
+                "dev_T6_0025",
+                "dev_T6_0033",
+                "dev_T6_0080",
+                "dev_T6_0082",
+                "dev_T6_0083",
+                "dev_T6_0084",
+                "dev_T6_0089",
+                "dev_T6_0090",
+                "dev_T6_0098",
+                "dev_T6_0099"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2026": 2,
+                "2027": 1,
+                "2029": 2,
+                "2030": 2,
+                "2032": 1,
+                "2033": 2
+              }
+            },
+            "T7_temporal_trajectories": {
+              "unit_ids": [
+                "dev_TRAJ_0014",
+                "dev_TRAJ_0015",
+                "dev_TRAJ_0020",
+                "dev_TRAJ_0022",
+                "dev_TRAJ_0035",
+                "dev_TRAJ_0036",
+                "dev_TRAJ_0039",
+                "dev_TRAJ_0045",
+                "dev_TRAJ_0059",
+                "dev_TRAJ_0061"
+              ],
+              "n_units": 10,
+              "n_items": 50,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "era_held_null_2025": 1,
+                "era_held_null_2033": 1,
+                "export_null": 2,
+                "treated": 6
+              }
+            }
+          },
+          "floors": {
+            "oracle_engine": {
+              "exact_accuracy": 1.0,
+              "efl_bps_mean": 0.0,
+              "efl_bps_ci_low": 0.0,
+              "efl_bps_ci_high": 0.0
+            },
+            "stale_law": {
+              "exact_accuracy": 0.5091,
+              "efl_bps_mean": 309.5013,
+              "efl_bps_ci_low": 190.1878,
+              "efl_bps_ci_high": 451.1273
+            },
+            "schema_only": {
+              "exact_accuracy": 0.0273,
+              "efl_bps_mean": 1564.5507,
+              "efl_bps_ci_low": 1046.9638,
+              "efl_bps_ci_high": 2034.3207
+            },
+            "flag_everything": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 1595.5732,
+              "efl_bps_ci_low": 1360.3557,
+              "efl_bps_ci_high": 1839.707
+            },
+            "always_abstain": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 741.9178,
+              "efl_bps_ci_low": 463.6371,
+              "efl_bps_ci_high": 1078.1946
+            },
+            "zero_tax_floor": {
+              "exact_accuracy": 0.2091,
+              "efl_bps_mean": 2439.4841,
+              "efl_bps_ci_low": 1667.399,
+              "efl_bps_ci_high": 3123.1742
+            }
+          }
+        },
+        "r5": {
+          "n_units": 70,
+          "n_items": 110,
+          "n_trajectories": 10,
+          "n_clusters": 58,
+          "task_ids_sha256": "d959554f623adb453ae3f58911234cb4603797afbfb4de8fc2020db5c14d8e00",
+          "items_sha256": "1d8aa22165b76673e7b8583022da66e06a53bfb21320b8862641e9cfb2b2ccee",
+          "families": {
+            "T1_ncm_rgi": {
+              "unit_ids": [
+                "dev_T1_0012",
+                "dev_T1_0023",
+                "dev_T1_0029",
+                "dev_T1_0034",
+                "dev_T1_0050",
+                "dev_T1_0067",
+                "dev_T1_0076",
+                "dev_T1_0084",
+                "dev_T1_0095",
+                "dev_T1_0096"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2033": 3
+              }
+            },
+            "T2_fiscal_coding": {
+              "unit_ids": [
+                "dev_T2_0016",
+                "dev_T2_0035",
+                "dev_T2_0046",
+                "dev_T2_0060",
+                "dev_T2_0063",
+                "dev_T2_0064",
+                "dev_T2_0074",
+                "dev_T2_0076",
+                "dev_T2_0098",
+                "dev_T2_0099"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "2025": 3,
+                "2027": 4,
+                "2030": 3
+              }
+            },
+            "T3_simples_nacional": {
+              "unit_ids": [
+                "dev_T3_0018",
+                "dev_T3_0021",
+                "dev_T3_0023",
+                "dev_T3_0027",
+                "dev_T3_0041",
+                "dev_T3_0059",
+                "dev_T3_0062",
+                "dev_T3_0066",
+                "dev_T3_0079",
+                "dev_T3_0096"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 6,
+              "units_by_stratum": {
+                "2025": 5,
+                "2027": 4,
+                "2033": 1
+              }
+            },
+            "T4_iss_lc116": {
+              "unit_ids": [
+                "dev_T4_0022",
+                "dev_T4_0037",
+                "dev_T4_0039",
+                "dev_T4_0048",
+                "dev_T4_0050",
+                "dev_T4_0068",
+                "dev_T4_0070",
+                "dev_T4_0080",
+                "dev_T4_0085",
+                "dev_T4_0093"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 6,
+              "units_by_stratum": {
+                "2025": 3,
+                "2030": 4,
+                "2033": 3
+              }
+            },
+            "T5_nfse_audit": {
+              "unit_ids": [
+                "dev_T5_0017",
+                "dev_T5_0032",
+                "dev_T5_0042",
+                "dev_T5_0056",
+                "dev_T5_0057",
+                "dev_T5_0085",
+                "dev_T5_0087",
+                "dev_T5_0093",
+                "dev_T5_0098",
+                "dev_T5_0099"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "2025": 3,
+                "2027": 3,
+                "2030": 4
+              }
+            },
+            "T6_transition_calc": {
+              "unit_ids": [
+                "dev_T6_0017",
+                "dev_T6_0042",
+                "dev_T6_0044",
+                "dev_T6_0048",
+                "dev_T6_0051",
+                "dev_T6_0057",
+                "dev_T6_0064",
+                "dev_T6_0065",
+                "dev_T6_0067",
+                "dev_T6_0092"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2026": 2,
+                "2027": 1,
+                "2029": 2,
+                "2030": 2,
+                "2032": 1,
+                "2033": 2
+              }
+            },
+            "T7_temporal_trajectories": {
+              "unit_ids": [
+                "dev_TRAJ_0013",
+                "dev_TRAJ_0017",
+                "dev_TRAJ_0019",
+                "dev_TRAJ_0031",
+                "dev_TRAJ_0033",
+                "dev_TRAJ_0043",
+                "dev_TRAJ_0044",
+                "dev_TRAJ_0048",
+                "dev_TRAJ_0058",
+                "dev_TRAJ_0060"
+              ],
+              "n_units": 10,
+              "n_items": 50,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "era_held_null_2027_2028": 1,
+                "era_held_null_2033": 1,
+                "export_null": 2,
+                "treated": 6
+              }
+            }
+          },
+          "floors": {
+            "oracle_engine": {
+              "exact_accuracy": 1.0,
+              "efl_bps_mean": 0.0,
+              "efl_bps_ci_low": 0.0,
+              "efl_bps_ci_high": 0.0
+            },
+            "stale_law": {
+              "exact_accuracy": 0.4727,
+              "efl_bps_mean": 419.8461,
+              "efl_bps_ci_low": 238.8368,
+              "efl_bps_ci_high": 633.6421
+            },
+            "schema_only": {
+              "exact_accuracy": 0.0091,
+              "efl_bps_mean": 1406.2077,
+              "efl_bps_ci_low": 968.1598,
+              "efl_bps_ci_high": 1855.1542
+            },
+            "flag_everything": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 1557.9782,
+              "efl_bps_ci_low": 1311.7105,
+              "efl_bps_ci_high": 1828.6983
+            },
+            "always_abstain": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 758.7057,
+              "efl_bps_ci_low": 388.626,
+              "efl_bps_ci_high": 1208.278
+            },
+            "zero_tax_floor": {
+              "exact_accuracy": 0.1818,
+              "efl_bps_mean": 2342.3804,
+              "efl_bps_ci_low": 1642.0587,
+              "efl_bps_ci_high": 2997.7569
+            }
+          }
+        }
+      },
+      "replicates_pairwise_disjoint": true,
+      "replicates_disjoint_from_first10": true,
+      "floor_width": {
+        "oracle_engine": {
+          "exact_accuracy": {
+            "population": 1.0,
+            "first10": 1.0,
+            "replicate_min": 1.0,
+            "replicate_max": 1.0,
+            "replicate_range": 0.0
+          },
+          "efl_bps_mean": {
+            "population": 0.0,
+            "first10": 0.0,
+            "replicate_min": 0.0,
+            "replicate_max": 0.0,
+            "replicate_range": 0.0
+          }
+        },
+        "stale_law": {
+          "exact_accuracy": {
+            "population": 0.4835,
+            "first10": 0.5364,
+            "replicate_min": 0.4727,
+            "replicate_max": 0.5091,
+            "replicate_range": 0.0364
+          },
+          "efl_bps_mean": {
+            "population": 387.2165,
+            "first10": 317.4689,
+            "replicate_min": 309.5013,
+            "replicate_max": 493.7388,
+            "replicate_range": 184.2375
+          }
+        },
+        "schema_only": {
+          "exact_accuracy": {
+            "population": 0.0352,
+            "first10": 0.0182,
+            "replicate_min": 0.0091,
+            "replicate_max": 0.0545,
+            "replicate_range": 0.0454
+          },
+          "efl_bps_mean": {
+            "population": 1214.3807,
+            "first10": 1104.9727,
+            "replicate_min": 1106.944,
+            "replicate_max": 1564.5507,
+            "replicate_range": 457.6067
+          }
+        },
+        "flag_everything": {
+          "exact_accuracy": {
+            "population": 0.0,
+            "first10": 0.0,
+            "replicate_min": 0.0,
+            "replicate_max": 0.0,
+            "replicate_range": 0.0
+          },
+          "efl_bps_mean": {
+            "population": 1650.1344,
+            "first10": 1603.0059,
+            "replicate_min": 1557.9782,
+            "replicate_max": 1605.6026,
+            "replicate_range": 47.6244
+          }
+        },
+        "always_abstain": {
+          "exact_accuracy": {
+            "population": 0.0,
+            "first10": 0.0,
+            "replicate_min": 0.0,
+            "replicate_max": 0.0,
+            "replicate_range": 0.0
+          },
+          "efl_bps_mean": {
+            "population": 624.5158,
+            "first10": 726.7373,
+            "replicate_min": 459.5981,
+            "replicate_max": 758.7057,
+            "replicate_range": 299.1076
+          }
+        },
+        "zero_tax_floor": {
+          "exact_accuracy": {
+            "population": 0.2154,
+            "first10": 0.2909,
+            "replicate_min": 0.1818,
+            "replicate_max": 0.2273,
+            "replicate_range": 0.0455
+          },
+          "efl_bps_mean": {
+            "population": 2028.3276,
+            "first10": 1817.4745,
+            "replicate_min": 1975.4249,
+            "replicate_max": 2439.4841,
+            "replicate_range": 464.0592
+          }
+        }
+      }
+    },
+    "val_cal": {
+      "seed": 137,
+      "n_per_family": 100,
+      "population": {
+        "n_items": 910,
+        "n_trajectories": 62,
+        "families": {
+          "T1_ncm_rgi": {
+            "unit": "item",
+            "n_units": 100,
+            "n_units_outside_first10": 90,
+            "replicate_step": 9,
+            "units_by_stratum": {
+              "2025": 37,
+              "2027": 38,
+              "2033": 25
+            }
+          },
+          "T2_fiscal_coding": {
+            "unit": "item",
+            "n_units": 100,
+            "n_units_outside_first10": 90,
+            "replicate_step": 9,
+            "units_by_stratum": {
+              "2025": 34,
+              "2027": 33,
+              "2030": 33
+            }
+          },
+          "T3_simples_nacional": {
+            "unit": "item",
+            "n_units": 100,
+            "n_units_outside_first10": 90,
+            "replicate_step": 9,
+            "units_by_stratum": {
+              "2025": 50,
+              "2027": 42,
+              "2033": 8
+            }
+          },
+          "T4_iss_lc116": {
+            "unit": "item",
+            "n_units": 100,
+            "n_units_outside_first10": 90,
+            "replicate_step": 9,
+            "units_by_stratum": {
+              "2025": 28,
+              "2030": 40,
+              "2033": 32
+            }
+          },
+          "T5_nfse_audit": {
+            "unit": "item",
+            "n_units": 100,
+            "n_units_outside_first10": 90,
+            "replicate_step": 9,
+            "units_by_stratum": {
+              "2025": 35,
+              "2027": 32,
+              "2030": 33
+            }
+          },
+          "T6_transition_calc": {
+            "unit": "item",
+            "n_units": 100,
+            "n_units_outside_first10": 90,
+            "replicate_step": 9,
+            "units_by_stratum": {
+              "2026": 17,
+              "2027": 17,
+              "2029": 17,
+              "2030": 17,
+              "2032": 16,
+              "2033": 16
+            }
+          },
+          "T7_temporal_trajectories": {
+            "unit": "trajectory",
+            "n_units": 62,
+            "n_units_outside_first10": 52,
+            "replicate_step": 5,
+            "units_by_stratum": {
+              "era_held_null_2025": 4,
+              "era_held_null_2027_2028": 4,
+              "era_held_null_2033": 4,
+              "export_null": 13,
+              "treated": 37
+            }
+          }
+        },
+        "floors": {
+          "oracle_engine": {
+            "exact_accuracy": 1.0,
+            "efl_bps_mean": 0.0,
+            "efl_bps_ci_low": 0.0,
+            "efl_bps_ci_high": 0.0
+          },
+          "stale_law": {
+            "exact_accuracy": 0.4912,
+            "efl_bps_mean": 349.7807,
+            "efl_bps_ci_low": 250.6562,
+            "efl_bps_ci_high": 487.7341
+          },
+          "schema_only": {
+            "exact_accuracy": 0.0418,
+            "efl_bps_mean": 1161.8782,
+            "efl_bps_ci_low": 985.8644,
+            "efl_bps_ci_high": 1346.1038
+          },
+          "flag_everything": {
+            "exact_accuracy": 0.0,
+            "efl_bps_mean": 1614.4525,
+            "efl_bps_ci_low": 1502.8988,
+            "efl_bps_ci_high": 1725.0965
+          },
+          "always_abstain": {
+            "exact_accuracy": 0.0,
+            "efl_bps_mean": 610.6818,
+            "efl_bps_ci_low": 485.734,
+            "efl_bps_ci_high": 720.3151
+          },
+          "zero_tax_floor": {
+            "exact_accuracy": 0.2066,
+            "efl_bps_mean": 1978.8733,
+            "efl_bps_ci_low": 1737.7073,
+            "efl_bps_ci_high": 2273.3873
+          }
+        }
+      },
+      "subsets": {
+        "first10": {
+          "n_units": 70,
+          "n_items": 110,
+          "n_trajectories": 10,
+          "n_clusters": 62,
+          "task_ids_sha256": "6b0e5ce58c24a2ea46b48affd8e3eb969a40f89d35462eb06786d37799293b65",
+          "items_sha256": "fb0a8368e31357394b646543cfa6f9ceb1321cb84e13d0b18bea407b4dc66ae1",
+          "families": {
+            "T1_ncm_rgi": {
+              "unit_ids": [
+                "val_cal_T1_0000",
+                "val_cal_T1_0001",
+                "val_cal_T1_0002",
+                "val_cal_T1_0003",
+                "val_cal_T1_0004",
+                "val_cal_T1_0005",
+                "val_cal_T1_0006",
+                "val_cal_T1_0007",
+                "val_cal_T1_0008",
+                "val_cal_T1_0009"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 5,
+                "2027": 4,
+                "2033": 1
+              }
+            },
+            "T2_fiscal_coding": {
+              "unit_ids": [
+                "val_cal_T2_0000",
+                "val_cal_T2_0001",
+                "val_cal_T2_0002",
+                "val_cal_T2_0003",
+                "val_cal_T2_0004",
+                "val_cal_T2_0005",
+                "val_cal_T2_0006",
+                "val_cal_T2_0007",
+                "val_cal_T2_0008",
+                "val_cal_T2_0009"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T3_simples_nacional": {
+              "unit_ids": [
+                "val_cal_T3_0000",
+                "val_cal_T3_0001",
+                "val_cal_T3_0002",
+                "val_cal_T3_0003",
+                "val_cal_T3_0004",
+                "val_cal_T3_0005",
+                "val_cal_T3_0006",
+                "val_cal_T3_0007",
+                "val_cal_T3_0008",
+                "val_cal_T3_0009"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 6,
+              "units_by_stratum": {
+                "2025": 5,
+                "2027": 4,
+                "2033": 1
+              }
+            },
+            "T4_iss_lc116": {
+              "unit_ids": [
+                "val_cal_T4_0000",
+                "val_cal_T4_0001",
+                "val_cal_T4_0002",
+                "val_cal_T4_0003",
+                "val_cal_T4_0004",
+                "val_cal_T4_0005",
+                "val_cal_T4_0006",
+                "val_cal_T4_0007",
+                "val_cal_T4_0008",
+                "val_cal_T4_0009"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "2025": 2,
+                "2030": 4,
+                "2033": 4
+              }
+            },
+            "T5_nfse_audit": {
+              "unit_ids": [
+                "val_cal_T5_0000",
+                "val_cal_T5_0001",
+                "val_cal_T5_0002",
+                "val_cal_T5_0003",
+                "val_cal_T5_0004",
+                "val_cal_T5_0005",
+                "val_cal_T5_0006",
+                "val_cal_T5_0007",
+                "val_cal_T5_0008",
+                "val_cal_T5_0009"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "2025": 2,
+                "2027": 4,
+                "2030": 4
+              }
+            },
+            "T6_transition_calc": {
+              "unit_ids": [
+                "val_cal_T6_0000",
+                "val_cal_T6_0001",
+                "val_cal_T6_0002",
+                "val_cal_T6_0003",
+                "val_cal_T6_0004",
+                "val_cal_T6_0005",
+                "val_cal_T6_0006",
+                "val_cal_T6_0007",
+                "val_cal_T6_0008",
+                "val_cal_T6_0009"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2026": 2,
+                "2027": 2,
+                "2029": 2,
+                "2030": 2,
+                "2032": 1,
+                "2033": 1
+              }
+            },
+            "T7_temporal_trajectories": {
+              "unit_ids": [
+                "val_cal_TRAJ_0000",
+                "val_cal_TRAJ_0001",
+                "val_cal_TRAJ_0002",
+                "val_cal_TRAJ_0003",
+                "val_cal_TRAJ_0004",
+                "val_cal_TRAJ_0005",
+                "val_cal_TRAJ_0006",
+                "val_cal_TRAJ_0007",
+                "val_cal_TRAJ_0008",
+                "val_cal_TRAJ_0009"
+              ],
+              "n_units": 10,
+              "n_items": 50,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "export_null": 3,
+                "treated": 7
+              }
+            }
+          },
+          "floors": {
+            "oracle_engine": {
+              "exact_accuracy": 1.0,
+              "efl_bps_mean": 0.0,
+              "efl_bps_ci_low": 0.0,
+              "efl_bps_ci_high": 0.0
+            },
+            "stale_law": {
+              "exact_accuracy": 0.5273,
+              "efl_bps_mean": 374.4939,
+              "efl_bps_ci_low": 203.6816,
+              "efl_bps_ci_high": 585.8273
+            },
+            "schema_only": {
+              "exact_accuracy": 0.0273,
+              "efl_bps_mean": 1192.1356,
+              "efl_bps_ci_low": 882.2371,
+              "efl_bps_ci_high": 1521.9197
+            },
+            "flag_everything": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 1682.664,
+              "efl_bps_ci_low": 1452.2246,
+              "efl_bps_ci_high": 1946.7438
+            },
+            "always_abstain": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 647.4465,
+              "efl_bps_ci_low": 374.0554,
+              "efl_bps_ci_high": 995.4632
+            },
+            "zero_tax_floor": {
+              "exact_accuracy": 0.2545,
+              "efl_bps_mean": 1922.9699,
+              "efl_bps_ci_low": 1317.53,
+              "efl_bps_ci_high": 2448.983
+            }
+          }
+        },
+        "r1": {
+          "n_units": 70,
+          "n_items": 110,
+          "n_trajectories": 10,
+          "n_clusters": 56,
+          "task_ids_sha256": "0c3b3ec85a98cf3f691842dac6f4e5899dcbbff09389a074df2231a40fd51a42",
+          "items_sha256": "67800c2ec0d5e89cc2c51b4dfe015358c415a39f07fd8d711cf5b88c5a8bcc59",
+          "families": {
+            "T1_ncm_rgi": {
+              "unit_ids": [
+                "val_cal_T1_0019",
+                "val_cal_T1_0022",
+                "val_cal_T1_0025",
+                "val_cal_T1_0051",
+                "val_cal_T1_0060",
+                "val_cal_T1_0065",
+                "val_cal_T1_0071",
+                "val_cal_T1_0072",
+                "val_cal_T1_0083",
+                "val_cal_T1_0089"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 4,
+                "2033": 2
+              }
+            },
+            "T2_fiscal_coding": {
+              "unit_ids": [
+                "val_cal_T2_0031",
+                "val_cal_T2_0033",
+                "val_cal_T2_0034",
+                "val_cal_T2_0044",
+                "val_cal_T2_0047",
+                "val_cal_T2_0058",
+                "val_cal_T2_0060",
+                "val_cal_T2_0062",
+                "val_cal_T2_0066",
+                "val_cal_T2_0087"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T3_simples_nacional": {
+              "unit_ids": [
+                "val_cal_T3_0031",
+                "val_cal_T3_0032",
+                "val_cal_T3_0034",
+                "val_cal_T3_0042",
+                "val_cal_T3_0055",
+                "val_cal_T3_0057",
+                "val_cal_T3_0058",
+                "val_cal_T3_0079",
+                "val_cal_T3_0081",
+                "val_cal_T3_0096"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 7,
+              "units_by_stratum": {
+                "2025": 5,
+                "2027": 5
+              }
+            },
+            "T4_iss_lc116": {
+              "unit_ids": [
+                "val_cal_T4_0013",
+                "val_cal_T4_0023",
+                "val_cal_T4_0024",
+                "val_cal_T4_0029",
+                "val_cal_T4_0039",
+                "val_cal_T4_0054",
+                "val_cal_T4_0058",
+                "val_cal_T4_0069",
+                "val_cal_T4_0076",
+                "val_cal_T4_0094"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 6,
+              "units_by_stratum": {
+                "2025": 3,
+                "2030": 4,
+                "2033": 3
+              }
+            },
+            "T5_nfse_audit": {
+              "unit_ids": [
+                "val_cal_T5_0030",
+                "val_cal_T5_0034",
+                "val_cal_T5_0038",
+                "val_cal_T5_0040",
+                "val_cal_T5_0050",
+                "val_cal_T5_0056",
+                "val_cal_T5_0059",
+                "val_cal_T5_0068",
+                "val_cal_T5_0079",
+                "val_cal_T5_0080"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T6_transition_calc": {
+              "unit_ids": [
+                "val_cal_T6_0013",
+                "val_cal_T6_0016",
+                "val_cal_T6_0018",
+                "val_cal_T6_0021",
+                "val_cal_T6_0038",
+                "val_cal_T6_0049",
+                "val_cal_T6_0052",
+                "val_cal_T6_0057",
+                "val_cal_T6_0095",
+                "val_cal_T6_0096"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2026": 2,
+                "2027": 2,
+                "2029": 1,
+                "2030": 2,
+                "2032": 2,
+                "2033": 1
+              }
+            },
+            "T7_temporal_trajectories": {
+              "unit_ids": [
+                "val_cal_TRAJ_0010",
+                "val_cal_TRAJ_0012",
+                "val_cal_TRAJ_0021",
+                "val_cal_TRAJ_0025",
+                "val_cal_TRAJ_0034",
+                "val_cal_TRAJ_0040",
+                "val_cal_TRAJ_0049",
+                "val_cal_TRAJ_0056",
+                "val_cal_TRAJ_0057",
+                "val_cal_TRAJ_0058"
+              ],
+              "n_units": 10,
+              "n_items": 50,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "era_held_null_2025": 1,
+                "era_held_null_2027_2028": 1,
+                "era_held_null_2033": 1,
+                "export_null": 2,
+                "treated": 5
+              }
+            }
+          },
+          "floors": {
+            "oracle_engine": {
+              "exact_accuracy": 1.0,
+              "efl_bps_mean": 0.0,
+              "efl_bps_ci_low": 0.0,
+              "efl_bps_ci_high": 0.0
+            },
+            "stale_law": {
+              "exact_accuracy": 0.4909,
+              "efl_bps_mean": 369.5115,
+              "efl_bps_ci_low": 181.6522,
+              "efl_bps_ci_high": 584.4988
+            },
+            "schema_only": {
+              "exact_accuracy": 0.0364,
+              "efl_bps_mean": 1583.9514,
+              "efl_bps_ci_low": 1169.3991,
+              "efl_bps_ci_high": 1931.8475
+            },
+            "flag_everything": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 1426.3731,
+              "efl_bps_ci_low": 1137.4844,
+              "efl_bps_ci_high": 1710.4576
+            },
+            "always_abstain": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 447.1929,
+              "efl_bps_ci_low": 197.9338,
+              "efl_bps_ci_high": 773.8758
+            },
+            "zero_tax_floor": {
+              "exact_accuracy": 0.1727,
+              "efl_bps_mean": 2531.803,
+              "efl_bps_ci_low": 1840.9284,
+              "efl_bps_ci_high": 3147.1537
+            }
+          }
+        },
+        "r2": {
+          "n_units": 70,
+          "n_items": 110,
+          "n_trajectories": 10,
+          "n_clusters": 58,
+          "task_ids_sha256": "729064bb1be27a4950a5c6669d1a0d33ad4408c0962bd3c9c9462699c5d6730b",
+          "items_sha256": "838b06aeb6d270c02bb62d9a46bd49b7a4bbf730f0372c033d28a9414d8e4e36",
+          "families": {
+            "T1_ncm_rgi": {
+              "unit_ids": [
+                "val_cal_T1_0010",
+                "val_cal_T1_0030",
+                "val_cal_T1_0031",
+                "val_cal_T1_0035",
+                "val_cal_T1_0053",
+                "val_cal_T1_0059",
+                "val_cal_T1_0077",
+                "val_cal_T1_0078",
+                "val_cal_T1_0079",
+                "val_cal_T1_0092"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 7,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 4,
+                "2033": 2
+              }
+            },
+            "T2_fiscal_coding": {
+              "unit_ids": [
+                "val_cal_T2_0011",
+                "val_cal_T2_0024",
+                "val_cal_T2_0042",
+                "val_cal_T2_0049",
+                "val_cal_T2_0053",
+                "val_cal_T2_0076",
+                "val_cal_T2_0078",
+                "val_cal_T2_0084",
+                "val_cal_T2_0086",
+                "val_cal_T2_0091"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T3_simples_nacional": {
+              "unit_ids": [
+                "val_cal_T3_0010",
+                "val_cal_T3_0027",
+                "val_cal_T3_0038",
+                "val_cal_T3_0050",
+                "val_cal_T3_0059",
+                "val_cal_T3_0069",
+                "val_cal_T3_0078",
+                "val_cal_T3_0083",
+                "val_cal_T3_0087",
+                "val_cal_T3_0097"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 5,
+              "units_by_stratum": {
+                "2025": 5,
+                "2027": 5
+              }
+            },
+            "T4_iss_lc116": {
+              "unit_ids": [
+                "val_cal_T4_0011",
+                "val_cal_T4_0030",
+                "val_cal_T4_0036",
+                "val_cal_T4_0043",
+                "val_cal_T4_0055",
+                "val_cal_T4_0064",
+                "val_cal_T4_0067",
+                "val_cal_T4_0073",
+                "val_cal_T4_0086",
+                "val_cal_T4_0092"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2025": 3,
+                "2030": 4,
+                "2033": 3
+              }
+            },
+            "T5_nfse_audit": {
+              "unit_ids": [
+                "val_cal_T5_0015",
+                "val_cal_T5_0025",
+                "val_cal_T5_0043",
+                "val_cal_T5_0045",
+                "val_cal_T5_0048",
+                "val_cal_T5_0053",
+                "val_cal_T5_0063",
+                "val_cal_T5_0071",
+                "val_cal_T5_0081",
+                "val_cal_T5_0082"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T6_transition_calc": {
+              "unit_ids": [
+                "val_cal_T6_0020",
+                "val_cal_T6_0027",
+                "val_cal_T6_0029",
+                "val_cal_T6_0048",
+                "val_cal_T6_0061",
+                "val_cal_T6_0072",
+                "val_cal_T6_0076",
+                "val_cal_T6_0079",
+                "val_cal_T6_0093",
+                "val_cal_T6_0094"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "2026": 2,
+                "2027": 2,
+                "2029": 1,
+                "2030": 2,
+                "2032": 2,
+                "2033": 1
+              }
+            },
+            "T7_temporal_trajectories": {
+              "unit_ids": [
+                "val_cal_TRAJ_0013",
+                "val_cal_TRAJ_0016",
+                "val_cal_TRAJ_0023",
+                "val_cal_TRAJ_0026",
+                "val_cal_TRAJ_0028",
+                "val_cal_TRAJ_0033",
+                "val_cal_TRAJ_0042",
+                "val_cal_TRAJ_0050",
+                "val_cal_TRAJ_0051",
+                "val_cal_TRAJ_0055"
+              ],
+              "n_units": 10,
+              "n_items": 50,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "era_held_null_2025": 1,
+                "era_held_null_2027_2028": 1,
+                "era_held_null_2033": 1,
+                "export_null": 2,
+                "treated": 5
+              }
+            }
+          },
+          "floors": {
+            "oracle_engine": {
+              "exact_accuracy": 1.0,
+              "efl_bps_mean": 0.0,
+              "efl_bps_ci_low": 0.0,
+              "efl_bps_ci_high": 0.0
+            },
+            "stale_law": {
+              "exact_accuracy": 0.4818,
+              "efl_bps_mean": 395.0737,
+              "efl_bps_ci_low": 229.3475,
+              "efl_bps_ci_high": 568.9083
+            },
+            "schema_only": {
+              "exact_accuracy": 0.0364,
+              "efl_bps_mean": 1392.713,
+              "efl_bps_ci_low": 994.8381,
+              "efl_bps_ci_high": 1779.6924
+            },
+            "flag_everything": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 1573.1436,
+              "efl_bps_ci_low": 1339.8328,
+              "efl_bps_ci_high": 1819.3652
+            },
+            "always_abstain": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 649.8516,
+              "efl_bps_ci_low": 396.7172,
+              "efl_bps_ci_high": 984.4888
+            },
+            "zero_tax_floor": {
+              "exact_accuracy": 0.2,
+              "efl_bps_mean": 2294.9072,
+              "efl_bps_ci_low": 1708.09,
+              "efl_bps_ci_high": 2896.7872
+            }
+          }
+        },
+        "r3": {
+          "n_units": 70,
+          "n_items": 110,
+          "n_trajectories": 10,
+          "n_clusters": 54,
+          "task_ids_sha256": "2bee46810ac0a80025810c722e7ee75f6911c3438b0bc76f601967a9518321cd",
+          "items_sha256": "99c3cb966b68c06473a86240e6af35166d3aefc41d99f3d2a51e84d71a9d6c9d",
+          "families": {
+            "T1_ncm_rgi": {
+              "unit_ids": [
+                "val_cal_T1_0012",
+                "val_cal_T1_0021",
+                "val_cal_T1_0038",
+                "val_cal_T1_0040",
+                "val_cal_T1_0050",
+                "val_cal_T1_0069",
+                "val_cal_T1_0070",
+                "val_cal_T1_0075",
+                "val_cal_T1_0098",
+                "val_cal_T1_0099"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 7,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 4,
+                "2033": 2
+              }
+            },
+            "T2_fiscal_coding": {
+              "unit_ids": [
+                "val_cal_T2_0018",
+                "val_cal_T2_0040",
+                "val_cal_T2_0041",
+                "val_cal_T2_0045",
+                "val_cal_T2_0055",
+                "val_cal_T2_0074",
+                "val_cal_T2_0075",
+                "val_cal_T2_0088",
+                "val_cal_T2_0098",
+                "val_cal_T2_0099"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T3_simples_nacional": {
+              "unit_ids": [
+                "val_cal_T3_0015",
+                "val_cal_T3_0023",
+                "val_cal_T3_0035",
+                "val_cal_T3_0044",
+                "val_cal_T3_0045",
+                "val_cal_T3_0049",
+                "val_cal_T3_0053",
+                "val_cal_T3_0062",
+                "val_cal_T3_0070",
+                "val_cal_T3_0093"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 5,
+              "units_by_stratum": {
+                "2025": 5,
+                "2027": 4,
+                "2033": 1
+              }
+            },
+            "T4_iss_lc116": {
+              "unit_ids": [
+                "val_cal_T4_0018",
+                "val_cal_T4_0045",
+                "val_cal_T4_0053",
+                "val_cal_T4_0059",
+                "val_cal_T4_0071",
+                "val_cal_T4_0078",
+                "val_cal_T4_0082",
+                "val_cal_T4_0089",
+                "val_cal_T4_0095",
+                "val_cal_T4_0097"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 7,
+              "units_by_stratum": {
+                "2025": 3,
+                "2030": 4,
+                "2033": 3
+              }
+            },
+            "T5_nfse_audit": {
+              "unit_ids": [
+                "val_cal_T5_0014",
+                "val_cal_T5_0046",
+                "val_cal_T5_0051",
+                "val_cal_T5_0058",
+                "val_cal_T5_0064",
+                "val_cal_T5_0069",
+                "val_cal_T5_0073",
+                "val_cal_T5_0074",
+                "val_cal_T5_0075",
+                "val_cal_T5_0095"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T6_transition_calc": {
+              "unit_ids": [
+                "val_cal_T6_0023",
+                "val_cal_T6_0028",
+                "val_cal_T6_0036",
+                "val_cal_T6_0055",
+                "val_cal_T6_0060",
+                "val_cal_T6_0069",
+                "val_cal_T6_0070",
+                "val_cal_T6_0081",
+                "val_cal_T6_0086",
+                "val_cal_T6_0091"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 7,
+              "units_by_stratum": {
+                "2026": 2,
+                "2027": 2,
+                "2029": 1,
+                "2030": 2,
+                "2032": 2,
+                "2033": 1
+              }
+            },
+            "T7_temporal_trajectories": {
+              "unit_ids": [
+                "val_cal_TRAJ_0019",
+                "val_cal_TRAJ_0024",
+                "val_cal_TRAJ_0037",
+                "val_cal_TRAJ_0041",
+                "val_cal_TRAJ_0043",
+                "val_cal_TRAJ_0044",
+                "val_cal_TRAJ_0046",
+                "val_cal_TRAJ_0047",
+                "val_cal_TRAJ_0053",
+                "val_cal_TRAJ_0054"
+              ],
+              "n_units": 10,
+              "n_items": 50,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "era_held_null_2025": 1,
+                "era_held_null_2027_2028": 1,
+                "export_null": 2,
+                "treated": 6
+              }
+            }
+          },
+          "floors": {
+            "oracle_engine": {
+              "exact_accuracy": 1.0,
+              "efl_bps_mean": 0.0,
+              "efl_bps_ci_low": 0.0,
+              "efl_bps_ci_high": 0.0
+            },
+            "stale_law": {
+              "exact_accuracy": 0.5182,
+              "efl_bps_mean": 304.7635,
+              "efl_bps_ci_low": 180.4933,
+              "efl_bps_ci_high": 460.3382
+            },
+            "schema_only": {
+              "exact_accuracy": 0.0545,
+              "efl_bps_mean": 1192.5709,
+              "efl_bps_ci_low": 795.893,
+              "efl_bps_ci_high": 1627.5328
+            },
+            "flag_everything": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 1561.3777,
+              "efl_bps_ci_low": 1310.4541,
+              "efl_bps_ci_high": 1822.9577
+            },
+            "always_abstain": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 785.1148,
+              "efl_bps_ci_low": 366.7747,
+              "efl_bps_ci_high": 1240.9273
+            },
+            "zero_tax_floor": {
+              "exact_accuracy": 0.2273,
+              "efl_bps_mean": 2064.355,
+              "efl_bps_ci_low": 1456.1045,
+              "efl_bps_ci_high": 2717.7191
+            }
+          }
+        },
+        "r4": {
+          "n_units": 70,
+          "n_items": 110,
+          "n_trajectories": 10,
+          "n_clusters": 57,
+          "task_ids_sha256": "782bf90b47f09deebffcddd566d285df6196a3378574f939ace4f18fea26bcc3",
+          "items_sha256": "03a0203eb78cb08e06298729414b410f56169fca793cd22f61357a9b07ac3114",
+          "families": {
+            "T1_ncm_rgi": {
+              "unit_ids": [
+                "val_cal_T1_0026",
+                "val_cal_T1_0028",
+                "val_cal_T1_0044",
+                "val_cal_T1_0054",
+                "val_cal_T1_0063",
+                "val_cal_T1_0066",
+                "val_cal_T1_0076",
+                "val_cal_T1_0084",
+                "val_cal_T1_0085",
+                "val_cal_T1_0088"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 7,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2033": 3
+              }
+            },
+            "T2_fiscal_coding": {
+              "unit_ids": [
+                "val_cal_T2_0015",
+                "val_cal_T2_0019",
+                "val_cal_T2_0032",
+                "val_cal_T2_0035",
+                "val_cal_T2_0048",
+                "val_cal_T2_0051",
+                "val_cal_T2_0061",
+                "val_cal_T2_0079",
+                "val_cal_T2_0085",
+                "val_cal_T2_0092"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 3,
+                "2027": 4,
+                "2030": 3
+              }
+            },
+            "T3_simples_nacional": {
+              "unit_ids": [
+                "val_cal_T3_0017",
+                "val_cal_T3_0020",
+                "val_cal_T3_0021",
+                "val_cal_T3_0024",
+                "val_cal_T3_0037",
+                "val_cal_T3_0040",
+                "val_cal_T3_0041",
+                "val_cal_T3_0054",
+                "val_cal_T3_0061",
+                "val_cal_T3_0065"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 4,
+              "units_by_stratum": {
+                "2025": 5,
+                "2027": 4,
+                "2033": 1
+              }
+            },
+            "T4_iss_lc116": {
+              "unit_ids": [
+                "val_cal_T4_0014",
+                "val_cal_T4_0020",
+                "val_cal_T4_0056",
+                "val_cal_T4_0063",
+                "val_cal_T4_0066",
+                "val_cal_T4_0068",
+                "val_cal_T4_0075",
+                "val_cal_T4_0079",
+                "val_cal_T4_0088",
+                "val_cal_T4_0098"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 3,
+                "2030": 4,
+                "2033": 3
+              }
+            },
+            "T5_nfse_audit": {
+              "unit_ids": [
+                "val_cal_T5_0017",
+                "val_cal_T5_0020",
+                "val_cal_T5_0024",
+                "val_cal_T5_0031",
+                "val_cal_T5_0033",
+                "val_cal_T5_0044",
+                "val_cal_T5_0061",
+                "val_cal_T5_0066",
+                "val_cal_T5_0091",
+                "val_cal_T5_0094"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T6_transition_calc": {
+              "unit_ids": [
+                "val_cal_T6_0015",
+                "val_cal_T6_0046",
+                "val_cal_T6_0047",
+                "val_cal_T6_0050",
+                "val_cal_T6_0054",
+                "val_cal_T6_0059",
+                "val_cal_T6_0063",
+                "val_cal_T6_0068",
+                "val_cal_T6_0073",
+                "val_cal_T6_0090"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 9,
+              "units_by_stratum": {
+                "2026": 2,
+                "2027": 1,
+                "2029": 2,
+                "2030": 2,
+                "2032": 1,
+                "2033": 2
+              }
+            },
+            "T7_temporal_trajectories": {
+              "unit_ids": [
+                "val_cal_TRAJ_0017",
+                "val_cal_TRAJ_0018",
+                "val_cal_TRAJ_0027",
+                "val_cal_TRAJ_0029",
+                "val_cal_TRAJ_0030",
+                "val_cal_TRAJ_0032",
+                "val_cal_TRAJ_0036",
+                "val_cal_TRAJ_0038",
+                "val_cal_TRAJ_0052",
+                "val_cal_TRAJ_0059"
+              ],
+              "n_units": 10,
+              "n_items": 50,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "era_held_null_2025": 1,
+                "era_held_null_2033": 1,
+                "export_null": 2,
+                "treated": 6
+              }
+            }
+          },
+          "floors": {
+            "oracle_engine": {
+              "exact_accuracy": 1.0,
+              "efl_bps_mean": 0.0,
+              "efl_bps_ci_low": 0.0,
+              "efl_bps_ci_high": 0.0
+            },
+            "stale_law": {
+              "exact_accuracy": 0.5273,
+              "efl_bps_mean": 358.7646,
+              "efl_bps_ci_low": 183.9032,
+              "efl_bps_ci_high": 628.8416
+            },
+            "schema_only": {
+              "exact_accuracy": 0.0364,
+              "efl_bps_mean": 1180.6712,
+              "efl_bps_ci_low": 805.149,
+              "efl_bps_ci_high": 1635.3446
+            },
+            "flag_everything": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 1573.5307,
+              "efl_bps_ci_low": 1305.7244,
+              "efl_bps_ci_high": 1830.5406
+            },
+            "always_abstain": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 545.4995,
+              "efl_bps_ci_low": 239.0981,
+              "efl_bps_ci_high": 896.6775
+            },
+            "zero_tax_floor": {
+              "exact_accuracy": 0.2182,
+              "efl_bps_mean": 2055.087,
+              "efl_bps_ci_low": 1433.67,
+              "efl_bps_ci_high": 2673.7705
+            }
+          }
+        },
+        "r5": {
+          "n_units": 70,
+          "n_items": 110,
+          "n_trajectories": 10,
+          "n_clusters": 52,
+          "task_ids_sha256": "4c28e5dfc3045ea08d9c65a162713783bb49092f844a7675d6b77e68056a0835",
+          "items_sha256": "8c59976255ea724effda6882e7a4d319b32516a1233f28e4466cddaa5c8cc1c2",
+          "families": {
+            "T1_ncm_rgi": {
+              "unit_ids": [
+                "val_cal_T1_0011",
+                "val_cal_T1_0014",
+                "val_cal_T1_0042",
+                "val_cal_T1_0049",
+                "val_cal_T1_0055",
+                "val_cal_T1_0080",
+                "val_cal_T1_0081",
+                "val_cal_T1_0082",
+                "val_cal_T1_0095",
+                "val_cal_T1_0097"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 6,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2033": 3
+              }
+            },
+            "T2_fiscal_coding": {
+              "unit_ids": [
+                "val_cal_T2_0013",
+                "val_cal_T2_0014",
+                "val_cal_T2_0021",
+                "val_cal_T2_0025",
+                "val_cal_T2_0030",
+                "val_cal_T2_0037",
+                "val_cal_T2_0050",
+                "val_cal_T2_0059",
+                "val_cal_T2_0064",
+                "val_cal_T2_0072"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2025": 3,
+                "2027": 4,
+                "2030": 3
+              }
+            },
+            "T3_simples_nacional": {
+              "unit_ids": [
+                "val_cal_T3_0016",
+                "val_cal_T3_0018",
+                "val_cal_T3_0026",
+                "val_cal_T3_0039",
+                "val_cal_T3_0052",
+                "val_cal_T3_0067",
+                "val_cal_T3_0071",
+                "val_cal_T3_0072",
+                "val_cal_T3_0084",
+                "val_cal_T3_0091"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 5,
+              "units_by_stratum": {
+                "2025": 5,
+                "2027": 4,
+                "2033": 1
+              }
+            },
+            "T4_iss_lc116": {
+              "unit_ids": [
+                "val_cal_T4_0015",
+                "val_cal_T4_0016",
+                "val_cal_T4_0017",
+                "val_cal_T4_0026",
+                "val_cal_T4_0042",
+                "val_cal_T4_0047",
+                "val_cal_T4_0050",
+                "val_cal_T4_0070",
+                "val_cal_T4_0072",
+                "val_cal_T4_0099"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2025": 3,
+                "2030": 4,
+                "2033": 3
+              }
+            },
+            "T5_nfse_audit": {
+              "unit_ids": [
+                "val_cal_T5_0010",
+                "val_cal_T5_0019",
+                "val_cal_T5_0027",
+                "val_cal_T5_0032",
+                "val_cal_T5_0035",
+                "val_cal_T5_0052",
+                "val_cal_T5_0055",
+                "val_cal_T5_0076",
+                "val_cal_T5_0083",
+                "val_cal_T5_0087"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 8,
+              "units_by_stratum": {
+                "2025": 4,
+                "2027": 3,
+                "2030": 3
+              }
+            },
+            "T6_transition_calc": {
+              "unit_ids": [
+                "val_cal_T6_0011",
+                "val_cal_T6_0019",
+                "val_cal_T6_0026",
+                "val_cal_T6_0030",
+                "val_cal_T6_0033",
+                "val_cal_T6_0040",
+                "val_cal_T6_0042",
+                "val_cal_T6_0051",
+                "val_cal_T6_0065",
+                "val_cal_T6_0092"
+              ],
+              "n_units": 10,
+              "n_items": 10,
+              "n_clusters": 7,
+              "units_by_stratum": {
+                "2026": 2,
+                "2027": 1,
+                "2029": 2,
+                "2030": 2,
+                "2032": 1,
+                "2033": 2
+              }
+            },
+            "T7_temporal_trajectories": {
+              "unit_ids": [
+                "val_cal_TRAJ_0011",
+                "val_cal_TRAJ_0014",
+                "val_cal_TRAJ_0015",
+                "val_cal_TRAJ_0020",
+                "val_cal_TRAJ_0022",
+                "val_cal_TRAJ_0039",
+                "val_cal_TRAJ_0045",
+                "val_cal_TRAJ_0048",
+                "val_cal_TRAJ_0060",
+                "val_cal_TRAJ_0061"
+              ],
+              "n_units": 10,
+              "n_items": 50,
+              "n_clusters": 10,
+              "units_by_stratum": {
+                "era_held_null_2027_2028": 1,
+                "era_held_null_2033": 1,
+                "export_null": 2,
+                "treated": 6
+              }
+            }
+          },
+          "floors": {
+            "oracle_engine": {
+              "exact_accuracy": 1.0,
+              "efl_bps_mean": 0.0,
+              "efl_bps_ci_low": 0.0,
+              "efl_bps_ci_high": 0.0
+            },
+            "stale_law": {
+              "exact_accuracy": 0.4727,
+              "efl_bps_mean": 386.6966,
+              "efl_bps_ci_low": 200.5265,
+              "efl_bps_ci_high": 567.1709
+            },
+            "schema_only": {
+              "exact_accuracy": 0.0455,
+              "efl_bps_mean": 1016.5669,
+              "efl_bps_ci_low": 707.1148,
+              "efl_bps_ci_high": 1381.7809
+            },
+            "flag_everything": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 1537.0816,
+              "efl_bps_ci_low": 1343.658,
+              "efl_bps_ci_high": 1752.5353
+            },
+            "always_abstain": {
+              "exact_accuracy": 0.0,
+              "efl_bps_mean": 618.1376,
+              "efl_bps_ci_low": 309.7637,
+              "efl_bps_ci_high": 989.8849
+            },
+            "zero_tax_floor": {
+              "exact_accuracy": 0.1909,
+              "efl_bps_mean": 1965.2809,
+              "efl_bps_ci_low": 1444.0341,
+              "efl_bps_ci_high": 2455.3109
+            }
+          }
+        }
+      },
+      "replicates_pairwise_disjoint": true,
+      "replicates_disjoint_from_first10": true,
+      "floor_width": {
+        "oracle_engine": {
+          "exact_accuracy": {
+            "population": 1.0,
+            "first10": 1.0,
+            "replicate_min": 1.0,
+            "replicate_max": 1.0,
+            "replicate_range": 0.0
+          },
+          "efl_bps_mean": {
+            "population": 0.0,
+            "first10": 0.0,
+            "replicate_min": 0.0,
+            "replicate_max": 0.0,
+            "replicate_range": 0.0
+          }
+        },
+        "stale_law": {
+          "exact_accuracy": {
+            "population": 0.4912,
+            "first10": 0.5273,
+            "replicate_min": 0.4727,
+            "replicate_max": 0.5273,
+            "replicate_range": 0.0546
+          },
+          "efl_bps_mean": {
+            "population": 349.7807,
+            "first10": 374.4939,
+            "replicate_min": 304.7635,
+            "replicate_max": 395.0737,
+            "replicate_range": 90.3102
+          }
+        },
+        "schema_only": {
+          "exact_accuracy": {
+            "population": 0.0418,
+            "first10": 0.0273,
+            "replicate_min": 0.0364,
+            "replicate_max": 0.0545,
+            "replicate_range": 0.0181
+          },
+          "efl_bps_mean": {
+            "population": 1161.8782,
+            "first10": 1192.1356,
+            "replicate_min": 1016.5669,
+            "replicate_max": 1583.9514,
+            "replicate_range": 567.3845
+          }
+        },
+        "flag_everything": {
+          "exact_accuracy": {
+            "population": 0.0,
+            "first10": 0.0,
+            "replicate_min": 0.0,
+            "replicate_max": 0.0,
+            "replicate_range": 0.0
+          },
+          "efl_bps_mean": {
+            "population": 1614.4525,
+            "first10": 1682.664,
+            "replicate_min": 1426.3731,
+            "replicate_max": 1573.5307,
+            "replicate_range": 147.1576
+          }
+        },
+        "always_abstain": {
+          "exact_accuracy": {
+            "population": 0.0,
+            "first10": 0.0,
+            "replicate_min": 0.0,
+            "replicate_max": 0.0,
+            "replicate_range": 0.0
+          },
+          "efl_bps_mean": {
+            "population": 610.6818,
+            "first10": 647.4465,
+            "replicate_min": 447.1929,
+            "replicate_max": 785.1148,
+            "replicate_range": 337.9219
+          }
+        },
+        "zero_tax_floor": {
+          "exact_accuracy": {
+            "population": 0.2066,
+            "first10": 0.2545,
+            "replicate_min": 0.1727,
+            "replicate_max": 0.2273,
+            "replicate_range": 0.0546
+          },
+          "efl_bps_mean": {
+            "population": 1978.8733,
+            "first10": 1922.9699,
+            "replicate_min": 1965.2809,
+            "replicate_max": 2531.803,
+            "replicate_range": 566.5221
+          }
+        }
+      }
+    }
+  },
+  "not_sampled": {
+    "test_frozen": "no subset of the confirmatory split is defined (DECISIONS.md D052)"
+  }
+}

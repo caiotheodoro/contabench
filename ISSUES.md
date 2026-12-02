@@ -65,7 +65,8 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
   - They are rehearsed on scripted and simulated answers only (D050, `tests/test_selective_abstention.py`, `data/manifests/selective_planted_effects.json`). That shows the readings recover what was planted; it says nothing about any model.
 - `opencode-go/glm-5.3-flash` lost 37 of 120 T1-Real rulings to the 32,000-token budget (D023, D025). Its model-arm runs lost answers the same way; those counts were in the summaries withdrawn under D043 and are not restated here. A rerun with a larger `--max-tokens` would be a new row.
 - Arms `arm1a_rag`, `arm2_code_tool` and `arm3_neuro_symbolic` have no model run. Their harnesses run offline on scripted controls (`DECISIONS.md` D048, `docs/ARMS.md`, `data/manifests/arm_harness.json`); that is a check of the harness and says nothing about a model. Open on these arms: the Arm 1a parameters are untuned and its retrieval misses most gold-rule text on T6 and T7; Arm 2 has no Arm 1a variant; Arm 3 has no rule API for T1 and is reproduced by copying `DADOS`.
-- **Closes when:** at least one frontier model and the remaining arms have a `val_cal` run, and a run with a different item subset exists.
+- **Item subsets (D052).** Five seeded replicates of 10 units per family are registered on `dev` and `val_cal` beside the pilot's `first10` (`data/manifests/item_subsets.json`, `docs/SAMPLING.md`), and `contabench eval-llm --item-subset r1` runs one. The manifest shows what the choice of items does to the floor arms. No model has answered a replicate.
+- **Closes when:** at least one frontier model and the remaining arms have a `val_cal` run, and a model-arm run on a replicate other than `first10` exists.
 
 ## 11. Freeze and confirmatory run (#13)
 
@@ -119,3 +120,11 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **Why it was left:** changing `score_predictions` moves committed floor figures and the README table. That is a change to merge on one branch with `make baselines`, not in a lane.
 - **Not done:** `PRE-REGISTRATION.md` H4 still reads "NEV > 0" with no statement of the test or of what NEV is when a model abstains by itself. No `contabench` command writes `selective_report`; it is a function and a test. The Chow fit in `src/contabench/calibration/calibrator.py` still imputes 0.5 for a missing confidence and clamps at `1e-6`.
 - **Closes when:** one of the two is chosen for the registered endpoints in a decision entry, H4 names the test and the abstention rule before the tag, and the unused one is removed or marked diagnostic.
+
+## 19. Prompts name their split; nothing gates `dev` against `val_cal` (D052) (not filed on GitHub)
+
+- **Frame.** The opening line, document prefix, channels, closing request and company names are fixed per split, so every prompt names its split, and the closing request on `val_cal` is not the one on `test_frozen` (`data/manifests/heldout_dev_val_cal.json`, `split_frame`). Calibration fitted under one request is applied under another; the effect is unmeasured.
+- **Repeat.** On the lane's tree one T1 `val_cal` item had the decision tuple of a `dev` item. After D046 none does (`heldout_levels`), but G-b still does not gate `dev` against `val_cal`, so nothing keeps it that way.
+- **Not held out.** T1–T6 cluster identifiers recur across splits (`cluster_ids`); a cluster bootstrap resamples kinds of case, and the same kinds are in every split.
+- **`test_frozen`.** Its levels against the other splits under D052's definitions are not measured; `data/manifests/leak_probe.json` has only the gate counts and a MinHash share with no baseline.
+- **Closes when:** a decision either unifies the frame across splits (prompts and input hashes move) or declares it kept and says so in the pre-registration draft; `dev` against `val_cal` is gated or G-b's scope is stated to exclude it; and the freeze procedure includes the held-out measurement of `test_frozen`.
