@@ -21,9 +21,11 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import unicodedata
 from collections.abc import Mapping, Sequence
 from datetime import date
 from decimal import Decimal
+from functools import lru_cache
 from itertools import combinations
 from typing import Any
 
@@ -130,6 +132,54 @@ def answers_agree(name: str, left: Any, right: Any) -> bool:
     if left is None or right is None:
         return False
     return field_agrees(name, left, right)
+
+
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
+_REGISTRATION_WORD = re.compile(r"\b(?:CRC|OAB|CPF|CNPJ)\b", re.IGNORECASE)
+# "CRC-SP 123456/O-7", "CRC 1SP123456/O-7", "OAB/SP 123.456"; not "OAB, Lei 8.906/1994"
+_REGISTRATION_NUMBER = re.compile(
+    r"\b(?:CRC|OAB)\b[^\n\d]{0,12}(?:\d[A-Za-z]{2})?\d{3,}", re.IGNORECASE
+)
+_CPF = re.compile(r"\d{3}\.\d{3}\.\d{3}-\d{2}")
+_DIGIT_SEPARATORS = re.compile(r"[\s.\-/()]")
+
+
+def _plain(text: str) -> str:
+    """Compatibility forms folded, so a full-width `@` or digit reads as the ASCII one."""
+    return unicodedata.normalize("NFKC", text)
+
+
+def pseudonym_identifies(value: str) -> bool:
+    """Whether a pseudonym is shaped like an e-mail address, a registration or a long number.
+
+    Digits are counted with separators removed, so a formatted CPF or a telephone number is a
+    long number. A name written out is not detected: no program can tell a name from a nickname.
+    """
+    text = _plain(value)
+    return bool(
+        _EMAIL.search(text)
+        or _REGISTRATION_WORD.search(text)
+        or re.search(r"\d{5,}", _DIGIT_SEPARATORS.sub("", text))
+    )
+
+
+def pseudonym_key(value: str) -> str:
+    """What two pseudonyms are compared by: case, width and spacing do not make a second person."""
+    return " ".join(_plain(value).casefold().split())
+
+
+def identifier_flags(texts: Sequence[tuple[str, str]]) -> list[str]:
+    """Places where a free text carries an e-mail address, a CRC or OAB number or a CPF."""
+    flags = []
+    for where, raw in texts:
+        text = _plain(raw)
+        if _EMAIL.search(text):
+            flags.append(f"{where}: an e-mail address")
+        if _REGISTRATION_NUMBER.search(text):
+            flags.append(f"{where}: a CRC or OAB registration number")
+        if _CPF.search(text):
+            flags.append(f"{where}: a number written as a CPF")
+    return flags
 
 
 def _text_or_none(value: Any) -> bool:
@@ -419,8 +469,20 @@ _ITEM_EDITABLE = frozenset(
 _CONVENTION_EDITABLE = frozenset({"verdict", "rationale_pt", "decision_ref"})
 
 
+def _same_json(left: Any, right: Any) -> bool:
+    """Equality of two parsed JSON values that does not let `1` stand for `true` or `1.0`."""
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        return left.keys() == right.keys() and all(_same_json(left[k], right[k]) for k in left)
+    if isinstance(left, list):
+        return len(left) == len(right) and all(map(_same_json, left, right))
+    return bool(left == right)
+
+
 def worksheet_problems(data: Any, template: Mapping[str, Any]) -> list[str]:
     """Where a filled worksheet is not the template with only the editable keys changed."""
+    template = _loads(json.dumps(template, ensure_ascii=False), "worksheet")  # as a file reads
     if not isinstance(data, dict) or set(data) != set(template):
         return [f"top-level keys must be {sorted(template)}"]
     problems = []
@@ -445,7 +507,9 @@ def worksheet_problems(data: Any, template: Mapping[str, Any]) -> list[str]:
                 problems.append(f"{entry[id_key]}: keys must be {sorted(original)}")
                 continue
             changed = sorted(
-                key for key in original if key not in editable and entry[key] != original[key]
+                key
+                for key in original
+                if key not in editable and not _same_json(entry[key], original[key])
             )
             if changed:
                 problems.append(
@@ -500,6 +564,14 @@ def parse_adjudication(
     ):
         problems.append("adjudicators must be a list of distinct pseudonyms")
         data["adjudicators"] = []
+    names = [pseudonym_key(a) for a in data["adjudicators"]]
+    if len(set(names)) != len(names):
+        problems.append("adjudicators names one pseudonym twice, in another case or spacing")
+    if any(pseudonym_identifies(a) for a in data["adjudicators"]):
+        problems.append(
+            "an adjudicator's pseudonym looks like an e-mail address or a registration number; "
+            "it must not identify the person"
+        )
     if not isinstance(data["items"], list) or not isinstance(data["conventions"], list):
         raise ReviewInputError(source, [*problems, "items and conventions must be lists"])
     if any(not isinstance(e, dict) for e in (*data["items"], *data["conventions"])):
@@ -510,9 +582,10 @@ def parse_adjudication(
         if not isinstance(ref, str) or _DECISION_REF.fullmatch(ref) is None:
             problems.append(f"{where}: decision_ref must name a DECISIONS.md entry, like D012")
         elif decisions_text is not None and not re.search(
-            rf"^## .*\b{ref}\b", decisions_text, flags=re.MULTILINE
+            rf"^## \d{{4}}-\d{{2}}-\d{{2}} — {ref}:", decisions_text, flags=re.MULTILINE
         ):
-            problems.append(f"{where}: {ref} is not a heading in DECISIONS.md")
+            # the entry's own heading: a heading that only mentions the number is another entry
+            problems.append(f"{where}: {ref} is not the number of an entry in DECISIONS.md")
 
     verdicts: dict[str, dict[str, Any]] = {}
     for entry in data["items"]:
@@ -544,6 +617,13 @@ def parse_adjudication(
             if not isinstance(entry.get(key), str) or not entry[key].strip():
                 problems.append(f"{rid}: {key} is required with a verdict")
         check_ref(rid, entry.get("decision_ref"))
+        problems += identifier_flags(
+            [
+                (f"{rid}.{key}", entry[key])
+                for key in ("rationale_pt", "legal_basis_pt")
+                if isinstance(entry.get(key), str)
+            ]
+        )
         positions = entry.get("reviewer_positions")
         if template is None and positions is None:
             positions = dict.fromkeys(slots)  # a caller that checks no worksheet: never unanimous
@@ -581,6 +661,8 @@ def parse_adjudication(
         if not isinstance(entry.get("rationale_pt"), str) or not entry["rationale_pt"].strip():
             problems.append(f"{qid}: rationale_pt is required with a verdict")
         check_ref(str(qid), entry.get("decision_ref"))
+        if isinstance(entry.get("rationale_pt"), str):
+            problems += identifier_flags([(f"{qid}.rationale_pt", entry["rationale_pt"])])
         conventions[qid] = {
             "verdict": entry["verdict"],
             "decision_ref": entry.get("decision_ref"),
@@ -629,23 +711,82 @@ def _free_texts(response: Mapping[str, Any]) -> list[tuple[str, str]]:
 def hidden_material_flags(response: Mapping[str, Any], pack: ReviewPack) -> list[str]:
     """Places where a reviewer's own text names something the kit does not contain.
 
-    A task id, a rule id of the key, a subtask label or a file of the repository in a
-    reviewer's text means the reviewer read more than the kit. The kit is checked not to print
-    any of them (`review_pack.blinding_problems`), so a match cannot be a quotation of it.
-    Reads no gold.
+    A task id, a rule id of the key, a family, subtask, difficulty or cluster label or a file
+    of the repository in a reviewer's text means the reviewer read more than the kit. A label
+    or an id the items themselves print is not flagged: it can be a quotation of the booklet
+    (a trajectory item prints its trajectory reference). Reads no gold.
     """
-    labels = {rule for row in pack.key_rows for rule in row["rules"]}
-    labels |= {row["subtask"] for row in pack.key_rows if "_" in row["subtask"]}
-    labels |= set(_REPOSITORY_WORDS)
+    labels = hidden_labels(pack)
+    printed = pack.items_jsonl
     flags = []
     for where, text in _free_texts(response):
-        named = sorted(
-            label for label in labels if re.search(rf"(?<![\w.]){re.escape(label)}(?![\w])", text)
-        )
-        if _TASK_ID_SHAPED.search(text):
+        named = sorted(label for label in labels if _names(label, text))
+        if any(match.group(0) not in printed for match in _TASK_ID_SHAPED.finditer(text)):
             named.append("a task id or split name")
         flags += [f"{where}: names {label}" for label in named]
     return flags
+
+
+def _names(label: str, text: str) -> bool:
+    return (
+        re.search(rf"(?<![\w.]){re.escape(label)}(?![\w])", text, flags=re.IGNORECASE) is not None
+    )
+
+
+def hidden_labels(pack: ReviewPack) -> set[str]:
+    """Labels of the key that no item text prints: rules, families, subtasks, difficulties, clusters.
+
+    A label enters only with an underscore in it, so that no ordinary word is one, and only if
+    the items a reviewer is shown do not print it: a reviewer may quote the booklet. The match
+    ignores case.
+    """
+    labels = {rule for row in pack.key_rows for rule in row["rules"]}
+    labels |= {row["family"] for row in pack.key_rows}
+    labels |= {row["subtask"] for row in pack.key_rows}
+    labels |= {str(item.difficulty) for item in pack.selected}
+    labels |= {item.cluster_id for item in pack.selected}
+    labels = {label for label in labels if "_" in label} | set(_REPOSITORY_WORDS)
+    return set(_not_printed(frozenset(labels), pack.items_jsonl))
+
+
+@lru_cache(maxsize=4)
+def _not_printed(labels: frozenset[str], printed: str) -> frozenset[str]:
+    """The labels `printed` does not name. Cached: the item text is long and read per report."""
+    lowered = printed.lower()
+    return frozenset(
+        label for label in labels if label.lower() not in lowered or not _names(label, printed)
+    )
+
+
+def response_content_problems(response: Mapping[str, Any], pack: ReviewPack) -> list[str]:
+    """What `review-import` refuses in a parsed response besides its format. Reads no gold.
+
+    The scorer reads the same list, so a file that reached it by another road than the import
+    is held to the same rules.
+    """
+    problems = []
+    reviewer = response["reviewer"]
+    slot = reviewer["slot"]
+    if [item["review_id"] for item in response["items"]] != pack.manifest["reviewers"][slot][
+        "order"
+    ]:
+        problems.append(
+            f"the items are not in the order of kit {slot}: the file was not filled in from "
+            f"that reviewer's respostas.json, or the slot was changed"
+        )
+    if pseudonym_identifies(reviewer["pseudonym"]):
+        problems.append(
+            "reviewer.pseudonym looks like an e-mail address or a registration number; it "
+            "must not identify the reviewer"
+        )
+    found = identifier_flags(
+        [(where, text) for where, text in _free_texts(response) if where != "reviewer.pseudonym"]
+    )
+    if found:
+        problems.append(
+            f"a personal identifier is written in {len(found)} place(s); remove it: {found[:5]}"
+        )
+    return problems
 
 
 def shared_text_flags(responses: Mapping[str, Mapping[str, Any]]) -> list[str]:
@@ -728,6 +869,10 @@ def build_report(
 
     random_rows = [row for row in rows if row["part"] == "random"]
     coverage_rows = [row for row in rows if row["part"] == "coverage"]
+    if len(random_rows) != pack.manifest["sample"]["n_random"]:
+        raise ReviewInputError(
+            "pack", ["the random part is not the registered size: the bound has no other n"]
+        )
 
     def bound(subset: Sequence[dict[str, Any]]) -> dict[str, Any]:
         errors = sum(outcomes[row["review_id"]][0] for row in subset)
@@ -803,6 +948,38 @@ def build_report(
     )
     hidden = {slot: hidden_material_flags(responses[slot], pack) for slot in slots}
     shared = shared_text_flags(responses)
+    intake = {slot: response_content_problems(responses[slot], pack) for slot in slots}
+    keys = [pseudonym_key(responses[slot]["reviewer"]["pseudonym"]) for slot in slots]
+    pseudonyms_differ = len(set(keys)) == len(keys)
+    verdict_rows = [
+        (row, adjudication["items"][row["review_id"]])
+        for row in rows
+        if row["review_id"] in adjudication["items"]
+    ]
+    split_ids = [
+        row["review_id"]
+        for row, verdict in verdict_rows
+        if len(set(verdict["reviewer_positions"].values())) > 1
+    ]
+    resolution = {
+        "note": (
+            "Readings of the resolution file beside the count. None is the gate and none "
+            "changes an outcome; each lists items a reader should look at first."
+        ),
+        "reviewers_split_after_unblinding": split_ids,
+        "verdict_no_reviewer_holds": [
+            row["review_id"]
+            for row, verdict in verdict_rows
+            if verdict["verdict"] not in verdict["reviewer_positions"].values()
+        ],
+        "cleared_where_every_reviewer_differed_from_gold_and_not_from_each_other": [
+            row["review_id"]
+            for row, _ in verdict_rows
+            if outcomes[row["review_id"]][1] == "adjudicated_gold_right"
+            and "reviewers_differ_from_each_other" not in row["reasons"]
+            and all("differs" in r["fields"].values() for r in row["reviewers"].values())
+        ],
+    }
     checks = {
         "professional_reviewers_attesting_blind": len(professional) >= MIN_PROFESSIONAL_REVIEWERS,
         "every_item_examined_blind_by_the_required_reviewers": all(
@@ -812,6 +989,8 @@ def build_report(
         "every_disputed_convention_resolved_with_a_decision_entry": not conv_unresolved,
         "decision_entries_checked_against_decisions_md": decisions_text is not None,
         "no_reviewer_text_names_material_outside_the_kit": not any(hidden.values()),
+        "every_response_is_in_kit_order_and_carries_no_identifier": not any(intake.values())
+        and pseudonyms_differ,
         "pooled_upper_bound_below_registered_value": Decimal(pooled["upper_bound"])
         < GATE_UPPER_BOUND_BELOW,
     }
@@ -856,6 +1035,10 @@ def build_report(
                 **bound_report(not_clear_blind, len(random_rows), GATE_CONFIDENCE),
                 "items_cleared_by_resolution": not_clear_blind - pooled["errors"],
             },
+            "by_family_note": (
+                "Not the gate. No per-family or per-field value is registered, and no "
+                "family's share of the random part is large enough for one."
+            ),
             "by_family": {
                 fam: bound([row for row in random_rows if row["family"] == fam]) for fam in families
             },
@@ -875,6 +1058,17 @@ def build_report(
             "names_material_outside_the_kit": hidden,
             "identical_long_texts": shared,
         },
+        "intake": {
+            "note": (
+                "What `review-import` refuses besides the format, read again by the scorer: "
+                "items out of the kit's order, an identifying pseudonym, an e-mail address or "
+                "a registration number in a free text, two slots under one pseudonym. Any of "
+                "them closes the gate."
+            ),
+            "problems": intake,
+            "pseudonyms_differ": pseudonyms_differ,
+        },
+        "resolution": resolution,
         "gold_fixes_owed": [
             row["review_id"]
             for row in rows
@@ -902,6 +1096,22 @@ def build_report(
             "confidence_one_sided": str(GATE_CONFIDENCE),
             "checks": checks,
             "passed": all(checks.values()),
+            "not_gated": {
+                "note": (
+                    "Counts the gate does not read. Whether a report with a gold fix owed, an "
+                    "error in the coverage part or a split may be called passed is not "
+                    "registered (ISSUES.md issue 1); read these beside `passed`."
+                ),
+                "gold_fixes_owed": sum(
+                    outcomes[row["review_id"]][1]
+                    in ("adjudicated_gold_wrong", "adjudicated_item_defective")
+                    for row in rows
+                ),
+                "errors_in_the_coverage_part": sum(
+                    outcomes[row["review_id"]][0] for row in coverage_rows
+                ),
+                "items_with_reviewers_split_after_unblinding": len(split_ids),
+            },
         },
     }
 

@@ -29,11 +29,21 @@ class BoundInputError(ValueError):
 
 
 def _alpha(confidence: Decimal) -> Fraction:
-    if not isinstance(confidence, Decimal):
-        raise BoundInputError("confidence must be a Decimal, for example Decimal('0.95')")
+    if not isinstance(confidence, Decimal) or not confidence.is_finite():
+        raise BoundInputError("confidence must be a finite Decimal, for example Decimal('0.95')")
     if not Decimal("0") < confidence < Decimal("1"):
         raise BoundInputError(f"confidence must be strictly between 0 and 1: {confidence}")
     return 1 - Fraction(confidence)
+
+
+def _check_rate(name: str, value: Any) -> None:
+    """A target or a bound is a Decimal in (0, 1]. A float is refused: `0.02` as a float is not 0.02."""
+    if not isinstance(value, Decimal) or not value.is_finite():
+        raise BoundInputError(
+            f"{name} must be a finite Decimal, for example Decimal('0.02'): {value!r}"
+        )
+    if not Decimal("0") < value <= Decimal("1"):
+        raise BoundInputError(f"{name} must be in (0, 1]: {value!r}")
 
 
 def _check_counts(errors: int, n: int) -> None:
@@ -107,6 +117,7 @@ def mixture_bound_is_conservative(errors: int, n: int, bound: Decimal) -> bool:
     when it holds the binomial bound is not too tight for the mean rate of the mixture.
     """
     _check_counts(errors, n)
+    _check_rate("bound", bound)
     return Fraction(errors) <= n * Fraction(bound) - 1
 
 
@@ -114,8 +125,7 @@ def min_sample_size(
     target: Decimal, errors: int = 0, confidence: Decimal = DEFAULT_CONFIDENCE
 ) -> int | None:
     """Smallest `n` whose upper bound with `errors` errors is strictly below `target`."""
-    if not isinstance(target, Decimal) or not Decimal("0") < target <= Decimal("1"):
-        raise BoundInputError(f"target must be a Decimal in (0, 1]: {target!r}")
+    _check_rate("target", target)
     if isinstance(errors, bool) or not isinstance(errors, int) or errors < 0:
         raise BoundInputError(f"errors must be a non-negative int: {errors!r}")
 
@@ -144,6 +154,7 @@ def max_errors_allowed(
 ) -> int | None:
     """Largest error count whose upper bound is strictly below `target`; `None` if not even zero."""
     _check_counts(0, n)
+    _check_rate("target", target)
     allowed: int | None = None
     for errors in range(n + 1):
         if upper_bound(errors, n, confidence) < target:

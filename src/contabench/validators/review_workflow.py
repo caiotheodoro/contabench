@@ -39,6 +39,8 @@ from contabench.validators.review_score import (
     ReviewInputError,
     hidden_material_flags,
     parse_response,
+    pseudonym_key,
+    response_content_problems,
 )
 
 REVIEW_DIR = REPO_ROOT / "data" / "review"
@@ -46,9 +48,6 @@ RECEIPT_NAME = "import_receipt.json"
 ADJUDICATION_NAME = "adjudication.json"
 REPORT_NAME = "report.json"
 ROUND_PACK_FILES: tuple[str, ...] = ("items.jsonl", "key.jsonl", "manifest.json", KITS_NAME)
-
-_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-_REGISTRATION = re.compile(r"\b(?:CRC|OAB|CPF|CNPJ)\b|\d{5,}", re.IGNORECASE)
 
 STAGES: tuple[str, ...] = (
     "designed_not_run",
@@ -84,30 +83,11 @@ def import_problems(
         parsed = parse_response(text, pack, source)
     except ReviewInputError as exc:
         return None, exc.problems
-    reviewer = parsed["reviewer"]
-    slot = reviewer["slot"]
-    if [item["review_id"] for item in parsed["items"]] != pack.manifest["reviewers"][slot]["order"]:
-        problems.append(
-            f"the items are not in the order of kit {slot}: the file was not filled in from "
-            f"that reviewer's respostas.json, or the slot was changed"
-        )
-    if reviewer["reviewer_kind"] != "professional":
+    if parsed["reviewer"]["reviewer_kind"] != "professional":
         problems.append(
             "reviewer_kind is not 'professional': a scripted file is never taken into the tree"
         )
-    if _EMAIL.search(reviewer["pseudonym"]) or _REGISTRATION.search(reviewer["pseudonym"]):
-        problems.append(
-            "reviewer.pseudonym looks like an e-mail address or a registration number; it "
-            "must not identify the reviewer"
-        )
-    emails = sorted(
-        item["review_id"]
-        for item in parsed["items"]
-        for key in ("legal_basis_pt", "notes_pt")
-        if isinstance(item[key], str) and _EMAIL.search(item[key])
-    )
-    if emails:
-        problems.append(f"an e-mail address is written in {emails[:5]}; remove it")
+    problems += response_content_problems(parsed, pack)
     return parsed, problems
 
 
@@ -142,7 +122,7 @@ def import_receipt(review_dir: Path, pack: ReviewPack) -> dict[str, Any]:
         if problems or parsed is None:
             raise ReviewInputError(path.name, problems)
         slots[parsed["reviewer"]["slot"]] = _receipt_entry(data, parsed, pack)
-    names = [entry["pseudonym"] for entry in slots.values()]
+    names = [pseudonym_key(entry["pseudonym"]) for entry in slots.values()]
     if len(set(names)) != len(names):
         raise ReviewInputError("responses", ["two slots carry the same pseudonym"])
     return {

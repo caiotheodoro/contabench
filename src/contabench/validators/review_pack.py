@@ -59,6 +59,7 @@ from contabench.schema import TaskInstance
 from contabench.validators.error_bound import design_table, finite_population_report
 from contabench.validators.review_packaging import (
     SUMS_NAME,
+    archive_problems,
     deterministic_zip,
     directory_problems,
     sha256sums,
@@ -1165,7 +1166,9 @@ def write_kit(pack: ReviewPack, slot: str, out_dir: Path) -> dict[str, str]:
 
 
 def kit_problems(pack: ReviewPack, slot: str, directory: Path) -> list[str]:
-    """How a kit directory differs from the kit this tree builds for `slot`."""
+    """How a kit directory, or a kit archive, differs from the kit this tree builds for `slot`."""
+    if directory.is_file():
+        return archive_problems(render_kit(pack, slot), kit_folder(slot), directory.read_bytes())
     return directory_problems(render_kit(pack, slot), directory)
 
 
@@ -1185,6 +1188,8 @@ def blinding_problems(pack: ReviewPack) -> list[str]:
             problems.append(f"{row['review_id']}: blinded key present")
     hidden = {it.subtask for it in pack.selected}
     hidden |= {rule for row in pack.key_rows for rule in row["rules"]}
+    hidden |= {row["family"] for row in pack.key_rows}
+    hidden |= {str(it.difficulty) for it in pack.selected if "_" in str(it.difficulty)}
     for slot in pack.manifest["reviewers"]:
         for name, text in render_kit(pack, slot).items():
             if name == "INSTRUCOES_REVISOR.md":
