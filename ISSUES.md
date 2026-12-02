@@ -45,10 +45,11 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **Not changed here:** it changes the T1 target and needs the concentrated rates from their statutes.
 - **Closes when:** the T1 entity is fixed as one link of the chain and the 2025 target follows it, or the target is renamed as a convention in `CONTRACTS.md`.
 
-## 7. T2 codes that rest on a 2014 RFB Q&A (D015) (#8)
+## 7. T2 PIS/COFINS codes not settled by an official source (D015, D054) (#8)
 
-- **What:** several CST PIS/COFINS choices come from RFB's EFD-Contribuições Q&A of 2014; no newer official source was found.
-- **Closes when:** a current official source confirms or corrects them, or the professional review (issue 1) covers those items.
+- **What:** D054 read every `cst_pis_cofins` branch against the documents RFB serves today (`data/manifests/cst_pis_cofins_audit.json`). The Q&A that D015 called "of 2014" is served in a file written in December 2022 with the same answers, so most branches now rest on a current document. Cold beverages sold by a non-Simples issuer were wrong and are corrected. Two branches are settled by no official document (a Simples issuer selling a cold beverage; a Simples issuer selling a zero-rate product), and the confirmed branches carry narrower questions (wholesaler, 8-digit code, hospital use, code 99). All are written out in `docs/CST_PIS_COFINS_REVIEW.md`, Q1 to Q9. Q3 is outside T2: T1, T6 and T7 price a cold-beverage resale at zero PIS/COFINS, which Lei 13.097/2015 gives a retailer only.
+- **Not read:** RFB's normas site, the NF-e portal and COSIT rulings.
+- **Closes when:** the professional review (issue 1) answers Q1 to Q9, or an official source does; each answer is recorded in `DECISIONS.md` and the gold regenerated where it changes.
 
 ## 9. T1-Real has nothing after any model's training cutoff (D016) (#10)
 

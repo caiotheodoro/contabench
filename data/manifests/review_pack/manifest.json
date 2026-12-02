@@ -30,7 +30,7 @@
     "seed": 42,
     "n_per_family": 100,
     "n_items": 910,
-    "tasks_jsonl_sha256": "72d6c8c8eef293ed62cf8d9dec1742cfade3be5ccde2a81688da77080361393a",
+    "tasks_jsonl_sha256": "1fc932df3df23f388a4a397964211b758810bad72eefdf20d00415befeec8011",
     "families": {
       "T1_ncm_rgi": {
         "n_items": 100,
@@ -39,8 +39,8 @@
       },
       "T2_fiscal_coding": {
         "n_items": 100,
-        "gold_sha256": "fc0549bfc2c1c8136b464a9a63de36a0f9c712df8e8a40fdd4fb8d13728dffd3",
-        "inputs_sha256": "c5057706608ff8d7d20e464b104e3f5e32ed65084dbb61a2eccd20f3614616a3"
+        "gold_sha256": "08f796c2482af1c8a1d1f4f225f25b31e5a488698443da6339faee33615186aa",
+        "inputs_sha256": "3bae0ebde33d4275a4fdb8e0e3d7b590fc945b22111819d784d16f826d2eb97d"
       },
       "T3_simples_nacional": {
         "n_items": 100,
@@ -72,8 +72,8 @@
   "sample": {
     "seed": 20261202,
     "n_random": 200,
-    "n_coverage": 34,
-    "n_pack": 234,
+    "n_coverage": 36,
+    "n_pack": 236,
     "by_family": {
       "T1_ncm_rgi": {
         "population": 100,
@@ -85,7 +85,7 @@
       "T2_fiscal_coding": {
         "population": 100,
         "random": 22,
-        "coverage": 20,
+        "coverage": 22,
         "weight_in_pooled_bound": "22/200",
         "population_share": "100/910"
       },
@@ -462,8 +462,8 @@
         "family": "T2_fiscal_coding",
         "population": 100,
         "random": 22,
-        "coverage": 20,
-        "pack": 42
+        "coverage": 22,
+        "pack": 44
       },
       {
         "family": "T3_simples_nacional",
@@ -554,6 +554,16 @@
       },
       {
         "family": "T2_fiscal_coding",
+        "rule": "LEI13097_BEBIDAS_FRIAS_PIS_COFINS",
+        "population": 2,
+        "random": 0,
+        "coverage": 2,
+        "pack": 2,
+        "status": "verified",
+        "listed_for_family": true
+      },
+      {
+        "family": "T2_fiscal_coding",
         "rule": "NT2025_002_CST_CCLASSTRIB",
         "population": 66,
         "random": 15,
@@ -564,11 +574,21 @@
       },
       {
         "family": "T2_fiscal_coding",
+        "rule": "RFB_EFD_CONTRIB_CST_PIS_COFINS",
+        "population": 34,
+        "random": 7,
+        "coverage": 10,
+        "pack": 17,
+        "status": "verified",
+        "listed_for_family": true
+      },
+      {
+        "family": "T2_fiscal_coding",
         "rule": "SENADO_RES13_2012_4PCT",
         "population": 23,
         "random": 6,
-        "coverage": 2,
-        "pack": 8,
+        "coverage": 3,
+        "pack": 9,
         "status": "verified",
         "listed_for_family": true
       },
@@ -1199,12 +1219,12 @@
         "kind": "money",
         "population": 100,
         "random": 22,
-        "pack": 42,
+        "pack": 44,
         "distinct_gold_values_population": 87,
-        "distinct_gold_values_pack": 37,
+        "distinct_gold_values_pack": 39,
         "per_value_cells": true,
         "nonzero_population": 88,
-        "nonzero_pack": 37
+        "nonzero_pack": 39
       },
       {
         "family": "T2_fiscal_coding",
@@ -1213,7 +1233,7 @@
         "kind": "code",
         "population": 100,
         "random": 22,
-        "pack": 42,
+        "pack": 44,
         "distinct_gold_values_population": 7,
         "distinct_gold_values_pack": 7,
         "per_value_cells": true
@@ -1225,7 +1245,7 @@
         "kind": "code",
         "population": 100,
         "random": 22,
-        "pack": 42,
+        "pack": 44,
         "distinct_gold_values_population": 12,
         "distinct_gold_values_pack": 12,
         "per_value_cells": true
@@ -1237,9 +1257,9 @@
         "kind": "code",
         "population": 100,
         "random": 22,
-        "pack": 42,
-        "distinct_gold_values_population": 7,
-        "distinct_gold_values_pack": 7,
+        "pack": 44,
+        "distinct_gold_values_population": 8,
+        "distinct_gold_values_pack": 8,
         "per_value_cells": true
       },
       {
@@ -1249,7 +1269,7 @@
         "kind": "code",
         "population": 100,
         "random": 22,
-        "pack": 42,
+        "pack": 44,
         "distinct_gold_values_population": 5,
         "distinct_gold_values_pack": 5,
         "per_value_cells": true
@@ -1261,7 +1281,7 @@
         "kind": "code",
         "population": 100,
         "random": 22,
-        "pack": 42,
+        "pack": 44,
         "distinct_gold_values_population": 8,
         "distinct_gold_values_pack": 8,
         "per_value_cells": true
@@ -1665,8 +1685,8 @@
         "gold_class": "NA_PRE_2026",
         "population": 34,
         "random": 7,
-        "coverage": 8,
-        "pack": 15
+        "coverage": 10,
+        "pack": 17
       },
       {
         "family": "T2_fiscal_coding",
@@ -1692,8 +1712,8 @@
         "gold_class": "6102",
         "population": 24,
         "random": 6,
-        "coverage": 2,
-        "pack": 8
+        "coverage": 4,
+        "pack": 10
       },
       {
         "family": "T2_fiscal_coding",
@@ -1773,8 +1793,8 @@
         "gold_class": "NA_PRE_2026",
         "population": 34,
         "random": 7,
-        "coverage": 8,
-        "pack": 15
+        "coverage": 10,
+        "pack": 17
       },
       {
         "family": "T2_fiscal_coding",
@@ -1782,8 +1802,8 @@
         "gold_class": "000",
         "population": 19,
         "random": 7,
-        "coverage": 3,
-        "pack": 10
+        "coverage": 4,
+        "pack": 11
       },
       {
         "family": "T2_fiscal_coding",
@@ -1845,8 +1865,8 @@
         "gold_class": "300",
         "population": 12,
         "random": 2,
-        "coverage": 2,
-        "pack": 4
+        "coverage": 3,
+        "pack": 5
       },
       {
         "family": "T2_fiscal_coding",
@@ -1896,8 +1916,17 @@
       {
         "family": "T2_fiscal_coding",
         "field": "cst_pis_cofins",
+        "gold_class": "02",
+        "population": 2,
+        "random": 0,
+        "coverage": 2,
+        "pack": 2
+      },
+      {
+        "family": "T2_fiscal_coding",
+        "field": "cst_pis_cofins",
         "gold_class": "04",
-        "population": 8,
+        "population": 6,
         "random": 0,
         "coverage": 2,
         "pack": 2
@@ -1953,8 +1982,8 @@
         "gold_class": "nonzero",
         "population": 88,
         "random": 22,
-        "coverage": 15,
-        "pack": 37
+        "coverage": 17,
+        "pack": 39
       },
       {
         "family": "T2_fiscal_coding",
@@ -2518,8 +2547,8 @@
         "year": "2025",
         "population": 34,
         "random": 7,
-        "coverage": 8,
-        "pack": 15
+        "coverage": 10,
+        "pack": 17
       },
       {
         "family": "T2_fiscal_coding",
@@ -2720,8 +2749,8 @@
         "subtask": "T2a_legacy",
         "population": 34,
         "random": 7,
-        "coverage": 8,
-        "pack": 15
+        "coverage": 10,
+        "pack": 17
       },
       {
         "family": "T2_fiscal_coding",
@@ -2906,16 +2935,16 @@
         "difficulty": "boundary_cliff",
         "population": 49,
         "random": 11,
-        "coverage": 11,
-        "pack": 22
+        "coverage": 12,
+        "pack": 23
       },
       {
         "family": "T2_fiscal_coding",
         "difficulty": "interior",
         "population": 51,
         "random": 11,
-        "coverage": 9,
-        "pack": 20
+        "coverage": 10,
+        "pack": 21
       },
       {
         "family": "T3_simples_nacional",
@@ -3065,7 +3094,7 @@
   },
   "reviewers": {
     "A": {
-      "order_sha256": "dcddcecc5b5c61bb21dbd02651a8d38e90a8985a024c395e435fae33d00a2f5e",
+      "order_sha256": "4b62331e70259be10a071cb375238967b419b47d231635b97aac022fcae5b638",
       "order": [
         "R33152AC926",
         "R8F9E0A67D6",
@@ -3197,6 +3226,7 @@
         "R2A8E124B92",
         "R0B9B4D30C1",
         "R28C7121FB6",
+        "R18CA56A360",
         "R660E853734",
         "R48DBB09BCA",
         "R0B791B0538",
@@ -3275,6 +3305,7 @@
         "R658EB39662",
         "RCC4C67E3B6",
         "R3D2E81325B",
+        "R682537EDD6",
         "RDBE940BD91",
         "R8DA2C4E1A2",
         "R3D479464EE",
@@ -3304,7 +3335,7 @@
       ]
     },
     "B": {
-      "order_sha256": "f708d8b478cbc50ddaed87e228226557490cf6ac69602f6a15268b33a7eb1330",
+      "order_sha256": "d644f7bbb3e30d2bf91ea81c8691a4d38143149c2c1975989ea2b02a51194ca0",
       "order": [
         "R17323A61A7",
         "RD8D69BCD28",
@@ -3371,6 +3402,7 @@
         "R8BC7675B98",
         "RAD577A2857",
         "R68743D2EC2",
+        "R682537EDD6",
         "R77B76AFB24",
         "R63E5F5205C",
         "R77630C474B",
@@ -3529,6 +3561,7 @@
         "R4958930C0F",
         "R950CF9E4C2",
         "R236D67CFEC",
+        "R18CA56A360",
         "R79BF611D24",
         "R369C94D06A",
         "RBB02DC03E9",
@@ -3545,17 +3578,17 @@
   },
   "files": {
     "items.jsonl": {
-      "sha256": "3c05a46c3032ac483afdb32eea1e7e9fc0b821f0aa4507d673b30c253f85b08f",
-      "rows": 234,
+      "sha256": "7979b3150dabbe3552db1e2eab0d80da84d688ee044a1bc065cb6d03984ebc00",
+      "rows": 236,
       "sent": true
     },
     "key.jsonl": {
-      "sha256": "6dfec2c22ce6fe292fdcd1d4b02b74f41e4aeb00fecc21b6798b9199a5f19013",
-      "rows": 234,
+      "sha256": "922adeebaa597fd3721167e2a8d64305ddac7b41d404981e946d3a9266386e98",
+      "rows": 236,
       "sent": false
     },
     "COVERAGE.md": {
-      "sha256": "bb573e84b5422a9f1ec2963838bf91c7124a93736e77ddfed9a4f8523abb8add",
+      "sha256": "814f5bfc096695ff3511c5392c8e6ba07a070824d1f39fcea629ccd35dcaeba6",
       "sent": false
     }
   },

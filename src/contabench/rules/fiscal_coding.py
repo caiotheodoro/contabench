@@ -14,6 +14,11 @@ from contabench.rules.registry import DEFAULT_REGISTRY
 from contabench.rules.tables import ISS_SERVICE_CATALOG, NCM_CLIFF_TABLE, interstate_icms_rate
 from contabench.schema import ProofStep, q_brl, q_rate
 
+# NCMs of `NCM_CLIFF_TABLE` inside Lei 13.097/2015 art. 14 (III: 22.02; IV: 22.03). They keep
+# `pis_cofins_regime == "monofasico"` in the table, which T1, T6 and T7 read as a zero rate on
+# resale; that holds for a retailer only (ISSUES 7, question Q3).
+LEI13097_COLD_BEVERAGE_NCMS = frozenset({"22021000", "22030000"})
+
 
 def evaluate_fiscal_coding(
     facts: dict[str, Any],
@@ -139,25 +144,61 @@ def evaluate_fiscal_coding(
             )
         )
 
-    # 4. PIS/COFINS CST (extinct from 2027)
+    # 4. PIS/COFINS CST (extinct from 2027). Every branch is audited against the documents RFB
+    # publishes today in data/manifests/cst_pis_cofins_audit.json (DECISIONS D054).
+    cold_beverage = ncm in LEI13097_COLD_BEVERAGE_NCMS
     if as_of >= date(2027, 1, 1):
         cst_pis_cofins = "NA_EXTINCT"
     elif is_export:
         cst_pis_cofins = "08"
+    elif cold_beverage and issuer_regime != "simples":
+        # Lei 13.097/2015 arts. 14, 25 and 28 ended the single-phase regime for cold beverages on
+        # 2015-05-01: a retailer (art. 17) sells at zero rate, any other reseller at the ad valorem
+        # rates of art. 25, which EFD-Contribuições records as 06 and 02 (Nota Técnica 005/2015).
+        is_retailer = bool(facts.get("issuer_is_retailer", False))
+        cst_pis_cofins = "06" if is_retailer else "02"
+        steps.append(
+            ProofStep(
+                rule_id="LEI13097_BEBIDAS_FRIAS_PIS_COFINS",
+                citation=DEFAULT_REGISTRY.get("LEI13097_BEBIDAS_FRIAS_PIS_COFINS").citation,
+                formula="Cold beverage resale: retailer (art. 17) => 06, otherwise => 02",
+                inputs={"ncm": ncm, "issuer_is_retailer": is_retailer},
+                output=cst_pis_cofins,
+            )
+        )
     elif profile.pis_cofins_regime == "monofasico":
+        # A Simples issuer reselling a cold beverage also lands here: RFB's Q&A item 102 still
+        # lists "bebidas frias" under 04, against Lei 13.097/2015 arts. 25 § 2º and 28 § 2º. No
+        # official source gives the code, so the gold is unchanged and the case is question Q2
+        # of docs/CST_PIS_COFINS_REVIEW.md.
         cst_pis_cofins = "04"
     elif profile.pis_cofins_regime == "substituicao_tributaria":
         # Resale of cigarettes: Guia Prático EFD-Contribuições, "informar o valor 05".
         cst_pis_cofins = "05"
     elif issuer_regime == "simples":
-        # RFB, Perguntas e Respostas EFD-Contribuições: "Vendas tributadas no regime do Simples
-        # Nacional (Recolhimento único): CST 49". A federal zero rate does not reach the DAS
-        # (LC 123 art. 24 § 1º), so a zero-rate NCM is 49 as well; that step is our reading.
+        # RFB, Perguntas e Respostas EFD-Contribuições, item 102: "Vendas tributadas no regime do
+        # Simples Nacional (Recolhimento único): CST 49". A federal zero rate does not reach the
+        # DAS (LC 123 art. 24 § 1º), so a zero-rate NCM is 49 as well; that step is our reading.
         cst_pis_cofins = "49"
     elif profile.pis_cofins_regime == "aliquota_zero":
         cst_pis_cofins = "06"
     else:
         cst_pis_cofins = "01"
+    if as_of < date(2027, 1, 1):
+        steps.append(
+            ProofStep(
+                rule_id="RFB_EFD_CONTRIB_CST_PIS_COFINS",
+                citation=DEFAULT_REGISTRY.get("RFB_EFD_CONTRIB_CST_PIS_COFINS").citation,
+                formula="CST-PIS/COFINS of the resale, from Tabela 4.3.3 and RFB's guidance",
+                inputs={
+                    "ncm": ncm,
+                    "issuer_regime": issuer_regime,
+                    "is_export": is_export,
+                    "pis_cofins_regime": profile.pis_cofins_regime,
+                },
+                output=cst_pis_cofins,
+            )
+        )
 
     # 5. Reform NT 2025.002 CST-IBS/CBS & cClassTrib (active from 2026)
     if as_of >= date(2026, 1, 1):

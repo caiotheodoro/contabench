@@ -73,7 +73,7 @@ Nearest-neighbour Jaccard over 3-word shingles of the rendered prompt, median ov
 | Family | Whole prompt, across | Whole prompt, inside `dev` | Variable part, across | Variable part, inside `dev` |
 |---|---:|---:|---:|---:|
 | `T1_ncm_rgi` | `0.7000` | `0.8362` | `0.3412` | `0.3623` |
-| `T2_fiscal_coding` | `0.6613` | `0.8056` | `0.2078` | `0.2432` |
+| `T2_fiscal_coding` | `0.6775` | `0.8141` | `0.2099` | `0.2468` |
 | `T3_simples_nacional` | `0.5466` | `0.6733` | `0.1806` | `0.1972` |
 | `T4_iss_lc116` | `0.4605` | `0.6269` | `0.3932` | `0.3802` |
 | `T5_nfse_audit` | `0.5993` | `0.7491` | `0.3426` | `0.3592` |

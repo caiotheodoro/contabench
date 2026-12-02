@@ -4,7 +4,8 @@
 Sources are the compiled texts on planalto.gov.br (Brazilian federal law, public domain under
 Lei 9.610/1998 art. 8, IV), plus a few official documents that are not statutes (DOCUMENTS). The
 raw files are cached in data/statutes/raw/ (not committed); their SHA-256 goes in the corpus so a
-later fetch that differs is visible. PDF sources need `pdftotext` (poppler) on PATH.
+later fetch that differs is visible. PDF sources need `pdftotext` (poppler) on PATH and Word 97
+sources (`doc`) need `catdoc`.
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ SOURCES: dict[str, tuple[str, str]] = {
     "l10833": ("Lei 10.833/2003", BASE + "leis/2003/l10.833.htm"),
     "l9718": ("Lei 9.718/1998", BASE + "leis/l9718.htm"),
     "l9715": ("Lei 9.715/1998", BASE + "leis/l9715.htm"),
+    "l13097": ("Lei 13.097/2015", BASE + "_ato2015-2018/2015/lei/l13097.htm"),
 }
 
 # rule_id -> [(source, article, parts)]; parts None = whole article, else caput / paragraph labels.
@@ -120,12 +122,20 @@ LOCATORS: dict[str, list[tuple[str, str, list[str] | None]]] = {
     "STF_TEMA69_ICMS_EX_PIS_COFINS": [("l10637", "1", ["§3"]), ("l10833", "1", ["§3"])],
     "LEI10637_10833_PIS_COFINS_NC": [("l10637", "2", ["caput"]), ("l10833", "2", ["caput"])],
     "LEI9718_9715_PIS_COFINS_CUM": [("l9715", "8", ["caput"]), ("l9718", "8", ["caput"])],
+    # The NT 005/2015 excerpt is appended to this rule from DOC_LOCATORS.
+    "LEI13097_BEBIDAS_FRIAS_PIS_COFINS": [
+        ("l13097", "14", None),
+        ("l13097", "17", None),
+        ("l13097", "25", ["caput", "§1", "§2"]),
+        ("l13097", "28", None),
+    ],
 }
 MISSING: dict[str, str] = {}
 # (source, amending article) -> the law whose articles it quotes, for `M>N` locators.
 AMENDED_BY: dict[tuple[str, str], str] = {("lc214", "517"): "LC 123/2006"}
 # Official documents that are not article-structured statutes: (name, url, kind).
 CGIBS = "https://www.cgibs.gov.br/upload/arquivos/"
+SPED = "http://sped.rfb.gov.br/arquivo/download/"  # RFB's Sped portal serves files by item number
 DOCUMENTS: dict[str, tuple[str, str, str]] = {
     "rsf13": (
         "Resolução do Senado Federal 13/2012",
@@ -155,6 +165,21 @@ DOCUMENTS: dict[str, tuple[str, str, str]] = {
         "reforma-tributaria-do-consumo/curso/material-de-apoio/modulos-do-curso/"
         "rtc-cfc-18-modulo-temas-complementares-gustavo-salton-rotunno.pdf",
         "pdf",
+    ),
+    "efd_tab433": (
+        "RFB, EFD-Contribuições, Tabela 4.3.3 (CST-PIS), versão 1.0.0",
+        SPED + "1629",
+        "doc",
+    ),
+    "efd_contrib_pr": (
+        "RFB, Perguntas e Respostas EFD-Contribuições (arquivo de 16/12/2022)",
+        SPED + "3024",
+        "pdf",
+    ),
+    "efd_nt005_2015": (
+        "RFB, Nota Técnica EFD-Contribuições 005/2015",
+        SPED + "1842",
+        "doc",
     ),
     "tipi": (
         "Decreto 11.158/2022 (TIPI), Anexo I",
@@ -186,6 +211,29 @@ DOC_LOCATORS: dict[str, list[tuple[str, str, str, str]]] = {
         _CURSO_START_OF_ACTIVITY,
     ],
     "RFB_CURSO_SN_FATOR_R_START_2027": [_CURSO_START_OF_ACTIVITY],
+    "RFB_EFD_CONTRIB_CST_PIS_COFINS": [
+        ("efd_tab433", "códigos de saída (01 a 49)", r"^TABELA II$", r"^50\s"),
+        (
+            "efd_contrib_pr",
+            "item 102 (optante do Simples Nacional)",
+            r"^102\) Qual o CST a ser informado",
+            r"^XXXV\. Receitas de fretes",
+        ),
+        (
+            "efd_contrib_pr",
+            "item 116 (revenda sob substituição tributária)",
+            r"^116\) Como informar, no PGE",
+            r"^XL\. Cancelamento",
+        ),
+    ],
+    "LEI13097_BEBIDAS_FRIAS_PIS_COFINS": [
+        (
+            "efd_nt005_2015",
+            "considerandos e itens 1 a 8",
+            r"^Nota Técnica EFD-Contribuições nº 005",
+            r"^9\. De conformidade",
+        ),
+    ],
     "NCM_RGI_SH": [
         (
             "tipi",
@@ -231,7 +279,11 @@ def fetch_document(key: str, refresh: bool) -> tuple[bytes, str]:
         with urlopen(req, timeout=180) as resp:  # noqa: S310 - fixed https URLs
             RAW.mkdir(parents=True, exist_ok=True)
             path.write_bytes(resp.read())
-    if kind == "pdf":
+    if kind == "doc":
+        text = subprocess.run(  # noqa: S603, S607 - fixed argv, local file
+            ["catdoc", "-w", "-d", "utf-8", str(path)], check=True, capture_output=True
+        ).stdout.decode("utf-8")
+    elif kind == "pdf":
         text = subprocess.run(  # noqa: S603, S607 - fixed argv, local file
             ["pdftotext", "-layout", str(path), "-"], check=True, capture_output=True
         ).stdout.decode("utf-8")
@@ -407,7 +459,10 @@ def main() -> None:
         }
     excerpts = {rule: [excerpt(texts, *loc) for loc in locs] for rule, locs in LOCATORS.items()}
     for rule, locs in DOC_LOCATORS.items():
-        excerpts[rule] = [document_excerpt(doc_texts[k], k, *rest) for k, *rest in locs]
+        # A rule may have statute excerpts already; the documents follow them.
+        excerpts[rule] = excerpts.get(rule, []) + [
+            document_excerpt(doc_texts[k], k, *rest) for k, *rest in locs
+        ]
     excerpts["NT2025_002_CST_CCLASSTRIB"] = [cclasstrib_excerpt()]
     corpus = {
         "sources": sources,
