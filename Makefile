@@ -99,7 +99,7 @@ claims-gate: ## Claims gate over docs/SURVEY.md, docs/CLAIMS.md and the fallback
 recollection-inventory: ## Which pilot rows the two gold-fix lanes invalidate and the calls needed; writes data/manifests/recollection_inventory.json and the block in docs/RECOLLECTION.md. No model call.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL $(PYTHON) scripts/recollection.py inventory
 
-recollection-check: ## Rows eval-llm would send to a model in this tree; with STATE=both fails unless they are the inventory's. No model call.
+recollection-check: ## Rows eval-llm would send to a model in this tree; with STATE=both fails unless they are the inventory's plus data/manifests/pilot_pending_amendments.json. No model call.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/recollection.py check $(if $(STATE),--expect-state $(STATE),)
 
 .PHONY: withdrawal-check
