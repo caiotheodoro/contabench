@@ -92,3 +92,12 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **Stake:** the T2 amount is value times rate for every issuer, a reference stake and not the ICMS due (Simples Nacional, substitution, DIFAL and single-phase fuel are not priced).
 - **Reading:** the step-down is applied to the interstate rates as well as to the internal rate; no implementing act was read.
 - **Closes when:** a run collected after D040 exists, and the professional review (issue 1) covers T2 items dated 2030 and says whether the stake and the reading stand.
+
+## 16. Adversarial audit of the wave-0 head (D044) (not filed on GitHub)
+
+- **Mutation run incomplete.** M31 to M51 of `scripts/statute_mutants.py` are not evaluated; no report file exists. `make statute-mutants` needs an idle machine.
+- **ISS readings that would move T4 and T5 gold:** situs of subitem 4.22 after ADI 5835; a Simples Nacional provider without withholding priced at the municipal rate. Neither is checked against a primary source.
+- **ISS floor exception:** `evaluate_iss` raises 7.02, 7.05 and 16.01 to 2% against the committed excerpt of art. 8º-A § 1º. Latent.
+- **T5 design:** three defect codes never occur in gold; a copy-`vISS` policy is right on the items priced at the ISS due and no floor arm measures it.
+- **Details and counts:** `docs/ADVERSARIAL_AUDIT.md`, `data/manifests/adversarial_statute_audit.json`.
+- **Closes when:** the mutant report is committed with every survivor closed or explained; A1 and A2 have a source in the corpus or go to the professional review (issue 1); A3 is fixed with a test; T5 gold exercises every defect code or the unused codes leave the task; a copy-`vISS` floor is reported.

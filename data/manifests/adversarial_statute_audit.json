@@ -1,0 +1,118 @@
+{
+  "what": "counts behind docs/ADVERSARIAL_AUDIT.md; dev and val_cal only, no model, no network",
+  "splits": {
+    "dev": {
+      "n_items": 910,
+      "proof_steps_citing_a_rule_not_in_force": {
+        "T1_ncm_rgi|LC214_REDUCED_RATES_ANNEXES|2025": 35
+      },
+      "t4_items": 100,
+      "t4_items_4_22_with_situs_at_the_borrower": 5,
+      "t4_simples_items_without_withholding_priced_at_the_municipal_rate": 14,
+      "t5_items": 100,
+      "t5_gold_defect_code_counts": {
+        "WRONG_SITUS_LC116_ART3": 20,
+        "WRONG_WITHHOLDING_LC116_ART6": 20,
+        "ISS_BELOW_2PCT_FLOOR": 6,
+        "ISS_ABOVE_5PCT_CEILING": 0,
+        "WRONG_ISS_RATE_OR_AMOUNT": 8,
+        "MISSING_GRUPO_UB_IBS_CBS": 0,
+        "ISS_INCLUDED_IN_IBS_CBS_BASE": 14,
+        "WRONG_CST_IBS_CBS": 0
+      },
+      "t5_defect_codes_never_in_gold": [
+        "ISS_ABOVE_5PCT_CEILING",
+        "MISSING_GRUPO_UB_IBS_CBS",
+        "WRONG_CST_IBS_CBS"
+      ],
+      "items_with_nonzero_primary_gold": {
+        "T1_ncm_rgi": 68,
+        "T2_fiscal_coding": 88,
+        "T3_simples_nacional": 100,
+        "T4_iss_lc116": 60,
+        "T5_nfse_audit": 68,
+        "T6_transition_calc": 89,
+        "T7_temporal_trajectories": 245
+      },
+      "items_whose_nonzero_primary_gold_string_is_in_the_prompt": {
+        "T5_nfse_audit": 51
+      }
+    },
+    "val_cal": {
+      "n_items": 910,
+      "proof_steps_citing_a_rule_not_in_force": {
+        "T1_ncm_rgi|LC214_REDUCED_RATES_ANNEXES|2025": 37
+      },
+      "t4_items": 100,
+      "t4_items_4_22_with_situs_at_the_borrower": 4,
+      "t4_simples_items_without_withholding_priced_at_the_municipal_rate": 10,
+      "t5_items": 100,
+      "t5_gold_defect_code_counts": {
+        "WRONG_SITUS_LC116_ART3": 20,
+        "WRONG_WITHHOLDING_LC116_ART6": 20,
+        "ISS_BELOW_2PCT_FLOOR": 3,
+        "ISS_ABOVE_5PCT_CEILING": 0,
+        "WRONG_ISS_RATE_OR_AMOUNT": 8,
+        "MISSING_GRUPO_UB_IBS_CBS": 0,
+        "ISS_INCLUDED_IN_IBS_CBS_BASE": 11,
+        "WRONG_CST_IBS_CBS": 0
+      },
+      "t5_defect_codes_never_in_gold": [
+        "ISS_ABOVE_5PCT_CEILING",
+        "MISSING_GRUPO_UB_IBS_CBS",
+        "WRONG_CST_IBS_CBS"
+      ],
+      "items_with_nonzero_primary_gold": {
+        "T1_ncm_rgi": 62,
+        "T2_fiscal_coding": 92,
+        "T3_simples_nacional": 100,
+        "T4_iss_lc116": 64,
+        "T5_nfse_audit": 62,
+        "T6_transition_calc": 96,
+        "T7_temporal_trajectories": 245
+      },
+      "items_whose_nonzero_primary_gold_string_is_in_the_prompt": {
+        "T5_nfse_audit": 47
+      }
+    }
+  },
+  "not_generated": [
+    "test_frozen"
+  ],
+  "engine": {
+    "iss_rate_given_1pct_on_floor_exception_subitems_2025": {
+      "16.01": "0.020000",
+      "7.02": "0.020000",
+      "7.05": "0.020000"
+    },
+    "lowest_rate_in_CAPITAL_CTM_ISS_RATES": "0.02",
+    "floor_clamp_reachable_from_generated_items": false,
+    "offset_cap_2026": {
+      "highest_cbs_plus_ibs_rate": "0.010",
+      "lowest_pis_cofins_rate": "0.0365",
+      "cap_can_bind_on_a_taxed_sale": false
+    },
+    "simples_iss_cap_excess_shares_anexo_iii_band_5": {
+      "IRPJ": {
+        "engine_pct": "6.0150",
+        "printed_in_annex_pct_from_memory_not_in_corpus": "6.02"
+      },
+      "CSLL": {
+        "engine_pct": "5.2632",
+        "printed_in_annex_pct_from_memory_not_in_corpus": "5.26"
+      },
+      "COFINS": {
+        "engine_pct": "19.2782",
+        "printed_in_annex_pct_from_memory_not_in_corpus": "19.28"
+      },
+      "PIS": {
+        "engine_pct": "4.1805",
+        "printed_in_annex_pct_from_memory_not_in_corpus": "4.18"
+      },
+      "CPP": {
+        "engine_pct": "65.2632",
+        "printed_in_annex_pct_from_memory_not_in_corpus": "65.26"
+      }
+    }
+  }
+}

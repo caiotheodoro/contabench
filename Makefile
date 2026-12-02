@@ -105,3 +105,10 @@ recollection-check: ## Rows eval-llm would send to a model in this tree; with ST
 .PHONY: withdrawal-check
 withdrawal-check: ## The withdrawn pilot (D043): rows unchanged outside results/, no summary in the tree, manifest equal to the inventory. No model call.
 	$(PYTHON) scripts/pilot_withdrawal.py check
+
+.PHONY: statute-mutants adversarial-audit
+statute-mutants: ## Plant each statutory mutant in a copy of the tree and record which tests fail on behaviour (minutes, two pytest processes; not part of validate).
+	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py
+
+adversarial-audit: ## Recount the findings of docs/ADVERSARIAL_AUDIT.md on dev and val_cal; writes data/manifests/adversarial_statute_audit.json. No model call.
+	PYTHONPATH=src $(PYTHON) scripts/adversarial_statute_audit.py > /dev/null

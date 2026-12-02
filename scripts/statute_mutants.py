@@ -1,0 +1,286 @@
+"""Plant one statutory error at a time in a copy of the tree and record which tests notice.
+
+`scripts/named_defects.py` plants defects in the scorer, the parser, the leak probe and the
+generator seed. Nothing there touches a rate, a date boundary or a rounding rule of the engine.
+This script does that: each mutant below changes one number, one comparison or one rounding mode
+in `src/contabench/rules/` or `src/contabench/schema.py`.
+
+A test that fails only because a file's bytes changed is not evidence that the behaviour is
+pinned: after `make manifests` and a new RFB receipt it passes again. Those tests are found by
+running a control mutant that only appends a comment to every mutated file; whatever fails there
+is a byte gate (or a test that needs the git checkout the copy lacks) and is not counted as a kill.
+
+Stage 1 runs the engine-facing test files on every mutant. Stage 2 re-runs the whole suite on
+each mutant stage 1 did not kill, so "survived" means no test in the tree fails on behaviour.
+
+    PYTHONPATH=src python scripts/statute_mutants.py            # writes the report (minutes)
+    PYTHONPATH=src python scripts/statute_mutants.py --check    # anchors only, no test run
+    PYTHONPATH=src python scripts/statute_mutants.py --only M13,M20   # stage 1 only, no report
+
+The full run starts two pytest processes at a time for several minutes. It is not part of
+`make validate`. The one run made so far was interrupted on a shared machine after 30 of the
+mutants; its output is `data/manifests/statute_mutants_interrupted_run.log` and no report file
+exists yet (`docs/ADVERSARIAL_AUDIT.md`).
+
+No model is called and no network is used.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REPORT = ROOT / "data/manifests/statute_mutants_report.json"
+
+TRANSITION = "src/contabench/rules/transition.py"
+TABLES = "src/contabench/rules/tables.py"
+ISS = "src/contabench/rules/iss.py"
+SIMPLES = "src/contabench/rules/simples.py"
+CODING = "src/contabench/rules/fiscal_coding.py"
+SCHEMA = "src/contabench/schema.py"
+MUTATED_FILES = (TRANSITION, TABLES, ISS, SIMPLES, CODING, SCHEMA)
+
+# Test files that exercise the engine. Stage 2 runs everything, so this list only saves time.
+ENGINE_TESTS = (
+    "tests/test_rules_and_invariants.py",
+    "tests/test_rate_consistency.py",
+    "tests/test_simples_official_examples.py",
+    "tests/test_t2_stepdown.py",
+    "tests/test_is_in_icms_base.py",
+    "tests/test_transition_components.py",
+    "tests/test_rfb_receipt.py",
+    "tests/test_rfb_alignment.py",
+    "tests/test_conventions_and_agents.py",
+    "tests/test_adversarial_validation.py",
+    "tests/test_statute_corpus.py",
+    "tests/test_tipi_ipi_check.py",
+    "tests/test_prompt_contract.py",
+    "tests/test_loss_and_calibration.py",
+    "tests/test_statute_mutants.py",
+)
+
+# (id, file, kind, what the mutant says, anchor that must occur exactly once, replacement)
+MUTANTS: tuple[tuple[str, str, str, str, str, str], ...] = (
+    # --- transition calendar and rates (T6, T7, T1 from 2027, T3-Opt) ---
+    ("M01", TRANSITION, "rate", "cumulative PIS/COFINS 3.65% becomes 4.65%", 'PIS_COFINS_CUM = Decimal("0.0365")', 'PIS_COFINS_CUM = Decimal("0.0465")'),
+    ("M02", TRANSITION, "rate", "2026 CBS test rate 0.9% becomes 0.8%", 'TEST_CBS_2026 = Decimal("0.009")', 'TEST_CBS_2026 = Decimal("0.008")'),
+    ("M03", TRANSITION, "rate", "2027-2028 state IBS 0.05% becomes 0.10%", 'TEST_IBS_UF_2027_2028 = Decimal("0.0005")', 'TEST_IBS_UF_2027_2028 = Decimal("0.001")'),
+    ("M04", TRANSITION, "rate", "2027-2028 CBS is not reduced by 0.1 point", 'CBS_2027_2028_REDUCER = Decimal("0.001")', 'CBS_2027_2028_REDUCER = Decimal("0.000")'),
+    ("M05", TRANSITION, "rate", "ICMS/ISS proportion in 2030 is 0.85, not 8/10", '2030: Decimal("0.80"),', '2030: Decimal("0.85"),'),
+    ("M06", TRANSITION, "rate", "ICMS/ISS proportion in 2032 is 0.50, not 6/10", '2032: Decimal("0.60"),', '2032: Decimal("0.50"),'),
+    ("M07", TRANSITION, "rate", "IBS factor in 2031 is 0.35, not the declared 0.30", '2031: Decimal("0.30"),', '2031: Decimal("0.35"),'),
+    ("M08", TRANSITION, "boundary", "ICMS/ISS step-down starts in 2030, not 2029", "    if year <= 2028:\n        return Decimal(\"1.00\")\n", "    if year <= 2029:\n        return Decimal(\"1.00\")\n"),
+    ("M09", TRANSITION, "boundary", "PIS/COFINS is still charged in 2027", "PIS_COFINS_CUM)\n        if year <= 2026\n", "PIS_COFINS_CUM)\n        if year <= 2027\n"),
+    ("M10", TRANSITION, "boundary", "Imposto Seletivo starts in 2026, not 2027", "        if year >= 2027\n        else Decimal(\"0.00\")\n    )\n    is_brl", "        if year >= 2026\n        else Decimal(\"0.00\")\n    )\n    is_brl"),
+    ("M11", TRANSITION, "boundary", "IPI is still charged in 2027 outside the Zona Franca", "legacy_ipi_rate if (year <= 2026 or is_zfm)", "legacy_ipi_rate if (year <= 2027 or is_zfm)"),
+    ("M12", TRANSITION, "boundary", "the IBS/CBS credit rule applies from 2026, not 2027", "    elif year >= 2027:\n        if not prior_extinguished:", "    elif year >= 2026:\n        if not prior_extinguished:"),
+    ("M13", TRANSITION, "rounding", "Imposto Seletivo rounds half-up, not half-even", "is_brl = q_fiscal(q_fiscal(v_net) * is_rate)", "is_brl = q_brl(q_fiscal(v_net) * is_rate)"),
+    ("M14", TRANSITION, "rounding", "CBS rounds half-up, not half-even", "cbs_hl = q_fiscal(vat_base * cbs_eff_pp / 100)", "cbs_hl = q_brl(vat_base * cbs_eff_pp / 100)"),
+    ("M15", TRANSITION, "rule", "the 2026 offset is not capped at the PIS/COFINS due", "compensation_2026 = min(cbs_cash + ibs_cash, pis_cofins_brl)", "compensation_2026 = cbs_cash + ibs_cash"),
+    ("M16", TRANSITION, "rule", "ICMS stays in the PIS/COFINS amount base (Tema 69 ignored)", 'pc_base = p_por_dentro * (Decimal("1") - eff_sub_rate) if op_kind == "goods" else p_por_dentro', "pc_base = p_por_dentro"),
+    ("M17", TRANSITION, "boundary", "the 2026 waiver also applies in 2027", "    elif year == 2026:\n        regime_era", "    elif year in (2026, 2027):\n        regime_era"),
+    # --- rounding policy ---
+    ("M18", SCHEMA, "rounding", "q_fiscal (CBS/IBS/IS) rounds half-up", "return value.quantize(CENT, rounding=ROUND_HALF_EVEN)", "return value.quantize(CENT, rounding=ROUND_HALF_UP)"),
+    ("M19", SCHEMA, "rounding", "q_brl (legacy taxes) rounds half-even", "return value.quantize(CENT, rounding=ROUND_HALF_UP)", "return value.quantize(CENT, rounding=ROUND_HALF_EVEN)"),
+    # --- ISS (T4, T5) ---
+    ("M20", ISS, "rate", "ISS floor is 1%, not 2%", 'ISS_FLOOR = Decimal("0.02")', 'ISS_FLOOR = Decimal("0.01")'),
+    ("M21", ISS, "boundary", "ISS is extinct from 2032, not 2033", "    if as_of >= date(2033, 1, 1):", "    if as_of >= date(2032, 1, 1):"),
+    ("M22", ISS, "rule", "every service export is exempt, result abroad or not", "        exempt = result_abroad\n", "        exempt = True\n"),
+    ("M23", ISS, "rate", "Simples provider that omits its rate is withheld at 2%, not 5%", "            applied_rate = ISS_CEILING\n", "            applied_rate = ISS_FLOOR\n"),
+    ("M24", ISS, "rule", "mandatory withholding is never required", "    withholding = service.mandatory_withholding\n", "    withholding = False\n"),
+    # --- Simples Nacional tables and thresholds (T3) ---
+    ("M25", TABLES, "rate", "Anexo III band 2 deduction 9,360 becomes 9,630", 'Decimal("9360")', 'Decimal("9630")'),
+    ("M26", TABLES, "rate", "Anexo V band 6 deduction 540,000 becomes 504,000", 'Decimal("540000")', 'Decimal("504000")'),
+    ("M27", TABLES, "rate", "Anexo IV band 6 deduction 828,000 becomes 882,000", 'Decimal("828000")', 'Decimal("882000")'),
+    ("M28", TABLES, "rate", "Anexo II band 5 deduction 85,500 becomes 87,300", 'Decimal("85500")', 'Decimal("87300")'),
+    ("M29", SIMPLES, "rate", "Fator R threshold 0.28 becomes 0.25", 'FATOR_R_THRESHOLD = Decimal("0.28")', 'FATOR_R_THRESHOLD = Decimal("0.25")'),
+    ("M30", SIMPLES, "boundary", "Fator R exactly 0.28 goes to Anexo V", '"III" if fator_r >= FATOR_R_THRESHOLD else "V"', '"III" if fator_r > FATOR_R_THRESHOLD else "V"'),
+    ("M31", SIMPLES, "boundary", "RBT12 exactly on a band limit goes to the next band", "        if rbt12 <= band.upper_rbt12:", "        if rbt12 < band.upper_rbt12:"),
+    ("M32", SIMPLES, "boundary", "RBT12 of exactly 3,600,000 exceeds the sublimit", "exceeds_sublimite = rbt12 > SUBLIMITE_BRL", "exceeds_sublimite = rbt12 >= SUBLIMITE_BRL"),
+    ("M33", SIMPLES, "boundary", "the 2027 window shift starts on 2027-02-01", "WINDOW_SHIFT_FROM = date(2027, 1, 1)", "WINDOW_SHIFT_FROM = date(2027, 2, 1)"),
+    ("M34", SIMPLES, "rate", "Anexo IV CPP outside the DAS is 22%, not 20%", 'ANEXO_IV_CPP_RATE = Decimal("0.20")', 'ANEXO_IV_CPP_RATE = Decimal("0.22")'),
+    ("M35", SIMPLES, "rule", "export revenue still pays the IPI share of the DAS", 'bucket_rate({"ICMS", "ISS", "PIS", "COFINS", "IPI"})', 'bucket_rate({"ICMS", "ISS", "PIS", "COFINS"})'),
+    ("M36", SIMPLES, "rule", "revenue under ICMS substitution still pays the ICMS share", 'das_st = rpa_st * bucket_rate({"ICMS"})', "das_st = rpa_st * bucket_rate(set())"),
+    ("M37", SIMPLES, "rate", "the ISS share of the DAS is capped at 4%, not 5%", 'ISS_CAP_RATE = Decimal("0.05")', 'ISS_CAP_RATE = Decimal("0.04")'),
+    # --- ICMS rates and fiscal coding (T2) ---
+    ("M38", TABLES, "rate", "interstate ICMS from the South/Southeast is 8%, not 7%", 'return Decimal("0.07")', 'return Decimal("0.08")'),
+    ("M39", TABLES, "rate", "interstate ICMS on imported content is 5%, not 4%", 'return Decimal("0.04")', 'return Decimal("0.05")'),
+    ("M40", TABLES, "rule", "Espírito Santo counts as a 7% origin", '{"SP", "RJ", "MG", "PR", "SC", "RS"}', '{"SP", "RJ", "MG", "PR", "SC", "RS", "ES"}'),
+    ("M41", TABLES, "rate", "Paraná internal ICMS 19.5% becomes 19%", '"PR": Decimal("0.195")', '"PR": Decimal("0.19")'),
+    ("M42", CODING, "boundary", "PIS/COFINS CST is extinct from 2026, not 2027", '    if as_of >= date(2027, 1, 1):\n        cst_pis_cofins = "NA_EXTINCT"', '    if as_of >= date(2026, 1, 1):\n        cst_pis_cofins = "NA_EXTINCT"'),
+    ("M43", CODING, "boundary", "CST-IBS/CBS starts in 2027, not 2026", "    if as_of >= date(2026, 1, 1):\n        if is_export:", "    if as_of >= date(2027, 1, 1):\n        if is_export:"),
+    ("M44", CODING, "boundary", "DIFAL is still required in 2033", "(not recipient_contribuinte) and (as_of < date(2033, 1, 1))", "(not recipient_contribuinte)"),
+    # --- NFS-e audit (T5) ---
+    ("M45", CODING, "boundary", "NFS-e IBS/CBS group mandatory from 2026-11-01, not 2026-10-01", "date(2027, 1, 1) if is_simples else date(2026, 10, 1)", "date(2027, 1, 1) if is_simples else date(2026, 11, 1)"),
+    ("M46", CODING, "boundary", "Simples NFS-e IBS/CBS group mandatory from 2027-02-01", "date(2027, 1, 1) if is_simples else date(2026, 10, 1)", "date(2027, 2, 1) if is_simples else date(2026, 10, 1)"),
+    ("M47", CODING, "boundary", "the below-floor defect code is still used in 2029", "not service.floor_exception and as_of.year < 2029", "not service.floor_exception and as_of.year < 2030"),
+    ("M48", CODING, "rule", "the floor exception of 7.02, 7.05 and 16.01 is ignored", 'declared_aliq < Decimal("0.02") and not service.floor_exception and', 'declared_aliq < Decimal("0.02") and'),
+    ("M49", CODING, "rate", "missing IBS/CBS group adds 10% of the value, not 8.8%", 'exposure_brl += q_brl(val * Decimal("0.088"))', 'exposure_brl += q_brl(val * Decimal("0.10"))'),
+    ("M50", CODING, "rule", "a rate above 5% is not given the ceiling code", '        elif declared_aliq > Decimal("0.05"):\n            defects.append("ISS_ABOVE_5PCT_CEILING")\n', ""),
+    ("M51", CODING, "rule", "a wrong CST-IBS/CBS on the NFS-e is not a defect", 'if str(grupo_ub.get("CST")) != expected_cst:', "if False:"),
+)
+
+ANCHOR_TEST = "tests/test_statute_mutants.py::test_every_mutant_anchor_occurs_exactly_once"
+COMMENT = "\n# statute_mutants control: bytes change, behaviour does not\n"
+
+
+def mutants_sha256() -> str:
+    return hashlib.sha256(json.dumps(MUTANTS).encode("utf-8")).hexdigest()
+
+
+def anchors_apply(root: Path = ROOT) -> list[str]:
+    """Ids of mutants whose anchor does not occur exactly once or whose replacement is a no-op."""
+    bad = []
+    for mid, rel, _kind, _what, anchor, repl in MUTANTS:
+        text = (root / rel).read_text(encoding="utf-8")
+        if text.count(anchor) != 1 or anchor == repl:
+            bad.append(mid)
+    return bad
+
+
+def _tracked_files() -> list[str]:
+    out = subprocess.run(
+        ["git", "ls-files"], cwd=ROOT, check=True, capture_output=True, text=True
+    ).stdout
+    return [line for line in out.splitlines() if line and (ROOT / line).is_file()]
+
+
+def _copy_tree(dest: Path) -> None:
+    for rel in _tracked_files():
+        target = dest / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / rel, target)
+    # The mutant list under test is this file, tracked or not.
+    (dest / "scripts").mkdir(exist_ok=True)
+    shutil.copyfile(Path(__file__), dest / "scripts" / Path(__file__).name)
+    own_test = ROOT / "tests/test_statute_mutants.py"
+    if own_test.exists():
+        shutil.copyfile(own_test, dest / "tests/test_statute_mutants.py")
+
+
+def _pytest(tree: Path, targets: tuple[str, ...]) -> list[str]:
+    """Node ids that fail or error in `tree`."""
+    present = tuple(t for t in targets if (tree / t).exists()) if targets else ()
+    proc = subprocess.run(
+        [
+            sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE",
+            # This test fails on every mutant by construction (the anchor is gone), so it is
+            # no evidence that behaviour is pinned.
+            "--deselect", ANCHOR_TEST,
+            *present,
+        ],
+        cwd=tree,
+        capture_output=True,
+        text=True,
+        env={"PYTHONPATH": str(tree / "src"), "PATH": "/usr/bin:/bin", "HOME": str(tree)},
+    )
+    failed = []
+    for line in proc.stdout.splitlines():
+        if line.startswith(("FAILED ", "ERROR ")):
+            failed.append(line.split(" ", 1)[1].split(" - ", 1)[0].strip())
+    if proc.returncode not in (0, 1):
+        failed.append(f"pytest exited {proc.returncode}: {proc.stdout[-300:]}{proc.stderr[-300:]}")
+    return sorted(set(failed))
+
+
+def _run(mutant: tuple[str, str, str, str, str, str] | None, targets: tuple[str, ...]) -> list[str]:
+    with tempfile.TemporaryDirectory(prefix="statute-mutant-") as tmp:
+        tree = Path(tmp)
+        _copy_tree(tree)
+        if mutant is None:
+            for rel in MUTATED_FILES:
+                path = tree / rel
+                path.write_text(path.read_text(encoding="utf-8") + COMMENT, encoding="utf-8")
+        else:
+            _mid, rel, _kind, _what, anchor, repl = mutant
+            path = tree / rel
+            path.write_text(path.read_text(encoding="utf-8").replace(anchor, repl), "utf-8")
+        return _pytest(tree, targets)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true", help="check anchors only")
+    parser.add_argument("--jobs", type=int, default=2)
+    parser.add_argument("--only", default="", help="comma-separated ids; engine tests only")
+    args = parser.parse_args()
+
+    bad = anchors_apply()
+    if bad:
+        print(f"anchors do not apply: {bad}", file=sys.stderr)
+        return 1
+    if args.check:
+        print(f"{len(MUTANTS)} mutants, every anchor occurs exactly once")
+        return 0
+
+    if args.only:
+        # One mutant after another against the engine-facing files. No control run, so a
+        # failure listed here can be a byte gate; read the node ids. Nothing is written.
+        wanted = set(args.only.split(","))
+        for mutant in MUTANTS:
+            if mutant[0] in wanted:
+                print(mutant[0], mutant[3], json.dumps(_run(mutant, ENGINE_TESTS)), flush=True)
+        return 0
+
+    byte_gates = _run(None, ())
+    print(f"control: {len(byte_gates)} tests fail without a behaviour change", flush=True)
+
+    def one(mutant: tuple[str, str, str, str, str, str]) -> dict:
+        failed = _run(mutant, ENGINE_TESTS)
+        behaviour = [t for t in failed if t not in byte_gates]
+        stage = "engine_tests"
+        if not behaviour:
+            failed = _run(mutant, ())
+            behaviour = [t for t in failed if t not in byte_gates]
+            stage = "full_suite"
+        row = {
+            "id": mutant[0],
+            "file": mutant[1],
+            "kind": mutant[2],
+            "mutant": mutant[3],
+            "killed_by_behaviour_test": bool(behaviour),
+            "decided_at": stage,
+            "behaviour_tests_failing": behaviour,
+            "byte_gates_failing": [t for t in failed if t in byte_gates],
+        }
+        print(row["id"], "killed" if behaviour else "SURVIVED", flush=True)
+        return row
+
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        rows = list(pool.map(one, MUTANTS))
+
+    survivors = [r["id"] for r in rows if not r["killed_by_behaviour_test"]]
+    by_kind: dict[str, dict[str, int]] = {}
+    for r in rows:
+        cell = by_kind.setdefault(r["kind"], {"mutants": 0, "survived": 0})
+        cell["mutants"] += 1
+        cell["survived"] += 0 if r["killed_by_behaviour_test"] else 1
+    report = {
+        "what": "one statutory error planted at a time; which tests fail on behaviour",
+        "mutants_sha256": mutants_sha256(),
+        "mutated_file_sha256": {
+            rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() for rel in MUTATED_FILES
+        },
+        "control_failures_not_counted_as_kills": byte_gates,
+        "n_mutants": len(rows),
+        "n_killed_by_behaviour_test": len(rows) - len(survivors),
+        "n_survived": len(survivors),
+        "survivors": survivors,
+        "by_kind": dict(sorted(by_kind.items())),
+        "rows": rows,
+    }
+    REPORT.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{len(rows)} mutants, {len(survivors)} survived: {survivors}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
