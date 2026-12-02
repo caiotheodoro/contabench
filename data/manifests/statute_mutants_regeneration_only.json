@@ -1,7 +1,7 @@
 {
   "what": "the mutants the report lists under killed_only_by_regeneration_gate, planted again one at a time; engine test files only, regeneration gates deselected",
   "not_a_new_run": "the other mutants are not planted and the files outside test_files are not run; data/manifests/statute_mutants_report.json is unchanged and its staleness is its own",
-  "report_sha256": "92d81aa64a235ad0c08094f4c12e3284a590fedcec203524a124c2c64eb39ae8",
+  "report_sha256": "de427eb878b41d0a629423eb54574070cea4fe3ad42b898e8cf1ec39f471f087",
   "mutants_sha256": "11801cef76711c9d0a23f75149dfb3d963bfe7ab347e7979bd2e2e09dbf6ffa7",
   "mutated_file_sha256": {
     "src/contabench/rules/transition.py": "fc7687c8cbcb5fd83c9a051c91f11ef5f0620574483deb75977d768db3123750",
@@ -14,26 +14,39 @@
   "test_file_sha256": {
     "tests/test_rules_and_invariants.py": "7dbd416c77fcb1c96736119a9f4cee4c826fa7da833911e666da36928bf61d80",
     "tests/test_rate_consistency.py": "e4244c1e044aba3c0edafda819fc9ff899cced84c472cc3bf21f9ef1f5722f30",
-    "tests/test_simples_official_examples.py": "b88cebe0cf7de901ced73280a3a3955df754145e219d4cd8bf7bfc52cf44831f",
+    "tests/test_simples_official_examples.py": "817251999060a72405fb3702888cd209f676a2787c998c175cf7dfd357dfbccc",
     "tests/test_t2_stepdown.py": "0426c9e3c3c67e10dd74594861bff1bc0090b80128182178ec5e1f4b951cc8e6",
     "tests/test_is_in_icms_base.py": "e60467102fb29542a68a718f4447a1a7989c6f4d11cce703f9657dd638075bdb",
     "tests/test_transition_components.py": "1080d28968a6de8026f467207f7e4d00e79e996dc27cc3d3a509091796e9f299",
     "tests/test_rfb_receipt.py": "5e87a1aee8d02ad8d0d03d29e60dc107d35f37439ce40cfdb534bc06309b9323",
     "tests/test_rfb_alignment.py": "0776f382083e58a3f65d7b1ee5ace15ed720941723a74afe03dbb40d184c1c48",
     "tests/test_conventions_and_agents.py": "c76550312397aa0060015a691078f292d27ba7561ca357647e62de562767fffb",
-    "tests/test_adversarial_validation.py": "ddfb3bb887729a796cae21acf85167dc4cfaca89495d150bc5399317aba6ab24",
+    "tests/test_adversarial_validation.py": "e10e51a7172e3a20a1d8898f08e0aad11a0603c54f43e7fa5253215d1183dd69",
     "tests/test_statute_corpus.py": "41e5c58e4bfc0864825248b6db199ef593d638381cc9049631f89cd5d87e9d5d",
     "tests/test_tipi_ipi_check.py": "2a731f4d95e774b571a009908c2a351460f4d674eddde727cb9056b8f6e0dd9b",
     "tests/test_prompt_contract.py": "02265547a3383bdb1819e56314733246eaf1d054d21b07bab8837d01cfe0fa3a",
     "tests/test_loss_and_calibration.py": "8436cb46ac6901a36a6c49d2a46fc51721e2671d302d1c849cac20e3d6a7030d",
-    "tests/test_statute_mutants.py": "02ffdc6c61579d25f6b3cf7a81ad87ba1a58ca0bdea7ba046e026c34d654ff43",
+    "tests/test_statute_mutants.py": "00d45a7d46284f68d1bdda5feaea25d63c5cebfb9b76628c687774f074000bd5",
     "tests/test_regeneration_only_mutants.py": "a48af05b8261c3308e1d68c40dda95e5ddd44cc959de22abfcb78df07fc30b6a"
   },
   "tests_not_run": {
     "tests/test_statute_mutants.py::test_every_mutant_anchor_occurs_exactly_once": "fails on every mutant by construction",
     "tests/test_determinism_and_leakage.py::test_guard_gb_zero_overlap_and_minhash_below_half": "generates test_frozen items",
     "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to": "regeneration gate: states no rule",
-    "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to": "regeneration gate: states no rule"
+    "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to": "regeneration gate: states no rule",
+    "tests/test_arm_harnesses.py::test_committed_manifest_is_what_this_tree_computes": "regeneration gate: states no rule",
+    "tests/test_heldout.py::test_committed_manifest_is_current_and_holds_no_item_content": "regeneration gate: states no rule",
+    "tests/test_index_leak_audit.py::test_the_manifest_is_what_the_script_counts_on_this_tree": "regeneration gate: states no rule",
+    "tests/test_item_subsets.py::test_committed_manifest_is_current_and_holds_no_item_content": "regeneration gate: states no rule",
+    "tests/test_item_subsets.py::test_manifest_subsets_are_the_ones_the_sampler_returns": "regeneration gate: states no rule",
+    "tests/test_replay.py::test_a_planted_wrong_number_in_a_summary_fails": "regeneration gate: states no rule",
+    "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact": "regeneration gate: states no rule",
+    "tests/test_review_hardening.py::test_every_negative_control_holds_and_the_committed_file_is_current": "regeneration gate: states no rule",
+    "tests/test_review_hardening.py::test_kit_checksums_archive_and_committed_block_agree": "regeneration gate: states no rule",
+    "tests/test_review_hardening.py::test_registered_orders_pass_the_audit_and_the_audit_is_committed": "regeneration gate: states no rule",
+    "tests/test_review_pack.py::test_committed_pack_is_what_this_tree_builds": "regeneration gate: states no rule",
+    "tests/test_review_pack.py::test_population_is_the_hashed_dev_split": "regeneration gate: states no rule",
+    "tests/test_t7_nulls_and_sampler.py::test_committed_design_manifest_is_current_and_readme_quotes_it": "regeneration gate: states no rule"
   },
   "splits_generated_by_the_tests_run": [
     "dev",
@@ -44,8 +57,8 @@
     "tests/test_regeneration_only_mutants.py::test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant",
     "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
   ],
-  "n_mutants": 9,
-  "n_killed_by_a_test_that_states_a_rule": 9,
+  "n_mutants": 7,
+  "n_killed_by_a_test_that_states_a_rule": 7,
   "still_only_regeneration_gate": [],
   "rows": [
     {
@@ -107,19 +120,6 @@
       ]
     },
     {
-      "id": "M36",
-      "file": "src/contabench/rules/simples.py",
-      "kind": "rule",
-      "mutant": "revenue under ICMS substitution still pays the ICMS share",
-      "killed_by_a_test_that_states_a_rule": true,
-      "tests_failing": [
-        "tests/test_regeneration_only_mutants.py::test_revenue_under_icms_substitution_drops_the_icms_share_of_the_das"
-      ],
-      "byte_gates_failing": [
-        "tests/test_regeneration_only_mutants.py::test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant"
-      ]
-    },
-    {
       "id": "M37",
       "file": "src/contabench/rules/simples.py",
       "kind": "rate",
@@ -130,21 +130,6 @@
       ],
       "byte_gates_failing": [
         "tests/test_regeneration_only_mutants.py::test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant"
-      ]
-    },
-    {
-      "id": "M38",
-      "file": "src/contabench/rules/tables.py",
-      "kind": "rate",
-      "mutant": "interstate ICMS from the South/Southeast is 8%, not 7%",
-      "killed_by_a_test_that_states_a_rule": true,
-      "tests_failing": [
-        "tests/test_regeneration_only_mutants.py::test_interstate_icms_from_the_south_and_southeast_to_the_other_regions_is_seven_percent",
-        "tests/test_statute_mutants.py::test_espirito_santo_is_a_seven_percent_destination_and_a_twelve_percent_origin"
-      ],
-      "byte_gates_failing": [
-        "tests/test_regeneration_only_mutants.py::test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant",
-        "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
       ]
     },
     {

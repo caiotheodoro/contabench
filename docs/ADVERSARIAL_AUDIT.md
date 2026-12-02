@@ -24,6 +24,8 @@ Two kinds of statement are kept apart:
 
 **Note of 2026-12-02, wave 3 (D074).** The nine mutants under `killed_only_by_regeneration_gate` each fail a test of `tests/test_regeneration_only_mutants.py` when planted on the D074 tree with the regeneration gates deselected (`data/manifests/statute_mutants_regeneration_only.json`, `make statute-mutants-regeneration-only`). That file is not a mutation run: the other mutants were not planted and only the engine test files were run, so `data/manifests/statute_mutants_report.json` is as it was, stale since D064 included. The tests for M38 and M41 fix figures that no text in the statute corpus carries (`ISSUES.md` 21).
 
+**Note of 2026-12-02, wave-3 integration (D085).** The two notes above were written on separate lanes. On the merged tree the report is the full run of D073, the mutants under `killed_only_by_regeneration_gate` are the seven it names, and `data/manifests/statute_mutants_regeneration_only.json` was rebuilt for those seven: each fails a test that states its rule. No full run was completed with the tests of D074 in the suite, so the report still lists the seven.
+
 ## 1. Mutation run: partial
 
 `scripts/statute_mutants.py` holds 51 mutants: one wrong rate, date boundary, rounding mode or rule
