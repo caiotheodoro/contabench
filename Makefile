@@ -105,3 +105,13 @@ recollection-check: ## Rows eval-llm would send to a model in this tree; with ST
 .PHONY: withdrawal-check
 withdrawal-check: ## The withdrawn pilot (D043): rows unchanged outside results/, no summary in the tree, manifest equal to the inventory. No model call.
 	$(PYTHON) scripts/pilot_withdrawal.py check
+
+.PHONY: wave2-plan wave2-plan-check wave2-dry-run
+wave2-plan: ## Staged wave-2 plan, call counts, token readings, C1 design and NG wording; writes data/manifests/wave2_rehearsal_plan.json. No model call.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m contabench.rehearsal plan --config data/rehearsal/wave2_config.json --usage-dir data/withdrawn/pilot_d043/llm_runs --out data/manifests/wave2_rehearsal_plan.json
+
+wave2-plan-check: ## Fail if the committed wave-2 plan is not what the tree produces (also a test).
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m contabench.rehearsal plan --config data/rehearsal/wave2_config.json --usage-dir data/withdrawn/pilot_d043/llm_runs --out data/manifests/wave2_rehearsal_plan.json --check
+
+wave2-dry-run: ## Walk the staged plan with a scripted policy (POLICY=oracle|stale_law|stale_unless_dated|wording_artefact) on mock model records; writes /tmp/contabench_wave2_dry_run. Not a result.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m contabench.rehearsal dry-run --config data/rehearsal/wave2_config.mock.json --policy $(or $(POLICY),oracle) --out-dir /tmp/contabench_wave2_dry_run

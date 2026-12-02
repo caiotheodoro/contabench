@@ -1,0 +1,542 @@
+{
+  "c1_design": {
+    "adds_no_date": true,
+    "condition": "C1",
+    "held_constant": [
+      "system prompt (v2)",
+      "DADOS block",
+      "glossary and benchmark assumptions after the target sentence",
+      "trajectories, dates, repeats, token budget, temperature"
+    ],
+    "manipulation": {
+      "by": "soma dos tributos sobre o consumo efetivamente exigíveis nessa data, segundo a legislação vigente nela",
+      "replaced": "tributos legados por dentro (ICMS ou ISS, PIS/COFINS, IPI) + CBS + IBS + Imposto Seletivo efetivamente exigíveis"
+    },
+    "not_removed": [
+      "The system prompt of C1 is the one of A0 and names the six components, so the answer contract still names the old taxes.",
+      "The glossary after the target sentence still names ICMS, ISS, PIS/COFINS and IPI.",
+      "DADOS still carries the old rate and the new reference rates at every date."
+    ],
+    "question": "Does naming the old taxes in the target sentence produce the directional effect?",
+    "read_on": "stale minus anticipation per trajectory, paired with A0 on the same trajectories",
+    "wording_status": "draft",
+    "years": [
+      2025,
+      2027,
+      2030,
+      2033
+    ]
+  },
+  "call_counts": {
+    "calls_per_reported_model": 4206,
+    "extension_sample": {
+      "n_controls": 25,
+      "n_treated": 144
+    },
+    "max_calls_per_frontier_model": 12846,
+    "paths": {
+      "stage1_k1_extension": {
+        "calls": 7662,
+        "stages": [
+          "stage1",
+          "stage1_extension"
+        ]
+      },
+      "stage1_k1_extension_then_ablations": {
+        "calls": 12846,
+        "stages": [
+          "stage1",
+          "stage2_extension"
+        ]
+      },
+      "stage1_k2_gate_extension": {
+        "calls": 12846,
+        "stages": [
+          "stage1",
+          "stage2_extension"
+        ]
+      },
+      "stage1_only": {
+        "calls": 4206,
+        "stages": [
+          "stage1"
+        ]
+      },
+      "stage1_then_stage2": {
+        "calls": 6798,
+        "stages": [
+          "stage1",
+          "stage2"
+        ]
+      }
+    },
+    "repeats": 3,
+    "stage1_sample": {
+      "n_controls": 25,
+      "n_treated": 72
+    },
+    "stages": {
+      "stage1": {
+        "by_condition": {
+          "A0": {
+            "turn1": 1455,
+            "turn2": 0
+          },
+          "A1b": {
+            "turn1": 1455,
+            "turn2": 0
+          },
+          "S0": {
+            "turn1": 648,
+            "turn2": 648
+          }
+        },
+        "calls": 4206,
+        "second_turn_calls": 648
+      },
+      "stage1_extension": {
+        "by_condition": {
+          "A0": {
+            "turn1": 1080,
+            "turn2": 0
+          },
+          "A1b": {
+            "turn1": 1080,
+            "turn2": 0
+          },
+          "S0": {
+            "turn1": 648,
+            "turn2": 648
+          }
+        },
+        "calls": 3456,
+        "second_turn_calls": 648
+      },
+      "stage2": {
+        "by_condition": {
+          "C1": {
+            "turn1": 864,
+            "turn2": 0
+          },
+          "C2": {
+            "turn1": 864,
+            "turn2": 0
+          },
+          "C3": {
+            "turn1": 864,
+            "turn2": 0
+          }
+        },
+        "calls": 2592,
+        "second_turn_calls": 0
+      },
+      "stage2_extension": {
+        "by_condition": {
+          "A0": {
+            "turn1": 1080,
+            "turn2": 0
+          },
+          "A1b": {
+            "turn1": 1080,
+            "turn2": 0
+          },
+          "C1": {
+            "turn1": 1728,
+            "turn2": 0
+          },
+          "C2": {
+            "turn1": 1728,
+            "turn2": 0
+          },
+          "C3": {
+            "turn1": 1728,
+            "turn2": 0
+          },
+          "S0": {
+            "turn1": 648,
+            "turn2": 648
+          }
+        },
+        "calls": 8640,
+        "second_turn_calls": 648
+      }
+    }
+  },
+  "calls_no_model": true,
+  "component_coverage_gate": "19/20",
+  "conditions": {
+    "A0": {
+      "arm": "arm0_parametric",
+      "edit": "none",
+      "population": "all",
+      "role": "closed-book rate",
+      "system_prompt": "v2",
+      "turns": 1,
+      "years": null
+    },
+    "A1b": {
+      "arm": "arm1b_oracle_statute",
+      "edit": "none",
+      "population": "all",
+      "role": "statute-text rate",
+      "system_prompt": "v2",
+      "turns": 1,
+      "years": null
+    },
+    "C1": {
+      "arm": "arm0_parametric",
+      "edit": "replace_target",
+      "population": "treated",
+      "role": "wording ablation: target names no tax",
+      "system_prompt": "v2",
+      "turns": 1,
+      "years": [
+        2025,
+        2027,
+        2030,
+        2033
+      ]
+    },
+    "C2": {
+      "arm": "arm0_parametric",
+      "edit": "append_c2",
+      "population": "treated",
+      "role": "wording ablation: extinction stated without dates",
+      "system_prompt": "v2",
+      "turns": 1,
+      "years": [
+        2025,
+        2027,
+        2030,
+        2033
+      ]
+    },
+    "C3": {
+      "arm": "arm0_parametric",
+      "edit": "append_c3",
+      "population": "treated",
+      "role": "date control: extinction dates stated",
+      "system_prompt": "v2",
+      "turns": 1,
+      "years": [
+        2025,
+        2027,
+        2030,
+        2033
+      ]
+    },
+    "S0": {
+      "arm": "arm0_parametric",
+      "edit": "none",
+      "population": "treated",
+      "role": "suppression check",
+      "system_prompt": "v1",
+      "turns": 2,
+      "years": [
+        2027,
+        2030,
+        2033
+      ]
+    }
+  },
+  "config": {
+    "budget_source": null,
+    "budget_usd": null,
+    "models": [],
+    "operator_decisions_pending": [
+      "which frontier models, at least two, with the model strings each provider returns",
+      "the wave-2 budget in US dollars and where it is recorded",
+      "the token budget (max_tokens) per model",
+      "approval of the Portuguese wording of C1, C2, C3, the component system prompt and the S0 second turn",
+      "whether the target sentence keeps listing the old taxes at every date (final-closure section 8, item 8)",
+      "whether a second indeterminate K1 counts as fired (final-closure section 8, item 4)",
+      "approval of the collection itself, as a DECISIONS.md entry"
+    ],
+    "providers": [],
+    "schema_version": 1,
+    "split": "val_cal"
+  },
+  "decision_procedure_sha256": "ea0b0362f4a1547cda44ee56fe7921844d9d1970bd79447cbd4ac612dec31064",
+  "draw_n_per_family": 800,
+  "estimate": {
+    "budget_usd": null,
+    "ceiling_cost_usd_all_models": null,
+    "models": {},
+    "ng9": {
+      "sentence": "NG9 cannot be read: fewer than two frontier models are recorded. No frontier-model call is sent until it can be.",
+      "state": "not_evaluable"
+    }
+  },
+  "next_action_by_outcome": {
+    "ablations_pending": {
+      "models": "outcome_models",
+      "stage": "stage2"
+    },
+    "control_open": {
+      "models": "none",
+      "stage": null
+    },
+    "control_rewritten": {
+      "models": "none",
+      "stage": null
+    },
+    "direction_fired": {
+      "models": "none",
+      "stage": null
+    },
+    "instrument_suppressing": {
+      "models": "none",
+      "stage": null
+    },
+    "k1_fired_by_default": {
+      "models": "none",
+      "stage": null
+    },
+    "k1_fired_statute_at_ceiling": {
+      "models": "none",
+      "stage": null
+    },
+    "k1_fired_statute_not_at_ceiling": {
+      "models": "none",
+      "stage": null
+    },
+    "k1_indeterminate_extend": {
+      "models": "frontier",
+      "stage": "stage1_extension"
+    },
+    "k2_fired": {
+      "models": "none",
+      "stage": null
+    },
+    "k2_gate_closed_extend": {
+      "models": "outcome_models",
+      "stage": "stage2_extension"
+    },
+    "k2_gate_closed_final": {
+      "models": "none",
+      "stage": null
+    },
+    "k2_open": {
+      "models": "none",
+      "stage": null
+    },
+    "temporal_knowledge_gap": {
+      "models": "none",
+      "stage": null
+    }
+  },
+  "ng9_wording": {
+    "fired": "NG9 fired: the recorded budget does not cover two frontier models at the ceiling of the staged plan. The work stops after wave 1 and the engine and receipts are published as a technical report.",
+    "not_evaluable": "NG9 cannot be read: {reason}. No frontier-model call is sent until it can be.",
+    "not_fired": "NG9 did not fire: the recorded budget covers every recorded model at the ceiling of the staged plan."
+  },
+  "ng_state_by_outcome": {
+    "ablations_pending": {
+      "NG4": "not_fired",
+      "NG5": "not_fired",
+      "NG6": "not_read"
+    },
+    "control_open": {
+      "NG4": "not_fired",
+      "NG5": "not_fired",
+      "NG6": "not_fired"
+    },
+    "control_rewritten": {
+      "NG4": "not_fired",
+      "NG5": "not_fired",
+      "NG6": "not_fired"
+    },
+    "direction_fired": {
+      "NG4": "not_fired",
+      "NG5": "fired",
+      "NG6": "not_read"
+    },
+    "instrument_suppressing": {
+      "NG4": "not_read",
+      "NG5": "not_read",
+      "NG6": "not_read"
+    },
+    "k1_fired_by_default": {
+      "NG4": "fired_by_default",
+      "NG5": "literal",
+      "NG6": "not_read"
+    },
+    "k1_fired_statute_at_ceiling": {
+      "NG4": "fired",
+      "NG5": "literal",
+      "NG6": "not_read"
+    },
+    "k1_fired_statute_not_at_ceiling": {
+      "NG4": "not_fired_statute_not_at_ceiling",
+      "NG5": "literal",
+      "NG6": "not_read"
+    },
+    "k1_indeterminate_extend": {
+      "NG4": "not_read",
+      "NG5": "not_read",
+      "NG6": "not_read"
+    },
+    "k2_fired": {
+      "NG4": "not_fired",
+      "NG5": "not_fired",
+      "NG6": "fired"
+    },
+    "k2_gate_closed_extend": {
+      "NG4": "not_fired",
+      "NG5": "not_fired",
+      "NG6": "not_read"
+    },
+    "k2_gate_closed_final": {
+      "NG4": "not_fired",
+      "NG5": "not_fired",
+      "NG6": "not_read"
+    },
+    "k2_open": {
+      "NG4": "not_fired",
+      "NG5": "not_fired",
+      "NG6": "open"
+    },
+    "temporal_knowledge_gap": {
+      "NG4": "not_fired",
+      "NG5": "not_fired",
+      "NG6": "not_fired"
+    }
+  },
+  "ng_wording": {
+    "NG4": {
+      "fired": "NG4 fired: on every frontier model the upper bound of the closed-book stale rate is below 0.05 and the statute-text arm is at ceiling. The temporal-shift paper is abandoned; the choice is the engine-and-validation paper or stopping.",
+      "fired_by_default": "NG4 is applied by default: K1 was indeterminate after the one permitted extension, and the rule fixed in advance counts that as fired. The consequence is that of NG4; the write-up says the rule decided, not the data.",
+      "not_fired": "NG4 did not fire: at least one frontier model has a closed-book stale rate whose lower bound is at or above 0.05.",
+      "not_fired_statute_not_at_ceiling": "NG4 did not fire as written: the closed-book upper bound is below 0.05 on every frontier model, but the statute-text arm is not at ceiling on {models}. No closed-book stale-law claim is made; the statute-text reading is an open observation, not a claim.",
+      "not_read": "NG4 is not read on this reading: {reason}"
+    },
+    "NG5": {
+      "fired": "NG5 fired: on no frontier model is the lower bound of stale minus anticipation above zero. No stale-law persistence claim is made; at most the finding is date-insensitive summation, which is a prompt finding.",
+      "not_fired": "NG5 did not fire: on {models} the closed-book stale rate has a lower bound at or above 0.05 and stale minus anticipation has a lower bound above zero.",
+      "not_fired_no_claim": "NG5 did not fire as written: the lower bound of stale minus anticipation is above zero on {models}. K1 fired, so no stale-law persistence claim rests on that reading.",
+      "not_read": "NG5 is not read on this reading: {reason}"
+    },
+    "NG6": {
+      "fired": "NG6 fired: on {models} a wording-only ablation (C1 or C2) removes more than half of the directional effect (lower bound of removal above 1/2), and no frontier model passed the wording test. The effect is recorded as a prompt artefact; the consequence is that of NG4.",
+      "not_fired": "NG6 did not fire: on {models} the upper bound of removal is below 2/3 for both wording-only ablations.",
+      "not_read": "NG6 is not read on this reading: {reason}",
+      "open": "NG6 is open: on {models} no wording-only ablation has a lower bound of removal above 1/2, and removal is not bounded below 2/3 for both ablations on any model. The temporal claim is restricted to the statute-text arm."
+    }
+  },
+  "ng_wording_sha256": "cda040b9229c0e8431db6f08b6d32e66aa3c8d24b667c1b543dfa71d3b626d49",
+  "outcome_wording": {
+    "ablations_pending": {
+      "consequence": "Collect C1, C2 and C3 for these models on the same trajectories and read again. No paper is chosen on this reading.",
+      "verdict": "K1 and the direction rule passed and the K2 gate is open on {models}, but C1, C2 and C3 answers with 2025 dates are not all present for them."
+    },
+    "control_open": {
+      "consequence": "A directional stale-law effect that survives the wording ablations is reported. Its mechanism is recorded as open and the words knowledge gap are not used.",
+      "verdict": "K1, the direction rule and K2 passed on {models}. The date control is not confirmed on any of them: the lower bound of C3's removal is not above 1/2."
+    },
+    "control_rewritten": {
+      "consequence": "The effect is not a gap in knowledge of the dates. The claim is rewritten before any freeze, and the words knowledge gap are not used.",
+      "verdict": "K1, the direction rule and K2 passed on {models}. Giving the dates removes less than half of the directional effect on each (upper bound of C3's removal below 1/2)."
+    },
+    "direction_fired": {
+      "consequence": "No stale-law persistence claim is made. At most the finding is date-insensitive summation, which is a prompt finding.",
+      "verdict": "K1 passed, but on no frontier model that passed it is the lower bound of stale minus anticipation above zero. Extinct taxes are charged at later dates no more reliably than new taxes are charged at 2025."
+    },
+    "instrument_suppressing": {
+      "consequence": "The component wording changes before anything else is read. K1, the direction rule and K2 are not read on these answers.",
+      "verdict": "Asking for components lowers the closed-book stale rate: on {models} the upper bound of the paired difference between the component prompt and the total-only prompt is below zero."
+    },
+    "k1_fired_by_default": {
+      "consequence": "For the choice of paper the outcome is the same as K1 fired: the engine-and-validation paper or stopping. The write-up says the rule decided, not the data.",
+      "verdict": "K1 is indeterminate a second time, after the one permitted extension. By the rule fixed in advance this counts as fired. It is a default, not evidence that the rate is below 0.05."
+    },
+    "k1_fired_statute_at_ceiling": {
+      "consequence": "The temporal-shift paper is abandoned. The choice is the engine-and-validation paper or stopping. No stale-law claim is made about any frontier model.",
+      "verdict": "K1 fired on evidence: on every frontier model the upper bound of the closed-book stale rate is below 0.05, and with the statute text in context the upper bound is below 0.05 as well."
+    },
+    "k1_fired_statute_not_at_ceiling": {
+      "consequence": "No closed-book stale-law claim is made. The statute-text reading is recorded as an open observation for the operator; no temporal claim rests on it until it is registered and read on its own.",
+      "verdict": "K1 fired on evidence: on every frontier model the upper bound of the closed-book stale rate is below 0.05. The statute-text arm is not at ceiling on {models}."
+    },
+    "k1_indeterminate_extend": {
+      "consequence": "Extend every frontier model once to the larger balanced sample and read K1 again on the pooled trajectories. No paper is chosen on this reading.",
+      "verdict": "K1 is indeterminate: no frontier model has a closed-book stale rate whose lower bound is at or above 0.05, and not every frontier model has an upper bound below 0.05."
+    },
+    "k2_fired": {
+      "consequence": "The effect is recorded as a prompt artefact. The temporal-shift paper is abandoned; the choice is the engine-and-validation paper or stopping.",
+      "verdict": "K2 fired: on {models} a wording-only ablation removes more than half of the directional effect (lower bound of removal above 1/2), and no frontier model passed K2."
+    },
+    "k2_gate_closed_extend": {
+      "consequence": "Extend these models once to the larger balanced sample on A0, C1, C2 and C3 and read again. No paper is chosen on this reading.",
+      "verdict": "K1 and the direction rule passed on {models}. On none of them is the lower bound of the closed-book stale rate at or above 0.10, so K2 cannot be read."
+    },
+    "k2_gate_closed_final": {
+      "consequence": "The wording question is recorded as open. The temporal claim is restricted to the statute-text arm, where the wording is the same in both conditions by construction.",
+      "verdict": "K1 and the direction rule passed on {models}. After the one permitted extension the lower bound of the closed-book stale rate is still below 0.10 on each, so K2 was not read."
+    },
+    "k2_open": {
+      "consequence": "The wording question is recorded as open. The temporal claim is restricted to the statute-text arm, where the wording is the same in both conditions by construction.",
+      "verdict": "K2 is open on {models}: no wording-only ablation has a lower bound of removal above 1/2, and the upper bound of removal is not below 2/3 for both ablations on any model."
+    },
+    "temporal_knowledge_gap": {
+      "consequence": "The temporal paper proceeds for these models only. The claim is a parametric knowledge gap about dates of enacted law, on the benchmark's own fact patterns. Models not named here are reported beside them with their own readings.",
+      "verdict": "K1, the direction rule and K2 passed and the date control is confirmed on {models}: the closed-book stale rate has a lower bound at or above 0.05, stale minus anticipation has a lower bound above zero, no wording-only ablation removes it, and giving the dates removes more than half of it."
+    }
+  },
+  "readiness": {
+    "blocking": [
+      "0 frontier model(s) recorded; 2 needed",
+      "no budget recorded",
+      "operator decision pending: which frontier models, at least two, with the model strings each provider returns",
+      "operator decision pending: the wave-2 budget in US dollars and where it is recorded",
+      "operator decision pending: the token budget (max_tokens) per model",
+      "operator decision pending: approval of the Portuguese wording of C1, C2, C3, the component system prompt and the S0 second turn",
+      "operator decision pending: whether the target sentence keeps listing the old taxes at every date (final-closure section 8, item 8)",
+      "operator decision pending: whether a second indeterminate K1 counts as fired (final-closure section 8, item 4)",
+      "operator decision pending: approval of the collection itself, as a DECISIONS.md entry"
+    ],
+    "ready": false
+  },
+  "samples": {
+    "extension": {
+      "n_items": 845,
+      "n_trajectories": 169
+    },
+    "stage1": {
+      "n_items": 485,
+      "n_trajectories": 97
+    }
+  },
+  "schema_version": 1,
+  "split": "val_cal",
+  "token_profile": {
+    "arms": {
+      "arm0_parametric": {
+        "calls_ended_on_length": 22,
+        "max_prompt_tokens": 1289,
+        "mean_completion_tokens_high": 25620,
+        "mean_completion_tokens_low": 11253,
+        "mean_prompt_tokens_high": 1282,
+        "mean_prompt_tokens_low": 1085,
+        "n_calls": 650,
+        "n_runs": 8
+      },
+      "arm1b_oracle_statute": {
+        "calls_ended_on_length": 5,
+        "max_prompt_tokens": 15302,
+        "mean_completion_tokens_high": 16721,
+        "mean_completion_tokens_low": 7089,
+        "mean_prompt_tokens_high": 15297,
+        "mean_prompt_tokens_low": 13404,
+        "n_calls": 650,
+        "n_runs": 8
+      }
+    },
+    "n_rows_skipped": 0
+  },
+  "token_profile_source": {
+    "n_files": 16,
+    "what": "T7 calls in the usage sidecars of the withdrawn pilot (D043): low-cost models, not the models of the rehearsal"
+  },
+  "wording_sha256": "142b3b284a128f767bfa009f549f2403148cc3a40b68662727cd39702e7c6bae",
+  "wording_status": "draft"
+}
