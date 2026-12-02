@@ -4,7 +4,9 @@
 Sources are the compiled texts on planalto.gov.br (Brazilian federal law, public domain under
 Lei 9.610/1998 art. 8, IV), plus a few official documents that are not statutes (DOCUMENTS). The
 raw files are cached in data/statutes/raw/ (not committed); their SHA-256 goes in the corpus so a
-later fetch that differs is visible. PDF sources need `pdftotext` (poppler) on PATH and Word 97
+later fetch that differs is visible. A Planalto HTML page never has the same SHA-256 twice (it
+carries a per-request F5 token), so those pages are compared by the token-stripped hash in
+data/manifests/planalto_source_hashes.json (scripts/planalto_source_hashes.py). PDF sources need `pdftotext` (poppler) on PATH and Word 97
 sources (`doc`) need `catdoc`.
 """
 
@@ -22,10 +24,12 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from statute_text import articles, planalto_text  # noqa: E402
+from statute_text import articles, page_hashes, planalto_text  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "statutes" / "raw"
+CORPUS = ROOT / "data" / "statutes" / "corpus.json"
+PINNED = ROOT / "data" / "manifests" / "planalto_source_hashes.json"
 BASE = "https://www.planalto.gov.br/ccivil_03/"
 SOURCES: dict[str, tuple[str, str]] = {
     "lc214": ("LC 214/2025", BASE + "leis/lcp/lcp214.htm"),
@@ -173,21 +177,6 @@ DOCUMENTS: dict[str, tuple[str, str, str]] = {
         SIJUT + "152832/visao/vigente",
         "sijut",
     ),
-    "efd_tab433": (
-        "RFB, EFD-Contribuições, Tabela 4.3.3 (CST-PIS), versão 1.0.0",
-        SPED + "1629",
-        "doc",
-    ),
-    "efd_contrib_pr": (
-        "RFB, Perguntas e Respostas EFD-Contribuições (arquivo de 16/12/2022)",
-        SPED + "3024",
-        "pdf",
-    ),
-    "efd_nt005_2015": (
-        "RFB, Nota Técnica EFD-Contribuições 005/2015",
-        SPED + "1842",
-        "doc",
-    ),
     "cgsn196": (
         "Resolução CGSN 196/2026, texto original (RFB, idAto 154694)",
         SIJUT + "154694/visao/original",
@@ -208,6 +197,23 @@ DOCUMENTS: dict[str, tuple[str, str, str]] = {
             ("V", 87481),
         )
     },
+    # Listed here, after the CGSN files, because that is the order of `sources` in the committed
+    # corpus; with it a rebuild from the cached files is byte-identical.
+    "efd_tab433": (
+        "RFB, EFD-Contribuições, Tabela 4.3.3 (CST-PIS), versão 1.0.0",
+        SPED + "1629",
+        "doc",
+    ),
+    "efd_contrib_pr": (
+        "RFB, Perguntas e Respostas EFD-Contribuições (arquivo de 16/12/2022)",
+        SPED + "3024",
+        "pdf",
+    ),
+    "efd_nt005_2015": (
+        "RFB, Nota Técnica EFD-Contribuições 005/2015",
+        SPED + "1842",
+        "doc",
+    ),
     "tipi": (
         "Decreto 11.158/2022 (TIPI), Anexo I",
         BASE + "_ato2019-2022/2022/decreto/Anexo/d11158-anexo1.pdf",
@@ -550,38 +556,54 @@ def excerpt(texts: dict[str, str], source: str, art: str, parts: list[str] | Non
     }
 
 
+def source_record(
+    key: str, name: str, url: str, raw: bytes, previous: dict, pinned: dict, today: str = ""
+) -> dict:
+    """The `sources` row for one fetch.
+
+    A Planalto page carries a per-request F5 token, so a second fetch of an unchanged page has a
+    new SHA-256. When the bytes without the F5 element are the ones
+    data/manifests/planalto_source_hashes.json pins, the row of the earlier fetch is kept: the
+    page did not change, and a rebuild does not move corpus.json. Any other difference is a new
+    fetch with a new date, and the manifest has to be written again.
+    """
+    digest = hashlib.sha256(raw).hexdigest()
+    before = previous.get(key)
+    if before and before["sha256"] == digest:
+        return before
+    pin = pinned.get(key)
+    if before and pin and pin["raw"]["sha256"] == before["sha256"]:
+        if page_hashes(raw)["token_stripped"] == pin["token_stripped"]:
+            return before
+    return {
+        "name": name,
+        "url": url,
+        "sha256": digest,
+        "bytes": len(raw),
+        "fetched_on": today or date.today().isoformat(),
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--refresh", action="store_true", help="Fetch the pages again.")
-    ap.add_argument("--out", type=Path, default=ROOT / "data" / "statutes" / "corpus.json")
+    ap.add_argument("--out", type=Path, default=CORPUS)
     args = ap.parse_args()
 
     sources, texts = {}, {}
-    previous = json.loads(args.out.read_text("utf-8"))["sources"] if args.out.exists() else {}
+    # Rows of earlier fetches come from the file being rewritten, else from the committed corpus,
+    # so a build to another path is comparable with the committed one.
+    before = args.out if args.out.exists() else CORPUS
+    previous = json.loads(before.read_text("utf-8"))["sources"] if before.exists() else {}
+    pinned = json.loads(PINNED.read_text("utf-8"))["sources"] if PINNED.exists() else {}
     for key, (name, url) in SOURCES.items():
         raw = fetch(key, args.refresh)
-        digest = hashlib.sha256(raw).hexdigest()
-        same = previous.get(key, {}).get("sha256") == digest
-        sources[key] = {
-            "name": name,
-            "url": url,
-            "sha256": digest,
-            "bytes": len(raw),
-            "fetched_on": previous[key]["fetched_on"] if same else date.today().isoformat(),
-        }
+        sources[key] = source_record(key, name, url, raw, previous, pinned)
         texts[key] = planalto_text(RAW / f"{key}.htm")
     doc_texts = {}
     for key, (name, url, _kind) in DOCUMENTS.items():
         raw, doc_texts[key] = fetch_document(key, args.refresh)
-        digest = hashlib.sha256(raw).hexdigest()
-        same = previous.get(key, {}).get("sha256") == digest
-        sources[key] = {
-            "name": name,
-            "url": url,
-            "sha256": digest,
-            "bytes": len(raw),
-            "fetched_on": previous[key]["fetched_on"] if same else date.today().isoformat(),
-        }
+        sources[key] = source_record(key, name, url, raw, previous, pinned)
     excerpts = {rule: [excerpt(texts, *loc) for loc in locs] for rule, locs in LOCATORS.items()}
     for rule, locs in DOC_LOCATORS.items():
         # A rule may have statute excerpts already; the documents follow them.

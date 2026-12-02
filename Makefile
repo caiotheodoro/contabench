@@ -177,3 +177,13 @@ statute-mutants: ## Plant each statutory mutant in a copy of the tree and record
 
 adversarial-audit: ## Recount the findings of docs/ADVERSARIAL_AUDIT.md on dev and val_cal; writes data/manifests/adversarial_statute_audit.json. No model call.
 	PYTHONPATH=src $(PYTHON) scripts/adversarial_statute_audit.py > /dev/null
+
+.PHONY: planalto-hashes planalto-hash-check planalto-hashes-live
+planalto-hashes: ## Token-stripped and text hashes of the Planalto pages, beside the raw-fetch record; writes data/manifests/planalto_source_hashes.json. Needs data/statutes/raw and the git history.
+	$(PYTHON) scripts/planalto_source_hashes.py --write
+
+planalto-hash-check: ## The manifest agrees with corpus.json, and with the raw cache when it is on disk. No network.
+	$(PYTHON) scripts/planalto_source_hashes.py --check
+
+planalto-hashes-live: ## Fetch every Planalto page twice and compare with the manifest; writes data/manifests/planalto_live_recheck.json (network; not part of validate).
+	$(PYTHON) scripts/planalto_source_hashes.py --live
