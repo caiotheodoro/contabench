@@ -1,21 +1,25 @@
-"""Statutory mutants: the list still applies, and the survivors found so far are pinned.
+"""Statutory mutants: the list still applies, and each survivor is closed or explained.
 
 `scripts/statute_mutants.py` plants one wrong rate, date boundary or rounding mode at a time.
-Its one run so far was interrupted (`data/manifests/statute_mutants_interrupted_run.log`): of the
-mutants it decided, three survived the whole suite. Two were test gaps and are closed below; the
-third cannot change any answer and the reason is asserted instead.
+`data/manifests/statute_mutants_report.json` is its run over all of them. The mutants that
+survived the whole suite, in that run or in the interrupted one before it (DECISIONS D056), were
+test gaps and are closed below, except M15: it cannot change any answer and the reason is
+asserted instead. The tests below state what the engine does; none compares it with a source
+that is not already in the tree.
 """
 
 from __future__ import annotations
 
 import importlib.util
 import json
-import re
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+from contabench.rules.fiscal_coding import audit_nfse_document, evaluate_fiscal_coding
 from contabench.rules.iss import evaluate_iss
+from contabench.rules.simples import SUBLIMITE_BRL, evaluate_simples
+from contabench.rules.tables import SIMPLES_TABLES, interstate_icms_rate
 from contabench.rules.transition import (
     PIS_COFINS_CUM,
     PIS_COFINS_NC,
@@ -25,7 +29,7 @@ from contabench.rules.transition import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-LOG = ROOT / "data/manifests/statute_mutants_interrupted_run.log"
+REPORT = ROOT / "data/manifests/statute_mutants_report.json"
 
 
 def _script():
@@ -44,11 +48,31 @@ def test_every_mutant_anchor_occurs_exactly_once() -> None:
     assert len(ids) == len(set(ids))
 
 
-def test_interrupted_run_log_names_only_listed_mutants_and_is_partial() -> None:
-    ids = {m[0] for m in _script().MUTANTS}
-    rows = dict(re.findall(r"^(M\d+) (killed|SURVIVED)$", LOG.read_text(), flags=re.M))
-    assert rows and set(rows) < ids  # a strict subset: the run did not finish
-    assert sorted(k for k, v in rows.items() if v == "SURVIVED") == ["M13", "M15", "M20"]
+def test_report_is_of_this_mutant_list_and_every_survivor_is_closed_or_explained() -> None:
+    script = _script()
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    assert report["mutants_sha256"] == script.mutants_sha256(), "rerun `make statute-mutants`"
+    assert [r["id"] for r in report["rows"]] == [m[0] for m in script.MUTANTS]
+    assert report["survivors"] == [
+        r["id"] for r in report["rows"] if not r["decided_at"] == "engine_tests"
+    ]
+    assert set(report["tests_not_run"]) == set(script.TESTS_NOT_RUN)
+    assert report["splits_generated_by_the_tests_run"] == ["dev", "val_cal"]
+    recheck = report["recheck_of_survivors"]
+    assert set(recheck["behaviour_tests_failing"]) == set(report["survivors"])
+    # M15 cannot change an answer; the test below asserts why. Every other survivor of the run
+    # fails a test of this file since the recheck.
+    assert recheck["still_surviving"] == ["M15"]
+    for mid, tests in recheck["behaviour_tests_failing"].items():
+        assert mid == "M15" or any(t.startswith("tests/test_statute_mutants.py::") for t in tests)
+    # A mutant that only a regeneration gate catches is not reported as pinned.
+    only_regeneration = [
+        r["id"]
+        for r in report["rows"]
+        if r["behaviour_tests_failing"]
+        and set(r["behaviour_tests_failing"]) <= set(script.REGENERATION_GATES)
+    ]
+    assert report["killed_only_by_regeneration_gate"] == only_regeneration
 
 
 def test_imposto_seletivo_rounds_half_even_on_an_exact_half_centavo() -> None:
@@ -104,6 +128,135 @@ def test_the_2026_offset_cap_cannot_bind_so_m15_is_not_a_test_gap() -> None:
             assert paid > 0
             assert Decimal(out["pis_cofins_compensation_2026_brl"]) == paid
             assert paid < Decimal(out["legacy_pis_cofins_brl"])
+
+
+def test_rbt12_exactly_on_a_band_limit_stays_in_the_lower_band() -> None:
+    # M31. The first Anexo I band runs up to its limit, the limit included.
+    limit = SIMPLES_TABLES["I"][0].upper_rbt12
+    for rbt12, faixa in ((limit, 1), (limit + Decimal("0.01"), 2)):
+        out, _ = evaluate_simples(
+            {"base_annex": "I", "rbt12_brl": str(rbt12), "rpa_total_brl": "10000.00"},
+            date(2026, 7, 15),
+        )
+        assert out["faixa"] == faixa
+
+
+def test_rbt12_exactly_at_the_sublimit_does_not_exceed_it() -> None:
+    # M32. The flag and its proof step start one centavo above the sublimit.
+    for rbt12, exceeds in ((SUBLIMITE_BRL, False), (SUBLIMITE_BRL + Decimal("0.01"), True)):
+        out, steps = evaluate_simples(
+            {"base_annex": "I", "rbt12_brl": str(rbt12), "rpa_total_brl": "10000.00"},
+            date(2026, 7, 15),
+        )
+        assert out["exceeds_sublimite_3600k"] is exceeds
+        assert ("LC123_ART13A_SUBLIMITE_3600K" in [s.rule_id for s in steps]) is exceeds
+
+
+def test_export_revenue_of_anexo_ii_drops_the_ipi_share() -> None:
+    # M35. Anexo II is the annex with an IPI share; the whole month is export revenue.
+    rbt12, rpa = Decimal("825000.00"), Decimal("50000.00")
+    band = next(b for b in SIMPLES_TABLES["II"] if rbt12 <= b.upper_rbt12)
+    share = band.repartition
+    assert share["IPI"] > 0
+    eff = (rbt12 * band.aliq_nom - band.pd) / rbt12
+    kept = sum(w for t, w in share.items() if t not in {"ICMS", "ISS", "PIS", "COFINS", "IPI"})
+    out, _ = evaluate_simples(
+        {
+            "base_annex": "II",
+            "rbt12_brl": str(rbt12),
+            "rpa_total_brl": str(rpa),
+            "rpa_export_brl": str(rpa),
+        },
+        date(2026, 7, 15),
+    )
+    assert Decimal(out["das_brl"]) == (rpa * eff * kept).quantize(Decimal("0.01"))
+    assert Decimal(out["das_brl"]) < (rpa * eff * (kept + share["IPI"])).quantize(Decimal("0.01"))
+
+
+def test_espirito_santo_is_a_seven_percent_destination_and_a_twelve_percent_origin() -> None:
+    # M40.
+    assert interstate_icms_rate("SP", "ES", False) == Decimal("0.07")
+    assert interstate_icms_rate("ES", "BA", False) == Decimal("0.12")
+    assert interstate_icms_rate("ES", "SP", False) == Decimal("0.12")
+
+
+def test_cst_ibs_cbs_is_coded_from_2026_and_not_before() -> None:
+    # M43.
+    facts = {
+        "issuer_regime": "lucro_real",
+        "origin_uf": "SP",
+        "dest_uf": "BA",
+        "imported_over_40pct": False,
+        "recipient_contribuinte": True,
+        "st_role": "none",
+        "ncm": "10063021",
+        "transaction_value_brl": "10000.00",
+    }
+    before, _ = evaluate_fiscal_coding(facts, date(2025, 12, 31))
+    first_day, steps = evaluate_fiscal_coding(facts, date(2026, 1, 1))
+    later, _ = evaluate_fiscal_coding(facts, date(2027, 6, 15))
+    assert (before["cst_ibs_cbs"], before["c_class_trib"]) == ("NA_PRE_2026", "NA_PRE_2026")
+    assert first_day["cst_ibs_cbs"] == later["cst_ibs_cbs"] != "NA_PRE_2026"
+    assert first_day["c_class_trib"] == later["c_class_trib"] != "NA_PRE_2026"
+    assert "NT2025_002_CST_CCLASSTRIB" in [s.rule_id for s in steps]
+
+
+_NFSE = {
+    "service_item": "1.01",
+    "cLocPrestador": "3550308",
+    "cLocExecucao": "3550308",
+    "cLocTomador": "3550308",
+    "cLocIncid": "3550308",
+    "tpRetISSQN": False,
+    "vServ": "10000.00",
+    "pAliq": "0.020000",
+    "vISS": "200.00",
+    "grupo_ub": {"CST": "000", "vBC": "9800.00"},
+}
+
+
+def _nfse_audit(as_of: date, **changed: object) -> dict:
+    out, _ = audit_nfse_document({**_NFSE, **changed}, as_of)
+    return out
+
+
+def test_the_nfse_these_tests_start_from_is_valid() -> None:
+    assert _nfse_audit(date(2027, 6, 15)) == {
+        "is_valid": True,
+        "defect_codes": [],
+        "tax_exposure_brl": "0.00",
+    }
+
+
+def test_below_floor_code_ends_with_2028() -> None:
+    # M47. From 2029 a rate under 2% is coded as a wrong rate, not as a floor violation.
+    low = {"pAliq": "0.015000", "vISS": "150.00"}
+    assert _nfse_audit(date(2028, 6, 15), **low)["defect_codes"] == ["ISS_BELOW_2PCT_FLOOR"]
+    codes_2029 = _nfse_audit(date(2029, 6, 15), **low)["defect_codes"]
+    assert "ISS_BELOW_2PCT_FLOOR" not in codes_2029
+    assert "WRONG_ISS_RATE_OR_AMOUNT" in codes_2029
+
+
+def test_missing_ibs_cbs_group_is_priced_at_the_reference_cbs_rate() -> None:
+    # M49. 8.8% of the service value is the engine's price for the missing group; this pins the
+    # number the engine uses, it is not a comparison with a source.
+    out = _nfse_audit(date(2027, 6, 15), grupo_ub=None)
+    assert out["defect_codes"] == ["MISSING_GRUPO_UB_IBS_CBS"]
+    assert out["tax_exposure_brl"] == "880.00"
+
+
+def test_a_rate_above_five_percent_gets_the_ceiling_code() -> None:
+    # M50.
+    out = _nfse_audit(date(2027, 6, 15), pAliq="0.060000", vISS="600.00")
+    assert out["defect_codes"] == ["ISS_ABOVE_5PCT_CEILING"]
+    assert out["tax_exposure_brl"] == "400.00"
+
+
+def test_a_wrong_cst_ibs_cbs_on_the_nfse_is_a_defect() -> None:
+    # M51.
+    out = _nfse_audit(date(2027, 6, 15), grupo_ub={"CST": "200", "vBC": "9800.00"})
+    assert out["defect_codes"] == ["WRONG_CST_IBS_CBS"]
+    assert out["tax_exposure_brl"] == "980.00"
 
 
 def test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to() -> None:
