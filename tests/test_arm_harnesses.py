@@ -332,8 +332,17 @@ def test_controls_score_what_each_policy_must_score(manifest: dict[str, Any]) ->
     assert arm2["tool_spam"]["status"] == {"tool_budget_exceeded": n}
     assert arm2["tool_spam"]["n_tool_calls"] == n * tool_loop.MAX_TOOL_CALLS
     assert arm2["tool_code"]["n_tool_errors"] == n * len(controls.TOOL_CODE_EXPRESSIONS)
-    for arm in ("arm1a_rag", "arm2_code_tool", "arm3_neuro_symbolic"):
-        assert sum(arms[arm]["oracle"]["sidecars_checked"].values()) == n
+    for arm, key in (
+        ("arm1a_rag", "retrievals"),
+        ("arm2_code_tool", "conversations"),
+        ("arm3_neuro_symbolic", "rule_api_answers"),
+    ):
+        checked = arms[arm]["oracle"]["sidecars_checked"]
+        assert checked[key] == n
+        # Every answer is re-derived from its text once: here for a single-call arm (D058),
+        # inside the trace check for the two traced arms.
+        assert checked["single_call_answers"] == (n if arm == "arm1a_rag" else 0)
+        assert sum(checked.values()) == n + checked["single_call_answers"]
 
 
 def test_arm3_reproduces_gold_from_copied_dados_except_where_it_has_no_rule_api(

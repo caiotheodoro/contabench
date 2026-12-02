@@ -166,14 +166,21 @@ class StatuteRetriever:
         # Diagnostic only: which rule ids (or family annex sets) list each excerpt.
         self.excerpt_owners: dict[str, set[str]] = {}
         excerpts: dict[str, dict[str, Any]] = {}
+
+        def add(ex: dict[str, Any], owner: str) -> None:
+            first = excerpts.setdefault(ex["sha256"], ex)
+            # One text under two locators would make the heading shown to the model depend on
+            # the order of the corpus keys, which `corpus_sha256` of a passed corpus ignores.
+            if (first["source"], first["locator"]) != (ex["source"], ex["locator"]):
+                raise ValueError(f"one excerpt text under two locators: {ex['locator']}")
+            self.excerpt_owners.setdefault(ex["sha256"], set()).add(owner)
+
         for rule_id, listed in corpus["excerpts"].items():
             for ex in listed:
-                excerpts.setdefault(ex["sha256"], ex)
-                self.excerpt_owners.setdefault(ex["sha256"], set()).add(rule_id)
+                add(ex, rule_id)
         for family, listed in corpus.get("family_extras", {}).items():
             for ex in listed:
-                excerpts.setdefault(ex["sha256"], ex)
-                self.excerpt_owners.setdefault(ex["sha256"], set()).add(f"extras:{family}")
+                add(ex, f"extras:{family}")
 
         self.chunks: list[Chunk] = []
         for sha in sorted(excerpts):

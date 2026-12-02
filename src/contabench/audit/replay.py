@@ -24,12 +24,12 @@ from contabench.harness import api_runner
 from contabench.harness.arm_checks import ArmSidecarError, check_arm_sidecars
 from contabench.harness.summaries import (
     DEFAULT_N_PER_FAMILY,
-    arm_run_items,
     baseline_results,
     llm_cache_path,
     llm_run_summary,
     measurement_card,
     render_json,
+    run_item_subset,
     summary_path_for,
     t1_real_cache_path,
     t1_real_summary,
@@ -142,17 +142,24 @@ def _rebuild_llm_run(summary: Path, workdir: Path, refusals: _Refusals) -> tuple
         if not needed.exists():
             raise ReplayError(f"missing input {needed.name}")
     copies = _copy_inputs([raw, usage, *sidecars], workdir)
-    if sidecars:
-        try:
-            check_arm_sidecars(
-                arm_run_items(meta["split"], meta["limit_per_family"], DEFAULT_N_PER_FAMILY),
-                meta["arm"],
-                raw,
-                meta["prompt_variant"],
-                meta["max_tokens"],
-            )
-        except ArmSidecarError as exc:
-            raise ReplayError(str(exc)) from exc
+    # Every arm: the scored fields of each row are recomputed from the text the model wrote.
+    # Arm 1a, Arm 2 and Arm 3 also have their sidecars recomputed.
+    # The items are the ones the summary is rebuilt on, registered subset included.
+    try:
+        check_arm_sidecars(
+            run_item_subset(
+                meta["split"],
+                meta["limit_per_family"],
+                DEFAULT_N_PER_FAMILY,
+                meta.get("item_subset"),
+            )[0],
+            meta["arm"],
+            raw,
+            meta["prompt_variant"],
+            meta["max_tokens"],
+        )
+    except ArmSidecarError as exc:
+        raise ReplayError(str(exc)) from exc
     rebuilt = llm_run_summary(
         arm=meta["arm"],
         model_id=meta["model_id"],

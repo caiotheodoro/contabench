@@ -269,7 +269,11 @@ def llm_run_summary(
         # the truncation count covers only the calls behind the answers scored here.
         "n_usage_rows": len(usage),
         "n_truncated_by_token_budget": sum(
-            1 for u in usage if u["finish_reason"] == "length" and u.get("prompt_sha256") in current
+            1
+            for u in usage
+            if u["finish_reason"] == "length"
+            and u.get("prompt_sha256") in current
+            and not u.get("aborted")
         ),
         "list_cost_usd": round(sum(u["list_cost_usd"] or 0 for u in usage), 4),
         "max_tokens": max_tokens,
