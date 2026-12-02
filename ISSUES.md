@@ -173,3 +173,15 @@ Still refused or open:
 - **State (D061): closed for the pages of `data/statutes/corpus.json`.** `data/manifests/planalto_source_hashes.json` keeps the raw-fetch hash and adds a token-stripped hash and a text hash that a refetch reproduces; `data/manifests/planalto_live_recheck.json` is the record of one refetch.
 - **Still open:** the Planalto pages read by `scripts/verify_ipi_tipi.py` (Decreto 12.549/2025, Decreto 12.665/2025, Lei 12.546/2011; rows S19 to S21 of `DATA_SOURCES.md`) are recorded by a raw-hash prefix only, which the F5 token makes unrepeatable. The raw pages are not committed, so a clean checkout checks the manifest against synthetic pages and `corpus.json`, not against the real bytes. The text hash was run under six CPython versions by hand; no artifact records that.
 - **Closes when:** that script records `page_hashes` for its Planalto pages, and either the raw pages are archived somewhere a clean checkout can read or CI runs `make planalto-hashes-live`.
+
+## 25. Arm harnesses after the hostile pass (D067) (not filed on GitHub)
+
+- **Two parsers are not the strict one.** `eval/t1_real.py` and `rehearsal/dryrun.py` call `json.loads` directly: a repeated key or `NaN` is read there.
+- **A JSON number is an amount.** `{"primary_tax_brl": 12.5}` is read through the float's text, although the prompt asks for a string. No withdrawn pilot row wrote one.
+- **Calculator.** A `#` comment is accepted. Which text is a syntax error is decided by the running interpreter's `ast`, so a refusal code may differ between the two interpreters of the CI matrix; replay would report it as a trace that differs.
+- **Budget.** The Arm 2 conversation budget is enforced from the `completion_tokens` the provider reports. Whether that count includes reasoning tokens is the provider's choice and is not checked.
+- **Scripted rows.** A row written through `completion_fn` or `chat_fn` under a real model name differs from a model's only by `provenance: null`. `audit-provenance --strict` is required for `test_frozen` alone.
+- **Cost.** `list_cost_usd` is a float sum rounded to four places. A call whose HTTP exchange fails leaves no usage row; only completed calls are on file.
+- **Named-defect report is of the earlier parser lines.** P03 and P05 were re-anchored; `make named-defects` (minutes, the whole suite once per defect) was not run on this lane.
+- **Arm 1a.** Parameters untuned, retrieval misses most gold-rule text on T6 and T7 (issue 10); unchanged here.
+- **Closes when:** the two parsers use `strict_json` or are declared out of Guard G-e; the amount type is fixed in a decision before the tag; the calculator's grammar is checked by its own tokenizer or the interpreter is pinned for collection and replay; `--strict` provenance is required for every model run under `results/llm_runs`.

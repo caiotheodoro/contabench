@@ -68,6 +68,35 @@ def _same_answer(row: RawModelRow, derived: Any) -> bool:
     )
 
 
+def check_derived_answers(
+    items: Sequence[TaskInstance], arm: str, cache_path: Path, prompt_variant: int
+) -> int:
+    """Every scored row of a single-call arm equals the strict parse of its own text.
+
+    The runner serves a cached row as stored, so without this a row whose amount, parse flag,
+    abstention, confidence or citations were edited, or were written by an earlier parser,
+    would be scored as stored. Arm 2 and Arm 3 rows are compared in `check_arm_sidecars`,
+    which needs their traces. Returns the rows compared; raises `ArmSidecarError` on the first
+    that differs.
+    """
+    if arm in TRACED_ARMS:
+        return 0
+    rows = current_rows(items, arm, cache_path, prompt_variant)
+    for it in items:
+        row = rows.get(it.task_id)
+        if row is None:
+            continue  # a missing answer is replay's own error, reported there
+        derived, _ = derive_prediction(
+            it, arm, row.model_id, row.seed, row.prompt_variant, row.raw_text
+        )
+        if row.arm != arm or not _same_answer(row, derived):
+            raise ArmSidecarError(
+                f"{cache_path.name}: answer of {it.task_id} differs from what this tree derives "
+                "from the model's text"
+            )
+    return len(rows)
+
+
 def check_arm_sidecars(
     items: Sequence[TaskInstance],
     arm: str,
@@ -75,8 +104,32 @@ def check_arm_sidecars(
     prompt_variant: int,
     max_tokens: int,
 ) -> dict[str, int]:
-    """Raise `ArmSidecarError` on the first difference; return what was checked."""
-    checked = {"retrievals": 0, "conversations": 0, "rule_api_answers": 0}
+    """Raise `ArmSidecarError` on the first difference; return what was checked.
+
+    A sidecar that cannot be read (a line that is not a JSON object, a row without its keys)
+    is a difference, not a crash.
+    """
+    try:
+        return _check_arm_sidecars(items, arm, cache_path, prompt_variant, max_tokens)
+    except (KeyError, TypeError, AttributeError, json.JSONDecodeError) as exc:
+        raise ArmSidecarError(
+            f"{cache_path.name}: sidecar unreadable ({type(exc).__name__}: {exc})"
+        ) from exc
+
+
+def _check_arm_sidecars(
+    items: Sequence[TaskInstance],
+    arm: str,
+    cache_path: Path,
+    prompt_variant: int,
+    max_tokens: int,
+) -> dict[str, int]:
+    checked = {
+        "retrievals": 0,
+        "conversations": 0,
+        "rule_api_answers": 0,
+        "single_call_answers": check_derived_answers(items, arm, cache_path, prompt_variant),
+    }
     if arm == "arm1a_rag":
         log = retrieval_log_path_for(cache_path)
         if not log.exists():
@@ -140,7 +193,9 @@ def arm_accounting(arm: str, cache_path: Path, current: set[str]) -> dict[str, A
 
     Integers only, over the answers scored (`current` holds their prompt hashes). Token sums
     cover every turn of those answers; a null count from the provider adds nothing and is
-    counted in `n_calls_without_token_counts`.
+    counted in `n_calls_without_token_counts`. Turns of a conversation that raised before it
+    ended belong to no answer: they are counted in `n_aborted_calls` and their tokens are in
+    no sum here (the run's `list_cost_usd` covers every usage row, theirs included).
     """
     if arm == "arm1a_rag":
         r = default_retriever()
@@ -161,7 +216,7 @@ def arm_accounting(arm: str, cache_path: Path, current: set[str]) -> dict[str, A
         return out
     usage_path = cache_path.with_suffix(".usage.jsonl")
     usage = [u for u in (_jsonl(usage_path) if usage_path.exists() else [])]
-    used = [u for u in usage if u.get("prompt_sha256") in current]
+    used = [u for u in usage if u.get("prompt_sha256") in current and not u.get("aborted")]
     out.update(
         tool_contract=tool_loop.contract(),
         n_turns=sum(t["n_turns"] for t in traces.values()),
@@ -169,6 +224,7 @@ def arm_accounting(arm: str, cache_path: Path, current: set[str]) -> dict[str, A
         n_tool_errors=sum(t["n_tool_errors"] for t in traces.values()),
         completion_tokens_in_traces=sum(t["completion_tokens"] for t in traces.values()),
         n_calls=len(used),
+        n_aborted_calls=sum(1 for u in usage if u.get("aborted")),
         prompt_tokens=sum(u.get("prompt_tokens") or 0 for u in used),
         completion_tokens=sum(u.get("completion_tokens") or 0 for u in used),
         n_calls_without_token_counts=sum(

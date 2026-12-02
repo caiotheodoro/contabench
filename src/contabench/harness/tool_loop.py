@@ -25,9 +25,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from contabench.harness import calc_tool
+from contabench.harness import calc_tool, strict_json
 
-TOOL_LOOP_VERSION = 1
+TOOL_LOOP_VERSION = 2
 MAX_TOOL_CALLS = 8
 
 STATUSES: tuple[str, ...] = (
@@ -93,12 +93,16 @@ def render_tool_result(result: dict[str, object]) -> str:
 
 
 def _json_object(text: str) -> dict[str, Any] | None:
-    """The message as a JSON object, bare or in one ```json fence; None for anything else."""
+    """The message as a JSON object, bare or in one ```json fence; None for anything else.
+
+    A key written twice, `NaN` and the infinities are refused (`strict_json`), so a request
+    with two expressions is not a request.
+    """
     cleaned = text.strip()
     m = _FENCE_RE.fullmatch(cleaned)
     try:
-        obj = json.loads(m.group(1) if m else cleaned)
-    except (json.JSONDecodeError, RecursionError):
+        obj = strict_json.loads(m.group(1) if m else cleaned)
+    except (ValueError, RecursionError):  # JSONDecodeError is a ValueError
         return None
     return obj if isinstance(obj, dict) else None
 

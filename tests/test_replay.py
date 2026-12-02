@@ -146,7 +146,11 @@ def test_a_changed_raw_answer_fails(tree: Path) -> None:
     index = next(i for i in sorted(last.values()) if rows[i]["parsed_ok"])
     _rewrite_row(raw, index, {"parsed_ok": False, "predicted_tax_brl": None})
     report = replay.replay_all(tree)
-    assert _status(report, LLM_SUMMARY)["status"] == "differs"
+    # The stored fields no longer equal the parse of the stored text: replay stops there and
+    # does not score the edited row (D067). Before, it scored it and the summary differed.
+    entry = _status(report, LLM_SUMMARY)
+    assert entry["status"] == "error" and "differs from what this tree derives" in entry["detail"]
+    assert report["passed"] is False
     assert report["n_answers_refused"] == 0
 
 

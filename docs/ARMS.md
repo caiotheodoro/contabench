@@ -2,7 +2,8 @@
 
 No model has run in any of these arms. This file states what each harness does; the counts it
 refers to are in `data/manifests/arm_harness.json`, written by `make arm-harness` and checked
-by `tests/test_arm_harnesses.py`. Decision record: `DECISIONS.md` D048.
+by `tests/test_arm_harnesses.py` and `tests/test_arm_harness_hardening.py`. Decision records:
+`DECISIONS.md` D048, D067.
 
 ## Arm 1a: retrieval (`src/contabench/harness/retrieval.py`)
 
@@ -40,6 +41,31 @@ and are reported as they are.
 - Files: answer rows, `.usage.jsonl` (one row per turn), `.trace.jsonl` (every assistant
   message, the budget offered, tokens used, tool result). Replay re-runs each recorded
   conversation against the current calculator and compares.
+
+## What a hostile pass changed (D067)
+
+- **Parser, every arm.** A repeated key, `NaN` or an infinity, an amount such as `1_000.00`,
+  `1e3` or one padded with spaces, a citation list that is not a list of strings and a
+  `fields` that is not an object are unparsed. Before, the last of two values won and
+  `Decimal` read the amount. In Arm 2 a request with two `expr` keys is not a request.
+- **Calculator.** The refusal code no longer changes with the interpreter's warning filter,
+  and nothing is printed. Literals are ASCII digits only.
+- **Cache.** A cached row of another arm, model, seed or prompt variant stops the run
+  (`CachedRowMismatch`). The prompt hash does not cover the model or the seed.
+- **Replay.** The scored fields of Arm 0, Arm 1a and Arm 1b rows are re-derived from the
+  stored text, as Arm 2 and Arm 3 rows already were. A run on a registered item subset is
+  checked on the items of that subset. A sidecar that cannot be read is a replay error.
+- **Cost.** When a provider call fails, queued calls are cancelled and answers already
+  received are written. Turns of an Arm 2 conversation that raised are written to the usage
+  sidecar with `"aborted": true`; `arm_accounting` counts them in `n_aborted_calls` and keeps
+  their tokens out of the per-answer sums.
+- **Retrieval.** One excerpt text under two locators is refused when the index is built.
+
+Not changed, and open: the calculator accepts a `#` comment and reads text through the
+running interpreter's `ast`, so a refusal code can differ between Python versions; a
+completion budget is enforced from the provider's own `completion_tokens`; a scripted row
+under a real model name differs from a model's only by its null provenance; `list_cost_usd`
+is a float sum. See `ISSUES.md` issue 25.
 
 ## Arm 3: rule API
 

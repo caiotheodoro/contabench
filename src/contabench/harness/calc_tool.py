@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import ast
 import re
+import warnings
 from decimal import (
     ROUND_HALF_EVEN,
     ROUND_HALF_UP,
@@ -45,7 +46,7 @@ ERROR_CODES: tuple[str, ...] = (
     "overflow",
 )
 
-_LITERAL_RE = re.compile(r"\d+(?:\.\d+)?")
+_LITERAL_RE = re.compile(r"[0-9]+(?:\.[0-9]+)?", flags=re.ASCII)
 _CTX = Context(
     prec=PRECISION,
     rounding=ROUND_HALF_EVEN,
@@ -81,7 +82,7 @@ def _places(node: ast.AST, source: str) -> int:
     if not isinstance(node, ast.Constant) or isinstance(node.value, bool):
         raise CalcError("bad_arguments")
     text = ast.get_source_segment(source, node)
-    if not isinstance(node.value, int) or text is None or not text.isdigit():
+    if not isinstance(node.value, int) or text is None or not (text.isascii() and text.isdigit()):
         raise CalcError("bad_arguments")
     if node.value > MAX_ROUND_PLACES:
         raise CalcError("bad_arguments")
@@ -139,7 +140,12 @@ def compute(expr: str) -> Decimal:
         raise CalcError("too_long")
     source = expr.strip()
     try:
-        tree = ast.parse(source, mode="eval")
+        # Python warns about some text it still parses (an invalid escape in a string, say). Under
+        # `-W error` the warning becomes a SyntaxError and the refusal code would change with the
+        # interpreter's flags; ignored here, the code is the same everywhere and nothing is printed.
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            tree = ast.parse(source, mode="eval")
     except (SyntaxError, ValueError, RecursionError, MemoryError) as exc:
         raise CalcError("syntax_error") from exc
     if sum(1 for _ in ast.walk(tree)) > MAX_NODES:

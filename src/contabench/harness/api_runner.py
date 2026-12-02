@@ -14,7 +14,7 @@ import os
 import re
 import time
 from collections.abc import Callable, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import CancelledError, ThreadPoolExecutor
 from contextlib import nullcontext
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -22,7 +22,7 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from contabench.harness import tool_loop
+from contabench.harness import strict_json, tool_loop
 from contabench.harness.provenance import RawModelRow, build_provenance, utc_now_iso
 from contabench.harness.retrieval import StatuteRetriever, default_retriever, write_retrieval_log
 from contabench.rules.fiscal_coding import audit_nfse_document, evaluate_fiscal_coding
@@ -169,12 +169,19 @@ def parse_strict_json_prediction(
     seed: int = 0,
     prompt_variant: int = 0,
 ) -> ModelPrediction:
-    """Strictly parse model JSON without heuristic repair (`proctor` discipline)."""
+    """Strictly parse model JSON without heuristic repair (`proctor` discipline).
+
+    Unparsed: text that is not one JSON object (bare or in one ```json fence), a key written
+    twice at any depth, `NaN` or an infinity, an amount that is not a plain decimal string or a
+    finite JSON number, `abstain` that is not a boolean, `confidence` outside what
+    `strict_confidence` reads, `cited_rule_ids` that is not a list of strings, `fields` that
+    is not an object. `null` for `cited_rule_ids` or `fields` reads as absent.
+    """
     cleaned = raw_text.strip()
     m = re.fullmatch(r"```(?:json)?\s*(\{.*\})\s*```", cleaned, flags=re.DOTALL)
     candidate = m.group(1) if m else cleaned
     try:
-        obj = json.loads(candidate)
+        obj = strict_json.loads(candidate)
         if not isinstance(obj, dict) or "primary_tax_brl" not in obj:
             raise ValueError("Missing primary_tax_brl")
         abstained = obj.get("abstain", False)
@@ -182,14 +189,12 @@ def parse_strict_json_prediction(
             # `bool("false")` is True: coercing would turn a refusal to abstain into an abstention.
             raise ValueError("abstain must be a JSON boolean")
         raw_tax = obj["primary_tax_brl"]
-        tax_val = None if (abstained or raw_tax is None) else Decimal(str(raw_tax))
-        cited = (
-            [str(x) for x in obj.get("cited_rule_ids", [])]
-            if isinstance(obj.get("cited_rule_ids", []), list)
-            else []
-        )
+        tax_val = None if (abstained or raw_tax is None) else strict_json.amount(raw_tax)
+        # A citation list or a `fields` value of the wrong type is not dropped or coerced: the
+        # answer is unparsed (DECISIONS.md D067).
+        cited = strict_json.string_list(obj.get("cited_rule_ids"))
+        fields = strict_json.object_or_empty(obj.get("fields"))
         conf = strict_confidence(obj.get("confidence"))
-        fields = obj.get("fields") if isinstance(obj.get("fields"), dict) else {}
         return ModelPrediction(
             task_id=task_id,
             arm=arm,
@@ -204,7 +209,7 @@ def parse_strict_json_prediction(
             confidence=conf,
             raw_text=raw_text,
         )
-    except (json.JSONDecodeError, ValueError, InvalidOperation, TypeError):
+    except (json.JSONDecodeError, ValueError, InvalidOperation, TypeError, RecursionError):
         return ModelPrediction(
             task_id=task_id,
             arm=arm,
@@ -439,6 +444,18 @@ def _call_openai_compat(
     raise RuntimeError(f"API call failed after {max_retries} attempts: {last_error}")
 
 
+class CachedRowMismatch(ValueError):
+    """An answer file holds a row of another run: another arm, model, seed or prompt variant."""
+
+
+class _AbortedConversation(Exception):
+    """An Arm 2 conversation that raised, with the metadata of the calls already answered."""
+
+    def __init__(self, metas: list[dict[str, Any]]) -> None:
+        super().__init__("conversation aborted")
+        self.metas = metas
+
+
 _USAGE_KEYS = (
     "finish_reason",
     "prompt_tokens",
@@ -476,6 +493,16 @@ def run_api_arm(
     it is a function of the items and the corpus). Arm 2 is scripted through `chat_fn`, the
     other arms through `completion_fn`. `max_tokens` is per item: in Arm 2 it is the budget of
     the whole conversation.
+
+    A cached row counts only for this run: a row with the prompt hash of an item but another
+    arm, model, seed or prompt variant raises `CachedRowMismatch` before any call, since the
+    prompt hash does not cover the model or the seed.
+
+    When a call fails, the run still stops with that error, but first: calls not yet started
+    are cancelled, so a stopped run asks nothing more; answers that had already arrived are
+    written; and the turns an Arm 2 conversation completed before it failed go to the usage
+    sidecar marked `"aborted": true`, so what was paid for is on file. Aborted turns belong to
+    no answer and are left out of the per-answer counts (`arm_checks.arm_accounting`).
     """
     if arm not in ARMS:
         raise ValueError(f"Unknown arm: {arm}")
@@ -507,6 +534,13 @@ def run_api_arm(
     }
     hashes = {tid: arm_prompt_sha256(arm, text) for tid, text in prompts.items()}
     cached = {tid: p for tid, p in cached.items() if p.prompt_sha256 == hashes.get(tid)}
+    for tid, p in cached.items():
+        found = (p.arm, p.model_id, p.seed, p.prompt_variant)
+        if found != (arm, model_id, seed, prompt_variant):
+            raise CachedRowMismatch(
+                f"{cache_path.name}: the row of {tid} is of run {found}, not of "
+                f"{(arm, model_id, seed, prompt_variant)}"
+            )
     pending = [it for it in items if it.task_id not in cached]
     scripted = completion_fn is not None or chat_fn is not None
     if pending and not scripted and not resolved_key:
@@ -531,12 +565,25 @@ def run_api_arm(
         task_id: str,
     ) -> tuple[str, list[dict[str, Any]], tool_loop.Conversation | None]:
         if arm == "arm2_code_tool":
-            conv = tool_loop.run_conversation(
-                prompts[task_id],
-                chat_fn or _provider_chat,
-                max_tokens,
-                lambda text: parse_strict_json_prediction(text, task_id, arm, model_id).parsed_ok,
-            )
+            answered: list[dict[str, Any]] = []
+            inner = chat_fn or _provider_chat
+
+            def chat(messages: list[dict[str, str]], budget: int) -> tuple[str, dict[str, Any]]:
+                text, meta = inner(messages, budget)
+                answered.append(meta)
+                return text, meta
+
+            try:
+                conv = tool_loop.run_conversation(
+                    prompts[task_id],
+                    chat,
+                    max_tokens,
+                    lambda text: (
+                        parse_strict_json_prediction(text, task_id, arm, model_id).parsed_ok
+                    ),
+                )
+            except Exception as exc:
+                raise _AbortedConversation(answered) from exc
             return conv.final_text, list(conv.metas), conv
         if completion_fn is not None:
             return completion_fn(prompts[task_id]), [], None
@@ -562,18 +609,42 @@ def run_api_arm(
         ThreadPoolExecutor(max_workers=max(1, workers)) as pool,
     ):
         futures = {it.task_id: pool.submit(_complete, it.task_id) for it in pending}
+        failure: BaseException | None = None
+
+        def _log_usage(task_id: str, metas: list[dict[str, Any]], aborted: bool) -> None:
+            for turn, meta in enumerate(metas):
+                row: dict[str, Any] = {"task_id": task_id, "prompt_sha256": hashes[task_id]}
+                if arm == "arm2_code_tool":
+                    row["turn"] = turn
+                    row.update(dict.fromkeys(_USAGE_KEYS))
+                if aborted:
+                    row["aborted"] = True
+                usage_fh.write(json.dumps({**row, **meta}) + "\n")
+                usage_fh.flush()
+
         for it in items:
             if it.task_id in cached:
                 results.append(cached[it.task_id])
                 continue
-            raw, metas, conv = futures[it.task_id].result()
-            for turn, meta in enumerate(metas):
-                row = {"task_id": it.task_id, "prompt_sha256": hashes[it.task_id]}
-                if conv is not None:
-                    row["turn"] = turn
-                    row.update(dict.fromkeys(_USAGE_KEYS))
-                usage_fh.write(json.dumps({**row, **meta}) + "\n")
-                usage_fh.flush()
+            try:
+                raw, metas, conv = futures[it.task_id].result()
+            except CancelledError:
+                continue
+            except Exception as exc:  # noqa: BLE001 - re-raised after the loop
+                if isinstance(exc, _AbortedConversation):
+                    _log_usage(it.task_id, exc.metas, aborted=True)
+                    exc = exc.__cause__ or exc
+                if failure is None:
+                    failure = exc
+                    # Stop asking a provider: what has not started is not sent. What is running
+                    # finishes and is written below, so an answer that was paid for is not thrown
+                    # away. A scripted run costs nothing and is left to finish, so replay's count
+                    # of the answers it refused does not depend on thread timing.
+                    if not scripted:
+                        for future in futures.values():
+                            future.cancel()
+                continue
+            _log_usage(it.task_id, metas, aborted=False)
             parsed, trace = derive_prediction(
                 it, arm, model_id, seed, prompt_variant, raw, conversation=conv
             )
@@ -589,4 +660,6 @@ def run_api_arm(
             out_fh.write(pred.model_dump_json() + "\n")
             out_fh.flush()
             results.append(pred)
+        if failure is not None:
+            raise failure
     return results
