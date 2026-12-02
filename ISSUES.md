@@ -61,8 +61,8 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 
 - **Order:** issues 1 and 3 closed or explicitly waived in `DECISIONS.md`; then tag `prereg-v1`; then `contabench eval-llm` on `test_frozen` (seed 999) once per model and arm.
 - `test_frozen` has never been scored.
-- **Checklist (D044):** `docs/FREEZE.md`, read from the tree by `scripts/freeze_tools.py` (`make freeze-check`). It reports not ready. Two items it adds: `replay` refuses a `test_frozen` summary, so the confirmatory run cannot yet be re-scored; and the confirmatory seed is published in the tree, so keeping it or committing a private one needs a dated entry before the tag.
-- **Outside re-score (D044):** `scripts/outside_rescore.py` and `docs/OUTSIDE_RESCORE.md` exist; no party outside the project has run it.
+- **Checklist (D051):** `docs/FREEZE.md`, read from the tree by `scripts/freeze_tools.py` (`make freeze-check`). It reports not ready. Two items it adds: `replay` refuses a `test_frozen` summary, so the confirmatory run cannot yet be re-scored; and the confirmatory seed is published in the tree, so keeping it or committing a private one needs a dated entry before the tag.
+- **Outside re-score (D051):** `scripts/outside_rescore.py` and `docs/OUTSIDE_RESCORE.md` exist; no party outside the project has run it.
 
 ## 12. Partial run files remain in pushed history (#14)
 
