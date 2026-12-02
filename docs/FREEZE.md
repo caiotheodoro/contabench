@@ -23,12 +23,12 @@ the tree does (`make freeze-check`, `tests/test_freeze_tools.py`).
 | `seed-decision` | before tag | A dated entry says whether the confirmatory split keeps the seed published in the tree or takes a committed private one. | CONTRACTS.md section 5; src/contabench/generators/suite.py SPLIT_SEEDS | manual | no machine check: the operator's decision, recorded in DECISIONS.md |
 | `seed-commitment` | before tag | If the seed is private, its commitment is in the tree and the seed is not. | data/manifests/frozen_seed_commitment.json | fail | no commitment record in the tree |
 | `no-frozen-answer-in-tree` | before tag | No answer file or summary for test_frozen exists before the tag. | results/, data/ | pass | 0 files named for test_frozen under results/ and data/ |
-| `claims-gate-catches-planted-numbers` | before tag | A wrong number planted in any gated document or claim value fails the claims gate. | data/manifests/claims_gate_mutation.json | pass | 17 claim values and 0 document numbers planted, 0 survived |
+| `claims-gate-catches-planted-numbers` | before tag | A wrong number planted in any gated document or claim value fails the claims gate. | data/manifests/claims_gate_mutation.json | pass | 21 claim values and 0 document numbers planted, 0 survived |
 | `leak-evidence-current` | before tag | The Guard G-b counts in the tree were measured on the engine being tagged, by an access a decision entry authorized. | data/manifests/leak_probe_access.json; DECISIONS.md D058 | fail | access 1 (adopted from f0e8fd4) was authorized by no entry; it measured another engine |
 | `frozen-split-hashed` | before run | Hashes of the confirmatory split are committed before any model is scored on it. | data/manifests/gold_hashes.json; DECISIONS.md D026 reversal clause | fail | test_frozen is listed under not_hashed |
 | `replay-admits-frozen-split` | before run | Replay can rebuild a test_frozen summary, so a second party can re-score the run. | src/contabench/audit/replay.py REPLAYABLE_SPLITS | fail | replay rebuilds dev, val_cal |
 | `outside-reproduction` | before paper | A party outside the project re-scored from raw rows on a clean export and the report is committed. | data/reproductions/ | fail | 0 reports, 0 passed and not a rehearsal |
-| `paper-sources-gated` | before paper | Every paper source is a gated document of the claims gate. | data/claims/claims.json gated_documents | fail | no paper directory in the tree |
+| `paper-sources-gated` | before paper | Every paper source is a gated document of the claims gate. | data/claims/claims.json gated_documents | pass | 10 paper sources, 0 not gated |
 <!-- END GENERATED: freeze-readiness -->
 
 `pass` and `fail` are read from committed files. `manual` is an item no program can decide; it

@@ -196,3 +196,10 @@ Still refused or open:
 - **Why G-b misses it:** the decision tuple leaves out names and document identifiers, which is where the number is.
 - **Not fixed here:** removing it changes every prompt, so every `inputs_sha256`, the review pack and every withdrawn pilot row move. That is one change on one branch.
 - **Closes when:** the printed number no longer orders the cases (a seeded permutation of the printed number, or cases drawn instead of cycled) and the audit's same-number counts fall to the number-blind level, in an entry that names the hashes that moved; or the number is kept and a number-only floor arm is reported beside the others, with the pre-registration draft saying so. Either before the tag.
+
+## 27. The paper is a scaffold; what stands between it and a draft (D072) (not filed on GitHub)
+
+- **What:** `paper/` compiles and every value in it is rendered from a committed artifact (`docs/PAPER.md`). It holds no model result, no related-work text, no figure and no section of argument. `make paper-submission-check` fails, as it should, while the pilot is withdrawn and freeze items do not pass.
+- **Not machine-checked:** whether a sentence says what its artifact means; quantities written as "one", "first" or "most"; layout. Hosted CI has no LaTeX, so the compilation runs only where `pdflatex` is installed.
+- **Operator decisions still open:** which paper is written (temporal or the fallback outline); whether T1-Real gets a registered claim and a table; the wording of the status block; whether CI should install LaTeX so the compilation is a hard gate; under which claim class a re-collected pilot row may be printed.
+- **Closes when:** the choice of paper is a dated entry, the sections of the chosen outline whose slots read "exists" are drafted through the value specification, and the submission check passes or its remaining failures are each named in the paper's limitations.

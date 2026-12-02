@@ -1,0 +1,18 @@
+% Macros of the scaffold. Hand-written; scripts/paper.py check reads this file like any other
+% source, so it carries no number and names no value.
+%
+% \cb{key} prints a value that generated/values.tex defined with \cbdef. An unknown key stops
+% the compilation: there is no fallback text.
+\makeatletter
+\def\cbdef#1#2{\expandafter\gdef\csname cb@val@#1\endcsname{#2}}
+\def\cb#1{\ifcsname cb@val@#1\endcsname\csname cb@val@#1\endcsname\else
+  \errmessage{contabench: value #1 is not defined by generated/values.tex}\fi}
+\makeatother
+% The claim macro takes the identifier of a claim of data/claims/claims.json in square
+% brackets, which is the form the claims gate reads.
+\def\claim[#1]{{\footnotesize\textsf{[#1]}}}
+\def\cbcode#1{\texttt{#1}}
+\newsavebox{\cbstatusbox}
+\newenvironment{cbstatus}%
+  {\par\medskip\noindent\begin{lrbox}{\cbstatusbox}\begin{minipage}{\dimexpr\linewidth-\fboxsep-\fboxsep-\fboxrule-\fboxrule\relax}\small\setlength{\parskip}{\smallskipamount}}%
+  {\end{minipage}\end{lrbox}\noindent\fbox{\usebox{\cbstatusbox}}\par\medskip}

@@ -184,6 +184,20 @@ paper-infra: ## After a change to claims, README or the gated documents: rebuild
 	PYTHONPATH=src $(PYTHON) scripts/freeze_tools.py check --write
 	PYTHONPATH=src $(PYTHON) scripts/check_claims.py --write
 	PYTHONPATH=src $(PYTHON) scripts/build_evidence_matrix.py
+	PYTHONPATH=src $(PYTHON) scripts/paper.py build
+
+.PHONY: paper paper-check paper-pdf paper-submission-check
+paper: ## Rewrite paper/generated from the artifacts named in data/paper/paper_values.json, then run the paper gate.
+	PYTHONPATH=src $(PYTHON) scripts/paper.py build
+
+paper-check: ## Paper gate: generated files current, no typed number or placeholder, floors and withdrawn-pilot status included (also run by make test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/paper.py check
+
+paper-pdf: ## Run the paper gate, then compile a copy outside the tree: make paper-pdf OUT=/tmp/contabench_paper. Needs pdflatex; not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/paper.py pdf --out $(or $(OUT),/tmp/contabench_paper)
+
+paper-submission-check: ## Why the scaffold is not a paper for submission; fails while the pilot is withdrawn or a freeze item does not pass. Not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/paper.py check --submission
 
 .PHONY: wave2-plan wave2-plan-check wave2-dry-run
 wave2-plan: ## Staged wave-2 plan, call counts, token readings, C1 design and NG wording; writes data/manifests/wave2_rehearsal_plan.json. No model call.

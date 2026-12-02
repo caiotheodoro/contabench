@@ -1,0 +1,20 @@
+% <!-- BEGIN GENERATED: tab-floors -->
+% Written by scripts/paper.py build from data/paper/paper_values.json. Do not edit.
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Deterministic floors and the engine ceiling on the \cb{card-split} split: accuracy, citation overlap and expected fiscal loss under the strict audit profile, with the cluster interval and design effect the artifact carries. Every arm of the artifact has a row. Source: \cbcode{MEASUREMENT\_CARD.json}, \cbcode{/\allowbreak{}arms}. \claim[C-FLOORS]}
+\label{tab:floors}
+\begin{tabular}{lrrrrrr}
+\toprule
+Arm & Exact acc. & Citation F & EFL (bps) & Interval low & Interval high & DEFF \\
+\midrule
+\cbcode{oracle\_engine} & 1.0000 & 1.0000 & 0.00 & 0.00 & 0.00 & 1.000 \\
+\cbcode{stale\_law} & 0.4835 & 0.6198 & 387.22 & 278.04 & 537.98 & 5.864 \\
+\cbcode{schema\_only} & 0.0352 & 0.0000 & 1{,}214.38 & 1{,}021.14 & 1{,}413.69 & 5.045 \\
+\cbcode{flag\_everything} & 0.0000 & 0.0000 & 1{,}650.19 & 1{,}547.97 & 1{,}743.64 & 3.579 \\
+\cbcode{always\_abstain} & 0.0000 & 0.0000 & 624.52 & 506.84 & 762.04 & 3.292 \\
+\cbcode{zero\_tax\_floor} & 0.2154 & 0.0000 & 2{,}028.23 & 1{,}759.63 & 2{,}323.14 & 5.244 \\
+\bottomrule
+\end{tabular}
+\end{table}
+% <!-- END GENERATED: tab-floors -->
