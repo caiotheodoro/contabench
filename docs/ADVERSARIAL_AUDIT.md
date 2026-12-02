@@ -16,7 +16,7 @@ Two kinds of statement are kept apart:
 - **Checked here:** against code, generated items, or a statute excerpt in `data/statutes/corpus.json`.
 - **Reading:** the auditor's reading of the law with no primary text in the tree. A lead, not a result.
 
-**Note of 2026-12-02, wave 2 (D058).** Section 1 and the first item of section 4 are superseded. The mutation run was completed on the wave-1 integrated tree: `data/manifests/statute_mutants_report.json` decides every mutant, and the interrupted log is deleted. Its `survivors` are M15 and nine mutants among M31 to M51; the nine are closed by tests in `tests/test_statute_mutants.py` and M15 stays explained (`recheck_of_survivors`). The mutants under `killed_only_by_regeneration_gate` fail only a test that compares a committed manifest with a regeneration, so they are not pinned by a stated rule (`ISSUES.md` 21). The Guard G-b test was not run on any mutant because it builds `test_frozen`. Findings A1 to A7 are unchanged.
+**Note of 2026-12-02, wave 2 (D063).** Section 1 and the first item of section 4 are superseded. The mutation run was completed on the wave-1 integrated tree: `data/manifests/statute_mutants_report.json` decides every mutant, and the interrupted log is deleted. Its `survivors` are M15 and nine mutants among M31 to M51; the nine are closed by tests in `tests/test_statute_mutants.py` and M15 stays explained (`recheck_of_survivors`). The mutants under `killed_only_by_regeneration_gate` fail only a test that compares a committed manifest with a regeneration, so they are not pinned by a stated rule (`ISSUES.md` 21). The Guard G-b test was not run on any mutant because it builds `test_frozen`. Findings A1 to A7 are unchanged.
 
 ## 1. Mutation run: partial
 
