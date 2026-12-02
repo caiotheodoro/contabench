@@ -1,4 +1,4 @@
-"""The blinded professional-review pack and its scorer (DECISIONS.md D044).
+"""The blinded professional-review pack and its scorer (DECISIONS.md D049).
 
 No reviewer has answered. Every response in this file is written by a scripted fixture in a
 temporary directory, is labelled as one, and produces a report that says it is not a
@@ -298,18 +298,18 @@ def test_adjudication_clears_only_with_a_verdict_a_decision_entry_and_two_blind_
         rp.CONVENTION_QUESTIONS[0].question_id
     ]
     assert {e["review_id"] for e in sheet["items"]} == {rnd[0], rnd[1], rnd[2], rnd[3]}
-    decisions = "## 2026-12-02 — D044: Review protocol\n"
+    decisions = "## 2026-12-02 — D049: Review protocol\n"
     filled = copy.deepcopy(sheet)
     filled["adjudicators"] = ["fixture-A", "fixture-B"]
     for entry in filled["items"]:
         entry.update(
-            verdict="gold_right", rationale_pt="x", legal_basis_pt="y", decision_ref="D044"
+            verdict="gold_right", rationale_pt="x", legal_basis_pt="y", decision_ref="D049"
         )
     by_id = {entry["review_id"]: entry for entry in filled["items"]}
     by_id[rnd[3]].update(verdict="gold_wrong", fields_wrong=["primary_tax_brl"])
     by_id[rnd[2]].update(verdict="item_defective")
     filled["conventions"][0].update(
-        verdict="convention_stands", rationale_pt="x", decision_ref="D044"
+        verdict="convention_stands", rationale_pt="x", decision_ref="D049"
     )
     report = rs.build_report(pack, population, texts, _text(filled), decisions)
     outcome = {row["review_id"]: row["outcome"] for row in report["open_items"]}
