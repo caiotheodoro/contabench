@@ -3,7 +3,7 @@
 **Status: infrastructure, in force for the documents listed in `data/claims/claims.json`
 (`gated_documents`).** It does not gate `README.md`, which `tests/test_claims.py` covers.
 The sources under `paper/` are gated documents and have a stricter gate of their own
-(`docs/PAPER.md`). `DECISIONS.md` D031 and D072 record the choices.
+(`docs/PAPER.md`). `DECISIONS.md` D031 and D084 record the choices.
 
 ## Taxonomy
 
@@ -56,7 +56,7 @@ Implemented in `src/contabench/audit/claims_gate.py`, run by `tests/test_positio
 
 ## The gate on the paper
 
-`paper/` exists as a scaffold (`docs/PAPER.md`, `DECISIONS.md` D072). Every source under it is
+`paper/` exists as a scaffold (`docs/PAPER.md`, `DECISIONS.md` D084). Every source under it is
 in `gated_documents`. Each generated file is a single generated block rebuilt from the artifacts by
 `scripts/paper.py`, and `tests/test_paper.py` compares it with the tree. A hand-written source
 carries no number at all: a value is printed by a macro bound to a `supported` claim
