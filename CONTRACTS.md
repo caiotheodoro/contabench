@@ -147,3 +147,27 @@ Added by `DECISIONS.md` D028. An answer file (`results/llm_runs/*.jsonl`, `resul
 - The usage sidecar (`*.usage.jsonl`) carries the same object for every call, including calls whose answers were later superseded.
 - The scored fields of a row are a function of `raw_text` and the item alone; provenance never enters a score.
 - `contabench audit-provenance` (`make audit-provenance`) checks every row that has a `provenance` object: `provider_model` and `response_id` present, `raw_text_sha256` equal to the hash of `raw_text`, requested model and seed equal to the row's, timestamps well-formed and ordered, response ids unique within a file, and one matching sidecar row. Rows without provenance are counted. `--strict` fails if any audited row lacks it; `--only test_frozen --strict` is the check for the confirmatory run. The audit of the committed files is `data/manifests/raw_row_provenance_audit.json`, kept current by `tests/test_provenance.py`.
+
+---
+
+## 10. Blinded Professional Review (`src/contabench/validators/review_pack.py`, `review_score.py`, `error_bound.py`)
+
+Added by the `DECISIONS.md` entry "Blinded Review Pack Rebuilt on the Hashed Dev Split". It says how the professional review named in Guard G-a is run and counted. The G-a row is not edited; where that row says "200-item" and "error rate < 2%", this section is the reading in force. No review has been done: the pack holds no reviewer answer.
+
+| Item | Rule |
+|---|---|
+| Population | `dev` at the size `data/manifests/gold_hashes.json` hashes. The pack manifest carries the same per-family gold hashes; a pack whose hashes differ from the tree's is stale and is not scored. `test_frozen` is never drawn from. |
+| Random part | `N_RANDOM` items, allocated to families in proportion to the population, chosen by a keyed SHA-256 rank under `PACK_SEED`. It is the only part a rate or a bound is computed on. |
+| Coverage part | Items added on purpose until each cell of family × (rule cited by the proof, year, subtask, difficulty, gold class of each reviewed field) holds `MIN_PER_CELL` items or all the population has. Reported as counts, never as a rate. |
+| Fields reviewed | `primary_tax_brl`, the family's `TARGET_FIELDS`, and for T6 and T7 the six amounts in `TEMPORAL_COMPONENT_FIELDS`, which the T7 temporal decomposition reads. Gold fields no score reads are listed in the manifest as not reviewed. |
+| Blinding | A reviewer receives `review_id`, the date, the prompt a model is shown, and the names of the fields. Family, subtask, difficulty, rule ids, proof, statute context and gold stay in `key.jsonl`, which is not sent. Each reviewer gets a different order. |
+| Reviewers | At least `MIN_PROFESSIONAL_REVIEWERS`, each declaring `reviewer_kind: professional` and attesting blind and independent work. A file declaring `scripted_test_fixture` yields a report marked `not_a_professional_review` whose gate is closed. |
+| Parsing | Strict. A response with a malformed amount, a code without its leading zero, an unknown or missing key or item is returned to the reviewer with the list of problems; nothing is repaired. |
+| Agreement | Amounts within `ACCURACY_TOLERANCE_BRL`; other fields equal after the scorer's `_norm_field`. |
+| Open item | Any item on which a reviewer differs from gold in a field, the reviewers differ from each other, a field has no answer, or a reviewer objects. |
+| Resolution | The adjudication file is written after both responses are fixed and names their hashes. A verdict is `gold_right`, `gold_wrong` or `item_defective`, with a rationale, a legal basis, and a `DECISIONS.md` entry. |
+| Gold error | An open item not adjudicated `gold_right`, and any item fewer than the required reviewers examined blind, whatever its verdict. |
+| Gate | One-sided 95% Clopper–Pearson upper bound on the random part's error share below `0.02`, computed in exact integer arithmetic and rounded up; and every open item and every convention a reviewer disputed resolved in a decision entry. No per-family value is registered. |
+| Conventions | Each reviewer is asked the two T6/T7 conventions of §3 (IBS rate in 2029–2032; CBS and IBS out of the ICMS and ISS base). A `discordo` blocks the gate until a decision entry resolves it. |
+
+The values of the named constants and the bounds they imply are in `data/manifests/review_pack/manifest.json` (`sample`, `error_bound_design`); `tests/test_review_pack.py` rebuilds the pack and compares bytes. Reviewer answers, the adjudication and the report go under `data/review/` and nowhere else; the same test fails if a report is committed without the answers that rebuild it. §3 says the six T6/T7 amounts "are not scored": the T7 temporal decomposition in `eval/loss.py` does read them, which is why they are reviewed; the §3 sentence is left as written and the difference is recorded in the decision entry.

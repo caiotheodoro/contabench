@@ -2,11 +2,12 @@
 
 Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file mirrors them, with the issue number in each heading. Each one names what closes it. `README.md` "Remaining Pre-Freeze Gates" is the summary; `DECISIONS.md` has the reasoning.
 
-## 1. Blinded professional review of 200 items (blocks the freeze) (#1)
+## 1. Blinded professional review by two reviewers (blocks the freeze) (#1)
 
-- **What:** `data/manifests/cpa_blinded_pack.jsonl` has no reviewer. Guard G-a needs an error rate under 2% from a CRC accountant or tax attorney.
-- **Why it matters:** every gold error so far (D008–D018) was found by reading answers against primary sources, in rules no government calculator checks.
-- **Closes when:** a reviewer's marks are committed and the error rate is computed from them. The pack was regenerated on 2026-11-27 (D017, D018, D020); send the current file.
+- **What:** No reviewer is engaged and no answer exists. The pack is built and waits: `data/manifests/review_pack/` (items, key, coverage, error-bound design), `docs/review/INSTRUCOES_REVISOR.md`, `docs/REVIEW_PROTOCOL.md`. Guard G-a needs, from two CRC accountants or tax attorneys working blind, an upper bound on the gold error rate under 2% (`CONTRACTS.md` §10).
+- **Why it matters:** every gold error so far (D008–D018, D039) was found by reading answers against primary sources, in rules no government calculator checks.
+- **Closes when:** two reviewers' response files, the adjudication file and the report `make review-score` builds from them are committed under `data/review/`, every open item and every disputed convention cites a `DECISIONS.md` entry, and the report's gate passes or its failure is published. Send each reviewer the output of `make review-kit`, built from the commit whose pack is current; a gold change after that makes the pack stale and the review is repeated on the changed families.
+- **Operator decisions still open:** whether to register a bound for T7 alone (the manifest's `error_bound_design` shows the random part cannot give one under the registered value); who adjudicates when the two reviewers do not agree after seeing the gold.
 
 ## 2. Anchor A: ingest real CFC exam items (H6 suspended, D006) (#2)
 

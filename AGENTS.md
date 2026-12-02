@@ -14,7 +14,7 @@ uv run contabench generate --split dev --seed 42 --out /tmp/cb_dev
 uv run contabench baselines --split dev --seed 42
 ```
 
-`make validate` = `lint` + `test` + `leak-probe` + `gold-check` + `replay` + `diff-fuzz-offline` + `privacy-gate` + `check-no-tbd`. It is the exit condition, and CI (`.github/workflows/validate.yml`) runs it on a clean checkout. There is no separate claims target: the claims gate is `tests/test_claims.py` and runs inside `test`. `leak-probe` gates decision-content overlap. `gold-check` compares the engine fingerprint and the dev/val_cal gold hashes with `data/manifests/gold_hashes.json`. `replay` rebuilds every committed result artifact from committed raw rows without calling a model. `diff-fuzz-offline` checks internal invariants only.
+`make validate` = `lint` + `test` + `leak-probe` + `gold-check` + `review-pack-check` + `replay` + `diff-fuzz-offline` + `privacy-gate` + `check-no-tbd`. It is the exit condition, and CI (`.github/workflows/validate.yml`) runs it on a clean checkout. There is no separate claims target: the claims gate is `tests/test_claims.py` and runs inside `test`. `leak-probe` gates decision-content overlap. `gold-check` compares the engine fingerprint and the dev/val_cal gold hashes with `data/manifests/gold_hashes.json`. `review-pack-check` rebuilds the blinded review pack and compares bytes (it holds no reviewer answer). `replay` rebuilds every committed result artifact from committed raw rows without calling a model. `diff-fuzz-offline` checks internal invariants only.
 
 ## Rules that bite
 
@@ -39,7 +39,7 @@ uv run contabench baselines --split dev --seed 42
 |---|---|
 | Core Pydantic schemas & Proof-DAGs | `src/contabench/schema.py` |
 | Bi-temporal law-as-code rule engine | `src/contabench/rules/` |
-| RFB differential fuzzer & CPA audit pack | `src/contabench/validators/` |
+| RFB differential fuzzer; blinded review pack, scorer & error bound | `src/contabench/validators/`, `docs/REVIEW_PROTOCOL.md` |
 | Seeded task generators (T1–T7; Anchor A suspended, D006) | `src/contabench/generators/` |
 | Statutory asymmetric fiscal loss & selective prediction | `src/contabench/eval/loss.py` |
 | Calibration (`val_cal`) & Chow escalation | `src/contabench/calibration/` |
