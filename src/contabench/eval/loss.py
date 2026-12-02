@@ -106,61 +106,13 @@ def citation_dag_f1(predicted_rules: Sequence[str], gold_rules: Sequence[str]) -
 
 
 # ---------------------------------------------------------------------------
-# 2. Selective Prediction: Value-Aware Chow Rule, AURC / E-AURC, NEV
+# 2. Selective Prediction
 # ---------------------------------------------------------------------------
-
-
-def risk_coverage_aurc(
-    losses: Sequence[float],
-    risk_scores: Sequence[float],
-) -> dict[str, float]:
-    """Compute AURC and Excess AURC (E-AURC) over risk-coverage curve.
-
-    `risk_scores`: higher score = higher predicted risk (escalated first).
-    """
-    n = len(losses)
-    if n == 0:
-        return {"aurc": 0.0, "oracle_aurc": 0.0, "e_aurc": 0.0}
-
-    def _aurc_order(order: list[int]) -> float:
-        cum = 0.0
-        total_risk = 0.0
-        for k, idx in enumerate(order, start=1):
-            cum += losses[idx]
-            total_risk += cum / k
-        return total_risk / n
-
-    pred_order = sorted(range(n), key=lambda i: risk_scores[i])  # lowest risk retained first
-    oracle_order = sorted(range(n), key=lambda i: losses[i])
-    aurc = _aurc_order(pred_order)
-    oracle = _aurc_order(oracle_order)
-    return {
-        "aurc": round(aurc, 4),
-        "oracle_aurc": round(oracle, 4),
-        "e_aurc": round(max(0.0, aurc - oracle), 4),
-    }
-
-
-def net_economic_value(
-    policy_losses_brl: Sequence[float],
-    never_abstain_losses_brl: Sequence[float],
-    cpa_cost_brl: float = 150.0,
-) -> dict[str, float]:
-    """Compute Net Economic Value (NEV) relative to min(never_abstain, always_abstain)."""
-    n = len(policy_losses_brl)
-    if n == 0:
-        return {"policy_mean_brl": 0.0, "floor_mean_brl": 0.0, "nev_brl": 0.0}
-    pol_mean = sum(policy_losses_brl) / n
-    never_mean = sum(never_abstain_losses_brl) / n
-    always_mean = cpa_cost_brl
-    floor_mean = min(never_mean, always_mean)
-    return {
-        "policy_mean_brl": round(pol_mean, 4),
-        "never_abstain_mean_brl": round(never_mean, 4),
-        "always_abstain_mean_brl": round(always_mean, 4),
-        "floor_mean_brl": round(floor_mean, 4),
-        "nev_brl": round(floor_mean - pol_mean, 4),
-    }
+# One definition (DECISIONS.md D068): NEV, risk-coverage and the calibration of a stated
+# confidence are computed by `contabench.analysis.selective` and nowhere else.
+# `score_predictions` calls it for its `nev`, `selective` and `calibration` blocks. The two
+# functions that stood here (`risk_coverage_aurc`, `net_economic_value`) are deleted: they broke
+# confidence ties by item order and priced a self-abstention as a zero declaration.
 
 
 # ---------------------------------------------------------------------------
@@ -379,8 +331,16 @@ def decompose_temporal_errors(
     `ffo_rate` counts any wrong answer on an export control dated 2026 or later; it does not
     check that the answer moved between dates. Era-held controls are not counted here, in the
     total-level keys or in the component-level ones.
+
+    Abstention (DECISIONS.md D068): `slp_rate` divides by every answer dated 2026 or later on a
+    treated trajectory (`n_post_shift`), so an abstention is not stale. It is not another error
+    either: `sef_count` leaves it out and `n_post_shift_abstained` counts it. An unparseable
+    answer is a wrong answer (Guard G-e) and stays in `sef_count`. The same events over the
+    dated answers on which they are possible, with a low/high range over the abstentions, are
+    `contabench.analysis.selective.slp_under_abstention`; its `slp_count` equals this one.
     """
     n_post_shift = 0
+    n_post_abstained = 0
     slp_count = 0
     sef_count = 0
     n_pre_shift = 0
@@ -422,7 +382,10 @@ def decompose_temporal_errors(
             else:
                 if it.as_of.year >= 2026:
                     n_post_shift += 1
-                    if not is_correct:
+                    if pred.abstained:
+                        # No amount was filed: neither stale law nor another error (D068).
+                        n_post_abstained += 1
+                    elif not is_correct:
                         if (
                             p_val is not None
                             and abs(p_val - gold_2025) <= tol_brl
@@ -463,6 +426,8 @@ def decompose_temporal_errors(
         "rfl_count": rfl_count,
         "ffo_count": ffo_count,
         "sef_count": sef_count,
+        "n_post_shift": n_post_shift,
+        "n_post_shift_abstained": n_post_abstained,
         "component_gold_trajectories": sum(1 for r in rows if r["component_gold"]),
         "component_gold_missing_trajectories": sum(1 for r in rows if not r["component_gold"]),
         "stale_component_n": stale_n,
@@ -578,14 +543,11 @@ def score_predictions(
     profile = FISCAL_PROFILES[profile_name]
     pred_map = {p.task_id: p for p in predictions}
     losses_bps: list[float] = []
-    losses_brl: list[float] = []
-    never_abs_brl: list[float] = []
     clusters: list[str] = []
     exact_hits: list[bool] = []
     centavo_hits = 0
     field_scores: list[float] = []
     dag_f1s: list[float] = []
-    confs: list[float] = []
     parse_ok_count = 0
     abstain_count = 0
 
@@ -604,16 +566,6 @@ def score_predictions(
             cpa_cost_brl=cpa_cost_brl,
             parsed_ok=pred.parsed_ok,
         )
-        l_never = fiscal_loss_brl(
-            pred.predicted_tax_brl,
-            truth,
-            profile,
-            abstained=False,
-            cpa_cost_brl=cpa_cost_brl,
-            parsed_ok=pred.parsed_ok,
-        )
-        losses_brl.append(float(l_brl))
-        never_abs_brl.append(float(l_never))
         losses_bps.append(efl_bps_item(l_brl, it.transaction_value_brl))
         clusters.append(it.cluster_id)
         hit = (
@@ -633,13 +585,16 @@ def score_predictions(
             )
         gold_rules = [s.rule_id for s in it.proof_dag]
         dag_f1s.append(citation_dag_f1(pred.cited_rule_ids, gold_rules))
-        confs.append(pred.confidence if pred.confidence is not None else 0.5)
 
     efl_stats = cluster_bootstrap_mean(losses_bps, clusters, n_resamples=n_bootstrap)
-    nev = net_economic_value(losses_brl, never_abs_brl, cpa_cost_brl=float(cpa_cost_brl))
-    calib = calibration_metrics(confs, exact_hits)
-    risk_scores = [1.0 - c for c in confs]
-    aurc = risk_coverage_aurc(losses_bps, risk_scores)
+    # The three selective-prediction blocks have one definition, in `analysis.selective`
+    # (DECISIONS.md D068). Imported here because that module reads this one.
+    from contabench.analysis import selective
+
+    rows = selective.build_rows(items, [pred_map[it.task_id] for it in items])
+    nev = selective.as_answered_nev(rows, profile, cpa_cost_brl)
+    calib = selective.calibration_of_reported(rows)
+    aurc = selective.public(selective.risk_coverage(rows, profile))
 
     n = len(items)
     return {

@@ -34,6 +34,7 @@ SELF_TESTS = (
 
 LOSS = "src/contabench/eval/loss.py"
 RUNNER = "src/contabench/harness/api_runner.py"
+SELECTIVE = "src/contabench/analysis/selective.py"
 LEAK = "src/contabench/audit/contamination.py"
 SUITE = "src/contabench/generators/suite.py"
 
@@ -45,8 +46,8 @@ DEFECTS: tuple[tuple[str, str, str, str, str], ...] = (
     ("S04", LOSS, "bootstrap treats every item as its own cluster", "        grouped[cid].append(v)\n", "        grouped[str(len(grouped))].append(v)\n"),
     ("S05", LOSS, "an abstained answer can count as accurate", "            and (not pred.abstained)\n            and pred.predicted_tax_brl is not None\n", "            and pred.predicted_tax_brl is not None\n"),
     ("S06", LOSS, "basis points scaled by 1,000 instead of 10,000", '* Decimal("10000"))', '* Decimal("1000"))'),
-    ("S07", LOSS, "risk-coverage curve keeps the riskiest answers first", "key=lambda i: risk_scores[i])", "key=lambda i: -risk_scores[i])"),
-    ("S08", LOSS, "NEV floor is the dearer trivial policy", "floor_mean = min(never_mean, always_mean)", "floor_mean = max(never_mean, always_mean)"),
+    ("S07", SELECTIVE, "risk-coverage curve keeps the riskiest answers first", "    for conf in sorted(groups, reverse=True):\n", "    for conf in sorted(groups):\n"),
+    ("S08", SELECTIVE, "NEV floor is the dearer trivial policy", "    nev_low = min(el_never_low, el_always) - el_policy\n", "    nev_low = max(el_never_low, el_always) - el_policy\n"),
     ("S09", LOSS, "audit_strict underpayment cost 1.75 becomes 1.50", '        c_under=Decimal("1.75"),\n', '        c_under=Decimal("1.50"),\n'),
     ("S10", LOSS, "overpayment is charged at the underpayment rate", "        return profile.c_over * (pred - truth)\n", "        return profile.c_under * (pred - truth)\n"),
     ("S11", LOSS, "an unparsed answer can count as accurate", "            pred.parsed_ok\n            and (not pred.abstained)\n", "            (not pred.abstained)\n"),

@@ -194,6 +194,19 @@ def measurement_card(raw: dict[str, Any], source_artifact: str) -> dict[str, Any
                 key: data["null_controls_t7"]["era_held_all"][key]
                 for key in ("n_trajectories", "flipped", "flip_rate", "item_accuracy")
             },
+            # Selective prediction under `audit_strict`, as `analysis.selective` defines it
+            # (DECISIONS.md D068). Text, as the source writes it; null where nothing is ranked.
+            "selective": {
+                "policy": strict["nev"]["policy"],
+                "cpa_cost_brl": strict["nev"]["el_always_abstain_brl"],
+                "n_self_abstained": strict["nev"]["n_self_abstained"],
+                "nev_low_brl": strict["nev"]["nev_low_brl"],
+                "nev_high_brl": strict["nev"]["nev_high_brl"],
+                "nev_identified": strict["nev"]["nev_identified"],
+                "n_answers_ranked": strict["selective"]["n_answers"],
+                "aurc_bps": strict["selective"]["aurc"],
+                "e_aurc_bps": strict["selective"]["e_aurc"],
+            },
         }
     return {
         "schema_version": "1.0.0",

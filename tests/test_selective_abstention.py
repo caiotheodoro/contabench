@@ -242,25 +242,28 @@ def test_always_abstain_floor_has_an_unidentified_never_abstain_reference(dev) -
     assert result["exact"]["el_policy"] == Fraction(CPA)
     assert result["exact"]["el_never_low"] == 0
     assert result["exact"]["nev_low"] == -Fraction(CPA)
-    legacy = score_predictions(items, preds, "audit_strict", n_bootstrap=10)["nev"]
-    assert float(result["el_never_abstain_high_brl"]) == pytest.approx(
-        legacy["never_abstain_mean_brl"], abs=1e-3
-    )
-    assert float(result["nev_high_brl"]) == pytest.approx(legacy["nev_brl"], abs=1e-3)
+    # The scorer reports the same range (D068); before, it reported the high end as the NEV.
+    scored = score_predictions(items, preds, "audit_strict", n_bootstrap=10)["nev"]
+    assert scored == {"policy": "as_answered", **public(result)}
+    assert (scored["nev_low_brl"], scored["nev_high_brl"]) == ("-150.0000", "0.0000")
+    zero = score_predictions(
+        items, run_floor_arm("zero_tax_floor", items), "audit_strict", n_bootstrap=10
+    )["nev"]
+    assert scored["el_never_abstain_high_brl"] == zero["el_policy_brl"]
 
 
-def test_without_abstentions_the_reference_is_the_scorers(dev) -> None:
+def test_without_abstentions_the_reference_is_a_single_value(dev) -> None:
     items, _ = dev
     preds = run_floor_arm("stale_law", items)
     rows = build_rows(items, preds)
     for name, profile in FISCAL_PROFILES.items():
         result = evaluate_policy(rows, never_escalate, profile, CPA)
-        legacy = score_predictions(items, preds, name, n_bootstrap=10)["nev"]
+        scored = score_predictions(items, preds, name, n_bootstrap=10)["nev"]
         assert result["exact"]["el_never_low"] == result["exact"]["el_never_high"]
-        assert float(result["el_never_abstain_low_brl"]) == pytest.approx(
-            legacy["never_abstain_mean_brl"], abs=1e-3
-        )
-        assert float(result["nev_low_brl"]) == pytest.approx(legacy["nev_brl"], abs=1e-3)
+        assert scored == {"policy": "as_answered", **public(result)}
+        assert scored["nev_identified"] is True
+        assert scored["nev_low_brl"] == scored["nev_high_brl"]
+        assert Decimal(scored["nev_low_brl"]) <= 0
 
 
 def test_unparseable_answer_is_a_zero_declaration_and_abstention_has_no_error(dev) -> None:
@@ -604,8 +607,11 @@ def test_slp_abstention_is_set_apart_from_wrong_answers(dev) -> None:
     assert out["slp_rate_answered"] is None and out["slp_minus_rfl"] is None
     assert (out["slp_rate_low"], out["slp_rate_high"]) == ("0.0000", "1.0000")
     assert out["sef_count_answered_shifted"] == 0
-    # The existing decomposition counts every abstention as a wrong answer of another kind.
-    assert decompose_temporal_errors(trajectories, preds)["sef_count"] > 0
+    # The scorer's decomposition counted every abstention as a wrong answer of another kind.
+    # Since D068 it sets them apart as well, and both count the same stale events.
+    legacy = decompose_temporal_errors(trajectories, preds)
+    assert legacy["sef_count"] == 0 and legacy["slp_count"] == out["slp_count"] == 0
+    assert legacy["n_post_shift_abstained"] == legacy["n_post_shift"] == out["post_2025"]["n"]
 
     unparsed = {
         it.task_id: parse_strict_json_prediction("?", it.task_id, "a", "m")

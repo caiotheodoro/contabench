@@ -1,0 +1,204 @@
+{
+  "what": "every selective-prediction figure in the tree, its one definition and its status",
+  "decision": "DECISIONS.md D068",
+  "definition_module": "src/contabench/analysis/selective.py",
+  "figures": [
+    {
+      "figure": "nev_low_brl",
+      "function": "evaluate_policy",
+      "status": "registered",
+      "read_by": "H4: NEV above zero is read on the low end"
+    },
+    {
+      "figure": "nev_high_brl",
+      "function": "evaluate_policy",
+      "status": "registered",
+      "read_by": "H4: NEV not above zero is read on the high end"
+    },
+    {
+      "figure": "nev_identified",
+      "function": "evaluate_policy",
+      "status": "registered",
+      "read_by": "H4: says whether the range is one value"
+    },
+    {
+      "figure": "nev_positive",
+      "function": "evaluate_policy",
+      "status": "registered",
+      "read_by": "H4: intersection-union cluster-t test"
+    },
+    {
+      "figure": "el_policy_brl",
+      "function": "evaluate_policy",
+      "status": "secondary",
+      "read_by": "expected loss of the policy"
+    },
+    {
+      "figure": "el_never_abstain_low_brl",
+      "function": "evaluate_policy",
+      "status": "secondary",
+      "read_by": "never-abstain reference, low"
+    },
+    {
+      "figure": "el_never_abstain_high_brl",
+      "function": "evaluate_policy",
+      "status": "secondary",
+      "read_by": "never-abstain reference, high"
+    },
+    {
+      "figure": "el_always_abstain_brl",
+      "function": "evaluate_policy",
+      "status": "secondary",
+      "read_by": "the review fee"
+    },
+    {
+      "figure": "review_rate",
+      "function": "evaluate_policy",
+      "status": "secondary",
+      "read_by": "share of items reviewed"
+    },
+    {
+      "figure": "aurc",
+      "function": "risk_coverage",
+      "status": "secondary",
+      "read_by": "selective-prediction frontier (PRE-REGISTRATION.md §2)"
+    },
+    {
+      "figure": "oracle_aurc",
+      "function": "risk_coverage",
+      "status": "secondary",
+      "read_by": "lower bound of the area"
+    },
+    {
+      "figure": "random_aurc",
+      "function": "risk_coverage",
+      "status": "secondary",
+      "read_by": "area of an uninformative confidence"
+    },
+    {
+      "figure": "e_aurc",
+      "function": "risk_coverage",
+      "status": "secondary",
+      "read_by": "area above the lower bound"
+    },
+    {
+      "figure": "brier",
+      "function": "calibration_of_reported",
+      "status": "secondary",
+      "read_by": "calibration of stated confidences"
+    },
+    {
+      "figure": "adaptive_ece_15",
+      "function": "calibration_of_reported",
+      "status": "secondary",
+      "read_by": "calibration of stated confidences"
+    },
+    {
+      "figure": "slp_rate",
+      "function": "eval.loss.decompose_temporal_errors",
+      "status": "registered",
+      "read_by": "H1, H2 and the primary endpoint; an abstention is not stale"
+    },
+    {
+      "figure": "slp_rate_low",
+      "function": "slp_under_abstention",
+      "status": "diagnostic",
+      "read_by": "range over abstained, unparseable and missing answers"
+    },
+    {
+      "figure": "slp_rate_high",
+      "function": "slp_under_abstention",
+      "status": "diagnostic",
+      "read_by": "range over abstained, unparseable and missing answers"
+    },
+    {
+      "figure": "slp_rate_answered",
+      "function": "slp_under_abstention",
+      "status": "diagnostic",
+      "read_by": "rate over answered shifted points"
+    },
+    {
+      "figure": "slp_minus_rfl",
+      "function": "slp_under_abstention",
+      "status": "diagnostic",
+      "read_by": "total-level direction; the registered one is component-level (D033)"
+    },
+    {
+      "figure": "hindsight",
+      "function": "hindsight_policy",
+      "status": "diagnostic",
+      "read_by": "uses gold; a bound, never an arm"
+    },
+    {
+      "figure": "confidence_below_*",
+      "function": "confidence_threshold",
+      "status": "diagnostic",
+      "read_by": "a grid, not a selection; no threshold is registered"
+    },
+    {
+      "figure": "critical_gamma",
+      "function": "critical_gamma",
+      "status": "diagnostic",
+      "read_by": "asymmetry at which two arms swap rank; H5 reads Kendall's tau"
+    }
+  ],
+  "legacy_keys": [
+    "nev_brl",
+    "floor_mean_brl",
+    "policy_mean_brl",
+    "never_abstain_mean_brl"
+  ],
+  "carriers": [
+    {
+      "path": "results/dev_baselines.json",
+      "answers": "floor arms and the oracle on dev",
+      "rebuilt_by": "make baselines",
+      "figures_present": [
+        "nev_low_brl",
+        "nev_high_brl",
+        "nev_identified",
+        "nev_positive",
+        "el_policy_brl",
+        "el_never_abstain_low_brl",
+        "el_never_abstain_high_brl",
+        "el_always_abstain_brl",
+        "review_rate",
+        "aurc",
+        "oracle_aurc",
+        "random_aurc",
+        "e_aurc",
+        "brier",
+        "adaptive_ece_15",
+        "slp_rate"
+      ],
+      "legacy_keys_present": []
+    },
+    {
+      "path": "MEASUREMENT_CARD.json",
+      "answers": "the same, audit_strict only",
+      "rebuilt_by": "make card",
+      "figures_present": [
+        "nev_low_brl",
+        "nev_high_brl",
+        "nev_identified"
+      ],
+      "legacy_keys_present": []
+    },
+    {
+      "path": "data/manifests/selective_planted_effects.json",
+      "answers": "simulated answers with planted effects; no benchmark item, no model",
+      "rebuilt_by": "make selective-planted",
+      "figures_present": [
+        "nev_identified"
+      ],
+      "legacy_keys_present": []
+    }
+  ],
+  "result_files_with_legacy_keys": {},
+  "model_run_summaries": [],
+  "model_figures_exist": false,
+  "withdrawn": {
+    "note": "the pilot summaries removed by D043 were written by the deleted scorer functions; they are in history only and no figure of them is quoted",
+    "rows_kept_under": "data/withdrawn/pilot_d043/llm_runs"
+  }
+}
