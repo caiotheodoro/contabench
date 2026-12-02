@@ -1,0 +1,850 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "DECISIONS.md D076",
+  "what": "the authorized leak probe of DECISIONS.md D058 walked on a temporary copy of the manifests with a stand-in in place of the split; not a measurement of test_frozen, not evidence for Guard G-b",
+  "test_frozen_built": false,
+  "model_calls": 0,
+  "inputs": {
+    "files": {
+      "scripts/leak_probe_rehearsal.py": "9b6aadbd7e4a5a2de7b978846f24a2283744fe5b6a65fda4e64514cf7978414a",
+      "scripts/freeze_tools.py": "8c93afe6924e050ac89204777a31ddb1878cc990730b578bf01284e34fb2045c",
+      "src/contabench/frozen.py": "9319d33d22186ed45caa6bdf6dfd2366b98db1c71e74d935634bb6688802f30a",
+      "src/contabench/audit/leak_protocol.py": "f34af00dc3c4b69fc3fcbc96b0adea210708c34461b48e62029d73f14c077ca5",
+      "src/contabench/audit/contamination.py": "f18250d2d36472e5c2a5249aeb49f6306782c0eb1a00d05ecc102a2bb1ca22a5"
+    },
+    "dev_and_val_cal_items_sha256": "acefb755d8837ba183f2b602b2f8c03616ae0331ac1314ed2f551baa0bb133e2"
+  },
+  "stand_in": {
+    "source": "dev generator, seed 20261202, 20 per family",
+    "n_drawn": 245,
+    "n_removed_for_repeating_dev_or_val_cal": 0,
+    "n_clean": 245,
+    "planted": {
+      "verbatim_by_family": {
+        "T1_ncm_rgi": 2,
+        "T6_transition_calc": 1
+      },
+      "renamed_by_family": {
+        "T2_fiscal_coding": 3,
+        "T4_iss_lc116": 1
+      },
+      "expected_exact_sha256_overlap": 3,
+      "expected_decision_tuple_overlap": 7,
+      "expected_decision_tuple_overlap_by_family": {
+        "T1_ncm_rgi": 2,
+        "T2_fiscal_coding": 3,
+        "T4_iss_lc116": 1,
+        "T6_transition_calc": 1
+      },
+      "n_items": 252
+    },
+    "says_about_test_frozen": "nothing"
+  },
+  "authorization_cases": [
+    {
+      "case": "bullet, bold label, backticks",
+      "expected": "granted",
+      "outcome": "granted",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": null,
+      "held": true
+    },
+    {
+      "case": "bullet only",
+      "expected": "granted",
+      "outcome": "granted",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": null,
+      "held": true
+    },
+    {
+      "case": "bare line",
+      "expected": "granted",
+      "outcome": "granted",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": null,
+      "held": true
+    },
+    {
+      "case": "backticks only, trailing spaces",
+      "expected": "granted",
+      "outcome": "granted",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": null,
+      "held": true
+    },
+    {
+      "case": "CRLF line endings",
+      "expected": "granted",
+      "outcome": "granted",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": null,
+      "held": true
+    },
+    {
+      "case": "two purposes on two lines, asked for the second",
+      "expected": "granted",
+      "outcome": "granted",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": null,
+      "held": true
+    },
+    {
+      "case": "withdrawal of another purpose",
+      "expected": "granted",
+      "outcome": "granted",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": null,
+      "held": true
+    },
+    {
+      "case": "withdrawal only quoted in a sentence",
+      "expected": "granted",
+      "outcome": "granted",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": null,
+      "held": true
+    },
+    {
+      "case": "no entry named",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "refused",
+      "refusal": "building test_frozen needs the id of a DECISIONS.md entry that authorizes 'leak_probe' (DECISIONS.md D058); got None",
+      "held": true
+    },
+    {
+      "case": "entry not in the file",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "refused",
+      "refusal": "DECISIONS.md has no entry D905",
+      "held": true
+    },
+    {
+      "case": "id in lower case",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "refused",
+      "refusal": "building test_frozen needs the id of a DECISIONS.md entry that authorizes 'leak_probe' (DECISIONS.md D058); got 'd900'",
+      "held": true
+    },
+    {
+      "case": "entry without the line",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "refused",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built",
+      "held": true
+    },
+    {
+      "case": "placeholder for the id",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "refused",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 4: names no entry id or no known purpose)",
+      "held": true
+    },
+    {
+      "case": "line names another entry",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "refused",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 4: names D901, not the entry it is in)",
+      "held": true
+    },
+    {
+      "case": "line sits in another entry",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "refused",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built",
+      "held": true
+    },
+    {
+      "case": "purpose with a suffix",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "refused",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 4: names no entry id or no known purpose)",
+      "held": true
+    },
+    {
+      "case": "another purpose asked",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "refused",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 confirmatory_run` on a line of its own; test_frozen is not built",
+      "held": true
+    },
+    {
+      "case": "two spaces after the colon",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "refused",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 4: not a line of its own)",
+      "held": true
+    },
+    {
+      "case": "sentence that says the entry does not grant",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 4: not a line of its own)",
+      "held": true
+    },
+    {
+      "case": "words after the line",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 4: not a line of its own)",
+      "held": true
+    },
+    {
+      "case": "block quote",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 4: inside a fenced block or a block quote)",
+      "held": true
+    },
+    {
+      "case": "fenced block",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 5: inside a fenced block or a block quote)",
+      "held": true
+    },
+    {
+      "case": "id heads two entries",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "D900 heads more than one entry of DECISIONS.md; which one grants is not decidable, so test_frozen is not built",
+      "held": true
+    },
+    {
+      "case": "a `## ` line inside the entry",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "the text of entry D900 holds a `## ` line that is not an entry heading, so where the entry ends is not decidable; test_frozen is not built",
+      "held": true
+    },
+    {
+      "case": "withdrawn in a later entry",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "the authorization of 'leak_probe' by D900 was withdrawn by a `REVOKES-TEST-FROZEN-ACCESS` line in entry D901; test_frozen is not built",
+      "held": true
+    },
+    {
+      "case": "withdrawn in the same entry",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "the authorization of 'leak_probe' by D900 was withdrawn by a `REVOKES-TEST-FROZEN-ACCESS` line in entry D900; test_frozen is not built",
+      "held": true
+    },
+    {
+      "case": "withdrawn before the first entry",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "the authorization of 'leak_probe' by D900 was withdrawn by a `REVOKES-TEST-FROZEN-ACCESS` line in the text before the first entry; test_frozen is not built",
+      "held": true
+    }
+  ],
+  "refusals_before_the_split_is_built": [
+    {
+      "case": "no access",
+      "refusal": "the leak probe builds test_frozen; it needs an access authorized for 'leak_probe'",
+      "stand_in_built": 0,
+      "files_written": false,
+      "held": true
+    },
+    {
+      "case": "the entry id as a string",
+      "refusal": "the leak probe builds test_frozen; it needs an access authorized for 'leak_probe'",
+      "stand_in_built": 0,
+      "files_written": false,
+      "held": true
+    },
+    {
+      "case": "an access for another purpose",
+      "refusal": "the leak probe builds test_frozen; it needs an access authorized for 'leak_probe'",
+      "stand_in_built": 0,
+      "files_written": false,
+      "held": true
+    },
+    {
+      "case": "an access issued from a file whose entry this tree does not have",
+      "refusal": "the leak probe is refused before test_frozen is built: entry D907 of this tree does not authorize a leak probe",
+      "stand_in_built": 0,
+      "files_written": false,
+      "held": true
+    },
+    {
+      "case": "authorization withdrawn after the access was issued",
+      "refusal": "the leak probe is refused before test_frozen is built: the authorization by D900 was withdrawn in entry D901",
+      "stand_in_built": 0,
+      "files_written": false,
+      "held": true
+    },
+    {
+      "case": "the entry already authorized a recorded probe",
+      "refusal": "the leak probe is refused before test_frozen is built: entry D900 already authorized accesses[2]; a second probe needs a second entry (DECISIONS.md D076)",
+      "stand_in_built": 0,
+      "files_written": false,
+      "held": true
+    },
+    {
+      "case": "ledger records out of order",
+      "refusal": "the leak probe is refused before test_frozen is built: ledger: accesses[1]: n is 7; records are numbered from 1 in order",
+      "stand_in_built": 0,
+      "files_written": false,
+      "held": true
+    },
+    {
+      "case": "ledger parameters edited",
+      "refusal": "the leak probe is refused before test_frozen is built: ledger: parameters are not the ones the probe measures with",
+      "stand_in_built": 0,
+      "files_written": false,
+      "held": true
+    },
+    {
+      "case": "evidence file edited by hand",
+      "refusal": "the leak probe is refused before test_frozen is built: data/manifests/leak_probe.json is not the file the last recorded access wrote",
+      "stand_in_built": 0,
+      "files_written": false,
+      "held": true
+    },
+    {
+      "case": "engine changed and `make manifests` not run",
+      "refusal": "the leak probe is refused before test_frozen is built: data/manifests/gold_hashes.json was written for another engine; run `make manifests` and commit before the probe, or the record binds the evidence to the wrong items",
+      "stand_in_built": 0,
+      "files_written": false,
+      "held": true
+    },
+    {
+      "case": "gold manifest names other reference items",
+      "refusal": "the leak probe is refused before test_frozen is built: val_cal as generated is not the val_cal of data/manifests/gold_hashes.json (T3_simples_nacional)",
+      "stand_in_built": 0,
+      "files_written": false,
+      "held": true
+    }
+  ],
+  "ledger_walk": [
+    {
+      "step": "the committed files, copied",
+      "committed_engine_is_recorded": false,
+      "after": {
+        "validate_step_passes": true,
+        "validate_step_problems": [],
+        "state": "stale",
+        "usable_at_freeze": false,
+        "require_current_passes": false,
+        "freeze_item_passes": false,
+        "freeze_item_detail": "access 1 (adopted) was authorized by no entry; it measured another engine",
+        "moved_since_measured": {
+          "engine": true,
+          "probe_sources": [
+            "src/contabench/generators/suite.py"
+          ],
+          "n_reference_families": 0
+        },
+        "n_records": 1,
+        "last_record": {
+          "n": 1,
+          "kind": "adopted",
+          "authorized_by": null
+        }
+      }
+    },
+    {
+      "step": "entry D900 grants; probe on the clean stand-in",
+      "probe": {
+        "ran": true,
+        "refusal": null,
+        "stand_in_built": 1,
+        "evidence_file_changed": true,
+        "records_appended": 1,
+        "ledger_extends_the_one_before": true,
+        "counts": {
+          "n_dev": 1820,
+          "n_test": 245,
+          "exact_sha256_overlap": 0,
+          "decision_tuple_overlap": 0,
+          "passed": true,
+          "decision_tuple_overlap_by_family": {}
+        },
+        "record": {
+          "n": 2,
+          "kind": "authorized",
+          "authorized_by": "D900",
+          "gate": {
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 0,
+            "passed": true
+          },
+          "evidence_sha256_is_of_the_file": true,
+          "binding_is_of_the_sandbox": true
+        }
+      },
+      "after": {
+        "validate_step_passes": true,
+        "validate_step_problems": [],
+        "state": "current",
+        "usable_at_freeze": true,
+        "require_current_passes": true,
+        "freeze_item_passes": true,
+        "freeze_item_detail": "access 2 (D900) measured this engine",
+        "moved_since_measured": {
+          "engine": false,
+          "probe_sources": [],
+          "n_reference_families": 0
+        },
+        "n_records": 2,
+        "last_record": {
+          "n": 2,
+          "kind": "authorized",
+          "authorized_by": "D900"
+        }
+      }
+    },
+    {
+      "step": "the same access used a second time",
+      "probe": {
+        "ran": false,
+        "refusal": "the leak probe is refused before test_frozen is built: entry D900 already authorized accesses[2]; a second probe needs a second entry (DECISIONS.md D076)",
+        "stand_in_built": 0,
+        "evidence_file_changed": false,
+        "records_appended": 0,
+        "ledger_extends_the_one_before": true
+      },
+      "after": {
+        "validate_step_passes": true,
+        "validate_step_problems": [],
+        "state": "current",
+        "usable_at_freeze": true,
+        "require_current_passes": true,
+        "freeze_item_passes": true,
+        "freeze_item_detail": "access 2 (D900) measured this engine",
+        "moved_since_measured": {
+          "engine": false,
+          "probe_sources": [],
+          "n_reference_families": 0
+        },
+        "n_records": 2,
+        "last_record": {
+          "n": 2,
+          "kind": "authorized",
+          "authorized_by": "D900"
+        }
+      }
+    },
+    {
+      "step": "an engine file that is not a probe source changes",
+      "after": {
+        "validate_step_passes": true,
+        "validate_step_problems": [],
+        "state": "stale",
+        "usable_at_freeze": false,
+        "require_current_passes": false,
+        "freeze_item_passes": false,
+        "freeze_item_detail": "access 2 (D900) measured another engine; since then 0 probe source files and 0 dev/val_cal families moved",
+        "moved_since_measured": {
+          "engine": true,
+          "probe_sources": [],
+          "n_reference_families": 0
+        },
+        "n_records": 2,
+        "last_record": {
+          "n": 2,
+          "kind": "authorized",
+          "authorized_by": "D900"
+        }
+      }
+    },
+    {
+      "step": "that file is restored byte for byte",
+      "after": {
+        "validate_step_passes": true,
+        "validate_step_problems": [],
+        "state": "current",
+        "usable_at_freeze": true,
+        "require_current_passes": true,
+        "freeze_item_passes": true,
+        "freeze_item_detail": "access 2 (D900) measured this engine",
+        "moved_since_measured": {
+          "engine": false,
+          "probe_sources": [],
+          "n_reference_families": 0
+        },
+        "n_records": 2,
+        "last_record": {
+          "n": 2,
+          "kind": "authorized",
+          "authorized_by": "D900"
+        }
+      }
+    },
+    {
+      "step": "a generator source changes",
+      "after": {
+        "validate_step_passes": true,
+        "validate_step_problems": [],
+        "state": "stale",
+        "usable_at_freeze": false,
+        "require_current_passes": false,
+        "freeze_item_passes": false,
+        "freeze_item_detail": "access 2 (D900) measured another engine; since then 1 probe source files and 0 dev/val_cal families moved",
+        "moved_since_measured": {
+          "engine": true,
+          "probe_sources": [
+            "src/contabench/generators/suite.py"
+          ],
+          "n_reference_families": 0
+        },
+        "n_records": 2,
+        "last_record": {
+          "n": 2,
+          "kind": "authorized",
+          "authorized_by": "D900"
+        }
+      }
+    },
+    {
+      "step": "`make manifests` on the changed engine",
+      "after": {
+        "validate_step_passes": true,
+        "validate_step_problems": [],
+        "state": "stale",
+        "usable_at_freeze": false,
+        "require_current_passes": false,
+        "freeze_item_passes": false,
+        "freeze_item_detail": "access 2 (D900) measured another engine; since then 1 probe source files and 0 dev/val_cal families moved",
+        "moved_since_measured": {
+          "engine": true,
+          "probe_sources": [
+            "src/contabench/generators/suite.py"
+          ],
+          "n_reference_families": 0
+        },
+        "n_records": 2,
+        "last_record": {
+          "n": 2,
+          "kind": "authorized",
+          "authorized_by": "D900"
+        }
+      }
+    },
+    {
+      "step": "entry D901 grants; probe on the clean stand-in",
+      "probe": {
+        "ran": true,
+        "refusal": null,
+        "stand_in_built": 1,
+        "evidence_file_changed": false,
+        "records_appended": 1,
+        "ledger_extends_the_one_before": true,
+        "counts": {
+          "n_dev": 1820,
+          "n_test": 245,
+          "exact_sha256_overlap": 0,
+          "decision_tuple_overlap": 0,
+          "passed": true,
+          "decision_tuple_overlap_by_family": {}
+        },
+        "record": {
+          "n": 3,
+          "kind": "authorized",
+          "authorized_by": "D901",
+          "gate": {
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 0,
+            "passed": true
+          },
+          "evidence_sha256_is_of_the_file": true,
+          "binding_is_of_the_sandbox": true
+        }
+      },
+      "after": {
+        "validate_step_passes": true,
+        "validate_step_problems": [],
+        "state": "current",
+        "usable_at_freeze": true,
+        "require_current_passes": true,
+        "freeze_item_passes": true,
+        "freeze_item_detail": "access 3 (D901) measured this engine",
+        "moved_since_measured": {
+          "engine": false,
+          "probe_sources": [],
+          "n_reference_families": 0
+        },
+        "n_records": 3,
+        "last_record": {
+          "n": 3,
+          "kind": "authorized",
+          "authorized_by": "D901"
+        }
+      }
+    },
+    {
+      "step": "entry D902 withdraws D901 after its probe",
+      "after": {
+        "validate_step_passes": true,
+        "validate_step_problems": [],
+        "state": "revoked",
+        "usable_at_freeze": false,
+        "require_current_passes": false,
+        "freeze_item_passes": false,
+        "freeze_item_detail": "access 3 (D901) had its authorization withdrawn in D902",
+        "moved_since_measured": {
+          "engine": false,
+          "probe_sources": [],
+          "n_reference_families": 0
+        },
+        "n_records": 3,
+        "last_record": {
+          "n": 3,
+          "kind": "authorized",
+          "authorized_by": "D901"
+        }
+      }
+    },
+    {
+      "step": "a probe under the withdrawn D901",
+      "probe": {
+        "ran": false,
+        "refusal": "the leak probe is refused before test_frozen is built: the authorization by D901 was withdrawn in entry D902; entry D901 already authorized accesses[3]; a second probe needs a second entry (DECISIONS.md D076)",
+        "stand_in_built": 0,
+        "evidence_file_changed": false,
+        "records_appended": 0,
+        "ledger_extends_the_one_before": true
+      },
+      "after": {
+        "validate_step_passes": true,
+        "validate_step_problems": [],
+        "state": "revoked",
+        "usable_at_freeze": false,
+        "require_current_passes": false,
+        "freeze_item_passes": false,
+        "freeze_item_detail": "access 3 (D901) had its authorization withdrawn in D902",
+        "moved_since_measured": {
+          "engine": false,
+          "probe_sources": [],
+          "n_reference_families": 0
+        },
+        "n_records": 3,
+        "last_record": {
+          "n": 3,
+          "kind": "authorized",
+          "authorized_by": "D901"
+        }
+      }
+    },
+    {
+      "step": "entry D903 grants; probe on the stand-in with planted repeats",
+      "probe": {
+        "ran": true,
+        "refusal": null,
+        "stand_in_built": 1,
+        "evidence_file_changed": true,
+        "records_appended": 1,
+        "ledger_extends_the_one_before": true,
+        "counts": {
+          "n_dev": 1820,
+          "n_test": 252,
+          "exact_sha256_overlap": 3,
+          "decision_tuple_overlap": 7,
+          "passed": false,
+          "decision_tuple_overlap_by_family": {
+            "T1_ncm_rgi": 2,
+            "T2_fiscal_coding": 3,
+            "T4_iss_lc116": 1,
+            "T6_transition_calc": 1
+          }
+        },
+        "record": {
+          "n": 4,
+          "kind": "authorized",
+          "authorized_by": "D903",
+          "gate": {
+            "exact_sha256_overlap": 3,
+            "decision_tuple_overlap": 7,
+            "passed": false
+          },
+          "evidence_sha256_is_of_the_file": true,
+          "binding_is_of_the_sandbox": true
+        }
+      },
+      "after": {
+        "validate_step_passes": false,
+        "validate_step_problems": [
+          "data/manifests/leak_probe.json: exact_sha256_overlap is 3, not 0",
+          "data/manifests/leak_probe.json: decision_tuple_overlap is 7, not 0",
+          "data/manifests/leak_probe.json: passed is not true"
+        ],
+        "state": "current",
+        "usable_at_freeze": false,
+        "require_current_passes": false,
+        "freeze_item_passes": false,
+        "freeze_item_detail": "access 4 (D903) measured an overlap: the gate did not pass",
+        "moved_since_measured": {
+          "engine": false,
+          "probe_sources": [],
+          "n_reference_families": 0
+        },
+        "n_records": 4,
+        "last_record": {
+          "n": 4,
+          "kind": "authorized",
+          "authorized_by": "D903"
+        }
+      }
+    },
+    {
+      "step": "entry D904 grants; probe on the clean stand-in",
+      "probe": {
+        "ran": true,
+        "refusal": null,
+        "stand_in_built": 1,
+        "evidence_file_changed": true,
+        "records_appended": 1,
+        "ledger_extends_the_one_before": true,
+        "counts": {
+          "n_dev": 1820,
+          "n_test": 245,
+          "exact_sha256_overlap": 0,
+          "decision_tuple_overlap": 0,
+          "passed": true,
+          "decision_tuple_overlap_by_family": {}
+        },
+        "record": {
+          "n": 5,
+          "kind": "authorized",
+          "authorized_by": "D904",
+          "gate": {
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 0,
+            "passed": true
+          },
+          "evidence_sha256_is_of_the_file": true,
+          "binding_is_of_the_sandbox": true
+        }
+      },
+      "after": {
+        "validate_step_passes": true,
+        "validate_step_problems": [],
+        "state": "current",
+        "usable_at_freeze": true,
+        "require_current_passes": true,
+        "freeze_item_passes": true,
+        "freeze_item_detail": "access 5 (D904) measured this engine",
+        "moved_since_measured": {
+          "engine": false,
+          "probe_sources": [],
+          "n_reference_families": 0
+        },
+        "n_records": 5,
+        "last_record": {
+          "n": 5,
+          "kind": "authorized",
+          "authorized_by": "D904"
+        }
+      }
+    }
+  ],
+  "reversal_attempts": [
+    {
+      "attempt": "the failed probe and the probe after it removed, the evidence file left as it is",
+      "validate_step_notices": false,
+      "validate_step_problems": [],
+      "ledger_extends_notices": true,
+      "ledger_extends_problems": [
+        "2 recorded accesses were removed"
+      ],
+      "a_new_probe_is_refused": false
+    },
+    {
+      "attempt": "a middle record removed and the rest renumbered",
+      "validate_step_notices": false,
+      "validate_step_problems": [],
+      "ledger_extends_notices": true,
+      "ledger_extends_problems": [
+        "1 recorded accesses were removed",
+        "accesses[2] was edited",
+        "accesses[3] was edited",
+        "accesses[4] was edited"
+      ],
+      "a_new_probe_is_refused": false
+    },
+    {
+      "attempt": "the gate of an earlier failed record rewritten as passed",
+      "validate_step_notices": false,
+      "validate_step_problems": [],
+      "ledger_extends_notices": true,
+      "ledger_extends_problems": [
+        "accesses[4] was edited"
+      ],
+      "a_new_probe_is_refused": false
+    },
+    {
+      "attempt": "the statement on unlogged runs before D058 rewritten",
+      "validate_step_notices": false,
+      "validate_step_problems": [],
+      "ledger_extends_notices": true,
+      "ledger_extends_problems": [
+        "before_protocol was changed"
+      ],
+      "a_new_probe_is_refused": false
+    },
+    {
+      "attempt": "the process dies after the evidence is written and before the ledger",
+      "validate_step_notices": true,
+      "validate_step_problems": [
+        "data/manifests/leak_probe.json is not the file the last recorded access wrote; it changes only through an authorized probe",
+        "data/manifests/leak_probe.json: exact_sha256_overlap is 1, not 0",
+        "data/manifests/leak_probe.json: decision_tuple_overlap is 1, not 0",
+        "data/manifests/leak_probe.json: passed is not true",
+        "data/manifests/leak_probe.json: the gated counts are not the ones the record holds"
+      ],
+      "ledger_extends_notices": false,
+      "ledger_extends_problems": [],
+      "a_new_probe_is_refused": true
+    }
+  ],
+  "real_generator_was_asked_for": [
+    "dev",
+    "val_cal"
+  ],
+  "stand_in_builds": 5,
+  "not_rehearsed": [
+    "the probe on test_frozen: its counts, its duration and whether its gate passes",
+    "the purposes freeze_generation and confirmatory_run, which have no ledger",
+    "a run of `make leak-probe` through make and the command line on a real entry",
+    "a ledger that differs between two branches at a merge"
+  ],
+  "expectations": {
+    "every authorization case came out as expected": true,
+    "every refusal came before the stand-in was built and wrote nothing": true,
+    "the committed files pass the validate step and are not usable at the freeze": true,
+    "an authorized probe appends one record and its evidence reads current": true,
+    "one entry authorizes one probe": true,
+    "any engine change reads stale and keeps the validate step passing": true,
+    "restoring the bytes reads current again": true,
+    "only a generator change is listed as a moved probe source": true,
+    "a withdrawal after the probe reads revoked, keeps the record and fails the freeze item": true,
+    "the planted repeats are counted exactly and the failed probe is recorded": true,
+    "a later passing probe restores the validate step": true,
+    "every probe that ran extended the ledger": true,
+    "every removal or edit of the ledger is noticed by ledger_extends": true,
+    "an interrupted probe is noticed by the validate step and blocks the next probe": true,
+    "the real generator was never asked for the split": true
+  },
+  "all_held": true
+}

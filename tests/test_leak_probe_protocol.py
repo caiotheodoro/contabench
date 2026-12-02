@@ -126,7 +126,6 @@ def test_no_committed_entry_authorizes_an_access_the_log_does_not_record() -> No
         ["generate", "--split", "test_frozen", "--frozen-access-decision", "D058"],
         ["leak-probe"],
         ["leak-probe", "--frozen-access-decision", "D057"],
-        ["leak-probe", "--frozen-access-decision", "D058", "--no-write"],
         ["eval-llm", "--model-id", "m", "--split", "test_frozen", "--confirm-single-use-test-999"],
         [
             "eval-llm",
@@ -281,7 +280,8 @@ def test_state_is_stale_exactly_when_the_engine_moved(committed_check: dict) -> 
     if moved["probe_sources"]:
         assert moved["engine"]
     strict = lp.check(require_current=True)
-    assert strict["passed"] is (evidence["state"] == "current")
+    assert strict["passed"] is evidence["usable_at_freeze"]
+    assert evidence["usable_at_freeze"] is False  # the last record is adopted (D076)
     assert lp.moved_since(recorded, recorded) == {
         "engine": False,
         "probe_sources": [],
@@ -410,7 +410,8 @@ def test_probe_refuses_without_a_leak_probe_access_and_touches_nothing(tmp_path:
 def test_authorized_probe_appends_one_record_and_binds_the_evidence(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The split is replaced by a stand-in made of `dev` items under other names."""
+    """The split is replaced by a stand-in made of `val_cal` items; the references are small
+    and the copy of the gold manifest is rewritten to name them, as the probe requires (D076)."""
     root = _copy_tree(tmp_path)
     decisions = root / "DECISIONS.md"
     decisions.write_text(
@@ -430,14 +431,22 @@ def test_authorized_probe_appends_one_record_and_binds_the_evidence(
         return generate_full_split(source, n_per_family=6 if split == "dev" else 3)
 
     monkeypatch.setattr(lp, "generate_full_split", stand_in)
-    report = lp.run_authorized_probe(access, root=root, write=False)
-    assert json.loads((root / lp.ACCESS_LOG_REL).read_text("utf-8")) == LOG  # dry run: no record
+    hashes = lp.reference_item_hashes(lp.build_references())
+
+    def name_small_references(gold: dict) -> None:
+        for split, families in hashes.items():
+            for family, sha in families.items():
+                gold["splits"][split]["families"][family]["items_sha256"] = sha
+
+    _edit(root / lp.GOLD_MANIFEST_REL, name_small_references)
+    asked.clear()
 
     report = lp.run_authorized_probe(access, root=root)
-    assert [split for split, _ in asked].count(frozen.FROZEN_SPLIT) == 2
+    assert [split for split, _ in asked].count(frozen.FROZEN_SPLIT) == 1
     assert all(acc is access for split, acc in asked if split == frozen.FROZEN_SPLIT)
     log = json.loads((root / lp.ACCESS_LOG_REL).read_text(encoding="utf-8"))
     assert log["accesses"][:-1] == LOG["accesses"]
+    assert not lp.ledger_extends(LOG, log)
     record = log["accesses"][-1]
     assert record["n"] == len(LOG["accesses"]) + 1
     assert (record["kind"], record["authorized_by"]) == ("authorized", "D900")
@@ -445,13 +454,23 @@ def test_authorized_probe_appends_one_record_and_binds_the_evidence(
     assert record["evidence_sha256"] == lp.sha256_bytes(written)
     assert json.loads(written) == report
     assert record["binding"] == lp.current_binding(root)
+    assert record["gate"] == {key: report[key] for key in lp.GATE_KEYS}
     # The stand-in repeats val_cal, so the gate fails and the check reports the failed evidence.
     assert report["passed"] is False
-    problems = lp.check(root)["problems"]
+    checked = lp.check(root)
+    problems = checked["problems"]
     assert any("passed is not true" in p for p in problems)
     assert not any("authorized probe" in p or "does not authorize" in p for p in problems)
-    # No item reached the disk.
+    assert checked["evidence"]["usable_at_freeze"] is False
+    # No item reached the disk, and no temporary file is left.
     assert not [p for p in root.rglob("*") if p.is_file() and "test_frozen" in p.name]
+    assert not list(root.rglob("*.tmp"))
+    # One entry authorizes one probe: the second call is refused before the stand-in is built.
+    asked.clear()
+    with pytest.raises(frozen.FrozenSplitAccessError, match="already authorized"):
+        lp.run_authorized_probe(access, root=root)
+    assert frozen.FROZEN_SPLIT not in [split for split, _ in asked]
+    assert json.loads((root / lp.ACCESS_LOG_REL).read_text(encoding="utf-8")) == log
 
 
 # ---------------------------------------------------------------------------
