@@ -30,6 +30,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "data/manifests/pilot_withdrawal.json"
+AMENDMENTS = "data/manifests/pilot_pending_amendments.json"
 INVENTORY = "data/manifests/recollection_inventory.json"
 LLM_RUNS = "results/llm_runs"
 WITHDRAWN_ROOT = "data/withdrawn/pilot_d043"
@@ -458,9 +459,19 @@ def main(argv: list[str] | None = None) -> int:
         assert manifest is not None
         pending = manifest["reason"]["pending_answers"]
         note = "" if history is not None else "; base commit not in this clone, history not checked"
+        # The manifest is left as written at the withdrawal; later prompt changes add rows in
+        # the amendments file, so the manifest's count alone understates what is pending.
+        amended = ""
+        amendments = ROOT / AMENDMENTS
+        if amendments.exists():
+            totals = json.loads(amendments.read_text("utf-8"))["totals"]
+            amended = (
+                f" in the manifest, {totals['n_pending']} with the rows added by {AMENDMENTS}"
+            )
         print(
             f"pilot withdrawal: {len(manifest['runs'])} runs withdrawn ({DECISION}), "
-            f"{pending['n_pending']} answers pending, rows unchanged under {WITHDRAWN_RUNS}{note}"
+            f"{pending['n_pending']} answers pending{amended}, "
+            f"rows unchanged under {WITHDRAWN_RUNS}{note}"
         )
         return 0
     except WithdrawalError as exc:
