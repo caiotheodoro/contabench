@@ -37,7 +37,7 @@ def evaluate_fiscal_coding(
 
     # ADCT art. 129 (EC 132/2023): ICMS is extinct from 2033. One predicate decides the rate, the
     # DIFAL flag and every ICMS-only citation, so a proof cannot cite a rule the output denies
-    # (DECISIONS D044).
+    # (DECISIONS D045).
     step_factor = legacy_icms_iss_factor(as_of)
     icms_in_force = step_factor > Decimal("0.00")
     difal_required = interstate and (not recipient_contribuinte) and icms_in_force

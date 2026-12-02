@@ -67,12 +67,12 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **What:** commit `e65f8c9` included 13 partial run files under `results/llm_runs/`; `dc89a2d` removed them from the tree, but they are still in the history on `origin/main`.
 - **Closes when:** the history is rewritten and force-pushed, or it is decided to leave them (the repo is private and the files hold only model answers to synthetic items).
 
-## 13. Cross-family rate consistency: one gap of three still held open by the test (D035, D040, D044)
+## 13. Cross-family rate consistency: one gap of three still held open by the test (D035, D040, D045)
 
 - **T2 ignores ADCT art. 128.** Fixed by D040, merged under D041; `T2_STEPDOWN_OPEN` is deleted from `tests/test_rate_consistency.py`.
-- **T2 cited `EC87_2015_DIFAL` from 2033**, after ICMS is extinct and with `difal_required` false. Fixed by D044: the step is written only when `difal_required` is true, and from 2033 the proof cites ADCT art. 129 instead. `T2_DIFAL_CITATION_OPEN` is deleted from `tests/test_rate_consistency.py`. No item is dated 2033 and no gold hash moved.
+- **T2 cited `EC87_2015_DIFAL` from 2033**, after ICMS is extinct and with `difal_required` false. Fixed by D045: the step is written only when `difal_required` is true, and from 2033 the proof cites ADCT art. 129 instead. `T2_DIFAL_CITATION_OPEN` is deleted from `tests/test_rate_consistency.py`. No item is dated 2033 and no gold hash moved.
 - **T1 items dated 2025 cite `LC214_REDUCED_RATES_ANNEXES`**, in force from 2026. Changing it changes T1 proofs and the review pack. Open.
-- **How the test holds it (D037, D041, D044).** `tests/test_rate_consistency.py` has no strict marker left. The remaining expected failures in that file are the `pytest.xfail(...)` call inside `test_generated_proofs_cite_only_rules_in_force` (`dev` and `val_cal`): not strict, and each turns into a pass when the T1 citation gap is gone. The T1 citation gap has no marker, only that call.
+- **How the test holds it (D037, D041, D045).** `tests/test_rate_consistency.py` has no strict marker left. The remaining expected failures in that file are the `pytest.xfail(...)` call inside `test_generated_proofs_cite_only_rules_in_force` (`dev` and `val_cal`): not strict, and each turns into a pass when the T1 citation gap is gone. The T1 citation gap has no marker, only that call.
 - **Not law, only agreed between families:** the IBS proportion of the reference rate in 2029–2032.
 - **Closes when:** the remaining `pytest.xfail` call is gone from the test and the IBS proportion has a source in the corpus or a line in `CONTRACTS.md` "Conventions That Are Not Law".
 

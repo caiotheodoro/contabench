@@ -683,7 +683,7 @@ def test_t4_and_t6_proofs_cite_only_rules_in_force(year: int) -> None:
         _assert_in_force(_other_proofs(d), d)
 
 
-# Until DECISIONS.md D044, T2 wrote the EC 87/2015 step for an interstate sale to a non-taxpayer
+# Until DECISIONS.md D045, T2 wrote the EC 87/2015 step for an interstate sale to a non-taxpayer
 # from 2033 on, while its own `difal_required` was false and the registry ends that rule in 2032.
 # The strict marker that held this test open under D035 (`T2_DIFAL_CITATION_OPEN`) was deleted with
 # the fix. No T2 item is dated 2033, so no gold moved.
@@ -695,7 +695,7 @@ def test_t2_proofs_cite_only_rules_in_force(year: int) -> None:
 
 @pytest.mark.parametrize("year", YEARS)
 def test_t2_difal_step_follows_difal_required(year: int) -> None:
-    """The DIFAL step is in the proof exactly when the output says a DIFAL is due (D044)."""
+    """The DIFAL step is in the proof exactly when the output says a DIFAL is due (D045)."""
     st = statute()
     for d in _dates(year):
         extinct = st.legacy_factor(d) == 0
