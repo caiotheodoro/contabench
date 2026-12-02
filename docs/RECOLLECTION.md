@@ -206,10 +206,10 @@ Replay at each phase of the reversal, observed in a temporary copy with a script
 
 | Phase | Pending | Replay passes | Artifacts reproduced | Answers refused | Files unaccounted for | Rule |
 |---|---:|---|---:|---:|---:|---|
-| `withdrawn` | 480 | yes | 5 of 5 | 0 | 0 | replay passes on what is left; this is the only phase before `collected` that may be committed |
-| `restored` | 480 | no | 5 of 5 | 0 | 32 | replay fails: the restored files have no summary; not to be committed |
-| `interrupted` | 461 | no | 5 of 5 | 0 | 32 | replay fails: the interrupted run has no summary and the others are untouched; not to be committed |
-| `collected_by_the_scripted_function` | 0 | yes | 21 of 21 | 0 | 0 | replay passes with one summary per withdrawn run; this is still not a reversal, since no provider answered |
+| `withdrawn` | 480 | yes | 6 of 6 | 0 | 0 | replay passes on what is left; this is the only phase before `collected` that may be committed |
+| `restored` | 480 | no | 6 of 6 | 0 | 32 | replay fails: the restored files have no summary; not to be committed |
+| `interrupted` | 461 | no | 6 of 6 | 0 | 32 | replay fails: the interrupted run has no summary and the others are untouched; not to be committed |
+| `collected_by_the_scripted_function` | 0 | yes | 22 of 22 | 0 | 0 | replay passes with one summary per withdrawn run; this is still not a reversal, since no provider answered |
 
 Reversal constraints on this tree (`reversal.state_now`): not ready.
 
@@ -221,7 +221,7 @@ Reversal constraints on this tree (`reversal.state_now`): not ready.
 - `every_appended_row_carries_provider_provenance`: not met (0 appended row(s) without provenance, 0 with a defective block, of 0)
 - `every_appended_row_has_its_usage_row`: not met (0 appended row(s) with a response id that is not on exactly one appended usage row; 0 without a response id)
 - `every_withdrawn_run_has_a_summary`: not met (0 of 16 summaries in the tree)
-- `replay_rebuilds_every_artifact`: met (5 of 5 artifacts reproduced, 0 answer(s) refused, 0 file(s) unaccounted for)
+- `replay_rebuilds_every_artifact`: met (6 of 6 artifacts reproduced, 0 answer(s) refused, 0 file(s) unaccounted for)
 - `a_later_decision_entry_names_the_withdrawal`: not met (no entry named (--decision))
 
 Manual constraints, never set by a program (`reversal.state_now.manual`):
