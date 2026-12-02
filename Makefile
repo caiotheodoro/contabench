@@ -90,6 +90,10 @@ manifests: ## Rewrite gold_hashes.json and replay_receipt.json. A gold-hash chan
 confirmatory-planted: ## Rebuild the planted-effect check of the decision function (no model data).
 	PYTHONPATH=src $(PYTHON) -m contabench.analysis.planted --out data/manifests/confirmatory_planted_effects.json
 
+.PHONY: selective-planted
+selective-planted: ## Rebuild the planted-effect check of the selective-prediction readings (no model data, no benchmark item; minutes; not part of validate).
+	PYTHONPATH=src $(PYTHON) -m contabench.analysis.selective_planted --out data/manifests/selective_planted_effects.json
+
 validate: ## Exit condition.
 	$(MAKE) lint
 	$(MAKE) test

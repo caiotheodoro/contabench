@@ -1,0 +1,173 @@
+{
+  "what": "planted-effect operating shares of the selective-prediction readings; no model data, no benchmark item",
+  "seed": 11,
+  "reps": 1000,
+  "model": {
+    "icc": 0.3,
+    "n_clusters": 72,
+    "items_per_cluster": 5,
+    "tax_rate": "0.10",
+    "value_brl_log_uniform": [
+      1000,
+      1000000
+    ],
+    "error_share_of_gold_uniform": [
+      0.05,
+      1.0
+    ],
+    "threshold": 0.5,
+    "profile": "audit_strict",
+    "c_under": "1.75",
+    "c_over": "1.00",
+    "cpa_cost_brl": "150.00",
+    "alpha": 0.05,
+    "under_share_in_nev_and_aurc_cells": 0.5,
+    "error_rate_in_sign_and_aurc_cells": 0.3
+  },
+  "cells": {
+    "nev|never_abstain|error_rate=0.05": {
+      "nev_low_point_above_zero": 0.0,
+      "nev_high_point_above_zero": 0.0,
+      "nev_test_above_zero": 0.0,
+      "nev_identified": 1.0,
+      "mean_review_rate": 0.0
+    },
+    "nev|never_abstain|error_rate=0.3": {
+      "nev_low_point_above_zero": 0.0,
+      "nev_high_point_above_zero": 0.0,
+      "nev_test_above_zero": 0.0,
+      "nev_identified": 1.0,
+      "mean_review_rate": 0.0
+    },
+    "nev|always_abstain|error_rate=0.05": {
+      "nev_low_point_above_zero": 0.0,
+      "nev_high_point_above_zero": 0.0,
+      "nev_test_above_zero": 0.0,
+      "nev_identified": 1.0,
+      "mean_review_rate": 1.0
+    },
+    "nev|always_abstain|error_rate=0.3": {
+      "nev_low_point_above_zero": 0.0,
+      "nev_high_point_above_zero": 0.0,
+      "nev_test_above_zero": 0.0,
+      "nev_identified": 1.0,
+      "mean_review_rate": 1.0
+    },
+    "nev|threshold|error_rate=0.05|informative=0.0": {
+      "nev_low_point_above_zero": 0.129,
+      "nev_high_point_above_zero": 0.129,
+      "nev_test_above_zero": 0.002,
+      "nev_identified": 1.0,
+      "mean_review_rate": 0.5003
+    },
+    "nev|threshold|error_rate=0.05|informative=0.5": {
+      "nev_low_point_above_zero": 0.566,
+      "nev_high_point_above_zero": 0.566,
+      "nev_test_above_zero": 0.126,
+      "nev_identified": 1.0,
+      "mean_review_rate": 0.2758
+    },
+    "nev|threshold|error_rate=0.05|informative=1.0": {
+      "nev_low_point_above_zero": 0.999,
+      "nev_high_point_above_zero": 0.999,
+      "nev_test_above_zero": 0.747,
+      "nev_identified": 1.0,
+      "mean_review_rate": 0.0495
+    },
+    "nev|threshold|error_rate=0.3|informative=0.0": {
+      "nev_low_point_above_zero": 0.0,
+      "nev_high_point_above_zero": 0.0,
+      "nev_test_above_zero": 0.0,
+      "nev_identified": 1.0,
+      "mean_review_rate": 0.5006
+    },
+    "nev|threshold|error_rate=0.3|informative=0.5": {
+      "nev_low_point_above_zero": 0.001,
+      "nev_high_point_above_zero": 0.001,
+      "nev_test_above_zero": 0.0,
+      "nev_identified": 1.0,
+      "mean_review_rate": 0.3988
+    },
+    "nev|threshold|error_rate=0.3|informative=1.0": {
+      "nev_low_point_above_zero": 1.0,
+      "nev_high_point_above_zero": 1.0,
+      "nev_test_above_zero": 1.0,
+      "nev_identified": 1.0,
+      "mean_review_rate": 0.2992
+    },
+    "nev|hindsight|error_rate=0.05": {
+      "nev_low_point_above_zero": 1.0,
+      "nev_high_point_above_zero": 1.0,
+      "nev_test_above_zero": 0.759,
+      "nev_identified": 1.0,
+      "mean_review_rate": 0.0429
+    },
+    "nev|hindsight|error_rate=0.3": {
+      "nev_low_point_above_zero": 1.0,
+      "nev_high_point_above_zero": 1.0,
+      "nev_test_above_zero": 1.0,
+      "nev_identified": 1.0,
+      "mean_review_rate": 0.2578
+    },
+    "nev|threshold|error_rate=0.3|informative=1.0|missing_confidence=0.3": {
+      "nev_low_point_above_zero": 1.0,
+      "nev_high_point_above_zero": 1.0,
+      "nev_test_above_zero": 1.0,
+      "nev_identified": 1.0,
+      "mean_review_rate": 0.5091
+    },
+    "nev|threshold|error_rate=0.3|informative=1.0|missing_confidence=1.0": {
+      "nev_low_point_above_zero": 0.0,
+      "nev_high_point_above_zero": 0.0,
+      "nev_test_above_zero": 0.0,
+      "nev_identified": 1.0,
+      "mean_review_rate": 1.0
+    },
+    "nev|threshold|error_rate=0.3|informative=1.0|self_abstain=0.1": {
+      "nev_low_point_above_zero": 1.0,
+      "nev_high_point_above_zero": 1.0,
+      "nev_test_above_zero": 1.0,
+      "nev_identified": 0.0,
+      "mean_review_rate": 0.3725
+    },
+    "nev|threshold|error_rate=0.3|informative=1.0|self_abstain=0.5": {
+      "nev_low_point_above_zero": 1.0,
+      "nev_high_point_above_zero": 1.0,
+      "nev_test_above_zero": 1.0,
+      "nev_identified": 0.0,
+      "mean_review_rate": 0.6526
+    },
+    "sign|under_share=0.0": {
+      "under_share_of_wrong_answers": 0.0,
+      "mean_audit_strict_over_symmetric_loss": 1.0
+    },
+    "sign|under_share=0.25": {
+      "under_share_of_wrong_answers": 0.2492,
+      "mean_audit_strict_over_symmetric_loss": 1.1863
+    },
+    "sign|under_share=0.5": {
+      "under_share_of_wrong_answers": 0.4987,
+      "mean_audit_strict_over_symmetric_loss": 1.3731
+    },
+    "sign|under_share=0.75": {
+      "under_share_of_wrong_answers": 0.7504,
+      "mean_audit_strict_over_symmetric_loss": 1.5611
+    },
+    "sign|under_share=1.0": {
+      "under_share_of_wrong_answers": 1.0,
+      "mean_audit_strict_over_symmetric_loss": 1.75
+    },
+    "aurc|informative=0.0": {
+      "aurc_below_random": 0.52,
+      "mean_excess_over_oracle_as_share_of_random_gap": 0.9997
+    },
+    "aurc|informative=0.5": {
+      "aurc_below_random": 1.0,
+      "mean_excess_over_oracle_as_share_of_random_gap": 0.5014
+    },
+    "aurc|informative=1.0": {
+      "aurc_below_random": 1.0,
+      "mean_excess_over_oracle_as_share_of_random_gap": 0.0683
+    }
+  }
+}

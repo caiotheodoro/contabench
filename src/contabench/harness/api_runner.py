@@ -144,6 +144,23 @@ def build_arm_prompt(
     raise ValueError(f"Unknown arm: {arm}")
 
 
+def strict_confidence(value: Any) -> float | None:
+    """Read `confidence` as written: a JSON number from 0 to 1, or nothing.
+
+    An absent key and `null` give None. Anything else that is not a finite number in [0, 1]
+    raises, which makes the whole answer unparseable: a string ("0.9", "alta"), a boolean, NaN,
+    an infinity, a percentage such as 95, a negative number. Nothing is coerced or clamped
+    (DECISIONS.md D050).
+    """
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise ValueError("confidence must be a JSON number")
+    if not 0 <= value <= 1:  # False for NaN as well
+        raise ValueError("confidence must lie in [0, 1]")
+    return float(value)
+
+
 def parse_strict_json_prediction(
     raw_text: str,
     task_id: str,
@@ -171,7 +188,7 @@ def parse_strict_json_prediction(
             if isinstance(obj.get("cited_rule_ids", []), list)
             else []
         )
-        conf = float(obj["confidence"]) if obj.get("confidence") is not None else None
+        conf = strict_confidence(obj.get("confidence"))
         fields = obj.get("fields") if isinstance(obj.get("fields"), dict) else {}
         return ModelPrediction(
             task_id=task_id,
