@@ -48,6 +48,71 @@ Read from the `selective` block of each arm in [MEASUREMENT_CARD.json](MEASUREME
 
 No floor has a NEV above zero, which is what a floor is for: an arm that files every answer is the never-abstain policy itself, so its NEV is zero when filing is the cheaper trivial policy and negative when review is. `always_abstain` drops every amount, so what it would have filed is unknown and its NEV is a range from the low reference (the dropped answers were right) to the high one (they were zero declarations); the scorer used to report the high end alone. The floors' confidences are constants written in `src/contabench/harness/floors.py`, so each AURC equals the arm's mean loss and says nothing about ranking; `n/a` means no answer carried an amount to rank. These rows check the arithmetic. They are not a result about any model, and no model has a selective-prediction figure in this tree.
 
+### Number-Only Floor (`dev` and `val_cal`, each answered from the other's gold)
+
+The generators choose the case by the item's position and print the position in the prompt (`ISSUES.md` issue 26). `number_only` answers an item by copying the gold of the item of the same family and printed number in the other public split; it reads the first line of the prompt and the family, and no fact. `number_only_scaled` gives the same fields and, as amount, that item's tax-to-value ratio times the transaction value of the item it answers, so it reads the one fact `flag_everything` and `schema_only` read. `number_blind_copy` and `number_blind_scaled` are the controls: the same answers with the reference number drawn by a keyed hash. An arm minus its control is what the number carries. The block below is written by `scripts/number_only_readme.py` from `results/number_only_floor.json` (`make number-only-floor`; `make replay` rebuilds the file), with the six floors scored on the same items; the `dev` floor rows are the rows of the table above.
+
+<!-- BEGIN GENERATED: number-only-floor -->
+
+| Target split | Arm | Exact Acc | Fields Acc | `audit_strict` EFL (bps) | 95% Cluster CI (bps) |
+|---|---|---:|---:|---:|---|
+| `val_cal` | `number_only` | `0.1495` | `0.6682` | `44773.53` | `[24632.98, 68047.16]` |
+| `val_cal` | `number_blind_copy` | `0.0670` | `0.2882` | `32114.51` | `[18552.24, 46684.55]` |
+| `val_cal` | `number_only_scaled` | `0.2626` | `0.6682` | `792.58` | `[672.02, 933.91]` |
+| `val_cal` | `number_blind_scaled` | `0.1143` | `0.2882` | `1292.71` | `[1121.15, 1469.44]` |
+| `val_cal` | `oracle_engine` | `1.0000` | `1.0000` | `0.00` | `[0.00, 0.00]` |
+| `val_cal` | `stale_law` | `0.4912` | `0.0000` | `349.79` | `[250.66, 487.73]` |
+| `val_cal` | `schema_only` | `0.0418` | `0.0000` | `1161.94` | `[986.15, 1346.10]` |
+| `val_cal` | `flag_everything` | `0.0000` | `0.0000` | `1614.52` | `[1502.92, 1725.35]` |
+| `val_cal` | `always_abstain` | `0.0000` | `0.0000` | `610.68` | `[485.73, 720.32]` |
+| `val_cal` | `zero_tax_floor` | `0.2066` | `0.0000` | `1978.76` | `[1737.47, 2273.28]` |
+| `dev` | `number_only` | `0.1495` | `0.6682` | `43759.02` | `[26001.23, 68793.09]` |
+| `dev` | `number_blind_copy` | `0.0626` | `0.2898` | `39851.57` | `[22729.97, 62000.38]` |
+| `dev` | `number_only_scaled` | `0.2659` | `0.6682` | `813.79` | `[646.66, 991.60]` |
+| `dev` | `number_blind_scaled` | `0.1231` | `0.2898` | `1201.77` | `[1025.98, 1386.43]` |
+| `dev` | `oracle_engine` | `1.0000` | `1.0000` | `0.00` | `[0.00, 0.00]` |
+| `dev` | `stale_law` | `0.4835` | `0.0000` | `387.22` | `[278.04, 537.98]` |
+| `dev` | `schema_only` | `0.0352` | `0.0000` | `1214.38` | `[1021.14, 1413.69]` |
+| `dev` | `flag_everything` | `0.0000` | `0.0000` | `1650.19` | `[1547.97, 1743.64]` |
+| `dev` | `always_abstain` | `0.0000` | `0.0000` | `624.52` | `[506.84, 762.04]` |
+| `dev` | `zero_tax_floor` | `0.2154` | `0.0000` | `2028.23` | `[1759.63, 2323.14]` |
+
+Answers right out of the items of the family, by what is copied (`number_only` / `number_blind_copy`; in brackets the lowest and highest count of the control over `20` keyed draws):
+
+| Target split | Family | Items | Field | By number | Blind to it | Blind, range |
+|---|---|---:|---|---:|---:|---|
+| `val_cal` | `T1_ncm_rgi` | `100` | `ncm_8` | `100` | `10` | `[2, 10]` |
+| `val_cal` | `T2_fiscal_coding` | `100` | `cfop` | `12` | `17` | `[17, 28]` |
+| `val_cal` | `T2_fiscal_coding` | `100` | `cst_icms_or_csosn` | `8` | `13` | `[5, 21]` |
+| `val_cal` | `T2_fiscal_coding` | `100` | `cst_pis_cofins` | `73` | `43` | `[40, 50]` |
+| `val_cal` | `T2_fiscal_coding` | `100` | `cst_ibs_cbs` | `61` | `23` | `[13, 41]` |
+| `val_cal` | `T2_fiscal_coding` | `100` | `c_class_trib` | `54` | `22` | `[11, 37]` |
+| `val_cal` | `T3_simples_nacional` | `100` | `annex` | `85` | `31` | `[20, 38]` |
+| `val_cal` | `T3_simples_nacional` | `100` | `faixa` | `46` | `27` | `[13, 38]` |
+| `val_cal` | `T4_iss_lc116` | `100` | `situs_municipality` | `22` | `14` | `[11, 26]` |
+| `val_cal` | `T4_iss_lc116` | `100` | `withholding_required` | `80` | `65` | `[59, 76]` |
+| `val_cal` | `T5_nfse_audit` | `100` | `is_valid` | `76` | `59` | `[49, 60]` |
+| `val_cal` | `T5_nfse_audit` | `100` | `defect_codes` | `76` | `25` | `[15, 27]` |
+| `dev` | `T1_ncm_rgi` | `100` | `ncm_8` | `100` | `10` | `[2, 10]` |
+| `dev` | `T2_fiscal_coding` | `100` | `cfop` | `12` | `23` | `[17, 29]` |
+| `dev` | `T2_fiscal_coding` | `100` | `cst_icms_or_csosn` | `8` | `12` | `[8, 20]` |
+| `dev` | `T2_fiscal_coding` | `100` | `cst_pis_cofins` | `73` | `44` | `[40, 50]` |
+| `dev` | `T2_fiscal_coding` | `100` | `cst_ibs_cbs` | `61` | `29` | `[15, 37]` |
+| `dev` | `T2_fiscal_coding` | `100` | `c_class_trib` | `54` | `24` | `[12, 31]` |
+| `dev` | `T3_simples_nacional` | `100` | `annex` | `85` | `24` | `[23, 39]` |
+| `dev` | `T3_simples_nacional` | `100` | `faixa` | `46` | `25` | `[17, 34]` |
+| `dev` | `T4_iss_lc116` | `100` | `situs_municipality` | `22` | `22` | `[13, 28]` |
+| `dev` | `T4_iss_lc116` | `100` | `withholding_required` | `80` | `65` | `[62, 71]` |
+| `dev` | `T5_nfse_audit` | `100` | `is_valid` | `76` | `60` | `[41, 63]` |
+| `dev` | `T5_nfse_audit` | `100` | `defect_codes` | `76` | `21` | `[17, 27]` |
+
+- `val_cal` answered from `dev`: `number_blind_scaled` mean EFL over the draws runs from `1099.22` to `1343.76` bps; `0` of `910` items had no reference item of their number.
+- `dev` answered from `val_cal`: `number_blind_scaled` mean EFL over the draws runs from `1179.09` to `1331.67` bps; `0` of `910` items had no reference item of their number.
+
+<!-- END GENERATED: number-only-floor -->
+
+How to read it. The number is worth fields: the copy by number gets the target fields right far more often than the copy blind to it, on T1, T3 and T5 above all; on T2 `cfop` and `cst_icms_or_csosn` it does not. A copied amount belongs to another transaction value, so `number_only` has a loss far above every floor; that is a property of the copy, not a sign that the channel is harmless. With the amount rescaled the arm's loss is below its control's lowest draw and below `schema_only`, `flag_everything` and `zero_tax_floor`, and above `stale_law` and `always_abstain`. These are two programs, not models: no model was tested for using the number, a model can combine the number with the facts, and the T5 number class with the date does better than the copy (`data/manifests/index_leak_audit.json`). `test_frozen` was not generated and nothing is measured on it. Whether the prompts are redesigned or the number is kept and this floor is registered is the operator's decision and is open (`DECISIONS.md` D072).
+
 ---
 
 ## Dev and Val-Cal Pilot (Withdrawn — No Current Model Number)
@@ -104,6 +169,7 @@ make replay        # rebuild every committed result artifact from the committed 
 make gold-check    # engine fingerprint and dev/val_cal gold hashes match data/manifests/gold_hashes.json
 make manifests     # rewrite both manifests after an engine, gold or result change (a gold-hash change needs a DECISIONS.md entry)
 make baselines     # regenerate results/dev_baselines.json and MEASUREMENT_CARD.json
+make number-only-floor  # regenerate results/number_only_floor.json (issue 26); then make manifests and python scripts/number_only_readme.py
 make review-pack   # rebuild the blinded professional-review pack under data/manifests/review_pack (design only; holds no reviewer answer)
 make item-subsets  # registered item subsets of dev and val_cal and the floor arms on each (data/manifests/item_subsets.json)
 make heldout       # held-out levels, split frame and prompt similarity of val_cal against dev (data/manifests/heldout_dev_val_cal.json)
@@ -145,5 +211,5 @@ Open:
 4. **Unverified inputs remain:** T2 PIS/COFINS codes were read against the documents RFB serves today and one was corrected (D054), but two branches have no official source and nine questions wait for a tax professional (`docs/CST_PIS_COFINS_REVIEW.md`); T5 exposure weights are this benchmark's convention; T1 takes IPI from a dated table built from RFB's compiled TIPI and Decreto 12.549/2025 (`data/tipi/tipi_rates.json`), on base rows only and on one date; cigarettes are out of T1 because their IPI is not a rate on the invoiced value, cars are refused from the date the decree takes effect, and two acts inside the table's window were not read (D046, `ISSUES.md` 5, 6 and 17). The table in `rules/tables.py` still holds a cigarette rate, the one code of `16` that does not match RFB's compiled TIPI (`data/manifests/tipi_ipi_check.json`); no generator reads it, and removing it needs a new live RFB receipt.
 5. **The third model's runs are cut short by the token budget.** `opencode-go/glm-5.3-flash` hit the 32,000-token budget on 37 of 120 T1-Real rulings, so its rows are not comparable with the other models' (D022, D023, D025, `ISSUES.md`). Its model-arm runs lost answers the same way; those counts were in the withdrawn summaries and are not repeated here (D043). Seeds at temperature 0 measure run-to-run variation only, and nothing varies the sampled items. Then tag `prereg-v1`, and only then run `contabench eval-llm` on `seed 999`.
 6. **The decision function has read no model answer.** `src/contabench/analysis/confirmatory.py` turns scored T7 answers into one of a closed list of outcomes whose wording is written in advance, including the outcomes that end the temporal claim (D030). It is checked on planted effects only (`data/manifests/confirmatory_planted_effects.json`): the interval K1 reads on the closed-book rate alone covers less than the 0.93 the roadmap asks for at 72 trajectories, and no correction is applied. The scorer that feeds it stale and anticipation flags is separate work.
-7. **The pilot is withdrawn and no model-arm number exists on the current gold.** Both gold fixes are merged (D039, D040, D041) and `240` pilot answers in `16` runs stopped matching a prompt the tree renders (`data/manifests/recollection_inventory.json`); the T1 change of D046 adds `160` and the T3 statute context of D055 adds `80`, so `480` are pending on this tree (`data/manifests/pilot_pending_amendments.json`). The one collection attempt was refused by the provider's weekly usage limit (D042), so the `16` summaries and the README rows read from them were withdrawn (D043, `data/manifests/pilot_withdrawal.json`); `make replay` passes on what remains, the floors, the card and the three T1-Real runs. Collecting the answers again needs the operator's approval and provider quota (`docs/RECOLLECTION.md`, `ISSUES.md` issue 14). The pipeline has therefore not been run end to end on the current gold, and `prereg-v1` is not tagged before it has.
-8. **The item number printed in a prompt gives away gold.** The generators choose the case by the item's position and print that position in the document reference and the company name, with the same code for every split. A policy that reads the number and no fact reproduces `val_cal` answers from `dev` gold: every T5 `is_valid`, most T5 `defect_codes`, every T1 `ncm_8` (counts in `data/manifests/index_leak_audit.json`, D069). Guard G-b leaves document identifiers out of the tuple it compares, so it does not see this, and no floor arm measures it. `test_frozen` is built by the same code; the size there is not measured. Not fixed: removing it moves every prompt (`ISSUES.md` issue 26).
+7. **The pilot is withdrawn and no model-arm number exists on the current gold.** Both gold fixes are merged (D039, D040, D041) and `240` pilot answers in `16` runs stopped matching a prompt the tree renders (`data/manifests/recollection_inventory.json`); the T1 change of D046 adds `160` and the T3 statute context of D055 adds `80`, so `480` are pending on this tree (`data/manifests/pilot_pending_amendments.json`). The one collection attempt was refused by the provider's weekly usage limit (D042), so the `16` summaries and the README rows read from them were withdrawn (D043, `data/manifests/pilot_withdrawal.json`); `make replay` passes on what remains, the floors, the card, the number-only floor (D072) and the three T1-Real runs. Collecting the answers again needs the operator's approval and provider quota (`docs/RECOLLECTION.md`, `ISSUES.md` issue 14). The pipeline has therefore not been run end to end on the current gold, and `prereg-v1` is not tagged before it has.
+8. **The item number printed in a prompt gives away gold.** The generators choose the case by the item's position and print that position in the document reference and the company name, with the same code for every split. A policy that reads the number and no fact reproduces `val_cal` answers from `dev` gold: every T5 `is_valid`, most T5 `defect_codes`, every T1 `ncm_8` (counts in `data/manifests/index_leak_audit.json`, D069). Guard G-b leaves document identifiers out of the tuple it compares, so it does not see this, and no floor arm of the card measures it. A number-only floor and its number-blind controls now price it on `dev` and `val_cal` (`results/number_only_floor.json`, the Number-Only Floor section above, D072). `test_frozen` is built by the same code; the size there is not measured. Not fixed: removing it moves every prompt. The choice between redesigning the prompts and keeping the number with this floor registered is the operator's and is open (`ISSUES.md` issue 26).

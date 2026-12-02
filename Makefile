@@ -101,6 +101,13 @@ baselines: ## Run all deterministic floor baselines on dev split and write MEASU
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run baselines --split dev --seed 42 --n-per-family 100 --out results/dev_baselines.json
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run card --results results/dev_baselines.json --out MEASUREMENT_CARD.json
 
+.PHONY: number-only-floor number-only-floor-check
+number-only-floor: ## Number-only floor and its number-blind controls on dev and val_cal, each answered from the other (ISSUES.md issue 26); writes results/number_only_floor.json. No model call, no test_frozen. Then run make manifests.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run number-only-floor --out results/number_only_floor.json
+
+number-only-floor-check: ## The committed number-only floor is what this tree builds (make replay checks the same bytes).
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run number-only-floor --out results/number_only_floor.json --check
+
 card: ## Rebuild MEASUREMENT_CARD.json from committed results.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run card --results results/dev_baselines.json --out MEASUREMENT_CARD.json
 

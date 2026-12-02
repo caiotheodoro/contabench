@@ -15,7 +15,9 @@ from typing import Any
 
 from contabench.eval import t1_real
 from contabench.eval.loss import (
+    ACCURACY_TOLERANCE_BRL,
     FISCAL_PROFILES,
+    _norm_field,
     decompose_temporal_errors,
     null_control_flip_metrics,
     score_predictions,
@@ -27,12 +29,20 @@ from contabench.generators.item_subsets import (
     SubsetError,
     select_subset,
 )
-from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
+from contabench.generators.suite import SPLIT_SEEDS, TARGET_FIELDS, generate_full_split
 from contabench.harness.api_runner import run_api_arm
 from contabench.harness.arm_checks import arm_accounting
 from contabench.harness.floors import run_floor_arm
+from contabench.harness.number_only import (
+    BLIND_KEY,
+    CONTROL_OF,
+    NUMBER_ARMS,
+    PUBLIC_SPLITS,
+    read_header,
+    run_number_arm,
+)
 from contabench.harness.tool_loop import ChatFn
-from contabench.schema import TaskInstance, TemporalTrajectory
+from contabench.schema import ModelPrediction, TaskInstance, TemporalTrajectory
 
 FLOOR_ARMS: tuple[str, ...] = (
     "oracle_engine",
@@ -42,6 +52,9 @@ FLOOR_ARMS: tuple[str, ...] = (
     "always_abstain",
     "zero_tax_floor",
 )
+# The number-only floor (ISSUES.md issue 26): each public split answered from the other one.
+NUMBER_ONLY_DIRECTIONS: tuple[tuple[str, str], ...] = (("val_cal", "dev"), ("dev", "val_cal"))
+NUMBER_ONLY_BLIND_DRAWS = 20
 # `eval-llm` generates the split at this size before taking the first k items per family.
 # Summaries do not record it; every committed run used the default.
 DEFAULT_N_PER_FAMILY = 100
@@ -173,6 +186,165 @@ def baseline_results(split: str, seed: int | None, n_per_family: int) -> dict[st
             "null_controls_t7": null_control_flip_metrics(trajectories, pred_map),
         }
     return results
+
+
+def _family_counts(
+    items: Sequence[TaskInstance], preds: Sequence[ModelPrediction]
+) -> dict[str, dict[str, Any]]:
+    """Per family, how many answers the scorer counts right: the amount and each target field.
+
+    Integer counts under the scorer's own rules (`ACCURACY_TOLERANCE_BRL`, `_norm_field`).
+    """
+    pred_map = {p.task_id: p for p in preds}
+    out: dict[str, dict[str, Any]] = {}
+    for it in items:
+        pred = pred_map[it.task_id]
+        wanted = TARGET_FIELDS.get(it.family, ())
+        row = out.setdefault(
+            it.family,
+            {
+                "n_items": 0,
+                "n_abstained": 0,
+                "amount_hits": 0,
+                "field_hits": {field: 0 for field in wanted},
+                "all_fields_hits": 0 if wanted else None,
+            },
+        )
+        row["n_items"] += 1
+        if pred.abstained or not pred.parsed_ok:
+            row["n_abstained"] += int(pred.abstained)
+            continue
+        truth = Decimal(str(it.ground_truth["primary_tax_brl"]))
+        row["amount_hits"] += int(
+            pred.predicted_tax_brl is not None
+            and abs(pred.predicted_tax_brl - truth) <= ACCURACY_TOLERANCE_BRL
+        )
+        right = [
+            _norm_field(pred.predicted_fields.get(f)) == _norm_field(it.ground_truth.get(f))
+            for f in wanted
+        ]
+        for field, hit in zip(wanted, right, strict=True):
+            row["field_hits"][field] += int(hit)
+        if wanted:
+            row["all_fields_hits"] += int(all(right))
+    return dict(sorted(out.items()))
+
+
+def _number_direction(target: str, reference: str, n_per_family: int) -> dict[str, Any]:
+    items, trajectories = generate_full_split(split=target, n_per_family=n_per_family)
+    ref_items, _ = generate_full_split(split=reference, n_per_family=n_per_family)
+    arms: dict[str, Any] = {}
+    for arm in NUMBER_ARMS:
+        preds = run_number_arm(arm, items, ref_items)
+        pred_map = {p.task_id: p for p in preds}
+        arms[arm] = {
+            "n_copied": sum(not p.abstained for p in preds),
+            "n_abstained_no_reference_item": sum(p.abstained for p in preds),
+            "profiles": {
+                pname: score_predictions(
+                    items,
+                    preds,
+                    profile_name=pname,
+                    cpa_cost_brl=Decimal("150.00"),
+                    n_bootstrap=500,
+                )
+                for pname in ("audit_strict", "self_correction", "symmetric_l1")
+            },
+            "temporal_t7": decompose_temporal_errors(trajectories, pred_map),
+            "null_controls_t7": null_control_flip_metrics(trajectories, pred_map),
+            "by_family": _family_counts(items, preds),
+        }
+    # Each control over several keyed draws, as counts and mean loss: draw 0 is scored above.
+    over_draws: dict[str, Any] = {}
+    for control in CONTROL_OF.values():
+        counts, means = [], []
+        for d in range(NUMBER_ONLY_BLIND_DRAWS):
+            preds = run_number_arm(control, items, ref_items, draw=d)
+            counts.append(_family_counts(items, preds))
+            means.append(
+                score_predictions(
+                    items, preds, "audit_strict", cpa_cost_brl=Decimal("150.00"), n_bootstrap=1
+                )["efl_bps"]["mean"]
+            )
+        families: dict[str, Any] = {}
+        for family in counts[0]:
+            series = {"amount_hits": [c[family]["amount_hits"] for c in counts]}
+            for field in counts[0][family]["field_hits"]:
+                series[field] = [c[family]["field_hits"][field] for c in counts]
+            if counts[0][family]["all_fields_hits"] is not None:
+                series["all_fields_hits"] = [c[family]["all_fields_hits"] for c in counts]
+            families[family] = {
+                name: {"min": min(v), "max": max(v), "sum": sum(v)} for name, v in series.items()
+            }
+        over_draws[control] = {
+            "efl_bps_audit_strict_mean": {"min": min(means), "max": max(means)},
+            "families": families,
+        }
+    # The other floors on the same items, scored the same way, to read the two arms beside.
+    floors: dict[str, Any] = {}
+    for arm in FLOOR_ARMS:
+        strict = score_predictions(
+            items,
+            run_floor_arm(arm, items),
+            profile_name="audit_strict",
+            cpa_cost_brl=Decimal("150.00"),
+            n_bootstrap=500,
+        )
+        floors[arm] = {
+            key: strict[key]
+            for key in ("exact_accuracy", "fields_accuracy", "citation_dag_f1", "efl_bps")
+        }
+    return {
+        "target_split": target,
+        "reference_split": reference,
+        "seeds": {target: SPLIT_SEEDS[target], reference: SPLIT_SEEDS[reference]},
+        "n_items": len(items),
+        "n_trajectories": len(trajectories),
+        "n_reference_items": len(ref_items),
+        "n_target_prompts_printing_the_number": sum(
+            f"_{read_header(it).number:04d}" in f"_{it.task_id.removeprefix(it.split)}"
+            for it in items
+        ),
+        "arms": arms,
+        "controls_over_draws": {"n_draws": NUMBER_ONLY_BLIND_DRAWS, "arms": over_draws},
+        "other_floors_audit_strict": floors,
+    }
+
+
+def number_only_floor_results(n_per_family: int = DEFAULT_N_PER_FAMILY) -> dict[str, Any]:
+    """The number-only floor and its control on `dev` and `val_cal`, each from the other.
+
+    `results/number_only_floor.json`. Generates the two public splits and never `test_frozen`;
+    calls no model.
+    """
+    for target, reference in NUMBER_ONLY_DIRECTIONS:
+        if target not in PUBLIC_SPLITS or reference not in PUBLIC_SPLITS:
+            raise ValueError("the number-only floor is built on dev and val_cal only")
+    return {
+        "schema_version": 1,
+        "what_this_is": (
+            "number_only copies, for each target item, the gold of the reference-split item of "
+            "the same family and printed number (and date, where a number holds several "
+            "items). It reads the first prompt line and the family and no fact. "
+            "number_only_scaled gives the same fields and, as amount, the reference item's "
+            "tax-to-value ratio times the target's transaction value, so it reads that one "
+            "fact. number_blind_copy and number_blind_scaled are the controls: the same "
+            "answers with the reference number drawn by a keyed hash. No model was called."
+        ),
+        "n_per_family": n_per_family,
+        "blind_key": BLIND_KEY,
+        "control_of": dict(CONTROL_OF),
+        "cpa_cost_brl": "150.00",
+        "not_measured": {
+            FROZEN_SPLIT: "never generated here; the generator code is the same for every "
+            "split, so the channel exists there by construction and its size is not measured",
+            "models": "no model was tested for using the number",
+        },
+        "directions": [
+            _number_direction(target, reference, n_per_family)
+            for target, reference in NUMBER_ONLY_DIRECTIONS
+        ],
+    }
 
 
 def measurement_card(raw: dict[str, Any], source_artifact: str) -> dict[str, Any]:
