@@ -14,7 +14,7 @@ Two things used to be one step. They are separate here.
 `stale` does not fail the check: a changed engine does not license a new access. It fails
 `check(require_current=True)`, which the freeze checklist reads.
 
-Since DECISIONS.md D072: the probe has no mode that builds the split and leaves no record; it
+Since DECISIONS.md D076: the probe has no mode that builds the split and leaves no record; it
 refuses before the split is built when the ledger, the manifests or the authorization are not
 in order (`preflight_problems`); one entry authorizes one probe; a probe whose authorization
 was withdrawn afterwards keeps its record and its evidence reads `revoked`; and the ledger of a
@@ -212,7 +212,7 @@ def access_log_problems(log: dict[str, Any], decisions_text: str) -> list[str]:
             elif entry in spent:
                 problems.append(
                     f"{where}: entry {entry} already authorized accesses[{spent[entry]}]; one "
-                    "entry authorizes one probe (DECISIONS.md D072)"
+                    "entry authorizes one probe (DECISIONS.md D076)"
                 )
             else:
                 spent[entry] = i
@@ -315,7 +315,7 @@ def preflight_problems(
         if used is not None:
             problems.append(
                 f"entry {decision} already authorized accesses[{used}]; a second probe needs a "
-                "second entry (DECISIONS.md D072)"
+                "second entry (DECISIONS.md D076)"
             )
 
     gold = json.loads((root / GOLD_MANIFEST_REL).read_text(encoding="utf-8"))
@@ -381,7 +381,7 @@ def check(root: Path = REPO_ROOT, require_current: bool = False) -> dict[str, An
     if require_current and state == "revoked":
         problems.append(
             f"the entry that authorized the Guard G-b measurement was withdrawn in {revoked_by}; "
-            "the freeze needs a measurement under a standing entry (DECISIONS.md D072)"
+            "the freeze needs a measurement under a standing entry (DECISIONS.md D076)"
         )
     elif require_current and state == "stale":
         problems.append(
@@ -436,7 +436,7 @@ def run_authorized_probe(access: FrozenAccess | None, root: Path = REPO_ROOT) ->
 
     The access record is appended whether or not the gate passes: a failed probe was still an
     access, and its counts are the evidence. There is no mode that builds the split and writes
-    no record (DECISIONS.md D072). Every refusal comes before the split is built.
+    no record (DECISIONS.md D076). Every refusal comes before the split is built.
 
     The evidence file is replaced first and the ledger second. If the process dies between the
     two, `check` fails on an evidence file no record names, which is the state to notice: an

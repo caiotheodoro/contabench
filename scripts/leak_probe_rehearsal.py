@@ -1,4 +1,4 @@
-"""Rehearse the authorized leak probe on a stand-in split; writes what happened (D072).
+"""Rehearse the authorized leak probe on a stand-in split; writes what happened (D076).
 
 `make leak-probe DECISION=<id>` has never run on `test_frozen` under the protocol of
 `DECISIONS.md` D058, and it may run only once an operator entry authorizes it (`ISSUES.md`
@@ -186,7 +186,7 @@ def build_stand_ins(spy: Spy) -> tuple[list[Any], list[Any], dict[str, Any]]:
 
 
 def _d058_reading(text: str, ident: str, purpose: str) -> bool:
-    """The reading of `frozen.py` before D072, kept here to show which texts changed outcome."""
+    """The reading of `frozen.py` before D076, kept here to show which texts changed outcome."""
     marks = list(frozen._HEADING.finditer(text))
     entries: dict[str, str] = {}
     for i, m in enumerate(marks):
@@ -700,7 +700,7 @@ def build() -> dict[str, Any]:
             (tmp / "auth").mkdir()
             report: dict[str, Any] = {
                 "schema_version": SCHEMA_VERSION,
-                "protocol": "DECISIONS.md D072",
+                "protocol": "DECISIONS.md D076",
                 "what": (
                     "the authorized leak probe of DECISIONS.md D058 walked on a temporary copy "
                     "of the manifests with a stand-in in place of the split; not a measurement "
@@ -759,7 +759,7 @@ def packet_block(report: dict[str, Any]) -> str:
         "",
         f"- Authorization texts tried: {len(auth)}; granted: "
         f"{sum(r['outcome'] == 'granted' for r in auth)}; as expected: "
-        f"{sum(r['held'] for r in auth)}. Texts the reading before D072 granted and this one "
+        f"{sum(r['held'] for r in auth)}. Texts the reading before D076 granted and this one "
         f"refuses: {len(changed)} ({'; '.join(changed)}).",
         f"- Refusals tried before the build: {len(refusals)}; the stand-in was built in "
         f"{sum(r['stand_in_built'] for r in refusals)} of them and a file was written in "

@@ -1,4 +1,4 @@
-"""The hardened leak-probe path and its rehearsal on a stand-in split (DECISIONS.md D072).
+"""The hardened leak-probe path and its rehearsal on a stand-in split (DECISIONS.md D076).
 
 No test here builds an item of `test_frozen`. The rehearsal manifest is held to the files that
 decide it; its authorization section is re-run here, the rest by `make leak-probe-rehearsal-check`.
@@ -47,7 +47,7 @@ def test_authorization_cases_of_the_manifest_are_what_the_parser_does(tmp_path: 
     assert rows == MANIFEST["authorization_cases"]
     assert all(row["held"] for row in rows)
     by_case = {row["case"]: row for row in rows}
-    # The reading before D072 granted on a sentence that says the entry grants nothing.
+    # The reading before D076 granted on a sentence that says the entry grants nothing.
     quoted = by_case["sentence that says the entry does not grant"]
     assert (quoted["outcome_under_the_d058_reading"], quoted["outcome"]) == ("granted", "refused")
     assert not [r for r in rows if r["outcome"] == "granted" and r["expected"] == "refused"]
@@ -58,8 +58,8 @@ def test_the_committed_decisions_grant_and_withdraw_nothing_unrecorded() -> None
     assert not reading.duplicate_ids and not reading.stray_headings
     recorded = {rec["authorized_by"] for rec in LOG["accesses"] if rec["authorized_by"]}
     assert {ident for ident, purpose in reading.grants if purpose == "leak_probe"} == recorded
-    # D072 describes both lines with placeholders; neither grants nor withdraws.
-    assert not [g for g in reading.grants if g[0] in ("D058", "D072")]
+    # D076 describes both lines with placeholders; neither grants nor withdraws.
+    assert not [g for g in reading.grants if g[0] in ("D058", "D076")]
     assert not reading.revocations
 
 
@@ -167,8 +167,8 @@ def test_documents_state_the_rules_the_code_enforces() -> None:
     issues = (ROOT / "ISSUES.md").read_text(encoding="utf-8")
     packet = rehearsal.PACKET.read_text(encoding="utf-8")
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
-    assert frozen.REVOKE_MARKER in contracts and "D072" in contracts
+    assert frozen.REVOKE_MARKER in contracts and "D076" in contracts
     assert "leak-probe-preflight" in makefile and "leak-probe-rehearsal-check" in makefile
     assert "docs/LEAK_PROBE_OPERATOR_PACKET.md" in issues
     for text in (contracts, issues, packet, DECISIONS):
-        assert not frozen.read_decisions("## 2026-12-02 — D072: x\n" + text).grants
+        assert not frozen.read_decisions("## 2026-12-02 — D076: x\n" + text).grants

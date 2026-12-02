@@ -10,7 +10,7 @@ needs a `DECISIONS.md` entry that carries an authorization line for that purpose
 The line is written by the operator in a dated entry. Nothing in this package writes it, and an
 entry that only describes the line (with a placeholder for the id) authorizes nothing.
 
-Since DECISIONS.md D072 the line is read strictly. It grants only when it is a line of its own:
+Since DECISIONS.md D076 the line is read strictly. It grants only when it is a line of its own:
 optionally a list bullet and one bold label, then the marker text, optionally in backticks, and
 nothing else. A sentence that quotes the marker, a block quote and a fenced block grant nothing.
 An id that heads two entries grants nothing. A grant is withdrawn by a line of the same shape,
@@ -73,7 +73,7 @@ class FrozenAccess:
 
 @dataclass(frozen=True)
 class DecisionsReading:
-    """What `DECISIONS.md` grants, withdraws and leaves unreadable (DECISIONS.md D072)."""
+    """What `DECISIONS.md` grants, withdraws and leaves unreadable (DECISIONS.md D076)."""
 
     entries: dict[str, str]
     duplicate_ids: tuple[str, ...]

@@ -234,7 +234,7 @@ index-leak-audit: ## Count val_cal answers reproduced from dev gold by the item 
 	PYTHONPATH=src $(PYTHON) scripts/index_leak_audit.py > /dev/null
 
 .PHONY: leak-probe-preflight leak-probe-rehearsal leak-probe-rehearsal-check
-leak-probe-preflight: ## Why `make leak-probe` would be refused on this tree, decided before test_frozen exists (DECISION=D0NN also checks the entry). Builds dev and val_cal only; writes nothing (DECISIONS.md D072).
+leak-probe-preflight: ## Why `make leak-probe` would be refused on this tree, decided before test_frozen exists (DECISION=D0NN also checks the entry). Builds dev and val_cal only; writes nothing (DECISIONS.md D076).
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run leak-probe-preflight $(if $(DECISION),--frozen-access-decision $(DECISION),)
 
 leak-probe-rehearsal: ## Walk the authorized probe on a stand-in split in a temporary copy; writes data/manifests/leak_probe_rehearsal.json and the generated block of docs/LEAK_PROBE_OPERATOR_PACKET.md (about a minute; never builds test_frozen; not part of validate).

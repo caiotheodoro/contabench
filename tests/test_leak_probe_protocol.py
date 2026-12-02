@@ -281,7 +281,7 @@ def test_state_is_stale_exactly_when_the_engine_moved(committed_check: dict) -> 
         assert moved["engine"]
     strict = lp.check(require_current=True)
     assert strict["passed"] is evidence["usable_at_freeze"]
-    assert evidence["usable_at_freeze"] is False  # the last record is adopted (D072)
+    assert evidence["usable_at_freeze"] is False  # the last record is adopted (D076)
     assert lp.moved_since(recorded, recorded) == {
         "engine": False,
         "probe_sources": [],
@@ -384,7 +384,7 @@ def test_authorized_probe_appends_one_record_and_binds_the_evidence(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The split is replaced by a stand-in made of `val_cal` items; the references are small
-    and the copy of the gold manifest is rewritten to name them, as the probe requires (D072)."""
+    and the copy of the gold manifest is rewritten to name them, as the probe requires (D076)."""
     root = _copy_tree(tmp_path)
     decisions = root / "DECISIONS.md"
     decisions.write_text(

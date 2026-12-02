@@ -157,7 +157,7 @@ def leak_probe_cmd(
     """Guard G-b on test_frozen: builds the split in memory once and records the access (D058).
 
     Not a step of `make validate`; that step is `leak-probe-check`, which builds no test item.
-    There is no mode that builds the split and writes no record (D072): to learn whether the
+    There is no mode that builds the split and writes no record (D076): to learn whether the
     probe would be refused, run `leak-probe-preflight`, which builds no test item.
     """
     access = _frozen_access(FROZEN_SPLIT, "leak_probe", frozen_access_decision)
@@ -179,7 +179,7 @@ def leak_probe_preflight_cmd(
         "leak probe. Without it only the tree is checked.",
     ),
 ) -> None:
-    """Why `leak-probe` would be refused on this tree, decided before test_frozen exists (D072).
+    """Why `leak-probe` would be refused on this tree, decided before test_frozen exists (D076).
 
     Builds dev and val_cal only, never test_frozen; writes nothing and records nothing.
     """
@@ -187,7 +187,7 @@ def leak_probe_preflight_cmd(
     typer.echo(
         json.dumps(
             {
-                "protocol": "DECISIONS.md D072",
+                "protocol": "DECISIONS.md D076",
                 "test_frozen_built": False,
                 "decision": frozen_access_decision,
                 "problems": problems,
