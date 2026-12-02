@@ -37,6 +37,7 @@ GOLD_MANIFEST_PATH = REPO_ROOT / "data" / "manifests" / "gold_hashes.json"
 FINGERPRINT_DATA_FILES: tuple[str, ...] = (
     "data/cosit/ceclam_rulings.jsonl",
     "data/statutes/corpus.json",
+    "data/tables/simples_annexes_2027.json",
     "uv.lock",
 )
 # The size every committed result was generated at (`make baselines`, `eval-llm` default).
