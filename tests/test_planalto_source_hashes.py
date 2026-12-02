@@ -1,4 +1,4 @@
-"""Planalto pages are pinned by hashes that a per-request F5 token cannot move (D058).
+"""Planalto pages are pinned by hashes that a per-request F5 token cannot move (D061).
 
 `data/statutes/corpus.json` records the SHA-256 of each page as fetched. The page carries an F5
 element whose token is new on every request, so that hash never repeats. The manifest keeps it
