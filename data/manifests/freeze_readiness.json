@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0.0",
+  "what": "freeze readiness read from committed files; no model, no test_frozen, no tag",
+  "tag": "prereg-v1",
+  "ready_to_tag": false,
+  "by_stage": {
+    "before_tag": {
+      "pass": 5,
+      "fail": 6,
+      "manual": 3
+    },
+    "before_run": {
+      "pass": 0,
+      "fail": 2,
+      "manual": 0
+    },
+    "before_paper": {
+      "pass": 0,
+      "fail": 2,
+      "manual": 0
+    }
+  },
+  "items": [
+    {
+      "id": "lockfile-and-ci",
+      "stage": "before_tag",
+      "statement": "Dependencies are locked and CI runs the exit condition.",
+      "source": "CONTRACTS.md section 8",
+      "status": "pass",
+      "detail": "both files are present"
+    },
+    {
+      "id": "replay-receipt",
+      "stage": "before_tag",
+      "statement": "Every committed result is rebuilt from committed rows.",
+      "source": "data/manifests/replay_receipt.json",
+      "status": "pass",
+      "detail": "5 of 5 artifacts reproduced"
+    },
+    {
+      "id": "rfb-receipt",
+      "stage": "before_tag",
+      "statement": "The live differential fuzz passed and its negative control was caught.",
+      "source": "data/manifests/rfb_diff_fuzz_receipt.json",
+      "status": "pass",
+      "detail": "passed=True, discrepancies=0, negative control discrepancies=11"
+    },
+    {
+      "id": "temporal-endpoint-ignores-date-blind-policies",
+      "stage": "before_tag",
+      "statement": "The temporal endpoint is zero for every scripted policy that ignores the date.",
+      "source": "data/claims/claims.json, C-ENDPOINT-DIRECTIONAL",
+      "status": "fail",
+      "detail": "claim C-ENDPOINT-DIRECTIONAL is open"
+    },
+    {
+      "id": "interval-coverage",
+      "stage": "before_tag",
+      "statement": "The registered interval covers within the stated bounds in every planted coverage cell.",
+      "source": "data/manifests/confirmatory_planted_effects.json",
+      "status": "fail",
+      "detail": "6 of 12 planted cells outside [0.93, 0.97]: coverage|closed_book_rate|n=144|rate=0.02; coverage|closed_book_rate|n=144|rate=0.05; coverage|closed_book_rate|n=72|rate=0.02; coverage|closed_book_rate|n=72|rate=0.05; coverage|closed_book_rate|n=72|rate=0.1; coverage|closed_minus_statute|n=72|delta=0.0"
+    },
+    {
+      "id": "model-arm-summary-on-current-gold",
+      "stage": "before_tag",
+      "statement": "The pipeline has produced a committed val_cal model-arm summary on the current gold.",
+      "source": "results/llm_runs; ISSUES.md issue 14",
+      "status": "fail",
+      "detail": "0 val_cal model-arm summaries under results/llm_runs"
+    },
+    {
+      "id": "rehearsal-decision",
+      "stage": "before_tag",
+      "statement": "A rehearsal on val_cal with at least two frontier models ended in a decision entry in the wording fixed in advance.",
+      "source": "DECISIONS.md D030; ISSUES.md issue 10",
+      "status": "manual",
+      "detail": "no machine check: needs the rehearsal summaries and the dated entry"
+    },
+    {
+      "id": "gold-review-bound",
+      "stage": "before_tag",
+      "statement": "Independent professional review bounds the gold error at or below a value stated first.",
+      "source": "data/claims/claims.json, C-GOLD-REVIEW; ISSUES.md issue 1",
+      "status": "fail",
+      "detail": "claim C-GOLD-REVIEW is open"
+    },
+    {
+      "id": "prereg-not-a-draft",
+      "stage": "before_tag",
+      "statement": "PRE-REGISTRATION.md no longer calls itself a draft.",
+      "source": "PRE-REGISTRATION.md, first line",
+      "status": "fail",
+      "detail": "title line: contabench — Pre-Registration Protocol (v1 Draft — Freeze Prior to Confirmatory `seed 999` Runs)"
+    },
+    {
+      "id": "prereg-one-claim-both-outcomes",
+      "stage": "before_tag",
+      "statement": "The registration states one claim, the population, what is written under each outcome, and what held-out means given that all prompts share a template.",
+      "source": "PRE-REGISTRATION.md; data/manifests/leak_probe.json",
+      "status": "manual",
+      "detail": "no machine check: an outside reader confirms no hypothesis is true by construction"
+    },
+    {
+      "id": "seed-decision",
+      "stage": "before_tag",
+      "statement": "A dated entry says whether the confirmatory split keeps the seed published in the tree or takes a committed private one.",
+      "source": "CONTRACTS.md section 5; src/contabench/generators/suite.py SPLIT_SEEDS",
+      "status": "manual",
+      "detail": "no machine check: the operator's decision, recorded in DECISIONS.md"
+    },
+    {
+      "id": "seed-commitment",
+      "stage": "before_tag",
+      "statement": "If the seed is private, its commitment is in the tree and the seed is not.",
+      "source": "data/manifests/frozen_seed_commitment.json",
+      "status": "fail",
+      "detail": "no commitment record in the tree"
+    },
+    {
+      "id": "no-frozen-answer-in-tree",
+      "stage": "before_tag",
+      "statement": "No answer file or summary for test_frozen exists before the tag.",
+      "source": "results/, data/",
+      "status": "pass",
+      "detail": "0 files named for test_frozen under results/ and data/"
+    },
+    {
+      "id": "claims-gate-catches-planted-numbers",
+      "stage": "before_tag",
+      "statement": "A wrong number planted in any gated document or claim value fails the claims gate.",
+      "source": "data/manifests/claims_gate_mutation.json",
+      "status": "pass",
+      "detail": "17 claim values and 0 document numbers planted, 0 survived"
+    },
+    {
+      "id": "frozen-split-hashed",
+      "stage": "before_run",
+      "statement": "Hashes of the confirmatory split are committed before any model is scored on it.",
+      "source": "data/manifests/gold_hashes.json; DECISIONS.md D026 reversal clause",
+      "status": "fail",
+      "detail": "test_frozen is listed under not_hashed"
+    },
+    {
+      "id": "replay-admits-frozen-split",
+      "stage": "before_run",
+      "statement": "Replay can rebuild a test_frozen summary, so a second party can re-score the run.",
+      "source": "src/contabench/audit/replay.py REPLAYABLE_SPLITS",
+      "status": "fail",
+      "detail": "replay rebuilds dev, val_cal"
+    },
+    {
+      "id": "outside-reproduction",
+      "stage": "before_paper",
+      "statement": "A party outside the project re-scored from raw rows on a clean export and the report is committed.",
+      "source": "data/reproductions/",
+      "status": "fail",
+      "detail": "0 reports, 0 passed and not a rehearsal"
+    },
+    {
+      "id": "paper-sources-gated",
+      "stage": "before_paper",
+      "statement": "Every paper source is a gated document of the claims gate.",
+      "source": "data/claims/claims.json gated_documents",
+      "status": "fail",
+      "detail": "no paper directory in the tree"
+    }
+  ]
+}

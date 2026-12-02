@@ -31,7 +31,11 @@ CLASSES: dict[str, str] = {
 STATUSES = ("supported", "pilot_only", "open", "retired")
 
 CLAIM_REF = re.compile(r"\[(C-[A-Z0-9-]+)\]")
-NUMBER = re.compile(r"(?<![\w.,/:#§-])\d[\d.,]*\d%?(?![\w/-])|(?<![\w.,/:#§-])\d%?(?![\w/.,-])")
+# A single digit counts when a full stop or comma after it ends a clause ("is 0.") and not
+# when it continues a number or a numbered reference ("0.5", "3.2").
+NUMBER = re.compile(
+    r"(?<![\w.,/:#§-])\d[\d.,]*\d%?(?![\w/-])|(?<![\w.,/:#§-])\d%?(?![\w/-]|[.,]\d)"
+)
 # Text that carries digits without being a measurement.
 NOT_A_NUMBER = (
     re.compile(r"https?://\S+"),
@@ -144,7 +148,8 @@ def register_problems(
 
 def _mask(line: str) -> str:
     for pattern in NOT_A_NUMBER:
-        line = pattern.sub(lambda m: " " * len(m.group(0)), line)
+        # A code span can cross lines; keep the line breaks so line numbers stay aligned.
+        line = pattern.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), line)
     return line
 
 
