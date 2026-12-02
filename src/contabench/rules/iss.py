@@ -147,8 +147,24 @@ def evaluate_iss(
     else:
         applied_rate = base_rate
 
-    # 5. Enforce 2% floor / 5% ceiling (LC 116 art. 8º & art. 8º-A)
-    if applied_rate < ISS_FLOOR or applied_rate > ISS_CEILING:
+    # 5. Enforce 2% floor / 5% ceiling (LC 116 art. 8º & art. 8º-A). Art. 8º-A § 1º excepts
+    # subitems 7.02, 7.05 and 16.01 from the minimum burden, so a rate under 2% is kept for
+    # them; the ceiling of art. 8º has no exception.
+    below_floor = applied_rate < ISS_FLOOR
+    if below_floor and service.floor_exception:
+        steps.append(
+            ProofStep(
+                rule_id="LC116_ART8A_FLOOR_CEILING",
+                citation=DEFAULT_REGISTRY.get("LC116_ART8A_FLOOR_CEILING").citation,
+                formula=(
+                    f"Rate under 2.00% kept: item {item_code} is excepted from the minimum "
+                    "by art. 8º-A § 1º"
+                ),
+                inputs={"raw_rate": str(applied_rate), "service_item": item_code},
+                output=str(applied_rate),
+            )
+        )
+    elif below_floor or applied_rate > ISS_CEILING:
         clamped = min(max(applied_rate, ISS_FLOOR), ISS_CEILING)
         steps.append(
             ProofStep(
