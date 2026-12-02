@@ -114,11 +114,11 @@ Still refused or open:
 - **Reading:** the step-down is applied to the interstate rates as well as to the internal rate; no implementing act was read.
 - **Closes when:** a run collected after D040 exists, and the professional review (issue 1) covers T2 items dated 2030 and says whether the stake and the reading stand.
 
-## 16. `make validate` as one target is unconfirmed: `leak_probe.json` predates two prompt changes (D041, D042, D043, D044) (not filed on GitHub)
+## 16. `make validate` as one target: run locally on the integrated tree, not yet observed in CI (D041, D042, D043, D044, D057) (not filed on GitHub)
 
-- **What:** `data/manifests/leak_probe.json` is the file of `3a9dc37`. Since then the T2 prompt and the T6 statute context changed (D039, D040). `make leak-probe` rewrites the file, and CI requires a clean tree after `make validate`, so CI fails at that step if the rewritten file differs. Nobody has run the target on the current tree: it builds `test_frozen` in memory, and every session since D041 was told not to.
-- **Also not run for the same reason:** `tests/test_determinism_and_leakage.py::test_guard_gb_zero_overlap_and_minhash_below_half` and `tests/test_tipi_ipi_check.py::test_no_t1_item_charges_ipi_after_the_checked_tipi_date`.
-- **Closes when:** with the operator's permission to build the split in memory once, `make validate` is run as one target on a clean clone, `data/manifests/leak_probe.json` is committed if it moved, and CI is observed green on both interpreters.
+- **State:** D057 ran `make validate` as one target on the integrated wave-1 tree; it exited 0, and `data/manifests/leak_probe.json` was rewritten and committed. The step builds `test_frozen` in memory (`--test-seed 999`); nothing of the split is written, hashed or scored.
+- **Still open:** GitHub Actions has not been observed on this tree, on either interpreter of the matrix. What was and was not run on the second interpreter locally is in D057.
+- **Closes when:** CI is observed green on both interpreters with a clean tree after `make validate`.
 
 ## 18. Two sets of selective-prediction figures (D050) (not filed on GitHub)
 
