@@ -182,7 +182,7 @@ def test_a_missing_answer_is_an_error_and_is_never_fetched(tree: Path) -> None:
 
 
 def test_an_edited_t1_real_row_is_refused_and_write_does_not_score_it(tree: Path) -> None:
-    """D072: before it, `--write` rebuilt the summary from the edited code and passed after."""
+    """D075: before it, `--write` rebuilt the summary from the edited code and passed after."""
     raw = tree / f"results/t1_real/{T1_STEM}.jsonl"
     summary = tree / T1_SUMMARY
     committed = summary.read_bytes()

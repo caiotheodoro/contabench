@@ -180,7 +180,7 @@ def _rebuild_llm_run(summary: Path, workdir: Path, refusals: _Refusals) -> tuple
 
 
 def _check_t1_real_rows(raw: Path) -> None:
-    """Every T1-Real row's scored fields equal the parse of its own text (DECISIONS.md D072).
+    """Every T1-Real row's scored fields equal the parse of its own text (DECISIONS.md D075).
 
     `t1_real.run` serves a cached row as stored, so without this a row whose code or abstention
     was edited, or written by an earlier parser, would be scored as stored and `--write` would

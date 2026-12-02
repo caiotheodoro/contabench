@@ -162,7 +162,7 @@ Still refused or open:
 - **Why it is left:** measuring G-b builds `test_frozen`. D058 counts that as an access and no session may take it on its own.
 - **Operator decisions open:** (1) whether the accesses before D058 are accepted as they stand (D058 records them as a deviation from the session constraint and not as an event that spends the split); (2) when to authorize the one probe the freeze needs, on the final engine; (3) the seed decision of `docs/FREEZE.md`, which D058 does not take.
 - **Not covered by the guard:** the family generators can be called directly; `eval-t1-real --split test_frozen` is a third of the real rulings and has its own interlock; `tests/test_tipi_ipi_check.py` draws amounts on the split's T1 grid.
-- **Found by the wave-2 audit (D072):** a sentence that contained the authorization line with the entry's own id granted the access, a negation included; the line must now stand alone. Still open, for the operator: a grant cannot be withdrawn by a later entry; a grant is not spent by use, so one line authorizes any number of builds for its purpose; of two headings with one id the first is read. `docs/WAVE2_INTEGRATION_AUDIT.md` §1.
+- **Found by the wave-2 audit (D075):** a sentence that contained the authorization line with the entry's own id granted the access, a negation included; the line must now stand alone. Still open, for the operator: a grant cannot be withdrawn by a later entry; a grant is not spent by use, so one line authorizes any number of builds for its purpose; of two headings with one id the first is read. `docs/WAVE2_INTEGRATION_AUDIT.md` §1.
 - **Closes when:** an entry carrying `AUTHORIZES-TEST-FROZEN-ACCESS: <id> leak_probe` exists, `make leak-probe DECISION=<id>` has been run on the engine to be tagged, its record is in `data/manifests/leak_probe_access.json`, and `leak-evidence-current` passes in `make freeze-check`.
 
 ## 23. Contract wording after D059: what the correction left open (D059) (not filed on GitHub)
@@ -180,14 +180,14 @@ Still refused or open:
 ## 25. Arm harnesses after the hostile pass (D067) (not filed on GitHub)
 
 - **Two parsers are not the strict one.** `eval/t1_real.py` and `rehearsal/dryrun.py` call `json.loads` directly: a repeated key or `NaN` is read there.
-- **A JSON number is an amount.** `{"primary_tax_brl": 12.5}` is read through the float's text, although the prompt asks for a string. No withdrawn pilot row wrote one. Measured in D072: the number `1E2` is read as 100.0 while the string `"1E2"` is refused, and a number with more digits than a float holds is changed without a refusal.
+- **A JSON number is an amount.** `{"primary_tax_brl": 12.5}` is read through the float's text, although the prompt asks for a string. No withdrawn pilot row wrote one. Measured in D075: the number `1E2` is read as 100.0 while the string `"1E2"` is refused, and a number with more digits than a float holds is changed without a refusal.
 - **Calculator.** A `#` comment is accepted. Which text is a syntax error is decided by the running interpreter's `ast`, so a refusal code may differ between the two interpreters of the CI matrix; replay would report it as a trace that differs.
 - **Budget.** The Arm 2 conversation budget is enforced from the `completion_tokens` the provider reports. Whether that count includes reasoning tokens is the provider's choice and is not checked.
 - **Scripted rows.** A row written through `completion_fn` or `chat_fn` under a real model name differs from a model's only by `provenance: null`. `audit-provenance --strict` is required for `test_frozen` alone.
 - **Cost.** `list_cost_usd` is a float sum rounded to four places. A call whose HTTP exchange fails leaves no usage row; only completed calls are on file.
 - **Named-defect report rerun on the integrated tree (D071).** `data/manifests/named_defects_report.json` is of `7cb6cfd`, all rows. Open from it: the rows under which no test outside `byte_change_gates` and outside `tests/test_adversarial_validation.py` fails are caught as a change to a fingerprinted file and by the adversarial tests only; and S12 (a missing prediction skipped in the scoring loop of `eval/loss.py`) fails no test but the byte-change gates, because since D068 a second lookup in `score_predictions` raises the same `KeyError`. The defect list was not changed to replace S12.
 - **Arm 1a.** Parameters untuned, retrieval misses most gold-rule text on T6 and T7 (issue 10); unchanged here.
-- **T1-Real rows (D072).** Replay now refuses a `results/t1_real` row whose stored code or abstention differs from `parse_ncm` of its text; before, `replay --write` rebuilt the summary from an edited row. The reader is still the non-strict one. Every committed row equals its parse; in one of the three files some answers carry the object inside other text, which the strict reader of the arms would refuse. `docs/WAVE2_INTEGRATION_AUDIT.md` §2.
+- **T1-Real rows (D075).** Replay now refuses a `results/t1_real` row whose stored code or abstention differs from `parse_ncm` of its text; before, `replay --write` rebuilt the summary from an edited row. The reader is still the non-strict one. Every committed row equals its parse; in one of the three files some answers carry the object inside other text, which the strict reader of the arms would refuse. `docs/WAVE2_INTEGRATION_AUDIT.md` §2.
 - **Closes when:** the two parsers use `strict_json` or are declared out of Guard G-e; the amount type is fixed in a decision before the tag; the calculator's grammar is checked by its own tokenizer or the interpreter is pinned for collection and replay; `--strict` provenance is required for every model run under `results/llm_runs`.
 
 ## 26. The item number printed in a prompt gives away gold (D069) (not filed on GitHub)
@@ -199,21 +199,21 @@ Still refused or open:
 - **Not fixed here:** removing it changes every prompt, so every `inputs_sha256`, the review pack and every withdrawn pilot row move. That is one change on one branch.
 - **Closes when:** the printed number no longer orders the cases (a seeded permutation of the printed number, or cases drawn instead of cycled) and the audit's same-number counts fall to the number-blind level, in an entry that names the hashes that moved; or the number is kept and a number-only floor arm is reported beside the others, with the pre-registration draft saying so. Either before the tag.
 
-## 27. `fields` are compared more loosely than D010 says (D072) (not filed on GitHub)
+## 27. `fields` are compared more loosely than D010 says (D075) (not filed on GitHub)
 
 - **What:** `src/contabench/eval/loss.py::_norm_field` strips hyphens and outer blanks, reads the strings `true` and `false` as booleans and compares numbers by their `str`, beyond the "dots, case and list order only" of D010. A JSON float loses its point, so `1.0` equals the string `10` and `5.0` does not equal `5`. `docs/WAVE2_INTEGRATION_AUDIT.md` §3.
 - **Reach:** `fields_accuracy` of every arm and the field comparison of `validators/review_score.py`. No amount passes through it. No committed model-arm result exists (D043), so no committed figure is known to depend on it; that was not measured on the withdrawn rows.
 - **Why it is left:** it is the scorer. Which equivalences are wanted (a string for a boolean, a float for an integer, a hyphen in a code) is a choice of the answer contract, and it belongs in an entry before the tag.
 - **Closes when:** an entry fixes the accepted types per field and the function and D010's sentence agree, with a test for each equivalence kept and each refused; or the entry declares the present behaviour as the contract.
 
-## 28. The claims gate does not see some ways of writing a number (D072) (not filed on GitHub)
+## 28. The claims gate does not see some ways of writing a number (D075) (not filed on GitHub)
 
 - **What:** `src/contabench/audit/claims_gate.py::document_problems` lets a line pass with no claim cited when the number is a four-digit count between 1900 and 2099 (masked as a year), is glued to a colon before it or to a letter, hyphen or slash after it, follows the word item, section, gate or wave, opens a line before a space, or is spelled in words. `docs/WAVE2_INTEGRATION_AUDIT.md` §4 lists the lines tried.
 - **Reach:** the six documents of `gated_documents` in `data/claims/claims.json`. A coarse pattern search of them found two DOIs and no measurement written in one of these forms; the documents were not read line by line for it. `scripts/claims_mutation.py` changes values the gate already reads and does not measure this.
 - **Why it is left:** narrowing a mask changes which committed lines fail, and what counts as a year or a reference is the gate's contract.
 - **Closes when:** `docs/CLAIMS.md` states the forms the gate does not read, or the masks are narrowed with a test line for each form, in an entry that names the committed lines that had to change.
 
-## 29. Two edges of the Simples engine are decided by the code and by no entry (D072) (not filed on GitHub)
+## 29. Two edges of the Simples engine are decided by the code and by no entry (D075) (not filed on GitHub)
 
 - **What:** in `src/contabench/rules/simples.py`, (a) the established-firm Fator R is compared with the threshold after rounding to six places, so a ratio just under it that rounds up goes to Anexo III, while the start-of-activity branch compares before rounding; (b) the engine never reads `CEILING_BRL` and an RBT12 above the last bracket's bound is priced in the sixth bracket with no step and no refusal; (c) the T3 target sentence says "total devido no mês" for an amount that leaves out the ICMS or ISS collected outside the DAS above the sublimit. `docs/WAVE2_INTEGRATION_AUDIT.md` §6.
 - **Reach:** no `dev` or `val_cal` gold value depends on (a) or (b); `tests/test_simples_official_examples.py::test_no_gold_sits_on_the_two_open_simples_edges` fails if one comes to. Not measured on `test_frozen`. (c) is wording: what the sentence defines is what is scored.

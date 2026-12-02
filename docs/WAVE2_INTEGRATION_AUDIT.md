@@ -1,6 +1,6 @@
 # Hostile audit of the wave-2 integrated head
 
-Base: `791d349` (D071). Recorded in `DECISIONS.md` D072 and `ISSUES.md` 22, 25, 27, 28 and 29. Read after
+Base: `791d349` (D071). Recorded in `DECISIONS.md` D075 and `ISSUES.md` 22, 25, 27, 28 and 29. Read after
 the wave-2 verifier's report, which found the branch fit as an integration branch and not ready
 to tag `prereg-v1` or to run `test_frozen`. This audit does not change that verdict.
 
@@ -10,7 +10,7 @@ sentences of `CONTRACTS.md`, and the files that carry the engine fingerprint. No
 generator, prompt, gold, result or statute file was changed. No item hash and no gold hash
 moved. The four files bound to the RFB receipt were read and not changed. `test_frozen` was not
 generated. No model was called. `make validate` was not run (shared machine, by instruction);
-the commands run are in D072.
+the commands run are in D075.
 
 Two kinds of statement are kept apart, as in `docs/ADVERSARIAL_AUDIT.md`:
 

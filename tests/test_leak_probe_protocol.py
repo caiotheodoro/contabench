@@ -365,7 +365,7 @@ def test_check_fails_when_dev_and_val_cal_share_decision_content(
 
 
 def test_a_sentence_that_mentions_the_authorization_line_grants_nothing(tmp_path: Path) -> None:
-    """D072: before it, each of these issued an access; the natural way to deny one granted it."""
+    """D075: before it, each of these issued an access; the natural way to deny one granted it."""
     line = f"{frozen.MARKER}: D900 leak_probe"
     mentions = [
         f"This entry does not carry {line} and grants nothing.",

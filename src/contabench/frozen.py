@@ -73,7 +73,7 @@ def _grant_line(ident: str, purpose: str) -> str:
 
     Allowed around it: a list dash, the label `**Access:**`, one pair of backticks, trailing
     blanks. A sentence that mentions the line (a negation, a reversal clause that says which
-    line to add, a quotation, a purpose with a suffix) is not the line (DECISIONS.md D072).
+    line to add, a quotation, a purpose with a suffix) is not the line (DECISIONS.md D075).
     """
     return rf"^(?:- )?(?:\*\*Access:\*\* )?(`?){MARKER}: {ident} {purpose}\1[ \t]*$"
 

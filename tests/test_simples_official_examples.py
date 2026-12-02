@@ -215,7 +215,7 @@ def test_fator_r_is_028_in_the_first_two_months_from_2027(months: int) -> None:
 
 @pytest.mark.parametrize("split", ["dev", "val_cal"])
 def test_no_gold_sits_on_the_two_open_simples_edges(split: str) -> None:
-    """ISSUES.md 29 (D072): what the engine does on two edges is open; no gold may rest on it.
+    """ISSUES.md 29 (D075): what the engine does on two edges is open; no gold may rest on it.
 
     The established-firm Fator R compares the ratio after rounding it to six places, and a
     revenue above the R$ 4.8M limit is priced in the sixth bracket with no step and no refusal.
