@@ -287,7 +287,7 @@ def test_committed_receipt_covers_every_committed_artifact_as_it_is_now() -> Non
     )
     on_disk = {
         p.relative_to(ROOT).as_posix() for p in (ROOT / "results").rglob("*_summary.json")
-    } | {"results/dev_baselines.json", "MEASUREMENT_CARD.json"}
+    } | {"results/dev_baselines.json", "results/number_only_floor.json", "MEASUREMENT_CARD.json"}
     assert {entry["artifact"] for entry in RECEIPT["artifacts"]} == on_disk
     for entry in RECEIPT["artifacts"]:
         assert entry["status"] == "reproduced"
@@ -312,7 +312,14 @@ def test_committed_tree_replays_with_the_pilot_withdrawn() -> None:
     assert report["n_answers_refused"] == 0
     assert report["unaccounted_files"] == []
     kinds = sorted(entry["kind"] for entry in report["artifacts"])
-    assert kinds == ["floor_baselines", "measurement_card", "t1_real", "t1_real", "t1_real"]
+    assert kinds == [
+        "floor_baselines",
+        "measurement_card",
+        "number_only_floor",
+        "t1_real",
+        "t1_real",
+        "t1_real",
+    ]
     assert replay.render_receipt(report) == (ROOT / "data/manifests/replay_receipt.json").read_text(
         encoding="utf-8"
     )

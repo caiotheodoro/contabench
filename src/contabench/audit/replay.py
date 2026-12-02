@@ -30,6 +30,7 @@ from contabench.harness.summaries import (
     llm_cache_path,
     llm_run_summary,
     measurement_card,
+    number_only_floor_results,
     render_json,
     run_item_subset,
     summary_path_for,
@@ -40,6 +41,7 @@ from contabench.harness.summaries import (
 RESULTS_DIR = "results"
 BASELINES = "results/dev_baselines.json"
 CARD = "MEASUREMENT_CARD.json"
+NUMBER_ONLY = "results/number_only_floor.json"
 LLM_RUNS = "results/llm_runs"
 T1_REAL = "results/t1_real"
 RECEIPT_PATH = REPO_ROOT / "data" / "manifests" / "replay_receipt.json"
@@ -238,6 +240,21 @@ def _rebuild_baselines(
     return render_json(rebuilt), []
 
 
+def _rebuild_number_only(
+    artifact: Path, workdir: Path, refusals: _Refusals
+) -> tuple[str, list[Path]]:
+    """The number-only floor has no input file: both public splits are generated again."""
+    meta = json.loads(artifact.read_text(encoding="utf-8"))
+    for direction in meta["directions"]:
+        _require_replayable_split(direction["target_split"])
+        _require_replayable_split(direction["reference_split"])
+    if meta["n_per_family"] != DEFAULT_N_PER_FAMILY:
+        raise ReplayError(
+            f"the number-only floor is committed at {DEFAULT_N_PER_FAMILY} per family"
+        )
+    return render_json(number_only_floor_results(DEFAULT_N_PER_FAMILY)), []
+
+
 def _rebuild_card(artifact: Path, workdir: Path, root: Path) -> tuple[str, list[Path]]:
     meta = json.loads(artifact.read_text(encoding="utf-8"))
     source = root / meta["source_artifact"]
@@ -257,6 +274,10 @@ def _plan(root: Path) -> tuple[list[tuple[str, Path, Callable[..., Any]]], list[
     if baselines.exists():
         jobs.append(("floor_baselines", baselines, _rebuild_baselines))
         accounted.add(baselines)
+    number_only = root / NUMBER_ONLY
+    if number_only.exists():
+        jobs.append(("number_only_floor", number_only, _rebuild_number_only))
+        accounted.add(number_only)
     card = root / CARD
     if card.exists():
         jobs.append(

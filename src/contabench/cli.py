@@ -40,6 +40,7 @@ from contabench.harness.summaries import (
     llm_cache_path,
     llm_run_summary,
     measurement_card,
+    number_only_floor_results,
     render_json,
     summary_path_for,
     t1_real_cache_path,
@@ -440,6 +441,15 @@ def baselines(
         f"Wrote baseline results to {out} "
         f"({results['n_items']} items across {len(results['arms'])} arms)"
     )
+
+
+@app.command("number-only-floor")
+def number_only_floor_cmd(
+    out: Path = typer.Option(Path("results/number_only_floor.json")),
+    check: bool = typer.Option(False, help="Compare with the committed file instead of writing."),
+) -> None:
+    """Number-only floor and its controls on dev and val_cal (issue 26). No model, no test_frozen."""
+    _write_or_check(render_json(number_only_floor_results()), out, check, "number-only-floor")
 
 
 @app.command()

@@ -11,7 +11,7 @@ the tree does (`make freeze-check`, `tests/test_freeze_tools.py`).
 | Item | Stage | Must hold | Read from | Today | Detail |
 |---|---|---|---|---|---|
 | `lockfile-and-ci` | before tag | Dependencies are locked and CI runs the exit condition. | CONTRACTS.md section 8 | pass | both files are present |
-| `replay-receipt` | before tag | Every committed result is rebuilt from committed rows. | data/manifests/replay_receipt.json | pass | 5 of 5 artifacts reproduced |
+| `replay-receipt` | before tag | Every committed result is rebuilt from committed rows. | data/manifests/replay_receipt.json | pass | 6 of 6 artifacts reproduced |
 | `rfb-receipt` | before tag | The live differential fuzz passed and its negative control was caught. | data/manifests/rfb_diff_fuzz_receipt.json | pass | passed=True, discrepancies=0, negative control discrepancies=11 |
 | `temporal-endpoint-ignores-date-blind-policies` | before tag | The temporal endpoint is zero for every scripted policy that ignores the date. | data/claims/claims.json, C-ENDPOINT-DIRECTIONAL | fail | claim C-ENDPOINT-DIRECTIONAL is open |
 | `interval-coverage` | before tag | The registered interval covers within the stated bounds in every planted coverage cell. | data/manifests/confirmatory_planted_effects.json | fail | 6 of 12 planted cells outside [0.93, 0.97]: coverage\|closed_book_rate\|n=144\|rate=0.02; coverage\|closed_book_rate\|n=144\|rate=0.05; coverage\|closed_book_rate\|n=72\|rate=0.02; coverage\|closed_book_rate\|n=72\|rate=0.05; coverage\|closed_book_rate\|n=72\|rate=0.1; coverage\|closed_minus_statute\|n=72\|delta=0.0 |
