@@ -465,9 +465,7 @@ def main(argv: list[str] | None = None) -> int:
         amendments = ROOT / AMENDMENTS
         if amendments.exists():
             totals = json.loads(amendments.read_text("utf-8"))["totals"]
-            amended = (
-                f" in the manifest, {totals['n_pending']} with the rows added by {AMENDMENTS}"
-            )
+            amended = f" in the manifest, {totals['n_pending']} with the rows added by {AMENDMENTS}"
         print(
             f"pilot withdrawal: {len(manifest['runs'])} runs withdrawn ({DECISION}), "
             f"{pending['n_pending']} answers pending{amended}, "

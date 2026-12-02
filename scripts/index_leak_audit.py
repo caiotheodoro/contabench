@@ -124,7 +124,9 @@ def build() -> dict[str, Any]:
         ref = [it for it in ref_items if it.family == family]
         tgt = [it for it in tgt_items if it.family == family]
         by_key = {local_key(it): it for it in ref}
-        same = [(answer(it), answer(by_key[local_key(it)])) for it in tgt if local_key(it) in by_key]
+        same = [
+            (answer(it), answer(by_key[local_key(it)])) for it in tgt if local_key(it) in by_key
+        ]
         every = [(answer(t), answer(r)) for t in tgt for r in ref]
         families[family] = {
             "n_target_items": len(tgt),
