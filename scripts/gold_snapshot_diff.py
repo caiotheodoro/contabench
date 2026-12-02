@@ -85,12 +85,15 @@ def diff(before: dict, after: dict) -> dict:
 
     ratios = Counter()
     rules_added = Counter()
+    rules_removed = Counter()
     for t in tax_changed:
         old, new = Decimal(b[t]["primary_tax_brl"]), Decimal(a[t]["primary_tax_brl"])
         ratios[f"{a[t]['family']}|{a[t]['as_of']}|{(new / old).quantize(Decimal('0.0001'))}"] += 1
     for t in gold_changed:
         for rule in sorted(set(a[t]["rules_cited"]) - set(b[t]["rules_cited"])):
             rules_added[rule] += 1
+        for rule in sorted(set(b[t]["rules_cited"]) - set(a[t]["rules_cited"])):
+            rules_removed[f"{a[t]['family']}|{a[t]['as_of']}|{rule}"] += 1
     examples = {
         t: {
             "as_of": a[t]["as_of"],
@@ -117,6 +120,7 @@ def diff(before: dict, after: dict) -> dict:
             "after_over_before_by_family_date": dict(sorted(ratios.items())),
         },
         "rules_added_to_proofs": dict(sorted(rules_added.items())),
+        "rules_removed_from_proofs": dict(sorted(rules_removed.items())),
         "prompt_changed": {"n": len(prompt_changed), "by_split_family_date": by(prompt_changed, a)},
         "statute_context_changed": sorted(
             fam
