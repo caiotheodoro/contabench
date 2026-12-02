@@ -99,7 +99,7 @@ def field_value_problem(name: str, value: Any) -> str | None:
     if value is None:
         return None
     if spec.kind in ("money", "code"):
-        if not isinstance(value, str) or re.fullmatch(spec.pattern or "", value) is None:
+        if not isinstance(value, str) or re.fullmatch(spec.pattern or "", value, re.ASCII) is None:
             return f"expected text matching {spec.pattern}, got {value!r}"
     elif spec.kind == "bool":
         if not isinstance(value, bool):
@@ -108,7 +108,9 @@ def field_value_problem(name: str, value: Any) -> str | None:
         if isinstance(value, bool) or not isinstance(value, int) or value not in FAIXA_RANGE:
             return f"expected an integer from {FAIXA_RANGE.start} to {FAIXA_RANGE.stop - 1}, got {value!r}"
     elif spec.kind == "code_list":
-        if not isinstance(value, list) or any(v not in (spec.vocabulary or ()) for v in value):
+        if not isinstance(value, list) or any(
+            not isinstance(v, str) or v not in (spec.vocabulary or ()) for v in value
+        ):
             return f"expected a list of codes from the item's ALVO, got {value!r}"
         if len(set(value)) != len(value):
             return f"a code is repeated: {value!r}"
@@ -149,7 +151,7 @@ def parse_response(text: str, pack: ReviewPack, source: str = "response") -> dic
     if not isinstance(reviewer, dict) or set(reviewer) != _REVIEWER_KEYS:
         raise ReviewInputError(source, [f"reviewer keys must be {sorted(_REVIEWER_KEYS)}"])
     slot = reviewer["slot"]
-    if slot not in pack.manifest["reviewers"]:
+    if not isinstance(slot, str) or slot not in pack.manifest["reviewers"]:
         raise ReviewInputError(source, [f"reviewer.slot {slot!r} is not a slot of this pack"])
     if reviewer["reviewer_kind"] not in REVIEWER_KINDS:
         problems.append(f"reviewer.reviewer_kind must be one of {list(REVIEWER_KINDS)}")
@@ -177,7 +179,7 @@ def parse_response(text: str, pack: ReviewPack, source: str = "response") -> dic
         if set(conv) != {"question_id", "answer", "basis_pt"}:
             problems.append(f"{where}: keys must be question_id, answer, basis_pt")
             continue
-        if conv["answer"] not in CONVENTION_ANSWERS:
+        if not isinstance(conv["answer"], str) or conv["answer"] not in CONVENTION_ANSWERS:
             problems.append(f"{where}: answer must be one of {list(CONVENTION_ANSWERS)}")
         if not _text_or_none(conv["basis_pt"]):
             problems.append(f"{where}: basis_pt must be text or null")
@@ -191,10 +193,12 @@ def parse_response(text: str, pack: ReviewPack, source: str = "response") -> dic
     if not isinstance(items, list) or any(not isinstance(it, dict) for it in items):
         raise ReviewInputError(source, [*problems, "items must be a list of objects"])
     ids = [it.get("review_id") for it in items]
-    if sorted(map(str, ids)) != sorted(fields):
+    if any(not isinstance(i, str) for i in ids):
+        raise ReviewInputError(source, [*problems, "every item needs a review_id that is text"])
+    if sorted(ids) != sorted(fields):
         missing = sorted(set(fields) - set(ids))
-        extra = sorted(str(i) for i in set(ids) - set(fields))
-        repeated = sorted({str(i) for i in ids if ids.count(i) > 1})
+        extra = sorted(set(ids) - set(fields))
+        repeated = sorted({i for i in ids if ids.count(i) > 1})
         problems.append(
             f"items must be this pack's items, each once: missing {missing[:5]}, "
             f"unknown {extra[:5]}, repeated {repeated[:5]}"
@@ -206,8 +210,9 @@ def parse_response(text: str, pack: ReviewPack, source: str = "response") -> dic
             problems.append(f"{rid}: keys must be {sorted(_ITEM_KEYS)}")
             continue
         status, answers, objection = it["status"], it["answers"], it["objection"]
-        if status not in ITEM_STATUSES:
+        if not isinstance(status, str) or status not in ITEM_STATUSES:
             problems.append(f"{rid}: status must be one of {list(ITEM_STATUSES)}")
+            continue
         if not isinstance(answers, dict) or list(answers) != fields[rid]:
             problems.append(f"{rid}: answers must hold exactly the fields {fields[rid]}")
             continue
@@ -224,6 +229,7 @@ def parse_response(text: str, pack: ReviewPack, source: str = "response") -> dic
             if (
                 not isinstance(objection, dict)
                 or set(objection) != {"kind", "text_pt"}
+                or not isinstance(objection["kind"], str)
                 or objection["kind"] not in OBJECTION_KINDS
                 or not isinstance(objection["text_pt"], str)
                 or not objection["text_pt"].strip()
@@ -386,6 +392,7 @@ def adjudication_template(
                     }
                     for slot in sorted(by_slot)
                 },
+                "reviewer_positions": dict.fromkeys(sorted(by_slot)),
                 "verdict": None,
                 "fields_wrong": [],
                 "rationale_pt": None,
@@ -397,6 +404,57 @@ def adjudication_template(
     }
 
 
+# What the people at the resolution meeting write. Every other key of the worksheet is what the
+# program showed them, and a filled worksheet that differs there is refused.
+_ITEM_EDITABLE = frozenset(
+    {
+        "reviewer_positions",
+        "verdict",
+        "fields_wrong",
+        "rationale_pt",
+        "legal_basis_pt",
+        "decision_ref",
+    }
+)
+_CONVENTION_EDITABLE = frozenset({"verdict", "rationale_pt", "decision_ref"})
+
+
+def worksheet_problems(data: Any, template: Mapping[str, Any]) -> list[str]:
+    """Where a filled worksheet is not the template with only the editable keys changed."""
+    if not isinstance(data, dict) or set(data) != set(template):
+        return [f"top-level keys must be {sorted(template)}"]
+    problems = []
+    if data["schema_version"] != template["schema_version"]:
+        problems.append(f"schema_version must be {template['schema_version']!r}")
+    for block, id_key, editable in (
+        ("items", "review_id", _ITEM_EDITABLE),
+        ("conventions", "question_id", _CONVENTION_EDITABLE),
+    ):
+        entries, wanted = data[block], template[block]
+        if not isinstance(entries, list) or any(not isinstance(e, dict) for e in entries):
+            problems.append(f"{block} must be a list of objects")
+            continue
+        if [e.get(id_key) for e in entries] != [w[id_key] for w in wanted]:
+            problems.append(
+                f"{block} must be the worksheet's entries, each once and in its order: an "
+                "entry was removed, added, repeated or moved"
+            )
+            continue
+        for entry, original in zip(entries, wanted, strict=True):
+            if set(entry) != set(original):
+                problems.append(f"{entry[id_key]}: keys must be {sorted(original)}")
+                continue
+            changed = sorted(
+                key for key in original if key not in editable and entry[key] != original[key]
+            )
+            if changed:
+                problems.append(
+                    f"{entry[id_key]}: {changed} was changed; the worksheet shows what the "
+                    "program wrote there and only the verdict keys are filled in"
+                )
+    return problems
+
+
 def parse_adjudication(
     text: str,
     rows: Sequence[dict[str, Any]],
@@ -405,10 +463,21 @@ def parse_adjudication(
     disputed_conventions: Sequence[str],
     decisions_text: str | None,
     source: str = "adjudication",
+    template: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Verdicts by review id and by convention. An item left without a verdict stays unresolved."""
+    """Verdicts by review id and by convention. An item left without a verdict stays unresolved.
+
+    With `template`, the worksheet the program wrote from the same responses, the file must be
+    that worksheet with only the verdict keys filled in, and every verdict must carry each
+    reviewer's own position after seeing the gold.
+    """
     data = _loads(text, source)
     problems: list[str] = []
+    if template is not None:
+        problems = worksheet_problems(data, template)
+        if problems:
+            raise ReviewInputError(source, problems)
+    slots = sorted(response_sha256)
     if not isinstance(data, dict) or not {
         "pack_items_sha256",
         "response_sha256",
@@ -424,10 +493,17 @@ def parse_adjudication(
             "response_sha256 differs from the response files given: an answer changed after "
             "the gold was shown, or a file was swapped"
         )
-    if not isinstance(data["adjudicators"], list) or not all(
-        isinstance(a, str) and a.strip() for a in data["adjudicators"]
+    if (
+        not isinstance(data["adjudicators"], list)
+        or not all(isinstance(a, str) and a.strip() for a in data["adjudicators"])
+        or len(set(data["adjudicators"])) != len(data["adjudicators"])
     ):
-        problems.append("adjudicators must be a list of pseudonyms")
+        problems.append("adjudicators must be a list of distinct pseudonyms")
+        data["adjudicators"] = []
+    if not isinstance(data["items"], list) or not isinstance(data["conventions"], list):
+        raise ReviewInputError(source, [*problems, "items and conventions must be lists"])
+    if any(not isinstance(e, dict) for e in (*data["items"], *data["conventions"])):
+        raise ReviewInputError(source, [*problems, "every entry must be an object"])
     open_ids = {row["review_id"]: row for row in rows if row["state"] == "open"}
 
     def check_ref(where: str, ref: Any) -> None:
@@ -441,7 +517,7 @@ def parse_adjudication(
     verdicts: dict[str, dict[str, Any]] = {}
     for entry in data["items"]:
         rid = entry.get("review_id")
-        if rid not in open_ids:
+        if not isinstance(rid, str) or rid not in open_ids:
             problems.append(
                 f"{rid}: not an open item of this review; only open items are adjudicated"
             )
@@ -468,15 +544,33 @@ def parse_adjudication(
             if not isinstance(entry.get(key), str) or not entry[key].strip():
                 problems.append(f"{rid}: {key} is required with a verdict")
         check_ref(rid, entry.get("decision_ref"))
+        positions = entry.get("reviewer_positions")
+        if template is None and positions is None:
+            positions = dict.fromkeys(slots)  # a caller that checks no worksheet: never unanimous
+        if (
+            not isinstance(positions, dict)
+            or sorted(positions) != slots
+            or any(p is not None and p not in VERDICTS for p in positions.values())
+        ):
+            problems.append(
+                f"{rid}: reviewer_positions must give, for each of {slots}, one of {list(VERDICTS)}"
+            )
+            continue
+        if template is not None and any(p is None for p in positions.values()):
+            problems.append(
+                f"{rid}: a verdict needs every reviewer's own position in reviewer_positions"
+            )
         verdicts[rid] = {
             "verdict": verdict,
             "fields_wrong": [name for name in fields if name in wrong],
             "decision_ref": entry.get("decision_ref"),
+            "reviewer_positions": dict(sorted(positions.items())),
+            "unanimous": all(p == verdict for p in positions.values()),
         }
     conventions: dict[str, dict[str, Any]] = {}
     for entry in data["conventions"]:
         qid = entry.get("question_id")
-        if qid not in disputed_conventions:
+        if not isinstance(qid, str) or qid not in disputed_conventions:
             problems.append(f"{qid}: not a convention a reviewer disagreed with")
             continue
         if entry.get("verdict") is None:
@@ -491,6 +585,8 @@ def parse_adjudication(
             "verdict": entry["verdict"],
             "decision_ref": entry.get("decision_ref"),
         }
+    if (verdicts or conventions) and not data["adjudicators"]:
+        problems.append("adjudicators is empty: a verdict needs the pseudonyms of who gave it")
     if problems:
         raise ReviewInputError(source, problems)
     return {"items": verdicts, "conventions": conventions, "adjudicators": data["adjudicators"]}
@@ -503,7 +599,67 @@ def _is_error(row: dict[str, Any], verdict: dict[str, Any] | None) -> tuple[bool
         return False, "concordant"
     if verdict is None:
         return True, "open_not_adjudicated"
+    if verdict["verdict"] == "gold_right" and not verdict["unanimous"]:
+        # Who decides when the reviewers still differ after seeing the gold is not registered
+        # (ISSUES.md issue 1). Until it is, a split is not a clearance.
+        return True, "reviewers_split_after_unblinding"
     return verdict["verdict"] != "gold_right", f"adjudicated_{verdict['verdict']}"
+
+
+_TASK_ID_SHAPED = re.compile(r"\b(?:dev|val_cal|test_frozen)_(?:T\d|TRAJ)_\d+|\btest_frozen\b")
+_REPOSITORY_WORDS: tuple[str, ...] = ("ground_truth", "proof_dag", "key.jsonl", "gold_hashes")
+SHARED_TEXT_MIN_CHARS = 40
+
+
+def _free_texts(response: Mapping[str, Any]) -> list[tuple[str, str]]:
+    """Every text a reviewer wrote freely, with where it is."""
+    out = [("reviewer.pseudonym", response["reviewer"]["pseudonym"])]
+    out += [
+        (f"conventions[{c['question_id']}].basis_pt", c["basis_pt"])
+        for c in response["conventions"]
+    ]
+    for item in response["items"]:
+        rid = item["review_id"]
+        if item["objection"]:
+            out.append((f"{rid}.objection", item["objection"]["text_pt"]))
+        out += [(f"{rid}.{key}", item[key]) for key in ("legal_basis_pt", "notes_pt")]
+    return [(where, text) for where, text in out if isinstance(text, str)]
+
+
+def hidden_material_flags(response: Mapping[str, Any], pack: ReviewPack) -> list[str]:
+    """Places where a reviewer's own text names something the kit does not contain.
+
+    A task id, a rule id of the key, a subtask label or a file of the repository in a
+    reviewer's text means the reviewer read more than the kit. The kit is checked not to print
+    any of them (`review_pack.blinding_problems`), so a match cannot be a quotation of it.
+    Reads no gold.
+    """
+    labels = {rule for row in pack.key_rows for rule in row["rules"]}
+    labels |= {row["subtask"] for row in pack.key_rows if "_" in row["subtask"]}
+    labels |= set(_REPOSITORY_WORDS)
+    flags = []
+    for where, text in _free_texts(response):
+        named = sorted(
+            label for label in labels if re.search(rf"(?<![\w.]){re.escape(label)}(?![\w])", text)
+        )
+        if _TASK_ID_SHAPED.search(text):
+            named.append("a task id or split name")
+        flags += [f"{where}: names {label}" for label in named]
+    return flags
+
+
+def shared_text_flags(responses: Mapping[str, Mapping[str, Any]]) -> list[str]:
+    """Long free texts that two reviewers wrote identically. Reported; it proves nothing alone."""
+    flags = []
+    for left, right in combinations(sorted(responses), 2):
+        theirs: dict[str, str] = {}
+        for where, text in _free_texts(responses[right]):
+            theirs.setdefault(" ".join(text.split()), where)
+        for where, text in _free_texts(responses[left]):
+            norm = " ".join(text.split())
+            if len(norm) >= SHARED_TEXT_MIN_CHARS and norm in theirs:
+                flags.append(f"{left} {where} and {right} {theirs[norm]}: the same text")
+    return flags
 
 
 def _counts(rows: Sequence[dict[str, Any]], outcomes: Mapping[str, tuple[bool, str]]) -> dict:
@@ -543,7 +699,15 @@ def build_report(
         }
     )
     adjudication = (
-        parse_adjudication(adjudication_text, rows, pack, hashes, disputed, decisions_text)
+        parse_adjudication(
+            adjudication_text,
+            rows,
+            pack,
+            hashes,
+            disputed,
+            decisions_text,
+            template=adjudication_template(pack, population, responses, hashes),
+        )
         if adjudication_text is not None
         else {"items": {}, "conventions": {}, "adjudicators": []}
     )
@@ -633,6 +797,12 @@ def build_report(
     unresolved = [rid for rid in open_ids if rid not in adjudication["items"]]
     conv_unresolved = [qid for qid in disputed if qid not in adjudication["conventions"]]
     pooled = bound(random_rows)
+    not_clear_blind = sum(
+        row["state"] == "open" or row["blind_reviews"] < MIN_PROFESSIONAL_REVIEWERS
+        for row in random_rows
+    )
+    hidden = {slot: hidden_material_flags(responses[slot], pack) for slot in slots}
+    shared = shared_text_flags(responses)
     checks = {
         "professional_reviewers_attesting_blind": len(professional) >= MIN_PROFESSIONAL_REVIEWERS,
         "every_item_examined_blind_by_the_required_reviewers": all(
@@ -641,6 +811,7 @@ def build_report(
         "every_open_item_adjudicated_with_a_decision_entry": not unresolved,
         "every_disputed_convention_resolved_with_a_decision_entry": not conv_unresolved,
         "decision_entries_checked_against_decisions_md": decisions_text is not None,
+        "no_reviewer_text_names_material_outside_the_kit": not any(hidden.values()),
         "pooled_upper_bound_below_registered_value": Decimal(pooled["upper_bound"])
         < GATE_UPPER_BOUND_BELOW,
     }
@@ -676,6 +847,15 @@ def build_report(
         "random_part": {
             "note": "The only part a bound is computed on.",
             "pooled": pooled,
+            "pooled_before_resolution": {
+                "note": (
+                    "Not the gate. The same bound when no resolution clears anything: every "
+                    "item not concordant in the blind pass counts. The distance to `pooled` "
+                    "is what the unblinded resolution contributed."
+                ),
+                **bound_report(not_clear_blind, len(random_rows), GATE_CONFIDENCE),
+                "items_cleared_by_resolution": not_clear_blind - pooled["errors"],
+            },
             "by_family": {
                 fam: bound([row for row in random_rows if row["family"] == fam]) for fam in families
             },
@@ -687,6 +867,20 @@ def build_report(
             "errors": sum(outcomes[row["review_id"]][0] for row in coverage_rows),
             "outcomes": _counts(coverage_rows, outcomes),
         },
+        "reviewer_text": {
+            "note": (
+                "Screens of the reviewers' own free text. They read no gold. Material outside "
+                "the kit closes the gate; identical long texts are listed and gate nothing."
+            ),
+            "names_material_outside_the_kit": hidden,
+            "identical_long_texts": shared,
+        },
+        "gold_fixes_owed": [
+            row["review_id"]
+            for row in rows
+            if outcomes[row["review_id"]][1]
+            in ("adjudicated_gold_wrong", "adjudicated_item_defective")
+        ],
         "open_items": [
             {
                 "review_id": row["review_id"],
@@ -696,6 +890,9 @@ def build_report(
                 "outcome": outcomes[row["review_id"]][1],
                 "fields_counted_wrong": wrong_fields(row),
                 "decision_ref": adjudication["items"].get(row["review_id"], {}).get("decision_ref"),
+                "reviewer_positions": adjudication["items"]
+                .get(row["review_id"], {})
+                .get("reviewer_positions"),
             }
             for row in rows
             if row["state"] == "open"
