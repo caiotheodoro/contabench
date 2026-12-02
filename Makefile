@@ -177,3 +177,10 @@ statute-mutants: ## Plant each statutory mutant in a copy of the tree and record
 
 adversarial-audit: ## Recount the findings of docs/ADVERSARIAL_AUDIT.md on dev and val_cal; writes data/manifests/adversarial_statute_audit.json. No model call.
 	PYTHONPATH=src $(PYTHON) scripts/adversarial_statute_audit.py > /dev/null
+
+.PHONY: wave2-synthetic wave2-synthetic-check
+wave2-synthetic: ## Planted synthetic answers through the audit, scorer, decision function, wording, abstention and control readings and the call estimator; writes data/manifests/wave2_synthetic_rehearsal.json (minutes; not part of validate). No model call.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m contabench.rehearsal.synthetic --config data/rehearsal/wave2_config.mock.json --usage-dir data/withdrawn/pilot_d043/llm_runs --out data/manifests/wave2_synthetic_rehearsal.json
+
+wave2-synthetic-check: ## Rebuild every scenario of the synthetic rehearsal and compare bytes (minutes). make test rebuilds three scenarios and checks the source hash.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m contabench.rehearsal.synthetic --config data/rehearsal/wave2_config.mock.json --usage-dir data/withdrawn/pilot_d043/llm_runs --out data/manifests/wave2_synthetic_rehearsal.json --check

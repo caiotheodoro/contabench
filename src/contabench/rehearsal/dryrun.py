@@ -331,11 +331,13 @@ def run_staged_dry_run(
     extension: Sequence[TemporalTrajectory],
     responders: Mapping[str, Responder],
     max_readings: int = 4,
+    rows_out: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Walk the staged plan with scripted answers until the plan says nothing more is collected.
 
     Returns one report per reading. Every recorded model needs a responder. Reported (not
-    frontier) models get stage 1 only.
+    frontier) models get stage 1 only. `rows_out`, when given, receives every row collected, so
+    a caller can read what the decision function does not (era-held controls, the total).
     """
     stage1_ids = {tr.trajectory_id for tr in stage1}
     added = [tr for tr in extension if tr.trajectory_id not in stage1_ids]
@@ -370,6 +372,8 @@ def run_staged_dry_run(
         reports.append(report)
         action = report["next"]
         if action is None or action["stage"] is None:
+            if rows_out is not None:
+                rows_out.extend(rows)
             return reports
         for model_id in action["models"]:
             if action["stage"] == "stage1_extension":
