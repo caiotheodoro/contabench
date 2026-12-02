@@ -31,16 +31,18 @@ A rule is counted for an item when the item's proof cites it. `status` is the re
 | T2_fiscal_coding | `NT2025_002_CST_CCLASSTRIB` | verified | 66 | 15 | 12 | 27 |
 | T2_fiscal_coding | `RFB_EFD_CONTRIB_CST_PIS_COFINS` | verified | 34 | 7 | 10 | 17 |
 | T2_fiscal_coding | `SENADO_RES13_2012_4PCT` | verified | 23 | 6 | 3 | 9 |
+| T3_simples_nacional | `CGSN140_ART22A_REGIME_REGULAR_2027` | verified | 20 | 5 | 0 | 5 |
+| T3_simples_nacional | `CGSN196_ANEXOS_2027` | verified | 50 | 13 | 3 | 16 |
 | T3_simples_nacional | `LC123_ART13A_SUBLIMITE_3600K` | verified | 13 | 3 | 0 | 3 |
 | T3_simples_nacional | `LC123_ART18_ANEXO_IV_CPP` | verified | 20 | 3 | 5 | 8 |
 | T3_simples_nacional | `LC123_ART18_FATOR_R` | verified | 20 | 7 | 0 | 7 |
-| T3_simples_nacional | `LC123_ART18_ISS_CAP_5PCT` | verified | 11 | 1 | 1 | 2 |
+| T3_simples_nacional | `LC123_ART18_ISS_CAP_5PCT` | verified | 10 | 1 | 1 | 2 |
 | T3_simples_nacional | `LC123_ART18_PROG_FORMULA` | verified | 100 | 22 | 5 | 27 |
 | T3_simples_nacional | `LC123_ART18_PROP_RBT12` | verified | 10 | 2 | 2 | 4 |
 | T3_simples_nacional | `LC123_ART18_SEGREGACAO` | verified | 20 | 4 | 0 | 4 |
 | T3_simples_nacional | `LC123_ART18_WINDOW_2027` | verified | 40 | 12 | 0 | 12 |
 | T3_simples_nacional | `LC214_ART41_SIMPLES_HIBRIDO` | verified | 20 | 5 | 0 | 5 |
-| T3_simples_nacional | `RFB_PR_SN_START_OF_ACTIVITY_2027` | provisional | 10 | 1 | 3 | 4 |
+| T3_simples_nacional | `RFB_PR_SN_START_OF_ACTIVITY_2027` | verified | 10 | 1 | 3 | 4 |
 | T4_iss_lc116 | `EC132_2033_FULL_DUAL_VAT` | verified | 35 | 10 | 0 | 10 |
 | T4_iss_lc116 | `EC132_ADCT128_STEPDOWN_2029_2032` | verified | 36 | 5 | 0 | 5 |
 | T4_iss_lc116 | `LC116_ART2_EXPORT_RESULTADO` | verified | 12 | 2 | 2 | 4 |
@@ -92,7 +94,9 @@ Rules listed for a family in `FAMILY_RULES` that no population item cites. The p
 | T1_ncm_rgi | `LC214_ART409_IMPOSTO_SELETIVO` | verified |
 | T2_fiscal_coding | `LC87_ART13_ICMS_POR_DENTRO` | verified |
 | T2_fiscal_coding | `EC132_2033_FULL_DUAL_VAT` | verified |
-| T3_simples_nacional | `RFB_CURSO_SN_FATOR_R_START_2027` | provisional |
+| T3_simples_nacional | `RFB_CURSO_SN_FATOR_R_START_2027` | verified |
+| T3_simples_nacional | `CGSN140_ART26_FATOR_R_START` | verified |
+| T3_simples_nacional | `CGSN140_ART25_SEGREGACAO_2027` | verified |
 | T4_iss_lc116 | `LC116_ART7_ISS_BASE` | verified |
 | T4_iss_lc116 | `LC116_ART8A_FLOOR_CEILING` | verified |
 | T5_nfse_audit | `LC116_ART2_EXPORT_RESULTADO` | verified |

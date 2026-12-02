@@ -16,15 +16,19 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 
 ## 3. Replace the provisional 2027 start-of-activity rules with the resolution's text (D017, D025) (#3)
 
-- **What:** `RFB_PR_SN_START_OF_ACTIVITY_2027` and `RFB_CURSO_SN_FATOR_R_START_2027` rest on RFB's Q&A item 5.4.2 and on an RFB course slide about Resolução CGSN 190/2026. The resolution itself is on RFB's normas site (`link.action?idAto=152832`; compiled Resolução CGSN 140 at `idAto=92278`), which is rendered by scripts and was not read.
-- **Closes when:** the resolution's text is the excerpt in `data/statutes/corpus.json`, both rules are `verified`, and the engine matches it. A person saving the two pages as HTML or PDF into `data/statutes/raw/` is enough to start.
+- **Closed in the tree by D055.** Both rules are `verified`; their excerpts are Resolução CGSN 140/2018 arts. 22 and 26 as amended by 190/2026 and 196/2026, read from RFB's normas API by `scripts/build_statute_corpus.py`. `tests/test_simples_annexes_2027.py` quotes the wording the engine follows. The GitHub issue is not closed from this lane.
 
-## 4. Simples cases the engine refuses (D024, D025) (#4)
+## 4. Simples cases the engine refuses (D024, D025, D055) (#4)
 
-- Fator R during a start of activity, except months 1 and 2 from 2027: needs Resolução CGSN 140 art. 26 as amended (same pages as issue 3).
-- Revenue segregation dated 2027 or later: needs the split of the DAS among taxes that applies from 2027.
-- The totals of the Simples tables from 2027 are taken as unchanged; not checked against the amended annexes.
-- **Closes when:** each has a source in the corpus and a test, and the engine stops raising for it.
+Done in D055, each with a corpus excerpt and a test: Fator R during a start of activity; revenue segregation from 2027 for exports, substituted ICMS and withheld ISS; the annexes from 2027, whose 6th-bracket totals did change.
+
+Still refused or open:
+
+- `rpa_monofasico_brl` dated 2027 or later. The 2027 annexes carry no PIS or COFINS. Needs a fact that describes concentrated IBS/CBS (Resolução CGSN 140 art. 25 § 6º as amended) and the list of goods it applies to.
+- Anexo I, 6th bracket, from 2029: LC 214/2025 Anexo XVIII and Resolução CGSN 196/2026 print different rates (`data/tables/simples_annexes_2027.json`, `disagreements`). Needs a rectification or a later official text.
+- Withheld ISS in 2033, when the annexes have no ISS share.
+- The new annexes and art. 26 have no outside worked example; RFB's Q&A examples predate them. The generator emits no item on the paths D055 opened.
+- **Closes when:** each refusal has a source in the corpus and a test and the engine stops raising for it, and one official worked example on the 2027 annexes is reproduced.
 
 ## 5. Cigarette IPI is an assumption (D018) (#6)
 
@@ -98,6 +102,7 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **What failed, and what was done (D043).** `240` committed pilot answers in `16` runs were given to prompts this tree no longer renders (`data/manifests/recollection_inventory.json`, `totals.both`), so `make replay` refused all `16` summaries. The collection was attempted on 2026-12-01 and refused by the provider's weekly limit (HTTP 429, D042). The operator chose D042's choice (e): the `16` summaries are removed from the tree and the README pilot table and the claims read from it are gone. The answer rows and usage sidecars are unchanged under `data/withdrawn/pilot_d043/llm_runs/`. `data/manifests/pilot_withdrawal.json` names every file, the pending answers, the gold each arm was scored against and the refusals. No model call was made.
 - **State now:** `make replay` passes on 5 artifacts (floors, card, three T1-Real runs) and `data/manifests/replay_receipt.json` is current. No accuracy, EFL, calibration or T7 figure for any model is published. The withdrawn summaries are in history at `95465d7`; they are stale and on mixed gold.
 - **T1 rows added by D046.** The T1 change moved every T1 prompt, so the ten T1 answers of each of the `16` withdrawn runs are pending too. They are named in `data/manifests/pilot_pending_amendments.json` (`totals.n_pending` with them); the inventory and the withdrawal manifest are left as written. A collection under `docs/RECOLLECTION.md` has to answer them as well.
+- **T3 rows added by D055.** The T3 statute context changed, so the ten T3 answers of each oracle-statute (`arm1b`) run are pending as well, under the same file.
 - **Not merged:** commit `59c5e3d` of `contabench-wave0/merge-t2-gold`, which collected the 160 T2 answers from a model on a tree without the Imposto Seletivo fix. Its rows are not in this branch.
 - **What the withdrawal costs:** the pipeline (harness, scorer, calibration, T7 decomposition) has not produced a committed model-arm summary on the current gold. T1-Real is the only committed model output.
 - **Closes when:** the pending answers are collected in the order `docs/RECOLLECTION.md` gives, starting with `python scripts/pilot_withdrawal.py restore`, with the operator's approval; `make replay` passes with the summaries back; a `DECISIONS.md` entry reverses D043; and each refused T6 case has a source in the corpus with a test or is declared out of scope in `CONTRACTS.md`. Or: the operator decides the pilot is not to be collected again and a new run design replaces it.

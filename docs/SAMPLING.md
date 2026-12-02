@@ -28,17 +28,17 @@ The floor arms are programs, so their scores on the six subsets differ only thro
 | Split | Arm | Population | `first10` | Lowest replicate | Highest replicate |
 |---|---|---:|---:|---:|---:|
 | `dev` | `oracle_engine` | `0.00` | `0.00` | `0.00` | `0.00` |
-| `dev` | `stale_law` | `387.22` | `317.47` | `309.50` | `493.74` |
-| `dev` | `schema_only` | `1214.38` | `1104.97` | `1106.94` | `1564.55` |
-| `dev` | `flag_everything` | `1650.13` | `1603.01` | `1557.98` | `1605.60` |
+| `dev` | `stale_law` | `387.22` | `317.31` | `309.59` | `493.74` |
+| `dev` | `schema_only` | `1214.38` | `1105.06` | `1106.78` | `1564.39` |
+| `dev` | `flag_everything` | `1650.19` | `1603.10` | `1557.98` | `1605.60` |
 | `dev` | `always_abstain` | `624.52` | `726.74` | `459.60` | `758.71` |
-| `dev` | `zero_tax_floor` | `2028.33` | `1817.47` | `1975.42` | `2439.48` |
+| `dev` | `zero_tax_floor` | `2028.23` | `1817.32` | `1975.27` | `2439.32` |
 | `val_cal` | `oracle_engine` | `0.00` | `0.00` | `0.00` | `0.00` |
-| `val_cal` | `stale_law` | `349.78` | `374.49` | `304.76` | `395.07` |
-| `val_cal` | `schema_only` | `1161.88` | `1192.14` | `1016.57` | `1583.95` |
-| `val_cal` | `flag_everything` | `1614.45` | `1682.66` | `1426.37` | `1573.53` |
+| `val_cal` | `stale_law` | `349.79` | `374.33` | `304.76` | `395.07` |
+| `val_cal` | `schema_only` | `1161.94` | `1192.23` | `1016.66` | `1583.95` |
+| `val_cal` | `flag_everything` | `1614.52` | `1682.75` | `1426.37` | `1573.53` |
 | `val_cal` | `always_abstain` | `610.68` | `647.45` | `447.19` | `785.11` |
-| `val_cal` | `zero_tax_floor` | `1978.87` | `1922.97` | `1965.28` | `2531.80` |
+| `val_cal` | `zero_tax_floor` | `1978.76` | `1922.81` | `1965.12` | `2531.80` |
 
 Limits. Five replicates give a range, not an interval; the manifest reports the minimum and maximum and no standard error. The replicates are disjoint, so they vary less than independent samples of the same size would. The spread of a model need not match the spread of a floor. Accuracy and the per-subset bootstrap intervals are in the manifest.
 

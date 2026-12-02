@@ -190,7 +190,8 @@ def test_pending_rows_in_this_tree_are_the_ones_the_manifest_names() -> None:
 
 def test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree() -> None:
     """The register is what `amend` writes for this tree, entry by entry, and adds to the
-    manifest's rows without repeating one. D046 moved T1 prompts and nothing else."""
+    manifest's rows without repeating one. D046 moved T1 prompts and nothing else; D055 moved
+    the statute context of T3, which only the oracle-statute arm is given."""
     named = {run["run"]: set(run["pending_keys"]) for run in MANIFEST["runs"]}
     assert AMENDMENTS["inventory_state"] == withdrawal.PENDING_STATE
     seen: dict[str, set[str]] = {}
@@ -210,6 +211,10 @@ def test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree(
     d046 = next(e for e in AMENDMENTS["amendments"] if e["decision"] == "D046")
     assert set(d046["by_family"]) == {"T1_ncm_rgi"}
     assert all("_T1_" in key for keys in d046["rows"].values() for key in keys)
+    d055 = next(e for e in AMENDMENTS["amendments"] if e["decision"] == "D055")
+    assert set(d055["by_family"]) == {"T3_simples_nacional"}
+    assert all("_arm1b_" in run for run in d055["rows"])
+    assert all("_T3_" in key for keys in d055["rows"].values() for key in keys)
     # Recomputing an entry for this tree must give the file back.
     report = recollection.pending_in_tree(ROOT)
     for entry in AMENDMENTS["amendments"]:
