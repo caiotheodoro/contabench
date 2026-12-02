@@ -113,7 +113,7 @@ The per-run commands are in `runs[].command`. They are the ordinary `eval-llm` i
 
 ## The ledger now, the units a recollection can take, and the reversal rehearsed
 
-Added under `DECISIONS.md` D072. Nothing above this heading is changed by it. No model was called and no answer was collected to write this section; the pilot stays withdrawn.
+Added under `DECISIONS.md` D083. Nothing above this heading is changed by it. No model was called and no answer was collected to write this section; the pilot stays withdrawn.
 
 `scripts/recollection_plan.py build` (`make recollection-plan`) writes `data/manifests/recollection_plan.json` and the block below. Every figure in this section is in that block and comes from that file. `tests/test_recollection_plan.py` rebuilds everything except the rehearsal from the tree and compares bytes; `make recollection-plan-check` rebuilds the rehearsal as well and takes minutes, so it is not part of `make validate`. The file records the engine fingerprint the rehearsal ran on, and the test fails when it is not the engine of the tree.
 
