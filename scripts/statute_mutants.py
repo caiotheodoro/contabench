@@ -38,6 +38,13 @@ was not run on it.
 again, runs the engine-facing files with a control of its own, and writes what now fails under
 `recheck_of_survivors`. The rows of the run are left as they are.
 
+`--regeneration-only` is for the mutants the committed report lists under
+`killed_only_by_regeneration_gate`. It plants each of them again in the current tree and runs the
+engine-facing files with the regeneration gates deselected, so a failure it records is a test
+that states a rule. It writes `data/manifests/statute_mutants_regeneration_only.json` and leaves
+the report alone. It is not a new run: the other mutants are not planted, the files outside
+`ENGINE_TESTS` are not run, and it does not make a stale report current.
+
 The report is evidence about the files whose hashes it records. `--check` exits 1 when those
 files or the mutant list have changed since; `tests/test_statute_mutants.py` fails only when
 the mutant list has.
@@ -60,6 +67,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "data/manifests/statute_mutants_report.json"
+REGENERATION_ONLY = ROOT / "data/manifests/statute_mutants_regeneration_only.json"
 
 TRANSITION = "src/contabench/rules/transition.py"
 TABLES = "src/contabench/rules/tables.py"
@@ -86,6 +94,7 @@ ENGINE_TESTS = (
     "tests/test_prompt_contract.py",
     "tests/test_loss_and_calibration.py",
     "tests/test_statute_mutants.py",
+    "tests/test_regeneration_only_mutants.py",
 )
 
 # (id, file, kind, what the mutant says, anchor that must occur exactly once, replacement)
@@ -193,15 +202,15 @@ def _copy_tree(dest: Path) -> None:
     # The mutant list under test is this file, tracked or not.
     (dest / "scripts").mkdir(exist_ok=True)
     shutil.copyfile(Path(__file__), dest / "scripts" / Path(__file__).name)
-    own_test = ROOT / "tests/test_statute_mutants.py"
-    if own_test.exists():
-        shutil.copyfile(own_test, dest / "tests/test_statute_mutants.py")
+    for own_test in ("tests/test_statute_mutants.py", "tests/test_regeneration_only_mutants.py"):
+        if (ROOT / own_test).exists():
+            shutil.copyfile(ROOT / own_test, dest / own_test)
 
 
-def _pytest(tree: Path, targets: tuple[str, ...]) -> list[str]:
-    """Node ids that fail or error in `tree`."""
+def _pytest(tree: Path, targets: tuple[str, ...], skip: tuple[str, ...] = ()) -> list[str]:
+    """Node ids that fail or error in `tree`. Tests in `skip` are deselected."""
     present = tuple(t for t in targets if (tree / t).exists()) if targets else ()
-    deselect = [arg for test in TESTS_NOT_RUN for arg in ("--deselect", test)]
+    deselect = [arg for test in (*TESTS_NOT_RUN, *skip) for arg in ("--deselect", test)]
     try:
         proc = subprocess.run(
             [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE", *deselect, *present],
@@ -225,7 +234,11 @@ def _pytest(tree: Path, targets: tuple[str, ...]) -> list[str]:
     return sorted(set(failed))
 
 
-def _run(mutant: tuple[str, str, str, str, str, str] | None, targets: tuple[str, ...]) -> list[str]:
+def _run(
+    mutant: tuple[str, str, str, str, str, str] | None,
+    targets: tuple[str, ...],
+    skip: tuple[str, ...] = (),
+) -> list[str]:
     with tempfile.TemporaryDirectory(prefix="statute-mutant-") as tmp:
         tree = Path(tmp)
         _copy_tree(tree)
@@ -237,7 +250,7 @@ def _run(mutant: tuple[str, str, str, str, str, str] | None, targets: tuple[str,
             _mid, rel, _kind, _what, anchor, repl = mutant
             path = tree / rel
             path.write_text(path.read_text(encoding="utf-8").replace(anchor, repl), "utf-8")
-        return _pytest(tree, targets)
+        return _pytest(tree, targets, skip)
 
 
 def mutated_file_sha256(root: Path = ROOT) -> dict[str, str]:
@@ -327,6 +340,90 @@ def _recheck() -> int:
     return 0
 
 
+def regeneration_only_staleness(root: Path = ROOT) -> list[str]:
+    """Why the committed regeneration-only recheck is not evidence about this tree."""
+    path = root / REGENERATION_ONLY.relative_to(ROOT)
+    if not path.exists():
+        return ["no recheck file"]
+    recheck = json.loads(path.read_text(encoding="utf-8"))
+    why = []
+    if recheck.get("mutants_sha256") != mutants_sha256():
+        why.append("the mutant list changed")
+    recorded = {**recheck.get("mutated_file_sha256", {}), **recheck.get("test_file_sha256", {})}
+    for rel, sha in recorded.items():
+        now = root / rel
+        if not now.exists() or hashlib.sha256(now.read_bytes()).hexdigest() != sha:
+            why.append(f"{rel} changed")
+    return why
+
+
+def _regeneration_only() -> int:
+    """Plant the report's regeneration-only mutants; record the tests that state a rule."""
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    if report.get("mutants_sha256") != mutants_sha256():
+        print("the mutant list changed since the report; its ids name other mutants", file=sys.stderr)
+        return 1
+    by_id = {m[0]: m for m in MUTANTS}
+    control = _run(None, ENGINE_TESTS, REGENERATION_GATES)
+    print(f"control: {len(control)} engine tests fail without a behaviour change", flush=True)
+    rows = []
+    for mid in report["killed_only_by_regeneration_gate"]:
+        _mid, rel, kind, what, _anchor, _repl = by_id[mid]
+        failed = _run(by_id[mid], ENGINE_TESTS, REGENERATION_GATES)
+        behaviour = [t for t in failed if t not in control]
+        rows.append(
+            {
+                "id": mid,
+                "file": rel,
+                "kind": kind,
+                "mutant": what,
+                "killed_by_a_test_that_states_a_rule": bool(behaviour),
+                "tests_failing": behaviour,
+                "byte_gates_failing": [t for t in failed if t in control],
+            }
+        )
+        print(mid, "killed" if behaviour else "STILL ONLY A REGENERATION GATE", flush=True)
+    out = {
+        "what": (
+            "the mutants the report lists under killed_only_by_regeneration_gate, planted again "
+            "one at a time; engine test files only, regeneration gates deselected"
+        ),
+        "not_a_new_run": (
+            "the other mutants are not planted and the files outside test_files are not run; "
+            "data/manifests/statute_mutants_report.json is unchanged and its staleness is its own"
+        ),
+        "report_sha256": hashlib.sha256(REPORT.read_bytes()).hexdigest(),
+        "mutants_sha256": mutants_sha256(),
+        "mutated_file_sha256": mutated_file_sha256(),
+        "test_file_sha256": {
+            rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+            for rel in ENGINE_TESTS
+            if (ROOT / rel).exists()
+        },
+        "tests_not_run": {
+            ANCHOR_TEST: "fails on every mutant by construction",
+            FROZEN_TEST: "generates test_frozen items",
+            **dict.fromkeys(REGENERATION_GATES, "regeneration gate: states no rule"),
+        },
+        "splits_generated_by_the_tests_run": ["dev", "val_cal"],
+        "python": platform.python_version(),
+        "control_failures_not_counted_as_kills": control,
+        "n_mutants": len(rows),
+        "n_killed_by_a_test_that_states_a_rule": sum(
+            r["killed_by_a_test_that_states_a_rule"] for r in rows
+        ),
+        "still_only_regeneration_gate": [
+            r["id"] for r in rows if not r["killed_by_a_test_that_states_a_rule"]
+        ],
+        "rows": rows,
+    }
+    REGENERATION_ONLY.write_text(
+        json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    print(f"still only a regeneration gate: {out['still_only_regeneration_gate']}")
+    return 0
+
+
 def _tree_key() -> str:
     """Hash of everything a mutant run reads: the tracked files, this script and its test."""
     digest = hashlib.sha256()
@@ -366,6 +463,11 @@ def main() -> int:
     parser.add_argument("--fresh", action="store_true", help="ignore the journal of a stopped run")
     parser.add_argument("--recheck", action="store_true", help="replant the report's survivors")
     parser.add_argument(
+        "--regeneration-only",
+        action="store_true",
+        help="replant the report's regeneration-only mutants; writes its own file",
+    )
+    parser.add_argument(
         "--summarise", action="store_true", help="rewrite the report's summary from its rows"
     )
     args = parser.parse_args()
@@ -377,17 +479,21 @@ def main() -> int:
     if args.check:
         print(f"{len(MUTANTS)} mutants, every anchor occurs exactly once")
         stale = report_staleness()
-        if stale:
-            print(f"{REPORT.relative_to(ROOT)} is stale: {'; '.join(stale)}", file=sys.stderr)
-            return 1
-        print(f"{REPORT.relative_to(ROOT)} was made from the current mutant list and mutated files")
-        return 0
+        stale_recheck = regeneration_only_staleness()
+        for path, why in ((REPORT, stale), (REGENERATION_ONLY, stale_recheck)):
+            if why:
+                print(f"{path.relative_to(ROOT)} is stale: {'; '.join(why)}", file=sys.stderr)
+            else:
+                print(f"{path.relative_to(ROOT)} was made from the current mutant list and files")
+        return 1 if stale or stale_recheck else 0
 
     if args.summarise:
         _write(json.loads(REPORT.read_text(encoding="utf-8")))
         return 0
     if args.recheck:
         return _recheck()
+    if args.regeneration_only:
+        return _regeneration_only()
 
     if args.only:
         # One mutant after another against the engine-facing files. No control run, so a
