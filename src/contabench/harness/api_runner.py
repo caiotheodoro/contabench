@@ -191,7 +191,7 @@ def parse_strict_json_prediction(
         raw_tax = obj["primary_tax_brl"]
         tax_val = None if (abstained or raw_tax is None) else strict_json.amount(raw_tax)
         # A citation list or a `fields` value of the wrong type is not dropped or coerced: the
-        # answer is unparsed (DECISIONS.md D058).
+        # answer is unparsed (DECISIONS.md D067).
         cited = strict_json.string_list(obj.get("cited_rule_ids"))
         fields = strict_json.object_or_empty(obj.get("fields"))
         conf = strict_confidence(obj.get("confidence"))

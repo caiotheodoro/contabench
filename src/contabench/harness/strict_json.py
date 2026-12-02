@@ -4,7 +4,7 @@
 under one key it keeps the last, it reads the bare words `NaN` and `Infinity` (not JSON) as
 numbers, and `Decimal` then accepts digit separators, exponents, padding and non-ASCII digits
 in an amount. Each is refused here, so a message that needs one of those choices is unparsed
-(Guard G-e, `DECISIONS.md` D058). Nothing is repaired.
+(Guard G-e, `DECISIONS.md` D067). Nothing is repaired.
 """
 
 from __future__ import annotations

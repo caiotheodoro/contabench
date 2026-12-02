@@ -150,7 +150,7 @@ Still refused or open:
 - **Details and counts:** `docs/ADVERSARIAL_AUDIT.md`, `data/manifests/adversarial_statute_audit.json`.
 - **Closes when:** the mutant report is committed with every survivor closed or explained; A1 and A2 have a source in the corpus or go to the professional review (issue 1); A3 is fixed with a test; T5 gold exercises every defect code or the unused codes leave the task; a copy-`vISS` floor is reported.
 
-## 22. Arm harnesses after the hostile pass (D058) (not filed on GitHub)
+## 25. Arm harnesses after the hostile pass (D067) (not filed on GitHub)
 
 - **Two parsers are not the strict one.** `eval/t1_real.py` and `rehearsal/dryrun.py` call `json.loads` directly: a repeated key or `NaN` is read there.
 - **A JSON number is an amount.** `{"primary_tax_brl": 12.5}` is read through the float's text, although the prompt asks for a string. No withdrawn pilot row wrote one.

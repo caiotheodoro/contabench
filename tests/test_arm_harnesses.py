@@ -339,7 +339,7 @@ def test_controls_score_what_each_policy_must_score(manifest: dict[str, Any]) ->
     ):
         checked = arms[arm]["oracle"]["sidecars_checked"]
         assert checked[key] == n
-        # Every answer is re-derived from its text once: here for a single-call arm (D058),
+        # Every answer is re-derived from its text once: here for a single-call arm (D067),
         # inside the trace check for the two traced arms.
         assert checked["single_call_answers"] == (n if arm == "arm1a_rag" else 0)
         assert sum(checked.values()) == n + checked["single_call_answers"]

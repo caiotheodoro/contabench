@@ -3,7 +3,7 @@
 No model has run in any of these arms. This file states what each harness does; the counts it
 refers to are in `data/manifests/arm_harness.json`, written by `make arm-harness` and checked
 by `tests/test_arm_harnesses.py` and `tests/test_arm_harness_hardening.py`. Decision records:
-`DECISIONS.md` D048, D058.
+`DECISIONS.md` D048, D067.
 
 ## Arm 1a: retrieval (`src/contabench/harness/retrieval.py`)
 
@@ -40,7 +40,7 @@ and are reported as they are.
   message, the budget offered, tokens used, tool result). Replay re-runs each recorded
   conversation against the current calculator and compares.
 
-## What a hostile pass changed (D058)
+## What a hostile pass changed (D067)
 
 - **Parser, every arm.** A repeated key, `NaN` or an infinity, an amount such as `1_000.00`,
   `1e3` or one padded with spaces, a citation list that is not a list of strings and a
@@ -63,7 +63,7 @@ Not changed, and open: the calculator accepts a `#` comment and reads text throu
 running interpreter's `ast`, so a refusal code can differ between Python versions; a
 completion budget is enforced from the provider's own `completion_tokens`; a scripted row
 under a real model name differs from a model's only by its null provenance; `list_cost_usd`
-is a float sum. See `ISSUES.md` issue 22.
+is a float sum. See `ISSUES.md` issue 25.
 
 ## Arm 3: rule API
 

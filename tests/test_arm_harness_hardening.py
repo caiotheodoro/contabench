@@ -1,5 +1,5 @@
 """Hostile checks of the Arm 1a and Arm 2 harnesses and of the parser every arm shares
-(`DECISIONS.md` D058). No model is called: text is scripted, and where a provider is needed the
+(`DECISIONS.md` D067). No model is called: text is scripted, and where a provider is needed the
 runner's HTTP function is replaced by a script."""
 
 from __future__ import annotations
@@ -120,7 +120,7 @@ def test_strict_json_helpers_refuse_and_never_coerce() -> None:
 
 
 def test_every_withdrawn_pilot_row_is_what_the_strict_parser_derives_from_its_text() -> None:
-    """The tightening of D058 moves no answer ever collected: each stored row of the withdrawn
+    """The tightening of D067 moves no answer ever collected: each stored row of the withdrawn
     single-call runs equals the parse of its own text under the parser of this tree."""
     files = sorted(p for p in WITHDRAWN.glob("*.jsonl") if not p.name.endswith(".usage.jsonl"))
     assert files
@@ -284,7 +284,7 @@ def test_a_second_pass_is_served_from_the_cache_byte_for_byte(items: list, tmp_p
 def test_a_failed_provider_call_stops_the_run_and_keeps_what_was_paid_for(
     items: list, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Before D058 every queued item was still sent after the failure and its answer dropped."""
+    """Before D067 every queued item was still sent after the failure and its answer dropped."""
     policy = controls.ScriptedPolicy("oracle", items, "arm0_parametric")
     answered: list[str] = []
     lock = threading.Lock()
@@ -424,7 +424,7 @@ def test_untouched_single_call_runs_replay(tree: Path) -> None:
     ids=["amount", "parsed_ok", "abstained", "confidence", "citations", "raw_text"],
 )
 def test_a_row_edited_away_from_its_own_text_fails_replay(tree: Path, arm: str, change) -> None:
-    """Before D058 replay scored the stored fields of Arm 0, Arm 1a and Arm 1b rows as found."""
+    """Before D067 replay scored the stored fields of Arm 0, Arm 1a and Arm 1b rows as found."""
     _edit_row(_rows_file(tree, arm), 0, change)
     entry = _entry(replay.replay_all(tree), arm)
     assert entry["status"] == "error", entry
@@ -454,7 +454,7 @@ def test_an_unreadable_sidecar_is_a_replay_error_not_a_crash(items: list, tmp_pa
 
 
 def test_replay_checks_a_registered_subset_run_on_the_items_of_that_subset(tmp_path: Path) -> None:
-    """Before D058 the sidecar check drew the first-k items whatever the summary's subset was,
+    """Before D067 the sidecar check drew the first-k items whatever the summary's subset was,
     so an Arm 1a run on a replicate could not replay."""
     out_dir = tmp_path / "results/llm_runs"
     out_dir.mkdir(parents=True)
