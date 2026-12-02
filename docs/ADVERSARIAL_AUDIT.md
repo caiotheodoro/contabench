@@ -1,6 +1,6 @@
 # Adversarial statutory and validation audit of the wave-0 head
 
-Base: `da19fdd` (D043, pilot withdrawn). Recorded in `DECISIONS.md` D044 and `ISSUES.md` 16.
+Base: `da19fdd` (D043, pilot withdrawn). Recorded in `DECISIONS.md` D056 and `ISSUES.md` 16.
 
 No engine, schema, generator or gold file was changed. The RFB receipt, `gold_hashes.json` and
 `replay_receipt.json` are untouched. `test_frozen` was not generated. No model was called.

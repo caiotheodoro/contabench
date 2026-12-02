@@ -93,7 +93,7 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **Reading:** the step-down is applied to the interstate rates as well as to the internal rate; no implementing act was read.
 - **Closes when:** a run collected after D040 exists, and the professional review (issue 1) covers T2 items dated 2030 and says whether the stake and the reading stand.
 
-## 16. Adversarial audit of the wave-0 head (D044) (not filed on GitHub)
+## 16. Adversarial audit of the wave-0 head (D056) (not filed on GitHub)
 
 - **Mutation run incomplete.** M31 to M51 of `scripts/statute_mutants.py` are not evaluated; no report file exists. `make statute-mutants` needs an idle machine.
 - **ISS readings that would move T4 and T5 gold:** situs of subitem 4.22 after ADI 5835; a Simples Nacional provider without withholding priced at the municipal rate. Neither is checked against a primary source.
