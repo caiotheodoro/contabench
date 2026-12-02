@@ -51,7 +51,7 @@ DEFECTS: tuple[tuple[str, str, str, str, str], ...] = (
     ("S09", LOSS, "audit_strict underpayment cost 1.75 becomes 1.50", '        c_under=Decimal("1.75"),\n', '        c_under=Decimal("1.50"),\n'),
     ("S10", LOSS, "overpayment is charged at the underpayment rate", "        return profile.c_over * (pred - truth)\n", "        return profile.c_under * (pred - truth)\n"),
     ("S11", LOSS, "an unparsed answer can count as accurate", "            pred.parsed_ok\n            and (not pred.abstained)\n", "            (not pred.abstained)\n"),
-    ("S12", LOSS, "a missing prediction is skipped instead of raising", "        pred = pred_map[it.task_id]\n", "        if it.task_id not in pred_map:\n            continue\n        pred = pred_map[it.task_id]\n"),
+    ("S12", LOSS, "a missing prediction is skipped instead of raising", "            raise MissingPredictionError(\n                it.task_id, sum(i.task_id not in pred_map for i in items), len(items)\n            )\n", "            continue\n"),
     ("P01", RUNNER, "parser pulls a JSON object out of surrounding prose", "    candidate = m.group(1) if m else cleaned\n", '    candidate = m.group(1) if m else cleaned\n    found = re.search(r"\\{.*\\}", candidate, flags=re.DOTALL)\n    candidate = found.group(0) if found else candidate\n'),
     ("P02", RUNNER, 'parser coerces `abstain` with bool(), so "false" abstains', '        abstained = obj.get("abstain", False)\n', '        abstained = bool(obj.get("abstain", False))\n'),
     ("P03", RUNNER, "parser repairs comma decimals", "strict_json.amount(raw_tax)", 'strict_json.amount(str(raw_tax).replace(",", "."))'),

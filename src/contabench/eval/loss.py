@@ -527,6 +527,25 @@ def _norm_field(value: Any) -> Any:
     return {"TRUE": True, "FALSE": False}.get(text, text)
 
 
+class MissingPredictionError(KeyError):
+    """An item handed to `score_predictions` has no prediction (DECISIONS.md D072).
+
+    A `KeyError`, as the bare lookup raised before, so a caller that caught that still does.
+    """
+
+    def __init__(self, task_id: str, n_missing: int, n_items: int) -> None:
+        super().__init__(task_id)
+        self.task_id = task_id
+        self.n_missing = n_missing
+        self.n_items = n_items
+
+    def __str__(self) -> str:
+        return (
+            f"no prediction for {self.task_id} "
+            f"({self.n_missing} of {self.n_items} items have none); nothing was scored"
+        )
+
+
 def score_predictions(
     items: Sequence[TaskInstance],
     predictions: Sequence[ModelPrediction],
@@ -539,9 +558,21 @@ def score_predictions(
 
     `score_citations=False` is for arms where the rule ids are never shown to the model: an F1
     over internal identifiers it cannot know is reported as null, not as zero.
+
+    Every item needs exactly one prediction. An item without one raises
+    `MissingPredictionError` and two predictions for one `task_id` raise `ValueError`; no
+    figure is returned for a prediction set that does not cover the items. A prediction for a
+    `task_id` that is not among `items` is not read.
     """
     profile = FISCAL_PROFILES[profile_name]
-    pred_map = {p.task_id: p for p in predictions}
+    pred_map: dict[str, ModelPrediction] = {}
+    for p in predictions:
+        if p.task_id in pred_map:
+            raise ValueError(f"two predictions for {p.task_id}")
+        pred_map[p.task_id] = p
+    # The predictions the loop below priced, in item order. The selective rows are built from
+    # this list and not from a second lookup, so the loop is where a missing prediction is met.
+    scored: list[ModelPrediction] = []
     losses_bps: list[float] = []
     clusters: list[str] = []
     exact_hits: list[bool] = []
@@ -552,7 +583,12 @@ def score_predictions(
     abstain_count = 0
 
     for it in items:
-        pred = pred_map[it.task_id]
+        pred = pred_map.get(it.task_id)
+        if pred is None:
+            raise MissingPredictionError(
+                it.task_id, sum(i.task_id not in pred_map for i in items), len(items)
+            )
+        scored.append(pred)
         truth = Decimal(str(it.ground_truth["primary_tax_brl"]))
         if pred.parsed_ok:
             parse_ok_count += 1
@@ -591,7 +627,7 @@ def score_predictions(
     # (DECISIONS.md D068). Imported here because that module reads this one.
     from contabench.analysis import selective
 
-    rows = selective.build_rows(items, [pred_map[it.task_id] for it in items])
+    rows = selective.build_rows(items, scored)
     nev = selective.as_answered_nev(rows, profile, cpa_cost_brl)
     calib = selective.calibration_of_reported(rows)
     aurc = selective.public(selective.risk_coverage(rows, profile))

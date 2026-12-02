@@ -15,8 +15,8 @@
     "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
     "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
   ],
-  "caught_by_prior_suite_besides_byte_change_gates": 18,
-  "caught_by_new_tests": 22,
+  "caught_by_prior_suite_besides_byte_change_gates": 19,
+  "caught_by_new_tests": 23,
   "caught_by_neither": [],
   "defects": [
     {
@@ -269,13 +269,31 @@
       "defect": "a missing prediction is skipped instead of raising",
       "prior_suite_fails": true,
       "prior_suite_failing_tests": [
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_one_missing_prediction_is_refused_wherever_it_is",
+        "tests/test_missing_prediction.py::test_the_error_names_the_first_uncovered_item_and_counts_all_of_them",
         "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
         "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
         "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
         "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
       ],
-      "new_tests_fail": false,
-      "new_failing_tests": []
+      "new_tests_fail": true,
+      "new_failing_tests": [
+        "tests/test_adversarial_validation.py::test_a_missing_prediction_is_an_error_not_a_skip"
+      ]
     },
     {
       "id": "P01",
