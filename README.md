@@ -94,7 +94,7 @@ make item-subsets  # registered item subsets of dev and val_cal and the floor ar
 make heldout       # held-out levels, split frame and prompt similarity of val_cal against dev (data/manifests/heldout_dev_val_cal.json)
 ```
 
-Item subsets, the population they are drawn from and what "held out" means between splits are in `docs/SAMPLING.md` (`DECISIONS.md` D044). Every prompt names its split through a per-split frame, and one `val_cal` item repeats a `dev` case (`ISSUES.md` issue 16).
+Item subsets, the population they are drawn from and what "held out" means between splits are in `docs/SAMPLING.md` (`DECISIONS.md` D052). Every prompt names its split through a per-split frame, and one `val_cal` item repeats a `dev` case (`ISSUES.md` issue 16).
 
 `make replay` shows that the scorer and gold in this tree turn the committed raw answers into the committed summaries. It does not show that the answers are what a provider returned, or that the gold is right. `test_frozen` is in neither manifest: it is hashed at the freeze, before any model is scored on it (`DECISIONS.md` D026). `make validate` does build it in memory: the `leak-probe` target at 100 items per family, `tests/test_determinism_and_leakage.py` at 40, and `tests/test_tipi_ipi_check.py` for T1 only. `data/manifests/leak_probe.json` holds counts of that split and no item of it. Nothing of it is written, hashed or scored (D037). `.github/workflows/validate.yml` runs `make validate` on a clean checkout under the lowest and highest supported Python.
 

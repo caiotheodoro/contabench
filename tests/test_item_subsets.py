@@ -1,4 +1,4 @@
-"""Seeded item subsets of `dev` and `val_cal` (DECISIONS D044). No model call, no `test_frozen`."""
+"""Seeded item subsets of `dev` and `val_cal` (DECISIONS D052). No model call, no `test_frozen`."""
 
 from __future__ import annotations
 

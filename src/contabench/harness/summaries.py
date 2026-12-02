@@ -117,7 +117,7 @@ def run_item_subset(
     """Items a model-arm run answers.
 
     Without `item_subset` this is the pilot rule: the first `limit_per_family` units per family.
-    With it, the run answers one registered replicate of `generators.item_subsets` (D044), drawn
+    With it, the run answers one registered replicate of `generators.item_subsets` (D052), drawn
     from the population of 100 per family. `first10` is refused under that name because
     `limit_per_family=10` already writes that run, and one run must not have two file names.
     """

@@ -1,4 +1,4 @@
-"""What "held out" means between two splits, measured on `dev` and `val_cal` (DECISIONS D044).
+"""What "held out" means between two splits, measured on `dev` and `val_cal` (DECISIONS D052).
 
 `data/manifests/leak_probe.json` reports that most `test_frozen` prompts have a MinHash
 neighbour at or above 0.50 in `dev` and `val_cal`. That one figure mixes three things: the text
@@ -414,7 +414,7 @@ def build_heldout_manifest(reference: str = "dev", target: str = "val_cal") -> d
     tgt_items, tgt_traj = _generate(target)
     return {
         "schema_version": SCHEMA_VERSION,
-        "decision": "D044",
+        "decision": "D052",
         "reference_split": reference,
         "target_split": target,
         "n_per_family": POPULATION_N_PER_FAMILY,
@@ -431,7 +431,7 @@ def build_heldout_manifest(reference: str = "dev", target: str = "val_cal") -> d
         "not_measured": {
             "test_frozen": (
                 "not generated here; the only committed figures on it are those of "
-                "data/manifests/leak_probe.json (DECISIONS.md D044)"
+                "data/manifests/leak_probe.json (DECISIONS.md D052)"
             )
         },
     }

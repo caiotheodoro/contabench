@@ -82,7 +82,7 @@ $$\ell_\phi(\hat{T}, T^*) = \begin{cases} c_{\text{under}}(\phi)(T^* - \hat{T}) 
 
 - **Leakage gate (Guard G-b):** Zero signature overlap and zero overlap of the decision tuple (family, date, rate schedule, every fact except names and document identifiers) between (`dev` $\cup$ `val_cal`) and `test_frozen`. The share of test items whose non-monetary configuration also occurs in dev/calibration, and the MinHash similarity of rendered prompts, are reported in `data/manifests/leak_probe.json` and not gated: all prompts share one template (`DECISIONS.md` D007).
 
-### Population, Item Subsets and Held-Out Levels (added by `DECISIONS.md` D044)
+### Population, Item Subsets and Held-Out Levels (added by `DECISIONS.md` D052)
 
 - **Population.** The population of a split is `generate_full_split(split, n_per_family=100)` at the split's seed. The sampling unit is the item in T1–T6 and the trajectory (five items) in T7. It is a population of generator draws; nothing in it is weighted by a real frequency.
 - **Item subsets** (`src/contabench/generators/item_subsets.py`, `data/manifests/item_subsets.json`). `first10` is the first 10 units per family (what `--limit-per-family 10` gives). `r1`–`r5` are disjoint seeded replicates of 10 units per family drawn from the units outside `first10`, stratified by `as_of` year (trajectory kind in T7). They are defined on `dev` and `val_cal` only. No subset of `test_frozen` is defined; the confirmatory split is scored whole.

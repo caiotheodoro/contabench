@@ -1,4 +1,4 @@
-"""Item-subset manifest and the spread of the floor arms across subsets (DECISIONS D044).
+"""Item-subset manifest and the spread of the floor arms across subsets (DECISIONS D052).
 
 `data/manifests/item_subsets.json` names the units of every registered subset of `dev` and
 `val_cal` and reports, for each deterministic floor arm, the score on each subset beside the
@@ -162,7 +162,7 @@ def build_item_subsets_manifest() -> dict[str, Any]:
     """Everything a document may quote about the item subsets, for `dev` and `val_cal`."""
     return {
         "schema_version": SCHEMA_VERSION,
-        "decision": "D044",
+        "decision": "D052",
         "design": {
             "version": DESIGN_VERSION,
             "design_seed": DESIGN_SEED,
@@ -178,7 +178,7 @@ def build_item_subsets_manifest() -> dict[str, Any]:
         },
         "splits": {split: _split_entry(split) for split in SUBSET_SPLITS},
         "not_sampled": {
-            "test_frozen": "no subset of the confirmatory split is defined (DECISIONS.md D044)"
+            "test_frozen": "no subset of the confirmatory split is defined (DECISIONS.md D052)"
         },
     }
 

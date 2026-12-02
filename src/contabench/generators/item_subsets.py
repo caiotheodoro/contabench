@@ -1,4 +1,4 @@
-"""Seeded item subsets of `dev` and `val_cal` (DECISIONS D044).
+"""Seeded item subsets of `dev` and `val_cal` (DECISIONS D052).
 
 Every pilot run scored the same first 10 items per family (`ISSUES.md` issue 10), so nothing in
 the tree says how much a number moves when the items change. This module defines the subsets a

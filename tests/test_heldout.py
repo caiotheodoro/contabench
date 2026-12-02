@@ -1,4 +1,4 @@
-"""Held-out levels, split frame and prompt similarity on `dev` and `val_cal` (DECISIONS D044)."""
+"""Held-out levels, split frame and prompt similarity on `dev` and `val_cal` (DECISIONS D052)."""
 
 from __future__ import annotations
 
@@ -158,7 +158,7 @@ def test_sampling_doc_quotes_the_manifests() -> None:
         ), family
     subsets = json.loads((ROOT / "data/manifests/item_subsets.json").read_text(encoding="utf-8"))
     decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
-    entry = decisions[decisions.index("D044: Registered Item Subsets") :]
+    entry = decisions[decisions.index("D052: Registered Item Subsets") :]
     for split in ("dev", "val_cal"):
         efl = subsets["splits"][split]["floor_width"]["stale_law"]["efl_bps_mean"]
         quoted = (

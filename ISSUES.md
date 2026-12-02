@@ -55,7 +55,7 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - Abstention was never exercised and no SLP was observed on T7, so the selective-prediction and SLP analyses are unrehearsed on real output.
 - `opencode-go/glm-5.3-flash` lost 37 of 120 T1-Real rulings to the 32,000-token budget (D023, D025). Its model-arm runs lost answers the same way; those counts were in the summaries withdrawn under D043 and are not restated here. A rerun with a larger `--max-tokens` would be a new row.
 - Arms `arm1a_rag`, `arm2_code_tool` and `arm3` have no pilot run.
-- **Item subsets (D044).** Five seeded replicates of 10 units per family are registered on `dev` and `val_cal` beside the pilot's `first10` (`data/manifests/item_subsets.json`, `docs/SAMPLING.md`), and `contabench eval-llm --item-subset r1` runs one. The manifest shows what the choice of items does to the floor arms. No model has answered a replicate.
+- **Item subsets (D052).** Five seeded replicates of 10 units per family are registered on `dev` and `val_cal` beside the pilot's `first10` (`data/manifests/item_subsets.json`, `docs/SAMPLING.md`), and `contabench eval-llm --item-subset r1` runs one. The manifest shows what the choice of items does to the floor arms. No model has answered a replicate.
 - **Closes when:** at least one frontier model and the remaining arms have a `val_cal` run, and a model-arm run on a replicate other than `first10` exists.
 
 ## 11. Freeze and confirmatory run (#13)
@@ -94,10 +94,10 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **Reading:** the step-down is applied to the interstate rates as well as to the internal rate; no implementing act was read.
 - **Closes when:** a run collected after D040 exists, and the professional review (issue 1) covers T2 items dated 2030 and says whether the stake and the reading stand.
 
-## 16. Prompts name their split; one `dev` case recurs in `val_cal` (D044) (not filed on GitHub)
+## 16. Prompts name their split; one `dev` case recurs in `val_cal` (D052) (not filed on GitHub)
 
 - **Frame.** The opening line, document prefix, channels, closing request and company names are fixed per split, so every prompt names its split, and the closing request on `val_cal` is not the one on `test_frozen` (`data/manifests/heldout_dev_val_cal.json`, `split_frame`). Calibration fitted under one request is applied under another; the effect is unmeasured.
 - **Repeat.** One T1 `val_cal` item has the decision tuple of a `dev` item (`heldout_levels`). G-b does not gate `dev` against `val_cal`.
 - **Not held out.** T1–T6 cluster identifiers recur across splits (`cluster_ids`); a cluster bootstrap resamples kinds of case, and the same kinds are in every split.
-- **`test_frozen`.** Its levels against the other splits under D044's definitions are not measured; `data/manifests/leak_probe.json` has only the gate counts and a MinHash share with no baseline.
+- **`test_frozen`.** Its levels against the other splits under D052's definitions are not measured; `data/manifests/leak_probe.json` has only the gate counts and a MinHash share with no baseline.
 - **Closes when:** a decision either unifies the frame across splits (prompts and input hashes move) or declares it kept and says so in the pre-registration draft; the repeat is removed or G-b's scope is stated to exclude `dev` against `val_cal`; and the freeze procedure includes the held-out measurement of `test_frozen`.
