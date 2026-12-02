@@ -27,6 +27,17 @@ fails on every mutant by construction, and the Guard G-b test, which generates `
 items. The report names both under `tests_not_run`. A mutant that only that G-b test would
 catch is reported as a survivor.
 
+A second kind of test is not found by the control: one that compares a committed manifest with
+what the tree regenerates (`REGENERATION_GATES`). It fails on any change of generated output
+and passes again after the manifest is rebuilt, so it pins no particular number. Such a failure
+still decides stage 1, but a mutant that fails nothing else is listed under
+`killed_only_by_regeneration_gate`: no test states the rule it breaks, and the rest of the suite
+was not run on it.
+
+`--recheck` is for tests added after a run. It plants each survivor of the committed report
+again, runs the engine-facing files with a control of its own, and writes what now fails under
+`recheck_of_survivors`. The rows of the run are left as they are.
+
 The report is evidence about the files whose hashes it records. `--check` exits 1 when those
 files or the mutant list have changed since; `tests/test_statute_mutants.py` fails only when
 the mutant list has.
@@ -145,6 +156,11 @@ FROZEN_TEST = (
 )
 TESTS_NOT_RUN = (ANCHOR_TEST, FROZEN_TEST)
 PYTEST_TIMEOUT_S = 3600
+# Compare a committed manifest with a regeneration; fail on any change of generated output.
+REGENERATION_GATES = (
+    "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to",
+    "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to",
+)
 COMMENT = "\n# statute_mutants control: bytes change, behaviour does not\n"
 
 
@@ -242,6 +258,75 @@ def report_staleness(root: Path = ROOT) -> list[str]:
     return why
 
 
+def _summary(rows: list[dict]) -> dict:
+    survivors = [r["id"] for r in rows if not r["killed_by_behaviour_test"]]
+    only_regeneration = [
+        r["id"]
+        for r in rows
+        if r["killed_by_behaviour_test"]
+        and all(t in REGENERATION_GATES for t in r["behaviour_tests_failing"])
+    ]
+    by_kind: dict[str, dict[str, int]] = {}
+    for r in rows:
+        cell = by_kind.setdefault(
+            r["kind"], {"mutants": 0, "survived": 0, "killed_only_by_regeneration_gate": 0}
+        )
+        cell["mutants"] += 1
+        cell["survived"] += r["id"] in survivors
+        cell["killed_only_by_regeneration_gate"] += r["id"] in only_regeneration
+    return {
+        "n_mutants": len(rows),
+        "n_killed_by_behaviour_test": len(rows) - len(survivors),
+        "n_survived": len(survivors),
+        "survivors": survivors,
+        "regeneration_gates": list(REGENERATION_GATES),
+        "n_killed_only_by_regeneration_gate": len(only_regeneration),
+        "killed_only_by_regeneration_gate": only_regeneration,
+        "by_kind": dict(sorted(by_kind.items())),
+    }
+
+
+def _write(report: dict) -> None:
+    rows = report.pop("rows")
+    recheck = report.pop("recheck_of_survivors", None)
+    for key in list(_summary(rows)):
+        report.pop(key, None)
+    report.update(_summary(rows))
+    if recheck is not None:
+        report["recheck_of_survivors"] = recheck
+    report["rows"] = rows
+    REPORT.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _recheck() -> int:
+    stale = report_staleness()
+    if stale:
+        print(f"cannot recheck a stale report: {'; '.join(stale)}", file=sys.stderr)
+        return 1
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    control = _run(None, ENGINE_TESTS)
+    print(f"control: {len(control)} engine tests fail without a behaviour change", flush=True)
+    by_id = {m[0]: m for m in MUTANTS}
+    failing = {}
+    for mid in report["survivors"]:
+        failing[mid] = [t for t in _run(by_id[mid], ENGINE_TESTS) if t not in control]
+        print(mid, "killed" if failing[mid] else "SURVIVED", flush=True)
+    report["recheck_of_survivors"] = {
+        "what": "survivors of the run planted again after tests were added; engine test files only",
+        "test_file_sha256": {
+            rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+            for rel in ENGINE_TESTS
+            if (ROOT / rel).exists()
+        },
+        "control_failures_not_counted_as_kills": control,
+        "behaviour_tests_failing": failing,
+        "still_surviving": [mid for mid, tests in failing.items() if not tests],
+    }
+    _write(report)
+    print(f"still surviving: {report['recheck_of_survivors']['still_surviving']}")
+    return 0
+
+
 def _tree_key() -> str:
     """Hash of everything a mutant run reads: the tracked files, this script and its test."""
     digest = hashlib.sha256()
@@ -279,6 +364,10 @@ def main() -> int:
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--only", default="", help="comma-separated ids; engine tests only")
     parser.add_argument("--fresh", action="store_true", help="ignore the journal of a stopped run")
+    parser.add_argument("--recheck", action="store_true", help="replant the report's survivors")
+    parser.add_argument(
+        "--summarise", action="store_true", help="rewrite the report's summary from its rows"
+    )
     args = parser.parse_args()
 
     bad = anchors_apply()
@@ -293,6 +382,12 @@ def main() -> int:
             return 1
         print(f"{REPORT.relative_to(ROOT)} was made from the current mutant list and mutated files")
         return 0
+
+    if args.summarise:
+        _write(json.loads(REPORT.read_text(encoding="utf-8")))
+        return 0
+    if args.recheck:
+        return _recheck()
 
     if args.only:
         # One mutant after another against the engine-facing files. No control run, so a
@@ -346,12 +441,6 @@ def main() -> int:
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         rows = list(pool.map(one, MUTANTS))
 
-    survivors = [r["id"] for r in rows if not r["killed_by_behaviour_test"]]
-    by_kind: dict[str, dict[str, int]] = {}
-    for r in rows:
-        cell = by_kind.setdefault(r["kind"], {"mutants": 0, "survived": 0})
-        cell["mutants"] += 1
-        cell["survived"] += 0 if r["killed_by_behaviour_test"] else 1
     report = {
         "what": "one statutory error planted at a time; which tests fail on behaviour",
         "mutants_sha256": mutants_sha256(),
@@ -363,15 +452,10 @@ def main() -> int:
         },
         "python": platform.python_version(),
         "control_failures_not_counted_as_kills": byte_gates,
-        "n_mutants": len(rows),
-        "n_killed_by_behaviour_test": len(rows) - len(survivors),
-        "n_survived": len(survivors),
-        "survivors": survivors,
-        "by_kind": dict(sorted(by_kind.items())),
         "rows": rows,
     }
-    REPORT.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"{len(rows)} mutants, {len(survivors)} survived: {survivors}")
+    _write(report)
+    print(f"{report['n_mutants']} mutants, {report['n_survived']} survived: {report['survivors']}")
     return 0
 
 
