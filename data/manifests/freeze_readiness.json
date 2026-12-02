@@ -6,12 +6,12 @@
   "by_stage": {
     "before_tag": {
       "pass": 5,
-      "fail": 6,
-      "manual": 3
+      "fail": 7,
+      "manual": 4
     },
     "before_run": {
       "pass": 0,
-      "fail": 2,
+      "fail": 3,
       "manual": 0
     },
     "before_paper": {
@@ -102,6 +102,22 @@
       "detail": "no machine check: an outside reader confirms no hypothesis is true by construction"
     },
     {
+      "id": "leak-probe-under-current-prompt-frame",
+      "stage": "before_tag",
+      "statement": "The committed leak probe was run under the prompt frame the tree renders, and passed.",
+      "source": "data/manifests/leak_probe.json; data/manifests/prompt_manifest.json; DECISIONS.md D058",
+      "status": "fail",
+      "detail": "the committed leak probe records no prompt frame; it predates frame version 2 (run make leak-probe)"
+    },
+    {
+      "id": "prompt-frame-wording-accepted",
+      "stage": "before_tag",
+      "statement": "A dated entry accepts the wording of the one prompt frame or replaces it under a new version.",
+      "source": "src/contabench/generators/prompt_frame.py; DECISIONS.md D058",
+      "status": "manual",
+      "detail": "no machine check: the operator's decision, recorded in DECISIONS.md"
+    },
+    {
       "id": "seed-decision",
       "stage": "before_tag",
       "statement": "A dated entry says whether the confirmatory split keeps the seed published in the tree or takes a committed private one.",
@@ -140,6 +156,14 @@
       "source": "data/manifests/gold_hashes.json; DECISIONS.md D026 reversal clause",
       "status": "fail",
       "detail": "test_frozen is listed under not_hashed"
+    },
+    {
+      "id": "frozen-split-heldout-measured",
+      "stage": "before_run",
+      "statement": "The held-out levels of the confirmatory split against dev and val_cal, under the definitions of D052, are committed with zero repeats before any model is scored on it.",
+      "source": "ISSUES.md issue 19; docs/SAMPLING.md",
+      "status": "fail",
+      "detail": "data/manifests/heldout_confirmatory.json is not in the tree; no code in the tree writes it yet"
     },
     {
       "id": "replay-admits-frozen-split",

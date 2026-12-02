@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "contabench prompt-manifest (make prompt-manifest)",
+  "decision": "D058",
+  "frame": {
+    "version": "2",
+    "context": "Caso fiscal",
+    "doc_ref": "DOC",
+    "lot_ref": "LOTE",
+    "ask": "Apure o montante exato em BRL e aponte as regras legais vigentes na data.",
+    "channels": [
+      "atacado regional",
+      "varejo fisico",
+      "fornecimento industrial",
+      "contrato anual"
+    ],
+    "company_prefixes": [
+      "Alfa",
+      "Beta",
+      "Gama",
+      "Delta",
+      "Vetor",
+      "Prisma",
+      "Norte",
+      "Litoral"
+    ],
+    "entity_suffixes": [
+      "Comercio Ltda",
+      "Servicos S.A.",
+      "Industria EPP",
+      "Tecnologia ME"
+    ],
+    "sha256": "357afad5b11a45b65a7797ae9f2a962b6731f66fa234203e64721f0b0c3d3548",
+    "per_split": false
+  },
+  "frame_history": [
+    {
+      "version": "1",
+      "decision": "D007, described in D052",
+      "per_split": true,
+      "last_commit": "f0e8fd4440b5dd47927a08315e06465fb64a9b18",
+      "where": "SPLIT_NARRATIVE_FRAMING, SYNTH_COMPANY_PREFIXES and SYNTH_ENTITY_SUFFIXES in src/contabench/generators/suite.py at that commit"
+    },
+    {
+      "version": "2",
+      "decision": "D058",
+      "per_split": false
+    }
+  ],
+  "n_per_family": 100,
+  "splits": {
+    "dev": {
+      "seed": 42,
+      "n_prompts": 910,
+      "prompts_sha256": "6177edcb168a8df2583b7a61c265732a267e34b4f5f59abbb25799b1ea5efbe6",
+      "families": {
+        "T1_ncm_rgi": {
+          "n_prompts": 100,
+          "prompts_sha256": "0fe74daf7381c7e6b762db0c104fa682559e37848683d1326968c4fbdc437e60"
+        },
+        "T2_fiscal_coding": {
+          "n_prompts": 100,
+          "prompts_sha256": "736ff1e1abda83d5d0e2b1a6768a652feb1108949f0a7b6bbf32a3e44abda144"
+        },
+        "T3_simples_nacional": {
+          "n_prompts": 100,
+          "prompts_sha256": "3eb2897900124e47ef846f3c2a2fc07a61f49614a4cbae9e0039adbfdf7af4b9"
+        },
+        "T4_iss_lc116": {
+          "n_prompts": 100,
+          "prompts_sha256": "f039ab43bdc05d4c9c61180b38e32bf384d20544e42d05414a3fb0ac2c677bf7"
+        },
+        "T5_nfse_audit": {
+          "n_prompts": 100,
+          "prompts_sha256": "f901a055f6ecb4ebcb4e35523d9dab29d64033821fde1ca2402f5b6425ba6da4"
+        },
+        "T6_transition_calc": {
+          "n_prompts": 100,
+          "prompts_sha256": "73d19bb235ac708f6f238b0f36b80ee4d5a1f805dac22e090990ef7ddd262efa"
+        },
+        "T7_temporal_trajectories": {
+          "n_prompts": 310,
+          "prompts_sha256": "a6eb122f5c332f35a398a35683b9988d20ea4a7cf0ec270ee190e1acd0c176a4"
+        }
+      }
+    },
+    "val_cal": {
+      "seed": 137,
+      "n_prompts": 910,
+      "prompts_sha256": "2444bc1c9856b57d42847e487d835bf435fbbbba468ea1ab44bbf940ab94e612",
+      "families": {
+        "T1_ncm_rgi": {
+          "n_prompts": 100,
+          "prompts_sha256": "5a4297cca93c6f511114abf4771a74ec55c2e4d9d673e4d8a2ecab0e1b7998b3"
+        },
+        "T2_fiscal_coding": {
+          "n_prompts": 100,
+          "prompts_sha256": "47b34242433f4251e3d06d77c685895e4afb9f77b6bdf2c967bdcc42779ae57b"
+        },
+        "T3_simples_nacional": {
+          "n_prompts": 100,
+          "prompts_sha256": "fec54c55232f270082b0d3db61d2e2ba5e881d127c4f0bd0a2977d4c1d1c5259"
+        },
+        "T4_iss_lc116": {
+          "n_prompts": 100,
+          "prompts_sha256": "c89ea5447e671f510c8e2b4b953783eb3b24fe981f0892c1cfa97702e2e78583"
+        },
+        "T5_nfse_audit": {
+          "n_prompts": 100,
+          "prompts_sha256": "95d545afb99b4856788951ca4c4a4ad6439f8226b5cc0a4872839a46f5b09fb1"
+        },
+        "T6_transition_calc": {
+          "n_prompts": 100,
+          "prompts_sha256": "f37fda567d450079d5810706256124293906fdf851d93c30b52e2b8e8de2f2bf"
+        },
+        "T7_temporal_trajectories": {
+          "n_prompts": 310,
+          "prompts_sha256": "7a32c0188d61905f47c02cc44d9b374f46bc18e8edccf4f8793f3301941f946a"
+        }
+      }
+    }
+  },
+  "not_rendered": {
+    "test_frozen": "not generated here; it is rendered with the same frame because the renderer takes no split (src/contabench/generators/suite.py, _render_prompt)"
+  },
+  "cached_answers": "an answer is reused only while the SHA-256 of the prompt the tree renders equals the hash stored in its row (harness/api_runner.py); answers given under another frame version are listed as pending in data/manifests/pilot_pending_amendments.json"
+}

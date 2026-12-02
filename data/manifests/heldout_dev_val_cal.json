@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0.0",
-  "decision": "D052",
+  "schema_version": "2.0.0",
+  "decision": "D052, D058",
   "reference_split": "dev",
   "target_split": "val_cal",
   "n_per_family": 100,
@@ -314,185 +314,267 @@
       }
     }
   },
-  "split_frame": {
-    "fields_compared": [
-      "context",
-      "doc_ref",
-      "ask"
+  "split_markers": {
+    "decision": "D058",
+    "prompt_frame_version": "2",
+    "prompt_frame_sha256": "357afad5b11a45b65a7797ae9f2a962b6731f66fa234203e64721f0b0c3d3548",
+    "splits": [
+      "dev",
+      "val_cal"
     ],
-    "fields_equal_in_both_splits": [],
-    "channels_in_both_splits": 0,
     "n_prompts": 1820,
-    "n_prompts_naming_their_own_split": 1820,
-    "share_prompts_naming_their_own_split": "1.0000"
+    "n_prompts_with_a_split_name_token": 0,
+    "n_constant_shingles_in_one_split_only": 0,
+    "split_guess": {
+      "method": "two folds by unit position (a T7 trajectory is one unit); for an item of one fold, count its tokens that prompts of one split in the other fold carry and no prompt of the other split in that fold does; the larger count wins",
+      "n_right": 516,
+      "n_wrong": 378,
+      "n_undecided": 926,
+      "share_right": "0.2835",
+      "by_design": {
+        "T1_ncm_rgi": "amounts are on a grid disjoint by split (DECISIONS.md D046)"
+      }
+    },
+    "families": {
+      "T1_ncm_rgi": {
+        "n_prompts": 200,
+        "n_constant_shingles_in_one_split_only": 0,
+        "split_guess": {
+          "n_right": 71,
+          "n_wrong": 36,
+          "n_undecided": 93,
+          "share_right": "0.3550"
+        }
+      },
+      "T2_fiscal_coding": {
+        "n_prompts": 200,
+        "n_constant_shingles_in_one_split_only": 0,
+        "split_guess": {
+          "n_right": 57,
+          "n_wrong": 56,
+          "n_undecided": 87,
+          "share_right": "0.2850"
+        }
+      },
+      "T3_simples_nacional": {
+        "n_prompts": 200,
+        "n_constant_shingles_in_one_split_only": 0,
+        "split_guess": {
+          "n_right": 32,
+          "n_wrong": 46,
+          "n_undecided": 122,
+          "share_right": "0.1600"
+        }
+      },
+      "T4_iss_lc116": {
+        "n_prompts": 200,
+        "n_constant_shingles_in_one_split_only": 0,
+        "split_guess": {
+          "n_right": 56,
+          "n_wrong": 48,
+          "n_undecided": 96,
+          "share_right": "0.2800"
+        }
+      },
+      "T5_nfse_audit": {
+        "n_prompts": 200,
+        "n_constant_shingles_in_one_split_only": 0,
+        "split_guess": {
+          "n_right": 66,
+          "n_wrong": 56,
+          "n_undecided": 78,
+          "share_right": "0.3300"
+        }
+      },
+      "T6_transition_calc": {
+        "n_prompts": 200,
+        "n_constant_shingles_in_one_split_only": 0,
+        "split_guess": {
+          "n_right": 64,
+          "n_wrong": 56,
+          "n_undecided": 80,
+          "share_right": "0.3200"
+        }
+      },
+      "T7_temporal_trajectories": {
+        "n_prompts": 620,
+        "n_constant_shingles_in_one_split_only": 0,
+        "split_guess": {
+          "n_right": 170,
+          "n_wrong": 80,
+          "n_undecided": 370,
+          "share_right": "0.2742"
+        }
+      }
+    }
   },
   "prompt_similarity": {
     "minhash_threshold": "0.5000",
     "minhash_num_perm": 64,
-    "minhash_share_at_or_above_threshold_cross_split": "0.8670",
-    "minhash_share_at_or_above_threshold_within_reference": "1.0000",
+    "minhash_share_at_or_above_threshold_cross_split": "1.0000",
+    "minhash_share_at_or_above_threshold_within_reference": "0.9989",
     "families": {
       "T1_ncm_rgi": {
         "n_reference": 100,
         "n_target": 100,
-        "template_shingles_reference": 217,
-        "template_shingles_target": 216,
-        "template_shingles_in_both": 194,
-        "template_shingles_reference_only": 23,
-        "template_shingles_target_only": 22,
-        "template_share_of_mean_reference_prompt": "0.8106",
+        "template_shingles_reference": 210,
+        "template_shingles_target": 210,
+        "template_shingles_in_both": 210,
+        "template_shingles_reference_only": 0,
+        "template_shingles_target_only": 0,
+        "template_share_of_mean_reference_prompt": "0.8024",
         "nearest_jaccard_cross_split": {
           "n": 100,
-          "min": "0.6575",
-          "p10": "0.6844",
-          "median": "0.7000",
-          "p90": "0.7129",
-          "max": "0.7302",
-          "mean": "0.6984"
+          "min": "0.7905",
+          "p10": "0.8089",
+          "median": "0.8357",
+          "p90": "0.8669",
+          "max": "0.9118",
+          "mean": "0.8387"
         },
         "nearest_jaccard_within_reference": {
           "n": 100,
-          "min": "0.7789",
-          "p10": "0.8144",
-          "median": "0.8362",
-          "p90": "0.8605",
-          "max": "0.8750",
-          "mean": "0.8369"
+          "min": "0.7685",
+          "p10": "0.8042",
+          "median": "0.8264",
+          "p90": "0.8512",
+          "max": "0.8657",
+          "mean": "0.8271"
         },
         "nearest_jaccard_variable_part_cross_split": {
           "n": 100,
-          "min": "0.2317",
-          "p10": "0.2875",
-          "median": "0.3412",
-          "p90": "0.4074",
-          "max": "0.4737",
-          "mean": "0.3425"
+          "min": "0.2533",
+          "p10": "0.3056",
+          "median": "0.3718",
+          "p90": "0.4933",
+          "max": "0.6129",
+          "mean": "0.3864"
         },
         "nearest_jaccard_variable_part_within_reference": {
           "n": 100,
-          "min": "0.2209",
-          "p10": "0.2727",
-          "median": "0.3623",
-          "p90": "0.4545",
-          "max": "0.4930",
-          "mean": "0.3617"
+          "min": "0.2159",
+          "p10": "0.2658",
+          "median": "0.3521",
+          "p90": "0.4430",
+          "max": "0.4795",
+          "mean": "0.3522"
         },
         "minhash_cross_split": {
           "n_at_or_above_threshold": 100,
           "share_at_or_above_threshold": "1.0000",
-          "max": "0.7656"
+          "max": "0.9531"
         },
         "minhash_within_reference": {
           "n_at_or_above_threshold": 100,
           "share_at_or_above_threshold": "1.0000",
-          "max": "0.9375"
+          "max": "0.9219"
         }
       },
       "T2_fiscal_coding": {
         "n_reference": 100,
         "n_target": 100,
-        "template_shingles_reference": 235,
-        "template_shingles_target": 234,
-        "template_shingles_in_both": 212,
-        "template_shingles_reference_only": 23,
-        "template_shingles_target_only": 22,
-        "template_share_of_mean_reference_prompt": "0.8298",
+        "template_shingles_reference": 228,
+        "template_shingles_target": 228,
+        "template_shingles_in_both": 228,
+        "template_shingles_reference_only": 0,
+        "template_shingles_target_only": 0,
+        "template_share_of_mean_reference_prompt": "0.8225",
         "nearest_jaccard_cross_split": {
           "n": 100,
-          "min": "0.6579",
-          "p10": "0.6657",
-          "median": "0.6775",
-          "p90": "0.6967",
-          "max": "0.7121",
-          "mean": "0.6795"
+          "min": "0.7756",
+          "p10": "0.7929",
+          "median": "0.8105",
+          "p90": "0.8284",
+          "max": "0.8405",
+          "mean": "0.8079"
         },
         "nearest_jaccard_within_reference": {
           "n": 100,
-          "min": "0.7886",
-          "p10": "0.7975",
-          "median": "0.8141",
-          "p90": "0.8323",
-          "max": "0.8651",
-          "mean": "0.8155"
+          "min": "0.7788",
+          "p10": "0.7878",
+          "median": "0.8046",
+          "p90": "0.8230",
+          "max": "0.8562",
+          "mean": "0.8059"
         },
         "nearest_jaccard_variable_part_cross_split": {
           "n": 100,
-          "min": "0.1529",
-          "p10": "0.1786",
-          "median": "0.2099",
-          "p90": "0.2632",
-          "max": "0.3151",
-          "mean": "0.2148"
+          "min": "0.1667",
+          "p10": "0.2099",
+          "median": "0.2564",
+          "p90": "0.3067",
+          "max": "0.3425",
+          "mean": "0.2516"
         },
         "nearest_jaccard_variable_part_within_reference": {
           "n": 100,
-          "min": "0.1829",
-          "p10": "0.2099",
-          "median": "0.2468",
-          "p90": "0.3067",
-          "max": "0.4058",
-          "mean": "0.2533"
+          "min": "0.1786",
+          "p10": "0.2048",
+          "median": "0.2405",
+          "p90": "0.2987",
+          "max": "0.3944",
+          "mean": "0.2468"
         },
         "minhash_cross_split": {
           "n_at_or_above_threshold": 100,
           "share_at_or_above_threshold": "1.0000",
-          "max": "0.6875"
+          "max": "0.8750"
         },
         "minhash_within_reference": {
           "n_at_or_above_threshold": 100,
           "share_at_or_above_threshold": "1.0000",
-          "max": "0.8906"
+          "max": "0.8750"
         }
       },
       "T3_simples_nacional": {
         "n_reference": 100,
         "n_target": 100,
-        "template_shingles_reference": 139,
-        "template_shingles_target": 139,
-        "template_shingles_in_both": 116,
-        "template_shingles_reference_only": 23,
-        "template_shingles_target_only": 23,
-        "template_share_of_mean_reference_prompt": "0.6890",
+        "template_shingles_reference": 132,
+        "template_shingles_target": 132,
+        "template_shingles_in_both": 132,
+        "template_shingles_reference_only": 0,
+        "template_shingles_target_only": 0,
+        "template_share_of_mean_reference_prompt": "0.6744",
         "nearest_jaccard_cross_split": {
           "n": 100,
-          "min": "0.4674",
-          "p10": "0.4706",
-          "median": "0.5466",
-          "p90": "0.5991",
-          "max": "0.6610",
-          "mean": "0.5392"
+          "min": "0.6079",
+          "p10": "0.6133",
+          "median": "0.7162",
+          "p90": "0.8011",
+          "max": "0.8537",
+          "mean": "0.7000"
         },
         "nearest_jaccard_within_reference": {
           "n": 100,
-          "min": "0.6250",
-          "p10": "0.6332",
-          "median": "0.6733",
-          "p90": "0.7588",
-          "max": "0.8115",
-          "mean": "0.6933"
+          "min": "0.6079",
+          "p10": "0.6161",
+          "median": "0.6605",
+          "p90": "0.7423",
+          "max": "0.7957",
+          "mean": "0.6775"
         },
         "nearest_jaccard_variable_part_cross_split": {
           "n": 100,
-          "min": "0.1048",
-          "p10": "0.1150",
-          "median": "0.1806",
-          "p90": "0.3742",
-          "max": "0.5405",
-          "mean": "0.2333"
+          "min": "0.1239",
+          "p10": "0.1441",
+          "median": "0.2286",
+          "p90": "0.3926",
+          "max": "0.5890",
+          "mean": "0.2667"
         },
         "nearest_jaccard_variable_part_within_reference": {
           "n": 100,
-          "min": "0.1071",
-          "p10": "0.1171",
-          "median": "0.1972",
-          "p90": "0.3636",
-          "max": "0.3913",
-          "mean": "0.2147"
+          "min": "0.1053",
+          "p10": "0.1150",
+          "median": "0.1918",
+          "p90": "0.3593",
+          "max": "0.3865",
+          "mean": "0.2101"
         },
         "minhash_cross_split": {
-          "n_at_or_above_threshold": 68,
-          "share_at_or_above_threshold": "0.6800",
-          "max": "0.6406"
+          "n_at_or_above_threshold": 100,
+          "share_at_or_above_threshold": "1.0000",
+          "max": "0.8750"
         },
         "minhash_within_reference": {
           "n_at_or_above_threshold": 100,
@@ -503,108 +585,108 @@
       "T4_iss_lc116": {
         "n_reference": 100,
         "n_target": 100,
-        "template_shingles_reference": 77,
-        "template_shingles_target": 77,
-        "template_shingles_in_both": 54,
-        "template_shingles_reference_only": 23,
-        "template_shingles_target_only": 23,
-        "template_share_of_mean_reference_prompt": "0.4881",
+        "template_shingles_reference": 70,
+        "template_shingles_target": 70,
+        "template_shingles_in_both": 70,
+        "template_shingles_reference_only": 0,
+        "template_shingles_target_only": 0,
+        "template_share_of_mean_reference_prompt": "0.4613",
         "nearest_jaccard_cross_split": {
           "n": 100,
-          "min": "0.3956",
-          "p10": "0.4215",
-          "median": "0.4605",
-          "p90": "0.5415",
-          "max": "0.5821",
-          "mean": "0.4684"
+          "min": "0.5350",
+          "p10": "0.5825",
+          "median": "0.6310",
+          "p90": "0.7314",
+          "max": "0.7829",
+          "mean": "0.6384"
         },
         "nearest_jaccard_within_reference": {
           "n": 100,
-          "min": "0.5427",
-          "p10": "0.5659",
-          "median": "0.6269",
-          "p90": "0.6789",
-          "max": "0.7667",
-          "mean": "0.6233"
+          "min": "0.5206",
+          "p10": "0.5450",
+          "median": "0.6066",
+          "p90": "0.6595",
+          "max": "0.7486",
+          "mean": "0.6031"
         },
         "nearest_jaccard_variable_part_cross_split": {
           "n": 100,
-          "min": "0.2800",
-          "p10": "0.3252",
-          "median": "0.3932",
-          "p90": "0.5429",
-          "max": "0.6238",
-          "mean": "0.4080"
+          "min": "0.2879",
+          "p10": "0.3417",
+          "median": "0.4107",
+          "p90": "0.5524",
+          "max": "0.6381",
+          "mean": "0.4200"
         },
         "nearest_jaccard_variable_part_within_reference": {
           "n": 100,
-          "min": "0.2541",
-          "p10": "0.2960",
-          "median": "0.3802",
-          "p90": "0.4602",
-          "max": "0.5922",
-          "mean": "0.3774"
+          "min": "0.2500",
+          "p10": "0.2913",
+          "median": "0.3750",
+          "p90": "0.4522",
+          "max": "0.5810",
+          "mean": "0.3715"
         },
         "minhash_cross_split": {
-          "n_at_or_above_threshold": 11,
-          "share_at_or_above_threshold": "0.1100",
-          "max": "0.5469"
-        },
-        "minhash_within_reference": {
           "n_at_or_above_threshold": 100,
           "share_at_or_above_threshold": "1.0000",
-          "max": "0.7656"
+          "max": "0.7812"
+        },
+        "minhash_within_reference": {
+          "n_at_or_above_threshold": 99,
+          "share_at_or_above_threshold": "0.9900",
+          "max": "0.7500"
         }
       },
       "T5_nfse_audit": {
         "n_reference": 100,
         "n_target": 100,
-        "template_shingles_reference": 161,
-        "template_shingles_target": 161,
-        "template_shingles_in_both": 138,
-        "template_shingles_reference_only": 23,
-        "template_shingles_target_only": 23,
-        "template_share_of_mean_reference_prompt": "0.6931",
+        "template_shingles_reference": 154,
+        "template_shingles_target": 154,
+        "template_shingles_in_both": 154,
+        "template_shingles_reference_only": 0,
+        "template_shingles_target_only": 0,
+        "template_share_of_mean_reference_prompt": "0.6805",
         "nearest_jaccard_cross_split": {
           "n": 100,
-          "min": "0.5458",
-          "p10": "0.5793",
-          "median": "0.5993",
-          "p90": "0.6276",
-          "max": "0.6691",
-          "mean": "0.6011"
+          "min": "0.6729",
+          "p10": "0.7099",
+          "median": "0.7336",
+          "p90": "0.7649",
+          "max": "0.8279",
+          "mean": "0.7368"
         },
         "nearest_jaccard_within_reference": {
           "n": 100,
-          "min": "0.6914",
-          "p10": "0.7165",
-          "median": "0.7491",
-          "p90": "0.7773",
-          "max": "0.8233",
-          "mean": "0.7472"
+          "min": "0.6780",
+          "p10": "0.7031",
+          "median": "0.7366",
+          "p90": "0.7649",
+          "max": "0.8115",
+          "mean": "0.7346"
         },
         "nearest_jaccard_variable_part_cross_split": {
           "n": 100,
-          "min": "0.2072",
-          "p10": "0.2909",
-          "median": "0.3426",
-          "p90": "0.4037",
-          "max": "0.5055",
-          "mean": "0.3450"
+          "min": "0.2348",
+          "p10": "0.3010",
+          "median": "0.3524",
+          "p90": "0.4128",
+          "max": "0.5333",
+          "mean": "0.3567"
         },
         "nearest_jaccard_variable_part_within_reference": {
           "n": 100,
-          "min": "0.2315",
-          "p10": "0.3019",
-          "median": "0.3592",
-          "p90": "0.4206",
-          "max": "0.5000",
-          "mean": "0.3596"
+          "min": "0.2273",
+          "p10": "0.2963",
+          "median": "0.3524",
+          "p90": "0.4128",
+          "max": "0.4889",
+          "mean": "0.3527"
         },
         "minhash_cross_split": {
           "n_at_or_above_threshold": 100,
           "share_at_or_above_threshold": "1.0000",
-          "max": "0.7500"
+          "max": "0.8594"
         },
         "minhash_within_reference": {
           "n_at_or_above_threshold": 100,
@@ -615,52 +697,52 @@
       "T6_transition_calc": {
         "n_reference": 100,
         "n_target": 100,
-        "template_shingles_reference": 373,
-        "template_shingles_target": 373,
-        "template_shingles_in_both": 350,
-        "template_shingles_reference_only": 23,
-        "template_shingles_target_only": 23,
-        "template_share_of_mean_reference_prompt": "0.8490",
+        "template_shingles_reference": 366,
+        "template_shingles_target": 366,
+        "template_shingles_in_both": 366,
+        "template_shingles_reference_only": 0,
+        "template_shingles_target_only": 0,
+        "template_share_of_mean_reference_prompt": "0.8446",
         "nearest_jaccard_cross_split": {
           "n": 100,
-          "min": "0.7600",
-          "p10": "0.7706",
-          "median": "0.7854",
-          "p90": "0.8029",
-          "max": "0.8165",
-          "mean": "0.7860"
+          "min": "0.8426",
+          "p10": "0.8584",
+          "median": "0.8745",
+          "p90": "0.8972",
+          "max": "0.9161",
+          "mean": "0.8757"
         },
         "nearest_jaccard_within_reference": {
           "n": 100,
-          "min": "0.8562",
-          "p10": "0.8641",
-          "median": "0.8803",
-          "p90": "0.9046",
-          "max": "0.9087",
-          "mean": "0.8816"
+          "min": "0.8504",
+          "p10": "0.8584",
+          "median": "0.8766",
+          "p90": "0.8991",
+          "max": "0.9033",
+          "mean": "0.8761"
         },
         "nearest_jaccard_variable_part_cross_split": {
           "n": 100,
           "min": "0.2885",
-          "p10": "0.3267",
-          "median": "0.3854",
-          "p90": "0.4505",
-          "max": "0.5169",
-          "mean": "0.3860"
+          "p10": "0.3400",
+          "median": "0.3958",
+          "p90": "0.4835",
+          "max": "0.5632",
+          "mean": "0.4037"
         },
         "nearest_jaccard_variable_part_within_reference": {
           "n": 100,
-          "min": "0.3200",
-          "p10": "0.3469",
-          "median": "0.4105",
-          "p90": "0.5000",
-          "max": "0.5172",
-          "mean": "0.4131"
+          "min": "0.3137",
+          "p10": "0.3400",
+          "median": "0.4062",
+          "p90": "0.4889",
+          "max": "0.5056",
+          "mean": "0.4051"
         },
         "minhash_cross_split": {
           "n_at_or_above_threshold": 100,
           "share_at_or_above_threshold": "1.0000",
-          "max": "0.9062"
+          "max": "0.9844"
         },
         "minhash_within_reference": {
           "n_at_or_above_threshold": 100,
@@ -671,52 +753,52 @@
       "T7_temporal_trajectories": {
         "n_reference": 310,
         "n_target": 310,
-        "template_shingles_reference": 388,
-        "template_shingles_target": 388,
-        "template_shingles_in_both": 368,
-        "template_shingles_reference_only": 20,
-        "template_shingles_target_only": 20,
-        "template_share_of_mean_reference_prompt": "0.8894",
+        "template_shingles_reference": 384,
+        "template_shingles_target": 384,
+        "template_shingles_in_both": 384,
+        "template_shingles_reference_only": 0,
+        "template_shingles_target_only": 0,
+        "template_share_of_mean_reference_prompt": "0.8863",
         "nearest_jaccard_cross_split": {
           "n": 310,
-          "min": "0.8150",
-          "p10": "0.8225",
-          "median": "0.8281",
-          "p90": "0.8340",
-          "max": "0.8418",
-          "mean": "0.8288"
+          "min": "0.8972",
+          "p10": "0.9033",
+          "median": "0.9117",
+          "p90": "0.9202",
+          "max": "0.9287",
+          "mean": "0.9125"
         },
         "nearest_jaccard_within_reference": {
           "n": 310,
-          "min": "0.8998",
-          "p10": "0.9039",
-          "median": "0.9125",
-          "p90": "0.9335",
-          "max": "0.9336",
-          "mean": "0.9153"
+          "min": "0.8950",
+          "p10": "0.8991",
+          "median": "0.9097",
+          "p90": "0.9287",
+          "max": "0.9289",
+          "mean": "0.9107"
         },
         "nearest_jaccard_variable_part_cross_split": {
           "n": 310,
-          "min": "0.3288",
-          "p10": "0.3662",
-          "median": "0.3913",
-          "p90": "0.4265",
-          "max": "0.4697",
-          "mean": "0.3997"
+          "min": "0.3562",
+          "p10": "0.3803",
+          "median": "0.4203",
+          "p90": "0.4627",
+          "max": "0.5077",
+          "mean": "0.4272"
         },
         "nearest_jaccard_variable_part_within_reference": {
           "n": 310,
-          "min": "0.3521",
-          "p10": "0.3714",
-          "median": "0.4203",
-          "p90": "0.5238",
-          "max": "0.5312",
-          "mean": "0.4298"
+          "min": "0.3425",
+          "p10": "0.3611",
+          "median": "0.4143",
+          "p90": "0.5077",
+          "max": "0.5152",
+          "mean": "0.4188"
         },
         "minhash_cross_split": {
           "n_at_or_above_threshold": 310,
           "share_at_or_above_threshold": "1.0000",
-          "max": "0.9375"
+          "max": "0.9844"
         },
         "minhash_within_reference": {
           "n_at_or_above_threshold": 310,
