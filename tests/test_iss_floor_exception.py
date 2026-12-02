@@ -1,4 +1,4 @@
-"""ISS minimum rate and its exception (LC 116/2003 art. 8º-A § 1º), `DECISIONS.md` D058.
+"""ISS minimum rate and its exception (LC 116/2003 art. 8º-A § 1º), `DECISIONS.md` D064.
 
 The expected subitems are read from the committed excerpt of art. 8º-A, not typed here. Every
 amount is a rate times R$ 1.000,00 and can be checked by eye.
