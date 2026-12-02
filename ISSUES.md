@@ -178,15 +178,15 @@ Still refused or open:
 
 ## 25. Arm harnesses after the hostile pass (D067) (not filed on GitHub)
 
-- **Two parsers are not the strict one.** `eval/t1_real.py` and `rehearsal/dryrun.py` call `json.loads` directly: a repeated key or `NaN` is read there.
-- **A JSON number is an amount.** `{"primary_tax_brl": 12.5}` is read through the float's text, although the prompt asks for a string. No withdrawn pilot row wrote one.
-- **Calculator.** A `#` comment is accepted. Which text is a syntax error is decided by the running interpreter's `ast`, so a refusal code may differ between the two interpreters of the CI matrix; replay would report it as a trace that differs.
-- **Budget.** The Arm 2 conversation budget is enforced from the `completion_tokens` the provider reports. Whether that count includes reasoning tokens is the provider's choice and is not checked.
+- **Two parsers (D072: closed for the JSON reading).** `eval/t1_real.py` and `rehearsal/dryrun.py` read through `strict_json.loads`. Still open in T1-Real: the object is taken from inside surrounding prose, which the main parser refuses; committed rows depend on it (`tests/test_strict_json_residuals.py`), so changing it moves committed results.
+- **A JSON number is an amount (D072: read exactly; the type is still open).** `{"primary_tax_brl": 12.5}` is read from the number's own text, not through a float. The prompt asks for a string; whether a number is accepted at all is not decided. No withdrawn pilot row wrote one (a test holds this). Component amounts in `fields` written as numbers still pass through a float.
+- **Calculator (D072: closed).** The calculator has its own tokenizer and parser and reads no interpreter grammar; a `#` is refused; the refusal code of a text is the same under every interpreter.
+- **Budget (D072: recorded, not verified).** The Arm 2 conversation budget is enforced from the `completion_tokens` the provider reports. The report is read as written, and each turn is flagged when it exceeds what was offered, is zero for a non-empty text, carries no reasoning count, or carries a reasoning count above the completion count. Nothing is recounted, and no rule says whether a flagged run is admitted.
 - **Scripted rows.** A row written through `completion_fn` or `chat_fn` under a real model name differs from a model's only by `provenance: null`. `audit-provenance --strict` is required for `test_frozen` alone.
 - **Cost.** `list_cost_usd` is a float sum rounded to four places. A call whose HTTP exchange fails leaves no usage row; only completed calls are on file.
 - **Named-defect report rerun on the integrated tree (D071).** `data/manifests/named_defects_report.json` is of `7cb6cfd`, all rows. Open from it: the rows under which no test outside `byte_change_gates` and outside `tests/test_adversarial_validation.py` fails are caught as a change to a fingerprinted file and by the adversarial tests only; and S12 (a missing prediction skipped in the scoring loop of `eval/loss.py`) fails no test but the byte-change gates, because since D068 a second lookup in `score_predictions` raises the same `KeyError`. The defect list was not changed to replace S12.
 - **Arm 1a.** Parameters untuned, retrieval misses most gold-rule text on T6 and T7 (issue 10); unchanged here.
-- **Closes when:** the two parsers use `strict_json` or are declared out of Guard G-e; the amount type is fixed in a decision before the tag; the calculator's grammar is checked by its own tokenizer or the interpreter is pinned for collection and replay; `--strict` provenance is required for every model run under `results/llm_runs`.
+- **Closes when:** the amount type is fixed in a decision before the tag; T1-Real's reading of an object inside prose is kept or dropped in a decision; a rule states what a flagged token report does to a run; `--strict` provenance is required for every model run under `results/llm_runs`. Done under D072: the two parsers use `strict_json`, and the calculator's grammar is its own.
 
 ## 26. The item number printed in a prompt gives away gold (D069) (not filed on GitHub)
 

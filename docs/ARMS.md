@@ -28,9 +28,13 @@ and are reported as they are.
 - User prompt: the Arm 1b prompt, unchanged. System prompt: `ARM2_SYSTEM_PROMPT`.
 - Each assistant message is one JSON object: `{"tool": "calc", "expr": "..."}` or the final
   answer. The tool result goes back as a user message, `RESULTADO DA CALCULADORA: {...}`.
-- The calculator parses the expression with `ast` and walks it by hand: decimal literals,
-  `+ - * /`, parentheses, `round_half_up`, `round_half_even`, `min`, `max`, `abs`. Nothing is
-  executed. A refusal is `{"ok": false, "erro": "<code>"}`.
+- The calculator reads the expression with its own tokenizer and parser (D072; no `ast`, no
+  interpreter grammar): decimal literals, `+ - * /`, parentheses, `round_half_up`,
+  `round_half_even`, `min`, `max`, `abs`. Nothing is executed. A refusal is
+  `{"ok": false, "erro": "<code>"}`, and the order in which codes are decided is in the
+  module docstring.
+- Each turn records the provider's `reasoning_tokens`, if any, and the flags of
+  `token_accounting.TOKEN_FLAGS`; they change no budget and no status.
 - Limits: `MAX_TOOL_CALLS` requests per item; `max_tokens` is the completion budget of the
   whole conversation.
 - End states (`STATUSES`): `answered`, `unparseable`, `bad_tool_request`,
@@ -61,9 +65,9 @@ and are reported as they are.
   their tokens out of the per-answer sums.
 - **Retrieval.** One excerpt text under two locators is refused when the index is built.
 
-Not changed, and open: the calculator accepts a `#` comment and reads text through the
-running interpreter's `ast`, so a refusal code can differ between Python versions; a
-completion budget is enforced from the provider's own `completion_tokens`; a scripted row
+Changed since by D072: the calculator has its own grammar and refuses a `#`. Still open: a
+completion budget is enforced from the provider's own `completion_tokens`, now flagged where
+the report is inconsistent and never recounted; a scripted row
 under a real model name differs from a model's only by its null provenance; `list_cost_usd`
 is a float sum. See `ISSUES.md` issue 25.
 

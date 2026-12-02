@@ -318,7 +318,7 @@
   },
   "arm2_tool_contract": {
     "calc": {
-      "calc_version": 1,
+      "calc_version": 2,
       "error_codes": [
         "too_long",
         "syntax_error",
@@ -338,6 +338,8 @@
         "max",
         "abs"
       ],
+      "grammar": "own tokenizer and parser; no interpreter grammar",
+      "max_depth": 32,
       "max_expr_chars": 2000,
       "max_literal_digits": 40,
       "max_nodes": 400,
@@ -348,7 +350,14 @@
     "max_tool_calls": 8,
     "system_prompt_sha256": "961acac9cc027fc9f204e2788d91e072854dd04ce567e64ac2a370ce5ee11e62",
     "token_budget": "one completion budget per conversation",
-    "tool_loop_version": 2,
+    "token_count": "provider-reported completion_tokens, not recounted",
+    "token_flags": [
+      "completion_exceeds_offer",
+      "zero_completion_for_text",
+      "reasoning_unreported",
+      "reasoning_exceeds_completion"
+    ],
+    "tool_loop_version": 3,
     "tool_result_prefix": "RESULTADO DA CALCULADORA: "
   },
   "n_per_family": 100,
