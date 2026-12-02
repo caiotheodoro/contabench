@@ -238,8 +238,9 @@ may state is the recorded absence of work on the consumption-tax reform and on S
 ### What competitors have that contabench lacks
 
 Stated so the paper cannot omit it: expert-reviewed items, frontier models, real versioned
-corpora and released model responses appear in the registered abstracts. contabench has pilot
-runs only, synthetic items, and gold no professional has read [C-GOLD-COVERAGE],
+corpora and released model responses appear in the registered abstracts. contabench has no
+model-arm result at all (the pilot is withdrawn, `DECISIONS.md` D043), synthetic items, and
+gold no professional has read [C-GOLD-COVERAGE],
 [C-PILOT-NO-STALE], [C-FLOORS], [C-LEAK].
 
 ## Recorded absence queries

@@ -24,7 +24,8 @@ map of which gold is checked by what [C-RFB-AGREE], [C-GOLD-COVERAGE].
 
 ## What this paper must not claim
 
-- Any model capability or temporal behaviour as a finding [C-TEMPORAL-FINDING]. Pilot rows are
+- Any model capability or temporal behaviour as a finding [C-TEMPORAL-FINDING]. No pilot row
+  exists today: the pilot is withdrawn (`DECISIONS.md` D043). If one is collected again, it is
   shown as a pipeline check and labelled as such [C-PILOT-NO-STALE].
 - That the temporal instrument works, unless the scripted-policy test has passed
   [C-ENDPOINT-DIRECTIONAL].
