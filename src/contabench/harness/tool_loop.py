@@ -14,6 +14,10 @@ kept in the trace.
 `chat` is any function `(messages, max_tokens) -> (text, meta)`. `meta["completion_tokens"]`
 must be an integer: without it the budget cannot be enforced, and the run stops instead of
 scoring an answer collected under an unknown budget.
+
+The count is the provider's and is not recounted here. Each turn records the reasoning count
+the provider gave, if any, and the flags of `token_accounting.TOKEN_FLAGS` that its report
+raises; they change no budget and no status (`DECISIONS.md` D072).
 """
 
 from __future__ import annotations
@@ -26,8 +30,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from contabench.harness import calc_tool, strict_json
+from contabench.harness.token_accounting import TOKEN_FLAGS, token_count, token_flags
 
-TOOL_LOOP_VERSION = 2
+TOOL_LOOP_VERSION = 3
 MAX_TOOL_CALLS = 8
 
 STATUSES: tuple[str, ...] = (
@@ -74,6 +79,8 @@ def contract() -> dict[str, Any]:
         "system_prompt_sha256": hashlib.sha256(ARM2_SYSTEM_PROMPT.encode("utf-8")).hexdigest(),
         "tool_result_prefix": TOOL_RESULT_PREFIX,
         "token_budget": "one completion budget per conversation",
+        "token_count": "provider-reported completion_tokens, not recounted",
+        "token_flags": list(TOKEN_FLAGS),
         "calc": calc_tool.contract(),
     }
 
@@ -130,12 +137,21 @@ class Turn:
     max_tokens: int
     completion_tokens: int
     tool_result: dict[str, object] | None
+    reasoning_tokens: int | None = None
+
+    @property
+    def token_flags(self) -> list[str]:
+        return token_flags(
+            self.assistant, self.max_tokens, self.completion_tokens, self.reasoning_tokens
+        )
 
     def record(self) -> dict[str, Any]:
         return {
             "assistant": self.assistant,
             "max_tokens": self.max_tokens,
             "completion_tokens": self.completion_tokens,
+            "reasoning_tokens": self.reasoning_tokens,
+            "token_flags": self.token_flags,
             "tool_result": self.tool_result,
         }
 
@@ -167,6 +183,9 @@ class Conversation:
             "n_tool_calls": self.n_tool_calls,
             "n_tool_errors": self.n_tool_errors,
             "completion_tokens": sum(t.completion_tokens for t in self.turns),
+            "token_flags": {
+                flag: sum(flag in t.token_flags for t in self.turns) for flag in TOKEN_FLAGS
+            },
             "turns": [t.record() for t in self.turns],
         }
 
@@ -197,16 +216,17 @@ def run_conversation(
                 "budget cannot be enforced"
             )
         offered, remaining = remaining, remaining - used
+        reasoning = token_count(meta.get("reasoning_tokens"))
         metas.append(meta)
         kind, expr = classify_turn(text)
         if kind == "tool" and calls < MAX_TOOL_CALLS:
             calls += 1
             result = calc_tool.tool_result(expr or "")
-            turns.append(Turn(text, offered, used, result))
+            turns.append(Turn(text, offered, used, result, reasoning))
             messages.append({"role": "assistant", "content": text})
             messages.append({"role": "user", "content": render_tool_result(result)})
             continue
-        turns.append(Turn(text, offered, used, None))
+        turns.append(Turn(text, offered, used, None, reasoning))
         if kind == "tool":
             status = "tool_budget_exceeded"
         elif kind == "bad_tool_request":
@@ -234,7 +254,10 @@ def replay_conversation(
         if not script:
             raise ArmHarnessError("recorded conversation ends before the protocol does")
         turn = script.pop(0)
-        return turn["assistant"], {"completion_tokens": turn["completion_tokens"]}
+        return turn["assistant"], {
+            "completion_tokens": turn["completion_tokens"],
+            "reasoning_tokens": turn["reasoning_tokens"],
+        }
 
     out = run_conversation(user_prompt, chat, max_tokens, is_valid_final)
     if script:

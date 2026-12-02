@@ -5,6 +5,11 @@ under one key it keeps the last, it reads the bare words `NaN` and `Infinity` (n
 numbers, and `Decimal` then accepts digit separators, exponents, padding and non-ASCII digits
 in an amount. Each is refused here, so a message that needs one of those choices is unparsed
 (Guard G-e, `DECISIONS.md` D067). Nothing is repaired.
+
+A fourth choice is the binary float: `json.loads` turns the number `12345678901234567.89` into
+the nearest double, which prints as another amount. `loads(text, exact_numbers=True)` keeps
+every number with a fraction or an exponent as the `Decimal` of its own text, and the answer
+parser reads a numeric amount from there (`DECISIONS.md` D072).
 """
 
 from __future__ import annotations
@@ -32,8 +37,16 @@ def _no_constant(name: str) -> Any:
     raise ValueError(f"{name} is not JSON")
 
 
-def loads(text: str) -> Any:
-    """`json.loads` that raises `ValueError` on a repeated key and on NaN or an infinity."""
+def loads(text: str, exact_numbers: bool = False) -> Any:
+    """`json.loads` that raises `ValueError` on a repeated key and on NaN or an infinity.
+
+    With `exact_numbers`, a number written with a fraction or an exponent is the `Decimal` of
+    its text instead of a float; integers are exact either way.
+    """
+    if exact_numbers:
+        return json.loads(
+            text, object_pairs_hook=_unique, parse_constant=_no_constant, parse_float=Decimal
+        )
     return json.loads(text, object_pairs_hook=_unique, parse_constant=_no_constant)
 
 
@@ -43,9 +56,9 @@ def amount(value: Any) -> Decimal:
         if PLAIN_DECIMAL_RE.fullmatch(value) is None:
             raise ValueError("amount is not a plain decimal")
         return Decimal(value)
-    if isinstance(value, bool) or not isinstance(value, int | float):
+    if isinstance(value, bool) or not isinstance(value, int | float | Decimal):
         raise ValueError("amount must be a decimal string or a JSON number")
-    out = Decimal(str(value))
+    out = value if isinstance(value, Decimal) else Decimal(str(value))
     if not out.is_finite():
         raise ValueError("amount is not finite")
     return out

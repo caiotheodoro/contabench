@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import time
@@ -25,6 +26,7 @@ from urllib.request import Request, urlopen
 from contabench.harness import strict_json, tool_loop
 from contabench.harness.provenance import RawModelRow, build_provenance, utc_now_iso
 from contabench.harness.retrieval import StatuteRetriever, default_retriever, write_retrieval_log
+from contabench.harness.token_accounting import read_provider_usage
 from contabench.rules.fiscal_coding import audit_nfse_document, evaluate_fiscal_coding
 from contabench.rules.iss import evaluate_iss
 from contabench.rules.simples import evaluate_simples
@@ -189,6 +191,9 @@ def parse_strict_json_prediction(
             # `bool("false")` is True: coercing would turn a refusal to abstain into an abstention.
             raise ValueError("abstain must be a JSON boolean")
         raw_tax = obj["primary_tax_brl"]
+        # A JSON number is read from its own text, never through a binary float (D072).
+        if isinstance(raw_tax, float) and math.isfinite(raw_tax):
+            raw_tax = strict_json.loads(candidate, exact_numbers=True)["primary_tax_brl"]
         tax_val = None if (abstained or raw_tax is None) else strict_json.amount(raw_tax)
         # A citation list or a `fields` value of the wrong type is not dropped or coerced: the
         # answer is unparsed (DECISIONS.md D067).
@@ -407,7 +412,7 @@ def _call_openai_compat(
             received_utc = utc_now_iso()
             body = json.loads(body_bytes.decode("utf-8"))
             choice = body["choices"][0]
-            usage = body.get("usage") or {}
+            usage = read_provider_usage(body)
             content = str(choice["message"].get("content") or "")
             provenance = build_provenance(
                 body=body,
@@ -424,12 +429,9 @@ def _call_openai_compat(
             )
             meta = {
                 "finish_reason": choice.get("finish_reason"),
-                "prompt_tokens": usage.get("prompt_tokens"),
-                "completion_tokens": usage.get("completion_tokens"),
-                "reasoning_tokens": (usage.get("completion_tokens_details") or {}).get(
-                    "reasoning_tokens"
-                ),
-                "list_cost_usd": (usage.get("opencode") or {}).get("list_cost"),
+                # Each is the provider's own figure or null; nothing is inferred or coerced
+                # (`harness/token_accounting.py`).
+                **usage,
                 "attempts": attempt + 1,
                 "provenance": provenance.model_dump(mode="json"),
             }

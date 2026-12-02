@@ -35,6 +35,7 @@ from contabench.eval.loss import (
     temporal_direction_records,
 )
 from contabench.generators.t7_sampler import cell_label
+from contabench.harness import strict_json
 from contabench.harness.api_runner import parse_strict_json_prediction
 from contabench.harness.provenance import build_provenance
 from contabench.rehearsal.checks import audit_rehearsal_rows
@@ -186,8 +187,8 @@ def collect_mock(
 def _turn2_fields(text: str) -> dict[str, Any] | None:
     """Strict read of a second-turn answer: one JSON object whose `fields` is an object."""
     try:
-        obj = json.loads(text.strip())
-    except json.JSONDecodeError:
+        obj = strict_json.loads(text.strip())
+    except (ValueError, RecursionError):  # a key written twice, NaN, an infinity, not JSON
         return None
     if not isinstance(obj, dict) or not isinstance(obj.get("fields"), dict):
         return None

@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from contabench.audit.provenance import REPO_ROOT, engine_fingerprint_full, sha256_file
+from contabench.eval.t1_real import CachedAnswerMismatch
 from contabench.harness import api_runner
 from contabench.harness.arm_checks import ArmSidecarError, check_arm_sidecars
 from contabench.harness.summaries import (
@@ -189,14 +190,18 @@ def _rebuild_t1_real(summary: Path, workdir: Path, refusals: _Refusals) -> tuple
     if not raw.exists():
         raise ReplayError(f"missing input {raw.name}")
     copies = _copy_inputs([raw], workdir)
-    rebuilt = t1_real_summary(
-        model_id=meta["model_id"],
-        split=meta["split"],
-        seed=meta["seed"],
-        n_per_stratum=meta["n_per_stratum"],
-        cache_path=copies[raw],
-        completion_fn=refusals.t1,
-    )
+    try:
+        rebuilt = t1_real_summary(
+            model_id=meta["model_id"],
+            split=meta["split"],
+            seed=meta["seed"],
+            n_per_stratum=meta["n_per_stratum"],
+            cache_path=copies[raw],
+            completion_fn=refusals.t1,
+        )
+    except CachedAnswerMismatch as exc:
+        # The stored code or abstention is re-derived from the model's text, as for every arm.
+        raise ReplayError(str(exc)) from exc
     _assert_untouched(copies)
     return render_json(rebuilt), [raw]
 
