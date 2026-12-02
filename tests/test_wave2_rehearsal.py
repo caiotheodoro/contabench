@@ -429,9 +429,9 @@ def test_cli_refuses_a_results_directory_and_a_config_without_models(tmp_path):
 
 
 def test_d044_quotes_the_plan_manifest():
-    """Every backticked count in D044's `Counts` and `Tokens` bullets is in the manifest."""
+    """Every backticked count in D053's `Counts` and `Tokens` bullets is in the manifest."""
     text = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
-    entry = text[text.index("D044: Wave-2 Rehearsal Infrastructure") :]
+    entry = text[text.index("D053: Wave-2 Rehearsal Infrastructure") :]
     committed = json.loads(PLAN.read_text(encoding="utf-8"))
     counts, arm0 = committed["call_counts"], committed["token_profile"]["arms"]["arm0_parametric"]
     stages = counts["stages"]

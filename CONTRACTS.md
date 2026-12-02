@@ -149,7 +149,7 @@ Added by `DECISIONS.md` D028. An answer file (`results/llm_runs/*.jsonl`, `resul
 
 ## 10. Wave-2 Rehearsal Records (`src/contabench/rehearsal/`)
 
-Added by `DECISIONS.md` D044. Nothing in this package sends a call.
+Added by `DECISIONS.md` D053. Nothing in this package sends a call.
 
 - **Configuration** (`data/rehearsal/wave2_config.json`, `Wave2Config`): `split` is `val_cal` and cannot be another split. A provider record carries the name of the environment variable that holds its key, never a key, and a base URL without credentials or query. A model record carries the alias requested, `provider_model_allowed` (the exact strings the provider may return), `max_tokens`, `seeds`, `role` (`frontier` models enter a verdict, `reported` models do not) and a list price with an `https` source and the date it was read, or `null`. A budget is given with its source or not at all. Unknown keys are refused.
 - **Plan** (`data/manifests/wave2_rehearsal_plan.json`, `make wave2-plan`): stages, calls per stage and path, the six prompt conditions with the hash of their wording, the C1 design, the next stage for every outcome of the decision function, the wording of NG4, NG5, NG6 and NG9, and the token readings. `make wave2-plan-check` and `tests/test_wave2_rehearsal.py` fail when it is stale.

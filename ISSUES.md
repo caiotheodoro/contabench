@@ -93,7 +93,7 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 - **Reading:** the step-down is applied to the interstate rates as well as to the internal rate; no implementing act was read.
 - **Closes when:** a run collected after D040 exists, and the professional review (issue 1) covers T2 items dated 2030 and says whether the stake and the reading stand.
 
-## 16. Wave-2 rehearsal: built and dry-run, not collected (D044) (not filed on GitHub)
+## 16. Wave-2 rehearsal: built and dry-run, not collected (D053) (not filed on GitHub)
 
 - **What exists:** configuration records, the staged plan with call counts, the C1 design, fixed wording for NG4, NG5 and NG6, provenance checks and a dry run on scripted answers (`src/contabench/rehearsal/`, `data/manifests/wave2_rehearsal_plan.json`).
 - **What does not:** a recorded frontier model, price or budget (`data/rehearsal/wave2_config.json` is empty of them, so NG9 is not evaluable); a transport that can send a second turn; approved Portuguese wording for C1, C2, C3, the component system prompt and the S0 second turn; a definition of the S0 consistency gate where credits apply; any model answer.
