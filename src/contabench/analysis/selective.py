@@ -37,6 +37,7 @@ from typing import Any
 
 from contabench.analysis.confirmatory import cluster_t_interval, t_cdf
 from contabench.eval.loss import ACCURACY_TOLERANCE_BRL, calibration_metrics
+from contabench.harness import strict_json
 from contabench.harness.api_runner import parse_strict_json_prediction, strict_confidence
 from contabench.schema import FiscalCostProfile, ModelPrediction, TaskInstance, TemporalTrajectory
 from contabench.t7_design import era_held_window
@@ -70,8 +71,11 @@ def _loaded_object(raw_text: str) -> dict[str, Any] | None:
     text = raw_text.strip()
     fenced = _FENCE.fullmatch(text)
     try:
-        obj = json.loads(fenced.group(1) if fenced else text)
-    except (json.JSONDecodeError, RecursionError):
+        # A repeated key is refused here as the parser refuses it (D072): dropping one of the
+        # two values and asking the parser again would call the answer's own failure a
+        # confidence failure. NaN and the infinities are read, so that `non_finite` can be told.
+        obj = strict_json.loads(fenced.group(1) if fenced else text, allow_constants=True)
+    except (ValueError, RecursionError):  # JSONDecodeError is a ValueError
         return None
     if not isinstance(obj, dict):
         return None

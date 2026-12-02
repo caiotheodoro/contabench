@@ -155,6 +155,10 @@ recollection-check: ## Rows eval-llm would send to a model in this tree; with ST
 arm-harness: ## Arm 1a retrieval counts, Arm 2 tool contract and scripted controls; writes data/manifests/arm_harness.json. No model call.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m typer contabench.cli run arm-harness
 
+.PHONY: calc-grammar-comparison
+calc-grammar-comparison: ## The Arm 2 calculator against the one it replaced, on seeded expressions; compares with data/manifests/calc_grammar_comparison.json (WRITE=1 rewrites). No model call.
+	PYTHONPATH=src $(PYTHON) scripts/calc_grammar_comparison.py $(if $(WRITE),--write)
+
 .PHONY: withdrawal-check
 withdrawal-check: ## The withdrawn pilot (D043): rows unchanged outside results/, no summary in the tree, manifest equal to the inventory. No model call.
 	$(PYTHON) scripts/pilot_withdrawal.py check

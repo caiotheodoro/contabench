@@ -91,7 +91,8 @@ _CTX = Context(
 
 Token = tuple[str, str]  # (kind, text); kind is "number", "name", "foreign", "op" or "end"
 # A parsed expression, as nested tuples:
-#   ("num", text) | ("neg", node) | ("chain", first, ((op, node), ...)) | ("call", name, args)
+#   ("num", text) | ("pos", node) | ("neg", node) | ("chain", first, ((op, node), ...))
+#   | ("call", name, args)
 Node = tuple[Any, ...]
 
 
@@ -172,12 +173,17 @@ class _Parser:
         return ("chain", first, tuple(rest)) if rest else first
 
     def _unary(self) -> Node:
-        negative = False
+        signed = negative = False
         while self._peek() in (("op", "+"), ("op", "-")):
             self._count()
+            signed = True
             negative ^= self._take()[1] == "-"
         atom = self._atom()
-        return ("neg", atom) if negative else atom
+        if not signed:
+            return atom
+        # A signed number stays a signed node, so `+2` and `--2` are never the bare digits a
+        # rounding function asks for as its places.
+        return ("neg", atom) if negative else ("pos", atom)
 
     def _atom(self) -> Node:
         kind, text = self._peek()
@@ -254,6 +260,8 @@ def _walk(node: Node) -> Decimal:
     kind = node[0]
     if kind == "num":
         return _literal(node[1])
+    if kind == "pos":
+        return _walk(node[1])
     if kind == "neg":
         return _CTX.minus(_walk(node[1]))
     if kind == "call":

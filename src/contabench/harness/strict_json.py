@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 import re
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 # An amount written as text: optional sign, ASCII digits, optional fraction. No exponent, no
@@ -37,17 +37,33 @@ def _no_constant(name: str) -> Any:
     raise ValueError(f"{name} is not JSON")
 
 
-def loads(text: str, exact_numbers: bool = False) -> Any:
+def _exact(text: str) -> Any:
+    """The `Decimal` of a number's text; the float `json.loads` gives where `Decimal` has none.
+
+    `Decimal` cannot hold an exponent of some twenty digits. Such a number is left as the float
+    it was (zero or an infinity), so reading one key exactly never decides whether an object
+    with such a number under another key is read at all.
+    """
+    try:
+        return Decimal(text)
+    except InvalidOperation:
+        return float(text)
+
+
+def loads(text: str, exact_numbers: bool = False, allow_constants: bool = False) -> Any:
     """`json.loads` that raises `ValueError` on a repeated key and on NaN or an infinity.
 
     With `exact_numbers`, a number written with a fraction or an exponent is the `Decimal` of
-    its text instead of a float; integers are exact either way.
+    its text instead of a float; integers are exact either way. With `allow_constants`, the
+    bare words `NaN`, `Infinity` and `-Infinity` are read as `json.loads` reads them, for a
+    caller that has to say which value was refused; a repeated key still raises.
     """
+    hooks: dict[str, Any] = {"object_pairs_hook": _unique}
+    if not allow_constants:
+        hooks["parse_constant"] = _no_constant
     if exact_numbers:
-        return json.loads(
-            text, object_pairs_hook=_unique, parse_constant=_no_constant, parse_float=Decimal
-        )
-    return json.loads(text, object_pairs_hook=_unique, parse_constant=_no_constant)
+        hooks["parse_float"] = _exact
+    return json.loads(text, **hooks)
 
 
 def amount(value: Any) -> Decimal:

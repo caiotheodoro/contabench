@@ -1,0 +1,59 @@
+{
+  "against_earlier": {
+    "both_accept": 9403,
+    "both_accept_values_differ": 0,
+    "both_refuse_other_code": 11485,
+    "both_refuse_same_code": 17956,
+    "code_pairs_earlier_to_new": {
+      "bad_arguments -> syntax_error": 14,
+      "bad_arguments -> unsupported_syntax": 994,
+      "bad_literal -> syntax_error": 17,
+      "bad_literal -> unsupported_syntax": 1652,
+      "division_by_zero -> syntax_error": 1,
+      "division_by_zero -> unsupported_syntax": 6,
+      "syntax_error -> bad_arguments": 337,
+      "syntax_error -> bad_literal": 394,
+      "syntax_error -> division_by_zero": 4,
+      "syntax_error -> overflow": 1,
+      "syntax_error -> unknown_function": 599,
+      "syntax_error -> unsupported_syntax": 5321,
+      "unknown_function -> syntax_error": 14,
+      "unknown_function -> unsupported_syntax": 1278,
+      "unsupported_syntax -> syntax_error": 94,
+      "unsupported_syntax -> unknown_function": 759
+    },
+    "earlier_accepts_new_refuses": 0,
+    "new_accepts_earlier_refuses": 1156,
+    "new_accepts_earlier_refuses_no_leading_zero": 0,
+    "python": "3.12"
+  },
+  "decision": "D072",
+  "earlier_module": {
+    "calc_version": 1,
+    "path": "tests/fixtures/calc_tool_v1.py",
+    "sha256": "9f125beb7ca09bab341e0765a5dc974cf72af01d40c4e8f7a12a3770bdbd22eb"
+  },
+  "generator": {
+    "n_per_seed": 20000,
+    "seeds": [
+      1,
+      2
+    ]
+  },
+  "new": {
+    "calc_version": 2,
+    "n_accepted": 10559,
+    "n_expressions": 40000,
+    "refusal_codes": {
+      "bad_arguments": 2677,
+      "bad_literal": 6943,
+      "division_by_zero": 34,
+      "overflow": 5,
+      "syntax_error": 3598,
+      "unknown_function": 3580,
+      "unsupported_syntax": 12604
+    },
+    "results_sha256": "61f50d59830868bf49ebc70f92a40d0ff4829212f7121d7b5c6ccc2f211e1750"
+  },
+  "schema_version": "1.0.0"
+}

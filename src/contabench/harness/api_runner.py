@@ -194,6 +194,9 @@ def parse_strict_json_prediction(
         # A JSON number is read from its own text, never through a binary float (D072).
         if isinstance(raw_tax, float) and math.isfinite(raw_tax):
             raw_tax = strict_json.loads(candidate, exact_numbers=True)["primary_tax_brl"]
+            if not isinstance(raw_tax, Decimal):
+                # The text has no `Decimal` (an exponent of some twenty digits): not an amount.
+                raise ValueError("amount cannot be read from its text")
         tax_val = None if (abstained or raw_tax is None) else strict_json.amount(raw_tax)
         # A citation list or a `fields` value of the wrong type is not dropped or coerced: the
         # answer is unparsed (DECISIONS.md D067).

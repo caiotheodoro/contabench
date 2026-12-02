@@ -7,6 +7,8 @@ its inconsistencies are counted.
 
 from __future__ import annotations
 
+import hashlib
+import importlib.util
 import inspect
 import json
 import sys
@@ -16,9 +18,10 @@ from typing import Any
 
 import pytest
 
+from contabench.analysis import selective
 from contabench.audit import replay
 from contabench.eval import t1_real
-from contabench.harness import calc_tool, token_accounting, tool_loop
+from contabench.harness import calc_tool, strict_json, token_accounting, tool_loop
 from contabench.harness.api_runner import parse_strict_json_prediction
 from contabench.rehearsal import dryrun
 
@@ -174,7 +177,7 @@ def test_rehearsal_second_turn_reads_a_plain_object() -> None:
         ("12.50", "12.50"),
         ("0.1", "0.1"),
         ("-3", "-3"),
-        # Through a double these are 12345678901234567.0, 0.30000000000000004 and 1.0.
+        # The nearest double of each of these three prints as another amount.
         ("12345678901234567.89", "12345678901234567.89"),
         ("0.3000000000000000444", "0.3000000000000000444"),
         ("1.0000000000000000001", "1.0000000000000000001"),
@@ -206,6 +209,57 @@ def test_a_numeric_amount_outside_the_double_range_or_of_another_type_stays_refu
 def test_a_numeric_amount_does_not_lift_the_refusal_of_a_repeated_key() -> None:
     assert not _parse('{"primary_tax_brl": 1.5, "primary_tax_brl": 2.5}').parsed_ok
     assert not _parse('{"primary_tax_brl": 1.5, "fields": {"a": 1, "a": 2}}').parsed_ok
+
+
+@pytest.mark.parametrize("other", ["1e99999999999999999999", "1e-99999999999999999999", "1e999"])
+def test_reading_a_numeric_amount_exactly_does_not_decide_on_another_key(other: str) -> None:
+    """`Decimal` has no value for an exponent of twenty digits; a float has (0 or infinity)."""
+    as_text = _parse(f'{{"primary_tax_brl": "1.50", "x": {other}}}')
+    as_number = _parse(f'{{"primary_tax_brl": 1.50, "x": {other}}}')
+    assert as_text.parsed_ok and as_number.parsed_ok
+    assert str(as_text.predicted_tax_brl) == str(as_number.predicted_tax_brl) == "1.50"
+
+
+@pytest.mark.parametrize("literal", ["1e-99999999999999999999", "0.0e-99999999999999999999"])
+def test_a_numeric_amount_whose_text_has_no_decimal_is_refused_not_read_as_zero(
+    literal: str,
+) -> None:
+    assert float(literal) == 0.0  # what the float reading would have declared
+    assert not _parse(f'{{"primary_tax_brl": {literal}}}').parsed_ok
+
+
+def test_strict_loads_options_keep_the_refusal_of_a_repeated_key() -> None:
+    for options in ({}, {"exact_numbers": True}, {"allow_constants": True}):
+        with pytest.raises(ValueError, match="written twice"):
+            strict_json.loads('{"a": 1.5, "a": 2.5}', **options)
+    with pytest.raises(ValueError, match="not JSON"):
+        strict_json.loads('{"a": NaN}', exact_numbers=True)
+    assert strict_json.loads('{"a": 1.10, "b": 3}', exact_numbers=True) == {
+        "a": Decimal("1.10"),
+        "b": 3,
+    }
+    assert str(strict_json.loads("[1.10]", exact_numbers=True)[0]) == "1.10"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"primary_tax_brl": "1.00", "primary_tax_brl": "2.00", "confidence": 0.5}',
+        '{"primary_tax_brl": "1.00", "primary_tax_brl": "2.00", "confidence": "0.9"}',
+        '{"primary_tax_brl": "1.00", "confidence": 2, "confidence": 0.5}',
+        '{"primary_tax_brl": "1.00", "confidence": 0.5, "fields": {"a": 1, "a": 2}}',
+    ],
+)
+def test_confidence_census_does_not_call_a_repeated_key_a_confidence_matter(text: str) -> None:
+    """Before D072 the census dropped one of the two values and reported the confidence."""
+    assert not _parse(text).parsed_ok
+    assert selective.confidence_status(text) == "answer_unparseable"
+
+
+def test_confidence_census_still_tells_a_non_finite_confidence() -> None:
+    for word in ("NaN", "Infinity", "-Infinity"):
+        text = f'{{"primary_tax_brl": "1.00", "confidence": {word}}}'
+        assert selective.confidence_status(text) == "non_finite"
 
 
 def test_no_withdrawn_pilot_answer_wrote_its_amount_as_a_number() -> None:
@@ -259,6 +313,10 @@ def test_no_withdrawn_pilot_answer_wrote_its_amount_as_a_number() -> None:
         ("round_half_up(1.5, 1.0)", "bad_arguments"),
         ("round_half_up(1.5, -1)", "bad_arguments"),
         ("round_half_up(1.5, 1 + 1)", "bad_arguments"),
+        ("round_half_up(1.5, +1)", "bad_arguments"),  # a sign is kept, not folded away
+        ("round_half_up(1.5, --1)", "bad_arguments"),
+        ("round_half_up(1.5, +-+-1)", "bad_arguments"),
+        ("round_half_even(0, +0)", "bad_arguments"),
         ("round_half_up(1.5, " + "9" * 5000 + ")", "too_long"),
         ("round_half_up(1.5, " + "9" * 500 + ")", "bad_arguments"),
         ("1.2.3", "bad_literal"),
@@ -288,6 +346,10 @@ def test_calculator_refusal_is_decided_by_its_own_grammar(expr: str, code: str) 
         ("1 +\n\t2\r\n", "3"),
         ("007 + 0.50", "7.50"),  # a syntax error under the interpreter's grammar
         ("--2", "2"),
+        ("+2", "2"),
+        ("++2 - +3", "-1"),
+        ("round_half_up(+1.25, 1)", "1.3"),
+        ("round_half_up(1.25, (1))", "1.3"),  # brackets are not a node; so it was before D072
         ("-+-2 * -3", "-6"),
         ("2 - -3", "5"),
         ("2 * (3 + 4) / 7", "2"),
@@ -433,3 +495,49 @@ def test_a_trace_without_the_token_report_does_not_replay() -> None:
     del record["turns"][0]["reasoning_tokens"]
     with pytest.raises(KeyError):
         tool_loop.replay_conversation("p", record, 100, lambda text: True)
+
+
+# ---- the calculator against the one it replaced ---------------------------------------------------
+
+
+def _comparison() -> Any:
+    spec = importlib.util.spec_from_file_location(
+        "calc_grammar_comparison", ROOT / "scripts" / "calc_grammar_comparison.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_calculator_comparison_with_the_earlier_one_is_the_committed_one() -> None:
+    """`data/manifests/calc_grammar_comparison.json` is what the script computes on this tree.
+
+    The counts against the earlier module are compared only under the interpreter that wrote
+    them, since that module reads the interpreter's grammar. Under any interpreter: no
+    expression has two values and none the earlier one accepted is refused.
+    """
+    script = _comparison()
+    committed = json.loads(script.OUT.read_text("utf-8"))
+    report = script.build()
+    for key in ("schema_version", "decision", "earlier_module", "generator", "new"):
+        assert report[key] == committed[key], key
+    if report["against_earlier"]["python"] == committed["against_earlier"]["python"]:
+        assert report["against_earlier"] == committed["against_earlier"]
+    for found in (report["against_earlier"], committed["against_earlier"]):
+        assert found["both_accept_values_differ"] == 0
+        assert found["earlier_accepts_new_refuses"] == 0
+        # What the new one accepts and the earlier one refused is a literal with a leading zero.
+        assert found["new_accepts_earlier_refuses_no_leading_zero"] == 0
+    assert script.OUT.read_text("utf-8") == script.render(committed)
+
+
+def test_the_earlier_calculator_is_kept_byte_for_byte_and_used_by_nothing() -> None:
+    script = _comparison()
+    earlier = script.EARLIER.read_bytes()
+    # The hash `gold_hashes.json` carried for `harness/calc_tool.py` before D072.
+    assert hashlib.sha256(earlier).hexdigest() == (
+        "9f125beb7ca09bab341e0765a5dc974cf72af01d40c4e8f7a12a3770bdbd22eb"
+    )
+    for path in sorted((ROOT / "src").rglob("*.py")):
+        assert "calc_tool_v1" not in path.read_text("utf-8"), path
