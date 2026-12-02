@@ -54,17 +54,25 @@ def test_report_is_of_this_mutant_list_and_every_survivor_is_closed_or_explained
     assert report["mutants_sha256"] == script.mutants_sha256(), "rerun `make statute-mutants`"
     assert [r["id"] for r in report["rows"]] == [m[0] for m in script.MUTANTS]
     assert report["survivors"] == [
-        r["id"] for r in report["rows"] if not r["decided_at"] == "engine_tests"
+        r["id"] for r in report["rows"] if not r["killed_by_behaviour_test"]
     ]
     assert set(report["tests_not_run"]) == set(script.TESTS_NOT_RUN)
     assert report["splits_generated_by_the_tests_run"] == ["dev", "val_cal"]
-    recheck = report["recheck_of_survivors"]
-    assert set(recheck["behaviour_tests_failing"]) == set(report["survivors"])
-    # M15 cannot change an answer; the test below asserts why. Every other survivor of the run
-    # fails a test of this file since the recheck.
-    assert recheck["still_surviving"] == ["M15"]
-    for mid, tests in recheck["behaviour_tests_failing"].items():
-        assert mid == "M15" or any(t.startswith("tests/test_statute_mutants.py::") for t in tests)
+    # M15 cannot change an answer; the test below asserts why. It is the one survivor that is
+    # explained and not closed.
+    explained = ["M15"]
+    recheck = report.get("recheck_of_survivors")
+    if recheck is None:
+        # The run was made on a tree that already holds the closing tests of this file.
+        assert report["survivors"] == explained
+    else:
+        # The run predates tests of this file; every other survivor fails one since the recheck.
+        assert set(recheck["behaviour_tests_failing"]) == set(report["survivors"])
+        assert recheck["still_surviving"] == explained
+        for mid, tests in recheck["behaviour_tests_failing"].items():
+            assert mid in explained or any(
+                t.startswith("tests/test_statute_mutants.py::") for t in tests
+            )
     # A mutant that only a regeneration gate catches is not reported as pinned.
     only_regeneration = [
         r["id"]
@@ -73,6 +81,13 @@ def test_report_is_of_this_mutant_list_and_every_survivor_is_closed_or_explained
         and set(r["behaviour_tests_failing"]) <= set(script.REGENERATION_GATES)
     ]
     assert report["killed_only_by_regeneration_gate"] == only_regeneration
+    assert report["n_killed_only_by_regeneration_gate"] == len(only_regeneration)
+    assert report["n_killed_by_behaviour_test"] + report["n_survived"] == report["n_mutants"]
+    if "full_suite_run_on" in report:
+        # Survivors and regeneration-only kills are statements about the whole suite.
+        for row in report["rows"]:
+            if row["id"] in report["survivors"] + only_regeneration:
+                assert row["decided_at"] == "full_suite", row["id"]
 
 
 def test_imposto_seletivo_rounds_half_even_on_an_exact_half_centavo() -> None:
