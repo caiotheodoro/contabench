@@ -1,4 +1,4 @@
-"""contabench CLI: generate, leak-probe, leak-probe-check, diff-fuzz, review-pack, baselines, card, gold-hashes, replay."""
+"""contabench CLI: generate, leak-probe, leak-probe-preflight, leak-probe-check, diff-fuzz, review-pack, baselines, card, gold-hashes, replay."""
 
 from __future__ import annotations
 
@@ -153,18 +153,50 @@ def leak_probe_cmd(
         help="DECISIONS.md entry that authorizes this access to test_frozen (purpose "
         "leak_probe). Without it nothing is built and nothing is written.",
     ),
-    write: bool = typer.Option(
-        True, help="Write data/manifests/leak_probe.json and append the access record."
-    ),
 ) -> None:
     """Guard G-b on test_frozen: builds the split in memory once and records the access (D058).
 
     Not a step of `make validate`; that step is `leak-probe-check`, which builds no test item.
+    There is no mode that builds the split and writes no record (D072): to learn whether the
+    probe would be refused, run `leak-probe-preflight`, which builds no test item.
     """
     access = _frozen_access(FROZEN_SPLIT, "leak_probe", frozen_access_decision)
-    report = leak_protocol.run_authorized_probe(access, write=write)
+    try:
+        report = leak_protocol.run_authorized_probe(access)
+    except FrozenSplitAccessError as exc:
+        typer.echo(f"Refusing {FROZEN_SPLIT}: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
     typer.echo(json.dumps(report, indent=2))
     if not report["passed"]:
+        raise typer.Exit(code=1)
+
+
+@app.command("leak-probe-preflight")
+def leak_probe_preflight_cmd(
+    frozen_access_decision: str | None = typer.Option(
+        None,
+        help="Also require that this DECISIONS.md entry holds a standing, unspent grant for a "
+        "leak probe. Without it only the tree is checked.",
+    ),
+) -> None:
+    """Why `leak-probe` would be refused on this tree, decided before test_frozen exists (D072).
+
+    Builds dev and val_cal only, never test_frozen; writes nothing and records nothing.
+    """
+    problems = leak_protocol.preflight_problems(decision=frozen_access_decision)
+    typer.echo(
+        json.dumps(
+            {
+                "protocol": "DECISIONS.md D072",
+                "test_frozen_built": False,
+                "decision": frozen_access_decision,
+                "problems": problems,
+                "probe_would_be_refused": bool(problems),
+            },
+            indent=2,
+        )
+    )
+    if problems:
         raise typer.Exit(code=1)
 
 

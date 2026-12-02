@@ -250,6 +250,19 @@ def _c_leak_evidence(root: Path) -> tuple[bool, str]:
             f"access {last['n']} ({origin}) was authorized by no entry"
             + ("; it measured another engine" if moved["engine"] else "")
         )
+    revoked_by = lp.read_decisions(
+        (root / "DECISIONS.md").read_text(encoding="utf-8")
+    ).revocations.get((last["authorized_by"], "leak_probe"))
+    if revoked_by:
+        return (
+            False,
+            f"access {last['n']} ({origin}) had its authorization withdrawn in {revoked_by}",
+        )
+    evidence = _json(root, lp.EVIDENCE_REL)
+    if evidence.get("passed") is not True or any(
+        evidence.get(key) != 0 for key in lp.GATED_EVIDENCE_KEYS
+    ):
+        return False, f"access {last['n']} ({origin}) measured an overlap: the gate did not pass"
     if not moved["engine"]:
         return True, f"access {last['n']} ({origin}) measured this engine"
     return False, (
