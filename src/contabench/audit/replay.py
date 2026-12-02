@@ -21,8 +21,10 @@ from typing import Any
 
 from contabench.audit.provenance import REPO_ROOT, engine_fingerprint_full, sha256_file
 from contabench.harness import api_runner
+from contabench.harness.arm_checks import ArmSidecarError, check_arm_sidecars
 from contabench.harness.summaries import (
     DEFAULT_N_PER_FAMILY,
+    arm_run_items,
     baseline_results,
     llm_cache_path,
     llm_run_summary,
@@ -41,6 +43,12 @@ T1_REAL = "results/t1_real"
 RECEIPT_PATH = REPO_ROOT / "data" / "manifests" / "replay_receipt.json"
 SCHEMA_VERSION = "1.0.0"
 REPLAYABLE_SPLITS = ("dev", "val_cal")
+# Inputs of a model run besides the answer rows and the usage sidecar, by arm.
+ARM_SIDECARS: dict[str, tuple[str, ...]] = {
+    "arm1a_rag": (".retrieval.jsonl",),
+    "arm2_code_tool": (".trace.jsonl",),
+    "arm3_neuro_symbolic": (".trace.jsonl",),
+}
 
 
 class ReplayError(Exception):
@@ -60,6 +68,10 @@ class _Refusals:
     def llm(self, prompt: str) -> str:
         self.count += 1
         raise ReplayCacheMiss("no committed answer for a prompt this tree renders")
+
+    def chat(self, messages: list[dict[str, str]], max_tokens: int) -> tuple[str, dict[str, Any]]:
+        self.count += 1
+        raise ReplayCacheMiss("no committed answer for a conversation this tree renders")
 
     def t1(self, system_prompt: str, user_prompt: str) -> tuple[str, dict[str, Any]]:
         self.count += 1
@@ -123,10 +135,23 @@ def _rebuild_llm_run(summary: Path, workdir: Path, refusals: _Refusals) -> tuple
     if summary_path_for(raw) != summary:
         raise ReplayError(f"file name does not match its own parameters (expected {raw.name})")
     usage = raw.with_suffix(".usage.jsonl")
-    for needed in (raw, usage):
+    # Arm 1a, Arm 2 and Arm 3 have one more input each: what the harness derived per item.
+    sidecars = [raw.with_suffix(suffix) for suffix in ARM_SIDECARS.get(meta["arm"], ())]
+    for needed in (raw, usage, *sidecars):
         if not needed.exists():
             raise ReplayError(f"missing input {needed.name}")
-    copies = _copy_inputs([raw, usage], workdir)
+    copies = _copy_inputs([raw, usage, *sidecars], workdir)
+    if sidecars:
+        try:
+            check_arm_sidecars(
+                arm_run_items(meta["split"], meta["limit_per_family"], DEFAULT_N_PER_FAMILY),
+                meta["arm"],
+                raw,
+                meta["prompt_variant"],
+                meta["max_tokens"],
+            )
+        except ArmSidecarError as exc:
+            raise ReplayError(str(exc)) from exc
     rebuilt = llm_run_summary(
         arm=meta["arm"],
         model_id=meta["model_id"],
@@ -138,9 +163,10 @@ def _rebuild_llm_run(summary: Path, workdir: Path, refusals: _Refusals) -> tuple
         cache_path=copies[raw],
         n_per_family=DEFAULT_N_PER_FAMILY,
         completion_fn=refusals.llm,
+        chat_fn=refusals.chat,
     )
     _assert_untouched(copies)
-    return render_json(rebuilt), [raw, usage]
+    return render_json(rebuilt), [raw, usage, *sidecars]
 
 
 def _rebuild_t1_real(summary: Path, workdir: Path, refusals: _Refusals) -> tuple[str, list[Path]]:
@@ -210,6 +236,12 @@ def _plan(root: Path) -> tuple[list[tuple[str, Path, Callable[..., Any]]], list[
             jobs.append((kind, summary, rebuild))
             raw = summary.with_name(summary.name.removesuffix("_summary.json") + ".jsonl")
             accounted.update({summary, raw, *(raw.with_suffix(s) for s in sidecars)})
+            if kind == "llm_run":
+                try:
+                    arm = json.loads(summary.read_text(encoding="utf-8")).get("arm")
+                except (ValueError, AttributeError):
+                    arm = None  # the rebuild reports the unreadable summary
+                accounted.update(raw.with_suffix(s) for s in ARM_SIDECARS.get(arm, ()))
 
     results = root / RESULTS_DIR
     if results.is_dir():

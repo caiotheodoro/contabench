@@ -44,6 +44,7 @@ uv run contabench baselines --split dev --seed 42
 | Statutory asymmetric fiscal loss & selective prediction | `src/contabench/eval/loss.py` |
 | Calibration (`val_cal`) & Chow escalation | `src/contabench/calibration/` |
 | 5-arm runner & floor baselines | `src/contabench/harness/` |
+| Arm 1a retrieval, Arm 2 calculator conversation, scripted controls | `docs/ARMS.md`, `data/manifests/arm_harness.json` |
 | Benchmark conventions that are not law | `CONTRACTS.md` §3 |
 | Leak probe (decision-content overlap; MinHash reported) | `src/contabench/audit/` |
 | Draft hypotheses & guards (untagged) | `PRE-REGISTRATION.md` |

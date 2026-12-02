@@ -11,9 +11,7 @@ from contabench.harness.api_runner import (
     build_arm_prompt,
     invoke_neuro_symbolic_rule_api,
     run_api_arm,
-    safe_decimal_eval,
 )
-from contabench.harness.bm25 import StatuteBM25
 from contabench.rules.tables import NCM_CLIFF_TABLE
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,13 +50,8 @@ def test_all_contabench_cclasstrib_match_official_rfb_snapshot() -> None:
     assert official["410004"]["cst"] == "410"
 
 
-def test_bm25_rag_and_safe_decimal_calculator_and_arm3_runner(tmp_path: Path) -> None:
-    retriever = StatuteBM25()
-    hits = retriever.retrieve("Fator R Anexo V Anexo III Simples Nacional", top_k=3)
-    assert any("LC123_ART18_FATOR_R" in h for h in hits)
-
-    assert safe_decimal_eval("(300000 * 0.073 - 5940) / 300000") == Decimal("0.0532")
-
+def test_arm3_runner_answers_with_the_engine_on_extracted_facts(tmp_path: Path) -> None:
+    # Arm 1a retrieval and the Arm 2 calculator are tested in tests/test_arm_harnesses.py.
     items, _ = generate_full_split("dev", seed=42, n_per_family=5)
     t3_item = next(it for it in items if it.family == "T3_simples_nacional")
     out, rule_ids = invoke_neuro_symbolic_rule_api(t3_item, t3_item.facts)

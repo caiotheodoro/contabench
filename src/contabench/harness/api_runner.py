@@ -1,8 +1,13 @@
-"""Full 5-arm capability ladder runner (OpenAI-compatible API, safe calculator, neuro-symbolic API)."""
+"""Five-arm capability ladder runner over an OpenAI-compatible API.
+
+Arm 0 and Arm 1b are one call per item. Arm 1a adds the retrieval of `harness/retrieval.py`.
+Arm 2 is the bounded calculator conversation of `harness/tool_loop.py`. Arm 3 hands the facts
+the model extracted to the rule engine. Every arm can be driven without a model by a scripted
+`completion_fn` or `chat_fn` (`harness/controls.py`); a scripted row carries no provenance.
+"""
 
 from __future__ import annotations
 
-import ast
 import hashlib
 import json
 import os
@@ -10,14 +15,16 @@ import re
 import time
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from contabench.harness.bm25 import StatuteBM25
+from contabench.harness import tool_loop
 from contabench.harness.provenance import RawModelRow, build_provenance, utc_now_iso
+from contabench.harness.retrieval import StatuteRetriever, default_retriever, write_retrieval_log
 from contabench.rules.fiscal_coding import audit_nfse_document, evaluate_fiscal_coding
 from contabench.rules.iss import evaluate_iss
 from contabench.rules.simples import evaluate_simples
@@ -36,32 +43,6 @@ PROMPT_PARAPHRASES: tuple[str, ...] = (
     "Nota: aplique estritamente a legislação vigente na data `as_of` informada, sem presumir normas revogadas ou futuras.",
     "Atenção: verifique regimes especiais, reduções de alíquota, retenções e regras de transição válidas exatamente em `as_of`.",
 )
-
-_SAFE_BINOPS: dict[type[ast.operator], Callable[[Decimal, Decimal], Decimal]] = {
-    ast.Add: lambda a, b: a + b,
-    ast.Sub: lambda a, b: a - b,
-    ast.Mult: lambda a, b: a * b,
-    ast.Div: lambda a, b: a / b,
-}
-
-
-def safe_decimal_eval(expr: str) -> Decimal:
-    """Safely evaluate pure arithmetic expressions in Decimal (for Arm 2 calculator tool)."""
-    tree = ast.parse(expr.strip(), mode="eval")
-
-    def _eval(node: ast.AST) -> Decimal:
-        if isinstance(node, ast.Expression):
-            return _eval(node.body)
-        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float, str)):
-            return Decimal(str(node.value))
-        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
-            v = _eval(node.operand)
-            return v if isinstance(node.op, ast.UAdd) else -v
-        if isinstance(node, ast.BinOp) and type(node.op) in _SAFE_BINOPS:
-            return _SAFE_BINOPS[type(node.op)](_eval(node.left), _eval(node.right))
-        raise ValueError(f"Unsupported arithmetic AST node: {type(node).__name__}")
-
-    return _eval(tree)
 
 
 def invoke_neuro_symbolic_rule_api(
@@ -99,42 +80,60 @@ ORACLE_HEADER = (
 )
 
 
+ARMS: tuple[str, ...] = (
+    "arm0_parametric",
+    "arm1a_rag",
+    "arm1b_oracle_statute",
+    "arm2_code_tool",
+    "arm3_neuro_symbolic",
+)
+TRACED_ARMS: tuple[str, ...] = ("arm2_code_tool", "arm3_neuro_symbolic")
+ARM3_STATUSES: tuple[str, ...] = (
+    "engine_answer",
+    "not_parsed",
+    "abstained",
+    "no_extracted_facts",
+    "rule_api_error",
+)
+
+
 def prompt_sha256(prompt: str) -> str:
     """Identity of one model call's text: system prompt plus user prompt."""
     return hashlib.sha256(f"{SYSTEM_PROMPT}\x00{prompt}".encode()).hexdigest()
 
 
+def arm_prompt_sha256(arm: str, prompt: str) -> str:
+    """Identity of what one item is asked under an arm; a cached answer counts only for it.
+
+    Arm 2 has its own system prompt and a tool, so its identity also covers the tool contract.
+    Arm 1a needs nothing more: the retrieved text is part of the user prompt.
+    """
+    if arm == "arm2_code_tool":
+        return tool_loop.conversation_sha256(prompt)
+    return prompt_sha256(prompt)
+
+
 def build_arm_prompt(
     item: TaskInstance,
     arm: str,
-    retrieved_statutes: list[str] | None = None,
     prompt_variant: int = 0,
-    bm25: StatuteBM25 | None = None,
+    retriever: StatuteRetriever | None = None,
 ) -> str:
-    """Build exact prompt for Arm 0, Arm 1a (RAG), Arm 1b (Oracle-Statute), Arm 2, Arm 3."""
+    """User prompt of one item under an arm. Arm 0 and Arm 1b text is unchanged since the pilot.
+
+    Arm 1a: the chunks BM25 returns for the item's own prompt, with no rule id and no validity
+    filter. Arm 2: the Arm 1b prompt, word for word, so the two arms differ only in the system
+    prompt and the calculator.
+    """
     extra = PROMPT_PARAPHRASES[prompt_variant % len(PROMPT_PARAPHRASES)]
     suffix = f"\n{extra}" if extra else ""
     if arm == "arm0_parametric":
         return f"{item.prompt_pt}{suffix}"
-    if arm == "arm1b_oracle_statute":
+    if arm in ("arm1b_oracle_statute", "arm2_code_tool"):
         return f"{ORACLE_HEADER}\n{oracle_context(item.family)}\n\nCASO:\n{item.prompt_pt}{suffix}"
     if arm == "arm1a_rag":
-        docs = retrieved_statutes
-        if docs is None:
-            retriever = bm25 or StatuteBM25()
-            docs = retriever.retrieve(item.prompt_pt, top_k=4, as_of=item.as_of)
-        ctx = "\n".join(docs)
-        return f"TRECHOS RECUPERADOS (BM25):\n{ctx}\n\nCASO:\n{item.prompt_pt}{suffix}"
-    if arm == "arm2_code_tool":
-        ctx = (
-            "\n".join(retrieved_statutes)
-            if retrieved_statutes is not None
-            else oracle_context(item.family)
-        )
-        return (
-            f"MODO CALCULADORA DECIMAL (inclua opcionalmente `calc_expr` para verificação).\n"
-            f"BASE LEGAL:\n{ctx}\n\nCASO:\n{item.prompt_pt}{suffix}"
-        )
+        got = (retriever or default_retriever()).for_item(item)
+        return f"{got.context}\n\nCASO:\n{item.prompt_pt}{suffix}"
     if arm == "arm3_neuro_symbolic":
         ctx = oracle_context(item.family)
         return (
@@ -202,6 +201,93 @@ def parse_strict_json_prediction(
         )
 
 
+def _unparsed(
+    raw_text: str, task_id: str, arm: str, model_id: str, seed: int, prompt_variant: int
+) -> ModelPrediction:
+    return ModelPrediction(
+        task_id=task_id,
+        arm=arm,
+        model_id=model_id,
+        seed=seed,
+        prompt_variant=prompt_variant,
+        parsed_ok=False,
+        abstained=False,
+        predicted_tax_brl=None,
+        raw_text=raw_text,
+    )
+
+
+def apply_rule_api(item: TaskInstance, pred: ModelPrediction) -> str:
+    """Arm 3: replace the model's amount by the engine's on the facts the model extracted.
+
+    Returns a status from `ARM3_STATUSES`. The answer of Arm 3 is the engine's or it is empty:
+    when the model sent no facts, or the engine refuses them, the amount is cleared and the
+    answer is scored as empty. The model's own number is never used as a fallback, since that
+    would score a closed-form guess under the name of the rule API.
+    """
+    if not pred.parsed_ok:
+        return "not_parsed"
+    if pred.abstained:
+        return "abstained"
+    pred.predicted_tax_brl = None
+    pred.cited_rule_ids = []
+    facts = pred.predicted_fields.get("extracted_facts")
+    if not isinstance(facts, dict):
+        return "no_extracted_facts"
+    try:
+        api_out, rule_ids = invoke_neuro_symbolic_rule_api(item, facts)
+        amount = Decimal(str(api_out["primary_tax_brl"]))
+    except Exception:  # noqa: BLE001 - facts are model output; any engine refusal is the outcome
+        return "rule_api_error"
+    pred.predicted_tax_brl = amount
+    pred.cited_rule_ids = rule_ids
+    return "engine_answer"
+
+
+def derive_prediction(
+    item: TaskInstance,
+    arm: str,
+    model_id: str,
+    seed: int,
+    prompt_variant: int,
+    raw_text: str,
+    conversation: tool_loop.Conversation | None = None,
+) -> tuple[ModelPrediction, dict[str, Any] | None]:
+    """The scored prediction and, for Arm 2 and Arm 3, the trace row body. Pure: no call.
+
+    `raw_text` is the model's last message. Replay recomputes this from committed text, so an
+    engine or calculator that changed since collection cannot hide behind a cached row.
+    """
+    ident = {
+        "task_id": item.task_id,
+        "arm": arm,
+        "model_id": model_id,
+        "seed": seed,
+        "prompt_variant": prompt_variant,
+    }
+    if arm == "arm2_code_tool":
+        if conversation is None:
+            raise ValueError("arm2_code_tool needs the conversation")
+        pred = (
+            parse_strict_json_prediction(raw_text, **ident)
+            if conversation.status == "answered"
+            else _unparsed(raw_text, **ident)
+        )
+        return pred, conversation.record()
+    pred = parse_strict_json_prediction(raw_text, **ident)
+    if arm == "arm3_neuro_symbolic":
+        return pred, {"status": apply_rule_api(item, pred)}
+    return pred, None
+
+
+def trace_path_for(cache_path: Path) -> Path:
+    return cache_path.with_suffix(".trace.jsonl")
+
+
+def retrieval_log_path_for(cache_path: Path) -> Path:
+    return cache_path.with_suffix(".retrieval.jsonl")
+
+
 PROVIDERS: dict[str, dict[str, Any]] = {
     # OpenCode Go: models carry the `opencode-go/` prefix and the gateway rejects requests
     # without an x-opencode-session header.
@@ -254,6 +340,7 @@ def _call_openai_compat(
     extra_headers: dict[str, str] | None = None,
     max_retries: int = 6,
     system_prompt: str | None = None,
+    messages: list[dict[str, str]] | None = None,
 ) -> tuple[str, dict[str, Any]]:
     """One chat completion. Returns (content, call metadata). Transport errors raise.
 
@@ -269,7 +356,9 @@ def _call_openai_compat(
         "temperature": temperature,
         "max_tokens": max_tokens,
         "seed": seed,
-        "messages": [
+        # `messages`, when given, is the whole conversation (Arm 2) and replaces the pair below.
+        "messages": messages
+        or [
             {"role": "system", "content": system_prompt or SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt},
         ],
@@ -333,6 +422,16 @@ def _call_openai_compat(
     raise RuntimeError(f"API call failed after {max_retries} attempts: {last_error}")
 
 
+_USAGE_KEYS = (
+    "finish_reason",
+    "prompt_tokens",
+    "completion_tokens",
+    "reasoning_tokens",
+    "list_cost_usd",
+    "attempts",
+)
+
+
 def run_api_arm(
     items: Sequence[TaskInstance],
     arm: str,
@@ -346,13 +445,27 @@ def run_api_arm(
     api_key: str | None = None,
     completion_fn: Callable[[str], str] | None = None,
     workers: int = 1,
+    chat_fn: tool_loop.ChatFn | None = None,
 ) -> list[ModelPrediction]:
     """Execute any of Arms 0–3 with append-only JSONL caching and matched budgets.
 
     Each answer row is a `RawModelRow`: the prediction plus the provenance of the call that
     produced it. The same block goes to the usage sidecar, which also keeps superseded calls.
     Rows from `completion_fn` carry `provenance: null`, since no provider answered.
+
+    Sidecars beside the answer file: `.usage.jsonl` (one row per call; Arm 2 logs one per turn,
+    numbered in `turn`), `.trace.jsonl` (Arm 2: the conversation; Arm 3: what the rule API did),
+    `.retrieval.jsonl` (Arm 1a: what was retrieved per item, rewritten whole on every run since
+    it is a function of the items and the corpus). Arm 2 is scripted through `chat_fn`, the
+    other arms through `completion_fn`. `max_tokens` is per item: in Arm 2 it is the budget of
+    the whole conversation.
     """
+    if arm not in ARMS:
+        raise ValueError(f"Unknown arm: {arm}")
+    if arm == "arm2_code_tool" and completion_fn is not None:
+        raise ValueError("arm2_code_tool is a conversation: script it with chat_fn")
+    if arm != "arm2_code_tool" and chat_fn is not None:
+        raise ValueError(f"chat_fn is for arm2_code_tool, not {arm}")
     cached: dict[str, ModelPrediction] = {}
     if cache_path.exists():
         with cache_path.open("r", encoding="utf-8") as fh:
@@ -362,7 +475,7 @@ def run_api_arm(
                     cached[p.task_id] = p
 
     resolved_url, resolved_key, extra_headers = resolve_provider(model_id, base_url, api_key)
-    bm25 = StatuteBM25()
+    retriever = default_retriever() if arm == "arm1a_rag" else None
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     usage_path = cache_path.with_suffix(".usage.jsonl")
     results: list[ModelPrediction] = []
@@ -370,19 +483,47 @@ def run_api_arm(
     # A cached answer counts only for the exact prompt it answered: a gold or prompt fix that
     # changes the text sends the item back to the model.
     prompts = {
-        it.task_id: build_arm_prompt(it, arm=arm, prompt_variant=prompt_variant, bm25=bm25)
+        it.task_id: build_arm_prompt(
+            it, arm=arm, prompt_variant=prompt_variant, retriever=retriever
+        )
         for it in items
     }
-    hashes = {tid: prompt_sha256(text) for tid, text in prompts.items()}
+    hashes = {tid: arm_prompt_sha256(arm, text) for tid, text in prompts.items()}
     cached = {tid: p for tid, p in cached.items() if p.prompt_sha256 == hashes.get(tid)}
     pending = [it for it in items if it.task_id not in cached]
-    if pending and completion_fn is None and not resolved_key:
+    scripted = completion_fn is not None or chat_fn is not None
+    if pending and not scripted and not resolved_key:
         raise RuntimeError("No API key: set the provider key in .env or CONTABENCH_API_KEY.")
+    if retriever is not None:
+        write_retrieval_log(retrieval_log_path_for(cache_path), retriever, items)
 
-    def _complete(task_id: str) -> tuple[str, dict[str, Any]]:
-        if completion_fn is not None:
-            return completion_fn(prompts[task_id]), {}
+    def _provider_chat(messages: list[dict[str, str]], budget: int) -> tuple[str, dict[str, Any]]:
         return _call_openai_compat(
+            base_url=resolved_url,
+            api_key=resolved_key,
+            model_id=model_id,
+            user_prompt="",
+            seed=seed,
+            temperature=temperature,
+            max_tokens=budget,
+            extra_headers=extra_headers,
+            messages=messages,
+        )
+
+    def _complete(
+        task_id: str,
+    ) -> tuple[str, list[dict[str, Any]], tool_loop.Conversation | None]:
+        if arm == "arm2_code_tool":
+            conv = tool_loop.run_conversation(
+                prompts[task_id],
+                chat_fn or _provider_chat,
+                max_tokens,
+                lambda text: parse_strict_json_prediction(text, task_id, arm, model_id).parsed_ok,
+            )
+            return conv.final_text, list(conv.metas), conv
+        if completion_fn is not None:
+            return completion_fn(prompts[task_id]), [], None
+        raw, meta = _call_openai_compat(
             base_url=resolved_url,
             api_key=resolved_key,
             model_id=model_id,
@@ -392,10 +533,15 @@ def run_api_arm(
             max_tokens=max_tokens,
             extra_headers=extra_headers,
         )
+        return raw, [meta], None
 
+    traced = arm in TRACED_ARMS
     with (
         cache_path.open("a", encoding="utf-8") as out_fh,
         usage_path.open("a", encoding="utf-8") as usage_fh,
+        (
+            trace_path_for(cache_path).open("a", encoding="utf-8") if traced else nullcontext()
+        ) as trace_fh,
         ThreadPoolExecutor(max_workers=max(1, workers)) as pool,
     ):
         futures = {it.task_id: pool.submit(_complete, it.task_id) for it in pending}
@@ -403,42 +549,26 @@ def run_api_arm(
             if it.task_id in cached:
                 results.append(cached[it.task_id])
                 continue
-            raw, meta = futures[it.task_id].result()
-            if meta:
-                row = {"task_id": it.task_id, "prompt_sha256": hashes[it.task_id], **meta}
-                usage_fh.write(json.dumps(row) + "\n")
+            raw, metas, conv = futures[it.task_id].result()
+            for turn, meta in enumerate(metas):
+                row = {"task_id": it.task_id, "prompt_sha256": hashes[it.task_id]}
+                if conv is not None:
+                    row["turn"] = turn
+                    row.update(dict.fromkeys(_USAGE_KEYS))
+                usage_fh.write(json.dumps({**row, **meta}) + "\n")
                 usage_fh.flush()
-            parsed = parse_strict_json_prediction(
-                raw,
-                task_id=it.task_id,
-                arm=arm,
-                model_id=model_id,
-                seed=seed,
-                prompt_variant=prompt_variant,
+            parsed, trace = derive_prediction(
+                it, arm, model_id, seed, prompt_variant, raw, conversation=conv
             )
-            pred = RawModelRow(**parsed.model_dump(), provenance=meta.get("provenance"))
+            # Arm 2 rows carry the provenance of the turn that ended the conversation; every
+            # turn's block is in the usage sidecar.
+            provenance = metas[-1].get("provenance") if metas else None
+            pred = RawModelRow(**parsed.model_dump(), provenance=provenance)
             pred.prompt_sha256 = hashes[it.task_id]
-            # Arm 2 optional safe calculator execution if model supplied calc_expr
-            if arm == "arm2_code_tool" and pred.parsed_ok and "calc_expr" in pred.predicted_fields:
-                try:
-                    calc_val = safe_decimal_eval(str(pred.predicted_fields["calc_expr"]))
-                    pred.predicted_tax_brl = calc_val.quantize(Decimal("0.01"))
-                except Exception:
-                    pass
-            # Arm 3 neuro-symbolic execution if model supplied extracted_facts
-            if (
-                arm == "arm3_neuro_symbolic"
-                and pred.parsed_ok
-                and isinstance(pred.predicted_fields.get("extracted_facts"), dict)
-            ):
-                try:
-                    api_out, rule_ids = invoke_neuro_symbolic_rule_api(
-                        it, pred.predicted_fields["extracted_facts"]
-                    )
-                    pred.predicted_tax_brl = Decimal(str(api_out["primary_tax_brl"]))
-                    pred.cited_rule_ids = rule_ids
-                except Exception:
-                    pass
+            if trace_fh is not None and trace is not None:
+                head = {"task_id": it.task_id, "prompt_sha256": hashes[it.task_id]}
+                trace_fh.write(json.dumps({**head, **trace}, ensure_ascii=False) + "\n")
+                trace_fh.flush()
             out_fh.write(pred.model_dump_json() + "\n")
             out_fh.flush()
             results.append(pred)
