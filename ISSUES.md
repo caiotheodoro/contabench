@@ -149,3 +149,15 @@ Still refused or open:
 - **T5 design:** three defect codes never occur in gold; a copy-`vISS` policy is right on the items priced at the ISS due and no floor arm measures it.
 - **Details and counts:** `docs/ADVERSARIAL_AUDIT.md`, `data/manifests/adversarial_statute_audit.json`.
 - **Closes when:** the mutant report is committed with every survivor closed or explained; A1 and A2 have a source in the corpus or go to the professional review (issue 1); A3 is fixed with a test; T5 gold exercises every defect code or the unused codes leave the task; a copy-`vISS` floor is reported.
+
+## 22. Arm harnesses after the hostile pass (D058) (not filed on GitHub)
+
+- **Two parsers are not the strict one.** `eval/t1_real.py` and `rehearsal/dryrun.py` call `json.loads` directly: a repeated key or `NaN` is read there.
+- **A JSON number is an amount.** `{"primary_tax_brl": 12.5}` is read through the float's text, although the prompt asks for a string. No withdrawn pilot row wrote one.
+- **Calculator.** A `#` comment is accepted. Which text is a syntax error is decided by the running interpreter's `ast`, so a refusal code may differ between the two interpreters of the CI matrix; replay would report it as a trace that differs.
+- **Budget.** The Arm 2 conversation budget is enforced from the `completion_tokens` the provider reports. Whether that count includes reasoning tokens is the provider's choice and is not checked.
+- **Scripted rows.** A row written through `completion_fn` or `chat_fn` under a real model name differs from a model's only by `provenance: null`. `audit-provenance --strict` is required for `test_frozen` alone.
+- **Cost.** `list_cost_usd` is a float sum rounded to four places. A call whose HTTP exchange fails leaves no usage row; only completed calls are on file.
+- **Named-defect report is of the earlier parser lines.** P03 and P05 were re-anchored; `make named-defects` (minutes, the whole suite once per defect) was not run on this lane.
+- **Arm 1a.** Parameters untuned, retrieval misses most gold-rule text on T6 and T7 (issue 10); unchanged here.
+- **Closes when:** the two parsers use `strict_json` or are declared out of Guard G-e; the amount type is fixed in a decision before the tag; the calculator's grammar is checked by its own tokenizer or the interpreter is pinned for collection and replay; `--strict` provenance is required for every model run under `results/llm_runs`.
