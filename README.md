@@ -4,7 +4,7 @@
 
 - **Interactive web simulator (Hack Brasil 2026 — Track 05):** https://somi-fiscal.vercel.app · [`caiotheodoro/somi-fiscal`](https://github.com/caiotheodoro/somi-fiscal) (`Apache-2.0`)
 - **Companion open-access research preprint (SPED ECD/EFD-Contribuições under Lei 8.218/1991, exploratory, outside Hack Brasil submitted code):** https://doi.org/10.5281/zenodo.24697525 (*Priced, not passed*, CC-BY-4.0)
-- **Quick offline audit:** `make validate` runs `ruff`, `pytest`, `leak-probe-check`, `gold-check`, `review-pack-check`, `replay`, `diff-fuzz-offline`, `privacy-gate`, and `check-no-tbd` with zero API keys. `make validate` was run as one target on the integrated wave-1 tree and exited 0 (`DECISIONS.md` D057); in that run the `leak-probe` step and one test built `test_frozen` items in memory for the overlap check, and nothing of that split was written or scored. Since `DECISIONS.md` D058 no step of `make validate` builds the split, and `make validate` has not been run as one target on the tree with D058. It has not been observed in CI on this branch.
+- **Quick offline audit:** `make validate` runs the targets `lint` (`ruff`), `test` (`pytest`), `leak-probe-check`, `gold-check`, `review-pack-check`, `replay`, `diff-fuzz-offline`, `privacy-gate`, and `check-no-tbd`, in that order, with zero API keys. `make validate` was run as one target on the integrated wave-1 tree and exited 0 (`DECISIONS.md` D057); in that run the `leak-probe` step and one test built `test_frozen` items in memory for the overlap check, and nothing of that split was written or scored. Since `DECISIONS.md` D058 no step of `make validate` builds the split, and `make validate` has not been run as one target on the tree with D058. It has not been observed in CI on this branch.
 
 ---
 
@@ -51,7 +51,7 @@ What is kept, and where:
 
 - **The answers.** The answer rows and usage sidecars of the `16` runs are unchanged, moved from `results/llm_runs/` to `data/withdrawn/pilot_d043/llm_runs/`. `results/` holds only files `make replay` rebuilds or reads, and rows without a summary are neither.
 - **The summaries, in history only.** They are not in the tree. `data/manifests/pilot_withdrawal.json` gives the SHA-256 of each and the command that prints it from commit `95465d7`. They are stale and are not evidence about any model on the current gold.
-- **The manifest.** It names the `16` summaries, the `240` pending answers by run, the gold each arm was scored against, the provider's refusals and the steps that reverse the withdrawal. A later change that moves a pilot prompt adds its rows in `data/manifests/pilot_pending_amendments.json` and leaves the manifest as written: D046 moved every T1 prompt, which adds `160` answers, and D055 moved the statute context of every T3 prompt of the oracle-statute arm, which adds `80` (`amendments`), for `480` pending in all (`totals.n_pending`). `make withdrawal-check` and `tests/test_pilot_withdrawal.py` hold the tree to it.
+- **The manifest.** It names the `16` summaries, the `240` pending answers by run, the gold each arm was scored against, the provider's refusals and the steps that reverse the withdrawal. A later change that moves a pilot prompt adds its rows in `data/manifests/pilot_pending_amendments.json` and leaves the manifest as written: D046 moved every T1 prompt, which adds `160` answers, and D055 moved the statute context of every T3 prompt of the oracle-statute arm, which adds `80` (`amendments`), for `480` pending in all (`totals.n_pending`). `make withdrawal-check` and `tests/test_pilot_withdrawal.py` hold the tree to it, and `make withdrawal-check` prints the three counts as it reads them from the two files (D060).
 - **The reversal.** `python scripts/pilot_withdrawal.py restore`, then the collection in `docs/RECOLLECTION.md`, which needs the operator's approval and provider quota. The rows this section had come back only from summaries that replay.
 
 What the pilot showed about the benchmark, not the model. These statements do not rest on a withdrawn number:
@@ -84,7 +84,7 @@ Closed-book NCM classification of rulings from RFB's Ceclam compendium, `dev` th
 
 ```bash
 uv sync --locked --extra dev   # install from the tracked uv.lock
-make validate      # lint + pytest (incl. RFB receipt check) + leak-probe-check (recorded G-b evidence, dev vs val_cal overlap; builds no test_frozen item) + gold-check + review-pack-check + replay + offline invariants + privacy-gate
+make validate      # lint + pytest (incl. RFB receipt check) + leak-probe-check (recorded G-b evidence, dev vs val_cal overlap; builds no test_frozen item) + gold-check + review-pack-check + replay + offline invariants + privacy-gate + check-no-tbd
 make replay        # rebuild every committed result artifact from the committed raw rows and compare bytes; no model call, no key
 make gold-check    # engine fingerprint and dev/val_cal gold hashes match data/manifests/gold_hashes.json
 make manifests     # rewrite both manifests after an engine, gold or result change (a gold-hash change needs a DECISIONS.md entry)
