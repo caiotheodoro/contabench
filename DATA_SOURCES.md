@@ -30,25 +30,33 @@ Clean-room attestation (Home Rule 7): **100% public and synthetic data only.** Z
 
 ## Statute Text for the Oracle-Statute Arm
 
-`scripts/build_statute_corpus.py` reads the compiled texts on `planalto.gov.br/ccivil_03/` (federal law, public domain under Lei 9.610/1998 art. 8, IV), drops struck-through wording, and writes the cited articles to `data/statutes/corpus.json`. The raw pages are not committed; the full SHA-256 of each is in the corpus file. A compiled page changes when the law is amended, so a later fetch can differ.
+`scripts/build_statute_corpus.py` reads the compiled texts on `planalto.gov.br/ccivil_03/` (federal law, public domain under Lei 9.610/1998 art. 8, IV), drops struck-through wording, and writes the cited articles to `data/statutes/corpus.json`. The raw pages are not committed; the full SHA-256 of each fetch is in the corpus file. A compiled page changes when the law is amended, so a later fetch can differ.
 
-| Key | Act | Path under `ccivil_03/` | SHA-256 (first 16) | Fetched |
-|---|---|---|---|---|
-| `lc214` | LC 214/2025 | `leis/lcp/lcp214.htm` | `51e3e22407e80555` | 2026-11-25 |
-| `lc116` | LC 116/2003 | `leis/lcp/lcp116.htm` | `d6b90b54ddb2ee4a` | 2026-11-25 |
-| `lc123` | LC 123/2006 | `leis/lcp/lcp123.htm` | `85b3db179c377ab0` | 2026-11-25 |
-| `lc87` | LC 87/1996 | `leis/lcp/lcp87.htm` | `92c7c89454a3686a` | 2026-11-25 |
-| `ec132` | EC 132/2023 | `constituicao/emendas/emc/emc132.htm` | `25714a77f8bf5273` | 2026-11-25 |
-| `l10637` | Lei 10.637/2002 | `leis/2002/l10637.htm` | `2769d27acda21a3b` | 2026-11-25 |
-| `l10833` | Lei 10.833/2003 | `leis/2003/l10.833.htm` | `f89ed8a3ea6284b3` | 2026-11-25 |
-| `l9718` | Lei 9.718/1998 | `leis/l9718.htm` | `2ddb69d581a5ac1e` | 2026-11-25 |
-| `l9715` | Lei 9.715/1998 | `leis/l9715.htm` | `4be9664ffea31736` | 2026-11-25 |
+**The raw SHA-256 of a Planalto HTML page cannot be reproduced.** planalto.gov.br appends one `<script id="f5_cspm">` element after `</html>` with a token that is new on every request and of fixed length, so two fetches of an unchanged page have the same size and different hashes. `data/manifests/planalto_source_hashes.json` (`make planalto-hashes`, D058) keeps the raw-fetch record and adds two hashes that leave the token out, computed from the cached bytes whose raw hash `corpus.json` records:
+
+- **token-stripped**: the same bytes without the F5 element and with nothing else changed. It pins markup, struck-through wording and encoding and depends on no parser.
+- **text in force**: the UTF-8 text `scripts/statute_text.py::text_in_force` returns, which is the text every excerpt is cut from. It depends on that module and on Python's `html.parser`.
+
+`make planalto-hash-check` compares the manifest with `corpus.json`, and with the raw cache when it is on disk; it needs no network. `make planalto-hashes-live` fetches every page again and writes `data/manifests/planalto_live_recheck.json`, which records for each fetch its raw hash and whether each of the three hashes equals the committed one. That file is a record of one day. The manifest's `earlier_fetch` rows compare the first fetch of each page (`corpus.json` at the commit named in `earlier_commit`) with the token-stripped hash; where they are equal that fetch was served without the element. The table below is printed by `scripts/planalto_source_hashes.py --table` and held to the manifest by `tests/test_planalto_source_hashes.py`. It replaces a table that still carried the hashes of the first fetch after the pages were fetched again, and that omitted `l13097`; `rsf13` moved here from the table of documents because it is a Planalto HTML page.
+
+| Key | Act | Path under `planalto.gov.br/ccivil_03/` | Fetched | Raw SHA-256 (first 16, not reproducible) | Token-stripped SHA-256 (first 16) | Text-in-force SHA-256 (first 16) |
+|---|---|---|---|---|---|---|
+| `lc214` | LC 214/2025 | `leis/lcp/lcp214.htm` | 2026-12-01 | `e1d5bd9f099c646e` | `63ab295a401de723` | `9c31d272db76ef36` |
+| `lc116` | LC 116/2003 | `leis/lcp/lcp116.htm` | 2026-12-01 | `7ec5777c2d8d8e12` | `02d0d679274e72ab` | `e0c647a32c0f87f8` |
+| `lc123` | LC 123/2006 | `leis/lcp/lcp123.htm` | 2026-12-01 | `a25b932c3146a8d5` | `3c49467485e7ff07` | `28e7116a4fdb8579` |
+| `lc87` | LC 87/1996 | `leis/lcp/lcp87.htm` | 2026-12-01 | `43b301d50caa2c3b` | `92c7c89454a3686a` | `e1e1a10b8b0fd28d` |
+| `ec132` | EC 132/2023 | `constituicao/emendas/emc/emc132.htm` | 2026-12-01 | `95102c370e9b5694` | `25714a77f8bf5273` | `a9a89235975e0311` |
+| `l10637` | Lei 10.637/2002 | `leis/2002/l10637.htm` | 2026-12-01 | `1665f3545896c295` | `4c9920152f91be79` | `68714afea6318752` |
+| `l10833` | Lei 10.833/2003 | `leis/2003/l10.833.htm` | 2026-12-01 | `915283dd7f64a588` | `f89ed8a3ea6284b3` | `535c56b06ce429ac` |
+| `l9718` | Lei 9.718/1998 | `leis/l9718.htm` | 2026-12-01 | `583977bd9426f57a` | `bf1dc537023ea4f9` | `1ee074411ebadb68` |
+| `l9715` | Lei 9.715/1998 | `leis/l9715.htm` | 2026-12-01 | `5c41cbd9eb59d729` | `46ca0699bc13e67b` | `79f3d93c78103f84` |
+| `l13097` | Lei 13.097/2015 | `_ato2015-2018/2015/lei/l13097.htm` | 2026-12-02 | `e1e47c4c21217967` | `faa7a1f53be32144` | `990e51cc68dfe663` |
+| `rsf13` | Resolução do Senado Federal 13/2012 | `_Ato2011-2014/2012/Congresso/RSF-13-2012.htm` | 2026-12-01 | `3c66c484bdb870c8` | `795e733e2db548e0` | `b14a6c1e8be0fe46` |
 
 Official documents that are not article-structured statutes (PDFs read with `pdftotext`):
 
 | Key | Document | Host | SHA-256 (first 16) | Fetched |
 |---|---|---|---|---|
-| `rsf13` | Resolução do Senado Federal 13/2012 | `planalto.gov.br` | `21612f5b179cb657` | 2026-11-25 |
 | `ato4` | Ato Conjunto RFB/CGIBS 4/2026 | `cgibs.gov.br` | `4a76f0afbf306557` | 2026-11-25 |
 | `ato7` | Ato Conjunto RFB/CGIBS 7/2026 | `cgibs.gov.br` | `6a8c6a2605435333` | 2026-11-25 |
 | `tipi` | Decreto 11.158/2022 (TIPI), Anexo I | `planalto.gov.br` | `b2ca40a400a19c74` | 2026-11-25 |

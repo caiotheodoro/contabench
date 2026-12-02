@@ -149,3 +149,9 @@ Still refused or open:
 - **T5 design:** three defect codes never occur in gold; a copy-`vISS` policy is right on the items priced at the ISS due and no floor arm measures it.
 - **Details and counts:** `docs/ADVERSARIAL_AUDIT.md`, `data/manifests/adversarial_statute_audit.json`.
 - **Closes when:** the mutant report is committed with every survivor closed or explained; A1 and A2 have a source in the corpus or go to the professional review (issue 1); A3 is fixed with a test; T5 gold exercises every defect code or the unused codes leave the task; a copy-`vISS` floor is reported.
+
+## 22. Planalto source hashes: the eleven corpus pages are pinned; other Planalto pages are not (D058) (not filed on GitHub)
+
+- **State (D058): closed for the pages of `data/statutes/corpus.json`.** `data/manifests/planalto_source_hashes.json` keeps the raw-fetch hash and adds a token-stripped hash and a text hash that a refetch reproduces; `data/manifests/planalto_live_recheck.json` is the record of one refetch.
+- **Still open:** the Planalto pages read by `scripts/verify_ipi_tipi.py` (Decreto 12.549/2025, Decreto 12.665/2025, Lei 12.546/2011; rows S19 to S21 of `DATA_SOURCES.md`) are recorded by a raw-hash prefix only, which the F5 token makes unrepeatable. The raw pages are not committed, so a clean checkout checks the manifest against synthetic pages and `corpus.json`, not against the real bytes. The text hash was run under six CPython versions by hand; no artifact records that.
+- **Closes when:** that script records `page_hashes` for its Planalto pages, and either the raw pages are archived somewhere a clean checkout can read or CI runs `make planalto-hashes-live`.
