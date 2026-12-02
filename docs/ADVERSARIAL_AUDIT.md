@@ -4,6 +4,8 @@ Base: `da19fdd` (D043, pilot withdrawn). Recorded in `DECISIONS.md` D056 and `IS
 
 **Note of 2026-12-02, at integration.** The text below describes the tree at `da19fdd`. On the integrated tree: A6 is fixed by D047 and its key now counts no step; the mutation log was not rerun and the anchors of M31, M35 and M44 were moved to the code after D045 and D055; the manifest was recounted. See the integration note of D056.
 
+**Note of 2026-12-02, D064.** A3 is fixed: `evaluate_iss` keeps a rate under 2% on 7.02, 7.05 and 16.01, and `tests/test_iss_floor_exception.py` holds it. The key `iss_rate_given_1pct_on_floor_exception_subitems_2025` was recounted and now reads 1%. The A3 row and the A3 line of section 4 below describe the tree before the fix. The engine fingerprint moved; no gold hash did.
+
 No engine, schema, generator or gold file was changed. The RFB receipt, `gold_hashes.json` and
 `replay_receipt.json` are untouched. `test_frozen` was not generated. No model was called.
 
