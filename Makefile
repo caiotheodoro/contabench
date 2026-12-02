@@ -177,3 +177,7 @@ statute-mutants: ## Plant each statutory mutant in a copy of the tree and record
 
 adversarial-audit: ## Recount the findings of docs/ADVERSARIAL_AUDIT.md on dev and val_cal; writes data/manifests/adversarial_statute_audit.json. No model call.
 	PYTHONPATH=src $(PYTHON) scripts/adversarial_statute_audit.py > /dev/null
+
+.PHONY: index-leak-audit
+index-leak-audit: ## Count val_cal answers reproduced from dev gold by the item number a prompt prints; writes data/manifests/index_leak_audit.json. No model call, no test_frozen.
+	PYTHONPATH=src $(PYTHON) scripts/index_leak_audit.py > /dev/null
