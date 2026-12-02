@@ -6,7 +6,7 @@
   "by_stage": {
     "before_tag": {
       "pass": 5,
-      "fail": 6,
+      "fail": 7,
       "manual": 3
     },
     "before_run": {
@@ -132,6 +132,14 @@
       "source": "data/manifests/claims_gate_mutation.json",
       "status": "pass",
       "detail": "17 claim values and 0 document numbers planted, 0 survived"
+    },
+    {
+      "id": "leak-evidence-current",
+      "stage": "before_tag",
+      "statement": "The Guard G-b counts in the tree were measured on the engine being tagged, by an access a decision entry authorized.",
+      "source": "data/manifests/leak_probe_access.json; DECISIONS.md D058",
+      "status": "fail",
+      "detail": "access 1 (adopted from f0e8fd4) was authorized by no entry; it measured another engine"
     },
     {
       "id": "frozen-split-hashed",

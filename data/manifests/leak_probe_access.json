@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "DECISIONS.md D058",
+  "evidence_path": "data/manifests/leak_probe.json",
+  "parameters": {
+    "reference_splits": [
+      "dev",
+      "val_cal"
+    ],
+    "target_split": "test_frozen",
+    "n_per_family": 100,
+    "threshold": 0.5,
+    "seeds": "SPLIT_SEEDS of src/contabench/generators/suite.py"
+  },
+  "before_protocol": {
+    "accesses_counted": false,
+    "statement": "Until D058 every run of `make validate`, of `make leak-probe` and of the test suite built test_frozen in memory. Those runs were not logged and cannot be counted. The commits listed are the ones that wrote the evidence file; each implies at least one run.",
+    "commits_that_wrote_the_evidence_file": [
+      "f0e8fd4440b5dd47927a08315e06465fb64a9b18",
+      "92425428d69fed7f9e30c8652323df1c327514ef",
+      "f1984ed09dec668762cad4883a92886996c68e63",
+      "e65f8c947f2bfbb4244a3629ac6f49a63cee75ba",
+      "2c599e193fc2a67690e9d3f1a3ef518aed7b0393",
+      "f55700a1fcee3a59977fad1838a6ccb351e853b7",
+      "b97f1f0ce8b29abe96f899b5b3d79fe20eebe571",
+      "566300b2ec3472ebc11743a75fc7ec0ae9160a41"
+    ]
+  },
+  "accesses": [
+    {
+      "n": 1,
+      "kind": "adopted",
+      "purpose": "leak_probe",
+      "authorized_by": null,
+      "asserted_by": "D057",
+      "recorded_by": "D058",
+      "evidence_commit": "f0e8fd4440b5dd47927a08315e06465fb64a9b18",
+      "reproduced_since": false,
+      "n_per_family": 100,
+      "evidence_sha256": "1ab5aabfb8e790e23c5a8c94a240764bffdce2d370140f2a0d80a18e4b16a2dd",
+      "binding": {
+        "engine_sha256": "36bb2e21317ccad1c7943ea9ef4f3b662d54c180d713b3f6b1f7c76a990d8667",
+        "probe_sources": {
+          "src/contabench/audit/contamination.py": "f18250d2d36472e5c2a5249aeb49f6306782c0eb1a00d05ecc102a2bb1ca22a5",
+          "src/contabench/generators/__init__.py": "cd8ff34449a5e45ccffb714a2b57b57cba76f1f37ce620611a5c2fc694135ef5",
+          "src/contabench/generators/item_subsets.py": "e5947cbbda21ef3e3b524420a8b090edcbcbd45a7fb405b18f9dc8359f63dc8f",
+          "src/contabench/generators/suite.py": "7c94ceb19c128be6e3db5a00673c8a04b3699a33c87857d8483b4088c46c5e76",
+          "src/contabench/generators/t7_sampler.py": "0988e341a745bbeaee441178d72c1762afcd5ef9204eec31e6140fcd6f40ca0c"
+        },
+        "reference_items": {
+          "dev": {
+            "T1_ncm_rgi": "7521f526bccac4f1a2428b087057fcd7c3cc481f39e6c8846bca632ea53f632b",
+            "T2_fiscal_coding": "124c694171192aefbb8270e492194ee091cd7e9351ab21cff6eaf37b5b3bf59b",
+            "T3_simples_nacional": "7d989b4f45c65d105ddc06591f1146ab521fc379af68daf309a7b33c325c7c17",
+            "T4_iss_lc116": "1beb54d35c99350cb9d40c76ed09e6d57d6bbf84b9140c07ce4c2ca4f64fa54b",
+            "T5_nfse_audit": "56145f1bca736b74862e41aa8d5b1e1f40ce4e43970f41491d90c6e64836ddc5",
+            "T6_transition_calc": "debde6f2cc6a4cd9e0e85cb32ed74e70a29a37d32d557df2b98ba16f208bfeb2",
+            "T7_temporal_trajectories": "85ae9ef71e04afbb5ca817621c25a190242c0d673ad071efa6abb25d16b9226d"
+          },
+          "val_cal": {
+            "T1_ncm_rgi": "c50c38931ff9d8fc4ad73f50386fb6ce19c0e35f62560fc477486bff847324ff",
+            "T2_fiscal_coding": "94acfbeefcc671eb0d7b2b0abf3bcad2efc56bf7031a0d4d24b5310a4b29f62e",
+            "T3_simples_nacional": "f94a72634174df7e8ebe499740b9db5e83ba94ceb20f34be4452a223161b2911",
+            "T4_iss_lc116": "a668aa8e14a2594a59721cada0dd8f9c4c76b1969cf8991cf2b165393f6f25b4",
+            "T5_nfse_audit": "88f4ca28238778e8ff96d922c7a3719f58a3205887342817419b3bb3f8b588fc",
+            "T6_transition_calc": "25872edae92bf73c8621b2ff6abdccddf0c2c5771d753eace6908237f3ae8edf",
+            "T7_temporal_trajectories": "5f9909dc1eb43e3a557128bd196694585523d57db47a997806f47c64819d887a"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""contabench CLI: generate, leak-probe, diff-fuzz, review-pack, baselines, card, gold-hashes, replay."""
+"""contabench CLI: generate, leak-probe, leak-probe-check, diff-fuzz, review-pack, baselines, card, gold-hashes, replay."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import typer
 
 from contabench.analysis.subset_width import build_item_subsets_manifest
 from contabench.analysis.subset_width import render_manifest as render_item_subsets
-from contabench.audit.contamination import run_leak_probe
+from contabench.audit import leak_protocol
 from contabench.audit.heldout import HeldoutError, build_heldout_manifest
 from contabench.audit.heldout import render_manifest as render_heldout
 from contabench.audit.provenance import (
@@ -22,6 +22,7 @@ from contabench.audit.provenance import (
     render_manifest,
 )
 from contabench.audit.replay import RECEIPT_PATH, render_receipt, replay_all
+from contabench.frozen import FROZEN_SPLIT, FrozenAccess, FrozenSplitAccessError, authorize
 from contabench.generators.item_subsets import POPULATION_N_PER_FAMILY, REPLICATE_IDS, SubsetError
 from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
 from contabench.generators.t7_sampler import (
@@ -60,9 +61,17 @@ def generate(
     seed: int | None = typer.Option(None),
     n_per_family: int = typer.Option(60),
     out: Path = typer.Option(Path("/tmp/contabench_split")),
+    frozen_access_decision: str | None = typer.Option(
+        None,
+        help="DECISIONS.md entry that authorizes generating test_frozen (purpose "
+        "freeze_generation). Without it the split is refused.",
+    ),
 ) -> None:
     """Generate a deterministic benchmark split (tasks.jsonl + trajectories.jsonl + manifest.json)."""
-    items, trajectories = generate_full_split(split=split, seed=seed, n_per_family=n_per_family)
+    access = _frozen_access(split, "freeze_generation", frozen_access_decision)
+    items, trajectories = generate_full_split(
+        split=split, seed=seed, n_per_family=n_per_family, frozen_access=access
+    )
     out.mkdir(parents=True, exist_ok=True)
     with (out / "tasks.jsonl").open("w", encoding="utf-8") as fh:
         for it in items:
@@ -126,19 +135,50 @@ def t7_design_cmd(
     typer.echo(f"Wrote {out}")
 
 
+def _frozen_access(split: str, purpose: str, decision: str | None) -> FrozenAccess | None:
+    """An authorized access for `test_frozen`, `None` for any other split, or exit 2."""
+    if split != FROZEN_SPLIT:
+        return None
+    try:
+        return authorize(purpose, decision)
+    except FrozenSplitAccessError as exc:
+        typer.echo(f"Refusing {FROZEN_SPLIT}: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+
+
 @app.command("leak-probe")
 def leak_probe_cmd(
-    dev_seed: int = typer.Option(42),
-    cal_seed: int = typer.Option(137),
-    test_seed: int = typer.Option(999),
-    n_per_family: int = typer.Option(100),
-    threshold: float = typer.Option(0.50),
+    frozen_access_decision: str | None = typer.Option(
+        None,
+        help="DECISIONS.md entry that authorizes this access to test_frozen (purpose "
+        "leak_probe). Without it nothing is built and nothing is written.",
+    ),
+    write: bool = typer.Option(
+        True, help="Write data/manifests/leak_probe.json and append the access record."
+    ),
 ) -> None:
-    """Verify Guard G-b (0 exact SHA-256 overlaps & MinHash Jaccard < threshold across splits)."""
-    dev_items, _ = generate_full_split("dev", seed=dev_seed, n_per_family=n_per_family)
-    cal_items, _ = generate_full_split("val_cal", seed=cal_seed, n_per_family=n_per_family)
-    test_items, _ = generate_full_split("test_frozen", seed=test_seed, n_per_family=n_per_family)
-    report = run_leak_probe(dev_items + cal_items, test_items, max_jaccard_threshold=threshold)
+    """Guard G-b on test_frozen: builds the split in memory once and records the access (D058).
+
+    Not a step of `make validate`; that step is `leak-probe-check`, which builds no test item.
+    """
+    access = _frozen_access(FROZEN_SPLIT, "leak_probe", frozen_access_decision)
+    report = leak_protocol.run_authorized_probe(access, write=write)
+    typer.echo(json.dumps(report, indent=2))
+    if not report["passed"]:
+        raise typer.Exit(code=1)
+
+
+@app.command("leak-probe-check")
+def leak_probe_check_cmd(
+    require_current: bool = typer.Option(
+        False, help="Also fail when the evidence was measured on another engine (the freeze)."
+    ),
+) -> None:
+    """Guard G-b evidence is the recorded one and passed; dev against val_cal has no overlap.
+
+    Never builds test_frozen and writes nothing.
+    """
+    report = leak_protocol.check(require_current=require_current)
     typer.echo(json.dumps(report, indent=2))
     if not report["passed"]:
         raise typer.Exit(code=1)
@@ -325,6 +365,11 @@ def eval_llm_cmd(
         help="Registered replicate (r1..r5) of data/manifests/item_subsets.json; dev and val_cal "
         "only, not with --limit-per-family.",
     ),
+    frozen_access_decision: str | None = typer.Option(
+        None,
+        help="DECISIONS.md entry that authorizes the confirmatory run on test_frozen (purpose "
+        "confirmatory_run); required with --confirm-single-use-test-999.",
+    ),
 ) -> None:
     """Run any arm of the 5-arm capability ladder against an OpenAI-compatible API with caching."""
     if arm not in ARMS:
@@ -348,6 +393,8 @@ def eval_llm_cmd(
         except SubsetError as exc:
             typer.echo(f"Refusing --item-subset: {exc}", err=True)
             raise typer.Exit(code=2) from exc
+    # After every other refusal and before any item exists or any call is made.
+    access = _frozen_access(split, "confirmatory_run", frozen_access_decision)
     cache_path = llm_cache_path(
         out_dir, model_id, arm, split, seed, prompt_variant, limit_per_family, item_subset
     )
@@ -363,6 +410,7 @@ def eval_llm_cmd(
         n_per_family=n_per_family,
         workers=workers,
         item_subset=item_subset,
+        frozen_access=access,
     )
     summary_path = summary_path_for(cache_path)
     summary_path.write_text(render_json(score), encoding="utf-8")

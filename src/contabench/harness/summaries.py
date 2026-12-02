@@ -20,6 +20,7 @@ from contabench.eval.loss import (
     null_control_flip_metrics,
     score_predictions,
 )
+from contabench.frozen import FROZEN_SPLIT, FrozenAccess, FrozenSplitAccessError
 from contabench.generators.item_subsets import (
     PILOT_SUBSET_ID,
     POPULATION_N_PER_FAMILY,
@@ -115,6 +116,7 @@ def run_item_subset(
     limit_per_family: int,
     n_per_family: int,
     item_subset: str | None,
+    frozen_access: FrozenAccess | None = None,
 ) -> tuple[list[TaskInstance], list[TemporalTrajectory]]:
     """Items a model-arm run answers.
 
@@ -124,7 +126,9 @@ def run_item_subset(
     `limit_per_family=10` already writes that run, and one run must not have two file names.
     """
     if item_subset is None:
-        items, trajectories = generate_full_split(split=split, n_per_family=n_per_family)
+        items, trajectories = generate_full_split(
+            split=split, n_per_family=n_per_family, frozen_access=frozen_access
+        )
         return pilot_subset(items, trajectories, limit_per_family)
     if split not in ("dev", "val_cal"):
         raise SubsetError(f"no item subset is defined on {split!r}")
@@ -225,8 +229,12 @@ def llm_run_summary(
     completion_fn: Callable[[str], str] | None = None,
     chat_fn: ChatFn | None = None,
     item_subset: str | None = None,
+    frozen_access: FrozenAccess | None = None,
 ) -> dict[str, Any]:
     """Answer (from cache where the prompt hash matches) and score one model-arm run.
+
+    A run on `test_frozen` needs `frozen_access` for the purpose `confirmatory_run`
+    (DECISIONS.md D058); without it the split is refused before any item exists.
 
     Arm 2 is scripted through `chat_fn`, every other arm through `completion_fn`; the one that
     does not apply to the arm is ignored, so a caller that refuses all calls can pass both.
@@ -234,7 +242,15 @@ def llm_run_summary(
     and Arm 1b have the keys they always had.
     """
     conversational = arm == "arm2_code_tool"
-    items, trajectories = run_item_subset(split, limit_per_family, n_per_family, item_subset)
+    if split == FROZEN_SPLIT and (
+        frozen_access is None or frozen_access.purpose != "confirmatory_run"
+    ):
+        raise FrozenSplitAccessError(
+            f"a run on {FROZEN_SPLIT} needs an access authorized for 'confirmatory_run'"
+        )
+    items, trajectories = run_item_subset(
+        split, limit_per_family, n_per_family, item_subset, frozen_access
+    )
     preds = run_api_arm(
         items=items,
         arm=arm,

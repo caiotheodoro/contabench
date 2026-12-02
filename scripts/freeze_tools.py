@@ -237,6 +237,28 @@ def _c_frozen_hashed(root: Path) -> tuple[bool, str]:
     return hashed, "test_frozen is hashed" if hashed else "test_frozen is listed under not_hashed"
 
 
+def _c_leak_evidence(root: Path) -> tuple[bool, str]:
+    """Reads files only: the engine is hashed, nothing is generated."""
+    from contabench.audit import leak_protocol as lp
+
+    log = _json(root, lp.ACCESS_LOG_REL)
+    last = log["accesses"][-1]
+    moved = lp.moved_since(last["binding"], lp.current_binding(root))
+    origin = last["authorized_by"] or f"adopted from {last['evidence_commit'][:7]}"
+    if last["kind"] != "authorized":
+        return False, (
+            f"access {last['n']} ({origin}) was authorized by no entry"
+            + ("; it measured another engine" if moved["engine"] else "")
+        )
+    if not moved["engine"]:
+        return True, f"access {last['n']} ({origin}) measured this engine"
+    return False, (
+        f"access {last['n']} ({origin}) measured another engine; since then "
+        f"{len(moved['probe_sources'])} probe source files and "
+        f"{len(moved['reference_items'])} dev/val_cal families moved"
+    )
+
+
 def _c_replay_admits(root: Path) -> tuple[bool, str]:
     from contabench.audit.replay import REPLAYABLE_SPLITS
 
@@ -401,6 +423,14 @@ ITEMS: tuple[tuple[str, str, str, str, Callable[[Path], tuple[bool | None, str]]
         "A wrong number planted in any gated document or claim value fails the claims gate.",
         "data/manifests/claims_gate_mutation.json",
         _c_planted,
+    ),
+    (
+        "leak-evidence-current",
+        "before_tag",
+        "The Guard G-b counts in the tree were measured on the engine being tagged, by an "
+        "access a decision entry authorized.",
+        "data/manifests/leak_probe_access.json; DECISIONS.md D058",
+        _c_leak_evidence,
     ),
     (
         "frozen-split-hashed",
