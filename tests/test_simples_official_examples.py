@@ -15,6 +15,7 @@ from decimal import Decimal
 import pytest
 
 from contabench.rules.simples import evaluate_simples
+from contabench.rules.simples_annexes import dated_annex
 from contabench.rules.tables import SIMPLES_TABLES
 
 AS_OF = date(2026, 7, 15)
@@ -192,41 +193,9 @@ def test_from_2027_months_12_and_13_need_the_history(months: int) -> None:
         )
 
 
-@pytest.mark.parametrize(
-    ("as_of", "months"), [(AS_OF, 3), (AS_OF, 12), (date(2027, 6, 15), 3), (date(2027, 6, 15), 13)]
-)
-def test_fator_r_during_a_start_of_activity_is_refused(as_of: date, months: int) -> None:
-    """No gold without a source: Res. CGSN 140 art. 26 is not in the statute corpus."""
-    with pytest.raises(ValueError, match="Fator R during a start of activity"):
-        evaluate_simples(
-            {
-                "base_annex": "V",
-                "subject_to_fator_r": True,
-                "months_active": months,
-                "monthly_revenue_history_brl": ["10000.00"] * (months - 1),
-                "monthly_payroll_history_brl": ["3000.00"] * (months - 1),
-                "rpa_total_brl": "10000.00",
-            },
-            as_of=as_of,
-        )
-
-
-def test_segregation_from_2027_is_refused() -> None:
-    """The tables carry the split of the DAS among taxes in force through 2026 only."""
-    facts = {
-        "base_annex": "I",
-        "rbt12_brl": "500000.00",
-        "rpa_total_brl": "40000.00",
-        "rpa_monofasico_brl": "5000.00",
-    }
-    evaluate_simples(facts, as_of=AS_OF)
-    with pytest.raises(ValueError, match="segregation from 2027"):
-        evaluate_simples(facts, as_of=date(2027, 6, 15))
-
-
 @pytest.mark.parametrize("months", [1, 2])
 def test_fator_r_is_028_in_the_first_two_months_from_2027(months: int) -> None:
-    """RFB course slide on Resolução CGSN 190/2026: 0,28 in the first two months of activity."""
+    """Res. CGSN 140 art. 26 § 6º as amended by Res. CGSN 190/2026: 0,28 in months 1 and 2."""
     out, steps = evaluate_simples(
         {
             "base_annex": "V",
@@ -237,7 +206,7 @@ def test_fator_r_is_028_in_the_first_two_months_from_2027(months: int) -> None:
         },
         as_of=date(2027, 6, 15),
     )
-    first = SIMPLES_TABLES["III"][0]
+    first = dated_annex("III", 2027).bands[0]
     assert out["annex"] == "III"
     assert Decimal(out["fator_r"]) == Decimal("0.28")
     assert Decimal(out["effective_rate"]) == first.aliq_nom

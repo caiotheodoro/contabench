@@ -8,6 +8,7 @@ from typing import Any
 
 from contabench.rules.ec132_calendar import reform_vat_rate
 from contabench.rules.registry import DEFAULT_REGISTRY
+from contabench.rules.simples_annexes import dated_annex
 from contabench.rules.tables import SIMPLES_TABLES, SimplesBand
 from contabench.schema import OFFICIAL_BASELINE_SCHEDULE, ProofStep, RateSchedule, q_brl, q_rate
 
@@ -33,11 +34,41 @@ def _window_12(history: list[Decimal], shifted: bool, key: str) -> Decimal:
     return q_brl(sum(history[-13:-1] if shifted else history[-12:], Decimal("0")))
 
 
-def _select_band(annex: str, rbt12: Decimal) -> SimplesBand:
-    for band in SIMPLES_TABLES[annex]:
-        if rbt12 <= band.upper_rbt12:
-            return band
-    return SIMPLES_TABLES[annex][-1]
+def _select_band(annex: str, rbt12: Decimal, as_of: date) -> tuple[SimplesBand, Decimal | None]:
+    """The bracket of `rbt12` in the annex in force at `as_of`, and that annex's ISS ceiling.
+
+    Through 2026 the tables are LC 123's and the ceiling is 5%. From 2027 they are the dated
+    tables of Resolução CGSN 196/2026 art. 3º (LC 214 art. 519), whose ceiling falls from 2029.
+    """
+    if as_of < WINDOW_SHIFT_FROM:
+        bands: tuple[SimplesBand, ...] = tuple(SIMPLES_TABLES[annex])
+        cap: Decimal | None = ISS_CAP_RATE
+        disputed: frozenset[int] = frozenset()
+    else:
+        dated = dated_annex(annex, as_of.year)
+        bands, cap, disputed = dated.bands, dated.iss_cap, dated.disputed_faixas
+    band = next((b for b in bands if rbt12 <= b.upper_rbt12), bands[-1])
+    if band.faixa in disputed:
+        # data/tables/simples_annexes_2027.json, `disagreements`: no gold on a disputed figure.
+        raise ValueError(
+            f"Anexo {annex} faixa {band.faixa} in {as_of.year} is not modelled: "
+            "LC 214/2025 and Resolução CGSN 196/2026 print different figures"
+        )
+    return band, cap
+
+
+def _fator_r_ratio(fs: Decimal, rb: Decimal) -> Decimal:
+    """Res. CGSN 140/2018 art. 26 § 7º: the ratio, with its fixed values when a term is zero."""
+    if rb == 0:
+        return Decimal("0.28") if fs > 0 else Decimal("0.01")
+    return Decimal("0.01") if fs == 0 else fs / rb
+
+
+def _cite(steps: list[ProofStep], rule_id: str, formula: str, inputs: dict, output: Any) -> None:
+    citation = DEFAULT_REGISTRY.get(rule_id).citation
+    steps.append(
+        ProofStep(rule_id=rule_id, citation=citation, formula=formula, inputs=inputs, output=output)
+    )
 
 
 def evaluate_simples(
@@ -54,7 +85,10 @@ def evaluate_simples(
       - months_active: int, months of activity counting the assessment month; absent = an
         established firm. Through 2026, months 1 to 12 use the proportional RBT12 (RFB Q&A 5.4.1). From 2027 the first
         two months use the first bracket and months 3 to 13 a proportional RBT12 that leaves out
-        the previous month (RFB Q&A 5.4.2).
+        the previous month (Res. CGSN 140/2018 art. 22 § 2º as amended by Res. CGSN 190/2026).
+        With `subject_to_fator_r`, a start of activity follows art. 26 §§ 4º, 6º and 7º.
+      - payroll_pa_brl: FSPA, payroll with charges of the assessment month; only read for Fator
+        R in the month activity starts, through 2026.
       - monthly_revenue_history_brl: list, revenue of each month before the assessment month,
         oldest first. Replaces `rbt12_brl` (13+ entries) and `prior_revenue_sum_brl`; required
         for a start of activity dated 2027 or later.
@@ -91,17 +125,16 @@ def evaluate_simples(
         and subject_to_fator_r
         and base_annex in ("III", "V")
     )
-    if starting and subject_to_fator_r and base_annex in ("III", "V") and not fator_r_fixed:
-        # Res. CGSN 140/2018 art. 26 has its own Fator R rules for a start of activity; only the
-        # 2027 rule for months 1 and 2 has a source here, so no gold is produced for the rest.
-        raise ValueError("Fator R during a start of activity is not modelled")
-    if shifted and any(
-        Decimal(str(facts.get(k, "0"))) > 0
-        for k in ("rpa_icms_st_brl", "rpa_monofasico_brl", "rpa_iss_retido_brl", "rpa_export_brl")
-    ):
-        # From 2027 the DAS is shared among different taxes (CBS replaces PIS/COFINS); the tables
-        # here carry only the split in force through 2026.
-        raise ValueError("Revenue segregation from 2027 is not modelled")
+    fator_r_start = (
+        starting and subject_to_fator_r and base_annex in ("III", "V") and not fator_r_fixed
+    )
+    if shifted and Decimal(str(facts.get("rpa_monofasico_brl", "0"))) > 0:
+        # PIS and COFINS leave the DAS in 2027 (the annexes carry CBS). Res. CGSN 140 art. 25
+        # § 6º as amended is about concentrated IBS/CBS, which this fact does not describe.
+        raise ValueError(
+            "Revenue segregation from 2027 is not modelled for PIS/COFINS monofásico: "
+            "the annexes in force from 2027 have no PIS or COFINS share"
+        )
 
     # 1. RBT12: start of activity (LC 123 art. 18 § 2º) or the 12-month window (§ 1º)
     if shifted and months_active is not None and months_active <= 2:
@@ -173,12 +206,49 @@ def evaluate_simples(
         )
 
     # 2. Fator R discontinuity (LC 123 art. 18 § 5º-J)
-    if payroll_history:
+    if payroll_history and not starting:
         fs12 = _window_12(payroll_history, shifted, "monthly_payroll_history_brl")
     else:
         fs12 = Decimal(str(facts.get("fs12_brl", "0")))
     fator_r = q_rate(fs12 / rbt12) if rbt12 > 0 else Decimal("0")
     effective_annex = base_annex
+    if fator_r_start:
+        # Res. CGSN 140/2018 art. 26 §§ 4º, 6º and 7º: the payroll is annualised as the revenue is
+        # (art. 22), so the factor of 12 cancels and the ratio is payroll over revenue of the
+        # same months. From 2027 those months stop before the previous month (months 3 to 13).
+        assert months_active is not None
+        if not shifted and months_active == 1:
+            if "payroll_pa_brl" not in facts:
+                raise ValueError("payroll_pa_brl (FSPA) is required in the month activity starts")
+            fs, rb = Decimal(str(facts["payroll_pa_brl"])), rpa_total
+            if fs == 0 and rb == 0:
+                raise ValueError("Fator R is not defined when FSPA and RPA are both zero")
+            # § 6º, I to III (wording through 2026): 0,28 / 0,01 / FSPA over RPAr.
+            ratio = _fator_r_ratio(fs, rb)
+            formula = "start month: FSPA / RPAr (0.28 if RPAr = 0, 0.01 if FSPA = 0)"
+        else:
+            if len(payroll_history) != months_active - 1 or (
+                len(revenue_history) != months_active - 1
+            ):
+                raise ValueError(
+                    "monthly_payroll_history_brl and monthly_revenue_history_brl must hold "
+                    "months_active - 1 months for Fator R during a start of activity"
+                )
+            keep = slice(None, -1) if shifted else slice(None)
+            fs = sum(payroll_history[keep], Decimal("0"))
+            rb = sum(revenue_history[keep], Decimal("0"))
+            ratio = _fator_r_ratio(fs, rb)
+            formula = "payroll / revenue of the months the proportional RBT12 uses (art. 26 § 7º)"
+        fator_r = q_rate(ratio)
+        effective_annex = "III" if ratio >= FATOR_R_THRESHOLD else "V"
+        _cite(
+            steps,
+            "CGSN140_ART26_FATOR_R_START",
+            formula,
+            {"months_active": months_active, "payroll_brl": str(fs), "revenue_brl": str(rb)},
+            effective_annex,
+        )
+        subject_to_fator_r = False  # decided above; the established-firm branch must not run
     if fator_r_fixed:
         fator_r = q_rate(FATOR_R_THRESHOLD)
         effective_annex = "III"
@@ -204,7 +274,15 @@ def evaluate_simples(
         )
 
     # 3. Progressive bracket formula (LC 123 art. 18 § 1º-A)
-    band = _select_band(effective_annex, rbt12)
+    band, iss_cap = _select_band(effective_annex, rbt12, as_of)
+    if shifted:
+        _cite(
+            steps,
+            "CGSN196_ANEXOS_2027",
+            "annex table in force in the year of the assessment month",
+            {"annex": effective_annex, "year": as_of.year, "faixa": band.faixa},
+            str(band.aliq_nom),
+        )
     if rbt12 <= Decimal("0"):
         eff_rate_raw = band.aliq_nom
     else:
@@ -230,9 +308,9 @@ def evaluate_simples(
     slices: dict[str, Decimal] = {
         tax: eff_rate_raw * weight for tax, weight in band.repartition.items()
     }
-    if "ISS" in slices and slices["ISS"] > ISS_CAP_RATE:
-        excess = slices["ISS"] - ISS_CAP_RATE
-        slices["ISS"] = ISS_CAP_RATE
+    if iss_cap is not None and "ISS" in slices and slices["ISS"] > iss_cap:
+        excess = slices["ISS"] - iss_cap
+        slices["ISS"] = iss_cap
         other_weight = sum(w for t, w in band.repartition.items() if t != "ISS")
         for tax, weight in band.repartition.items():
             if tax != "ISS" and other_weight > 0:
@@ -241,9 +319,11 @@ def evaluate_simples(
             ProofStep(
                 rule_id="LC123_ART18_ISS_CAP_5PCT",
                 citation=DEFAULT_REGISTRY.get("LC123_ART18_ISS_CAP_5PCT").citation,
-                formula="Cap ISS slice at 5.00% and redistribute excess proportionally",
+                formula="Cap ISS slice at 5.00% and redistribute excess proportionally"
+                if not shifted
+                else "Cap ISS slice at the annex's ceiling and redistribute excess proportionally",
                 inputs={"uncapped_iss": str(q_rate(eff_rate_raw * band.repartition["ISS"]))},
-                output=str(ISS_CAP_RATE),
+                output=str(iss_cap),
             )
         )
 
@@ -268,6 +348,10 @@ def evaluate_simples(
     rpa_normal = rpa_total - rpa_st - rpa_mono - rpa_iss_ret - rpa_export
     if rpa_normal < 0:
         raise ValueError("Segregated revenues exceed total RPA")
+    if shifted and rpa_iss_ret > 0 and "ISS" not in band.repartition:
+        raise ValueError("ISS retido is not modelled where the annex has no ISS share")
+    # Res. CGSN 140/2018 art. 25 § 3º as amended: an export drops IBS and CBS as well.
+    vat_2027 = {"CBS", "IBS"} if shifted else set()
 
     def bucket_rate(zero_taxes: set[str]) -> Decimal:
         return sum((r for t, r in slices.items() if t not in zero_taxes), Decimal("0"))
@@ -276,14 +360,15 @@ def evaluate_simples(
     das_st = rpa_st * bucket_rate({"ICMS"})
     das_mono = rpa_mono * bucket_rate({"PIS", "COFINS"})
     das_iss_ret = rpa_iss_ret * bucket_rate({"ISS"})
-    das_export = rpa_export * bucket_rate({"ICMS", "ISS", "PIS", "COFINS", "IPI"})
+    das_export = rpa_export * bucket_rate({"ICMS", "ISS", "PIS", "COFINS", "IPI"} | vat_2027)
     das_brl = q_brl(das_normal + das_st + das_mono + das_iss_ret + das_export)
 
+    seg_rule = "CGSN140_ART25_SEGREGACAO_2027" if shifted else "LC123_ART18_SEGREGACAO"
     if any(x > 0 for x in (rpa_st, rpa_mono, rpa_iss_ret, rpa_export)):
         steps.append(
             ProofStep(
-                rule_id="LC123_ART18_SEGREGACAO",
-                citation=DEFAULT_REGISTRY.get("LC123_ART18_SEGREGACAO").citation,
+                rule_id=seg_rule,
+                citation=DEFAULT_REGISTRY.get(seg_rule).citation,
                 formula="Sum(bucket_revenue * (eff_rate - excluded_tax_slices))",
                 inputs={
                     "normal": str(rpa_normal),
@@ -335,10 +420,16 @@ def evaluate_simples(
         # the one the regular regime charges on this date (same source as T6/T7; D035).
         vat_rate = reform_vat_rate(as_of, schedule)
         # Under Simples Puro: firm pays DAS, but B2B buyers only get credit for DAS-embedded
-        # PIS/COFINS/ICMS/ISS slice, demanding a price discount for the missing VAT credit.
-        das_vat_slice = sum(
-            (slices.get(t, Decimal("0")) for t in ("PIS", "COFINS", "ICMS", "ISS")),
-            Decimal("0"),
+        # CBS/IBS slice (art. 58 § 4º as amended), demanding a price discount for the missing VAT credit.
+        # Res. CGSN 140/2018 art. 22-A (from 2027): the option removes the CBS and IBS shares
+        # from the DAS; ICMS and ISS stay in it while they exist.
+        das_vat_slice = sum((slices.get(t, Decimal("0")) for t in ("CBS", "IBS")), Decimal("0"))
+        _cite(
+            steps,
+            "CGSN140_ART22A_REGIME_REGULAR_2027",
+            "DAS under the option = DAS less its CBS and IBS shares",
+            {"cbs_ibs_share_of_revenue": str(q_rate(das_vat_slice))},
+            str(q_rate(eff_rate_raw - das_vat_slice)),
         )
         credit_gap_rate = max(Decimal("0"), vat_rate - das_vat_slice)
         puro_economic_cost = q_brl(
@@ -346,7 +437,7 @@ def evaluate_simples(
         )
         # Under Simples Híbrido: firm excludes VAT slices from DAS, pays net regular VAT
         # (vat_rate * (1 - input_ratio) * rpa_total), and transfers 100% credit to B2B buyers.
-        das_no_vat = q_brl(rpa_total * bucket_rate({"PIS", "COFINS", "ICMS", "ISS"}))
+        das_no_vat = q_brl(rpa_total * bucket_rate({"CBS", "IBS"}))
         net_regular_vat = q_brl(rpa_total * vat_rate * (Decimal("1") - input_ratio))
         hibrido_economic_cost = q_brl(das_no_vat + outside_das_brl + net_regular_vat)
         optimal_regime = (
