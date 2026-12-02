@@ -145,7 +145,7 @@ Still refused or open:
 
 - **Mutation run incomplete.** M31 to M51 of `scripts/statute_mutants.py` are not evaluated; no report file exists. `make statute-mutants` needs an idle machine.
 - **ISS readings that would move T4 and T5 gold:** situs of subitem 4.22 after ADI 5835; a Simples Nacional provider without withholding priced at the municipal rate. Neither is checked against a primary source.
-- **ISS floor exception:** `evaluate_iss` raises 7.02, 7.05 and 16.01 to 2% against the committed excerpt of art. 8º-A § 1º. Latent.
+- **ISS floor exception:** fixed in D058. `evaluate_iss` keeps a rate under 2% on 7.02, 7.05 and 16.01 (`tests/test_iss_floor_exception.py`); no gold moved. Left open by D058: whether the exception covers a nominal rate or only a benefit, the 2% raise outside art. 8º-A § 2º, a Simples Nacional rate under 2% under withholding, and the unread transitional articles of LC 157/2016.
 - **T5 design:** three defect codes never occur in gold; a copy-`vISS` policy is right on the items priced at the ISS due and no floor arm measures it.
 - **Details and counts:** `docs/ADVERSARIAL_AUDIT.md`, `data/manifests/adversarial_statute_audit.json`.
-- **Closes when:** the mutant report is committed with every survivor closed or explained; A1 and A2 have a source in the corpus or go to the professional review (issue 1); A3 is fixed with a test; T5 gold exercises every defect code or the unused codes leave the task; a copy-`vISS` floor is reported.
+- **Closes when:** the mutant report is committed with every survivor closed or explained; A1 and A2 have a source in the corpus or go to the professional review (issue 1); the readings D058 left open on A3 go to the professional review (issue 1); T5 gold exercises every defect code or the unused codes leave the task; a copy-`vISS` floor is reported.
