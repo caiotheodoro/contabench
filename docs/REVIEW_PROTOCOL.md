@@ -92,7 +92,7 @@ Each reviewer is asked the two T6/T7 conventions of `CONTRACTS.md` §3 directly:
 
 `tests/test_review_pack.py` checks the bound against exact binomial sums, rebuilds the pack and compares bytes, checks population hashes against `gold_hashes.json`, blinding, the permutations, coverage minimums, that every gold value fits its response format, strict parsing, the counting rules, and that no report is committed without answers. Its reviewer files are written by a scripted fixture in a temporary directory and are labelled so; a report from them says `not_a_professional_review`.
 
-`tests/test_review_hardening.py` (D058) checks the calculator against an independent exact search, its closed form at zero errors, coverage of the true rate, the Hoeffding condition by enumeration, the finite-population reading, the orders recomputed from the seed, the audit and its statistics, kit checksums and archive bytes, that the parser fails only with its own error under type mutation, the import, the status and the round archive in a temporary directory, and that every negative control holds.
+`tests/test_review_hardening.py` (D065) checks the calculator against an independent exact search, its closed form at zero errors, coverage of the true rate, the Hoeffding condition by enumeration, the finite-population reading, the orders recomputed from the seed, the audit and its statistics, kit checksums and archive bytes, that the parser fails only with its own error under type mutation, the import, the status and the round archive in a temporary directory, and that every negative control holds.
 
 ## Negative controls
 

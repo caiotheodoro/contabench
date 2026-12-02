@@ -1,4 +1,4 @@
-"""Hardening of the review workflow (DECISIONS.md D058): bound, orders, import, resolution, kits.
+"""Hardening of the review workflow (DECISIONS.md D065): bound, orders, import, resolution, kits.
 
 No reviewer has answered. Every response here is written by `review_dry_run.scripted_response`
 in memory or in a temporary directory. Nothing in this file is evidence about the gold.
@@ -394,4 +394,4 @@ def test_protocol_and_contract_name_what_this_file_checks() -> None:
         "pooled_before_resolution",
     ):
         assert word in protocol
-    assert "D058" in contracts and "randomization_audit.json" in contracts
+    assert "D065" in contracts and "randomization_audit.json" in contracts

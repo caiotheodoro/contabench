@@ -189,7 +189,7 @@ Added by the `DECISIONS.md` entry "Blinded Review Pack Rebuilt on the Hashed Dev
 
 The values of the named constants and the bounds they imply are in `data/manifests/review_pack/manifest.json` (`sample`, `error_bound_design`); `tests/test_review_pack.py` rebuilds the pack and compares bytes. Reviewer answers, the adjudication and the report go under `data/review/` and nowhere else; the same test fails if a report is committed without the answers that rebuild it. §3 says the six T6/T7 amounts "are not scored": the T7 temporal decomposition in `eval/loss.py` does read them, which is why they are reviewed; the §3 sentence is left as written and the difference is recorded in the decision entry.
 
-The rows Import and Orders and kits, and the additions to Resolution, Gold error and Gate, were added by the `DECISIONS.md` entry D058 before any reviewer answered; `tests/test_review_hardening.py` checks them, and `data/manifests/review_dry_run.json` records negative controls on scripted files, which are not a review.
+The rows Import and Orders and kits, and the additions to Resolution, Gold error and Gate, were added by the `DECISIONS.md` entry D065 before any reviewer answered; `tests/test_review_hardening.py` checks them, and `data/manifests/review_dry_run.json` records negative controls on scripted files, which are not a review.
 
 ## 11. Wave-2 Rehearsal Records (`src/contabench/rehearsal/`)
 
