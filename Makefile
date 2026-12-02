@@ -191,3 +191,13 @@ planalto-hash-check: ## The manifest agrees with corpus.json, and with the raw c
 
 planalto-hashes-live: ## Fetch every Planalto page twice and compare with the manifest; writes data/manifests/planalto_live_recheck.json (network; not part of validate).
 	$(PYTHON) scripts/planalto_source_hashes.py --live
+
+.PHONY: ci-receipt ci-receipt-fetch ci-receipt-check
+ci-receipt: ## Rebuild data/manifests/ci_receipt.json from the committed CI evidence (offline; make test checks it is current).
+	$(PYTHON) scripts/ci_receipt.py build
+
+ci-receipt-fetch: ## Record the GitHub Actions run of one pushed commit: make ci-receipt-fetch SHA=<commit>. Read-only `gh api`; needs network. Not part of validate.
+	$(PYTHON) scripts/ci_receipt.py fetch --sha $(SHA)
+
+ci-receipt-check: ## The committed CI receipt is what the committed evidence gives, and every observation in it is green (offline).
+	$(PYTHON) scripts/ci_receipt.py check

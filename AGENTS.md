@@ -50,5 +50,6 @@ uv run contabench baselines --split dev --seed 42
 | Leak probe (decision-content overlap; MinHash reported) | `src/contabench/audit/` |
 | Draft hypotheses & guards (untagged) | `PRE-REGISTRATION.md` |
 | Public data sources, hashes, and downloads still pending | `DATA_SOURCES.md` |
+| Hosted CI runs observed, per commit, with their logs | `data/manifests/ci_receipt.json`, `scripts/ci_receipt.py` |
 | Decisions and their reversal clauses | `DECISIONS.md` |
 | Open issues and what closes each | `ISSUES.md` |
