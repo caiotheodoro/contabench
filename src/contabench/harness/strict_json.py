@@ -5,13 +5,18 @@ under one key it keeps the last, it reads the bare words `NaN` and `Infinity` (n
 numbers, and `Decimal` then accepts digit separators, exponents, padding and non-ASCII digits
 in an amount. Each is refused here, so a message that needs one of those choices is unparsed
 (Guard G-e, `DECISIONS.md` D067). Nothing is repaired.
+
+A fourth choice is the binary float: `json.loads` turns the number `12345678901234567.89` into
+the nearest double, which prints as another amount. `loads(text, exact_numbers=True)` keeps
+every number with a fraction or an exponent as the `Decimal` of its own text, and the answer
+parser reads a numeric amount from there (`DECISIONS.md` D077).
 """
 
 from __future__ import annotations
 
 import json
 import re
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 # An amount written as text: optional sign, ASCII digits, optional fraction. No exponent, no
@@ -32,9 +37,33 @@ def _no_constant(name: str) -> Any:
     raise ValueError(f"{name} is not JSON")
 
 
-def loads(text: str) -> Any:
-    """`json.loads` that raises `ValueError` on a repeated key and on NaN or an infinity."""
-    return json.loads(text, object_pairs_hook=_unique, parse_constant=_no_constant)
+def _exact(text: str) -> Any:
+    """The `Decimal` of a number's text; the float `json.loads` gives where `Decimal` has none.
+
+    `Decimal` cannot hold an exponent of some twenty digits. Such a number is left as the float
+    it was (zero or an infinity), so reading one key exactly never decides whether an object
+    with such a number under another key is read at all.
+    """
+    try:
+        return Decimal(text)
+    except InvalidOperation:
+        return float(text)
+
+
+def loads(text: str, exact_numbers: bool = False, allow_constants: bool = False) -> Any:
+    """`json.loads` that raises `ValueError` on a repeated key and on NaN or an infinity.
+
+    With `exact_numbers`, a number written with a fraction or an exponent is the `Decimal` of
+    its text instead of a float; integers are exact either way. With `allow_constants`, the
+    bare words `NaN`, `Infinity` and `-Infinity` are read as `json.loads` reads them, for a
+    caller that has to say which value was refused; a repeated key still raises.
+    """
+    hooks: dict[str, Any] = {"object_pairs_hook": _unique}
+    if not allow_constants:
+        hooks["parse_constant"] = _no_constant
+    if exact_numbers:
+        hooks["parse_float"] = _exact
+    return json.loads(text, **hooks)
 
 
 def amount(value: Any) -> Decimal:
@@ -43,9 +72,9 @@ def amount(value: Any) -> Decimal:
         if PLAIN_DECIMAL_RE.fullmatch(value) is None:
             raise ValueError("amount is not a plain decimal")
         return Decimal(value)
-    if isinstance(value, bool) or not isinstance(value, int | float):
+    if isinstance(value, bool) or not isinstance(value, int | float | Decimal):
         raise ValueError("amount must be a decimal string or a JSON number")
-    out = Decimal(str(value))
+    out = value if isinstance(value, Decimal) else Decimal(str(value))
     if not out.is_finite():
         raise ValueError("amount is not finite")
     return out

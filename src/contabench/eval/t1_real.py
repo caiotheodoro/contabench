@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from contabench.eval.loss import cluster_bootstrap_mean
+from contabench.harness import strict_json
 
 RULINGS_PATH = Path(__file__).resolve().parents[3] / "data" / "cosit" / "ceclam_rulings.jsonl"
 MIN_YEAR = 2023  # the NCM based on HS 2022 took effect in April 2022; earlier codes may be gone
@@ -88,19 +89,39 @@ def prompt_sha256(prompt: str) -> str:
     return hashlib.sha256((SYSTEM_PROMPT + "\x00" + prompt).encode("utf-8")).hexdigest()
 
 
+_NCM_8 = re.compile(r"[0-9]{8}", flags=re.ASCII)
+
+
+class CachedAnswerMismatch(ValueError):
+    """A stored row's code or abstention is not what `parse_ncm` reads in its own text."""
+
+
 def parse_ncm(raw_text: str) -> tuple[str | None, bool]:
-    """(8-digit code or None, abstained). Dots and spaces in the code are tolerated."""
+    """(8-digit code or None, abstained), read as written (`DECISIONS.md` D077).
+
+    The object is the text from the first `{` to the last `}`; prose around it is passed over,
+    which the main answer parser does not allow and this diagnostic still does. Inside it the
+    reading is strict: a key written twice, `NaN` or an infinity, or an `abstain` that is not a
+    JSON boolean make the answer unparsed, `(None, False)`. The code must be a string of eight
+    ASCII digits once its dots and spaces are taken out, which is the only tolerance; a number,
+    a letter or any other character in it gives no code.
+    """
     match = re.search(r"\{.*\}", raw_text, re.S)
     if not match:
         return None, False
     try:
-        obj = json.loads(match.group(0))
-    except json.JSONDecodeError:
+        obj = strict_json.loads(match.group(0))
+    except (ValueError, RecursionError):  # JSONDecodeError is a ValueError
         return None, False
     if not isinstance(obj, dict):
         return None, False
-    digits = re.sub(r"\D", "", str(obj.get("ncm_8") or ""))
-    return (digits if len(digits) == 8 else None), bool(obj.get("abstain", False))
+    abstained = obj.get("abstain", False)
+    if not isinstance(abstained, bool):
+        # `bool("false")` is True: coercing would turn a refusal to abstain into an abstention.
+        return None, False
+    code = obj.get("ncm_8")
+    digits = code.replace(".", "").replace(" ", "") if isinstance(code, str) else ""
+    return (digits if _NCM_8.fullmatch(digits) else None), abstained
 
 
 def run(
@@ -109,7 +130,11 @@ def run(
     completion_fn: Callable[[str, str], tuple[str, dict[str, Any]]],
     workers: int = 1,
 ) -> list[dict[str, Any]]:
-    """Answer every item, reusing cached rows whose prompt hash still matches."""
+    """Answer every item, reusing cached rows whose prompt hash still matches.
+
+    A cached row is trusted for the model's text only: its code and abstention must be what
+    `parse_ncm` reads in its `raw_text`, or `CachedAnswerMismatch` is raised before any call.
+    """
     cached: dict[str, dict[str, Any]] = {}
     if cache_path.exists():
         for line in cache_path.read_text("utf-8").splitlines():
@@ -119,6 +144,15 @@ def run(
     prompts = {it["sha256"]: build_prompt(it) for it in items}
     hashes = {key: prompt_sha256(text) for key, text in prompts.items()}
     cached = {k: v for k, v in cached.items() if v["prompt_sha256"] == hashes.get(k)}
+    for it in items:
+        row = cached.get(it["sha256"])
+        if row is not None and (row["predicted_ncm_8"], row["abstained"]) != parse_ncm(
+            row["raw_text"]
+        ):
+            raise CachedAnswerMismatch(
+                f"{cache_path.name}: the stored answer of {row['ruling_id']} differs from what "
+                "this tree reads in the model's text"
+            )
     pending = [it for it in items if it["sha256"] not in cached]
     cache_path.parent.mkdir(parents=True, exist_ok=True)
 

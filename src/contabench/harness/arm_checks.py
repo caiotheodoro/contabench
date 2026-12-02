@@ -191,7 +191,7 @@ def _check_arm_sidecars(
 def arm_accounting(arm: str, cache_path: Path, current: set[str]) -> dict[str, Any] | None:
     """Summary block for Arm 1a, Arm 2 and Arm 3; None for the single-call arms.
 
-    Integers only, over the answers scored (`current` holds their prompt hashes). Token sums
+    Integers only (`token_flags` is a count of turns per flag), over the answers scored (`current` holds their prompt hashes). Token sums
     cover every turn of those answers; a null count from the provider adds nothing and is
     counted in `n_calls_without_token_counts`. Turns of a conversation that raised before it
     ended belong to no answer: they are counted in `n_aborted_calls` and their tokens are in
@@ -223,6 +223,15 @@ def arm_accounting(arm: str, cache_path: Path, current: set[str]) -> dict[str, A
         n_tool_calls=sum(t["n_tool_calls"] for t in traces.values()),
         n_tool_errors=sum(t["n_tool_errors"] for t in traces.values()),
         completion_tokens_in_traces=sum(t["completion_tokens"] for t in traces.values()),
+        # What the budget rests on: turns whose token report is inconsistent with itself or
+        # silent on reasoning (`harness/token_accounting.py`). Counts of turns, per flag.
+        token_flags={
+            flag: sum(t["token_flags"][flag] for t in traces.values())
+            for flag in tool_loop.TOKEN_FLAGS
+        },
+        reasoning_tokens_in_traces=sum(
+            turn["reasoning_tokens"] or 0 for t in traces.values() for turn in t["turns"]
+        ),
         n_calls=len(used),
         n_aborted_calls=sum(1 for u in usage if u.get("aborted")),
         prompt_tokens=sum(u.get("prompt_tokens") or 0 for u in used),

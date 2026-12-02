@@ -1,20 +1,40 @@
 """Arm 2 tool: a `Decimal` calculator over a whitelisted arithmetic grammar.
 
-This is not a Python sandbox and executes no code. An expression is parsed with `ast` and walked
-by hand; anything outside the grammar is refused. Numbers are read from the expression's own
-text, never through a binary float, so `0.1 + 0.2` is `0.3`.
+This is not a Python sandbox and executes no code. An expression is read by the tokenizer and
+the parser in this file and by nothing else: no `ast`, no interpreter grammar, so the same text
+gets the same result or the same refusal code under every Python version (`DECISIONS.md` D077).
+Numbers are read from the expression's own text, never through a binary float, so `0.1 + 0.2`
+is `0.3`.
 
-Grammar: decimal literals (`123`, `0.0925`; no exponent, sign as unary operator), `+ - * /`,
-parentheses, and the functions in `FUNCTIONS`. No names, no powers, no comparisons, no strings.
+Grammar (ASCII only; space, tab, CR and LF separate tokens and mean nothing else):
 
-Every refusal is a code from `ERROR_CODES`. The tool never guesses and never repairs.
+    expr  := term (("+" | "-") term)*
+    term  := unary (("*" | "/") unary)*
+    unary := ("+" | "-")* atom
+    atom  := NUMBER | NAME "(" [expr ("," expr)*] ")" | "(" expr ")"
+
+NUMBER is ASCII digits with an optional fraction (`123`, `0.0925`; no exponent, no separator,
+no leading or trailing dot). NAME must be one of `FUNCTIONS` and must be called. There are no
+comments, no strings, no names, no powers and no comparisons.
+
+Every refusal is a code from `ERROR_CODES`, decided in this order:
+
+1. `too_long`: more than `MAX_EXPR_CHARS` characters.
+2. `unsupported_syntax`: a character outside the alphabet above (`#`, a quote, `%`, `=`, a
+   non-ASCII digit, ...), wherever it stands.
+3. Reading left to right, the first of: `syntax_error` (the tokens do not form an expression),
+   `unsupported_syntax` (a name that is not called, `**`, `//`, a comma outside a call) or
+   `too_complex` (more than `MAX_NODES` operands and operators, or nesting deeper than
+   `MAX_DEPTH`).
+4. Evaluating left to right, the first of `bad_literal`, `unknown_function`, `bad_arguments`,
+   `division_by_zero`, `overflow`.
+
+The tool never guesses and never repairs.
 """
 
 from __future__ import annotations
 
-import ast
 import re
-import warnings
 from decimal import (
     ROUND_HALF_EVEN,
     ROUND_HALF_UP,
@@ -24,10 +44,12 @@ from decimal import (
     InvalidOperation,
     Overflow,
 )
+from typing import Any
 
-CALC_VERSION = 1
+CALC_VERSION = 2
 MAX_EXPR_CHARS = 2000
 MAX_NODES = 400
+MAX_DEPTH = 32
 MAX_LITERAL_DIGITS = 40
 MAX_ROUND_PLACES = 10
 PRECISION = 50
@@ -47,6 +69,18 @@ ERROR_CODES: tuple[str, ...] = (
 )
 
 _LITERAL_RE = re.compile(r"[0-9]+(?:\.[0-9]+)?", flags=re.ASCII)
+_PLACES_RE = re.compile(r"[0-9]+", flags=re.ASCII)
+# One token: blanks; a run that starts like a number (judged as a literal when it is evaluated,
+# so `1e3`, `1_000`, `1.`, `.5` and `0x10` are one bad literal and not several tokens); a name;
+# the two operators Python has and this grammar does not; a single operator or bracket.
+_TOKEN_RE = re.compile(
+    r"(?P<blank>[ \t\r\n]+)"
+    r"|(?P<number>(?:[0-9]|\.[0-9])[0-9A-Za-z_.]*)"
+    r"|(?P<name>[A-Za-z_][A-Za-z0-9_]*)"
+    r"|(?P<foreign>\*\*|//)"
+    r"|(?P<op>[-+*/(),])",
+    flags=re.ASCII,
+)
 _CTX = Context(
     prec=PRECISION,
     rounding=ROUND_HALF_EVEN,
@@ -54,6 +88,12 @@ _CTX = Context(
     Emin=-EXPONENT_LIMIT,
     traps=[DivisionByZero, InvalidOperation, Overflow],
 )
+
+Token = tuple[str, str]  # (kind, text); kind is "number", "name", "foreign", "op" or "end"
+# A parsed expression, as nested tuples:
+#   ("num", text) | ("pos", node) | ("neg", node) | ("chain", first, ((op, node), ...))
+#   | ("call", name, args)
+Node = tuple[Any, ...]
 
 
 class CalcError(Exception):
@@ -65,101 +105,194 @@ class CalcError(Exception):
         self.code = code
 
 
-def _literal(node: ast.Constant, source: str) -> Decimal:
-    text = ast.get_source_segment(source, node)
-    if (
-        isinstance(node.value, bool)
-        or not isinstance(node.value, int | float)
-        or text is None
-        or _LITERAL_RE.fullmatch(text) is None
-        or len(text.replace(".", "")) > MAX_LITERAL_DIGITS
-    ):
+def tokenize(expr: str) -> list[Token]:
+    """Tokens of the expression, ending with `("end", "")`; `unsupported_syntax` otherwise."""
+    tokens: list[Token] = []
+    pos = 0
+    while pos < len(expr):
+        m = _TOKEN_RE.match(expr, pos)
+        if m is None:
+            raise CalcError("unsupported_syntax")
+        pos = m.end()
+        kind = m.lastgroup or ""
+        if kind != "blank":
+            tokens.append((kind, m.group()))
+    tokens.append(("end", ""))
+    return tokens
+
+
+class _Parser:
+    """Recursive descent over the token list. Recursion happens at a bracket only, and brackets
+    are capped by `MAX_DEPTH`: a chain of operators or signs of any length is a loop. The stack
+    used is a few frames per bracket, far under the interpreter's limit, so that limit does not
+    decide a refusal."""
+
+    def __init__(self, tokens: list[Token]) -> None:
+        self.tokens = tokens
+        self.i = 0
+        self.nodes = 0
+        self.depth = 0
+
+    def _peek(self) -> Token:
+        return self.tokens[self.i]
+
+    def _take(self) -> Token:
+        token = self.tokens[self.i]
+        self.i += 1
+        return token
+
+    def _count(self) -> None:
+        self.nodes += 1
+        if self.nodes > MAX_NODES:
+            raise CalcError("too_complex")
+
+    def _unexpected(self) -> CalcError:
+        kind, text = self._peek()
+        foreign = kind in ("name", "foreign") or (kind, text) == ("op", ",")
+        return CalcError("unsupported_syntax" if foreign else "syntax_error")
+
+    def parse(self) -> Node:
+        node = self._chain(self._term, "+-")
+        if self._peek()[0] != "end":
+            raise self._unexpected()
+        return node
+
+    def _expr(self) -> Node:
+        return self._chain(self._term, "+-")
+
+    def _term(self) -> Node:
+        return self._chain(self._unary, "*/")
+
+    def _chain(self, operand: Any, ops: str) -> Node:
+        first = operand()
+        rest: list[tuple[str, Node]] = []
+        while self._peek()[0] == "op" and self._peek()[1] in ops:
+            op = self._take()[1]
+            self._count()
+            rest.append((op, operand()))
+        return ("chain", first, tuple(rest)) if rest else first
+
+    def _unary(self) -> Node:
+        signed = negative = False
+        while self._peek() in (("op", "+"), ("op", "-")):
+            self._count()
+            signed = True
+            negative ^= self._take()[1] == "-"
+        atom = self._atom()
+        if not signed:
+            return atom
+        # A signed number stays a signed node, so `+2` and `--2` are never the bare digits a
+        # rounding function asks for as its places.
+        return ("neg", atom) if negative else ("pos", atom)
+
+    def _atom(self) -> Node:
+        kind, text = self._peek()
+        if kind == "number":
+            self._take()
+            self._count()
+            return ("num", text)
+        if kind == "name":
+            if self.tokens[self.i + 1] != ("op", "("):
+                raise CalcError("unsupported_syntax")
+            self.i += 2
+            self._count()
+            return ("call", text, self._bracketed(arguments=True))
+        if (kind, text) == ("op", "("):
+            self._take()
+            return self._bracketed(arguments=False)[0]
+        raise self._unexpected()
+
+    def _bracketed(self, arguments: bool) -> tuple[Node, ...]:
+        """What stands between an opened bracket and its `)`: one expression, or arguments."""
+        self.depth += 1
+        if self.depth > MAX_DEPTH:
+            raise CalcError("too_complex")
+        nodes: list[Node] = []
+        if not (arguments and self._peek() == ("op", ")")):
+            nodes.append(self._expr())
+            while arguments and self._peek() == ("op", ","):
+                self._take()
+                nodes.append(self._expr())
+        if self._peek() != ("op", ")"):
+            raise self._unexpected()
+        self._take()
+        self.depth -= 1
+        return tuple(nodes)
+
+
+def _literal(text: str) -> Decimal:
+    if _LITERAL_RE.fullmatch(text) is None or len(text.replace(".", "")) > MAX_LITERAL_DIGITS:
         raise CalcError("bad_literal")
     return Decimal(text)
 
 
-def _places(node: ast.AST, source: str) -> int:
-    if not isinstance(node, ast.Constant) or isinstance(node.value, bool):
+def _places(node: Node) -> int:
+    """Second argument of a rounding function: a bare run of ASCII digits, at most the limit."""
+    if node[0] != "num" or _PLACES_RE.fullmatch(node[1]) is None or len(node[1]) > 4:
         raise CalcError("bad_arguments")
-    text = ast.get_source_segment(source, node)
-    if not isinstance(node.value, int) or text is None or not (text.isascii() and text.isdigit()):
+    places = int(node[1])
+    if places > MAX_ROUND_PLACES:
         raise CalcError("bad_arguments")
-    if node.value > MAX_ROUND_PLACES:
-        raise CalcError("bad_arguments")
-    return node.value
+    return places
 
 
-def _call(node: ast.Call, source: str) -> Decimal:
-    if not isinstance(node.func, ast.Name) or node.keywords:
-        raise CalcError("unsupported_syntax")
-    name = node.func.id
+def _call(name: str, args: tuple[Node, ...]) -> Decimal:
     if name not in FUNCTIONS:
         raise CalcError("unknown_function")
     if name in ("round_half_up", "round_half_even"):
-        if len(node.args) != 2:
+        if len(args) != 2:
             raise CalcError("bad_arguments")
-        value = _walk(node.args[0], source)
-        quantum = Decimal(1).scaleb(-_places(node.args[1], source))
+        value = _walk(args[0])
+        quantum = Decimal(1).scaleb(-_places(args[1]))
         mode = ROUND_HALF_UP if name == "round_half_up" else ROUND_HALF_EVEN
         return value.quantize(quantum, rounding=mode, context=_CTX)
     if name == "abs":
-        if len(node.args) != 1:
+        if len(args) != 1:
             raise CalcError("bad_arguments")
-        return _CTX.abs(_walk(node.args[0], source))
-    if not node.args:
+        return _CTX.abs(_walk(args[0]))
+    if not args:
         raise CalcError("bad_arguments")
-    values = [_walk(arg, source) for arg in node.args]
+    values = [_walk(arg) for arg in args]
     return min(values) if name == "min" else max(values)
 
 
-def _walk(node: ast.AST, source: str) -> Decimal:
-    if isinstance(node, ast.Constant):
-        return _literal(node, source)
-    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.UAdd | ast.USub):
-        value = _walk(node.operand, source)
-        return value if isinstance(node.op, ast.UAdd) else _CTX.minus(value)
-    if isinstance(node, ast.BinOp):
-        left, right = _walk(node.left, source), _walk(node.right, source)
-        if isinstance(node.op, ast.Add):
-            return _CTX.add(left, right)
-        if isinstance(node.op, ast.Sub):
-            return _CTX.subtract(left, right)
-        if isinstance(node.op, ast.Mult):
-            return _CTX.multiply(left, right)
-        if isinstance(node.op, ast.Div):
-            return _CTX.divide(left, right)
-        raise CalcError("unsupported_syntax")
-    if isinstance(node, ast.Call):
-        return _call(node, source)
-    raise CalcError("unsupported_syntax")
+def _walk(node: Node) -> Decimal:
+    kind = node[0]
+    if kind == "num":
+        return _literal(node[1])
+    if kind == "pos":
+        return _walk(node[1])
+    if kind == "neg":
+        return _CTX.minus(_walk(node[1]))
+    if kind == "call":
+        return _call(node[1], node[2])
+    value = _walk(node[1])
+    for op, operand in node[2]:
+        right = _walk(operand)
+        if op == "+":
+            value = _CTX.add(value, right)
+        elif op == "-":
+            value = _CTX.subtract(value, right)
+        elif op == "*":
+            value = _CTX.multiply(value, right)
+        else:
+            value = _CTX.divide(value, right)
+    return value
 
 
 def compute(expr: str) -> Decimal:
     """Value of the expression, or `CalcError`. Deterministic: fixed precision, no float."""
     if len(expr) > MAX_EXPR_CHARS:
         raise CalcError("too_long")
-    source = expr.strip()
+    tree = _Parser(tokenize(expr)).parse()
     try:
-        # Python warns about some text it still parses (an invalid escape in a string, say). Under
-        # `-W error` the warning becomes a SyntaxError and the refusal code would change with the
-        # interpreter's flags; ignored here, the code is the same everywhere and nothing is printed.
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            tree = ast.parse(source, mode="eval")
-    except (SyntaxError, ValueError, RecursionError, MemoryError) as exc:
-        raise CalcError("syntax_error") from exc
-    if sum(1 for _ in ast.walk(tree)) > MAX_NODES:
-        raise CalcError("too_complex")
-    try:
-        return _walk(tree.body, source)
+        return _walk(tree)
     except DivisionByZero as exc:
         raise CalcError("division_by_zero") from exc
     except (Overflow, InvalidOperation) as exc:
         # 0/0 raises InvalidOperation; so does a quantize that needs more digits than the
         # precision.
         raise CalcError("overflow") from exc
-    except RecursionError as exc:
-        raise CalcError("too_complex") from exc
 
 
 def render(value: Decimal) -> str:
@@ -183,9 +316,11 @@ def contract() -> dict[str, object]:
         "error_codes": list(ERROR_CODES),
         "max_expr_chars": MAX_EXPR_CHARS,
         "max_nodes": MAX_NODES,
+        "max_depth": MAX_DEPTH,
         "max_literal_digits": MAX_LITERAL_DIGITS,
         "max_round_places": MAX_ROUND_PLACES,
         "precision": PRECISION,
         "exponent_limit": EXPONENT_LIMIT,
         "rounding": "ROUND_HALF_EVEN",
+        "grammar": "own tokenizer and parser; no interpreter grammar",
     }
