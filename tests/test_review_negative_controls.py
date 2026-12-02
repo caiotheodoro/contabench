@@ -1,4 +1,4 @@
-"""Negative controls added after D065 (DECISIONS.md D072): identity, order, resolution, archives, bound.
+"""Negative controls added after D065 (DECISIONS.md D079): identity, order, resolution, archives, bound.
 
 No reviewer has answered. Every response here is written by `review_dry_run.scripted_response`
 in memory or in a temporary directory. Nothing in this file is evidence about the gold. The
@@ -604,7 +604,7 @@ def test_protocol_contract_and_issue_name_the_added_rules() -> None:
     contracts = (ROOT / "CONTRACTS.md").read_text(encoding="utf-8")
     issues = (ROOT / "ISSUES.md").read_text(encoding="utf-8")
     decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
-    assert "D072" in contracts and re.search(r"^## \d{4}-\d{2}-\d{2} — D072:", decisions, re.M)
+    assert "D079" in contracts and re.search(r"^## \d{4}-\d{2}-\d{2} — D079:", decisions, re.M)
     for word in ("not_gated", "intake", "verdict_no_reviewer_holds", GATE_CHECK):
         assert word in protocol, word
     assert "tests/test_review_negative_controls.py" in protocol
