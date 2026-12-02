@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import re
 import subprocess
@@ -120,12 +121,21 @@ LOCATORS: dict[str, list[tuple[str, str, list[str] | None]]] = {
     "STF_TEMA69_ICMS_EX_PIS_COFINS": [("l10637", "1", ["§3"]), ("l10833", "1", ["§3"])],
     "LEI10637_10833_PIS_COFINS_NC": [("l10637", "2", ["caput"]), ("l10833", "2", ["caput"])],
     "LEI9718_9715_PIS_COFINS_CUM": [("l9715", "8", ["caput"]), ("l9718", "8", ["caput"])],
+    # The law's own copy of the Simples annexes from 2027 (LC 214 art. 519). The engine's dated
+    # tables are parsed from the CGSN copy (CGSN196_ANEXOS_2027), which has one table row per
+    # line; tests/test_simples_annexes_2027.py compares the figures of the two copies.
+    "LC214_ART519_SIMPLES_ANNEXES_2027": [
+        ("lc214", "519", None),
+        *[("lc214", f"anexo:{n}", None) for n in ("XVIII", "XIX", "XX", "XXI", "XXII")],
+    ],
 }
 MISSING: dict[str, str] = {}
 # (source, amending article) -> the law whose articles it quotes, for `M>N` locators.
 AMENDED_BY: dict[tuple[str, str], str] = {("lc214", "517"): "LC 123/2006"}
 # Official documents that are not article-structured statutes: (name, url, kind).
 CGIBS = "https://www.cgibs.gov.br/upload/arquivos/"
+SIJUT_HOST = "https://normasinternet2.receita.fazenda.gov.br/"
+SIJUT = SIJUT_HOST + "api/consulta-externa/ato/"
 DOCUMENTS: dict[str, tuple[str, str, str]] = {
     "rsf13": (
         "Resolução do Senado Federal 13/2012",
@@ -143,49 +153,136 @@ DOCUMENTS: dict[str, tuple[str, str, str]] = {
         CGIBS + "202611/13061456-ato-conjunto-7-rfb-cgibs-alteracao-ato-4.pdf",
         "pdf",
     ),
-    "perguntao_sn": (
-        "RFB, Perguntas e Respostas Simples Nacional (atualizado em 9/10/2026)",
-        "https://www8.receita.fazenda.gov.br/SimplesNacional/Arquivos/manual/PerguntaoSN.pdf",
-        "pdf",
+    "cgsn140": (
+        "Resolução CGSN 140/2018, texto compilado em vigor na data da consulta (RFB, idAto 92278)",
+        SIJUT + "92278/visao/vigente",
+        "sijut",
     ),
-    "curso_rtc_sn": (
-        "RFB, curso Reforma Tributária do Consumo, módulo Temas Complementares: "
-        "As novas Resoluções CGSN (22/9/2026)",
-        "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/"
-        "reforma-tributaria-do-consumo/curso/material-de-apoio/modulos-do-curso/"
-        "rtc-cfc-18-modulo-temas-complementares-gustavo-salton-rotunno.pdf",
-        "pdf",
+    "cgsn190": (
+        "Resolução CGSN 190/2026, com as alterações da Resolução CGSN 196/2026 (RFB, idAto 152832)",
+        SIJUT + "152832/visao/vigente",
+        "sijut",
     ),
+    "cgsn196": (
+        "Resolução CGSN 196/2026, texto original (RFB, idAto 154694)",
+        SIJUT + "154694/visao/original",
+        "sijut",
+    ),
+    **{
+        f"cgsn196_anexo_{roman.lower()}": (
+            f"Resolução CGSN 196/2026, art. 3º: Anexo {roman} da Resolução CGSN 140/2018 "
+            "a partir de 1º/1/2027 (RFB, idAto 154694)",
+            SIJUT + f"154694/anexo/{file_id}",
+            "pdf",
+        )
+        for roman, file_id in (
+            ("I", 87477),
+            ("II", 87478),
+            ("III", 87479),
+            ("IV", 87480),
+            ("V", 87481),
+        )
+    },
     "tipi": (
         "Decreto 11.158/2022 (TIPI), Anexo I",
         BASE + "_ato2019-2022/2022/decreto/Anexo/d11158-anexo1.pdf",
         "pdf",
     ),
 }
-# RFB's summary of Resolução CGSN 190/2026 on a start of activity (rates and Fator R).
-_CURSO_START_OF_ACTIVITY = (
-    "curso_rtc_sn",
-    "slide 10 (Resolução CGSN 190/26: alíquotas e fator r, início de atividade)",
-    r"^• Alíquotas e fator .r. - empresas em início de atividade;$",
-    r"^10$",
+# D044: Resolução CGSN 140/2018 and its amending acts, from RFB's normas API. RFB's Q&A item 5.4.2
+# and the course slide (D017, D025) are no longer sources.
+_CGSN190_EFFECT = (
+    "cgsn190",
+    "art. 9º (produção de efeitos, redação da Resolução CGSN 196/2026)",
+    r"^Art\. 9º Esta Resolução entra em vigor",
+    r"^ADRIANA GOMES",
 )
-# rule_id -> [(document, label, regex of the first line kept, regex of the first line dropped)]
-DOC_LOCATORS: dict[str, list[tuple[str, str, str, str]]] = {
+_CGSN140_ART26 = (
+    "cgsn140",
+    "art. 26 (texto em vigor na data da consulta)",
+    r"^Art\. 26\. Na hipótese de a ME ou EPP",
+    r"^Subseção V\b",
+)
+# rule_id -> [(document, label, regex of the first line kept, regex of the first line dropped)];
+# a stop of None keeps everything to the end of the document.
+DOC_LOCATORS: dict[str, list[tuple[str, str, str, str | None]]] = {
     "SENADO_RES13_2012_4PCT": [("rsf13", "arts. 1 e 2", r"^Art\. 1º", r"^Art\. 3º")],
     "ATO_CONJUNTO_7_2026_NFSE_FIELDS": [
         ("ato4", "art. 1 (redação original)", r"^Art\. 1º", r"^Art\. 2º"),
         ("ato7", "art. 1 (alterações ao Ato Conjunto 4/2026)", r"^Art\. 1º", r"^Art\. 2º"),
     ],
+    # D044: the resolution's text replaces RFB's Q&A item 5.4.2 and the course slide (D017, D025).
     "RFB_PR_SN_START_OF_ACTIVITY_2027": [
         (
-            "perguntao_sn",
-            "item 5.4.2",
-            r"^5\.4\.2\. Regra a partir de 2027$",
-            r"^5\.5\. Nas hipóteses",
+            "cgsn190",
+            "art. 1º: art. 22 da Resolução CGSN 140/2018 (redação a partir de 1º/1/2027)",
+            r'^"Art\. 22\. O valor devido mensalmente',
+            r'^"Art\. 22-A\.',
         ),
-        _CURSO_START_OF_ACTIVITY,
+        _CGSN190_EFFECT,
     ],
-    "RFB_CURSO_SN_FATOR_R_START_2027": [_CURSO_START_OF_ACTIVITY],
+    "RFB_CURSO_SN_FATOR_R_START_2027": [
+        (
+            "cgsn190",
+            "art. 1º: art. 26 da Resolução CGSN 140/2018 (redação a partir de 1º/1/2027)",
+            r'^"Art\. 26 \.',
+            r'^"Art\. 27\.',
+        ),
+        # The paragraphs the amendment leaves untouched (art. 26 §§ 2º, 3º, 5º and the items of
+        # § 7º) are read in the compiled text; its § 6º items are revoked from 2027 (below).
+        _CGSN140_ART26,
+        (
+            "cgsn196",
+            "arts. 7º e 8º (revogações na Resolução CGSN 140/2018 e produção de efeitos)",
+            r"^Art\. 7º Ficam revogados os seguintes dispositivos",
+            r"^ADRIANA GOMES",
+        ),
+        _CGSN190_EFFECT,
+    ],
+    "CGSN140_ART26_FATOR_R_START": [
+        (
+            "cgsn140",
+            "art. 22 (texto em vigor na data da consulta)",
+            r"^Art\. 22\. O valor devido mensalmente",
+            r"^Art\. 23\.",
+        ),
+        _CGSN140_ART26,
+    ],
+    "CGSN140_ART25_SEGREGACAO_2027": [
+        (
+            "cgsn190",
+            "art. 1º: art. 25 da Resolução CGSN 140/2018 (redação a partir de 1º/1/2027)",
+            r'^"Art\. 25\. O valor devido mensalmente',
+            r'^"Art\. 26 \.',
+        ),
+        _CGSN190_EFFECT,
+    ],
+    "CGSN140_ART22A_REGIME_REGULAR_2027": [
+        (
+            "cgsn190",
+            "art. 1º: art. 22-A da Resolução CGSN 140/2018 (redação a partir de 1º/1/2027)",
+            r'^"Art\. 22-A\.',
+            r'^"Art\. 24\.',
+        ),
+        _CGSN190_EFFECT,
+    ],
+    "CGSN196_ANEXOS_2027": [
+        (
+            "cgsn196",
+            "art. 3º (nova redação dos Anexos I a V da Resolução CGSN 140/2018)",
+            r"^Art\. 3º Os anexos I a V",
+            r"^Art\. 4º",
+        ),
+        *[
+            (
+                f"cgsn196_anexo_{roman.lower()}",
+                f"Anexo {roman} (redação a partir de 1º/1/2027)",
+                r"^ANEXO " + roman + "$",
+                None,
+            )
+            for roman in ("I", "II", "III", "IV", "V")
+        ],
+    ],
     "NCM_RGI_SH": [
         (
             "tipi",
@@ -209,7 +306,9 @@ FAMILY_EXTRAS: dict[str, list[tuple[str, str, None]]] = {
 }
 
 _PARA = re.compile(r"^(?:§\s*(\d+)\s*[ºo°]?(?:\s*-\s*([A-Z])\b|\s([A-Z])\.)?|(Parágrafo único))")
-_ROMAN = "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII".split()
+_ROMAN = (
+    "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX XXI XXII XXIII".split()
+)
 
 
 def fetch(key: str, refresh: bool) -> bytes:
@@ -227,7 +326,11 @@ def fetch_document(key: str, refresh: bool) -> tuple[bytes, str]:
     _, url, kind = DOCUMENTS[key]
     path = RAW / f"{key}.{kind}"
     if refresh or not path.exists():
-        req = Request(url, headers={"User-Agent": "Mozilla/5.0 (research client)"})
+        headers = {"User-Agent": "Mozilla/5.0 (research client)"}
+        if url.startswith(SIJUT_HOST):
+            # The API answers 403 without the headers its own page sends.
+            headers.update({"Accept": "application/json, text/plain, */*", "Referer": SIJUT_HOST})
+        req = Request(url, headers=headers)
         with urlopen(req, timeout=180) as resp:  # noqa: S310 - fixed https URLs
             RAW.mkdir(parents=True, exist_ok=True)
             path.write_bytes(resp.read())
@@ -235,18 +338,40 @@ def fetch_document(key: str, refresh: bool) -> tuple[bytes, str]:
         text = subprocess.run(  # noqa: S603, S607 - fixed argv, local file
             ["pdftotext", "-layout", str(path), "-"], check=True, capture_output=True
         ).stdout.decode("utf-8")
+    elif kind == "sijut":
+        text = sijut_text(path.read_bytes())
     else:
         text = planalto_text(path)
     lines = [re.sub(r"\s+", " ", ln).strip() for ln in text.replace("\x0c", "\n").split("\n")]
     return path.read_bytes(), "\n".join(ln for ln in lines if ln)
 
 
-def document_excerpt(text: str, key: str, label: str, start: str, stop: str) -> dict:
+def sijut_text(raw: bytes) -> str:
+    """One line per segment of an act served by RFB's normas API, in the act's order.
+
+    Segments flagged `omitir` (superseded wording) or `tachado` are left out, and so are
+    segments without text: in the compiled view those are wording scheduled for a later date,
+    which the API does not serve before that date.
+    """
+    doc = json.loads(raw.decode("utf-8"))
+    out = []
+    for seg in sorted(doc["outrosSegmentos"], key=lambda s: s["ordemSegmentoAto"]):
+        if seg["omitir"] or seg["tachado"]:
+            continue
+        out.append(html.unescape(re.sub(r"<[^>]+>", "", seg["textoIntegra"] or "")))
+    return "\n".join(out)
+
+
+def document_excerpt(text: str, key: str, label: str, start: str, stop: str | None) -> dict:
     lines = text.split("\n")
     first = next((i for i, ln in enumerate(lines) if re.search(start, ln)), None)
     if first is None:
         raise KeyError(f"{key}: start {start!r} not found")
-    last = next((i for i in range(first + 1, len(lines)) if re.search(stop, lines[i])), None)
+    last = (
+        len(lines)
+        if stop is None
+        else next((i for i in range(first + 1, len(lines)) if re.search(stop, lines[i])), None)
+    )
     if last is None:
         raise KeyError(f"{key}: stop {stop!r} not found")
     body = "\n".join(lines[first:last])
@@ -407,7 +532,9 @@ def main() -> None:
         }
     excerpts = {rule: [excerpt(texts, *loc) for loc in locs] for rule, locs in LOCATORS.items()}
     for rule, locs in DOC_LOCATORS.items():
-        excerpts[rule] = [document_excerpt(doc_texts[k], k, *rest) for k, *rest in locs]
+        excerpts.setdefault(rule, []).extend(
+            document_excerpt(doc_texts[k], k, *rest) for k, *rest in locs
+        )
     excerpts["NT2025_002_CST_CCLASSTRIB"] = [cclasstrib_excerpt()]
     corpus = {
         "sources": sources,

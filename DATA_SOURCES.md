@@ -49,8 +49,16 @@ Official documents that are not article-structured statutes (PDFs read with `pdf
 | `ato4` | Ato Conjunto RFB/CGIBS 4/2026 | `cgibs.gov.br` | `4a76f0afbf306557` | 2026-11-25 |
 | `ato7` | Ato Conjunto RFB/CGIBS 7/2026 | `cgibs.gov.br` | `6a8c6a2605435333` | 2026-11-25 |
 | `tipi` | Decreto 11.158/2022 (TIPI), Anexo I | `planalto.gov.br` | `b2ca40a400a19c74` | 2026-11-25 |
-| `perguntao_sn` | RFB, Perguntas e Respostas Simples Nacional (item 5.4.2) | `www8.receita.fazenda.gov.br` | `08667b6c34527f12` | 2026-11-25 |
-| `curso_rtc_sn` | RFB, curso Reforma Tributária do Consumo, módulo Temas Complementares: As novas Resoluções CGSN, 22/9/2026 (slide 10) | `gov.br/receitafederal` | `12159dec6dd88702` | 2026-11-27 |
+| `cgsn140` | Resolução CGSN 140/2018, texto compilado em vigor na data da consulta (RFB, idAto 92278) | `normasinternet2.receita.fazenda.gov.br` | `819f423fc5169cb8` | 2026-12-02 |
+| `cgsn190` | Resolução CGSN 190/2026, com as alterações da Resolução CGSN 196/2026 (RFB, idAto 152832) | `normasinternet2.receita.fazenda.gov.br` | `5b690da2ba50f744` | 2026-12-02 |
+| `cgsn196` | Resolução CGSN 196/2026, texto original (RFB, idAto 154694) | `normasinternet2.receita.fazenda.gov.br` | `89fa0e17cac34e89` | 2026-12-02 |
+| `cgsn196_anexo_i` | Resolução CGSN 196/2026, art. 3º: Anexo I da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694) | `normasinternet2.receita.fazenda.gov.br` | `1d5a2e01b55d1572` | 2026-12-02 |
+| `cgsn196_anexo_ii` | Resolução CGSN 196/2026, art. 3º: Anexo II da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694) | `normasinternet2.receita.fazenda.gov.br` | `bbc0358064d0ab67` | 2026-12-02 |
+| `cgsn196_anexo_iii` | Resolução CGSN 196/2026, art. 3º: Anexo III da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694) | `normasinternet2.receita.fazenda.gov.br` | `6f69ff8f9ad48b1c` | 2026-12-02 |
+| `cgsn196_anexo_iv` | Resolução CGSN 196/2026, art. 3º: Anexo IV da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694) | `normasinternet2.receita.fazenda.gov.br` | `f43abf935606d16a` | 2026-12-02 |
+| `cgsn196_anexo_v` | Resolução CGSN 196/2026, art. 3º: Anexo V da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694) | `normasinternet2.receita.fazenda.gov.br` | `c5bad9145121eed3` | 2026-12-02 |
+
+The `cgsn*` rows come from RFB's normas API (`api/consulta-externa/ato/<idAto>`), which serves an act as JSON segments and its annexes as PDF. Segments flagged as superseded or struck are left out. `data/tables/simples_annexes_2027.json` is built from the annex excerpts by `scripts/build_simples_annexes.py` (D044). RFB's Simples Nacional Q&A (S15) is still the source of the worked examples in `tests/test_simples_official_examples.py`; it and the course slide are no longer in the corpus.
 
 The `cClassTrib` table printed for `NT2025_002_CST_CCLASSTRIB` is rendered from `data/tables/rfb_cclasstrib_verified.json` (S11), not from the technical note.
 
