@@ -272,7 +272,7 @@ def test_check_prints_the_pending_counts_the_two_files_hold(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The printed line is the manifest's count, the rows added since and their sum, each read
-    from its file (DECISIONS.md D058). The manifest's count alone understated what is pending."""
+    from its file (DECISIONS.md D060). The manifest's count alone understated what is pending."""
     counts = withdrawal.pending_counts(ROOT)
     totals = AMENDMENTS["totals"]
     assert counts["in_manifest"] == MANIFEST["reason"]["pending_answers"]["n_pending"]

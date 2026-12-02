@@ -1,4 +1,4 @@
-"""README statements about `make validate` that are read from the tree (DECISIONS.md D058).
+"""README statements about `make validate` that are read from the tree (DECISIONS.md D060).
 
 Which tests build `test_frozen` items in memory, and which targets the `validate` recipe runs.
 D057 and the README counted "two tests" and named one that is not in the tree; the README line
@@ -53,7 +53,7 @@ def _validate_steps() -> list[str]:
 
 def test_readme_names_the_tests_that_build_test_frozen_and_counts_none() -> None:
     """D057 and the README counted "two tests" and D057 named one that is not in the tree
-    (DECISIONS.md D058). The README now names the tests, and the names are those found here."""
+    (DECISIONS.md D060). The README now names the tests, and the names are those found here."""
     building = _tests_that_build_test_frozen()
     assert building, "no test builds test_frozen any more; reword README"
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -85,7 +85,7 @@ def test_readme_names_the_tests_that_build_test_frozen_and_counts_none() -> None
 
 
 def test_readme_lists_the_steps_of_make_validate_as_the_makefile_runs_them() -> None:
-    """The audit line names every target of the `validate` recipe, in its order (D058)."""
+    """The audit line names every target of the `validate` recipe, in its order (D060)."""
     steps = _validate_steps()
     assert "review-pack-check" in steps and len(steps) == len(set(steps))
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
