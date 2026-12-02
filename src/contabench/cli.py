@@ -26,7 +26,7 @@ from contabench.generators.t7_sampler import (
     balanced_t7_sample,
     build_design_manifest,
 )
-from contabench.harness.api_runner import _call_openai_compat, resolve_provider
+from contabench.harness.api_runner import ARMS, _call_openai_compat, resolve_provider
 from contabench.harness.provenance import audit_results
 from contabench.harness.summaries import (
     MissingApiKey,
@@ -236,6 +236,9 @@ def eval_llm_cmd(
     max_tokens: int = typer.Option(32000, help="Completion budget, reasoning tokens included."),
 ) -> None:
     """Run any arm of the 5-arm capability ladder against an OpenAI-compatible API with caching."""
+    if arm not in ARMS:
+        typer.echo(f"Unknown arm {arm!r}; one of: {', '.join(ARMS)}.", err=True)
+        raise typer.Exit(code=2)
     if split == "test_frozen" and not confirm_single_use_test_999:
         typer.echo("Refusing to score test_frozen without --confirm-single-use-test-999.", err=True)
         raise typer.Exit(code=2)
@@ -257,6 +260,25 @@ def eval_llm_cmd(
     summary_path = summary_path_for(cache_path)
     summary_path.write_text(render_json(score), encoding="utf-8")
     typer.echo(json.dumps(score["audit_strict"], indent=2))
+
+
+@app.command("arm-harness")
+def arm_harness_cmd(
+    out: Path = typer.Option(Path("data/manifests/arm_harness.json")),
+    check: bool = typer.Option(False, help="Compare with the file instead of writing it."),
+) -> None:
+    """Arm 1a retrieval counts, the Arm 2 tool contract and the scripted controls. No model."""
+    from contabench.harness.arm_manifest import build_manifest, render_manifest
+
+    text = render_manifest(build_manifest())
+    if check:
+        if not out.exists() or out.read_text(encoding="utf-8") != text:
+            typer.echo(f"{out} differs from what this tree computes; run `make arm-harness`.")
+            raise typer.Exit(code=1)
+        typer.echo(f"{out}: matches")
+        return
+    out.write_text(text, encoding="utf-8")
+    typer.echo(f"Wrote {out}")
 
 
 @app.command("eval-t1-real")

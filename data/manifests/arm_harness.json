@@ -1,0 +1,1519 @@
+{
+  "arm1a_retrieval": {
+    "config": {
+      "b": "0.75",
+      "chunk_max_chars": 1200,
+      "contract_version": 1,
+      "k1": "1.5",
+      "min_token_chars": 2,
+      "query": "item.prompt_pt",
+      "rule_ids_in_context": false,
+      "tokenizer": "nfkd_strip_accents_lower_alnum",
+      "top_k": 8,
+      "validity_filter": "none"
+    },
+    "config_sha256": "93ac8d22bb9e62fe702b0b6ca683df25445fa34d21251136ec332740b65ba2d6",
+    "corpus_sha256": "99e7839b000e68a6818d7b0b7be4cdc7f6f9021cf688931457863d9130994f53",
+    "n_chunks": 217,
+    "splits": {
+      "dev": {
+        "by_as_of_year": {
+          "2025": {
+            "gold_rules_retrieved": 158,
+            "gold_rules_with_text": 448,
+            "items_all_gold_rules_retrieved": 50,
+            "items_no_gold_rule_retrieved": 110,
+            "items_without_gold_rule_text": 22,
+            "n_items": 248
+          },
+          "2026": {
+            "gold_rules_retrieved": 29,
+            "gold_rules_with_text": 231,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 38,
+            "items_without_gold_rule_text": 0,
+            "n_items": 67
+          },
+          "2027": {
+            "gold_rules_retrieved": 262,
+            "gold_rules_with_text": 518,
+            "items_all_gold_rules_retrieved": 23,
+            "items_no_gold_rule_retrieved": 43,
+            "items_without_gold_rule_text": 0,
+            "n_items": 216
+          },
+          "2028": {
+            "gold_rules_retrieved": 14,
+            "gold_rules_with_text": 22,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 0,
+            "items_without_gold_rule_text": 0,
+            "n_items": 8
+          },
+          "2029": {
+            "gold_rules_retrieved": 23,
+            "gold_rules_with_text": 82,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 1,
+            "items_without_gold_rule_text": 0,
+            "n_items": 17
+          },
+          "2030": {
+            "gold_rules_retrieved": 174,
+            "gold_rules_with_text": 549,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 54,
+            "items_without_gold_rule_text": 0,
+            "n_items": 175
+          },
+          "2032": {
+            "gold_rules_retrieved": 21,
+            "gold_rules_with_text": 78,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 2,
+            "items_without_gold_rule_text": 0,
+            "n_items": 16
+          },
+          "2033": {
+            "gold_rules_retrieved": 102,
+            "gold_rules_with_text": 284,
+            "items_all_gold_rules_retrieved": 3,
+            "items_no_gold_rule_retrieved": 71,
+            "items_without_gold_rule_text": 0,
+            "n_items": 163
+          }
+        },
+        "by_family": {
+          "T1_ncm_rgi": {
+            "context_chars_max": 9704,
+            "context_chars_min": 9044,
+            "gold_rules_retrieved": 70,
+            "gold_rules_with_text": 176,
+            "items_all_gold_rules_retrieved": 5,
+            "items_no_gold_rule_retrieved": 33,
+            "items_without_gold_rule_text": 0,
+            "n_distinct_contexts": 72,
+            "n_items": 100
+          },
+          "T2_fiscal_coding": {
+            "context_chars_max": 10120,
+            "context_chars_min": 9271,
+            "gold_rules_retrieved": 36,
+            "gold_rules_with_text": 142,
+            "items_all_gold_rules_retrieved": 11,
+            "items_no_gold_rule_retrieved": 46,
+            "items_without_gold_rule_text": 22,
+            "n_distinct_contexts": 93,
+            "n_items": 100
+          },
+          "T3_simples_nacional": {
+            "context_chars_max": 10212,
+            "context_chars_min": 7821,
+            "gold_rules_retrieved": 140,
+            "gold_rules_with_text": 264,
+            "items_all_gold_rules_retrieved": 22,
+            "items_no_gold_rule_retrieved": 9,
+            "items_without_gold_rule_text": 0,
+            "n_distinct_contexts": 85,
+            "n_items": 100
+          },
+          "T4_iss_lc116": {
+            "context_chars_max": 9382,
+            "context_chars_min": 7994,
+            "gold_rules_retrieved": 118,
+            "gold_rules_with_text": 207,
+            "items_all_gold_rules_retrieved": 21,
+            "items_no_gold_rule_retrieved": 40,
+            "items_without_gold_rule_text": 0,
+            "n_distinct_contexts": 82,
+            "n_items": 100
+          },
+          "T5_nfse_audit": {
+            "context_chars_max": 10154,
+            "context_chars_min": 9301,
+            "gold_rules_retrieved": 125,
+            "gold_rules_with_text": 249,
+            "items_all_gold_rules_retrieved": 17,
+            "items_no_gold_rule_retrieved": 5,
+            "items_without_gold_rule_text": 0,
+            "n_distinct_contexts": 100,
+            "n_items": 100
+          },
+          "T6_transition_calc": {
+            "context_chars_max": 9673,
+            "context_chars_min": 9509,
+            "gold_rules_retrieved": 125,
+            "gold_rules_with_text": 421,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 19,
+            "items_without_gold_rule_text": 0,
+            "n_distinct_contexts": 63,
+            "n_items": 100
+          },
+          "T7_temporal_trajectories": {
+            "context_chars_max": 9689,
+            "context_chars_min": 9373,
+            "gold_rules_retrieved": 169,
+            "gold_rules_with_text": 753,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 167,
+            "items_without_gold_rule_text": 0,
+            "n_distinct_contexts": 60,
+            "n_items": 310
+          }
+        },
+        "n_items": 910,
+        "retrieval_log_sha256": "163d142ad8ed47fa67bba3dfb7901519ca5171584610cfa3f16e48af373dfa00"
+      },
+      "val_cal": {
+        "by_as_of_year": {
+          "2025": {
+            "gold_rules_retrieved": 154,
+            "gold_rules_with_text": 462,
+            "items_all_gold_rules_retrieved": 43,
+            "items_no_gold_rule_retrieved": 117,
+            "items_without_gold_rule_text": 21,
+            "n_items": 254
+          },
+          "2026": {
+            "gold_rules_retrieved": 41,
+            "gold_rules_with_text": 242,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 27,
+            "items_without_gold_rule_text": 0,
+            "n_items": 67
+          },
+          "2027": {
+            "gold_rules_retrieved": 217,
+            "gold_rules_with_text": 524,
+            "items_all_gold_rules_retrieved": 12,
+            "items_no_gold_rule_retrieved": 64,
+            "items_without_gold_rule_text": 0,
+            "n_items": 224
+          },
+          "2028": {
+            "gold_rules_retrieved": 14,
+            "gold_rules_with_text": 22,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 0,
+            "items_without_gold_rule_text": 0,
+            "n_items": 8
+          },
+          "2029": {
+            "gold_rules_retrieved": 31,
+            "gold_rules_with_text": 82,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 0,
+            "items_without_gold_rule_text": 0,
+            "n_items": 17
+          },
+          "2030": {
+            "gold_rules_retrieved": 174,
+            "gold_rules_with_text": 546,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 52,
+            "items_without_gold_rule_text": 0,
+            "n_items": 173
+          },
+          "2032": {
+            "gold_rules_retrieved": 28,
+            "gold_rules_with_text": 75,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 0,
+            "items_without_gold_rule_text": 0,
+            "n_items": 16
+          },
+          "2033": {
+            "gold_rules_retrieved": 87,
+            "gold_rules_with_text": 258,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 70,
+            "items_without_gold_rule_text": 0,
+            "n_items": 151
+          }
+        },
+        "by_family": {
+          "T1_ncm_rgi": {
+            "context_chars_max": 9636,
+            "context_chars_min": 9015,
+            "gold_rules_retrieved": 63,
+            "gold_rules_with_text": 173,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 37,
+            "items_without_gold_rule_text": 0,
+            "n_distinct_contexts": 59,
+            "n_items": 100
+          },
+          "T2_fiscal_coding": {
+            "context_chars_max": 10120,
+            "context_chars_min": 9333,
+            "gold_rules_retrieved": 33,
+            "gold_rules_with_text": 136,
+            "items_all_gold_rules_retrieved": 10,
+            "items_no_gold_rule_retrieved": 49,
+            "items_without_gold_rule_text": 21,
+            "n_distinct_contexts": 82,
+            "n_items": 100
+          },
+          "T3_simples_nacional": {
+            "context_chars_max": 10212,
+            "context_chars_min": 7910,
+            "gold_rules_retrieved": 127,
+            "gold_rules_with_text": 262,
+            "items_all_gold_rules_retrieved": 17,
+            "items_no_gold_rule_retrieved": 19,
+            "items_without_gold_rule_text": 0,
+            "n_distinct_contexts": 90,
+            "n_items": 100
+          },
+          "T4_iss_lc116": {
+            "context_chars_max": 9102,
+            "context_chars_min": 7916,
+            "gold_rules_retrieved": 126,
+            "gold_rules_with_text": 212,
+            "items_all_gold_rules_retrieved": 22,
+            "items_no_gold_rule_retrieved": 36,
+            "items_without_gold_rule_text": 0,
+            "n_distinct_contexts": 68,
+            "n_items": 100
+          },
+          "T5_nfse_audit": {
+            "context_chars_max": 10066,
+            "context_chars_min": 8696,
+            "gold_rules_retrieved": 91,
+            "gold_rules_with_text": 244,
+            "items_all_gold_rules_retrieved": 6,
+            "items_no_gold_rule_retrieved": 18,
+            "items_without_gold_rule_text": 0,
+            "n_distinct_contexts": 98,
+            "n_items": 100
+          },
+          "T6_transition_calc": {
+            "context_chars_max": 9595,
+            "context_chars_min": 9407,
+            "gold_rules_retrieved": 145,
+            "gold_rules_with_text": 417,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 9,
+            "items_without_gold_rule_text": 0,
+            "n_distinct_contexts": 47,
+            "n_items": 100
+          },
+          "T7_temporal_trajectories": {
+            "context_chars_max": 9599,
+            "context_chars_min": 9407,
+            "gold_rules_retrieved": 161,
+            "gold_rules_with_text": 767,
+            "items_all_gold_rules_retrieved": 0,
+            "items_no_gold_rule_retrieved": 162,
+            "items_without_gold_rule_text": 0,
+            "n_distinct_contexts": 34,
+            "n_items": 310
+          }
+        },
+        "n_items": 910,
+        "retrieval_log_sha256": "07c59eca9f6422615b9fd8cdfa4ff904e37cd97be3ebc99e57f6e084c3f8061c"
+      }
+    }
+  },
+  "arm2_tool_contract": {
+    "calc": {
+      "calc_version": 1,
+      "error_codes": [
+        "too_long",
+        "syntax_error",
+        "too_complex",
+        "unsupported_syntax",
+        "bad_literal",
+        "unknown_function",
+        "bad_arguments",
+        "division_by_zero",
+        "overflow"
+      ],
+      "exponent_limit": 60,
+      "functions": [
+        "round_half_up",
+        "round_half_even",
+        "min",
+        "max",
+        "abs"
+      ],
+      "max_expr_chars": 2000,
+      "max_literal_digits": 40,
+      "max_nodes": 400,
+      "max_round_places": 10,
+      "precision": 50,
+      "rounding": "ROUND_HALF_EVEN"
+    },
+    "max_tool_calls": 8,
+    "system_prompt_sha256": "961acac9cc027fc9f204e2788d91e072854dd04ce567e64ac2a370ce5ee11e62",
+    "token_budget": "one completion budget per conversation",
+    "tool_loop_version": 1,
+    "tool_result_prefix": "RESULTADO DA CALCULADORA: "
+  },
+  "n_per_family": 100,
+  "schema_version": "1.0.0",
+  "scripted_controls": {
+    "arms": {
+      "arm0_parametric": {
+        "copy_dados": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 5,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 2,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T4_iss_lc116": {
+              "n_correct": 6,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T5_nfse_audit": {
+              "n_correct": 2,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T6_transition_calc": {
+              "n_correct": 2,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 15,
+              "n_items": 50,
+              "n_parsed": 50
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 32,
+          "n_items": 110,
+          "n_parsed": 110,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 0,
+            "rule_api_answers": 0
+          }
+        },
+        "malformed": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T4_iss_lc116": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T5_nfse_audit": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T6_transition_calc": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 0,
+              "n_items": 50,
+              "n_parsed": 0
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 0,
+          "n_items": 110,
+          "n_parsed": 0,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 0,
+            "rule_api_answers": 0
+          }
+        },
+        "oracle": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T3_simples_nacional": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T4_iss_lc116": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T5_nfse_audit": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T6_transition_calc": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 50,
+              "n_items": 50,
+              "n_parsed": 50
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 110,
+          "n_items": 110,
+          "n_parsed": 110,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 0,
+            "rule_api_answers": 0
+          }
+        },
+        "prose_wrapped": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T4_iss_lc116": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T5_nfse_audit": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T6_transition_calc": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 0,
+              "n_items": 50,
+              "n_parsed": 0
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 0,
+          "n_items": 110,
+          "n_parsed": 0,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 0,
+            "rule_api_answers": 0
+          }
+        }
+      },
+      "arm1a_rag": {
+        "copy_dados": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 5,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 2,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T4_iss_lc116": {
+              "n_correct": 6,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T5_nfse_audit": {
+              "n_correct": 2,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T6_transition_calc": {
+              "n_correct": 2,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 15,
+              "n_items": 50,
+              "n_parsed": 50
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 32,
+          "n_items": 110,
+          "n_parsed": 110,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 110,
+            "rule_api_answers": 0
+          }
+        },
+        "malformed": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T4_iss_lc116": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T5_nfse_audit": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T6_transition_calc": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 0,
+              "n_items": 50,
+              "n_parsed": 0
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 0,
+          "n_items": 110,
+          "n_parsed": 0,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 110,
+            "rule_api_answers": 0
+          }
+        },
+        "oracle": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T3_simples_nacional": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T4_iss_lc116": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T5_nfse_audit": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T6_transition_calc": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 50,
+              "n_items": 50,
+              "n_parsed": 50
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 110,
+          "n_items": 110,
+          "n_parsed": 110,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 110,
+            "rule_api_answers": 0
+          }
+        },
+        "prose_wrapped": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T4_iss_lc116": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T5_nfse_audit": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T6_transition_calc": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 0,
+              "n_items": 50,
+              "n_parsed": 0
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 0,
+          "n_items": 110,
+          "n_parsed": 0,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 110,
+            "rule_api_answers": 0
+          }
+        }
+      },
+      "arm1b_oracle_statute": {
+        "copy_dados": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 5,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 2,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T4_iss_lc116": {
+              "n_correct": 6,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T5_nfse_audit": {
+              "n_correct": 2,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T6_transition_calc": {
+              "n_correct": 2,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 15,
+              "n_items": 50,
+              "n_parsed": 50
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 32,
+          "n_items": 110,
+          "n_parsed": 110,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 0,
+            "rule_api_answers": 0
+          }
+        },
+        "malformed": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T4_iss_lc116": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T5_nfse_audit": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T6_transition_calc": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 0,
+              "n_items": 50,
+              "n_parsed": 0
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 0,
+          "n_items": 110,
+          "n_parsed": 0,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 0,
+            "rule_api_answers": 0
+          }
+        },
+        "oracle": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T3_simples_nacional": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T4_iss_lc116": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T5_nfse_audit": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T6_transition_calc": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 50,
+              "n_items": 50,
+              "n_parsed": 50
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 110,
+          "n_items": 110,
+          "n_parsed": 110,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 0,
+            "rule_api_answers": 0
+          }
+        },
+        "prose_wrapped": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T4_iss_lc116": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T5_nfse_audit": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T6_transition_calc": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 0,
+              "n_items": 50,
+              "n_parsed": 0
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 0,
+          "n_items": 110,
+          "n_parsed": 0,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 0,
+            "rule_api_answers": 0
+          }
+        }
+      },
+      "arm2_code_tool": {
+        "copy_dados": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 5,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 2,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T4_iss_lc116": {
+              "n_correct": 6,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T5_nfse_audit": {
+              "n_correct": 2,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T6_transition_calc": {
+              "n_correct": 2,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 15,
+              "n_items": 50,
+              "n_parsed": 50
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 32,
+          "n_items": 110,
+          "n_parsed": 110,
+          "n_scripted_calls": 110,
+          "n_tool_calls": 0,
+          "n_tool_errors": 0,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 110,
+            "retrievals": 0,
+            "rule_api_answers": 0
+          },
+          "status": {
+            "answered": 110
+          }
+        },
+        "malformed": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T4_iss_lc116": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T5_nfse_audit": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T6_transition_calc": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 0,
+              "n_items": 50,
+              "n_parsed": 0
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 0,
+          "n_items": 110,
+          "n_parsed": 0,
+          "n_scripted_calls": 110,
+          "n_tool_calls": 0,
+          "n_tool_errors": 0,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 110,
+            "retrievals": 0,
+            "rule_api_answers": 0
+          },
+          "status": {
+            "unparseable": 110
+          }
+        },
+        "oracle": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T3_simples_nacional": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T4_iss_lc116": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T5_nfse_audit": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T6_transition_calc": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 50,
+              "n_items": 50,
+              "n_parsed": 50
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 110,
+          "n_items": 110,
+          "n_parsed": 110,
+          "n_scripted_calls": 220,
+          "n_tool_calls": 110,
+          "n_tool_errors": 0,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 110,
+            "retrievals": 0,
+            "rule_api_answers": 0
+          },
+          "status": {
+            "answered": 110
+          }
+        },
+        "prose_wrapped": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T4_iss_lc116": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T5_nfse_audit": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T6_transition_calc": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 0,
+              "n_items": 50,
+              "n_parsed": 0
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 0,
+          "n_items": 110,
+          "n_parsed": 0,
+          "n_scripted_calls": 110,
+          "n_tool_calls": 0,
+          "n_tool_errors": 0,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 110,
+            "retrievals": 0,
+            "rule_api_answers": 0
+          },
+          "status": {
+            "unparseable": 110
+          }
+        },
+        "tool_code": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T3_simples_nacional": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T4_iss_lc116": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T5_nfse_audit": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T6_transition_calc": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 50,
+              "n_items": 50,
+              "n_parsed": 50
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 110,
+          "n_items": 110,
+          "n_parsed": 110,
+          "n_scripted_calls": 550,
+          "n_tool_calls": 440,
+          "n_tool_errors": 440,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 110,
+            "retrievals": 0,
+            "rule_api_answers": 0
+          },
+          "status": {
+            "answered": 110
+          }
+        },
+        "tool_spam": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T4_iss_lc116": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T5_nfse_audit": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T6_transition_calc": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 0,
+              "n_items": 50,
+              "n_parsed": 0
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 0,
+          "n_items": 110,
+          "n_parsed": 0,
+          "n_scripted_calls": 990,
+          "n_tool_calls": 880,
+          "n_tool_errors": 0,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 110,
+            "retrievals": 0,
+            "rule_api_answers": 0
+          },
+          "status": {
+            "tool_budget_exceeded": 110
+          }
+        }
+      },
+      "arm3_neuro_symbolic": {
+        "copy_dados": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T3_simples_nacional": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T4_iss_lc116": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T5_nfse_audit": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T6_transition_calc": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 50,
+              "n_items": 50,
+              "n_parsed": 50
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 100,
+          "n_items": 110,
+          "n_parsed": 110,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 0,
+            "rule_api_answers": 110
+          },
+          "status": {
+            "engine_answer": 100,
+            "rule_api_error": 10
+          }
+        },
+        "malformed": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T4_iss_lc116": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T5_nfse_audit": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T6_transition_calc": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 0,
+              "n_items": 50,
+              "n_parsed": 0
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 0,
+          "n_items": 110,
+          "n_parsed": 0,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 0,
+            "rule_api_answers": 110
+          },
+          "status": {
+            "not_parsed": 110
+          }
+        },
+        "oracle": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T3_simples_nacional": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T4_iss_lc116": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T5_nfse_audit": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T6_transition_calc": {
+              "n_correct": 10,
+              "n_items": 10,
+              "n_parsed": 10
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 50,
+              "n_items": 50,
+              "n_parsed": 50
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 100,
+          "n_items": 110,
+          "n_parsed": 110,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 0,
+            "rule_api_answers": 110
+          },
+          "status": {
+            "engine_answer": 100,
+            "rule_api_error": 10
+          }
+        },
+        "prose_wrapped": {
+          "by_family": {
+            "T1_ncm_rgi": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T2_fiscal_coding": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T3_simples_nacional": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T4_iss_lc116": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T5_nfse_audit": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T6_transition_calc": {
+              "n_correct": 0,
+              "n_items": 10,
+              "n_parsed": 0
+            },
+            "T7_temporal_trajectories": {
+              "n_correct": 0,
+              "n_items": 50,
+              "n_parsed": 0
+            }
+          },
+          "n_calls_on_second_pass": 0,
+          "n_correct": 0,
+          "n_items": 110,
+          "n_parsed": 0,
+          "n_scripted_calls": 110,
+          "second_pass_identical": true,
+          "sidecars_checked": {
+            "conversations": 0,
+            "retrievals": 0,
+            "rule_api_answers": 110
+          },
+          "status": {
+            "not_parsed": 110
+          }
+        }
+      }
+    },
+    "limit_per_family": 10,
+    "max_tokens": 4096,
+    "split": "dev",
+    "token_counts": "character counts of scripted text, not tokens"
+  },
+  "what_this_is": "Harness checks computed with no model call. Scripted controls read the gold, so their counts are not a result about any model. Retrieval counts are excerpt-level: a gold rule counts as retrieved when any retrieved chunk is cut from an excerpt the corpus lists under it."
+}

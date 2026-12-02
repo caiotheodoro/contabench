@@ -90,10 +90,10 @@ $$\ell_\phi(\hat{T}, T^*) = \begin{cases} c_{\text{under}}(\phi)(T^* - \hat{T}) 
 - **Floors:** `majority_class`, `stale_law` (2025 engine applied unconditionally), `never_abstain`, `always_abstain`, `flag_everything` (T5), `schema_only` (T5), `oracle_engine` (upper bound).
   - Implemented in `src/contabench/harness/floors.py` and run by `contabench baselines`: `oracle_engine`, `stale_law`, `schema_only`, `flag_everything`, `always_abstain`, `zero_tax_floor` (answers zero tax; not in the list above). `majority_class` and `never_abstain` are specified here and not implemented as arms; `never_abstain` exists only as the reference loss inside the NEV computation (`DECISIONS.md` D027).
 - **Arm 0:** Closed-book parametric (facts + `as_of` + provisional `rate_schedule`).
-- **Arm 1a:** Realistic Statute RAG (BM25 over versioned legal corpus).
+- **Arm 1a:** Realistic Statute RAG (BM25 over versioned legal corpus). Contract (`DECISIONS.md` D048, `docs/ARMS.md`): the query is the item's own prompt; the pool is every excerpt of `data/statutes/corpus.json`, for every family, cut into chunks; no validity-date filter; no rule id in the context; `Decimal` scores, ties broken by chunk id. Parameters are in `RetrievalConfig` and were not tuned on model output.
 - **Arm 1b:** Oracle-Statute Context: Planalto compiled text of every rule the task family can need (`data/statutes/corpus.json`), the same for all items of a family, so it includes rules that do not apply to a given item or date.
-- **Arm 2:** Arm 1a/1b + sandboxed Python calculator tool.
-- **Arm 3:** Neuro-Symbolic Typed Rule-API (model extracts typed predicates and invokes `evaluate(facts, as_of)`).
+- **Arm 2:** Arm 1a/1b + sandboxed Python calculator tool. As built (`DECISIONS.md` D048, `docs/ARMS.md`): the Arm 1b prompt plus a `Decimal` calculator over a whitelisted arithmetic grammar, in a bounded conversation under one completion budget. It executes no Python. No Arm 1a variant has an arm name. The harness never copies a tool result into the answer.
+- **Arm 3:** Neuro-Symbolic Typed Rule-API (model extracts typed predicates and invokes `evaluate(facts, as_of)`). The answer is the engine's or it is empty; the model's own amount is never a fallback (`DECISIONS.md` D048). A script that copies `DADOS` into the facts reproduces gold in every family that has a rule API, and T1 has none (`data/manifests/arm_harness.json`).
 
 ---
 

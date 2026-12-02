@@ -22,7 +22,9 @@ from contabench.eval.loss import (
 )
 from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
 from contabench.harness.api_runner import run_api_arm
+from contabench.harness.arm_checks import arm_accounting
 from contabench.harness.floors import run_floor_arm
+from contabench.harness.tool_loop import ChatFn
 from contabench.schema import TaskInstance, TemporalTrajectory
 
 FLOOR_ARMS: tuple[str, ...] = (
@@ -158,6 +160,12 @@ def measurement_card(raw: dict[str, Any], source_artifact: str) -> dict[str, Any
     }
 
 
+def arm_run_items(split: str, limit_per_family: int, n_per_family: int) -> list[TaskInstance]:
+    """The items one model-arm run answers, as `llm_run_summary` draws them."""
+    items, trajectories = generate_full_split(split=split, n_per_family=n_per_family)
+    return pilot_subset(items, trajectories, limit_per_family)[0]
+
+
 def llm_run_summary(
     *,
     arm: str,
@@ -171,8 +179,16 @@ def llm_run_summary(
     n_per_family: int = DEFAULT_N_PER_FAMILY,
     workers: int = 1,
     completion_fn: Callable[[str], str] | None = None,
+    chat_fn: ChatFn | None = None,
 ) -> dict[str, Any]:
-    """Answer (from cache where the prompt hash matches) and score one model-arm run."""
+    """Answer (from cache where the prompt hash matches) and score one model-arm run.
+
+    Arm 2 is scripted through `chat_fn`, every other arm through `completion_fn`; the one that
+    does not apply to the arm is ignored, so a caller that refuses all calls can pass both.
+    Arm 1a, Arm 2 and Arm 3 summaries carry an `arm_accounting` block; the summaries of Arm 0
+    and Arm 1b have the keys they always had.
+    """
+    conversational = arm == "arm2_code_tool"
     items, trajectories = generate_full_split(split=split, n_per_family=n_per_family)
     items, trajectories = pilot_subset(items, trajectories, limit_per_family)
     preds = run_api_arm(
@@ -184,7 +200,8 @@ def llm_run_summary(
         prompt_variant=prompt_variant,
         workers=workers,
         max_tokens=max_tokens,
-        completion_fn=completion_fn,
+        completion_fn=None if conversational else completion_fn,
+        chat_fn=chat_fn if conversational else None,
     )
     usage_path = cache_path.with_suffix(".usage.jsonl")
     usage = (
@@ -195,7 +212,9 @@ def llm_run_summary(
     # Closed-book and retrieval arms never see the internal rule ids, so citation F1 is null there.
     cites = arm not in ("arm0_parametric", "arm1a_rag")
     current = {p.prompt_sha256 for p in preds}
+    accounting = arm_accounting(arm, cache_path, current)
     return {
+        **({} if accounting is None else {"arm_accounting": accounting}),
         "n_items": len(items),
         "n_unparseable": sum(1 for p in preds if not p.parsed_ok),
         # Cost covers every call logged in the usage sidecar, including answers later replaced;

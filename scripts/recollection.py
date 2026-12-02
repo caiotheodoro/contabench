@@ -210,7 +210,6 @@ def probe(runs: list[dict[str, Any]], engine_root: Path | None) -> dict[str, Any
     from contabench.eval import t1_real
     from contabench.generators.suite import generate_full_split
     from contabench.harness.api_runner import build_arm_prompt, prompt_sha256
-    from contabench.harness.bm25 import StatuteBM25
     from contabench.harness.summaries import DEFAULT_N_PER_FAMILY, pilot_subset
     from contabench.rules.statute_corpus import oracle_context
 
@@ -220,7 +219,6 @@ def probe(runs: list[dict[str, Any]], engine_root: Path | None) -> dict[str, Any
             f"probe imported contabench from {package_root}, expected {engine_root}"
         )
     splits: dict[str, Any] = {}
-    bm25 = StatuteBM25()
     out: dict[str, Any] = {
         "engine_sha256": engine_fingerprint_full(package_root)["sha256"],
         "runs": {},
@@ -250,9 +248,7 @@ def probe(runs: list[dict[str, Any]], engine_root: Path | None) -> dict[str, Any
         items, _ = pilot_subset(*splits[run["split"]], run["limit_per_family"])
         rows = []
         for it in items:
-            prompt = build_arm_prompt(
-                it, arm=run["arm"], prompt_variant=run["prompt_variant"], bm25=bm25
-            )
+            prompt = build_arm_prompt(it, arm=run["arm"], prompt_variant=run["prompt_variant"])
             dump = it.model_dump(mode="json")
             gold = {
                 key: dump[key]
