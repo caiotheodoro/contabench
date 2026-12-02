@@ -165,6 +165,16 @@ recollection-inventory: ## Which pilot rows the two gold-fix lanes invalidate an
 recollection-check: ## Rows eval-llm would send to a model in this tree; with STATE=both fails unless they are the inventory's plus data/manifests/pilot_pending_amendments.json. No model call.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/recollection.py check $(if $(STATE),--expect-state $(STATE),)
 
+.PHONY: recollection-plan recollection-plan-check recollection-gate
+recollection-plan: ## The pending-answer ledger checked against the tree, the units a recollection can take with call and token readings, and the reversal of the withdrawal rehearsed in a temporary copy with a scripted function for the model; writes data/manifests/recollection_plan.json and its block in docs/RECOLLECTION.md. Minutes; not part of validate. No model call.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/recollection_plan.py build
+
+recollection-plan-check: ## Rebuild the plan, rehearsal included, and compare with the committed files. Minutes. No model call.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/recollection_plan.py build --check
+
+recollection-gate: ## The programmatic reversal constraints of the withdrawal (D043) against this tree; DECISION=Dnnn names the entry that reverses it. Exits 1 until all are met; the manual ones are printed, never checked. No model call.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/recollection_plan.py gate $(if $(DECISION),--decision $(DECISION),)
+
 .PHONY: arm-harness
 arm-harness: ## Arm 1a retrieval counts, Arm 2 tool contract and scripted controls; writes data/manifests/arm_harness.json. No model call.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m typer contabench.cli run arm-harness

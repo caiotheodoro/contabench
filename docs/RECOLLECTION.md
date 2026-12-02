@@ -110,3 +110,157 @@ The per-run commands are in `runs[].command`. They are the ordinary `eval-llm` i
 - Gold changes are reported as the patched engine computes them. Whether the patched gold is right is the lanes' question, not this file's.
 - The inventory covers the 16 model-arm runs and the 3 T1-Real runs that are committed. Arms with no pilot run need a full collection and are not counted.
 - `tests/test_recollection.py` rebuilds the inventory only while the engine fingerprint equals `base.engine_sha256`. Once the lanes are merged the patches no longer apply and that test is skipped; the test that no row is pending outside the plan keeps running.
+
+## The ledger now, the units a recollection can take, and the reversal rehearsed
+
+Added under `DECISIONS.md` D083. Nothing above this heading is changed by it. No model was called and no answer was collected to write this section; the pilot stays withdrawn.
+
+`scripts/recollection_plan.py build` (`make recollection-plan`) writes `data/manifests/recollection_plan.json` and the block below. Every figure in this section is in that block and comes from that file. `tests/test_recollection_plan.py` rebuilds everything except the rehearsal from the tree and compares bytes; `make recollection-plan-check` rebuilds the rehearsal as well and takes minutes, so it is not part of `make validate`. The file records the engine fingerprint the rehearsal ran on, and the test fails when it is not the engine of the tree.
+
+What the file holds:
+
+- **The ledger.** Every pending answer once, with its run, item, family, cluster and the decision that moved its prompt, taken from the inventory and from `data/manifests/pilot_pending_amendments.json` and compared with what the tree renders. The checks are listed below with what each one counted.
+- **Dependencies.** The runner asks again only for an item whose prompt hash moved. That leaves answers of two collection dates side by side in every touched summary, and in every comparison between two runs where an item is pending in one run and not in the other. The block counts those items for runs that differ only in the arm, the prompt variant, the seed or the model. It then gives the call count of three units: `selective` (the pending rows), `paired_arms` (those, plus the same item in the run of the other arm) and `whole_runs` (every item of every touched run). The tree has a collection rule for `selective` only. A wider unit asks again for answers whose prompt did not move, which the runner keeps by design; it needs a new run identity or a rule that does not exist, and a `DECISIONS.md` entry. No unit is chosen here.
+- **The estimate.** Calls are responses. Requests are HTTP attempts, between one per call and the runner's retry limit per call. Prompt tokens of a moved prompt have no recorded count, so they are estimated from the size of the rendered text and the tokens per byte recorded for the same model and arm on rows whose prompt did not move; leaving one family out and predicting it gives the range. Completion tokens and list cost are the ones recorded for the answers being replaced. They are history: reasoning tokens vary from call to call, and the ceiling column is the token budget times the calls. No price record, quota or budget is in the tree, so `estimate.cost_forecast_usd` is null.
+- **Replay before and after.** The reversal was walked in a temporary copy with a scripted function in place of the model. Replay passes on the withdrawn tree and passes again only when every withdrawn run has its rows and a summary. In between (rows restored, or a collection interrupted) replay fails, and a tree in that state is not to be committed. The scripted answers were deleted with the copy.
+- **Reversal constraints.** `scripts/recollection_plan.py gate --decision Dnnn` (`make recollection-gate DECISION=Dnnn`) reads them after a collection and before the withdrawal manifest is deleted, since the manifest is what says which bytes were there before. It exits non-zero unless every programmatic constraint is met. The manual constraints are printed and are never set by a program.
+- **Planted defects.** Each was planted in a copy and the rule that has to refuse it was run. Three of them record what no rule here can refuse, and say so in the `Must` column.
+
+What this section does not establish:
+
+- The scripted function returns one fixed well-formed answer. The rehearsal exercises the bookkeeping of a collection (selection, append-only rows, resume, summaries, replay). It says nothing about what a model would answer, how often an answer would be unparseable, or what a provider would refuse.
+- A provenance block and a usage row that agree with each other pass every programmatic constraint whoever wrote them. The control `provenance_and_usage_forged_together` shows it. Only the provider's own records can tell, and that check is manual.
+- The gate reads that a later dated `DECISIONS.md` entry exists and names D043. It does not read what the entry says.
+- The withdrawal manifest's reversal step still names the call count of the inventory (`reversal.manifest_reversal_step_is_current` in the plan). `collect` refuses that number on this tree (control `max_calls_240`); the number to pass is `totals.n_pending` of the amendment register. The manifest is the record D043 wrote and is not edited here.
+- The token estimate is a transfer from other families of the same model and arm. Its range is the error of that transfer on the families that could be held out, not a confidence interval.
+- The rehearsal copies the result files, the manifests and `DECISIONS.md`; the engine is the importable one. A later change to the engine or to a prompt makes the ledger checks fail in the test and the rehearsal stale.
+
+<!-- recollection-plan:begin (generated by scripts/recollection_plan.py build) -->
+
+Pending answers in this tree (`ledger` in `data/manifests/recollection_plan.json`): 480.
+
+| Decision | Pending answers |
+|---|---:|
+| D039 | 80 |
+| D040 | 160 |
+| D046 | 160 |
+| D055 | 80 |
+
+| Family | Pending answers |
+|---|---:|
+| `T1_ncm_rgi` | 160 |
+| `T2_fiscal_coding` | 160 |
+| `T3_simples_nacional` | 80 |
+| `T6_transition_calc` | 80 |
+
+| Model | Pending answers |
+|---|---:|
+| `opencode-go/deepseek-v4.1-flash` | 360 |
+| `opencode-go/glm-5.3-flash` | 60 |
+| `opencode-go/qwen3.8-flash` | 60 |
+
+Ledger checks (`ledger.checks`):
+
+- `ledger_equals_the_rows_pending_in_this_tree`: holds (0 listed and not pending, 0 pending and not listed)
+- `ledger_total_equals_the_register_total`: holds (480 rows; data/manifests/pilot_pending_amendments.json totals.n_pending is 480)
+- `no_row_is_listed_under_two_decisions`: holds (0 row(s) under more than one decision; a row is one call whatever the count)
+- `every_row_names_the_decision_that_moved_its_prompt`: holds (0 row(s) without a decision)
+- `every_row_is_an_item_the_tree_renders_in_a_model_arm_run`: holds (0 row(s) on a run or an item the tree does not render)
+- `every_row_has_a_committed_answer_to_an_earlier_prompt`: holds (480 of 480 rows replace an answer given to another prompt; the rest have no committed answer)
+- `a_family_is_pending_whole_or_not_at_all_within_a_run`: holds (0 family-in-run unit(s) pending in part)
+- `no_run_is_on_test_frozen`: holds (0 run(s) outside dev and val_cal)
+- `no_t1_real_row_is_pending`: holds (0 T1-Real run(s) with a pending row)
+- `list_cost_of_the_inventory_rows_equals_the_inventory`: holds (usage sidecars give 2.029866 for the inventory's rows; the inventory records 2.029866)
+
+Units pending (`dependencies`): 48 family-in-run units in 16 of 16 model-arm runs; 398 of 988 cluster-in-run units pending whole and 0 in part.
+
+Runs that differ in one parameter only, and the items pending in one of the two (`dependencies.paired_run_contrasts`):
+
+| Runs differ only in | Pairs of runs | Pairs with such an item | Items | Families |
+|---|---:|---:|---:|---|
+| `arm` | 8 | 8 | 160 | T3 80, T6 80 |
+| `prompt_variant` | 6 | 0 | 0 | none |
+| `seed` | 6 | 0 | 0 | none |
+| `model_id` | 6 | 0 | 0 | none |
+
+Units a recollection can take (`dependencies.units`, `estimate.units`). Requests are HTTP attempts, at most 6 per call. Prompt tokens of moved prompts are estimated, with the range the leave-one-family-out error gives; completion tokens and list cost are the ones recorded for the answers being replaced, not a forecast:
+
+| Unit | Calls | Beyond the pending rows | Collection rule in the tree | Requests | Prompt tokens, unmoved (recorded) | Prompt tokens, moved (estimate, range) | Completion tokens recorded | Completion ceiling | List cost recorded (USD) |
+|---|---:|---:|---|---:|---:|---:|---:|---:|---:|
+| `selective` | 480 | 0 | yes | 480 to 2880 | 0 | 7070076 (6999604 to 7198256) | 5962282 | 15360000 | 3.605225 |
+| `paired_arms` | 640 | 160 | no | 640 to 3840 | 151525 | 7070076 (6999604 to 7198256) | 8925710 | 20480000 | 5.268367 |
+| `whole_runs` | 1760 | 1280 | no | 1760 to 10560 | 8172391 | 7070076 (6999604 to 7198256) | 23311073 | 56320000 | 13.475110 |
+
+Prompt-token fit per model and arm, on rows whose prompt did not move (`estimate.prompt_token_fit`); the error is predicted over recorded, minus one, with one family left out:
+
+| Model and arm | Rows fitted | Tokens per byte | Error, lowest family | Error, highest family |
+|---|---:|---:|---:|---:|
+| `opencode-go/deepseek-v4.1-flash|arm0_parametric` | 540 | 0.348098 | -0.0936 | 0.0399 |
+| `opencode-go/deepseek-v4.1-flash|arm1b_oracle_statute` | 420 | 0.292050 | -0.0164 | 0.0093 |
+| `opencode-go/glm-5.3-flash|arm0_parametric` | 90 | 0.323989 | -0.1032 | 0.0559 |
+| `opencode-go/glm-5.3-flash|arm1b_oracle_statute` | 70 | 0.292993 | -0.0126 | 0.0097 |
+| `opencode-go/qwen3.8-flash|arm0_parametric` | 90 | 0.346741 | -0.1495 | 0.1023 |
+| `opencode-go/qwen3.8-flash|arm1b_oracle_statute` | 70 | 0.290590 | -0.0184 | 0.0095 |
+
+Replay at each phase of the reversal, observed in a temporary copy with a scripted function for the model (`rehearsal.phases`):
+
+| Phase | Pending | Replay passes | Artifacts reproduced | Answers refused | Files unaccounted for | Rule |
+|---|---:|---|---:|---:|---:|---|
+| `withdrawn` | 480 | yes | 5 of 5 | 0 | 0 | replay passes on what is left; this is the only phase before `collected` that may be committed |
+| `restored` | 480 | no | 5 of 5 | 0 | 32 | replay fails: the restored files have no summary; not to be committed |
+| `interrupted` | 461 | no | 5 of 5 | 0 | 32 | replay fails: the interrupted run has no summary and the others are untouched; not to be committed |
+| `collected_by_the_scripted_function` | 0 | yes | 21 of 21 | 0 | 0 | replay passes with one summary per withdrawn run; this is still not a reversal, since no provider answered |
+
+Reversal constraints on this tree (`reversal.state_now`): not ready.
+
+- `withdrawal_manifest_present`: met (present)
+- `rows_are_back_in_results`: not met (0 of 16 answer files under results/llm_runs; 32 file(s) still under data/withdrawn/pilot_d043/llm_runs)
+- `withdrawn_rows_are_an_unchanged_prefix`: not met (0 of 16 answer files and 0 of 16 usage sidecars begin with the bytes the manifest hashes)
+- `nothing_is_pending`: not met (480 row(s) the tree would still send to a model)
+- `appended_rows_are_the_planned_rows_once_each`: not met (0 row(s) appended, 480 planned; 0 unplanned or repeated, 0 planned and not appended, 0 not on the rendered prompt)
+- `every_appended_row_carries_provider_provenance`: not met (0 appended row(s) without provenance, 0 with a defective block, of 0)
+- `every_appended_row_has_its_usage_row`: not met (0 appended row(s) with a response id that is not on exactly one appended usage row; 0 without a response id)
+- `every_withdrawn_run_has_a_summary`: not met (0 of 16 summaries in the tree)
+- `replay_rebuilds_every_artifact`: met (5 of 5 artifacts reproduced, 0 answer(s) refused, 0 file(s) unaccounted for)
+- `a_later_decision_entry_names_the_withdrawal`: not met (no entry named (--decision))
+
+Manual constraints, never set by a program (`reversal.state_now.manual`):
+
+- `the_operator_approved_the_collection`: an approval is a person's act; ISSUES.md issue 14 asks for it
+- `the_provenance_is_the_provider's`: a provenance block and a usage row that agree with each other pass every check here whoever wrote them; only the provider's own records can tell
+- `the_same_model_answered_both_collections`: a provider can change what an alias serves; the rows of the first collection carry no provenance to compare with
+- `the_readme_pilot_rows_come_from_the_new_summaries`: tests/test_claims.py gates it once the summaries are back; not rehearsed here
+
+Planted defects (`rehearsal.controls`): 27 of 27 behaved as stated; 3 of them record a blind spot, not a refusal.
+
+| Control | Planted | Must | Observed | As stated |
+|---|---|---|---|---|
+| `collect_refuses_withdrawn_rows` | collect --execute with the_register_total while the rows are outside results/ | refuse before any call | 16 run(s) are withdrawn and their rows are outside results/ (DECISIONS.md D043): run `python scripts/pilot_withdrawal.py restore` first | yes |
+| `collect_without_execute_sends_nothing` | collect with no --execute | list the plan and send nothing | 480 planned, 0 sent | yes |
+| `register_row_dropped` | one pending row removed from the amendment register | `check --expect-state both` fails | 1 run(s) reported | yes |
+| `register_row_invented` | a row that is not pending added to the register | `check --expect-state both` fails | 1 run(s) reported | yes |
+| `register_deleted` | the amendment register deleted, leaving the inventory alone | `check --expect-state both` fails | 16 run(s) reported | yes |
+| `run_on_test_frozen` | a withdrawn run relabelled test_frozen in the manifest | refuse before any item is generated | opencode-go_deepseek-v4.1-flash_arm0_parametric_dev_s0_p0_k10: split 'test_frozen' is not planned here | yes |
+| `max_calls_240` | collect --execute --max-calls 240 (the count in the withdrawal manifest's reversal step) | refuse before any call | --max-calls is 240 and the plan needs 480; pass the exact number | yes |
+| `max_calls_479` | collect --execute --max-calls 479 (one fewer than pending) | refuse before any call | --max-calls is 479 and the plan needs 480; pass the exact number | yes |
+| `max_calls_481` | collect --execute --max-calls 481 (one more than pending) | refuse before any call | --max-calls is 481 and the plan needs 480; pass the exact number | yes |
+| `wrong_state_base` | collect --execute --expect-state base | refuse before any call | pending rows differ from the inventory; rebuild it for this tree before collecting: | yes |
+| `wrong_state_gold_is_icms_base` | collect --execute --expect-state gold_is_icms_base | refuse before any call | pending rows differ from the inventory; rebuild it for this tree before collecting: | yes |
+| `wrong_state_gold_t2_stepdown` | collect --execute --expect-state gold_t2_stepdown | refuse before any call | pending rows differ from the inventory; rebuild it for this tree before collecting: | yes |
+| `summary_without_answers` | a summary holding only the run parameters written beside restored rows; nothing collected | replay refuses the missing answers and the reversal gate stays shut | replay passed=False, 20 answer(s) refused; 6 constraint(s) unmet | yes |
+| `answer_to_the_old_prompt_appended` | the committed answer of a pending row appended again under its old prompt hash | the row stays pending | 480 pending | yes |
+| `interrupted_collection_keeps_what_was_answered` | the scripted function raises on call 5 | collect stops with an error; the rows already answered stay; none is rewritten | scripted interruption; 19 row(s) answered, 461 pending | yes |
+| `resume_is_explicit` | collect --execute with the number left and no --resume after an interruption | refuse before any call | pending rows differ from the inventory; rebuild it for this tree before collecting: | yes |
+| `scripted_answers_do_not_reverse_the_withdrawal` | every pending row answered by the scripted function; replay passes | the reversal gate stays shut on provenance | replay passed=True; unmet: every_appended_row_carries_provider_provenance, every_appended_row_has_its_usage_row, a_later_decision_entry_names_the_withdrawal | yes |
+| `default_provenance_audit_on_scripted_answers` | the same tree given to the default gate of `make audit-provenance` | (a blind spot, recorded) the default gate excuses a row without provenance, so it does not tell a scripted answer from a pre-D028 one; `passed_strict` and the reversal gate do | passed=True, passed_strict=False, 3650 row(s) without provenance | yes |
+| `a_withdrawn_row_rewritten` | one byte of a row of the first collection changed after the collection | the reversal gate reports the prefix | withdrawn_rows_are_an_unchanged_prefix, every_appended_row_carries_provider_provenance, every_appended_row_has_its_usage_row, a_later_decision_entry_names_the_withdrawal | yes |
+| `an_unplanned_row_appended` | an answer appended for an item whose prompt did not move | the reversal gate reports the appended rows | nothing_is_pending, appended_rows_are_the_planned_rows_once_each, every_appended_row_carries_provider_provenance, every_appended_row_has_its_usage_row, a_later_decision_entry_names_the_withdrawal | yes |
+| `provenance_that_does_not_match_the_answer` | a provenance block added to every scripted row, with a hash of another text | the reversal gate reports the block | every_appended_row_carries_provider_provenance, every_appended_row_has_its_usage_row, a_later_decision_entry_names_the_withdrawal | yes |
+| `provenance_without_a_usage_row` | a self-consistent provenance block added to every scripted row; no usage row | the reversal gate reports the usage rows | every_appended_row_has_its_usage_row, a_later_decision_entry_names_the_withdrawal | yes |
+| `provenance_and_usage_forged_together` | a self-consistent provenance block and a matching usage row written for every scripted row, and the summaries rebuilt | (a blind spot, recorded) no program here can refuse it; it is the manual constraint `the_provenance_is_the_provider's` | unmet: a_later_decision_entry_names_the_withdrawal | yes |
+| `decision_no_decision_entry` | the gate asked with --decision None | gate shut | shut | yes |
+| `decision_a_decision_entry_that_does_not_exist` | the gate asked with --decision D9998 | gate shut | shut | yes |
+| `decision_the_withdrawal_entry_itself` | the gate asked with --decision D043 | gate shut | shut | yes |
+| `decision_a_planted_later_entry` | the gate asked with --decision D9999 | (a blind spot, recorded) the gate reads that an entry exists and names the withdrawal, not what it says | open | yes |
+
+<!-- recollection-plan:end -->
