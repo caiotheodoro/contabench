@@ -62,6 +62,11 @@ CARRIERS: tuple[tuple[str, str, str], ...] = (
         "simulated answers with planted effects; no benchmark item, no model",
         "make selective-planted",
     ),
+    (
+        "data/manifests/h4_sensitivity_matrix.json",
+        "scripted answers to dev and val_cal items, read under every H4 reading choice; no model",
+        "make h4-sensitivity",
+    ),
 )
 
 

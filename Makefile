@@ -121,6 +121,13 @@ confirmatory-planted: ## Rebuild the planted-effect check of the decision functi
 selective-figures: ## Registry of every selective-prediction figure, its definition, status and carrier; writes data/manifests/selective_figures.json. Reads committed files only.
 	$(PYTHON) scripts/selective_figures.py --write
 
+.PHONY: h4-sensitivity h4-sensitivity-check
+h4-sensitivity: ## H4 under every combination of the four reading choices D068 left open, on scripted answers to dev and val_cal items; writes data/manifests/h4_sensitivity_matrix.json. No model call, no test_frozen (seconds; make test checks it is current).
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/h4_sensitivity.py --write
+
+h4-sensitivity-check: ## Fail if the committed H4 sensitivity matrix is not what the tree produces. Writes nothing.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/h4_sensitivity.py
+
 .PHONY: selective-planted
 selective-planted: ## Rebuild the planted-effect check of the selective-prediction readings (no model data, no benchmark item; minutes; not part of validate).
 	PYTHONPATH=src $(PYTHON) -m contabench.analysis.selective_planted --out data/manifests/selective_planted_effects.json
