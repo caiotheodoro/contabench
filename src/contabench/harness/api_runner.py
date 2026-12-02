@@ -191,7 +191,7 @@ def parse_strict_json_prediction(
             # `bool("false")` is True: coercing would turn a refusal to abstain into an abstention.
             raise ValueError("abstain must be a JSON boolean")
         raw_tax = obj["primary_tax_brl"]
-        # A JSON number is read from its own text, never through a binary float (D072).
+        # A JSON number is read from its own text, never through a binary float (D077).
         if isinstance(raw_tax, float) and math.isfinite(raw_tax):
             raw_tax = strict_json.loads(candidate, exact_numbers=True)["primary_tax_brl"]
             if not isinstance(raw_tax, Decimal):

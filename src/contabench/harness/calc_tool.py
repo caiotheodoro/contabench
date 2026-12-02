@@ -2,7 +2,7 @@
 
 This is not a Python sandbox and executes no code. An expression is read by the tokenizer and
 the parser in this file and by nothing else: no `ast`, no interpreter grammar, so the same text
-gets the same result or the same refusal code under every Python version (`DECISIONS.md` D072).
+gets the same result or the same refusal code under every Python version (`DECISIONS.md` D077).
 Numbers are read from the expression's own text, never through a binary float, so `0.1 + 0.2`
 is `0.3`.
 

@@ -97,7 +97,7 @@ class CachedAnswerMismatch(ValueError):
 
 
 def parse_ncm(raw_text: str) -> tuple[str | None, bool]:
-    """(8-digit code or None, abstained), read as written (`DECISIONS.md` D072).
+    """(8-digit code or None, abstained), read as written (`DECISIONS.md` D077).
 
     The object is the text from the first `{` to the last `}`; prose around it is passed over,
     which the main answer parser does not allow and this diagnostic still does. Inside it the

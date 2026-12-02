@@ -28,7 +28,7 @@ and are reported as they are.
 - User prompt: the Arm 1b prompt, unchanged. System prompt: `ARM2_SYSTEM_PROMPT`.
 - Each assistant message is one JSON object: `{"tool": "calc", "expr": "..."}` or the final
   answer. The tool result goes back as a user message, `RESULTADO DA CALCULADORA: {...}`.
-- The calculator reads the expression with its own tokenizer and parser (D072; no `ast`, no
+- The calculator reads the expression with its own tokenizer and parser (D077; no `ast`, no
   interpreter grammar): decimal literals, `+ - * /`, parentheses, `round_half_up`,
   `round_half_even`, `min`, `max`, `abs`. Nothing is executed. A refusal is
   `{"ok": false, "erro": "<code>"}`, and the order in which codes are decided is in the
@@ -65,7 +65,7 @@ and are reported as they are.
   their tokens out of the per-answer sums.
 - **Retrieval.** One excerpt text under two locators is refused when the index is built.
 
-Changed since by D072: the calculator has its own grammar and refuses a `#`. Still open: a
+Changed since by D077: the calculator has its own grammar and refuses a `#`. Still open: a
 completion budget is enforced from the provider's own `completion_tokens`, now flagged where
 the report is inconsistent and never recounted; a scripted row
 under a real model name differs from a model's only by its null provenance; `list_cost_usd`

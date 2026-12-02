@@ -71,7 +71,7 @@ def _loaded_object(raw_text: str) -> dict[str, Any] | None:
     text = raw_text.strip()
     fenced = _FENCE.fullmatch(text)
     try:
-        # A repeated key is refused here as the parser refuses it (D072): dropping one of the
+        # A repeated key is refused here as the parser refuses it (D077): dropping one of the
         # two values and asking the parser again would call the answer's own failure a
         # confidence failure. NaN and the infinities are read, so that `non_finite` can be told.
         obj = strict_json.loads(fenced.group(1) if fenced else text, allow_constants=True)

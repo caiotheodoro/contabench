@@ -82,7 +82,7 @@ def test_calculator_is_decimal_and_exact(expr: str, value: str) -> None:
     ("expr", "code"),
     [
         ("__import__('os').system('id')", "unsupported_syntax"),
-        # D072: a quote is outside the calculator's alphabet and `True` is a name that is not
+        # D077: a quote is outside the calculator's alphabet and `True` is a name that is not
         # called, so these three are `unsupported_syntax`; under the interpreter's grammar they
         # were `unknown_function`, `bad_literal` and `bad_literal`.
         ("open('x')", "unsupported_syntax"),

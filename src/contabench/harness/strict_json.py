@@ -9,7 +9,7 @@ in an amount. Each is refused here, so a message that needs one of those choices
 A fourth choice is the binary float: `json.loads` turns the number `12345678901234567.89` into
 the nearest double, which prints as another amount. `loads(text, exact_numbers=True)` keeps
 every number with a fraction or an exponent as the `Decimal` of its own text, and the answer
-parser reads a numeric amount from there (`DECISIONS.md` D072).
+parser reads a numeric amount from there (`DECISIONS.md` D077).
 """
 
 from __future__ import annotations

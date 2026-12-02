@@ -1,4 +1,4 @@
-"""Compare the Arm 2 calculator with the one it replaced, on generated expressions (D072).
+"""Compare the Arm 2 calculator with the one it replaced, on generated expressions (D077).
 
 The earlier calculator read an expression through the running interpreter's `ast`. It is kept,
 byte for byte, as `tests/fixtures/calc_tool_v1.py` and is used by nothing but this comparison.
@@ -156,7 +156,7 @@ def build() -> dict[str, Any]:
     texts = expressions()
     return {
         "schema_version": "1.0.0",
-        "decision": "D072",
+        "decision": "D077",
         "earlier_module": {
             "path": EARLIER.relative_to(ROOT).as_posix(),
             "sha256": hashlib.sha256(EARLIER.read_bytes()).hexdigest(),

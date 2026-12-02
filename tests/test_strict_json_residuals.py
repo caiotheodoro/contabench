@@ -1,4 +1,4 @@
-"""Issue 25 residuals closed by DECISIONS.md D072: adversarial cases, no model call.
+"""Issue 25 residuals closed by DECISIONS.md D077: adversarial cases, no model call.
 
 The T1-Real and rehearsal parsers read through `strict_json`; a numeric amount is read from its
 own text; the calculator has its own grammar; a provider's token report is read as written and
@@ -68,7 +68,7 @@ def test_t1_real_refuses_what_json_loads_would_choose(text: str) -> None:
     "code",
     [
         "84713012.0",  # nine digits
-        "abc8471d3012",  # letters were dropped before D072
+        "abc8471d3012",  # letters were dropped before D077
         "8471-30-12",
         "８４７１３０１２",  # full-width digits
         "84713012\n",
@@ -89,7 +89,7 @@ def test_t1_real_code_is_a_string_and_keeps_its_one_tolerance() -> None:
 
 
 def test_every_committed_t1_real_row_reads_the_same_and_none_needed_a_choice() -> None:
-    """D072 moves no T1-Real answer: stored fields equal the strict reading of the text."""
+    """D077 moves no T1-Real answer: stored fields equal the strict reading of the text."""
     assert len(T1_REAL_ROWS) == 3
     n_rows = n_prose = 0
     for path in T1_REAL_ROWS:
@@ -251,7 +251,7 @@ def test_strict_loads_options_keep_the_refusal_of_a_repeated_key() -> None:
     ],
 )
 def test_confidence_census_does_not_call_a_repeated_key_a_confidence_matter(text: str) -> None:
-    """Before D072 the census dropped one of the two values and reported the confidence."""
+    """Before D077 the census dropped one of the two values and reported the confidence."""
     assert not _parse(text).parsed_ok
     assert selective.confidence_status(text) == "answer_unparseable"
 
@@ -349,7 +349,7 @@ def test_calculator_refusal_is_decided_by_its_own_grammar(expr: str, code: str) 
         ("+2", "2"),
         ("++2 - +3", "-1"),
         ("round_half_up(+1.25, 1)", "1.3"),
-        ("round_half_up(1.25, (1))", "1.3"),  # brackets are not a node; so it was before D072
+        ("round_half_up(1.25, (1))", "1.3"),  # brackets are not a node; so it was before D077
         ("-+-2 * -3", "-6"),
         ("2 - -3", "5"),
         ("2 * (3 + 4) / 7", "2"),
@@ -535,7 +535,7 @@ def test_calculator_comparison_with_the_earlier_one_is_the_committed_one() -> No
 def test_the_earlier_calculator_is_kept_byte_for_byte_and_used_by_nothing() -> None:
     script = _comparison()
     earlier = script.EARLIER.read_bytes()
-    # The hash `gold_hashes.json` carried for `harness/calc_tool.py` before D072.
+    # The hash `gold_hashes.json` carried for `harness/calc_tool.py` before D077.
     assert hashlib.sha256(earlier).hexdigest() == (
         "9f125beb7ca09bab341e0765a5dc974cf72af01d40c4e8f7a12a3770bdbd22eb"
     )

@@ -17,7 +17,7 @@ scoring an answer collected under an unknown budget.
 
 The count is the provider's and is not recounted here. Each turn records the reasoning count
 the provider gave, if any, and the flags of `token_accounting.TOKEN_FLAGS` that its report
-raises; they change no budget and no status (`DECISIONS.md` D072).
+raises; they change no budget and no status (`DECISIONS.md` D077).
 """
 
 from __future__ import annotations

@@ -5,7 +5,7 @@ The Arm 2 conversation budget is charged from the `completion_tokens` a provider
 can read the report strictly and write down every report that is inconsistent with itself or
 that leaves open whether reasoning tokens are inside the count. A flag never changes a score,
 a budget or a status; it is counted per run in `arm_checks.arm_accounting`, so a reader sees
-how much of a budget rests on figures nobody checked (`DECISIONS.md` D072).
+how much of a budget rests on figures nobody checked (`DECISIONS.md` D077).
 """
 
 from __future__ import annotations
