@@ -4,7 +4,7 @@
   "mutated_file_sha256": {
     "src/contabench/rules/transition.py": "fc7687c8cbcb5fd83c9a051c91f11ef5f0620574483deb75977d768db3123750",
     "src/contabench/rules/tables.py": "dd7107d3acdceff78726f5c199cbd8cebbc109234d67e55e2ed3a5f8759d2a41",
-    "src/contabench/rules/iss.py": "4d16a39ead78a9e2ce7309577e2ec6d2be1ed51ceffcf85fa105da3c20ccffd8",
+    "src/contabench/rules/iss.py": "a29df2ab09efe349701e283e1b54fdec28b9c238712b0446ca7e013773b6a183",
     "src/contabench/rules/simples.py": "2ef490f72205fc49717e47983042f941b36ce3065355a32a7c21462bd87466f7",
     "src/contabench/rules/fiscal_coding.py": "d3a3b26058609b041a8ead4eac0f76db40556ed84bba19c922b6ae746dd46a6a",
     "src/contabench/schema.py": "8dd3f64a7c60b333fa17500a3703697db5555e305b71bab4d6305443eda82c3a"
@@ -25,47 +25,50 @@
     "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
     "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
   ],
+  "full_suite_run_on": "every mutant that failed no engine test file on behaviour, or only a regeneration gate",
   "n_mutants": 51,
-  "n_killed_by_behaviour_test": 41,
-  "n_survived": 10,
+  "n_killed_by_behaviour_test": 50,
+  "n_survived": 1,
   "survivors": [
-    "M15",
-    "M31",
-    "M32",
-    "M35",
-    "M40",
-    "M43",
-    "M47",
-    "M49",
-    "M50",
-    "M51"
+    "M15"
   ],
   "regeneration_gates": [
     "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to",
-    "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to"
+    "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to",
+    "tests/test_arm_harnesses.py::test_committed_manifest_is_what_this_tree_computes",
+    "tests/test_heldout.py::test_committed_manifest_is_current_and_holds_no_item_content",
+    "tests/test_index_leak_audit.py::test_the_manifest_is_what_the_script_counts_on_this_tree",
+    "tests/test_item_subsets.py::test_committed_manifest_is_current_and_holds_no_item_content",
+    "tests/test_item_subsets.py::test_manifest_subsets_are_the_ones_the_sampler_returns",
+    "tests/test_replay.py::test_a_planted_wrong_number_in_a_summary_fails",
+    "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact",
+    "tests/test_review_hardening.py::test_every_negative_control_holds_and_the_committed_file_is_current",
+    "tests/test_review_hardening.py::test_kit_checksums_archive_and_committed_block_agree",
+    "tests/test_review_hardening.py::test_registered_orders_pass_the_audit_and_the_audit_is_committed",
+    "tests/test_review_pack.py::test_committed_pack_is_what_this_tree_builds",
+    "tests/test_review_pack.py::test_population_is_the_hashed_dev_split",
+    "tests/test_t7_nulls_and_sampler.py::test_committed_design_manifest_is_current_and_readme_quotes_it"
   ],
-  "n_killed_only_by_regeneration_gate": 9,
+  "n_killed_only_by_regeneration_gate": 7,
   "killed_only_by_regeneration_gate": [
     "M01",
     "M14",
     "M19",
     "M22",
-    "M36",
     "M37",
-    "M38",
     "M41",
     "M48"
   ],
   "by_kind": {
     "boundary": {
       "mutants": 17,
-      "survived": 4,
+      "survived": 0,
       "killed_only_by_regeneration_gate": 0
     },
     "rate": {
       "mutants": 20,
-      "survived": 1,
-      "killed_only_by_regeneration_gate": 4
+      "survived": 0,
+      "killed_only_by_regeneration_gate": 3
     },
     "rounding": {
       "mutants": 4,
@@ -74,66 +77,9 @@
     },
     "rule": {
       "mutants": 10,
-      "survived": 5,
-      "killed_only_by_regeneration_gate": 3
+      "survived": 1,
+      "killed_only_by_regeneration_gate": 2
     }
-  },
-  "recheck_of_survivors": {
-    "what": "survivors of the run planted again after tests were added; engine test files only",
-    "test_file_sha256": {
-      "tests/test_rules_and_invariants.py": "7dbd416c77fcb1c96736119a9f4cee4c826fa7da833911e666da36928bf61d80",
-      "tests/test_rate_consistency.py": "e4244c1e044aba3c0edafda819fc9ff899cced84c472cc3bf21f9ef1f5722f30",
-      "tests/test_simples_official_examples.py": "b88cebe0cf7de901ced73280a3a3955df754145e219d4cd8bf7bfc52cf44831f",
-      "tests/test_t2_stepdown.py": "0426c9e3c3c67e10dd74594861bff1bc0090b80128182178ec5e1f4b951cc8e6",
-      "tests/test_is_in_icms_base.py": "e60467102fb29542a68a718f4447a1a7989c6f4d11cce703f9657dd638075bdb",
-      "tests/test_transition_components.py": "1080d28968a6de8026f467207f7e4d00e79e996dc27cc3d3a509091796e9f299",
-      "tests/test_rfb_receipt.py": "5e87a1aee8d02ad8d0d03d29e60dc107d35f37439ce40cfdb534bc06309b9323",
-      "tests/test_rfb_alignment.py": "0776f382083e58a3f65d7b1ee5ace15ed720941723a74afe03dbb40d184c1c48",
-      "tests/test_conventions_and_agents.py": "c76550312397aa0060015a691078f292d27ba7561ca357647e62de562767fffb",
-      "tests/test_adversarial_validation.py": "c81aa81ff6c240f96dd55ee676587110418a9a70487427c497dee41207ad7969",
-      "tests/test_statute_corpus.py": "41e5c58e4bfc0864825248b6db199ef593d638381cc9049631f89cd5d87e9d5d",
-      "tests/test_tipi_ipi_check.py": "2a731f4d95e774b571a009908c2a351460f4d674eddde727cb9056b8f6e0dd9b",
-      "tests/test_prompt_contract.py": "02265547a3383bdb1819e56314733246eaf1d054d21b07bab8837d01cfe0fa3a",
-      "tests/test_loss_and_calibration.py": "8436cb46ac6901a36a6c49d2a46fc51721e2671d302d1c849cac20e3d6a7030d",
-      "tests/test_statute_mutants.py": "02ffdc6c61579d25f6b3cf7a81ad87ba1a58ca0bdea7ba046e026c34d654ff43"
-    },
-    "control_failures_not_counted_as_kills": [
-      "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit",
-      "tests/test_statute_mutants.py::test_report_is_of_this_mutant_list_and_every_survivor_is_closed_or_explained"
-    ],
-    "behaviour_tests_failing": {
-      "M15": [],
-      "M31": [
-        "tests/test_statute_mutants.py::test_rbt12_exactly_on_a_band_limit_stays_in_the_lower_band"
-      ],
-      "M32": [
-        "tests/test_statute_mutants.py::test_rbt12_exactly_at_the_sublimit_does_not_exceed_it"
-      ],
-      "M35": [
-        "tests/test_statute_mutants.py::test_export_revenue_of_anexo_ii_drops_the_ipi_share"
-      ],
-      "M40": [
-        "tests/test_statute_mutants.py::test_espirito_santo_is_a_seven_percent_destination_and_a_twelve_percent_origin"
-      ],
-      "M43": [
-        "tests/test_statute_mutants.py::test_cst_ibs_cbs_is_coded_from_2026_and_not_before"
-      ],
-      "M47": [
-        "tests/test_statute_mutants.py::test_below_floor_code_ends_with_2028"
-      ],
-      "M49": [
-        "tests/test_statute_mutants.py::test_missing_ibs_cbs_group_is_priced_at_the_reference_cbs_rate"
-      ],
-      "M50": [
-        "tests/test_statute_mutants.py::test_a_rate_above_five_percent_gets_the_ceiling_code"
-      ],
-      "M51": [
-        "tests/test_statute_mutants.py::test_a_wrong_cst_ibs_cbs_on_the_nfse_is_a_defect"
-      ]
-    },
-    "still_surviving": [
-      "M15"
-    ]
   },
   "rows": [
     {
@@ -142,12 +88,23 @@
       "kind": "rate",
       "mutant": "cumulative PIS/COFINS 3.65% becomes 4.65%",
       "killed_by_behaviour_test": true,
-      "decided_at": "engine_tests",
+      "decided_at": "full_suite",
       "behaviour_tests_failing": [
+        "tests/test_item_subsets.py::test_committed_manifest_is_current_and_holds_no_item_content",
+        "tests/test_item_subsets.py::test_manifest_subsets_are_the_ones_the_sampler_returns",
+        "tests/test_replay.py::test_a_planted_wrong_number_in_a_summary_fails",
+        "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact",
+        "tests/test_review_pack.py::test_committed_pack_is_what_this_tree_builds",
+        "tests/test_review_pack.py::test_population_is_the_hashed_dev_split",
         "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to",
+        "tests/test_t7_nulls_and_sampler.py::test_committed_design_manifest_is_current_and_readme_quotes_it",
         "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to"
       ],
       "byte_gates_failing": [
+        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
         "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
       ]
     },
@@ -552,11 +509,22 @@
       "kind": "rounding",
       "mutant": "CBS rounds half-up, not half-even",
       "killed_by_behaviour_test": true,
-      "decided_at": "engine_tests",
+      "decided_at": "full_suite",
       "behaviour_tests_failing": [
+        "tests/test_item_subsets.py::test_committed_manifest_is_current_and_holds_no_item_content",
+        "tests/test_item_subsets.py::test_manifest_subsets_are_the_ones_the_sampler_returns",
+        "tests/test_replay.py::test_a_planted_wrong_number_in_a_summary_fails",
+        "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact",
+        "tests/test_review_pack.py::test_committed_pack_is_what_this_tree_builds",
+        "tests/test_review_pack.py::test_population_is_the_hashed_dev_split",
+        "tests/test_t7_nulls_and_sampler.py::test_committed_design_manifest_is_current_and_readme_quotes_it",
         "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to"
       ],
       "byte_gates_failing": [
+        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
         "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
       ]
     },
@@ -681,11 +649,22 @@
       "kind": "rounding",
       "mutant": "q_brl (legacy taxes) rounds half-even",
       "killed_by_behaviour_test": true,
-      "decided_at": "engine_tests",
+      "decided_at": "full_suite",
       "behaviour_tests_failing": [
+        "tests/test_item_subsets.py::test_committed_manifest_is_current_and_holds_no_item_content",
+        "tests/test_item_subsets.py::test_manifest_subsets_are_the_ones_the_sampler_returns",
+        "tests/test_replay.py::test_a_planted_wrong_number_in_a_summary_fails",
+        "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact",
+        "tests/test_review_pack.py::test_committed_pack_is_what_this_tree_builds",
+        "tests/test_review_pack.py::test_population_is_the_hashed_dev_split",
+        "tests/test_t7_nulls_and_sampler.py::test_committed_design_manifest_is_current_and_readme_quotes_it",
         "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to"
       ],
       "byte_gates_failing": [
+        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
         "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
       ]
     },
@@ -697,7 +676,6 @@
       "killed_by_behaviour_test": true,
       "decided_at": "engine_tests",
       "behaviour_tests_failing": [
-        "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to",
         "tests/test_statute_mutants.py::test_iss_below_the_floor_is_raised_to_two_percent"
       ],
       "byte_gates_failing": []
@@ -723,12 +701,28 @@
       "kind": "rule",
       "mutant": "every service export is exempt, result abroad or not",
       "killed_by_behaviour_test": true,
-      "decided_at": "engine_tests",
+      "decided_at": "full_suite",
       "behaviour_tests_failing": [
+        "tests/test_arm_harnesses.py::test_committed_manifest_is_what_this_tree_computes",
+        "tests/test_index_leak_audit.py::test_the_manifest_is_what_the_script_counts_on_this_tree",
+        "tests/test_item_subsets.py::test_committed_manifest_is_current_and_holds_no_item_content",
+        "tests/test_item_subsets.py::test_manifest_subsets_are_the_ones_the_sampler_returns",
+        "tests/test_replay.py::test_a_planted_wrong_number_in_a_summary_fails",
+        "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact",
+        "tests/test_review_hardening.py::test_every_negative_control_holds_and_the_committed_file_is_current",
+        "tests/test_review_hardening.py::test_kit_checksums_archive_and_committed_block_agree",
+        "tests/test_review_hardening.py::test_registered_orders_pass_the_audit_and_the_audit_is_committed",
+        "tests/test_review_pack.py::test_committed_pack_is_what_this_tree_builds",
+        "tests/test_review_pack.py::test_population_is_the_hashed_dev_split",
         "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to",
         "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to"
       ],
-      "byte_gates_failing": []
+      "byte_gates_failing": [
+        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
+      ]
     },
     {
       "id": "M23",
@@ -847,30 +841,24 @@
       "file": "src/contabench/rules/simples.py",
       "kind": "boundary",
       "mutant": "RBT12 exactly on a band limit goes to the next band",
-      "killed_by_behaviour_test": false,
-      "decided_at": "full_suite",
-      "behaviour_tests_failing": [],
-      "byte_gates_failing": [
-        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
-        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
-        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
-        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
-      ]
+      "killed_by_behaviour_test": true,
+      "decided_at": "engine_tests",
+      "behaviour_tests_failing": [
+        "tests/test_statute_mutants.py::test_rbt12_exactly_on_a_band_limit_stays_in_the_lower_band"
+      ],
+      "byte_gates_failing": []
     },
     {
       "id": "M32",
       "file": "src/contabench/rules/simples.py",
       "kind": "boundary",
       "mutant": "RBT12 of exactly 3,600,000 exceeds the sublimit",
-      "killed_by_behaviour_test": false,
-      "decided_at": "full_suite",
-      "behaviour_tests_failing": [],
-      "byte_gates_failing": [
-        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
-        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
-        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
-        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
-      ]
+      "killed_by_behaviour_test": true,
+      "decided_at": "engine_tests",
+      "behaviour_tests_failing": [
+        "tests/test_statute_mutants.py::test_rbt12_exactly_at_the_sublimit_does_not_exceed_it"
+      ],
+      "byte_gates_failing": []
     },
     {
       "id": "M33",
@@ -903,9 +891,30 @@
       "file": "src/contabench/rules/simples.py",
       "kind": "rule",
       "mutant": "export revenue still pays the IPI share of the DAS",
-      "killed_by_behaviour_test": false,
+      "killed_by_behaviour_test": true,
+      "decided_at": "engine_tests",
+      "behaviour_tests_failing": [
+        "tests/test_statute_mutants.py::test_export_revenue_of_anexo_ii_drops_the_ipi_share"
+      ],
+      "byte_gates_failing": []
+    },
+    {
+      "id": "M36",
+      "file": "src/contabench/rules/simples.py",
+      "kind": "rule",
+      "mutant": "revenue under ICMS substitution still pays the ICMS share",
+      "killed_by_behaviour_test": true,
       "decided_at": "full_suite",
-      "behaviour_tests_failing": [],
+      "behaviour_tests_failing": [
+        "tests/test_item_subsets.py::test_committed_manifest_is_current_and_holds_no_item_content",
+        "tests/test_item_subsets.py::test_manifest_subsets_are_the_ones_the_sampler_returns",
+        "tests/test_replay.py::test_a_planted_wrong_number_in_a_summary_fails",
+        "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact",
+        "tests/test_review_pack.py::test_committed_pack_is_what_this_tree_builds",
+        "tests/test_review_pack.py::test_population_is_the_hashed_dev_split",
+        "tests/test_simples_annexes_2027.py::test_segregation_from_2027",
+        "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to"
+      ],
       "byte_gates_failing": [
         "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
         "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
@@ -914,28 +923,31 @@
       ]
     },
     {
-      "id": "M36",
-      "file": "src/contabench/rules/simples.py",
-      "kind": "rule",
-      "mutant": "revenue under ICMS substitution still pays the ICMS share",
-      "killed_by_behaviour_test": true,
-      "decided_at": "engine_tests",
-      "behaviour_tests_failing": [
-        "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to"
-      ],
-      "byte_gates_failing": []
-    },
-    {
       "id": "M37",
       "file": "src/contabench/rules/simples.py",
       "kind": "rate",
       "mutant": "the ISS share of the DAS is capped at 4%, not 5%",
       "killed_by_behaviour_test": true,
-      "decided_at": "engine_tests",
+      "decided_at": "full_suite",
       "behaviour_tests_failing": [
+        "tests/test_arm_harnesses.py::test_committed_manifest_is_what_this_tree_computes",
+        "tests/test_item_subsets.py::test_committed_manifest_is_current_and_holds_no_item_content",
+        "tests/test_item_subsets.py::test_manifest_subsets_are_the_ones_the_sampler_returns",
+        "tests/test_replay.py::test_a_planted_wrong_number_in_a_summary_fails",
+        "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact",
+        "tests/test_review_hardening.py::test_every_negative_control_holds_and_the_committed_file_is_current",
+        "tests/test_review_hardening.py::test_kit_checksums_archive_and_committed_block_agree",
+        "tests/test_review_hardening.py::test_registered_orders_pass_the_audit_and_the_audit_is_committed",
+        "tests/test_review_pack.py::test_committed_pack_is_what_this_tree_builds",
+        "tests/test_review_pack.py::test_population_is_the_hashed_dev_split",
         "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to"
       ],
-      "byte_gates_failing": []
+      "byte_gates_failing": [
+        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
+      ]
     },
     {
       "id": "M38",
@@ -945,6 +957,7 @@
       "killed_by_behaviour_test": true,
       "decided_at": "engine_tests",
       "behaviour_tests_failing": [
+        "tests/test_statute_mutants.py::test_espirito_santo_is_a_seven_percent_destination_and_a_twelve_percent_origin",
         "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to"
       ],
       "byte_gates_failing": [
@@ -972,14 +985,12 @@
       "file": "src/contabench/rules/tables.py",
       "kind": "rule",
       "mutant": "Espírito Santo counts as a 7% origin",
-      "killed_by_behaviour_test": false,
-      "decided_at": "full_suite",
-      "behaviour_tests_failing": [],
+      "killed_by_behaviour_test": true,
+      "decided_at": "engine_tests",
+      "behaviour_tests_failing": [
+        "tests/test_statute_mutants.py::test_espirito_santo_is_a_seven_percent_destination_and_a_twelve_percent_origin"
+      ],
       "byte_gates_failing": [
-        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
-        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
-        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
-        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
         "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
       ]
     },
@@ -989,11 +1000,23 @@
       "kind": "rate",
       "mutant": "Paraná internal ICMS 19.5% becomes 19%",
       "killed_by_behaviour_test": true,
-      "decided_at": "engine_tests",
+      "decided_at": "full_suite",
       "behaviour_tests_failing": [
+        "tests/test_arm_harnesses.py::test_committed_manifest_is_what_this_tree_computes",
+        "tests/test_heldout.py::test_committed_manifest_is_current_and_holds_no_item_content",
+        "tests/test_item_subsets.py::test_committed_manifest_is_current_and_holds_no_item_content",
+        "tests/test_item_subsets.py::test_manifest_subsets_are_the_ones_the_sampler_returns",
+        "tests/test_review_hardening.py::test_every_negative_control_holds_and_the_committed_file_is_current",
+        "tests/test_review_hardening.py::test_kit_checksums_archive_and_committed_block_agree",
+        "tests/test_review_pack.py::test_committed_pack_is_what_this_tree_builds",
+        "tests/test_review_pack.py::test_population_is_the_hashed_dev_split",
         "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to"
       ],
       "byte_gates_failing": [
+        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
         "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
       ]
     },
@@ -1014,15 +1037,12 @@
       "file": "src/contabench/rules/fiscal_coding.py",
       "kind": "boundary",
       "mutant": "CST-IBS/CBS starts in 2027, not 2026",
-      "killed_by_behaviour_test": false,
-      "decided_at": "full_suite",
-      "behaviour_tests_failing": [],
-      "byte_gates_failing": [
-        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
-        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
-        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
-        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
-      ]
+      "killed_by_behaviour_test": true,
+      "decided_at": "engine_tests",
+      "behaviour_tests_failing": [
+        "tests/test_statute_mutants.py::test_cst_ibs_cbs_is_coded_from_2026_and_not_before"
+      ],
+      "byte_gates_failing": []
     },
     {
       "id": "M44",
@@ -1070,15 +1090,12 @@
       "file": "src/contabench/rules/fiscal_coding.py",
       "kind": "boundary",
       "mutant": "the below-floor defect code is still used in 2029",
-      "killed_by_behaviour_test": false,
-      "decided_at": "full_suite",
-      "behaviour_tests_failing": [],
-      "byte_gates_failing": [
-        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
-        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
-        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
-        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
-      ]
+      "killed_by_behaviour_test": true,
+      "decided_at": "engine_tests",
+      "behaviour_tests_failing": [
+        "tests/test_statute_mutants.py::test_below_floor_code_ends_with_2028"
+      ],
+      "byte_gates_failing": []
     },
     {
       "id": "M48",
@@ -1086,57 +1103,61 @@
       "kind": "rule",
       "mutant": "the floor exception of 7.02, 7.05 and 16.01 is ignored",
       "killed_by_behaviour_test": true,
-      "decided_at": "engine_tests",
+      "decided_at": "full_suite",
       "behaviour_tests_failing": [
+        "tests/test_index_leak_audit.py::test_the_manifest_is_what_the_script_counts_on_this_tree",
+        "tests/test_item_subsets.py::test_committed_manifest_is_current_and_holds_no_item_content",
+        "tests/test_item_subsets.py::test_manifest_subsets_are_the_ones_the_sampler_returns",
+        "tests/test_review_hardening.py::test_every_negative_control_holds_and_the_committed_file_is_current",
+        "tests/test_review_hardening.py::test_kit_checksums_archive_and_committed_block_agree",
+        "tests/test_review_hardening.py::test_registered_orders_pass_the_audit_and_the_audit_is_committed",
+        "tests/test_review_pack.py::test_committed_pack_is_what_this_tree_builds",
+        "tests/test_review_pack.py::test_population_is_the_hashed_dev_split",
         "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to",
         "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to"
       ],
-      "byte_gates_failing": []
+      "byte_gates_failing": [
+        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
+      ]
     },
     {
       "id": "M49",
       "file": "src/contabench/rules/fiscal_coding.py",
       "kind": "rate",
       "mutant": "missing IBS/CBS group adds 10% of the value, not 8.8%",
-      "killed_by_behaviour_test": false,
-      "decided_at": "full_suite",
-      "behaviour_tests_failing": [],
-      "byte_gates_failing": [
-        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
-        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
-        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
-        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
-      ]
+      "killed_by_behaviour_test": true,
+      "decided_at": "engine_tests",
+      "behaviour_tests_failing": [
+        "tests/test_statute_mutants.py::test_missing_ibs_cbs_group_is_priced_at_the_reference_cbs_rate"
+      ],
+      "byte_gates_failing": []
     },
     {
       "id": "M50",
       "file": "src/contabench/rules/fiscal_coding.py",
       "kind": "rule",
       "mutant": "a rate above 5% is not given the ceiling code",
-      "killed_by_behaviour_test": false,
-      "decided_at": "full_suite",
-      "behaviour_tests_failing": [],
-      "byte_gates_failing": [
-        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
-        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
-        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
-        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
-      ]
+      "killed_by_behaviour_test": true,
+      "decided_at": "engine_tests",
+      "behaviour_tests_failing": [
+        "tests/test_statute_mutants.py::test_a_rate_above_five_percent_gets_the_ceiling_code"
+      ],
+      "byte_gates_failing": []
     },
     {
       "id": "M51",
       "file": "src/contabench/rules/fiscal_coding.py",
       "kind": "rule",
       "mutant": "a wrong CST-IBS/CBS on the NFS-e is not a defect",
-      "killed_by_behaviour_test": false,
-      "decided_at": "full_suite",
-      "behaviour_tests_failing": [],
-      "byte_gates_failing": [
-        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
-        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
-        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
-        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
-      ]
+      "killed_by_behaviour_test": true,
+      "decided_at": "engine_tests",
+      "behaviour_tests_failing": [
+        "tests/test_statute_mutants.py::test_a_wrong_cst_ibs_cbs_on_the_nfse_is_a_defect"
+      ],
+      "byte_gates_failing": []
     }
   ]
 }
