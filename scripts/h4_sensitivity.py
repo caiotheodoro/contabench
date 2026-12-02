@@ -2,7 +2,7 @@
 
 Offline; calls no model, builds no `test_frozen` item, reads no withdrawn row. `--write` writes
 `data/manifests/h4_sensitivity_matrix.json`; without it the committed file is compared byte for
-byte (`tests/test_h4_sensitivity.py`). DECISIONS.md D072.
+byte (`tests/test_h4_sensitivity.py`). DECISIONS.md D081.
 
 The four choices are the ones `DECISIONS.md` D068 lists as (a) to (d) and `ISSUES.md` issue 18
 keeps open. This script decides none of them. It reads one set of answers under every
@@ -657,7 +657,7 @@ def build() -> dict[str, Any]:
             "H4 read under every combination of the four choices DECISIONS.md D068 left to the "
             "operator, on scripted answers to dev and val_cal items"
         ),
-        "decision": "DECISIONS.md D072",
+        "decision": "DECISIONS.md D081",
         "every_row_is_mock": True,
         "model_figures_exist": False,
         "not_a_result": (

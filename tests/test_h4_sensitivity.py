@@ -1,4 +1,4 @@
-"""H4 under every combination of the four reading choices D068 left open (DECISIONS.md D072).
+"""H4 under every combination of the four reading choices D068 left open (DECISIONS.md D081).
 
 Scripted answers and floor arms only; no model is called and no `test_frozen` item is built.
 """
