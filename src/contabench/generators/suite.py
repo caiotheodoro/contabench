@@ -206,7 +206,8 @@ TARGETS_PT: dict[str, str] = {
         "`st_role` = papel do emitente na substituição tributária do ICMS; "
         "`recipient_contribuinte` = destinatário contribuinte do ICMS, não optante do Simples "
         "Nacional, que adquire para comercialização (o crédito do art. 23 da LC 123/2006 é "
-        "permitido quando o emitente é do Simples). Em "
+        "permitido quando o emitente é do Simples); `issuer_is_retailer` = o emitente é pessoa "
+        "jurídica varejista na definição do art. 17 da Lei 13.097/2015 (se falso, atacadista). Em "
         "`fields`, só os dígitos de cada código: `cfop` (4 dígitos), `cst_icms_or_csosn` (CST de "
         "3 dígitos, origem + tributação, ou CSOSN de 3 dígitos se o emitente é do Simples), "
         "`cst_pis_cofins` (2 dígitos; `NA_EXTINCT` a partir de 2027), `cst_ibs_cbs` (3 dígitos) "
@@ -463,6 +464,9 @@ def generate_t2_fiscal_coding(
         # customer is a taxpayer.
         if facts["st_role"] == "substituto":
             facts["recipient_contribuinte"] = True
+        # Lei 13.097/2015 art. 17: retailer or not decides the PIS/COFINS code of a cold beverage.
+        # Derived from the index, so the RNG stream is the one earlier items were drawn from.
+        facts["issuer_is_retailer"] = (i // 3) % 2 == 0
         gt, proof = evaluate_fiscal_coding(facts, as_of=as_of)
         gt["primary_tax_brl"] = gt["reference_tax_brl"]
         frame = SPLIT_NARRATIVE_FRAMING[split]

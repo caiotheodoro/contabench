@@ -1,0 +1,419 @@
+{
+ "generated_by": "scripts/audit_cst_pis_cofins.py",
+ "decision": "DECISIONS.md D044",
+ "scope": "T2_fiscal_coding, field cst_pis_cofins, splits dev and val_cal",
+ "sources": {
+  "efd_contrib_pr": {
+   "name": "RFB, Perguntas e Respostas EFD-Contribuições",
+   "url": "http://sped.rfb.gov.br/arquivo/download/3024",
+   "sha256": "2bc1dfe299777ac198b2808de437617d628afd6a16f453f88a4ae25935fb31a4",
+   "bytes": 791364,
+   "pdf_creation_date": "2022-12-16T10:18:50-03"
+  },
+  "efd_guia_1_35": {
+   "name": "RFB, Guia Prático da EFD-Contribuições, versão 1.35",
+   "url": "http://sped.rfb.gov.br/arquivo/download/5836",
+   "sha256": "60eace459169238808e3e745e952fcbbbd2af6b7f933b043e8c9692b68f4d08b",
+   "bytes": 4105830,
+   "pdf_creation_date": "2021-06-24T17:25:59-03"
+  },
+  "efd_tab433": {
+   "name": "RFB, Tabela 4.3.3 (CST-PIS)",
+   "url": "http://sped.rfb.gov.br/arquivo/download/1629",
+   "sha256": "34e886b14ad807447c91662d95347d5406df4f7a52690bdc024283375fd00e66",
+   "bytes": 34304,
+   "pdf_creation_date": null
+  },
+  "efd_tab4310": {
+   "name": "RFB, Tabela 4.3.10 (CST 02 e 04)",
+   "url": "http://sped.rfb.gov.br/arquivo/download/1638",
+   "sha256": "82441544f8ac556c26bdbc6193777e42afaeef797621ac5199df7a7b05cad917",
+   "bytes": 293888,
+   "pdf_creation_date": null
+  },
+  "efd_tab4312": {
+   "name": "RFB, Tabela 4.3.12 (CST 05)",
+   "url": "http://sped.rfb.gov.br/arquivo/download/1642",
+   "sha256": "c07d00dc453eaeb35c5280941a11cd0ab32c49a51881560d845fcc0ab0900550",
+   "bytes": 51200,
+   "pdf_creation_date": null
+  },
+  "efd_tab4313": {
+   "name": "RFB, Tabela 4.3.13 (CST 06)",
+   "url": "http://sped.rfb.gov.br/arquivo/download/1643",
+   "sha256": "539e0d15de872f153bb5cf13d63c43d6f79e262ff355f2d22f79f8a917a4b2ea",
+   "bytes": 219648,
+   "pdf_creation_date": null
+  },
+  "efd_tab4315": {
+   "name": "RFB, Tabela 4.3.15 (CST 08)",
+   "url": "http://sped.rfb.gov.br/arquivo/download/1651",
+   "sha256": "a4fd4eecba615e29aecc57c3781c3fb5211e55d0c180a4f1d6a0ec16c14e77a6",
+   "bytes": 41472,
+   "pdf_creation_date": null
+  },
+  "efd_nt005_2015": {
+   "name": "RFB, Nota Técnica EFD-Contribuições 005/2015",
+   "url": "http://sped.rfb.gov.br/arquivo/download/1842",
+   "sha256": "55608867d7666ef68a7a779571ee0202711cb2a7788bf3bee18c2e3589b315da",
+   "bytes": 59392,
+   "pdf_creation_date": null
+  },
+  "efd_nt011_2026": {
+   "name": "RFB, Nota Técnica EFD-Contribuições 011/2026",
+   "url": "http://sped.rfb.gov.br/arquivo/download/8016",
+   "sha256": "1eca9b37057ba71989e0813dc112df0b578e3ce74d44099f81b2c4f554202130",
+   "bytes": 86320,
+   "pdf_creation_date": "2026-02-20T16:33:26-03"
+  },
+  "efd_nt012_2026": {
+   "name": "RFB, Nota Técnica EFD-Contribuições 012/2026",
+   "url": "http://sped.rfb.gov.br/arquivo/download/8126",
+   "sha256": "9ff91fc533ae9a7c5865dde4939dbcda717287fec2f7bf5b24af0a931b35b91b",
+   "bytes": 224526,
+   "pdf_creation_date": "2026-03-31T08:33:38-03"
+  },
+  "l13097": {
+   "name": "Lei 13.097/2015",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm",
+   "sha256": "e1e47c4c21217967446728d2afb95e078a246732e2fb248ba4261487dce5412d",
+   "bytes": 638654,
+   "pdf_creation_date": null
+  }
+ },
+ "branches": {
+  "extinct_from_2027": {
+   "gold_cst_pis_cofins": "NA_EXTINCT",
+   "verdict": "confirmed_by_current_official_source",
+   "questions": [],
+   "note": "A benchmark marker, not a CST. The technical note says the contributions end for new taxable events in January 2027.",
+   "evidence": [
+    {
+     "source": "efd_nt011_2026",
+     "pattern": "de PIS e COFINS a partir de janeiro de 2027",
+     "line": "de PIS e COFINS a partir de janeiro de 2027, quando a CBS passará a ser cobrada em"
+    }
+   ],
+   "n_items": {
+    "dev": 66,
+    "val_cal": 66
+   }
+  },
+  "export": {
+   "gold_cst_pis_cofins": "08",
+   "verdict": "confirmed_by_current_official_source",
+   "questions": [],
+   "note": "Direct export; the items do not model a sale to a trading company.",
+   "evidence": [
+    {
+     "source": "efd_tab4315",
+     "pattern": "^401\\s+Exportação de mercadorias para o exterior",
+     "line": "401 Exportação de mercadorias para o exterior - 01/2011"
+    },
+    {
+     "source": "efd_contrib_pr",
+     "pattern": "^específico de exportação: CST 08$",
+     "line": "específico de exportação: CST 08"
+    }
+   ],
+   "n_items": {
+    "dev": 6,
+    "val_cal": 2
+   }
+  },
+  "cold_beverage_retailer_not_simples": {
+   "gold_cst_pis_cofins": "06",
+   "verdict": "corrected_from_current_official_source",
+   "questions": [],
+   "note": "Was 04. The single-phase regime of cold beverages ended on 2015-05-01.",
+   "evidence": [
+    {
+     "source": "l13097",
+     "pattern": "^Art\\. 28\\. Ficam reduzidas a 0 \\(zero\\)",
+     "line": "Art. 28. Ficam reduzidas a 0 (zero) as alíquotas da Contribuição para o PIS/PASEP e da COFINS incidentes sobre a receita decorrente da venda dos produtos de que trata o art. 14, quando auferida pela pessoa jurídica varejista definida na forma do art. 17. (Vigência) Regulamento (Vigência) (Vide Lei Complementar nº 214, de 2025) Produção de efeitos"
+    },
+    {
+     "source": "efd_tab4313",
+     "pattern": "^918\\s+Receita decorrente da venda de bebidas frias",
+     "line": "918 Receita decorrente da venda de bebidas frias, classificadas nos códigos 2106.90.10 Ex02; 22.01 (exceto os Ex 01 e Ex 02 do código 2201.10.00); 22.02 (exceto os Ex 01, Ex 02 e Ex 03 do código 2202.90.00); e 22.02.90.00 Ex 03 e 22.03 da TIPI, quando auferida pela pessoa jurídica varejista, assim considerada, a pessoa jurídica cuja receita decorrente de venda de bens e serviços a consumidor final no ano-calendário imediatamente anterior ao da operação houver sido igual ou superior a 75% (setenta e cinco por cento) de sua receita total de venda de bens e serviços no mesmo período, depois de excluídos os impostos e contribuições incidentes sobre a venda. 2106.90.10 Ex 02;"
+    },
+    {
+     "source": "efd_nt005_2015",
+     "pattern": "^8\\. Ficam reduzidas a 0 \\(zero\\)",
+     "line": "8. Ficam reduzidas a 0 (zero) as alíquotas da Contribuição para o PIS/Pasep e da Cofins incidentes sobre a receita decorrente da venda dos produtos com classificação fiscal listada no item 4 desta nota, quando auferida pela pessoa jurídica varejista, assim considerada, a pessoa jurídica cuja receita decorrente de venda de bens e serviços a consumidor final no ano-calendário imediatamente anterior ao da operação (de venda) houver sido igual ou superior a 75% (setenta e cinco por cento) de sua receita total de venda de bens e serviços no mesmo período, depois de excluídos os impostos e contribuições incidentes sobre a venda, conforme disposto nos art. 17 e 28 da referida Lei."
+    }
+   ],
+   "n_items": {
+    "dev": 0,
+    "val_cal": 1
+   }
+  },
+  "cold_beverage_other_reseller_not_simples": {
+   "gold_cst_pis_cofins": "02",
+   "verdict": "corrected_from_current_official_source",
+   "questions": [
+    "Q1"
+   ],
+   "note": "Was 04. The note's example is a manufacturer or wholesaler and uses 02; the items' `issuer_is_retailer` false is read as a wholesaler.",
+   "evidence": [
+    {
+     "source": "l13097",
+     "pattern": "^Art\\. 25\\. As alíquotas das contribuições incidentes sobre a receita",
+     "line": "Art. 25. As alíquotas das contribuições incidentes sobre a receita decorrente da venda dos produtos de que trata o art. 14 são as seguintes: (Vigência) Regulamento (Vigência) (Vide Lei Complementar nº 214, de 2025) Produção de efeitos"
+    },
+    {
+     "source": "efd_nt005_2015",
+     "pattern": "^6\\. Como regra geral de tributação, devem as pessoas jurídicas",
+     "line": "6. Como regra geral de tributação, devem as pessoas jurídicas sujeitas ao novo regime de tributação de bebidas frias (importadores, industriais e atacadistas), adotar para os períodos de apuração entre 1º de maio de 2015 e 31 de dezembro de 2017, alíquotas reduzidas, nos termos do art. 34 da Lei nº 13.097/2015. As alíquotas reduzidas a serem aplicadas no período de 01.05.2015 a 31.12.2015, encontram-se relacionadas na Tabela 4.3.10 - Produtos Sujeitos a Incidência Monofásica da Contribuição Social – Alíquotas Diferenciadas (CST 02 e 04), conforme códigos NCM abaixo:"
+    },
+    {
+     "source": "efd_nt005_2015",
+     "pattern": "^Considerando que determinada empresa fabricante \\(ou atacadista\\)",
+     "line": "Considerando que determinada empresa fabricante (ou atacadista) de bebidas frias, tenha auferido no mês de maio de 2015, receita da venda de bebida classificada no código 22021000 no valor de R$ 1.000.000,00, tendo em relação a está vendas, concedido desconto incondicional de R$ 40.000,00, bem como efetuado pagamento de fretes na comercialização no valor de R$ 100.000,00."
+    },
+    {
+     "source": "efd_nt005_2015",
+     "pattern": "^02\\s+CST\\s+02\\s+02$",
+     "line": "02 CST 02 02"
+    }
+   ],
+   "n_items": {
+    "dev": 2,
+    "val_cal": 0
+   }
+  },
+  "cold_beverage_simples": {
+   "gold_cst_pis_cofins": "04",
+   "verdict": "not_settled_by_an_official_source_professional_question",
+   "questions": [
+    "Q2"
+   ],
+   "note": "Gold unchanged. RFB's Q&A lists cold beverages under 04 for a Simples reseller; the statute excludes Simples from the art. 25 rates and gives a Simples retailer the zero rate. The two do not agree and no document gives the code.",
+   "evidence": [
+    {
+     "source": "efd_contrib_pr",
+     "pattern": "^- Tributadas no regime monofásico \\(Revenda de Combustíveis",
+     "line": "- Tributadas no regime monofásico (Revenda de Combustíveis, bebidas frias,"
+    },
+    {
+     "source": "l13097",
+     "pattern": "^§ 2º As alíquotas de que tratam o caput e o § 1º aplicam-se inclusive",
+     "line": "§ 2º As alíquotas de que tratam o caput e o § 1º aplicam-se inclusive sobre a receita decorrente da venda dos produtos de que trata o art. 14 auferida pelas pessoas jurídicas sujeitas ao regime de apuração cumulativa da Contribuição para o PIS/PASEP e da COFINS, exceto sobre as receitas auferidas pelas pessoas jurídicas optantes pelo SIMPLES NACIONAL."
+    },
+    {
+     "source": "l13097",
+     "pattern": "^§ 2º O disposto no inciso II do § 1º aplica-se inclusive às pessoas",
+     "line": "§ 2º O disposto no inciso II do § 1º aplica-se inclusive às pessoas jurídicas optantes pelo Simples Nacional."
+    }
+   ],
+   "n_items": {
+    "dev": 1,
+    "val_cal": 3
+   }
+  },
+  "single_phase_resale": {
+   "gold_cst_pis_cofins": "04",
+   "verdict": "confirmed_by_current_official_source",
+   "questions": [
+    "Q4"
+   ],
+   "note": "Medicines, perfumery, gasoline and cars, any issuer regime. The table lists the headings; whether each 8-digit code and each seller is inside the regime is Q4.",
+   "evidence": [
+    {
+     "source": "efd_tab433",
+     "pattern": "^04\\s+Operação Tributável Monofásica",
+     "line": "04 Operação Tributável Monofásica - Revenda a Alíquota Zero"
+    },
+    {
+     "source": "efd_contrib_pr",
+     "pattern": "^- Tributadas no regime monofásico \\(Revenda de Combustíveis",
+     "line": "- Tributadas no regime monofásico (Revenda de Combustíveis, bebidas frias,"
+    },
+    {
+     "source": "efd_tab4310",
+     "pattern": "^101\\s+Gasolinas, Exceto Gasolina de Aviação\\s+2710\\.12\\.59",
+     "line": "101 Gasolinas, Exceto Gasolina de Aviação 2710.12.59 5,08 23,44 01/2012"
+    },
+    {
+     "source": "efd_tab4310",
+     "pattern": "^30\\.01, 30\\.03 \\(exceto no código 3003\\.90\\.56\\), 30\\.04",
+     "line": "30.01, 30.03 (exceto no código 3003.90.56), 30.04 (exceto no código 3004.90.46);"
+    },
+    {
+     "source": "efd_tab4310",
+     "pattern": "^33\\.03 a 33\\.07;",
+     "line": "33.03 a 33.07;"
+    },
+    {
+     "source": "efd_tab4310",
+     "pattern": "87\\.01, 87\\.02, 87\\.03, 87\\.04, 87\\.05, 87\\.06 e 8716\\.20\\.00",
+     "line": "(*) Relativamente aos produtos classificados no Capítulo 84 da TIPI, aplica-se aos produtos autopropulsados ou não. 73.09, 7310.29, 7612.90.12, 8424.81, 84.29, 8430.69.90, 84.32, 84.33, 84.34, 84.35, 84.36, 84.37, 87.01, 87.02, 87.03, 87.04, 87.05, 87.06 e 8716.20.00 2,00 9,60 14/05/2014"
+    }
+   ],
+   "n_items": {
+    "dev": 5,
+    "val_cal": 8
+   }
+  },
+  "cigarette_resale": {
+   "gold_cst_pis_cofins": "05",
+   "verdict": "confirmed_by_current_official_source",
+   "questions": [
+    "Q5"
+   ],
+   "note": "The Q&A and the Guia Prático both give 05 with a zero base. Both quote the decree on retailers; a wholesaler is Q5.",
+   "evidence": [
+    {
+     "source": "efd_tab4312",
+     "pattern": "^101\\s+Cigarros, de fumo \\(tabaco\\)",
+     "line": "101 Cigarros, de fumo (tabaco) ou dos seus sucedâneos 24.02 0,65 3,0 01/2011"
+    },
+    {
+     "source": "efd_contrib_pr",
+     "pattern": "^- CST PIS ou CST COFINS: informar o valor 05$",
+     "line": "- CST PIS ou CST COFINS: informar o valor 05"
+    },
+    {
+     "source": "efd_guia_1_35",
+     "pattern": "^- No campo CST PIS ou CST COFINS: informar o valor 05$",
+     "line": "- No campo CST PIS ou CST COFINS: informar o valor 05"
+    }
+   ],
+   "n_items": {
+    "dev": 2,
+    "val_cal": 2
+   }
+  },
+  "simples_ordinary_goods": {
+   "gold_cst_pis_cofins": "49",
+   "verdict": "confirmed_by_current_official_source",
+   "questions": [
+    "Q6"
+   ],
+   "note": "The Q&A file RFB serves today was written in December 2022 and keeps the answer of the 2014 edition. The NF-e portal answer that gave 99 (D015) was not reached in this audit.",
+   "evidence": [
+    {
+     "source": "efd_contrib_pr",
+     "pattern": "^- Vendas tributadas no regime do Simples Nacional \\(Recolhimento",
+     "line": "- Vendas tributadas no regime do Simples Nacional (Recolhimento único): CST 49"
+    },
+    {
+     "source": "efd_tab433",
+     "pattern": "^49\\s+Outras Operações de Saída",
+     "line": "49 Outras Operações de Saída"
+    }
+   ],
+   "n_items": {
+    "dev": 1,
+    "val_cal": 3
+   }
+  },
+  "simples_zero_rate_goods": {
+   "gold_cst_pis_cofins": "49",
+   "verdict": "not_settled_by_an_official_source_professional_question",
+   "questions": [
+    "Q7"
+   ],
+   "note": "This repository's reading of LC 123/2006 art. 24 § 1º; the Q&A does not treat a zero-rate product sold by a Simples issuer.",
+   "evidence": [
+    {
+     "source": "efd_contrib_pr",
+     "pattern": "^- Vendas tributadas no regime do Simples Nacional \\(Recolhimento",
+     "line": "- Vendas tributadas no regime do Simples Nacional (Recolhimento único): CST 49"
+    }
+   ],
+   "n_items": {
+    "dev": 3,
+    "val_cal": 1
+   }
+  },
+  "zero_rate_goods": {
+   "gold_cst_pis_cofins": "06",
+   "verdict": "confirmed_by_current_official_source",
+   "questions": [
+    "Q8"
+   ],
+   "note": "Rice, beans, milk powder, beef and fertiliser are in the table. From 2026-04-01 the technical note changes how a zero rate is recorded; no T2 item is dated 2026.",
+   "evidence": [
+    {
+     "source": "efd_tab433",
+     "pattern": "^06\\s+Operação Tributável a Alíquota Zero",
+     "line": "06 Operação Tributável a Alíquota Zero"
+    },
+    {
+     "source": "efd_tab4313",
+     "pattern": "^101\\s+Adubos ou fertilizantes classificados no Capítulo 31",
+     "line": "101 Adubos ou fertilizantes classificados no Capítulo 31, exceto os produtos de uso veterinário, da TIPI, e suas matérias-primas - 01/2011"
+    },
+    {
+     "source": "efd_tab4313",
+     "pattern": "^105\\s+Legumes de vagem, secos, em grão",
+     "line": "105 Legumes de vagem, secos, em grão, mesmo pelados ou partidos; arroz; farinhas e sêmolas 0713.33.19, 0713.33.29, 0713.33.99, 1006.20, 1006.30 e 1106.20 01/2011"
+    },
+    {
+     "source": "efd_tab4313",
+     "pattern": "^110\\s+Leite fluido pasteurizado",
+     "line": "110 Leite fluido pasteurizado ou industrializado, na forma de ultrapasteurizado, leite em pó, integral, semidesnatado ou desnatado, leite fermentado, bebidas e compostos lácteos e fórmulas infantis, assim definidas conforme previsão legal específica, destinados ao consumo humano ou utilizados na industrialização de produtos que se destinam ao consumo humano - 01/2011"
+    },
+    {
+     "source": "efd_tab4313",
+     "pattern": "^a\\) 02\\.01, 02\\.02,",
+     "line": "a) 02.01, 02.02, 0206.10.00, 0206.2, 0210.20.00, 0506.90.00, 0510.00.10 e 1502.10.1;"
+    },
+    {
+     "source": "efd_nt012_2026",
+     "pattern": "benefício a partir de 01/04/2026\\.$",
+     "line": "benefício a partir de 01/04/2026."
+    }
+   ],
+   "n_items": {
+    "dev": 6,
+    "val_cal": 6
+   }
+  },
+  "basic_rate_goods": {
+   "gold_cst_pis_cofins": "01",
+   "verdict": "confirmed_by_current_official_source",
+   "questions": [
+    "Q9"
+   ],
+   "note": "Computers, smartphones, medical instruments and inverters. Heading 90.18 has a zero-rate entry for hospital use that the 8-digit code alone does not decide (Q9).",
+   "evidence": [
+    {
+     "source": "efd_tab433",
+     "pattern": "^01\\s+Operação Tributável com Alíquota Básica",
+     "line": "01 Operação Tributável com Alíquota Básica"
+    },
+    {
+     "source": "efd_tab4313",
+     "pattern": "^308\\s+Produtos destinados ao uso em hospitais",
+     "line": "308 Produtos destinados ao uso em hospitais, clínicas e consultórios médicos e odontológicos, campanhas de saúde realizadas pelo poder público, laboratório de anatomia patológica, citológica ou de análises clínicas, classificados nas posições 30.02, 30.06, 39.26, 40.15 e 90.18, da NCM - 01/2011"
+    }
+   ],
+   "n_items": {
+    "dev": 8,
+    "val_cal": 8
+   }
+  }
+ },
+ "totals": {
+  "n_branches": 11,
+  "by_verdict": {
+   "confirmed_by_current_official_source": 7,
+   "corrected_from_current_official_source": 2,
+   "not_settled_by_an_official_source_professional_question": 2
+  },
+  "n_items_by_verdict": {
+   "dev": {
+    "confirmed_by_current_official_source": 94,
+    "corrected_from_current_official_source": 2,
+    "not_settled_by_an_official_source_professional_question": 4
+   },
+   "val_cal": {
+    "confirmed_by_current_official_source": 95,
+    "corrected_from_current_official_source": 1,
+    "not_settled_by_an_official_source_professional_question": 4
+   }
+  }
+ }
+}
