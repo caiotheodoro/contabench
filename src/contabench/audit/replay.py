@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from contabench.audit.provenance import REPO_ROOT, engine_fingerprint_full, sha256_file
+from contabench.eval import t1_real
 from contabench.harness import api_runner
 from contabench.harness.arm_checks import ArmSidecarError, check_arm_sidecars
 from contabench.harness.summaries import (
@@ -178,6 +179,27 @@ def _rebuild_llm_run(summary: Path, workdir: Path, refusals: _Refusals) -> tuple
     return render_json(rebuilt), [raw, usage, *sidecars]
 
 
+def _check_t1_real_rows(raw: Path) -> None:
+    """Every T1-Real row's scored fields equal the parse of its own text (DECISIONS.md D072).
+
+    `t1_real.run` serves a cached row as stored, so without this a row whose code or abstention
+    was edited, or written by an earlier parser, would be scored as stored and `--write` would
+    rebuild the summary from it. Every line is compared, superseded ones included.
+    """
+    for number, line in enumerate(raw.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        if not isinstance(row, dict) or not isinstance(row.get("raw_text"), str):
+            raise ReplayError(f"{raw.name}: line {number} has no model text")
+        derived = t1_real.parse_ncm(row["raw_text"])
+        if (row.get("predicted_ncm_8"), row.get("abstained")) != derived:
+            raise ReplayError(
+                f"{raw.name}: answer on line {number} differs from what this tree derives "
+                "from the model's text"
+            )
+
+
 def _rebuild_t1_real(summary: Path, workdir: Path, refusals: _Refusals) -> tuple[str, list[Path]]:
     meta = json.loads(summary.read_text(encoding="utf-8"))
     _require_replayable_split(meta["split"])
@@ -189,6 +211,7 @@ def _rebuild_t1_real(summary: Path, workdir: Path, refusals: _Refusals) -> tuple
     if not raw.exists():
         raise ReplayError(f"missing input {raw.name}")
     copies = _copy_inputs([raw], workdir)
+    _check_t1_real_rows(raw)
     rebuilt = t1_real_summary(
         model_id=meta["model_id"],
         split=meta["split"],

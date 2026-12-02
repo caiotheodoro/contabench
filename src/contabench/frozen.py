@@ -8,7 +8,10 @@ needs a `DECISIONS.md` entry that carries an authorization line for that purpose
     AUTHORIZES-TEST-FROZEN-ACCESS: <entry id> <purpose>
 
 The line is written by the operator in a dated entry. Nothing in this package writes it, and an
-entry that only describes the line (with a placeholder for the id) authorizes nothing.
+entry that only describes the line (with a placeholder for the id) authorizes nothing. It must
+stand as a line of its own (`_grant_line`); a sentence that contains it grants nothing. A grant
+is not revoked by a later entry: to withdraw one, the entry that carries the line is the one to
+amend, which the append-only rule forbids, so a withdrawal needs a code change (`ISSUES.md` 22).
 
 This is a guard against an access nobody decided on. It is not secrecy: the seed is printed in
 `CONTRACTS.md` section 5, and the family generators can be called directly. Whether the split
@@ -65,12 +68,22 @@ def decision_entries(text: str) -> dict[str, str]:
     return out
 
 
+def _grant_line(ident: str, purpose: str) -> str:
+    """The whole line that grants: the marker, the id and the purpose, and nothing else.
+
+    Allowed around it: a list dash, the label `**Access:**`, one pair of backticks, trailing
+    blanks. A sentence that mentions the line (a negation, a reversal clause that says which
+    line to add, a quotation, a purpose with a suffix) is not the line (DECISIONS.md D072).
+    """
+    return rf"^(?:- )?(?:\*\*Access:\*\* )?(`?){MARKER}: {ident} {purpose}\1[ \t]*$"
+
+
 def authorizations(text: str) -> list[tuple[str, str]]:
     """(entry id, purpose) for every authorization line found inside the entry it names."""
     found = []
     for ident, body in decision_entries(text).items():
         for purpose in PURPOSES:
-            if re.search(rf"^.*{MARKER}: {ident} {purpose}\b", body, re.MULTILINE):
+            if re.search(_grant_line(ident, purpose), body, re.MULTILINE):
                 found.append((ident, purpose))
     return found
 

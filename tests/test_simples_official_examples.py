@@ -211,3 +211,50 @@ def test_fator_r_is_028_in_the_first_two_months_from_2027(months: int) -> None:
     assert Decimal(out["fator_r"]) == Decimal("0.28")
     assert Decimal(out["effective_rate"]) == first.aliq_nom
     assert "RFB_CURSO_SN_FATOR_R_START_2027" in [s.rule_id for s in steps]
+
+
+@pytest.mark.parametrize("split", ["dev", "val_cal"])
+def test_no_gold_sits_on_the_two_open_simples_edges(split: str) -> None:
+    """ISSUES.md 29 (D072): what the engine does on two edges is open; no gold may rest on it.
+
+    The established-firm Fator R compares the ratio after rounding it to six places, and a
+    revenue above the R$ 4.8M limit is priced in the sixth bracket with no step and no refusal.
+    This test does not say which behaviour is right. It fails if an item of the split would
+    change under the other one.
+    """
+    from contabench.generators.suite import generate_full_split
+    from contabench.rules.simples import CEILING_BRL, FATOR_R_THRESHOLD
+
+    items, _ = generate_full_split(split)
+    simples = [it for it in items if it.family == "T3_simples_nacional"]
+    assert simples
+    compared = 0
+    for item in simples:
+        assert Decimal(item.ground_truth["rbt12_used_brl"]) <= CEILING_BRL, item.task_id
+        for step in item.proof_dag:
+            if step.rule_id != "LC123_ART18_FATOR_R":
+                continue
+            compared += 1
+            exact = Decimal(step.inputs["fs12_brl"]) / Decimal(step.inputs["rbt12_brl"])
+            unrounded_side = "III" if exact >= FATOR_R_THRESHOLD else "V"
+            assert step.output == unrounded_side, item.task_id
+    assert compared
+
+
+def test_the_two_open_simples_edges_are_as_issue_29_describes() -> None:
+    """The behaviour ISSUES.md 29 records, so the issue cannot go stale unnoticed.
+
+    Not an endorsement: when a decision settles either edge, this test changes with it.
+    """
+    base = {"base_annex": "V", "subject_to_fator_r": True, "rpa_total_brl": "100000.00"}
+    for as_of in (date(2025, 6, 15), date(2027, 6, 15)):
+        # 279999.60 / 1000000.00 is below 0.28 and rounds to 0.280000.
+        out, _ = evaluate_simples(
+            {**base, "rbt12_brl": "1000000.00", "fs12_brl": "279999.60"}, as_of
+        )
+        assert (out["annex"], out["fator_r"]) == ("III", "0.280000")
+        out, steps = evaluate_simples(
+            {"base_annex": "I", "rbt12_brl": "9000000.00", "rpa_total_brl": "100000.00"}, as_of
+        )
+        assert out["faixa"] == 6
+        assert not any("4800" in s.formula or "ceiling" in s.formula.lower() for s in steps)
