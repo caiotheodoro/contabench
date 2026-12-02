@@ -35,6 +35,8 @@ and are reported as they are.
 - End states (`STATUSES`): `answered`, `unparseable`, `bad_tool_request`,
   `tool_budget_exceeded`, `token_budget_exhausted`. All but the first are scored as unparsed.
 - The harness never writes a tool result into the answer.
+- The arm name `arm2_code_tool` is a label kept for cache keys and replay. There is no code
+  tool and no sandbox (`DECISIONS.md` D058).
 - Files: answer rows, `.usage.jsonl` (one row per turn), `.trace.jsonl` (every assistant
   message, the budget offered, tokens used, tool result). Replay re-runs each recorded
   conversation against the current calculator and compares.
