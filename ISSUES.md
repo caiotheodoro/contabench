@@ -150,7 +150,7 @@ Still refused or open:
 - **Details and counts:** `docs/ADVERSARIAL_AUDIT.md`, `data/manifests/adversarial_statute_audit.json`.
 - **Closes when:** the mutant report is committed with every survivor closed or explained; A1 and A2 have a source in the corpus or go to the professional review (issue 1); A3 is fixed with a test; T5 gold exercises every defect code or the unused codes leave the task; a copy-`vISS` floor is reported.
 
-## 22. The item number printed in a prompt gives away gold (D058) (not filed on GitHub)
+## 26. The item number printed in a prompt gives away gold (D069) (not filed on GitHub)
 
 - **What:** `src/contabench/generators/suite.py` chooses the case by the item's position `i` (the T1 code, the T2 mode and `issuer_is_retailer`, the T3 pattern, the T4 and T5 service item, the T5 planted defect `i % 5`, the T6 date, the T7 export control) and prints `i` in the document reference and in the company name. The code is the same for every split, and `dev` is public with its gold.
 - **Measured, `dev` to `val_cal`** (`data/manifests/index_leak_audit.json`, `make index-leak-audit`; integer counts, no fact of the item read): the number class and the date give T5 `is_valid` on `100` of `100` items and `defect_codes` on `95`; copying the `dev` item of the same number gives T1 `ncm_8` on `100` of `100`, T3 `annex` on `85`, T5 `defect_codes` on `76`. A copy of any `dev` item, blind to the number, gets `is_valid` on `5432` of `10000` pairs, `defect_codes` on `2252`, `ncm_8` on `670`, `annex` on `3006`.

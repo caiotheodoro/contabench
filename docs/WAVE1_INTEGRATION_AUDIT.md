@@ -1,6 +1,6 @@
 # Hostile audit of the wave-1 integrated head
 
-Base: `f0e8fd4` (D057). Recorded in `DECISIONS.md` D058 and `ISSUES.md` 22. Read after the wave-1
+Base: `f0e8fd4` (D057). Recorded in `DECISIONS.md` D069 and `ISSUES.md` 22. Read after the wave-1
 verifier's report, which found the branch fit as an integration base and not ready to tag.
 
 No engine, schema, generator, gold, result or statute file was changed. The RFB receipt,
@@ -56,7 +56,7 @@ withdrawn pilot row; it belongs on one branch, before the tag (`ISSUES.md` 22).
 
 | # | What | Kind |
 |---|---|---|
-| C1 | D057 names `tests/test_tipi_ipi_check.py::test_no_t1_item_charges_ipi_after_the_checked_tipi_date`. No such test is in the tree. One test builds `test_frozen` items, not two. Corrected by D058; README line 7 now names the one test. | Checked here |
+| C1 | D057 names `tests/test_tipi_ipi_check.py::test_no_t1_item_charges_ipi_after_the_checked_tipi_date`. No such test is in the tree. One test builds `test_frozen` items, not two. Corrected by D069; README line 7 now names the one test. | Checked here |
 | C2 | README line 7 omitted `review-pack-check` from the steps of `make validate`. Added, in the order of the `Makefile`. | Checked here |
 | C3 | `make withdrawal-check` printed the manifest's pending count only. It now prints that count and the count with `data/manifests/pilot_pending_amendments.json`. The manifest is not rewritten. | Checked here |
 
@@ -101,6 +101,6 @@ withdrawn pilot row; it belongs on one branch, before the tag (`ISSUES.md` 22).
 
 ## 6. Paper-readiness, as this audit leaves it
 
-Blocking a paper that reports model accuracy on T5, or field accuracy on T1 and T3: issue 22.
+Blocking a paper that reports model accuracy on T5, or field accuracy on T1 and T3: issue 26.
 Blocking any model-arm number: issues 1, 10, 14 and 20, unchanged. The floors, the RFB fuzz
 receipt and T1-Real are what the tree supports today.

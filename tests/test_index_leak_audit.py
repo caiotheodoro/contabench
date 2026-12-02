@@ -1,4 +1,4 @@
-"""The item number a prompt prints gives away gold; the measured size is pinned (D058).
+"""The item number a prompt prints gives away gold; the measured size is pinned (D069).
 
 `scripts/index_leak_audit.py` counts, on `dev` against `val_cal`, the answers a policy gets right
 that reads the number in the document reference and no fact. Nothing here generates `test_frozen`.
