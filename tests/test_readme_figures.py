@@ -15,11 +15,13 @@ from pathlib import Path
 
 from test_claims import (
     FLOOR_HEADING,
+    SELECTIVE_HEADING,
     T1_REAL_HEADING,
     _card,
     _section,
     _t1_real_summaries,
     floor_table_problems,
+    selective_table_problems,
     t1_real_table_problems,
 )
 
@@ -147,6 +149,7 @@ def claims_gate_problems(readme: str) -> list[str]:
     """Everything the README claims gate reports on `readme`, tables and sentences."""
     return (
         floor_table_problems(readme, _card())
+        + selective_table_problems(readme, _card())
         + t1_real_table_problems(readme, _t1_real_summaries())
         + sentence_problems(readme)
     )
@@ -181,6 +184,12 @@ def _gated_spans(readme: str) -> list[tuple[int, int]]:
     offset = start
     for line in floor.splitlines(keepends=True):
         if line.startswith(("## ", "| `")) or "`DEFF = " in line:
+            spans.append((offset, offset + len(line)))
+        offset += len(line)
+    selective = _section(readme, SELECTIVE_HEADING)
+    offset = readme.index(selective)
+    for line in selective.splitlines(keepends=True):
+        if line.startswith(("### ", "| `")):
             spans.append((offset, offset + len(line)))
         offset += len(line)
     t1 = _section(readme, T1_REAL_HEADING)

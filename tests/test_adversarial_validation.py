@@ -20,6 +20,14 @@ from pathlib import Path
 
 import pytest
 
+from contabench.analysis.selective import (
+    ANSWERED,
+    SelectiveRow,
+    always_escalate,
+    evaluate_policy,
+    never_escalate,
+    risk_coverage,
+)
 from contabench.audit.contamination import run_leak_probe
 from contabench.eval.loss import (
     ACCURACY_TOLERANCE_BRL,
@@ -30,8 +38,6 @@ from contabench.eval.loss import (
     cluster_bootstrap_mean,
     efl_bps_item,
     fiscal_loss_brl,
-    net_economic_value,
-    risk_coverage_aurc,
     score_predictions,
 )
 from contabench.generators.suite import generate_full_split
@@ -177,7 +183,8 @@ def test_abstained_or_unparsed_answers_never_count_as_accurate(
         assert (score["exact_accuracy"], score["centavo_accuracy"]) == (0.0, 0.0)
         assert score["fields_accuracy"] == 0.0
         assert score["abstain_rate"] == 1.0
-        assert score["nev"]["policy_mean_brl"] == float(cost)
+        assert Decimal(score["nev"]["el_policy_brl"]) == cost
+        assert score["nev"]["nev_identified"] is False
     score = score_predictions(dev_items, unparsed, n_bootstrap=10)
     assert (score["exact_accuracy"], score["parse_rate"]) == (0.0, 0.0)
     assert score["fields_accuracy"] == 0.0
@@ -214,23 +221,54 @@ def test_bootstrap_resamples_clusters_not_items() -> None:
     assert single["ci_low"] == single["ci_high"] == single["mean"]
 
 
-def test_risk_coverage_keeps_the_lowest_risk_first() -> None:
-    losses = [0.0, 1.0, 2.0, 3.0]
-    # Retaining in order 0,1,2,3: running means 0, 0.5, 1, 1.5 -> 0.75.
-    right = risk_coverage_aurc(losses, risk_scores=losses)
-    assert right == {"aurc": 0.75, "oracle_aurc": 0.75, "e_aurc": 0.0}
-    # Retaining in order 3,2,1,0: running means 3, 2.5, 2, 1.5 -> 2.25.
-    wrong = risk_coverage_aurc(losses, risk_scores=[-x for x in losses])
-    assert wrong == {"aurc": 2.25, "oracle_aurc": 0.75, "e_aurc": 1.5}
+def _sel_row(i: int, error: str, confidence: float | None) -> SelectiveRow:
+    return SelectiveRow(
+        task_id=f"t{i}",
+        cluster_id=f"c{i}",
+        family="scripted",
+        value_brl=Decimal("1000.00"),
+        truth_brl=Decimal("500.00"),
+        state=ANSWERED,
+        signed_error_brl=Decimal(error),
+        confidence=confidence,
+    )
+
+
+def test_risk_coverage_keeps_the_most_confident_first() -> None:
+    """The one risk-coverage definition (D058), on overpayments of 0, 1, 2 and 3 BRL."""
+    flat = FISCAL_PROFILES["symmetric_l1"]
+    errors = ["0.00", "1.00", "2.00", "3.00"]
+    # Kept in order 0,1,2,3: running means 0, 0.5, 1, 1.5 -> 0.75.
+    right = [_sel_row(i, e, 0.9 - 0.1 * i) for i, e in enumerate(errors)]
+    out = risk_coverage(right, flat, in_bps=False)
+    assert (out["aurc"], out["oracle_aurc"], out["e_aurc"]) == ("0.7500", "0.7500", "0.0000")
+    # Kept in order 3,2,1,0: running means 3, 2.5, 2, 1.5 -> 2.25.
+    wrong = [_sel_row(i, e, 0.1 + 0.1 * i) for i, e in enumerate(errors)]
+    out = risk_coverage(wrong, flat, in_bps=False)
+    assert (out["aurc"], out["oracle_aurc"], out["e_aurc"]) == ("2.2500", "0.7500", "1.5000")
+    # Negative control for the deleted tie-break: with one confidence for all, the area is the
+    # mean loss whatever the order of the rows.
+    tied = [_sel_row(i, e, 0.5) for i, e in enumerate(errors)]
+    assert risk_coverage(tied, flat, in_bps=False)["aurc"] == "1.5000"
+    assert risk_coverage(tied[::-1], flat, in_bps=False)["aurc"] == "1.5000"
 
 
 def test_net_economic_value_uses_the_cheaper_trivial_policy() -> None:
-    cheap_review = net_economic_value([10.0, 10.0], [100.0, 300.0], cpa_cost_brl=150.0)
-    assert (cheap_review["floor_mean_brl"], cheap_review["nev_brl"]) == (150.0, 140.0)
-    cheap_answer = net_economic_value([10.0, 10.0], [20.0, 40.0], cpa_cost_brl=150.0)
-    assert (cheap_answer["floor_mean_brl"], cheap_answer["nev_brl"]) == (30.0, 20.0)
-    worse = net_economic_value([200.0, 200.0], [20.0, 40.0], cpa_cost_brl=150.0)
-    assert worse["nev_brl"] == -170.0
+    flat = FISCAL_PROFILES["symmetric_l1"]
+    cost = Decimal("150.00")
+
+    def nev(errors: list[str], policy) -> str:
+        rows = [_sel_row(i, e, 0.5) for i, e in enumerate(errors)]
+        return evaluate_policy(rows, policy, flat, cost)["nev_low_brl"]
+
+    # Review is the cheaper trivial policy (150 against a mean of 200); a policy that reviews
+    # only the 300 keeps (100 + 150) / 2 = 125 and gains 25.
+    assert nev(["100.00", "300.00"], lambda row: row.signed_error_brl > 150) == "25.0000"
+    # Filing is the cheaper one (30 against 150); reviewing everything loses 120.
+    assert nev(["20.00", "40.00"], always_escalate) == "-120.0000"
+    # Filing everything is never-abstain itself: zero when filing is cheaper, negative when not.
+    assert nev(["20.00", "40.00"], never_escalate) == "0.0000"
+    assert nev(["100.00", "300.00"], never_escalate) == "-50.0000"
 
 
 def test_citation_f1_and_brier_on_hand_cases() -> None:

@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 FLOOR_HEADING = "## Verified Dev Floors"
 T1_REAL_HEADING = "### T1-Real"
+SELECTIVE_HEADING = "### Selective-Prediction Floors"
 CEILING_ARM = "oracle_engine"
 
 
@@ -19,7 +20,7 @@ def _floor_labels(card: dict) -> dict[str, str]:
     """First cell of each floor row. The abstention cost is read from the source artifact."""
     raw = json.loads((ROOT / card["source_artifact"]).read_text(encoding="utf-8"))
     nev = raw["arms"]["always_abstain"]["profiles"]["audit_strict"]["nev"]
-    cost = f"{nev['always_abstain_mean_brl']:.0f}"
+    cost = f"{float(nev['el_always_abstain_brl']):.0f}"
     labels = {arm: f"`{arm}`" for arm in card["arms"]}
     labels[CEILING_ARM] += " *(ceiling)*"
     labels["stale_law"] += f" *({STALE_DATE.year} law floor)*"
@@ -95,6 +96,104 @@ def floor_table_problems(readme: str, card: dict) -> list[str]:
     return problems
 
 
+def _text_cell(value: str | None) -> str:
+    return "`n/a`" if value is None else f"`{value}`"
+
+
+def selective_table_problems(readme: str, card: dict) -> list[str]:
+    """Why the README selective-prediction table is not the card's `selective` blocks.
+
+    Every cell in its own column, the fee in the heading, a row for each arm of the card and
+    for nothing else. The card is checked against its source artifact by
+    `selective_card_problems`, so a figure here is traced to `results/dev_baselines.json`.
+    """
+    problems = []
+    if SELECTIVE_HEADING not in readme:
+        return ["README has no selective-prediction floor section"]
+    section = _section(readme, SELECTIVE_HEADING)
+    fees = {m["selective"]["cpa_cost_brl"] for m in card["arms"].values()}
+    policies = {m["selective"]["policy"] for m in card["arms"].values()}
+    if len(fees) != 1 or policies != {"as_answered"}:
+        return [f"card arms differ in fee or policy: {sorted(fees)}, {sorted(policies)}"]
+    heading = (
+        f"{SELECTIVE_HEADING} (`audit_strict`, review fee R$ `{fees.pop()}`, answers as given)"
+    )
+    if section.splitlines()[0] != heading:
+        problems.append(f"selective heading is not: {heading}")
+    table = _table_rows(section)
+    rows = {row[0].strip("`"): row for row in table}
+    if len(rows) != len(table):
+        problems.append("an arm has more than one selective row")
+    for arm in sorted(set(rows) - set(card["arms"])):
+        problems.append(f"README selective row has no arm in the card: {arm}")
+    for arm, metrics in card["arms"].items():
+        if arm not in rows:
+            problems.append(f"README has no selective row for arm {arm}")
+            continue
+        block = metrics["selective"]
+        expected = [
+            f"`{arm}`",
+            f"`{block['n_self_abstained']}`",
+            f"`{block['nev_low_brl']}`",
+            f"`{block['nev_high_brl']}`",
+            "`yes`" if block["nev_identified"] else "`no`",
+            f"`{block['n_answers_ranked']}`",
+            _text_cell(block["aurc_bps"]),
+            _text_cell(block["e_aurc_bps"]),
+        ]
+        if rows[arm] != expected:
+            problems.append(f"selective row for {arm} is {rows[arm]}, the card gives {expected}")
+    return problems
+
+
+# Keys the scorer wrote before DECISIONS.md D058. One of them in a result artifact means the
+# artifact was written by the deleted definition.
+LEGACY_SELECTIVE_KEYS = frozenset(
+    {"nev_brl", "floor_mean_brl", "policy_mean_brl", "never_abstain_mean_brl"}
+)
+
+
+def selective_card_problems(card: dict, raw: dict) -> list[str]:
+    """Why the card's `selective` blocks are not the source artifact's; empty when they are.
+
+    Also holds the source to the one definition: no key of the deleted scorer functions, a
+    range that is a single value exactly when no answer abstained, and no arm above zero
+    without the test saying so.
+    """
+    problems = []
+    for arm, metrics in card["arms"].items():
+        strict = raw["arms"][arm]["profiles"]["audit_strict"]
+        nev, curve = strict["nev"], strict["selective"]
+        expected = {
+            "policy": nev["policy"],
+            "cpa_cost_brl": nev["el_always_abstain_brl"],
+            "n_self_abstained": nev["n_self_abstained"],
+            "nev_low_brl": nev["nev_low_brl"],
+            "nev_high_brl": nev["nev_high_brl"],
+            "nev_identified": nev["nev_identified"],
+            "n_answers_ranked": curve["n_answers"],
+            "aurc_bps": curve["aurc"],
+            "e_aurc_bps": curve["e_aurc"],
+        }
+        if metrics.get("selective") != expected:
+            problems.append(f"card selective block of {arm} is not the source's")
+        for name, block in raw["arms"][arm]["profiles"].items():
+            legacy = sorted(LEGACY_SELECTIVE_KEYS & (set(block["nev"]) | set(block["selective"])))
+            if legacy:
+                problems.append(f"{arm}/{name} carries pre-D058 keys: {legacy}")
+            one_value = block["nev"]["nev_low_brl"] == block["nev"]["nev_high_brl"]
+            if block["nev"]["nev_identified"] != (block["nev"]["n_self_abstained"] == 0):
+                problems.append(f"{arm}/{name}: nev_identified does not follow the abstentions")
+            if block["nev"]["nev_identified"] and not one_value:
+                problems.append(f"{arm}/{name}: an identified NEV has two values")
+            if (
+                block["selective"]["n_answers"] + block["nev"]["n_self_abstained"]
+                != block["n_items"]
+            ):
+                problems.append(f"{arm}/{name}: ranked answers and abstentions do not add up")
+    return problems
+
+
 def t1_real_table_problems(readme: str, summaries: list[dict]) -> list[str]:
     """Why the README T1-Real table is not the committed summaries; empty when it is.
 
@@ -149,6 +248,56 @@ def test_measurement_card_matches_results_and_readme() -> None:
         assert metrics["efl_bps_audit_strict"] == expected_efl
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert floor_table_problems(readme, card) == []
+    assert selective_card_problems(card, raw) == []
+    assert selective_table_problems(readme, card) == []
+
+
+def test_selective_gate_catches_a_wrong_cell_a_missing_row_and_a_legacy_artifact() -> None:
+    """Negative controls for the selective-prediction gate (DECISIONS.md D058), on planted data."""
+    import copy
+
+    card = _card()
+    raw = json.loads((ROOT / card["source_artifact"]).read_text(encoding="utf-8"))
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = _section(readme, SELECTIVE_HEADING)
+    row = next(ln for ln in section.splitlines() if ln.startswith("| `always_abstain`"))
+
+    # The figure the scorer reported before D058: NEV of always_abstain as the single value 0.
+    old_reading = row.replace("`-150.0000`", "`0.0000`").replace("`no`", "`yes`")
+    assert old_reading != row
+    assert selective_table_problems(readme.replace(row, old_reading), card)
+    # Low and high swapped, a row removed, a row for an arm the card does not have.
+    cells = row.split("|")
+    cells[3], cells[4] = cells[4], cells[3]
+    assert selective_table_problems(readme.replace(row, "|".join(cells)), card)
+    assert any(
+        "no selective row for arm always_abstain" in p
+        for p in selective_table_problems(readme.replace(row + "\n", ""), card)
+    )
+    ghost = row.replace("`always_abstain`", "`some_model`")
+    assert any(
+        "no arm in the card" in p
+        for p in selective_table_problems(readme.replace(row, row + "\n" + ghost), card)
+    )
+    assert selective_table_problems(readme.replace(section, ""), card)
+    # Another fee in the heading.
+    assert selective_table_problems(readme.replace("R$ `150.0000`", "R$ `300.0000`"), card)
+
+    # The card against its source: a moved figure, and a source written by the old scorer.
+    moved = copy.deepcopy(card)
+    moved["arms"]["stale_law"]["selective"]["nev_high_brl"] = "0.0000"
+    assert selective_card_problems(moved, raw) == [
+        "card selective block of stale_law is not the source's"
+    ]
+    assert selective_table_problems(readme, moved)
+    old = copy.deepcopy(raw)
+    old["arms"]["always_abstain"]["profiles"]["audit_strict"]["nev"]["nev_brl"] = 0.0
+    assert any("pre-D058 keys" in p for p in selective_card_problems(card, old))
+    hidden = copy.deepcopy(raw)
+    hidden["arms"]["always_abstain"]["profiles"]["audit_strict"]["nev"]["nev_identified"] = True
+    assert any(
+        "does not follow the abstentions" in p for p in selective_card_problems(card, hidden)
+    )
 
 
 def test_readme_rfb_fuzz_numbers_match_the_receipt() -> None:

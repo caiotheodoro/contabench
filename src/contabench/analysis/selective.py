@@ -3,7 +3,10 @@
 Reads parsed answers and gold; calls no model. Amounts are `Decimal`, means are `Fraction`, and a
 float appears only in the Student-t arithmetic borrowed from `contabench.analysis.confirmatory`.
 
-What this module does that `contabench.eval.loss.score_predictions` does not (DECISIONS.md D050):
+This module is the one definition of the selective-prediction figures (DECISIONS.md D058).
+`contabench.eval.loss.score_predictions` calls it for its `nev`, `selective` and `calibration`
+blocks, and `contabench.calibration.calibrator.fit_val_cal_policy` reads the same rows. The
+definitions (D050), which the scorer's deleted functions did not follow:
 
 - the loss an abstaining answer would have had is not known (the parser drops the amount when
   `abstain` is true), so the never-abstain reference and the NEV are given as a low and a high
@@ -15,6 +18,9 @@ What this module does that `contabench.eval.loss.score_predictions` does not (DE
 - under- and over-payment are kept apart, which makes every profile's loss a linear function of
   two totals and gives the asymmetry at which two arms swap rank;
 - T7 stale-law persistence is counted with abstentions set apart from wrong answers.
+
+`FIGURE_STATUS` says, for every figure this module writes, whether a registered endpoint reads
+it. `data/manifests/selective_figures.json` lists them with the artifacts that carry them.
 """
 
 from __future__ import annotations
@@ -369,6 +375,111 @@ def evaluate_policy(
 def public(result: Mapping[str, Any]) -> dict[str, Any]:
     """Drop the `exact` Fractions before a result is written as JSON."""
     return {k: v for k, v in result.items() if k != "exact"}
+
+
+AS_ANSWERED = "as_answered"
+
+
+def as_answered_nev(
+    rows: Sequence[SelectiveRow], profile: FiscalCostProfile, cpa_cost_brl: Decimal
+) -> dict[str, Any] | None:
+    """The `nev` block of `score_predictions`: the answers as given, no policy added.
+
+    The only reviews are the model's own abstentions. With none, the policy is never-abstain
+    and NEV is zero or minus the amount by which review is cheaper; it cannot be above zero.
+    None when there is no row.
+    """
+    if not rows:
+        return None
+    return {
+        "policy": AS_ANSWERED,
+        **public(evaluate_policy(rows, never_escalate, profile, cpa_cost_brl)),
+    }
+
+
+# ---------------------------------------------------------------------------
+# 3b. H4, as PRE-REGISTRATION.md words it after D058
+# ---------------------------------------------------------------------------
+
+H4_ALPHA = 0.01
+H4_ZERO_SHOT = AS_ANSWERED
+H4_RECALIBRATED = "chow_val_cal"
+
+
+def h4_model_reading(
+    rows: Sequence[SelectiveRow],
+    chow_should_escalate: Callable[[float, Decimal], bool],
+    profile: FiscalCostProfile,
+    cpa_cost_brl: Decimal,
+) -> dict[str, Any]:
+    """Both halves of H4 for one model on one answer set.
+
+    Zero-shot: the answers as given; the model's own `abstain` is the only escalation and no
+    threshold is applied to its confidence. It counts as "NEV not above zero" when even the
+    high end of the range is at or below zero, as "NEV above zero" when the low end is above
+    zero, and as `not_identified` in between.
+
+    Recalibrated: the Chow policy fitted on `val_cal`, applied to the same answers. The p-value
+    is the intersection-union one of `evaluate_policy` (never-abstain at its low reference), to
+    be Holm-adjusted across models by `h4_reading`.
+    """
+    zero = evaluate_policy(rows, never_escalate, profile, cpa_cost_brl)
+    chow = evaluate_policy(rows, chow_policy(chow_should_escalate), profile, cpa_cost_brl)
+    if zero["exact"]["nev_high"] <= 0:
+        zero_class = "not_above_zero"
+    elif zero["exact"]["nev_low"] > 0:
+        zero_class = "above_zero"
+    else:
+        zero_class = "not_identified"
+    test = chow["nev_positive"]
+    return {
+        "zero_shot": {"policy": H4_ZERO_SHOT, "class": zero_class, **public(zero)},
+        "recalibrated": {"policy": H4_RECALIBRATED, **public(chow)},
+        "recalibrated_p": None if test is None else test["p_intersection_union"],
+    }
+
+
+def h4_reading(per_model: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    """H4 over the tested models, from one `h4_model_reading` each.
+
+    First half: more than half of the models are `not_above_zero` zero-shot; a model whose
+    range straddles zero is in the denominator and not in the count. Second half: every model's
+    recalibrated NEV is above zero at Holm-adjusted p below `H4_ALPHA`, and the low end of its
+    range is above zero. A model with no p-value (fewer than two clusters) fails the second
+    half. H4 is supported when both halves hold.
+    """
+    from contabench.eval.loss import holm_bonferroni
+
+    names = sorted(per_model)
+    if not names:
+        raise ValueError("no model")
+    raw = [per_model[m]["recalibrated_p"] for m in names]
+    adjusted = holm_bonferroni([1.0 if p is None else p for p in raw])
+    models: dict[str, Any] = {}
+    n_not_above = 0
+    all_recalibrated = True
+    for name, p_raw, p_adj in zip(names, raw, adjusted, strict=True):
+        reading = per_model[name]
+        nev_low = Decimal(reading["recalibrated"]["nev_low_brl"])
+        ok = p_raw is not None and p_adj < H4_ALPHA and nev_low > 0
+        n_not_above += reading["zero_shot"]["class"] == "not_above_zero"
+        all_recalibrated = all_recalibrated and ok
+        models[name] = {
+            "zero_shot_class": reading["zero_shot"]["class"],
+            "recalibrated_p": p_raw,
+            "recalibrated_p_holm": None if p_raw is None else p_adj,
+            "recalibrated_nev_above_zero": ok,
+        }
+    first = 2 * n_not_above > len(names)
+    return {
+        "alpha": H4_ALPHA,
+        "n_models": len(names),
+        "n_zero_shot_not_above_zero": n_not_above,
+        "zero_shot_half_holds": first,
+        "recalibrated_half_holds": all_recalibrated,
+        "h4_supported": first and all_recalibrated,
+        "models": models,
+    }
 
 
 # ---------------------------------------------------------------------------

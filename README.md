@@ -33,6 +33,21 @@ The last two columns cover the `12` era-held null controls added in D034: the sa
 
 Note the cluster Design Effect (`DEFF = 3.292` to `5.864`): naive item-level i.i.d. bootstraps would understate standard errors by more than $2\times$.
 
+### Selective-Prediction Floors (`audit_strict`, review fee R$ `150.0000`, answers as given)
+
+Read from the `selective` block of each arm in [MEASUREMENT_CARD.json](MEASUREMENT_CARD.json); `tests/test_claims.py` compares every cell. There is one definition of these figures, in `src/contabench/analysis/selective.py`, and the scorer calls it (`DECISIONS.md` D058). `data/manifests/selective_figures.json` lists every selective-prediction figure in the tree, the artifact that carries it, and whether a registered endpoint reads it.
+
+| Arm | Self-abstained | NEV low (R$) | NEV high (R$) | NEV identified | Answers ranked | AURC (bps) | E-AURC (bps) |
+|---|---:|---:|---:|---|---:|---:|---:|
+| `oracle_engine` | `0` | `0.0000` | `0.0000` | `yes` | `910` | `0.0000` | `0.0000` |
+| `stale_law` | `0` | `-3121.9657` | `-3121.9657` | `yes` | `910` | `387.2172` | `343.4954` |
+| `schema_only` | `0` | `-10957.0087` | `-10957.0087` | `yes` | `910` | `1214.3752` | `813.9550` |
+| `flag_everything` | `0` | `-17900.7784` | `-17900.7784` | `yes` | `910` | `1650.1893` | `718.8224` |
+| `always_abstain` | `910` | `-150.0000` | `0.0000` | `no` | `0` | `n/a` | `n/a` |
+| `zero_tax_floor` | `0` | `-18712.4514` | `-18712.4514` | `yes` | `910` | `2028.2315` | `1400.8656` |
+
+No floor has a NEV above zero, which is what a floor is for: an arm that files every answer is the never-abstain policy itself, so its NEV is zero when filing is the cheaper trivial policy and negative when review is. `always_abstain` drops every amount, so what it would have filed is unknown and its NEV is a range from the low reference (the dropped answers were right) to the high one (they were zero declarations); the scorer used to report the high end alone. The floors' confidences are constants written in `src/contabench/harness/floors.py`, so each AURC equals the arm's mean loss and says nothing about ranking; `n/a` means no answer carried an amount to rank. These rows check the arithmetic. They are not a result about any model, and no model has a selective-prediction figure in this tree.
+
 ---
 
 ## Dev and Val-Cal Pilot (Withdrawn — No Current Model Number)

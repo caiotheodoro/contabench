@@ -11,8 +11,6 @@ from contabench.eval.loss import (
     efl_bps_item,
     fiscal_loss_brl,
     holm_bonferroni,
-    net_economic_value,
-    risk_coverage_aurc,
     score_predictions,
     temporal_direction_records,
 )
@@ -28,8 +26,6 @@ __all__ = [
     "efl_bps_item",
     "fiscal_loss_brl",
     "holm_bonferroni",
-    "net_economic_value",
-    "risk_coverage_aurc",
     "score_predictions",
     "temporal_direction_records",
 ]
