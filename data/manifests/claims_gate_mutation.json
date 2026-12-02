@@ -46,8 +46,8 @@
     "survivors": []
   },
   "readme": {
-    "n_numbers": 280,
-    "n_caught": 248,
+    "n_numbers": 306,
+    "n_caught": 274,
     "n_not_gated": 32,
     "by_section": {
       "(before the first heading)": {
@@ -59,8 +59,8 @@
         "n_caught": 0
       },
       "Verified Dev Floors (`split=dev`, `seed=42`, `n=910` items, `62` 5-date trajectories)": {
-        "n_numbers": 75,
-        "n_caught": 72
+        "n_numbers": 101,
+        "n_caught": 98
       },
       "Dev and Val-Cal Pilot (Withdrawn — No Current Model Number)": {
         "n_numbers": 151,
@@ -84,11 +84,12 @@
       }
     },
     "caught_by_test": {
-      "tests/test_claims.py::test_measurement_card_matches_results_and_readme": 65,
+      "tests/test_claims.py::test_measurement_card_matches_results_and_readme": 91,
       "tests/test_claims.py::test_pilot_row_gate_catches_a_row_without_a_summary_and_a_wrong_cell": 0,
       "tests/test_claims.py::test_readme_pilot_rows_match_summaries": 0,
       "tests/test_claims.py::test_readme_rfb_fuzz_numbers_match_the_receipt": 10,
       "tests/test_claims.py::test_readme_t1_real_rows_match_summaries": 126,
+      "tests/test_claims.py::test_selective_gate_catches_a_wrong_cell_a_missing_row_and_a_legacy_artifact": 0,
       "tests/test_pilot_disclosure.py::test_readme_does_not_say_test_frozen_was_never_generated": 0,
       "tests/test_pilot_disclosure.py::test_readme_gates_list_the_withdrawal_with_the_inventory_counts": 6,
       "tests/test_pilot_disclosure.py::test_readme_no_longer_describes_the_gold_fixes_as_unmerged": 0,
@@ -106,10 +107,10 @@
     ]
   },
   "readme_inputs_sha256": {
-    "README.md": "f51b14ea4fbf6d65f4215ac10ab1aac4736c872868b5df2f43344c6c01f70788",
-    "tests/test_claims.py": "7d85ff70378763bbe9300e68fae358da37cb934ff1b680995f10766b678a100e",
+    "README.md": "9d7bb28c9c6118127a170c373a22070afda1548a0496f8a162d9ae8279b7a4e2",
+    "tests/test_claims.py": "fe0880ba841d926ec8de9958f68f118c702dda53edd2e558b5fafde94e9e5ff6",
     "tests/test_pilot_disclosure.py": "4c1e6f18e8225cc021d9cdc990c3f3f173e603b57a4a1efb7fcc2569df02e62d",
-    "tests/test_readme_figures.py": "8b026afef1e2c40096428aa55bf7042649a86149f2062469360f4d3740a71ba3",
+    "tests/test_readme_figures.py": "7f7326ecc17cc7158a3a3dd3c31c1a311616e7712624e1c4553f1e887b9eb0e3",
     "tests/test_raw_row_provenance.py": "de50994284b11f990bdda1f9f61ca31d316b0ce6d4c3a1058e3ae7ef151a95aa",
     "tests/test_t2_stepdown.py": "0426c9e3c3c67e10dd74594861bff1bc0090b80128182178ec5e1f4b951cc8e6",
     "tests/test_t7_nulls_and_sampler.py": "a70f4cb16db24746097cdd2573c6a441fd1c668b9588a8581300c00404a99567"

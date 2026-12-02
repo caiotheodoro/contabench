@@ -201,8 +201,8 @@ def answered_loss_brl(row: SelectiveRow, profile: FiscalCostProfile) -> Decimal 
 
 
 def zero_declaration_loss_brl(row: SelectiveRow, profile: FiscalCostProfile) -> Decimal:
-    """Loss of declaring no tax on the row: the price `score_predictions` gives an abstention
-    in its never-abstain reference."""
+    """Loss of declaring no tax on the row: the high end of the never-abstain reference on a
+    self-abstention, and the loss of an unparseable answer."""
     if row.truth_brl > 0:
         return profile.c_under * row.truth_brl + profile.c_fixed
     return ZERO
@@ -298,7 +298,7 @@ def evaluate_policy(
 
     A self-abstention is always reviewed, whatever the policy says. Its loss under never-abstain
     is unknown, so that reference has a low value (the dropped answer was right: 0) and a high
-    value (a zero declaration, as `score_predictions` prices it), and NEV inherits the range.
+    value (a zero declaration), and NEV inherits the range.
 
     `nev_positive` is an intersection-union test: NEV is above zero only if the policy beats
     never-abstain (low reference) and always-abstain, so the p-value is the larger of the two
@@ -716,7 +716,8 @@ def slp_under_abstention(
     equals the 2025 gold; RFL is a wrong 2025 answer that equals the 2033 gold. What is added:
 
     - `shifted`: the dated answers on which the event is possible at all (gold differs from the
-      2025 gold, or from the 2033 gold for RFL). The legacy rates divide by every answer.
+      2025 gold, or from the 2033 gold for RFL). The `*_legacy` rates divide by every answer
+      and are the registered `slp_rate` and `rfl_rate` of `decompose_temporal_errors`.
     - shifted answers split into answered, abstained, unparseable and missing.
       `decompose_temporal_errors` leaves abstentions in the SLP denominator and counts them in
       `sef_count`.
