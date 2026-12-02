@@ -683,24 +683,39 @@ def test_t4_and_t6_proofs_cite_only_rules_in_force(year: int) -> None:
         _assert_in_force(_other_proofs(d), d)
 
 
-# From 2033 T2 still writes the EC 87/2015 step for an interstate sale to a non-taxpayer, while
-# its own `difal_required` is false and the registry ends that rule in 2032. No T2 item is dated
-# 2033; `rules/fiscal_coding.py` belongs to the roadmap's item 3 (DECISIONS.md D035, open).
-T2_DIFAL_CITATION_OPEN = pytest.mark.xfail(
-    strict=True, reason="T2 cites EC87_2015_DIFAL after ICMS is extinct (DECISIONS.md D035, open)"
-)
-
-
-@pytest.mark.parametrize(
-    "year",
-    [
-        pytest.param(y, marks=T2_DIFAL_CITATION_OPEN) if y >= statute().extinct_year else y
-        for y in YEARS
-    ],
-)
+# Until DECISIONS.md D045, T2 wrote the EC 87/2015 step for an interstate sale to a non-taxpayer
+# from 2033 on, while its own `difal_required` was false and the registry ends that rule in 2032.
+# The strict marker that held this test open under D035 (`T2_DIFAL_CITATION_OPEN`) was deleted with
+# the fix. No T2 item is dated 2033, so no gold moved.
+@pytest.mark.parametrize("year", YEARS)
 def test_t2_proofs_cite_only_rules_in_force(year: int) -> None:
     for d in _dates(year):
         _assert_in_force(_t2_proofs(d), d)
+
+
+@pytest.mark.parametrize("year", YEARS)
+def test_t2_difal_step_follows_difal_required(year: int) -> None:
+    """The DIFAL step is in the proof exactly when the output says a DIFAL is due (D045)."""
+    st = statute()
+    for d in _dates(year):
+        extinct = st.legacy_factor(d) == 0
+        assert extinct == (d.year >= st.extinct_year), d
+        for origin, dest, imported in T2_CASES:
+            for extra in ({}, {"recipient_contribuinte": False}, {"is_export": True}):
+                out, steps = _t2(origin, dest, imported, d, **extra)
+                cited = [s.rule_id for s in steps]
+                assert ("EC87_2015_DIFAL" in cited) == out["difal_required"], (d, origin, dest)
+                # ADCT art. 129 is cited once, and only once ICMS is extinct; then the rate is
+                # zero and no ICMS-only rule is left in the proof.
+                assert cited.count("EC132_2033_FULL_DUAL_VAT") == (1 if extinct else 0), d
+                if extinct:
+                    assert out["difal_required"] is False
+                    assert Decimal(out["icms_rate"]) == 0
+                    assert "SENADO_RES13_2012_4PCT" not in cited
+                    assert "EC132_ADCT128_STEPDOWN_2029_2032" not in cited
+                # The CFOP is the table's and carries no date: 6108 with or without the DIFAL.
+                if origin != dest and extra == {"recipient_contribuinte": False}:
+                    assert out["cfop"] == "6108", (d, origin, dest)
 
 
 @pytest.mark.parametrize("split", ["dev", "val_cal"])
