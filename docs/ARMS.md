@@ -2,7 +2,7 @@
 
 No model has run in any of these arms. This file states what each harness does; the counts it
 refers to are in `data/manifests/arm_harness.json`, written by `make arm-harness` and checked
-by `tests/test_arm_harnesses.py`. Decision record: `DECISIONS.md` D044.
+by `tests/test_arm_harnesses.py`. Decision record: `DECISIONS.md` D048.
 
 ## Arm 1a: retrieval (`src/contabench/harness/retrieval.py`)
 
