@@ -30,6 +30,13 @@ diff-fuzz-live: ## Guard G-a live: 10,000 vectors vs the pinned RFB calculator o
 t7-design: ## Profile dev/val_cal draws and balanced T7 samples; writes data/manifests/t7_balanced_design.json.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run t7-design --out data/manifests/t7_balanced_design.json
 
+.PHONY: item-subsets heldout
+item-subsets: ## Registered item subsets of dev and val_cal with the floor arms on each; writes data/manifests/item_subsets.json. No model call, no test_frozen.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run item-subsets --out data/manifests/item_subsets.json
+
+heldout: ## Held-out levels, split frame and prompt similarity of val_cal against dev; writes data/manifests/heldout_dev_val_cal.json. No test_frozen.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run heldout --out data/manifests/heldout_dev_val_cal.json
+
 cpa-pack: ## Export blinded 200-item stratified sample for independent Brazilian CPA review.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run cpa-pack --split dev --n 200 --out data/manifests/cpa_blinded_pack.jsonl
 

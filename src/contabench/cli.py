@@ -8,7 +8,11 @@ from typing import Literal
 
 import typer
 
+from contabench.analysis.subset_width import build_item_subsets_manifest
+from contabench.analysis.subset_width import render_manifest as render_item_subsets
 from contabench.audit.contamination import run_leak_probe
+from contabench.audit.heldout import HeldoutError, build_heldout_manifest
+from contabench.audit.heldout import render_manifest as render_heldout
 from contabench.audit.provenance import (
     GOLD_MANIFEST_PATH,
     REGENERATE_HINT,
@@ -18,6 +22,7 @@ from contabench.audit.provenance import (
     render_manifest,
 )
 from contabench.audit.replay import RECEIPT_PATH, render_receipt, replay_all
+from contabench.generators.item_subsets import POPULATION_N_PER_FAMILY, REPLICATE_IDS, SubsetError
 from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
 from contabench.generators.t7_sampler import (
     DRAW_N_PER_FAMILY,
@@ -234,13 +239,33 @@ def eval_llm_cmd(
     ),
     workers: int = typer.Option(1),
     max_tokens: int = typer.Option(32000, help="Completion budget, reasoning tokens included."),
+    item_subset: str | None = typer.Option(
+        None,
+        help="Registered replicate (r1..r5) of data/manifests/item_subsets.json; dev and val_cal "
+        "only, not with --limit-per-family.",
+    ),
 ) -> None:
     """Run any arm of the 5-arm capability ladder against an OpenAI-compatible API with caching."""
     if split == "test_frozen" and not confirm_single_use_test_999:
         typer.echo("Refusing to score test_frozen without --confirm-single-use-test-999.", err=True)
         raise typer.Exit(code=2)
+    if item_subset is not None:
+        # Refuse before any item is generated or any call is made.
+        try:
+            if split == "test_frozen":
+                raise SubsetError("no item subset is defined on 'test_frozen'")
+            if item_subset not in REPLICATE_IDS:
+                raise SubsetError(f"unknown item subset {item_subset!r}; defined: {REPLICATE_IDS}")
+            if limit_per_family != 0 or n_per_family != POPULATION_N_PER_FAMILY:
+                raise SubsetError(
+                    "--item-subset needs --limit-per-family 0 and "
+                    f"--n-per-family {POPULATION_N_PER_FAMILY}"
+                )
+        except SubsetError as exc:
+            typer.echo(f"Refusing --item-subset: {exc}", err=True)
+            raise typer.Exit(code=2) from exc
     cache_path = llm_cache_path(
-        out_dir, model_id, arm, split, seed, prompt_variant, limit_per_family
+        out_dir, model_id, arm, split, seed, prompt_variant, limit_per_family, item_subset
     )
     score = llm_run_summary(
         arm=arm,
@@ -253,10 +278,48 @@ def eval_llm_cmd(
         cache_path=cache_path,
         n_per_family=n_per_family,
         workers=workers,
+        item_subset=item_subset,
     )
     summary_path = summary_path_for(cache_path)
     summary_path.write_text(render_json(score), encoding="utf-8")
     typer.echo(json.dumps(score["audit_strict"], indent=2))
+
+
+def _write_or_check(text: str, out: Path, check: bool, name: str) -> None:
+    if check:
+        if not out.exists() or out.read_text(encoding="utf-8") != text:
+            typer.echo(f"{out} is not what this tree builds; run `make {name}`.", err=True)
+            raise typer.Exit(code=1)
+        typer.echo(f"{out}: current")
+        return
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8")
+    typer.echo(f"wrote {out}")
+
+
+@app.command("item-subsets")
+def item_subsets_cmd(
+    out: Path = typer.Option(Path("data/manifests/item_subsets.json")),
+    check: bool = typer.Option(False, help="Compare with the committed file instead of writing."),
+) -> None:
+    """Registered item subsets of dev and val_cal and the floor arms on each. No model call."""
+    _write_or_check(render_item_subsets(build_item_subsets_manifest()), out, check, "item-subsets")
+
+
+@app.command("heldout")
+def heldout_cmd(
+    reference: str = typer.Option("dev"),
+    target: str = typer.Option("val_cal"),
+    out: Path = typer.Option(Path("data/manifests/heldout_dev_val_cal.json")),
+    check: bool = typer.Option(False, help="Compare with the committed file instead of writing."),
+) -> None:
+    """Held-out levels and prompt similarity of one split against another. Never test_frozen."""
+    try:
+        payload = build_heldout_manifest(reference, target)
+    except HeldoutError as exc:
+        typer.echo(f"Refusing: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+    _write_or_check(render_heldout(payload), out, check, "heldout")
 
 
 @app.command("eval-t1-real")

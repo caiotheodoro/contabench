@@ -20,6 +20,12 @@ from contabench.eval.loss import (
     null_control_flip_metrics,
     score_predictions,
 )
+from contabench.generators.item_subsets import (
+    PILOT_SUBSET_ID,
+    POPULATION_N_PER_FAMILY,
+    SubsetError,
+    select_subset,
+)
 from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
 from contabench.harness.api_runner import run_api_arm
 from contabench.harness.floors import run_floor_arm
@@ -52,9 +58,18 @@ def safe_model_name(model_id: str) -> str:
 
 
 def llm_cache_path(
-    out_dir: Path, model_id: str, arm: str, split: str, seed: int, prompt_variant: int, limit: int
+    out_dir: Path,
+    model_id: str,
+    arm: str,
+    split: str,
+    seed: int,
+    prompt_variant: int,
+    limit: int,
+    item_subset: str | None = None,
 ) -> Path:
     tag = f"_k{limit}" if limit > 0 else ""
+    if item_subset is not None:
+        tag += f"_sub-{item_subset}"
     return (
         out_dir / f"{safe_model_name(model_id)}_{arm}_{split}_s{seed}_p{prompt_variant}{tag}.jsonl"
     )
@@ -91,6 +106,35 @@ def pilot_subset(
         if seen[it.family] <= limit_per_family:
             subset.append(it)
     return subset, trajectories
+
+
+def run_item_subset(
+    split: str,
+    limit_per_family: int,
+    n_per_family: int,
+    item_subset: str | None,
+) -> tuple[list[TaskInstance], list[TemporalTrajectory]]:
+    """Items a model-arm run answers.
+
+    Without `item_subset` this is the pilot rule: the first `limit_per_family` units per family.
+    With it, the run answers one registered replicate of `generators.item_subsets` (D044), drawn
+    from the population of 100 per family. `first10` is refused under that name because
+    `limit_per_family=10` already writes that run, and one run must not have two file names.
+    """
+    if item_subset is None:
+        items, trajectories = generate_full_split(split=split, n_per_family=n_per_family)
+        return pilot_subset(items, trajectories, limit_per_family)
+    if split not in ("dev", "val_cal"):
+        raise SubsetError(f"no item subset is defined on {split!r}")
+    if item_subset == PILOT_SUBSET_ID:
+        raise SubsetError(f"{PILOT_SUBSET_ID} is the run --limit-per-family 10 writes; use that")
+    if limit_per_family != 0:
+        raise SubsetError("--item-subset and --limit-per-family cannot be combined")
+    if n_per_family != POPULATION_N_PER_FAMILY:
+        raise SubsetError(f"item subsets are drawn from {POPULATION_N_PER_FAMILY} per family")
+    items, trajectories = generate_full_split(split=split, n_per_family=n_per_family)
+    subset = select_subset(items, trajectories, split, item_subset)
+    return list(subset.items), list(subset.trajectories)
 
 
 def baseline_results(split: str, seed: int | None, n_per_family: int) -> dict[str, Any]:
@@ -171,10 +215,10 @@ def llm_run_summary(
     n_per_family: int = DEFAULT_N_PER_FAMILY,
     workers: int = 1,
     completion_fn: Callable[[str], str] | None = None,
+    item_subset: str | None = None,
 ) -> dict[str, Any]:
     """Answer (from cache where the prompt hash matches) and score one model-arm run."""
-    items, trajectories = generate_full_split(split=split, n_per_family=n_per_family)
-    items, trajectories = pilot_subset(items, trajectories, limit_per_family)
+    items, trajectories = run_item_subset(split, limit_per_family, n_per_family, item_subset)
     preds = run_api_arm(
         items=items,
         arm=arm,
@@ -195,7 +239,11 @@ def llm_run_summary(
     # Closed-book and retrieval arms never see the internal rule ids, so citation F1 is null there.
     cites = arm not in ("arm0_parametric", "arm1a_rag")
     current = {p.prompt_sha256 for p in preds}
+    # The key is written only for a run on a registered subset, so a run made under the pilot
+    # rule keeps the summary bytes it always had.
+    subset_meta = {} if item_subset is None else {"item_subset": item_subset}
     return {
+        **subset_meta,
         "n_items": len(items),
         "n_unparseable": sum(1 for p in preds if not p.parsed_ok),
         # Cost covers every call logged in the usage sidecar, including answers later replaced;

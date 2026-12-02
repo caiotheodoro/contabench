@@ -1,0 +1,732 @@
+{
+  "schema_version": "1.0.0",
+  "decision": "D044",
+  "reference_split": "dev",
+  "target_split": "val_cal",
+  "n_per_family": 100,
+  "seeds": {
+    "dev": 42,
+    "val_cal": 137
+  },
+  "population": {
+    "dev": {
+      "n_items": 910,
+      "n_trajectories": 62,
+      "n_treated_trajectories": 37,
+      "n_control_trajectories": 25,
+      "n_t7_cells_present": 24,
+      "families": {
+        "T1_ncm_rgi": {
+          "n_items": 100,
+          "n_clusters": 14,
+          "n_decision_tuples": 100,
+          "n_configurations": 75,
+          "items_by_as_of_year": {
+            "2025": 35,
+            "2027": 34,
+            "2033": 31
+          }
+        },
+        "T2_fiscal_coding": {
+          "n_items": 100,
+          "n_clusters": 36,
+          "n_decision_tuples": 100,
+          "n_configurations": 100,
+          "items_by_as_of_year": {
+            "2025": 34,
+            "2027": 33,
+            "2030": 33
+          }
+        },
+        "T3_simples_nacional": {
+          "n_items": 100,
+          "n_clusters": 7,
+          "n_decision_tuples": 100,
+          "n_configurations": 77,
+          "items_by_as_of_year": {
+            "2025": 50,
+            "2027": 39,
+            "2033": 11
+          }
+        },
+        "T4_iss_lc116": {
+          "n_items": 100,
+          "n_clusters": 15,
+          "n_decision_tuples": 100,
+          "n_configurations": 24,
+          "items_by_as_of_year": {
+            "2025": 25,
+            "2030": 40,
+            "2033": 35
+          }
+        },
+        "T5_nfse_audit": {
+          "n_items": 100,
+          "n_clusters": 43,
+          "n_decision_tuples": 100,
+          "n_configurations": 68,
+          "items_by_as_of_year": {
+            "2025": 34,
+            "2027": 31,
+            "2030": 35
+          }
+        },
+        "T6_transition_calc": {
+          "n_items": 100,
+          "n_clusters": 12,
+          "n_decision_tuples": 100,
+          "n_configurations": 95,
+          "items_by_as_of_year": {
+            "2026": 17,
+            "2027": 17,
+            "2029": 17,
+            "2030": 17,
+            "2032": 16,
+            "2033": 16
+          }
+        },
+        "T7_temporal_trajectories": {
+          "n_items": 310,
+          "n_clusters": 62,
+          "n_decision_tuples": 310,
+          "n_configurations": 150,
+          "items_by_as_of_year": {
+            "2025": 70,
+            "2026": 50,
+            "2027": 62,
+            "2028": 8,
+            "2030": 50,
+            "2033": 70
+          }
+        }
+      }
+    },
+    "val_cal": {
+      "n_items": 910,
+      "n_trajectories": 62,
+      "n_treated_trajectories": 37,
+      "n_control_trajectories": 25,
+      "n_t7_cells_present": 25,
+      "families": {
+        "T1_ncm_rgi": {
+          "n_items": 100,
+          "n_clusters": 14,
+          "n_decision_tuples": 100,
+          "n_configurations": 75,
+          "items_by_as_of_year": {
+            "2025": 37,
+            "2027": 38,
+            "2033": 25
+          }
+        },
+        "T2_fiscal_coding": {
+          "n_items": 100,
+          "n_clusters": 36,
+          "n_decision_tuples": 100,
+          "n_configurations": 100,
+          "items_by_as_of_year": {
+            "2025": 34,
+            "2027": 33,
+            "2030": 33
+          }
+        },
+        "T3_simples_nacional": {
+          "n_items": 100,
+          "n_clusters": 7,
+          "n_decision_tuples": 100,
+          "n_configurations": 79,
+          "items_by_as_of_year": {
+            "2025": 50,
+            "2027": 42,
+            "2033": 8
+          }
+        },
+        "T4_iss_lc116": {
+          "n_items": 100,
+          "n_clusters": 15,
+          "n_decision_tuples": 99,
+          "n_configurations": 23,
+          "items_by_as_of_year": {
+            "2025": 28,
+            "2030": 40,
+            "2033": 32
+          }
+        },
+        "T5_nfse_audit": {
+          "n_items": 100,
+          "n_clusters": 41,
+          "n_decision_tuples": 100,
+          "n_configurations": 67,
+          "items_by_as_of_year": {
+            "2025": 35,
+            "2027": 32,
+            "2030": 33
+          }
+        },
+        "T6_transition_calc": {
+          "n_items": 100,
+          "n_clusters": 12,
+          "n_decision_tuples": 100,
+          "n_configurations": 90,
+          "items_by_as_of_year": {
+            "2026": 17,
+            "2027": 17,
+            "2029": 17,
+            "2030": 17,
+            "2032": 16,
+            "2033": 16
+          }
+        },
+        "T7_temporal_trajectories": {
+          "n_items": 310,
+          "n_clusters": 62,
+          "n_decision_tuples": 310,
+          "n_configurations": 140,
+          "items_by_as_of_year": {
+            "2025": 70,
+            "2026": 50,
+            "2027": 62,
+            "2028": 8,
+            "2030": 50,
+            "2033": 70
+          }
+        }
+      }
+    }
+  },
+  "heldout_levels": {
+    "n_items": 910,
+    "repeat": 1,
+    "new_amounts": 486,
+    "new_configuration": 423,
+    "share_new_configuration": "0.4648",
+    "families": {
+      "T1_ncm_rgi": {
+        "n_items": 100,
+        "repeat": 1,
+        "new_amounts": 43,
+        "new_configuration": 56,
+        "share_new_configuration": "0.5600"
+      },
+      "T2_fiscal_coding": {
+        "n_items": 100,
+        "repeat": 0,
+        "new_amounts": 0,
+        "new_configuration": 100,
+        "share_new_configuration": "1.0000"
+      },
+      "T3_simples_nacional": {
+        "n_items": 100,
+        "repeat": 0,
+        "new_amounts": 30,
+        "new_configuration": 70,
+        "share_new_configuration": "0.7000"
+      },
+      "T4_iss_lc116": {
+        "n_items": 100,
+        "repeat": 0,
+        "new_amounts": 98,
+        "new_configuration": 2,
+        "share_new_configuration": "0.0200"
+      },
+      "T5_nfse_audit": {
+        "n_items": 100,
+        "repeat": 0,
+        "new_amounts": 35,
+        "new_configuration": 65,
+        "share_new_configuration": "0.6500"
+      },
+      "T6_transition_calc": {
+        "n_items": 100,
+        "repeat": 0,
+        "new_amounts": 17,
+        "new_configuration": 83,
+        "share_new_configuration": "0.8300"
+      },
+      "T7_temporal_trajectories": {
+        "n_items": 310,
+        "repeat": 0,
+        "new_amounts": 263,
+        "new_configuration": 47,
+        "share_new_configuration": "0.1516"
+      }
+    }
+  },
+  "t7_cells": {
+    "n_reference_cells": 24,
+    "n_target_cells": 25,
+    "n_target_treated": 37,
+    "n_target_treated_in_a_reference_cell": 24,
+    "share_in_a_reference_cell": "0.6486"
+  },
+  "cluster_ids": {
+    "n_target_items_in_a_reference_cluster": 577,
+    "share_target_items_in_a_reference_cluster": "0.6341",
+    "families": {
+      "T1_ncm_rgi": {
+        "n_reference_clusters": 14,
+        "n_target_clusters": 14,
+        "n_target_clusters_in_reference": 14,
+        "n_target_items_in_a_reference_cluster": 100,
+        "share_target_items_in_a_reference_cluster": "1.0000"
+      },
+      "T2_fiscal_coding": {
+        "n_reference_clusters": 36,
+        "n_target_clusters": 36,
+        "n_target_clusters_in_reference": 30,
+        "n_target_items_in_a_reference_cluster": 82,
+        "share_target_items_in_a_reference_cluster": "0.8200"
+      },
+      "T3_simples_nacional": {
+        "n_reference_clusters": 7,
+        "n_target_clusters": 7,
+        "n_target_clusters_in_reference": 7,
+        "n_target_items_in_a_reference_cluster": 100,
+        "share_target_items_in_a_reference_cluster": "1.0000"
+      },
+      "T4_iss_lc116": {
+        "n_reference_clusters": 15,
+        "n_target_clusters": 15,
+        "n_target_clusters_in_reference": 15,
+        "n_target_items_in_a_reference_cluster": 100,
+        "share_target_items_in_a_reference_cluster": "1.0000"
+      },
+      "T5_nfse_audit": {
+        "n_reference_clusters": 43,
+        "n_target_clusters": 41,
+        "n_target_clusters_in_reference": 39,
+        "n_target_items_in_a_reference_cluster": 95,
+        "share_target_items_in_a_reference_cluster": "0.9500"
+      },
+      "T6_transition_calc": {
+        "n_reference_clusters": 12,
+        "n_target_clusters": 12,
+        "n_target_clusters_in_reference": 12,
+        "n_target_items_in_a_reference_cluster": 100,
+        "share_target_items_in_a_reference_cluster": "1.0000"
+      },
+      "T7_temporal_trajectories": {
+        "n_reference_clusters": 62,
+        "n_target_clusters": 62,
+        "n_target_clusters_in_reference": 0,
+        "n_target_items_in_a_reference_cluster": 0,
+        "share_target_items_in_a_reference_cluster": "0.0000"
+      }
+    }
+  },
+  "split_frame": {
+    "fields_compared": [
+      "context",
+      "doc_ref",
+      "ask"
+    ],
+    "fields_equal_in_both_splits": [],
+    "channels_in_both_splits": 0,
+    "n_prompts": 1820,
+    "n_prompts_naming_their_own_split": 1820,
+    "share_prompts_naming_their_own_split": "1.0000"
+  },
+  "prompt_similarity": {
+    "minhash_threshold": "0.5000",
+    "minhash_num_perm": 64,
+    "minhash_share_at_or_above_threshold_cross_split": "0.8670",
+    "minhash_share_at_or_above_threshold_within_reference": "1.0000",
+    "families": {
+      "T1_ncm_rgi": {
+        "n_reference": 100,
+        "n_target": 100,
+        "template_shingles_reference": 188,
+        "template_shingles_target": 187,
+        "template_shingles_in_both": 165,
+        "template_shingles_reference_only": 23,
+        "template_shingles_target_only": 22,
+        "template_share_of_mean_reference_prompt": "0.7902",
+        "nearest_jaccard_cross_split": {
+          "n": 100,
+          "min": "0.6237",
+          "p10": "0.6525",
+          "median": "0.6655",
+          "p90": "0.6820",
+          "max": "0.7082",
+          "mean": "0.6660"
+        },
+        "nearest_jaccard_within_reference": {
+          "n": 100,
+          "min": "0.7591",
+          "p10": "0.7893",
+          "median": "0.8132",
+          "p90": "0.8482",
+          "max": "0.8605",
+          "mean": "0.8143"
+        },
+        "nearest_jaccard_variable_part_cross_split": {
+          "n": 100,
+          "min": "0.1818",
+          "p10": "0.2676",
+          "median": "0.3380",
+          "p90": "0.3889",
+          "max": "0.4789",
+          "mean": "0.3329"
+        },
+        "nearest_jaccard_variable_part_within_reference": {
+          "n": 100,
+          "min": "0.2289",
+          "p10": "0.2676",
+          "median": "0.3373",
+          "p90": "0.4348",
+          "max": "0.4857",
+          "mean": "0.3446"
+        },
+        "minhash_cross_split": {
+          "n_at_or_above_threshold": 100,
+          "share_at_or_above_threshold": "1.0000",
+          "max": "0.7500"
+        },
+        "minhash_within_reference": {
+          "n_at_or_above_threshold": 100,
+          "share_at_or_above_threshold": "1.0000",
+          "max": "0.9219"
+        }
+      },
+      "T2_fiscal_coding": {
+        "n_reference": 100,
+        "n_target": 100,
+        "template_shingles_reference": 214,
+        "template_shingles_target": 213,
+        "template_shingles_in_both": 191,
+        "template_shingles_reference_only": 23,
+        "template_shingles_target_only": 22,
+        "template_share_of_mean_reference_prompt": "0.8224",
+        "nearest_jaccard_cross_split": {
+          "n": 100,
+          "min": "0.6332",
+          "p10": "0.6487",
+          "median": "0.6613",
+          "p90": "0.6774",
+          "max": "0.6906",
+          "mean": "0.6612"
+        },
+        "nearest_jaccard_within_reference": {
+          "n": 100,
+          "min": "0.7747",
+          "p10": "0.7931",
+          "median": "0.8056",
+          "p90": "0.8310",
+          "max": "0.8541",
+          "mean": "0.8071"
+        },
+        "nearest_jaccard_variable_part_cross_split": {
+          "n": 100,
+          "min": "0.1325",
+          "p10": "0.1750",
+          "median": "0.2078",
+          "p90": "0.2568",
+          "max": "0.2958",
+          "mean": "0.2096"
+        },
+        "nearest_jaccard_variable_part_within_reference": {
+          "n": 100,
+          "min": "0.1646",
+          "p10": "0.2105",
+          "median": "0.2432",
+          "p90": "0.3143",
+          "max": "0.3881",
+          "mean": "0.2500"
+        },
+        "minhash_cross_split": {
+          "n_at_or_above_threshold": 100,
+          "share_at_or_above_threshold": "1.0000",
+          "max": "0.7031"
+        },
+        "minhash_within_reference": {
+          "n_at_or_above_threshold": 100,
+          "share_at_or_above_threshold": "1.0000",
+          "max": "0.8906"
+        }
+      },
+      "T3_simples_nacional": {
+        "n_reference": 100,
+        "n_target": 100,
+        "template_shingles_reference": 139,
+        "template_shingles_target": 139,
+        "template_shingles_in_both": 116,
+        "template_shingles_reference_only": 23,
+        "template_shingles_target_only": 23,
+        "template_share_of_mean_reference_prompt": "0.6890",
+        "nearest_jaccard_cross_split": {
+          "n": 100,
+          "min": "0.4674",
+          "p10": "0.4706",
+          "median": "0.5466",
+          "p90": "0.5991",
+          "max": "0.6610",
+          "mean": "0.5392"
+        },
+        "nearest_jaccard_within_reference": {
+          "n": 100,
+          "min": "0.6250",
+          "p10": "0.6332",
+          "median": "0.6733",
+          "p90": "0.7588",
+          "max": "0.8115",
+          "mean": "0.6933"
+        },
+        "nearest_jaccard_variable_part_cross_split": {
+          "n": 100,
+          "min": "0.1048",
+          "p10": "0.1150",
+          "median": "0.1806",
+          "p90": "0.3742",
+          "max": "0.5405",
+          "mean": "0.2333"
+        },
+        "nearest_jaccard_variable_part_within_reference": {
+          "n": 100,
+          "min": "0.1071",
+          "p10": "0.1171",
+          "median": "0.1972",
+          "p90": "0.3636",
+          "max": "0.3913",
+          "mean": "0.2147"
+        },
+        "minhash_cross_split": {
+          "n_at_or_above_threshold": 68,
+          "share_at_or_above_threshold": "0.6800",
+          "max": "0.6406"
+        },
+        "minhash_within_reference": {
+          "n_at_or_above_threshold": 100,
+          "share_at_or_above_threshold": "1.0000",
+          "max": "0.8438"
+        }
+      },
+      "T4_iss_lc116": {
+        "n_reference": 100,
+        "n_target": 100,
+        "template_shingles_reference": 77,
+        "template_shingles_target": 77,
+        "template_shingles_in_both": 54,
+        "template_shingles_reference_only": 23,
+        "template_shingles_target_only": 23,
+        "template_share_of_mean_reference_prompt": "0.4881",
+        "nearest_jaccard_cross_split": {
+          "n": 100,
+          "min": "0.3956",
+          "p10": "0.4215",
+          "median": "0.4605",
+          "p90": "0.5415",
+          "max": "0.5821",
+          "mean": "0.4684"
+        },
+        "nearest_jaccard_within_reference": {
+          "n": 100,
+          "min": "0.5427",
+          "p10": "0.5659",
+          "median": "0.6269",
+          "p90": "0.6789",
+          "max": "0.7667",
+          "mean": "0.6233"
+        },
+        "nearest_jaccard_variable_part_cross_split": {
+          "n": 100,
+          "min": "0.2800",
+          "p10": "0.3252",
+          "median": "0.3932",
+          "p90": "0.5429",
+          "max": "0.6238",
+          "mean": "0.4080"
+        },
+        "nearest_jaccard_variable_part_within_reference": {
+          "n": 100,
+          "min": "0.2541",
+          "p10": "0.2960",
+          "median": "0.3802",
+          "p90": "0.4602",
+          "max": "0.5922",
+          "mean": "0.3774"
+        },
+        "minhash_cross_split": {
+          "n_at_or_above_threshold": 11,
+          "share_at_or_above_threshold": "0.1100",
+          "max": "0.5469"
+        },
+        "minhash_within_reference": {
+          "n_at_or_above_threshold": 100,
+          "share_at_or_above_threshold": "1.0000",
+          "max": "0.7656"
+        }
+      },
+      "T5_nfse_audit": {
+        "n_reference": 100,
+        "n_target": 100,
+        "template_shingles_reference": 161,
+        "template_shingles_target": 161,
+        "template_shingles_in_both": 138,
+        "template_shingles_reference_only": 23,
+        "template_shingles_target_only": 23,
+        "template_share_of_mean_reference_prompt": "0.6931",
+        "nearest_jaccard_cross_split": {
+          "n": 100,
+          "min": "0.5458",
+          "p10": "0.5793",
+          "median": "0.5993",
+          "p90": "0.6276",
+          "max": "0.6691",
+          "mean": "0.6011"
+        },
+        "nearest_jaccard_within_reference": {
+          "n": 100,
+          "min": "0.6914",
+          "p10": "0.7165",
+          "median": "0.7491",
+          "p90": "0.7773",
+          "max": "0.8233",
+          "mean": "0.7472"
+        },
+        "nearest_jaccard_variable_part_cross_split": {
+          "n": 100,
+          "min": "0.2072",
+          "p10": "0.2909",
+          "median": "0.3426",
+          "p90": "0.4037",
+          "max": "0.5055",
+          "mean": "0.3450"
+        },
+        "nearest_jaccard_variable_part_within_reference": {
+          "n": 100,
+          "min": "0.2315",
+          "p10": "0.3019",
+          "median": "0.3592",
+          "p90": "0.4206",
+          "max": "0.5000",
+          "mean": "0.3596"
+        },
+        "minhash_cross_split": {
+          "n_at_or_above_threshold": 100,
+          "share_at_or_above_threshold": "1.0000",
+          "max": "0.7500"
+        },
+        "minhash_within_reference": {
+          "n_at_or_above_threshold": 100,
+          "share_at_or_above_threshold": "1.0000",
+          "max": "0.8281"
+        }
+      },
+      "T6_transition_calc": {
+        "n_reference": 100,
+        "n_target": 100,
+        "template_shingles_reference": 373,
+        "template_shingles_target": 373,
+        "template_shingles_in_both": 350,
+        "template_shingles_reference_only": 23,
+        "template_shingles_target_only": 23,
+        "template_share_of_mean_reference_prompt": "0.8490",
+        "nearest_jaccard_cross_split": {
+          "n": 100,
+          "min": "0.7600",
+          "p10": "0.7706",
+          "median": "0.7854",
+          "p90": "0.8029",
+          "max": "0.8165",
+          "mean": "0.7860"
+        },
+        "nearest_jaccard_within_reference": {
+          "n": 100,
+          "min": "0.8562",
+          "p10": "0.8641",
+          "median": "0.8803",
+          "p90": "0.9046",
+          "max": "0.9087",
+          "mean": "0.8816"
+        },
+        "nearest_jaccard_variable_part_cross_split": {
+          "n": 100,
+          "min": "0.2885",
+          "p10": "0.3267",
+          "median": "0.3854",
+          "p90": "0.4505",
+          "max": "0.5169",
+          "mean": "0.3860"
+        },
+        "nearest_jaccard_variable_part_within_reference": {
+          "n": 100,
+          "min": "0.3200",
+          "p10": "0.3469",
+          "median": "0.4105",
+          "p90": "0.5000",
+          "max": "0.5172",
+          "mean": "0.4131"
+        },
+        "minhash_cross_split": {
+          "n_at_or_above_threshold": 100,
+          "share_at_or_above_threshold": "1.0000",
+          "max": "0.9062"
+        },
+        "minhash_within_reference": {
+          "n_at_or_above_threshold": 100,
+          "share_at_or_above_threshold": "1.0000",
+          "max": "0.9531"
+        }
+      },
+      "T7_temporal_trajectories": {
+        "n_reference": 310,
+        "n_target": 310,
+        "template_shingles_reference": 388,
+        "template_shingles_target": 388,
+        "template_shingles_in_both": 368,
+        "template_shingles_reference_only": 20,
+        "template_shingles_target_only": 20,
+        "template_share_of_mean_reference_prompt": "0.8894",
+        "nearest_jaccard_cross_split": {
+          "n": 310,
+          "min": "0.8150",
+          "p10": "0.8225",
+          "median": "0.8281",
+          "p90": "0.8340",
+          "max": "0.8418",
+          "mean": "0.8288"
+        },
+        "nearest_jaccard_within_reference": {
+          "n": 310,
+          "min": "0.8998",
+          "p10": "0.9039",
+          "median": "0.9125",
+          "p90": "0.9335",
+          "max": "0.9336",
+          "mean": "0.9153"
+        },
+        "nearest_jaccard_variable_part_cross_split": {
+          "n": 310,
+          "min": "0.3288",
+          "p10": "0.3662",
+          "median": "0.3913",
+          "p90": "0.4265",
+          "max": "0.4697",
+          "mean": "0.3997"
+        },
+        "nearest_jaccard_variable_part_within_reference": {
+          "n": 310,
+          "min": "0.3521",
+          "p10": "0.3714",
+          "median": "0.4203",
+          "p90": "0.5238",
+          "max": "0.5312",
+          "mean": "0.4298"
+        },
+        "minhash_cross_split": {
+          "n_at_or_above_threshold": 310,
+          "share_at_or_above_threshold": "1.0000",
+          "max": "0.9375"
+        },
+        "minhash_within_reference": {
+          "n_at_or_above_threshold": 310,
+          "share_at_or_above_threshold": "1.0000",
+          "max": "0.9844"
+        }
+      }
+    }
+  },
+  "not_measured": {
+    "test_frozen": "not generated here; the only committed figures on it are those of data/manifests/leak_probe.json (DECISIONS.md D044)"
+  }
+}

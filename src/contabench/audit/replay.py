@@ -119,6 +119,7 @@ def _rebuild_llm_run(summary: Path, workdir: Path, refusals: _Refusals) -> tuple
         meta["seed"],
         meta["prompt_variant"],
         meta["limit_per_family"],
+        meta.get("item_subset"),
     )
     if summary_path_for(raw) != summary:
         raise ReplayError(f"file name does not match its own parameters (expected {raw.name})")
@@ -138,6 +139,7 @@ def _rebuild_llm_run(summary: Path, workdir: Path, refusals: _Refusals) -> tuple
         cache_path=copies[raw],
         n_per_family=DEFAULT_N_PER_FAMILY,
         completion_fn=refusals.llm,
+        item_subset=meta.get("item_subset"),
     )
     _assert_untouched(copies)
     return render_json(rebuilt), [raw, usage]
