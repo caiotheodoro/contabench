@@ -232,3 +232,10 @@ wave2-synthetic-check: ## Rebuild every scenario of the synthetic rehearsal and 
 .PHONY: index-leak-audit
 index-leak-audit: ## Count val_cal answers reproduced from dev gold by the item number a prompt prints; writes data/manifests/index_leak_audit.json. No model call, no test_frozen.
 	PYTHONPATH=src $(PYTHON) scripts/index_leak_audit.py > /dev/null
+
+.PHONY: prompt-frame-shadow prompt-frame-shadow-check
+prompt-frame-shadow: ## Compare candidate prompt frames with the tree's on dev and val_cal, in memory; writes data/manifests/prompt_frame_shadow.json and the block in docs/PROMPT_FRAME_SHADOW.md. Changes no prompt; no model call; no test_frozen (DECISIONS.md D072).
+	PYTHONPATH=src $(PYTHON) scripts/prompt_frame_shadow.py build --write
+
+prompt-frame-shadow-check: ## The committed shadow comparison is what this tree gives, and the rewrite still equals the unmerged lane's hashes. Writes nothing; about a minute; not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/prompt_frame_shadow.py build --check

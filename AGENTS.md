@@ -52,4 +52,5 @@ uv run contabench baselines --split dev --seed 42
 | Public data sources, hashes, and downloads still pending | `DATA_SOURCES.md` |
 | Hosted CI runs observed, per commit, with their logs | `data/manifests/ci_receipt.json`, `scripts/ci_receipt.py` |
 | Decisions and their reversal clauses | `DECISIONS.md` |
+| Candidate prompt frames compared with the tree's, no prompt changed (D072) | `docs/PROMPT_FRAME_SHADOW.md`, `scripts/prompt_frame_shadow.py` |
 | Open issues and what closes each | `ISSUES.md` |
