@@ -1,7 +1,7 @@
 """`CONTRACTS.md` says what the tree does about the Arm 2 tool and the T6/T7 per-tax amounts.
 
 Two sentences of the contract were contradicted by the sentences next to them (DECISIONS.md
-D058): "sandboxed Python calculator tool" beside "It executes no Python", and "they are not
+D059): "sandboxed Python calculator tool" beside "It executes no Python", and "they are not
 scored" beside a score that reads them. Each test below ties the corrected wording to the code
 it describes, so the wording fails here if the code changes.
 """
@@ -58,7 +58,7 @@ def test_arm2_line_states_the_tool_that_exists() -> None:
     assert "is not a sandbox and executes no code" in ARM2
     assert "There is no Arm 1a variant." in ARM2
     assert "`arm2_code_tool` is a label" in ARM2
-    assert "D048" in ARM2 and "D058" in ARM2
+    assert "D048" in ARM2 and "D059" in ARM2
 
 
 @pytest.mark.parametrize("expr", controls.TOOL_CODE_EXPRESSIONS)
@@ -87,7 +87,7 @@ def test_components_line_no_longer_says_not_scored() -> None:
         "`decompose_temporal_errors`",
         "`stale_minus_anticipation`",
         "not registered in `PRE-REGISTRATION.md`",
-        "D058",
+        "D059",
     ):
         assert needle in COMPONENTS, needle
     for name in TRANSITION_COMPONENT_FIELDS:

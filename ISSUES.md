@@ -150,7 +150,7 @@ Still refused or open:
 - **Details and counts:** `docs/ADVERSARIAL_AUDIT.md`, `data/manifests/adversarial_statute_audit.json`.
 - **Closes when:** the mutant report is committed with every survivor closed or explained; A1 and A2 have a source in the corpus or go to the professional review (issue 1); A3 is fixed with a test; T5 gold exercises every defect code or the unused codes leave the task; a copy-`vISS` floor is reported.
 
-## 22. Contract wording after D058: what the correction left open (D058) (not filed on GitHub)
+## 23. Contract wording after D059: what the correction left open (D059) (not filed on GitHub)
 
 - **Corrected:** `CONTRACTS.md` no longer promises that the Arm 2 tool runs Python in a sandbox and no longer says the six T6/T7 per-tax amounts are not scored (`tests/test_contracts_wording.py`).
 - **Open:** the comment above `TRANSITION_COMPONENT_FIELDS` in `src/contabench/schema.py` omits the D033 reading, and editing it invalidates the RFB receipt. The arm name `arm2_code_tool` names a tool that does not exist. The T7 component reading is in every run summary, depends on what a model volunteers, and is not registered. `PRE-REGISTRATION.md` speaks of "tool budgets" across arms while one arm has a tool.
