@@ -33,6 +33,7 @@ from contabench.eval.loss import (
     ACCURACY_TOLERANCE_BRL,
     CPA_COST_GRID,
     FISCAL_PROFILES,
+    MissingPredictionError,
     calibration_metrics,
     citation_dag_f1,
     cluster_bootstrap_mean,
@@ -194,9 +195,15 @@ def test_abstained_or_unparsed_answers_never_count_as_accurate(
 
 
 def test_a_missing_prediction_is_an_error_not_a_skip(dev_items: list[TaskInstance]) -> None:
+    # The scoring loop's own error, by type: `selective.build_rows` refuses an uncovered item
+    # too, with a plain ValueError, and that second refusal hid a skip planted in the loop from
+    # the `KeyError` this test asked for until DECISIONS.md D072.
     oracle = run_floor_arm("oracle_engine", dev_items)
-    with pytest.raises(KeyError):
+    with pytest.raises(MissingPredictionError) as caught:
         score_predictions(dev_items, oracle[1:], n_bootstrap=10)
+    assert isinstance(caught.value, KeyError)
+    assert caught.value.task_id == dev_items[0].task_id
+    assert (caught.value.n_missing, caught.value.n_items) == (1, len(dev_items))
 
 
 def test_bootstrap_resamples_clusters_not_items() -> None:
