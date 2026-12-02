@@ -5,6 +5,11 @@ element whose token is new on every request, so that hash never repeats. The man
 and adds a token-stripped hash and a hash of the text in force. The pages here are synthetic and
 have the shape of the real ones; the raw pages are not committed, so the comparison with them
 runs only where `data/statutes/raw` is on disk.
+
+The three Planalto pages `scripts/verify_ipi_tipi.py` reads (S19 to S21 of `DATA_SOURCES.md`)
+have a manifest and a live receipt of their own, held here to `data/tipi/tipi_rates.json`, which
+keeps their raw-fetch hashes and is not changed. The receipt of the interpreters the text hash
+was computed under is checked for consistency only: it is one machine's run.
 """
 
 from __future__ import annotations
@@ -23,6 +28,17 @@ MANIFEST = json.loads((ROOT / "data/manifests/planalto_source_hashes.json").read
 RECEIPT = json.loads((ROOT / "data/manifests/planalto_live_recheck.json").read_text("utf-8"))
 CORPUS_SOURCES = json.loads((ROOT / "data/statutes/corpus.json").read_text("utf-8"))["sources"]
 RAW = ROOT / "data/statutes/raw"
+TIPI_MANIFEST = json.loads(
+    (ROOT / "data/manifests/planalto_tipi_source_hashes.json").read_text("utf-8")
+)
+TIPI_RECEIPT = json.loads(
+    (ROOT / "data/manifests/planalto_tipi_live_recheck.json").read_text("utf-8")
+)
+TIPI_RATES_SOURCES = json.loads((ROOT / "data/tipi/tipi_rates.json").read_text("utf-8"))["sources"]
+TIPI_RAW = ROOT / "data/tipi/raw"
+INTERPRETERS = json.loads(
+    (ROOT / "data/manifests/planalto_text_hash_interpreters.json").read_text("utf-8")
+)
 
 
 def _load(name: str):
@@ -203,16 +219,23 @@ def test_manifest_is_what_the_cached_pages_build() -> None:
     assert built == MANIFEST, "run `make planalto-hashes`"
 
 
-def test_live_receipt_is_consistent_and_agrees_with_the_manifest() -> None:
+@pytest.mark.parametrize(
+    ("receipt", "manifest"),
+    [(RECEIPT, MANIFEST), (TIPI_RECEIPT, TIPI_MANIFEST)],
+    ids=["corpus", "tipi"],
+)
+def test_live_receipt_is_consistent_and_agrees_with_the_manifest(
+    receipt: dict, manifest: dict
+) -> None:
     """The committed record of one day's refetch: no raw hash repeats, both normalised ones do."""
-    assert list(RECEIPT["sources"]) == list(MANIFEST["sources"])
-    assert RECEIPT["n_sources"] == MANIFEST["n_sources"]
-    n = RECEIPT["fetches_per_source"]
+    assert list(receipt["sources"]) == list(manifest["sources"])
+    assert receipt["n_sources"] == manifest["n_sources"]
+    n = receipt["fetches_per_source"]
     assert n >= 2
     every = {"raw": 0, "token_stripped": 0, "text_in_force": 0}
     all_differ = 0
-    for key, got in RECEIPT["sources"].items():
-        row = MANIFEST["sources"][key]
+    for key, got in receipt["sources"].items():
+        row = manifest["sources"][key]
         assert got["url"] == row["url"] and len(got["fetches"]) == n
         for fetch in got["fetches"]:
             assert fetch["raw_equals_committed"] is (fetch["raw_sha256"] == row["raw"]["sha256"])
@@ -229,20 +252,20 @@ def test_live_receipt_is_consistent_and_agrees_with_the_manifest() -> None:
         every["token_stripped"] += all(f["token_stripped_equals_manifest"] for f in got["fetches"])
         every["text_in_force"] += all(f["text_in_force_equals_manifest"] for f in got["fetches"])
         all_differ += got["distinct_raw_sha256"] == n
-    assert RECEIPT["sources_where_every_fetch_has_the_committed_raw_sha256"] == every["raw"]
+    assert receipt["sources_where_every_fetch_has_the_committed_raw_sha256"] == every["raw"]
     assert (
-        RECEIPT["sources_where_every_fetch_has_the_manifest_token_stripped_sha256"]
+        receipt["sources_where_every_fetch_has_the_manifest_token_stripped_sha256"]
         == every["token_stripped"]
     )
     assert (
-        RECEIPT["sources_where_every_fetch_has_the_manifest_text_in_force_sha256"]
+        receipt["sources_where_every_fetch_has_the_manifest_text_in_force_sha256"]
         == every["text_in_force"]
     )
-    assert RECEIPT["sources_whose_fetches_all_differ_in_raw_sha256"] == all_differ
+    assert receipt["sources_whose_fetches_all_differ_in_raw_sha256"] == all_differ
     # What the receipt is evidence of. If a later run breaks either line, a page changed (or F5
     # stopped serving the token): rebuild the corpus and the manifest, do not edit the receipt.
-    assert every["raw"] == 0 and all_differ == RECEIPT["n_sources"]
-    assert every["token_stripped"] == every["text_in_force"] == RECEIPT["n_sources"]
+    assert every["raw"] == 0 and all_differ == receipt["n_sources"]
+    assert every["token_stripped"] == every["text_in_force"] == receipt["n_sources"]
 
 
 def test_builder_keeps_the_recorded_fetch_when_only_the_token_differs() -> None:
@@ -275,3 +298,210 @@ def test_data_sources_table_is_the_manifest() -> None:
     assert HASHES.table(MANIFEST) in text, "paste `scripts/planalto_source_hashes.py --table`"
     for key in MANIFEST["sources"]:
         assert text.count(f"\n| `{key}` |") == 1, f"{key} has a second, ungated row"
+
+
+# --- The Planalto pages of scripts/verify_ipi_tipi.py (S19 to S21) ---------------------------
+
+
+def test_tipi_manifest_rows_are_the_planalto_pages_of_tipi_rates_and_carry_its_raw_record() -> None:
+    planalto_pages = [
+        key
+        for key, src in TIPI_RATES_SOURCES.items()
+        if src["url"].startswith(HASHES.HOST) and src["url"].lower().endswith(".htm")
+    ]
+    assert len(planalto_pages) == len(TIPI_RATES_SOURCES) - 1, "every source but the spreadsheet"
+    assert list(TIPI_MANIFEST["sources"]) == planalto_pages == list(HASHES.tipi_sources())
+    assert TIPI_MANIFEST["n_sources"] == len(planalto_pages)
+    assert TIPI_MANIFEST["definitions"] == HASHES.TIPI_DEFINITIONS
+    assert not set(TIPI_MANIFEST["sources"]) & set(MANIFEST["sources"]), "no page in both sets"
+    for key, row in TIPI_MANIFEST["sources"].items():
+        src = TIPI_RATES_SOURCES[key]
+        assert row["url"] == src["url"]
+        assert row["raw"] == {"sha256": src["sha256"], "bytes": src["bytes"], "reproducible": False}
+        assert row["f5"]["blocks"] == 1
+        assert row["raw"]["bytes"] - row["f5"]["block_bytes"] == row["token_stripped"]["bytes"]
+        assert row["token_stripped"]["sha256"] != row["raw"]["sha256"]
+        assert len(row["text_in_force"]["sha256"]) == 64
+    assert HASHES.check_tipi(TIPI_RAW) == []
+
+
+def test_tipi_manifest_names_the_files_the_tipi_script_caches_and_the_urls_it_fetches() -> None:
+    tipi_script = _load("verify_ipi_tipi")
+    for key, row in TIPI_MANIFEST["sources"].items():
+        assert tipi_script.SOURCES[key] == (row["cached_as"], row["url"])
+    in_script = [k for k, (_, url) in tipi_script.SOURCES.items() if url.startswith(HASHES.HOST)]
+    assert in_script == list(TIPI_MANIFEST["sources"]), "a Planalto page of the script is unpinned"
+
+
+def _tipi_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pages: dict) -> Path:
+    """A synthetic tipi_rates.json and raw cache; `pages` maps key -> (file name, bytes)."""
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+    sources = {"tipi_xlsx": {"url": "https://www.gov.br/x/tipi.xlsx", "sha256": "0", "bytes": 1}}
+    for key, (name, raw) in pages.items():
+        (raw_dir / name).write_bytes(raw)
+        sources[key] = {
+            "url": HASHES.HOST + "ccivil_03/decreto/" + name,
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "bytes": len(raw),
+            "published_dou": "2025-07-10",
+        }
+    rates = tmp_path / "tipi_rates.json"
+    rates.write_text(json.dumps({"sources": sources}), encoding="utf-8")
+    monkeypatch.setattr(HASHES, "TIPI_RATES", rates)
+    monkeypatch.setattr(HASHES, "TIPI_MANIFEST", tmp_path / "manifest.json")
+    return raw_dir
+
+
+def test_tipi_build_pins_the_recorded_fetch_and_refuses_any_other(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = _page(_token(20))
+    raw_dir = _tipi_fixture(tmp_path, monkeypatch, {"decreto_1": ("D1.htm", first)})
+    built = HASHES.build_tipi(raw_dir)
+    assert list(built["sources"]) == ["decreto_1"], "the spreadsheet is not a Planalto page"
+    row = built["sources"]["decreto_1"]
+    assert row["cached_as"] == "D1.htm"
+    assert row["raw"]["sha256"] == hashlib.sha256(first).hexdigest()
+    assert row["token_stripped"] == TEXT.page_hashes(_page(None))["raw"]
+    assert row["text_in_force"] == TEXT.page_hashes(first)["text_in_force"]
+    # A later fetch of the same page is not the fetch tipi_rates.json records.
+    (raw_dir / "D1.htm").write_bytes(_page(_token(21)))
+    with pytest.raises(SystemExit, match="not the fetch tipi_rates.json records"):
+        HASHES.build_tipi(raw_dir)
+    (raw_dir / "D1.htm").unlink()
+    with pytest.raises(SystemExit, match="not cached"):
+        HASHES.build_tipi(raw_dir)
+
+
+def test_tipi_build_refuses_a_recorded_fetch_without_exactly_one_f5_element(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw_dir = _tipi_fixture(tmp_path, monkeypatch, {"decreto_1": ("D1.htm", _page(None))})
+    with pytest.raises(SystemExit, match="expected one F5 element, found 0"):
+        HASHES.build_tipi(raw_dir)
+
+
+def test_tipi_check_passes_a_refetch_with_a_new_token_and_names_every_other_difference(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = _page(_token(22))
+    raw_dir = _tipi_fixture(tmp_path, monkeypatch, {"decreto_1": ("D1.htm", first)})
+    manifest = HASHES.build_tipi(raw_dir)
+    HASHES.TIPI_MANIFEST.write_text(HASHES.render(manifest), encoding="utf-8")
+    assert HASHES.check_tipi(raw_dir) == []
+    assert HASHES.check_tipi(tmp_path / "no_cache") == [], "without a cache only the record"
+
+    (raw_dir / "D1.htm").write_bytes(_page(_token(23)))
+    assert HASHES.check_tipi(raw_dir) == [], "same page, new token"
+    (raw_dir / "D1.htm").write_bytes(_page(_token(24), BODY.replace("4%", "5%")))
+    assert HASHES.check_tipi(raw_dir) == [
+        "decreto_1: token_stripped of the cached page differs from the manifest",
+        "decreto_1: text_in_force of the cached page differs from the manifest",
+    ]
+    (raw_dir / "D1.htm").write_bytes(_page(_token(25), BODY.replace("#FFFFFF", "#FFFFF0")))
+    assert HASHES.check_tipi(raw_dir) == [
+        "decreto_1: token_stripped of the cached page differs from the manifest"
+    ]
+    (raw_dir / "D1.htm").write_bytes(first)
+
+    moved = json.loads(HASHES.render(manifest))
+    moved["sources"]["decreto_1"]["raw"]["sha256"] = "0" * 64
+    HASHES.TIPI_MANIFEST.write_text(HASHES.render(moved), encoding="utf-8")
+    assert HASHES.check_tipi(raw_dir) == [
+        "decreto_1: raw-fetch record differs from tipi_rates.json"
+    ]
+
+    renamed = json.loads(HASHES.render(manifest))
+    renamed["sources"]["decreto_2"] = renamed["sources"].pop("decreto_1")
+    renamed["n_sources"] = 2
+    HASHES.TIPI_MANIFEST.write_text(HASHES.render(renamed), encoding="utf-8")
+    problems = HASHES.check_tipi(raw_dir)
+    assert len(problems) == 2
+    assert problems[0].startswith("keys differ") and problems[1].startswith("n_sources")
+
+
+def test_tipi_manifest_is_what_the_cached_pages_build() -> None:
+    """Only where the pages `scripts/verify_ipi_tipi.py` cached are on disk (not committed)."""
+    paths = {key: TIPI_RAW / row["cached_as"] for key, row in TIPI_MANIFEST["sources"].items()}
+    missing = [key for key, path in paths.items() if not path.exists()]
+    if missing:
+        pytest.skip(f"raw pages not cached: {missing}")
+    refetched = [
+        key
+        for key, path in paths.items()
+        if hashlib.sha256(path.read_bytes()).hexdigest() != TIPI_RATES_SOURCES[key]["sha256"]
+    ]
+    if refetched:
+        pytest.skip(f"the cache holds a later fetch of {refetched}; `--check` compares those")
+    assert HASHES.build_tipi(TIPI_RAW) == TIPI_MANIFEST, "run `make planalto-tipi-hashes`"
+
+
+def test_data_sources_carries_the_tipi_table_and_its_s_rows_name_the_same_fetch() -> None:
+    text = (ROOT / "DATA_SOURCES.md").read_text(encoding="utf-8")
+    assert HASHES.tipi_table(TIPI_MANIFEST) in text, (
+        "paste `scripts/planalto_source_hashes.py --table --set tipi`"
+    )
+    s_rows = [ln for ln in text.splitlines() if ln.startswith(("| S19 |", "| S20 |", "| S21 |"))]
+    assert len(s_rows) == len(TIPI_MANIFEST["sources"])
+    for line, (key, row) in zip(s_rows, TIPI_MANIFEST["sources"].items(), strict=True):
+        assert f"`{row['url']}`" in line, f"{line[:6]} is not the row of {key}"
+        assert f"`{row['raw']['sha256'][:16]}`" in line
+        assert "not reproducible" in line
+        assert text.count(f"\n| `{key}` |") == 1, f"{key} has a second, ungated row"
+
+
+# --- The interpreters the text hash was computed under ----------------------------------------
+
+
+def test_interpreter_receipt_is_consistent_and_covers_every_page_of_both_manifests() -> None:
+    pages = [f"corpus/{k}" for k in MANIFEST["sources"]]
+    pages += [f"tipi/{k}" for k in TIPI_MANIFEST["sources"]]
+    assert INTERPRETERS["pages"] == pages and INTERPRETERS["n_pages"] == len(pages)
+    runs = INTERPRETERS["interpreters"]
+    assert INTERPRETERS["n_interpreters"] == len(runs) >= 1
+    assert INTERPRETERS["n_distinct_versions"] == len(
+        {(r["implementation"], r["version"]) for r in runs}
+    )
+    for field in ("text_in_force", "token_stripped"):
+        assert INTERPRETERS[f"interpreters_where_every_{field}_hash_is_the_manifest"] == sum(
+            not r[f"{field}_differs_from_manifest"] for r in runs
+        )
+        for run in runs:
+            assert run["pages_hashed"] == len(pages)
+            assert set(run[f"{field}_differs_from_manifest"]) <= set(pages)
+    # What the receipt is evidence of. If a rerun breaks this line an interpreter reads a page
+    # differently: record that run, do not edit this one.
+    assert INTERPRETERS["interpreters_where_every_text_in_force_hash_is_the_manifest"] == len(runs)
+
+
+def test_interpreter_run_compares_each_page_with_its_manifest_in_a_process_of_its_own(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page = _page(_token(30))
+    tipi_raw = _tipi_fixture(tmp_path, monkeypatch, {"decreto_1": ("D1.htm", page)})
+    tipi_manifest = HASHES.build_tipi(tipi_raw)
+    HASHES.TIPI_MANIFEST.write_text(HASHES.render(tipi_manifest), encoding="utf-8")
+    corpus_raw = tmp_path / "corpus_raw"
+    corpus_raw.mkdir()
+    (corpus_raw / "l1.htm").write_bytes(page)
+    recorded = {"name": "Lei 1", "url": HASHES.HOST + "ccivil_03/leis/l1.htm", "bytes": len(page)}
+    recorded |= {"sha256": hashlib.sha256(page).hexdigest(), "fetched_on": "2026-01-01"}
+    row = HASHES.entry(recorded, TEXT.page_hashes(page), None)
+    row["text_in_force"] = {**row["text_in_force"], "sha256": "0" * 64}  # a planted mismatch
+    corpus_manifest = tmp_path / "corpus_manifest.json"
+    corpus_manifest.write_text(HASHES.render({"sources": {"l1": row}}), encoding="utf-8")
+    monkeypatch.setattr(HASHES, "MANIFEST", corpus_manifest)
+
+    report = HASHES.interpreters([sys.executable], corpus_raw, tipi_raw)
+    assert report["pages"] == ["corpus/l1", "tipi/decreto_1"]
+    (run,) = report["interpreters"]
+    assert run["version"] == ".".join(str(part) for part in sys.version_info[:3])
+    assert run["pages_hashed"] == 2
+    assert run["text_in_force_differs_from_manifest"] == ["corpus/l1"]
+    assert run["token_stripped_differs_from_manifest"] == []
+    assert report["interpreters_where_every_text_in_force_hash_is_the_manifest"] == 0
+    assert report["interpreters_where_every_token_stripped_hash_is_the_manifest"] == 1
+    (tipi_raw / "D1.htm").unlink()
+    with pytest.raises(SystemExit, match="not cached"):
+        HASHES.interpreters([sys.executable], corpus_raw, tipi_raw)

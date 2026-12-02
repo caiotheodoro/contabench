@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproducible hashes of the Planalto pages behind data/statutes/corpus.json.
+"""Reproducible hashes of the Planalto pages behind data/statutes/corpus.json and tipi_rates.json.
 
 `corpus.json` records the SHA-256 of each page as fetched. planalto.gov.br appends an F5 element
 with a per-request token to every HTML page, so that hash cannot be reproduced by a later fetch
@@ -11,10 +11,18 @@ leave the token out, and it can fetch the pages again and compare.
                                            cache when the cache is there (no network)
     planalto_source_hashes.py --live       fetch every page again, compare, write the receipt
     planalto_source_hashes.py --table      print the table DATA_SOURCES.md carries
+    planalto_source_hashes.py --interpreters PY [PY ...]
+                                           hash the cached pages of both sets under each
+                                           interpreter given, compare, write the receipt
 
-`--write` refuses a cached page whose raw SHA-256 is not the one in `corpus.json`: the manifest
-describes the bytes whose raw hash is committed, not a later fetch. Nothing here is read by
-`src/contabench`, so the engine fingerprint does not depend on these files.
+`--set tipi` turns the first four on the three Planalto pages `scripts/verify_ipi_tipi.py` reads
+(`data/tipi/tipi_rates.json`, cached in `data/tipi/raw`); the default, `--set corpus`, is the
+pages of `data/statutes/corpus.json`. Each set has its own manifest and its own live receipt.
+
+`--write` refuses a cached page whose raw SHA-256 is not the one the committed file records
+(`corpus.json`, or `tipi_rates.json`): the manifest describes the bytes whose raw hash is
+committed, not a later fetch. Nothing here is read by `src/contabench`, and nothing here writes
+a file it reads, so the engine fingerprint does not depend on these files.
 """
 
 from __future__ import annotations
@@ -36,6 +44,11 @@ RAW = ROOT / "data" / "statutes" / "raw"
 CORPUS = ROOT / "data" / "statutes" / "corpus.json"
 MANIFEST = ROOT / "data" / "manifests" / "planalto_source_hashes.json"
 RECEIPT = ROOT / "data" / "manifests" / "planalto_live_recheck.json"
+TIPI_RAW = ROOT / "data" / "tipi" / "raw"
+TIPI_RATES = ROOT / "data" / "tipi" / "tipi_rates.json"
+TIPI_MANIFEST = ROOT / "data" / "manifests" / "planalto_tipi_source_hashes.json"
+TIPI_RECEIPT = ROOT / "data" / "manifests" / "planalto_tipi_live_recheck.json"
+INTERPRETERS = ROOT / "data" / "manifests" / "planalto_text_hash_interpreters.json"
 HOST = "https://www.planalto.gov.br/"
 # The last commit whose corpus.json holds the first fetch of these pages (2026-11-25). Some of
 # those fetches were served without the F5 element, which the manifest shows by comparison.
@@ -68,6 +81,27 @@ DEFINITIONS = {
         "`equals_token_stripped` compare it with this manifest's token_stripped row: both true "
         "means that fetch came without an F5 element and the page bytes have not changed since."
     ),
+}
+
+TIPI_DEFINITIONS = {
+    "raw": (
+        "SHA-256 and size of the page as fetched, copied from the `sources` block of "
+        "data/tipi/tipi_rates.json. Not reproducible: the page carries an F5 element with a "
+        "per-request token. That file records no fetch date, so none is given here."
+    ),
+    "cached_as": (
+        "The file name scripts/verify_ipi_tipi.py caches the page under in data/tipi/raw: the "
+        "last segment of the URL."
+    ),
+    "token_stripped": DEFINITIONS["token_stripped"],
+    "text_in_force": (
+        "SHA-256, size and line count of the UTF-8 text scripts/statute_text.py::text_in_force "
+        "returns: decoded as cp1252, script, style, head and struck-through elements dropped, "
+        "whitespace collapsed, one paragraph per line. scripts/verify_ipi_tipi.py reads the "
+        "page through that function and takes every date, annex row and excerpt from this "
+        "text. Depends on that module and on Python's html.parser."
+    ),
+    "f5": DEFINITIONS["f5"],
 }
 
 
@@ -159,6 +193,100 @@ def build(raw_dir: Path) -> dict:
     }
 
 
+def tipi_sources() -> dict:
+    """The Planalto HTML pages in the `sources` block of tipi_rates.json, in file order."""
+    return planalto_html_sources(json.loads(TIPI_RATES.read_text("utf-8"))["sources"])
+
+
+def tipi_cache_name(url: str) -> str:
+    """The name scripts/verify_ipi_tipi.py caches a page under: the last segment of its URL."""
+    return url.rsplit("/", 1)[1]
+
+
+def tipi_entry(src: dict, hashes: dict) -> dict:
+    """One row of the TIPI manifest: the committed raw record, then what the bytes give."""
+    return {
+        "url": src["url"],
+        "cached_as": tipi_cache_name(src["url"]),
+        "raw": {"sha256": src["sha256"], "bytes": src["bytes"], "reproducible": False},
+        "f5": hashes["f5"],
+        "token_stripped": hashes["token_stripped"],
+        "text_in_force": hashes["text_in_force"],
+    }
+
+
+def build_tipi(raw_dir: Path) -> dict:
+    sources = {}
+    for key, src in tipi_sources().items():
+        path = raw_dir / tipi_cache_name(src["url"])
+        if not path.exists():
+            raise SystemExit(f"{path}: not cached; the raw pages are not committed")
+        hashes = page_hashes(path.read_bytes())
+        if hashes["raw"] != {"sha256": src["sha256"], "bytes": src["bytes"]}:
+            raise SystemExit(
+                f"{key}: the cached page is not the fetch tipi_rates.json records "
+                f"({hashes['raw']['sha256'][:16]} against {src['sha256'][:16]}); "
+                "run `--check --set tipi` to compare a later fetch"
+            )
+        if hashes["f5"]["blocks"] != 1:
+            raise SystemExit(f"{key}: expected one F5 element, found {hashes['f5']['blocks']}")
+        sources[key] = tipi_entry(src, hashes)
+    return {
+        "what": (
+            "Hashes of the Planalto HTML pages scripts/verify_ipi_tipi.py reads to build "
+            "data/tipi/tipi_rates.json. Written by scripts/planalto_source_hashes.py --write "
+            "--set tipi from the cached fetches whose raw SHA-256 tipi_rates.json records. "
+            "tipi_rates.json is not changed by it."
+        ),
+        "definitions": TIPI_DEFINITIONS,
+        "n_sources": len(sources),
+        "sources": sources,
+    }
+
+
+def tipi_table(manifest: dict) -> str:
+    """The Markdown table of the TIPI pages DATA_SOURCES.md carries."""
+    head = (
+        "| Key in `tipi_rates.json` | Path under `planalto.gov.br/ccivil_03/` | "
+        "Raw SHA-256 (first 16, not reproducible) | Token-stripped SHA-256 (first 16) | "
+        "Text-in-force SHA-256 (first 16) |\n|---|---|---|---|---|\n"
+    )
+    rows = [
+        f"| `{key}` | `{row['url'].split('/ccivil_03/')[1]}` | `{row['raw']['sha256'][:16]}` | "
+        f"`{row['token_stripped']['sha256'][:16]}` | `{row['text_in_force']['sha256'][:16]}` |\n"
+        for key, row in manifest["sources"].items()
+    ]
+    return head + "".join(rows)
+
+
+def check_tipi(raw_dir: Path) -> list[str]:
+    """Problems found offline in the TIPI manifest. The cache is compared only when it exists."""
+    problems = []
+    manifest = json.loads(TIPI_MANIFEST.read_text("utf-8"))
+    committed = tipi_sources()
+    if list(manifest["sources"]) != list(committed):
+        problems.append(
+            f"keys differ: manifest {list(manifest['sources'])}, tipi_rates {list(committed)}"
+        )
+    if manifest["n_sources"] != len(manifest["sources"]):
+        problems.append("n_sources is not the number of rows")
+    for key, row in manifest["sources"].items():
+        src = committed.get(key)
+        if src is None:
+            continue
+        record = {"sha256": src["sha256"], "bytes": src["bytes"]}
+        if {k: row["raw"][k] for k in record} != record or row["url"] != src["url"]:
+            problems.append(f"{key}: raw-fetch record differs from tipi_rates.json")
+        path = raw_dir / row["cached_as"]
+        if not path.exists():
+            continue
+        hashes = page_hashes(path.read_bytes())
+        for field in ("token_stripped", "text_in_force"):
+            if hashes[field] != row[field]:
+                problems.append(f"{key}: {field} of the cached page differs from the manifest")
+    return problems
+
+
 def table(manifest: dict) -> str:
     """The Markdown table DATA_SOURCES.md carries (tests/test_planalto_source_hashes.py)."""
     head = (
@@ -211,9 +339,9 @@ def fetch(url: str) -> tuple[bytes, str]:
         return resp.read(), resp.geturl()
 
 
-def live(fetches: int) -> dict:
+def live(fetches: int, manifest_path: Path = MANIFEST) -> dict:
     """Fetch every page `fetches` times and compare each fetch with the manifest."""
-    manifest = json.loads(MANIFEST.read_text("utf-8"))
+    manifest = json.loads(manifest_path.read_text("utf-8"))
     rows = {}
     for key, row in manifest["sources"].items():
         got = []
@@ -246,10 +374,13 @@ def live(fetches: int) -> dict:
     def count(flag: str) -> int:
         return sum(all(g[flag] for g in r["fetches"]) for r in rows.values())
 
+    live_flag = "" if manifest_path == MANIFEST else " --set tipi"
+
     return {
         "what": (
-            "One run of scripts/planalto_source_hashes.py --live: every Planalto page fetched "
-            "again and compared with data/manifests/planalto_source_hashes.json. A record of "
+            f"One run of scripts/planalto_source_hashes.py --live{live_flag}: every Planalto "
+            "page fetched "
+            f"again and compared with {manifest_path.relative_to(ROOT).as_posix()}. A record of "
             "that day; a later run can differ because a compiled page changes when the law is "
             "amended."
         ),
@@ -271,6 +402,94 @@ def live(fetches: int) -> dict:
     }
 
 
+_PROBE = (
+    "import json, platform, sys\n"
+    "from pathlib import Path\n"
+    "sys.path.insert(0, sys.argv[1])\n"
+    "from statute_text import page_hashes\n"
+    "out = {}\n"
+    "for item in sys.argv[2:]:\n"
+    "    label, path = item.split('=', 1)\n"
+    "    h = page_hashes(Path(path).read_bytes())\n"
+    "    out[label] = {k: h[k] for k in ('token_stripped', 'text_in_force')}\n"
+    "print(json.dumps({'implementation': platform.python_implementation(),\n"
+    "                  'version': platform.python_version(), 'hashes': out}))\n"
+)
+
+
+def cached_pages(corpus_raw: Path, tipi_raw: Path) -> dict[str, tuple[Path, dict]]:
+    """`set/key` -> (cached file, manifest row) for every page of both manifests."""
+    pages = {}
+    for key, row in json.loads(MANIFEST.read_text("utf-8"))["sources"].items():
+        pages[f"corpus/{key}"] = (corpus_raw / f"{key}.htm", row)
+    for key, row in json.loads(TIPI_MANIFEST.read_text("utf-8"))["sources"].items():
+        pages[f"tipi/{key}"] = (tipi_raw / row["cached_as"], row)
+    return pages
+
+
+def interpreters(executables: list[str], corpus_raw: Path, tipi_raw: Path) -> dict:
+    """Hash every cached page under each interpreter and compare with the two manifests.
+
+    Each interpreter runs `scripts/statute_text.py` in its own process. The path of an
+    executable is not recorded, only the version it reports.
+    """
+    pages = cached_pages(corpus_raw, tipi_raw)
+    missing = [label for label, (path, _) in pages.items() if not path.exists()]
+    if missing:
+        raise SystemExit(f"not cached: {missing}; the raw pages are not committed")
+    argv_pages = [f"{label}={path}" for label, (path, _) in pages.items()]
+    runs = []
+    for exe in executables:
+        done = subprocess.run(  # noqa: S603 - executables named on the command line
+            [exe, "-c", _PROBE, str(Path(__file__).resolve().parent), *argv_pages],
+            check=True,
+            capture_output=True,
+        )
+        got = json.loads(done.stdout.decode("utf-8"))
+        differ = {
+            field: [
+                label
+                for label, (_, row) in pages.items()
+                if got["hashes"][label][field] != row[field]
+            ]
+            for field in ("token_stripped", "text_in_force")
+        }
+        runs.append(
+            {
+                "implementation": got["implementation"],
+                "version": got["version"],
+                "pages_hashed": len(got["hashes"]),
+                "text_in_force_differs_from_manifest": differ["text_in_force"],
+                "token_stripped_differs_from_manifest": differ["token_stripped"],
+            }
+        )
+    runs.sort(key=lambda r: [int(p) if p.isdigit() else p for p in r["version"].split(".")])
+    return {
+        "what": (
+            "One run of scripts/planalto_source_hashes.py --interpreters: the cached fetch of "
+            "every page of data/manifests/planalto_source_hashes.json and "
+            "data/manifests/planalto_tipi_source_hashes.json hashed by scripts/statute_text.py "
+            "under each interpreter listed, each in its own process, and compared with the "
+            "manifests. It covers the interpreters and the operating system of one machine "
+            "and no others. The cached pages are not committed."
+        ),
+        "checked_on": date.today().isoformat(),
+        "platform": platform.system(),
+        "machine": platform.machine(),
+        "pages": list(pages),
+        "n_pages": len(pages),
+        "n_interpreters": len(runs),
+        "n_distinct_versions": len({(r["implementation"], r["version"]) for r in runs}),
+        "interpreters_where_every_text_in_force_hash_is_the_manifest": sum(
+            not r["text_in_force_differs_from_manifest"] for r in runs
+        ),
+        "interpreters_where_every_token_stripped_hash_is_the_manifest": sum(
+            not r["token_stripped_differs_from_manifest"] for r in runs
+        ),
+        "interpreters": runs,
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     mode = ap.add_mutually_exclusive_group(required=True)
@@ -278,26 +497,59 @@ def main() -> None:
     mode.add_argument("--check", action="store_true", help="Offline comparison; exit 1 on a diff.")
     mode.add_argument("--live", action="store_true", help="Fetch again, compare, write a receipt.")
     mode.add_argument("--table", action="store_true", help="Print the DATA_SOURCES.md table.")
-    ap.add_argument("--raw", type=Path, default=RAW, help="Directory of cached pages.")
+    mode.add_argument(
+        "--interpreters",
+        nargs="+",
+        metavar="PYTHON",
+        help="Hash the cached pages of both sets under each interpreter; write a receipt.",
+    )
+    ap.add_argument(
+        "--set",
+        choices=("corpus", "tipi"),
+        default="corpus",
+        help="corpus: the pages of corpus.json. tipi: the pages scripts/verify_ipi_tipi.py reads.",
+    )
+    ap.add_argument("--raw", type=Path, help="Directory of cached pages (default: by --set).")
     ap.add_argument("--fetches", type=int, default=2, help="Fetches per page with --live.")
-    ap.add_argument("--receipt", type=Path, default=RECEIPT, help="Where --live writes.")
+    ap.add_argument("--receipt", type=Path, help="Where --live writes (default: by --set).")
     args = ap.parse_args()
+    tipi = args.set == "tipi"
+    raw_dir = args.raw or (TIPI_RAW if tipi else RAW)
+    manifest_path = TIPI_MANIFEST if tipi else MANIFEST
 
+    if args.interpreters:
+        report = interpreters(args.interpreters, RAW, TIPI_RAW)
+        INTERPRETERS.write_text(render(report), encoding="utf-8")
+        print(json.dumps({k: v for k, v in report.items() if k != "pages"}, indent=1))
+        agree = report["interpreters_where_every_text_in_force_hash_is_the_manifest"]
+        raise SystemExit(0 if agree == report["n_interpreters"] else 1)
     if args.write:
-        MANIFEST.write_text(render(build(args.raw)), encoding="utf-8")
-        print(f"wrote {MANIFEST.relative_to(ROOT)}")
+        built = build_tipi(raw_dir) if tipi else build(raw_dir)
+        manifest_path.write_text(render(built), encoding="utf-8")
+        print(f"wrote {manifest_path.relative_to(ROOT)}")
     elif args.table:
-        print(table(json.loads(MANIFEST.read_text("utf-8"))), end="")
+        manifest = json.loads(manifest_path.read_text("utf-8"))
+        print(tipi_table(manifest) if tipi else table(manifest), end="")
     elif args.check:
-        problems = check(args.raw)
-        cached = sum((args.raw / f"{k}.htm").exists() for k in corpus_sources())
-        print(json.dumps({"cached_pages_compared": cached, "problems": problems}, indent=1))
+        if tipi:
+            problems = check_tipi(raw_dir)
+            names = [tipi_cache_name(src["url"]) for src in tipi_sources().values()]
+        else:
+            problems = check(raw_dir)
+            names = [f"{k}.htm" for k in corpus_sources()]
+        cached = sum((raw_dir / name).exists() for name in names)
+        print(
+            json.dumps(
+                {"set": args.set, "cached_pages_compared": cached, "problems": problems}, indent=1
+            )
+        )
         raise SystemExit(1 if problems else 0)
     else:
         if args.fetches < 2:
             raise SystemExit("--fetches must be at least 2: one fetch cannot show the token moves")
-        report = live(args.fetches)
-        args.receipt.write_text(render(report), encoding="utf-8")
+        report = live(args.fetches, manifest_path)
+        receipt = args.receipt or (TIPI_RECEIPT if tipi else RECEIPT)
+        receipt.write_text(render(report), encoding="utf-8")
         n = report["n_sources"]
         stable = report["sources_where_every_fetch_has_the_manifest_text_in_force_sha256"]
         print(json.dumps({k: v for k, v in report.items() if k != "sources"}, indent=1))
