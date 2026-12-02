@@ -1,4 +1,4 @@
-"""T2 PIS/COFINS codes against the documents RFB publishes (ISSUES 7, DECISIONS D044)."""
+"""T2 PIS/COFINS codes against the documents RFB publishes (ISSUES 7, DECISIONS D054)."""
 
 from __future__ import annotations
 

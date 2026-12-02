@@ -124,7 +124,7 @@ def evaluate_fiscal_coding(
         )
 
     # 4. PIS/COFINS CST (extinct from 2027). Every branch is audited against the documents RFB
-    # publishes today in data/manifests/cst_pis_cofins_audit.json (DECISIONS D044).
+    # publishes today in data/manifests/cst_pis_cofins_audit.json (DECISIONS D054).
     cold_beverage = ncm in LEI13097_COLD_BEVERAGE_NCMS
     if as_of >= date(2027, 1, 1):
         cst_pis_cofins = "NA_EXTINCT"

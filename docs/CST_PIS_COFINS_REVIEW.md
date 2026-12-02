@@ -1,6 +1,6 @@
 # T2 PIS/COFINS codes: what the official sources settle and what a professional is asked
 
-Scope: the field `cst_pis_cofins` of T2 items dated before 2027 (`ISSUES.md` issue 7, `DECISIONS.md` D044). The evidence for every branch, with the line copied from each document, its URL and hash, and the number of `dev` and `val_cal` items on each branch, is in `data/manifests/cst_pis_cofins_audit.json`, written by `scripts/audit_cst_pis_cofins.py`. This file holds only the questions. No number is quoted here; read the counts in the manifest.
+Scope: the field `cst_pis_cofins` of T2 items dated before 2027 (`ISSUES.md` issue 7, `DECISIONS.md` D054). The evidence for every branch, with the line copied from each document, its URL and hash, and the number of `dev` and `val_cal` items on each branch, is in `data/manifests/cst_pis_cofins_audit.json`, written by `scripts/audit_cst_pis_cofins.py`. This file holds only the questions. No number is quoted here; read the counts in the manifest.
 
 Documents read are those RFB serves at `sped.rfb.gov.br` and the compiled Lei 13.097/2015 at `planalto.gov.br`. Not read: IN RFB 1.009/2010 and the other acts on RFB's normas site (rendered by scripts), the NF-e portal (no answer during this audit), COSIT rulings. A reviewer who knows a ruling on any question below overrides this file.
 

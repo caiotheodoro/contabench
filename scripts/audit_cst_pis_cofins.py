@@ -286,7 +286,7 @@ def build(refresh: bool) -> dict:
     verdicts = Counter(b["verdict"] for b in branches.values())
     return {
         "generated_by": "scripts/audit_cst_pis_cofins.py",
-        "decision": "DECISIONS.md D044",
+        "decision": "DECISIONS.md D054",
         "scope": "T2_fiscal_coding, field cst_pis_cofins, splits dev and val_cal",
         "sources": sources,
         "branches": branches,
