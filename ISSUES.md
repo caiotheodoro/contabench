@@ -15,15 +15,19 @@ Follow-ups are tracked as GitHub issues on `caiotheodoro/contabench`; this file 
 
 ## 3. Replace the provisional 2027 start-of-activity rules with the resolution's text (D017, D025) (#3)
 
-- **What:** `RFB_PR_SN_START_OF_ACTIVITY_2027` and `RFB_CURSO_SN_FATOR_R_START_2027` rest on RFB's Q&A item 5.4.2 and on an RFB course slide about Resolução CGSN 190/2026. The resolution itself is on RFB's normas site (`link.action?idAto=152832`; compiled Resolução CGSN 140 at `idAto=92278`), which is rendered by scripts and was not read.
-- **Closes when:** the resolution's text is the excerpt in `data/statutes/corpus.json`, both rules are `verified`, and the engine matches it. A person saving the two pages as HTML or PDF into `data/statutes/raw/` is enough to start.
+- **Closed in the tree by D044.** Both rules are `verified`; their excerpts are Resolução CGSN 140/2018 arts. 22 and 26 as amended by 190/2026 and 196/2026, read from RFB's normas API by `scripts/build_statute_corpus.py`. `tests/test_simples_annexes_2027.py` quotes the wording the engine follows. The GitHub issue is not closed from this lane.
 
-## 4. Simples cases the engine refuses (D024, D025) (#4)
+## 4. Simples cases the engine refuses (D024, D025, D044) (#4)
 
-- Fator R during a start of activity, except months 1 and 2 from 2027: needs Resolução CGSN 140 art. 26 as amended (same pages as issue 3).
-- Revenue segregation dated 2027 or later: needs the split of the DAS among taxes that applies from 2027.
-- The totals of the Simples tables from 2027 are taken as unchanged; not checked against the amended annexes.
-- **Closes when:** each has a source in the corpus and a test, and the engine stops raising for it.
+Done in D044, each with a corpus excerpt and a test: Fator R during a start of activity; revenue segregation from 2027 for exports, substituted ICMS and withheld ISS; the annexes from 2027, whose 6th-bracket totals did change.
+
+Still refused or open:
+
+- `rpa_monofasico_brl` dated 2027 or later. The 2027 annexes carry no PIS or COFINS. Needs a fact that describes concentrated IBS/CBS (Resolução CGSN 140 art. 25 § 6º as amended) and the list of goods it applies to.
+- Anexo I, 6th bracket, from 2029: LC 214/2025 Anexo XVIII and Resolução CGSN 196/2026 print different rates (`data/tables/simples_annexes_2027.json`, `disagreements`). Needs a rectification or a later official text.
+- Withheld ISS in 2033, when the annexes have no ISS share.
+- The new annexes and art. 26 have no outside worked example; RFB's Q&A examples predate them. The generator emits no item on the paths D044 opened.
+- **Closes when:** each refusal has a source in the corpus and a test and the engine stops raising for it, and one official worked example on the 2027 annexes is reproduced.
 
 ## 5. Cigarette IPI is an assumption (D018) (#6)
 

@@ -1,11 +1,12 @@
 {
   "schema_version": "1.0.0",
   "engine": {
-    "sha256": "11df9cb50c10e001decb0d34c10d9a9ec4d7e858d04ec6a4e6d2b3efa71a6a8e",
-    "n_files": 44,
+    "sha256": "ddff4897e120cc8037a2404b1c60aa80364df9edeea1920547b3379bac8c4a4e",
+    "n_files": 46,
     "files": {
       "data/cosit/ceclam_rulings.jsonl": "a3c423c1761ed3169697c1b6a9015b6c80b8525a654985b5b424d7a230bd104f",
-      "data/statutes/corpus.json": "99e7839b000e68a6818d7b0b7be4cdc7f6f9021cf688931457863d9130994f53",
+      "data/statutes/corpus.json": "5a415b4ddbaec9dc688f0e8c23e7a26c3168f88f7a13da8fa8dab3c55d6a13b5",
+      "data/tables/simples_annexes_2027.json": "26c944f4a1d11adaddc82ab96ce4cdc5d8ce7be73fc0cb66344cc2ddcb495102",
       "src/contabench/__init__.py": "e42d69472eb62877e934a9fb929220f0dbc7eff88d1f8e1250ed632beab7c04d",
       "src/contabench/analysis/__init__.py": "62789f573714b49460821c911685a0241571f4a47e55cf595fa847136934b39a",
       "src/contabench/analysis/confirmatory.py": "154ab139905e8454f38594c84c81ca5ed8393adacbc537a4795dcc18f45a18b6",
@@ -14,7 +15,7 @@
       "src/contabench/audit/claims_gate.py": "d07a4097dd652c42a0031535c3e8d435bd029e6f8353989f49c95deeed2f2901",
       "src/contabench/audit/contamination.py": "f18250d2d36472e5c2a5249aeb49f6306782c0eb1a00d05ecc102a2bb1ca22a5",
       "src/contabench/audit/positioning.py": "d55ec877faa2f624e0afd87ea184dfc25daf74838ac64a440c32579d1f53320c",
-      "src/contabench/audit/provenance.py": "e8596fc005d3fb11e3eb1686f2c7ae1f62ae4517b803aea863f4c79babb6561d",
+      "src/contabench/audit/provenance.py": "60bf2918ddda19f7bf64d8c159fe1387426173103a8b965f19a803bfc9732171",
       "src/contabench/audit/replay.py": "9f1787fb9888f09d3a467e13516202c7be759803e23532e21d7bcad330c0e9fd",
       "src/contabench/calibration/__init__.py": "f04086fa18b0b613a16b8ed7763529be6dd97877cc650c25caaeb980dbe723c8",
       "src/contabench/calibration/calibrator.py": "e2ab12c291d9b31c1c4885cb0ffcd6df69ec6e10f28be3844f535b94eab9247a",
@@ -35,9 +36,10 @@
       "src/contabench/rules/ec132_calendar.py": "daf1e0f99c75214ddd5d054b303a2f35e8ef50702876da42391ba9dfd3fbc6ac",
       "src/contabench/rules/fiscal_coding.py": "0b94f3fa83a48c3bb6ccbe7ad77269394a212b8e6ee47265bfb4f87182913db8",
       "src/contabench/rules/iss.py": "4d16a39ead78a9e2ce7309577e2ec6d2be1ed51ceffcf85fa105da3c20ccffd8",
-      "src/contabench/rules/registry.py": "6e0f0f397f2628fcb16e2a03468db03a209f78f90e6af7ffdcf4c8206e3f90e9",
-      "src/contabench/rules/simples.py": "ffad3fa9c402825dcd1bd553ee6c98903a9b25c07de009f5841cf0e2ee935be7",
-      "src/contabench/rules/statute_corpus.py": "c51d0af03eae95783684c7af9ba26ff693b6be49680acef5de1d4cdfd98bab42",
+      "src/contabench/rules/registry.py": "c9fae65368d0218503416864e909c8d4340132eb19e9ad9f8707b92766962d23",
+      "src/contabench/rules/simples.py": "2ef490f72205fc49717e47983042f941b36ce3065355a32a7c21462bd87466f7",
+      "src/contabench/rules/simples_annexes.py": "319b34fbd8ac0fc6753a4f3c66f124b42e68eb0eb35c0e865605448cd3afe691",
+      "src/contabench/rules/statute_corpus.py": "20469cac4f5a0a7019bcee8c05df78b3dc6d611017a1b7a9296d7f7c24b43186",
       "src/contabench/rules/tables.py": "dd7107d3acdceff78726f5c199cbd8cebbc109234d67e55e2ed3a5f8759d2a41",
       "src/contabench/rules/transition.py": "fc7687c8cbcb5fd83c9a051c91f11ef5f0620574483deb75977d768db3123750",
       "src/contabench/schema.py": "8dd3f64a7c60b333fa17500a3703697db5555e305b71bab4d6305443eda82c3a",
@@ -56,7 +58,7 @@
       "n_per_family": 100,
       "n_tasks": 910,
       "n_trajectories": 62,
-      "tasks_jsonl_sha256": "078edf97c1ac83d5707e4441f93795094c07d580ecddd0daaacd5d39fe86773a",
+      "tasks_jsonl_sha256": "c2760065b212da18533a7934e400f64ca7fdb3b8140cb1abd9cd3fb598988aa7",
       "trajectories_jsonl_sha256": "6dbee5bf23c639f6e2ef03be036d51e6e7c72970647be70dbb9a10105bb2733c",
       "families": {
         "T1_ncm_rgi": {
@@ -73,9 +75,9 @@
         },
         "T3_simples_nacional": {
           "n_items": 100,
-          "items_sha256": "40a9c4e7548105f39a5b62922b4d94948031f0b4d5a0f18579c70658e7471627",
-          "gold_sha256": "a77c0afdadd55c8e5dbe9c84145c1f3034f01a5d952af60f6038a8b0e94ccacd",
-          "inputs_sha256": "17284bb82118f480eb940e7f2e658a149f9b54b1748582f9cf9531cc6b3a4c09"
+          "items_sha256": "7d989b4f45c65d105ddc06591f1146ab521fc379af68daf309a7b33c325c7c17",
+          "gold_sha256": "fd95937a700f12b985a21a957361d599c574642b290a72113b0c24bcdc6a6880",
+          "inputs_sha256": "f9207c1b248ebcd59ff13c88e1cc743a5307045312e8f53401bea635bee9dbfb"
         },
         "T4_iss_lc116": {
           "n_items": 100,
@@ -108,7 +110,7 @@
       "n_per_family": 100,
       "n_tasks": 910,
       "n_trajectories": 62,
-      "tasks_jsonl_sha256": "33f75fce156410313a2a41eb6f413245c76627a47b5cb896f317ece3fc3ed3e1",
+      "tasks_jsonl_sha256": "58bd06ec03d4b180db79b843989badaf5d0047fc9224a59a79164669f26dbb6d",
       "trajectories_jsonl_sha256": "8436d751cd53551ff2c245b7e39d832f09a01ce34e8984a17cc52d2bd35e2987",
       "families": {
         "T1_ncm_rgi": {
@@ -125,9 +127,9 @@
         },
         "T3_simples_nacional": {
           "n_items": 100,
-          "items_sha256": "11ae49f004a89999d36df4bae9eb0f11e591b37999ccc5083af2bc4d57e7afe3",
-          "gold_sha256": "9d2e4cd1b814ef7186ee97ae0b8263ea64f27a9a8732a64e9e94d71a7faf9b3d",
-          "inputs_sha256": "007a06ad013e13f4e8ec8918dc94716b7371a7b058f03aca1b577bdcf6bf530b"
+          "items_sha256": "f94a72634174df7e8ebe499740b9db5e83ba94ceb20f34be4452a223161b2911",
+          "gold_sha256": "38c96040dc477d27ffcb762e6401fd1c3856030b7abf9df9c63732d511d19609",
+          "inputs_sha256": "25f97a689360fd834ac9533fec7a887726840ceab75dbf946b6ee0e0ab55ea03"
         },
         "T4_iss_lc116": {
           "n_items": 100,
