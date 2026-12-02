@@ -242,7 +242,7 @@ def test_always_abstain_floor_has_an_unidentified_never_abstain_reference(dev) -
     assert result["exact"]["el_policy"] == Fraction(CPA)
     assert result["exact"]["el_never_low"] == 0
     assert result["exact"]["nev_low"] == -Fraction(CPA)
-    # The scorer reports the same range (D058); before, it reported the high end as the NEV.
+    # The scorer reports the same range (D068); before, it reported the high end as the NEV.
     scored = score_predictions(items, preds, "audit_strict", n_bootstrap=10)["nev"]
     assert scored == {"policy": "as_answered", **public(result)}
     assert (scored["nev_low_brl"], scored["nev_high_brl"]) == ("-150.0000", "0.0000")
@@ -608,7 +608,7 @@ def test_slp_abstention_is_set_apart_from_wrong_answers(dev) -> None:
     assert (out["slp_rate_low"], out["slp_rate_high"]) == ("0.0000", "1.0000")
     assert out["sef_count_answered_shifted"] == 0
     # The scorer's decomposition counted every abstention as a wrong answer of another kind.
-    # Since D058 it sets them apart as well, and both count the same stale events.
+    # Since D068 it sets them apart as well, and both count the same stale events.
     legacy = decompose_temporal_errors(trajectories, preds)
     assert legacy["sef_count"] == 0 and legacy["slp_count"] == out["slp_count"] == 0
     assert legacy["n_post_shift_abstained"] == legacy["n_post_shift"] == out["post_2025"]["n"]

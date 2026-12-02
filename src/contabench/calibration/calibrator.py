@@ -12,7 +12,7 @@ from contabench.schema import ModelPrediction, TaskInstance
 
 # A stated confidence of exactly 0 or 1 has no finite logit. Temperature scaling moves it inside
 # the open interval by this amount. It is arithmetic of the fit, declared in CONTRACTS.md §4; the
-# parser never clamps (DECISIONS.md D050, D058).
+# parser never clamps (DECISIONS.md D050, D068).
 LOGIT_EPS = 1e-6
 TEMPERATURE_GRID: tuple[float, ...] = tuple(step / 10.0 for step in range(5, 41))
 
@@ -22,7 +22,7 @@ class CalibratedChowPolicy:
     """Frozen recalibration parameters & expected-error multiplier fitted on `val_cal`.
 
     The counts say what the fit read. `n_fit` answers carried an amount and a stated
-    confidence; the rest were left out, never given a confidence (DECISIONS.md D058).
+    confidence; the rest were left out, never given a confidence (DECISIONS.md D068).
     """
 
     temperature: float

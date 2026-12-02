@@ -235,7 +235,7 @@ def _sel_row(i: int, error: str, confidence: float | None) -> SelectiveRow:
 
 
 def test_risk_coverage_keeps_the_most_confident_first() -> None:
-    """The one risk-coverage definition (D058), on overpayments of 0, 1, 2 and 3 BRL."""
+    """The one risk-coverage definition (D068), on overpayments of 0, 1, 2 and 3 BRL."""
     flat = FISCAL_PROFILES["symmetric_l1"]
     errors = ["0.00", "1.00", "2.00", "3.00"]
     # Kept in order 0,1,2,3: running means 0, 0.5, 1, 1.5 -> 0.75.

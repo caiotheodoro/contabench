@@ -1,5 +1,5 @@
 """One definition of the selective-prediction figures, and a registry of where each is carried
-(DECISIONS.md D058). Scripted answers only; no model is called."""
+(DECISIONS.md D068). Scripted answers only; no model is called."""
 
 from __future__ import annotations
 
@@ -241,7 +241,7 @@ def test_chow_fit_assumes_no_severity_when_no_error_was_seen(dev) -> None:
 
 
 # ---------------------------------------------------------------------------
-# H4 as worded after D058, on scripted answers
+# H4 as worded after D068, on scripted answers
 # ---------------------------------------------------------------------------
 
 

@@ -2,7 +2,7 @@
 
 Offline; reads committed JSON and calls no model. `--write` writes
 `data/manifests/selective_figures.json`; without it the committed file is compared byte for byte
-(`tests/test_selective_figures.py`). DECISIONS.md D058.
+(`tests/test_selective_figures.py`). DECISIONS.md D068.
 
 Status of a figure:
 
@@ -50,7 +50,7 @@ FIGURES: tuple[tuple[str, str, str, str], ...] = (
     ("critical_gamma", "critical_gamma", "diagnostic", "asymmetry at which two arms swap rank; H5 reads Kendall's tau"),
 )  # fmt: skip
 
-# Keys written by the scorer functions deleted in D058. None may occur in a result artifact.
+# Keys written by the scorer functions deleted in D068. None may occur in a result artifact.
 LEGACY_KEYS = ("nev_brl", "floor_mean_brl", "policy_mean_brl", "never_abstain_mean_brl")
 
 # Committed files that carry a selective-prediction figure, and what the answers behind it are.
@@ -106,7 +106,7 @@ def build(root: Path = ROOT) -> dict[str, Any]:
     )
     return {
         "what": "every selective-prediction figure in the tree, its one definition and its status",
-        "decision": "DECISIONS.md D058",
+        "decision": "DECISIONS.md D068",
         "definition_module": MODULE,
         "figures": [
             {"figure": name, "function": function, "status": status, "read_by": read_by}

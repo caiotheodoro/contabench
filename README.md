@@ -35,7 +35,7 @@ Note the cluster Design Effect (`DEFF = 3.292` to `5.864`): naive item-level i.i
 
 ### Selective-Prediction Floors (`audit_strict`, review fee R$ `150.0000`, answers as given)
 
-Read from the `selective` block of each arm in [MEASUREMENT_CARD.json](MEASUREMENT_CARD.json); `tests/test_claims.py` compares every cell. There is one definition of these figures, in `src/contabench/analysis/selective.py`, and the scorer calls it (`DECISIONS.md` D058). `data/manifests/selective_figures.json` lists every selective-prediction figure in the tree, the artifact that carries it, and whether a registered endpoint reads it.
+Read from the `selective` block of each arm in [MEASUREMENT_CARD.json](MEASUREMENT_CARD.json); `tests/test_claims.py` compares every cell. There is one definition of these figures, in `src/contabench/analysis/selective.py`, and the scorer calls it (`DECISIONS.md` D068). `data/manifests/selective_figures.json` lists every selective-prediction figure in the tree, the artifact that carries it, and whether a registered endpoint reads it.
 
 | Arm | Self-abstained | NEV low (R$) | NEV high (R$) | NEV identified | Answers ranked | AURC (bps) | E-AURC (bps) |
 |---|---:|---:|---:|---|---:|---:|---:|

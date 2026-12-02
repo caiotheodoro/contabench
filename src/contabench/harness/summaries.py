@@ -191,7 +191,7 @@ def measurement_card(raw: dict[str, Any], source_artifact: str) -> dict[str, Any
                 for key in ("n_trajectories", "flipped", "flip_rate", "item_accuracy")
             },
             # Selective prediction under `audit_strict`, as `analysis.selective` defines it
-            # (DECISIONS.md D058). Text, as the source writes it; null where nothing is ranked.
+            # (DECISIONS.md D068). Text, as the source writes it; null where nothing is ranked.
             "selective": {
                 "policy": strict["nev"]["policy"],
                 "cpa_cost_brl": strict["nev"]["el_always_abstain_brl"],

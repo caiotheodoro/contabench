@@ -108,7 +108,7 @@ def citation_dag_f1(predicted_rules: Sequence[str], gold_rules: Sequence[str]) -
 # ---------------------------------------------------------------------------
 # 2. Selective Prediction
 # ---------------------------------------------------------------------------
-# One definition (DECISIONS.md D058): NEV, risk-coverage and the calibration of a stated
+# One definition (DECISIONS.md D068): NEV, risk-coverage and the calibration of a stated
 # confidence are computed by `contabench.analysis.selective` and nowhere else.
 # `score_predictions` calls it for its `nev`, `selective` and `calibration` blocks. The two
 # functions that stood here (`risk_coverage_aurc`, `net_economic_value`) are deleted: they broke
@@ -332,7 +332,7 @@ def decompose_temporal_errors(
     check that the answer moved between dates. Era-held controls are not counted here, in the
     total-level keys or in the component-level ones.
 
-    Abstention (DECISIONS.md D058): `slp_rate` divides by every answer dated 2026 or later on a
+    Abstention (DECISIONS.md D068): `slp_rate` divides by every answer dated 2026 or later on a
     treated trajectory (`n_post_shift`), so an abstention is not stale. It is not another error
     either: `sef_count` leaves it out and `n_post_shift_abstained` counts it. An unparseable
     answer is a wrong answer (Guard G-e) and stays in `sef_count`. The same events over the
@@ -383,7 +383,7 @@ def decompose_temporal_errors(
                 if it.as_of.year >= 2026:
                     n_post_shift += 1
                     if pred.abstained:
-                        # No amount was filed: neither stale law nor another error (D058).
+                        # No amount was filed: neither stale law nor another error (D068).
                         n_post_abstained += 1
                     elif not is_correct:
                         if (
@@ -588,7 +588,7 @@ def score_predictions(
 
     efl_stats = cluster_bootstrap_mean(losses_bps, clusters, n_resamples=n_bootstrap)
     # The three selective-prediction blocks have one definition, in `analysis.selective`
-    # (DECISIONS.md D058). Imported here because that module reads this one.
+    # (DECISIONS.md D068). Imported here because that module reads this one.
     from contabench.analysis import selective
 
     rows = selective.build_rows(items, [pred_map[it.task_id] for it in items])

@@ -146,7 +146,7 @@ def selective_table_problems(readme: str, card: dict) -> list[str]:
     return problems
 
 
-# Keys the scorer wrote before DECISIONS.md D058. One of them in a result artifact means the
+# Keys the scorer wrote before DECISIONS.md D068. One of them in a result artifact means the
 # artifact was written by the deleted definition.
 LEGACY_SELECTIVE_KEYS = frozenset(
     {"nev_brl", "floor_mean_brl", "policy_mean_brl", "never_abstain_mean_brl"}
@@ -180,7 +180,7 @@ def selective_card_problems(card: dict, raw: dict) -> list[str]:
         for name, block in raw["arms"][arm]["profiles"].items():
             legacy = sorted(LEGACY_SELECTIVE_KEYS & (set(block["nev"]) | set(block["selective"])))
             if legacy:
-                problems.append(f"{arm}/{name} carries pre-D058 keys: {legacy}")
+                problems.append(f"{arm}/{name} carries pre-D068 keys: {legacy}")
             one_value = block["nev"]["nev_low_brl"] == block["nev"]["nev_high_brl"]
             if block["nev"]["nev_identified"] != (block["nev"]["n_self_abstained"] == 0):
                 problems.append(f"{arm}/{name}: nev_identified does not follow the abstentions")
@@ -253,7 +253,7 @@ def test_measurement_card_matches_results_and_readme() -> None:
 
 
 def test_selective_gate_catches_a_wrong_cell_a_missing_row_and_a_legacy_artifact() -> None:
-    """Negative controls for the selective-prediction gate (DECISIONS.md D058), on planted data."""
+    """Negative controls for the selective-prediction gate (DECISIONS.md D068), on planted data."""
     import copy
 
     card = _card()
@@ -262,7 +262,7 @@ def test_selective_gate_catches_a_wrong_cell_a_missing_row_and_a_legacy_artifact
     section = _section(readme, SELECTIVE_HEADING)
     row = next(ln for ln in section.splitlines() if ln.startswith("| `always_abstain`"))
 
-    # The figure the scorer reported before D058: NEV of always_abstain as the single value 0.
+    # The figure the scorer reported before D068: NEV of always_abstain as the single value 0.
     old_reading = row.replace("`-150.0000`", "`0.0000`").replace("`no`", "`yes`")
     assert old_reading != row
     assert selective_table_problems(readme.replace(row, old_reading), card)
@@ -292,7 +292,7 @@ def test_selective_gate_catches_a_wrong_cell_a_missing_row_and_a_legacy_artifact
     assert selective_table_problems(readme, moved)
     old = copy.deepcopy(raw)
     old["arms"]["always_abstain"]["profiles"]["audit_strict"]["nev"]["nev_brl"] = 0.0
-    assert any("pre-D058 keys" in p for p in selective_card_problems(card, old))
+    assert any("pre-D068 keys" in p for p in selective_card_problems(card, old))
     hidden = copy.deepcopy(raw)
     hidden["arms"]["always_abstain"]["profiles"]["audit_strict"]["nev"]["nev_identified"] = True
     assert any(

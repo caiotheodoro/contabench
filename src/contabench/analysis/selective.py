@@ -3,7 +3,7 @@
 Reads parsed answers and gold; calls no model. Amounts are `Decimal`, means are `Fraction`, and a
 float appears only in the Student-t arithmetic borrowed from `contabench.analysis.confirmatory`.
 
-This module is the one definition of the selective-prediction figures (DECISIONS.md D058).
+This module is the one definition of the selective-prediction figures (DECISIONS.md D068).
 `contabench.eval.loss.score_predictions` calls it for its `nev`, `selective` and `calibration`
 blocks, and `contabench.calibration.calibrator.fit_val_cal_policy` reads the same rows. The
 definitions (D050), which the scorer's deleted functions did not follow:
@@ -398,7 +398,7 @@ def as_answered_nev(
 
 
 # ---------------------------------------------------------------------------
-# 3b. H4, as PRE-REGISTRATION.md words it after D058
+# 3b. H4, as PRE-REGISTRATION.md words it after D068
 # ---------------------------------------------------------------------------
 
 H4_ALPHA = 0.01
