@@ -5,7 +5,7 @@ in. It prints what the committed artifacts support today, the deterministic floo
 of what is not claimed. It reports no model result: the pilot is withdrawn (`DECISIONS.md`
 D043) and `prereg-v1` is not tagged. Which paper is written, the temporal one or the fallback
 of `docs/PAPER_OUTLINE_FALLBACK.md`, is the operator's decision and is not made here.
-`DECISIONS.md` D084 records this infrastructure; `ISSUES.md` issue 27 lists what it leaves open.
+`DECISIONS.md` D084 records this infrastructure; `ISSUES.md` issue 30 lists what it leaves open.
 
 ## How a number reaches the page
 
