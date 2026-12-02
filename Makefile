@@ -37,8 +37,24 @@ review-pack: ## Build the blinded professional-review pack (items, key, coverage
 review-pack-check: ## The committed review pack is what this tree builds and nothing a reviewer receives names the key or gold.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-pack --check
 
-review-kit: ## Write one reviewer's files: make review-kit REVIEWER=A OUT=/tmp/kit_A
+review-kit: ## Write one reviewer's files, checksums and zip: make review-kit REVIEWER=A OUT=/tmp/kit_A
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-kit --reviewer $(REVIEWER) --out $(OUT)
+
+.PHONY: review-kit-verify review-import review-status review-dry-run review-dry-run-check
+review-kit-verify: ## Compare a kit directory with this tree's kit: make review-kit-verify REVIEWER=A KIT=/tmp/kit_A
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-kit-verify --reviewer $(REVIEWER) --kit $(KIT)
+
+review-import: ## Take a returned respostas.json into data/review unchanged: make review-import RESPONSE=path. Reads no gold; never overwrites.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-import $(RESPONSE)
+
+review-status: ## Which step of docs/REVIEW_PROTOCOL.md the review is at, from the files under data/review.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-status
+
+review-dry-run: ## Negative controls of the review workflow on scripted files; writes data/manifests/review_dry_run.json. Not a review.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-dry-run
+
+review-dry-run-check: ## The committed negative controls are what this tree gives and all held (also a test).
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-dry-run --check
 
 .PHONY: review-score
 review-score: ## Score committed reviewer answers: make review-score RESPONSES="a.json b.json" [ADJUDICATION=f] [TEMPLATE=f] [OUT=f]
