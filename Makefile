@@ -53,6 +53,10 @@ item-subsets: ## Registered item subsets of dev and val_cal with the floor arms 
 heldout: ## Held-out levels, split frame and prompt similarity of val_cal against dev; writes data/manifests/heldout_dev_val_cal.json. No test_frozen.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run heldout --out data/manifests/heldout_dev_val_cal.json
 
+.PHONY: prompt-manifest
+prompt-manifest: ## Frame version, frame text and per-family prompt hashes of dev and val_cal; writes data/manifests/prompt_manifest.json. No test_frozen. make test checks it is current.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run prompt-manifest
+
 .PHONY: audit-provenance
 audit-provenance: ## Audit provider provenance in committed raw answer rows; writes data/manifests/raw_row_provenance_audit.json. Reads files only.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run audit-provenance --results results --out data/manifests/raw_row_provenance_audit.json > /dev/null

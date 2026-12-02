@@ -79,10 +79,11 @@ def test_similarity_baseline_leaves_the_item_and_its_trajectory_out(small) -> No
     assert {heldout._exclusion_key(it) for it in same_trajectory} == {t7[0].cluster_id}
 
 
-def test_every_prompt_names_its_own_split_through_the_frame(small) -> None:
-    for split, (items, _) in small.items():
-        assert {heldout.frame_split(it.prompt_pt) for it in items} == {split}
-    assert heldout.frame_split("texto sem moldura") is None
+def test_no_prompt_names_its_split_under_the_one_frame(small) -> None:
+    # Until D058 every prompt named its split; `tests/test_prompt_frame.py` holds the full gate.
+    for _split, (items, _) in small.items():
+        assert not any(heldout.split_name_tokens(it.prompt_pt) for it in items)
+    assert heldout.split_name_tokens("Auditoria (amostra de desenvolvimento) (NF-DEV-0001)")
 
 
 def test_the_confirmatory_split_is_refused_before_it_is_generated(
@@ -122,15 +123,18 @@ def test_committed_manifest_is_current_and_holds_no_item_content() -> None:
 
 def test_sampling_doc_quotes_the_manifests() -> None:
     levels = MANIFEST["heldout_levels"]
-    frame = MANIFEST["split_frame"]
+    markers = MANIFEST["split_markers"]
+    guess = markers["split_guess"]
     sim = MANIFEST["prompt_similarity"]
     clusters = MANIFEST["cluster_ids"]
     expected = [
         f"`{levels['repeat']}` of `{levels['n_items']}` `val_cal` items repeat a `dev` decision "
         f"tuple, `{levels['new_amounts']}` are a `dev` configuration with new amounts and "
         f"`{levels['new_configuration']}` are a new configuration",
-        f"`{frame['n_prompts_naming_their_own_split']}` of `{frame['n_prompts']}` prompts name "
-        "their own split",
+        f"`{markers['n_prompts_with_a_split_name_token']}` of `{markers['n_prompts']}` prompts "
+        "carry a word or phrase that names a split",
+        f"right on `{guess['n_right']}`, wrong on `{guess['n_wrong']}` and undecided on "
+        f"`{guess['n_undecided']}`",
         f"`{sim['minhash_share_at_or_above_threshold_cross_split']}` across the splits and "
         f"`{sim['minhash_share_at_or_above_threshold_within_reference']}` inside `dev`",
         f"`{clusters['n_target_items_in_a_reference_cluster']}` of `{levels['n_items']}` "
@@ -147,15 +151,9 @@ def test_sampling_doc_quotes_the_manifests() -> None:
         )
         assert row in DOC, row
 
-        # The reading in the doc: the splits differ more on the whole prompt than on its
-        # variable part.
-        def gap(across: str, inside: str, fam: dict = fam) -> float:
-            return abs(float(fam[inside]["median"]) - float(fam[across]["median"]))
-
-        assert gap("nearest_jaccard_cross_split", "nearest_jaccard_within_reference") > gap(
-            "nearest_jaccard_variable_part_cross_split",
-            "nearest_jaccard_variable_part_within_reference",
-        ), family
+        # The reading in the doc: under one frame the constant text is the same in both splits.
+        assert fam["template_shingles_reference_only"] == 0, family
+        assert fam["template_shingles_target_only"] == 0, family
     subsets = json.loads((ROOT / "data/manifests/item_subsets.json").read_text(encoding="utf-8"))
     decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
     entry = decisions[decisions.index("D052: Registered Item Subsets") :]
@@ -167,7 +165,17 @@ def test_sampling_doc_quotes_the_manifests() -> None:
         )
         assert quoted in entry, quoted
     assert f"`{levels['repeat']}` repeats a `dev` decision tuple" in entry
-    assert f"`{frame['n_prompts_naming_their_own_split']}` of `{frame['n_prompts']}` `dev`" in entry
+    # D052's count of prompts naming their split is of frame version 1 (the manifest at
+    # f0e8fd4); the figures of the one frame are quoted in D058.
+    d058 = decisions[decisions.index("D058: One Prompt Frame") :]
+    assert (
+        f"`{markers['n_prompts_with_a_split_name_token']}` of `{markers['n_prompts']}` prompts "
+        "carry a word or phrase that names a split"
+    ) in d058
+    for family, fam in markers["families"].items():
+        g = fam["split_guess"]
+        row = f"| `{family}` | `{g['n_right']}` | `{g['n_wrong']}` | `{g['n_undecided']}` |"
+        assert row in DOC, row
     for split, entry in subsets["splits"].items():
         for arm, width in entry["floor_width"].items():
             efl = width["efl_bps_mean"]

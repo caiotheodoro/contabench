@@ -13,6 +13,9 @@ from contabench.analysis.subset_width import render_manifest as render_item_subs
 from contabench.audit.contamination import run_leak_probe
 from contabench.audit.heldout import HeldoutError, build_heldout_manifest
 from contabench.audit.heldout import render_manifest as render_heldout
+from contabench.audit.prompt_manifest import MANIFEST_PATH as PROMPT_MANIFEST_PATH
+from contabench.audit.prompt_manifest import build_prompt_manifest
+from contabench.audit.prompt_manifest import render_manifest as render_prompt_manifest
 from contabench.audit.provenance import (
     GOLD_MANIFEST_PATH,
     REGENERATE_HINT,
@@ -23,6 +26,7 @@ from contabench.audit.provenance import (
 )
 from contabench.audit.replay import RECEIPT_PATH, render_receipt, replay_all
 from contabench.generators.item_subsets import POPULATION_N_PER_FAMILY, REPLICATE_IDS, SubsetError
+from contabench.generators.prompt_frame import PROMPT_FRAME_VERSION, frame_sha256
 from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
 from contabench.generators.t7_sampler import (
     DRAW_N_PER_FAMILY,
@@ -139,6 +143,9 @@ def leak_probe_cmd(
     cal_items, _ = generate_full_split("val_cal", seed=cal_seed, n_per_family=n_per_family)
     test_items, _ = generate_full_split("test_frozen", seed=test_seed, n_per_family=n_per_family)
     report = run_leak_probe(dev_items + cal_items, test_items, max_jaccard_threshold=threshold)
+    # The frame the prompts were rendered with, so a report from another frame is seen as stale.
+    report["prompt_frame_version"] = PROMPT_FRAME_VERSION
+    report["prompt_frame_sha256"] = frame_sha256()
     typer.echo(json.dumps(report, indent=2))
     if not report["passed"]:
         raise typer.Exit(code=1)
@@ -423,6 +430,15 @@ def heldout_cmd(
         typer.echo(f"Refusing: {exc}", err=True)
         raise typer.Exit(code=2) from exc
     _write_or_check(render_heldout(payload), out, check, "heldout")
+
+
+@app.command("prompt-manifest")
+def prompt_manifest_cmd(
+    out: Path = typer.Option(Path(PROMPT_MANIFEST_PATH)),
+    check: bool = typer.Option(False, help="Compare with the committed file instead of writing."),
+) -> None:
+    """Frame version and prompt hashes of dev and val_cal (DECISIONS D058). Never test_frozen."""
+    _write_or_check(render_prompt_manifest(build_prompt_manifest()), out, check, "prompt-manifest")
 
 
 @app.command("eval-t1-real")

@@ -67,19 +67,20 @@ def test_readme_gates_list_the_withdrawal_with_the_inventory_counts() -> None:
     both = _both()
     section = _section(GATES_HEADING)
     # The inventory's count, then the rows later decisions added (D046: every T1 prompt; D055:
-    # the statute context of every T3 prompt of the oracle-statute arm).
+    # the statute context of every T3 prompt of the oracle-statute arm; D058: every other prompt).
     register = json.loads(
         (ROOT / "data/manifests/pilot_pending_amendments.json").read_text(encoding="utf-8")
     )
     amended = register["totals"]
     added = {entry["decision"]: entry["n_rows"] for entry in register["amendments"]}
-    assert set(added) == {"D046", "D055"}
+    assert set(added) == {"D046", "D055", "D058"}
     assert amended["n_pending_in_inventory"] == both["min_api_calls"]
     expected = (
         f"`{both['min_api_calls']}` pilot answers in `{both['n_runs_needing_calls']}` runs "
         "stopped matching a prompt the tree renders "
         "(`data/manifests/recollection_inventory.json`); the T1 change of D046 adds "
-        f"`{added['D046']}` and the T3 statute context of D055 adds `{added['D055']}`, so "
+        f"`{added['D046']}`, the T3 statute context of D055 adds `{added['D055']}` and the one "
+        f"prompt frame of D058 adds `{added['D058']}`, so "
         f"`{amended['n_pending']}` are pending on this tree "
         "(`data/manifests/pilot_pending_amendments.json`)"
     )

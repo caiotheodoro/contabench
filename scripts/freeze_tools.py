@@ -159,6 +159,10 @@ def opens(record: dict[str, Any], seed: int, key: bytes) -> bool:
 # --- readiness -------------------------------------------------------------------------------
 
 
+# Written after the tag, by the party that holds the confirmatory seed (ISSUES.md issue 19).
+FROZEN_HELDOUT = "data/manifests/heldout_confirmatory.json"
+
+
 def _json(root: Path, rel: str) -> Any:
     return json.loads((root / rel).read_text(encoding="utf-8"))
 
@@ -251,6 +255,33 @@ def _c_no_frozen_rows(root: Path) -> tuple[bool, str]:
         if p.is_file() and "/raw/" not in p.as_posix()
     )
     return not found, f"{len(found)} files named for test_frozen under results/ and data/"
+
+
+def _c_leak_probe_frame(root: Path) -> tuple[bool, str]:
+    from contabench.generators.prompt_frame import PROMPT_FRAME_VERSION, frame_sha256
+
+    report = _json(root, "data/manifests/leak_probe.json")
+    recorded = report.get("prompt_frame_sha256")
+    if recorded is None:
+        return False, (
+            "the committed leak probe records no prompt frame; it predates frame version "
+            f"{PROMPT_FRAME_VERSION} (run make leak-probe)"
+        )
+    current = recorded == frame_sha256() and report.get("passed") is True
+    return current, (
+        f"leak probe passed under frame version {report.get('prompt_frame_version')}"
+        if current
+        else "the committed leak probe is of another prompt frame or did not pass"
+    )
+
+
+def _c_frozen_heldout(root: Path) -> tuple[bool, str]:
+    path = root / FROZEN_HELDOUT
+    if not path.exists():
+        return False, f"{FROZEN_HELDOUT} is not in the tree; no code in the tree writes it yet"
+    report = json.loads(path.read_text(encoding="utf-8"))
+    repeats = report["heldout_levels"]["repeat"]
+    return repeats == 0, f"{repeats} confirmatory items repeat a decision tuple of dev or val_cal"
 
 
 def _c_planted(root: Path) -> tuple[bool, str]:
@@ -374,6 +405,21 @@ ITEMS: tuple[tuple[str, str, str, str, Callable[[Path], tuple[bool | None, str]]
         ),
     ),
     (
+        "leak-probe-under-current-prompt-frame",
+        "before_tag",
+        "The committed leak probe was run under the prompt frame the tree renders, and passed.",
+        "data/manifests/leak_probe.json; data/manifests/prompt_manifest.json; DECISIONS.md D058",
+        _c_leak_probe_frame,
+    ),
+    (
+        "prompt-frame-wording-accepted",
+        "before_tag",
+        "A dated entry accepts the wording of the one prompt frame or replaces it under a new "
+        "version.",
+        "src/contabench/generators/prompt_frame.py; DECISIONS.md D058",
+        _manual("no machine check: the operator's decision, recorded in DECISIONS.md"),
+    ),
+    (
         "seed-decision",
         "before_tag",
         "A dated entry says whether the confirmatory split keeps the seed published in the tree "
@@ -408,6 +454,14 @@ ITEMS: tuple[tuple[str, str, str, str, Callable[[Path], tuple[bool | None, str]]
         "Hashes of the confirmatory split are committed before any model is scored on it.",
         "data/manifests/gold_hashes.json; DECISIONS.md D026 reversal clause",
         _c_frozen_hashed,
+    ),
+    (
+        "frozen-split-heldout-measured",
+        "before_run",
+        "The held-out levels of the confirmatory split against dev and val_cal, under the "
+        "definitions of D052, are committed with zero repeats before any model is scored on it.",
+        "ISSUES.md issue 19; docs/SAMPLING.md",
+        _c_frozen_heldout,
     ),
     (
         "replay-admits-frozen-split",

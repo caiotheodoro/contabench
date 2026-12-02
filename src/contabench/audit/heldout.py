@@ -1,4 +1,4 @@
-"""What "held out" means between two splits, measured on `dev` and `val_cal` (DECISIONS D052).
+"""What "held out" means between two splits, measured on `dev` and `val_cal` (DECISIONS D052, D058).
 
 `data/manifests/leak_probe.json` reports that most `test_frozen` prompts have a MinHash
 neighbour at or above 0.50 in `dev` and `val_cal`. That one figure mixes three things: the text
@@ -22,10 +22,17 @@ Held out at no level:
 - the cluster identifiers of T1 to T6, which name a kind of case (a chapter, a service code)
   and recur across splits; `cluster_ids` counts them.
 
-Different in every split, and so a marker of the split rather than held-out content: the split
-frame (`SPLIT_NARRATIVE_FRAMING` and the company-name lists in `generators/suite.py`: the
-opening line, the document prefix, the sales channels, the closing request). `split_frame`
-counts how many prompts name their own split through it.
+The frame (opening line, document prefix, sales channels, closing request, company-name pools)
+was different in every split until D058 and is now one (`generators/prompt_frame.py`).
+`split_markers` measures what still tells the splits apart in a prompt:
+
+- prompts carrying a word or phrase that names a split (`SPLIT_NAME_TOKENS`,
+  `SPLIT_NAME_PHRASES`); gated at zero;
+- 3-word shingles every prompt of a family carries in one split and not every prompt in the
+  other; gated at zero, so the constant text is the same;
+- a guess of the split from the prompt alone, by two-fold cross-validation over tokens that
+  only one split's training half uses (`guess_split`). It is reported, not gated. T1 amounts sit on a grid that is disjoint by split on purpose (D046), so
+  the guess is right on T1 by design; in the other families it measures what the draws leave.
 
 Prompt similarity is measured across the splits and, as the baseline, inside the reference split
 with the item itself (in T7, its whole trajectory) left out:
@@ -44,6 +51,7 @@ content, separates the splits.
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from collections.abc import Sequence
 from decimal import ROUND_HALF_EVEN, Decimal
@@ -55,15 +63,17 @@ from contabench.audit.contamination import (
     _shingles,
     approx_jaccard,
 )
-from contabench.generators.suite import (
-    SPLIT_NARRATIVE_FRAMING,
-    SPLIT_SEEDS,
-    generate_full_split,
+from contabench.generators.prompt_frame import (
+    PROMPT_FRAME_VERSION,
+    SPLIT_NAME_PHRASES,
+    SPLIT_NAME_TOKENS,
+    frame_sha256,
 )
+from contabench.generators.suite import SPLIT_SEEDS, generate_full_split
 from contabench.schema import TaskInstance, TemporalTrajectory
 from contabench.t7_design import t7_cell
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "2.0.0"
 HELDOUT_SPLITS: tuple[str, ...] = ("dev", "val_cal")
 POPULATION_N_PER_FAMILY = 100
 MINHASH_THRESHOLD = 0.50
@@ -322,45 +332,128 @@ def _cluster_ids(
     }
 
 
-def frame_split(prompt: str, splits: Sequence[str] = HELDOUT_SPLITS) -> str | None:
-    """The split whose frame the prompt carries: opening line and closing request. None if not one."""
-    found = [
-        split
-        for split in splits
-        if prompt.startswith(SPLIT_NARRATIVE_FRAMING[split]["context"])
-        and prompt.endswith(SPLIT_NARRATIVE_FRAMING[split]["ask"])
-    ]
-    return found[0] if len(found) == 1 else None
+_WORD = re.compile(r"\w+")
+# An identifier built from a split name, as task and trajectory ids are (`val_cal_TRAJ_0001`).
+_SPLIT_ID_PREFIXES = ("dev_", "val_cal_", "test_frozen_")
 
 
-def _split_frame(
+def prompt_tokens(prompt: str) -> frozenset[str]:
+    """Lower-cased word tokens of a prompt; `val_cal` is one token, `NF-DEV` is two."""
+    return frozenset(_WORD.findall(prompt.lower()))
+
+
+def split_name_tokens(prompt: str) -> frozenset[str]:
+    """Words and phrases of the prompt that name a split. Empty under the one frame of D058."""
+    lowered = prompt.lower()
+    phrases = frozenset(p for p in SPLIT_NAME_PHRASES if p in lowered)
+    tokens = prompt_tokens(prompt)
+    prefixed = frozenset(t for t in tokens if t.startswith(_SPLIT_ID_PREFIXES))
+    return (tokens & SPLIT_NAME_TOKENS) | prefixed | phrases
+
+
+GUESS_FOLDS = 2
+
+
+def guess_split(
+    reference: Sequence[TaskInstance], targets: Sequence[TaskInstance]
+) -> dict[str, str | None]:
+    """A guess of each item's side from its prompt, by two-fold cross-validation.
+
+    The units of each side (items; in T7, trajectories) are put in two folds by position. For
+    an item of one fold, a token counts for a side when a prompt of that side in the other fold
+    carries it and no prompt of the other side in that fold does. The item goes to the side with
+    more such tokens; equal counts give None. No model and no fitted parameter. It is a lower
+    bound on what a reader holding half of both splits could tell, and says nothing about what a
+    model that saw neither can tell.
+    """
+    sides = {"reference": list(reference), "target": list(targets)}
+    fold: dict[str, dict[str, int]] = {}
+    for side, items in sides.items():
+        keys = list(dict.fromkeys(_exclusion_key(it) for it in items))
+        fold[side] = {key: pos % GUESS_FOLDS for pos, key in enumerate(keys)}
+    out: dict[str, str | None] = {}
+    for held in range(GUESS_FOLDS):
+        seen: dict[str, set[str]] = {}
+        for side, items in sides.items():
+            seen[side] = set()
+            for it in items:
+                if fold[side][_exclusion_key(it)] != held:
+                    seen[side] |= prompt_tokens(it.prompt_pt)
+        only = {
+            "reference": seen["reference"] - seen["target"],
+            "target": seen["target"] - seen["reference"],
+        }
+        for side, items in sides.items():
+            for it in items:
+                if fold[side][_exclusion_key(it)] != held:
+                    continue
+                toks = prompt_tokens(it.prompt_pt)
+                ref_n, tgt_n = len(toks & only["reference"]), len(toks & only["target"])
+                out[it.task_id] = (
+                    "reference" if ref_n > tgt_n else "target" if tgt_n > ref_n else None
+                )
+    return out
+
+
+def _split_markers(
     reference: str,
     target: str,
     ref_items: Sequence[TaskInstance],
     tgt_items: Sequence[TaskInstance],
 ) -> dict[str, Any]:
-    """How many prompts name their own split through the frame, and whether the frames differ."""
-    pair = (reference, target)
-    named = {
-        split: sum(1 for it in items if frame_split(it.prompt_pt, pair) == split)
-        for split, items in ((reference, ref_items), (target, tgt_items))
-    }
-    n = len(ref_items) + len(tgt_items)
-    fields = ("context", "doc_ref", "ask")
+    """What in a prompt still tells `reference` from `target` under the one frame (D058)."""
+    everything = [*ref_items, *tgt_items]
+    families: dict[str, Any] = {}
+    one_sided = right = wrong = undecided = 0
+    for family in sorted({it.family for it in everything}):
+        ref = [it for it in ref_items if it.family == family]
+        tgt = [it for it in tgt_items if it.family == family]
+        ref_const = _template([frozenset(_shingles(it.prompt_pt)) for it in ref])
+        tgt_const = _template([frozenset(_shingles(it.prompt_pt)) for it in tgt])
+        guesses = guess_split(ref, tgt)
+        truth = {it.task_id: "reference" for it in ref} | {it.task_id: "target" for it in tgt}
+        n_right = sum(1 for tid, g in guesses.items() if g == truth[tid])
+        n_none = sum(1 for g in guesses.values() if g is None)
+        n = len(guesses)
+        families[family] = {
+            "n_prompts": n,
+            "n_constant_shingles_in_one_split_only": len(ref_const ^ tgt_const),
+            "split_guess": {
+                "n_right": n_right,
+                "n_wrong": n - n_right - n_none,
+                "n_undecided": n_none,
+                "share_right": _ratio(n_right, n),
+            },
+        }
+        one_sided += len(ref_const ^ tgt_const)
+        right += n_right
+        undecided += n_none
+        wrong += n - n_right - n_none
+    n_all = len(everything)
+    named = sum(1 for it in everything if split_name_tokens(it.prompt_pt))
     return {
-        "fields_compared": list(fields),
-        "fields_equal_in_both_splits": [
-            f
-            for f in fields
-            if SPLIT_NARRATIVE_FRAMING[reference][f] == SPLIT_NARRATIVE_FRAMING[target][f]
-        ],
-        "channels_in_both_splits": len(
-            set(SPLIT_NARRATIVE_FRAMING[reference]["channel"])
-            & set(SPLIT_NARRATIVE_FRAMING[target]["channel"])
-        ),
-        "n_prompts": n,
-        "n_prompts_naming_their_own_split": sum(named.values()),
-        "share_prompts_naming_their_own_split": _ratio(sum(named.values()), n),
+        "decision": "D058",
+        "prompt_frame_version": PROMPT_FRAME_VERSION,
+        "prompt_frame_sha256": frame_sha256(),
+        "splits": [reference, target],
+        "n_prompts": n_all,
+        "n_prompts_with_a_split_name_token": named,
+        "n_constant_shingles_in_one_split_only": one_sided,
+        "split_guess": {
+            "method": (
+                "two folds by unit position (a T7 trajectory is one unit); for an item of one "
+                "fold, count its tokens that prompts of one split in the other fold carry and "
+                "no prompt of the other split in that fold does; the larger count wins"
+            ),
+            "n_right": right,
+            "n_wrong": wrong,
+            "n_undecided": undecided,
+            "share_right": _ratio(right, n_all),
+            "by_design": {
+                "T1_ncm_rgi": "amounts are on a grid disjoint by split (DECISIONS.md D046)"
+            },
+        },
+        "families": families,
     }
 
 
@@ -414,7 +507,7 @@ def build_heldout_manifest(reference: str = "dev", target: str = "val_cal") -> d
     tgt_items, tgt_traj = _generate(target)
     return {
         "schema_version": SCHEMA_VERSION,
-        "decision": "D052",
+        "decision": "D052, D058",
         "reference_split": reference,
         "target_split": target,
         "n_per_family": POPULATION_N_PER_FAMILY,
@@ -426,7 +519,7 @@ def build_heldout_manifest(reference: str = "dev", target: str = "val_cal") -> d
         "heldout_levels": _level_counts(ref_items, tgt_items),
         "t7_cells": _t7_cells(ref_traj, tgt_traj),
         "cluster_ids": _cluster_ids(ref_items, tgt_items),
-        "split_frame": _split_frame(reference, target, ref_items, tgt_items),
+        "split_markers": _split_markers(reference, target, ref_items, tgt_items),
         "prompt_similarity": prompt_similarity(ref_items, tgt_items),
         "not_measured": {
             "test_frozen": (

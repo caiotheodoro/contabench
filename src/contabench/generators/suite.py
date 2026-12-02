@@ -10,6 +10,16 @@ from datetime import date
 from decimal import Decimal
 from typing import Literal
 
+from contabench.generators.prompt_frame import (
+    COMPANY_PREFIXES,
+    ENTITY_SUFFIXES,
+    FRAME_ASK,
+    FRAME_CHANNELS,
+    FRAME_CONTEXT,
+    FRAME_DOC_REF,
+    FRAME_LOT_REF,
+    cnpj_seed,
+)
 from contabench.rules.fiscal_coding import audit_nfse_document, evaluate_fiscal_coding
 from contabench.rules.iss import evaluate_iss
 from contabench.rules.registry import DEFAULT_REGISTRY
@@ -52,63 +62,6 @@ TRAJECTORY_DATES = [
 ]
 
 SPLIT_SEEDS: dict[str, int] = {"dev": 42, "val_cal": 137, "test_frozen": 999}
-
-SYNTH_COMPANY_PREFIXES = {
-    "dev": ["Alfa", "Beta", "Gama", "Delta", "Vetor", "Prisma", "Norte", "Litoral"],
-    "val_cal": ["Cobalto", "Niquel", "Quartzo", "Basalto", "Topazio", "Safira", "Ouro", "Prata"],
-    "test_frozen": [
-        "Horizonte",
-        "Planalto",
-        "Cerrado",
-        "Araucaria",
-        "Pampa",
-        "Sertao",
-        "Mantiqueira",
-        "Atlantica",
-    ],
-}
-
-SYNTH_ENTITY_SUFFIXES = {
-    "dev": ["Comercio Ltda", "Servicos S.A.", "Industria EPP", "Tecnologia ME"],
-    "val_cal": ["Distribuicao Ltda", "Consultoria S.A.", "Logistica EPP", "Sistemas ME"],
-    "test_frozen": ["Solucoes Ltda", "Engenharia S.A.", "Suprimentos EPP", "Digital ME"],
-}
-
-SPLIT_NARRATIVE_FRAMING = {
-    "dev": {
-        "context": "Auditoria interna de fechamento mensal (amostra de desenvolvimento)",
-        "channel": [
-            "atacado regional",
-            "varejo fisico",
-            "fornecimento industrial",
-            "contrato anual",
-        ],
-        "doc_ref": "NF-DEV",
-        "ask": "Determine a classificação, base legal e valor tributário exato em reais.",
-    },
-    "val_cal": {
-        "context": "Revisão tributária de calibração pré-entrega fiscal",
-        "channel": [
-            "e-commerce direto",
-            "distribuição interestadual",
-            "prestação sob demanda",
-            "contrato trimestral",
-        ],
-        "doc_ref": "DOC-CAL",
-        "ask": "Calcule os tributos incidentes e cite os dispositivos normativos aplicáveis.",
-    },
-    "test_frozen": {
-        "context": "Parecer fiscal vinculante para escrituração definitiva em malha",
-        "channel": [
-            "licitação pública",
-            "fornecimento corporativo B2B",
-            "consignação mercantil",
-            "escopo fechado",
-        ],
-        "doc_ref": "EXP-TST",
-        "ask": "Apure o montante exato em BRL e aponte as regras legais vigentes na data.",
-    },
-}
 
 UFS = ["SP", "RJ", "MG", "PR", "RS", "BA", "PE", "CE", "GO", "AM"]
 MUNICIPALITIES = list(CAPITAL_CTM_ISS_RATES.keys())
@@ -279,7 +232,6 @@ def _schedule_block(schedule: RateSchedule) -> dict:
 
 
 def _render_prompt(
-    split: str,
     family: str,
     doc_ref: str,
     as_of: date,
@@ -290,14 +242,15 @@ def _render_prompt(
     """Narrative line + every engine input as JSON + the declared scalar target.
 
     `tests/test_prompt_contract.py` checks that no engine input is withheld from the prompt.
+    The function takes no split: the frame is one for all of them (`generators/prompt_frame.py`,
+    DECISIONS D058), and `tests/test_prompt_frame.py` fails if a `split` parameter comes back.
     """
-    frame = SPLIT_NARRATIVE_FRAMING[split]
     data = {k: v for k, v in facts.items() if k not in _HIDDEN_FACT_KEYS}
     data.update(extra or {})
     blob = json.dumps(data, ensure_ascii=False, sort_keys=True, default=str)
     return (
-        f"{frame['context']} ({doc_ref}) | data de referência (as_of): {as_of.isoformat()}\n"
-        f"{narrative}\nDADOS: {blob}\nALVO: {TARGETS_PT[family]}\n{frame['ask']}"
+        f"{FRAME_CONTEXT} ({doc_ref}) | data de referência (as_of): {as_of.isoformat()}\n"
+        f"{narrative}\nDADOS: {blob}\nALVO: {TARGETS_PT[family]}\n{FRAME_ASK}"
     )
 
 
@@ -305,9 +258,9 @@ def _iss_rates_for(code: str, municipalities: list[str]) -> dict:
     return {m: str(CAPITAL_CTM_ISS_RATES[m][code]) for m in sorted(set(municipalities))}
 
 
-def _company_name(rng: random.Random, split: str, idx: int) -> str:
-    pref = rng.choice(SYNTH_COMPANY_PREFIXES[split])
-    suf = rng.choice(SYNTH_ENTITY_SUFFIXES[split])
+def _company_name(rng: random.Random, idx: int) -> str:
+    pref = rng.choice(COMPANY_PREFIXES)
+    suf = rng.choice(ENTITY_SUFFIXES)
     return f"{pref} {idx:04d} {suf}"
 
 
@@ -443,15 +396,15 @@ def generate_t1_ncm(
         as_of = rng.choice(dates)
         schedule = rng.choice(SCHEDULES)
         val = _sample_t1_value(rng, split)
-        company = _company_name(rng, split, i)
+        company = _company_name(rng, i)
         eff_tax = t1_reference_tax_brl(prof, val, as_of, schedule)
         legacy_ipi = ipi_rate(ncm, T1_LEGACY_IPI_DATE, ex=None)
 
         facts = {
             "entity": company,
-            "cnpj": generate_synthetic_cnpj(10_000 + SPLIT_SEEDS[split] * 100 + i),
+            "cnpj": generate_synthetic_cnpj(cnpj_seed(split, 10_000, i)),
             "product_description": prof.description,
-            "lot_code": f"{split.upper()}-NCM-{i:04d}",
+            "lot_code": f"{FRAME_LOT_REF}-NCM-{i:04d}",
             "transaction_value_brl": str(val),
             # The product fits no "Ex" row of its code: only the base row can apply.
             "tipi_ex": "none",
@@ -466,12 +419,10 @@ def generate_t1_ncm(
             ),
             _t1_amount_step(prof, ncm, as_of, eff_tax),
         ]
-        frame = SPLIT_NARRATIVE_FRAMING[split]
-        chan = rng.choice(frame["channel"])
+        chan = rng.choice(FRAME_CHANNELS)
         prompt = _render_prompt(
-            split,
             "T1_ncm_rgi",
-            f"{frame['doc_ref']}-{i:04d}",
+            f"{FRAME_DOC_REF}-{i:04d}",
             as_of,
             f"{company}, lucro real, vende via {chan} a mercadoria descrita em `product_description`.",
             facts,
@@ -530,8 +481,8 @@ def generate_t2_fiscal_coding(
         ncm = rng.choice(ncms)
         val = _sample_value(rng)
         facts = {
-            "entity": _company_name(rng, split, i),
-            "cnpj": generate_synthetic_cnpj(20_000 + SPLIT_SEEDS[split] * 100 + i),
+            "entity": _company_name(rng, i),
+            "cnpj": generate_synthetic_cnpj(cnpj_seed(split, 20_000, i)),
             "issuer_regime": rng.choice(regimes),
             "origin_uf": origin_uf,
             "dest_uf": dest_uf,
@@ -551,12 +502,10 @@ def generate_t2_fiscal_coding(
         facts["issuer_is_retailer"] = (i // 3) % 2 == 0
         gt, proof = evaluate_fiscal_coding(facts, as_of=as_of)
         gt["primary_tax_brl"] = gt["reference_tax_brl"]
-        frame = SPLIT_NARRATIVE_FRAMING[split]
-        chan = rng.choice(frame["channel"])
+        chan = rng.choice(FRAME_CHANNELS)
         prompt = _render_prompt(
-            split,
             "T2_fiscal_coding",
-            f"{frame['doc_ref']}-T2-{i:04d}",
+            f"{FRAME_DOC_REF}-T2-{i:04d}",
             as_of,
             f"{facts['entity']} emite NF-e de revenda de mercadoria ({chan}) de {origin_uf} para {dest_uf}.",
             facts,
@@ -613,7 +562,7 @@ def generate_t3_simples(
     for i in range(n):
         pattern = i % 5
         schedule = rng.choice(SCHEDULES)
-        company = _company_name(rng, split, i)
+        company = _company_name(rng, i)
         rpa_total = q_brl(Decimal(rng.randint(15_000, 220_000)))
         if pattern == 0:
             # Fator R boundary cliff (±2% around 28.00%)
@@ -630,7 +579,7 @@ def generate_t3_simples(
             payroll = q_brl(in_window * fator / Decimal("12"))
             facts = {
                 "entity": company,
-                "cnpj": generate_synthetic_cnpj(30_000 + SPLIT_SEEDS[split] * 100 + i),
+                "cnpj": generate_synthetic_cnpj(cnpj_seed(split, 30_000, i)),
                 "base_annex": "V",
                 "subject_to_fator_r": True,
                 "months_active": _T3_ESTABLISHED_MONTHS,
@@ -646,7 +595,7 @@ def generate_t3_simples(
             rbt12 = q_brl(Decimal(rng.choice([3_550_000, 3_650_000, 4_100_000])))
             facts = {
                 "entity": company,
-                "cnpj": generate_synthetic_cnpj(30_000 + SPLIT_SEEDS[split] * 100 + i),
+                "cnpj": generate_synthetic_cnpj(cnpj_seed(split, 30_000, i)),
                 "base_annex": rng.choice(["I", "III"]),
                 "subject_to_fator_r": False,
                 "months_active": _T3_ESTABLISHED_MONTHS,
@@ -662,7 +611,7 @@ def generate_t3_simples(
             payroll = q_brl(rpa_total * Decimal("0.35"))
             facts = {
                 "entity": company,
-                "cnpj": generate_synthetic_cnpj(30_000 + SPLIT_SEEDS[split] * 100 + i),
+                "cnpj": generate_synthetic_cnpj(cnpj_seed(split, 30_000, i)),
                 "base_annex": "IV",
                 "subject_to_fator_r": False,
                 "months_active": months,
@@ -683,7 +632,7 @@ def generate_t3_simples(
             exp_part = q_brl(rpa_total * Decimal("0.10"))
             facts = {
                 "entity": company,
-                "cnpj": generate_synthetic_cnpj(30_000 + SPLIT_SEEDS[split] * 100 + i),
+                "cnpj": generate_synthetic_cnpj(cnpj_seed(split, 30_000, i)),
                 "base_annex": "I",
                 "subject_to_fator_r": False,
                 "rbt12_brl": str(rbt12),
@@ -702,7 +651,7 @@ def generate_t3_simples(
             inp = Decimal(str(round(rng.uniform(0.10, 0.65), 2)))
             facts = {
                 "entity": company,
-                "cnpj": generate_synthetic_cnpj(30_000 + SPLIT_SEEDS[split] * 100 + i),
+                "cnpj": generate_synthetic_cnpj(cnpj_seed(split, 30_000, i)),
                 "base_annex": rng.choice(["I", "III"]),
                 "subject_to_fator_r": False,
                 "months_active": _T3_ESTABLISHED_MONTHS,
@@ -717,12 +666,10 @@ def generate_t3_simples(
 
         gt, proof = evaluate_simples(facts, as_of=as_of, rate_schedule=schedule)
         gt["primary_tax_brl"] = gt["total_tax_brl"]
-        frame = SPLIT_NARRATIVE_FRAMING[split]
-        chan = rng.choice(frame["channel"])
+        chan = rng.choice(FRAME_CHANNELS)
         prompt = _render_prompt(
-            split,
             "T3_simples_nacional",
-            f"{frame['doc_ref']}-T3-{i:04d}",
+            f"{FRAME_DOC_REF}-T3-{i:04d}",
             as_of,
             f"{company} ({chan}) é optante do Simples Nacional e apura o mês corrente.",
             facts,
@@ -771,8 +718,8 @@ def generate_t4_iss(
         is_simples = rng.random() < 0.30
         stated = rng.random() < 0.50
         facts = {
-            "entity": _company_name(rng, split, i),
-            "cnpj": generate_synthetic_cnpj(40_000 + SPLIT_SEEDS[split] * 100 + i),
+            "entity": _company_name(rng, i),
+            "cnpj": generate_synthetic_cnpj(cnpj_seed(split, 40_000, i)),
             "service_item": code,
             "provider_municipality": prov,
             "execution_municipality": exec_m,
@@ -786,12 +733,10 @@ def generate_t4_iss(
         }
         gt, proof = evaluate_iss(facts, as_of=as_of)
         gt["primary_tax_brl"] = gt["iss_brl"]
-        frame = SPLIT_NARRATIVE_FRAMING[split]
-        chan = rng.choice(frame["channel"])
+        chan = rng.choice(FRAME_CHANNELS)
         prompt = _render_prompt(
-            split,
             "T4_iss_lc116",
-            f"{frame['doc_ref']}-T4-{i:04d}",
+            f"{FRAME_DOC_REF}-T4-{i:04d}",
             as_of,
             f"{facts['entity']} ({chan}) presta o serviço do item {code} da LC 116 "
             f"({ISS_SERVICE_CATALOG[code].description}). Prestador em {MUNICIPALITY_NAMES[prov]}, "
@@ -846,8 +791,8 @@ def generate_t5_nfse_audit(
             as_of=as_of,
         )
         doc: dict = {
-            "entity": _company_name(rng, split, i),
-            "cnpj_prestador": generate_synthetic_cnpj(50_000 + SPLIT_SEEDS[split] * 100 + i),
+            "entity": _company_name(rng, i),
+            "cnpj_prestador": generate_synthetic_cnpj(cnpj_seed(split, 50_000, i)),
             "service_item": code,
             "cTribNac": ISS_SERVICE_CATALOG[code].ctrib_nac,
             "cLocPrestador": prov,
@@ -885,12 +830,10 @@ def generate_t5_nfse_audit(
 
         gt, proof = audit_nfse_document(doc, as_of=as_of)
         gt["primary_tax_brl"] = gt["tax_exposure_brl"]
-        frame = SPLIT_NARRATIVE_FRAMING[split]
-        chan = rng.choice(frame["channel"])
+        chan = rng.choice(FRAME_CHANNELS)
         prompt = _render_prompt(
-            split,
             "T5_nfse_audit",
-            f"{frame['doc_ref']}-T5-{i:04d}",
+            f"{FRAME_DOC_REF}-T5-{i:04d}",
             as_of,
             f"NFS-e emitida por {doc['entity']} ({chan}) para o item {code} da LC 116 "
             f"({ISS_SERVICE_CATALOG[code].description}). Audite os campos declarados.",
@@ -940,8 +883,8 @@ def generate_t6_transition(
         v_net = _sample_value(rng)
         prior_tax = q_brl(v_net * Decimal("0.08")) if rng.random() < 0.65 else Decimal("0.00")
         facts = {
-            "entity": _company_name(rng, split, i),
-            "cnpj": generate_synthetic_cnpj(60_000 + SPLIT_SEEDS[split] * 100 + i),
+            "entity": _company_name(rng, i),
+            "cnpj": generate_synthetic_cnpj(cnpj_seed(split, 60_000, i)),
             "operation_kind": op_kind,
             "net_price_ex_tax_brl": str(v_net),
             "regime": rng.choice(["lucro_real", "lucro_presumido"]),
@@ -968,12 +911,10 @@ def generate_t6_transition(
             facts["lc214_reduction_pct"] = "0.00"
         gt, proof = evaluate_transition(facts, as_of=as_of, rate_schedule=schedule)
         gt["primary_tax_brl"] = gt["net_cash_payable_brl"]
-        frame = SPLIT_NARRATIVE_FRAMING[split]
-        chan = rng.choice(frame["channel"])
+        chan = rng.choice(FRAME_CHANNELS)
         prompt = _render_prompt(
-            split,
             "T6_transition_calc",
-            f"{frame['doc_ref']}-T6-{i:04d}",
+            f"{FRAME_DOC_REF}-T6-{i:04d}",
             as_of,
             f"{facts['entity']} ({chan}) realiza a operação descrita em DADOS.",
             facts,
@@ -1019,8 +960,8 @@ def _t7_trajectory(
     v_net = _sample_value(rng)
     traj_id = f"{split}_TRAJ_{i:04d}"
     base_facts = {
-        "entity": _company_name(rng, split, i),
-        "cnpj": generate_synthetic_cnpj(70_000 + SPLIT_SEEDS[split] * 100 + i),
+        "entity": _company_name(rng, i),
+        "cnpj": generate_synthetic_cnpj(cnpj_seed(split, 70_000, i)),
         "operation_kind": op_kind,
         "net_price_ex_tax_brl": str(v_net),
         "regime": rng.choice(["lucro_real", "lucro_presumido"]),
@@ -1038,15 +979,13 @@ def _t7_trajectory(
         "simples_puro_embedded_credit_brl": "0.00",
     }
     traj_items: list[TaskInstance] = []
-    frame = SPLIT_NARRATIVE_FRAMING[split]
-    chan = rng.choice(frame["channel"])
+    chan = rng.choice(FRAME_CHANNELS)
     for d in dates:
         gt, proof = evaluate_transition(base_facts, as_of=d, rate_schedule=schedule)
         gt["primary_tax_brl"] = gt["net_cash_payable_brl"]
         prompt = _render_prompt(
-            split,
             "T7_temporal_trajectories",
-            traj_id,
+            f"{FRAME_DOC_REF}-T7-{i:04d}",
             d,
             f"{base_facts['entity']} ({chan}) realiza a operação descrita em DADOS.",
             base_facts,
@@ -1182,12 +1121,11 @@ def generate_anchor_cfc_pairs(
             facts = {
                 "pair_id": pair_cluster,
                 "variant": variant,
-                "entity": _company_name(rng, split, i * 2 + (0 if variant == "canonical" else 1)),
+                "entity": _company_name(rng, i * 2 + (0 if variant == "canonical" else 1)),
                 "rbt12_brl": str(rbt_v),
                 "rpa_total_brl": str(rpa_v),
                 "base_annex": "III",
             }
-            frame = SPLIT_NARRATIVE_FRAMING[split]
             items.append(
                 TaskInstance(
                     task_id=f"{pair_cluster}_{variant}",
@@ -1200,9 +1138,8 @@ def generate_anchor_cfc_pairs(
                     transaction_value_brl=rpa_v,
                     facts=facts,
                     prompt_pt=_render_prompt(
-                        split,
                         "AnchorA_cfc",
-                        f"{frame['doc_ref']}-A-{i:04d}-{variant[0]}",
+                        f"{FRAME_DOC_REF}-A-{i:04d}-{variant[0]}",
                         date(2025, 6, 15),
                         f"{facts['entity']} é optante do Simples Nacional, sem Fator R.",
                         facts,
