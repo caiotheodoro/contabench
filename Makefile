@@ -105,3 +105,22 @@ recollection-check: ## Rows eval-llm would send to a model in this tree; with ST
 .PHONY: withdrawal-check
 withdrawal-check: ## The withdrawn pilot (D043): rows unchanged outside results/, no summary in the tree, manifest equal to the inventory. No model call.
 	$(PYTHON) scripts/pilot_withdrawal.py check
+
+.PHONY: claims-mutation evidence-matrix freeze-check outside-rescore paper-infra
+claims-mutation: ## Plant a wrong number at every value the claims gates read; writes data/manifests/claims_gate_mutation.json (about a minute; make test checks it is current).
+	PYTHONPATH=src $(PYTHON) scripts/claims_mutation.py --write
+
+evidence-matrix: ## Rewrite the generated tables of docs/EVIDENCE_MATRIX.md, docs/FREEZE.md and the fallback outline.
+	PYTHONPATH=src $(PYTHON) scripts/build_evidence_matrix.py
+
+freeze-check: ## Freeze readiness read from the tree, plus the tag checks of this clone. Creates no tag and never generates test_frozen.
+	PYTHONPATH=src $(PYTHON) scripts/freeze_tools.py check --git
+
+outside-rescore: ## Rehearse the outside re-score on a git-archive export of HEAD (PARTY=name). Prints the report; a rehearsal is not an outside reproduction.
+	$(PYTHON) scripts/outside_rescore.py --rehearsal --party "$(or $(PARTY),project rehearsal)"
+
+paper-infra: ## After a change to claims, README or the gated documents: rebuild every generated file of this group, in order.
+	PYTHONPATH=src $(PYTHON) scripts/claims_mutation.py --write
+	PYTHONPATH=src $(PYTHON) scripts/freeze_tools.py check --write
+	PYTHONPATH=src $(PYTHON) scripts/check_claims.py --write
+	PYTHONPATH=src $(PYTHON) scripts/build_evidence_matrix.py

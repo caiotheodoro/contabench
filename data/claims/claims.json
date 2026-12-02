@@ -3,7 +3,10 @@
  "gated_documents": [
   "docs/SURVEY.md",
   "docs/CLAIMS.md",
-  "docs/PAPER_OUTLINE_FALLBACK.md"
+  "docs/PAPER_OUTLINE_FALLBACK.md",
+  "docs/EVIDENCE_MATRIX.md",
+  "docs/FREEZE.md",
+  "docs/OUTSIDE_RESCORE.md"
  ],
  "claims": [
   {
@@ -171,6 +174,48 @@
    "statement": "Any statement about how models behave across the transition.",
    "scope": "Decided by data that does not exist.",
    "blocked_on": "waves 2 to 5: frontier rehearsal, gold review, tagged freeze, confirmatory run; no-go criteria NG4, NG5, NG6"
+  },
+  {
+   "id": "C-GATE-PLANTED",
+   "class": "validation",
+   "status": "supported",
+   "statement": "A wrong number planted at any value a registered claim renders, or in the hand-written text of a gated document, fails the claims gate; most numbers in the README are read by no gate.",
+   "scope": "The last digit of each number moved by one. Gated documents and claim values only; the README is measured, not gated; numbers inside code spans are not read by the gate.",
+   "evidence": [
+    {
+     "artifact": "data/manifests/claims_gate_mutation.json",
+     "pointer": "/claim_evidence/n_values"
+    },
+    {
+     "artifact": "data/manifests/claims_gate_mutation.json",
+     "pointer": "/claim_evidence/n_survivors",
+     "equals": 0
+    },
+    {
+     "artifact": "data/manifests/claims_gate_mutation.json",
+     "pointer": "/gated_documents/n_survivors",
+     "equals": 0
+    },
+    {
+     "artifact": "data/manifests/claims_gate_mutation.json",
+     "pointer": "/readme/n_numbers"
+    },
+    {
+     "artifact": "data/manifests/claims_gate_mutation.json",
+     "pointer": "/readme/n_caught"
+    },
+    {
+     "artifact": "tests/test_claims_mutation.py"
+    }
+   ]
+  },
+  {
+   "id": "C-OUTSIDE-RESCORE",
+   "class": "validation",
+   "status": "open",
+   "statement": "A party outside the project rebuilds every committed result from the committed raw rows on a clean export and gets the committed bytes.",
+   "scope": "The commit named in the report; replay uses the project's own scorer, so it shows the rows give the results, not that the scorer or the gold is right.",
+   "blocked_on": "no party outside the project has run scripts/outside_rescore.py; a rehearsal by the project does not count"
   },
   {
    "id": "C-DELTA-AUTHORITY-GATE",

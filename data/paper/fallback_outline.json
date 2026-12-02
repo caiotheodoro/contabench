@@ -1,0 +1,442 @@
+{
+  "schema_version": "1.0.0",
+  "what": "slots of the fallback paper outline and what each needs before it can be written",
+  "sections": [
+    {
+      "id": "abstract",
+      "slots": [
+        {
+          "slot": "What the oracle covers",
+          "claims": [
+            "C-TRAJECTORIES"
+          ],
+          "source": "`MEASUREMENT_CARD.json`, generator",
+          "needs": [
+            {
+              "path": "MEASUREMENT_CARD.json",
+              "pointer": "/n_trajectories"
+            }
+          ]
+        },
+        {
+          "slot": "Agreement with the authority's calculator, with scope",
+          "claims": [
+            "C-RFB-AGREE"
+          ],
+          "source": "`data/manifests/rfb_diff_fuzz_receipt.json`",
+          "needs": [
+            {
+              "path": "data/manifests/rfb_diff_fuzz_receipt.json",
+              "pointer": "/passed",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "slot": "Bound on gold error from professional review",
+          "claims": [
+            "C-GOLD-REVIEW"
+          ],
+          "source": "review marks",
+          "needs": [
+            {
+              "claim_supported": "C-GOLD-REVIEW"
+            }
+          ]
+        },
+        {
+          "slot": "Statement that no behavioural finding is made",
+          "claims": [
+            "C-TEMPORAL-FINDING"
+          ],
+          "source": "decision entry recording the trigger",
+          "needs": [
+            {
+              "not_built": "no trigger has fired; no rehearsal has run"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engine",
+      "slots": [
+        {
+          "slot": "Rule registry: citation, validity window, status per rule",
+          "claims": [
+            "C-EXT-EXECUTABLE-ORACLE"
+          ],
+          "source": "`src/contabench/rules/registry.py`",
+          "needs": [
+            {
+              "path": "src/contabench/rules/registry.py"
+            },
+            {
+              "not_built": "a generated table of rules by statute and status"
+            }
+          ]
+        },
+        {
+          "slot": "Statute corpus built from official text",
+          "claims": [
+            "C-DELTA-BRAZIL-REFORM"
+          ],
+          "source": "`data/statutes/corpus.json`, `scripts/build_statute_corpus.py`",
+          "needs": [
+            {
+              "path": "data/statutes/corpus.json"
+            },
+            {
+              "path": "scripts/build_statute_corpus.py"
+            }
+          ]
+        },
+        {
+          "slot": "Conventions that are not law",
+          "claims": [
+            "C-GOLD-COVERAGE"
+          ],
+          "source": "`CONTRACTS.md`, `tests/test_conventions_and_agents.py`",
+          "needs": [
+            {
+              "path": "CONTRACTS.md"
+            },
+            {
+              "path": "tests/test_conventions_and_agents.py"
+            }
+          ]
+        },
+        {
+          "slot": "Component fields per tax in the engine output",
+          "claims": [
+            "C-ENDPOINT-DIRECTIONAL"
+          ],
+          "source": "`data/manifests/transition_components.json`, `tests/test_transition_components.py`",
+          "needs": [
+            {
+              "path": "data/manifests/transition_components.json"
+            },
+            {
+              "path": "tests/test_transition_components.py"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "validation",
+      "slots": [
+        {
+          "slot": "Live differential fuzz and what it excludes",
+          "claims": [
+            "C-RFB-AGREE"
+          ],
+          "source": "receipt, `tests/test_rfb_receipt.py`",
+          "needs": [
+            {
+              "path": "data/manifests/rfb_diff_fuzz_receipt.json",
+              "pointer": "/passed",
+              "equals": true
+            },
+            {
+              "path": "tests/test_rfb_receipt.py"
+            }
+          ]
+        },
+        {
+          "slot": "Negative control",
+          "claims": [
+            "C-RFB-NEGCTRL"
+          ],
+          "source": "receipt",
+          "needs": [
+            {
+              "path": "data/manifests/rfb_diff_fuzz_receipt.json",
+              "pointer": "/negative_control/discrepancies"
+            }
+          ]
+        },
+        {
+          "slot": "Worked examples and table checks",
+          "claims": [
+            "C-GOLD-COVERAGE"
+          ],
+          "source": "`tests/test_simples_official_examples.py`, `data/manifests/tipi_ipi_check.json`",
+          "needs": [
+            {
+              "path": "tests/test_simples_official_examples.py"
+            },
+            {
+              "path": "data/manifests/tipi_ipi_check.json"
+            }
+          ]
+        },
+        {
+          "slot": "Coverage matrix: family by kind of evidence, generated from code",
+          "claims": [
+            "C-GOLD-COVERAGE"
+          ],
+          "source": "a generator for the matrix",
+          "needs": [
+            {
+              "not_built": "a generator that reads which rule each test and receipt exercises"
+            }
+          ]
+        },
+        {
+          "slot": "Professional review with a bound stated in advance",
+          "claims": [
+            "C-GOLD-REVIEW"
+          ],
+          "source": "review protocol and marks",
+          "needs": [
+            {
+              "claim_supported": "C-GOLD-REVIEW"
+            }
+          ]
+        },
+        {
+          "slot": "History of gold defects, by the instrument that found each",
+          "claims": [
+            "C-GOLD-COVERAGE"
+          ],
+          "source": "`DECISIONS.md`, gold-diff manifests",
+          "needs": [
+            {
+              "path": "data/manifests/gold_diff_d039.json"
+            },
+            {
+              "path": "data/manifests/t2_stepdown_gold_diff.json"
+            },
+            {
+              "not_built": "a machine-readable ledger of every gold defect; two diffs exist, the earlier defects are prose"
+            }
+          ]
+        },
+        {
+          "slot": "Named defects planted in the engine and which tests fail",
+          "claims": [
+            "C-RFB-NEGCTRL"
+          ],
+          "source": "`data/manifests/named_defects_report.json`",
+          "needs": [
+            {
+              "path": "data/manifests/named_defects_report.json",
+              "pointer": "/unmodified_tree_passes_both",
+              "equals": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "construction",
+      "slots": [
+        {
+          "slot": "Families, trajectories, controls with a non-zero gold",
+          "claims": [
+            "C-TRAJECTORIES"
+          ],
+          "source": "generator, `MEASUREMENT_CARD.json`, `data/manifests/t7_balanced_design.json`",
+          "needs": [
+            {
+              "path": "MEASUREMENT_CARD.json",
+              "pointer": "/n_trajectories"
+            },
+            {
+              "path": "data/manifests/t7_balanced_design.json"
+            }
+          ]
+        },
+        {
+          "slot": "Splits and overlap",
+          "claims": [
+            "C-LEAK"
+          ],
+          "source": "`data/manifests/leak_probe.json`",
+          "needs": [
+            {
+              "path": "data/manifests/leak_probe.json",
+              "pointer": "/passed",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "slot": "Gold-hash manifest and replay",
+          "claims": [
+            "C-TRAJECTORIES"
+          ],
+          "source": "`data/manifests/gold_hashes.json`, `data/manifests/replay_receipt.json`",
+          "needs": [
+            {
+              "path": "data/manifests/gold_hashes.json"
+            },
+            {
+              "path": "data/manifests/replay_receipt.json",
+              "pointer": "/passed",
+              "equals": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scoring",
+      "slots": [
+        {
+          "slot": "Priced asymmetric loss, as an extension, with a derivation per coefficient",
+          "claims": [
+            "C-EXT-PRICED-LOSS"
+          ],
+          "source": "`src/contabench/eval/loss.py`; derivation document",
+          "needs": [
+            {
+              "path": "src/contabench/eval/loss.py"
+            },
+            {
+              "not_built": "a derivation document for each coefficient, signed by a professional"
+            }
+          ]
+        },
+        {
+          "slot": "Cluster-aware intervals",
+          "claims": [
+            "C-EXT-CLUSTER-CI"
+          ],
+          "source": "`MEASUREMENT_CARD.json`",
+          "needs": [
+            {
+              "path": "MEASUREMENT_CARD.json",
+              "pointer": "/arms/stale_law/deff"
+            }
+          ]
+        },
+        {
+          "slot": "Temporal labels on scripted policies, not on models",
+          "claims": [
+            "C-EXT-TEMPORAL-TAXONOMY",
+            "C-ENDPOINT-DIRECTIONAL"
+          ],
+          "source": "`tests/test_directional_endpoint.py`",
+          "needs": [
+            {
+              "path": "tests/test_directional_endpoint.py"
+            },
+            {
+              "claim_supported": "C-ENDPOINT-DIRECTIONAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "floors",
+      "slots": [
+        {
+          "slot": "Every floor, every table",
+          "claims": [
+            "C-FLOORS"
+          ],
+          "source": "`MEASUREMENT_CARD.json`",
+          "needs": [
+            {
+              "path": "MEASUREMENT_CARD.json",
+              "pointer": "/arms/stale_law/efl_bps_audit_strict"
+            }
+          ]
+        },
+        {
+          "slot": "Pipeline check on model rows, labelled not a result",
+          "claims": [
+            "C-PILOT-NO-STALE"
+          ],
+          "source": "a model-arm summary under `results/llm_runs/`",
+          "needs": [
+            {
+              "not_built": "the pilot is withdrawn (`DECISIONS.md` D043); rows are kept under `data/withdrawn/pilot_d043/` and no summary is in the tree"
+            }
+          ]
+        },
+        {
+          "slot": "Rehearsal outcome that fired the trigger, in the fixed wording",
+          "claims": [
+            "C-TEMPORAL-FINDING"
+          ],
+          "source": "decision entry, `src/contabench/analysis/confirmatory.py` output",
+          "needs": [
+            {
+              "path": "src/contabench/analysis/confirmatory.py"
+            },
+            {
+              "not_built": "no rehearsal has run"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reproducibility",
+      "slots": [
+        {
+          "slot": "Lockfile and continuous integration",
+          "claims": [
+            "C-TRAJECTORIES"
+          ],
+          "source": "`uv.lock`, `.github/workflows/validate.yml`",
+          "needs": [
+            {
+              "path": "uv.lock"
+            },
+            {
+              "path": ".github/workflows/validate.yml"
+            }
+          ]
+        },
+        {
+          "slot": "Replay of every result from committed rows",
+          "claims": [
+            "C-TRAJECTORIES"
+          ],
+          "source": "`data/manifests/replay_receipt.json`",
+          "needs": [
+            {
+              "path": "data/manifests/replay_receipt.json",
+              "pointer": "/passed",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "slot": "Planted wrong numbers fail the claims gate",
+          "claims": [
+            "C-GATE-PLANTED"
+          ],
+          "source": "`data/manifests/claims_gate_mutation.json`",
+          "needs": [
+            {
+              "path": "data/manifests/claims_gate_mutation.json",
+              "pointer": "/gated_scopes_have_no_survivor",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "slot": "Outside reproduction report",
+          "claims": [
+            "C-OUTSIDE-RESCORE"
+          ],
+          "source": "`scripts/outside_rescore.py`, a report under `data/reproductions/`",
+          "needs": [
+            {
+              "path": "scripts/outside_rescore.py"
+            },
+            {
+              "claim_supported": "C-OUTSIDE-RESCORE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
