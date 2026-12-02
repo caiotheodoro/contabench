@@ -10,6 +10,7 @@ that is not already in the tree.
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import json
 from datetime import date
@@ -54,17 +55,25 @@ def test_report_is_of_this_mutant_list_and_every_survivor_is_closed_or_explained
     assert report["mutants_sha256"] == script.mutants_sha256(), "rerun `make statute-mutants`"
     assert [r["id"] for r in report["rows"]] == [m[0] for m in script.MUTANTS]
     assert report["survivors"] == [
-        r["id"] for r in report["rows"] if not r["decided_at"] == "engine_tests"
+        r["id"] for r in report["rows"] if not r["killed_by_behaviour_test"]
     ]
     assert set(report["tests_not_run"]) == set(script.TESTS_NOT_RUN)
     assert report["splits_generated_by_the_tests_run"] == ["dev", "val_cal"]
-    recheck = report["recheck_of_survivors"]
-    assert set(recheck["behaviour_tests_failing"]) == set(report["survivors"])
-    # M15 cannot change an answer; the test below asserts why. Every other survivor of the run
-    # fails a test of this file since the recheck.
-    assert recheck["still_surviving"] == ["M15"]
-    for mid, tests in recheck["behaviour_tests_failing"].items():
-        assert mid == "M15" or any(t.startswith("tests/test_statute_mutants.py::") for t in tests)
+    # M15 cannot change an answer; the test below asserts why. It is the one survivor that is
+    # explained and not closed.
+    explained = ["M15"]
+    recheck = report.get("recheck_of_survivors")
+    if recheck is None:
+        # The run was made on a tree that already holds the closing tests of this file.
+        assert report["survivors"] == explained
+    else:
+        # The run predates tests of this file; every other survivor fails one since the recheck.
+        assert set(recheck["behaviour_tests_failing"]) == set(report["survivors"])
+        assert recheck["still_surviving"] == explained
+        for mid, tests in recheck["behaviour_tests_failing"].items():
+            assert mid in explained or any(
+                t.startswith("tests/test_statute_mutants.py::") for t in tests
+            )
     # A mutant that only a regeneration gate catches is not reported as pinned.
     only_regeneration = [
         r["id"]
@@ -73,6 +82,46 @@ def test_report_is_of_this_mutant_list_and_every_survivor_is_closed_or_explained
         and set(r["behaviour_tests_failing"]) <= set(script.REGENERATION_GATES)
     ]
     assert report["killed_only_by_regeneration_gate"] == only_regeneration
+    assert report["n_killed_only_by_regeneration_gate"] == len(only_regeneration)
+    assert report["n_killed_by_behaviour_test"] + report["n_survived"] == report["n_mutants"]
+    assert report["regeneration_gates"] == list(script.REGENERATION_GATES)
+    assert "recheck_of_survivors" in report or "full_suite_run_on" in report
+    if "full_suite_run_on" in report:
+        # Survivors and regeneration-only kills are statements about the whole suite.
+        for row in report["rows"]:
+            if row["id"] in report["survivors"] + only_regeneration:
+                assert row["decided_at"] == "full_suite", row["id"]
+            else:
+                # Every other kill names at least one test that is not a comparison with
+                # committed output.
+                assert set(row["behaviour_tests_failing"]) - set(script.REGENERATION_GATES)
+    by_kind = report["by_kind"]
+    assert sum(cell["mutants"] for cell in by_kind.values()) == report["n_mutants"]
+    assert sum(cell["survived"] for cell in by_kind.values()) == report["n_survived"]
+    assert sum(cell["killed_only_by_regeneration_gate"] for cell in by_kind.values()) == len(
+        only_regeneration
+    )
+    for row in report["rows"]:
+        # A control failure is never counted as a kill, and a row does not hide one.
+        assert not set(row["behaviour_tests_failing"]) & set(
+            report["control_failures_not_counted_as_kills"]
+        )
+        assert not set(row["behaviour_tests_failing"]) & set(report["tests_not_run"])
+
+
+def test_every_regeneration_gate_is_a_test_of_the_tree_and_stage_one_knows_its_own() -> None:
+    script = _script()
+    gates = script.REGENERATION_GATES
+    assert len(gates) == len(set(gates))
+    for gate in gates:
+        rel, name = gate.split("::")
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        names = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
+        assert name in names, f"{gate} is not a test of this tree: a renamed gate counts as a rule"
+    # A gate added after a run must not change which mutants the whole suite ran on: the gates
+    # inside the engine-facing files are the first two and no other.
+    in_engine_files = [g for g in gates if g.split("::")[0] in script.ENGINE_TESTS]
+    assert tuple(in_engine_files) == script.STAGE1_REGENERATION_GATES
 
 
 def test_imposto_seletivo_rounds_half_even_on_an_exact_half_centavo() -> None:

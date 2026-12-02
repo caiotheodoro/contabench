@@ -12,8 +12,9 @@ is a byte gate (or a test that needs the git checkout the copy lacks) and is not
 
 Stage 1 runs the engine-facing test files on every mutant. Stage 2 re-runs the whole suite on
 each mutant stage 1 did not kill, so "survived" means no test in the tree fails on behaviour.
+Stage 2 also runs on a mutant that failed nothing in stage 1 except a regeneration gate (below).
 
-    PYTHONPATH=src python scripts/statute_mutants.py            # writes the report (minutes)
+    PYTHONPATH=src python scripts/statute_mutants.py            # writes the report (over an hour)
     PYTHONPATH=src python scripts/statute_mutants.py --check    # anchors and report staleness, no test run
     PYTHONPATH=src python scripts/statute_mutants.py --only M13,M20   # stage 1 only, no report
 
@@ -30,9 +31,14 @@ catch is reported as a survivor.
 A second kind of test is not found by the control: one that compares a committed manifest with
 what the tree regenerates (`REGENERATION_GATES`). It fails on any change of generated output
 and passes again after the manifest is rebuilt, so it pins no particular number. Such a failure
-still decides stage 1, but a mutant that fails nothing else is listed under
-`killed_only_by_regeneration_gate`: no test states the rule it breaks, and the rest of the suite
-was not run on it.
+is still counted in `n_killed_by_behaviour_test`, but a mutant that fails nothing else is listed
+under `killed_only_by_regeneration_gate`: no test states the rule it breaks. The
+whole suite is run on such a mutant before it is listed (`decided_at` is `full_suite`), so the
+list is of the whole suite and not of the engine-facing files alone. A test outside those files
+that fails on such a mutant is in the row; whether it states a rule or is one more comparison
+with committed output is read from the test, and a comparison is added to `REGENERATION_GATES`.
+Adding one after a run changes the summary and no row (`--summarise`): the added tests are
+outside the engine-facing files, so they cannot change which mutants stage 2 ran on.
 
 `--recheck` is for tests added after a run. It plants each survivor of the committed report
 again, runs the engine-facing files with a control of its own, and writes what now fails under
@@ -156,11 +162,31 @@ FROZEN_TEST = (
 )
 TESTS_NOT_RUN = (ANCHOR_TEST, FROZEN_TEST)
 PYTEST_TIMEOUT_S = 3600
-# Compare a committed manifest with a regeneration; fail on any change of generated output.
+# Compare a committed file with what the tree regenerates; fail on any change of generated output.
+# The first two are in the engine-facing files and decide which mutants go to stage 2. The rest
+# are outside those files and were read after the full run that first reached them: on every
+# mutant where one failed, the assertion that failed was the comparison with committed bytes
+# (a manifest, the review pack, a result file replayed from the tree's own floors). None of
+# them names a rate, a date or a rounding mode.
 REGENERATION_GATES = (
     "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to",
     "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to",
+    "tests/test_arm_harnesses.py::test_committed_manifest_is_what_this_tree_computes",
+    "tests/test_heldout.py::test_committed_manifest_is_current_and_holds_no_item_content",
+    "tests/test_index_leak_audit.py::test_the_manifest_is_what_the_script_counts_on_this_tree",
+    "tests/test_item_subsets.py::test_committed_manifest_is_current_and_holds_no_item_content",
+    "tests/test_item_subsets.py::test_manifest_subsets_are_the_ones_the_sampler_returns",
+    "tests/test_replay.py::test_a_planted_wrong_number_in_a_summary_fails",
+    "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact",
+    "tests/test_review_hardening.py::test_every_negative_control_holds_and_the_committed_file_is_current",
+    "tests/test_review_hardening.py::test_kit_checksums_archive_and_committed_block_agree",
+    "tests/test_review_hardening.py::test_registered_orders_pass_the_audit_and_the_audit_is_committed",
+    "tests/test_review_pack.py::test_committed_pack_is_what_this_tree_builds",
+    "tests/test_review_pack.py::test_population_is_the_hashed_dev_split",
+    "tests/test_t7_nulls_and_sampler.py::test_committed_design_manifest_is_current_and_readme_quotes_it",
 )
+# Only these can end stage 1 without a stated rule; the others are not in ENGINE_TESTS.
+STAGE1_REGENERATION_GATES = REGENERATION_GATES[:2]
 COMMENT = "\n# statute_mutants control: bytes change, behaviour does not\n"
 
 
@@ -420,7 +446,8 @@ def main() -> int:
         failed = _run(mutant, ENGINE_TESTS)
         behaviour = [t for t in failed if t not in byte_gates]
         stage = "engine_tests"
-        if not behaviour:
+        if all(t in REGENERATION_GATES for t in behaviour):
+            # Nothing failed, or only a regeneration gate did: the whole suite decides.
             failed = _run(mutant, ())
             behaviour = [t for t in failed if t not in byte_gates]
             stage = "full_suite"
@@ -452,6 +479,7 @@ def main() -> int:
         },
         "python": platform.python_version(),
         "control_failures_not_counted_as_kills": byte_gates,
+        "full_suite_run_on": "every mutant that failed no engine test file on behaviour, or only a regeneration gate",
         "rows": rows,
     }
     _write(report)
