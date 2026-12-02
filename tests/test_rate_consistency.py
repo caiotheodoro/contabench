@@ -564,7 +564,7 @@ def test_t1_charges_what_t6_charges(year: int) -> None:
                         t1_reference_tax_brl(prof, BIG, d, schedule)
                     continue
                 # T1 takes IPI from the dated TIPI table: it refuses a code it does not use
-                # and a date that charges IPI without a priced row (D044).
+                # and a date that charges IPI without a priced row (D046).
                 ipi = ZERO
                 if t1_excluded_reason(prof.ncm) is None and st.ipi_in_force(d, zfm=False):
                     try:

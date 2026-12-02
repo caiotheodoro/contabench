@@ -189,7 +189,7 @@ def test_pending_rows_in_this_tree_are_the_ones_the_manifest_names() -> None:
 
 def test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree() -> None:
     """The register is what `amend` writes for this tree, entry by entry, and adds to the
-    manifest's rows without repeating one. D044 moved T1 prompts and nothing else."""
+    manifest's rows without repeating one. D046 moved T1 prompts and nothing else."""
     named = {run["run"]: set(run["pending_keys"]) for run in MANIFEST["runs"]}
     assert AMENDMENTS["inventory_state"] == withdrawal.PENDING_STATE
     seen: dict[str, set[str]] = {}
@@ -206,9 +206,9 @@ def test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree(
     assert totals["n_pending_added"] == sum(e["n_rows"] for e in AMENDMENTS["amendments"])
     assert totals["n_pending"] == totals["n_pending_in_inventory"] + totals["n_pending_added"]
     assert totals["n_pending_in_inventory"] == INVENTORY["totals"]["both"]["min_api_calls"]
-    d044 = next(e for e in AMENDMENTS["amendments"] if e["decision"] == "D044")
-    assert set(d044["by_family"]) == {"T1_ncm_rgi"}
-    assert all("_T1_" in key for keys in d044["rows"].values() for key in keys)
+    d046 = next(e for e in AMENDMENTS["amendments"] if e["decision"] == "D046")
+    assert set(d046["by_family"]) == {"T1_ncm_rgi"}
+    assert all("_T1_" in key for keys in d046["rows"].values() for key in keys)
     # Recomputing an entry for this tree must give the file back.
     report = recollection.pending_in_tree(ROOT)
     for entry in AMENDMENTS["amendments"]:

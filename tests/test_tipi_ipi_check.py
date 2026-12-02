@@ -1,6 +1,6 @@
 """The dated TIPI table (`data/tipi/tipi_rates.json`), its lookups, and what T1 takes from it.
 
-Issues 5 and 6 of `ISSUES.md` (`DECISIONS.md` D044): cigarettes are outside T1 because their IPI
+Issues 5 and 6 of `ISSUES.md` (`DECISIONS.md` D046): cigarettes are outside T1 because their IPI
 is not a rate on the invoiced value, and a lookup is refused where the table has no priced row.
 """
 

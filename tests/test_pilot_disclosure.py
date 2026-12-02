@@ -66,7 +66,7 @@ def test_readme_pilot_section_says_the_summaries_are_withdrawn_with_the_manifest
 def test_readme_gates_list_the_withdrawal_with_the_inventory_counts() -> None:
     both = _both()
     section = _section(GATES_HEADING)
-    # The inventory's count, then the rows later decisions added (D044: every T1 prompt).
+    # The inventory's count, then the rows later decisions added (D046: every T1 prompt).
     amended = json.loads(
         (ROOT / "data/manifests/pilot_pending_amendments.json").read_text(encoding="utf-8")
     )["totals"]
@@ -74,7 +74,7 @@ def test_readme_gates_list_the_withdrawal_with_the_inventory_counts() -> None:
     expected = (
         f"`{both['min_api_calls']}` pilot answers in `{both['n_runs_needing_calls']}` runs "
         "stopped matching a prompt the tree renders "
-        "(`data/manifests/recollection_inventory.json`); the T1 change of D044 adds "
+        "(`data/manifests/recollection_inventory.json`); the T1 change of D046 adds "
         f"`{amended['n_pending_added']}`, so `{amended['n_pending']}` are pending on this tree "
         "(`data/manifests/pilot_pending_amendments.json`)"
     )

@@ -327,7 +327,7 @@ def _sample_t1_value(rng: random.Random, split: str) -> Decimal:
     unchanged. The factor, in hundredths, is then moved to the residue modulo 3 fixed by the
     split, so two T1 items of different splits never carry the same amount and cannot have the
     same decision content. T1 has 15 codes, 3 dates and 3 schedules; with one shared grid a
-    cross-split repeat is a matter of chance, and one occurred (D044).
+    cross-split repeat is a matter of chance, and one occurred (D046).
     """
     tier = rng.choice([500, 5_000, 50_000, 250_000])
     drawn = int(Decimal(str(round(rng.uniform(0.65, 1.85), 2))) * 100)
@@ -341,7 +341,7 @@ def t1_reference_tax_brl(
     """T1 `primary_tax_brl`: IPI + PIS/COFINS on the invoiced value in 2025; CBS + IBS + IS after.
 
     The IPI rate is the base row of the dated TIPI table on `as_of` (`rules/tipi.py`). A code T1
-    does not use (cigarettes, D044) is refused at every date, and a 2025 date for which the table
+    does not use (cigarettes, D046) is refused at every date, and a 2025 date for which the table
     has no priced row is refused (`TipiUnsupported`, a `ValueError`).
 
     2026 is refused. The target sentence in the prompt says "de 2026 em diante" for the CBS/IBS
