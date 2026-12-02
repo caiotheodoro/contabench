@@ -105,3 +105,10 @@ recollection-check: ## Rows eval-llm would send to a model in this tree; with ST
 .PHONY: withdrawal-check
 withdrawal-check: ## The withdrawn pilot (D043): rows unchanged outside results/, no summary in the tree, manifest equal to the inventory. No model call.
 	$(PYTHON) scripts/pilot_withdrawal.py check
+
+.PHONY: rfb-sqlite-manifest rfb-sqlite-check
+rfb-sqlite-manifest: ## Build RFB's SQLite database from the pinned Flyway SQL and write data/manifests/rfb_sqlite_manifest.json. Needs external/rfb-calculators (scripts/pin_rfb_repos.sh); not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/rfb_sqlite_manifest.py
+
+rfb-sqlite-check: ## Rebuild that database and compare with the committed manifest and cClassTrib snapshot. Same requirement; writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/rfb_sqlite_manifest.py --check

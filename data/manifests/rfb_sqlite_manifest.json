@@ -1,6 +1,41 @@
 {
-  "found": false,
-  "rfb_root": "external/rfb-calculators",
-  "n_databases": 0,
-  "databases": []
+  "schema_version": "2.0.0",
+  "written_by": "scripts/rfb_sqlite_manifest.py",
+  "rfb_repo": "https://github.com/ReceitaFederal/calculadora-rtc-regime-regular.git",
+  "rfb_commit_sha": "f1eebd7ce3157423b1a6aaca7dc1d6c3395452c4",
+  "n_migrations": 73,
+  "n_versioned_migrations": 72,
+  "baseline_migration": "B0001__sistema_tributario_completo.sql",
+  "last_migration": "V0073__nova_tabela_cclasstrib_30_10_2026.sql",
+  "n_tables": 57,
+  "fk_check_issues": 0,
+  "official_table_counts": {
+    "NCM": 15162,
+    "NCM_APLICAVEL": 1372,
+    "EXCECAO_NCM_APLICAVEL": 75,
+    "NBS": 1237,
+    "CLASSIF_NBS_INDOP_LC": 3280,
+    "LISTA_SERVICOS_LC_116": 255,
+    "MUNICIPIO": 5573,
+    "CLASSIFICACAO_TRIBUTARIA": 202,
+    "SITUACAO_TRIBUTARIA": 25,
+    "FUNDAMENTACAO_LEGAL": 202,
+    "ATIVIDADE_SIMPLES_NACIONAL": 15
+  },
+  "n_cclasstrib": 202,
+  "snapshot": {
+    "path": "data/tables/rfb_cclasstrib_verified.json",
+    "fields_not_compared": [
+      "source_db_sha256"
+    ],
+    "fields_that_differ_from_the_committed_file": [],
+    "equals_committed": true
+  },
+  "database_file": {
+    "note": "The bytes of the database depend on the SQLite library, so its hash is a record of this build and is not compared by --check.",
+    "sqlite_version": "3.54.1",
+    "sha256": "98bf6656a84672e74d14ad13e3e2e6e7a3b7b2422bc09280b3968a0231b093fe",
+    "size_bytes": 5529600,
+    "committed_snapshot_source_db_sha256": "f28fa640e5020d4f74585c46193df870c766662f92ce2f00122ae45d1c3df2f0"
+  }
 }
