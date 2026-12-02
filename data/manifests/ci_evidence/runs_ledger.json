@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget and failed_tests are read from the failed job's log, which is not stored.",
-  "fetched_at": "2026-12-02T13:56:00Z",
+  "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget and failed_tests are read from the log of a job that did not succeed, which is not stored; for a cancelled job failed_subtarget is the sub-target that was running when the job was cancelled, not one that failed.",
+  "fetched_at": "2026-12-02T16:21:16Z",
   "runs": [
     {
       "id": 46576852079,
@@ -294,16 +294,9 @@
           "failed_steps": [
             "make validate"
           ],
-          "failed_subtarget": "test",
-          "failed_tests": [
-            "tests/test_replay.py::test_a_changed_raw_answer_fails",
-            "tests/test_replay.py::test_a_missing_answer_is_an_error_and_is_never_fetched",
-            "tests/test_replay.py::test_a_planted_wrong_number_in_a_summary_fails",
-            "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
-            "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact",
-            "tests/test_replay.py::test_whitespace_only_change_to_a_summary_fails",
-            "tests/test_replay.py::test_write_restores_a_tampered_summary_from_the_raw_rows"
-          ]
+          "failed_subtarget": null,
+          "failed_tests": [],
+          "log_unavailable": "gh api repos/caiotheodoro/contabench/actions/jobs/142478348704/logs: gh: HTTP 503"
         }
       ]
     },
@@ -1200,6 +1193,362 @@
         },
         {
           "id": 143511075444,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 46897011973,
+      "run_number": 34,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave2/ci-observation-receipt-closure",
+      "head_sha": "f613d65582de0dbd873945ce83807d1ed043c03e",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T13:56:53Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/46897011973",
+      "jobs": [
+        {
+          "id": 143516040897,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 143516040353,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 46897054605,
+      "run_number": 35,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave2/iss-floor-bug-investigation",
+      "head_sha": "736b0d33bb7e260c3a03feb3dab396682050caf6",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T13:57:08Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/46897054605",
+      "jobs": [
+        {
+          "id": 143516196228,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 143516196809,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 46899705765,
+      "run_number": 36,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave2/operator-testfrozen-leakprobe-decision",
+      "head_sha": "d4a04c60d5c1c378a6021381dccc00479f5e4a71",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T14:11:18Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/46899705765",
+      "jobs": [
+        {
+          "id": 143525610816,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 143525610281,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 46900164955,
+      "run_number": 37,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave2/wave2-directional-rehearsal",
+      "head_sha": "5103e58ffd53a1b57987073227d54f8198e9441b",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T14:13:44Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/46900164955",
+      "jobs": [
+        {
+          "id": 143527233955,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 143527234405,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 46900364606,
+      "run_number": 38,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave2/arm-harness-adversarial-hardening",
+      "head_sha": "4e6a10a97635464481d647756675f9dfb3d05ca9",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T14:14:48Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/46900364606",
+      "jobs": [
+        {
+          "id": 143527956430,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 143527957151,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 46901054388,
+      "run_number": 39,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave2/prompt-split-leakage-redesign",
+      "head_sha": "a054d33b2ab86c47f1dac3db4d82f95375876f4f",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-02T14:18:26Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/46901054388",
+      "jobs": [
+        {
+          "id": 143530432728,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "validate left the tree as committed"
+          ],
+          "failed_subtarget": "check-no-tbd",
+          "failed_tests": []
+        },
+        {
+          "id": 143530434291,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "validate left the tree as committed"
+          ],
+          "failed_subtarget": "check-no-tbd",
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 46901522592,
+      "run_number": 40,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave2/selective-figures-unification",
+      "head_sha": "4cd818baf7542a166fd83812d0d49228fb696ec2",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T14:20:53Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/46901522592",
+      "jobs": [
+        {
+          "id": 143532121293,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 143532120718,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 46903690609,
+      "run_number": 41,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave2/professional-review-hardening",
+      "head_sha": "131d4a821b307cb00973f7d29a02fab5086ecc13",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T14:32:01Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/46903690609",
+      "jobs": [
+        {
+          "id": 143539890732,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 143539891395,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 46904683685,
+      "run_number": 42,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave2/mutation-evidence-completion",
+      "head_sha": "4cbd1bdab395315a0ca08af0404ed981cc77bda6",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T14:37:07Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/46904683685",
+      "jobs": [
+        {
+          "id": 143543518099,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 143543517381,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 46908797981,
+      "run_number": 43,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave2/mutation-evidence-completion",
+      "head_sha": "2cb32f9deb123ed36c1b21fd396a672b24dc5d6f",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T14:57:55Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/46908797981",
+      "jobs": [
+        {
+          "id": 143558242307,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 143558243051,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 46922774753,
+      "run_number": 44,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave2-integrated",
+      "head_sha": "7cb6cfd47e913331b2439115a50ea951fbe33699",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T16:08:34Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/46922774753",
+      "jobs": [
+        {
+          "id": 143608785804,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 143608785318,
           "name": "validate (3.15)",
           "status": "completed",
           "conclusion": "success",

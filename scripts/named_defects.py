@@ -115,12 +115,18 @@ def _pytest(tree: Path, args: list[str]) -> tuple[bool, list[str]]:
     return proc.returncode == 0, [re.sub(r"\[.*\]$", "", f) for f in failed]
 
 
-# Two tests compare committed hashes with the tree, so they fail on any edit to a fingerprinted
-# file, a correct one included. A defect that only they report was noticed as a change, not as
-# a wrong result; the report counts those separately.
+# Four tests compare committed bytes that hold the engine fingerprint with the tree, so they
+# fail on any edit to a fingerprinted file, a correct one included. A defect that only they
+# report was noticed as a change, not as a wrong result; the report counts those separately.
+# The last two were added to the list in DECISIONS.md D071: the pending-amendments register and
+# the rendered replay receipt both carry `engine_sha256`. The replay test also fails when a
+# result file no longer rebuilds, and a row cannot tell the two reasons apart, so a defect it
+# alone reports is counted as a change only.
 BYTE_CHANGE_GATES: tuple[str, ...] = (
     "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
     "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+    "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+    "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
 )
 
 
