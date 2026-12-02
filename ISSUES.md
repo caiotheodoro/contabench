@@ -140,3 +140,12 @@ Still refused or open:
 - **What exists:** configuration records, the staged plan with call counts, the C1 design, fixed wording for NG4, NG5 and NG6, provenance checks and a dry run on scripted answers (`src/contabench/rehearsal/`, `data/manifests/wave2_rehearsal_plan.json`).
 - **What does not:** a recorded frontier model, price or budget (`data/rehearsal/wave2_config.json` is empty of them, so NG9 is not evaluable); a transport that can send a second turn; approved Portuguese wording for C1, C2, C3, the component system prompt and the S0 second turn; a definition of the S0 consistency gate where credits apply; any model answer.
 - **Closes when:** the operator records at least two frontier models with prices and a budget and approves the wording and the collection in a `DECISIONS.md` entry; the transport is added and its rows pass `audit_rehearsal_rows` with mock rows refused; and the reading is recorded as an entry in the fixed wording, whatever the outcome.
+
+## 21. Adversarial audit of the wave-0 head (D056) (not filed on GitHub)
+
+- **Mutation run incomplete.** M31 to M51 of `scripts/statute_mutants.py` are not evaluated; no report file exists. `make statute-mutants` needs an idle machine.
+- **ISS readings that would move T4 and T5 gold:** situs of subitem 4.22 after ADI 5835; a Simples Nacional provider without withholding priced at the municipal rate. Neither is checked against a primary source.
+- **ISS floor exception:** `evaluate_iss` raises 7.02, 7.05 and 16.01 to 2% against the committed excerpt of art. 8º-A § 1º. Latent.
+- **T5 design:** three defect codes never occur in gold; a copy-`vISS` policy is right on the items priced at the ISS due and no floor arm measures it.
+- **Details and counts:** `docs/ADVERSARIAL_AUDIT.md`, `data/manifests/adversarial_statute_audit.json`.
+- **Closes when:** the mutant report is committed with every survivor closed or explained; A1 and A2 have a source in the corpus or go to the professional review (issue 1); A3 is fixed with a test; T5 gold exercises every defect code or the unused codes leave the task; a copy-`vISS` floor is reported.

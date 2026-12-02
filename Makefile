@@ -170,3 +170,10 @@ wave2-plan-check: ## Fail if the committed wave-2 plan is not what the tree prod
 
 wave2-dry-run: ## Walk the staged plan with a scripted policy (POLICY=oracle|stale_law|stale_unless_dated|wording_artefact) on mock model records; writes /tmp/contabench_wave2_dry_run. Not a result.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m contabench.rehearsal dry-run --config data/rehearsal/wave2_config.mock.json --policy $(or $(POLICY),oracle) --out-dir /tmp/contabench_wave2_dry_run
+
+.PHONY: statute-mutants adversarial-audit
+statute-mutants: ## Plant each statutory mutant in a copy of the tree and record which tests fail on behaviour (minutes, two pytest processes; not part of validate).
+	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py
+
+adversarial-audit: ## Recount the findings of docs/ADVERSARIAL_AUDIT.md on dev and val_cal; writes data/manifests/adversarial_statute_audit.json. No model call.
+	PYTHONPATH=src $(PYTHON) scripts/adversarial_statute_audit.py > /dev/null
