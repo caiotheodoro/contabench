@@ -22,6 +22,8 @@ Two kinds of statement are kept apart:
 
 **Note of 2026-12-02, wave 3 (D073).** The run was repeated in full after D064 changed `iss.py`, on a tree that holds the closing tests, and the whole suite was run on every mutant that only a regeneration gate caught. `survivors` in the report is M15 alone. `killed_only_by_regeneration_gate` is M01, M14, M19, M22, M37, M41 and M48: every test that fails on them compares a committed file with a regeneration, and the report lists those tests under `regeneration_gates`. The note of wave 2 above describes the report of D063, which this one replaces. Findings A1 to A7 are unchanged.
 
+**Note of 2026-12-02, wave 3 (D074).** The nine mutants under `killed_only_by_regeneration_gate` each fail a test of `tests/test_regeneration_only_mutants.py` when planted on the D074 tree with the regeneration gates deselected (`data/manifests/statute_mutants_regeneration_only.json`, `make statute-mutants-regeneration-only`). That file is not a mutation run: the other mutants were not planted and only the engine test files were run, so `data/manifests/statute_mutants_report.json` is as it was, stale since D064 included. The tests for M38 and M41 fix figures that no text in the statute corpus carries (`ISSUES.md` 21).
+
 ## 1. Mutation run: partial
 
 `scripts/statute_mutants.py` holds 51 mutants: one wrong rate, date boundary, rounding mode or rule
