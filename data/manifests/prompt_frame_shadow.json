@@ -1,0 +1,1142 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "scripts/prompt_frame_shadow.py build",
+  "decision": "D082",
+  "what_this_is": "A comparison in memory. No prompt, item hash or cached answer of the tree is changed by it, no model is called, and test_frozen is not built. A candidate's figures are properties of dev and val_cal under that frame and of nothing else.",
+  "splits": [
+    "dev",
+    "val_cal"
+  ],
+  "n_per_family": 100,
+  "lane": {
+    "branch": "contabench-wave2/prompt-split-leakage-redesign",
+    "commit": "a054d33b2ab86c47f1dac3db4d82f95375876f4f",
+    "base": "f0e8fd4440b5dd47927a08315e06465fb64a9b18",
+    "merged": false,
+    "why_not": "DECISIONS.md D070",
+    "n_files_the_lane_changed": 33,
+    "files_the_lane_changed": [
+      "AGENTS.md",
+      "CONTRACTS.md",
+      "DECISIONS.md",
+      "ISSUES.md",
+      "Makefile",
+      "README.md",
+      "data/manifests/arm_harness.json",
+      "data/manifests/claims_gate_mutation.json",
+      "data/manifests/freeze_readiness.json",
+      "data/manifests/gold_hashes.json",
+      "data/manifests/heldout_dev_val_cal.json",
+      "data/manifests/item_subsets.json",
+      "data/manifests/pilot_pending_amendments.json",
+      "data/manifests/prompt_frame_migration.json",
+      "data/manifests/prompt_manifest.json",
+      "data/manifests/replay_receipt.json",
+      "data/manifests/review_pack/items.jsonl",
+      "data/manifests/review_pack/manifest.json",
+      "data/manifests/t7_balanced_design.json",
+      "data/manifests/transition_components.json",
+      "docs/CLAIMS.md",
+      "docs/FREEZE.md",
+      "docs/SAMPLING.md",
+      "scripts/freeze_tools.py",
+      "scripts/prompt_frame_migration.py",
+      "src/contabench/audit/heldout.py",
+      "src/contabench/audit/prompt_manifest.py",
+      "src/contabench/cli.py",
+      "src/contabench/generators/prompt_frame.py",
+      "src/contabench/generators/suite.py",
+      "tests/test_heldout.py",
+      "tests/test_pilot_disclosure.py",
+      "tests/test_prompt_frame.py"
+    ],
+    "ci_ledger": {
+      "source": "data/manifests/ci_evidence/runs_ledger.json",
+      "n_runs_of_the_lane_commit": 1,
+      "conclusions": [
+        "failure"
+      ],
+      "failed_steps": [
+        "validate left the tree as committed"
+      ],
+      "failed_subtargets": [
+        "check-no-tbd"
+      ]
+    }
+  },
+  "production": {
+    "what": "The per-split frame the tree renders (SPLIT_NARRATIVE_FRAMING), unchanged.",
+    "rendered_items_equal_gold_hashes_manifest": true,
+    "split_markers": {
+      "n_prompts": 1820,
+      "n_prompts_with_a_split_name_token": 1820,
+      "n_constant_shingles_in_one_split_only": 314,
+      "split_guess": {
+        "n_right": 1820,
+        "n_wrong": 0,
+        "n_undecided": 0
+      },
+      "families": {
+        "T1_ncm_rgi": {
+          "n_prompts": 200,
+          "n_prompts_with_a_split_name_token": 200,
+          "n_constant_shingles_in_one_split_only": 45,
+          "split_guess": {
+            "n_right": 200,
+            "n_wrong": 0,
+            "n_undecided": 0
+          }
+        },
+        "T2_fiscal_coding": {
+          "n_prompts": 200,
+          "n_prompts_with_a_split_name_token": 200,
+          "n_constant_shingles_in_one_split_only": 45,
+          "split_guess": {
+            "n_right": 200,
+            "n_wrong": 0,
+            "n_undecided": 0
+          }
+        },
+        "T3_simples_nacional": {
+          "n_prompts": 200,
+          "n_prompts_with_a_split_name_token": 200,
+          "n_constant_shingles_in_one_split_only": 46,
+          "split_guess": {
+            "n_right": 200,
+            "n_wrong": 0,
+            "n_undecided": 0
+          }
+        },
+        "T4_iss_lc116": {
+          "n_prompts": 200,
+          "n_prompts_with_a_split_name_token": 200,
+          "n_constant_shingles_in_one_split_only": 46,
+          "split_guess": {
+            "n_right": 200,
+            "n_wrong": 0,
+            "n_undecided": 0
+          }
+        },
+        "T5_nfse_audit": {
+          "n_prompts": 200,
+          "n_prompts_with_a_split_name_token": 200,
+          "n_constant_shingles_in_one_split_only": 46,
+          "split_guess": {
+            "n_right": 200,
+            "n_wrong": 0,
+            "n_undecided": 0
+          }
+        },
+        "T6_transition_calc": {
+          "n_prompts": 200,
+          "n_prompts_with_a_split_name_token": 200,
+          "n_constant_shingles_in_one_split_only": 46,
+          "split_guess": {
+            "n_right": 200,
+            "n_wrong": 0,
+            "n_undecided": 0
+          }
+        },
+        "T7_temporal_trajectories": {
+          "n_prompts": 620,
+          "n_prompts_with_a_split_name_token": 620,
+          "n_constant_shingles_in_one_split_only": 40,
+          "split_guess": {
+            "n_right": 620,
+            "n_wrong": 0,
+            "n_undecided": 0
+          }
+        }
+      }
+    },
+    "decision_overlap_val_cal_against_dev": {
+      "exact_sha256_overlap": 0,
+      "decision_tuple_overlap": 0,
+      "decision_tuple_overlap_by_family": {}
+    },
+    "cnpj": {
+      "n_failing_the_check_digits": 0,
+      "n_outside_the_reserved_99_block": 0,
+      "n_shared_by_two_units_of_one_split": 0,
+      "n_in_both_dev_and_val_cal": 0
+    },
+    "prompt_similarity": {
+      "minhash_threshold": "0.5000",
+      "minhash_share_at_or_above_threshold_cross_split": "0.8670",
+      "minhash_share_at_or_above_threshold_within_reference": "1.0000"
+    }
+  },
+  "candidates": {
+    "lane_v2": {
+      "what": "The frame of the unmerged lane (contabench-wave2/prompt-split-leakage-redesign, a054d33), restated. Its rewritten items are held to the hashes the lane committed.",
+      "frame": {
+        "context": "Caso fiscal",
+        "doc_ref": "DOC",
+        "lot_ref": "LOTE",
+        "ask": "Apure o montante exato em BRL e aponte as regras legais vigentes na data.",
+        "channels": [
+          "atacado regional",
+          "varejo fisico",
+          "fornecimento industrial",
+          "contrato anual"
+        ],
+        "company_prefixes": [
+          "Alfa",
+          "Beta",
+          "Gama",
+          "Delta",
+          "Vetor",
+          "Prisma",
+          "Norte",
+          "Litoral"
+        ],
+        "entity_suffixes": [
+          "Comercio Ltda",
+          "Servicos S.A.",
+          "Industria EPP",
+          "Tecnologia ME"
+        ],
+        "cnpj_rule": "hashed_offset",
+        "t7_doc_ref": "frame",
+        "origin": {
+          "context": "new text, written in the lane",
+          "doc_ref": "new text",
+          "lot_ref": "new text",
+          "ask": "the closing request the tree has for test_frozen",
+          "channels": "the channels the tree has for dev",
+          "company_prefixes": "the company prefixes the tree has for dev",
+          "entity_suffixes": "the entity suffixes the tree has for dev"
+        }
+      },
+      "frame_sha256": "daa43370e4d8b796159a232d3b4f4fd0141f533e9ca67cc89f215d71178341c3",
+      "hash_moves": {
+        "dev": {
+          "n_families": 7,
+          "n_gold_sha256_moved": 0,
+          "n_inputs_sha256_moved": 7,
+          "n_items_sha256_moved": 7,
+          "tasks_jsonl_moved": true,
+          "trajectories_jsonl_moved": true
+        },
+        "val_cal": {
+          "n_families": 7,
+          "n_gold_sha256_moved": 0,
+          "n_inputs_sha256_moved": 7,
+          "n_items_sha256_moved": 7,
+          "tasks_jsonl_moved": true,
+          "trajectories_jsonl_moved": true
+        }
+      },
+      "changes": {
+        "dev": {
+          "n_items": 910,
+          "n_prompts_changed": 910,
+          "n_signatures_changed": 910,
+          "untouched": {
+            "what": "task id, family, subtask, date, cluster, difficulty, transaction value, rate schedule, statute context, gold, proof, the control flag, the set of fact keys, the keys of DADOS, the ALVO line, the decision tuple and the configuration",
+            "n_items_where_any_of_it_differs": 0,
+            "items": []
+          },
+          "families": {
+            "T1_ncm_rgi": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 0,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100,
+                "lot_code": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T2_fiscal_coding": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 0,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T3_simples_nacional": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 0,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T4_iss_lc116": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 0,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T5_nfse_audit": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 0,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj_prestador": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T6_transition_calc": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 0,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T7_temporal_trajectories": {
+              "n_items": 310,
+              "n_prompts_changed": 310,
+              "n_prompts_changed_by_slot": {
+                "opening": 310,
+                "narrative": 0,
+                "dados": 310,
+                "alvo": 0,
+                "ask": 310
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 310
+              },
+              "n_signatures_changed": 310
+            }
+          }
+        },
+        "val_cal": {
+          "n_items": 910,
+          "n_prompts_changed": 910,
+          "n_signatures_changed": 910,
+          "untouched": {
+            "what": "task id, family, subtask, date, cluster, difficulty, transaction value, rate schedule, statute context, gold, proof, the control flag, the set of fact keys, the keys of DADOS, the ALVO line, the decision tuple and the configuration",
+            "n_items_where_any_of_it_differs": 0,
+            "items": []
+          },
+          "families": {
+            "T1_ncm_rgi": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 100,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100,
+                "entity": 100,
+                "lot_code": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T2_fiscal_coding": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 100,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100,
+                "entity": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T3_simples_nacional": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 100,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100,
+                "entity": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T4_iss_lc116": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 100,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100,
+                "entity": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T5_nfse_audit": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 100,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj_prestador": 100,
+                "entity": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T6_transition_calc": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 100,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100,
+                "entity": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T7_temporal_trajectories": {
+              "n_items": 310,
+              "n_prompts_changed": 310,
+              "n_prompts_changed_by_slot": {
+                "opening": 310,
+                "narrative": 310,
+                "dados": 310,
+                "alvo": 0,
+                "ask": 310
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 310,
+                "entity": 310
+              },
+              "n_signatures_changed": 310
+            }
+          }
+        }
+      },
+      "split_markers": {
+        "n_prompts": 1820,
+        "n_prompts_with_a_split_name_token": 0,
+        "n_constant_shingles_in_one_split_only": 0,
+        "split_guess": {
+          "n_right": 516,
+          "n_wrong": 378,
+          "n_undecided": 926
+        },
+        "families": {
+          "T1_ncm_rgi": {
+            "n_prompts": 200,
+            "n_prompts_with_a_split_name_token": 0,
+            "n_constant_shingles_in_one_split_only": 0,
+            "split_guess": {
+              "n_right": 71,
+              "n_wrong": 36,
+              "n_undecided": 93
+            }
+          },
+          "T2_fiscal_coding": {
+            "n_prompts": 200,
+            "n_prompts_with_a_split_name_token": 0,
+            "n_constant_shingles_in_one_split_only": 0,
+            "split_guess": {
+              "n_right": 57,
+              "n_wrong": 56,
+              "n_undecided": 87
+            }
+          },
+          "T3_simples_nacional": {
+            "n_prompts": 200,
+            "n_prompts_with_a_split_name_token": 0,
+            "n_constant_shingles_in_one_split_only": 0,
+            "split_guess": {
+              "n_right": 32,
+              "n_wrong": 46,
+              "n_undecided": 122
+            }
+          },
+          "T4_iss_lc116": {
+            "n_prompts": 200,
+            "n_prompts_with_a_split_name_token": 0,
+            "n_constant_shingles_in_one_split_only": 0,
+            "split_guess": {
+              "n_right": 56,
+              "n_wrong": 48,
+              "n_undecided": 96
+            }
+          },
+          "T5_nfse_audit": {
+            "n_prompts": 200,
+            "n_prompts_with_a_split_name_token": 0,
+            "n_constant_shingles_in_one_split_only": 0,
+            "split_guess": {
+              "n_right": 66,
+              "n_wrong": 56,
+              "n_undecided": 78
+            }
+          },
+          "T6_transition_calc": {
+            "n_prompts": 200,
+            "n_prompts_with_a_split_name_token": 0,
+            "n_constant_shingles_in_one_split_only": 0,
+            "split_guess": {
+              "n_right": 64,
+              "n_wrong": 56,
+              "n_undecided": 80
+            }
+          },
+          "T7_temporal_trajectories": {
+            "n_prompts": 620,
+            "n_prompts_with_a_split_name_token": 0,
+            "n_constant_shingles_in_one_split_only": 0,
+            "split_guess": {
+              "n_right": 170,
+              "n_wrong": 80,
+              "n_undecided": 370
+            }
+          }
+        }
+      },
+      "decision_overlap_val_cal_against_dev": {
+        "exact_sha256_overlap": 0,
+        "decision_tuple_overlap": 0,
+        "decision_tuple_overlap_by_family": {}
+      },
+      "cnpj": {
+        "n_failing_the_check_digits": 0,
+        "n_outside_the_reserved_99_block": 0,
+        "n_shared_by_two_units_of_one_split": 0,
+        "n_in_both_dev_and_val_cal": 0
+      },
+      "prompt_similarity": {
+        "minhash_threshold": "0.5000",
+        "minhash_share_at_or_above_threshold_cross_split": "1.0000",
+        "minhash_share_at_or_above_threshold_within_reference": "0.9989"
+      },
+      "pilot_rows": {
+        "source": "data/manifests/pilot_withdrawal.json; data/manifests/pilot_pending_amendments.json; rows under data/withdrawn/",
+        "n_runs": 16,
+        "n_rows_in_withdrawn_summaries": 1760,
+        "n_pending_now": 480,
+        "n_pending_under_frame": 1760,
+        "n_pending_added_by_frame": 1280,
+        "n_pending_added_by_family": {
+          "T3_simples_nacional": 80,
+          "T4_iss_lc116": 160,
+          "T5_nfse_audit": 160,
+          "T6_transition_calc": 80,
+          "T7_temporal_trajectories": 800
+        },
+        "n_reusable_under_frame": 0
+      },
+      "review_pack": {
+        "source": "data/manifests/review_pack/items.jsonl",
+        "n_items": 236,
+        "n_prompts_changed": 236
+      },
+      "leak_evidence": {
+        "source": "data/manifests/leak_probe_access.json",
+        "n_reference_item_hashes_bound": 14,
+        "n_reference_item_hashes_moved_by_frame": 14,
+        "probe_sources_an_adoption_edits": [
+          "src/contabench/generators/suite.py"
+        ],
+        "fields_of_the_evidence_that_read_rendered_prompts": [
+          "rendered_minhash_max",
+          "rendered_minhash_share_at_or_above_threshold"
+        ],
+        "gated_field_that_reads_names_and_cnpj": "exact_sha256_overlap"
+      },
+      "lane_cross_check": {
+        "reference": "data/manifests/prompt_frame_lane_reference.json",
+        "lane_commit": "a054d33b2ab86c47f1dac3db4d82f95375876f4f",
+        "n_values_compared": 91,
+        "n_values_different": 0,
+        "different": []
+      }
+    },
+    "frozen_v1_opening": {
+      "what": "The same frame with the opening line the tree has for test_frozen, so that the opening and the closing request are both sentences already in the tree. The lane rejected this opening; it is here so the cost of a second wording can be read beside the first.",
+      "frame": {
+        "context": "Parecer fiscal vinculante para escrituração definitiva em malha",
+        "doc_ref": "DOC",
+        "lot_ref": "LOTE",
+        "ask": "Apure o montante exato em BRL e aponte as regras legais vigentes na data.",
+        "channels": [
+          "atacado regional",
+          "varejo fisico",
+          "fornecimento industrial",
+          "contrato anual"
+        ],
+        "company_prefixes": [
+          "Alfa",
+          "Beta",
+          "Gama",
+          "Delta",
+          "Vetor",
+          "Prisma",
+          "Norte",
+          "Litoral"
+        ],
+        "entity_suffixes": [
+          "Comercio Ltda",
+          "Servicos S.A.",
+          "Industria EPP",
+          "Tecnologia ME"
+        ],
+        "cnpj_rule": "hashed_offset",
+        "t7_doc_ref": "frame",
+        "origin": {
+          "context": "the opening line the tree has for test_frozen",
+          "doc_ref": "new text",
+          "lot_ref": "new text",
+          "ask": "the closing request the tree has for test_frozen",
+          "channels": "the channels the tree has for dev",
+          "company_prefixes": "the company prefixes the tree has for dev",
+          "entity_suffixes": "the entity suffixes the tree has for dev"
+        }
+      },
+      "frame_sha256": "03e21c9daa4864c39035e9d7d3776dadefc640c6ceb9ed9543e8fba1f5afa74a",
+      "hash_moves": {
+        "dev": {
+          "n_families": 7,
+          "n_gold_sha256_moved": 0,
+          "n_inputs_sha256_moved": 7,
+          "n_items_sha256_moved": 7,
+          "tasks_jsonl_moved": true,
+          "trajectories_jsonl_moved": true
+        },
+        "val_cal": {
+          "n_families": 7,
+          "n_gold_sha256_moved": 0,
+          "n_inputs_sha256_moved": 7,
+          "n_items_sha256_moved": 7,
+          "tasks_jsonl_moved": true,
+          "trajectories_jsonl_moved": true
+        }
+      },
+      "changes": {
+        "dev": {
+          "n_items": 910,
+          "n_prompts_changed": 910,
+          "n_signatures_changed": 910,
+          "untouched": {
+            "what": "task id, family, subtask, date, cluster, difficulty, transaction value, rate schedule, statute context, gold, proof, the control flag, the set of fact keys, the keys of DADOS, the ALVO line, the decision tuple and the configuration",
+            "n_items_where_any_of_it_differs": 0,
+            "items": []
+          },
+          "families": {
+            "T1_ncm_rgi": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 0,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100,
+                "lot_code": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T2_fiscal_coding": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 0,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T3_simples_nacional": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 0,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T4_iss_lc116": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 0,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T5_nfse_audit": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 0,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj_prestador": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T6_transition_calc": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 0,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T7_temporal_trajectories": {
+              "n_items": 310,
+              "n_prompts_changed": 310,
+              "n_prompts_changed_by_slot": {
+                "opening": 310,
+                "narrative": 0,
+                "dados": 310,
+                "alvo": 0,
+                "ask": 310
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 310
+              },
+              "n_signatures_changed": 310
+            }
+          }
+        },
+        "val_cal": {
+          "n_items": 910,
+          "n_prompts_changed": 910,
+          "n_signatures_changed": 910,
+          "untouched": {
+            "what": "task id, family, subtask, date, cluster, difficulty, transaction value, rate schedule, statute context, gold, proof, the control flag, the set of fact keys, the keys of DADOS, the ALVO line, the decision tuple and the configuration",
+            "n_items_where_any_of_it_differs": 0,
+            "items": []
+          },
+          "families": {
+            "T1_ncm_rgi": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 100,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100,
+                "entity": 100,
+                "lot_code": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T2_fiscal_coding": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 100,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100,
+                "entity": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T3_simples_nacional": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 100,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100,
+                "entity": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T4_iss_lc116": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 100,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100,
+                "entity": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T5_nfse_audit": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 100,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj_prestador": 100,
+                "entity": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T6_transition_calc": {
+              "n_items": 100,
+              "n_prompts_changed": 100,
+              "n_prompts_changed_by_slot": {
+                "opening": 100,
+                "narrative": 100,
+                "dados": 100,
+                "alvo": 0,
+                "ask": 100
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 100,
+                "entity": 100
+              },
+              "n_signatures_changed": 100
+            },
+            "T7_temporal_trajectories": {
+              "n_items": 310,
+              "n_prompts_changed": 310,
+              "n_prompts_changed_by_slot": {
+                "opening": 310,
+                "narrative": 310,
+                "dados": 310,
+                "alvo": 0,
+                "ask": 310
+              },
+              "n_items_by_fact_changed": {
+                "cnpj": 310,
+                "entity": 310
+              },
+              "n_signatures_changed": 310
+            }
+          }
+        }
+      },
+      "split_markers": {
+        "n_prompts": 1820,
+        "n_prompts_with_a_split_name_token": 1820,
+        "n_constant_shingles_in_one_split_only": 0,
+        "split_guess": {
+          "n_right": 516,
+          "n_wrong": 378,
+          "n_undecided": 926
+        },
+        "families": {
+          "T1_ncm_rgi": {
+            "n_prompts": 200,
+            "n_prompts_with_a_split_name_token": 200,
+            "n_constant_shingles_in_one_split_only": 0,
+            "split_guess": {
+              "n_right": 71,
+              "n_wrong": 36,
+              "n_undecided": 93
+            }
+          },
+          "T2_fiscal_coding": {
+            "n_prompts": 200,
+            "n_prompts_with_a_split_name_token": 200,
+            "n_constant_shingles_in_one_split_only": 0,
+            "split_guess": {
+              "n_right": 57,
+              "n_wrong": 56,
+              "n_undecided": 87
+            }
+          },
+          "T3_simples_nacional": {
+            "n_prompts": 200,
+            "n_prompts_with_a_split_name_token": 200,
+            "n_constant_shingles_in_one_split_only": 0,
+            "split_guess": {
+              "n_right": 32,
+              "n_wrong": 46,
+              "n_undecided": 122
+            }
+          },
+          "T4_iss_lc116": {
+            "n_prompts": 200,
+            "n_prompts_with_a_split_name_token": 200,
+            "n_constant_shingles_in_one_split_only": 0,
+            "split_guess": {
+              "n_right": 56,
+              "n_wrong": 48,
+              "n_undecided": 96
+            }
+          },
+          "T5_nfse_audit": {
+            "n_prompts": 200,
+            "n_prompts_with_a_split_name_token": 200,
+            "n_constant_shingles_in_one_split_only": 0,
+            "split_guess": {
+              "n_right": 66,
+              "n_wrong": 56,
+              "n_undecided": 78
+            }
+          },
+          "T6_transition_calc": {
+            "n_prompts": 200,
+            "n_prompts_with_a_split_name_token": 200,
+            "n_constant_shingles_in_one_split_only": 0,
+            "split_guess": {
+              "n_right": 64,
+              "n_wrong": 56,
+              "n_undecided": 80
+            }
+          },
+          "T7_temporal_trajectories": {
+            "n_prompts": 620,
+            "n_prompts_with_a_split_name_token": 620,
+            "n_constant_shingles_in_one_split_only": 0,
+            "split_guess": {
+              "n_right": 170,
+              "n_wrong": 80,
+              "n_undecided": 370
+            }
+          }
+        }
+      },
+      "decision_overlap_val_cal_against_dev": {
+        "exact_sha256_overlap": 0,
+        "decision_tuple_overlap": 0,
+        "decision_tuple_overlap_by_family": {}
+      },
+      "cnpj": {
+        "n_failing_the_check_digits": 0,
+        "n_outside_the_reserved_99_block": 0,
+        "n_shared_by_two_units_of_one_split": 0,
+        "n_in_both_dev_and_val_cal": 0
+      },
+      "prompt_similarity": {
+        "minhash_threshold": "0.5000",
+        "minhash_share_at_or_above_threshold_cross_split": "1.0000",
+        "minhash_share_at_or_above_threshold_within_reference": "1.0000"
+      },
+      "pilot_rows": {
+        "source": "data/manifests/pilot_withdrawal.json; data/manifests/pilot_pending_amendments.json; rows under data/withdrawn/",
+        "n_runs": 16,
+        "n_rows_in_withdrawn_summaries": 1760,
+        "n_pending_now": 480,
+        "n_pending_under_frame": 1760,
+        "n_pending_added_by_frame": 1280,
+        "n_pending_added_by_family": {
+          "T3_simples_nacional": 80,
+          "T4_iss_lc116": 160,
+          "T5_nfse_audit": 160,
+          "T6_transition_calc": 80,
+          "T7_temporal_trajectories": 800
+        },
+        "n_reusable_under_frame": 0
+      },
+      "review_pack": {
+        "source": "data/manifests/review_pack/items.jsonl",
+        "n_items": 236,
+        "n_prompts_changed": 236
+      },
+      "leak_evidence": {
+        "source": "data/manifests/leak_probe_access.json",
+        "n_reference_item_hashes_bound": 14,
+        "n_reference_item_hashes_moved_by_frame": 14,
+        "probe_sources_an_adoption_edits": [
+          "src/contabench/generators/suite.py"
+        ],
+        "fields_of_the_evidence_that_read_rendered_prompts": [
+          "rendered_minhash_max",
+          "rendered_minhash_share_at_or_above_threshold"
+        ],
+        "gated_field_that_reads_names_and_cnpj": "exact_sha256_overlap"
+      }
+    }
+  },
+  "test_frozen": {
+    "built": false,
+    "measured": [],
+    "statement": "Nothing here is about test_frozen. That the split would carry a candidate frame follows from code that does not exist in this tree."
+  },
+  "evidence_missing": [
+    {
+      "id": "test-frozen-under-the-frame",
+      "what": "Guard G-b on test_frozen under the candidate frame. The decision tuple leaves out names and document identifiers, so the frame cannot move decision_tuple_overlap. exact_sha256_overlap reads the signature, which holds the company name and the CNPJ; under the tree's frame those differ by split by construction, under a single frame they do not, so that gated count is no longer zero by construction. The two MinHash fields read the rendered prompt and move with every prompt.",
+      "why_not_here": "It needs test_frozen built. Only a DECISIONS.md entry carrying AUTHORIZES-TEST-FROZEN-ACCESS for the purpose leak_probe grants that (D058), and no entry does. This script refuses the split.",
+      "who": "operator"
+    },
+    {
+      "id": "leak-evidence-binding",
+      "what": "The committed G-b evidence is bound to the generator sources and to the item hashes of dev and val_cal. An adoption edits generators/suite.py and moves every bound item hash, so the evidence would be stale on every term of its binding until one authorized probe is run on the engine to be tagged (issue 22).",
+      "why_not_here": "Same authorization as above; a session may not refresh it on its own.",
+      "who": "operator"
+    },
+    {
+      "id": "frozen-heldout-levels",
+      "what": "The held-out levels of test_frozen against dev and val_cal under D052's definitions, under any frame.",
+      "why_not_here": "No command in the tree writes them, and it needs the split built.",
+      "who": "operator, after a command exists"
+    },
+    {
+      "id": "wording",
+      "what": "Acceptance of the opening line and of the closing request. The opening line of the lane's frame is new text; the closing request is the one the tree renders for test_frozen.",
+      "why_not_here": "A wording choice for the confirmatory prompt is the operator's.",
+      "who": "operator"
+    },
+    {
+      "id": "model-behaviour",
+      "what": "Whether answers, parse failures or stated confidence differ between the tree's frame and a candidate, and so whether a threshold fitted on val_cal under one closing request carries to test_frozen under another. This is the harm issue 19 names, and it is unmeasured in both directions: no answer to any candidate prompt exists, and the pilot answers to the tree's prompts are withdrawn (D043).",
+      "why_not_here": "It needs model calls. This lane makes none.",
+      "who": "operator (budget and provider)"
+    },
+    {
+      "id": "collection-cost",
+      "what": "Approval of the rows an adoption makes pending (pilot_rows below). The count is measured here; the price is not, since no provider or price is configured.",
+      "why_not_here": "A spending decision.",
+      "who": "operator"
+    },
+    {
+      "id": "lane-on-this-tree",
+      "what": "The lane's code was written on the wave-1 head. It was never run on a tree with D058 (frozen-access guard) and D069 (index audit), which edit the same files, and its one hosted CI run failed (ci_ledger below). The rewrite here reproduces the lane's items, not its code, tests, manifests or freeze rows.",
+      "why_not_here": "A merge is an adoption; this lane compares only.",
+      "who": "a later lane, after the operator decides"
+    },
+    {
+      "id": "item-number-channel",
+      "what": "The item number printed in the document reference and the company name (issue 26). Every candidate here keeps the number where the tree prints it, so the frame neither opens nor closes that channel; index_leak_audit.json was not rerun on rewritten items.",
+      "why_not_here": "Out of scope; fixing it moves the same hashes and is best done once.",
+      "who": "operator (whether the two prompt changes are one change)"
+    }
+  ],
+  "operator_choices": [
+    {
+      "id": "keep",
+      "choice": "Keep the per-split frame.",
+      "requires": [
+        "a DECISIONS.md entry saying a prompt may name its split",
+        "the pre-registration draft stating that calibration is fitted under the val_cal request and applied under the test_frozen request, as a known limitation",
+        "issue 19 closed on that wording"
+      ],
+      "moves": "nothing"
+    },
+    {
+      "id": "adopt-lane-wording",
+      "choice": "Adopt one frame with the lane's wording (candidate lane_v2).",
+      "requires": [
+        "acceptance of the wording in a dated entry",
+        "the lane's change redone or merged on the current tree and validated",
+        "make manifests and the other prompt-reading manifests rebuilt; a DECISIONS.md entry naming the moved hashes",
+        "approval of the collection cost",
+        "an AUTHORIZES-TEST-FROZEN-ACCESS line and one make leak-probe on the engine to be tagged"
+      ],
+      "moves": "every prompt, inputs_sha256 and items_sha256 of every family; no gold"
+    },
+    {
+      "id": "adopt-other-wording",
+      "choice": "Adopt one frame with other wording.",
+      "requires": [
+        "the wording added to candidates() in this script and this manifest rebuilt, so its effect is read before any prompt moves",
+        "then everything adopt-lane-wording requires"
+      ],
+      "moves": "the same hashes as any single frame"
+    }
+  ]
+}

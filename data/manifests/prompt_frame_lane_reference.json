@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "scripts/prompt_frame_shadow.py extract-lane-reference",
+  "what_this_is": "Values the unmerged lane committed, copied by program from its commit so that the shadow rewrite can be held to them in a checkout that lacks the commit. The lane is not an ancestor of this tree.",
+  "lane_branch": "contabench-wave2/prompt-split-leakage-redesign",
+  "lane_commit": "a054d33b2ab86c47f1dac3db4d82f95375876f4f",
+  "lane_base": "f0e8fd4440b5dd47927a08315e06465fb64a9b18",
+  "blobs": {
+    "data/manifests/gold_hashes.json": "6c9c68efcc1fbb868cacd89b4d8683ac06bddc50",
+    "data/manifests/heldout_dev_val_cal.json": "278c78960078a12af5951117e3a71c90bf3d92a8"
+  },
+  "files_changed": [
+    "AGENTS.md",
+    "CONTRACTS.md",
+    "DECISIONS.md",
+    "ISSUES.md",
+    "Makefile",
+    "README.md",
+    "data/manifests/arm_harness.json",
+    "data/manifests/claims_gate_mutation.json",
+    "data/manifests/freeze_readiness.json",
+    "data/manifests/gold_hashes.json",
+    "data/manifests/heldout_dev_val_cal.json",
+    "data/manifests/item_subsets.json",
+    "data/manifests/pilot_pending_amendments.json",
+    "data/manifests/prompt_frame_migration.json",
+    "data/manifests/prompt_manifest.json",
+    "data/manifests/replay_receipt.json",
+    "data/manifests/review_pack/items.jsonl",
+    "data/manifests/review_pack/manifest.json",
+    "data/manifests/t7_balanced_design.json",
+    "data/manifests/transition_components.json",
+    "docs/CLAIMS.md",
+    "docs/FREEZE.md",
+    "docs/SAMPLING.md",
+    "scripts/freeze_tools.py",
+    "scripts/prompt_frame_migration.py",
+    "src/contabench/audit/heldout.py",
+    "src/contabench/audit/prompt_manifest.py",
+    "src/contabench/cli.py",
+    "src/contabench/generators/prompt_frame.py",
+    "src/contabench/generators/suite.py",
+    "tests/test_heldout.py",
+    "tests/test_pilot_disclosure.py",
+    "tests/test_prompt_frame.py"
+  ],
+  "gold_hashes_splits": {
+    "dev": {
+      "seed": 42,
+      "n_per_family": 100,
+      "n_tasks": 910,
+      "n_trajectories": 62,
+      "tasks_jsonl_sha256": "0e5f924123b84c6eb9153bf6765f9b578ecd469550b7d5e69c9ca76a97779bd9",
+      "trajectories_jsonl_sha256": "7d249f8bd081e0917c41a6fd2d9bd1f8e8d418b34371d0929e17f29250f67e27",
+      "families": {
+        "T1_ncm_rgi": {
+          "n_items": 100,
+          "items_sha256": "d4d96bf422892ceb7f64dd228a56e523c64a0db15016d6b8248c58dae9858dbf",
+          "gold_sha256": "281723079db5992d5b7c695572c7fa34e3f7a8a97bd9f7e7e1d0265cf3639524",
+          "inputs_sha256": "f5a63951a1e091781c8a6b1ec313619bc52db0aa9b9ae62ca386f4a949169773"
+        },
+        "T2_fiscal_coding": {
+          "n_items": 100,
+          "items_sha256": "60833c3394f68e43b2ea064a850a90e0e76d716972209d965c42f4b6c1fa3676",
+          "gold_sha256": "08f796c2482af1c8a1d1f4f225f25b31e5a488698443da6339faee33615186aa",
+          "inputs_sha256": "7092ab8e9d937c92e3605f38f796e6bb1bb908bd177db0d51489475ac4120ff4"
+        },
+        "T3_simples_nacional": {
+          "n_items": 100,
+          "items_sha256": "e4723aa172bc887576617495366275154552ca160e88e7d8319959d642559147",
+          "gold_sha256": "fd95937a700f12b985a21a957361d599c574642b290a72113b0c24bcdc6a6880",
+          "inputs_sha256": "6157a24ab18f7707d5744d1bd53a06cec7ccd0b85dfa08021947597b115e0047"
+        },
+        "T4_iss_lc116": {
+          "n_items": 100,
+          "items_sha256": "e78e96974eeb6e511d350ef886f3801d60786c62f3c689544f248478ee4973b9",
+          "gold_sha256": "3551aeefbc9046ef86c2754599300f78218fe915807fe9faa9147c782ef61e90",
+          "inputs_sha256": "54767b3f6fec24f03e8c77fba7a53815cf0d7ff3ca21bd04d0107b0a1c52b6d5"
+        },
+        "T5_nfse_audit": {
+          "n_items": 100,
+          "items_sha256": "7dd529379f42e99109d5d9eb2bceba1b99021cd7c4c126d4c6b2c8dc8c4107b6",
+          "gold_sha256": "cdfb9600a9fe0570b16a9a55592c27bf2d10b6af479fde0c4ba0a1485d56fdae",
+          "inputs_sha256": "75921ece44166b53ce3af10ea1d6ba295c3da977de5f7bc55197a3deffe874b6"
+        },
+        "T6_transition_calc": {
+          "n_items": 100,
+          "items_sha256": "11d45f4d076cd91de47c392cca997053e9d52acbd10150c7415a6f86f41f7596",
+          "gold_sha256": "8606a8c8f6ddaaeebcb2f0ae8772a3ca8f1bf947aa3808cb558271005e4e1a0b",
+          "inputs_sha256": "3d5f1a02870a978683ab786967e337991b51e149cf6ae7435630d218504e9465"
+        },
+        "T7_temporal_trajectories": {
+          "n_items": 310,
+          "items_sha256": "b157f9a73236963ae455e0c41762ee213c24aa7908aae2c515f949501917452d",
+          "gold_sha256": "3c6b64e0278f97c134e7a320137f157eeb9e0de6e007259e9761c8c10e95888f",
+          "inputs_sha256": "427588fc03b9941f1c49bd0cdc009fb79222cbb10a2caabd8d52a67aab033c1d"
+        }
+      }
+    },
+    "val_cal": {
+      "seed": 137,
+      "n_per_family": 100,
+      "n_tasks": 910,
+      "n_trajectories": 62,
+      "tasks_jsonl_sha256": "5bb0247ec2ab440eb0d8c0e85c10db1dcbb7f1b7b92c6351ab4aff836c34fe42",
+      "trajectories_jsonl_sha256": "437d76fd7cf0d09bd4658b3e6bab7ebe566fef1e8c3d5a3ce972523a958bd22f",
+      "families": {
+        "T1_ncm_rgi": {
+          "n_items": 100,
+          "items_sha256": "6288b259358bba61dbc790d3b45cf54bc43b6dcd5c98040cae25ece028a0a624",
+          "gold_sha256": "14737e7eb430366e78f27e0fcce70d71aa818586ec698ead728c4a78b62535af",
+          "inputs_sha256": "8a2efa3d7538f731c21481ed65eeefe2ec26bee99ab057104911ebbf39d00f98"
+        },
+        "T2_fiscal_coding": {
+          "n_items": 100,
+          "items_sha256": "4fd187cabf1f1714cbf24b58dce7c534b990c57d90d251773341d751c5da54ab",
+          "gold_sha256": "fa05ed2d9b50e7d592efe168aba0dc67ae268562cfd4932c1b9e1dafcb7a335c",
+          "inputs_sha256": "a00d265de005d2a674c5600c12403ae03552ee3c42fdbe9c5e4fed7dd4ea2217"
+        },
+        "T3_simples_nacional": {
+          "n_items": 100,
+          "items_sha256": "8158462cce8269595f529c38d02e4497342970d0d65b03ab9940ddbab69a3013",
+          "gold_sha256": "38c96040dc477d27ffcb762e6401fd1c3856030b7abf9df9c63732d511d19609",
+          "inputs_sha256": "5db44241c2e555a594a2909163356e3b0815c72efddecedfe82376239ac84117"
+        },
+        "T4_iss_lc116": {
+          "n_items": 100,
+          "items_sha256": "21d8cb44147476c175af0741cb8a5e92a04c9f3764ac0f1abe7fd09a77f57ce7",
+          "gold_sha256": "6165d4c63a72d78088f2f2fe9f2875ae842a682463e5741dd844e20570f5cecb",
+          "inputs_sha256": "189da0ecb2c0c8d7ca1069027cd38f5b0b34d1da3166ed1361bef1919c15e2c4"
+        },
+        "T5_nfse_audit": {
+          "n_items": 100,
+          "items_sha256": "f6b0b5b9cf0659a172f528b740f7df55ba3cbf5ff90215cd3cf919a10168b7bd",
+          "gold_sha256": "8c16b61e2c88e593c4bbbdf0274e953f8086dc7c52554bc60f4b106f16ac27bc",
+          "inputs_sha256": "1ecc00fb7f5fc8037f2ab08091943330f6ef2bed04ca4952dba214ed29a1afb6"
+        },
+        "T6_transition_calc": {
+          "n_items": 100,
+          "items_sha256": "d448fb08143ae9e3402a885769547a7edbc7d2c06b2b368e0ddc2d04af1eb71e",
+          "gold_sha256": "a2ffe17b42d4359d03d00de6269aca6a46abffcb31681cff5d81969201e24f69",
+          "inputs_sha256": "3185786fa92c7adfe279320dad37583897bf515dbb8f2de498facb54142164c1"
+        },
+        "T7_temporal_trajectories": {
+          "n_items": 310,
+          "items_sha256": "ec28f05622f38464f73794ebee471b3f75d6676bc98b529059ac6df4e91f748d",
+          "gold_sha256": "cdea7de046daebe7c65d12f97de001a79be30fbd4718c7299663465e8405cd5e",
+          "inputs_sha256": "cf28b68e03817344e3a0a630d0323e815d88692f51b7e4c13754bcfd5e6c529a"
+        }
+      }
+    }
+  },
+  "heldout_split_markers": {
+    "n_prompts": 1820,
+    "n_prompts_with_a_split_name_token": 0,
+    "n_constant_shingles_in_one_split_only": 0,
+    "split_guess": {
+      "n_right": 516,
+      "n_wrong": 378,
+      "n_undecided": 926
+    },
+    "families": {
+      "T1_ncm_rgi": {
+        "split_guess": {
+          "n_right": 71,
+          "n_wrong": 36,
+          "n_undecided": 93
+        }
+      },
+      "T2_fiscal_coding": {
+        "split_guess": {
+          "n_right": 57,
+          "n_wrong": 56,
+          "n_undecided": 87
+        }
+      },
+      "T3_simples_nacional": {
+        "split_guess": {
+          "n_right": 32,
+          "n_wrong": 46,
+          "n_undecided": 122
+        }
+      },
+      "T4_iss_lc116": {
+        "split_guess": {
+          "n_right": 56,
+          "n_wrong": 48,
+          "n_undecided": 96
+        }
+      },
+      "T5_nfse_audit": {
+        "split_guess": {
+          "n_right": 66,
+          "n_wrong": 56,
+          "n_undecided": 78
+        }
+      },
+      "T6_transition_calc": {
+        "split_guess": {
+          "n_right": 64,
+          "n_wrong": 56,
+          "n_undecided": 80
+        }
+      },
+      "T7_temporal_trajectories": {
+        "split_guess": {
+          "n_right": 170,
+          "n_wrong": 80,
+          "n_undecided": 370
+        }
+      }
+    }
+  }
+}
