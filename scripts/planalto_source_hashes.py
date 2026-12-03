@@ -10,6 +10,9 @@ leave the token out, and it can fetch the pages again and compare.
     planalto_source_hashes.py --check      manifest against corpus.json, and against the raw
                                            cache when the cache is there (no network)
     planalto_source_hashes.py --live       fetch every page again, compare, write the receipt
+                                           and append the run to the log; a run in which a
+                                           fetch got no response is logged, exits 3 and leaves
+                                           the receipt of the last complete run as it was
     planalto_source_hashes.py --table      print the table DATA_SOURCES.md carries
     planalto_source_hashes.py --interpreters PY [PY ...]
                                            hash the cached pages of both sets under each
@@ -32,7 +35,8 @@ import json
 import platform
 import subprocess
 import sys
-from datetime import date
+import time
+from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -48,6 +52,7 @@ TIPI_RAW = ROOT / "data" / "tipi" / "raw"
 TIPI_RATES = ROOT / "data" / "tipi" / "tipi_rates.json"
 TIPI_MANIFEST = ROOT / "data" / "manifests" / "planalto_tipi_source_hashes.json"
 TIPI_RECEIPT = ROOT / "data" / "manifests" / "planalto_tipi_live_recheck.json"
+LIVE_LOG = ROOT / "data" / "manifests" / "planalto_live_log.json"
 INTERPRETERS = ROOT / "data" / "manifests" / "planalto_text_hash_interpreters.json"
 HOST = "https://www.planalto.gov.br/"
 # The last commit whose corpus.json holds the first fetch of these pages (2026-11-25). Some of
@@ -333,24 +338,85 @@ def check(raw_dir: Path) -> list[str]:
     return problems
 
 
-def fetch(url: str) -> tuple[bytes, str]:
+def fetch(url: str, timeout: float = 60.0) -> dict:
+    """One request. What comes back is the body, the final URL, the status and Last-Modified.
+
+    No other header is read: the response sets cookies, and a cookie is not evidence of a page.
+    """
     req = Request(url, headers={"User-Agent": USER_AGENT})
-    with urlopen(req, timeout=180) as resp:  # noqa: S310 - fixed https URLs from corpus.json
-        return resp.read(), resp.geturl()
+    with urlopen(req, timeout=timeout) as resp:  # noqa: S310 - fixed https URLs from a manifest
+        return {
+            "raw": resp.read(),
+            "final_url": resp.geturl(),
+            "http_status": resp.status,
+            "last_modified": resp.headers.get("Last-Modified"),
+        }
 
 
-def live(fetches: int, manifest_path: Path = MANIFEST) -> dict:
-    """Fetch every page `fetches` times and compare each fetch with the manifest."""
+def failure(exc: BaseException) -> dict:
+    """What a failed request leaves: the kind of error, its status if it had one, its message.
+
+    The message is the exception's own text cut to one line; no response body or header is kept.
+    """
+    reason = getattr(exc, "reason", None)
+    text = str(reason if reason is not None else exc).splitlines()[0:1]
+    return {
+        "error_type": type(exc).__name__,
+        "http_status": getattr(exc, "code", None),
+        "error": (text[0] if text else "")[:200],
+    }
+
+
+def fetch_with_retries(
+    url: str, attempts: int, pause: float, timeout: float, fetcher=None, sleep=time.sleep
+) -> tuple[dict | None, list[dict]]:
+    """The first response of up to `attempts` requests, and the failure of each one before it."""
+    failed = []
+    for n in range(attempts):
+        try:
+            return (fetcher or fetch)(url, timeout), failed
+        except Exception as exc:  # noqa: BLE001 - every failure is recorded, none is hidden
+            failed.append(failure(exc))
+            if n + 1 < attempts:
+                sleep(pause)
+    return None, failed
+
+
+def live(
+    fetches: int,
+    manifest_path: Path = MANIFEST,
+    *,
+    attempts: int = 3,
+    pause: float = 5.0,
+    timeout: float = 60.0,
+    fetcher=None,
+    sleep=time.sleep,
+) -> dict:
+    """Fetch every page `fetches` times and compare each fetch with the manifest.
+
+    A fetch that gets no response after `attempts` requests is a row with `fetched: false` and
+    the failures, and no hash: a page that was not read has none. Such a run is `complete:
+    false`; `main` does not let it replace the receipt of a complete run and appends it to the
+    log, so a day the site did not answer is kept as that and nothing else.
+    """
     manifest = json.loads(manifest_path.read_text("utf-8"))
+    started = utc_now()
     rows = {}
     for key, row in manifest["sources"].items():
         got = []
         for _ in range(fetches):
-            raw, final_url = fetch(row["url"])
-            hashes = page_hashes(raw)
+            page, failed = fetch_with_retries(row["url"], attempts, pause, timeout, fetcher, sleep)
+            if page is None:
+                got.append({"fetched": False, "failed_attempts": failed})
+                continue
+            hashes = page_hashes(page["raw"])
             got.append(
                 {
-                    "final_url": final_url,
+                    "fetched": True,
+                    "failed_attempts": failed,
+                    "final_url": page["final_url"],
+                    "http_status": page["http_status"],
+                    "last_modified": page["last_modified"],
                     "raw_sha256": hashes["raw"]["sha256"],
                     "raw_bytes": hashes["raw"]["bytes"],
                     "f5_blocks": hashes["f5"]["blocks"],
@@ -363,18 +429,22 @@ def live(fetches: int, manifest_path: Path = MANIFEST) -> dict:
                     == row["text_in_force"],
                 }
             )
+        done = [g for g in got if g["fetched"]]
         rows[key] = {
             "url": row["url"],
             "fetches": got,
-            "distinct_raw_sha256": len({g["raw_sha256"] for g in got}),
-            "distinct_token_stripped_sha256": len({g["token_stripped_sha256"] for g in got}),
-            "distinct_text_in_force_sha256": len({g["text_in_force_sha256"] for g in got}),
+            "fetches_completed": len(done),
+            "distinct_raw_sha256": len({g["raw_sha256"] for g in done}),
+            "distinct_token_stripped_sha256": len({g["token_stripped_sha256"] for g in done}),
+            "distinct_text_in_force_sha256": len({g["text_in_force_sha256"] for g in done}),
         }
 
     def count(flag: str) -> int:
-        return sum(all(g[flag] for g in r["fetches"]) for r in rows.values())
+        """Sources where every fetch came back and has the flag. A failed fetch has no flag."""
+        return sum(all(g.get(flag, False) for g in r["fetches"]) for r in rows.values())
 
     live_flag = "" if manifest_path == MANIFEST else " --set tipi"
+    completed = sum(r["fetches_completed"] for r in rows.values())
 
     return {
         "what": (
@@ -382,12 +452,24 @@ def live(fetches: int, manifest_path: Path = MANIFEST) -> dict:
             "page fetched "
             f"again and compared with {manifest_path.relative_to(ROOT).as_posix()}. A record of "
             "that day; a later run can differ because a compiled page changes when the law is "
-            "amended."
+            "amended. A fetch that got no response is a row with `fetched: false` and no hash."
         ),
-        "checked_on": date.today().isoformat(),
+        "checked_on": started[:10],
+        "started_utc": started,
+        "finished_utc": utc_now(),
         "python": platform.python_version(),
+        "user_agent": USER_AGENT,
         "fetches_per_source": fetches,
+        "attempts_per_fetch": attempts,
+        "timeout_seconds": timeout,
         "n_sources": len(rows),
+        "fetches_completed": completed,
+        "fetches_failed": len(rows) * fetches - completed,
+        "requests_failed": sum(
+            len(g["failed_attempts"]) for r in rows.values() for g in r["fetches"]
+        ),
+        "sources_with_a_failed_fetch": sum(r["fetches_completed"] < fetches for r in rows.values()),
+        "complete": completed == len(rows) * fetches,
         "sources_where_every_fetch_has_the_committed_raw_sha256": count("raw_equals_committed"),
         "sources_where_every_fetch_has_the_manifest_token_stripped_sha256": count(
             "token_stripped_equals_manifest"
@@ -398,8 +480,66 @@ def live(fetches: int, manifest_path: Path = MANIFEST) -> dict:
         "sources_whose_fetches_all_differ_in_raw_sha256": sum(
             r["distinct_raw_sha256"] == fetches for r in rows.values()
         ),
+        "sources_with_a_completed_fetch_that_differs_in_text_in_force": sum(
+            any(g["fetched"] and not g["text_in_force_equals_manifest"] for g in r["fetches"])
+            for r in rows.values()
+        ),
         "sources": rows,
     }
+
+
+def utc_now() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+LOG_WHAT = (
+    "Every run of scripts/planalto_source_hashes.py --live since this log began, appended by "
+    "the script and never edited: when it ran, which set, how many fetches came back, how many "
+    "requests failed and with what error, and how many pages had the manifest's hashes. A run "
+    "in which a fetch got no response is recorded here and does not replace the receipt of a "
+    "complete run. A run made before the log began, or by another tool, is not in it."
+)
+
+
+def log_row(report: dict, set_name: str, receipt_written: bool) -> dict:
+    """One line of the log: the counts of a run, and every failed request by page."""
+    keep = (
+        "started_utc",
+        "finished_utc",
+        "python",
+        "fetches_per_source",
+        "attempts_per_fetch",
+        "timeout_seconds",
+        "n_sources",
+        "fetches_completed",
+        "fetches_failed",
+        "requests_failed",
+        "sources_with_a_failed_fetch",
+        "complete",
+        "sources_where_every_fetch_has_the_committed_raw_sha256",
+        "sources_where_every_fetch_has_the_manifest_token_stripped_sha256",
+        "sources_where_every_fetch_has_the_manifest_text_in_force_sha256",
+        "sources_with_a_completed_fetch_that_differs_in_text_in_force",
+    )
+    failed = {
+        key: [f for g in row["fetches"] for f in g["failed_attempts"]]
+        for key, row in report["sources"].items()
+    }
+    return {
+        "set": set_name,
+        **{k: report[k] for k in keep},
+        "receipt_written": receipt_written,
+        "failed_requests": {k: v for k, v in failed.items() if v},
+    }
+
+
+def append_log(path: Path, row: dict) -> dict:
+    log = json.loads(path.read_text("utf-8")) if path.exists() else {"what": LOG_WHAT, "runs": []}
+    log["runs"].append(row)
+    log["n_runs"] = len(log["runs"])
+    log["n_runs_incomplete"] = sum(not r["complete"] for r in log["runs"])
+    path.write_text(render(log), encoding="utf-8")
+    return log
 
 
 _PROBE = (
@@ -512,6 +652,10 @@ def main() -> None:
     ap.add_argument("--raw", type=Path, help="Directory of cached pages (default: by --set).")
     ap.add_argument("--fetches", type=int, default=2, help="Fetches per page with --live.")
     ap.add_argument("--receipt", type=Path, help="Where --live writes (default: by --set).")
+    ap.add_argument("--log", type=Path, help="The log --live appends to (default: the committed).")
+    ap.add_argument("--attempts", type=int, default=3, help="Requests per fetch with --live.")
+    ap.add_argument("--pause", type=float, default=5.0, help="Seconds between failed requests.")
+    ap.add_argument("--timeout", type=float, default=60.0, help="Seconds a request may take.")
     args = ap.parse_args()
     tipi = args.set == "tipi"
     raw_dir = args.raw or (TIPI_RAW if tipi else RAW)
@@ -547,12 +691,29 @@ def main() -> None:
     else:
         if args.fetches < 2:
             raise SystemExit("--fetches must be at least 2: one fetch cannot show the token moves")
-        report = live(args.fetches, manifest_path)
+        if args.attempts < 1:
+            raise SystemExit("--attempts must be at least 1")
+        report = live(
+            args.fetches,
+            manifest_path,
+            attempts=args.attempts,
+            pause=args.pause,
+            timeout=args.timeout,
+        )
         receipt = args.receipt or (TIPI_RECEIPT if tipi else RECEIPT)
-        receipt.write_text(render(report), encoding="utf-8")
+        # A run that could not read a page says nothing about that page; it goes to the log
+        # and the receipt of the last complete run stays.
+        if report["complete"]:
+            receipt.write_text(render(report), encoding="utf-8")
+        append_log(args.log or LIVE_LOG, log_row(report, args.set, report["complete"]))
         n = report["n_sources"]
         stable = report["sources_where_every_fetch_has_the_manifest_text_in_force_sha256"]
         print(json.dumps({k: v for k, v in report.items() if k != "sources"}, indent=1))
+        if report["sources_with_a_completed_fetch_that_differs_in_text_in_force"]:
+            raise SystemExit(1)
+        if not report["complete"]:
+            print("incomplete: the receipt was not written; the run is in the log", file=sys.stderr)
+            raise SystemExit(3)
         raise SystemExit(0 if stable == n else 1)
 
 

@@ -255,13 +255,13 @@ planalto-hash-check: ## Both manifests agree with corpus.json and tipi_rates.jso
 	$(PYTHON) scripts/planalto_source_hashes.py --check
 	$(PYTHON) scripts/planalto_source_hashes.py --check --set tipi
 
-planalto-hashes-live: ## Fetch every Planalto page twice and compare with the manifest; writes data/manifests/planalto_live_recheck.json (network; not part of validate).
+planalto-hashes-live: ## Fetch every Planalto page twice and compare with the manifest; writes data/manifests/planalto_live_recheck.json and appends the run to data/manifests/planalto_live_log.json; a run with an unanswered fetch exits 3 and is logged only (network; not part of validate).
 	$(PYTHON) scripts/planalto_source_hashes.py --live
 
 planalto-tipi-hashes: ## The same hashes for the Planalto pages scripts/verify_ipi_tipi.py reads; writes data/manifests/planalto_tipi_source_hashes.json. Needs data/tipi/raw; does not touch tipi_rates.json.
 	$(PYTHON) scripts/planalto_source_hashes.py --write --set tipi
 
-planalto-tipi-hashes-live: ## Fetch those pages twice and compare with their manifest; writes data/manifests/planalto_tipi_live_recheck.json (network; not part of validate).
+planalto-tipi-hashes-live: ## Fetch those pages twice and compare with their manifest; writes data/manifests/planalto_tipi_live_recheck.json and appends the run to the same log (network; not part of validate).
 	$(PYTHON) scripts/planalto_source_hashes.py --live --set tipi
 
 planalto-text-interpreters: ## Hash the cached pages of both manifests under each interpreter in PYTHONS="path path ..."; writes data/manifests/planalto_text_hash_interpreters.json. Needs both raw caches; not part of validate.

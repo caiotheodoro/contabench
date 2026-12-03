@@ -1,20 +1,35 @@
 {
- "what": "One run of scripts/planalto_source_hashes.py --live --set tipi: every Planalto page fetched again and compared with data/manifests/planalto_tipi_source_hashes.json. A record of that day; a later run can differ because a compiled page changes when the law is amended.",
- "checked_on": "2026-12-02",
+ "what": "One run of scripts/planalto_source_hashes.py --live --set tipi: every Planalto page fetched again and compared with data/manifests/planalto_tipi_source_hashes.json. A record of that day; a later run can differ because a compiled page changes when the law is amended. A fetch that got no response is a row with `fetched: false` and no hash.",
+ "checked_on": "2026-12-03",
+ "started_utc": "2026-12-03T00:41:02Z",
+ "finished_utc": "2026-12-03T00:41:29Z",
  "python": "3.12.16",
+ "user_agent": "Mozilla/5.0 (research client)",
  "fetches_per_source": 2,
+ "attempts_per_fetch": 3,
+ "timeout_seconds": 60.0,
  "n_sources": 3,
+ "fetches_completed": 6,
+ "fetches_failed": 0,
+ "requests_failed": 0,
+ "sources_with_a_failed_fetch": 0,
+ "complete": true,
  "sources_where_every_fetch_has_the_committed_raw_sha256": 0,
  "sources_where_every_fetch_has_the_manifest_token_stripped_sha256": 3,
  "sources_where_every_fetch_has_the_manifest_text_in_force_sha256": 3,
  "sources_whose_fetches_all_differ_in_raw_sha256": 3,
+ "sources_with_a_completed_fetch_that_differs_in_text_in_force": 0,
  "sources": {
   "decreto_12549_2025": {
    "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/D12549.htm",
    "fetches": [
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12549.htm",
-     "raw_sha256": "52ed8ca2776cd46d9e11231865100c47d89a197ca70f1b81785d491131024ec9",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:35:11 GMT",
+     "raw_sha256": "ab0def3f2de2c108ba4534bee2ecdd202de00955ec02d4399abf97d37c8edd2d",
      "raw_bytes": 208893,
      "f5_blocks": 1,
      "token_stripped_sha256": "bba7d35b5dba0dee226c9b1737fc61f2be97ee4124ce83c54e658e3c893bf269",
@@ -24,8 +39,12 @@
      "text_in_force_equals_manifest": true
     },
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12549.htm",
-     "raw_sha256": "7f4c8e00879af1e063f5fdd72b07ade2f82dabff2850acfdedefd752fb3fbbf8",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:35:11 GMT",
+     "raw_sha256": "dfc3fd85c4639f5113507653ff71f72c715fb62fad2a76f29889674c025975bc",
      "raw_bytes": 208893,
      "f5_blocks": 1,
      "token_stripped_sha256": "bba7d35b5dba0dee226c9b1737fc61f2be97ee4124ce83c54e658e3c893bf269",
@@ -35,6 +54,7 @@
      "text_in_force_equals_manifest": true
     }
    ],
+   "fetches_completed": 2,
    "distinct_raw_sha256": 2,
    "distinct_token_stripped_sha256": 1,
    "distinct_text_in_force_sha256": 1
@@ -43,8 +63,12 @@
    "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/D12665.htm",
    "fetches": [
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12665.htm",
-     "raw_sha256": "77a454cc52746b27406d24260cba303ae2305b70a5343f1fde353547468a35ff",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:35:12 GMT",
+     "raw_sha256": "a8dab73a8d93e1ab8efaa94300b0ecb7fb4145da31330e433da7d31042a94bdb",
      "raw_bytes": 17479,
      "f5_blocks": 1,
      "token_stripped_sha256": "056d475e8bfbacd788f80121f5965f27521de73b672a88e067f37a5c32314318",
@@ -54,8 +78,12 @@
      "text_in_force_equals_manifest": true
     },
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12665.htm",
-     "raw_sha256": "a396803bb4185f11f1ea2bc8c6a5145de6aa11076cfa807379f524fea2f8b126",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:35:12 GMT",
+     "raw_sha256": "c8ccf0ea7e99c4d841c0128706e0e2d7fec1a24d65bc9990a815683acb67d8a7",
      "raw_bytes": 17479,
      "f5_blocks": 1,
      "token_stripped_sha256": "056d475e8bfbacd788f80121f5965f27521de73b672a88e067f37a5c32314318",
@@ -65,6 +93,7 @@
      "text_in_force_equals_manifest": true
     }
    ],
+   "fetches_completed": 2,
    "distinct_raw_sha256": 2,
    "distinct_token_stripped_sha256": 1,
    "distinct_text_in_force_sha256": 1
@@ -73,8 +102,12 @@
    "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12546.htm",
    "fetches": [
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12546.htm",
-     "raw_sha256": "2deb614d3b22183fcf26d2aec630ad93d68d18ca5dbd54565ed2430e46737568",
+     "http_status": 200,
+     "last_modified": "Tue, 24 Nov 2026 16:42:39 GMT",
+     "raw_sha256": "c981938117f6525cedbb608c3d0e75d0cab8539c314329c4e48dae8494e3894d",
      "raw_bytes": 3282759,
      "f5_blocks": 1,
      "token_stripped_sha256": "9df699e94281b0bb61f351018a9fc0348f5365cc6e5a438c29520f81391b5dac",
@@ -84,8 +117,12 @@
      "text_in_force_equals_manifest": true
     },
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12546.htm",
-     "raw_sha256": "610f243f6ec0470b09b10350d097ea835cda8d0d1aa402762bf2cfad2f797dcf",
+     "http_status": 200,
+     "last_modified": "Tue, 24 Nov 2026 16:42:39 GMT",
+     "raw_sha256": "02bb155c77ae7a79580ab894704ab8ccfe9a546191b119ee1234729b06b18693",
      "raw_bytes": 3282759,
      "f5_blocks": 1,
      "token_stripped_sha256": "9df699e94281b0bb61f351018a9fc0348f5365cc6e5a438c29520f81391b5dac",
@@ -95,6 +132,7 @@
      "text_in_force_equals_manifest": true
     }
    ],
+   "fetches_completed": 2,
    "distinct_raw_sha256": 2,
    "distinct_token_stripped_sha256": 1,
    "distinct_text_in_force_sha256": 1
