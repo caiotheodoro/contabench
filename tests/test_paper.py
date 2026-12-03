@@ -26,6 +26,7 @@ def box(tmp_path: Path) -> Path:
     files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
     files |= {paper.OUTLINE, paper.DECISIONS}
     files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+    files |= set(paper.paper_roadmap.inputs(ROOT))
     for rel in sorted(files):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / rel, tmp_path / rel)

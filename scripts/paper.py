@@ -6,6 +6,9 @@ registered claim (`data/claims/claims.json`) and an artifact that claim's eviden
 the tree renders, when a hand-written source carries a number, a number word or a placeholder,
 when a value is read from the withdrawn pilot, a model-run summary or the held-out split, or
 when the floors, the withdrawn-pilot status or the list of open claims is not included.
+The roadmap tables (`scripts/paper_roadmap.py`, DECISIONS.md D133) are built and gated here too:
+the evidence matrix, the negative results, the operator's open records, the open closure gates,
+the missing experiments, the reproduction commands and the scope.
 `pdf` compiles a copy outside the tree and fails on any LaTeX error, unresolved reference or
 line that overflows its box.
 
@@ -44,6 +47,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import paper_choice  # noqa: E402
+import paper_roadmap  # noqa: E402
 
 from contabench.audit import claims_gate as gate  # noqa: E402
 from contabench.audit.positioning import BLOCK  # noqa: E402
@@ -713,7 +717,7 @@ def read_artifacts(root: Path, spec: dict[str, Any]) -> list[str]:
     ]:  # fmt: skip
         if rel not in seen:
             seen.append(rel)
-    return seen
+    return seen + [rel for rel in paper_roadmap.inputs(root) if rel not in seen]
 
 
 def render_provenance(root: Path, spec: dict[str, Any]) -> str:
@@ -731,7 +735,8 @@ def render_provenance(root: Path, spec: dict[str, Any]) -> str:
     ]
     kinds = spec["artifact_kinds"]
     for n, rel in enumerate(read_artifacts(root, spec)):
-        letters[rel] = "abcdefghijklmnopqrstuvwxyz"[n]
+        alphabet = "abcdefghijklmnopqrstuvwxyz"
+        letters[rel] = alphabet[n] if n < 26 else alphabet[n // 26 - 1] + alphabet[n % 26]
         if rel not in kinds:
             raise PaperError(f"{rel}: the specification states no kind under /artifact_kinds")
         out.append(
@@ -808,6 +813,7 @@ def render_all(root: Path = ROOT) -> dict[str, str]:
         "tab-retired-claims": render_retired_claims(root),
         "tab-provenance": render_provenance(root, spec),
         "references": render_references(root),
+        **paper_roadmap.render(sys.modules[__name__], root),
     }
     return {f"{GENERATED}/{name}.tex": _wrap(name, body) for name, body in files.items()}
 
@@ -883,6 +889,8 @@ def spec_problems(
         ]:
             problems += [f"{key}: specification text: {p}" for p in text_problems(text)]
     problems += structure_problems(spec, claims, root)
+    problems += paper_roadmap.null_text_problems(spec)
+    problems += paper_roadmap.problems(sys.modules[__name__], root, tracked)
     if problems:
         return problems
     for name, text in _try_render(root):
@@ -1168,7 +1176,7 @@ def generated_problems(root: Path, claims: dict[str, Any]) -> list[str]:
 
 def check(root: Path = ROOT, tracked: set[str] | None = None) -> list[str]:
     """The whole gate. Empty when the scaffold may be compiled."""
-    for rel in (SPEC, CLAIMS, REGISTRY, WITHDRAWAL, FREEZE, OUTLINE):
+    for rel in (SPEC, CLAIMS, REGISTRY, WITHDRAWAL, FREEZE, OUTLINE, paper_roadmap.ROADMAP):
         if not (root / rel).is_file():
             return [f"{rel} is missing"]
     spec = load_artifact(root / SPEC)
@@ -1358,7 +1366,8 @@ def main() -> int:
     spec = load_artifact(ROOT / SPEC)
     print(
         f"paper-check: clean; {len(spec['values'])} values and {len(spec['tables'])} tables "
-        "rendered from artifacts, no typed number, pilot status and floors included. "
+        "rendered from artifacts, no typed number, pilot status and floors included; "
+        f"{len(paper_roadmap.TABLES)} roadmap tables read from {paper_roadmap.ROADMAP}. "
         "This is the scaffold gate; it does not say the tree is ready for submission "
         "(make paper-submission-check)"
     )

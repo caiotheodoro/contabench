@@ -92,6 +92,37 @@ more than a point. `make test` runs the same compilation when `pdflatex` is on t
 skips that one test when it is not; hosted CI installs no LaTeX, so there the compilation is
 not run and the static gate is what holds. No PDF is committed.
 
+## Roadmap tables (D133)
+
+`data/paper/paper_roadmap.json` is hand-written and carries no number. `scripts/paper_roadmap.py`
+reads the state of each row from the committed file the row names; `scripts/paper.py` builds and
+gates the tables with the rest (`tests/test_paper_roadmap.py`).
+
+| Table | Rows | Read from | The gate fails when |
+|---|---|---|---|
+| `tab-evidence-matrix` | every registered claim | `data/claims/claims.json`, the digest of each evidence file | the table is stale |
+| `tab-negative-results` | `/negative_results` | the artifact and pointer of the row, or a path that must be absent | the file stops saying so; the row names no existing entry or issue; the withdrawal is not a row |
+| `tab-operator-open` | `/operator_records` | the record's pointer | the record no longer holds its open value and no existing entry is named; a record with status `unsigned` or `not_enrolled` is not a row; the choice of paper is not a row; an open value is not null or one of those statuses |
+| `tab-closure-open` | every gate that is not closed | `data/manifests/closure_matrix.json` | the table is stale |
+| `tab-missing-experiments` | `/experiments` | the claims register and the closure matrix | a row names a supported or retired claim or a closed gate; its `produces` path exists; an open claim, or an open gate of kind `evidence` or `external`, is named by no row |
+| `tab-reproducibility` | `/reproduction` | the `Makefile`; one file per failure clause | a target is not in the `Makefile`; a step of `validate` has no row; the row types whether it is a step or fails; a failure clause no longer holds |
+| `tab-scope` | `/scope` | the artifact and pointer of the row | the claim is not supported; the pointer holds null or not the stated value |
+
+Every row's text is held to the rule for hand-written sources: no number, no number word, no
+placeholder. A row reads no file under the withdrawn pilot, no summary of a model run and
+nothing that names the held-out split. A `null_text` of the value specification that is blank,
+a dash or a zero is refused, so a null is printed in words.
+
+An operator record that changes is not a failure to repair by editing the row. The row's
+`decided_by` names the dated entry in which the operator decides; the choice of paper reads it
+from `/submission/decision`, which the gate of D108 holds to the recording line. Never write
+that entry, sign a record or respell an open value for the operator.
+
+What these tables do not establish: that a row's sentence says what its file means; that every
+negative result has a row; that a command with no failure clause passes; that the experiments
+listed are the ones the operator will run. A row is added by hand when a new negative result,
+operator record or missing experiment has a committed file to be read from.
+
 ## Two gates, kept apart
 
 **The scaffold gate** is everything above: `scripts/paper.py check`, `make paper-check`,

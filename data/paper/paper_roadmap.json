@@ -1,0 +1,598 @@
+{
+ "schema_version": "1.0.0",
+ "what": "the roadmap tables of the paper scaffold: operator records, negative results, missing experiments, reproduction commands and scope. Hand-written and free of numbers; scripts/paper_roadmap.py reads the state of every row from the committed file the row names. It decides nothing.",
+ "decision": "DECISIONS.md D133",
+ "operator_records": [
+  {
+   "id": "paper-choice",
+   "what": "Which paper is written, the temporal one or the fallback.",
+   "artifact": "data/paper/paper_values.json",
+   "pointer": "/submission/paper_choice",
+   "open_value": null,
+   "issue": 30,
+   "decided_by_pointer": "/submission/decision"
+  },
+  {
+   "id": "h-four-reading",
+   "what": "The reading of the selective-prediction hypothesis: one level for each choice left open, signed by the operator.",
+   "artifact": "data/manifests/h4_signoff.json",
+   "pointer": "/status",
+   "open_value": "unsigned",
+   "issue": 18
+  },
+  {
+   "id": "h-four-key",
+   "what": "The public key a signed reading must carry a signature under.",
+   "artifact": "data/manifests/h4_operator_key.json",
+   "pointer": "/status",
+   "open_value": "not_enrolled",
+   "issue": 18
+  },
+  {
+   "id": "strict-parsing-signoff",
+   "what": "The signature on the strict-parsing choices.",
+   "artifact": "data/manifests/strict_json_signoff.json",
+   "pointer": "/status",
+   "open_value": "unsigned",
+   "issue": 25
+  },
+  {
+   "id": "strict-parsing-amount",
+   "what": "Which type an amount in an answer may have under strict parsing.",
+   "artifact": "data/manifests/strict_json_signoff.json",
+   "pointer": "/choices/amount_type",
+   "open_value": null,
+   "issue": 25
+  },
+  {
+   "id": "strict-parsing-envelope",
+   "what": "Which envelope an answer to a real-ruling item may have under strict parsing.",
+   "artifact": "data/manifests/strict_json_signoff.json",
+   "pointer": "/choices/t1_real_envelope",
+   "open_value": null,
+   "issue": 25
+  }
+ ],
+ "negative_results": [
+  {
+   "id": "pilot-withdrawn",
+   "kind": "withdrawn",
+   "what": "The model-arm pilot is withdrawn; its answer rows are kept as history and no value is read from them.",
+   "artifact": "data/manifests/pilot_withdrawal.json",
+   "pointer": "/status",
+   "state": {
+    "equals": "withdrawn"
+   },
+   "decision": "D043",
+   "issue": 14
+  },
+  {
+   "id": "not-ready-to-tag",
+   "kind": "negative",
+   "what": "The tree is not ready for the registration tag, by its own checklist.",
+   "artifact": "data/manifests/freeze_readiness.json",
+   "pointer": "/ready_to_tag",
+   "state": {
+    "equals": false
+   },
+   "decision": "D117",
+   "issue": 11
+  },
+  {
+   "id": "mutant-survivor",
+   "kind": "survivor",
+   "what": "A planted statutory error survives every behaviour test; it was not shown to matter on any input tried, and it is reported as a survivor all the same.",
+   "artifact": "data/manifests/statute_mutants_report.json",
+   "pointer": "/survivors",
+   "state": {
+    "nonempty": true
+   },
+   "decision": "D118",
+   "issue": 21
+  },
+  {
+   "id": "named-defect-gate-lists",
+   "kind": "not run",
+   "what": "The named-defect report has no neutral row, so its count of defects caught besides byte gates rests on hand-kept gate lists.",
+   "artifact": "data/manifests/named_defects_report.json",
+   "pointer": "/gate_list_held_by_neutral_edits",
+   "state": {
+    "equals": false
+   },
+   "decision": "D112",
+   "issue": 25
+  },
+  {
+   "id": "suite-in-a-copy-without-git",
+   "kind": "negative",
+   "what": "Tests of the unmodified tree fail in a copy made for a mutant run and are set aside as control failures there, a test of the strict-parsing migration among them.",
+   "artifact": "data/manifests/statute_mutants_report.json",
+   "pointer": "/control_failures_not_counted_as_kills",
+   "state": {
+    "nonempty": true
+   },
+   "decision": "D118",
+   "issue": 25
+  },
+  {
+   "id": "strict-parsing-rehearsal",
+   "kind": "not run",
+   "what": "The rehearsal of the strict-parsing migrations never completed, so what each choice would move is not measured.",
+   "state": {
+    "absent": "data/manifests/strict_json_migration_rehearsal.json"
+   },
+   "decision": "D113",
+   "issue": 25
+  },
+  {
+   "id": "legal-findings",
+   "kind": "uncorrected",
+   "what": "The legal and source reading of the transition rules recorded findings and corrected none; no excerpt, rule or gold value was changed.",
+   "artifact": "data/manifests/statute_legal_audit.json",
+   "pointer": "/changes_no_excerpt_rule_or_gold",
+   "state": {
+    "equals": true
+   },
+   "decision": "D116",
+   "issue": 32
+  },
+  {
+   "id": "loss-profile-not-derived",
+   "kind": "not derived",
+   "what": "A registered loss profile does not derive from the statute or the series its citation names.",
+   "artifact": "data/manifests/loss_profile_derivation.json",
+   "pointer": "/profiles/risk_adjusted/status",
+   "state": {
+    "equals": "not_derived"
+   },
+   "decision": "D110",
+   "issue": 31
+  },
+  {
+   "id": "loss-profile-product",
+   "kind": "not derived",
+   "what": "The registered coefficient of that profile is not the product its own citation names.",
+   "artifact": "data/manifests/loss_profile_derivation.json",
+   "pointer": "/risk_adjusted/registered_is_the_product",
+   "state": {
+    "equals": false
+   },
+   "decision": "D110",
+   "issue": 31
+  },
+  {
+   "id": "hosted-runs-not-all-green",
+   "kind": "negative",
+   "what": "Not every hosted run of the exit condition stored in the tree passed.",
+   "artifact": "data/manifests/ci_receipt.json",
+   "pointer": "/all_observations_green",
+   "state": {
+    "equals": false
+   },
+   "decision": "D104",
+   "issue": 16
+  },
+  {
+   "id": "no-review-file",
+   "kind": "not run",
+   "what": "No professional has reviewed the gold: no response file is in the tree.",
+   "state": {
+    "absent": "data/review/*.json"
+   },
+   "decision": "D117",
+   "issue": 1
+  }
+ ],
+ "experiments": [
+  {
+   "id": "professional-review",
+   "paper": "both",
+   "what": "A blinded review of sampled gold by independent professionals, adjudicated, with the error bound stated before the answers are read.",
+   "claims": [
+    "C-GOLD-REVIEW"
+   ],
+   "gates": [
+    "review-reviewers-engaged",
+    "freeze:gold-review-bound",
+    "issue-7-cst-questions",
+    "issue-21-iss-readings",
+    "issue-15-t2-post-d040"
+   ],
+   "produces": "data/review/*.json",
+   "needs": [
+    "professional reviewers",
+    "an operator decision"
+   ]
+  },
+  {
+   "id": "outside-reproduction",
+   "paper": "both",
+   "what": "A party outside the project scores again from raw rows on a clean export.",
+   "claims": [
+    "C-OUTSIDE-RESCORE"
+   ],
+   "gates": [
+    "freeze:outside-reproduction",
+    "freeze:replay-admits-frozen-split"
+   ],
+   "produces": null,
+   "needs": [
+    "an outside party",
+    "model calls"
+   ]
+  },
+  {
+   "id": "endpoint-on-scripted-policies",
+   "paper": "temporal",
+   "what": "The temporal endpoint is shown to be nil for every scripted policy that ignores the date, and the registered interval is shown to cover in every planted cell.",
+   "claims": [
+    "C-ENDPOINT-DIRECTIONAL"
+   ],
+   "gates": [
+    "freeze:temporal-endpoint-ignores-date-blind-policies",
+    "freeze:interval-coverage"
+   ],
+   "produces": null,
+   "needs": [
+    "an operator decision",
+    "a long local run"
+   ]
+  },
+  {
+   "id": "pilot-recollection",
+   "paper": "temporal",
+   "what": "The pending pilot answers are collected again on the current gold, or the pilot is replaced by a new run design, and a wider pilot is run.",
+   "claims": [
+    "C-PILOT-NO-STALE"
+   ],
+   "gates": [
+    "freeze:model-arm-summary-on-current-gold",
+    "freeze:rehearsal-decision",
+    "issue-10-pilot-width"
+   ],
+   "produces": "results/llm_runs/*/summary.json",
+   "needs": [
+    "an operator decision",
+    "model calls"
+   ]
+  },
+  {
+   "id": "registration",
+   "paper": "temporal",
+   "what": "The registration stops being a draft: the reading of the selective-prediction hypothesis is signed, a single claim with both outcomes is stated, the seed is decided, and the tag is made.",
+   "claims": [],
+   "gates": [
+    "freeze:prereg-not-a-draft",
+    "freeze:h4-reading-signed",
+    "freeze:prereg-one-claim-both-outcomes",
+    "freeze:seed-decision",
+    "freeze:seed-commitment",
+    "action:tag"
+   ],
+   "produces": null,
+   "needs": [
+    "an operator decision"
+   ]
+  },
+  {
+   "id": "leak-measurement",
+   "paper": "temporal",
+   "what": "The overlap between the public splits and the held-out split is measured again on the engine to be tagged, by an access a dated entry authorizes.",
+   "claims": [],
+   "gates": [
+    "freeze:leak-evidence-current",
+    "freeze:frozen-split-hashed"
+   ],
+   "produces": null,
+   "needs": [
+    "an operator decision",
+    "the held-out split"
+   ]
+  },
+  {
+   "id": "confirmatory-run",
+   "paper": "temporal",
+   "what": "The single scoring of the held-out split after the tag, which alone can decide the registered hypotheses and any statement about model behaviour across the transition.",
+   "claims": [
+    "C-TEMPORAL-FINDING",
+    "C-HYP-H1",
+    "C-HYP-H2",
+    "C-HYP-H3",
+    "C-HYP-H4",
+    "C-HYP-H5"
+   ],
+   "gates": [],
+   "produces": null,
+   "needs": [
+    "an operator decision",
+    "model calls",
+    "the held-out split"
+   ]
+  },
+  {
+   "id": "real-exam-anchor",
+   "paper": "temporal",
+   "what": "Real exam items are ingested, without which the suspended hypothesis has no data in any split.",
+   "claims": [
+    "C-HYP-H6"
+   ],
+   "gates": [],
+   "produces": null,
+   "needs": [
+    "an operator decision"
+   ]
+  },
+  {
+   "id": "rulings-after-cutoff",
+   "paper": "neither",
+   "what": "Real rulings dated after the training cutoff of the models compared.",
+   "claims": [],
+   "gates": [
+    "issue-9-t1real-post-cutoff"
+   ],
+   "produces": null,
+   "needs": [
+    "an operator decision"
+   ]
+  },
+  {
+   "id": "named-defect-full-run",
+   "paper": "neither",
+   "what": "A full named-defect run on the tree to be tagged, with a neutral row for each defect file; it cannot start until the suite passes in a copy without the repository folder.",
+   "claims": [],
+   "gates": [
+    "issue-25-named-defects-full-run"
+   ],
+   "produces": null,
+   "needs": [
+    "a long local run"
+   ]
+  },
+  {
+   "id": "mutant-report-of-the-tagged-tree",
+   "paper": "neither",
+   "what": "A statute-mutant report of the tree to be tagged, and a real run of the mode that plants again the mutants killed only by a regeneration gate; none is listed today, so that mode has never run.",
+   "claims": [],
+   "gates": [
+    "verifier-statute-report-fresh"
+   ],
+   "produces": null,
+   "needs": [
+    "a long local run"
+   ]
+  },
+  {
+   "id": "strict-parsing-rehearsal",
+   "paper": "neither",
+   "what": "The rehearsal of the strict-parsing migrations, run to its end.",
+   "claims": [],
+   "gates": [
+    "issue-25-amount-type",
+    "issue-25-t1real-envelope"
+   ],
+   "produces": "data/manifests/strict_json_migration_rehearsal.json",
+   "needs": [
+    "a long local run",
+    "an operator decision"
+   ]
+  },
+  {
+   "id": "hosted-run-of-the-head",
+   "paper": "neither",
+   "what": "The hosted run of the head to be tagged, recorded in the tree; the commit that records a run cannot hold its own.",
+   "claims": [],
+   "gates": [
+    "verifier-ci-head-recorded"
+   ],
+   "produces": null,
+   "needs": [
+    "a later commit"
+   ]
+  }
+ ],
+ "reproduction": [
+  {
+   "target": "validate",
+   "what": "The exit condition of the repository: every step below.",
+   "needs": [
+    "nothing beyond the lockfile"
+   ]
+  },
+  {
+   "target": "lint",
+   "what": "Lint and format check of the sources and tests.",
+   "needs": [
+    "nothing beyond the lockfile"
+   ]
+  },
+  {
+   "target": "test",
+   "what": "The test suite, the scaffold gate and the claims gate among it.",
+   "needs": [
+    "nothing beyond the lockfile"
+   ]
+  },
+  {
+   "target": "leak-probe-check",
+   "what": "Holds the committed overlap evidence to the recorded access and gates overlap between the public splits; builds no held-out item.",
+   "needs": [
+    "nothing beyond the lockfile"
+   ]
+  },
+  {
+   "target": "gold-check",
+   "what": "Compares the engine fingerprint and the gold hashes of the public splits with the committed manifest.",
+   "needs": [
+    "nothing beyond the lockfile"
+   ]
+  },
+  {
+   "target": "review-pack-check",
+   "what": "Rebuilds the blinded review pack and compares bytes; holds no reviewer answer.",
+   "needs": [
+    "nothing beyond the lockfile"
+   ]
+  },
+  {
+   "target": "replay",
+   "what": "Rebuilds every committed result artifact from committed raw rows without calling a model.",
+   "needs": [
+    "nothing beyond the lockfile"
+   ]
+  },
+  {
+   "target": "diff-fuzz-offline",
+   "what": "Internal invariants of the reform arithmetic; not evidence of agreement with the authority's calculator.",
+   "needs": [
+    "nothing beyond the lockfile"
+   ]
+  },
+  {
+   "target": "privacy-gate",
+   "what": "Scans the tree for private data and key-shaped strings.",
+   "needs": [
+    "nothing beyond the lockfile"
+   ]
+  },
+  {
+   "target": "check-no-tbd",
+   "what": "Fails on a marker of unwritten text in the gated files.",
+   "needs": [
+    "nothing beyond the lockfile"
+   ]
+  },
+  {
+   "target": "paper-check",
+   "what": "The scaffold gate of this document.",
+   "needs": [
+    "nothing beyond the lockfile"
+   ]
+  },
+  {
+   "target": "paper-pdf",
+   "what": "The scaffold gate, then a compilation of a copy outside the tree.",
+   "needs": [
+    "a LaTeX engine"
+   ]
+  },
+  {
+   "target": "paper-submission-check",
+   "what": "The submission gate of this document, by stage.",
+   "needs": [
+    "a LaTeX engine"
+   ],
+   "fails_today_while": {
+    "artifact": "data/manifests/pilot_withdrawal.json",
+    "pointer": "/status",
+    "equals": "withdrawn"
+   }
+  },
+  {
+   "target": "diff-fuzz-live",
+   "what": "The live comparison with the authority's pinned calculator; writes the receipt.",
+   "needs": [
+    "network",
+    "a long run"
+   ]
+  },
+  {
+   "target": "strict-json-rehearsal-check",
+   "what": "Whether the committed rehearsal of the strict-parsing migrations is of this tree.",
+   "needs": [
+    "nothing beyond the lockfile"
+   ],
+   "fails_today_while": {
+    "absent": "data/manifests/strict_json_migration_rehearsal.json"
+   }
+  },
+  {
+   "target": "named-defects",
+   "what": "Plants each named defect in a copy and records which tests fail.",
+   "needs": [
+    "a long run"
+   ]
+  },
+  {
+   "target": "statute-mutants",
+   "what": "Plants each statutory error in a copy and records which behaviour tests fail.",
+   "needs": [
+    "a long run"
+   ]
+  },
+  {
+   "target": "closure-matrix-check",
+   "what": "Whether the committed closure matrix is what the tree gives.",
+   "needs": [
+    "nothing beyond the lockfile"
+   ]
+  }
+ ],
+ "scope": [
+  {
+   "id": "split-scored",
+   "dimension": "Split scored",
+   "covered": "The floors are computed on the development split.",
+   "not_covered": "The calibration split has no floor row in the card, and the held-out split is not built.",
+   "claim": "C-FLOORS",
+   "artifact": "MEASUREMENT_CARD.json",
+   "pointer": "/split",
+   "equals": "dev"
+  },
+  {
+   "id": "held-out-split",
+   "dimension": "Held-out split",
+   "covered": "The manifest of gold hashes covers the public splits only.",
+   "not_covered": "Any item, hash or result of the held-out split.",
+   "claim": "C-NOT-FROZEN",
+   "artifact": "data/manifests/gold_hashes.json",
+   "pointer": "/not_hashed/test_frozen/reason"
+  },
+  {
+   "id": "authority-check",
+   "dimension": "Authority check",
+   "covered": "The reform taxes, on the vectors the pinned calculator accepted.",
+   "not_covered": "Every other tax and every other family of items; no authority calculator checks them.",
+   "claim": "C-RFB-AGREE",
+   "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+   "pointer": "/rfb_commit_sha"
+  },
+  {
+   "id": "model-arms",
+   "dimension": "Model arms",
+   "covered": "None: the pilot is withdrawn and only scripted arms are printed.",
+   "not_covered": "Any statement about a model.",
+   "claim": "C-PILOT-WITHDRAWN",
+   "artifact": "data/manifests/pilot_withdrawal.json",
+   "pointer": "/status",
+   "equals": "withdrawn"
+  },
+  {
+   "id": "items",
+   "dimension": "Items",
+   "covered": "Synthetic items from a single template per family, grouped in trajectories.",
+   "not_covered": "Real filings, real companies, and wording that varies within a family.",
+   "claim": "C-TRAJECTORIES",
+   "artifact": "MEASUREMENT_CARD.json",
+   "pointer": "/n_trajectories"
+  },
+  {
+   "id": "split-overlap",
+   "dimension": "Overlap between splits",
+   "covered": "Decision content shared between the public splits and the held-out split, as last measured.",
+   "not_covered": "The engine of this tree: the measurement is older than it, and prompts of different splits are near-duplicates by construction.",
+   "claim": "C-LEAK",
+   "artifact": "data/manifests/leak_probe.json",
+   "pointer": "/decision_tuple_overlap"
+  },
+  {
+   "id": "registration",
+   "dimension": "Registration",
+   "covered": "A draft registration and a checklist read from the tree.",
+   "not_covered": "Any confirmatory result: the tag does not exist.",
+   "claim": "C-NOT-FROZEN",
+   "artifact": "data/manifests/freeze_readiness.json",
+   "pointer": "/ready_to_tag",
+   "equals": false
+  }
+ ]
+}

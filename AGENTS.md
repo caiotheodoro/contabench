@@ -52,6 +52,7 @@ uv run contabench baselines --split dev --seed 42
 | Public data sources, hashes, and downloads still pending | `DATA_SOURCES.md` |
 | Hosted CI runs observed, per commit, with their logs | `data/manifests/ci_receipt.json`, `scripts/ci_receipt.py` |
 | Paper scaffold, its value specification and its gate | `paper/`, `data/paper/paper_values.json`, `scripts/paper.py`, `scripts/paper_choice.py`, `docs/PAPER.md` |
+| Paper roadmap tables: evidence matrix, negative results, operator records still open, missing experiments, scope, reproduction (D133) | `data/paper/paper_roadmap.json`, `scripts/paper_roadmap.py`, `tests/test_paper_roadmap.py` |
 | Named defects: gate lists, the neutral-edit check and the full-rerun protocol (D090) | `scripts/named_defects.py`, `docs/NAMED_DEFECTS_RERUN.md`, `tests/test_named_defect_gates.py` |
 | What each loss-profile coefficient rests on (statute, series, convention or nothing), and the open choices (D110) | `docs/LOSS_PROFILES.md`, `data/manifests/loss_profile_derivation.json`, `scripts/loss_profile_derivation.py`, `data/loss_evidence/` |
 | What each open loss-profile choice moves on floor, number-only and scripted answers; decides none (D127) | `docs/LOSS_PROFILE_DECISION_PACKET.md`, `data/manifests/loss_profile_sensitivity.json`, `scripts/loss_profile_sensitivity.py` |
