@@ -111,7 +111,9 @@ def test_the_tree_needs_no_migration_and_a_parser_change_is_refused_without_a_si
         mg._authorize(choice, scratch=False, decision=None)
     with pytest.raises(SystemExit, match="refused"):
         mg._authorize(choice, scratch=False, decision="D113")
-    with pytest.raises(SystemExit, match="copy without .git"):
+    # In a git working tree and in a copy without `.git` that the rehearsal did not make (a
+    # source export, a mutation copy), `--scratch` is refused alike (D119).
+    with pytest.raises(SystemExit, match="refused: --scratch"):
         mg._authorize(choice, scratch=True, decision=None)
 
 
@@ -120,7 +122,8 @@ def test_the_tree_needs_no_migration_and_a_parser_change_is_refused_without_a_si
 
 @needs_rehearsal
 def test_the_rehearsal_is_of_this_tree_and_the_document_block_is_its_rendering() -> None:
-    assert mg.stale_bindings(ROOT) == [], "run make strict-json-rehearsal (minutes)"
+    assert mg.stale_bindings(ROOT) == [], "run make strict-json-rehearsal (tens of minutes)"
+    assert mg.run_record_problems(ROOT) == []
     doc = (ROOT / mg.DOC_REL).read_text(encoding="utf-8")
     assert mg.doc_with_block(doc, mg.render_block(MANIFEST)) == doc
     assert [s["scenario"] for s in MANIFEST["scenarios"]] == [name for name, _ in mg.SCENARIOS]
@@ -136,6 +139,7 @@ def test_an_untouched_copy_is_clean_and_every_scenario_held() -> None:
         assert mg._scenario_held(scenario), scenario["scenario"]
         assert scenario["edited_source_is_lint_clean"]
         assert scenario["reversal"]["files_not_restored"] == []
+        assert scenario["files_added"] == [] and scenario["files_removed"] == []
 
 
 @needs_rehearsal
@@ -312,3 +316,390 @@ def test_without_a_rehearsal_a_pair_that_moves_a_parser_cannot_be_signed() -> No
         decisions_text=decisions,
     )
     assert any("no rehearsal manifest" in p for p in problems)
+
+
+# ---- the harness: scratch marker, stages, checkpoints, the dry run (D119) ----------------------
+
+KEY = "a" * 64
+
+
+def _fake_scenario(name: str, partial: dict[str, str], failed: list[str]) -> dict[str, Any]:
+    return {
+        "scenario": name,
+        "policies": dict(partial),
+        "parser_equals_the_packet_policy": {
+            "equal": True,
+            "n_texts": {"t1_real": 1, "amount": 1},
+            "n_read_differently": {"t1_real": 0, "amount": 0},
+        },
+        "steps": [{"step": "planted", "rc": 0}],
+        "files_moved": [],
+        "n_files_moved": 0,
+        "files_added": ["planted/added.txt"],
+        "files_removed": [],
+        "files_invalidated_and_not_rebuilt_here": [],
+        "gates_failing_after_the_source_edit_alone": [],
+        "gates_failing_after_the_migration": [],
+        "_focused_tests_failed": failed,
+        "readme_t1_real_rows_after": [],
+        "reversal": {"steps": [], "tree_restored_byte_for_byte": True, "files_not_restored": []},
+    }
+
+
+def _fake_stages() -> dict[str, dict[str, Any]]:
+    stages: dict[str, dict[str, Any]] = {
+        mg.UNTOUCHED: {
+            "gates_failing": [],
+            "focused_tests_failing": ["tests/test_a.py::fails_anyway"],
+            "steps": [],
+            "steps_leave_every_byte": True,
+        }
+    }
+    for name, partial in mg.SCENARIOS:
+        stages[name] = _fake_scenario(
+            name, partial, ["tests/test_a.py::fails_anyway", "tests/test_b.py::pins_the_reading"]
+        )
+    return stages
+
+
+def test_a_scratch_copy_is_one_the_rehearsal_made(tmp_path: Path) -> None:
+    (tmp_path / "export" / "tree").mkdir(parents=True)
+    assert not mg._is_scratch(tmp_path / "export" / "tree")  # no .git, and no marker
+    (tmp_path / "export" / mg.SCRATCH_MARKER).write_text("another\n", encoding="utf-8")
+    assert not mg._is_scratch(tmp_path / "export" / "tree")
+    (tmp_path / "src.txt").write_text("x", encoding="utf-8")
+    copy = mg.scratch_copy(tmp_path / "stage", ["src.txt"], tmp_path)
+    assert mg._is_scratch(copy) and (copy / "src.txt").read_text(encoding="utf-8") == "x"
+    assert mg.hash_tree(copy) == {"src.txt": mg._sha(tmp_path / "src.txt")}  # marker is beside
+    (copy / ".git").mkdir()
+    assert not mg._is_scratch(copy)
+    assert not mg._is_scratch(ROOT) or not (ROOT / ".git").exists()
+
+
+def test_set_policy_writes_neither_parser_when_one_region_is_foreign(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = [mg.AMOUNT_FILE, mg.ENVELOPE_FILE]
+    copy = mg.scratch_copy(tmp_path / "stage", files)
+    region = copy / mg.ENVELOPE_FILE
+    region.write_text(
+        region.read_text(encoding="utf-8").replace("strict_json.loads(", "strict_json.loads (", 1),
+        encoding="utf-8",
+    )
+    before = mg.hash_tree(copy)
+    monkeypatch.setattr(mg, "ROOT", copy)
+    args = ["set-policy", "--scratch", "--amount-type", "string_only"]
+    with pytest.raises(SystemExit, match="nothing was written"):
+        mg.main([*args, "--t1-real-envelope", "one_object_bare_or_fenced"])
+    assert mg.hash_tree(copy) == before
+    # Without the marker the same copy is not edited at all.
+    (tmp_path / "stage" / mg.SCRATCH_MARKER).unlink()
+    with pytest.raises(SystemExit, match="refused: --scratch"):
+        mg.main(args)
+    assert mg.hash_tree(copy) == before
+
+
+def test_caches_are_named_not_hashed_and_added_or_removed_files_are_seen(tmp_path: Path) -> None:
+    (tmp_path / "a.txt").write_text("a", encoding="utf-8")
+    (tmp_path / "b.txt").write_text("b", encoding="utf-8")
+    before = mg.hash_tree(tmp_path)
+    for rel in (".ruff_cache/x", "pkg/__pycache__/y.pyc", ".hypothesis/z", ".pytest_cache/v"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text("x", encoding="utf-8")
+    assert mg.hash_tree(tmp_path) == before
+    assert mg.caches_in(tmp_path) == [".hypothesis", ".pytest_cache", ".ruff_cache", "__pycache__"]
+    (tmp_path / "a.txt").write_text("A", encoding="utf-8")
+    (tmp_path / "b.txt").unlink()
+    (tmp_path / "pkg" / "c.txt").write_text("c", encoding="utf-8")
+    assert mg.tree_difference(before, mg.hash_tree(tmp_path)) == {
+        "changed": ["a.txt"],
+        "added": ["pkg/c.txt"],
+        "removed": ["b.txt"],
+    }
+
+
+def test_a_row_file_that_gained_a_row_is_described_and_does_not_stop_the_run() -> None:
+    one, two = b'{"a": 1}\n', b'{"a": 2}\n{"a": 3}\n'
+    move = mg.describe_move("results/x.jsonl", one, two)
+    assert (move["n_rows_before"], move["n_rows"], move["n_rows_changed"]) == (1, 2, 2)
+    assert "n_rows_before" not in mg.describe_move("results/x.jsonl", one, b'{"a": 2}\n')
+
+
+def test_a_child_gets_no_key_and_one_that_hangs_is_a_failed_step(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name in ("OPENCODE_API_KEY", "CONTABENCH_API_KEY", "SOME_OTHER_API_KEY"):
+        monkeypatch.setenv(name, "planted")
+    monkeypatch.setenv("CONTABENCH_API_BASE_URL", "http://planted.invalid")
+    env = mg._child_env(tmp_path)
+    assert not [k for k in env if k.endswith("_API_KEY") or k == "CONTABENCH_API_BASE_URL"]
+    assert env["PYTHONDONTWRITEBYTECODE"] == "1" and env["RUFF_NO_CACHE"] == "true"
+    assert "TMPDIR" not in env or env["TMPDIR"] != str(tmp_path / "tmp")  # not a scratch copy
+    hung = mg._py(tmp_path, ["-c", "import time; time.sleep(60)"], timeout=1)
+    assert hung.returncode == mg.TIMEOUT_RC and "timed out" in hung.stderr
+    assert mg._py(tmp_path, ["-c", "raise SystemExit(3)"]).returncode == 3
+    log = mg.Progress(tmp_path / "progress.jsonl")
+    log.stage = "planted"
+    mg._child(tmp_path, log, "steps", "fails", ["-c", "raise SystemExit(3)"])
+    (line,) = (tmp_path / "progress.jsonl").read_text(encoding="utf-8").splitlines()
+    event = json.loads(line)
+    assert (event["event"], event["stage"], event["phase"], event["name"], event["rc"]) == (
+        "child",
+        "planted",
+        "steps",
+        "fails",
+        3,
+    )
+
+
+def test_the_planted_defects_of_the_stage_machinery_are_all_noticed(tmp_path: Path) -> None:
+    controls = mg.checkpoint_controls(tmp_path, KEY)
+    assert len(controls) == 8 and len({name for name, _, _ in controls}) == 8
+    assert [name for name, held, _ in controls if not held] == []
+
+
+def test_a_stage_resumes_from_its_checkpoint_and_the_log_says_so(tmp_path: Path) -> None:
+    work = tmp_path / "work"
+    mg.open_work_dir(work, KEY)
+    mg.open_work_dir(work, KEY)  # the same run may open it again
+    log = mg.Progress(work / "progress.jsonl")
+    calls: list[str] = []
+
+    def stage(stage_dir: Path) -> dict[str, Any]:
+        calls.append(stage_dir.name)
+        assert stage_dir.is_dir()
+        return {"value": len(calls)}
+
+    def fails(stage_dir: Path) -> dict[str, Any]:
+        raise SystemExit("a tool failed")
+
+    with pytest.raises(SystemExit, match="a tool failed"):
+        mg.run_stage(work, KEY, "two", fails, log)
+    assert (work / "copies" / "two").is_dir()  # kept for reading
+    first = mg.run_stage(work, KEY, "one", stage, log)
+    again = mg.run_stage(work, KEY, "one", stage, log)
+    two = mg.run_stage(work, KEY, "two", stage, log)
+    assert calls == ["one", "two"]
+    assert not first["resumed_from_a_checkpoint"] and again["resumed_from_a_checkpoint"]
+    assert again["result"] == first["result"] == {"value": 1} and two["result"] == {"value": 2}
+    assert not (work / "copies" / "one").exists() and not (work / "copies" / "two").exists()
+    assert sorted(p.name for p in (work / "stages").iterdir()) == ["one.json", "two.json"]
+    events = [json.loads(ln) for ln in (work / "progress.jsonl").read_text("utf-8").splitlines()]
+    assert [(e["event"], e["stage"]) for e in events] == [
+        ("stage_start", "two"),
+        ("stage_failed", "two"),
+        ("stage_start", "one"),
+        ("stage_end", "one"),
+        ("stage_resumed_from_checkpoint", "one"),
+        ("copy_of_a_stopped_stage_removed", "two"),
+        ("stage_start", "two"),
+        ("stage_end", "two"),
+    ]
+    assert all(e["utc"].endswith("Z") for e in events)
+    with pytest.raises(SystemExit, match="another tree"):
+        mg.open_work_dir(work, "b" * 64)
+    with pytest.raises(SystemExit, match="not a checkpoint"):
+        mg.load_checkpoint(work, "b" * 64, "one")
+    assert (work / "stages" / "one.json").exists()
+
+
+def test_the_manifest_is_assembled_from_every_stage_and_holds_no_time_or_path() -> None:
+    stages = _fake_stages()
+    report = mg.assemble(stages)
+    assert [s["scenario"] for s in report["scenarios"]] == [name for name, _ in mg.SCENARIOS]
+    for scenario in report["scenarios"]:
+        assert "_focused_tests_failed" not in scenario
+        assert scenario["focused_tests_failing_after_the_migration"] == [
+            "tests/test_b.py::pins_the_reading"
+        ]
+    assert "_focused_tests_failed" in stages[mg.SCENARIOS[0][0]]  # the stage result is not edited
+    text = mg.render_json(report)
+    assert "utc" not in text and "/tmp" not in text and str(ROOT) not in text
+    assert report["cache_directories_not_hashed"] == list(mg.CACHE_DIRS)
+    block = mg.render_block(report)
+    assert block.count("| `planted/added.txt` | added |") == len(mg.SCENARIOS)
+    for missing in mg.stage_names():
+        partial = {k: v for k, v in stages.items() if k != missing}
+        with pytest.raises(SystemExit, match="no manifest"):
+            mg.assemble(partial)
+
+
+def test_the_run_record_is_of_one_manifest_and_one_log(tmp_path: Path) -> None:
+    for rel in (mg.MANIFEST_REL, mg.RUN_REL, mg.PROGRESS_REL):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+    assert len(mg.run_record_problems(tmp_path)) == 3
+    manifest = mg.render_json({"scenarios": []})
+    child = {"event": "child", "stage": "untouched_copy", "phase": "steps", "name": "slow"}
+    events = [
+        {"utc": "2026-12-03T10:00:00Z", "event": "run_start"},
+        {"utc": "2026-12-03T10:04:00Z", **child, "rc": mg.TIMEOUT_RC, "seconds": 9.0},
+        {"utc": "2026-12-03T10:59:00Z", "event": "checkpoint_set_aside", "stage": "untouched_copy"},
+        {"utc": "2026-12-03T10:05:00Z", "event": "run_stopped", "why": "interrupted"},
+        {"utc": "2026-12-03T11:00:00Z", "event": "run_start"},
+        {"utc": "2026-12-03T11:30:00Z", "event": "run_end", "complete": True},
+    ]
+    progress = "".join(json.dumps(e) + "\n" for e in events)
+    checkpoints = {
+        name: {
+            "started_utc": "2026-12-03T10:00:00Z",
+            "ended_utc": "2026-12-03T10:04:00Z",
+            "seconds": 240.0,
+            "resumed_from_a_checkpoint": i == 0,
+        }
+        for i, name in enumerate(mg.stage_names())
+    }
+    state = {"head": "c" * 40, "n_paths_differing_from_head": 0, "paths_differing_from_head": []}
+    record = mg.run_record(manifest, KEY, checkpoints, progress, state)
+    assert (record["n_invocations"], record["n_invocations_stopped_before_the_end"]) == (2, 1)
+    assert [s["resumed_from_a_checkpoint"] for s in record["stages"]] == [True] + [False] * 5
+    assert record["checkpoints_set_aside_and_stages_run_again"] == ["untouched_copy"]
+    assert record["children_stopped_at_the_time_limit"] == [
+        {"stage": "untouched_copy", "phase": "steps", "name": "slow"}
+    ]
+    (tmp_path / mg.MANIFEST_REL).write_text(manifest, encoding="utf-8")
+    (tmp_path / mg.PROGRESS_REL).write_text(progress, encoding="utf-8")
+    (tmp_path / mg.RUN_REL).write_text(mg.render_json(record), encoding="utf-8")
+    assert mg.run_record_problems(tmp_path) == []
+    (tmp_path / mg.PROGRESS_REL).write_text(progress + "\n", encoding="utf-8")
+    assert len(mg.run_record_problems(tmp_path)) == 1
+    (tmp_path / mg.MANIFEST_REL).write_text(manifest + "\n", encoding="utf-8")
+    assert len(mg.run_record_problems(tmp_path)) == 2
+
+
+def test_the_run_key_follows_every_file_and_the_work_directory_is_outside_a_repository(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "a.txt").write_text("a", encoding="utf-8")
+    (tmp_path / "b.txt").write_text("b", encoding="utf-8")
+    key = mg.run_key(["a.txt", "b.txt"], tmp_path)
+    assert key == mg.run_key(["a.txt", "b.txt"], tmp_path) and len(key) == 64
+    assert key != mg.run_key(["a.txt"], tmp_path)
+    (tmp_path / "b.txt").write_text("B", encoding="utf-8")
+    assert key != mg.run_key(["a.txt", "b.txt"], tmp_path)
+    assert mg.default_work_dir(key).name.endswith(key[:16])
+    # What a rehearsal writes is not in a copy, so writing it leaves the key and the copy.
+    (tmp_path / "docs").mkdir()
+    empty = f"text\n{mg.BEGIN}\n{mg.END}\ntail\n"
+    (tmp_path / mg.DOC_REL).write_text(empty, encoding="utf-8")
+    files = ["a.txt", mg.DOC_REL]
+    with_doc = mg.run_key(files, tmp_path)
+    filled = empty.replace(mg.END, "| a table |\n" + mg.END)
+    (tmp_path / mg.DOC_REL).write_text(filled, encoding="utf-8")
+    assert mg.run_key(files, tmp_path) == with_doc
+    copy = mg.scratch_copy(tmp_path / "stage", files, tmp_path)
+    assert (copy / mg.DOC_REL).read_text(encoding="utf-8") == empty
+    (tmp_path / mg.DOC_REL).write_text(filled.replace("tail", "other"), encoding="utf-8")
+    assert mg.run_key(files, tmp_path) != with_doc
+    assert not set(mg.OWN_OUTPUTS) & set(files)
+    (tmp_path / "repo" / ".git").mkdir(parents=True)
+    assert mg.work_dir_problem(tmp_path / "repo" / "work" / "deep")
+    assert mg.work_dir_problem(tmp_path / "repo" / ".git" / "work")
+    assert mg.work_dir_problem(tmp_path / "elsewhere") is None
+
+
+def test_the_committed_dry_run_is_of_this_tree_and_every_planted_defect_was_noticed() -> None:
+    """The dry run itself needs a git working tree and a minute; here its record is held to
+    the files it depends on. `make strict-json-rehearsal-dry-run-check` reruns it."""
+    assert mg.dry_run_stale(ROOT) == [], "run make strict-json-rehearsal-dry-run"
+    report = json.loads((ROOT / mg.DRY_RUN_REL).read_text(encoding="utf-8"))
+    assert report["n_preflight_held"] == report["n_preflight"] == len(report["preflight"])
+    assert report["n_controls_held"] == report["n_controls"] == len(report["controls"])
+    assert all(c["held"] for c in (*report["preflight"], *report["controls"]))
+    names = [c["control"] for c in report["controls"]]
+    assert len(names) == len(set(names))
+    for scenario, _ in mg.SCENARIOS:
+        (control,) = [c for c in report["controls"] if c["control"].startswith(f"{scenario}:")]
+        assert not any(control["n_read_differently_from_the_packet_policy"].values())
+        assert any(control["n_read_differently_from_the_tree_policy"].values())
+    assert report["stages_a_rehearsal_runs"] == mg.stage_names()
+    assert "a_checkpoint_of_another_tree_is_refused_and_kept" in names
+    text = (ROOT / mg.DRY_RUN_REL).read_text(encoding="utf-8")
+    assert "/tmp" not in text and str(ROOT) not in text
+
+
+def test_the_makefile_runs_the_harness_through_its_targets() -> None:
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    for line in (
+        "scripts/strict_json_migration.py rehearse --write $(ARGS)",
+        "scripts/strict_json_migration.py dry-run --write",
+        "scripts/strict_json_migration.py dry-run\n",
+        "scripts/strict_json_migration.py check",
+    ):
+        assert line in makefile, line
+
+
+def test_the_command_stops_resumes_and_writes_only_when_every_stage_has_a_result(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The command itself with the copies replaced by planted results: no child process runs,
+    and what is written goes to a temporary tree."""
+    tree, work = tmp_path / "tree", tmp_path / "work"
+    (tree / "docs").mkdir(parents=True)
+    (tree / "data" / "manifests").mkdir(parents=True)
+    (tree / mg.DOC_REL).write_text(f"text\n\n{mg.BEGIN}\n{mg.END}\n", encoding="utf-8")
+    fake = _fake_stages()
+    ran: list[str] = []
+    stop_at = {"stage": mg.SCENARIOS[1][0]}
+
+    def untouched(files: Any, stage_dir: Path, log: Any = None) -> dict[str, Any]:
+        ran.append(mg.UNTOUCHED)
+        return fake[mg.UNTOUCHED]
+
+    def scenario(name: str, *rest: Any) -> dict[str, Any]:
+        if name == stop_at["stage"]:
+            raise KeyboardInterrupt
+        ran.append(name)
+        return fake[name]
+
+    state = {"head": "c" * 40, "n_paths_differing_from_head": 0, "paths_differing_from_head": []}
+    monkeypatch.setattr(mg, "ROOT", tree)
+    monkeypatch.setattr(mg, "tree_files", lambda: ["Makefile"])
+    monkeypatch.setattr(mg, "_texts", lambda: (None, {}))
+    monkeypatch.setattr(mg, "_git_state", lambda: state)
+    monkeypatch.setattr(mg, "bindings", lambda: {})
+    monkeypatch.setattr(mg, "rehearse_untouched", untouched)
+    monkeypatch.setattr(mg, "rehearse_scenario", scenario)
+    command = ["rehearse", "--write", "--work-dir", str(work)]
+    written = [tree / rel for rel in (mg.MANIFEST_REL, mg.RUN_REL, mg.PROGRESS_REL)]
+
+    assert mg.main([*command, "--only", mg.UNTOUCHED]) == 3  # one stage of six
+    assert mg.main(command) == 130  # stopped in the second scenario
+    assert ran == [mg.UNTOUCHED, mg.SCENARIOS[0][0]]
+    assert not any(path.exists() for path in written)
+    with pytest.raises(SystemExit, match="no stage"):
+        mg.main([*command, "--only", "not_a_stage"])
+    with pytest.raises(SystemExit, match="--redo is for a run that writes"):
+        mg.main(["rehearse", "--work-dir", str(work), "--redo", mg.UNTOUCHED])
+
+    stop_at["stage"] = "none"
+    assert mg.main(command) == 0
+    names = mg.stage_names()
+    assert ran == [*names[:2], *names[2:]]  # no finished stage ran twice
+    assert all(path.exists() for path in written)
+    assert mg.run_record_problems(tree) == []
+    record = json.loads((tree / mg.RUN_REL).read_text(encoding="utf-8"))
+    assert (record["n_invocations"], record["n_invocations_stopped_before_the_end"]) == (3, 1)
+    assert [s["resumed_from_a_checkpoint"] for s in record["stages"]] == [True, True] + [False] * 4
+    manifest_text = (tree / mg.MANIFEST_REL).read_text(encoding="utf-8")
+    assert manifest_text == mg.render_json(mg.assemble(fake))
+    assert mg.BEGIN in (tree / mg.DOC_REL).read_text(encoding="utf-8")
+    assert "planted/added.txt" in (tree / mg.DOC_REL).read_text(encoding="utf-8")
+
+    # A stage runs again only when its checkpoint is set aside, and the record names it.
+    assert mg.main([*command, "--redo", names[3]]) == 0
+    assert ran[-1] == names[3] and len(ran) == len(names) + 1
+    record = json.loads((tree / mg.RUN_REL).read_text(encoding="utf-8"))
+    assert record["checkpoints_set_aside_and_stages_run_again"] == [names[3]]
+    assert (work / "stages" / f"{names[3]}.json.set_aside_1").exists()
+    assert (tree / mg.MANIFEST_REL).read_text(encoding="utf-8") == manifest_text
+    assert mg.run_record_problems(tree) == []
+    events = [json.loads(ln) for ln in (tree / mg.PROGRESS_REL).read_text("utf-8").splitlines()]
+    assert [e["event"] for e in events].count("run_start") == 4
+    assert events[-1]["event"] == "run_end" and events[-1]["complete"] is True
+    capsys.readouterr()
+
+    # Another tree: the checkpoints are refused and kept.
+    monkeypatch.setattr(mg, "tree_files", lambda: ["Makefile", "README.md"])
+    with pytest.raises(SystemExit, match="another tree"):
+        mg.main(command)
+    assert len(list((work / "stages").glob("*.json"))) == len(names)

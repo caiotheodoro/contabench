@@ -429,9 +429,15 @@ loss-profile-derivation-check: ## The committed derivation manifest and document
 loss-profile-evidence-fetch: ## Fetch again the three Planalto pages and the BCB SELIC series the derivation reads (network; each source twice); rewrites data/loss_evidence. Not part of validate. Run loss-profile-derivation after it.
 	$(PYTHON) scripts/loss_profile_derivation.py fetch
 
-.PHONY: strict-json-rehearsal strict-json-rehearsal-check strict-json-status strict-json-signoff-check strict-json-signoff-template
-strict-json-rehearsal: ## Walk the migration each rehearsed strict-parsing policy needs on temporary copies of the tree, and its reversal; writes data/manifests/strict_json_migration_rehearsal.json and the block of docs/STRICT_JSON_MIGRATION.md. Changes no parser of the tree; no model call; no test_frozen (tens of minutes on a shared machine, one process; not part of validate; DECISIONS.md D113).
-	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py rehearse --write
+.PHONY: strict-json-rehearsal strict-json-rehearsal-check strict-json-rehearsal-dry-run strict-json-rehearsal-dry-run-check strict-json-status strict-json-signoff-check strict-json-signoff-template
+strict-json-rehearsal: ## Walk the migration each rehearsed strict-parsing policy needs on temporary copies of the tree, and its reversal; writes data/manifests/strict_json_migration_rehearsal.json, the block of docs/STRICT_JSON_MIGRATION.md, and the record and progress log of the run. Six stages, one child process at a time; a finished stage is kept outside the tree and the same command continues after it if stopped (ARGS="--work-dir DIR", "--only STAGE", "--redo STAGE", "--step-timeout SECONDS"). Changes no parser of the tree; no model call; no test_frozen (tens of minutes on a shared machine; not part of validate; DECISIONS.md D113, D119).
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py rehearse --write $(ARGS)
+
+strict-json-rehearsal-dry-run: ## Before the rehearsal: its preconditions on one temporary copy, and planted defects the harness has to notice (a parser of another policy, a stray file, a moved row, a failing or hanging step, a checkpoint of another tree, a stopped stage). Walks no migration step; writes data/manifests/strict_json_rehearsal_dry_run.json (about a minute; no model call; no test_frozen; D119).
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py dry-run --write
+
+strict-json-rehearsal-dry-run-check: ## Rerun the dry run and fail if a precondition does not hold, a planted defect goes unnoticed or the committed file differs. Writes nothing in the tree.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py dry-run
 
 strict-json-rehearsal-check: ## Is the committed rehearsal of this tree? Compares the files it depends on and the document block; reruns nothing (make test does the same).
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py check
