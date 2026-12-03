@@ -2,7 +2,7 @@
 
 A finding closed by a later change makes one of these fail; the change then rewrites the manifest
 and the entry that records it (DECISIONS.md D116, ISSUES.md issue 32). Finding L1 was closed that
-way by DECISIONS.md D119.
+way by DECISIONS.md D130.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ def test_transition_figures_are_each_stated_by_their_excerpt() -> None:
 
 
 def test_struck_notes_are_out_of_the_excerpts() -> None:
-    """Finding L1 is closed by DECISIONS.md D119: the note of a struck wording is not printed."""
+    """Finding L1 is closed by DECISIONS.md D130: the note of a struck wording is not printed."""
     notes = json.loads(MANIFEST.read_text("utf-8"))["note_only_lines"]
     assert notes["every_such_line_has_a_struck_origin_in_the_page"] is True
     # No excerpt prints "Vigência encerrada" alone, so none prints it above wording in force.

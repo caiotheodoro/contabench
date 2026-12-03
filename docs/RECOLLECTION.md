@@ -145,7 +145,7 @@ Pending answers in this tree (`ledger` in `data/manifests/recollection_plan.json
 | D040 | 160 |
 | D046 | 160 |
 | D055 | 80 |
-| D119 | 560 |
+| D130 | 560 |
 
 | Family | Pending answers |
 |---|---:|

@@ -1,4 +1,4 @@
-"""The note of a struck-through wording is left out with the wording (DECISIONS.md D119).
+"""The note of a struck-through wording is left out with the wording (DECISIONS.md D130).
 
 The pages are synthetic markup written for the test; no statute text is typed here. The archived
 Planalto pages are read only to count and to compare, never to assert wording.
@@ -17,7 +17,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "data" / "planalto_archive"
-# The parser as it was before D119, read from history where history is available.
+# The parser as it was before D130, read from history where history is available.
 BEFORE = "4bd99c1:scripts/statute_text.py"
 
 
@@ -139,7 +139,7 @@ def test_the_earlier_parser_gives_the_same_lines_before_any_is_dropped() -> None
         ["git", "show", BEFORE], cwd=ROOT, capture_output=True, text=True, check=False
     )
     if shown.returncode != 0:
-        pytest.skip("the commit before D119 is not in this copy")
+        pytest.skip("the commit before D130 is not in this copy")
     scope: dict = {}
     exec(compile(shown.stdout, BEFORE, "exec"), scope)  # noqa: S102 - committed code of this repo
     for path in _pages():

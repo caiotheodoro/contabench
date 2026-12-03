@@ -91,7 +91,7 @@ def note_only_lines(corpus: dict) -> dict:
         "what": (
             "The compiled page prints a struck-through wording (for instance of Medida "
             "Provisória 1.159/2023, which lapsed) followed by a linked note such as 'Vigência "
-            "encerrada' or '(Revogado pela ...)'. Since DECISIONS.md D119 the builder leaves "
+            "encerrada' or '(Revogado pela ...)'. Since DECISIONS.md D130 the builder leaves "
             "out a paragraph whose wording is struck and whose remainder is only that note "
             "(`dropped_by_the_builder`). `excerpts` lists the note-only lines the excerpts "
             "still carry: each is a note with no struck wording on its own line of the page, "

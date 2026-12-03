@@ -9,7 +9,7 @@ nothing.
 
 This is a reading by an engineer of committed text, not a professional review (`ISSUES.md`
 issue 1). **The audit changed no excerpt, rule, date, citation or gold value.** Finding L1 was
-corrected later by `DECISIONS.md` D119, which rebuilt six excerpts; L2 to L5 stand as recorded.
+corrected later by `DECISIONS.md` D130, which rebuilt six excerpts; L2 to L5 stand as recorded.
 No statute text was
 typed: every wording quoted in the manifest is read from `data/statutes/corpus.json` or from a
 page under `data/planalto_archive/`.
@@ -46,7 +46,7 @@ struck origin in the archived page. The same block counts revoked provisions kep
 without their number (`(Revogado pela ...)`), which include the lines after the caput of
 Lei 9.718/1998 art. 8 under a locator that says "caput".
 
-*Corrected by `DECISIONS.md` D119.* `scripts/statute_text.py` now leaves out a line of the page
+*Corrected by `DECISIONS.md` D130.* `scripts/statute_text.py` now leaves out a line of the page
 when struck-through wording was removed from it and no letter or digit is left outside a link:
 the paragraph is the struck wording and its note. The rule reads the markup and never the words
 of a note. `note_only_lines.dropped_by_the_builder` counts the lines left out of each archived

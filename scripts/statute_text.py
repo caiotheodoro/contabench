@@ -3,7 +3,7 @@
 A paragraph whose wording is struck through and whose remainder is only the editorial note linked
 after it ("Vigência encerrada", "(Revogado pela ...)") is left out whole: the note is about the
 struck wording, and printed alone it reads as a note on the wording in force under it
-(DECISIONS.md D119, `dropped_notes`). A note with no struck wording on its own line is kept.
+(DECISIONS.md D130, `dropped_notes`). A note with no struck wording on its own line is kept.
 
 Also the hashes of a fetched page (`page_hashes`). planalto.gov.br sits behind an F5 load balancer
 that appends one `<script id="f5_cspm">` element after `</html>`; it holds a token that is new on
