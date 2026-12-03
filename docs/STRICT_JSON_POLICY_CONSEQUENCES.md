@@ -253,17 +253,17 @@ The twelve pairs a signature could name:
 | Amount | Envelope | Parser files edited | Engine fingerprint moves | T1-Real rows moved | Summary values | README rows | Pilot rows read differently | Files holding a hash that moves |
 |---|---|---|---|---|---|---|---|---|
 | `number_any` | `first_to_last_brace` | 0 | no | 0 | 0 | 0 | 0 | 0 |
-| `number_any` | `object_first_then_text` | 1 | yes | 0 | 0 | 0 | 0 | 11 |
-| `number_any` | `one_object_bare_or_fenced` | 1 | yes | 31 | 39 | 3 | 0 | 14 |
-| `number_any` | `one_bare_object` | 1 | yes | 82 | 39 | 3 | 0 | 14 |
-| `number_plain` | `first_to_last_brace` | 1 | yes | 0 | 0 | 0 | 0 | 11 |
-| `number_plain` | `object_first_then_text` | 2 | yes | 0 | 0 | 0 | 0 | 11 |
-| `number_plain` | `one_object_bare_or_fenced` | 2 | yes | 31 | 39 | 3 | 0 | 14 |
-| `number_plain` | `one_bare_object` | 2 | yes | 82 | 39 | 3 | 0 | 14 |
-| `string_only` | `first_to_last_brace` | 1 | yes | 0 | 0 | 0 | 0 | 11 |
-| `string_only` | `object_first_then_text` | 2 | yes | 0 | 0 | 0 | 0 | 11 |
-| `string_only` | `one_object_bare_or_fenced` | 2 | yes | 31 | 39 | 3 | 0 | 14 |
-| `string_only` | `one_bare_object` | 2 | yes | 82 | 39 | 3 | 0 | 14 |
+| `number_any` | `object_first_then_text` | 1 | yes | 0 | 0 | 0 | 0 | 12 |
+| `number_any` | `one_object_bare_or_fenced` | 1 | yes | 31 | 39 | 3 | 0 | 15 |
+| `number_any` | `one_bare_object` | 1 | yes | 82 | 39 | 3 | 0 | 15 |
+| `number_plain` | `first_to_last_brace` | 1 | yes | 0 | 0 | 0 | 0 | 12 |
+| `number_plain` | `object_first_then_text` | 2 | yes | 0 | 0 | 0 | 0 | 12 |
+| `number_plain` | `one_object_bare_or_fenced` | 2 | yes | 31 | 39 | 3 | 0 | 15 |
+| `number_plain` | `one_bare_object` | 2 | yes | 82 | 39 | 3 | 0 | 15 |
+| `string_only` | `first_to_last_brace` | 1 | yes | 0 | 0 | 0 | 0 | 12 |
+| `string_only` | `object_first_then_text` | 2 | yes | 0 | 0 | 0 | 0 | 12 |
+| `string_only` | `one_object_bare_or_fenced` | 2 | yes | 31 | 39 | 3 | 0 | 15 |
+| `string_only` | `one_bare_object` | 2 | yes | 82 | 39 | 3 | 0 | 15 |
 
 ### 3. Reversal
 
@@ -288,6 +288,7 @@ Files that hold a hash a parser change moves (searched: `*.md`, `*.json`, `data/
 
 | File | Follows | Through | Written by |
 |---|---|---|---|
+| `data/manifests/ci_receipt.json` | `engine_fingerprint` | the hash itself | a record of hosted runs; not rebuilt, it names past trees |
 | `data/manifests/claims_gate_mutation.json` | `readme` | the hash itself | make claims-mutation |
 | `data/manifests/gold_hashes.json` | `amount_parser_file`, `engine_fingerprint`, `envelope_parser_file` | the hash itself | make manifests |
 | `data/manifests/pilot_pending_amendments.json` | `engine_fingerprint` | the hash itself | scripts/recollection.py amend, per decision |

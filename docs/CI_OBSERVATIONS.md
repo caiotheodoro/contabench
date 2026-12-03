@@ -30,12 +30,14 @@ A run whose job records and logs are in the tree. One row per commit.
 | `60d2bcda5befdcb55fea36d2e8d2b495e07caf5b` | `47043023993` | `contabench-wave5/reviewer-rule-behavior-tests` | 2026-12-03T05:30:06Z | 3.12.3, 3.15.2 | **not green** | `test` | `tests/test_review_reviewer_kind.py::test_planting_record_is_of_these_plantings_and_these_test_files` |
 | `8519c0c047866ca1501e02cab2a08b0d8fd6fe44` | `47055664349` | `contabench-wave5-integrated` | 2026-12-03T07:09:39Z | 3.12.3, 3.15.2 | green | none | none |
 | `4bd99c13986844de93c5f55ecf54e6214fbd3313` | `47058479172` | `contabench-wave5-integrated` | 2026-12-03T07:30:28Z | 3.12.3, 3.15.2 | green | none | none |
+| `b49374f1eb180fc448d5b31dc7d1046c5a8ae835` | `47110328672` | `contabench-wave6-integrated` | 2026-12-03T12:54:59Z | 3.12.3, 3.15.2 | **not green** | `test` | `tests/test_named_defect_run.py::test_the_21ce3d1_record_is_what_its_commit_file_and_log_give` |
+| `222641ceed47e0d7b85b2633e754fc0793f21937` | `47145293775` | `contabench-wave6-integrated` | 2026-12-03T15:59:59Z | 3.12.3, 3.15.2 | green | none | none |
 
-`all_observations_green` is `false`: green `17`, not green `5`, of `22` observations. The field is about the rows above only.
+`all_observations_green` is `false`: green `18`, not green `6`, of `24` observations. The field is about the rows above only.
 
 ## Ledger rows that are not observations
 
-`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-03T09:55:27Z and lists `103` runs of the workflow; `22` are the observations above and `81` are rows only, of which `11` did not conclude `success` and `3` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
+`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-03T16:24:13Z and lists `122` runs of the workflow; `24` are the observations above and `98` are rows only, of which `18` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
 
 | Run | Branch | Commit | Created | Conclusion | Sub-target running | Observed |
 |---|---|---|---|---|---|---|
@@ -55,6 +57,14 @@ A run whose job records and logs are in the tree. One row per commit.
 | `47008717096` | `contabench-wave4/ci-receipt-ledger-truthfulness` | `4a70e81eb6fefd5935f0dfccbc0b166ed41e1677` | 2026-12-03T01:06:11Z | failure | `test` | yes |
 | `47008739632` | `contabench-wave4/guard-gb-generator-evidence-staleness` | `c2f5532d988145f720b4869f448d02f7d97bcd05` | 2026-12-03T01:06:20Z | failure | `test` | yes |
 | `47043023993` | `contabench-wave5/reviewer-rule-behavior-tests` | `60d2bcda5befdcb55fea36d2e8d2b495e07caf5b` | 2026-12-03T05:30:06Z | failure | `test` | yes |
+| `47080271975` | `contabench-wave6/legal-l1-struck-note-parser` | `857c5bd66c57be8f591f006b1a6ac4359634dbf4` | 2026-12-03T09:51:56Z | failure | `test` | no |
+| `47081301489` | `contabench-wave6/named-defect-run-record-hardening` | `d29e8819ea34e80ffcad686921f5c31c282183df` | 2026-12-03T09:58:05Z | failure | `test` | no |
+| `47086402945` | `contabench-wave6/legal-l1-struck-note-parser` | `44249aff2553638a7f6e20ee867cb7c3d3552b88` | 2026-12-03T10:28:34Z | cancelled | `test` | no |
+| `47088772294` | `contabench-wave6/legal-l5-citation-narrowing` | `feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4` | 2026-12-03T10:42:46Z | cancelled | `test` | no |
+| `47088886793` | `contabench-wave6/legal-l1-struck-note-parser` | `2bb1537a2052b6ac1e834b201e628b3fee695cc7` | 2026-12-03T10:43:28Z | failure | `test` | no |
+| `47090651648` | `contabench-wave6/legal-l5-citation-narrowing` | `ceb923ca8605576b509e3aca500e06e582cc9ccb` | 2026-12-03T10:54:08Z | failure | `test` | no |
+| `47108317480` | `contabench-wave6-integrated` | `2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232` | 2026-12-03T12:42:50Z | cancelled | `test` | no |
+| `47110328672` | `contabench-wave6-integrated` | `b49374f1eb180fc448d5b31dc7d1046c5a8ae835` | 2026-12-03T12:54:59Z | failure | `test` | yes |
 
 Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_creation` holds; `every_observed_run_is_listed_once` holds; `every_listed_row_agrees_with_the_observed_run` holds; `every_observed_run_is_the_latest_listed_run_of_its_commit` holds; `fetched_no_earlier_than_every_observed_run_ended` holds.
 
@@ -66,8 +76,8 @@ Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_c
 |---|---|---|---|---|---|
 | `46973804236` | `1c7a66dad4015b0e71352b87115941a2df26ab1f` | failure | DECISIONS.md D087 | `recorded_as_observation` | no |
 | `47008717096` | `4a70e81eb6fefd5935f0dfccbc0b166ed41e1677` | failure | DECISIONS.md D092 | `recorded_as_observation` | no |
-| `47108317480` | `2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232` | cancelled | DECISIONS.md D136 | `not_recorded` | no record to compare |
-| `47110328672` | `b49374f1eb180fc448d5b31dc7d1046c5a8ae835` | failure | DECISIONS.md D136 | `not_recorded` | no record to compare |
+| `47108317480` | `2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232` | cancelled | DECISIONS.md D136 | `ledger_row_only` | no |
+| `47110328672` | `b49374f1eb180fc448d5b31dc7d1046c5a8ae835` | failure | DECISIONS.md D136 | `recorded_as_observation` | no |
 
 ## The commit that holds this file
 
