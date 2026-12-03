@@ -108,6 +108,13 @@ number-only-floor: ## Number-only floor and its number-blind controls on dev and
 number-only-floor-check: ## The committed number-only floor is what this tree builds (make replay checks the same bytes).
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run number-only-floor --out results/number_only_floor.json --check
 
+.PHONY: number-only-positioning number-only-positioning-check
+number-only-positioning: ## What the number-only floor supports for the decision on ISSUES.md issue 26: paired comparisons, routes, permuted numbers, reference rules on stand-ins; writes data/manifests/number_only_positioning.json and the block of docs/NUMBER_ONLY_POSITIONING.md. No model call, no test_frozen, decides nothing.
+	PYTHONPATH=src $(PYTHON) scripts/number_only_positioning.py --write
+
+number-only-positioning-check: ## The committed positioning manifest and document block are what this tree gives. Writes nothing; about a minute; not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/number_only_positioning.py --check
+
 card: ## Rebuild MEASUREMENT_CARD.json from committed results.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run card --results results/dev_baselines.json --out MEASUREMENT_CARD.json
 

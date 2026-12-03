@@ -1,0 +1,2853 @@
+{
+  "artifact_reading": {
+    "class_policy_beside_copy": {
+      "fields": [
+        {
+          "class_and_date": 100,
+          "copy_same_number": 100,
+          "family": "T1_ncm_rgi",
+          "field": "ncm_8",
+          "n_items": 100,
+          "period": 15,
+          "relation": "class_equal_copy"
+        },
+        {
+          "class_and_date": 10,
+          "copy_same_number": 12,
+          "family": "T2_fiscal_coding",
+          "field": "cfop",
+          "n_items": 100,
+          "period": 29,
+          "relation": "class_below_copy"
+        },
+        {
+          "class_and_date": 7,
+          "copy_same_number": 8,
+          "family": "T2_fiscal_coding",
+          "field": "cst_icms_or_csosn",
+          "n_items": 100,
+          "period": 28,
+          "relation": "class_below_copy"
+        },
+        {
+          "class_and_date": 74,
+          "copy_same_number": 73,
+          "family": "T2_fiscal_coding",
+          "field": "cst_pis_cofins",
+          "n_items": 100,
+          "period": 29,
+          "relation": "class_above_copy"
+        },
+        {
+          "class_and_date": 61,
+          "copy_same_number": 61,
+          "family": "T2_fiscal_coding",
+          "field": "cst_ibs_cbs",
+          "n_items": 100,
+          "period": 28,
+          "relation": "class_equal_copy"
+        },
+        {
+          "class_and_date": 57,
+          "copy_same_number": 54,
+          "family": "T2_fiscal_coding",
+          "field": "c_class_trib",
+          "n_items": 100,
+          "period": 29,
+          "relation": "class_above_copy"
+        },
+        {
+          "class_and_date": 81,
+          "copy_same_number": 85,
+          "family": "T3_simples_nacional",
+          "field": "annex",
+          "n_items": 100,
+          "period": 20,
+          "relation": "class_below_copy"
+        },
+        {
+          "class_and_date": 38,
+          "copy_same_number": 46,
+          "family": "T3_simples_nacional",
+          "field": "faixa",
+          "n_items": 100,
+          "period": 26,
+          "relation": "class_below_copy"
+        },
+        {
+          "class_and_date": 34,
+          "copy_same_number": 22,
+          "family": "T4_iss_lc116",
+          "field": "situs_municipality",
+          "n_items": 100,
+          "period": 30,
+          "relation": "class_above_copy"
+        },
+        {
+          "class_and_date": 91,
+          "copy_same_number": 80,
+          "family": "T4_iss_lc116",
+          "field": "withholding_required",
+          "n_items": 100,
+          "period": 15,
+          "relation": "class_above_copy"
+        },
+        {
+          "class_and_date": 100,
+          "copy_same_number": 76,
+          "family": "T5_nfse_audit",
+          "field": "is_valid",
+          "n_items": 100,
+          "period": 5,
+          "relation": "class_above_copy"
+        },
+        {
+          "class_and_date": 95,
+          "copy_same_number": 76,
+          "family": "T5_nfse_audit",
+          "field": "defect_codes",
+          "n_items": 100,
+          "period": 15,
+          "relation": "class_above_copy"
+        }
+      ],
+      "reference_split": "dev",
+      "target_split": "val_cal"
+    },
+    "directions": [
+      {
+        "arms": {
+          "number_only": {
+            "against": {
+              "always_abstain": "higher_intervals_disjoint",
+              "flag_everything": "higher_intervals_disjoint",
+              "number_blind_copy": "higher_intervals_overlap",
+              "oracle_engine": "higher_intervals_disjoint",
+              "schema_only": "higher_intervals_disjoint",
+              "stale_law": "higher_intervals_disjoint",
+              "zero_tax_floor": "higher_intervals_disjoint"
+            },
+            "against_control_draws": "within_the_draws",
+            "efl_bps": {
+              "ci_high": 68047.1625,
+              "ci_low": 24632.9791,
+              "mean": 44773.5344
+            },
+            "floors_with_higher_loss": [],
+            "floors_with_lower_loss": [
+              "always_abstain",
+              "flag_everything",
+              "schema_only",
+              "stale_law",
+              "zero_tax_floor"
+            ]
+          },
+          "number_only_scaled": {
+            "against": {
+              "always_abstain": "higher_intervals_overlap",
+              "flag_everything": "lower_intervals_disjoint",
+              "number_blind_scaled": "lower_intervals_disjoint",
+              "oracle_engine": "higher_intervals_disjoint",
+              "schema_only": "lower_intervals_disjoint",
+              "stale_law": "higher_intervals_disjoint",
+              "zero_tax_floor": "lower_intervals_disjoint"
+            },
+            "against_control_draws": "below_every_draw",
+            "efl_bps": {
+              "ci_high": 933.9077,
+              "ci_low": 672.0169,
+              "mean": 792.5839
+            },
+            "floors_with_higher_loss": [
+              "flag_everything",
+              "schema_only",
+              "zero_tax_floor"
+            ],
+            "floors_with_lower_loss": [
+              "always_abstain",
+              "stale_law"
+            ]
+          }
+        },
+        "fields": [
+          {
+            "blind_max": 10,
+            "blind_min": 2,
+            "by_number": 100,
+            "family": "T1_ncm_rgi",
+            "field": "ncm_8",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 28,
+            "blind_min": 17,
+            "by_number": 12,
+            "family": "T2_fiscal_coding",
+            "field": "cfop",
+            "n_items": 100,
+            "relation": "below_every_draw"
+          },
+          {
+            "blind_max": 21,
+            "blind_min": 5,
+            "by_number": 8,
+            "family": "T2_fiscal_coding",
+            "field": "cst_icms_or_csosn",
+            "n_items": 100,
+            "relation": "within_the_draws"
+          },
+          {
+            "blind_max": 50,
+            "blind_min": 40,
+            "by_number": 73,
+            "family": "T2_fiscal_coding",
+            "field": "cst_pis_cofins",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 41,
+            "blind_min": 13,
+            "by_number": 61,
+            "family": "T2_fiscal_coding",
+            "field": "cst_ibs_cbs",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 37,
+            "blind_min": 11,
+            "by_number": 54,
+            "family": "T2_fiscal_coding",
+            "field": "c_class_trib",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 38,
+            "blind_min": 20,
+            "by_number": 85,
+            "family": "T3_simples_nacional",
+            "field": "annex",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 38,
+            "blind_min": 13,
+            "by_number": 46,
+            "family": "T3_simples_nacional",
+            "field": "faixa",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 26,
+            "blind_min": 11,
+            "by_number": 22,
+            "family": "T4_iss_lc116",
+            "field": "situs_municipality",
+            "n_items": 100,
+            "relation": "within_the_draws"
+          },
+          {
+            "blind_max": 76,
+            "blind_min": 59,
+            "by_number": 80,
+            "family": "T4_iss_lc116",
+            "field": "withholding_required",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 60,
+            "blind_min": 49,
+            "by_number": 76,
+            "family": "T5_nfse_audit",
+            "field": "is_valid",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 27,
+            "blind_min": 15,
+            "by_number": 76,
+            "family": "T5_nfse_audit",
+            "field": "defect_codes",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          }
+        ],
+        "fields_above_every_draw": [
+          "T1_ncm_rgi.ncm_8",
+          "T2_fiscal_coding.c_class_trib",
+          "T2_fiscal_coding.cst_ibs_cbs",
+          "T2_fiscal_coding.cst_pis_cofins",
+          "T3_simples_nacional.annex",
+          "T3_simples_nacional.faixa",
+          "T4_iss_lc116.withholding_required",
+          "T5_nfse_audit.defect_codes",
+          "T5_nfse_audit.is_valid"
+        ],
+        "fields_not_above_every_draw": [
+          "T2_fiscal_coding.cfop",
+          "T2_fiscal_coding.cst_icms_or_csosn",
+          "T4_iss_lc116.situs_municipality"
+        ],
+        "n_blind_draws": 20,
+        "n_items": 910,
+        "reference_split": "dev",
+        "target_split": "val_cal"
+      },
+      {
+        "arms": {
+          "number_only": {
+            "against": {
+              "always_abstain": "higher_intervals_disjoint",
+              "flag_everything": "higher_intervals_disjoint",
+              "number_blind_copy": "higher_intervals_overlap",
+              "oracle_engine": "higher_intervals_disjoint",
+              "schema_only": "higher_intervals_disjoint",
+              "stale_law": "higher_intervals_disjoint",
+              "zero_tax_floor": "higher_intervals_disjoint"
+            },
+            "against_control_draws": "within_the_draws",
+            "efl_bps": {
+              "ci_high": 68793.0857,
+              "ci_low": 26001.2339,
+              "mean": 43759.0223
+            },
+            "floors_with_higher_loss": [],
+            "floors_with_lower_loss": [
+              "always_abstain",
+              "flag_everything",
+              "schema_only",
+              "stale_law",
+              "zero_tax_floor"
+            ]
+          },
+          "number_only_scaled": {
+            "against": {
+              "always_abstain": "higher_intervals_overlap",
+              "flag_everything": "lower_intervals_disjoint",
+              "number_blind_scaled": "lower_intervals_disjoint",
+              "oracle_engine": "higher_intervals_disjoint",
+              "schema_only": "lower_intervals_disjoint",
+              "stale_law": "higher_intervals_disjoint",
+              "zero_tax_floor": "lower_intervals_disjoint"
+            },
+            "against_control_draws": "below_every_draw",
+            "efl_bps": {
+              "ci_high": 991.5988,
+              "ci_low": 646.6642,
+              "mean": 813.7875
+            },
+            "floors_with_higher_loss": [
+              "flag_everything",
+              "schema_only",
+              "zero_tax_floor"
+            ],
+            "floors_with_lower_loss": [
+              "always_abstain",
+              "stale_law"
+            ]
+          }
+        },
+        "fields": [
+          {
+            "blind_max": 10,
+            "blind_min": 2,
+            "by_number": 100,
+            "family": "T1_ncm_rgi",
+            "field": "ncm_8",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 29,
+            "blind_min": 17,
+            "by_number": 12,
+            "family": "T2_fiscal_coding",
+            "field": "cfop",
+            "n_items": 100,
+            "relation": "below_every_draw"
+          },
+          {
+            "blind_max": 20,
+            "blind_min": 8,
+            "by_number": 8,
+            "family": "T2_fiscal_coding",
+            "field": "cst_icms_or_csosn",
+            "n_items": 100,
+            "relation": "within_the_draws"
+          },
+          {
+            "blind_max": 50,
+            "blind_min": 40,
+            "by_number": 73,
+            "family": "T2_fiscal_coding",
+            "field": "cst_pis_cofins",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 37,
+            "blind_min": 15,
+            "by_number": 61,
+            "family": "T2_fiscal_coding",
+            "field": "cst_ibs_cbs",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 31,
+            "blind_min": 12,
+            "by_number": 54,
+            "family": "T2_fiscal_coding",
+            "field": "c_class_trib",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 39,
+            "blind_min": 23,
+            "by_number": 85,
+            "family": "T3_simples_nacional",
+            "field": "annex",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 34,
+            "blind_min": 17,
+            "by_number": 46,
+            "family": "T3_simples_nacional",
+            "field": "faixa",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 28,
+            "blind_min": 13,
+            "by_number": 22,
+            "family": "T4_iss_lc116",
+            "field": "situs_municipality",
+            "n_items": 100,
+            "relation": "within_the_draws"
+          },
+          {
+            "blind_max": 71,
+            "blind_min": 62,
+            "by_number": 80,
+            "family": "T4_iss_lc116",
+            "field": "withholding_required",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 63,
+            "blind_min": 41,
+            "by_number": 76,
+            "family": "T5_nfse_audit",
+            "field": "is_valid",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          },
+          {
+            "blind_max": 27,
+            "blind_min": 17,
+            "by_number": 76,
+            "family": "T5_nfse_audit",
+            "field": "defect_codes",
+            "n_items": 100,
+            "relation": "above_every_draw"
+          }
+        ],
+        "fields_above_every_draw": [
+          "T1_ncm_rgi.ncm_8",
+          "T2_fiscal_coding.c_class_trib",
+          "T2_fiscal_coding.cst_ibs_cbs",
+          "T2_fiscal_coding.cst_pis_cofins",
+          "T3_simples_nacional.annex",
+          "T3_simples_nacional.faixa",
+          "T4_iss_lc116.withholding_required",
+          "T5_nfse_audit.defect_codes",
+          "T5_nfse_audit.is_valid"
+        ],
+        "fields_not_above_every_draw": [
+          "T2_fiscal_coding.cfop",
+          "T2_fiscal_coding.cst_icms_or_csosn",
+          "T4_iss_lc116.situs_municipality"
+        ],
+        "n_blind_draws": 20,
+        "n_items": 910,
+        "reference_split": "val_cal",
+        "target_split": "dev"
+      }
+    ],
+    "source": [
+      "results/number_only_floor.json",
+      "data/manifests/index_leak_audit.json"
+    ]
+  },
+  "beyond_reference_range": {
+    "families": {
+      "T1_ncm_rgi": {
+        "fields": {
+          "ncm_8": {
+            "any_reference_item_hits_over_pairs": 665,
+            "class_and_date_hits": 100,
+            "n_pairs": 10000,
+            "period": 15
+          }
+        },
+        "n_answered_by_same_number_copy": 0,
+        "n_items_beyond_range": 100
+      },
+      "T2_fiscal_coding": {
+        "fields": {
+          "c_class_trib": {
+            "any_reference_item_hits_over_pairs": 2177,
+            "class_and_date_hits": 50,
+            "n_pairs": 10000,
+            "period": 29
+          },
+          "cfop": {
+            "any_reference_item_hits_over_pairs": 1786,
+            "class_and_date_hits": 15,
+            "n_pairs": 10000,
+            "period": 29
+          },
+          "cst_ibs_cbs": {
+            "any_reference_item_hits_over_pairs": 2634,
+            "class_and_date_hits": 48,
+            "n_pairs": 10000,
+            "period": 28
+          },
+          "cst_icms_or_csosn": {
+            "any_reference_item_hits_over_pairs": 992,
+            "class_and_date_hits": 7,
+            "n_pairs": 10000,
+            "period": 28
+          },
+          "cst_pis_cofins": {
+            "any_reference_item_hits_over_pairs": 4610,
+            "class_and_date_hits": 69,
+            "n_pairs": 10000,
+            "period": 29
+          }
+        },
+        "n_answered_by_same_number_copy": 0,
+        "n_items_beyond_range": 100
+      },
+      "T3_simples_nacional": {
+        "fields": {
+          "annex": {
+            "any_reference_item_hits_over_pairs": 3006,
+            "class_and_date_hits": 81,
+            "n_pairs": 10000,
+            "period": 20
+          },
+          "faixa": {
+            "any_reference_item_hits_over_pairs": 2994,
+            "class_and_date_hits": 32,
+            "n_pairs": 10000,
+            "period": 26
+          }
+        },
+        "n_answered_by_same_number_copy": 0,
+        "n_items_beyond_range": 100
+      },
+      "T4_iss_lc116": {
+        "fields": {
+          "situs_municipality": {
+            "any_reference_item_hits_over_pairs": 1751,
+            "class_and_date_hits": 32,
+            "n_pairs": 10000,
+            "period": 30
+          },
+          "withholding_required": {
+            "any_reference_item_hits_over_pairs": 6860,
+            "class_and_date_hits": 91,
+            "n_pairs": 10000,
+            "period": 15
+          }
+        },
+        "n_answered_by_same_number_copy": 0,
+        "n_items_beyond_range": 100
+      },
+      "T5_nfse_audit": {
+        "fields": {
+          "defect_codes": {
+            "any_reference_item_hits_over_pairs": 2106,
+            "class_and_date_hits": 95,
+            "n_pairs": 10000,
+            "period": 15
+          },
+          "is_valid": {
+            "any_reference_item_hits_over_pairs": 5684,
+            "class_and_date_hits": 100,
+            "n_pairs": 10000,
+            "period": 5
+          }
+        },
+        "n_answered_by_same_number_copy": 0,
+        "n_items_beyond_range": 100
+      }
+    },
+    "reference_split": "dev",
+    "stand_in_n_per_family": 200,
+    "stand_in_seed": 20261202
+  },
+  "decides_nothing": true,
+  "generated_by": "scripts/number_only_positioning.py",
+  "inputs": {
+    "data/manifests/index_leak_audit.json": "72761ae9f1bb4349de4986bd66bc35e99e4484c0bdcc03996c329166889ee764",
+    "results/number_only_floor.json": "ed46e37bf620ffe09ebe17c460ea1789c60d04b5a22468c338ee261ff9fa8985",
+    "tasks_jsonl_sha256": {
+      "dev": "bb39cd6a79029cd1410142af8d6bdab4c5aef7354c1d9b15d2fb790ab5ef4db5",
+      "val_cal": "107f4c181378b1991fa7d3578c532407942be88a871fcbf632d0d9cdcd9870cd"
+    }
+  },
+  "not_measured": {
+    "models": "no model was called; whether a model uses the number is not measured",
+    "test_frozen": "never generated here. A stand-in is drawn by the dev generator at another seed and carries the dev frame; that test_frozen behaves as a stand-in does is not shown."
+  },
+  "paired": [
+    {
+      "by_family": {
+        "T1_ncm_rgi": {
+          "efl_bps_mean": {
+            "always_abstain": 782.4188,
+            "flag_everything": 1618.2917,
+            "number_blind_scaled": 1669.0891,
+            "number_only": 51579.9967,
+            "number_only_scaled": 702.4615,
+            "oracle_engine": 0.0,
+            "schema_only": 1355.1121,
+            "stale_law": 778.741,
+            "zero_tax_floor": 1931.0738
+          },
+          "n_clusters": 13,
+          "n_items": 100,
+          "scaled_minus": {
+            "always_abstain": {
+              "ci_high": 135.5762,
+              "ci_low": -378.357,
+              "mean": -79.9573,
+              "n_clusters": 13,
+              "n_items": 100,
+              "reading": "not_separated"
+            },
+            "number_blind_scaled": {
+              "ci_high": -663.8098,
+              "ci_low": -1263.2658,
+              "mean": -966.6276,
+              "n_clusters": 13,
+              "n_items": 100,
+              "reading": "lower"
+            },
+            "stale_law": {
+              "ci_high": 303.4546,
+              "ci_low": -519.2065,
+              "mean": -76.2795,
+              "n_clusters": 13,
+              "n_items": 100,
+              "reading": "not_separated"
+            }
+          }
+        },
+        "T2_fiscal_coding": {
+          "efl_bps_mean": {
+            "always_abstain": 822.3028,
+            "flag_everything": 1692.4,
+            "number_blind_scaled": 738.2,
+            "number_only": 53253.5651,
+            "number_only_scaled": 697.4,
+            "oracle_engine": 0.0,
+            "schema_only": 444.3,
+            "stale_law": 54.4,
+            "zero_tax_floor": 1413.3
+          },
+          "n_clusters": 36,
+          "n_items": 100,
+          "scaled_minus": {
+            "always_abstain": {
+              "ci_high": 74.8142,
+              "ci_low": -315.9075,
+              "mean": -124.9028,
+              "n_clusters": 36,
+              "n_items": 100,
+              "reading": "not_separated"
+            },
+            "number_blind_scaled": {
+              "ci_high": 126.9271,
+              "ci_low": -198.7129,
+              "mean": -40.8,
+              "n_clusters": 36,
+              "n_items": 100,
+              "reading": "not_separated"
+            },
+            "stale_law": {
+              "ci_high": 785.1235,
+              "ci_low": 518.9908,
+              "mean": 643.0,
+              "n_clusters": 36,
+              "n_items": 100,
+              "reading": "higher"
+            }
+          }
+        },
+        "T3_simples_nacional": {
+          "efl_bps_mean": {
+            "always_abstain": 19.1986,
+            "flag_everything": 1252.1277,
+            "number_blind_scaled": 710.4797,
+            "number_only": 1398.6315,
+            "number_only_scaled": 300.8525,
+            "oracle_engine": 0.0,
+            "schema_only": 634.3396,
+            "stale_law": 56.7018,
+            "zero_tax_floor": 2183.7765
+          },
+          "n_clusters": 7,
+          "n_items": 100,
+          "scaled_minus": {
+            "always_abstain": {
+              "ci_high": 371.796,
+              "ci_low": 203.5483,
+              "mean": 281.6539,
+              "n_clusters": 7,
+              "n_items": 100,
+              "reading": "higher"
+            },
+            "number_blind_scaled": {
+              "ci_high": -263.679,
+              "ci_low": -556.036,
+              "mean": -409.6272,
+              "n_clusters": 7,
+              "n_items": 100,
+              "reading": "lower"
+            },
+            "stale_law": {
+              "ci_high": 357.6557,
+              "ci_low": 145.8059,
+              "mean": 244.1507,
+              "n_clusters": 7,
+              "n_items": 100,
+              "reading": "higher"
+            }
+          }
+        },
+        "T4_iss_lc116": {
+          "efl_bps_mean": {
+            "always_abstain": 566.163,
+            "flag_everything": 2295.4293,
+            "number_blind_scaled": 333.0306,
+            "number_only": 8757.4886,
+            "number_only_scaled": 237.3004,
+            "oracle_engine": 0.0,
+            "schema_only": 795.4293,
+            "stale_law": 137.461,
+            "zero_tax_floor": 357.9987
+          },
+          "n_clusters": 15,
+          "n_items": 100,
+          "scaled_minus": {
+            "always_abstain": {
+              "ci_high": -176.973,
+              "ci_low": -466.6307,
+              "mean": -328.8626,
+              "n_clusters": 15,
+              "n_items": 100,
+              "reading": "lower"
+            },
+            "number_blind_scaled": {
+              "ci_high": -6.1219,
+              "ci_low": -175.3744,
+              "mean": -95.7303,
+              "n_clusters": 15,
+              "n_items": 100,
+              "reading": "lower"
+            },
+            "stale_law": {
+              "ci_high": 190.1097,
+              "ci_low": 24.3249,
+              "mean": 99.8394,
+              "n_clusters": 15,
+              "n_items": 100,
+              "reading": "higher"
+            }
+          }
+        },
+        "T5_nfse_audit": {
+          "efl_bps_mean": {
+            "always_abstain": 811.2114,
+            "flag_everything": 2324.0,
+            "number_blind_scaled": 266.975,
+            "number_only": 10295.8089,
+            "number_only_scaled": 88.95,
+            "oracle_engine": 0.0,
+            "schema_only": 308.0,
+            "stale_law": 36.7,
+            "zero_tax_floor": 308.0
+          },
+          "n_clusters": 41,
+          "n_items": 100,
+          "scaled_minus": {
+            "always_abstain": {
+              "ci_high": -540.0482,
+              "ci_low": -925.5943,
+              "mean": -722.2614,
+              "n_clusters": 41,
+              "n_items": 100,
+              "reading": "lower"
+            },
+            "number_blind_scaled": {
+              "ci_high": -108.9387,
+              "ci_low": -253.8221,
+              "mean": -178.025,
+              "n_clusters": 41,
+              "n_items": 100,
+              "reading": "lower"
+            },
+            "stale_law": {
+              "ci_high": 95.8602,
+              "ci_low": 11.7553,
+              "mean": 52.25,
+              "n_clusters": 41,
+              "n_items": 100,
+              "reading": "higher"
+            }
+          }
+        },
+        "T6_transition_calc": {
+          "efl_bps_mean": {
+            "always_abstain": 626.2189,
+            "flag_everything": 1635.7516,
+            "number_blind_scaled": 2372.691,
+            "number_only": 91652.8117,
+            "number_only_scaled": 2218.7601,
+            "oracle_engine": 0.0,
+            "schema_only": 1887.7897,
+            "stale_law": 873.5937,
+            "zero_tax_floor": 3106.01
+          },
+          "n_clusters": 12,
+          "n_items": 100,
+          "scaled_minus": {
+            "always_abstain": {
+              "ci_high": 1879.3375,
+              "ci_low": 1261.6998,
+              "mean": 1592.5412,
+              "n_clusters": 12,
+              "n_items": 100,
+              "reading": "higher"
+            },
+            "number_blind_scaled": {
+              "ci_high": 243.1283,
+              "ci_low": -530.9734,
+              "mean": -153.9309,
+              "n_clusters": 12,
+              "n_items": 100,
+              "reading": "not_separated"
+            },
+            "stale_law": {
+              "ci_high": 1632.1329,
+              "ci_low": 992.7746,
+              "mean": 1345.1664,
+              "n_clusters": 12,
+              "n_items": 100,
+              "reading": "higher"
+            }
+          }
+        },
+        "T7_temporal_trajectories": {
+          "efl_bps_mean": {
+            "always_abstain": 622.4811,
+            "flag_everything": 1249.7154,
+            "number_blind_scaled": 1830.0772,
+            "number_only": 61451.8904,
+            "number_only_scaled": 957.0286,
+            "oracle_engine": 0.0,
+            "schema_only": 1660.8778,
+            "stale_law": 401.7604,
+            "zero_tax_floor": 2808.5607
+          },
+          "n_clusters": 62,
+          "n_items": 310,
+          "scaled_minus": {
+            "always_abstain": {
+              "ci_high": 660.9745,
+              "ci_low": -2.5857,
+              "mean": 334.5475,
+              "n_clusters": 62,
+              "n_items": 310,
+              "reading": "not_separated"
+            },
+            "number_blind_scaled": {
+              "ci_high": -513.3126,
+              "ci_low": -1227.0472,
+              "mean": -873.0486,
+              "n_clusters": 62,
+              "n_items": 310,
+              "reading": "lower"
+            },
+            "stale_law": {
+              "ci_high": 787.8461,
+              "ci_low": 329.5227,
+              "mean": 555.2682,
+              "n_clusters": 62,
+              "n_items": 310,
+              "reading": "higher"
+            }
+          }
+        }
+      },
+      "families_scaled_higher_than": {
+        "always_abstain": [
+          "T3_simples_nacional",
+          "T6_transition_calc"
+        ],
+        "number_blind_scaled": [],
+        "stale_law": [
+          "T2_fiscal_coding",
+          "T3_simples_nacional",
+          "T4_iss_lc116",
+          "T5_nfse_audit",
+          "T6_transition_calc",
+          "T7_temporal_trajectories"
+        ]
+      },
+      "families_scaled_lower_than": {
+        "always_abstain": [
+          "T4_iss_lc116",
+          "T5_nfse_audit"
+        ],
+        "number_blind_scaled": [
+          "T1_ncm_rgi",
+          "T3_simples_nacional",
+          "T4_iss_lc116",
+          "T5_nfse_audit",
+          "T7_temporal_trajectories"
+        ],
+        "stale_law": []
+      },
+      "n_clusters": 186,
+      "n_items": 910,
+      "overall": {
+        "number_only": {
+          "minus": {
+            "always_abstain": {
+              "ci_high": 68642.1387,
+              "ci_low": 24853.6704,
+              "mean": 44162.8525,
+              "n_clusters": 186,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "flag_everything": {
+              "ci_high": 67729.3346,
+              "ci_low": 23825.3972,
+              "mean": 43159.0159,
+              "n_clusters": 186,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "number_blind_copy": {
+              "ci_high": 40712.2094,
+              "ci_low": -11978.988,
+              "mean": 12659.0205,
+              "n_clusters": 186,
+              "n_items": 910,
+              "reading": "not_separated"
+            },
+            "oracle_engine": {
+              "ci_high": 69341.3534,
+              "ci_low": 25417.7492,
+              "mean": 44773.5344,
+              "n_clusters": 186,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "schema_only": {
+              "ci_high": 68118.8222,
+              "ci_low": 24292.2616,
+              "mean": 43611.5902,
+              "n_clusters": 186,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "stale_law": {
+              "ci_high": 68959.1214,
+              "ci_low": 25107.0068,
+              "mean": 44423.7481,
+              "n_clusters": 186,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "zero_tax_floor": {
+              "ci_high": 67287.0451,
+              "ci_low": 23486.5941,
+              "mean": 42794.7764,
+              "n_clusters": 186,
+              "n_items": 910,
+              "reading": "higher"
+            }
+          },
+          "minus_control_over_draws": {
+            "mean_difference": {
+              "max": 18870.7285,
+              "min": -10730.5888
+            },
+            "n_bootstrap": 2000,
+            "n_draws": 20,
+            "readings": {
+              "higher": 0,
+              "lower": 0,
+              "not_separated": 20
+            }
+          }
+        },
+        "number_only_scaled": {
+          "minus": {
+            "always_abstain": {
+              "ci_high": 345.6299,
+              "ci_low": 18.7934,
+              "mean": 181.902,
+              "n_clusters": 186,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "flag_everything": {
+              "ci_high": -618.2672,
+              "ci_low": -1023.307,
+              "mean": -821.9346,
+              "n_clusters": 186,
+              "n_items": 910,
+              "reading": "lower"
+            },
+            "number_blind_scaled": {
+              "ci_high": -356.7581,
+              "ci_low": -647.6112,
+              "mean": -500.1309,
+              "n_clusters": 186,
+              "n_items": 910,
+              "reading": "lower"
+            },
+            "oracle_engine": {
+              "ci_high": 942.0696,
+              "ci_low": 653.8825,
+              "mean": 792.5839,
+              "n_clusters": 186,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "schema_only": {
+              "ci_high": -216.1309,
+              "ci_low": -515.1063,
+              "mean": -369.3603,
+              "n_clusters": 186,
+              "n_items": 910,
+              "reading": "lower"
+            },
+            "stale_law": {
+              "ci_high": 570.2757,
+              "ci_low": 315.7661,
+              "mean": 442.7976,
+              "n_clusters": 186,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "zero_tax_floor": {
+              "ci_high": -962.6055,
+              "ci_low": -1401.5851,
+              "mean": -1186.1741,
+              "n_clusters": 186,
+              "n_items": 910,
+              "reading": "lower"
+            }
+          },
+          "minus_control_over_draws": {
+            "mean_difference": {
+              "max": -306.639,
+              "min": -551.1781
+            },
+            "n_bootstrap": 2000,
+            "n_draws": 20,
+            "readings": {
+              "higher": 0,
+              "lower": 20,
+              "not_separated": 0
+            }
+          }
+        }
+      },
+      "reference_split": "dev",
+      "target_split": "val_cal"
+    },
+    {
+      "by_family": {
+        "T1_ncm_rgi": {
+          "efl_bps_mean": {
+            "always_abstain": 598.9551,
+            "flag_everything": 1564.2921,
+            "number_blind_scaled": 1756.3529,
+            "number_only": 22183.16,
+            "number_only_scaled": 729.5164,
+            "oracle_engine": 0.0,
+            "schema_only": 1406.6621,
+            "stale_law": 891.2415,
+            "zero_tax_floor": 1994.1817
+          },
+          "n_clusters": 13,
+          "n_items": 100,
+          "scaled_minus": {
+            "always_abstain": {
+              "ci_high": 432.0504,
+              "ci_low": -225.5808,
+              "mean": 130.5612,
+              "n_clusters": 13,
+              "n_items": 100,
+              "reading": "not_separated"
+            },
+            "number_blind_scaled": {
+              "ci_high": -753.9101,
+              "ci_low": -1280.1534,
+              "mean": -1026.8365,
+              "n_clusters": 13,
+              "n_items": 100,
+              "reading": "lower"
+            },
+            "stale_law": {
+              "ci_high": 146.1286,
+              "ci_low": -539.8682,
+              "mean": -161.7251,
+              "n_clusters": 13,
+              "n_items": 100,
+              "reading": "not_separated"
+            }
+          }
+        },
+        "T2_fiscal_coding": {
+          "efl_bps_mean": {
+            "always_abstain": 709.7028,
+            "flag_everything": 1725.4,
+            "number_blind_scaled": 669.4,
+            "number_only": 39882.0892,
+            "number_only_scaled": 672.65,
+            "oracle_engine": 0.0,
+            "schema_only": 479.5,
+            "stale_law": 61.4,
+            "zero_tax_floor": 1355.55
+          },
+          "n_clusters": 36,
+          "n_items": 100,
+          "scaled_minus": {
+            "always_abstain": {
+              "ci_high": 235.9115,
+              "ci_low": -313.5549,
+              "mean": -37.0528,
+              "n_clusters": 36,
+              "n_items": 100,
+              "reading": "not_separated"
+            },
+            "number_blind_scaled": {
+              "ci_high": 149.4211,
+              "ci_low": -148.6957,
+              "mean": 3.25,
+              "n_clusters": 36,
+              "n_items": 100,
+              "reading": "not_separated"
+            },
+            "stale_law": {
+              "ci_high": 702.7586,
+              "ci_low": 515.95,
+              "mean": 611.25,
+              "n_clusters": 36,
+              "n_items": 100,
+              "reading": "higher"
+            }
+          }
+        },
+        "T3_simples_nacional": {
+          "efl_bps_mean": {
+            "always_abstain": 18.4996,
+            "flag_everything": 1234.1318,
+            "number_blind_scaled": 725.3303,
+            "number_only": 1320.5453,
+            "number_only_scaled": 314.3494,
+            "oracle_engine": 0.0,
+            "schema_only": 665.4147,
+            "stale_law": 78.957,
+            "zero_tax_floor": 2215.2693
+          },
+          "n_clusters": 7,
+          "n_items": 100,
+          "scaled_minus": {
+            "always_abstain": {
+              "ci_high": 426.9332,
+              "ci_low": 202.5713,
+              "mean": 295.8498,
+              "n_clusters": 7,
+              "n_items": 100,
+              "reading": "higher"
+            },
+            "number_blind_scaled": {
+              "ci_high": -252.8655,
+              "ci_low": -522.8095,
+              "mean": -410.981,
+              "n_clusters": 7,
+              "n_items": 100,
+              "reading": "lower"
+            },
+            "stale_law": {
+              "ci_high": 409.719,
+              "ci_low": 120.0366,
+              "mean": 235.3924,
+              "n_clusters": 7,
+              "n_items": 100,
+              "reading": "higher"
+            }
+          }
+        },
+        "T4_iss_lc116": {
+          "efl_bps_mean": {
+            "always_abstain": 664.546,
+            "flag_everything": 2297.2361,
+            "number_blind_scaled": 273.9024,
+            "number_only": 12134.9646,
+            "number_only_scaled": 235.9465,
+            "oracle_engine": 0.0,
+            "schema_only": 797.2361,
+            "stale_law": 148.3961,
+            "zero_tax_floor": 354.8369
+          },
+          "n_clusters": 15,
+          "n_items": 100,
+          "scaled_minus": {
+            "always_abstain": {
+              "ci_high": -242.1307,
+              "ci_low": -615.8242,
+              "mean": -428.5995,
+              "n_clusters": 15,
+              "n_items": 100,
+              "reading": "lower"
+            },
+            "number_blind_scaled": {
+              "ci_high": 32.9119,
+              "ci_low": -108.6238,
+              "mean": -37.9559,
+              "n_clusters": 15,
+              "n_items": 100,
+              "reading": "not_separated"
+            },
+            "stale_law": {
+              "ci_high": 152.1556,
+              "ci_low": 26.2553,
+              "mean": 87.5504,
+              "n_clusters": 15,
+              "n_items": 100,
+              "reading": "higher"
+            }
+          }
+        },
+        "T5_nfse_audit": {
+          "efl_bps_mean": {
+            "always_abstain": 639.7813,
+            "flag_everything": 2320.3,
+            "number_blind_scaled": 266.475,
+            "number_only": 6983.5695,
+            "number_only_scaled": 91.725,
+            "oracle_engine": 0.0,
+            "schema_only": 314.475,
+            "stale_law": 44.7,
+            "zero_tax_floor": 314.475
+          },
+          "n_clusters": 43,
+          "n_items": 100,
+          "scaled_minus": {
+            "always_abstain": {
+              "ci_high": -327.1571,
+              "ci_low": -781.7682,
+              "mean": -548.0563,
+              "n_clusters": 43,
+              "n_items": 100,
+              "reading": "lower"
+            },
+            "number_blind_scaled": {
+              "ci_high": -115.0505,
+              "ci_low": -238.9691,
+              "mean": -174.75,
+              "n_clusters": 43,
+              "n_items": 100,
+              "reading": "lower"
+            },
+            "stale_law": {
+              "ci_high": 93.1667,
+              "ci_low": 2.8846,
+              "mean": 47.025,
+              "n_clusters": 43,
+              "n_items": 100,
+              "reading": "higher"
+            }
+          }
+        },
+        "T6_transition_calc": {
+          "efl_bps_mean": {
+            "always_abstain": 835.228,
+            "flag_everything": 1832.1669,
+            "number_blind_scaled": 2270.4686,
+            "number_only": 155964.9354,
+            "number_only_scaled": 2507.9745,
+            "oracle_engine": 0.0,
+            "schema_only": 2514.9613,
+            "stale_law": 1088.8389,
+            "zero_tax_floor": 3780.8534
+          },
+          "n_clusters": 12,
+          "n_items": 100,
+          "scaled_minus": {
+            "always_abstain": {
+              "ci_high": 2381.2175,
+              "ci_low": 1034.1167,
+              "mean": 1672.7465,
+              "n_clusters": 12,
+              "n_items": 100,
+              "reading": "higher"
+            },
+            "number_blind_scaled": {
+              "ci_high": 636.242,
+              "ci_low": -159.2223,
+              "mean": 237.5059,
+              "n_clusters": 12,
+              "n_items": 100,
+              "reading": "not_separated"
+            },
+            "stale_law": {
+              "ci_high": 1866.9514,
+              "ci_low": 951.0171,
+              "mean": 1419.1356,
+              "n_clusters": 12,
+              "n_items": 100,
+              "reading": "higher"
+            }
+          }
+        },
+        "T7_temporal_trajectories": {
+          "efl_bps_mean": {
+            "always_abstain": 714.9616,
+            "flag_everything": 1304.2567,
+            "number_blind_scaled": 1604.5838,
+            "number_only": 51528.335,
+            "number_only_scaled": 920.4209,
+            "oracle_engine": 0.0,
+            "schema_only": 1571.7952,
+            "stale_law": 390.3687,
+            "zero_tax_floor": 2723.1419
+          },
+          "n_clusters": 62,
+          "n_items": 310,
+          "scaled_minus": {
+            "always_abstain": {
+              "ci_high": 554.4416,
+              "ci_low": -139.6387,
+              "mean": 205.4593,
+              "n_clusters": 62,
+              "n_items": 310,
+              "reading": "not_separated"
+            },
+            "number_blind_scaled": {
+              "ci_high": -330.4276,
+              "ci_low": -1028.6898,
+              "mean": -684.1629,
+              "n_clusters": 62,
+              "n_items": 310,
+              "reading": "lower"
+            },
+            "stale_law": {
+              "ci_high": 809.3166,
+              "ci_low": 293.3468,
+              "mean": 530.0523,
+              "n_clusters": 62,
+              "n_items": 310,
+              "reading": "higher"
+            }
+          }
+        }
+      },
+      "families_scaled_higher_than": {
+        "always_abstain": [
+          "T3_simples_nacional",
+          "T6_transition_calc"
+        ],
+        "number_blind_scaled": [],
+        "stale_law": [
+          "T2_fiscal_coding",
+          "T3_simples_nacional",
+          "T4_iss_lc116",
+          "T5_nfse_audit",
+          "T6_transition_calc",
+          "T7_temporal_trajectories"
+        ]
+      },
+      "families_scaled_lower_than": {
+        "always_abstain": [
+          "T4_iss_lc116",
+          "T5_nfse_audit"
+        ],
+        "number_blind_scaled": [
+          "T1_ncm_rgi",
+          "T3_simples_nacional",
+          "T5_nfse_audit",
+          "T7_temporal_trajectories"
+        ],
+        "stale_law": []
+      },
+      "n_clusters": 188,
+      "n_items": 910,
+      "overall": {
+        "number_only": {
+          "minus": {
+            "always_abstain": {
+              "ci_high": 65356.1,
+              "ci_low": 25034.9887,
+              "mean": 43134.5065,
+              "n_clusters": 188,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "flag_everything": {
+              "ci_high": 64404.5004,
+              "ci_low": 23954.5784,
+              "mean": 42108.833,
+              "n_clusters": 188,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "number_blind_copy": {
+              "ci_high": 25709.1303,
+              "ci_low": -16930.5637,
+              "mean": 3907.4528,
+              "n_clusters": 188,
+              "n_items": 910,
+              "reading": "not_separated"
+            },
+            "oracle_engine": {
+              "ci_high": 66070.096,
+              "ci_low": 25602.6751,
+              "mean": 43759.0223,
+              "n_clusters": 188,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "schema_only": {
+              "ci_high": 64717.5622,
+              "ci_low": 24492.5942,
+              "mean": 42544.6471,
+              "n_clusters": 188,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "stale_law": {
+              "ci_high": 65672.8438,
+              "ci_low": 25246.4955,
+              "mean": 43371.8051,
+              "n_clusters": 188,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "zero_tax_floor": {
+              "ci_high": 63809.6344,
+              "ci_low": 23694.9887,
+              "mean": 41730.7908,
+              "n_clusters": 188,
+              "n_items": 910,
+              "reading": "higher"
+            }
+          },
+          "minus_control_over_draws": {
+            "mean_difference": {
+              "max": 16354.8865,
+              "min": -38743.576
+            },
+            "n_bootstrap": 2000,
+            "n_draws": 20,
+            "readings": {
+              "higher": 0,
+              "lower": 1,
+              "not_separated": 19
+            }
+          }
+        },
+        "number_only_scaled": {
+          "minus": {
+            "always_abstain": {
+              "ci_high": 375.857,
+              "ci_low": 7.0421,
+              "mean": 189.2717,
+              "n_clusters": 188,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "flag_everything": {
+              "ci_high": -629.9442,
+              "ci_low": -1044.9946,
+              "mean": -836.4018,
+              "n_clusters": 188,
+              "n_items": 910,
+              "reading": "lower"
+            },
+            "number_blind_scaled": {
+              "ci_high": -236.351,
+              "ci_low": -531.9171,
+              "mean": -387.986,
+              "n_clusters": 188,
+              "n_items": 910,
+              "reading": "lower"
+            },
+            "oracle_engine": {
+              "ci_high": 984.8948,
+              "ci_low": 654.1177,
+              "mean": 813.7875,
+              "n_clusters": 188,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "schema_only": {
+              "ci_high": -270.6871,
+              "ci_low": -533.3178,
+              "mean": -400.5877,
+              "n_clusters": 188,
+              "n_items": 910,
+              "reading": "lower"
+            },
+            "stale_law": {
+              "ci_high": 566.012,
+              "ci_low": 296.7047,
+              "mean": 426.5704,
+              "n_clusters": 188,
+              "n_items": 910,
+              "reading": "higher"
+            },
+            "zero_tax_floor": {
+              "ci_high": -1002.2623,
+              "ci_low": -1425.9711,
+              "mean": -1214.4439,
+              "n_clusters": 188,
+              "n_items": 910,
+              "reading": "lower"
+            }
+          },
+          "minus_control_over_draws": {
+            "mean_difference": {
+              "max": -365.2996,
+              "min": -517.8815
+            },
+            "n_bootstrap": 2000,
+            "n_draws": 20,
+            "readings": {
+              "higher": 0,
+              "lower": 20,
+              "not_separated": 0
+            }
+          }
+        }
+      },
+      "reference_split": "val_cal",
+      "target_split": "dev"
+    }
+  ],
+  "parameters": {
+    "bootstrap_seed": 11,
+    "cpa_cost_brl": "150.00",
+    "n_blind_draws": 20,
+    "n_bootstrap_family": 2000,
+    "n_bootstrap_overall": 10000,
+    "n_bootstrap_stand_in": 2000,
+    "n_per_family": 100,
+    "n_permutations": 20,
+    "permutation_key": "contabench-number-permutation-rehearsal-v1",
+    "profile": "audit_strict",
+    "reference_rules": [
+      "dev",
+      "val_cal",
+      "agree_or_abstain"
+    ],
+    "stand_in_seeds": [
+      20261202,
+      20261203,
+      20261204
+    ],
+    "stand_in_source": "dev"
+  },
+  "permuted_number": [
+    {
+      "efl_bps_scaled_mean": {
+        "max": 1255.784,
+        "min": 1007.5119
+      },
+      "fields": [
+        {
+          "blind_max": 10,
+          "blind_min": 2,
+          "by_number": 100,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T1_ncm_rgi",
+          "field": "ncm_8",
+          "permuted_max": 13,
+          "permuted_min": 1
+        },
+        {
+          "blind_max": 37,
+          "blind_min": 11,
+          "by_number": 54,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T2_fiscal_coding",
+          "field": "c_class_trib",
+          "permuted_max": 35,
+          "permuted_min": 18
+        },
+        {
+          "blind_max": 28,
+          "blind_min": 17,
+          "by_number": 12,
+          "by_number_against_permuted": "below_every_draw",
+          "family": "T2_fiscal_coding",
+          "field": "cfop",
+          "permuted_max": 29,
+          "permuted_min": 16
+        },
+        {
+          "blind_max": 41,
+          "blind_min": 13,
+          "by_number": 61,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T2_fiscal_coding",
+          "field": "cst_ibs_cbs",
+          "permuted_max": 42,
+          "permuted_min": 23
+        },
+        {
+          "blind_max": 21,
+          "blind_min": 5,
+          "by_number": 8,
+          "by_number_against_permuted": "within_the_draws",
+          "family": "T2_fiscal_coding",
+          "field": "cst_icms_or_csosn",
+          "permuted_max": 17,
+          "permuted_min": 7
+        },
+        {
+          "blind_max": 50,
+          "blind_min": 40,
+          "by_number": 73,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T2_fiscal_coding",
+          "field": "cst_pis_cofins",
+          "permuted_max": 51,
+          "permuted_min": 43
+        },
+        {
+          "blind_max": 38,
+          "blind_min": 20,
+          "by_number": 85,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T3_simples_nacional",
+          "field": "annex",
+          "permuted_max": 40,
+          "permuted_min": 24
+        },
+        {
+          "blind_max": 38,
+          "blind_min": 13,
+          "by_number": 46,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T3_simples_nacional",
+          "field": "faixa",
+          "permuted_max": 36,
+          "permuted_min": 17
+        },
+        {
+          "blind_max": 26,
+          "blind_min": 11,
+          "by_number": 22,
+          "by_number_against_permuted": "within_the_draws",
+          "family": "T4_iss_lc116",
+          "field": "situs_municipality",
+          "permuted_max": 26,
+          "permuted_min": 14
+        },
+        {
+          "blind_max": 76,
+          "blind_min": 59,
+          "by_number": 80,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T4_iss_lc116",
+          "field": "withholding_required",
+          "permuted_max": 72,
+          "permuted_min": 60
+        },
+        {
+          "blind_max": 27,
+          "blind_min": 15,
+          "by_number": 76,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T5_nfse_audit",
+          "field": "defect_codes",
+          "permuted_max": 31,
+          "permuted_min": 18
+        },
+        {
+          "blind_max": 60,
+          "blind_min": 49,
+          "by_number": 76,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T5_nfse_audit",
+          "field": "is_valid",
+          "permuted_max": 64,
+          "permuted_min": 46
+        }
+      ],
+      "n_permutations": 20,
+      "reference_split": "dev",
+      "scaled_arm_against_permuted": "below_every_draw",
+      "target_split": "val_cal"
+    },
+    {
+      "efl_bps_scaled_mean": {
+        "max": 1272.9429,
+        "min": 1071.7875
+      },
+      "fields": [
+        {
+          "blind_max": 10,
+          "blind_min": 2,
+          "by_number": 100,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T1_ncm_rgi",
+          "field": "ncm_8",
+          "permuted_max": 13,
+          "permuted_min": 1
+        },
+        {
+          "blind_max": 31,
+          "blind_min": 12,
+          "by_number": 54,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T2_fiscal_coding",
+          "field": "c_class_trib",
+          "permuted_max": 30,
+          "permuted_min": 18
+        },
+        {
+          "blind_max": 29,
+          "blind_min": 17,
+          "by_number": 12,
+          "by_number_against_permuted": "within_the_draws",
+          "family": "T2_fiscal_coding",
+          "field": "cfop",
+          "permuted_max": 31,
+          "permuted_min": 12
+        },
+        {
+          "blind_max": 37,
+          "blind_min": 15,
+          "by_number": 61,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T2_fiscal_coding",
+          "field": "cst_ibs_cbs",
+          "permuted_max": 34,
+          "permuted_min": 22
+        },
+        {
+          "blind_max": 20,
+          "blind_min": 8,
+          "by_number": 8,
+          "by_number_against_permuted": "within_the_draws",
+          "family": "T2_fiscal_coding",
+          "field": "cst_icms_or_csosn",
+          "permuted_max": 27,
+          "permuted_min": 6
+        },
+        {
+          "blind_max": 50,
+          "blind_min": 40,
+          "by_number": 73,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T2_fiscal_coding",
+          "field": "cst_pis_cofins",
+          "permuted_max": 53,
+          "permuted_min": 42
+        },
+        {
+          "blind_max": 39,
+          "blind_min": 23,
+          "by_number": 85,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T3_simples_nacional",
+          "field": "annex",
+          "permuted_max": 40,
+          "permuted_min": 26
+        },
+        {
+          "blind_max": 34,
+          "blind_min": 17,
+          "by_number": 46,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T3_simples_nacional",
+          "field": "faixa",
+          "permuted_max": 34,
+          "permuted_min": 17
+        },
+        {
+          "blind_max": 28,
+          "blind_min": 13,
+          "by_number": 22,
+          "by_number_against_permuted": "within_the_draws",
+          "family": "T4_iss_lc116",
+          "field": "situs_municipality",
+          "permuted_max": 25,
+          "permuted_min": 12
+        },
+        {
+          "blind_max": 71,
+          "blind_min": 62,
+          "by_number": 80,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T4_iss_lc116",
+          "field": "withholding_required",
+          "permuted_max": 72,
+          "permuted_min": 60
+        },
+        {
+          "blind_max": 27,
+          "blind_min": 17,
+          "by_number": 76,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T5_nfse_audit",
+          "field": "defect_codes",
+          "permuted_max": 29,
+          "permuted_min": 17
+        },
+        {
+          "blind_max": 63,
+          "blind_min": 41,
+          "by_number": 76,
+          "by_number_against_permuted": "above_every_draw",
+          "family": "T5_nfse_audit",
+          "field": "is_valid",
+          "permuted_max": 64,
+          "permuted_min": 50
+        }
+      ],
+      "n_permutations": 20,
+      "reference_split": "val_cal",
+      "scaled_arm_against_permuted": "below_every_draw",
+      "target_split": "dev"
+    }
+  ],
+  "restatement_held_to_run_number_arm": {
+    "n_answers_compared": 14560
+  },
+  "routes": [
+    {
+      "families": {
+        "T1_ncm_rgi": {
+          "answers": {
+            "ncm_8": {
+              "both": 59,
+              "facts_alone": 0,
+              "neither": 0,
+              "number_alone": 41
+            },
+            "primary_tax_brl_scaled": {
+              "both": 25,
+              "facts_alone": 30,
+              "neither": 28,
+              "number_alone": 17
+            }
+          },
+          "n_items": 100,
+          "n_items_whose_same_number_reference_item_has_equal_configuration": 7,
+          "n_items_with_a_reference_item_of_equal_configuration": 59
+        },
+        "T2_fiscal_coding": {
+          "answers": {
+            "c_class_trib": {
+              "both": 0,
+              "facts_alone": 0,
+              "neither": 46,
+              "number_alone": 54
+            },
+            "cfop": {
+              "both": 0,
+              "facts_alone": 0,
+              "neither": 88,
+              "number_alone": 12
+            },
+            "cst_ibs_cbs": {
+              "both": 0,
+              "facts_alone": 0,
+              "neither": 39,
+              "number_alone": 61
+            },
+            "cst_icms_or_csosn": {
+              "both": 0,
+              "facts_alone": 0,
+              "neither": 92,
+              "number_alone": 8
+            },
+            "cst_pis_cofins": {
+              "both": 0,
+              "facts_alone": 0,
+              "neither": 27,
+              "number_alone": 73
+            },
+            "primary_tax_brl_scaled": {
+              "both": 0,
+              "facts_alone": 0,
+              "neither": 73,
+              "number_alone": 27
+            }
+          },
+          "n_items": 100,
+          "n_items_whose_same_number_reference_item_has_equal_configuration": 0,
+          "n_items_with_a_reference_item_of_equal_configuration": 0
+        },
+        "T3_simples_nacional": {
+          "answers": {
+            "annex": {
+              "both": 30,
+              "facts_alone": 0,
+              "neither": 15,
+              "number_alone": 55
+            },
+            "faixa": {
+              "both": 7,
+              "facts_alone": 8,
+              "neither": 46,
+              "number_alone": 39
+            },
+            "primary_tax_brl_scaled": {
+              "both": 7,
+              "facts_alone": 2,
+              "neither": 91,
+              "number_alone": 0
+            }
+          },
+          "n_items": 100,
+          "n_items_whose_same_number_reference_item_has_equal_configuration": 28,
+          "n_items_with_a_reference_item_of_equal_configuration": 30
+        },
+        "T4_iss_lc116": {
+          "answers": {
+            "primary_tax_brl_scaled": {
+              "both": 22,
+              "facts_alone": 35,
+              "neither": 36,
+              "number_alone": 7
+            },
+            "situs_municipality": {
+              "both": 14,
+              "facts_alone": 29,
+              "neither": 49,
+              "number_alone": 8
+            },
+            "withholding_required": {
+              "both": 57,
+              "facts_alone": 13,
+              "neither": 7,
+              "number_alone": 23
+            }
+          },
+          "n_items": 100,
+          "n_items_whose_same_number_reference_item_has_equal_configuration": 1,
+          "n_items_with_a_reference_item_of_equal_configuration": 98
+        },
+        "T5_nfse_audit": {
+          "answers": {
+            "defect_codes": {
+              "both": 13,
+              "facts_alone": 0,
+              "neither": 24,
+              "number_alone": 63
+            },
+            "is_valid": {
+              "both": 18,
+              "facts_alone": 2,
+              "neither": 22,
+              "number_alone": 58
+            },
+            "primary_tax_brl_scaled": {
+              "both": 4,
+              "facts_alone": 4,
+              "neither": 50,
+              "number_alone": 42
+            }
+          },
+          "n_items": 100,
+          "n_items_whose_same_number_reference_item_has_equal_configuration": 11,
+          "n_items_with_a_reference_item_of_equal_configuration": 35
+        },
+        "T6_transition_calc": {
+          "answers": {
+            "primary_tax_brl_scaled": {
+              "both": 0,
+              "facts_alone": 2,
+              "neither": 96,
+              "number_alone": 2
+            }
+          },
+          "n_items": 100,
+          "n_items_whose_same_number_reference_item_has_equal_configuration": 1,
+          "n_items_with_a_reference_item_of_equal_configuration": 17
+        },
+        "T7_temporal_trajectories": {
+          "answers": {
+            "primary_tax_brl_scaled": {
+              "both": 62,
+              "facts_alone": 85,
+              "neither": 139,
+              "number_alone": 24
+            }
+          },
+          "n_items": 310,
+          "n_items_whose_same_number_reference_item_has_equal_configuration": 25,
+          "n_items_with_a_reference_item_of_equal_configuration": 263
+        }
+      },
+      "reference_split": "dev",
+      "target_split": "val_cal"
+    },
+    {
+      "families": {
+        "T1_ncm_rgi": {
+          "answers": {
+            "ncm_8": {
+              "both": 55,
+              "facts_alone": 0,
+              "neither": 0,
+              "number_alone": 45
+            },
+            "primary_tax_brl_scaled": {
+              "both": 20,
+              "facts_alone": 28,
+              "neither": 33,
+              "number_alone": 19
+            }
+          },
+          "n_items": 100,
+          "n_items_whose_same_number_reference_item_has_equal_configuration": 7,
+          "n_items_with_a_reference_item_of_equal_configuration": 55
+        },
+        "T2_fiscal_coding": {
+          "answers": {
+            "c_class_trib": {
+              "both": 0,
+              "facts_alone": 0,
+              "neither": 46,
+              "number_alone": 54
+            },
+            "cfop": {
+              "both": 0,
+              "facts_alone": 0,
+              "neither": 88,
+              "number_alone": 12
+            },
+            "cst_ibs_cbs": {
+              "both": 0,
+              "facts_alone": 0,
+              "neither": 39,
+              "number_alone": 61
+            },
+            "cst_icms_or_csosn": {
+              "both": 0,
+              "facts_alone": 0,
+              "neither": 92,
+              "number_alone": 8
+            },
+            "cst_pis_cofins": {
+              "both": 0,
+              "facts_alone": 0,
+              "neither": 27,
+              "number_alone": 73
+            },
+            "primary_tax_brl_scaled": {
+              "both": 0,
+              "facts_alone": 0,
+              "neither": 73,
+              "number_alone": 27
+            }
+          },
+          "n_items": 100,
+          "n_items_whose_same_number_reference_item_has_equal_configuration": 0,
+          "n_items_with_a_reference_item_of_equal_configuration": 0
+        },
+        "T3_simples_nacional": {
+          "answers": {
+            "annex": {
+              "both": 32,
+              "facts_alone": 0,
+              "neither": 15,
+              "number_alone": 53
+            },
+            "faixa": {
+              "both": 9,
+              "facts_alone": 3,
+              "neither": 51,
+              "number_alone": 37
+            },
+            "primary_tax_brl_scaled": {
+              "both": 7,
+              "facts_alone": 1,
+              "neither": 92,
+              "number_alone": 0
+            }
+          },
+          "n_items": 100,
+          "n_items_whose_same_number_reference_item_has_equal_configuration": 28,
+          "n_items_with_a_reference_item_of_equal_configuration": 32
+        },
+        "T4_iss_lc116": {
+          "answers": {
+            "primary_tax_brl_scaled": {
+              "both": 20,
+              "facts_alone": 44,
+              "neither": 27,
+              "number_alone": 9
+            },
+            "situs_municipality": {
+              "both": 16,
+              "facts_alone": 33,
+              "neither": 45,
+              "number_alone": 6
+            },
+            "withholding_required": {
+              "both": 66,
+              "facts_alone": 10,
+              "neither": 10,
+              "number_alone": 14
+            }
+          },
+          "n_items": 100,
+          "n_items_whose_same_number_reference_item_has_equal_configuration": 1,
+          "n_items_with_a_reference_item_of_equal_configuration": 95
+        },
+        "T5_nfse_audit": {
+          "answers": {
+            "defect_codes": {
+              "both": 12,
+              "facts_alone": 4,
+              "neither": 20,
+              "number_alone": 64
+            },
+            "is_valid": {
+              "both": 15,
+              "facts_alone": 4,
+              "neither": 20,
+              "number_alone": 61
+            },
+            "primary_tax_brl_scaled": {
+              "both": 6,
+              "facts_alone": 5,
+              "neither": 49,
+              "number_alone": 40
+            }
+          },
+          "n_items": 100,
+          "n_items_whose_same_number_reference_item_has_equal_configuration": 11,
+          "n_items_with_a_reference_item_of_equal_configuration": 34
+        },
+        "T6_transition_calc": {
+          "answers": {
+            "primary_tax_brl_scaled": {
+              "both": 0,
+              "facts_alone": 2,
+              "neither": 95,
+              "number_alone": 3
+            }
+          },
+          "n_items": 100,
+          "n_items_whose_same_number_reference_item_has_equal_configuration": 1,
+          "n_items_with_a_reference_item_of_equal_configuration": 15
+        },
+        "T7_temporal_trajectories": {
+          "answers": {
+            "primary_tax_brl_scaled": {
+              "both": 63,
+              "facts_alone": 93,
+              "neither": 126,
+              "number_alone": 28
+            }
+          },
+          "n_items": 310,
+          "n_items_whose_same_number_reference_item_has_equal_configuration": 25,
+          "n_items_with_a_reference_item_of_equal_configuration": 254
+        }
+      },
+      "reference_split": "val_cal",
+      "target_split": "dev"
+    }
+  ],
+  "schema_version": 1,
+  "stand_in_reference_rules": {
+    "across_stand_ins": {
+      "agree_or_abstain": {
+        "efl_bps_mean": {
+          "max": 535.8699,
+          "min": 491.176
+        },
+        "n_abstained": {
+          "max": 705,
+          "min": 704
+        },
+        "stand_ins_below_every_blind_draw": 3,
+        "stand_ins_with_higher_loss_than": {
+          "always_abstain": 0,
+          "flag_everything": 0,
+          "schema_only": 0,
+          "stale_law": 1,
+          "zero_tax_floor": 0
+        },
+        "stand_ins_with_lower_loss_than": {
+          "always_abstain": 3,
+          "flag_everything": 3,
+          "schema_only": 3,
+          "stale_law": 0,
+          "zero_tax_floor": 3
+        }
+      },
+      "dev": {
+        "efl_bps_mean": {
+          "max": 822.5628,
+          "min": 774.4115
+        },
+        "n_abstained": {
+          "max": 0,
+          "min": 0
+        },
+        "stand_ins_below_every_blind_draw": 3,
+        "stand_ins_with_higher_loss_than": {
+          "always_abstain": 2,
+          "flag_everything": 0,
+          "schema_only": 0,
+          "stale_law": 3,
+          "zero_tax_floor": 0
+        },
+        "stand_ins_with_lower_loss_than": {
+          "always_abstain": 0,
+          "flag_everything": 3,
+          "schema_only": 3,
+          "stale_law": 0,
+          "zero_tax_floor": 3
+        }
+      },
+      "val_cal": {
+        "efl_bps_mean": {
+          "max": 846.89,
+          "min": 814.8838
+        },
+        "n_abstained": {
+          "max": 0,
+          "min": 0
+        },
+        "stand_ins_below_every_blind_draw": 3,
+        "stand_ins_with_higher_loss_than": {
+          "always_abstain": 3,
+          "flag_everything": 0,
+          "schema_only": 0,
+          "stale_law": 3,
+          "zero_tax_floor": 0
+        },
+        "stand_ins_with_lower_loss_than": {
+          "always_abstain": 0,
+          "flag_everything": 3,
+          "schema_only": 3,
+          "stale_law": 0,
+          "zero_tax_floor": 3
+        }
+      }
+    },
+    "stand_ins": [
+      {
+        "blind_scaled_from_dev": {
+          "efl_bps_mean": {
+            "max": 1350.4091,
+            "min": 1098.4708
+          },
+          "n_draws": 20
+        },
+        "floors_efl_bps_mean": {
+          "always_abstain": 604.8054,
+          "flag_everything": 1599.7823,
+          "oracle_engine": 0.0,
+          "schema_only": 1247.3749,
+          "stale_law": 366.4664,
+          "zero_tax_floor": 2080.9071
+        },
+        "n_clusters": 189,
+        "n_drawn": 910,
+        "n_items": 910,
+        "n_removed_for_repeating_dev_or_val_cal": 0,
+        "rules": {
+          "agree_or_abstain": {
+            "against_blind_draws": "below_every_draw",
+            "all_fields_answered": 113,
+            "all_fields_hits": 88,
+            "amount_hits": 152,
+            "efl_bps": {
+              "ci_high": 605.2853,
+              "ci_low": 391.5629,
+              "mean": 491.176
+            },
+            "minus": {
+              "always_abstain": {
+                "ci_high": -34.9494,
+                "ci_low": -206.2003,
+                "mean": -113.6294,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "flag_everything": {
+                "ci_high": -945.3195,
+                "ci_low": -1253.054,
+                "mean": -1108.6063,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "schema_only": {
+                "ci_high": -549.2724,
+                "ci_low": -965.3757,
+                "mean": -756.1989,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "stale_law": {
+                "ci_high": 264.272,
+                "ci_low": -12.3666,
+                "mean": 124.7096,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "not_separated"
+              },
+              "zero_tax_floor": {
+                "ci_high": -1300.3285,
+                "ci_low": -1893.4641,
+                "mean": -1589.7311,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "lower"
+              }
+            },
+            "n_abstained": 704,
+            "n_answered": 206,
+            "n_items_with_fields": 500
+          },
+          "dev": {
+            "against_blind_draws": "below_every_draw",
+            "all_fields_answered": 500,
+            "all_fields_hits": 230,
+            "amount_hits": 262,
+            "efl_bps": {
+              "ci_high": 960.3003,
+              "ci_low": 688.0958,
+              "mean": 822.5628
+            },
+            "minus": {
+              "always_abstain": {
+                "ci_high": 389.2441,
+                "ci_low": 39.4274,
+                "mean": 217.7574,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "higher"
+              },
+              "flag_everything": {
+                "ci_high": -568.9729,
+                "ci_low": -981.5049,
+                "mean": -777.2196,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "schema_only": {
+                "ci_high": -282.9376,
+                "ci_low": -564.7835,
+                "mean": -424.8122,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "stale_law": {
+                "ci_high": 593.1634,
+                "ci_low": 310.4463,
+                "mean": 456.0963,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "higher"
+              },
+              "zero_tax_floor": {
+                "ci_high": -1038.1022,
+                "ci_low": -1470.0734,
+                "mean": -1258.3443,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "lower"
+              }
+            },
+            "n_abstained": 0,
+            "n_answered": 910,
+            "n_items_with_fields": 500
+          },
+          "val_cal": {
+            "against_blind_draws": "below_every_draw",
+            "all_fields_answered": 500,
+            "all_fields_hits": 239,
+            "amount_hits": 272,
+            "efl_bps": {
+              "ci_high": 992.9487,
+              "ci_low": 676.7002,
+              "mean": 834.5262
+            },
+            "minus": {
+              "always_abstain": {
+                "ci_high": 410.2521,
+                "ci_low": 28.1404,
+                "mean": 229.7208,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "higher"
+              },
+              "flag_everything": {
+                "ci_high": -545.5705,
+                "ci_low": -977.2265,
+                "mean": -765.2561,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "schema_only": {
+                "ci_high": -265.5601,
+                "ci_low": -568.7943,
+                "mean": -412.8487,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "stale_law": {
+                "ci_high": 604.2377,
+                "ci_low": 336.6346,
+                "mean": 468.0598,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "higher"
+              },
+              "zero_tax_floor": {
+                "ci_high": -1040.7437,
+                "ci_low": -1468.1229,
+                "mean": -1246.3809,
+                "n_clusters": 189,
+                "n_items": 910,
+                "reading": "lower"
+              }
+            },
+            "n_abstained": 0,
+            "n_answered": 910,
+            "n_items_with_fields": 500
+          }
+        },
+        "seed": 20261202
+      },
+      {
+        "blind_scaled_from_dev": {
+          "efl_bps_mean": {
+            "max": 1387.5265,
+            "min": 1132.4989
+          },
+          "n_draws": 20
+        },
+        "floors_efl_bps_mean": {
+          "always_abstain": 627.9678,
+          "flag_everything": 1600.5539,
+          "oracle_engine": 0.0,
+          "schema_only": 1126.7981,
+          "stale_law": 356.2907,
+          "zero_tax_floor": 1961.1542
+        },
+        "n_clusters": 186,
+        "n_drawn": 910,
+        "n_items": 910,
+        "n_removed_for_repeating_dev_or_val_cal": 0,
+        "rules": {
+          "agree_or_abstain": {
+            "against_blind_draws": "below_every_draw",
+            "all_fields_answered": 114,
+            "all_fields_hits": 85,
+            "amount_hits": 131,
+            "efl_bps": {
+              "ci_high": 624.6267,
+              "ci_low": 429.2313,
+              "mean": 522.3166
+            },
+            "minus": {
+              "always_abstain": {
+                "ci_high": -37.8056,
+                "ci_low": -183.1657,
+                "mean": -105.6512,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "flag_everything": {
+                "ci_high": -935.2347,
+                "ci_low": -1220.7052,
+                "mean": -1078.2373,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "schema_only": {
+                "ci_high": -425.9267,
+                "ci_low": -772.6285,
+                "mean": -604.4815,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "stale_law": {
+                "ci_high": 284.8774,
+                "ci_low": 52.041,
+                "mean": 166.0259,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "higher"
+              },
+              "zero_tax_floor": {
+                "ci_high": -1146.7603,
+                "ci_low": -1710.4919,
+                "mean": -1438.8376,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "lower"
+              }
+            },
+            "n_abstained": 704,
+            "n_answered": 206,
+            "n_items_with_fields": 500
+          },
+          "dev": {
+            "against_blind_draws": "below_every_draw",
+            "all_fields_answered": 500,
+            "all_fields_hits": 231,
+            "amount_hits": 253,
+            "efl_bps": {
+              "ci_high": 933.643,
+              "ci_low": 623.8053,
+              "mean": 774.4115
+            },
+            "minus": {
+              "always_abstain": {
+                "ci_high": 323.2393,
+                "ci_low": -32.9602,
+                "mean": 146.4437,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "not_separated"
+              },
+              "flag_everything": {
+                "ci_high": -613.0017,
+                "ci_low": -1048.0892,
+                "mean": -826.1424,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "schema_only": {
+                "ci_high": -205.044,
+                "ci_low": -494.0378,
+                "mean": -352.3866,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "stale_law": {
+                "ci_high": 545.5564,
+                "ci_low": 298.85,
+                "mean": 418.1208,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "higher"
+              },
+              "zero_tax_floor": {
+                "ci_high": -978.9557,
+                "ci_low": -1389.089,
+                "mean": -1186.7427,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "lower"
+              }
+            },
+            "n_abstained": 0,
+            "n_answered": 910,
+            "n_items_with_fields": 500
+          },
+          "val_cal": {
+            "against_blind_draws": "below_every_draw",
+            "all_fields_answered": 500,
+            "all_fields_hits": 225,
+            "amount_hits": 222,
+            "efl_bps": {
+              "ci_high": 999.3168,
+              "ci_low": 698.6136,
+              "mean": 846.89
+            },
+            "minus": {
+              "always_abstain": {
+                "ci_high": 394.896,
+                "ci_low": 32.4252,
+                "mean": 218.9222,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "higher"
+              },
+              "flag_everything": {
+                "ci_high": -544.2044,
+                "ci_low": -974.6307,
+                "mean": -753.6639,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "schema_only": {
+                "ci_high": -141.7686,
+                "ci_low": -409.639,
+                "mean": -279.9081,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "stale_law": {
+                "ci_high": 613.5529,
+                "ci_low": 377.0819,
+                "mean": 490.5993,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "higher"
+              },
+              "zero_tax_floor": {
+                "ci_high": -920.7886,
+                "ci_low": -1314.5516,
+                "mean": -1114.2642,
+                "n_clusters": 186,
+                "n_items": 910,
+                "reading": "lower"
+              }
+            },
+            "n_abstained": 0,
+            "n_answered": 910,
+            "n_items_with_fields": 500
+          }
+        },
+        "seed": 20261203
+      },
+      {
+        "blind_scaled_from_dev": {
+          "efl_bps_mean": {
+            "max": 1354.6247,
+            "min": 1111.539
+          },
+          "n_draws": 20
+        },
+        "floors_efl_bps_mean": {
+          "always_abstain": 608.307,
+          "flag_everything": 1592.5311,
+          "oracle_engine": 0.0,
+          "schema_only": 1206.4818,
+          "stale_law": 389.5626,
+          "zero_tax_floor": 2044.8653
+        },
+        "n_clusters": 191,
+        "n_drawn": 910,
+        "n_items": 910,
+        "n_removed_for_repeating_dev_or_val_cal": 0,
+        "rules": {
+          "agree_or_abstain": {
+            "against_blind_draws": "below_every_draw",
+            "all_fields_answered": 115,
+            "all_fields_hits": 87,
+            "amount_hits": 144,
+            "efl_bps": {
+              "ci_high": 645.7631,
+              "ci_low": 425.7348,
+              "mean": 535.8699
+            },
+            "minus": {
+              "always_abstain": {
+                "ci_high": -14.4443,
+                "ci_low": -134.5021,
+                "mean": -72.437,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "flag_everything": {
+                "ci_high": -894.4144,
+                "ci_low": -1221.2527,
+                "mean": -1056.6611,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "schema_only": {
+                "ci_high": -477.0959,
+                "ci_low": -861.8945,
+                "mean": -670.6119,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "stale_law": {
+                "ci_high": 308.0504,
+                "ci_low": -31.9125,
+                "mean": 146.3074,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "not_separated"
+              },
+              "zero_tax_floor": {
+                "ci_high": -1214.0908,
+                "ci_low": -1812.3133,
+                "mean": -1508.9953,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "lower"
+              }
+            },
+            "n_abstained": 705,
+            "n_answered": 205,
+            "n_items_with_fields": 500
+          },
+          "dev": {
+            "against_blind_draws": "below_every_draw",
+            "all_fields_answered": 500,
+            "all_fields_hits": 247,
+            "amount_hits": 264,
+            "efl_bps": {
+              "ci_high": 981.1309,
+              "ci_low": 661.4943,
+              "mean": 809.0784
+            },
+            "minus": {
+              "always_abstain": {
+                "ci_high": 395.798,
+                "ci_low": 25.9984,
+                "mean": 200.7715,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "higher"
+              },
+              "flag_everything": {
+                "ci_high": -563.0934,
+                "ci_low": -998.3839,
+                "mean": -783.4526,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "schema_only": {
+                "ci_high": -264.2208,
+                "ci_low": -527.9821,
+                "mean": -397.4034,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "stale_law": {
+                "ci_high": 562.4482,
+                "ci_low": 276.2251,
+                "mean": 419.5159,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "higher"
+              },
+              "zero_tax_floor": {
+                "ci_high": -1009.1318,
+                "ci_low": -1454.7487,
+                "mean": -1235.7868,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "lower"
+              }
+            },
+            "n_abstained": 0,
+            "n_answered": 910,
+            "n_items_with_fields": 500
+          },
+          "val_cal": {
+            "against_blind_draws": "below_every_draw",
+            "all_fields_answered": 500,
+            "all_fields_hits": 229,
+            "amount_hits": 242,
+            "efl_bps": {
+              "ci_high": 999.0656,
+              "ci_low": 660.0468,
+              "mean": 814.8838
+            },
+            "minus": {
+              "always_abstain": {
+                "ci_high": 402.6677,
+                "ci_low": 19.2266,
+                "mean": 206.5769,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "higher"
+              },
+              "flag_everything": {
+                "ci_high": -550.1376,
+                "ci_low": -982.398,
+                "mean": -777.6472,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "schema_only": {
+                "ci_high": -259.1677,
+                "ci_low": -516.5362,
+                "mean": -391.598,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "lower"
+              },
+              "stale_law": {
+                "ci_high": 580.5561,
+                "ci_low": 265.4985,
+                "mean": 425.3213,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "higher"
+              },
+              "zero_tax_floor": {
+                "ci_high": -1017.6719,
+                "ci_low": -1443.8194,
+                "mean": -1229.9814,
+                "n_clusters": 191,
+                "n_items": 910,
+                "reading": "lower"
+              }
+            },
+            "n_abstained": 0,
+            "n_answered": 910,
+            "n_items_with_fields": 500
+          }
+        },
+        "seed": 20261204
+      }
+    ]
+  },
+  "what_this_is": "Comparisons and rehearsals that a decision on ISSUES.md issue 26 reads, built from results/number_only_floor.json, data/manifests/index_leak_audit.json and the dev and val_cal items of this tree. It decides nothing: no arm is registered, no prompt changed, PRE-REGISTRATION.md is not edited."
+}
