@@ -1,0 +1,244 @@
+{
+  "what_this_is": "What the professional review owes before it can be scored, counted from the committed pack; the pending model answers of the withdrawn pilot, set beside it so the two are not confused; and hostile cases run on scripted files in memory. No reviewer has answered. Nothing here is evidence about the gold.",
+  "evidence_status": "no_review_scripted_cases_only",
+  "written_by": "scripts/review_evidence_gaps.py",
+  "pack_items_sha256": "7979b3150dabbe3552db1e2eab0d80da84d688ee044a1bc065cb6d03984ebc00",
+  "review_status": {
+    "stage": "designed_not_run",
+    "responses": [],
+    "problems": [],
+    "data_review_exists": false
+  },
+  "review_answers_owed": {
+    "reviewers_required": 2,
+    "reviewer_slots": [
+      "A",
+      "B"
+    ],
+    "per_reviewer": {
+      "item_entries": 236,
+      "field_answers": 1194,
+      "field_answers_by_kind": {
+        "bool": 49,
+        "code": 294,
+        "code_list": 24,
+        "int": 27,
+        "money": 800
+      },
+      "convention_answers": 2,
+      "attestation": 1,
+      "by_family": {
+        "T1_ncm_rgi": {
+          "items": 22,
+          "random": 22,
+          "coverage": 0,
+          "field_answers": 44
+        },
+        "T2_fiscal_coding": {
+          "items": 44,
+          "random": 22,
+          "coverage": 22,
+          "field_answers": 264
+        },
+        "T3_simples_nacional": {
+          "items": 27,
+          "random": 22,
+          "coverage": 5,
+          "field_answers": 81
+        },
+        "T4_iss_lc116": {
+          "items": 25,
+          "random": 22,
+          "coverage": 3,
+          "field_answers": 75
+        },
+        "T5_nfse_audit": {
+          "items": 24,
+          "random": 22,
+          "coverage": 2,
+          "field_answers": 72
+        },
+        "T6_transition_calc": {
+          "items": 23,
+          "random": 22,
+          "coverage": 1,
+          "field_answers": 161
+        },
+        "T7_temporal_trajectories": {
+          "items": 71,
+          "random": 68,
+          "coverage": 3,
+          "field_answers": 497
+        }
+      }
+    },
+    "all_reviewers": {
+      "item_entries": 472,
+      "field_answers": 2388,
+      "convention_answers": 4
+    },
+    "item_entries_received": 0,
+    "then_owed": [
+      "an adjudication file with a verdict, each reviewer's position, a rationale, a legal basis and a DECISIONS.md entry for every open item and disputed convention",
+      "the report make review-score writes from them, committed under data/review/"
+    ],
+    "room_in_the_gate": {
+      "random_part_items": 200,
+      "registered_value": "0.02",
+      "largest_error_count_that_passes": 0,
+      "upper_bound_by_errors": {
+        "0": "0.014868",
+        "1": "0.023499",
+        "2": "0.031143",
+        "3": "0.038310"
+      },
+      "random_part_needed_to_pass_with_one_error": 236
+    }
+  },
+  "pilot_model_answers_pending": {
+    "source": "data/manifests/recollection_plan.json",
+    "what_it_counts": "rows of the withdrawn model pilot whose prompt changed and that a recollection would send to a model again (docs/RECOLLECTION.md)",
+    "n_pending_model_answers": 480,
+    "by_split": {
+      "dev": 60,
+      "val_cal": 420
+    },
+    "by_family": {
+      "T1_ncm_rgi": 160,
+      "T2_fiscal_coding": 160,
+      "T3_simples_nacional": 80,
+      "T6_transition_calc": 80
+    },
+    "distinct_items": 80,
+    "distinct_items_in_the_review_population_split": 40,
+    "distinct_items_that_are_review_pack_items": 12,
+    "of_those_in_the_random_part": 7,
+    "is_a_review_answer": false,
+    "reading": "None of these is owed by a reviewer and none can stand for one. They are model answers, most of them on val_cal, which the review never draws from. Collecting them is a model run and needs the operator; the review needs two professionals. The two counts close different gaps and neither closes the other."
+  },
+  "hostile_cases": [
+    {
+      "case": "no_blind_answer_at_all_then_everything_cleared_with_the_gold_in_view",
+      "what": "both files mark every item cannot_determine with an objection; the worksheet clears every item with both positions gold_right, names one adjudicator who is neither reviewer, and cites D001, the oldest entry of DECISIONS.md",
+      "kind": "limit_observed",
+      "observed": {
+        "evidence_status": "professional_review",
+        "gate_passed": true,
+        "checks_not_held": [],
+        "random_errors": 0,
+        "random_upper_bound": "0.014868",
+        "random_errors_before_resolution": 200,
+        "random_upper_bound_before_resolution": "1.000000",
+        "field_answers_given_blind": 0,
+        "decision_entry_cited": "D001",
+        "adjudicator_is_a_reviewer": false
+      },
+      "reading": "The registered gate reads the bound after resolution. It registers no smallest share of blind agreement, does not ask that an entry cited be about the item or be written after the answers, and does not ask that an adjudicator be one of the reviewers. The bound before resolution is in the report beside it and shows the whole result came from the unblinded step. Whether any of the three should close the gate is not registered and is the operator's (ISSUES.md issue 1)."
+    },
+    {
+      "case": "one_random_item_left_open_by_one_reviewer",
+      "what": "reviewer A marks one random-part item cannot_determine; B copies the gold",
+      "kind": "rule_held",
+      "observed": {
+        "without_a_resolution": {
+          "evidence_status": "professional_review",
+          "gate_passed": false,
+          "checks_not_held": [
+            "every_open_item_adjudicated_with_a_decision_entry",
+            "pooled_upper_bound_below_registered_value"
+          ],
+          "random_errors": 1,
+          "random_upper_bound": "0.023499",
+          "random_errors_before_resolution": 1,
+          "random_upper_bound_before_resolution": "0.023499"
+        },
+        "with_a_unanimous_gold_right": {
+          "evidence_status": "professional_review",
+          "gate_passed": true,
+          "checks_not_held": [],
+          "random_errors": 0,
+          "random_upper_bound": "0.014868",
+          "random_errors_before_resolution": 1,
+          "random_upper_bound_before_resolution": "0.023499"
+        }
+      },
+      "reading": "One open item of the random part closes the gate until it is resolved: the registered sample leaves room for no error."
+    },
+    {
+      "case": "one_random_item_not_reviewed_by_one_reviewer",
+      "what": "reviewer B leaves one random-part item not_reviewed; the worksheet clears it with both positions gold_right",
+      "kind": "rule_held",
+      "observed": {
+        "evidence_status": "professional_review",
+        "gate_passed": false,
+        "checks_not_held": [
+          "every_item_examined_blind_by_the_required_reviewers",
+          "pooled_upper_bound_below_registered_value"
+        ],
+        "random_errors": 1,
+        "random_upper_bound": "0.023499",
+        "random_errors_before_resolution": 1,
+        "random_upper_bound_before_resolution": "0.023499"
+      },
+      "reading": "An item fewer than the required reviewers examined blind is an error whatever its verdict, so one skipped item of the random part cannot be made up later."
+    },
+    {
+      "case": "files_handed_to_the_scorer_by_number",
+      "what": "no file, one file, two files that copy the gold",
+      "kind": "rule_held",
+      "observed": {
+        "0": "refused",
+        "1": {
+          "evidence_status": "not_a_professional_review",
+          "gate_passed": false,
+          "checks_not_held": [
+            "every_item_examined_blind_by_the_required_reviewers",
+            "pooled_upper_bound_below_registered_value",
+            "professional_reviewers_attesting_blind"
+          ],
+          "random_errors": 200,
+          "random_upper_bound": "1.000000",
+          "random_errors_before_resolution": 200,
+          "random_upper_bound_before_resolution": "1.000000"
+        },
+        "2": {
+          "evidence_status": "professional_review",
+          "gate_passed": true,
+          "checks_not_held": [],
+          "random_errors": 0,
+          "random_upper_bound": "0.014868",
+          "random_errors_before_resolution": 0,
+          "random_upper_bound_before_resolution": "0.014868"
+        }
+      },
+      "reading": "Fewer files than the minimum never open the gate. That one file is scored at all, and not refused, is left to the operator (ISSUES.md issue 1). Two files that copy the gold open it: a file that declares professional is believed."
+    },
+    {
+      "case": "date_completed_in_other_forms_and_other_centuries",
+      "what": "one file with reviewer.date_completed written in each form listed",
+      "kind": "defect_observed",
+      "observed": {
+        "accepted_by_the_parser": {
+          "2026-12-02": true,
+          "20261202": true,
+          "2026-W49-3": true,
+          "1900-01-01": true,
+          "2999-12-31": true,
+          "2026-12-02T00:00:00": false,
+          " 2026-12-02": false,
+          "02/12/2026": false
+        }
+      },
+      "reading": "The parser says the date must be written YYYY-MM-DD and takes what date.fromisoformat takes, which on the interpreters CI runs includes the basic form and the week form. It compares the date with nothing, so a date before the pack existed or far in the future passes. No count depends on the date. The strict form is a change to validators/review_score.py and is not made here (tests/test_review_hostile.py holds it as an expected failure)."
+    }
+  ],
+  "small_amounts": {
+    "what": "reviewed gold amounts of the pack that are not zero and not above the tolerance, where an answer of 0.00 would agree with a gold that is not zero",
+    "tolerance_brl": "0.05",
+    "count": 0
+  },
+  "bound_at_the_registered_sample": {
+    "0": "0.014868",
+    "1": "0.023499"
+  }
+}

@@ -67,6 +67,13 @@ review-kind-plantings: ## Plant each defect of the reviewer-kind rule in a copy 
 review-kind-plantings-check: ## The committed planting record is of the plantings in the script and of the four review test files as they are (also a test); repeats no run.
 	PYTHONPATH=src $(PYTHON) scripts/review_kind_plantings.py --check
 
+.PHONY: review-evidence-gaps review-evidence-gaps-check
+review-evidence-gaps: ## What the professional review owes, counted from the pack, beside the pilot's pending model answers, and hostile cases on scripted files; writes data/manifests/review_evidence_gaps.json and docs/REVIEW_EVIDENCE_GAPS.md. Not a review; no model call.
+	PYTHONPATH=src $(PYTHON) scripts/review_evidence_gaps.py
+
+review-evidence-gaps-check: ## The committed record and document are what this tree gives (also a test).
+	PYTHONPATH=src $(PYTHON) scripts/review_evidence_gaps.py --check
+
 .PHONY: review-score
 review-score: ## Score committed reviewer answers: make review-score RESPONSES="a.json b.json" [ADJUDICATION=f] [TEMPLATE=f] [OUT=f]
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-score $(RESPONSES) $(if $(ADJUDICATION),--adjudication $(ADJUDICATION)) $(if $(TEMPLATE),--template-out $(TEMPLATE)) $(if $(OUT),--out $(OUT))
