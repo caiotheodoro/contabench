@@ -1,4 +1,4 @@
-"""Candidate rules beside the registered review gate, and the operator packet (D139).
+"""Candidate rules beside the registered review gate, and the operator packet (D148).
 
 No reviewer has answered and no rule here is registered. Every response is a scripted file that
 copies the gold of the tree, built in memory and relabelled; a report from one is evidence about
