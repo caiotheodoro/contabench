@@ -166,3 +166,45 @@ Not finished when D112 was written. Nothing in `data/manifests/named_defects_rep
 If the clone or the process is gone, the run is lost and is made again from "Before".
 
 Steps 1 to 3 were not followed by D123: the commit of the run is no longer the tree, so its file is archived and the report is left as it was.
+
+## Taking up a run made in another clone (D139)
+
+`scripts/named_defects_harvest.py`. A full run takes hours and writes its report once, at the end, in the clone it ran in; the lane that reads it is seldom the lane that started it. The script reads such a run and starts or stops none.
+
+| Target | What it does |
+|---|---|
+| `make named-defects-harvest-status CLONE= LOG= [PID=]` | Prints the processes whose directory is the clone and whose command names the script, the planted copies their children are in with the row each copy is, the clone's HEAD and status, and what the log says. Exits 1 while the run has not ended. No row of an unfinished run is in any file, so it names no result. |
+| `make named-defects-harvest CLONE= LOG= COMMIT= WORKERS= PYVER= [PID=] [LABEL=] [WHO=] [DEPARTURE=] [DRY=1]` | When nothing is refused: copies the report and the log byte for byte to `data/manifests/named_defects_<commit>_<label>_run.json` and `.log`, writes `.record.json` (role `archived_run`) and `.comparison.json`, and writes every other comparison again. The tree's report is not touched. |
+| `make named-defects-harvest-compare [RECORD=]` | Writes the comparison again. |
+| `make named-defects-harvest-check` | Holds each archived run that has a comparison to its file, its log and the tree's lists. `tests/test_named_defect_harvest.py` holds the same. |
+| `make named-defects-adopt RECORD= [DRY=1]` | Makes an archived run the tree's report and writes `data/manifests/named_defects_run.json`. |
+
+**What `harvest` refuses** (exit 4, nothing written). A process of the script, or the shell that started it, with the clone as its directory, or the process id told still alive; a process list that cannot be read. A log without exactly one `rc=N` line, or with N other than 0 or 3. A clone whose HEAD or tree is not the commit told. A tracked file changed in the clone besides the report. An untracked file the script would have copied into its planted trees, unless told as a departure (the run is then archived evidence that supports no count). A compared file on the clone's disk whose blob id is not the commit's. A report that is the commit's own file. A log that does not say the report was written, or whose count line or, on 3, whose list of unlisted tests is not the report's. A report that is not the bytes the script writes from its own rows. A report newer than the end of the log. An interpreter in the clone's environment that is not the version told. Rows `named_defects_run.build` does not take as a full run with that exit code. A file already in the tree under the same name with other bytes.
+
+**What it cannot see.** The run itself. The worker count is told. What the clone held while the run was going is known only from what it holds when it is taken up: a file put there and removed again leaves no trace. What else ran on the machine is not recorded.
+
+**The comparison** (`*_run.comparison.json`, generated; no test run, no blob id compared). The rows counted with the lists of the run, with the lists of this tree, and with the lists that are exactly what failed on the comments. For each test that failed on a comment and is not listed in this tree, one of three kinds, from the rows: `gate_of_every_defect_file` (failed on the comment in every defect file and under every defect), `gate_of_this_file` (failed on the comment in this file and under every defect of it), `fails_on_the_comment_alone` (did not fail under every defect of the file; listed, it is a listed gate missing from a row, and unlisted, the neutral row contradicts the lists). The first two can be listed and the rows then hold; the third cannot be settled by a list. It also gives, defect by defect, where the rows differ from the tree's report and from each other archived run with the gates left out, and whether the focused gate check and the neutral rows saw the same listed gates fail. It does not say whether the tree is still the tree of the run; `make named-defects-check RECORD=` does. `data/manifests/named_defects_21ce3d1_verifier_run.comparison.json` is the comparison of the run D123 archived, and says of the one test that run found what D123 found by hand.
+
+**What `adopt` refuses.** A record that is not what its file, commit and log give; a run that departed from its commit; a file that is not as the run wrote it; a defect file, or the script outside its gate lists, that differs in this tree from the run commit; a tree that already has `named_defects_run.json`. It writes the rows of the run with totals counted by this tree's lists (the archived bytes when the lists are unchanged) and changes no list. A test file or another source file that differs from the run commit does not stop it: the check then prints `gate_lists_unshown_on_this_tree`, which is what such a report is.
+
+## The run on `5986e38` (wave-6 verifier; not ended when D139 was written)
+
+**What was started.** The wave-6 verifier cloned its checkout of `5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a` to `.git/w6v/tree_nd`, linked its environment as `.venv`, and started `PYTHONPATH=src .venv/bin/python scripts/named_defects.py --workers 3` once under `nice`, with both streams to `.git/w6v/logs/named_defects_full.log`; the starting shell appends `rc=<code>` and a date when the script returns. The command line is the one the process list shows.
+
+**What the D139 lane saw**, with `make named-defects-harvest-status` on 2026-12-03 at about 18:40 UTC and with `harvest` in dry-run: the script and its starting shell alive; the clone's HEAD the commit above; `git status` in the clone one line, the untracked link `.venv`, which the script does not copy; the interpreter 3.12.16; the log empty; the report in the clone the commit's own file; three copies being run, the comment in `audit/contamination.py`, the comment in `generators/suite.py` and S01. `harvest` refused on three grounds: the run is alive, the clone holds no report of the run, the log has no `rc=` line. Nothing was copied.
+
+**What follows from the script, not from a row.** The unmodified copy passed both suites, or the script would have returned 1. The comments in `eval/loss.py`, `harness/api_runner.py` and `analysis/selective.py` ran before the three copies seen. No result of any copy is known.
+
+**To take it up**, in a tree that holds the run commit, once `harvest-status` exits 0:
+
+```
+V=/home/ubuntu/repos/contabench-wave6-work/verifier/.git/w6v
+make named-defects-harvest-status CLONE=$V/tree_nd LOG=$V/logs/named_defects_full.log PID=2415065
+make named-defects-harvest CLONE=$V/tree_nd LOG=$V/logs/named_defects_full.log PID=2415065 \
+    COMMIT=5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a WORKERS=3 PYVER=3.12.16 \
+    WHO='the wave-6 verifier started the run; <who> took it up' DRY=1
+```
+
+Then the same without `DRY=1`; then `make named-defects-check RECORD=data/manifests/named_defects_5986e38_verifier_run.record.json` and `make named-defects-harvest-check`; then the two test files `tests/test_named_defect_harvest.py` and `tests/test_named_defect_run.py`. Read `data/manifests/named_defects_5986e38_verifier_run.comparison.json` before anything is said of a count. On `rc=1` or `rc=2` the script wrote no report; the log alone can be committed as D136 did for `2cff9a7`. If the clone or the log is gone, the run is lost.
+
+**Whether to adopt it as the report** is not decided by D139. `make named-defects-adopt RECORD=... DRY=1` says whether the rows are of the tree that asks. Every test file a later lane adds or changes leaves the adopted report at `gate_lists_unshown_on_this_tree`; `tests/test_named_defect_harvest.py` is itself such a file. Adoption replaces the report several generated files read (`data/closure/closure_spec.json`, `data/paper/paper_values.json`, `data/paper/paper_roadmap.json`), and tests of `tests/test_named_defect_run.py` and `tests/test_named_defect_gates.py` state things of the report the tree holds now; both are the adopting commit's to follow. On exit 3 the gate lists are a separate change with its own entry.
