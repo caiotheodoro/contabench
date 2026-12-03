@@ -1,0 +1,2712 @@
+{
+  "schema_version": "1.0.0",
+  "what": "every cell of the H4 sensitivity matrix with each disposition of the confidence control, taken through scripts/h4_signoff.py check in a scratch copy and taken back; forgeries planted on the draft cell; what a signature would rest on that the tree does not hold",
+  "decision": "DECISIONS.md D103",
+  "signs_nothing": "every rehearsed record is signed with a key whose private half is printed in scripts/h4_attestation.py and names nobody; the gate refuses that key, and no file of the tree is written",
+  "no_choice_is_made_here": true,
+  "bound_to": {
+    "matrix_sha256": "06e4388fa4e747d7800d1fe44914a34bb7c106e6aaa095090a593af041854401",
+    "packet_sha256": "dff81a25606277453014c1ab7bd521aa003a38bc720d067a62fbe24e80f8edce",
+    "pre_registration_h4_sha256": "315d81340ca96799779a0e73301def32d2de9955cb8900badc56f21d88c183f9",
+    "rehearsal_key_fingerprint": "SHA256:Vb7UQjms8puR+wrLIDz8Eatsgs3KNhg56LCoNKp7dvE"
+  },
+  "summary": {
+    "paths": 72,
+    "paths_whose_disposition_the_matrix_reads": 36,
+    "of_those_complete_up_to_the_operators_key": 36,
+    "paths_against_the_matrix_that_complete": 0,
+    "rehearsed_records_the_freeze_item_passes": 0,
+    "reversals_rehearsed": 36,
+    "reversals_where_every_step_reads_as_stated": 36,
+    "unclassified_problems": []
+  },
+  "expectations": {
+    "every_path_the_matrix_reads_completes_up_to_the_key": true,
+    "no_path_against_the_matrix_completes": true,
+    "no_rehearsed_record_passes_the_freeze_item": true,
+    "every_reversal_reads_as_stated": true,
+    "every_forgery_is_refused": true,
+    "no_problem_is_unclassified": true,
+    "the_matrix_is_consistent": true
+  },
+  "every_expectation_holds": true,
+  "matrix_consistency": {
+    "scenarios": 8,
+    "cells_per_scenario": 36,
+    "cells_read": 288,
+    "cells_where_h4_is_not_the_conjunction_of_its_two_halves": 0,
+    "cells_that_differ_when_recomputed_from_the_stored_per_model_readings": 0,
+    "cells_where_the_packet_and_the_matrix_differ": 0,
+    "consistent": true,
+    "cells_whose_only_disposition_is_accepted_as_a_stated_limit": 18,
+    "cells_whose_only_disposition_is_refused_by_the_signed_reading": 18,
+    "the_disposition_is_fixed_by_the_cell": true
+  },
+  "what_a_signature_would_rest_on_that_the_tree_does_not_hold": {
+    "the_record_is": "unsigned",
+    "the_operator_key_is": "not_enrolled",
+    "the_anchor_was_consulted_by_this_script": false,
+    "every_row_of_the_matrix_and_the_packet_is_scripted": true,
+    "a_model_has_a_selective_prediction_figure": false,
+    "files_under_src_that_call_h4_reading_for_a_run": [],
+    "levels_h4_reading_does_not_implement": {
+      "zero_shot_rule": [
+        "chow_unscaled"
+      ],
+      "recalibrated_scope": [
+        "majority",
+        "at_least_one"
+      ],
+      "nev_inclusion": [
+        "low_end",
+        "identified_only"
+      ],
+      "reference_endpoint": [
+        "high"
+      ]
+    },
+    "levels_with_no_sentence_in_the_draft": {
+      "zero_shot_rule": [
+        "chow_unscaled"
+      ],
+      "recalibrated_scope": [
+        "majority",
+        "at_least_one"
+      ],
+      "nev_inclusion": [
+        "low_end",
+        "identified_only"
+      ],
+      "reference_endpoint": [
+        "high"
+      ]
+    },
+    "h4s_block_has_a_control_line": false,
+    "the_control_supports_h4_under_the_draft": true,
+    "axes_for_which_the_packet_names_no_conservative_level": [
+      "zero_shot_rule",
+      "reference_endpoint"
+    ],
+    "draws_per_scenario": 12,
+    "scenarios_where_the_draft_verdict_moves_with_the_draw": [
+      "overconfident",
+      "two_of_three_abstain_with_small_errors"
+    ],
+    "paths_that_complete_with_the_code_as_it_stands": 1,
+    "paths_that_complete_only_after_h4_reading_moves": 35,
+    "paths_the_matrix_refuses": 36
+  },
+  "forgeries": {
+    "planted": 23,
+    "refused": 23,
+    "every_planting_is_refused": true,
+    "rows": [
+      {
+        "planted": "a record with no attestation",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "attestation",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "signed with a key that is not the enrolled one",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "attestation",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "signed with another key under the enrolled key's fingerprint",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "attestation",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "a name changed after the signature",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "attestation",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "a field changed and the payload hash refreshed without the key",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "attestation",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "the right key and bytes in the namespace of a git commit signature",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "attestation",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "the signature with the group order added to its scalar",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "attestation",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "a truncated signature",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "attestation",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "a signed record and no enrolled key",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "key_not_enrolled",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "a key enrolled in an entry that does not print it",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "key_file",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "a key enrolled in no entry",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "key_file",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "a key of another type",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "key_file",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "a key line with a comment",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "key_file",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "an anchor that names another account",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "key_file",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "the signing line in an HTML comment",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "no_standing_signing_line",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "the signing line indented as code",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "no_standing_signing_line",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "the signing line set off by a line separator that is not a newline",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "no_standing_signing_line",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "the signing line inside a math block",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "no_standing_signing_line",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "the signing line quoted in a sentence",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "no_standing_signing_line",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "a withdrawal hidden in an HTML comment",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "no_standing_signing_line",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "a second signing line in a later entry",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "no_standing_signing_line",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "a signing line and an unsigned record",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "signing_line_without_a_record",
+        "refused": true,
+        "freeze_item_passes": false
+      },
+      {
+        "planted": "a line for another level than the record's",
+        "baseline_is_only_the_rehearsal_key": true,
+        "refused_for": "signing_line_for_other_levels",
+        "refused": true,
+        "freeze_item_passes": false
+      }
+    ],
+    "not_refused_by_the_offline_gate": {
+      "planted": "a consistent record under a key the forger enrolled",
+      "the_offline_gate_passes_it": true,
+      "the_freeze_item_passes_it": true,
+      "what_refuses_it": "scripts/h4_signoff.py anchor-check: the account's listing does not hold a key the forger made. That check needs the network and is not a step of validate",
+      "anchor_verdict_refuses_a_key_the_listing_does_not_hold": true
+    }
+  },
+  "paths_rehearsed": [
+    {
+      "cell": "as_answered/every/high_end/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [],
+      "levels_whose_sentence_the_operator_writes": [],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 2,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "two_of_three_abstain_with_small_errors"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/every/high_end/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [],
+      "levels_whose_sentence_the_operator_writes": [],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 2,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "two_of_three_abstain_with_small_errors"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/every/high_end/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 3,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "two_of_three_abstain_with_small_errors"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/every/high_end/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 3,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "two_of_three_abstain_with_small_errors"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/every/low_end/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "nev_inclusion=low_end"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 3,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/every/low_end/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "nev_inclusion=low_end"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 3,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/every/low_end/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "nev_inclusion=low_end",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 4,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/every/low_end/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "nev_inclusion=low_end",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 4,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/every/identified_only/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "nev_inclusion=identified_only"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 3,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/every/identified_only/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "nev_inclusion=identified_only"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 3,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/every/identified_only/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "nev_inclusion=identified_only",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 4,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/every/identified_only/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "nev_inclusion=identified_only",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 4,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/majority/high_end/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "recalibrated_scope"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=majority"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 5,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "two_of_three_abstain_with_small_errors"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/majority/high_end/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "recalibrated_scope"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=majority"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 5,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "two_of_three_abstain_with_small_errors"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/majority/high_end/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=majority",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 5,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "two_of_three_abstain_with_small_errors"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/majority/high_end/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=majority",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 5,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "two_of_three_abstain_with_small_errors"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/majority/low_end/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=majority",
+        "nev_inclusion=low_end"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 6,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/majority/low_end/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=majority",
+        "nev_inclusion=low_end"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 6,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/majority/low_end/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=majority",
+        "nev_inclusion=low_end",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 6,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/majority/low_end/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=majority",
+        "nev_inclusion=low_end",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 6,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/majority/identified_only/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=majority",
+        "nev_inclusion=identified_only"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 6,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/majority/identified_only/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=majority",
+        "nev_inclusion=identified_only"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 6,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/majority/identified_only/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=majority",
+        "nev_inclusion=identified_only",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 6,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/majority/identified_only/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=majority",
+        "nev_inclusion=identified_only",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 6,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/at_least_one/high_end/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "recalibrated_scope"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=at_least_one"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 6,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "two_of_three_abstain_with_small_errors"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/at_least_one/high_end/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "recalibrated_scope"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=at_least_one"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 6,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "two_of_three_abstain_with_small_errors"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/at_least_one/high_end/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=at_least_one",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 6,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "two_of_three_abstain_with_small_errors"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/at_least_one/high_end/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=at_least_one",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 6,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "two_of_three_abstain_with_small_errors"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/at_least_one/low_end/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=low_end"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 7,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/at_least_one/low_end/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=low_end"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 7,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/at_least_one/low_end/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=low_end",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 7,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/at_least_one/low_end/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=low_end",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 7,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/at_least_one/identified_only/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=identified_only"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 7,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/at_least_one/identified_only/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=identified_only"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 7,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": null
+    },
+    {
+      "cell": "as_answered/at_least_one/identified_only/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=identified_only",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 7,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "as_answered/at_least_one/identified_only/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=identified_only",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 7,
+      "scenarios_whose_verdict_moves_with_the_draw": [],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/every/high_end/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 0,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/every/high_end/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 0,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/every/high_end/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 0,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/every/high_end/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 0,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/every/low_end/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "nev_inclusion=low_end"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 0,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/every/low_end/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "nev_inclusion=low_end"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 0,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/every/low_end/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "nev_inclusion=low_end",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 0,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/every/low_end/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "nev_inclusion=low_end",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 0,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/every/identified_only/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "nev_inclusion=identified_only"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 0,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/every/identified_only/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "nev_inclusion=identified_only"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 0,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/every/identified_only/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "nev_inclusion=identified_only",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 0,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/every/identified_only/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "nev_inclusion=identified_only",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 0,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "overconfident",
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/majority/high_end/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=majority"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/majority/high_end/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=majority"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/majority/high_end/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=majority",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/majority/high_end/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=majority",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/majority/low_end/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=majority",
+        "nev_inclusion=low_end"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/majority/low_end/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=majority",
+        "nev_inclusion=low_end"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/majority/low_end/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=majority",
+        "nev_inclusion=low_end",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/majority/low_end/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=majority",
+        "nev_inclusion=low_end",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/majority/identified_only/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=majority",
+        "nev_inclusion=identified_only"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/majority/identified_only/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=majority",
+        "nev_inclusion=identified_only"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/majority/identified_only/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=majority",
+        "nev_inclusion=identified_only",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/majority/identified_only/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=majority",
+        "nev_inclusion=identified_only",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/at_least_one/high_end/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=at_least_one"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/at_least_one/high_end/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=at_least_one"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/at_least_one/high_end/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=at_least_one",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/at_least_one/high_end/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=at_least_one",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/at_least_one/low_end/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=low_end"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/at_least_one/low_end/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=low_end"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/at_least_one/low_end/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=low_end",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/at_least_one/low_end/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=low_end",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/at_least_one/identified_only/low",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=identified_only"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/at_least_one/identified_only/low",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=identified_only"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    },
+    {
+      "cell": "chow_unscaled/at_least_one/identified_only/high",
+      "disposition": "accepted_as_a_stated_limit",
+      "disposition_is_what_the_matrix_reads": false,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=identified_only",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "control_disposition_against_the_matrix",
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "control_disposition_against_the_matrix",
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": false,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": null
+    },
+    {
+      "cell": "chow_unscaled/at_least_one/identified_only/high",
+      "disposition": "refused_by_the_signed_reading",
+      "disposition_is_what_the_matrix_reads": true,
+      "axes_off_the_draft": [
+        "zero_shot_rule",
+        "recalibrated_scope",
+        "nev_inclusion",
+        "reference_endpoint"
+      ],
+      "levels_whose_sentence_the_operator_writes": [
+        "zero_shot_rule=chow_unscaled",
+        "recalibrated_scope=at_least_one",
+        "nev_inclusion=identified_only",
+        "reference_endpoint=high"
+      ],
+      "control_sentence_the_operator_writes": true,
+      "problems_as_the_code_stands": [
+        "level_not_implemented",
+        "packet_names_other_draft_levels",
+        "rehearsal_key"
+      ],
+      "problems_with_the_draft_moved_in_memory": [
+        "rehearsal_key"
+      ],
+      "completes_up_to_the_operators_key": true,
+      "the_freeze_item_passes_on_the_rehearsed_record": false,
+      "scenarios_h4_supported_in_the_committed_draw": 1,
+      "scenarios_whose_verdict_moves_with_the_draw": [
+        "uninformative_confidence"
+      ],
+      "reversal": {
+        "a_withdrawn_signature_fails_the_gate": true,
+        "the_record_taken_back_reads_unsigned": true,
+        "the_freeze_item_fails_again": true,
+        "the_withdrawn_entry_cannot_sign_again": true,
+        "the_first_attestation_replayed_on_a_second_signature_is_refused": true,
+        "a_later_entry_signs_again": true
+      }
+    }
+  ]
+}
