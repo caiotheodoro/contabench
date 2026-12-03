@@ -55,6 +55,7 @@ uv run contabench baselines --split dev --seed 42
 | Named defects: gate lists, the neutral-edit check and the full-rerun protocol (D090) | `scripts/named_defects.py`, `docs/NAMED_DEFECTS_RERUN.md`, `tests/test_named_defect_gates.py` |
 | What each loss-profile coefficient rests on (statute, series, convention or nothing), and the open choices (D110) | `docs/LOSS_PROFILES.md`, `data/manifests/loss_profile_derivation.json`, `scripts/loss_profile_derivation.py`, `data/loss_evidence/` |
 | Named defects: which commit the report's rows are of (D112; no full run is recorded yet) | `scripts/named_defects_run.py`, `make named-defects-check`, `tests/test_named_defect_run.py` |
+| Findings L2 and L3 of the legal audit as operator decision packages, every policy priced, nothing chosen (D119) | `docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md`, `scripts/selective_pair_decision_packages.py` |
 | Decisions and their reversal clauses | `DECISIONS.md` |
 | Candidate prompt frames compared with the tree's, no prompt changed (D082) | `docs/PROMPT_FRAME_SHADOW.md`, `scripts/prompt_frame_shadow.py` |
 | The two strict-parsing choices left to the operator, under every policy (D096) | `docs/STRICT_JSON_OPERATOR_PACKET.md`, `scripts/strict_json_decision_packages.py` |

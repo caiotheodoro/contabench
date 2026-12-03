@@ -296,7 +296,7 @@ Still refused or open:
 - **Why it is left:** a profile value is registered in the draft (H4, H5 name them); changing one or its citation is the operator's, and a derivation needs the SELIC period and the audit probability stated with a source.
 - **Closes when:** an entry before the tag gives each coefficient's arithmetic and source or calls the profile a convention in `CONTRACTS.md` §4, with the citation strings and the `0.60` made to agree with it; the zero-base branch raises or the freeze generation records that no item reaches it; and the contract's first lines say what the tag will freeze.
 
-## 32. Legal and source audit of the transition excerpts and rules: five findings, none corrected (D116) (not filed on GitHub)
+## 32. Legal and source audit of the transition excerpts and rules: five findings, none corrected; L2 and L3 are put to the operator as decision packages (D116, D119) (not filed on GitHub)
 
 - **L1, excerpt quality:** the note "Vigência encerrada" of struck wording is printed alone above wording in force in the `STF_TEMA69_ICMS_EX_PIS_COFINS` excerpt, on the line above the ICMS exclusion itself; revoked provisions are kept as notes without their number. T6 and T7 statute contexts carry it.
 - **L2, engine, no generated item:** IPI and the Imposto Seletivo are both charged from 2033 on a `is_zfm_protected_ipi` good with a selective category; ADCT art. 126, III, "b" is in the corpus.
@@ -304,5 +304,6 @@ Still refused or open:
 - **L4, T6 gold:** through 2026 `is_personal_consumption` zeroes the legacy credit and no proof step cites a rule; the counts per split are in the manifest.
 - **L5, registry wording:** one summary and two citations are wider than their excerpts.
 - **Details and counts:** `docs/STATUTE_LEGAL_AUDIT.md`, `data/manifests/statute_legal_audit.json` (`make statute-legal-audit-check`, `tests/test_statute_legal_audit.py`).
+- **L2 and L3 as decision packages (D119):** `docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md` and `data/manifests/selective_pair_decision_packages.json` (`make selective-pair-packages-check`, `tests/test_selective_pair_decision_packages.py`) give the archived wording, every policy the engine could take, what each returns, the reach of each pair in the source and on `dev` and `val_cal`, and what each choice touches. The probes add that both taxes are also charged in 2027 to 2032 at a zero ICMS rate, that LC 214/2025 art. 413, I is vetoed in the archived page, that no generator emits `mineral_extraction`, and that a category the schedule does not have is priced as none. Nothing is chosen; no policy moves a gold answer of either split.
 - **Closes when:** the builder drops a note whose wording is struck and the corpus, the Planalto manifests and the archive index are rebuilt from the raw caches (L1); the engine refuses or prices the two pairs with a cited text, or a decision entry says they stay out of scope (L2, L3); the pre-2027 credit denial has a cited source or goes to the professional review with the item ids (L4, issue 1); the owner narrows the three registry wordings in a change that regenerates the gold hashes anyway (L5).
 
