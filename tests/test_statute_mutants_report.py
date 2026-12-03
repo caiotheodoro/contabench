@@ -10,7 +10,7 @@ Whether the report is of the files as they are now is not tested here. `scripts/
 --check` says so and names what changed; a test of it would fail on every commit that adds a
 test, and a new run takes over an hour (`ISSUES.md` 21, `DECISIONS.md` D089).
 
-Since D103 a change to this file does not make the report stale: no test here is run on a
+Since D105 a change to this file does not make the report stale: no test here is run on a
 mutant, so none can be in a row. The second half of the file holds that rule and its limits on
 small trees of its own, and holds `data/manifests/statute_mutants_freshness.json` and
 `data/manifests/statute_mutants_report_origin.json` to the report they name. Those tests do not
@@ -154,7 +154,7 @@ def test_no_control_failure_is_a_test_that_reads_the_report() -> None:
         assert not test.startswith(script.REPORT_TESTS), test
 
 
-# --- what does not make a report stale, and the freshness file (D103) ---------------------------
+# --- what does not make a report stale, and the freshness file (D105) ---------------------------
 # The trees below are built in a temporary directory; no committed report is read by the first
 # five tests.
 

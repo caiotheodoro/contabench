@@ -68,7 +68,7 @@ change there can move a row too, and `--check` says so every time it calls a rep
 `tests/test_statute_mutants_report.py` fails only when the mutant list has changed: a gate on
 the suite hashes would fail on every commit that adds a test, and the run takes over an hour.
 
-One kind of change does not make a report stale (D103): a change to a test file that the run
+One kind of change does not make a report stale (D105): a change to a test file that the run
 deselected as a whole (`NEVER_RUN_FILES`, today `tests/test_statute_mutants_report.py`). No test
 of such a file is in any row or in the control, so a row cannot name one, and the file reads the
 report: under the rule of D089 the commit that records a run could not update the tests of the
