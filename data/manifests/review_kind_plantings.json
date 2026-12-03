@@ -1,0 +1,333 @@
+{
+  "what_this_is": "Defects planted one at a time in the reviewer-kind rule of the review workflow, in a temporary copy of the tree, and the tests that failed on each. Evidence about the tests and none about the gold: no reviewer has answered, and no planting was ever in the tree.",
+  "limits": [
+    "The plantings are the ones listed; a defect not listed is not shown caught.",
+    "The record is held to the plantings and to the bytes of the four test files, not to the bytes of the source. After a change to a review module the anchors are checked and the runs are not repeated until this script is run again.",
+    "Only the four review test files were run on each copy, not the suite.",
+    "A file that declares professional and attests is believed; no test can tell who wrote it (docs/REVIEW_PROTOCOL.md)."
+  ],
+  "plantings_sha256": "625ede1b33e2218fe23d8e4ac7fc8c0641c662f09a96b036a0c3dfddc422d35d",
+  "test_file_sha256": {
+    "tests/test_review_pack.py": "4497d1b28c58309b7d29017d1b63e7aaf0466475c30369f04022dea8bdc82cde",
+    "tests/test_review_hardening.py": "70de6ff93a72b9f78666607b73314dc69d811d1818743d55b3d0d11fd69c15a4",
+    "tests/test_review_negative_controls.py": "5179645bf7f9cf2a76210e078ddc05d9dcf0d7a949ebbfffe9de518e591f8d39",
+    "tests/test_review_reviewer_kind.py": "499c49669a51605412d0ca763cba13bd75b04e27af546dd7132bb04184f67522"
+  },
+  "older_review_tests": [
+    "tests/test_review_pack.py",
+    "tests/test_review_hardening.py",
+    "tests/test_review_negative_controls.py"
+  ],
+  "reviewer_kind_tests": "tests/test_review_reviewer_kind.py",
+  "deselected_in_planted_runs": [
+    "test_planting_record_is_of_these_plantings_and_these_test_files"
+  ],
+  "copy_passes_before_any_planting": true,
+  "n_plantings": 14,
+  "caught_by_older_review_tests": [
+    "K03",
+    "K04",
+    "K05",
+    "K06",
+    "K07",
+    "K08",
+    "K13"
+  ],
+  "caught_by_reviewer_kind_tests": [
+    "K01",
+    "K02",
+    "K03",
+    "K04",
+    "K05",
+    "K06",
+    "K07",
+    "K08",
+    "K09",
+    "K10",
+    "K11",
+    "K13",
+    "K14"
+  ],
+  "caught_by_neither": [
+    "K12"
+  ],
+  "caught_by_neither_and_not_declared_equivalent": [],
+  "declared_equivalent_and_caught": [],
+  "plantings": [
+    {
+      "id": "K01",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the verifier's planting: the comparison with 'professional' is removed, so any attesting file counts as a professional's",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_an_attesting_fixture_file_is_not_a_professional_whatever_else_it_says",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-scripted_test_fixture-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-scripted_test_fixture-True]",
+        "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation",
+        "tests/test_review_reviewer_kind.py::test_the_dry_run_record_cannot_be_taken_for_a_review_report"
+      ]
+    },
+    {
+      "id": "K02",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "any registered kind counts as a professional's",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_an_attesting_fixture_file_is_not_a_professional_whatever_else_it_says",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-scripted_test_fixture-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-scripted_test_fixture-True]",
+        "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation",
+        "tests/test_review_reviewer_kind.py::test_the_dry_run_record_cannot_be_taken_for_a_review_report"
+      ]
+    },
+    {
+      "id": "K03",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the attestation is not read by the gate",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": true,
+      "older_review_tests_failing": [
+        "tests/test_review_pack.py::test_only_attesting_professionals_can_open_the_gate"
+      ],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-professional-False]",
+        "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation"
+      ]
+    },
+    {
+      "id": "K04",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "one attesting professional is enough for the reviewer check",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": true,
+      "older_review_tests_failing": [
+        "tests/test_review_pack.py::test_only_attesting_professionals_can_open_the_gate"
+      ],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_an_attesting_fixture_file_is_not_a_professional_whatever_else_it_says",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-professional-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-scripted_test_fixture-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-scripted_test_fixture-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-False-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation"
+      ]
+    },
+    {
+      "id": "K05",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the reviewer check always holds",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": true,
+      "older_review_tests_failing": [
+        "tests/test_review_hardening.py::test_every_negative_control_holds_and_the_committed_file_is_current",
+        "tests/test_review_pack.py::test_fixture_reviewers_who_copy_gold_give_zero_errors_and_a_closed_gate",
+        "tests/test_review_pack.py::test_only_attesting_professionals_can_open_the_gate"
+      ],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_an_attesting_fixture_file_is_not_a_professional_whatever_else_it_says",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-scripted_test_fixture-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-scripted_test_fixture-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-professional-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-scripted_test_fixture-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-scripted_test_fixture-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-False-professional-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-False-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-False-scripted_test_fixture-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-False-scripted_test_fixture-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-professional-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-scripted_test_fixture-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-scripted_test_fixture-True]",
+        "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation"
+      ]
+    },
+    {
+      "id": "K06",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the report says professional_review when one file of two is a professional's",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": true,
+      "older_review_tests_failing": [
+        "tests/test_review_pack.py::test_only_attesting_professionals_can_open_the_gate"
+      ],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_an_attesting_fixture_file_is_not_a_professional_whatever_else_it_says",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-professional-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-scripted_test_fixture-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-scripted_test_fixture-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-False-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation",
+        "tests/test_review_reviewer_kind.py::test_the_dry_run_record_cannot_be_taken_for_a_review_report"
+      ]
+    },
+    {
+      "id": "K07",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the report says professional_review whatever the files declare",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": true,
+      "older_review_tests_failing": [
+        "tests/test_review_hardening.py::test_every_negative_control_holds_and_the_committed_file_is_current",
+        "tests/test_review_pack.py::test_fixture_reviewers_who_copy_gold_give_zero_errors_and_a_closed_gate",
+        "tests/test_review_pack.py::test_only_attesting_professionals_can_open_the_gate"
+      ],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_an_attesting_fixture_file_is_not_a_professional_whatever_else_it_says",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-scripted_test_fixture-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-scripted_test_fixture-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-professional-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-scripted_test_fixture-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-scripted_test_fixture-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-False-professional-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-False-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-False-scripted_test_fixture-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-False-scripted_test_fixture-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-professional-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-professional-True]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-scripted_test_fixture-False]",
+        "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-scripted_test_fixture-True]",
+        "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation",
+        "tests/test_review_reviewer_kind.py::test_the_dry_run_record_cannot_be_taken_for_a_review_report"
+      ]
+    },
+    {
+      "id": "K08",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the parser accepts any reviewer_kind",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": true,
+      "older_review_tests_failing": [
+        "tests/test_review_pack.py::test_response_parsing_is_strict_and_repairs_nothing"
+      ],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere[' professional']",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['']",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['PROFESSIONAL']",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['Professional']",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['\\uff50rofessional']",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['expert']",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['professional ']",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['professional\\\\u200b']",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['profissional']",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere[1]",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere[None]",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere[True]",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere[['professional']]",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere[{'professional': True}]",
+        "tests/test_review_reviewer_kind.py::test_the_unanswered_kit_file_declares_no_kind_and_is_refused_for_it"
+      ]
+    },
+    {
+      "id": "K09",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the parser compares reviewer_kind after trimming and case folding (a repair)",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere[' professional']",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['PROFESSIONAL']",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['Professional']",
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['professional ']"
+      ]
+    },
+    {
+      "id": "K10",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the parser accepts any attestation value",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere['True']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere['sim']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere['true']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere[0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere[1]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere[None]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere[[True]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere[{'value': True}]",
+        "tests/test_review_reviewer_kind.py::test_the_unanswered_kit_file_declares_no_kind_and_is_refused_for_it"
+      ]
+    },
+    {
+      "id": "K11",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the parser accepts a number as an attestation",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere[0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere[1]"
+      ]
+    },
+    {
+      "id": "K12",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the gate compares the attestation with == instead of is",
+      "declared_equivalent_because": "the parser admits only a JSON boolean, and for a boolean == True and is True agree; with K11 planted as well the two differ, and K11 is caught",
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": false,
+      "reviewer_kind_tests_failing": []
+    },
+    {
+      "id": "K13",
+      "file": "src/contabench/validators/review_workflow.py",
+      "what": "the import takes a file of any kind",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": true,
+      "older_review_tests_failing": [
+        "tests/test_review_hardening.py::test_every_negative_control_holds_and_the_committed_file_is_current"
+      ],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_a_fixture_file_placed_beside_an_imported_one_is_a_problem_of_the_status",
+        "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation",
+        "tests/test_review_reviewer_kind.py::test_import_refuses_a_fixture_file_even_when_it_attests"
+      ]
+    },
+    {
+      "id": "K14",
+      "file": "src/contabench/validators/review_workflow.py",
+      "what": "the import refuses a fixture file only when it does not attest",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_a_fixture_file_placed_beside_an_imported_one_is_a_problem_of_the_status",
+        "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation",
+        "tests/test_review_reviewer_kind.py::test_import_refuses_a_fixture_file_even_when_it_attests"
+      ]
+    }
+  ]
+}
