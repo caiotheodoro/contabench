@@ -1,0 +1,2433 @@
+{
+  "schema_version": 1,
+  "generated_by": "scripts/gb_renewal_design.py",
+  "issue": "ISSUES.md issue 22",
+  "statement": {
+    "test_frozen_built": false,
+    "frozen_seed_used": false,
+    "probe_run": false,
+    "model_calls": 0,
+    "measures_guard_gb": false
+  },
+  "inputs": {
+    "evidence": "data/manifests/leak_probe.json",
+    "ledger": "data/manifests/leak_probe_access.json",
+    "reference_item_hashes": "data/manifests/gold_hashes.json",
+    "counter": "src/contabench/audit/contamination.py",
+    "generators": "src/contabench/generators/",
+    "n_per_family": 100,
+    "reference_splits": [
+      "dev",
+      "val_cal"
+    ]
+  },
+  "staleness": {
+    "evidence_sha256": "1ab5aabfb8e790e23c5a8c94a240764bffdce2d370140f2a0d80a18e4b16a2dd",
+    "gated_counts_of_the_evidence": {
+      "exact_sha256_overlap": 0,
+      "decision_tuple_overlap": 0,
+      "passed": true
+    },
+    "n_test_of_the_evidence": 910,
+    "last_access": {
+      "n": 1,
+      "kind": "adopted",
+      "authorized_by": null,
+      "asserted_by": "D057",
+      "evidence_commit": "f0e8fd4440b5dd47927a08315e06465fb64a9b18"
+    },
+    "n_accesses_recorded": 1,
+    "state": "stale",
+    "staleness_class": "reference_items",
+    "not_usable_because": [
+      "reference_items_moved",
+      "item_sources_moved",
+      "engine_moved",
+      "adopted_not_measured",
+      "not_reproduced"
+    ],
+    "usable_at_freeze": false,
+    "moved_by_the_ledger": {
+      "probe_sources": [
+        "src/contabench/generators/suite.py"
+      ],
+      "reference_cells_moved": 12,
+      "reference_cells": 14,
+      "reference_cells_unmoved": [
+        "dev/T3_simples_nacional",
+        "val_cal/T3_simples_nacional"
+      ]
+    },
+    "standing_leak_probe_grants": [],
+    "reference_decision_content_now": {
+      "dev": {
+        "T1_ncm_rgi": {
+          "n_items": 100,
+          "n_distinct_decision_tuples": 100,
+          "decision_tuples_sha256": "c0ca86104bcbf8a7314c3096b0cfddde7859fb486eee519a2b20649fe48dfbb4",
+          "signatures_sha256": "6f61c45a14b786dd642f9373c8904cb1f0b4595d6b691423b5b121c4ebe0cce3"
+        },
+        "T2_fiscal_coding": {
+          "n_items": 100,
+          "n_distinct_decision_tuples": 100,
+          "decision_tuples_sha256": "acea74f1e4123d2bf62411a19a9a128f590b43b6724baca12736fa4aa204cfcf",
+          "signatures_sha256": "00e83297d9214160d70a4faa41924636fce4f46fc2f030806ea722a1b042fccb"
+        },
+        "T3_simples_nacional": {
+          "n_items": 100,
+          "n_distinct_decision_tuples": 100,
+          "decision_tuples_sha256": "d54ed714d29b306e1dfc7fb1131d41ce0cec319b56a38ebd59b6dc071eb515a3",
+          "signatures_sha256": "0edeef14663dc4819793e259fa8ff96391609cacc9ce306797bbbb5c09c041c4"
+        },
+        "T4_iss_lc116": {
+          "n_items": 100,
+          "n_distinct_decision_tuples": 100,
+          "decision_tuples_sha256": "7de7c14c98b7c34088f007613f8fb53f0f9ca0e1ec9f817a6dbefa278f7880ec",
+          "signatures_sha256": "70603f22ef52d49cc389d9014bb737abeb99731c021dd448859ce0d0a660cf96"
+        },
+        "T5_nfse_audit": {
+          "n_items": 100,
+          "n_distinct_decision_tuples": 100,
+          "decision_tuples_sha256": "67a65a13970330f17acd0875a35c1598767ea211a6e7593bd3513e2032693d44",
+          "signatures_sha256": "cdbebd91645132db1fba565102ea63bb8c1849abd9b3979f03b188ef81051d11"
+        },
+        "T6_transition_calc": {
+          "n_items": 100,
+          "n_distinct_decision_tuples": 100,
+          "decision_tuples_sha256": "416cf4a0b285cc5d2b87b98f3b07b32feadc7944a51f34d83fe3db58824930bb",
+          "signatures_sha256": "f26ef13405a579688c0cc0d4781bc8195fab979353900d7d8ca138fbb5a09927"
+        },
+        "T7_temporal_trajectories": {
+          "n_items": 310,
+          "n_distinct_decision_tuples": 310,
+          "decision_tuples_sha256": "62aa7bf027b778f8448e491fc2faef7ade0399cd2d341fa977fa67092a79a90d",
+          "signatures_sha256": "51946c3196dc67f3f429e9be4f793975a5906af7f640817be456bbfa079b254e"
+        }
+      },
+      "val_cal": {
+        "T1_ncm_rgi": {
+          "n_items": 100,
+          "n_distinct_decision_tuples": 99,
+          "decision_tuples_sha256": "685c6cfff963e81f9fd3f86b72aff77cde7c7375ca1352c6a51e6d9935b5c492",
+          "signatures_sha256": "11e2a745d1d75e42867cc166f4e3041cf7fe8c1f6a9d886422190d8b61431e64"
+        },
+        "T2_fiscal_coding": {
+          "n_items": 100,
+          "n_distinct_decision_tuples": 100,
+          "decision_tuples_sha256": "c53a40c7741e2bf5bb9fbd8ae053080d8a743d008832f815ecc4b1c21f84edba",
+          "signatures_sha256": "a8ba0c5f12759357640df33f35393ebf8565f3a12d090bb35536a17c78ca8966"
+        },
+        "T3_simples_nacional": {
+          "n_items": 100,
+          "n_distinct_decision_tuples": 100,
+          "decision_tuples_sha256": "7bf482832e12b89bb49a9db55ab99d543f850ee921941216142ac2e58ca4735a",
+          "signatures_sha256": "d2e89b59282c5bdbb82e627fbcc1f861bb651831e2b49f54f039cb93711e7130"
+        },
+        "T4_iss_lc116": {
+          "n_items": 100,
+          "n_distinct_decision_tuples": 99,
+          "decision_tuples_sha256": "a1c596c49d1b2fadec3669067d0e42c95d8661a4527b5e9d84757b961558bb60",
+          "signatures_sha256": "44421db02d9746e5deab0baa041877cb3c1a06b1ea4f24ed4a033fb8d58b8ae2"
+        },
+        "T5_nfse_audit": {
+          "n_items": 100,
+          "n_distinct_decision_tuples": 100,
+          "decision_tuples_sha256": "8269c3f4febae334b8cbfb2eea7fd14d42f5432d3b3db4f4b63b59a0742daeb0",
+          "signatures_sha256": "f69af41d0286463e39c57a58caf09383b45ad75714bb4719cfb2c24e24b97f95"
+        },
+        "T6_transition_calc": {
+          "n_items": 100,
+          "n_distinct_decision_tuples": 100,
+          "decision_tuples_sha256": "3c5176254473e04db535807da5d730807f1f3ed0eea0e3b193c36b02b4418800",
+          "signatures_sha256": "2fe51665d933ed493ad04fc11a2829d7adfaff4abb089467e25ff0c055ea1e0f"
+        },
+        "T7_temporal_trajectories": {
+          "n_items": 310,
+          "n_distinct_decision_tuples": 310,
+          "decision_tuples_sha256": "5bcf19bf1f12b51ac0c01ede5f443c30d6de3a7a3e33f1b83cbe7e07afaf690b",
+          "signatures_sha256": "7c71513d02277762e5b23173f27dd95025625ec63f42cdbce32528a39a683654"
+        }
+      }
+    },
+    "at_the_evidence_commit": {
+      "commit": "f0e8fd4440b5dd47927a08315e06465fb64a9b18",
+      "recomputed_in_this_run": true,
+      "method": "git archive of the commit's src and data, run with this interpreter; dev and val_cal only",
+      "rebuild_is_the_recorded_one": true,
+      "cells": {
+        "dev/T1_ncm_rgi": {
+          "n_items_then": 100,
+          "n_items_now": 100,
+          "rebuilt_items_sha256_is_the_recorded_one": true,
+          "items_sha256_moved": true,
+          "decision_tuples_moved": 0,
+          "signatures_moved": 0
+        },
+        "dev/T2_fiscal_coding": {
+          "n_items_then": 100,
+          "n_items_now": 100,
+          "rebuilt_items_sha256_is_the_recorded_one": true,
+          "items_sha256_moved": true,
+          "decision_tuples_moved": 0,
+          "signatures_moved": 0
+        },
+        "dev/T3_simples_nacional": {
+          "n_items_then": 100,
+          "n_items_now": 100,
+          "rebuilt_items_sha256_is_the_recorded_one": true,
+          "items_sha256_moved": false,
+          "decision_tuples_moved": 0,
+          "signatures_moved": 0
+        },
+        "dev/T4_iss_lc116": {
+          "n_items_then": 100,
+          "n_items_now": 100,
+          "rebuilt_items_sha256_is_the_recorded_one": true,
+          "items_sha256_moved": true,
+          "decision_tuples_moved": 0,
+          "signatures_moved": 0
+        },
+        "dev/T5_nfse_audit": {
+          "n_items_then": 100,
+          "n_items_now": 100,
+          "rebuilt_items_sha256_is_the_recorded_one": true,
+          "items_sha256_moved": true,
+          "decision_tuples_moved": 0,
+          "signatures_moved": 0
+        },
+        "dev/T6_transition_calc": {
+          "n_items_then": 100,
+          "n_items_now": 100,
+          "rebuilt_items_sha256_is_the_recorded_one": true,
+          "items_sha256_moved": true,
+          "decision_tuples_moved": 0,
+          "signatures_moved": 0
+        },
+        "dev/T7_temporal_trajectories": {
+          "n_items_then": 310,
+          "n_items_now": 310,
+          "rebuilt_items_sha256_is_the_recorded_one": true,
+          "items_sha256_moved": true,
+          "decision_tuples_moved": 0,
+          "signatures_moved": 0
+        },
+        "val_cal/T1_ncm_rgi": {
+          "n_items_then": 100,
+          "n_items_now": 100,
+          "rebuilt_items_sha256_is_the_recorded_one": true,
+          "items_sha256_moved": true,
+          "decision_tuples_moved": 0,
+          "signatures_moved": 0
+        },
+        "val_cal/T2_fiscal_coding": {
+          "n_items_then": 100,
+          "n_items_now": 100,
+          "rebuilt_items_sha256_is_the_recorded_one": true,
+          "items_sha256_moved": true,
+          "decision_tuples_moved": 0,
+          "signatures_moved": 0
+        },
+        "val_cal/T3_simples_nacional": {
+          "n_items_then": 100,
+          "n_items_now": 100,
+          "rebuilt_items_sha256_is_the_recorded_one": true,
+          "items_sha256_moved": false,
+          "decision_tuples_moved": 0,
+          "signatures_moved": 0
+        },
+        "val_cal/T4_iss_lc116": {
+          "n_items_then": 100,
+          "n_items_now": 100,
+          "rebuilt_items_sha256_is_the_recorded_one": true,
+          "items_sha256_moved": true,
+          "decision_tuples_moved": 0,
+          "signatures_moved": 0
+        },
+        "val_cal/T5_nfse_audit": {
+          "n_items_then": 100,
+          "n_items_now": 100,
+          "rebuilt_items_sha256_is_the_recorded_one": true,
+          "items_sha256_moved": true,
+          "decision_tuples_moved": 0,
+          "signatures_moved": 0
+        },
+        "val_cal/T6_transition_calc": {
+          "n_items_then": 100,
+          "n_items_now": 100,
+          "rebuilt_items_sha256_is_the_recorded_one": true,
+          "items_sha256_moved": true,
+          "decision_tuples_moved": 0,
+          "signatures_moved": 0
+        },
+        "val_cal/T7_temporal_trajectories": {
+          "n_items_then": 310,
+          "n_items_now": 310,
+          "rebuilt_items_sha256_is_the_recorded_one": true,
+          "items_sha256_moved": true,
+          "decision_tuples_moved": 0,
+          "signatures_moved": 0
+        }
+      },
+      "totals": {
+        "n_items": 1820,
+        "decision_tuples_moved": 0,
+        "signatures_moved": 0,
+        "cells": 14
+      },
+      "counter_source_unchanged": true,
+      "split_keyed_generator_constants": {
+        "SPLIT_SEEDS": {
+          "sha256_then": "a90a56cc78b75eaa2ca4ea894c9a4c6b49a804c4274c7c2b6ec13e0081c3c874",
+          "sha256_now": "a90a56cc78b75eaa2ca4ea894c9a4c6b49a804c4274c7c2b6ec13e0081c3c874",
+          "equal": true
+        },
+        "_T1_VALUE_RESIDUE": {
+          "sha256_then": "d4f2e4887a7689a62b8b38e154c18be13cb74225b0faa07a56289df6bc3ef9dd",
+          "sha256_now": "d4f2e4887a7689a62b8b38e154c18be13cb74225b0faa07a56289df6bc3ef9dd",
+          "equal": true
+        },
+        "SYNTH_COMPANY_PREFIXES": {
+          "sha256_then": "8102805ac91b37728209f7ff3bf27b9774df12b1b82dd3e29ed8c0f8c8dc662c",
+          "sha256_now": "8102805ac91b37728209f7ff3bf27b9774df12b1b82dd3e29ed8c0f8c8dc662c",
+          "equal": true
+        },
+        "SYNTH_ENTITY_SUFFIXES": {
+          "sha256_then": "c6287b6588934e84f3b483f9c8c94a8a14494fd77b1e553363b0a3216021bd02",
+          "sha256_now": "c6287b6588934e84f3b483f9c8c94a8a14494fd77b1e553363b0a3216021bd02",
+          "equal": true
+        },
+        "SPLIT_NARRATIVE_FRAMING": {
+          "sha256_then": "0341c752a7e28467fc8223307e1e2907980b55718830826dab73788b1423f21c",
+          "sha256_now": "0341c752a7e28467fc8223307e1e2907980b55718830826dab73788b1423f21c",
+          "equal": true
+        }
+      }
+    }
+  },
+  "seed_equivalence": {
+    "comparisons": {
+      "dev_generator_at_the_seed_of_val_cal": {
+        "families": {
+          "T1_ncm_rgi": {
+            "n_items": 100,
+            "decision_tuples_reproduced": 0,
+            "signatures_reproduced": 0
+          },
+          "T2_fiscal_coding": {
+            "n_items": 100,
+            "decision_tuples_reproduced": 100,
+            "signatures_reproduced": 0
+          },
+          "T3_simples_nacional": {
+            "n_items": 100,
+            "decision_tuples_reproduced": 100,
+            "signatures_reproduced": 0
+          },
+          "T4_iss_lc116": {
+            "n_items": 100,
+            "decision_tuples_reproduced": 100,
+            "signatures_reproduced": 0
+          },
+          "T5_nfse_audit": {
+            "n_items": 100,
+            "decision_tuples_reproduced": 100,
+            "signatures_reproduced": 0
+          },
+          "T6_transition_calc": {
+            "n_items": 100,
+            "decision_tuples_reproduced": 100,
+            "signatures_reproduced": 0
+          },
+          "T7_temporal_trajectories": {
+            "n_items": 310,
+            "decision_tuples_reproduced": 310,
+            "signatures_reproduced": 0
+          }
+        },
+        "n_items": 910,
+        "decision_tuples_reproduced": 810,
+        "families_reproduced_whole": [
+          "T2_fiscal_coding",
+          "T3_simples_nacional",
+          "T4_iss_lc116",
+          "T5_nfse_audit",
+          "T6_transition_calc",
+          "T7_temporal_trajectories"
+        ],
+        "families_not_reproduced": [
+          "T1_ncm_rgi"
+        ]
+      },
+      "val_cal_generator_at_the_seed_of_dev": {
+        "families": {
+          "T1_ncm_rgi": {
+            "n_items": 100,
+            "decision_tuples_reproduced": 0,
+            "signatures_reproduced": 0
+          },
+          "T2_fiscal_coding": {
+            "n_items": 100,
+            "decision_tuples_reproduced": 100,
+            "signatures_reproduced": 0
+          },
+          "T3_simples_nacional": {
+            "n_items": 100,
+            "decision_tuples_reproduced": 100,
+            "signatures_reproduced": 0
+          },
+          "T4_iss_lc116": {
+            "n_items": 100,
+            "decision_tuples_reproduced": 100,
+            "signatures_reproduced": 0
+          },
+          "T5_nfse_audit": {
+            "n_items": 100,
+            "decision_tuples_reproduced": 100,
+            "signatures_reproduced": 0
+          },
+          "T6_transition_calc": {
+            "n_items": 100,
+            "decision_tuples_reproduced": 100,
+            "signatures_reproduced": 0
+          },
+          "T7_temporal_trajectories": {
+            "n_items": 310,
+            "decision_tuples_reproduced": 310,
+            "signatures_reproduced": 0
+          }
+        },
+        "n_items": 910,
+        "decision_tuples_reproduced": 810,
+        "families_reproduced_whole": [
+          "T2_fiscal_coding",
+          "T3_simples_nacional",
+          "T4_iss_lc116",
+          "T5_nfse_audit",
+          "T6_transition_calc",
+          "T7_temporal_trajectories"
+        ],
+        "families_not_reproduced": [
+          "T1_ncm_rgi"
+        ]
+      }
+    },
+    "guard": {
+      "function": "contabench.frozen.require",
+      "parameters": [
+        "split",
+        "access"
+      ],
+      "reads_the_seed": false,
+      "generate_full_split_takes_a_seed": true
+    },
+    "frozen_seed_used_here": false
+  },
+  "stand_ins": {
+    "seeds": {
+      "first": 20270201,
+      "n": 64,
+      "step": 1
+    },
+    "reference": [
+      "dev",
+      "val_cal"
+    ],
+    "n_reference_items": 1820,
+    "sources": {
+      "dev_generator": {
+        "n_seeds": 64,
+        "n_items_per_stand_in": 910,
+        "seeds_with_a_signature_repeat": 0,
+        "seeds_with_a_decision_tuple_repeat": 39,
+        "seeds_with_a_repeat_outside_t1": 21,
+        "seeds_with_a_t1_repeat_of_the_other_grid": 0,
+        "seeds_with_a_repeat_by_family": {
+          "T1_ncm_rgi": 27,
+          "T5_nfse_audit": 1,
+          "T6_transition_calc": 1,
+          "T7_temporal_trajectories": 21
+        },
+        "repeats_by_family": {
+          "T1_ncm_rgi": 35,
+          "T5_nfse_audit": 1,
+          "T6_transition_calc": 1,
+          "T7_temporal_trajectories": 85
+        },
+        "per_seed": [
+          {
+            "seed": 20270202,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270205,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270206,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 6,
+            "by_family": {
+              "T1_ncm_rgi": 1,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270208,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270210,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T7_temporal_trajectories": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270212,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 2,
+            "by_family": {
+              "T1_ncm_rgi": 1,
+              "T7_temporal_trajectories": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270213,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270214,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270215,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270216,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 7,
+            "by_family": {
+              "T1_ncm_rgi": 2,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270217,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 6,
+            "by_family": {
+              "T1_ncm_rgi": 1,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270219,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270220,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270222,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270224,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270225,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270226,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 2,
+            "by_family": {
+              "T1_ncm_rgi": 2
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270227,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 8,
+            "by_family": {
+              "T1_ncm_rgi": 3,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270230,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 6,
+            "by_family": {
+              "T1_ncm_rgi": 1,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270231,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270233,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 6,
+            "by_family": {
+              "T1_ncm_rgi": 1,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270234,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270235,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 2,
+            "by_family": {
+              "T1_ncm_rgi": 2
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270236,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T7_temporal_trajectories": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270237,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270243,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 6,
+            "by_family": {
+              "T1_ncm_rgi": 1,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270244,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270245,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 6,
+            "by_family": {
+              "T6_transition_calc": 1,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270246,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T7_temporal_trajectories": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270247,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270251,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270252,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 6,
+            "by_family": {
+              "T1_ncm_rgi": 1,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270254,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270256,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 4,
+            "by_family": {
+              "T1_ncm_rgi": 4
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270258,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 6,
+            "by_family": {
+              "T5_nfse_audit": 1,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270260,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270261,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270263,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T7_temporal_trajectories": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270264,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          }
+        ]
+      },
+      "val_cal_generator": {
+        "n_seeds": 64,
+        "n_items_per_stand_in": 910,
+        "seeds_with_a_signature_repeat": 0,
+        "seeds_with_a_decision_tuple_repeat": 34,
+        "seeds_with_a_repeat_outside_t1": 21,
+        "seeds_with_a_t1_repeat_of_the_other_grid": 0,
+        "seeds_with_a_repeat_by_family": {
+          "T1_ncm_rgi": 19,
+          "T5_nfse_audit": 1,
+          "T6_transition_calc": 1,
+          "T7_temporal_trajectories": 21
+        },
+        "repeats_by_family": {
+          "T1_ncm_rgi": 20,
+          "T5_nfse_audit": 1,
+          "T6_transition_calc": 1,
+          "T7_temporal_trajectories": 85
+        },
+        "per_seed": [
+          {
+            "seed": 20270205,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270206,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 6,
+            "by_family": {
+              "T1_ncm_rgi": 1,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270208,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270209,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270210,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T7_temporal_trajectories": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270211,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270212,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 2,
+            "by_family": {
+              "T1_ncm_rgi": 1,
+              "T7_temporal_trajectories": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270213,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270216,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270217,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270220,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270222,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270225,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270227,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270230,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270233,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270234,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270236,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T7_temporal_trajectories": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270238,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270239,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270241,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270243,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 6,
+            "by_family": {
+              "T1_ncm_rgi": 1,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270244,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270245,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 6,
+            "by_family": {
+              "T6_transition_calc": 1,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270246,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T7_temporal_trajectories": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270247,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 6,
+            "by_family": {
+              "T1_ncm_rgi": 1,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270251,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 5,
+            "by_family": {
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270252,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 6,
+            "by_family": {
+              "T1_ncm_rgi": 1,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270255,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270256,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270257,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T1_ncm_rgi": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270258,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 7,
+            "by_family": {
+              "T1_ncm_rgi": 1,
+              "T5_nfse_audit": 1,
+              "T7_temporal_trajectories": 5
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270260,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 2,
+            "by_family": {
+              "T1_ncm_rgi": 2
+            },
+            "t1_repeats_of_the_other_grid": 0
+          },
+          {
+            "seed": 20270263,
+            "exact_sha256_overlap": 0,
+            "decision_tuple_overlap": 1,
+            "by_family": {
+              "T7_temporal_trajectories": 1
+            },
+            "t1_repeats_of_the_other_grid": 0
+          }
+        ]
+      }
+    },
+    "outside_t1_the_two_generators_agree": true,
+    "measures_test_frozen": false
+  },
+  "instrument_controls": {
+    "on": "dev, every item, each family against itself",
+    "controls": [
+      {
+        "control": "copy",
+        "edited": "nothing",
+        "decision_tuple_repeat_expected": true,
+        "signature_repeat_expected": true,
+        "configuration_match_expected": true
+      },
+      {
+        "control": "renamed",
+        "edited": "every name and document identifier",
+        "decision_tuple_repeat_expected": true,
+        "signature_repeat_expected": false,
+        "configuration_match_expected": true
+      },
+      {
+        "control": "one_unit_in_the_last_place",
+        "edited": "one amount or rate, by one unit of its last digit",
+        "decision_tuple_repeat_expected": false,
+        "signature_repeat_expected": false,
+        "configuration_match_expected": true
+      },
+      {
+        "control": "next_day",
+        "edited": "the date, by one day",
+        "decision_tuple_repeat_expected": false,
+        "signature_repeat_expected": false,
+        "configuration_match_expected": false
+      },
+      {
+        "control": "other_schedule",
+        "edited": "the rate schedule's id",
+        "decision_tuple_repeat_expected": false,
+        "signature_repeat_expected": true,
+        "configuration_match_expected": false
+      },
+      {
+        "control": "amount_written_with_one_more_zero",
+        "edited": "one amount or rate, same value, one more digit",
+        "decision_tuple_repeat_expected": false,
+        "signature_repeat_expected": false,
+        "configuration_match_expected": true
+      },
+      {
+        "control": "code_changed",
+        "edited": "one fact written as digits with no decimal point (a code)",
+        "decision_tuple_repeat_expected": false,
+        "signature_repeat_expected": false,
+        "configuration_match_expected": true
+      }
+    ],
+    "rows": [
+      {
+        "family": "T1_ncm_rgi",
+        "control": "copy",
+        "edited": "nothing",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 100,
+        "signature_repeats_counted": 100,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": true,
+        "as_expected": true
+      },
+      {
+        "family": "T1_ncm_rgi",
+        "control": "renamed",
+        "edited": "every name and document identifier",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 100,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": true,
+        "as_expected": true
+      },
+      {
+        "family": "T1_ncm_rgi",
+        "control": "one_unit_in_the_last_place",
+        "edited": "one amount or rate, by one unit of its last digit",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T1_ncm_rgi",
+        "control": "next_day",
+        "edited": "the date, by one day",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T1_ncm_rgi",
+        "control": "other_schedule",
+        "edited": "the rate schedule's id",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 100,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T1_ncm_rgi",
+        "control": "amount_written_with_one_more_zero",
+        "edited": "one amount or rate, same value, one more digit",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T1_ncm_rgi",
+        "control": "code_changed",
+        "edited": "one fact written as digits with no decimal point (a code)",
+        "n_items_edited": 0,
+        "n_items_without_such_a_fact": 100,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T2_fiscal_coding",
+        "control": "copy",
+        "edited": "nothing",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 100,
+        "signature_repeats_counted": 100,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": true,
+        "as_expected": true
+      },
+      {
+        "family": "T2_fiscal_coding",
+        "control": "renamed",
+        "edited": "every name and document identifier",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 100,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": true,
+        "as_expected": true
+      },
+      {
+        "family": "T2_fiscal_coding",
+        "control": "one_unit_in_the_last_place",
+        "edited": "one amount or rate, by one unit of its last digit",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T2_fiscal_coding",
+        "control": "next_day",
+        "edited": "the date, by one day",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T2_fiscal_coding",
+        "control": "other_schedule",
+        "edited": "the rate schedule's id",
+        "n_items_edited": 0,
+        "n_items_without_such_a_fact": 100,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T2_fiscal_coding",
+        "control": "amount_written_with_one_more_zero",
+        "edited": "one amount or rate, same value, one more digit",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T2_fiscal_coding",
+        "control": "code_changed",
+        "edited": "one fact written as digits with no decimal point (a code)",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T3_simples_nacional",
+        "control": "copy",
+        "edited": "nothing",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 100,
+        "signature_repeats_counted": 100,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": true,
+        "as_expected": true
+      },
+      {
+        "family": "T3_simples_nacional",
+        "control": "renamed",
+        "edited": "every name and document identifier",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 100,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": true,
+        "as_expected": true
+      },
+      {
+        "family": "T3_simples_nacional",
+        "control": "one_unit_in_the_last_place",
+        "edited": "one amount or rate, by one unit of its last digit",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T3_simples_nacional",
+        "control": "next_day",
+        "edited": "the date, by one day",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T3_simples_nacional",
+        "control": "other_schedule",
+        "edited": "the rate schedule's id",
+        "n_items_edited": 20,
+        "n_items_without_such_a_fact": 80,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 20,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T3_simples_nacional",
+        "control": "amount_written_with_one_more_zero",
+        "edited": "one amount or rate, same value, one more digit",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T3_simples_nacional",
+        "control": "code_changed",
+        "edited": "one fact written as digits with no decimal point (a code)",
+        "n_items_edited": 0,
+        "n_items_without_such_a_fact": 100,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T4_iss_lc116",
+        "control": "copy",
+        "edited": "nothing",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 100,
+        "signature_repeats_counted": 100,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": true,
+        "as_expected": true
+      },
+      {
+        "family": "T4_iss_lc116",
+        "control": "renamed",
+        "edited": "every name and document identifier",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 100,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": true,
+        "as_expected": true
+      },
+      {
+        "family": "T4_iss_lc116",
+        "control": "one_unit_in_the_last_place",
+        "edited": "one amount or rate, by one unit of its last digit",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T4_iss_lc116",
+        "control": "next_day",
+        "edited": "the date, by one day",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T4_iss_lc116",
+        "control": "other_schedule",
+        "edited": "the rate schedule's id",
+        "n_items_edited": 0,
+        "n_items_without_such_a_fact": 100,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T4_iss_lc116",
+        "control": "amount_written_with_one_more_zero",
+        "edited": "one amount or rate, same value, one more digit",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T4_iss_lc116",
+        "control": "code_changed",
+        "edited": "one fact written as digits with no decimal point (a code)",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T5_nfse_audit",
+        "control": "copy",
+        "edited": "nothing",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 100,
+        "signature_repeats_counted": 100,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": true,
+        "as_expected": true
+      },
+      {
+        "family": "T5_nfse_audit",
+        "control": "renamed",
+        "edited": "every name and document identifier",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 100,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": true,
+        "as_expected": true
+      },
+      {
+        "family": "T5_nfse_audit",
+        "control": "one_unit_in_the_last_place",
+        "edited": "one amount or rate, by one unit of its last digit",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T5_nfse_audit",
+        "control": "next_day",
+        "edited": "the date, by one day",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T5_nfse_audit",
+        "control": "other_schedule",
+        "edited": "the rate schedule's id",
+        "n_items_edited": 0,
+        "n_items_without_such_a_fact": 100,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T5_nfse_audit",
+        "control": "amount_written_with_one_more_zero",
+        "edited": "one amount or rate, same value, one more digit",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T5_nfse_audit",
+        "control": "code_changed",
+        "edited": "one fact written as digits with no decimal point (a code)",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T6_transition_calc",
+        "control": "copy",
+        "edited": "nothing",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 100,
+        "signature_repeats_counted": 100,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": true,
+        "as_expected": true
+      },
+      {
+        "family": "T6_transition_calc",
+        "control": "renamed",
+        "edited": "every name and document identifier",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 100,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": true,
+        "as_expected": true
+      },
+      {
+        "family": "T6_transition_calc",
+        "control": "one_unit_in_the_last_place",
+        "edited": "one amount or rate, by one unit of its last digit",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T6_transition_calc",
+        "control": "next_day",
+        "edited": "the date, by one day",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T6_transition_calc",
+        "control": "other_schedule",
+        "edited": "the rate schedule's id",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 100,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T6_transition_calc",
+        "control": "amount_written_with_one_more_zero",
+        "edited": "one amount or rate, same value, one more digit",
+        "n_items_edited": 100,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 100,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T6_transition_calc",
+        "control": "code_changed",
+        "edited": "one fact written as digits with no decimal point (a code)",
+        "n_items_edited": 0,
+        "n_items_without_such_a_fact": 100,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T7_temporal_trajectories",
+        "control": "copy",
+        "edited": "nothing",
+        "n_items_edited": 310,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 310,
+        "signature_repeats_counted": 310,
+        "configuration_matches_reported": 310,
+        "gate_has_to_count_it": true,
+        "as_expected": true
+      },
+      {
+        "family": "T7_temporal_trajectories",
+        "control": "renamed",
+        "edited": "every name and document identifier",
+        "n_items_edited": 310,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 310,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 310,
+        "gate_has_to_count_it": true,
+        "as_expected": true
+      },
+      {
+        "family": "T7_temporal_trajectories",
+        "control": "one_unit_in_the_last_place",
+        "edited": "one amount or rate, by one unit of its last digit",
+        "n_items_edited": 310,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 310,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T7_temporal_trajectories",
+        "control": "next_day",
+        "edited": "the date, by one day",
+        "n_items_edited": 310,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T7_temporal_trajectories",
+        "control": "other_schedule",
+        "edited": "the rate schedule's id",
+        "n_items_edited": 310,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 310,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T7_temporal_trajectories",
+        "control": "amount_written_with_one_more_zero",
+        "edited": "one amount or rate, same value, one more digit",
+        "n_items_edited": 310,
+        "n_items_without_such_a_fact": 0,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 310,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      },
+      {
+        "family": "T7_temporal_trajectories",
+        "control": "code_changed",
+        "edited": "one fact written as digits with no decimal point (a code)",
+        "n_items_edited": 0,
+        "n_items_without_such_a_fact": 310,
+        "decision_tuple_repeats_counted": 0,
+        "signature_repeats_counted": 0,
+        "configuration_matches_reported": 0,
+        "gate_has_to_count_it": false,
+        "as_expected": true
+      }
+    ],
+    "n_rows": 49,
+    "n_as_expected": 49
+  },
+  "planted_stand_in": {
+    "stand_in_seed": 20270201,
+    "clean_stand_in_counts": {
+      "exact_sha256_overlap": 0,
+      "decision_tuple_overlap": 0
+    },
+    "renamed_copies_planted": 28,
+    "exact_copies_planted": 2,
+    "decision_tuple_overlap_expected": 30,
+    "decision_tuple_overlap_counted": 30,
+    "exact_sha256_overlap_expected": 2,
+    "exact_sha256_overlap_counted": 2,
+    "families_with_a_planted_repeat_counted": [
+      "T1_ncm_rgi",
+      "T2_fiscal_coding",
+      "T3_simples_nacional",
+      "T4_iss_lc116",
+      "T5_nfse_audit",
+      "T6_transition_calc",
+      "T7_temporal_trajectories"
+    ],
+    "refusals": [
+      {
+        "attempt": "a stand-in at the seed of test_frozen",
+        "refused": true,
+        "generator_called": false
+      },
+      {
+        "attempt": "a stand-in at the seed of dev",
+        "refused": true,
+        "generator_called": false
+      },
+      {
+        "attempt": "a stand-in drawn by the test_frozen generator",
+        "refused": true,
+        "generator_called": false
+      },
+      {
+        "attempt": "the split test_frozen by name",
+        "refused": true,
+        "generator_called": false
+      }
+    ],
+    "refusals_held": 4
+  },
+  "configuration_reading": {
+    "pattern": "^-?\\d+(\\.\\d+)?$",
+    "facts_the_pattern_drops": {
+      "T1_ncm_rgi": {
+        "transaction_value_brl": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        }
+      },
+      "T2_fiscal_coding": {
+        "ncm": {
+          "n_values": 200,
+          "n_without_decimal_point": 200
+        },
+        "transaction_value_brl": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        }
+      },
+      "T3_simples_nacional": {
+        "b2b_buyer_discount_without_credit": {
+          "n_values": 40,
+          "n_without_decimal_point": 0
+        },
+        "b2b_share": {
+          "n_values": 40,
+          "n_without_decimal_point": 0
+        },
+        "creditable_inputs_ratio": {
+          "n_values": 40,
+          "n_without_decimal_point": 0
+        },
+        "monthly_payroll_brl": {
+          "n_values": 40,
+          "n_without_decimal_point": 0
+        },
+        "rbt12_brl": {
+          "n_values": 40,
+          "n_without_decimal_point": 0
+        },
+        "rpa_export_brl": {
+          "n_values": 40,
+          "n_without_decimal_point": 0
+        },
+        "rpa_icms_st_brl": {
+          "n_values": 40,
+          "n_without_decimal_point": 0
+        },
+        "rpa_monofasico_brl": {
+          "n_values": 40,
+          "n_without_decimal_point": 0
+        },
+        "rpa_total_brl": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        }
+      },
+      "T4_iss_lc116": {
+        "borrower_municipality": {
+          "n_values": 200,
+          "n_without_decimal_point": 200
+        },
+        "execution_municipality": {
+          "n_values": 200,
+          "n_without_decimal_point": 200
+        },
+        "provider_municipality": {
+          "n_values": 200,
+          "n_without_decimal_point": 200
+        },
+        "service_item": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        },
+        "service_value_brl": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        },
+        "simples_effective_iss_rate": {
+          "n_values": 66,
+          "n_without_decimal_point": 0
+        }
+      },
+      "T5_nfse_audit": {
+        "cLocExecucao": {
+          "n_values": 200,
+          "n_without_decimal_point": 200
+        },
+        "cLocIncid": {
+          "n_values": 200,
+          "n_without_decimal_point": 200
+        },
+        "cLocPrestador": {
+          "n_values": 200,
+          "n_without_decimal_point": 200
+        },
+        "cLocTomador": {
+          "n_values": 200,
+          "n_without_decimal_point": 200
+        },
+        "cTribNac": {
+          "n_values": 200,
+          "n_without_decimal_point": 200
+        },
+        "pAliq": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        },
+        "service_item": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        },
+        "vISS": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        },
+        "vServ": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        }
+      },
+      "T6_transition_calc": {
+        "lc214_reduction_pct": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        },
+        "legacy_icms_or_iss_rate": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        },
+        "legacy_ipi_rate": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        },
+        "net_price_ex_tax_brl": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        },
+        "prior_stage_tax_paid_brl": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        },
+        "simples_puro_embedded_credit_brl": {
+          "n_values": 200,
+          "n_without_decimal_point": 0
+        }
+      },
+      "T7_temporal_trajectories": {
+        "lc214_reduction_pct": {
+          "n_values": 620,
+          "n_without_decimal_point": 0
+        },
+        "legacy_icms_or_iss_rate": {
+          "n_values": 620,
+          "n_without_decimal_point": 0
+        },
+        "legacy_ipi_rate": {
+          "n_values": 620,
+          "n_without_decimal_point": 0
+        },
+        "net_price_ex_tax_brl": {
+          "n_values": 620,
+          "n_without_decimal_point": 0
+        },
+        "prior_stage_tax_paid_brl": {
+          "n_values": 620,
+          "n_without_decimal_point": 0
+        },
+        "simples_puro_embedded_credit_brl": {
+          "n_values": 620,
+          "n_without_decimal_point": 0
+        }
+      }
+    },
+    "keys_dropped_that_never_hold_a_decimal_point": {
+      "T1_ncm_rgi": [],
+      "T2_fiscal_coding": [
+        "ncm"
+      ],
+      "T3_simples_nacional": [],
+      "T4_iss_lc116": [
+        "borrower_municipality",
+        "execution_municipality",
+        "provider_municipality"
+      ],
+      "T5_nfse_audit": [
+        "cLocExecucao",
+        "cLocIncid",
+        "cLocPrestador",
+        "cLocTomador",
+        "cTribNac"
+      ],
+      "T6_transition_calc": [],
+      "T7_temporal_trajectories": []
+    },
+    "val_cal_against_dev": {
+      "T1_ncm_rgi": {
+        "as_the_tree_reads_it": {
+          "repeat": 0,
+          "new_amounts": 59,
+          "new_configuration": 41
+        },
+        "digits_without_a_point_kept_as_a_code": {
+          "repeat": 0,
+          "new_amounts": 59,
+          "new_configuration": 41
+        }
+      },
+      "T2_fiscal_coding": {
+        "as_the_tree_reads_it": {
+          "repeat": 0,
+          "new_amounts": 0,
+          "new_configuration": 100
+        },
+        "digits_without_a_point_kept_as_a_code": {
+          "repeat": 0,
+          "new_amounts": 0,
+          "new_configuration": 100
+        }
+      },
+      "T3_simples_nacional": {
+        "as_the_tree_reads_it": {
+          "repeat": 0,
+          "new_amounts": 30,
+          "new_configuration": 70
+        },
+        "digits_without_a_point_kept_as_a_code": {
+          "repeat": 0,
+          "new_amounts": 30,
+          "new_configuration": 70
+        }
+      },
+      "T4_iss_lc116": {
+        "as_the_tree_reads_it": {
+          "repeat": 0,
+          "new_amounts": 98,
+          "new_configuration": 2
+        },
+        "digits_without_a_point_kept_as_a_code": {
+          "repeat": 0,
+          "new_amounts": 13,
+          "new_configuration": 87
+        }
+      },
+      "T5_nfse_audit": {
+        "as_the_tree_reads_it": {
+          "repeat": 0,
+          "new_amounts": 35,
+          "new_configuration": 65
+        },
+        "digits_without_a_point_kept_as_a_code": {
+          "repeat": 0,
+          "new_amounts": 3,
+          "new_configuration": 97
+        }
+      },
+      "T6_transition_calc": {
+        "as_the_tree_reads_it": {
+          "repeat": 0,
+          "new_amounts": 17,
+          "new_configuration": 83
+        },
+        "digits_without_a_point_kept_as_a_code": {
+          "repeat": 0,
+          "new_amounts": 17,
+          "new_configuration": 83
+        }
+      },
+      "T7_temporal_trajectories": {
+        "as_the_tree_reads_it": {
+          "repeat": 0,
+          "new_amounts": 263,
+          "new_configuration": 47
+        },
+        "digits_without_a_point_kept_as_a_code": {
+          "repeat": 0,
+          "new_amounts": 263,
+          "new_configuration": 47
+        }
+      }
+    },
+    "gated_counts_affected": false
+  },
+  "decision_record": {
+    "schema": {
+      "path": "data/manifests/gb_renewal_record.json",
+      "keys": [
+        "schema_version",
+        "what",
+        "issue",
+        "status",
+        "choices",
+        "decision",
+        "bound_to",
+        "measured",
+        "decided_on"
+      ],
+      "statuses": [
+        "not_decided",
+        "decided",
+        "measured"
+      ],
+      "choices": {
+        "accesses_before_d058": [
+          "accepted_as_recorded",
+          "split_declared_spent"
+        ],
+        "seed": [
+          "published_seed_kept",
+          "private_seed_committed"
+        ],
+        "generator_changes_before_the_tag": [
+          "none_planned",
+          "planned_and_named"
+        ],
+        "if_the_probe_fails": [
+          "validate_stays_red_until_a_later_probe",
+          "repair_named_in_the_entry"
+        ],
+        "one_entry_one_probe": [
+          "kept",
+          "reversed_by_entry"
+        ],
+        "commit_and_clean_tree_in_the_record": [
+          "not_required",
+          "required"
+        ]
+      },
+      "bound_to": [
+        "engine_sha256",
+        "design_manifest_sha256"
+      ],
+      "measured": [
+        "access_n",
+        "evidence_sha256",
+        "gate"
+      ],
+      "gate_keys": [
+        "exact_sha256_overlap",
+        "decision_tuple_overlap",
+        "passed"
+      ],
+      "evidence_keys_a_probe_writes": [
+        "decision_tuple_overlap",
+        "decision_tuple_overlap_by_family",
+        "exact_sha256_overlap",
+        "n_dev",
+        "n_test",
+        "passed",
+        "rendered_minhash_max",
+        "rendered_minhash_share_at_or_above_threshold",
+        "structural_config_overlap_rate",
+        "threshold",
+        "violations"
+      ]
+    },
+    "controls": {
+      "method": "scripted records, decisions and ledgers in memory; no file of the tree read",
+      "rows": [
+        {
+          "record": "the undecided record",
+          "has_to_stand": true,
+          "stands": true,
+          "reason_expected": null,
+          "reasons": [],
+          "as_expected": true
+        },
+        {
+          "record": "a decided record under a standing grant",
+          "has_to_stand": true,
+          "stands": true,
+          "reason_expected": null,
+          "reasons": [],
+          "as_expected": true
+        },
+        {
+          "record": "a measured record that equals the ledger",
+          "has_to_stand": true,
+          "stands": true,
+          "reason_expected": null,
+          "reasons": [],
+          "as_expected": true
+        },
+        {
+          "record": "a choice filled in an undecided record",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "not decided",
+          "reasons": [
+            "a choice is filled in a record that is not decided"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "an entry named in an undecided record",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "not decided",
+          "reasons": [
+            "decision is filled in a record that is not decided"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "decided with one choice left open",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "choices.if_the_probe_fails",
+          "reasons": [
+            "choices.if_the_probe_fails is None, not one of ['validate_stays_red_until_a_later_probe', 'repair_named_in_the_entry']"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "decided with a choice nobody offered",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "choices.if_the_probe_fails",
+          "reasons": [
+            "choices.if_the_probe_fails is 'raise_the_threshold', not one of ['validate_stays_red_until_a_later_probe', 'repair_named_in_the_entry']"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "decided under an entry that does not exist",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "not an entry",
+          "reasons": [
+            "decision 'D999' is not an entry of DECISIONS.md"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "decided under an entry whose line is inside a sentence",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "no standing authorization",
+          "reasons": [
+            "entry D900 holds no standing authorization line for leak_probe"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "decided under a grant withdrawn later",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "withdrawn",
+          "reasons": [
+            "the grant of D900 was withdrawn in D901"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "decided under an entry already used",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "already authorized",
+          "reasons": [
+            "entry D900 already authorized accesses[2]"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "decided for another engine",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "engine of this tree",
+          "reasons": [
+            "bound_to.engine_sha256 is not the engine of this tree"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "decided on another design manifest",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "design_manifest_sha256",
+          "reasons": [
+            "bound_to.design_manifest_sha256 is not data/manifests/gb_renewal_design.json of this tree"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "decided with a private seed",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "no code that reads a seed",
+          "reasons": [
+            "choices.seed is private_seed_committed: the probe reads SPLIT_SEEDS of the tree, and no code that reads a seed from outside it is written"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "the split declared spent and its seed kept",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "declared spent",
+          "reasons": [
+            "the split is declared spent and the seed that draws it is kept"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "decided with a generator change still planned",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "stale again",
+          "reasons": [
+            "a generator change is still planned: the probe is run on the engine to be tagged, and a change after it makes the evidence stale again"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "decided with counts already written",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "before the probe",
+          "reasons": [
+            "measured is filled before the probe"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "measured with no record in the ledger",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "last record of the ledger",
+          "reasons": [
+            "measured.access_n is not the last record of the ledger under this entry",
+            "measured.evidence_sha256 is not the evidence file the ledger names",
+            "measured.gate is not the gate of that ledger record"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "measured with a gate the ledger does not hold",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "gate of that ledger record",
+          "reasons": [
+            "measured.gate is not the gate of that ledger record"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "measured against another evidence file",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "evidence file the ledger names",
+          "reasons": [
+            "measured.evidence_sha256 is not the evidence file the ledger names"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "measured with an item beside the counts",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "measured is not",
+          "reasons": [
+            "measured is not ['access_n', 'evidence_sha256', 'gate']"
+          ],
+          "as_expected": true
+        },
+        {
+          "record": "a key nobody defined",
+          "has_to_stand": false,
+          "stands": false,
+          "reason_expected": "keys are not",
+          "reasons": [
+            "the keys are not ['schema_version', 'what', 'issue', 'status', 'choices', 'decision', 'bound_to', 'measured', 'decided_on'], in that order"
+          ],
+          "as_expected": true
+        }
+      ],
+      "n_rows": 22,
+      "n_have_to_stand": 3,
+      "n_as_expected": 22
+    }
+  }
+}
