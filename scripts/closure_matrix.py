@@ -21,7 +21,7 @@ A decision gate is signed by a line of its own in a dated `DECISIONS.md` entry:
 and a signature is withdrawn by `WITHDRAWS-CLOSURE-SIGNOFF: <entry id> <gate id>` anywhere in
 the file. An entry signs only when it is plain: no fence, no HTML, no `$$`, no unclosed code
 span, and the line at column 0 between blank lines. A blank line holds spaces and tabs and
-nothing else, and the line and both its neighbours end with a newline alone (D139): a line of
+nothing else, and the line and both its neighbours end with a newline alone (D145): a line of
 no-break spaces is a line of text, and a carriage return is refused. Nothing in this file
 writes such a line.
 """
@@ -82,10 +82,10 @@ _ENTRY_ID = re.compile(r"D\d{3}")
 _HEADING = re.compile(r"^## \d{4}-\d{2}-\d{2} — (D\d{3}):", re.MULTILINE)
 _SIGN_LINE = re.compile(rf"{SIGN}: (D[0-9]{{3}}) ([a-z0-9:-]+)=([a-z0-9_]+)")
 # The gaps of a withdrawal may be any white space of the line, a no-break space included: a
-# withdrawal that fails to withdraw leaves a signature standing (D139).
+# withdrawal that fails to withdraw leaves a signature standing (D145).
 _WITHDRAW_ANY = re.compile(rf"{WITHDRAW}:[^\S\n]+\S+[^\S\n]+([a-z0-9:-]+)")
 # What a blank line may hold. `str.strip()` also removes U+00A0, U+2028, a form feed and the
-# like, and a page shows a line of those as a line of the paragraph (D139).
+# like, and a page shows a line of those as a line of the paragraph (D145).
 _BLANK_CHARS = " \t"
 _ISSUE = re.compile(r"^## (\d+)\. ", re.MULTILINE)
 BEGIN, END = "<!-- BEGIN GENERATED: {} -->", "<!-- END GENERATED: {} -->"
@@ -337,7 +337,7 @@ def _context_problem(raw: list[str], index: int) -> str | None:
     The form is read on the bytes, not through `str.strip()`: the line ends with a newline
     alone, and the line above and the line below hold spaces and tabs and nothing else. The
     neighbours are lines of the file, so a heading of the next entry directly below is a
-    neighbour that is not blank (D139).
+    neighbour that is not blank (D145).
     """
     line = raw[index]
     if line.endswith("\r") and _SIGN_LINE.fullmatch(line[:-1]):
@@ -367,7 +367,7 @@ def read_signatures(text: str, gates: list[dict[str, Any]]) -> dict[str, Any]:
 
     A line stands only where the reader of the strict-parsing signature
     (`scripts/strict_json_migration.py`) would let its own line stand in the same place, and
-    then only under the rules of this file, which are narrower (D139): the page context is
+    then only under the rules of this file, which are narrower (D145): the page context is
     asked of the same function, `contabench.frozen._grant_problem`.
     """
     by_id = {g["id"]: g for g in gates}
@@ -444,7 +444,7 @@ def read_signatures(text: str, gates: list[dict[str, Any]]) -> dict[str, Any]:
 def refused_lines(text: str, gates: list[dict[str, Any]]) -> list[str]:
     """What `status` prints of the marker lines that sign nothing: where each stands and why.
 
-    The matrix holds the signatures that stand; before D139 a refused line and its reason
+    The matrix holds the signatures that stand; before D145 a refused line and its reason
     were returned by `read_signatures` and printed nowhere.
     """
     sigs = read_signatures(text, gates)
@@ -1111,7 +1111,7 @@ def controls(root: Path = ROOT) -> dict[str, Any]:
         ("signed_then_withdrawn", f"Text.\n\n{line}\n\nMore.\n\n{WITHDRAW}: D901 {gid}"),
     ):
         expect(name, "a marker line in this form signs nothing", state([body]), "open")
-    # White space a page does not read as a blank line or as a line end of the form (D139).
+    # White space a page does not read as a blank line or as a line end of the form (D145).
     for name, body in (
         ("no_break_space_lines_around", f"Text.\n\u00a0\n{line}\n\u00a0\nMore."),
         ("no_break_space_line_above", f"Text.\n\u00a0\n{line}\n\nMore."),

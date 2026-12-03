@@ -23,7 +23,7 @@ and so does an id that heads two entries. A blank line holds spaces and tabs and
 a line of no-break spaces (U+00A0), a line separator or a form feed is a line of text, and the
 line between such lines signs nothing. The file is read with newline line ends: a signing line
 that ends with a carriage return, or stands beside a line that does, signs nothing, and
-`make closure-status` names the reason (`DECISIONS.md` D139).
+`make closure-status` names the reason (`DECISIONS.md` D145).
 `WITHDRAWS-CLOSURE-SIGNOFF: <entry id> <gate id>`
 anywhere in the file withdraws every earlier signature of that gate, whatever white space
 separates its three parts on the line. A gate with a probe is not

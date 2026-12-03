@@ -4,7 +4,7 @@ The wave-6 verifier found the two readers apart on two contexts (finding N5 of i
 `scripts/closure_matrix.py` tested the neighbouring lines with `str.strip()`, which removes a
 no-break space, so a line between two lines of U+00A0 signed there and not in
 `scripts/strict_json_migration.py`; and the strict-parsing reader read a CRLF file where the
-closure reader refused it. DECISIONS.md D139 makes the closure reader the intersection: a
+closure reader refused it. DECISIONS.md D145 makes the closure reader the intersection: a
 closure line stands only where the strict-parsing reader lets its own line stand in the same
 place. One difference is left and held here by name: the strict-parsing reader reads CRLF.
 
@@ -93,7 +93,7 @@ def test_a_line_between_blank_lines_and_between_lines_of_spaces_and_tabs_signs_i
 def test_a_neighbouring_line_of_white_space_that_is_not_a_space_or_a_tab_is_not_blank(
     readers, char, side
 ) -> None:
-    """Before D139 the closure reader let every one of these stand, U+00A0 among them. A
+    """Before D145 the closure reader let every one of these stand, U+00A0 among them. A
     carriage return is the subject of the next test: one before the newline is a CRLF."""
     *_, read = readers
     above = char if side in ("above", "both") else ""
@@ -243,7 +243,7 @@ def test_the_same_entries_with_nothing_opened_above_sign_in_both(readers) -> Non
 def test_where_the_strict_reader_stands_without_two_blank_lines_the_closure_reader_does_not(
     readers, text
 ) -> None:
-    """The last of the three stood in the closure reader before D139: it looked for the line
+    """The last of the three stood in the closure reader before D145: it looked for the line
     below inside the entry, and the heading of the next entry is not in it."""
     *_, read = readers
     closure, strict, reasons = read(text)
@@ -281,7 +281,7 @@ def test_no_scripted_text_signs_in_the_closure_reader_and_not_in_the_strict_read
 
 
 def test_status_prints_where_a_refused_line_stands_and_why(readers) -> None:
-    """Before D139 the reason was returned by the reader and printed by no command."""
+    """Before D145 the reason was returned by the reader and printed by no command."""
     cm, _, gates, gate, _ = readers
     line = f"{cm.SIGN}: D901 {gate['id']}={gate['options'][0]['id']}"
     assert cm.refused_lines(f"{HEAD}\nText.\n\n{line}\n\nMore.\n", gates) == [
@@ -303,7 +303,7 @@ def test_status_prints_where_a_refused_line_stands_and_why(readers) -> None:
 def test_a_closure_withdrawal_withdraws_whatever_white_space_separates_its_parts(
     readers, gap, end
 ) -> None:
-    """Before D139 only single spaces withdrew: with a no-break space the signature stood and
+    """Before D145 only single spaces withdrew: with a no-break space the signature stood and
     nothing was reported."""
     cm, _, gates, gate, _ = readers
     line = f"{cm.SIGN}: D901 {gate['id']}={gate['options'][0]['id']}"
@@ -319,7 +319,7 @@ def test_a_closure_withdrawal_withdraws_whatever_white_space_separates_its_parts
 
 
 def test_known_limit_the_strict_reader_does_not_withdraw_across_a_no_break_space(readers) -> None:
-    """Not repaired by D139: `scripts/strict_json_migration.py` is bound by the rehearsal
+    """Not repaired by D145: `scripts/strict_json_migration.py` is bound by the rehearsal
     manifest. The withdrawal that withdraws nothing is listed, so it is not silent. When the
     reader is changed this test fails and is to be rewritten as a withdrawal."""
     _, mg, *_ = readers
@@ -333,7 +333,7 @@ def test_known_limit_the_strict_reader_does_not_withdraw_across_a_no_break_space
 
 
 def test_the_h4_reader_on_the_same_white_space_as_it_is_and_unchanged() -> None:
-    """`scripts/h4_signoff.py` was read on the contexts of the finding and not changed (D139).
+    """`scripts/h4_signoff.py` was read on the contexts of the finding and not changed (D145).
     It refuses the neighbours as the strict-parsing reader does and reads CRLF as it does; its
     withdrawal withdraws across one ASCII space and no other gap, and lists the line."""
     h4 = _script("h4_signoff")
