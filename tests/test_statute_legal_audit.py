@@ -67,7 +67,7 @@ def test_l5_wordings_are_narrowed_and_the_open_references_are_counted() -> None:
     assert reg["LC214_REDUCED_RATES_ANNEXES"]["cited_and_not_in_corpus"] == []
     cover = reg["citation_coverage"]
     assert cover["rules_read"] == len(cover["per_rule"])
-    # Open after D119 (issue 32): none of them is a rule of the T6/T7 transition context.
+    # Open after D131 (issue 32): none of them is a rule of the T6/T7 transition context.
     assert sorted(cover["rules_citing_text_no_excerpt_of_their_context_holds"]) == [
         "CGSN196_ANEXOS_2027",
         "EC87_2015_DIFAL",

@@ -1,6 +1,6 @@
 # Legal and source audit of the statute corpus and the transition rules (wave 5)
 
-Recorded by `DECISIONS.md` D116 and `ISSUES.md` issue 32; finding L5 was narrowed by D119. Every count below is in
+Recorded by `DECISIONS.md` D116 and `ISSUES.md` issue 32; finding L5 was narrowed by D131. Every count below is in
 `data/manifests/statute_legal_audit.json`, written by `scripts/statute_legal_audit.py`
 (`make statute-legal-audit`) and held to the tree by `tests/test_statute_legal_audit.py`. The
 script reads the committed corpus, the committed Planalto archive, the registry and the engine,
@@ -8,7 +8,7 @@ and generates `dev` and `val_cal`. It builds no `test_frozen` item, calls no mod
 nothing.
 
 This is a reading by an engineer of committed text, not a professional review (`ISSUES.md`
-issue 1). **No excerpt, rule, date, citation or gold value was changed by the audit;** D119
+issue 1). **No excerpt, rule, date, citation or gold value was changed by the audit;** D131
 later narrowed the registry wordings of L5, as that finding says below. No statute text was
 typed: every wording quoted in the manifest is read from `data/statutes/corpus.json` or from a
 page under `data/planalto_archive/`.
@@ -71,12 +71,12 @@ moves with the flag and no step cites a rule for it. Whether the legacy non-cumu
 deny that credit is a legal question no excerpt in the corpus answers; it goes to the
 professional review.
 
-**L5. Registry wording wider than the excerpt (metadata; narrowed by D119).** As D116 found
+**L5. Registry wording wider than the excerpt (metadata; narrowed by D131).** As D116 found
 it: the summary of `EC132_ADCT128_STEPDOWN_2029_2032` worded the IBS ramp as part of what ADCT
 art. 128 says, and the excerpt does not name IBS; the citation of `EC132_2033_FULL_DUAL_VAT`
 named LC 214/2025 without an article; the citation of `LC214_REDUCED_RATES_ANNEXES` ran over
 arts. 125–148 and fifteen annexes, and the corpus holds arts. 125–128 under the rule and
-annexes only in the T1 context. `DECISIONS.md` D119 narrowed the three, the summary of
+annexes only in the T1 context. `DECISIONS.md` D131 narrowed the three, the summary of
 `EC132_2033_FULL_DUAL_VAT` and the citation of `LC214_ART47_SPLIT_PAYMENT_CREDIT` (which named
 arts. 31–35, not in the corpus, and not the excerpted art. 27). The wordings before and after,
 and what moved in `dev` and `val_cal` (citation strings of proof steps and item context lines;

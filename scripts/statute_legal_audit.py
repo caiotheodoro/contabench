@@ -5,7 +5,7 @@ Reads the committed corpus, the committed Planalto archive, the rule registry an
 generates `dev` and `val_cal` only, and writes data/manifests/statute_legal_audit.json. It never
 generates `test_frozen`, calls no model and uses no network. Nothing here changes an excerpt, a
 rule or a gold value: each block is a count, with the text it was compared with. The registry
-wordings of finding L5 were narrowed by a later entry (DECISIONS.md D119); the block
+wordings of finding L5 were narrowed by a later entry (DECISIONS.md D131); the block
 `registry_against_excerpts` reads the registry as it is and every citation against its excerpts.
 
     statute_legal_audit.py            write the manifest

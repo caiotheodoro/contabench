@@ -768,9 +768,9 @@ def ci_ledger_entry() -> dict[str, Any]:
     }
 
 
-# Registry wordings changed after the lane was cut (DECISIONS.md D119). The lane's hashes are of
+# Registry wordings changed after the lane was cut (DECISIONS.md D131). The lane's hashes are of
 # items that carry the wordings of its date, so before the comparison the rewritten items get
-# those wordings back, from the record of what D119 moved. Nothing else of an item is touched,
+# those wordings back, from the record of what D131 moved. Nothing else of an item is touched,
 # and an item that carries neither wording of a moved rule stops the build.
 WORDINGS_MOVED_REL = "data/manifests/l5_citation_gold_diff.json"
 
@@ -795,7 +795,7 @@ def with_the_wordings_of_the_lane(
             continue
         if step.citation != change["after"]:
             raise ShadowError(
-                f"{item.task_id}: {step.rule_id} carries a citation D119 did not write"
+                f"{item.task_id}: {step.rule_id} carries a citation D131 did not write"
             )
         steps.append(step.model_copy(update={"citation": change["before"]}))
     context = []
@@ -925,7 +925,7 @@ def build() -> dict[str, Any]:
             )
             entry["lane_cross_check"]["wordings_restored_before_comparing"] = {
                 "why": "the lane's hashes are of items that carry the registry wordings of "
-                "its date; D119 narrowed them, and the record of what it moved gives them back",
+                "its date; D131 narrowed them, and the record of what it moved gives them back",
                 "record": WORDINGS_MOVED_REL,
                 "rules": sorted(wordings_moved_since_the_lane()),
                 "n_values_different_without_restoring": lane_cross_check(

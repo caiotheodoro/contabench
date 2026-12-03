@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What the narrowed registry wordings moved in `dev` and `val_cal` (DECISIONS.md D119).
+"""What the narrowed registry wordings moved in `dev` and `val_cal` (DECISIONS.md D131).
 
 Generates the two public splits twice, once from a checkout of the base commit and once from
 this tree, and compares every item field by field. It never generates `test_frozen`, calls no

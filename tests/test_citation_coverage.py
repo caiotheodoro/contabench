@@ -1,4 +1,4 @@
-"""A registry citation names only text printed in the context it heads (ISSUES.md 32 L5, D119).
+"""A registry citation names only text printed in the context it heads (ISSUES.md 32 L5, D131).
 
 The citation is what a proof step carries and what `oracle_context` prints above the excerpts of
 a rule. These tests read every citation against the locators of the corpus. The references no
@@ -36,7 +36,7 @@ def _load(name: str):
 
 cc = _load("citation_coverage")
 
-# Wordings as they were before D119, and what each named beyond its excerpts.
+# Wordings as they were before D131, and what each named beyond its excerpts.
 BEFORE_D119 = {
     "EC132_2033_FULL_DUAL_VAT": ("EC 132/2023 ADCT art. 129; LC 214/2025", 1),
     "LC214_REDUCED_RATES_ANNEXES": ("LC 214/2025 arts. 125–148 & Anexos I–XV", 20 + 15),
@@ -48,7 +48,7 @@ NARROWED = {
     "LC214_ART47_SPLIT_PAYMENT_CREDIT": "LC 214/2025 art. 47 & art. 27",
 }
 # Open (issue 32): cited, and held by no excerpt of any context the rule is printed in. None is
-# an EC 132 or LC 214 rule of the transition; D119 did not read the Simples or T2 rules.
+# an EC 132 or LC 214 rule of the transition; D131 did not read the Simples or T2 rules.
 STILL_UNCOVERED = {
     "LC123_ART18_PROP_RBT12": ["Res. CGSN 140/2018 art. 21"],
     "LC123_ART13A_SUBLIMITE_3600K": ["Res. CGSN 140/2018 art. 24"],

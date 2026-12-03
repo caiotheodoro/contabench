@@ -185,7 +185,7 @@ def _render_runs(runs: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
 
 
 # A decision that moved only the citation printed above a rule in a statute context is recorded
-# with the wording before and after (DECISIONS.md D119). Putting the earlier headings back gives
+# with the wording before and after (DECISIONS.md D131). Putting the earlier headings back gives
 # the prompt that was sent, and the hash the row carries says whether it did: only then is the
 # size of the sent prompt known, and the row can be used to fit tokens per byte.
 HEADINGS_MOVED_REL = "data/manifests/l5_citation_gold_diff.json"

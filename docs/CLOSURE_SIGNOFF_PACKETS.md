@@ -715,10 +715,10 @@ Who: work a session may do under AGENTS.md without a new authorization.
 ### `issue-32-excerpt-notes-and-registry-wording`
 
 - **Question or task:** The builder drops a note whose wording is struck, and the three registry wordings are narrowed to their excerpts.
-- **Recorded in:** ISSUES.md issue 32; D116; D119.
+- **Recorded in:** ISSUES.md issue 32; D116; D131.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
-- **Evidence still missing:** the corpus, the Planalto manifests and the archive index rebuilt from the raw caches after the builder change (L1); the four rules outside the transition whose citation names text no excerpt holds read against their excerpts, and the 2033 step of T6 and T7 citing the rule that states its base, with the RFB receipt rerun (what D119 left of L5).
+- **Evidence still missing:** the corpus, the Planalto manifests and the archive index rebuilt from the raw caches after the builder change (L1); the four rules outside the transition whose citation names text no excerpt holds read against their excerpts, and the 2033 step of T6 and T7 citing the rule that states its base, with the RFB receipt rerun (what D131 left of L5).
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
 - **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
 

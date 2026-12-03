@@ -119,7 +119,7 @@ def test_one_family_rewritten_equals_the_hashes_the_lane_committed(split, family
     )
     assert is_the_splits_draw == (family == "T1_ncm_rgi")
     if is_the_splits_draw:
-        # The lane's hashes carry the registry wordings of its date; D119 narrowed some, and the
+        # The lane's hashes carry the registry wordings of its date; D131 narrowed some, and the
         # record of what it moved gives them back. Without that the hashes differ.
         restored, _ = shadow.split_with_the_wordings_of_the_lane(rewritten, [])
         lane_era = hash_split(restored, [])["families"][family]

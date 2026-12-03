@@ -215,9 +215,9 @@ def test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree(
     assert set(d055["by_family"]) == {"T3_simples_nacional"}
     assert all("_arm1b_" in run for run in d055["rows"])
     assert all("_T3_" in key for keys in d055["rows"].values() for key in keys)
-    # D119 moved citations printed as headings of a statute context: the statute arm only, and
+    # D131 moved citations printed as headings of a statute context: the statute arm only, and
     # no family whose rows an earlier entry or the inventory already holds.
-    d119 = next(e for e in AMENDMENTS["amendments"] if e["decision"] == "D119")
+    d119 = next(e for e in AMENDMENTS["amendments"] if e["decision"] == "D131")
     assert all("_arm1b_" in run for run in d119["rows"])
     assert not set(d119["by_family"]) & {"T1_ncm_rgi", "T3_simples_nacional"}
     # Recomputing an entry for this tree must give the file back.
