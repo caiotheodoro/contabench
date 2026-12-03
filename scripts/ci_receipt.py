@@ -54,7 +54,7 @@ OBSERVATIONS_DOC = "docs/CI_OBSERVATIONS.md"
 # What a commit may change and still be a recording commit: the evidence, and the two files
 # `build` writes from it. A path is matched whole, or as a prefix when it ends in a slash.
 RECORDING_PATHS = (f"{EVIDENCE}/", RECEIPT, OBSERVATIONS_DOC)
-# DECISIONS.md D139. Files outside the recording paths that print a digest of the receipt, so
+# DECISIONS.md D144. Files outside the recording paths that print a digest of the receipt, so
 # that a recording moves them: the paper's provenance table lists every file a generated part
 # is read from with the first characters of its SHA-256, and the receipt is one of them. They
 # are not recording paths. A change to one of them is told apart from any other change only
@@ -1104,7 +1104,7 @@ def head_status(root: Path, receipt: dict[str, Any], rev: str = "HEAD") -> dict[
         ]
         outside = sorted(p for p in changed if not is_recording_path(p))
         commits = _git(root, "rev-list", f"{base}..{sha}").split()
-        # D139. A file that prints the receipt's digest is still outside the recording paths.
+        # D144. A file that prints the receipt's digest is still outside the recording paths.
         # Each one that changed is read in both trees; the others are content whatever they are.
         holders = [
             receipt_digest_only(root, base, sha, p) for p in outside if p in RECEIPT_DIGEST_HOLDERS
@@ -1154,7 +1154,7 @@ def head_status(root: Path, receipt: dict[str, Any], rev: str = "HEAD") -> dict[
         "since_the_observed_ancestor": since,
         # Whether the files that print the receipt's digest print this commit's. False on a
         # commit that recorded a run and rebuilt nothing: its state can be the strongest one
-        # and the gate that rebuilds the file still fails on it (D138, D139).
+        # and the gate that rebuilds the file still fails on it (D138, D144).
         "receipt_digest_printed_in_this_commit": receipt_digest_printed(root, sha),
         "not_green_observed_ancestors_answered_by_a_later_green_one": sorted(answered),
         "not_an_observation": (

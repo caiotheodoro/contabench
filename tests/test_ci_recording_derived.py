@@ -1,6 +1,6 @@
 """A recording commit that also moves a digest of the receipt printed elsewhere.
 
-DECISIONS.md D139. Since D133 the paper's provenance table prints the first characters of the
+DECISIONS.md D144. Since D133 the paper's provenance table prints the first characters of the
 SHA-256 of every file a generated part is read from, the CI receipt among them, so a commit that
 records a run and leaves that table alone fails the gate that rebuilds it, and one that rebuilds
 it differs from the green commit outside the recording paths (D138). `head_status` now reads
@@ -476,7 +476,7 @@ def test_the_consequences_manifest_follows_the_receipt_through_a_log_line_and_no
     """The second file D138 rebuilt holds no digest of the receipt. It lists the files that
     print the engine fingerprint, and the receipt prints it wherever a stored job log's
     `gold-check` line does. So the manifest moves at the first recording of a run on a new
-    engine and not at the next one; D139 leaves it as it is, and this holds the cause."""
+    engine and not at the next one; D144 leaves it as it is, and this holds the cause."""
     manifest = json.loads((ROOT / CONSEQUENCES).read_text(encoding="utf-8"))
     files = manifest["reversal"]["hash_holders"]["files"]
     engine = json.loads((ROOT / "data/manifests/gold_hashes.json").read_text(encoding="utf-8"))[
@@ -503,7 +503,7 @@ def test_the_protocol_and_issue_16_say_what_the_state_is_and_what_it_is_not() ->
         assert f"`{rel}`" in protocol, rel
     assert f"`{STATE}`" in protocol
     assert f"`{STATE}`" in section
-    assert "D139" in section and "D139" in protocol
+    assert "D144" in section and "D144" in protocol
     assert "tests/test_ci_recording_derived.py" in section
     assert f"`{CONSEQUENCES}`" in protocol
     assert "gold_check_line" in protocol
