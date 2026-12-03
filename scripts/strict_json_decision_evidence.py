@@ -1,4 +1,4 @@
-"""The two strict-parsing choices after the rehearsal: prediction against walk (DECISIONS.md D139).
+"""The two strict-parsing choices after the rehearsal: prediction against walk (DECISIONS.md D150).
 
 Offline; calls no model, builds no `test_frozen` item, changes no parser, walks no migration and
 signs nothing. `--write` writes `data/manifests/strict_json_decision_evidence.json` and the
@@ -50,7 +50,7 @@ OUT = ROOT / "data" / "manifests" / "strict_json_decision_evidence.json"
 DOC = ROOT / "docs" / "STRICT_JSON_DECISION_EVIDENCE.md"
 BEGIN = "<!-- BEGIN GENERATED: strict-json-decision-evidence -->"
 END = "<!-- END GENERATED: strict-json-decision-evidence -->"
-DECISION = "DECISIONS.md D139"
+DECISION = "DECISIONS.md D150"
 AXES = migration.AXES
 TREE = dict(migration.TREE_POLICY)
 POLICIES = {axis: tuple(migration.REGIONS[axis][1]) for axis in AXES}

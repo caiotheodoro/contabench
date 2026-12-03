@@ -6,7 +6,7 @@ counts what each policy reads. `docs/STRICT_JSON_POLICY_CONSEQUENCES.md` predict
 files and without walking anything, what each policy moves. `docs/STRICT_JSON_MIGRATION.md` is
 the rehearsal that walked five scenarios on copies and walked them back. This document reads the
 three side by side and adds what none of them tried. It chooses no policy, writes no signature
-and changes no parser (`DECISIONS.md` D139).
+and changes no parser (`DECISIONS.md` D150).
 
 Every figure is below the generated marker and comes from
 `data/manifests/strict_json_decision_evidence.json`, which
