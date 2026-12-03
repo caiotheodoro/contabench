@@ -27,13 +27,15 @@ A run whose job records and logs are in the tree. One row per commit.
 | `620479ee6f2ed6dd13e2125e8e3c0d5933bb4a84` | `47035953121` | `contabench-wave5/ci-final-head-receipt-close` | 2026-12-03T04:32:00Z | 3.12.3, 3.15.2 | green | none | none |
 | `1369dd0fb3de07e91fbffaf82768b60f31765ef7` | `47037768409` | `contabench-wave5/ci-final-head-receipt-close` | 2026-12-03T04:46:58Z | 3.12.3, 3.15.2 | green | none | none |
 | `d75ff6d33d2a15692f8558eb576f8237e2c14984` | `47039288878` | `contabench-wave5/ci-final-head-receipt-close` | 2026-12-03T04:59:38Z | 3.12.3, 3.15.2 | green | none | none |
+| `60d2bcda5befdcb55fea36d2e8d2b495e07caf5b` | `47043023993` | `contabench-wave5/reviewer-rule-behavior-tests` | 2026-12-03T05:30:06Z | 3.12.3, 3.15.2 | **not green** | `test` | `tests/test_review_reviewer_kind.py::test_planting_record_is_of_these_plantings_and_these_test_files` |
 | `8519c0c047866ca1501e02cab2a08b0d8fd6fe44` | `47055664349` | `contabench-wave5-integrated` | 2026-12-03T07:09:39Z | 3.12.3, 3.15.2 | green | none | none |
+| `4bd99c13986844de93c5f55ecf54e6214fbd3313` | `47058479172` | `contabench-wave5-integrated` | 2026-12-03T07:30:28Z | 3.12.3, 3.15.2 | green | none | none |
 
-`all_observations_green` is `false`: green `16`, not green `4`, of `20` observations. The field is about the rows above only.
+`all_observations_green` is `false`: green `17`, not green `5`, of `22` observations. The field is about the rows above only.
 
 ## Ledger rows that are not observations
 
-`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-03T07:29:28Z and lists `99` runs of the workflow; `20` are the observations above and `79` are rows only, of which `12` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
+`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-03T09:55:27Z and lists `103` runs of the workflow; `22` are the observations above and `81` are rows only, of which `11` did not conclude `success` and `3` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
 
 | Run | Branch | Commit | Created | Conclusion | Sub-target running | Observed |
 |---|---|---|---|---|---|---|
@@ -52,7 +54,7 @@ A run whose job records and logs are in the tree. One row per commit.
 | `47007352910` | `contabench-wave4/h4-choice-signoff-infrastructure` | `806a69ed44ef1c3924bb0dbdc26edc1700682327` | 2026-12-03T00:56:19Z | failure | `test` | yes |
 | `47008717096` | `contabench-wave4/ci-receipt-ledger-truthfulness` | `4a70e81eb6fefd5935f0dfccbc0b166ed41e1677` | 2026-12-03T01:06:11Z | failure | `test` | yes |
 | `47008739632` | `contabench-wave4/guard-gb-generator-evidence-staleness` | `c2f5532d988145f720b4869f448d02f7d97bcd05` | 2026-12-03T01:06:20Z | failure | `test` | yes |
-| `47043023993` | `contabench-wave5/reviewer-rule-behavior-tests` | `60d2bcda5befdcb55fea36d2e8d2b495e07caf5b` | 2026-12-03T05:30:06Z | failure | `test` | no |
+| `47043023993` | `contabench-wave5/reviewer-rule-behavior-tests` | `60d2bcda5befdcb55fea36d2e8d2b495e07caf5b` | 2026-12-03T05:30:06Z | failure | `test` | yes |
 
 Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_creation` holds; `every_observed_run_is_listed_once` holds; `every_listed_row_agrees_with_the_observed_run` holds; `every_observed_run_is_the_latest_listed_run_of_its_commit` holds; `fetched_no_earlier_than_every_observed_run_ended` holds.
 

@@ -114,6 +114,10 @@ writes the parser and walks the steps. The record `data/manifests/strict_json_si
 filled from the template with the entry's id and date. `signoff-check` fails when the record
 names a policy the parser does not implement, when the parser was changed and the record is
 unsigned, when the line is missing, quoted, indented, fenced, in another entry or withdrawn,
+when the line is one the rendered page would not show as a line of its own (inside an HTML
+comment or block or a math block, below a code span left open, continuing the text above it or
+continued by the line below, or under an entry id that heads two entries; the page rules are
+those of the authorization line, `DECISIONS.md` D094, D107 and D121),
 when the consequences are not the packet's, or when the packet or the rehearsal changed after
 the signature. The gate cannot tell who wrote the line; that is a matter of the commit.
 
@@ -123,7 +127,8 @@ record.
 ## Reversal
 
 Before a signature there is nothing to reverse: delete nothing, the tree is unchanged. After
-one, a line `WITHDRAWS-STRICT-JSON: <entry id>` in a later entry withdraws it, and
+one, a line `WITHDRAWS-STRICT-JSON: <entry id>` in a later entry withdraws it (the marker and
+the id withdraw wherever they stand on one line, as a list item, quoted or hidden, D121), and
 `apply` with the tree's two policies under a new signing entry walks back. A completed rehearsal
 records whether that walk restores every byte the forward walk moved, per scenario.
 

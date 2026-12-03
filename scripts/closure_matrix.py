@@ -36,6 +36,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from contabench import frozen  # noqa: E402
+
 SPEC_REL = "data/closure/closure_spec.json"
 MATRIX_REL = "data/manifests/closure_matrix.json"
 CONTROLS_REL = "data/manifests/closure_controls.json"
@@ -248,6 +250,26 @@ def _entry_unplain(body: str) -> str | None:
     return None
 
 
+def _hidden_from_above(page: list[Any], index: int, heading: int) -> str | None:
+    """Why line `index` (0-based) is not a line of the page although its own entry is plain.
+
+    `_entry_unplain` reads the entry that holds the line. A fence, an HTML comment or block, a
+    math block or a code span opened in an entry above and not closed there runs on into this
+    one, heading included, and the page shows none of it (D121). The page is the one the
+    reader of the authorization line builds (`contabench.frozen`, D094, D107).
+    """
+    line = page[index]
+    if line.fenced or line.fence_unread_from is not None:
+        return "a fenced block opened above the entry may still run here"
+    if line.hidden:
+        return f"hidden by text opened above the entry: {line.hidden}"
+    if line.inline_unread:
+        return f"text opened above the entry may still run here: {line.inline_unread}"
+    if not page[heading].heading:
+        return "the heading of its entry is not a heading of its own on the page"
+    return None
+
+
 def read_signatures(text: str, gates: list[dict[str, Any]]) -> dict[str, Any]:
     """Standing signatures, by gate, and every marker line that signs nothing, with the reason."""
     by_id = {g["id"]: g for g in gates}
@@ -257,6 +279,7 @@ def read_signatures(text: str, gates: list[dict[str, Any]]) -> dict[str, Any]:
         counts[h.group(1)] = counts.get(h.group(1), 0) + 1
     found: list[dict[str, Any]] = []
     ignored: list[dict[str, Any]] = []
+    page = frozen._page(text)
     for n, h in enumerate(heads):
         entry = h.group(1)
         end = heads[n + 1].start() if n + 1 < len(heads) else len(text)
@@ -283,6 +306,8 @@ def read_signatures(text: str, gates: list[dict[str, Any]]) -> dict[str, Any]:
                 reason = f"{entry} heads more than one entry"
             elif unplain:
                 reason = unplain
+            elif hidden := _hidden_from_above(page, first + k - 1, first - 1):
+                reason = hidden
             elif m.group(2) not in by_id:
                 reason = f"no gate {m.group(2)}"
             else:

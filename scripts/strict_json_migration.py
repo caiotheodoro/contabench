@@ -612,44 +612,59 @@ _HEADING = re.compile(r"^## (\d{4}-\d{2}-\d{2}) — (D\d{3}):", re.MULTILINE)
 _SIGN_LINE = re.compile(
     rf"{SIGN_MARKER}: (D\d{{3}}) amount_type=([a-z_]+) t1_real_envelope=([a-z_]+)"
 )
-_WITHDRAW_LINE = re.compile(rf"{WITHDRAW_MARKER}: (D\d{{3}})")
-_FENCE = re.compile(r"[ \t]*(```|~~~)")
+# The withdrawing marker followed by an entry id, wherever on a line it stands (D121).
+_WITHDRAWS_ANYWHERE = re.compile(rf"{WITHDRAW_MARKER}:?[ \t]*`?(D\d{{3}})")
 
 
 def read_signatures(decisions_text: str) -> dict[str, Any]:
-    """Signing and withdrawing lines, each a whole line at column 0 outside a fence.
+    """Signing and withdrawing lines of `DECISIONS.md`, read on the page (D094, D107, D121).
 
-    A signing line counts only inside the entry it names. Returns the signatures in force
-    (not withdrawn), the withdrawn entry ids, and the lines that carry a marker and sign nothing.
+    A signing line counts only as a whole line at column 0 inside the entry it names, and only
+    where the reader of the authorization line (`contabench.frozen`) would let a grant stand:
+    not in a fence, an HTML comment or block, a math block, below a code span left open, as
+    the continuation of the text above it, or under an entry id that heads two entries. A
+    withdrawal withdraws wherever its marker and an entry id stand on one line, hidden or not,
+    quoted or not: a refusal costs a rewritten entry, a signature that stands after its
+    withdrawal moves a parser. Returns the signatures in force (not withdrawn), the withdrawn
+    entry ids, and the lines that carry a marker and neither sign nor withdraw.
     """
+    from contabench import frozen
+
     signed: dict[str, dict[str, str]] = {}
     withdrawn: list[str] = []
     ignored: list[str] = []
-    entry: str | None = None
-    fence: str | None = None
-    for line in decisions_text.splitlines():
-        opener = _FENCE.match(line)
-        if opener:
-            fence = None if fence == opener.group(1) else (fence or opener.group(1))
+    page = frozen._page(decisions_text)
+    duplicates = set(frozen.read_decisions(decisions_text).duplicate_ids)
+    starts = [
+        (decisions_text.count("\n", 0, start), ident)
+        for ident, start, _ in frozen._entry_spans(decisions_text)
+    ]
+    entry, heading, nxt = "", None, 0
+    for index, line in enumerate(page):
+        while nxt < len(starts) and starts[nxt][0] <= index:
+            heading, entry = starts[nxt]
+            nxt += 1
+        body = line.body
+        if SIGN_MARKER not in body and WITHDRAW_MARKER not in body:
             continue
-        heading = _HEADING.match(line)
-        if heading and fence is None:
-            entry = heading.group(2)
+        gone = _WITHDRAWS_ANYWHERE.findall(body)
+        withdrawn += gone
+        if WITHDRAW_MARKER in body and not gone:
+            ignored.append(body.strip()[:120])
+        if SIGN_MARKER not in body:
             continue
-        if SIGN_MARKER not in line and WITHDRAW_MARKER not in line:
-            continue
-        sign, gone = _SIGN_LINE.fullmatch(line), _WITHDRAW_LINE.fullmatch(line)
-        if fence is not None or not (sign or gone):
-            ignored.append(line.strip()[:120])
-        elif gone:
-            withdrawn.append(gone.group(1))
-        elif sign and sign.group(1) != entry:
-            ignored.append(line.strip()[:120])
-        elif sign:
-            if sign.group(1) in signed:
-                ignored.append(line.strip()[:120])  # a second line in one entry signs nothing more
-            else:
-                signed[sign.group(1)] = {AXES[0]: sign.group(2), AXES[1]: sign.group(3)}
+        sign = _SIGN_LINE.fullmatch(body)
+        parts = {"indent": "", "bullet": None, "label": None, "id": entry}
+        if (
+            sign is None
+            or sign.group(1) != entry
+            or entry in duplicates
+            or sign.group(1) in signed  # a second line in one entry signs nothing more
+            or frozen._grant_problem(page, index, parts, heading) is not None  # type: ignore[arg-type]
+        ):
+            ignored.append(body.strip()[:120])
+        else:
+            signed[sign.group(1)] = {AXES[0]: sign.group(2), AXES[1]: sign.group(3)}
     in_force = {d: c for d, c in signed.items() if d not in withdrawn}
     return {"in_force": in_force, "withdrawn": sorted(set(withdrawn)), "ignored": ignored}
 
