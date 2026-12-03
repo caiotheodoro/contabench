@@ -20,7 +20,10 @@ A decision gate is signed by a line of its own in a dated `DECISIONS.md` entry:
 
 and a signature is withdrawn by `WITHDRAWS-CLOSURE-SIGNOFF: <entry id> <gate id>` anywhere in
 the file. An entry signs only when it is plain: no fence, no HTML, no `$$`, no unclosed code
-span, and the line at column 0 between blank lines. Nothing in this file writes such a line.
+span, and the line at column 0 between blank lines. A blank line holds spaces and tabs and
+nothing else, and the line and both its neighbours end with a newline alone (D139): a line of
+no-break spaces is a line of text, and a carriage return is refused. Nothing in this file
+writes such a line.
 """
 
 from __future__ import annotations
@@ -78,7 +81,12 @@ REASON_CLASSES = ("staged", "dependency", "unstaged", "authorization", "not_inge
 _ENTRY_ID = re.compile(r"D\d{3}")
 _HEADING = re.compile(r"^## \d{4}-\d{2}-\d{2} — (D\d{3}):", re.MULTILINE)
 _SIGN_LINE = re.compile(rf"{SIGN}: (D[0-9]{{3}}) ([a-z0-9:-]+)=([a-z0-9_]+)")
-_WITHDRAW_ANY = re.compile(rf"{WITHDRAW}: \S+ ([a-z0-9:-]+)")
+# The gaps of a withdrawal may be any white space of the line, a no-break space included: a
+# withdrawal that fails to withdraw leaves a signature standing (D139).
+_WITHDRAW_ANY = re.compile(rf"{WITHDRAW}:[^\S\n]+\S+[^\S\n]+([a-z0-9:-]+)")
+# What a blank line may hold. `str.strip()` also removes U+00A0, U+2028, a form feed and the
+# like, and a page shows a line of those as a line of the paragraph (D139).
+_BLANK_CHARS = " \t"
 _ISSUE = re.compile(r"^## (\d+)\. ", re.MULTILINE)
 BEGIN, END = "<!-- BEGIN GENERATED: {} -->", "<!-- END GENERATED: {} -->"
 
@@ -319,8 +327,49 @@ def _hidden_from_above(page: list[Any], index: int, heading: int) -> str | None:
     return None
 
 
+def _named(char: str) -> str:
+    return f"U+{ord(char):04X}"
+
+
+def _context_problem(raw: list[str], index: int) -> str | None:
+    """Why line `index` (0-based) of the file is not a signing line between blank lines.
+
+    The form is read on the bytes, not through `str.strip()`: the line ends with a newline
+    alone, and the line above and the line below hold spaces and tabs and nothing else. The
+    neighbours are lines of the file, so a heading of the next entry directly below is a
+    neighbour that is not blank (D139).
+    """
+    line = raw[index]
+    if line.endswith("\r") and _SIGN_LINE.fullmatch(line[:-1]):
+        return (
+            "its line ends with a carriage return (a CRLF line end): the fixed form ends with "
+            "a newline alone"
+        )
+    if _SIGN_LINE.fullmatch(line) is None:
+        return "not a line of its own at column 0 in the fixed form"
+    for side, at in (("above", index - 1), ("below", index + 1)):
+        neighbour = raw[at] if 0 <= at < len(raw) else ""
+        left = neighbour.strip(_BLANK_CHARS)
+        if not left:
+            continue
+        if left.strip():
+            return "not between blank lines"
+        seen = ", ".join(sorted({_named(c) for c in left}))
+        return (
+            f"not between blank lines: the line {side} holds white space that is not a space "
+            f"or a tab ({seen}), and a blank line holds nothing else"
+        )
+    return None
+
+
 def read_signatures(text: str, gates: list[dict[str, Any]]) -> dict[str, Any]:
-    """Standing signatures, by gate, and every marker line that signs nothing, with the reason."""
+    """Standing signatures, by gate, and every marker line that signs nothing, with the reason.
+
+    A line stands only where the reader of the strict-parsing signature
+    (`scripts/strict_json_migration.py`) would let its own line stand in the same place, and
+    then only under the rules of this file, which are narrower (D139): the page context is
+    asked of the same function, `contabench.frozen._grant_problem`.
+    """
     by_id = {g["id"]: g for g in gates}
     heads = list(_HEADING.finditer(text))
     counts: dict[str, int] = {}
@@ -329,6 +378,7 @@ def read_signatures(text: str, gates: list[dict[str, Any]]) -> dict[str, Any]:
     found: list[dict[str, Any]] = []
     ignored: list[dict[str, Any]] = []
     page = frozen._page(text)
+    raw = text.split("\n")
     for n, h in enumerate(heads):
         entry = h.group(1)
         end = heads[n + 1].start() if n + 1 < len(heads) else len(text)
@@ -342,21 +392,22 @@ def read_signatures(text: str, gates: list[dict[str, Any]]) -> dict[str, Any]:
             if SIGN not in line:
                 continue
             where = {"entry": entry, "line": first + k}
+            index = first + k - 1
             m = _SIGN_LINE.fullmatch(line)
-            before = lines[k - 1] if k else ""
-            after = lines[k + 1] if k + 1 < len(lines) else ""
-            if m is None:
-                reason = "not a line of its own at column 0 in the fixed form"
-            elif before.strip() or after.strip():
-                reason = "not between blank lines"
+            parts = {"indent": "", "bullet": None, "label": None, "id": entry}
+            context = _context_problem(raw, index)
+            if m is None or context:
+                reason = context or "not a line of its own at column 0 in the fixed form"
             elif m.group(1) != entry:
                 reason = f"names {m.group(1)}, and stands in {entry}"
             elif counts[entry] > 1:
                 reason = f"{entry} heads more than one entry"
             elif unplain:
                 reason = unplain
-            elif hidden := _hidden_from_above(page, first + k - 1, first - 1):
+            elif hidden := _hidden_from_above(page, index, first - 1):
                 reason = hidden
+            elif on_page := frozen._grant_problem(page, index, parts, first - 1):  # type: ignore[arg-type]
+                reason = f"on the page: {on_page}"
             elif m.group(2) not in by_id:
                 reason = f"no gate {m.group(2)}"
             else:
@@ -388,6 +439,21 @@ def read_signatures(text: str, gates: list[dict[str, Any]]) -> dict[str, Any]:
         if row and not any(c.startswith(gid + ":") for c in conflicts):
             standing[gid] = row
     return {"standing": standing, "ignored": ignored, "conflicts": conflicts}
+
+
+def refused_lines(text: str, gates: list[dict[str, Any]]) -> list[str]:
+    """What `status` prints of the marker lines that sign nothing: where each stands and why.
+
+    The matrix holds the signatures that stand; before D139 a refused line and its reason
+    were returned by `read_signatures` and printed nowhere.
+    """
+    sigs = read_signatures(text, gates)
+    out = [
+        f"signing line refused: {row['entry']}, line {row['line']}: {row['reason']}"
+        for row in sigs["ignored"]
+    ]
+    out += [f"signing lines in conflict, none stands: {c}" for c in sigs["conflicts"]]
+    return out or ["signing lines refused: none"]
 
 
 # --- probes ----------------------------------------------------------------------------------
@@ -1045,6 +1111,25 @@ def controls(root: Path = ROOT) -> dict[str, Any]:
         ("signed_then_withdrawn", f"Text.\n\n{line}\n\nMore.\n\n{WITHDRAW}: D901 {gid}"),
     ):
         expect(name, "a marker line in this form signs nothing", state([body]), "open")
+    # White space a page does not read as a blank line or as a line end of the form (D139).
+    for name, body in (
+        ("no_break_space_lines_around", f"Text.\n\u00a0\n{line}\n\u00a0\nMore."),
+        ("no_break_space_line_above", f"Text.\n\u00a0\n{line}\n\nMore."),
+        ("no_break_space_line_below", f"Text.\n\n{line}\n\u00a0\nMore."),
+        ("line_separator_lines_around", f"Text.\n\u2028\n{line}\n\u2028\nMore."),
+        ("form_feed_lines_around", f"Text.\n\x0c\n{line}\n\x0c\nMore."),
+        ("crlf_line_end", f"Text.\n\n{line}\r\n\nMore."),
+        ("crlf_blank_lines_around", f"Text.\n\r\n{line}\n\r\nMore."),
+        ("crlf_entry", f"Text.\r\n\r\n{line}\r\n\r\nMore."),
+        ("signed_then_withdrawn_with_no_break_spaces",
+         f"Text.\n\n{line}\n\nMore.\n\n{WITHDRAW}:\u00a0D901\u00a0{gid}"),
+        ("signed_then_withdrawn_in_a_crlf_line",
+         f"Text.\n\n{line}\n\nMore.\n\n{WITHDRAW}: D901 {gid}\r"),
+    ):  # fmt: skip
+        expect(name, "a marker line among this white space signs nothing", state([body]), "open")
+    expect("positive_space_and_tab_lines_around",
+           "lines of spaces and tabs are blank lines, and the line between them signs",
+           state([f"Text.\n \t\n{line}\n  \nMore."]), "signed")  # fmt: skip
     expect("unknown_gate", "a line for a gate that does not exist is listed as ignored",
            len(read_signatures(_signed_text(base, [f"Text.\n\n{SIGN}: D901 no-such-gate=x\n\nMore."]),
                                all_gates(spec, root))["ignored"]), 1)  # fmt: skip
@@ -1326,6 +1411,8 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"closure-status: live: {g['id']}: {g['state']} ({g['observed']})")
             for stage, c in m["by_binding_stage"].items():
                 print(f"closure-status: {stage}: " + ", ".join(f"{n} {s}" for s, n in c.items()))
+            for shown in refused_lines(_read(ROOT, "DECISIONS.md"), all_gates(load_spec(), ROOT)):
+                print(f"closure-status: {shown}")
             pending = m["entries_not_ingested"]
             print("closure-status: entries of DECISIONS.md not ingested by the spec: "
                   + (", ".join(pending) if pending else "none"))  # fmt: skip

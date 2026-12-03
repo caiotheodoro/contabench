@@ -3,8 +3,8 @@
   "what": "dry-run refusal controls of scripts/closure_matrix.py on scripted DECISIONS.md text and scripted specs, in memory. No file of the tree is changed, no model is called, no test_frozen item is built, no tag is created. A control named positive shows the others are not vacuous",
   "decision": "DECISIONS.md D117, D132",
   "does_not_show": "that a real signature or authorization is right, that a Markdown reader renders a line as this reader assumes in a context not listed, or anything about the split",
-  "n_controls": 62,
-  "n_held": 62,
+  "n_controls": 73,
+  "n_held": 73,
   "all_held": true,
   "controls": [
     {
@@ -103,6 +103,83 @@
       "what": "a marker line in this form signs nothing",
       "expected": "open",
       "observed": "open",
+      "held": true
+    },
+    {
+      "control": "no_break_space_lines_around",
+      "what": "a marker line among this white space signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "no_break_space_line_above",
+      "what": "a marker line among this white space signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "no_break_space_line_below",
+      "what": "a marker line among this white space signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "line_separator_lines_around",
+      "what": "a marker line among this white space signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "form_feed_lines_around",
+      "what": "a marker line among this white space signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "crlf_line_end",
+      "what": "a marker line among this white space signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "crlf_blank_lines_around",
+      "what": "a marker line among this white space signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "crlf_entry",
+      "what": "a marker line among this white space signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "signed_then_withdrawn_with_no_break_spaces",
+      "what": "a marker line among this white space signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "signed_then_withdrawn_in_a_crlf_line",
+      "what": "a marker line among this white space signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "positive_space_and_tab_lines_around",
+      "what": "lines of spaces and tabs are blank lines, and the line between them signs",
+      "expected": "signed",
+      "observed": "signed",
       "held": true
     },
     {
