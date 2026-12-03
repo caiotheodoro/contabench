@@ -4,7 +4,7 @@
 
 No full run was made for D090. `data/manifests/named_defects_report.json` still holds the rows of `7cb6cfd` and, for S12, of `4148cf8`; D090 recomputed its totals and ran no test for them.
 
-A full run on `21ce3d1` was started by the wave-4 verifier and had not ended when D103 was written; no row of it is committed. The section "The run on `21ce3d1`" below says what was seen of it and how to take it up.
+A full run on `21ce3d1` was started by the wave-4 verifier and had not ended when D112 was written; no row of it is committed. The section "The run on `21ce3d1`" below says what was seen of it and how to take it up.
 
 ## How a failing test is classified
 
@@ -89,11 +89,11 @@ One process, started once. The script runs the unmodified copy first, then the n
 
 ## The run on `21ce3d1`
 
-Not finished when D103 was written. Nothing in `data/manifests/named_defects_report.json` changed: it holds the rows of `7cb6cfd` and `4148cf8`, no neutral row, and `gate_list_held_by_neutral_edits: false`.
+Not finished when D112 was written. Nothing in `data/manifests/named_defects_report.json` changed: it holds the rows of `7cb6cfd` and `4148cf8`, no neutral row, and `gate_list_held_by_neutral_edits: false`.
 
-**What was started.** The wave-4 verifier cloned the repository to a scratch directory inside its own checkout (`.git/w4v/tree2`), checked out `21ce3d14e60b5e60b2d529826eebd690cefdba5e`, ran `uv sync --extra dev --locked`, and started `PYTHONPATH=src .venv/bin/python scripts/named_defects.py --workers 2` once, with output to a log beside the clone. The command line is the one `ps` showed for the shell that started it. The D103 lane found the process alive, did not restart it and started no second run.
+**What was started.** The wave-4 verifier cloned the repository to a scratch directory inside its own checkout (`.git/w4v/tree2`), checked out `21ce3d14e60b5e60b2d529826eebd690cefdba5e`, ran `uv sync --extra dev --locked`, and started `PYTHONPATH=src .venv/bin/python scripts/named_defects.py --workers 2` once, with output to a log beside the clone. The command line is the one `ps` showed for the shell that started it. The D112 lane found the process alive, did not restart it and started no second run.
 
-**What was seen by the D103 lane.** In the clone, `git rev-parse HEAD` printed that commit and `git status --short` printed nothing. The interpreter of its environment reports Python 3.12.16. The log was empty, as it is until the script ends. A read-only watcher, started about an hour after the run, logged each `pytest` process of the run with the planted copy it ran in and what that copy differed in from the clone; `data/manifests/named_defects_21ce3d1_run_watch.log` is that log as written, less one line in which the watcher matched its own shell. Its first lines find the run inside S04 and S05; its last line is the latest copy seen before the checkpoint. The copies it names are the defects of `DEFECTS` in order, two at a time.
+**What was seen by the D112 lane.** In the clone, `git rev-parse HEAD` printed that commit and `git status --short` printed nothing. The interpreter of its environment reports Python 3.12.16. The log was empty, as it is until the script ends. A read-only watcher, started about an hour after the run, logged each `pytest` process of the run with the planted copy it ran in and what that copy differed in from the clone; `data/manifests/named_defects_21ce3d1_run_watch.log` is that log as written, less one line in which the watcher matched its own shell. Its first lines find the run inside S04 and S05; its last line is the latest copy seen before the checkpoint. The copies it names are the defects of `DEFECTS` in order, two at a time.
 
 **What follows from the script, not from a row.** The script returns 1 before any defect when the unmodified copy fails, so the unmodified copy passed both suites. It hands the neutral edits and then the defects to the pool in order, so the five neutral copies and S01 to S03 ran before the watcher began. No result of any copy is known: the script keeps the rows in memory and writes the report once, at the end.
 

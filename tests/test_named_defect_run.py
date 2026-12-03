@@ -1,6 +1,6 @@
 """The record of the commit the named-defect rows are of, and what its check can say.
 
-DECISIONS.md D103. `data/manifests/named_defects_run.json` is written by
+DECISIONS.md D112. `data/manifests/named_defects_run.json` is written by
 `scripts/named_defects_run.py record` beside the report and names the commit of the full run.
 These tests hold the record to the committed rows and hold the comparison `check` makes, on
 synthetic inputs.
