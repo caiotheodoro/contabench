@@ -20,12 +20,13 @@ A run whose job records and logs are in the tree. One row per commit.
 | `29e11ca8c4e6dc3112e0e10cc40784bc10c82805` | `47009922396` | `contabench-wave4/ci-receipt-ledger-truthfulness` | 2026-12-03T01:14:40Z | 3.12.3, 3.15.2 | green | none | none |
 | `b148d7fc59e7c58bc4a87ab95773d9b70d1943b8` | `47011346805` | `contabench-wave4/ci-receipt-ledger-truthfulness` | 2026-12-03T01:24:57Z | 3.12.3, 3.15.2 | green | none | none |
 | `a65bc62aa462288fc54b6edccdc9f39aa99ba6cc` | `47012323545` | `contabench-wave4/ci-receipt-ledger-truthfulness` | 2026-12-03T01:31:54Z | 3.12.3, 3.15.2 | green | none | none |
+| `9a9ee7cc8a7dc3f2322d0de0b67ba7953597b27d` | `47024434715` | `contabench-wave4-integrated` | 2026-12-03T03:01:48Z | 3.12.3, 3.15.2 | green | none | none |
 
-`all_observations_green` is `false`: green `10`, not green `2`, of `12` observations. The field is about the rows above only.
+`all_observations_green` is `false`: green `11`, not green `2`, of `13` observations. The field is about the rows above only.
 
 ## Ledger rows that are not observations
 
-`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-03T02:44:52Z and lists `78` runs of the workflow; `12` are the observations above and `66` are rows only, of which `13` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
+`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-03T03:12:03Z and lists `79` runs of the workflow; `13` are the observations above and `66` are rows only, of which `13` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
 
 | Run | Branch | Commit | Created | Conclusion | Sub-target running | Observed |
 |---|---|---|---|---|---|---|
