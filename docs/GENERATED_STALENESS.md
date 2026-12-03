@@ -4,7 +4,7 @@ The wave-6 integration merged fifteen lanes one after another and rebuilt the ge
 once, on the merged tree. `DECISIONS.md` D134 says, as its first known limit, that the merge
 commits before that rebuild were not validated one by one and that generated manifests are
 stale in several of them; the wave-6 verifier lists it as finding N7. This document is the
-audit of that statement and the check that is meant to keep it from recurring (D139).
+audit of that statement and the check that is meant to keep it from recurring (D147).
 
 Nothing here rewrites a commit. The merge commits stay in history as they are, with what they
 carried.

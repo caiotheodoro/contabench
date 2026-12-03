@@ -1,4 +1,4 @@
-"""The staleness audit of generated files (wave-6 verifier N7, DECISIONS.md D139).
+"""The staleness audit of generated files (wave-6 verifier N7, DECISIONS.md D147).
 
 `scripts/generated_staleness.py` reads which generated file is behind its inputs at a commit
 and which commit first made it so. These tests hold three things: the planted cases on a

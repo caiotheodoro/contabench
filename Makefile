@@ -515,7 +515,7 @@ closure-controls-check: ## The committed refusal controls are what this tree giv
 generated-map-check: ## data/staleness/generated_file_map.json against the tree: every target ending in -check is the check of an entry or is set aside with a reason, and so is every tracked file under a directory the map calls generated (also a test; seconds). Runs no check.
 	$(PYTHON) scripts/generated_staleness.py map-check
 
-merge-staleness-check: ## After a merge commit and before the next: run, in a scratch clone of COMMIT (default HEAD), the check of every map entry whose inputs or outputs moved since SINCE (default the first parent). Exits 2 and names the entries when one fails. Reads the commit, not the working tree; one process; writes nothing in the tree (DECISIONS.md D139). ONLY="id id" limits it.
+merge-staleness-check: ## After a merge commit and before the next: run, in a scratch clone of COMMIT (default HEAD), the check of every map entry whose inputs or outputs moved since SINCE (default the first parent). Exits 2 and names the entries when one fails. Reads the commit, not the working tree; one process; writes nothing in the tree (DECISIONS.md D147). ONLY="id id" limits it.
 	$(PYTHON) scripts/generated_staleness.py audit --commit $(or $(COMMIT),HEAD) --since $(or $(SINCE),$(or $(COMMIT),HEAD)^1) $(if $(ONLY),--only $(ONLY),)
 
 head-staleness-check: ## The same on every entry of the map, with nothing skipped: the audit of a final head. Tens of minutes on a shared machine; not part of validate.
