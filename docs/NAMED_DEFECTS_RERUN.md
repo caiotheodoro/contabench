@@ -4,7 +4,7 @@
 
 No full run was made for D090. `data/manifests/named_defects_report.json` still holds the rows of `7cb6cfd` and, for S12, of `4148cf8`; D090 recomputed its totals and ran no test for them.
 
-A full run on `21ce3d1` was started by the wave-4 verifier and had not ended when D112 was written; no row of it is committed. The section "The run on `21ce3d1`" below says what was seen of it and how to take it up.
+A full run on `21ce3d1` was started by the wave-4 verifier and had not ended when D112 was written. It ended with exit code 3. D119 commits the file it wrote and its log as an archived run with a record; it is not the report, and the report is unchanged. The sections "The run record" and "The run on `21ce3d1`" below say what that means.
 
 ## How a failing test is classified
 
@@ -83,11 +83,60 @@ One process, started once. The script runs the unmodified copy first, then the n
 4. Write the decision entry: the commit the rows are of (not the commit that carries the report), the worker count, what else ran on the machine, and the lists `caught_by_prior_suite_only_by_byte_change_gates` and `caught_by_neither` as the report has them. A defect that moved into either list is reported there, not fixed in the same commit.
 5. Update `ISSUES.md` 25.
 
-6. Record the commit: `make named-defects-record COMMIT=<sha> WORKERS=<n> EXIT=<code> PYVER=<x.y.z>` writes `data/manifests/named_defects_run.json` (the commit, its tree, the blob ids of its files under `src/contabench/` and `tests/` and of the script, a SHA-256 of the rows). It runs no test and does not edit the report. `make named-defects-check` then says whether a tree is still that tree, and names what differs. `tests/test_named_defect_run.py` holds the record to the rows; three of its tests are skipped while no record exists.
+6. Record the run: `make named-defects-record COMMIT=<sha> WORKERS=<n> EXIT=<code> PYVER=<x.y.z> LOG=<log>` writes `data/manifests/named_defects_run.json`. It runs no test and does not edit the report. "The run record" below says what it holds and what it refuses. `make named-defects-check` then says whether a tree is still that tree. A report that says its lists are held and has no record fails `tests/test_named_defect_run.py`.
 
 `data/manifests/named_defects_d929806_verifier_run.json` stays as it is after the rerun: it is the evidence of the miscount, and the tests of section 1 of `tests/test_named_defect_gates.py` read it.
 
+## The run record
+
+`scripts/named_defects_run.py` (D112, rules of D119). A record is written beside a file of rows and is rebuilt from that file, the run commit and the log; six fields are told and cannot be checked by a program: the commit, the worker count, the exit code, the interpreter version, the departures and the notes under `observed`.
+
+**Two roles.** `report`: the record `data/manifests/named_defects_run.json` of `data/manifests/named_defects_report.json`, the file the tree states its count from, and of no other file. `archived_run`: a file some run wrote, kept byte for byte (`file_sha256`), with its record at another path. An archived run is evidence about its commit and never the tree's count. A run that departed from its commit (a patched script, a deselected test) is recorded with `--departure` and can only be archived.
+
+**Exit code of a run.**
+
+| Code | Recorded | Meaning |
+|---|---|---|
+| 0 | yes | Report written; the tests that failed on the neutral edits are the gates the script listed. |
+| 1 | no, refused | The unmodified copy failed a suite. Nothing was written. |
+| 2 | no, refused | An anchor did not occur exactly once, or an id was unknown. Nothing was written. |
+| 3 | yes | Report written; the tests that failed on the neutral edits are not the listed gates. The totals as written are not supportable. |
+
+The code told must be the one the rows give when counted with the gate lists the script had at the run commit, which the record reads from that commit's text of the script without running it. With a log, its single `rc=N` line must say the same.
+
+**Neutral rows.** A record needs a neutral row for every defect file of the script at the run commit, a defect row for every defect in order, and `unmodified_tree_passes_both: true`. Rows without them are not a full run and are refused; the report the tree holds today is refused for this reason. `--only` output is never recorded.
+
+**Gate lists.** The record keeps the lists of the run (`gate_lists_of_the_run`), the lists the file is counted with (`gate_lists_of_the_file`), their difference, and the rows counted with each. After an exit 3 the lists may be corrected and the totals recomputed; the exit code stays 3 and the rows stand. A change to the lists or to a comment of the script is not a change to the rows: `script_logic_sha256` is of the script's syntax tree without the two lists.
+
+**Listed gates missing from a row.** A listed gate fails under every defect of its file. If one does not, the rows are older than the list, or the test is not a gate. Either way the count is not supported.
+
+**When the count besides the gates is supported on the run commit.** Only when all hold: the lists of the file are what failed on the neutral edits; no listed gate is missing from a row of its file; the run did not depart from its commit. `count_besides_gates_unsupported_on_the_run_commit_because` lists what fails.
+
+**Commit, tree and blob ids.** `run_on` holds the commit, its tree id, the blob id of the script and the hash above. `compared_file_blobs` holds the blob id of every file of the commit under `src/contabench/` and `tests/` and of the script. Scripts other than that one, data and documents are not compared.
+
+**State of a tree** (`make named-defects-check`, `--json` for the object). The first that applies:
+
+| State | Script exit | Meaning |
+|---|---|---|
+| `no_record` | 2 | No full run is recorded. |
+| `record_inconsistent` | 4 | The record is not what its file, commit and log give. In a copy without the run commit only the file and the log are read. |
+| `rows_not_the_recorded_rows` | 1 | The rows of the file changed after the record. |
+| `rows_not_of_this_tree` | 1 | A defect file, or the script outside its gate lists, differs from the run commit. A full run is owed. |
+| `gate_lists_unshown_on_this_tree` | 1 | A test file or another source file differs. No neutral row shows which tests of this tree fail on a comment. |
+| `lists_not_held` | 3 | The tree is the tree of the run and the count is not supported, for the reasons the record lists. |
+| `current` | 0 | The rows are of this tree and its lists are held. For an archived run this still says nothing of the tree's report. |
+
+`make` prints 2 for every failure; the first line of output, `exit N: state`, names the script's code. The check also prints how many commits HEAD is after the run commit; that count is not part of the state. No test compares the tree with a record, because such a test would fail on a comment line and be a byte-change gate. A record says nothing by itself about a later head: every merge that changes a file under `src/contabench/` or `tests/` leaves it behind, and only the check says so.
+
 ## The run on `21ce3d1`
+
+**It ended, exit 3 (D119).** `data/manifests/named_defects_21ce3d1_verifier_run.json` is the report the run wrote in the verifier's clone and `data/manifests/named_defects_21ce3d1_verifier_run.log` is its log, both copied byte for byte from the verifier's checkout; `data/manifests/named_defects_21ce3d1_verifier_run.record.json` is the record. The report in the tree is not replaced: `eval/loss.py` and `analysis/selective.py` changed after `21ce3d1` (D110), so those rows are not of this tree, and `make named-defects-check RECORD=data/manifests/named_defects_21ce3d1_verifier_run.record.json` names them.
+
+**What the rows say.** Every defect file has a neutral row. On four files the tests that failed on the comment are the listed gates. On `generators/suite.py` one more failed: `tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held`. That test did not fail under either defect of the file, so it is not a test that fails on any edit. Unlisted, the neutral row contradicts the lists; listed, `listed_gates_missing_from_a_row_of_their_file` names it. The table under "Exit code" assumed a test that fails on a comment is a gate and did not foresee this. D119 changes no list. The defects caught in the prior suite by gates alone are the same with the test listed or not, and the same as in the rows of `d929806` and in the report; every defect fails an adversarial test. `tests/test_named_defect_run.py` holds each of these statements to the rows.
+
+**Not decided here.** Why that test fails on a trailing comment and not on an edit inside a function was not traced. Whether the test is changed so that it does not fail on a comment, or the script gains a class for a test that fails on the neutral edit alone, is open (`ISSUES.md` 25).
+
+**The rest of this section is as D112 wrote it, before the run ended.**
 
 Not finished when D112 was written. Nothing in `data/manifests/named_defects_report.json` changed: it holds the rows of `7cb6cfd` and `4148cf8`, no neutral row, and `gate_list_held_by_neutral_edits: false`.
 
@@ -109,3 +158,5 @@ Not finished when D112 was written. Nothing in `data/manifests/named_defects_rep
 4. `make named-defects-check` on the tree that will carry the report. It names every file under `src/contabench/` and `tests/` that differs from `21ce3d1`. A defect file or the script there means the rows are not of that tree. A test file there means no neutral row has shown that test passes on a comment; `tests/test_named_defect_run.py` is one such file, and reads no defect file.
 
 If the clone or the process is gone, the run is lost and is made again from "Before".
+
+Steps 1 to 3 were not followed by D119: the commit of the run is no longer the tree, so its file is archived and the report is left as it was.

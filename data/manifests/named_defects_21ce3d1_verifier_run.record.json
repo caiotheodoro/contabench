@@ -1,0 +1,327 @@
+{
+  "schema": "named_defects_run/2",
+  "what": "the commit the rows of the file named under `file` were made on and what the run that made them returned; the file is not edited",
+  "file": "data/manifests/named_defects_21ce3d1_verifier_run.json",
+  "role": "archived_run",
+  "role_means": "a file a run wrote, kept as written; evidence about its commit, not the tree's count",
+  "file_sha256": "0e979f60074666a7024c8474a921f377d394d367ce63ce0372ead8fd111fdaa1",
+  "file_is_as_the_run_wrote_it": true,
+  "rows_sha256": "b8aeaf09a101dcb0985672626d3e606c8f15d760e21888094e612933deafbc34",
+  "rows_sha256_is_of": "defects and neutral_controls, keys sorted, no whitespace",
+  "run_on": {
+    "commit": "21ce3d14e60b5e60b2d529826eebd690cefdba5e",
+    "tree": "eb08898a3a6ad74c57f559c0d3583b08d32921cf",
+    "script_blob": "70309d9df682067045064d36198e227f571698c8",
+    "script_logic_sha256": "7318b3a709d455b7e461edc835f3abed0120e3ef9eb81e7fee230a0b9fb43ce3"
+  },
+  "departures_from_the_commit": [],
+  "command": "PYTHONPATH=src python scripts/named_defects.py --workers 2",
+  "workers": 2,
+  "python": "3.12.16",
+  "exit_code": 3,
+  "exit_code_means": "report written; the tests that failed on the neutral edits are not the gates the script listed, so the totals as the run wrote them are not supportable",
+  "exit_code_is": "told to this script, equal to the code the rows give with the lists of the run, and equal to the rc= line of the log",
+  "log": {
+    "path": "data/manifests/named_defects_21ce3d1_verifier_run.log",
+    "sha256": "2b61020df08cdcf5a6cfd1292fb93c6bdb1eedd9ae19f71ff84b4b8e5a1a8da5"
+  },
+  "rows": {
+    "defect_ids": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S08",
+      "S09",
+      "S10",
+      "S11",
+      "S12",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "L01",
+      "L02",
+      "L03",
+      "L04",
+      "G01",
+      "G02"
+    ],
+    "neutral_rows": {
+      "src/contabench/eval/loss.py": "N-loss",
+      "src/contabench/analysis/selective.py": "N-selective",
+      "src/contabench/harness/api_runner.py": "N-api_runner",
+      "src/contabench/audit/contamination.py": "N-contamination",
+      "src/contabench/generators/suite.py": "N-suite"
+    },
+    "unmodified_tree_passes_both": true
+  },
+  "gate_lists_of_the_run": {
+    "byte_change_gates": [
+      "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+      "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+      "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+      "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
+      "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
+      "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
+      "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces"
+    ],
+    "file_byte_change_gates": {
+      "src/contabench/audit/contamination.py": [
+        "tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held"
+      ]
+    }
+  },
+  "gate_lists_of_the_file": {
+    "byte_change_gates": [
+      "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+      "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+      "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+      "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
+      "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
+      "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
+      "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces"
+    ],
+    "file_byte_change_gates": {
+      "src/contabench/audit/contamination.py": [
+        "tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held"
+      ]
+    }
+  },
+  "gate_lists_changed_after_the_run": {
+    "added": {},
+    "removed": {}
+  },
+  "with_the_lists_of_the_run": {
+    "gate_list_against_neutral_edits": {
+      "files_without_a_neutral_row": [],
+      "fail_on_a_neutral_edit_and_are_not_listed": {
+        "src/contabench/generators/suite.py": [
+          "tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held"
+        ]
+      },
+      "listed_and_do_not_fail_on_a_neutral_edit": {},
+      "new_tests_that_fail_on_a_neutral_edit": {}
+    },
+    "gate_list_held_by_neutral_edits": false,
+    "caught_by_prior_suite_only_by_byte_change_gates": [
+      "S05",
+      "S11",
+      "L02",
+      "G02"
+    ],
+    "caught_by_neither": [],
+    "listed_gates_missing_from_a_row_of_their_file": []
+  },
+  "with_the_lists_of_the_file": {
+    "gate_list_against_neutral_edits": {
+      "files_without_a_neutral_row": [],
+      "fail_on_a_neutral_edit_and_are_not_listed": {
+        "src/contabench/generators/suite.py": [
+          "tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held"
+        ]
+      },
+      "listed_and_do_not_fail_on_a_neutral_edit": {},
+      "new_tests_that_fail_on_a_neutral_edit": {}
+    },
+    "gate_list_held_by_neutral_edits": false,
+    "caught_by_prior_suite_only_by_byte_change_gates": [
+      "S05",
+      "S11",
+      "L02",
+      "G02"
+    ],
+    "caught_by_neither": [],
+    "listed_gates_missing_from_a_row_of_their_file": []
+  },
+  "defect_files": [
+    "src/contabench/eval/loss.py",
+    "src/contabench/analysis/selective.py",
+    "src/contabench/harness/api_runner.py",
+    "src/contabench/audit/contamination.py",
+    "src/contabench/generators/suite.py"
+  ],
+  "compared": [
+    "src/contabench",
+    "tests",
+    "scripts/named_defects.py"
+  ],
+  "not_compared": "scripts other than scripts/named_defects.py, data files and documents that tests read; the environment the run was made in beyond the Python version it was told",
+  "compared_file_blobs": {
+    "scripts/named_defects.py": "70309d9df682067045064d36198e227f571698c8",
+    "src/contabench/__init__.py": "8520f9cf334beee8ac53c371cd2c3e907ab0da36",
+    "src/contabench/analysis/__init__.py": "032f42e4441360044709d7f19ce2ec50e0a72f21",
+    "src/contabench/analysis/confirmatory.py": "3065908807eb2d134f74f4a167df56fa5e70b041",
+    "src/contabench/analysis/planted.py": "d68b71b7670a7574696abbe31f433bfcde5033e0",
+    "src/contabench/analysis/selective.py": "19739232bf5d50ea45e62ae46822d3461efae946",
+    "src/contabench/analysis/selective_planted.py": "84c86dd50bc0b8de33878d2e8b28e61b4d271b73",
+    "src/contabench/analysis/subset_width.py": "e217c845060bd157285d0f1c1c3e8cb1af71d2c2",
+    "src/contabench/audit/__init__.py": "2468c223a5762bcb7d1b237b7cd5c4d750590170",
+    "src/contabench/audit/claims_gate.py": "a857ef27ffbb4df5202b63d20449fe06d8777754",
+    "src/contabench/audit/contamination.py": "67e07852d9ba921efd18398e1fed85ed5986ddae",
+    "src/contabench/audit/frozen_guards.py": "e227ce83678f92f874dafc295d794ea71f263b7d",
+    "src/contabench/audit/heldout.py": "ae8d562e02535a0ef1c99452545d76a635b4ec61",
+    "src/contabench/audit/leak_protocol.py": "364d44604cd09f500b688ba478b6180e97a1e832",
+    "src/contabench/audit/positioning.py": "9800e88d3e4670776dc61d06877b9edf93285452",
+    "src/contabench/audit/provenance.py": "ce7448936a61b6585fa6fe2512f76d4b919381b1",
+    "src/contabench/audit/replay.py": "6c0cf1ad9591017f8202b6172667afe8a6f9d9e6",
+    "src/contabench/calibration/__init__.py": "ad1b9f9bde6cd3257353f54e0e8cc2fa8274e9fe",
+    "src/contabench/calibration/calibrator.py": "791d2f296ca00406c384503fb93f679144526887",
+    "src/contabench/cli.py": "e5098570710048355bbe5ea0d8c76f2514bc8a1a",
+    "src/contabench/eval/__init__.py": "d9a955bc64675bbdea71f6ee99c0e58863924eb3",
+    "src/contabench/eval/loss.py": "b1b4b81df58bd315f513c96da20fe618905b9441",
+    "src/contabench/eval/t1_real.py": "8462606cd71e56916d89c477130e16055e688ea9",
+    "src/contabench/frozen.py": "bd48eddc30903b11086e6603cb3d304337e5d4d0",
+    "src/contabench/generators/__init__.py": "298ca15cf92b6b257e9ed755b7776df8c99b47ba",
+    "src/contabench/generators/item_subsets.py": "194ea359ba561390594e068901acfd026693c3c3",
+    "src/contabench/generators/suite.py": "0f681b388cd8acf3672d764312f9853dc4ddb9b0",
+    "src/contabench/generators/t7_sampler.py": "175bec48df5e43495d4ad6c993296e784267a871",
+    "src/contabench/harness/__init__.py": "89c13412cb1206f380c3d90702b8f503abbc6fdf",
+    "src/contabench/harness/api_runner.py": "074014b06686a3a9c6017b848bfa4f931d0f61d6",
+    "src/contabench/harness/arm_checks.py": "f6b4f73cabb1b98c22b6a1af174efad4ccdd7d39",
+    "src/contabench/harness/arm_manifest.py": "0c7ee9eb2520099e77fb3dea3b6db8ef100006fb",
+    "src/contabench/harness/calc_tool.py": "b0f79e4e9059cc0e66262d2af899693a9d64da6e",
+    "src/contabench/harness/controls.py": "89fef45e9332aaa149e7fd6bffb693cf2a848c68",
+    "src/contabench/harness/floors.py": "2bf719a2707febdd8929d722ddc2ed0f68bcc66c",
+    "src/contabench/harness/number_only.py": "2be2eb902ecb3c1245c9eebe1d16d94fb58aa880",
+    "src/contabench/harness/provenance.py": "98d71727cde32e0f4656a23b42849b1f223b8333",
+    "src/contabench/harness/retrieval.py": "218d5adbb1006ff5717a1117756e458c3d37047b",
+    "src/contabench/harness/strict_json.py": "97a4db59e889cf911ee6741fd7e134383d53fc52",
+    "src/contabench/harness/summaries.py": "f4a5312d972bb4ad6fe62e742e6bf0d3f84d3cf4",
+    "src/contabench/harness/token_accounting.py": "297466c7e8925170d5e32dcb8b634d8580f72192",
+    "src/contabench/harness/tool_loop.py": "1ebe06b269686a0b5dfd6c4ef91854829998eb25",
+    "src/contabench/rehearsal/__init__.py": "e996199cce229bdbafddd437ae36e03e3d7f51bb",
+    "src/contabench/rehearsal/__main__.py": "f7a90383027220c21522148a9107a2b9bd804365",
+    "src/contabench/rehearsal/budget.py": "b9c582bcc4333c20cc240c7028ce949dab709960",
+    "src/contabench/rehearsal/checks.py": "8575af7182d68f8c58495e9244a12fa2d1227236",
+    "src/contabench/rehearsal/conditions.py": "70669c4a4ef7cefcbbf10a04b0a6f47cc699e80c",
+    "src/contabench/rehearsal/config.py": "6dbbb206996e45d42165a96a32d313c1f6d3ce3a",
+    "src/contabench/rehearsal/dryrun.py": "6f196991ee772418fd79ed15513ad539842b9834",
+    "src/contabench/rehearsal/plan.py": "c4bffe9b850ffb3198a8842a4e0fbbcab45f6a5d",
+    "src/contabench/rehearsal/synthetic.py": "f9d0e23427af79a2b4b8bbe8feeaccb4e6787ec3",
+    "src/contabench/rehearsal/wording.py": "bf28b406769007644960793795746f532f938bab",
+    "src/contabench/rules/__init__.py": "9ad3d5083034ff1a778036303562e10fa465af9e",
+    "src/contabench/rules/ec132_calendar.py": "b722a4e46d20a3cd1307a9161fc5830eaa9d61c4",
+    "src/contabench/rules/fiscal_coding.py": "91ba007aa8a6e1711925cd5db559423c8611d3d0",
+    "src/contabench/rules/iss.py": "8b0e5c124e343fdac89d890066d1c17327d11b70",
+    "src/contabench/rules/registry.py": "9be8408d618cc4b81c97d96d17dcd7204bbb3de9",
+    "src/contabench/rules/simples.py": "effa991ce7ee44419223b13dc54a25baebac13eb",
+    "src/contabench/rules/simples_annexes.py": "e5821d795cf4f68e173edac09d2e2ce4c9754990",
+    "src/contabench/rules/statute_corpus.py": "b88a6e827135230061db80a4c1741fa442e9fda8",
+    "src/contabench/rules/tables.py": "a21f450ddd3379ffe25960169aa32ce7f98114ec",
+    "src/contabench/rules/tipi.py": "82e2ff0cd32f805ba52d6442e4acaf544b0e17ee",
+    "src/contabench/rules/transition.py": "dae909b0ed79d53ad64c050b398136c0f2a648d4",
+    "src/contabench/schema.py": "cfd45984790881b057a12da110e2508e5e8adc15",
+    "src/contabench/t7_design.py": "11f77d1dee688d076ed2b25808a6398f7a64d333",
+    "src/contabench/validators/__init__.py": "93af085823d4bfd1029c38cc6bb2dc8f6cb8a98c",
+    "src/contabench/validators/error_bound.py": "e38fbeb418ad31a6ff1d1f6c855ea6651091fb41",
+    "src/contabench/validators/review_dry_run.py": "69c06e60de1341cb8b6f84183f596ff2526d7f02",
+    "src/contabench/validators/review_pack.py": "c08038d23691824abe20fca55392b367c54f30e0",
+    "src/contabench/validators/review_packaging.py": "d022bf40671a2826d9beb7ae28c81a4b94cc374a",
+    "src/contabench/validators/review_randomization.py": "6dac1016da814abcee0ee03e052c2c603419973c",
+    "src/contabench/validators/review_score.py": "350135cd69d0a97b233b5c5431c91cd9e66ab8b8",
+    "src/contabench/validators/review_workflow.py": "24bb9cd809b72cb61c01c8b09749e62bb2f1c6ee",
+    "src/contabench/validators/rfb_diff_fuzz.py": "618059e2e0e3ba3551fdc44bfaa0839589d6bc9f",
+    "src/contabench/validators/rfb_sqlite_sync.py": "65ff98875fd257fb7f136dfed455a6315c8be086",
+    "src/contabench/validators/transition_components.py": "e1c0daf0c23bdbe3ef917d7ced9944659770115e",
+    "tests/fixtures/calc_tool_v1.py": "da54a32f41bc3c48f66b8c21ba3254e7eb1a13ba",
+    "tests/history.py": "ea2b5311dda2fa15f538c28b122ff414c76262ae",
+    "tests/test_adversarial_validation.py": "32ffbf73665c43b570c90cae2eda14894b28d067",
+    "tests/test_arm_harness_hardening.py": "f3af704752788d7805e25f2e90a40dfcda850bae",
+    "tests/test_arm_harnesses.py": "16bf3e142569bab17ea922b062805fe81d27127e",
+    "tests/test_ceclam_rulings.py": "d836f58a33e72959818187bb35a13e4ea4bc0cfd",
+    "tests/test_ci_history.py": "c3ddcebc30f79c6a75d475c471e4a34e56b9fab2",
+    "tests/test_ci_receipt.py": "552a4a15757e7ea0f3db5b82a840abc3168371d2",
+    "tests/test_claims.py": "6d066226f306c820837721eca35f7bc896f618aa",
+    "tests/test_claims_mutation.py": "2ea2f0bf79462df661270cc6be5c9275ae544de6",
+    "tests/test_confirmatory_decision.py": "eb61aacbebaf5fe54a32d739967ef1a4d00ff72d",
+    "tests/test_contracts_wording.py": "4bd6975771766a8c1f4551171780f285938f2b31",
+    "tests/test_conventions_and_agents.py": "22535df82a55174fa954a8f66357b3a12f7c5d8d",
+    "tests/test_cst_pis_cofins_audit.py": "0417a5860222615529f731c2465fe217c91636c4",
+    "tests/test_determinism_and_leakage.py": "342e15e9dcaf48c182fcbb9dfd0acb9f1a8057dd",
+    "tests/test_directional_endpoint.py": "896200073b626d7cff8d382f38d8202e53f159da",
+    "tests/test_evidence_matrix.py": "2e2df27405bebb1e1abfdabbca2d17478e66abd8",
+    "tests/test_freeze_tools.py": "20cb1f0e6eeaea484667883a9584d1e6c122c07a",
+    "tests/test_frozen_authorization_context.py": "24473db664f886ee20c65e993c1ac3288fd9420a",
+    "tests/test_generator_guards.py": "16459f3cd39c875133480286f0178b36bc9a6ff5",
+    "tests/test_h4_sensitivity.py": "df6356e2c9c1ce46c478d2533fb95ab691f22519",
+    "tests/test_h4_signoff.py": "2de08edb4d9456f1a80f3e356c7472ed2c60bc3f",
+    "tests/test_heldout.py": "2fb0c3503b641f431e75984d05da9007bea80ef2",
+    "tests/test_index_leak_audit.py": "960351211f791606c097b00ad20fcd0223e6435b",
+    "tests/test_is_in_icms_base.py": "0597cdf5140119327d8fe67da00ae604f191d44b",
+    "tests/test_iss_floor_exception.py": "84c7bbc8d423be54f2a8ea9d09bdd599cb50558a",
+    "tests/test_item_subsets.py": "36e430d7cd6439ba6d870c057584d4f0ad073636",
+    "tests/test_leak_probe_protocol.py": "c55102d030c03890ab37fa3f47143d602e8f0ea2",
+    "tests/test_leak_probe_rehearsal.py": "db8e4bc938ef71b400d3a47a310d07c9db7a2fc9",
+    "tests/test_loss_and_calibration.py": "061b50350b6d2beec9dd380330cc35b94d826962",
+    "tests/test_missing_prediction.py": "705b0c9954dc387de661c955917a838c042a3f95",
+    "tests/test_named_defect_gates.py": "26c3c32ce4bbce168eb73dc199e4e600564c1cf3",
+    "tests/test_number_only_floor.py": "8afc16a2078141857218bd9f94a17e61798629b9",
+    "tests/test_number_only_positioning.py": "01e884649286fd107fff8f1c83fa1f169e26a43c",
+    "tests/test_outside_rescore.py": "a7c4d6c6be1caa39bcd1a241591de51f807c260b",
+    "tests/test_paper.py": "7fb2b6c0586ddf72e097a75f75552c58efd0146c",
+    "tests/test_pilot_disclosure.py": "6e64589154f4e825f6daf8a83c9146d1400808fa",
+    "tests/test_pilot_withdrawal.py": "135d81fde8b4e5cebc114638f529d4dedf8f2726",
+    "tests/test_planalto_archive.py": "65da2c9690f816f79d268ecdc31b069d8faa6284",
+    "tests/test_planalto_source_hashes.py": "e5c4849a83ffb53101e311a22d4452e5466ca6d6",
+    "tests/test_positioning.py": "b6241588c1ea3cdbae9d13d028b014d023c801c0",
+    "tests/test_prompt_contract.py": "1f0ce0205d228213d9db8091ac9b6fe044c666be",
+    "tests/test_prompt_frame_shadow.py": "486e904f20538ed258bd35419e1ab5e84cf50f5f",
+    "tests/test_provenance.py": "ac7255c2116b82f3d9304eac8558990e5084fe3e",
+    "tests/test_rate_consistency.py": "4cec1cde0a6ad9600cfd1e1ac770f67bbff4e097",
+    "tests/test_raw_row_provenance.py": "35bb2141c6bd7f58d9a601377a66c9416f2063bf",
+    "tests/test_readme_figures.py": "e50d76d901afc1c8922273a4db323f0094ed7c48",
+    "tests/test_readme_validate_steps.py": "e36eb2c7723497883d05cf90a9eb6a6c776b9f1f",
+    "tests/test_recollection.py": "5a77e6cb3c082ea0e31e2c4e265f2f48dd0f9c3c",
+    "tests/test_recollection_plan.py": "5d66ff92cca796db606dc1df6c32cca85b4c0fc1",
+    "tests/test_regeneration_only_mutants.py": "94fa5c3197bfea440604b8e33cd2780a9a06da63",
+    "tests/test_replay.py": "c8aab791167f3cce0ed945cb277a1f8bc07f38c7",
+    "tests/test_review_hardening.py": "a772863c819e5ffc9ed00923958347a8fe9c39ab",
+    "tests/test_review_negative_controls.py": "1efc63dda83d0f84e7fa43096b52414559364252",
+    "tests/test_review_pack.py": "7816e65fa4a7a287e6464a3de0a831456b33166c",
+    "tests/test_review_reviewer_kind.py": "8f087e6d0dae749ef3fc525fc396c1bcdeb7ceaf",
+    "tests/test_rfb_alignment.py": "d14e4aeef4a2879b39e0291c6a994c354b82bfd1",
+    "tests/test_rfb_receipt.py": "d596e4e322615a545dc23647e79fd9143604bed9",
+    "tests/test_rules_and_invariants.py": "c0374a821283b502e995b1ff08c2382eb28a69de",
+    "tests/test_selective_abstention.py": "256b3ddec8fc654d0a75a0473ae43ef398f49b3b",
+    "tests/test_selective_figures.py": "b2daa117ed87e24732b3f082f5f62b92cfc1ea5f",
+    "tests/test_simples_annexes_2027.py": "cdc037a1ab96d15834b928313c0bd5b8105f4e97",
+    "tests/test_simples_official_examples.py": "9abf78e4861db0d9484a36c1f732b3838c1298a7",
+    "tests/test_statute_corpus.py": "712371c014da1029ecd9a2deeb72bf472fde6c52",
+    "tests/test_statute_mutants.py": "c202168b849773f8f53bc82338c8d762dd901d98",
+    "tests/test_statute_mutants_report.py": "9bc0c6ff443dc21962cca793a6f22243c3e8add0",
+    "tests/test_strict_json_decision_packages.py": "7e3191d219ced2cd3e9baced7ab5082394aa2f62",
+    "tests/test_strict_json_residuals.py": "348af5ca3e59005c29e3232ea7d421ba3eb487e0",
+    "tests/test_t1_citation.py": "b80d1bef9ff876e84799de72e599b16acc0a9291",
+    "tests/test_t1_real.py": "b85714d17afa7dcf2948bd08ea700c178b68e247",
+    "tests/test_t2_stepdown.py": "0736259779c31c9d2b53644867eb46cd2aa171bc",
+    "tests/test_t7_nulls_and_sampler.py": "ffff44937ec0d082482404d19fa429080c35ebaf",
+    "tests/test_tipi_ipi_check.py": "efdc4e21737f8cbb1db85e7e93ec404a68c17a53",
+    "tests/test_transition_components.py": "d69c78f9e2b7ad37828e6d0d39e7d32e4082aab3",
+    "tests/test_wave2_rehearsal.py": "745a5961117c9adc19cc2dd9024658cbe4f5eda8",
+    "tests/test_wave2_synthetic.py": "9343ca295b54f026c27b55be43f494f994d3a461",
+    "tests/test_wave3_residual_audit.py": "d517e76d9b4aa7479de08fc0b92b510c5638c154"
+  },
+  "observed": {
+    "who": "the wave-4 verifier made the run; the wave-6 lane of D119 copied its two files and wrote this record",
+    "where": "a scratch clone of the repository inside the verifier's checkout (.git/w4v/tree2), locked environment",
+    "seen_by_the_recording_lane": [
+      "git rev-parse HEAD in the clone printed the run commit",
+      "git status --short in the clone printed one line, the report the run wrote",
+      "the report in the clone and the copy the starting shell made are the same bytes",
+      "the interpreter of the clone's environment reports the Python version recorded"
+    ],
+    "not_seen_by_the_recording_lane": [
+      "the run itself; the worker count is the one D112 read from the process list",
+      "what else ran on the machine beyond the load figures of data/manifests/named_defects_21ce3d1_run_watch.log"
+    ]
+  },
+  "count_besides_gates_unsupported_on_the_run_commit_because": [
+    "the lists the file is counted with are not what failed on the neutral edits"
+  ],
+  "count_besides_gates_supported_on_the_run_commit": false
+}
