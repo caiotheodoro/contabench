@@ -39,7 +39,7 @@ RUN = json.loads(RUN_D929806.read_text(encoding="utf-8"))
 REPORT = json.loads(nd.REPORT.read_text(encoding="utf-8"))
 GATE_CHECK = json.loads(nd.GATE_CHECK.read_text(encoding="utf-8"))
 
-GATES_BEFORE_D088 = nd.BYTE_CHANGE_GATES[:4]
+GATES_BEFORE_D090 = nd.BYTE_CHANGE_GATES[:4]
 ADDED_IN_D090 = nd.BYTE_CHANGE_GATES[4:]
 
 
@@ -70,7 +70,7 @@ def _row(defect_id: str, rel: str, prior: list[str], new: list[str] | None = Non
 
 def test_the_d929806_run_is_the_file_the_verifier_wrote_and_is_not_the_report() -> None:
     assert hashlib.sha256(RUN_D929806.read_bytes()).hexdigest() == RUN_D929806_SHA256
-    assert RUN["byte_change_gates"] == list(GATES_BEFORE_D088)
+    assert RUN["byte_change_gates"] == list(GATES_BEFORE_D090)
     assert [(r["id"], r["file"], r["defect"]) for r in RUN["defects"]] == [
         (d[0], d[1], d[2]) for d in nd.DEFECTS
     ]
@@ -103,7 +103,7 @@ def test_the_tests_that_fail_under_every_defect_of_a_file_are_the_gates_listed_f
 
 def test_the_run_counted_every_defect_and_three_were_caught_by_gates_alone() -> None:
     rows = RUN["defects"]
-    as_the_script_stood = _caught_besides(rows, lambda rel: GATES_BEFORE_D088)
+    as_the_script_stood = _caught_besides(rows, lambda rel: GATES_BEFORE_D090)
     assert len(as_the_script_stood) == RUN["caught_by_prior_suite_besides_byte_change_gates"]
     assert len(as_the_script_stood) == RUN["n_defects"] == len(nd.DEFECTS)
 
@@ -246,7 +246,7 @@ def test_a_missing_neutral_row_or_a_failing_adversarial_test_does_not_hold() -> 
 
 
 def test_rows_older_than_a_listed_gate_are_flagged() -> None:
-    old = [_row("A", nd.LOSS, list(GATES_BEFORE_D088))]
+    old = [_row("A", nd.LOSS, list(GATES_BEFORE_D090))]
     assert nd.summarise(old)["listed_gates_missing_from_a_row_of_their_file"] == sorted(
         ADDED_IN_D090
     )
