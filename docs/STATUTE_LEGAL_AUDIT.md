@@ -70,7 +70,7 @@ moves with the flag and no step cites a rule for it. Whether the legacy non-cumu
 deny that credit is a legal question no excerpt in the corpus answers; it goes to the
 professional review.
 
-After D119: the Planalto archive was read as well as the corpus. `docs/L4_REVIEW_PACKET.md`
+After D129: the Planalto archive was read as well as the corpus. `docs/L4_REVIEW_PACKET.md`
 names each item, prints the archived lines on a legacy credit, and lists the owner's options.
 No citation was added and no gold moved; the finding stands.
 

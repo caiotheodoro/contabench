@@ -322,7 +322,7 @@ statute-legal-audit-check: ## Is data/manifests/statute_legal_audit.json of this
 	PYTHONPATH=src $(PYTHON) scripts/statute_legal_audit.py --check
 
 .PHONY: l4-credit-evidence l4-credit-evidence-check
-l4-credit-evidence: ## Evidence and review packet for finding L4 (credit denied on personal consumption through 2026, T6): every affected dev and val_cal item, the committed statute lines, the options. Writes data/manifests/l4_credit_evidence.json and docs/L4_REVIEW_PACKET.md (DECISIONS.md D119). No model call, no network, no test_frozen item; corrects nothing.
+l4-credit-evidence: ## Evidence and review packet for finding L4 (credit denied on personal consumption through 2026, T6): every affected dev and val_cal item, the committed statute lines, the options. Writes data/manifests/l4_credit_evidence.json and docs/L4_REVIEW_PACKET.md (DECISIONS.md D129). No model call, no network, no test_frozen item; corrects nothing.
 	PYTHONPATH=src $(PYTHON) scripts/l4_credit_evidence.py
 
 l4-credit-evidence-check: ## Are the L4 manifest and packet of this tree? Rebuilds and compares; changes nothing.

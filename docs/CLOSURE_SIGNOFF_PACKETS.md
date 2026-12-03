@@ -387,7 +387,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 ### `issue-32-legal-scope`
 
 - **Question or task:** The two engine pairs and the pre-2027 credit denial of the legal audit are priced with a cited text, refused, or declared out of scope.
-- **Recorded in:** ISSUES.md issue 32; D116; D119.
+- **Recorded in:** ISSUES.md issue 32; D116; D129.
 - **Read first:** `docs/L4_REVIEW_PACKET.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.

@@ -1,7 +1,7 @@
 """The L4 evidence manifest and review packet are of this tree, and L4 is still open as recorded.
 
 L4 (docs/STATUTE_LEGAL_AUDIT.md, DECISIONS.md D116): through 2026 the engine denies the legacy
-credit on `is_personal_consumption` and cites no rule. D119 corrected nothing and wrote a packet
+credit on `is_personal_consumption` and cites no rule. D129 corrected nothing and wrote a packet
 that names every affected `dev` and `val_cal` item. A change that settles L4 makes a test here
 fail; it then rewrites the manifest, the packet and the entry that records it.
 """
