@@ -1,4 +1,4 @@
-"""The Planalto pages are committed without their per-request token, and read again (D088).
+"""The Planalto pages are committed without their per-request token, and read again (D097).
 
 `data/planalto_archive` holds each page of the two Planalto manifests as the bytes the manifest
 pins as `token_stripped`, compressed. A clean checkout therefore has the real pages: these tests

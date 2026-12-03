@@ -276,7 +276,7 @@ def test_live_receipt_is_consistent_and_agrees_with_the_manifest(
     assert every["token_stripped"] == every["text_in_force"] == receipt["n_sources"]
 
 
-# --- A live run on a day the site does not answer (D088) --------------------------------------
+# --- A live run on a day the site does not answer (D097) --------------------------------------
 
 
 def _one_page_manifest(tmp_path: Path, keys: list[str]) -> Path:
