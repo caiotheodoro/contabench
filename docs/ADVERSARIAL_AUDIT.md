@@ -28,6 +28,8 @@ Two kinds of statement are kept apart:
 
 **Note of 2026-12-03, wave 4 (D089).** A full run was made and committed: `data/manifests/statute_mutants_report.json` names the commit it was run on, lists no mutant under `killed_only_by_regeneration_gate`, and has M15 as its one survivor. The recheck file named in the notes above is deleted (D074's reversal clause); the notes are left as written. The report now records the hashes of the source and test files it was run on, and `scripts/statute_mutants.py --check` reports it stale once one of them changes.
 
+**Note of 2026-12-03, wave 5 (D103).** The `--regeneration-only` mode named in the notes above can no longer run the test that checks its own file, read that file back, or record a pytest crash as a test that states a rule. There is still no recheck file: the report of D089 lists no mutant for one, and the mode was not run on a mutant. The report is unchanged.
+
 ## 1. Mutation run: partial
 
 `scripts/statute_mutants.py` holds 51 mutants: one wrong rate, date boundary, rounding mode or rule
