@@ -54,5 +54,5 @@ uv run contabench baselines --split dev --seed 42
 | Paper scaffold, its value specification and its gate | `paper/`, `data/paper/paper_values.json`, `scripts/paper.py`, `docs/PAPER.md` |
 | Decisions and their reversal clauses | `DECISIONS.md` |
 | Candidate prompt frames compared with the tree's, no prompt changed (D082) | `docs/PROMPT_FRAME_SHADOW.md`, `scripts/prompt_frame_shadow.py` |
-| H4 reading choices: the matrix, the signoff packet, the unsigned record and its gate (D081, D088) | `data/manifests/h4_sensitivity_matrix.json`, `docs/H4_SIGNOFF_PACKET.md`, `data/manifests/h4_signoff.json`, `scripts/h4_signoff.py` |
+| H4 reading choices: the matrix, the signoff packet, the unsigned record and its gate (D081, D099) | `data/manifests/h4_sensitivity_matrix.json`, `docs/H4_SIGNOFF_PACKET.md`, `data/manifests/h4_signoff.json`, `scripts/h4_signoff.py` |
 | Open issues and what closes each | `ISSUES.md` |

@@ -1,6 +1,6 @@
 """The packet the operator reads before signing H4's wording, and the gate on the signature.
 
-Offline; calls no model, builds no `test_frozen` item, reads no withdrawn row. DECISIONS.md D088.
+Offline; calls no model, builds no `test_frozen` item, reads no withdrawn row. DECISIONS.md D099.
 
 `ISSUES.md` issue 18 leaves four choices in the reading of H4 to the operator (D068 (a) to (d)).
 `scripts/h4_sensitivity.py` reads scripted answers under every combination of them (D081). This
@@ -587,7 +587,7 @@ def build(root: Path = ROOT) -> dict[str, Any]:
             "consequences of each level of the four choices of DECISIONS.md D068, from the "
             "matrix of D081, from further seeded draws and from an enumeration of outcomes"
         ),
-        "decision": "DECISIONS.md D088",
+        "decision": "DECISIONS.md D099",
         "every_row_is_mock": True,
         "model_figures_exist": False,
         "no_choice_is_made_here": (

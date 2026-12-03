@@ -1,4 +1,4 @@
-"""The H4 signoff packet and the gate on the signature (DECISIONS.md D088, ISSUES.md issue 18).
+"""The H4 signoff packet and the gate on the signature (DECISIONS.md D099, ISSUES.md issue 18).
 
 Scripted answers only; no model is called and no `test_frozen` item is built. The signed
 records below are built in a temporary copy of five files; the tree's record is unsigned.

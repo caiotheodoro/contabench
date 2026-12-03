@@ -1,6 +1,6 @@
 # H4: what the operator signs, and what the signature is held to
 
-`DECISIONS.md` D088. Nothing in this document chooses a reading of H4, edits
+`DECISIONS.md` D099. Nothing in this document chooses a reading of H4, edits
 `PRE-REGISTRATION.md` or changes `h4_reading`. It is what the operator reads before closing
 the first open item of `ISSUES.md` issue 18.
 
