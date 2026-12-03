@@ -1,14 +1,18 @@
-"""The CI receipt (DECISIONS.md D062): `data/manifests/ci_receipt.json` and its evidence.
+"""The CI receipt (DECISIONS.md D062, D088): `data/manifests/ci_receipt.json` and its evidence.
 
 Everything here is offline. The receipt is rebuilt from the committed evidence and compared byte
 for byte, each way a run can fail to be green is planted in a copy, and the prose that closes
-issue 16 is held to the receipt. No test calls the GitHub API, a model, or builds a split.
+issue 16 is held to the receipt. From D088 an observation may be not green, so the tests also
+plant each way the receipt could say more than its evidence: a ledger that disagrees with a
+stored run, a sentence about a run that the record contradicts, a commit passed off as observed
+because its parent was. No test calls the GitHub API, a model, or builds a split.
 """
 
 from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -20,6 +24,11 @@ from history import missing_history
 
 ROOT = Path(__file__).resolve().parents[1]
 WAVE1_HEAD = "f0e8fd4440b5dd47927a08315e06465fb64a9b18"
+# The commit of D086: hosted CI failed on it (D087). Recorded as an observation from D088.
+RED_HEAD = "1c7a66dad4015b0e71352b87115941a2df26ab1f"
+RED_RUN = 46973804236
+# The commit of D087, which repaired it and was observed green.
+REPAIR_HEAD = "d929806ebb10a781f1799f63fdb3f5179aeae43e"
 
 
 def _load(name: str):
@@ -83,6 +92,11 @@ def test_evidence_files_have_the_recorded_hashes_and_none_is_unlisted() -> None:
             assert ci.sha256_bytes((ROOT / rel).read_bytes()) == digest, rel
             listed.add(rel)
     listed.add(RECEIPT["ledger"]["path"])
+    listed.add(RECEIPT["prose_claims"]["path"])
+    assert ci.sha256_bytes((ROOT / ci.LEDGER).read_bytes()) == RECEIPT["ledger"]["sha256"]
+    assert (
+        ci.sha256_bytes((ROOT / ci.PROSE_CLAIMS).read_bytes()) == RECEIPT["prose_claims"]["sha256"]
+    )
     on_disk = {
         p.relative_to(ROOT).as_posix() for p in (ROOT / ci.EVIDENCE).rglob("*") if p.is_file()
     }
@@ -102,9 +116,48 @@ def test_wave1_head_is_observed_green_on_both_interpreters_with_a_clean_tree() -
         assert job["log"]["validate"]["subtargets_left"] == obs["commit_tree"]["validate_targets"]
 
 
-def test_every_observation_is_green_and_the_receipt_says_so() -> None:
-    assert RECEIPT["all_observations_green"] is True
-    assert all(o["green_on_every_matrix_interpreter"] for o in RECEIPT["observations"])
+def test_all_observations_green_is_the_conjunction_and_a_red_run_makes_it_false() -> None:
+    """Up to D087 this test required the field to be true, and it was true because the one run
+    that failed was left out. The field is now what its name says, over every stored run."""
+    verdicts = [o["green_on_every_matrix_interpreter"] for o in RECEIPT["observations"]]
+    assert RECEIPT["all_observations_green"] is all(verdicts)
+    assert OBSERVATIONS[RED_HEAD]["green_on_every_matrix_interpreter"] is False
+    assert RECEIPT["all_observations_green"] is False
+    for obs in RECEIPT["observations"]:
+        assert obs["green_on_every_matrix_interpreter"] is (obs["checks_not_passed"] == [])
+        assert obs["green_on_every_matrix_interpreter"] is (
+            all(obs["checks"].values()) and all(j["green"] for j in obs["jobs"])
+        )
+    cov = RECEIPT["coverage"]["observations"]
+    assert cov["n"] == len(verdicts)
+    assert cov["n_green"] == sum(verdicts)
+    assert cov["n_not_green"] == len(verdicts) - sum(verdicts)
+    assert [r["commit"] for r in cov["not_green"]] == [
+        o["commit"] for o in RECEIPT["observations"] if not o["green_on_every_matrix_interpreter"]
+    ]
+    assert "ledger row" in RECEIPT["all_observations_green_scope"]
+    assert "commit that holds this file" in RECEIPT["all_observations_green_scope"]
+
+
+def test_the_red_commit_is_observed_as_it_failed_and_its_repair_is_observed_green() -> None:
+    red = OBSERVATIONS[RED_HEAD]
+    assert red["run"]["id"] == RED_RUN and red["run"]["conclusion"] == "failure"
+    assert "run_concluded_success" in red["checks_not_passed"]
+    for job in red["jobs"]:
+        assert job["conclusion"] == "failure" and job["green"] is False
+        assert job["log"]["checked_out_commit"] == RED_HEAD
+        assert job["failure"] == {
+            "failed_subtarget": "test",
+            "failed_tests": [
+                "tests/test_claims_mutation.py::"
+                "test_readme_scope_was_built_from_the_committed_readme_and_tests"
+            ],
+        }
+        assert job["log"]["validate"]["pytest_progress"]["F"] == 1
+    repair = OBSERVATIONS[REPAIR_HEAD]
+    assert repair["green_on_every_matrix_interpreter"] is True
+    assert all(j["failure"] is None for j in repair["jobs"])
+    assert RECEIPT["coverage"]["observations"]["latest_green"]["commit"] == REPAIR_HEAD
 
 
 UNOBSERVED_ISSUE = "the current target list is unobserved"
@@ -123,7 +176,10 @@ def test_latest_observation_ran_the_matrix_and_targets_this_tree_declares_or_the
     the tree declares and neither sentence below appears, or it did not and both issue 16 and
     the README say the current target list is unobserved.
     """
-    latest = RECEIPT["observations"][-1]["commit_tree"]
+    # The last green observation: a run that failed did not run the whole list.
+    latest = OBSERVATIONS[RECEIPT["coverage"]["observations"]["latest_green"]["commit"]][
+        "commit_tree"
+    ]
     workflow = (ROOT / ci.WORKFLOW_PATH).read_text(encoding="utf-8")
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     current = latest["matrix_python"] == ci.matrix_python(workflow) and latest[
@@ -179,6 +235,23 @@ def test_observed_commits_are_in_history_and_say_what_the_evidence_records() -> 
         )
         assert ancestor.returncode == 0, f"{sha[:12]} is not an ancestor of HEAD"
         assert ci.commit_tree(ROOT, sha) == obs["commit_tree"]
+        # The API's record of the commit carries the commit's own date, and no run of a commit
+        # starts before the commit exists.
+        run = json.loads((ROOT / ci.EVIDENCE / sha / "run.json").read_text(encoding="utf-8"))
+        committed = subprocess.run(
+            ["git", "show", "-s", "--format=%cI", sha],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        stated = ci._instant(run["head_commit"]["timestamp"])
+        assert stated is not None
+        assert (
+            stated.isoformat()
+            == ci.datetime.fromisoformat(committed).astimezone(ci.UTC).isoformat()
+        )
+        assert obs["checks"]["run_was_created_no_earlier_than_the_commit"] is True
 
 
 def test_ledger_reports_every_run_that_did_not_succeed_with_its_failing_tests() -> None:
@@ -342,12 +415,31 @@ def _issue_16() -> str:
     return m.group(0)
 
 
-def test_issue_16_names_the_receipt_and_every_observed_commit() -> None:
+def test_issue_16_names_the_receipt_the_table_and_every_run_that_is_not_green() -> None:
+    """Up to D087 the issue had to name every observed commit, so recording a run meant editing
+    prose, and the commit that did it (D086) broke a gate that hashes prose. Every observation
+    is now a row of the generated table, which the issue names; a run that is not green must
+    still be in the issue's own words, and so must the first observation and the latest green
+    one."""
     section = _issue_16()
     assert ci.RECEIPT in section
+    assert ci.OBSERVATIONS_DOC in section
+    doc = (ROOT / ci.OBSERVATIONS_DOC).read_text(encoding="utf-8")
     for sha, obs in OBSERVATIONS.items():
-        assert sha[:7] in section, sha
-        assert str(obs["run"]["id"]) in section
+        assert f"`{sha}`" in doc and f"`{obs['run']['id']}`" in doc
+        if not obs["green_on_every_matrix_interpreter"]:
+            assert sha[:7] in section, sha
+            assert str(obs["run"]["id"]) in section
+            assert re.search(rf"{sha[:7]}[^\n]*?(failed|failure|not green)", section), sha
+    assert WAVE1_HEAD[:7] in section
+    assert RECEIPT["coverage"]["observations"]["latest_green"]["commit"][:7] in section
+
+
+def test_issue_16_does_not_say_every_observation_is_green_when_one_is_not() -> None:
+    section = _issue_16().lower()
+    if not RECEIPT["all_observations_green"]:
+        for phrase in ("every observation is green", "all observations are green"):
+            assert phrase not in section
 
 
 def test_readme_no_longer_says_ci_is_unobserved_and_names_the_receipt() -> None:
@@ -362,3 +454,686 @@ def test_interpreter_versions_in_issue_16_are_the_receipt_s() -> None:
     stated = set(re.findall(r"\b3\.\d+\.\d+\b", section))
     recorded = {j["interpreter"] for o in RECEIPT["observations"] for j in o["jobs"]}
     assert stated and stated <= recorded
+
+
+# ---------------------------------------------------------------------------------------------
+# D088: observations, ledger rows and prose are three things; the head is a fourth
+# ---------------------------------------------------------------------------------------------
+
+
+def _ledger(root: Path) -> dict:
+    return json.loads((root / ci.LEDGER).read_text(encoding="utf-8"))
+
+
+def _write_ledger(root: Path, ledger: dict) -> None:
+    (root / ci.LEDGER).write_text(ci.dump(ledger), encoding="utf-8")
+
+
+def _claim(run_id: int, sha: str, conclusion: str) -> dict:
+    return {
+        "run_id": run_id,
+        "head_sha": sha,
+        "claimed_conclusion": conclusion,
+        "claimed_in": "planted",
+    }
+
+
+def _claims(root: Path, claims) -> None:
+    (root / ci.PROSE_CLAIMS).write_text(json.dumps({"claims": claims}), encoding="utf-8")
+
+
+def _ledger_failures(receipt: dict) -> set[str]:
+    return {name for name, ok in receipt["ledger"]["checks"].items() if not ok}
+
+
+def _observation(receipt: dict, sha: str) -> dict:
+    (obs,) = [o for o in receipt["observations"] if o["commit"] == sha]
+    return obs
+
+
+def test_committed_table_is_what_the_receipt_renders_and_marks_the_red_run() -> None:
+    doc = (ROOT / ci.OBSERVATIONS_DOC).read_text(encoding="utf-8")
+    assert doc == ci.render_observations_doc(RECEIPT), "run `make ci-receipt`"
+    for sha, obs in OBSERVATIONS.items():
+        (row,) = [ln for ln in doc.splitlines() if ln.startswith(f"| `{sha}`")]
+        assert ("| green |" in row) is obs["green_on_every_matrix_interpreter"]
+        assert ("**not green**" in row) is not obs["green_on_every_matrix_interpreter"]
+        assert f"`{obs['run']['id']}`" in row
+
+
+def test_committed_ledger_is_consistent_with_every_observation() -> None:
+    assert _ledger_failures(RECEIPT) == set()
+    assert RECEIPT["ledger"]["consistent_with_the_observations"] is True
+    ledger = RECEIPT["ledger"]
+    assert ledger["n_runs_observed"] == len(OBSERVATIONS)
+    assert ledger["n_runs_observed"] + ledger["n_runs_ledger_only"] == ledger["n_runs"]
+    observed = {r["run_id"] for r in ledger["runs_not_success"] if r["observed"]}
+    assert observed == {
+        o["run"]["id"]
+        for o in RECEIPT["observations"]
+        if not o["green_on_every_matrix_interpreter"]
+    }
+    assert RECEIPT["coverage"]["ledger_rows_only"]["n_not_success"] == sum(
+        1 for r in ledger["runs_not_success"] if not r["observed"]
+    )
+
+
+def test_the_ledger_of_the_previous_receipt_would_not_pass_now(tmp_path: Path) -> None:
+    """The state D087 left: a ledger fetched before the red run, beside `all green`. Rebuilt on
+    a ledger cut back to that fetch, the receipt says the ledger does not cover its runs."""
+    root = _copy(tmp_path)
+    ledger = _ledger(root)
+    cut = "2026-12-02T20:51:41Z"
+    ledger["runs"] = [r for r in ledger["runs"] if r["created_at"] <= cut]
+    ledger["fetched_at"] = cut
+    _write_ledger(root, ledger)
+    receipt = ci.build_receipt(root)
+    assert _ledger_failures(receipt) == {
+        "every_observed_run_is_listed_once",
+        "every_listed_row_agrees_with_the_observed_run",
+        "every_observed_run_is_the_latest_listed_run_of_its_commit",
+        "fetched_no_earlier_than_every_observed_run_ended",
+    }
+    assert receipt["ledger"]["consistent_with_the_observations"] is False
+
+
+def test_a_ledger_that_calls_the_red_run_a_success_disagrees_with_the_stored_run(
+    tmp_path: Path,
+) -> None:
+    root = _copy(tmp_path)
+    ledger = _ledger(root)
+    (row,) = [r for r in ledger["runs"] if r["id"] == RED_RUN]
+    row["conclusion"] = "success"
+    _write_ledger(root, ledger)
+    receipt = ci.build_receipt(root)
+    assert _ledger_failures(receipt) == {"every_listed_row_agrees_with_the_observed_run"}
+    obs = _observation(receipt, RED_HEAD)
+    assert obs["ledger_row"]["fields_that_disagree"] == ["conclusion"]
+    # The observation is read from the stored run and its logs, not from the ledger.
+    assert obs["green_on_every_matrix_interpreter"] is False
+    assert receipt["all_observations_green"] is False
+
+
+def test_a_ledger_job_conclusion_that_differs_from_the_stored_job_disagrees(
+    tmp_path: Path,
+) -> None:
+    root = _copy(tmp_path)
+    ledger = _ledger(root)
+    (row,) = [r for r in ledger["runs"] if r["head_sha"] == WAVE1_HEAD]
+    row["jobs"][0]["conclusion"] = "failure"
+    _write_ledger(root, ledger)
+    receipt = ci.build_receipt(root)
+    assert _observation(receipt, WAVE1_HEAD)["ledger_row"]["fields_that_disagree"] == ["jobs"]
+    assert "every_listed_row_agrees_with_the_observed_run" in _ledger_failures(receipt)
+
+
+def test_a_later_run_of_an_observed_commit_in_the_ledger_is_not_ignored(tmp_path: Path) -> None:
+    """A commit observed green and run again red: the stored run is no longer the last word."""
+    root = _copy(tmp_path)
+    ledger = _ledger(root)
+    (row,) = [r for r in ledger["runs"] if r["head_sha"] == WAVE1_HEAD]
+    again = {**row, "id": ledger["runs"][-1]["id"] + 1, "conclusion": "failure"}
+    again["created_at"] = ledger["runs"][-1]["created_at"]
+    ledger["runs"].append(again)
+    _write_ledger(root, ledger)
+    receipt = ci.build_receipt(root)
+    assert _ledger_failures(receipt) == {
+        "every_observed_run_is_the_latest_listed_run_of_its_commit"
+    }
+    assert _observation(receipt, WAVE1_HEAD)["ledger_row"]["n_rows_of_this_commit"] == 2
+    (listed,) = [r for r in receipt["ledger"]["runs_not_success"] if r["run_id"] == again["id"]]
+    assert listed["observed"] is False
+
+
+def test_a_repeated_or_misplaced_ledger_row_is_reported(tmp_path: Path) -> None:
+    root = _copy(tmp_path)
+    ledger = _ledger(root)
+    ledger["runs"].append(dict(ledger["runs"][0]))
+    _write_ledger(root, ledger)
+    assert {"run_ids_are_unique", "runs_are_in_order_of_creation"} <= _ledger_failures(
+        ci.build_receipt(root)
+    )
+
+
+def test_a_ledger_fetched_before_an_observed_run_ended_is_reported(tmp_path: Path) -> None:
+    root = _copy(tmp_path)
+    ledger = _ledger(root)
+    for stamp in (OBSERVATIONS[REPAIR_HEAD]["run"]["created_at"], "yesterday", None):
+        ledger["fetched_at"] = stamp
+        _write_ledger(root, ledger)
+        assert _ledger_failures(ci.build_receipt(root)) == {
+            "fetched_no_earlier_than_every_observed_run_ended"
+        }
+
+
+def test_deleting_the_red_evidence_does_not_make_the_failure_go_away(tmp_path: Path) -> None:
+    """Without its evidence the red run is a ledger row, counted as a failure nobody stored;
+    the receipt is green again only in the sense its scope states."""
+    root = _copy(tmp_path)
+    shutil.rmtree(root / ci.EVIDENCE / RED_HEAD)
+    receipt = ci.build_receipt(root)
+    assert receipt["all_observations_green"] is True
+    (row,) = [r for r in receipt["ledger"]["runs_not_success"] if r["run_id"] == RED_RUN]
+    assert row["observed"] is False
+    assert (
+        receipt["coverage"]["ledger_rows_only"]["n_not_success"]
+        == RECEIPT["coverage"]["ledger_rows_only"]["n_not_success"] + 1
+    )
+    (claim,) = [c for c in receipt["prose_claims"]["claims"] if c["run_id"] == RED_RUN]
+    assert claim["state"] == "ledger_row_only" and claim["contradicted"] is False
+    assert ci.dump(receipt) != RECEIPT_TEXT
+
+
+def test_a_run_dated_before_its_commit_is_not_green(tmp_path: Path) -> None:
+    root = _copy(tmp_path)
+    path = root / ci.EVIDENCE / WAVE1_HEAD / "run.json"
+    run = json.loads(path.read_text(encoding="utf-8"))
+    for stamp in ("2099-01-01T00:00:00Z", None, "2026-12-02"):
+        run["head_commit"]["timestamp"] = stamp
+        path.write_text(json.dumps(run), encoding="utf-8")
+        assert "run_was_created_no_earlier_than_the_commit" in _failed(_wave1(root))
+
+
+def test_a_green_api_record_over_a_log_that_failed_is_not_green(tmp_path: Path) -> None:
+    """The API's conclusions copied from a green run onto the red one: the logs still fail."""
+    root = _copy(tmp_path)
+    base = root / ci.EVIDENCE / RED_HEAD
+    run = json.loads((base / "run.json").read_text(encoding="utf-8"))
+    run["conclusion"] = "success"
+    (base / "run.json").write_text(json.dumps(run), encoding="utf-8")
+    jobs = json.loads((base / "jobs.json").read_text(encoding="utf-8"))
+    for job in jobs["jobs"]:
+        job["conclusion"] = "success"
+        for step in job["steps"]:
+            step["conclusion"] = "success"
+    (base / "jobs.json").write_text(json.dumps(jobs), encoding="utf-8")
+    obs = ci.build_observation(root, RED_HEAD)
+    assert obs["green_on_every_matrix_interpreter"] is False
+    assert {
+        "log_pytest_progress_has_no_failure_or_error",
+        "log_has_no_make_error",
+        "log_validate_ran_every_subtarget_of_the_commit_in_order",
+    } <= _failed(obs)
+
+
+def test_evidence_filed_under_another_commit_is_an_error_or_not_green(tmp_path: Path) -> None:
+    """The green evidence of one commit moved under the name of the red one."""
+    root = _copy(tmp_path)
+    shutil.rmtree(root / ci.EVIDENCE / RED_HEAD)
+    shutil.copytree(root / ci.EVIDENCE / REPAIR_HEAD, root / ci.EVIDENCE / RED_HEAD)
+    with pytest.raises(ci.EvidenceError, match="tree.json is of"):
+        ci.build_receipt(root)
+    tree = root / ci.EVIDENCE / RED_HEAD / "tree.json"
+    data = json.loads(tree.read_text(encoding="utf-8"))
+    data["sha"] = RED_HEAD
+    tree.write_text(json.dumps(data), encoding="utf-8")
+    obs = ci.build_observation(root, RED_HEAD)
+    assert obs["green_on_every_matrix_interpreter"] is False
+    assert {"run_is_of_the_observed_commit", "log_checked_out_the_observed_commit"} <= _failed(obs)
+
+
+# Prose claims ---------------------------------------------------------------------------------
+
+
+def test_committed_prose_claim_of_d087_agrees_with_the_observation() -> None:
+    claims = RECEIPT["prose_claims"]
+    assert claims["n_contradicted"] == 0 and claims["n_not_recorded"] == 0
+    (claim,) = [c for c in claims["claims"] if c["run_id"] == RED_RUN]
+    assert claim["state"] == "recorded_as_observation"
+    assert claim["recorded"] == {"head_sha": RED_HEAD, "conclusion": "failure"}
+    assert RECEIPT["coverage"]["prose_only"]["n"] == 0
+    assert RECEIPT["coverage"]["prose_only"]["run_ids"] == []
+
+
+@pytest.mark.parametrize(
+    "claim", [_claim(RED_RUN, RED_HEAD, "success"), _claim(RED_RUN, REPAIR_HEAD, "failure")]
+)
+def test_a_sentence_the_record_contradicts_is_reported(tmp_path: Path, claim: dict) -> None:
+    root = _copy(tmp_path)
+    _claims(root, [claim])
+    receipt = ci.build_receipt(root)
+    (got,) = receipt["prose_claims"]["claims"]
+    assert got["contradicted"] is True and receipt["prose_claims"]["n_contradicted"] == 1
+    assert "**yes**" in ci.render_observations_doc(receipt)
+
+
+def test_a_claimed_run_with_no_record_is_prose_only_and_adds_no_observation(
+    tmp_path: Path,
+) -> None:
+    """A green run asserted in words: it is counted as said, and nothing else moves."""
+    root = _copy(tmp_path)
+    _claims(root, [_claim(1, "a" * 40, "success")])
+    receipt = ci.build_receipt(root)
+    (claim,) = receipt["prose_claims"]["claims"]
+    assert claim["state"] == "not_recorded"
+    assert claim["recorded"] is None and claim["contradicted"] is None
+    assert receipt["coverage"]["prose_only"]["n"] == 1
+    assert receipt["coverage"]["prose_only"]["run_ids"] == [1]
+    assert receipt["observations"] == RECEIPT["observations"]
+    assert receipt["coverage"]["observations"] == RECEIPT["coverage"]["observations"]
+    assert receipt["ledger"] == RECEIPT["ledger"]
+    assert "no record to compare" in ci.render_observations_doc(receipt)
+
+
+def test_a_claim_about_a_ledger_row_is_compared_with_the_row(tmp_path: Path) -> None:
+    root = _copy(tmp_path)
+    row = next(r for r in RECEIPT["ledger"]["runs_not_success"] if not r["observed"])
+    _claims(root, [_claim(row["run_id"], row["head_sha"], row["conclusion"])])
+    (got,) = ci.build_receipt(root)["prose_claims"]["claims"]
+    assert got["state"] == "ledger_row_only" and got["contradicted"] is False
+    _claims(root, [_claim(row["run_id"], row["head_sha"], "success")])
+    (got,) = ci.build_receipt(root)["prose_claims"]["claims"]
+    assert got["state"] == "ledger_row_only" and got["contradicted"] is True
+
+
+_GOOD = _claim(2, "b" * 40, "failure")
+
+
+@pytest.mark.parametrize(
+    "claims",
+    [
+        [{**_GOOD, "run_id": "2"}],
+        [{**_GOOD, "run_id": True}],
+        [{**_GOOD, "head_sha": "b" * 7}],
+        [{**_GOOD, "claimed_conclusion": "green"}],
+        [{**_GOOD, "claimed_in": ""}],
+        [{**_GOOD, "state": "recorded_as_observation"}],
+        [{k: v for k, v in _GOOD.items() if k != "claimed_in"}],
+        [_GOOD, _GOOD],
+        ["46973804236"],
+        {"46973804236": "failure"},
+    ],
+)
+def test_a_malformed_claim_is_an_error_and_is_not_repaired(tmp_path: Path, claims) -> None:
+    root = _copy(tmp_path)
+    _claims(root, claims)
+    with pytest.raises(ci.EvidenceError):
+        ci.build_receipt(root)
+
+
+@pytest.mark.parametrize("text", ["", "[]", '{"runs": []}', "{"])
+def test_a_claims_file_that_is_not_one_is_an_error(tmp_path: Path, text: str) -> None:
+    root = _copy(tmp_path)
+    (root / ci.PROSE_CLAIMS).write_text(text, encoding="utf-8")
+    with pytest.raises(ci.EvidenceError):
+        ci.build_receipt(root)
+
+
+@pytest.mark.parametrize("rel", [ci.PROSE_CLAIMS, ci.LEDGER])
+def test_a_missing_claims_file_or_ledger_is_an_error(tmp_path: Path, rel: str) -> None:
+    root = _copy(tmp_path)
+    (root / rel).unlink()
+    with pytest.raises(ci.EvidenceError, match="missing evidence file"):
+        ci.build_receipt(root)
+
+
+_RUN_ID = re.compile(r"(?<![\w/.-])4\d{10}(?![\w-])")
+
+
+def test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim() -> None:
+    """A run named in a decision, an issue or the README with nothing in the tree behind it is
+    what D087 was until D088. It must at least be a row of `prose_claims.json`, where the
+    receipt counts it as said and not seen."""
+    known = {o["run"]["id"] for o in RECEIPT["observations"]}
+    known |= {r["id"] for r in json.loads((ROOT / ci.LEDGER).read_text(encoding="utf-8"))["runs"]}
+    known |= {c["run_id"] for c in RECEIPT["prose_claims"]["claims"]}
+    found: set[int] = set()
+    for name in ("DECISIONS.md", "ISSUES.md", "README.md", "docs/CI_RECEIPT.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        ids = {int(m.group(0)) for m in _RUN_ID.finditer(text)}
+        assert ids <= known, (name, sorted(ids - known))
+        found |= ids
+    assert RED_RUN in found, "the pattern no longer finds a run id that is there"
+    assert _RUN_ID.findall("run `46973804236`, run 46973804236.") == ["46973804236"] * 2
+    assert _RUN_ID.findall("job_46973804236.log 146973804236 4697380423") == []
+
+
+# The check command ----------------------------------------------------------------------------
+
+
+def _check(monkeypatch: pytest.MonkeyPatch, root: Path, *, answered: bool = True) -> int:
+    monkeypatch.setattr(ci, "ROOT", root)
+    monkeypatch.setattr(ci, "_is_ancestor", lambda _root, _older, _newer: answered)
+    return ci.main(["check"])
+
+
+def _built_copy(tmp_path: Path) -> Path:
+    root = _copy(tmp_path)
+    (root / "docs").mkdir()
+    (root / ci.RECEIPT).write_text(RECEIPT_TEXT, encoding="utf-8")
+    shutil.copyfile(ROOT / ci.OBSERVATIONS_DOC, root / ci.OBSERVATIONS_DOC)
+    return root
+
+
+def _rebuild(root: Path) -> None:
+    receipt = ci.build_receipt(root)
+    (root / ci.RECEIPT).write_text(ci.dump(receipt), encoding="utf-8")
+    (root / ci.OBSERVATIONS_DOC).write_text(ci.render_observations_doc(receipt), encoding="utf-8")
+
+
+def test_check_passes_on_a_copy_of_the_committed_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert _check(monkeypatch, _built_copy(tmp_path)) == 0
+
+
+def test_check_fails_on_a_red_observation_that_no_green_descendant_answers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert _check(monkeypatch, _built_copy(tmp_path), answered=False) == 1
+    assert f"{RED_HEAD[:12]} is observed not green" in capsys.readouterr().err
+
+
+def test_check_fails_on_a_stale_table_and_on_a_stale_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _built_copy(tmp_path)
+    doc = root / ci.OBSERVATIONS_DOC
+    doc.write_text(doc.read_text(encoding="utf-8").replace("**not green**", "green"), "utf-8")
+    assert _check(monkeypatch, root) == 1
+    _rebuild(root)
+    assert _check(monkeypatch, root) == 0
+    receipt = root / ci.RECEIPT
+    text = receipt.read_text(encoding="utf-8")
+    planted = text.replace('"all_observations_green": false', '"all_observations_green": true')
+    assert planted != text
+    receipt.write_text(planted, encoding="utf-8")
+    assert _check(monkeypatch, root) == 1
+
+
+def test_check_fails_on_a_rebuilt_receipt_whose_ledger_or_claim_disagrees(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Rebuilding makes the bytes match; what the receipt then says still fails the check."""
+    root = _built_copy(tmp_path)
+    ledger = _ledger(root)
+    ledger["runs"] = [r for r in ledger["runs"] if r["id"] != RED_RUN]
+    _write_ledger(root, ledger)
+    _rebuild(root)
+    assert _check(monkeypatch, root) == 1
+    assert "every_observed_run_is_listed_once" in capsys.readouterr().err
+
+    root = _built_copy(tmp_path / "claim")
+    _claims(root, [_claim(RED_RUN, RED_HEAD, "success")])
+    _rebuild(root)
+    assert _check(monkeypatch, root) == 1
+    assert "the record says" in capsys.readouterr().err
+
+
+def test_check_is_an_error_when_evidence_is_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _built_copy(tmp_path)
+    (root / ci.EVIDENCE / REPAIR_HEAD / "jobs.json").unlink()
+    assert _check(monkeypatch, root) == 2
+
+
+def test_the_red_observation_of_this_tree_is_answered_by_a_green_descendant() -> None:
+    for sha in OBSERVATIONS:
+        present = subprocess.run(
+            ["git", "cat-file", "-e", f"{sha}^{{commit}}"], cwd=ROOT, capture_output=True
+        )
+        if present.returncode != 0:
+            missing_history(f"observed commit {sha[:12]} is not in this clone")
+    assert ci.unanswered_not_green(ROOT, RECEIPT) == []
+    # Answered by a descendant, not by an ancestor: with the repair taken out, the green
+    # observations left are all older than the red one.
+    without = {
+        **RECEIPT,
+        "observations": [o for o in RECEIPT["observations"] if o["commit"] != REPAIR_HEAD],
+    }
+    assert ci.unanswered_not_green(ROOT, without) == [RED_HEAD]
+
+
+# Where a commit stands ------------------------------------------------------------------------
+
+
+def _git(repo: Path, *args: str) -> str:
+    env = {
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@example.invalid",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@example.invalid",
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_SYSTEM": os.devnull,
+        "PATH": os.environ["PATH"],
+        "HOME": str(repo),
+    }
+    done = subprocess.run(
+        ["git", *args], cwd=repo, capture_output=True, text=True, check=True, env=env
+    )
+    return done.stdout.strip()
+
+
+def _commit(repo: Path, files: dict[str, str | None], message: str) -> str:
+    for rel, text in files.items():
+        path = repo / rel
+        if text is None:
+            path.unlink()
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "--allow-empty", "-m", message)
+    return _git(repo, "rev-parse", "HEAD")
+
+
+def _receipt(*observed: tuple[str, bool]) -> dict:
+    return {
+        "observations": [
+            {
+                "commit": sha,
+                "green_on_every_matrix_interpreter": green,
+                "run": {"id": n, "created_at": f"2026-01-0{n + 1}T00:00:00Z"},
+            }
+            for n, (sha, green) in enumerate(observed)
+        ]
+    }
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    path = tmp_path / "repo"
+    path.mkdir()
+    _git(path, "init", "-q", "-b", "main")
+    return path
+
+
+def test_head_states_on_a_line_of_commits(repo: Path) -> None:
+    unobserved = _commit(repo, {"src/a.py": "1\n"}, "before any observation")
+    content = _commit(repo, {"src/a.py": "2\n"}, "content")
+    recording = _commit(
+        repo,
+        {
+            f"{ci.EVIDENCE}/{content}/run.json": "{}\n",
+            ci.RECEIPT: "{}\n",
+            ci.OBSERVATIONS_DOC: "table\n",
+        },
+        "record the run of content",
+    )
+    second = _commit(repo, {f"{ci.EVIDENCE}/{recording}/run.json": "{}\n"}, "record again")
+    later = _commit(repo, {"src/a.py": "3\n"}, "content again")
+
+    green = _receipt((content, True))
+    assert ci.head_status(repo, green, unobserved)["state"] == "no_observed_ancestor"
+    own = ci.head_status(repo, green, content)
+    assert own["state"] == "observed_green" and own["not_an_observation"] is None
+    for rev in (recording, second):
+        status = ci.head_status(repo, green, rev)
+        assert status["state"] == "recording_only_since_green"
+        assert status["has_an_observation_in_this_receipt"] is False
+        assert "No hosted run of this commit" in status["not_an_observation"]
+        since = status["since_the_observed_ancestor"]
+        assert since["observed_commit"] == content
+        assert since["n_paths_changed_outside_recording_paths"] == 0
+    since = ci.head_status(repo, green, second)["since_the_observed_ancestor"]
+    assert since["n_commits_since"] == 2
+    status = ci.head_status(repo, green, later)
+    assert status["state"] == "content_since_green"
+    assert status["since_the_observed_ancestor"]["paths_changed_outside_recording_paths"] == [
+        "src/a.py"
+    ]
+
+    red = _receipt((content, False))
+    assert ci.head_status(repo, red, content)["state"] == "observed_not_green"
+    for rev in (recording, second, later):
+        assert ci.head_status(repo, red, rev)["state"] == "last_observed_ancestor_not_green"
+
+    # The red commit and, after it, a green one: the later commit stands on the green one.
+    answered = _receipt((content, False), (recording, True))
+    status = ci.head_status(repo, answered, second)
+    assert status["state"] == "recording_only_since_green"
+    assert status["not_green_observed_ancestors_answered_by_a_later_green_one"] == [content]
+    assert [o["commit"] for o in status["most_recent_observed_ancestors"]] == [recording]
+    # A green one and, after it, a red one: the green ancestor does not carry the head.
+    regressed = _receipt((content, True), (recording, False))
+    assert ci.head_status(repo, regressed, second)["state"] == "last_observed_ancestor_not_green"
+    assert ci.unanswered_not_green(repo, regressed) == [recording]
+    assert ci.unanswered_not_green(repo, answered) == []
+
+
+def test_a_parent_s_green_run_is_never_the_child_s_observation(repo: Path) -> None:
+    """No state of an unobserved commit says observed, whatever its parent's result."""
+    parent = _commit(repo, {"src/a.py": "1\n"}, "observed")
+    child = _commit(repo, {ci.RECEIPT: "{}\n"}, "holds the receipt")
+    status = ci.head_status(repo, _receipt((parent, True)), child)
+    assert status["has_an_observation_in_this_receipt"] is False
+    assert not status["state"].startswith("observed")
+    assert set(ci.HEAD_STATES_ACCEPTED) == {"observed_green", "recording_only_since_green"}
+    assert set(ci.HEAD_STATES) >= {status["state"], *ci.HEAD_STATES_ACCEPTED}
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "data/manifests/ci_evidence_extra/x.json",
+        "data/manifests/ci_receipt.json.bak",
+        "data/manifests/ci_receipt.py",
+        "docs/CI_OBSERVATIONS.md.orig",
+        "docs/CI_RECEIPT.md",
+        "data/manifests/gold_hashes.json",
+        "tests/test_ci_receipt.py",
+        "scripts/ci_receipt.py",
+        ".github/workflows/validate.yml",
+        "Makefile",
+    ],
+)
+def test_a_path_beside_the_recording_paths_is_content(repo: Path, path: str) -> None:
+    assert ci.is_recording_path(path) is False
+    base = _commit(repo, {"src/a.py": "1\n"}, "observed")
+    head = _commit(repo, {path: "x\n", ci.RECEIPT: "{}\n"}, "not only a recording")
+    status = ci.head_status(repo, _receipt((base, True)), head)
+    assert status["state"] == "content_since_green"
+    assert status["since_the_observed_ancestor"]["paths_changed_outside_recording_paths"] == [path]
+
+
+def test_recording_paths_are_the_evidence_the_receipt_and_the_table() -> None:
+    assert ci.RECORDING_PATHS == (f"{ci.EVIDENCE}/", ci.RECEIPT, ci.OBSERVATIONS_DOC)
+    for path in (ci.RECEIPT, ci.OBSERVATIONS_DOC, ci.LEDGER, ci.PROSE_CLAIMS):
+        assert ci.is_recording_path(path) is True
+    held = RECEIPT["coverage"]["the_commit_that_holds_this_receipt"]
+    assert held["recording_paths"] == list(ci.RECORDING_PATHS)
+
+
+def test_a_file_moved_into_the_evidence_directory_is_content(repo: Path) -> None:
+    """With rename detection git names only the destination; the path that left must count."""
+    body = "".join(f"line {n}\n" for n in range(40))
+    base = _commit(repo, {"src/a.py": body}, "observed")
+    head = _commit(
+        repo, {"src/a.py": None, f"{ci.EVIDENCE}/a.py": body}, "move a source file into evidence"
+    )
+    status = ci.head_status(repo, _receipt((base, True)), head)
+    assert status["state"] == "content_since_green"
+    assert status["since_the_observed_ancestor"]["paths_changed_outside_recording_paths"] == [
+        "src/a.py"
+    ]
+
+
+def test_a_change_made_and_undone_between_recordings_leaves_the_tree_equal(repo: Path) -> None:
+    """The state compares the two trees; commits in between that cancel out are counted and
+    change nothing a run of the head would read."""
+    base = _commit(repo, {"src/a.py": "1\n"}, "observed")
+    _commit(repo, {"src/a.py": "2\n"}, "change")
+    head = _commit(repo, {"src/a.py": "1\n", ci.RECEIPT: "{}\n"}, "undo, and record")
+    status = ci.head_status(repo, _receipt((base, True)), head)
+    assert status["state"] == "recording_only_since_green"
+    assert status["since_the_observed_ancestor"]["n_commits_since"] == 2
+
+
+def test_a_merge_of_two_observed_lines_is_content(repo: Path) -> None:
+    root = _commit(repo, {"src/a.py": "1\n"}, "root")
+    left = _commit(repo, {"src/b.py": "1\n"}, "left")
+    _git(repo, "checkout", "-q", "-b", "side", root)
+    right = _commit(repo, {"src/c.py": "1\n"}, "right")
+    _git(repo, "checkout", "-q", "main")
+    _git(repo, "merge", "-q", "--no-ff", "-m", "merge", "side")
+    merge = _git(repo, "rev-parse", "HEAD")
+    both = _receipt((left, True), (right, True))
+    status = ci.head_status(repo, both, merge)
+    assert status["state"] == "content_since_green"
+    assert sorted(o["commit"] for o in status["most_recent_observed_ancestors"]) == sorted(
+        [left, right]
+    )
+    assert status["since_the_observed_ancestor"] is None
+    one_red = _receipt((left, True), (right, False))
+    assert ci.head_status(repo, one_red, merge)["state"] == "last_observed_ancestor_not_green"
+    # An observation on a line the commit does not descend from says nothing about it.
+    assert ci.head_status(repo, _receipt((right, True)), left)["state"] == "no_observed_ancestor"
+
+
+def test_head_commands_refuse_a_stale_receipt_and_gate_on_the_state(
+    repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    shutil.copytree(ROOT / ci.EVIDENCE, repo / ci.EVIDENCE)
+    (repo / "docs").mkdir()
+    (repo / ci.RECEIPT).write_text(RECEIPT_TEXT, encoding="utf-8")
+    _commit(repo, {"src/a.py": "1\n"}, "a tree with the receipt and no observed ancestor")
+    monkeypatch.setattr(ci, "ROOT", repo)
+    # The observed commits are not in this repository: git cannot place the head, and that
+    # is an error, not a state.
+    assert ci.main(["head-status"]) == 2
+    assert "git cannot compare" in capsys.readouterr().err
+    monkeypatch.setattr(ci, "_is_ancestor", lambda _root, _older, _newer: False)
+    assert ci.main(["head-status"]) == 0
+    status = json.loads(capsys.readouterr().out)
+    assert status["state"] == "no_observed_ancestor"
+    assert status["commit_holds_the_receipt_read"] is True
+    assert ci.main(["head-check"]) == 1
+    assert "no_observed_ancestor" in capsys.readouterr().err
+    assert ci.main(["head-check", "--accept", "no_observed_ancestor"]) == 0
+    (repo / ci.RECEIPT).write_text(RECEIPT_TEXT + "\n", encoding="utf-8")
+    assert ci.main(["head-status"]) == 2
+    assert ci.main(["head-check", "--accept", "no_observed_ancestor"]) == 2
+
+
+def test_the_commit_under_test_holds_no_observation_of_itself() -> None:
+    """The receipt of this tree, asked about the commit that holds it. Skipped while the tree
+    has an uncommitted receipt, which is then a later one than the commit's."""
+    for sha in OBSERVATIONS:
+        present = subprocess.run(
+            ["git", "cat-file", "-e", f"{sha}^{{commit}}"], cwd=ROOT, capture_output=True
+        )
+        if present.returncode != 0:
+            missing_history(f"observed commit {sha[:12]} is not in this clone")
+    status = ci.head_status(ROOT, RECEIPT)
+    assert status["state"] in ci.HEAD_STATES
+    if not status["commit_holds_the_receipt_read"]:
+        pytest.skip("the receipt in the working tree is not the one committed at HEAD")
+    assert status["has_an_observation_in_this_receipt"] is False
+    assert not status["state"].startswith("observed")
+    assert status["commit"] not in OBSERVATIONS
+    assert status["not_an_observation"]
+
+
+def test_issue_16_and_the_protocol_say_what_a_recording_commit_is() -> None:
+    section = _issue_16()
+    protocol = (ROOT / "docs/CI_RECEIPT.md").read_text(encoding="utf-8")
+    for state in ci.HEAD_STATES:
+        assert f"`{state}`" in protocol, state
+    for path in ci.RECORDING_PATHS:
+        assert f"`{path}`" in protocol, path
+    assert "docs/CI_RECEIPT.md" in section
+    assert "ci-head-check" in section and "ci-head-check" in protocol
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    assert "scripts/ci_receipt.py head-check" in makefile
+    assert "scripts/ci_receipt.py head-status" in makefile

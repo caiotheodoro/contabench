@@ -7,16 +7,30 @@ job's log as returned, and the run record reduced to the fields the receipt read
 account names. It also stores what the commit itself says the run should
 have done (the `validate` target list of its `Makefile` and the interpreter matrix of its
 workflow file, read with `git show`), and refreshes a ledger of every run of the workflow,
-failures included. `build` reads only those files and writes `data/manifests/ci_receipt.json`;
-`check` rebuilds the receipt in memory and compares bytes, so the receipt is never typed.
+failures included. `build` reads only those files and writes `data/manifests/ci_receipt.json` and the table
+`docs/CI_OBSERVATIONS.md`; `check` rebuilds both in memory and compares bytes, so neither is typed.
 
     python scripts/ci_receipt.py fetch --sha <commit>   # network: `gh api`, GET only
     python scripts/ci_receipt.py build                  # offline: evidence -> receipt
     python scripts/ci_receipt.py check                  # offline: receipt is what evidence gives
+    python scripts/ci_receipt.py head-status            # offline, git: where HEAD stands
+    python scripts/ci_receipt.py head-check             # the same, as a gate before a tag
 
-A receipt is about the commits it names and no other. A commit made after an observed one has
-not been observed until its own run is fetched; the commit that adds an observation cannot hold
-its own run. No command here calls a model, reads a key from the tree, or generates a split.
+A receipt is about the commits it names and no other, and what it says of them falls in three
+classes that are kept apart (DECISIONS.md D088):
+
+- an observation: the job records and logs of one run are in the tree and every check is made on
+  them. An observation may be not green; a run that failed is recorded like one that passed.
+- a ledger row: the conclusion the API listed for a run at the time of the fetch, with nothing
+  stored to check it against. A statement made by hand about a run (`prose_claims.json`) is
+  weaker again, and is compared with the record once there is one.
+- the run of the commit that holds the receipt. It cannot be in the receipt: the evidence of a
+  run names the commit, and adding it makes another commit. `head-status` says, from git, which
+  observed commit HEAD descends from and whether anything but the receipt's own files changed
+  since. That is a statement about a difference of trees, never an observation of HEAD.
+
+`all_observations_green` is about the first class only. No command here calls a model, reads a
+key from the tree, or generates a split.
 """
 
 from __future__ import annotations
@@ -35,9 +49,15 @@ ROOT = Path(__file__).resolve().parents[1]
 RECEIPT = "data/manifests/ci_receipt.json"
 EVIDENCE = "data/manifests/ci_evidence"
 LEDGER = f"{EVIDENCE}/runs_ledger.json"
+PROSE_CLAIMS = f"{EVIDENCE}/prose_claims.json"
+OBSERVATIONS_DOC = "docs/CI_OBSERVATIONS.md"
+# What a commit may change and still be a recording commit: the evidence, and the two files
+# `build` writes from it. A path is matched whole, or as a prefix when it ends in a slash.
+RECORDING_PATHS = (f"{EVIDENCE}/", RECEIPT, OBSERVATIONS_DOC)
 REPOSITORY = "caiotheodoro/contabench"
 WORKFLOW_PATH = ".github/workflows/validate.yml"
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "2.0.0"
+LEDGER_SCHEMA_VERSION = "1.0.0"
 # Step names of the workflow whose success the receipt requires by name.
 STEP_VALIDATE = "make validate"
 STEP_CLEAN_TREE = "validate left the tree as committed"
@@ -294,6 +314,13 @@ def read_job(job: dict[str, Any], raw_log: bytes, tree: dict[str, Any]) -> dict[
             "validate": v,
             "git_status_porcelain_lines": porcelain,
         },
+        # Read from the log only for a job the API did not conclude `success`; for a job that
+        # passed, the last sub-target entered is not one that failed.
+        "failure": (
+            None
+            if job.get("status") == "completed" and job.get("conclusion") == "success"
+            else diagnose_failed_log(raw_log)
+        ),
         "checks": checks,
         "green": all(checks.values()),
     }
@@ -309,6 +336,21 @@ def _read(root: Path, rel: str) -> bytes:
     if not path.is_file():
         raise EvidenceError(f"missing evidence file: {rel}")
     return path.read_bytes()
+
+
+def _instant(value: Any) -> datetime | None:
+    """An API timestamp (`2026-12-02T10:19:32Z`), or None for anything else."""
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+    except ValueError:
+        return None
+
+
+def _not_before(later: Any, earlier: Any) -> bool:
+    a, b = _instant(later), _instant(earlier)
+    return a is not None and b is not None and a >= b
 
 
 def build_observation(root: Path, sha: str) -> dict[str, Any]:
@@ -341,6 +383,9 @@ def build_observation(root: Path, sha: str) -> dict[str, Any]:
         "run_is_of_the_observed_commit": run.get("head_sha") == sha,
         "run_tree_is_the_commit_tree": (run.get("head_commit") or {}).get("tree_id")
         == tree["git_tree"],
+        "run_was_created_no_earlier_than_the_commit": _not_before(
+            run.get("created_at"), (run.get("head_commit") or {}).get("timestamp")
+        ),
         "run_is_of_this_repository": (run.get("repository") or {}).get("full_name") == REPOSITORY
         and (run.get("head_repository") or {}).get("full_name") == REPOSITORY,
         "run_is_the_validate_workflow": run.get("path") == WORKFLOW_PATH,
@@ -372,11 +417,20 @@ def build_observation(root: Path, sha: str) -> dict[str, Any]:
         "jobs": job_records,
         "checks": checks,
         "green_on_every_matrix_interpreter": all(checks.values()),
+        "checks_not_passed": sorted(
+            [name for name, ok in checks.items() if not ok]
+            + [
+                f"{j['name']}: {name}"
+                for j in job_records
+                for name, ok in j["checks"].items()
+                if not ok
+            ]
+        ),
         "evidence_sha256": {rel: sha256_bytes(data) for rel, data in sorted(files.items())},
     }
 
 
-def summarise_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
+def summarise_ledger(ledger: dict[str, Any], observed_run_ids: set[Any]) -> dict[str, Any]:
     runs = ledger["runs"]
     by_conclusion: dict[str, int] = {}
     for r in runs:
@@ -389,6 +443,9 @@ def summarise_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
             "head_sha": r["head_sha"],
             "created_at": r["created_at"],
             "conclusion": r["conclusion"],
+            # True: the run is also an observation, with its job records and logs in the tree.
+            # False: this row is all the tree holds of the run.
+            "observed": r["id"] in observed_run_ids,
             "jobs": [
                 {
                     "name": j["name"],
@@ -408,7 +465,219 @@ def summarise_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
         "fetched_at": ledger["fetched_at"],
         "n_runs": len(runs),
         "n_runs_by_conclusion": dict(sorted(by_conclusion.items())),
+        "n_runs_observed": sum(1 for r in runs if r["id"] in observed_run_ids),
+        "n_runs_ledger_only": sum(1 for r in runs if r["id"] not in observed_run_ids),
+        "n_runs_without_a_conclusion": sum(1 for r in runs if r["conclusion"] is None),
         "runs_not_success": failed,
+    }
+
+
+_LEDGER_RUN_FIELDS = (
+    "run_number",
+    "run_attempt",
+    "event",
+    "head_branch",
+    "status",
+    "conclusion",
+    "created_at",
+    "html_url",
+)
+
+
+def ledger_row_of(observation: dict[str, Any], runs: list[dict[str, Any]]) -> dict[str, Any]:
+    """The ledger's row for an observed run, compared with what the run's own record says."""
+    run = observation["run"]
+    rows = [r for r in runs if r["id"] == run["id"]]
+    of_commit = [r for r in runs if r["head_sha"] == observation["commit"]]
+    row = rows[0] if len(rows) == 1 else None
+    disagree: list[str] = []
+    if row is not None:
+        disagree = [k for k in _LEDGER_RUN_FIELDS if row.get(k) != run.get(k)]
+        if row.get("head_sha") != observation["commit"]:
+            disagree.append("head_sha")
+        listed_jobs = sorted((j["name"], j["conclusion"]) for j in row.get("jobs") or [])
+        if listed_jobs != sorted((j["name"], j["conclusion"]) for j in observation["jobs"]):
+            disagree.append("jobs")
+    latest = max(of_commit, key=lambda r: (r["created_at"], r["id"])) if of_commit else None
+    return {
+        "n_rows_with_this_run_id": len(rows),
+        "n_rows_of_this_commit": len(of_commit),
+        "fields_that_disagree": sorted(disagree),
+        "is_the_latest_listed_run_of_this_commit": row is not None
+        and latest is not None
+        and latest["id"] == row["id"],
+    }
+
+
+def ledger_checks(ledger: dict[str, Any], observations: list[dict[str, Any]]) -> dict[str, bool]:
+    """What the ledger and the observations must say of each other. Nothing here is fetched:
+    a ledger that is wrong in a way that agrees with the stored runs is not detected."""
+    runs = ledger["runs"]
+    ids = [r["id"] for r in runs]
+    rows = [o["ledger_row"] for o in observations]
+    fetched = _instant(ledger.get("fetched_at"))
+    ended = [_instant(o["run"]["updated_at"]) for o in observations]
+    return {
+        "run_ids_are_unique": len(ids) == len(set(ids)),
+        "runs_are_in_order_of_creation": [(r["created_at"], r["id"]) for r in runs]
+        == sorted((r["created_at"], r["id"]) for r in runs),
+        "every_observed_run_is_listed_once": all(r["n_rows_with_this_run_id"] == 1 for r in rows),
+        "every_listed_row_agrees_with_the_observed_run": all(
+            r["n_rows_with_this_run_id"] == 1 and r["fields_that_disagree"] == [] for r in rows
+        ),
+        "every_observed_run_is_the_latest_listed_run_of_its_commit": all(
+            r["is_the_latest_listed_run_of_this_commit"] for r in rows
+        ),
+        "fetched_no_earlier_than_every_observed_run_ended": fetched is not None
+        and all(e is not None and fetched >= e for e in ended),
+    }
+
+
+_CLAIM_KEYS = {"run_id", "head_sha", "claimed_conclusion", "claimed_in"}
+_CLAIM_CONCLUSIONS = {"success", "failure", "cancelled"}
+
+
+def read_prose_claims(
+    root: Path, observations: list[dict[str, Any]], ledger: dict[str, Any]
+) -> dict[str, Any]:
+    """Statements about a hosted run that were typed, each set beside what the tree records.
+
+    `prose_claims.json` is written by hand. A row in it is a claim and never evidence: it adds
+    no observation and no ledger row, and it is reported `contradicted` as soon as a record of
+    the run exists that says otherwise.
+    """
+    raw = _read(root, PROSE_CLAIMS)
+    try:
+        doc = json.loads(raw)
+        claims = doc["claims"]
+    except (ValueError, KeyError, TypeError) as exc:
+        raise EvidenceError(f"{PROSE_CLAIMS} is not a claims file: {exc}") from exc
+    if not isinstance(claims, list):
+        raise EvidenceError(f"{PROSE_CLAIMS}: claims is not a list")
+    by_run = {o["run"]["id"]: o for o in observations}
+    listed = {r["id"]: r for r in ledger["runs"]}
+    out: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    for claim in claims:
+        if not isinstance(claim, dict) or set(claim) != _CLAIM_KEYS:
+            raise EvidenceError(
+                f"{PROSE_CLAIMS}: a claim has keys other than {sorted(_CLAIM_KEYS)}"
+            )
+        run_id, sha = claim["run_id"], claim["head_sha"]
+        if (
+            type(run_id) is not int
+            or not isinstance(sha, str)
+            or not _SHA.match(sha)
+            or claim["claimed_conclusion"] not in _CLAIM_CONCLUSIONS
+            or not isinstance(claim["claimed_in"], str)
+            or not claim["claimed_in"]
+        ):
+            raise EvidenceError(f"{PROSE_CLAIMS}: malformed claim about run {run_id!r}")
+        if run_id in seen:
+            raise EvidenceError(f"{PROSE_CLAIMS}: run {run_id} is claimed twice")
+        seen.add(run_id)
+        recorded: dict[str, Any] | None = None
+        if run_id in by_run:
+            state = "recorded_as_observation"
+            obs = by_run[run_id]
+            recorded = {"head_sha": obs["commit"], "conclusion": obs["run"]["conclusion"]}
+        elif run_id in listed:
+            state = "ledger_row_only"
+            row = listed[run_id]
+            recorded = {"head_sha": row["head_sha"], "conclusion": row["conclusion"]}
+        else:
+            state = "not_recorded"
+        out.append(
+            {
+                **{key: claim[key] for key in sorted(_CLAIM_KEYS)},
+                "state": state,
+                "recorded": recorded,
+                "contradicted": None
+                if recorded is None
+                else recorded != {"head_sha": sha, "conclusion": claim["claimed_conclusion"]},
+            }
+        )
+    out.sort(key=lambda c: c["run_id"])
+    return {
+        "path": PROSE_CLAIMS,
+        "sha256": sha256_bytes(raw),
+        "what": (
+            "Statements about a hosted run typed into a document of this repository, compared "
+            "with the record. A claim in state not_recorded rests on the sentence named in "
+            "claimed_in and on nothing in the tree."
+        ),
+        "claims": out,
+        "n_not_recorded": sum(1 for c in out if c["state"] == "not_recorded"),
+        "n_contradicted": sum(1 for c in out if c["contradicted"] is True),
+    }
+
+
+def _brief(observation: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "commit": observation["commit"],
+        "run_id": observation["run"]["id"],
+        "created_at": observation["run"]["created_at"],
+        "green": observation["green_on_every_matrix_interpreter"],
+    }
+
+
+def coverage(
+    observations: list[dict[str, Any]], ledger: dict[str, Any], claims: dict[str, Any]
+) -> dict[str, Any]:
+    """The three classes of statement about a run, counted apart."""
+    green = [o for o in observations if o["green_on_every_matrix_interpreter"]]
+    red = [o for o in observations if not o["green_on_every_matrix_interpreter"]]
+    return {
+        "observations": {
+            "what": (
+                "Runs whose job records and logs are in the tree. all_observations_green is "
+                "about these and nothing else."
+            ),
+            "n": len(observations),
+            "n_green": len(green),
+            "n_not_green": len(red),
+            "not_green": [
+                {
+                    **_brief(o),
+                    "run_conclusion": o["run"]["conclusion"],
+                    "failed": [
+                        {"job": j["name"], **j["failure"]}
+                        for j in o["jobs"]
+                        if j["failure"] is not None
+                    ],
+                }
+                for o in red
+            ],
+            "latest": _brief(observations[-1]),
+            "latest_green": _brief(green[-1]) if green else None,
+        },
+        "ledger_rows_only": {
+            "what": (
+                "Runs the ledger lists that are not observations: the conclusion the API "
+                "listed at fetched_at, with no job record or log stored. A run created after "
+                "fetched_at is not in the ledger at all."
+            ),
+            "n": ledger["n_runs_ledger_only"],
+            "n_not_success": sum(1 for r in ledger["runs_not_success"] if not r["observed"]),
+        },
+        "prose_only": {
+            "what": (
+                "Runs a document of this repository speaks of that are in neither the "
+                "observations nor the ledger."
+            ),
+            "n": claims["n_not_recorded"],
+            "run_ids": [c["run_id"] for c in claims["claims"] if c["state"] == "not_recorded"],
+        },
+        "the_commit_that_holds_this_receipt": {
+            "what": (
+                "Never an observation here: evidence of a run names its commit, and adding "
+                "the evidence makes another commit. `scripts/ci_receipt.py head-status` reads "
+                "git and reports the observed commit HEAD descends from and whether anything "
+                "outside recording_paths changed since. That is a difference of trees, not a "
+                "run."
+            ),
+            "recording_paths": list(RECORDING_PATHS),
+        },
     }
 
 
@@ -420,6 +689,12 @@ def build_receipt(root: Path) -> dict[str, Any]:
     observations = [build_observation(root, sha) for sha in shas]
     observations.sort(key=lambda o: (o["run"]["created_at"] or "", o["commit"]))
     ledger_raw = _read(root, LEDGER)
+    ledger = json.loads(ledger_raw)
+    for o in observations:
+        o["ledger_row"] = ledger_row_of(o, ledger["runs"])
+    checks = ledger_checks(ledger, observations)
+    summary = summarise_ledger(ledger, {o["run"]["id"] for o in observations})
+    claims = read_prose_claims(root, observations, ledger)
     return {
         "schema_version": SCHEMA_VERSION,
         "built_by": "scripts/ci_receipt.py build",
@@ -428,15 +703,273 @@ def build_receipt(root: Path) -> dict[str, Any]:
         "scope": (
             "Each observation is of one commit. A commit that is not listed has not been "
             "observed in CI by this receipt, whatever its parent's result. The commit that "
-            "records an observation cannot hold its own run."
+            "records an observation cannot hold its own run. An observation may be not "
+            "green: a run that failed is recorded like one that passed."
         ),
         "observations": observations,
         "all_observations_green": all(o["green_on_every_matrix_interpreter"] for o in observations),
+        "all_observations_green_scope": (
+            "True when every run stored under ci_evidence passed every check made on it. It "
+            "says nothing of a ledger row, of a run known from prose only, of a run made "
+            "after ledger.fetched_at, or of the commit that holds this file; see coverage."
+        ),
+        "coverage": coverage(observations, summary, claims),
         "ledger": {
             "path": LEDGER,
             "sha256": sha256_bytes(ledger_raw),
-            **summarise_ledger(json.loads(ledger_raw)),
+            **summary,
+            "checks": checks,
+            "consistent_with_the_observations": all(checks.values()),
         },
+        "prose_claims": claims,
+    }
+
+
+def render_observations_doc(receipt: dict[str, Any]) -> str:
+    """`docs/CI_OBSERVATIONS.md`: the receipt as a table. Written by `build`, never by hand."""
+    cov = receipt["coverage"]
+    ledger = receipt["ledger"]
+    lines = [
+        "# Hosted CI: what is observed, what is only listed, what is only said",
+        "",
+        f"Generated by `scripts/ci_receipt.py build` from `{RECEIPT}`; do not edit. "
+        "`make ci-receipt-check` fails if this file is not what the evidence gives. "
+        "The protocol is `docs/CI_RECEIPT.md`.",
+        "",
+        "## Observations",
+        "",
+        "A run whose job records and logs are in the tree. One row per commit.",
+        "",
+        "| Commit | Run | Branch | Created | Interpreters | Verdict | Sub-target that failed | Tests that failed |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for o in receipt["observations"]:
+        failures = [j["failure"] for j in o["jobs"] if j["failure"] is not None]
+        subtargets = sorted({f["failed_subtarget"] for f in failures if f["failed_subtarget"]})
+        tests = sorted({t for f in failures for t in f["failed_tests"]})
+        lines.append(
+            "| `{}` | `{}` | `{}` | {} | {} | {} | {} | {} |".format(
+                o["commit"],
+                o["run"]["id"],
+                o["run"]["head_branch"],
+                o["run"]["created_at"],
+                ", ".join(str(j["interpreter"]) for j in o["jobs"]),
+                "green" if o["green_on_every_matrix_interpreter"] else "**not green**",
+                ", ".join(f"`{t}`" for t in subtargets) or "none",
+                "<br>".join(f"`{t}`" for t in tests) or "none",
+            )
+        )
+    obs = cov["observations"]
+    lines += [
+        "",
+        f"`all_observations_green` is `{str(receipt['all_observations_green']).lower()}`: "
+        f"green `{obs['n_green']}`, not green `{obs['n_not_green']}`, of `{obs['n']}` "
+        "observations. The field is about the rows above only.",
+        "",
+        "## Ledger rows that are not observations",
+        "",
+        f"`{LEDGER}` was fetched at {ledger['fetched_at']} and lists `{ledger['n_runs']}` runs "
+        f"of the workflow; `{ledger['n_runs_observed']}` are the observations above and "
+        f"`{ledger['n_runs_ledger_only']}` are rows only, of which "
+        f"`{cov['ledger_rows_only']['n_not_success']}` did not conclude `success` and "
+        f"`{ledger['n_runs_without_a_conclusion']}` had no conclusion yet. A row is the "
+        "conclusion the API listed; no job record or log of it is stored. A run created after "
+        "the fetch is not listed.",
+        "",
+        "| Run | Branch | Commit | Created | Conclusion | Sub-target running | Observed |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for r in ledger["runs_not_success"]:
+        subtargets = sorted({j["failed_subtarget"] for j in r["jobs"] if j["failed_subtarget"]})
+        lines.append(
+            "| `{}` | `{}` | `{}` | {} | {} | {} | {} |".format(
+                r["run_id"],
+                r["head_branch"],
+                r["head_sha"],
+                r["created_at"],
+                r["conclusion"],
+                ", ".join(f"`{t}`" for t in subtargets) or "none",
+                "yes" if r["observed"] else "no",
+            )
+        )
+    lines += [
+        "",
+        "Ledger against observations: "
+        + "; ".join(
+            f"`{name}` {'holds' if ok else '**does not hold**'}"
+            for name, ok in ledger["checks"].items()
+        )
+        + ".",
+        "",
+        "## Runs spoken of in prose",
+        "",
+        f"`{PROSE_CLAIMS}` is typed. Each row is a claim, set beside the record when there is one.",
+        "",
+        "| Run | Commit | Claimed | Claimed in | State | Contradicted |",
+        "|---|---|---|---|---|---|",
+    ]
+    for c in receipt["prose_claims"]["claims"]:
+        lines.append(
+            "| `{}` | `{}` | {} | {} | `{}` | {} |".format(
+                c["run_id"],
+                c["head_sha"],
+                c["claimed_conclusion"],
+                c["claimed_in"],
+                c["state"],
+                {None: "no record to compare", True: "**yes**", False: "no"}[c["contradicted"]],
+            )
+        )
+    if not receipt["prose_claims"]["claims"]:
+        lines.append("| none | | | | | |")
+    lines += [
+        "",
+        "## The commit that holds this file",
+        "",
+        "It is not in the first table and cannot be. `make ci-head-status` reads git and says "
+        "which observed commit `HEAD` descends from and whether a file outside "
+        + ", ".join(f"`{p}`" for p in RECORDING_PATHS)
+        + " changed since. It writes nothing, and its answer is about a difference of trees.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+# --------------------------------------------------------------------------------------------
+# Where a commit stands (offline; reads git and the receipt, writes nothing)
+# --------------------------------------------------------------------------------------------
+
+HEAD_STATES = {
+    "observed_green": "The commit has a green observation in the receipt read.",
+    "observed_not_green": "The commit has an observation in the receipt read, and it is not green.",
+    "recording_only_since_green": (
+        "No observation of the commit. The one observed commit it descends from most "
+        "recently is green, and only recording paths differ between the two trees."
+    ),
+    "content_since_green": (
+        "No observation of the commit. Every observed commit it descends from most recently "
+        "is green, and files outside the recording paths differ, or there is more than one."
+    ),
+    "last_observed_ancestor_not_green": (
+        "No observation of the commit, and an observed commit it descends from most "
+        "recently is not green."
+    ),
+    "no_observed_ancestor": "The commit descends from no observed commit.",
+}
+# What a gate before a tag accepts by default. Neither is an observation of a later commit.
+HEAD_STATES_ACCEPTED = ("observed_green", "recording_only_since_green")
+
+
+def is_recording_path(path: str) -> bool:
+    return any(path.startswith(p) if p.endswith("/") else path == p for p in RECORDING_PATHS)
+
+
+def _is_ancestor(root: Path, older: str, newer: str) -> bool:
+    done = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", older, newer],
+        cwd=root,
+        capture_output=True,
+        check=False,
+    )
+    if done.returncode not in (0, 1):
+        raise EvidenceError(
+            f"git cannot compare {older[:12]} and {newer[:12]}: "
+            f"{done.stderr.decode(errors='replace').strip()}"
+        )
+    return done.returncode == 0
+
+
+def unanswered_not_green(root: Path, receipt: dict[str, Any]) -> list[str]:
+    """Not-green observations with no green observation of a commit that descends from them.
+
+    A red commit stays red. It is answered when a later commit that contains it was observed
+    green: the failure is then not the last thing the receipt knows of that line of history.
+    """
+    green = [o["commit"] for o in receipt["observations"] if o["green_on_every_matrix_interpreter"]]
+    out = []
+    for o in receipt["observations"]:
+        if o["green_on_every_matrix_interpreter"]:
+            continue
+        red = o["commit"]
+        if not any(g != red and _is_ancestor(root, red, g) for g in green):
+            out.append(red)
+    return out
+
+
+def head_status(root: Path, receipt: dict[str, Any], rev: str = "HEAD") -> dict[str, Any]:
+    """Where `rev` stands against the observations of `receipt`. Reads git; writes nothing."""
+    sha = _git(root, "rev-parse", "--verify", f"{rev}^{{commit}}").strip()
+    by_commit = {o["commit"]: o for o in receipt["observations"]}
+    observed_ancestors = [c for c in by_commit if c != sha and _is_ancestor(root, c, sha)]
+    # The most recent: observed ancestors that no other observed ancestor descends from.
+    frontier = sorted(
+        c
+        for c in observed_ancestors
+        if not any(d != c and _is_ancestor(root, c, d) for d in observed_ancestors)
+    )
+    answered = [
+        c
+        for c in observed_ancestors
+        if not by_commit[c]["green_on_every_matrix_interpreter"]
+        and any(
+            d != c
+            and by_commit[d]["green_on_every_matrix_interpreter"]
+            and _is_ancestor(root, c, d)
+            for d in observed_ancestors
+        )
+    ]
+    since: dict[str, Any] | None = None
+    if len(frontier) == 1:
+        base = frontier[0]
+        # --no-renames: a file moved into the evidence directory is listed at both ends, so
+        # the path it left counts as changed.
+        changed = [
+            p
+            for p in _git(root, "diff", "--name-only", "--no-renames", base, sha).splitlines()
+            if p
+        ]
+        outside = sorted(p for p in changed if not is_recording_path(p))
+        commits = _git(root, "rev-list", f"{base}..{sha}").split()
+        since = {
+            "observed_commit": base,
+            "n_commits_since": len(commits),
+            "n_paths_changed": len(changed),
+            "n_paths_changed_outside_recording_paths": len(outside),
+            "paths_changed_outside_recording_paths": outside[:50],
+            "paths_list_is_complete": len(outside) <= 50,
+        }
+    if sha in by_commit:
+        own = by_commit[sha]["green_on_every_matrix_interpreter"]
+        state = "observed_green" if own else "observed_not_green"
+    elif not frontier:
+        state = "no_observed_ancestor"
+    elif not all(by_commit[c]["green_on_every_matrix_interpreter"] for c in frontier):
+        state = "last_observed_ancestor_not_green"
+    elif since is not None and since["n_paths_changed_outside_recording_paths"] == 0:
+        state = "recording_only_since_green"
+    else:
+        state = "content_since_green"
+    held = subprocess.run(
+        ["git", "show", f"{sha}:{RECEIPT}"], cwd=root, capture_output=True, check=False
+    )
+    holds_this_receipt = held.returncode == 0 and held.stdout == dump(receipt).encode("utf-8")
+    return {
+        "commit": sha,
+        "state": state,
+        "meaning": HEAD_STATES[state],
+        # False when the receipt read is a later one (a descendant's, or an uncommitted
+        # rebuild): only then can the commit have an observation in it.
+        "commit_holds_the_receipt_read": holds_this_receipt,
+        "has_an_observation_in_this_receipt": sha in by_commit,
+        "most_recent_observed_ancestors": [{**_brief(by_commit[c])} for c in frontier],
+        "since_the_observed_ancestor": since,
+        "not_green_observed_ancestors_answered_by_a_later_green_one": sorted(answered),
+        "not_an_observation": (
+            None
+            if sha in by_commit
+            else "No hosted run of this commit is in the receipt read. The state compares "
+            "trees; `make validate` reads the recording paths too, so a commit that differs "
+            "only there can still fail. Its run can only be recorded by a later commit."
+        ),
     }
 
 
@@ -564,7 +1097,7 @@ def fetch_ledger(root: Path) -> dict[str, Any]:
             }
         )
     return {
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": LEDGER_SCHEMA_VERSION,
         "what": (
             "Projection, written by scripts/ci_receipt.py fetch, of every run of "
             f"{WORKFLOW_PATH} the GitHub Actions API listed for {REPOSITORY} at fetched_at. "
@@ -655,29 +1188,91 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--no-ledger", action="store_true", help="leave runs_ledger.json as it is")
     sub.add_parser("build", help="write the receipt from the committed evidence (offline)")
     sub.add_parser("check", help="the committed receipt is what the evidence gives (offline)")
+    for name, text in (
+        ("head-status", "where a commit stands against the observations (git; writes nothing)"),
+        ("head-check", "head-status, exiting non-zero unless the state is an accepted one"),
+    ):
+        h = sub.add_parser(name, help=text)
+        h.add_argument("--rev", default="HEAD")
+        if name == "head-check":
+            h.add_argument(
+                "--accept",
+                action="append",
+                choices=sorted(HEAD_STATES),
+                help=f"state to accept (repeatable; default: {', '.join(HEAD_STATES_ACCEPTED)})",
+            )
     args = parser.parse_args(argv)
     try:
         if args.command == "fetch":
             fetch(ROOT, args.sha, with_ledger=not args.no_ledger)
         receipt = build_receipt(ROOT)
+        text = dump(receipt)
+        doc = render_observations_doc(receipt)
+        path = ROOT / RECEIPT
+        doc_path = ROOT / OBSERVATIONS_DOC
+        if args.command in ("head-status", "head-check"):
+            # The state is read from the committed receipt, and only if it is current: a
+            # stale receipt would place HEAD against observations the evidence does not give.
+            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                raise EvidenceError(f"{RECEIPT} is not what the evidence gives; run build")
+            status = head_status(ROOT, receipt, args.rev)
+            print(dump(status), end="")
+            if args.command == "head-status":
+                return 0
+            accepted = tuple(args.accept or HEAD_STATES_ACCEPTED)
+            if status["state"] not in accepted:
+                print(
+                    f"ci-receipt: {status['commit'][:12]} is {status['state']}; "
+                    f"accepted: {', '.join(accepted)}",
+                    file=sys.stderr,
+                )
+                return 1
+            return 0
+        problems: list[str] = []
+        if args.command == "check":
+            for target, want in ((path, text), (doc_path, doc)):
+                if not target.is_file() or target.read_text(encoding="utf-8") != want:
+                    problems.append(
+                        f"{target.relative_to(ROOT).as_posix()} is not what the evidence gives; "
+                        "run build"
+                    )
+            problems += [
+                f"ledger and observations disagree: {name}"
+                for name, ok in receipt["ledger"]["checks"].items()
+                if not ok
+            ]
+            problems += [
+                f"{c['claimed_in']} says run {c['run_id']} of {c['head_sha'][:12]} concluded "
+                f"{c['claimed_conclusion']}; the record says {c['recorded']}"
+                for c in receipt["prose_claims"]["claims"]
+                if c["contradicted"]
+            ]
+            problems += [
+                f"{sha[:12]} is observed not green and no commit that descends from it is "
+                "observed green"
+                for sha in unanswered_not_green(ROOT, receipt)
+            ]
+        else:
+            path.write_text(text, encoding="utf-8")
+            doc_path.write_text(doc, encoding="utf-8")
     except EvidenceError as exc:
         print(f"ci-receipt: {exc}", file=sys.stderr)
         return 2
-    text = dump(receipt)
-    path = ROOT / RECEIPT
-    if args.command == "check":
-        if not path.is_file() or path.read_text(encoding="utf-8") != text:
-            print(
-                f"ci-receipt: {RECEIPT} is not what the evidence gives; run build", file=sys.stderr
-            )
-            return 1
-    else:
-        path.write_text(text, encoding="utf-8")
     for o in receipt["observations"]:
         interpreters = ", ".join(str(j["interpreter"]) for j in o["jobs"])
         verdict = "green" if o["green_on_every_matrix_interpreter"] else "NOT GREEN"
         print(f"ci-receipt: {o['commit'][:12]} run {o['run']['id']} on {interpreters}: {verdict}")
-    return 0 if receipt["all_observations_green"] or args.command != "check" else 1
+    cov = receipt["coverage"]
+    print(
+        f"ci-receipt: {cov['observations']['n_green']} of {cov['observations']['n']} "
+        f"observations green; {cov['ledger_rows_only']['n']} runs are ledger rows only "
+        f"({cov['ledger_rows_only']['n_not_success']} not success); "
+        f"{cov['prose_only']['n']} known from prose only; the commit holding the receipt is "
+        "not among them (head-status)"
+    )
+    for problem in problems:
+        print(f"ci-receipt: {problem}", file=sys.stderr)
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":
