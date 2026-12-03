@@ -1,4 +1,4 @@
-"""Residuals of the wave-4 verification, each held by a test (DECISIONS.md D103).
+"""Residuals of the wave-4 verification, each held by a test (DECISIONS.md D104).
 
 Five things. The lane heads of wave 4 that failed hosted CI and are in this branch's history
 are observations of the receipt, not ledger rows only. The two contexts in which the wave-4
@@ -259,7 +259,7 @@ LINE = f"{frozen.MARKER}: D900 leak_probe"
 
 def test_what_d102_says_of_d095_and_d101_holds_on_this_tree() -> None:
     """D095 and D101 are not edited, and each says things of its lane that the merged tree does
-    not do; D102 says which. A reader of either entry alone is misled, and D103 lists the
+    not do; D102 says which. A reader of either entry alone is misled, and D104 lists the
     sentences. This holds the tree to D102's account, so the list is checked and not typed."""
     source = (ROOT / "src/contabench/frozen.py").read_text(encoding="utf-8")
     assert "_CODE_INDENT" not in source and "_comment_open_after" not in source

@@ -5,7 +5,7 @@
 `data/manifests/authorization_render_evidence.json`. Nothing here reads `DECISIONS.md`, grants
 an access or builds an item. `tests/test_wave4_residual_audit.py` holds the stored texts to
 `CASES` and compares the stored page with `contabench.frozen.read_decisions` (DECISIONS.md
-D103). The file is evidence of what the endpoint returned at `fetched_at`; it is not rebuilt
+D104). The file is evidence of what the endpoint returned at `fetched_at`; it is not rebuilt
 offline, and a renderer that changes later is seen only at the next `--write`.
 """
 
