@@ -1,9 +1,9 @@
-"""The suite's statements about a git working tree, run where there is no `.git` (D119).
+"""The suite's statements about a git working tree, run where there is no `.git` (D120).
 
 `scripts/named_defects.py` and `scripts/statute_mutants.py` run the suite in a copy of the tree
 that has no `.git`, and a `git archive` export is such a tree too. A test that states of the
 tree it is in what holds only of a working tree fails in all of them without any defect
-planted: until D119 one test of `tests/test_strict_json_migration.py` did, and
+planted: until D120 one test of `tests/test_strict_json_migration.py` did, and
 `make named-defects` stopped at its baseline.
 
 These tests make the two kinds of copy from this working tree and run that file in each, with
@@ -34,7 +34,7 @@ pytestmark = pytest.mark.skipif(
     reason="this tree is a copy without .git; the tests these run in a copy run here directly",
 )
 
-# The statement as `tests/test_strict_json_migration.py` made it before D119: of the tree the
+# The statement as `tests/test_strict_json_migration.py` made it before D120: of the tree the
 # file is in, true only when that tree is a git working tree.
 STATEMENT_BEFORE_D119 = """\
 import sys

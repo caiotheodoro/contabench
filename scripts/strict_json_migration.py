@@ -1208,7 +1208,7 @@ def _authorize(
     Which of the two `root` is decides what `--scratch` does, so a statement about the rule
     names the tree it is about. The tree this file is in can be either: a git working tree, or
     a copy without `.git` (a rehearsal copy, a copy `scripts/named_defects.py` or
-    `scripts/statute_mutants.py` runs the suite in, a `git archive` export). D119.
+    `scripts/statute_mutants.py` runs the suite in, a `git archive` export). D120.
     """
     if scratch:
         if not _is_scratch(root):

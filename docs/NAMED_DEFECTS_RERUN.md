@@ -87,9 +87,9 @@ One process, started once. The script runs the unmodified copy first, then the n
 
 `data/manifests/named_defects_d929806_verifier_run.json` stays as it is after the rerun: it is the evidence of the miscount, and the tests of section 1 of `tests/test_named_defect_gates.py` read it.
 
-## The copies have no `.git` (D119)
+## The copies have no `.git` (D120)
 
-Every planted tree is a copy of the files git lists, without `.git`. A test that states of the tree it is in something true only of a git working tree fails in the unmodified copy, and the run returns 1 before any defect. On the wave-5 head one test did: `tests/test_strict_json_migration.py` asserted that `--scratch` is refused in its own tree, and in a copy the flag is taken, as the rehearsal needs. D119 changed the test, not the rule: it states the rule of a working tree and of a copy built by the test, and of its own tree says which of the two it is.
+Every planted tree is a copy of the files git lists, without `.git`. A test that states of the tree it is in something true only of a git working tree fails in the unmodified copy, and the run returns 1 before any defect. On the wave-5 head one test did: `tests/test_strict_json_migration.py` asserted that `--scratch` is refused in its own tree, and in a copy the flag is taken, as the rehearsal needs. D120 changed the test, not the rule: it states the rule of a working tree and of a copy built by the test, and of its own tree says which of the two it is.
 
 `tests/test_tree_without_git.py` makes a named-defect copy and a `git archive` export of the working tree and runs that one file in each. It does not run the suite there. A test added later that is true only of a working tree is found by the baseline of a full run and by nothing sooner; on exit 1, read the failing names the script prints before looking for a red tree.
 

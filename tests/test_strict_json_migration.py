@@ -109,7 +109,7 @@ def test_the_tree_needs_no_migration_and_a_parser_change_is_refused_without_a_si
     """Of the tree this file is in, which is a git working tree or a copy without `.git`.
 
     `scripts/named_defects.py`, `scripts/statute_mutants.py` and the rehearsal run this file in
-    a copy, and a `git archive` export is one too. Until D119 the last statement below was
+    a copy, and a `git archive` export is one too. Until D120 the last statement below was
     made of a working tree only and failed in every copy, so the named-defect run stopped at
     its baseline. The rule itself is stated of both kinds of tree, whichever this one is, in
     the tests that follow.
@@ -130,7 +130,7 @@ def test_the_tree_needs_no_migration_and_a_parser_change_is_refused_without_a_si
         assert mg._authorize(CHOICE, scratch=True, decision=None) is None
 
 
-# ---- a working tree and a copy, whichever this tree is (D119) ---------------------------------
+# ---- a working tree and a copy, whichever this tree is (D120) ---------------------------------
 
 # How a tree can carry `.git`: a directory (a clone), a file (a linked worktree, a submodule),
 # or not at all (a copy, an export).
@@ -195,7 +195,7 @@ def _planted_rules() -> dict[str, Any]:
     """Rules that are not the rule; each must be reported by `scratch_rule_problems`."""
 
     def of_this_tree_only(choice: Any, scratch: bool, decision: str | None, root: Path) -> None:
-        # The rule as it was before D119: about the tree the script is in, whatever is asked.
+        # The rule as it was before D120: about the tree the script is in, whatever is asked.
         mg._authorize(choice, scratch, decision)
 
     def scratch_anywhere(choice: Any, scratch: bool, decision: str | None, root: Path) -> None:
@@ -238,7 +238,7 @@ def _planted_rules() -> dict[str, Any]:
 
 @pytest.mark.parametrize("name", list(_planted_rules()))
 def test_each_rule_that_is_not_the_scratch_rule_is_reported(name: str, tmp_path: Path) -> None:
-    """Negative controls. The first is the defect D119 repairs, and it is reported in a working
+    """Negative controls. The first is the defect D120 repairs, and it is reported in a working
     tree (it refuses the copy built here) and in a copy (it lets a working tree through)."""
     problems = scratch_rule_problems(_planted_rules()[name], tmp_path)
     assert problems, name
