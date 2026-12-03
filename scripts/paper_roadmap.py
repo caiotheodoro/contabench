@@ -180,8 +180,7 @@ def _evidence(P: Any, root: Path, claims: list[dict[str, Any]]) -> str:
     for claim in claims:
         files = sorted({ev["artifact"] for ev in claim.get("evidence", [])})
         cells = [
-            f"{_code(P, rel)} {_code(P, P.sha256_file(root / rel)[:SHA_PREFIX])}"
-            for rel in files
+            f"{_code(P, rel)} {_code(P, P.sha256_file(root / rel)[:SHA_PREFIX])}" for rel in files
         ]
         out.append(
             f"{P.tex_id(claim['id'])} & {P.tex_escape(claim['class'])} & "
@@ -216,6 +215,16 @@ def _negatives(P: Any, root: Path, spec: dict[str, Any]) -> str:
     return "".join(out)
 
 
+def decided_by(P: Any, root: Path, row: dict[str, Any]) -> Any:
+    """The entry a row names as deciding its record: typed, or read from the record itself."""
+    if row.get("decided_by_pointer"):
+        try:
+            return _resolve(P, root, row["artifact"], row["decided_by_pointer"])
+        except (KeyError, IndexError, ValueError, TypeError):
+            return None
+    return row.get("decided_by")
+
+
 def operator_rows(P: Any, root: Path, spec: dict[str, Any]) -> list[tuple[dict[str, Any], bool]]:
     """Each operator record with whether the file still holds its open value."""
     rows = []
@@ -241,7 +250,7 @@ def _operator(P: Any, root: Path, spec: dict[str, Any]) -> str:
         state = (
             f"open: the file holds {P.tex_text(_show(row['open_value']))}"
             if is_open
-            else f"decided by {P.tex_escape(str(row.get('decided_by')))}"
+            else f"decided by {P.tex_escape(str(decided_by(P, root, row)))}"
         )
         out.append(
             f"{P.tex_text(row['what'])} & {_code(P, row['artifact'])} "
@@ -387,9 +396,7 @@ def _text(P: Any, where: str, text: Any) -> list[str]:
     return [f"{where}: {p}" for p in P.text_problems(text)]
 
 
-def _artifact(
-    P: Any, root: Path, where: str, artifact: Any, tracked: set[str] | None
-) -> list[str]:
+def _artifact(P: Any, root: Path, where: str, artifact: Any, tracked: set[str] | None) -> list[str]:
     """The paper gate's refusals, for an artifact a roadmap row reads."""
     if not isinstance(artifact, str) or not artifact.endswith(".json"):
         return [f"{where}: {artifact!r} is not a JSON file"]
@@ -489,12 +496,19 @@ def problems(P: Any, root: Path, tracked: set[str] | None) -> list[str]:
         if "open_value" not in row:
             found.append(f"{where}: no open_value; a record is open by a value the file holds")
             continue
+        if row["open_value"] is not None and row["open_value"] not in OPEN_STATUSES:
+            found.append(
+                f"{where}: an open value is null or one of {', '.join(OPEN_STATUSES)}; a "
+                "decided value is not respelled as open"
+            )
         try:
             value = _resolve(P, root, row["artifact"], str(row.get("pointer")))
         except (KeyError, IndexError, ValueError, TypeError):
             found.append(f"{where}: {row['artifact']}{row.get('pointer')} does not resolve")
             continue
-        decided = row.get("decided_by")
+        decided = decided_by(P, root, row)
+        if row.get("decided_by") is not None and row.get("decided_by_pointer"):
+            found.append(f"{where}: the deciding entry is typed or read, not both")
         if value == row["open_value"] and decided is not None:
             found.append(f"{where}: names a deciding entry while the record is open")
         if value != row["open_value"] and decided not in decisions:
