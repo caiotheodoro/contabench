@@ -1,6 +1,6 @@
 # The CI receipt: what it can say, and the chain at the head
 
-`data/manifests/ci_receipt.json` is built by `scripts/ci_receipt.py` from files under `data/manifests/ci_evidence/` and is never typed. `docs/CI_OBSERVATIONS.md` is the same receipt as a table, written by the same command. This file is the protocol (`DECISIONS.md` D062, D088; `ISSUES.md` 16). It carries no count: counts are in the table.
+`data/manifests/ci_receipt.json` is built by `scripts/ci_receipt.py` from files under `data/manifests/ci_evidence/` and is never typed. `docs/CI_OBSERVATIONS.md` is the same receipt as a table, written by the same command. This file is the protocol (`DECISIONS.md` D062, D088, D089; `ISSUES.md` 16). It carries no count: counts are in the table.
 
 ## Three kinds of statement about a run
 
@@ -33,17 +33,18 @@ What can be said of such a commit is a difference of trees. `make ci-head-status
 
 The recording paths are `data/manifests/ci_evidence/`, `data/manifests/ci_receipt.json` and `docs/CI_OBSERVATIONS.md`: the evidence and the two files built from it. A file moved into the evidence directory counts at the path it left.
 
-`recording_only_since_green` is the strongest state a branch head can have, and it is not an observation. `make validate` reads the recording paths (this test file rebuilds the receipt from them), so a commit that differs from a green one only there can still fail. What the state rules out is that source, data, a gate or a document changed since the last green run.
+`recording_only_since_green` is the strongest state a branch head can have, and it is not an observation. `make validate` reads the recording paths (this test file rebuilds the receipt from them), so a commit that differs from a green one only there can still fail. What the state rules out is that source, data, a gate or a document changed since the last green run. It has already been wrong about passing once: the first recording commit made under this protocol, `4a70e81`, had this state and failed hosted CI on three tests that named the latest observation (`DECISIONS.md` D089).
 
 ## The chain
 
 1. **Content commit `C`.** Everything that is not a recording path, the decision entry included. Run `make validate` locally as one target before pushing; D087 is what skipping it cost.
 2. **Push `C` and wait for its run to complete.**
 3. **Recording commit `R1`.** `make ci-receipt-fetch SHA=<C>`; commit what it wrote and nothing else. If the run of `C` is green, `R1` touches recording paths only and `make ci-head-status` on it says `recording_only_since_green`. No sentence has to change: the observation is a row of the generated table. If the run is not green, the observation is recorded all the same, `ISSUES.md` 16 must name it in words (the test requires it), and the state is `last_observed_ancestor_not_green` until a repair is observed green.
-4. **Push `R1`.** Its run is not in the tree. Whoever needs it reads it from the API, or records it in a further recording commit `R2`, which is then the unobserved one. The chain can be extended by one link at a time and never closes.
-5. **Gate.** `make ci-head-check` exits 0 on `observed_green` and `recording_only_since_green` and non-zero otherwise. It is not part of `make validate`: inside it, a head whose content changed could never be pushed to be observed.
+4. **Test `R1` before pushing it.** Run `tests/test_ci_receipt.py` and `make ci-receipt-check` on the commit and read the result; if either fails, the fix is a content commit and the chain starts again at step 1. When a red commit and its repair are both unrecorded, fetch both in the same recording commit: a red observation without a green observed descendant fails `make ci-receipt-check`.
+5. **Push `R1`.** Its run is not in the tree. Whoever needs it reads it from the API, or records it in a further recording commit `R2`, which is then the unobserved one. The chain can be extended by one link at a time and never closes.
+6. **Gate.** `make ci-head-check` exits 0 on `observed_green` and `recording_only_since_green` and non-zero otherwise. It is not part of `make validate`: inside it, a head whose content changed could never be pushed to be observed.
 
-What a tag or a held-out run should require is the operator's to decide, and no entry decides it. The two candidates the chain allows:
+What a tag or a held-out run should require is the operator's to decide, and no entry decides it; that includes whether `recording_only_since_green` should stay an accepted state after D089. The two candidates the chain allows:
 
 - **Tag the content commit `C`.** The tagged commit is observed green, and the proof is in `R1`, one commit later on the branch. The tagged tree does not contain its own receipt.
 - **Tag a recording commit.** The tagged tree contains the receipt of `C`, and `ci-head-check` passes on it as `recording_only_since_green`. The tagged commit itself has no observation.

@@ -157,7 +157,10 @@ def test_the_red_commit_is_observed_as_it_failed_and_its_repair_is_observed_gree
     repair = OBSERVATIONS[REPAIR_HEAD]
     assert repair["green_on_every_matrix_interpreter"] is True
     assert all(j["failure"] is None for j in repair["jobs"])
-    assert RECEIPT["coverage"]["observations"]["latest_green"]["commit"] == REPAIR_HEAD
+    # Which observation is the latest is not asserted: the next recording commit changes it,
+    # and a recording commit must not be able to fail this file (D089).
+    latest = RECEIPT["coverage"]["observations"]["latest_green"]["commit"]
+    assert OBSERVATIONS[latest]["green_on_every_matrix_interpreter"] is True
 
 
 UNOBSERVED_ISSUE = "the current target list is unobserved"
@@ -419,8 +422,9 @@ def test_issue_16_names_the_receipt_the_table_and_every_run_that_is_not_green() 
     """Up to D087 the issue had to name every observed commit, so recording a run meant editing
     prose, and the commit that did it (D086) broke a gate that hashes prose. Every observation
     is now a row of the generated table, which the issue names; a run that is not green must
-    still be in the issue's own words, and so must the first observation and the latest green
-    one."""
+    still be in the issue's own words, and so must the first observation. A green observation
+    added later requires no sentence (D089: the first version of this test asked for the
+    latest green one by name, and the first recording commit failed on it)."""
     section = _issue_16()
     assert ci.RECEIPT in section
     assert ci.OBSERVATIONS_DOC in section
@@ -432,7 +436,6 @@ def test_issue_16_names_the_receipt_the_table_and_every_run_that_is_not_green() 
             assert str(obs["run"]["id"]) in section
             assert re.search(rf"{sha[:7]}[^\n]*?(failed|failure|not green)", section), sha
     assert WAVE1_HEAD[:7] in section
-    assert RECEIPT["coverage"]["observations"]["latest_green"]["commit"][:7] in section
 
 
 def test_issue_16_does_not_say_every_observation_is_green_when_one_is_not() -> None:
@@ -677,12 +680,15 @@ def test_evidence_filed_under_another_commit_is_an_error_or_not_green(tmp_path: 
 
 def test_committed_prose_claim_of_d087_agrees_with_the_observation() -> None:
     claims = RECEIPT["prose_claims"]
-    assert claims["n_contradicted"] == 0 and claims["n_not_recorded"] == 0
+    assert claims["n_contradicted"] == 0
     (claim,) = [c for c in claims["claims"] if c["run_id"] == RED_RUN]
     assert claim["state"] == "recorded_as_observation"
     assert claim["recorded"] == {"head_sha": RED_HEAD, "conclusion": "failure"}
-    assert RECEIPT["coverage"]["prose_only"]["n"] == 0
-    assert RECEIPT["coverage"]["prose_only"]["run_ids"] == []
+    # How many claims have no record yet is not fixed here: a claim is written before the
+    # recording commit that stores its run (D089).
+    unrecorded = [c["run_id"] for c in claims["claims"] if c["state"] == "not_recorded"]
+    assert RECEIPT["coverage"]["prose_only"]["run_ids"] == unrecorded
+    assert RECEIPT["coverage"]["prose_only"]["n"] == claims["n_not_recorded"] == len(unrecorded)
 
 
 @pytest.mark.parametrize(
@@ -876,12 +882,16 @@ def test_the_red_observation_of_this_tree_is_answered_by_a_green_descendant() ->
         if present.returncode != 0:
             missing_history(f"observed commit {sha[:12]} is not in this clone")
     assert ci.unanswered_not_green(ROOT, RECEIPT) == []
-    # Answered by a descendant, not by an ancestor: with the repair taken out, the green
-    # observations left are all older than the red one.
+    # Answered by a descendant, not by an ancestor: with every observation after the red one
+    # taken out, the green ones left are all older than it.
+    red_created = OBSERVATIONS[RED_HEAD]["run"]["created_at"]
     without = {
         **RECEIPT,
-        "observations": [o for o in RECEIPT["observations"] if o["commit"] != REPAIR_HEAD],
+        "observations": [
+            o for o in RECEIPT["observations"] if o["run"]["created_at"] <= red_created
+        ],
     }
+    assert len(without["observations"]) > 1
     assert ci.unanswered_not_green(ROOT, without) == [RED_HEAD]
 
 
@@ -1137,3 +1147,13 @@ def test_issue_16_and_the_protocol_say_what_a_recording_commit_is() -> None:
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     assert "scripts/ci_receipt.py head-check" in makefile
     assert "scripts/ci_receipt.py head-status" in makefile
+
+
+def test_no_assertion_here_names_the_latest_observation() -> None:
+    """D089. A test that fixes which observation is the latest, or asks prose to name it, is
+    failed by the next recording commit, which changes recording paths only. This is a guard
+    on the two forms that went wrong, not a proof that no test depends on the newest row."""
+    source = Path(__file__).read_text(encoding="utf-8")
+    for key in ("latest_green", "latest"):
+        assert f'["{key}"]["commit"] ' + "== " not in source
+        assert f'["{key}"]["commit"][:7] ' + "in section" not in source
