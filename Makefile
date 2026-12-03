@@ -74,6 +74,13 @@ review-evidence-gaps: ## What the professional review owes, counted from the pac
 review-evidence-gaps-check: ## The committed record and document are what this tree gives (also a test).
 	PYTHONPATH=src $(PYTHON) scripts/review_evidence_gaps.py --check
 
+.PHONY: review-blind-minimum review-blind-minimum-check
+review-blind-minimum: ## Candidate rules for a smallest blind agreement, the adjudicators and a cited entry, read beside the registered review gate on scripted files, with what each asks of the pack; writes data/manifests/review_blind_minimum.json and docs/REVIEW_BLIND_MINIMUM_PACKET.md (DECISIONS.md D139). Registers nothing; not a review; no model call.
+	PYTHONPATH=src $(PYTHON) scripts/review_blind_minimum.py
+
+review-blind-minimum-check: ## The committed record and operator packet are what this tree gives (also a test).
+	PYTHONPATH=src $(PYTHON) scripts/review_blind_minimum.py --check
+
 .PHONY: review-score
 review-score: ## Score committed reviewer answers: make review-score RESPONSES="a.json b.json" [ADJUDICATION=f] [TEMPLATE=f] [OUT=f]
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-score $(RESPONSES) $(if $(ADJUDICATION),--adjudication $(ADJUDICATION)) $(if $(TEMPLATE),--template-out $(TEMPLATE)) $(if $(OUT),--out $(OUT))

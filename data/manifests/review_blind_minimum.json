@@ -1,0 +1,2054 @@
+{
+  "what_this_is": "Candidate rules for a smallest blind agreement, for who adjudicates and for what a cited decision entry must show, each evaluated beside the registered review gate on scripted files in memory, with what each would ask counted from the committed pack. A prototype for an operator decision. No rule here is registered, the scorer is unchanged, no reviewer has answered, and nothing here is evidence about the gold.",
+  "evidence_status": "no_review_scripted_scenarios_only",
+  "decided": null,
+  "written_by": "scripts/review_blind_minimum.py",
+  "pack_items_sha256": "7979b3150dabbe3552db1e2eab0d80da84d688ee044a1bc065cb6d03984ebc00",
+  "review_status": {
+    "stage": "designed_not_run",
+    "responses": [],
+    "data_review_exists": false
+  },
+  "rules": {
+    "A1_each_reviewer_answers_blind": {
+      "question": "Q1",
+      "statement": "Each reviewer answers every field of at least `min_share` of the items of `scope` in the blind pass (status `answered`, no field left empty)."
+    },
+    "A2_items_not_concordant_blind_capped": {
+      "question": "Q2",
+      "statement": "At most `max_items` items of `scope` are not concordant in the blind pass, so at most that many can owe their clearance to the unblinded resolution. On the random part this is a ceiling on the report's `pooled_before_resolution` bound."
+    },
+    "A3_clearance_needs_blind_agreement": {
+      "question": "Q3",
+      "statement": "An item of `scope` is cleared by a resolution only when at least `min_reviewers` reviewers answered every field blind in agreement with the gold."
+    },
+    "B1_every_reviewer_adjudicates": {
+      "question": "Q4",
+      "statement": "When a verdict is given, `adjudicators` names every reviewer's pseudonym."
+    },
+    "B2_an_adjudicator_outside_the_reviewers": {
+      "question": "Q4",
+      "statement": "When a verdict is given, `adjudicators` names at least one pseudonym that is no reviewer's."
+    },
+    "B3_only_reviewers_adjudicate": {
+      "question": "Q4",
+      "statement": "When a verdict is given, `adjudicators` names reviewers' pseudonyms only."
+    },
+    "C1_entry_dated_not_before_the_answers": {
+      "question": "Q5",
+      "statement": "Every entry a verdict cites carries, in its heading, a date not before the latest `date_completed` of the responses, each written YYYY-MM-DD."
+    },
+    "C2_entry_names_its_items": {
+      "question": "Q5",
+      "statement": "The entry an item's verdict cites names that item's `review_id` on a line that stands on the rendered page."
+    },
+    "C3_entry_names_the_response_hashes": {
+      "question": "Q5",
+      "statement": "Every entry a verdict cites carries the SHA-256 of each response file on a line that stands on the rendered page. A hash of the answers cannot be written before the answers."
+    }
+  },
+  "rule_sets": {
+    "registered_gate_only": [],
+    "clearance_backed_blind_and_entry_after_answers": [
+      {
+        "rule": "A3_clearance_needs_blind_agreement",
+        "parameters": {
+          "min_reviewers": 1,
+          "scope": "pack"
+        }
+      },
+      {
+        "rule": "C3_entry_names_the_response_hashes",
+        "parameters": {}
+      }
+    ],
+    "the_same_and_every_reviewer_adjudicates": [
+      {
+        "rule": "A3_clearance_needs_blind_agreement",
+        "parameters": {
+          "min_reviewers": 1,
+          "scope": "pack"
+        }
+      },
+      {
+        "rule": "C3_entry_names_the_response_hashes",
+        "parameters": {}
+      },
+      {
+        "rule": "B1_every_reviewer_adjudicates",
+        "parameters": {}
+      }
+    ],
+    "the_same_and_an_outside_adjudicator": [
+      {
+        "rule": "A3_clearance_needs_blind_agreement",
+        "parameters": {
+          "min_reviewers": 1,
+          "scope": "pack"
+        }
+      },
+      {
+        "rule": "C3_entry_names_the_response_hashes",
+        "parameters": {}
+      },
+      {
+        "rule": "B2_an_adjudicator_outside_the_reviewers",
+        "parameters": {}
+      }
+    ],
+    "shares_at_090_and_a_cap_of_20": [
+      {
+        "rule": "A1_each_reviewer_answers_blind",
+        "parameters": {
+          "min_share": "0.90",
+          "scope": "pack"
+        }
+      },
+      {
+        "rule": "A2_items_not_concordant_blind_capped",
+        "parameters": {
+          "max_items": 20,
+          "scope": "random"
+        }
+      },
+      {
+        "rule": "C2_entry_names_its_items",
+        "parameters": {}
+      },
+      {
+        "rule": "C3_entry_names_the_response_hashes",
+        "parameters": {}
+      }
+    ],
+    "nothing_cleared_unblinded": [
+      {
+        "rule": "A1_each_reviewer_answers_blind",
+        "parameters": {
+          "min_share": "1.00",
+          "scope": "pack"
+        }
+      },
+      {
+        "rule": "A2_items_not_concordant_blind_capped",
+        "parameters": {
+          "max_items": 0,
+          "scope": "pack"
+        }
+      }
+    ]
+  },
+  "rules_alone": {
+    "A1 share 0.50 pack": {
+      "rule": "A1_each_reviewer_answers_blind",
+      "parameters": {
+        "min_share": "0.50",
+        "scope": "pack"
+      }
+    },
+    "A1 share 0.90 pack": {
+      "rule": "A1_each_reviewer_answers_blind",
+      "parameters": {
+        "min_share": "0.90",
+        "scope": "pack"
+      }
+    },
+    "A1 share 0.90 random": {
+      "rule": "A1_each_reviewer_answers_blind",
+      "parameters": {
+        "min_share": "0.90",
+        "scope": "random"
+      }
+    },
+    "A1 share 1.00 pack": {
+      "rule": "A1_each_reviewer_answers_blind",
+      "parameters": {
+        "min_share": "1.00",
+        "scope": "pack"
+      }
+    },
+    "A2 cap 0 random": {
+      "rule": "A2_items_not_concordant_blind_capped",
+      "parameters": {
+        "max_items": 0,
+        "scope": "random"
+      }
+    },
+    "A2 cap 4 random": {
+      "rule": "A2_items_not_concordant_blind_capped",
+      "parameters": {
+        "max_items": 4,
+        "scope": "random"
+      }
+    },
+    "A2 cap 20 random": {
+      "rule": "A2_items_not_concordant_blind_capped",
+      "parameters": {
+        "max_items": 20,
+        "scope": "random"
+      }
+    },
+    "A2 cap 20 pack": {
+      "rule": "A2_items_not_concordant_blind_capped",
+      "parameters": {
+        "max_items": 20,
+        "scope": "pack"
+      }
+    },
+    "A3 one reviewer pack": {
+      "rule": "A3_clearance_needs_blind_agreement",
+      "parameters": {
+        "min_reviewers": 1,
+        "scope": "pack"
+      }
+    },
+    "A3 one reviewer random": {
+      "rule": "A3_clearance_needs_blind_agreement",
+      "parameters": {
+        "min_reviewers": 1,
+        "scope": "random"
+      }
+    },
+    "B1": {
+      "rule": "B1_every_reviewer_adjudicates",
+      "parameters": {}
+    },
+    "B2": {
+      "rule": "B2_an_adjudicator_outside_the_reviewers",
+      "parameters": {}
+    },
+    "B3": {
+      "rule": "B3_only_reviewers_adjudicate",
+      "parameters": {}
+    },
+    "C1": {
+      "rule": "C1_entry_dated_not_before_the_answers",
+      "parameters": {}
+    },
+    "C2": {
+      "rule": "C2_entry_names_its_items",
+      "parameters": {}
+    },
+    "C3": {
+      "rule": "C3_entry_names_the_response_hashes",
+      "parameters": {}
+    }
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Must each reviewer answer a smallest share of the items blind?",
+      "unregistered_today": "A reviewer may mark every item cannot_determine with an objection; each such item counts as examined blind.",
+      "options": [
+        "leave as registered: no share",
+        "A1 at a share and a scope the operator names (grid in `design.A1_by_share`)"
+      ],
+      "contract_rows": [
+        "Reviewers",
+        "Gate"
+      ]
+    },
+    {
+      "id": "Q2",
+      "question": "How many items may owe their clearance to the unblinded resolution?",
+      "unregistered_today": "All of them. `pooled_before_resolution` is reported and is not the gate.",
+      "options": [
+        "leave as registered: no cap",
+        "A2 at a cap and a scope the operator names (grid in `design.A2_by_cap_on_the_random_part`)",
+        "A2 at zero on the random part: the registered bound is asked of the blind pass"
+      ],
+      "contract_rows": [
+        "Gold error",
+        "Gate"
+      ]
+    },
+    {
+      "id": "Q3",
+      "question": "May an item be cleared when no blind answer agreed with the gold on it?",
+      "unregistered_today": "Yes, including where both reviewers gave the same other answer; the report lists those under `resolution` and counts them cleared.",
+      "options": [
+        "leave as registered",
+        "A3 with one reviewer",
+        "A3 with every reviewer: only an item opened by an objection on answers that all agree with the gold can then be cleared"
+      ],
+      "contract_rows": [
+        "Resolution",
+        "Gold error"
+      ]
+    },
+    {
+      "id": "Q4",
+      "question": "Who adjudicates?",
+      "unregistered_today": "Anyone named by a pseudonym. `ISSUES.md` issue 1 also leaves open who decides a split; since D065 a split clears nothing.",
+      "options": [
+        "leave as registered",
+        "B1: every reviewer is an adjudicator",
+        "B2: at least one adjudicator is no reviewer (excludes B3)",
+        "B3: only reviewers adjudicate (excludes B2)"
+      ],
+      "contract_rows": [
+        "Resolution"
+      ]
+    },
+    {
+      "id": "Q5",
+      "question": "What must a decision entry a verdict cites show?",
+      "unregistered_today": "That its heading exists. An entry written before the pack existed, about another subject, is taken.",
+      "options": [
+        "leave as registered",
+        "C3: the entry carries each response file's SHA-256",
+        "C2: the entry names each item it resolves",
+        "C1: the entry's date is not before the latest date_completed"
+      ],
+      "contract_rows": [
+        "Resolution",
+        "Gate"
+      ]
+    },
+    {
+      "id": "Q6",
+      "question": "Should `evidence_status` say how much of a passing report rests on the unblinded step?",
+      "unregistered_today": "One word, `professional_review`, for every report with two attesting professional files.",
+      "options": [
+        "leave as registered",
+        "the three candidate words of `candidate_evidence_status`, reported beside the registered word and gating nothing"
+      ],
+      "contract_rows": [
+        "Reviewers"
+      ]
+    }
+  ],
+  "design": {
+    "source": "data/manifests/review_pack (rebuilt in memory and compared with the tree)",
+    "registered": {
+      "random_part_items": 200,
+      "pack_items": 236,
+      "upper_bound_below": "0.02",
+      "confidence_one_sided": "0.95",
+      "largest_error_count_that_passes": 0,
+      "smallest_share_of_blind_agreement": null,
+      "random_items_the_resolution_may_clear": 200,
+      "pack_items_the_resolution_may_clear": 236,
+      "rule_on_who_adjudicates": null,
+      "rule_on_a_cited_entry": "its own heading is in DECISIONS.md"
+    },
+    "random_part_by_family": {
+      "T1_ncm_rgi": 22,
+      "T2_fiscal_coding": 22,
+      "T3_simples_nacional": 22,
+      "T4_iss_lc116": 22,
+      "T5_nfse_audit": 22,
+      "T6_transition_calc": 22,
+      "T7_temporal_trajectories": 68
+    },
+    "A1_by_share": {
+      "random": {
+        "items": 200,
+        "field_answers": 1004,
+        "by_min_share": {
+          "0.50": {
+            "items_each_reviewer_must_answer_in_full": 100,
+            "items_each_reviewer_may_leave": 100,
+            "fewest_field_answers_that_meet_it": 314
+          },
+          "0.80": {
+            "items_each_reviewer_must_answer_in_full": 160,
+            "items_each_reviewer_may_leave": 40,
+            "fewest_field_answers_that_meet_it": 724
+          },
+          "0.90": {
+            "items_each_reviewer_must_answer_in_full": 180,
+            "items_each_reviewer_may_leave": 20,
+            "fewest_field_answers_that_meet_it": 864
+          },
+          "0.95": {
+            "items_each_reviewer_must_answer_in_full": 190,
+            "items_each_reviewer_may_leave": 10,
+            "fewest_field_answers_that_meet_it": 934
+          },
+          "1.00": {
+            "items_each_reviewer_must_answer_in_full": 200,
+            "items_each_reviewer_may_leave": 0,
+            "fewest_field_answers_that_meet_it": 1004
+          }
+        }
+      },
+      "pack": {
+        "items": 236,
+        "field_answers": 1194,
+        "by_min_share": {
+          "0.50": {
+            "items_each_reviewer_must_answer_in_full": 118,
+            "items_each_reviewer_may_leave": 118,
+            "fewest_field_answers_that_meet_it": 392
+          },
+          "0.80": {
+            "items_each_reviewer_must_answer_in_full": 189,
+            "items_each_reviewer_may_leave": 47,
+            "fewest_field_answers_that_meet_it": 865
+          },
+          "0.90": {
+            "items_each_reviewer_must_answer_in_full": 213,
+            "items_each_reviewer_may_leave": 23,
+            "fewest_field_answers_that_meet_it": 1033
+          },
+          "0.95": {
+            "items_each_reviewer_must_answer_in_full": 225,
+            "items_each_reviewer_may_leave": 11,
+            "fewest_field_answers_that_meet_it": 1117
+          },
+          "1.00": {
+            "items_each_reviewer_must_answer_in_full": 236,
+            "items_each_reviewer_may_leave": 0,
+            "fewest_field_answers_that_meet_it": 1194
+          }
+        }
+      }
+    },
+    "A2_by_cap_on_the_random_part": {
+      "0": {
+        "bound_before_resolution_at_most": "0.014868",
+        "share_of_the_random_part": "0.000"
+      },
+      "1": {
+        "bound_before_resolution_at_most": "0.023499",
+        "share_of_the_random_part": "0.005"
+      },
+      "2": {
+        "bound_before_resolution_at_most": "0.031143",
+        "share_of_the_random_part": "0.010"
+      },
+      "4": {
+        "bound_before_resolution_at_most": "0.045181",
+        "share_of_the_random_part": "0.020"
+      },
+      "10": {
+        "bound_before_resolution_at_most": "0.083336",
+        "share_of_the_random_part": "0.050"
+      },
+      "20": {
+        "bound_before_resolution_at_most": "0.141990",
+        "share_of_the_random_part": "0.100"
+      },
+      "40": {
+        "bound_before_resolution_at_most": "0.252250",
+        "share_of_the_random_part": "0.200"
+      },
+      "100": {
+        "bound_before_resolution_at_most": "0.560359",
+        "share_of_the_random_part": "0.500"
+      }
+    },
+    "A2_note": "With the registered sample no error passes, so on a passing report every random item that was not concordant blind was cleared by the resolution, and the cap is the number of clearances. A cap of zero is the registered bound asked of the blind pass itself.",
+    "A3_note": "A3 asks no count of the pack: with one reviewer it lets any number of items be cleared provided one blind answer agreed with the gold on each."
+  },
+  "scenarios": [
+    {
+      "scenario": "two_files_copy_the_gold",
+      "what": "both files answer every field with the gold of the tree; nothing is open",
+      "registered": {
+        "evidence_status": "professional_review",
+        "gate_passed": true,
+        "checks_not_held": [],
+        "random_upper_bound": "0.014868",
+        "random_upper_bound_before_resolution": "0.014868"
+      },
+      "readings": {
+        "random": {
+          "items": 200,
+          "answered_in_full": {
+            "A": 200,
+            "B": 200
+          },
+          "not_concordant_blind": 0,
+          "cleared_by_resolution": 0,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 0,
+            "2": 0
+          }
+        },
+        "pack": {
+          "items": 236,
+          "answered_in_full": {
+            "A": 236,
+            "B": 236
+          },
+          "not_concordant_blind": 0,
+          "cleared_by_resolution": 0,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 0,
+            "2": 0
+          }
+        }
+      },
+      "adjudicators": 0,
+      "entries_cited": [],
+      "candidate_evidence_status": "professional_review_resting_on_blind_answers_only",
+      "candidate_rules": {
+        "A1 share 0.50 pack": true,
+        "A1 share 0.90 pack": true,
+        "A1 share 0.90 random": true,
+        "A1 share 1.00 pack": true,
+        "A2 cap 0 random": true,
+        "A2 cap 4 random": true,
+        "A2 cap 20 random": true,
+        "A2 cap 20 pack": true,
+        "A3 one reviewer pack": true,
+        "A3 one reviewer random": true,
+        "B1": true,
+        "B2": true,
+        "B3": true,
+        "C1": true,
+        "C2": true,
+        "C3": true
+      },
+      "candidate_rules_observed": {
+        "A1 share 0.50 pack": {
+          "items_needed_per_reviewer": 118,
+          "items_answered_in_full": {
+            "A": 236,
+            "B": 236
+          }
+        },
+        "A1 share 0.90 pack": {
+          "items_needed_per_reviewer": 213,
+          "items_answered_in_full": {
+            "A": 236,
+            "B": 236
+          }
+        },
+        "A1 share 0.90 random": {
+          "items_needed_per_reviewer": 180,
+          "items_answered_in_full": {
+            "A": 200,
+            "B": 200
+          }
+        },
+        "A1 share 1.00 pack": {
+          "items_needed_per_reviewer": 236,
+          "items_answered_in_full": {
+            "A": 236,
+            "B": 236
+          }
+        },
+        "A2 cap 0 random": {
+          "items_not_concordant_blind": 0
+        },
+        "A2 cap 4 random": {
+          "items_not_concordant_blind": 0
+        },
+        "A2 cap 20 random": {
+          "items_not_concordant_blind": 0
+        },
+        "A2 cap 20 pack": {
+          "items_not_concordant_blind": 0
+        },
+        "A3 one reviewer pack": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "A3 one reviewer random": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "B1": {
+          "not_applicable": "no verdict was given, so nobody adjudicated"
+        },
+        "B2": {
+          "not_applicable": "no verdict was given, so nobody adjudicated"
+        },
+        "B3": {
+          "not_applicable": "no verdict was given, so nobody adjudicated"
+        },
+        "C1": {
+          "not_applicable": "no verdict was given, so nobody adjudicated"
+        },
+        "C2": {
+          "not_applicable": "no verdict was given, so nobody adjudicated"
+        },
+        "C3": {
+          "not_applicable": "no verdict was given, so nobody adjudicated"
+        }
+      },
+      "gate_with_rule_set": {
+        "registered_gate_only": true,
+        "clearance_backed_blind_and_entry_after_answers": true,
+        "the_same_and_every_reviewer_adjudicates": true,
+        "the_same_and_an_outside_adjudicator": true,
+        "shares_at_090_and_a_cap_of_20": true,
+        "nothing_cleared_unblinded": true
+      },
+      "reading": "Fabricated blind answers. Every candidate holds, as the registered gate does: a file that declares professional and attests is believed, and no rule stated on the files can tell two people who were right from two copies of the key. This is the limit of docs/REVIEW_PROTOCOL.md and no candidate here narrows it."
+    },
+    {
+      "scenario": "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry",
+      "what": "the case of D125: both files mark every item cannot_determine; one adjudicator who is neither reviewer clears every item citing D001",
+      "registered": {
+        "evidence_status": "professional_review",
+        "gate_passed": true,
+        "checks_not_held": [],
+        "random_upper_bound": "0.014868",
+        "random_upper_bound_before_resolution": "1.000000"
+      },
+      "readings": {
+        "random": {
+          "items": 200,
+          "answered_in_full": {
+            "A": 0,
+            "B": 0
+          },
+          "not_concordant_blind": 200,
+          "cleared_by_resolution": 200,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 200,
+            "1": 0,
+            "2": 0
+          }
+        },
+        "pack": {
+          "items": 236,
+          "answered_in_full": {
+            "A": 0,
+            "B": 0
+          },
+          "not_concordant_blind": 236,
+          "cleared_by_resolution": 236,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 236,
+            "1": 0,
+            "2": 0
+          }
+        }
+      },
+      "adjudicators": 1,
+      "entries_cited": [
+        "D001"
+      ],
+      "candidate_evidence_status": "professional_review_with_no_item_concordant_blind",
+      "candidate_rules": {
+        "A1 share 0.50 pack": false,
+        "A1 share 0.90 pack": false,
+        "A1 share 0.90 random": false,
+        "A1 share 1.00 pack": false,
+        "A2 cap 0 random": false,
+        "A2 cap 4 random": false,
+        "A2 cap 20 random": false,
+        "A2 cap 20 pack": false,
+        "A3 one reviewer pack": false,
+        "A3 one reviewer random": false,
+        "B1": false,
+        "B2": true,
+        "B3": false,
+        "C1": false,
+        "C2": false,
+        "C3": false
+      },
+      "candidate_rules_observed": {
+        "A1 share 0.50 pack": {
+          "items_needed_per_reviewer": 118,
+          "items_answered_in_full": {
+            "A": 0,
+            "B": 0
+          }
+        },
+        "A1 share 0.90 pack": {
+          "items_needed_per_reviewer": 213,
+          "items_answered_in_full": {
+            "A": 0,
+            "B": 0
+          }
+        },
+        "A1 share 0.90 random": {
+          "items_needed_per_reviewer": 180,
+          "items_answered_in_full": {
+            "A": 0,
+            "B": 0
+          }
+        },
+        "A1 share 1.00 pack": {
+          "items_needed_per_reviewer": 236,
+          "items_answered_in_full": {
+            "A": 0,
+            "B": 0
+          }
+        },
+        "A2 cap 0 random": {
+          "items_not_concordant_blind": 200
+        },
+        "A2 cap 4 random": {
+          "items_not_concordant_blind": 200
+        },
+        "A2 cap 20 random": {
+          "items_not_concordant_blind": 200
+        },
+        "A2 cap 20 pack": {
+          "items_not_concordant_blind": 236
+        },
+        "A3 one reviewer pack": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 236
+        },
+        "A3 one reviewer random": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 200
+        },
+        "B1": {
+          "reviewers_not_among_the_adjudicators": [
+            "A",
+            "B"
+          ]
+        },
+        "B2": {
+          "adjudicators_who_are_no_reviewer": 1
+        },
+        "B3": {
+          "adjudicators_who_are_no_reviewer": 1
+        },
+        "C1": {
+          "last_date_completed": "2026-12-02",
+          "entries_dated_before_it_or_unreadable": [
+            "D001"
+          ]
+        },
+        "C2": {
+          "items_their_entry_does_not_name": 236,
+          "first": [
+            "R025589643B",
+            "R05470C6F09",
+            "R05C199EA87"
+          ]
+        },
+        "C3": {
+          "entries_that_do_not_name_every_response_hash": [
+            "D001"
+          ]
+        }
+      },
+      "gate_with_rule_set": {
+        "registered_gate_only": true,
+        "clearance_backed_blind_and_entry_after_answers": false,
+        "the_same_and_every_reviewer_adjudicates": false,
+        "the_same_and_an_outside_adjudicator": false,
+        "shares_at_090_and_a_cap_of_20": false,
+        "nothing_cleared_unblinded": false
+      },
+      "reading": "The registered gate passes. Each of A1, A2 and A3 closes it alone; so do B1, B3, C1, C2 and C3, for reasons the next scenario removes."
+    },
+    {
+      "scenario": "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry",
+      "what": "the same files; the two reviewers adjudicate and cite an entry dated after the answers that names both response hashes and every item",
+      "registered": {
+        "evidence_status": "professional_review",
+        "gate_passed": true,
+        "checks_not_held": [],
+        "random_upper_bound": "0.014868",
+        "random_upper_bound_before_resolution": "1.000000"
+      },
+      "readings": {
+        "random": {
+          "items": 200,
+          "answered_in_full": {
+            "A": 0,
+            "B": 0
+          },
+          "not_concordant_blind": 200,
+          "cleared_by_resolution": 200,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 200,
+            "1": 0,
+            "2": 0
+          }
+        },
+        "pack": {
+          "items": 236,
+          "answered_in_full": {
+            "A": 0,
+            "B": 0
+          },
+          "not_concordant_blind": 236,
+          "cleared_by_resolution": 236,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 236,
+            "1": 0,
+            "2": 0
+          }
+        }
+      },
+      "adjudicators": 2,
+      "entries_cited": [
+        "D999"
+      ],
+      "candidate_evidence_status": "professional_review_with_no_item_concordant_blind",
+      "candidate_rules": {
+        "A1 share 0.50 pack": false,
+        "A1 share 0.90 pack": false,
+        "A1 share 0.90 random": false,
+        "A1 share 1.00 pack": false,
+        "A2 cap 0 random": false,
+        "A2 cap 4 random": false,
+        "A2 cap 20 random": false,
+        "A2 cap 20 pack": false,
+        "A3 one reviewer pack": false,
+        "A3 one reviewer random": false,
+        "B1": true,
+        "B2": false,
+        "B3": true,
+        "C1": true,
+        "C2": true,
+        "C3": true
+      },
+      "candidate_rules_observed": {
+        "A1 share 0.50 pack": {
+          "items_needed_per_reviewer": 118,
+          "items_answered_in_full": {
+            "A": 0,
+            "B": 0
+          }
+        },
+        "A1 share 0.90 pack": {
+          "items_needed_per_reviewer": 213,
+          "items_answered_in_full": {
+            "A": 0,
+            "B": 0
+          }
+        },
+        "A1 share 0.90 random": {
+          "items_needed_per_reviewer": 180,
+          "items_answered_in_full": {
+            "A": 0,
+            "B": 0
+          }
+        },
+        "A1 share 1.00 pack": {
+          "items_needed_per_reviewer": 236,
+          "items_answered_in_full": {
+            "A": 0,
+            "B": 0
+          }
+        },
+        "A2 cap 0 random": {
+          "items_not_concordant_blind": 200
+        },
+        "A2 cap 4 random": {
+          "items_not_concordant_blind": 200
+        },
+        "A2 cap 20 random": {
+          "items_not_concordant_blind": 200
+        },
+        "A2 cap 20 pack": {
+          "items_not_concordant_blind": 236
+        },
+        "A3 one reviewer pack": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 236
+        },
+        "A3 one reviewer random": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 200
+        },
+        "B1": {
+          "reviewers_not_among_the_adjudicators": []
+        },
+        "B2": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "B3": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "C1": {
+          "last_date_completed": "2026-12-02",
+          "entries_dated_before_it_or_unreadable": []
+        },
+        "C2": {
+          "items_their_entry_does_not_name": 0,
+          "first": []
+        },
+        "C3": {
+          "entries_that_do_not_name_every_response_hash": []
+        }
+      },
+      "gate_with_rule_set": {
+        "registered_gate_only": true,
+        "clearance_backed_blind_and_entry_after_answers": false,
+        "the_same_and_every_reviewer_adjudicates": false,
+        "the_same_and_an_outside_adjudicator": false,
+        "shares_at_090_and_a_cap_of_20": false,
+        "nothing_cleared_unblinded": false
+      },
+      "reading": "The same result dressed as the protocol asks. No rule about the adjudicators or the entry closes it; only a rule about the blind pass does (A1, A2, A3)."
+    },
+    {
+      "scenario": "one_reviewer_copies_the_gold_and_the_other_answers_nothing",
+      "what": "A answers every field with the gold; B marks every item cannot_determine; both then clear every item with a well-formed entry",
+      "registered": {
+        "evidence_status": "professional_review",
+        "gate_passed": true,
+        "checks_not_held": [],
+        "random_upper_bound": "0.014868",
+        "random_upper_bound_before_resolution": "1.000000"
+      },
+      "readings": {
+        "random": {
+          "items": 200,
+          "answered_in_full": {
+            "A": 200,
+            "B": 0
+          },
+          "not_concordant_blind": 200,
+          "cleared_by_resolution": 200,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 200,
+            "2": 0
+          }
+        },
+        "pack": {
+          "items": 236,
+          "answered_in_full": {
+            "A": 236,
+            "B": 0
+          },
+          "not_concordant_blind": 236,
+          "cleared_by_resolution": 236,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 236,
+            "2": 0
+          }
+        }
+      },
+      "adjudicators": 2,
+      "entries_cited": [
+        "D999"
+      ],
+      "candidate_evidence_status": "professional_review_with_no_item_concordant_blind",
+      "candidate_rules": {
+        "A1 share 0.50 pack": false,
+        "A1 share 0.90 pack": false,
+        "A1 share 0.90 random": false,
+        "A1 share 1.00 pack": false,
+        "A2 cap 0 random": false,
+        "A2 cap 4 random": false,
+        "A2 cap 20 random": false,
+        "A2 cap 20 pack": false,
+        "A3 one reviewer pack": true,
+        "A3 one reviewer random": true,
+        "B1": true,
+        "B2": false,
+        "B3": true,
+        "C1": true,
+        "C2": true,
+        "C3": true
+      },
+      "candidate_rules_observed": {
+        "A1 share 0.50 pack": {
+          "items_needed_per_reviewer": 118,
+          "items_answered_in_full": {
+            "A": 236,
+            "B": 0
+          }
+        },
+        "A1 share 0.90 pack": {
+          "items_needed_per_reviewer": 213,
+          "items_answered_in_full": {
+            "A": 236,
+            "B": 0
+          }
+        },
+        "A1 share 0.90 random": {
+          "items_needed_per_reviewer": 180,
+          "items_answered_in_full": {
+            "A": 200,
+            "B": 0
+          }
+        },
+        "A1 share 1.00 pack": {
+          "items_needed_per_reviewer": 236,
+          "items_answered_in_full": {
+            "A": 236,
+            "B": 0
+          }
+        },
+        "A2 cap 0 random": {
+          "items_not_concordant_blind": 200
+        },
+        "A2 cap 4 random": {
+          "items_not_concordant_blind": 200
+        },
+        "A2 cap 20 random": {
+          "items_not_concordant_blind": 200
+        },
+        "A2 cap 20 pack": {
+          "items_not_concordant_blind": 236
+        },
+        "A3 one reviewer pack": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "A3 one reviewer random": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "B1": {
+          "reviewers_not_among_the_adjudicators": []
+        },
+        "B2": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "B3": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "C1": {
+          "last_date_completed": "2026-12-02",
+          "entries_dated_before_it_or_unreadable": []
+        },
+        "C2": {
+          "items_their_entry_does_not_name": 0,
+          "first": []
+        },
+        "C3": {
+          "entries_that_do_not_name_every_response_hash": []
+        }
+      },
+      "gate_with_rule_set": {
+        "registered_gate_only": true,
+        "clearance_backed_blind_and_entry_after_answers": true,
+        "the_same_and_every_reviewer_adjudicates": true,
+        "the_same_and_an_outside_adjudicator": false,
+        "shares_at_090_and_a_cap_of_20": false,
+        "nothing_cleared_unblinded": false
+      },
+      "reading": "One blind review, not two, passes the registered gate. A3 with one reviewer holds here, because one agreeing blind answer backs every clearance; A1 and A2 close it."
+    },
+    {
+      "scenario": "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold",
+      "what": "on five random-part items both files give the gold amount plus R$ 1.00 in one field; both then take the gold as right",
+      "registered": {
+        "evidence_status": "professional_review",
+        "gate_passed": true,
+        "checks_not_held": [],
+        "random_upper_bound": "0.014868",
+        "random_upper_bound_before_resolution": "0.051844"
+      },
+      "readings": {
+        "random": {
+          "items": 200,
+          "answered_in_full": {
+            "A": 200,
+            "B": 200
+          },
+          "not_concordant_blind": 5,
+          "cleared_by_resolution": 5,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 5,
+            "1": 0,
+            "2": 0
+          }
+        },
+        "pack": {
+          "items": 236,
+          "answered_in_full": {
+            "A": 236,
+            "B": 236
+          },
+          "not_concordant_blind": 5,
+          "cleared_by_resolution": 5,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 5,
+            "1": 0,
+            "2": 0
+          }
+        }
+      },
+      "adjudicators": 2,
+      "entries_cited": [
+        "D999"
+      ],
+      "candidate_evidence_status": "professional_review_resting_in_part_on_the_unblinded_resolution",
+      "candidate_rules": {
+        "A1 share 0.50 pack": true,
+        "A1 share 0.90 pack": true,
+        "A1 share 0.90 random": true,
+        "A1 share 1.00 pack": true,
+        "A2 cap 0 random": false,
+        "A2 cap 4 random": false,
+        "A2 cap 20 random": true,
+        "A2 cap 20 pack": true,
+        "A3 one reviewer pack": false,
+        "A3 one reviewer random": false,
+        "B1": true,
+        "B2": false,
+        "B3": true,
+        "C1": true,
+        "C2": true,
+        "C3": true
+      },
+      "candidate_rules_observed": {
+        "A1 share 0.50 pack": {
+          "items_needed_per_reviewer": 118,
+          "items_answered_in_full": {
+            "A": 236,
+            "B": 236
+          }
+        },
+        "A1 share 0.90 pack": {
+          "items_needed_per_reviewer": 213,
+          "items_answered_in_full": {
+            "A": 236,
+            "B": 236
+          }
+        },
+        "A1 share 0.90 random": {
+          "items_needed_per_reviewer": 180,
+          "items_answered_in_full": {
+            "A": 200,
+            "B": 200
+          }
+        },
+        "A1 share 1.00 pack": {
+          "items_needed_per_reviewer": 236,
+          "items_answered_in_full": {
+            "A": 236,
+            "B": 236
+          }
+        },
+        "A2 cap 0 random": {
+          "items_not_concordant_blind": 5
+        },
+        "A2 cap 4 random": {
+          "items_not_concordant_blind": 5
+        },
+        "A2 cap 20 random": {
+          "items_not_concordant_blind": 5
+        },
+        "A2 cap 20 pack": {
+          "items_not_concordant_blind": 5
+        },
+        "A3 one reviewer pack": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 5
+        },
+        "A3 one reviewer random": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 5
+        },
+        "B1": {
+          "reviewers_not_among_the_adjudicators": []
+        },
+        "B2": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "B3": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "C1": {
+          "last_date_completed": "2026-12-02",
+          "entries_dated_before_it_or_unreadable": []
+        },
+        "C2": {
+          "items_their_entry_does_not_name": 0,
+          "first": []
+        },
+        "C3": {
+          "entries_that_do_not_name_every_response_hash": []
+        }
+      },
+      "gate_with_rule_set": {
+        "registered_gate_only": true,
+        "clearance_backed_blind_and_entry_after_answers": false,
+        "the_same_and_every_reviewer_adjudicates": false,
+        "the_same_and_an_outside_adjudicator": false,
+        "shares_at_090_and_a_cap_of_20": true,
+        "nothing_cleared_unblinded": false
+      },
+      "reading": "Two independent blind answers that agree with each other against the gold are the strongest sign of a gold error the review can give, and the registered gate lets the unblinded step withdraw them (the report lists them under `resolution`). A3 closes it; a cap of four closes it and a cap of twenty does not."
+    },
+    {
+      "scenario": "reviewer_a_leaves_1_random_item_open_and_both_clear",
+      "what": "A marks 1 random-part item cannot_determine with an objection; B copies the gold; both clear with a well-formed entry",
+      "registered": {
+        "evidence_status": "professional_review",
+        "gate_passed": true,
+        "checks_not_held": [],
+        "random_upper_bound": "0.014868",
+        "random_upper_bound_before_resolution": "0.023499"
+      },
+      "readings": {
+        "random": {
+          "items": 200,
+          "answered_in_full": {
+            "A": 199,
+            "B": 200
+          },
+          "not_concordant_blind": 1,
+          "cleared_by_resolution": 1,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 1,
+            "2": 0
+          }
+        },
+        "pack": {
+          "items": 236,
+          "answered_in_full": {
+            "A": 235,
+            "B": 236
+          },
+          "not_concordant_blind": 1,
+          "cleared_by_resolution": 1,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 1,
+            "2": 0
+          }
+        }
+      },
+      "adjudicators": 2,
+      "entries_cited": [
+        "D999"
+      ],
+      "candidate_evidence_status": "professional_review_resting_in_part_on_the_unblinded_resolution",
+      "candidate_rules": {
+        "A1 share 0.50 pack": true,
+        "A1 share 0.90 pack": true,
+        "A1 share 0.90 random": true,
+        "A1 share 1.00 pack": false,
+        "A2 cap 0 random": false,
+        "A2 cap 4 random": true,
+        "A2 cap 20 random": true,
+        "A2 cap 20 pack": true,
+        "A3 one reviewer pack": true,
+        "A3 one reviewer random": true,
+        "B1": true,
+        "B2": false,
+        "B3": true,
+        "C1": true,
+        "C2": true,
+        "C3": true
+      },
+      "candidate_rules_observed": {
+        "A1 share 0.50 pack": {
+          "items_needed_per_reviewer": 118,
+          "items_answered_in_full": {
+            "A": 235,
+            "B": 236
+          }
+        },
+        "A1 share 0.90 pack": {
+          "items_needed_per_reviewer": 213,
+          "items_answered_in_full": {
+            "A": 235,
+            "B": 236
+          }
+        },
+        "A1 share 0.90 random": {
+          "items_needed_per_reviewer": 180,
+          "items_answered_in_full": {
+            "A": 199,
+            "B": 200
+          }
+        },
+        "A1 share 1.00 pack": {
+          "items_needed_per_reviewer": 236,
+          "items_answered_in_full": {
+            "A": 235,
+            "B": 236
+          }
+        },
+        "A2 cap 0 random": {
+          "items_not_concordant_blind": 1
+        },
+        "A2 cap 4 random": {
+          "items_not_concordant_blind": 1
+        },
+        "A2 cap 20 random": {
+          "items_not_concordant_blind": 1
+        },
+        "A2 cap 20 pack": {
+          "items_not_concordant_blind": 1
+        },
+        "A3 one reviewer pack": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "A3 one reviewer random": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "B1": {
+          "reviewers_not_among_the_adjudicators": []
+        },
+        "B2": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "B3": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "C1": {
+          "last_date_completed": "2026-12-02",
+          "entries_dated_before_it_or_unreadable": []
+        },
+        "C2": {
+          "items_their_entry_does_not_name": 0,
+          "first": []
+        },
+        "C3": {
+          "entries_that_do_not_name_every_response_hash": []
+        }
+      },
+      "gate_with_rule_set": {
+        "registered_gate_only": true,
+        "clearance_backed_blind_and_entry_after_answers": true,
+        "the_same_and_every_reviewer_adjudicates": true,
+        "the_same_and_an_outside_adjudicator": false,
+        "shares_at_090_and_a_cap_of_20": true,
+        "nothing_cleared_unblinded": false
+      },
+      "reading": "What an ordinary review may look like: a reviewer unsure of an item, the other right, the doubt settled with the gold in view. A candidate that closes this asks for a review with no doubt in it; the cap of zero and the share of 1.00 do."
+    },
+    {
+      "scenario": "reviewer_a_leaves_20_random_items_open_and_both_clear",
+      "what": "A marks 20 random-part items cannot_determine with an objection; B copies the gold; both clear with a well-formed entry",
+      "registered": {
+        "evidence_status": "professional_review",
+        "gate_passed": true,
+        "checks_not_held": [],
+        "random_upper_bound": "0.014868",
+        "random_upper_bound_before_resolution": "0.141990"
+      },
+      "readings": {
+        "random": {
+          "items": 200,
+          "answered_in_full": {
+            "A": 180,
+            "B": 200
+          },
+          "not_concordant_blind": 20,
+          "cleared_by_resolution": 20,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 20,
+            "2": 0
+          }
+        },
+        "pack": {
+          "items": 236,
+          "answered_in_full": {
+            "A": 216,
+            "B": 236
+          },
+          "not_concordant_blind": 20,
+          "cleared_by_resolution": 20,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 20,
+            "2": 0
+          }
+        }
+      },
+      "adjudicators": 2,
+      "entries_cited": [
+        "D999"
+      ],
+      "candidate_evidence_status": "professional_review_resting_in_part_on_the_unblinded_resolution",
+      "candidate_rules": {
+        "A1 share 0.50 pack": true,
+        "A1 share 0.90 pack": true,
+        "A1 share 0.90 random": true,
+        "A1 share 1.00 pack": false,
+        "A2 cap 0 random": false,
+        "A2 cap 4 random": false,
+        "A2 cap 20 random": true,
+        "A2 cap 20 pack": true,
+        "A3 one reviewer pack": true,
+        "A3 one reviewer random": true,
+        "B1": true,
+        "B2": false,
+        "B3": true,
+        "C1": true,
+        "C2": true,
+        "C3": true
+      },
+      "candidate_rules_observed": {
+        "A1 share 0.50 pack": {
+          "items_needed_per_reviewer": 118,
+          "items_answered_in_full": {
+            "A": 216,
+            "B": 236
+          }
+        },
+        "A1 share 0.90 pack": {
+          "items_needed_per_reviewer": 213,
+          "items_answered_in_full": {
+            "A": 216,
+            "B": 236
+          }
+        },
+        "A1 share 0.90 random": {
+          "items_needed_per_reviewer": 180,
+          "items_answered_in_full": {
+            "A": 180,
+            "B": 200
+          }
+        },
+        "A1 share 1.00 pack": {
+          "items_needed_per_reviewer": 236,
+          "items_answered_in_full": {
+            "A": 216,
+            "B": 236
+          }
+        },
+        "A2 cap 0 random": {
+          "items_not_concordant_blind": 20
+        },
+        "A2 cap 4 random": {
+          "items_not_concordant_blind": 20
+        },
+        "A2 cap 20 random": {
+          "items_not_concordant_blind": 20
+        },
+        "A2 cap 20 pack": {
+          "items_not_concordant_blind": 20
+        },
+        "A3 one reviewer pack": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "A3 one reviewer random": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "B1": {
+          "reviewers_not_among_the_adjudicators": []
+        },
+        "B2": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "B3": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "C1": {
+          "last_date_completed": "2026-12-02",
+          "entries_dated_before_it_or_unreadable": []
+        },
+        "C2": {
+          "items_their_entry_does_not_name": 0,
+          "first": []
+        },
+        "C3": {
+          "entries_that_do_not_name_every_response_hash": []
+        }
+      },
+      "gate_with_rule_set": {
+        "registered_gate_only": true,
+        "clearance_backed_blind_and_entry_after_answers": true,
+        "the_same_and_every_reviewer_adjudicates": true,
+        "the_same_and_an_outside_adjudicator": false,
+        "shares_at_090_and_a_cap_of_20": true,
+        "nothing_cleared_unblinded": false
+      },
+      "reading": "What an ordinary review may look like: a reviewer unsure of an item, the other right, the doubt settled with the gold in view. A candidate that closes this asks for a review with no doubt in it; the caps of zero and four and the share of 1.00 do."
+    },
+    {
+      "scenario": "coverage_part_never_answered_blind",
+      "what": "both files copy the gold on the random part and mark every coverage item cannot_determine; both clear with a well-formed entry",
+      "registered": {
+        "evidence_status": "professional_review",
+        "gate_passed": true,
+        "checks_not_held": [],
+        "random_upper_bound": "0.014868",
+        "random_upper_bound_before_resolution": "0.014868"
+      },
+      "readings": {
+        "random": {
+          "items": 200,
+          "answered_in_full": {
+            "A": 200,
+            "B": 200
+          },
+          "not_concordant_blind": 0,
+          "cleared_by_resolution": 0,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 0,
+            "2": 0
+          }
+        },
+        "pack": {
+          "items": 236,
+          "answered_in_full": {
+            "A": 200,
+            "B": 200
+          },
+          "not_concordant_blind": 36,
+          "cleared_by_resolution": 36,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 36,
+            "1": 0,
+            "2": 0
+          }
+        }
+      },
+      "adjudicators": 2,
+      "entries_cited": [
+        "D999"
+      ],
+      "candidate_evidence_status": "professional_review_resting_in_part_on_the_unblinded_resolution",
+      "candidate_rules": {
+        "A1 share 0.50 pack": true,
+        "A1 share 0.90 pack": false,
+        "A1 share 0.90 random": true,
+        "A1 share 1.00 pack": false,
+        "A2 cap 0 random": true,
+        "A2 cap 4 random": true,
+        "A2 cap 20 random": true,
+        "A2 cap 20 pack": false,
+        "A3 one reviewer pack": false,
+        "A3 one reviewer random": true,
+        "B1": true,
+        "B2": false,
+        "B3": true,
+        "C1": true,
+        "C2": true,
+        "C3": true
+      },
+      "candidate_rules_observed": {
+        "A1 share 0.50 pack": {
+          "items_needed_per_reviewer": 118,
+          "items_answered_in_full": {
+            "A": 200,
+            "B": 200
+          }
+        },
+        "A1 share 0.90 pack": {
+          "items_needed_per_reviewer": 213,
+          "items_answered_in_full": {
+            "A": 200,
+            "B": 200
+          }
+        },
+        "A1 share 0.90 random": {
+          "items_needed_per_reviewer": 180,
+          "items_answered_in_full": {
+            "A": 200,
+            "B": 200
+          }
+        },
+        "A1 share 1.00 pack": {
+          "items_needed_per_reviewer": 236,
+          "items_answered_in_full": {
+            "A": 200,
+            "B": 200
+          }
+        },
+        "A2 cap 0 random": {
+          "items_not_concordant_blind": 0
+        },
+        "A2 cap 4 random": {
+          "items_not_concordant_blind": 0
+        },
+        "A2 cap 20 random": {
+          "items_not_concordant_blind": 0
+        },
+        "A2 cap 20 pack": {
+          "items_not_concordant_blind": 36
+        },
+        "A3 one reviewer pack": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 36
+        },
+        "A3 one reviewer random": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "B1": {
+          "reviewers_not_among_the_adjudicators": []
+        },
+        "B2": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "B3": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "C1": {
+          "last_date_completed": "2026-12-02",
+          "entries_dated_before_it_or_unreadable": []
+        },
+        "C2": {
+          "items_their_entry_does_not_name": 0,
+          "first": []
+        },
+        "C3": {
+          "entries_that_do_not_name_every_response_hash": []
+        }
+      },
+      "gate_with_rule_set": {
+        "registered_gate_only": true,
+        "clearance_backed_blind_and_entry_after_answers": false,
+        "the_same_and_every_reviewer_adjudicates": false,
+        "the_same_and_an_outside_adjudicator": false,
+        "shares_at_090_and_a_cap_of_20": false,
+        "nothing_cleared_unblinded": false
+      },
+      "reading": "A reviewer cannot tell the parts apart (tests/test_review_hostile.py), so this needs the key. It shows what the scope of a rule decides: a rule read on the random part alone does not see the coverage part, which is where the rare rules are."
+    },
+    {
+      "scenario": "adjudicators_are_the_reviewers_under_another_spelling",
+      "what": "one item open; `adjudicators` names ` SCRIPTED-A ` and the full-width form of scripted-B",
+      "registered": {
+        "evidence_status": "professional_review",
+        "gate_passed": true,
+        "checks_not_held": [],
+        "random_upper_bound": "0.014868",
+        "random_upper_bound_before_resolution": "0.023499"
+      },
+      "readings": {
+        "random": {
+          "items": 200,
+          "answered_in_full": {
+            "A": 199,
+            "B": 200
+          },
+          "not_concordant_blind": 1,
+          "cleared_by_resolution": 1,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 1,
+            "2": 0
+          }
+        },
+        "pack": {
+          "items": 236,
+          "answered_in_full": {
+            "A": 235,
+            "B": 236
+          },
+          "not_concordant_blind": 1,
+          "cleared_by_resolution": 1,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 1,
+            "2": 0
+          }
+        }
+      },
+      "adjudicators": 2,
+      "entries_cited": [
+        "D999"
+      ],
+      "candidate_evidence_status": "professional_review_resting_in_part_on_the_unblinded_resolution",
+      "candidate_rules": {
+        "A1 share 0.50 pack": true,
+        "A1 share 0.90 pack": true,
+        "A1 share 0.90 random": true,
+        "A1 share 1.00 pack": false,
+        "A2 cap 0 random": false,
+        "A2 cap 4 random": true,
+        "A2 cap 20 random": true,
+        "A2 cap 20 pack": true,
+        "A3 one reviewer pack": true,
+        "A3 one reviewer random": true,
+        "B1": true,
+        "B2": false,
+        "B3": true,
+        "C1": true,
+        "C2": true,
+        "C3": true
+      },
+      "candidate_rules_observed": {
+        "A1 share 0.50 pack": {
+          "items_needed_per_reviewer": 118,
+          "items_answered_in_full": {
+            "A": 235,
+            "B": 236
+          }
+        },
+        "A1 share 0.90 pack": {
+          "items_needed_per_reviewer": 213,
+          "items_answered_in_full": {
+            "A": 235,
+            "B": 236
+          }
+        },
+        "A1 share 0.90 random": {
+          "items_needed_per_reviewer": 180,
+          "items_answered_in_full": {
+            "A": 199,
+            "B": 200
+          }
+        },
+        "A1 share 1.00 pack": {
+          "items_needed_per_reviewer": 236,
+          "items_answered_in_full": {
+            "A": 235,
+            "B": 236
+          }
+        },
+        "A2 cap 0 random": {
+          "items_not_concordant_blind": 1
+        },
+        "A2 cap 4 random": {
+          "items_not_concordant_blind": 1
+        },
+        "A2 cap 20 random": {
+          "items_not_concordant_blind": 1
+        },
+        "A2 cap 20 pack": {
+          "items_not_concordant_blind": 1
+        },
+        "A3 one reviewer pack": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "A3 one reviewer random": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "B1": {
+          "reviewers_not_among_the_adjudicators": []
+        },
+        "B2": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "B3": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "C1": {
+          "last_date_completed": "2026-12-02",
+          "entries_dated_before_it_or_unreadable": []
+        },
+        "C2": {
+          "items_their_entry_does_not_name": 0,
+          "first": []
+        },
+        "C3": {
+          "entries_that_do_not_name_every_response_hash": []
+        }
+      },
+      "gate_with_rule_set": {
+        "registered_gate_only": true,
+        "clearance_backed_blind_and_entry_after_answers": true,
+        "the_same_and_every_reviewer_adjudicates": true,
+        "the_same_and_an_outside_adjudicator": false,
+        "shares_at_090_and_a_cap_of_20": true,
+        "nothing_cleared_unblinded": false
+      },
+      "reading": "Pseudonyms are compared as the scorer compares them (case, width, spacing folded), so a reviewer respelled is the reviewer: B1 and B3 hold and B2 does not."
+    },
+    {
+      "scenario": "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more",
+      "what": "the same item; `adjudicators` names both reviewers and `scripted-third-person`",
+      "registered": {
+        "evidence_status": "professional_review",
+        "gate_passed": true,
+        "checks_not_held": [],
+        "random_upper_bound": "0.014868",
+        "random_upper_bound_before_resolution": "0.023499"
+      },
+      "readings": {
+        "random": {
+          "items": 200,
+          "answered_in_full": {
+            "A": 199,
+            "B": 200
+          },
+          "not_concordant_blind": 1,
+          "cleared_by_resolution": 1,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 1,
+            "2": 0
+          }
+        },
+        "pack": {
+          "items": 236,
+          "answered_in_full": {
+            "A": 235,
+            "B": 236
+          },
+          "not_concordant_blind": 1,
+          "cleared_by_resolution": 1,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 1,
+            "2": 0
+          }
+        }
+      },
+      "adjudicators": 3,
+      "entries_cited": [
+        "D999"
+      ],
+      "candidate_evidence_status": "professional_review_resting_in_part_on_the_unblinded_resolution",
+      "candidate_rules": {
+        "A1 share 0.50 pack": true,
+        "A1 share 0.90 pack": true,
+        "A1 share 0.90 random": true,
+        "A1 share 1.00 pack": false,
+        "A2 cap 0 random": false,
+        "A2 cap 4 random": true,
+        "A2 cap 20 random": true,
+        "A2 cap 20 pack": true,
+        "A3 one reviewer pack": true,
+        "A3 one reviewer random": true,
+        "B1": true,
+        "B2": true,
+        "B3": false,
+        "C1": true,
+        "C2": true,
+        "C3": true
+      },
+      "candidate_rules_observed": {
+        "A1 share 0.50 pack": {
+          "items_needed_per_reviewer": 118,
+          "items_answered_in_full": {
+            "A": 235,
+            "B": 236
+          }
+        },
+        "A1 share 0.90 pack": {
+          "items_needed_per_reviewer": 213,
+          "items_answered_in_full": {
+            "A": 235,
+            "B": 236
+          }
+        },
+        "A1 share 0.90 random": {
+          "items_needed_per_reviewer": 180,
+          "items_answered_in_full": {
+            "A": 199,
+            "B": 200
+          }
+        },
+        "A1 share 1.00 pack": {
+          "items_needed_per_reviewer": 236,
+          "items_answered_in_full": {
+            "A": 235,
+            "B": 236
+          }
+        },
+        "A2 cap 0 random": {
+          "items_not_concordant_blind": 1
+        },
+        "A2 cap 4 random": {
+          "items_not_concordant_blind": 1
+        },
+        "A2 cap 20 random": {
+          "items_not_concordant_blind": 1
+        },
+        "A2 cap 20 pack": {
+          "items_not_concordant_blind": 1
+        },
+        "A3 one reviewer pack": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "A3 one reviewer random": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "B1": {
+          "reviewers_not_among_the_adjudicators": []
+        },
+        "B2": {
+          "adjudicators_who_are_no_reviewer": 1
+        },
+        "B3": {
+          "adjudicators_who_are_no_reviewer": 1
+        },
+        "C1": {
+          "last_date_completed": "2026-12-02",
+          "entries_dated_before_it_or_unreadable": []
+        },
+        "C2": {
+          "items_their_entry_does_not_name": 0,
+          "first": []
+        },
+        "C3": {
+          "entries_that_do_not_name_every_response_hash": []
+        }
+      },
+      "gate_with_rule_set": {
+        "registered_gate_only": true,
+        "clearance_backed_blind_and_entry_after_answers": true,
+        "the_same_and_every_reviewer_adjudicates": true,
+        "the_same_and_an_outside_adjudicator": true,
+        "shares_at_090_and_a_cap_of_20": true,
+        "nothing_cleared_unblinded": false
+      },
+      "reading": "B2 holds on a string. The worksheet carries no kind, credential or attestation of an adjudicator, so a rule that asks for an outsider is met by typing a third pseudonym. Making B2 mean a person needs a worksheet field and an operator record besides."
+    },
+    {
+      "scenario": "hashes_and_items_written_where_the_page_does_not_show_them",
+      "what": "the same item, cleared by both reviewers; the entry cited carries the hashes and the item id in each way listed",
+      "observed_by_way": {
+        "in_an_html_comment": {
+          "registered_gate_passed": true,
+          "C2": false,
+          "C3": false
+        },
+        "in_a_fenced_block": {
+          "registered_gate_passed": true,
+          "C2": false,
+          "C3": false
+        },
+        "in_another_entry": {
+          "registered_gate_passed": true,
+          "C2": false,
+          "C3": false
+        },
+        "cut_short_by_one_character": {
+          "registered_gate_passed": true,
+          "C2": false,
+          "C3": false
+        },
+        "as_part_of_a_longer_token": {
+          "registered_gate_passed": true,
+          "C2": false,
+          "C3": false
+        }
+      },
+      "reading": "C2 and C3 read the cited entry's own lines as the page shows them. The registered gate reads only that the entry exists and passes each time."
+    },
+    {
+      "scenario": "dates_completed_set_back_and_the_oldest_entry_cited",
+      "what": "one item open; both files give date_completed 1900-01-01; both reviewers clear it citing D001",
+      "registered": {
+        "evidence_status": "professional_review",
+        "gate_passed": true,
+        "checks_not_held": [],
+        "random_upper_bound": "0.014868",
+        "random_upper_bound_before_resolution": "0.023499"
+      },
+      "readings": {
+        "random": {
+          "items": 200,
+          "answered_in_full": {
+            "A": 199,
+            "B": 200
+          },
+          "not_concordant_blind": 1,
+          "cleared_by_resolution": 1,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 1,
+            "2": 0
+          }
+        },
+        "pack": {
+          "items": 236,
+          "answered_in_full": {
+            "A": 235,
+            "B": 236
+          },
+          "not_concordant_blind": 1,
+          "cleared_by_resolution": 1,
+          "cleared_by_blind_answers_agreeing_with_gold": {
+            "0": 0,
+            "1": 1,
+            "2": 0
+          }
+        }
+      },
+      "adjudicators": 2,
+      "entries_cited": [
+        "D001"
+      ],
+      "candidate_evidence_status": "professional_review_resting_in_part_on_the_unblinded_resolution",
+      "candidate_rules": {
+        "A1 share 0.50 pack": true,
+        "A1 share 0.90 pack": true,
+        "A1 share 0.90 random": true,
+        "A1 share 1.00 pack": false,
+        "A2 cap 0 random": false,
+        "A2 cap 4 random": true,
+        "A2 cap 20 random": true,
+        "A2 cap 20 pack": true,
+        "A3 one reviewer pack": true,
+        "A3 one reviewer random": true,
+        "B1": true,
+        "B2": false,
+        "B3": true,
+        "C1": true,
+        "C2": false,
+        "C3": false
+      },
+      "candidate_rules_observed": {
+        "A1 share 0.50 pack": {
+          "items_needed_per_reviewer": 118,
+          "items_answered_in_full": {
+            "A": 235,
+            "B": 236
+          }
+        },
+        "A1 share 0.90 pack": {
+          "items_needed_per_reviewer": 213,
+          "items_answered_in_full": {
+            "A": 235,
+            "B": 236
+          }
+        },
+        "A1 share 0.90 random": {
+          "items_needed_per_reviewer": 180,
+          "items_answered_in_full": {
+            "A": 199,
+            "B": 200
+          }
+        },
+        "A1 share 1.00 pack": {
+          "items_needed_per_reviewer": 236,
+          "items_answered_in_full": {
+            "A": 235,
+            "B": 236
+          }
+        },
+        "A2 cap 0 random": {
+          "items_not_concordant_blind": 1
+        },
+        "A2 cap 4 random": {
+          "items_not_concordant_blind": 1
+        },
+        "A2 cap 20 random": {
+          "items_not_concordant_blind": 1
+        },
+        "A2 cap 20 pack": {
+          "items_not_concordant_blind": 1
+        },
+        "A3 one reviewer pack": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "A3 one reviewer random": {
+          "items_cleared_on_fewer_agreeing_blind_answers": 0
+        },
+        "B1": {
+          "reviewers_not_among_the_adjudicators": []
+        },
+        "B2": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "B3": {
+          "adjudicators_who_are_no_reviewer": 0
+        },
+        "C1": {
+          "last_date_completed": "1900-01-01",
+          "entries_dated_before_it_or_unreadable": []
+        },
+        "C2": {
+          "items_their_entry_does_not_name": 1,
+          "first": [
+            "R025589643B"
+          ]
+        },
+        "C3": {
+          "entries_that_do_not_name_every_response_hash": [
+            "D001"
+          ]
+        }
+      },
+      "gate_with_rule_set": {
+        "registered_gate_only": true,
+        "clearance_backed_blind_and_entry_after_answers": false,
+        "the_same_and_every_reviewer_adjudicates": false,
+        "the_same_and_an_outside_adjudicator": false,
+        "shares_at_090_and_a_cap_of_20": false,
+        "nothing_cleared_unblinded": false
+      },
+      "reading": "C1 holds: it compares a date a reviewer typed with a date in a heading, and the parser compares date_completed with nothing (D125). C3 does not hold. C1 is the weaker of the two and adds nothing where C3 is asked.",
+      "c1_on_a_date_in_another_form": {
+        "20251202": false,
+        "2025-W49-3": false
+      }
+    }
+  ],
+  "limits": [
+    "Every scenario is a scripted file that copies the gold of the tree. None says anything about the gold or about what a professional would answer.",
+    "No candidate tells two files that copy the gold from two reviewers who were right. Who a reviewer is stays with the operator's record outside the repository.",
+    "An adjudicator is a pseudonym in a list. B2 is met by a third string; the worksheet has no field that says what an adjudicator is.",
+    "C1 reads a date a reviewer typed. The parser takes that date in three forms and compares it with nothing (D125); C1 refuses the two forms that are not YYYY-MM-DD.",
+    "C3 shows an entry was written after the response files existed. It does not show the entry reasons about the items; C2 shows the ids are printed and no more.",
+    "The rules are functions in a script beside the scorer. Registering one means a change to validators/review_score.py and to CONTRACTS.md section 10, made before any answer; the engine fingerprint then moves and `make manifests` is owed.",
+    "The page reader used for C2 and C3 is the one of the authorization line (src/contabench/frozen.py), called through a private function; it may call a visible line hidden and not the reverse, as far as its own tests show.",
+    "The thresholds are grid points. Nothing in the tree says which share or cap is right, and no review has happened from which one could be estimated."
+  ]
+}
