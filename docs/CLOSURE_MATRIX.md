@@ -20,7 +20,7 @@ is written by `scripts/closure_matrix.py` (`make closure-matrix`) from
   sentence. The rest are `unstaged`. The tag preflight refuses on an open unstaged gate. That
   is a rule of this tool, chosen because it refuses more; it is not a rule of the
   registration, and one line of the operator stages, defers or waives a gate.
-- **Binding stage (D119).** A gate that an earlier gate waits on, directly or through other
+- **Binding stage (D132).** A gate that an earlier gate waits on, directly or through other
   gates, binds at that gate's stage: an unstaged gate that a before-tag gate waits on is needed
   before the tag whatever its own stage says, and the table marks it `(inherited)`. Inheritance
   only tightens. An unstaged gate that nothing before the tag waits on stays unstaged and still
@@ -32,7 +32,7 @@ is written by `scripts/closure_matrix.py` (`make closure-matrix`) from
 - **Hash-dependent gates** (the leak evidence, the statute-mutants report, the tag itself) are
   recorded as open in the committed file whatever their probe gives; `make closure-status`
   evaluates them on the clone. The committed file therefore never reports them closed. Since
-  D119 these also include the hosted-CI check of HEAD, the named-defect run check, the
+  D132 these also include the hosted-CI check of HEAD, the named-defect run check, the
   strict-parsing rehearsal check, and one test run in a `git archive` export of HEAD.
 - **Findings and entries.** The spec maps each finding of the wave-5 verifier report (N1 to
   N9 as the report numbers them, and N10 for its unnumbered finding on the hosted run of the
@@ -52,7 +52,7 @@ is written by `scripts/closure_matrix.py` (`make closure-matrix`) from
 ## What it does not do
 
 It does not show that a closed gate's work is right: a probe says a file is in a stated
-condition. A gate closed in D119 by a probe on text
+condition. A gate closed in D132 by a probe on text
 (a function's name in a file, a sentence of `CONTRACTS.md`) says that the text is there and
 nothing about its behaviour; the table of closed gates states for each what the probe leaves
 unchecked. It does not rank options or recommend one. The dependencies are this lane's reading
