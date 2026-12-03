@@ -8,7 +8,7 @@ of tests on each copy: the three older review test files, and `tests/test_review
 The wave-4 verifier planted three more (a kind taken by `startswith`, a truthy attestation, the
 minimum dropped from the status) and only the test of this script's record failed on them, by
 the anchors. They are K15, K19 and K21 here, with neighbours, and the record names the test
-that states the rule each one breaks (DECISIONS.md D103).
+that states the rule each one breaks (DECISIONS.md D111).
 
 It calls no model, reads no reviewer answer (none exists) and builds no `test_frozen` item. One
 pytest process runs at a time. It is not part of `make validate`; the record it writes is held
@@ -149,7 +149,7 @@ PLANTINGS: tuple[tuple[str, str, str, str, str, str | None], ...] = (
         SCORE,
         "the gate compares the attestation with == instead of is (1 equals True); declared "
         "equivalent in D088, since the parser admits only a JSON boolean, and caught since "
-        "D103 by a test that changes the parsed attestation",
+        "D111 by a test that changes the parsed attestation",
         _GATE_ATTEST,
         '["attests_blind_and_independent"] == True\n    ]',
         None,
@@ -171,7 +171,7 @@ PLANTINGS: tuple[tuple[str, str, str, str, str, str | None], ...] = (
         '["attests_blind_and_independent"]:',
         None,
     ),
-    # K15 to K25 (D103). K15, K19 and K21 are the three plantings of the wave-4 verifier that
+    # K15 to K25 (D111). K15, K19 and K21 are the three plantings of the wave-4 verifier that
     # only the test of this script's record caught, by the anchors. The others are neighbours.
     (
         "K15",

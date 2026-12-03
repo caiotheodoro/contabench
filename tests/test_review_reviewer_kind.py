@@ -9,7 +9,7 @@ The cases the three older review test files left out: a file that attests and do
 `professional`; one such file beside a professional's; a kind or an attestation of another
 JSON type; and a file of the workflow handed in where another is read.
 
-Since D103 it also reads the gate one layer down. The parser admits two kinds and a JSON
+Since D111 it also reads the gate one layer down. The parser admits two kinds and a JSON
 boolean, so a gate that took a kind by its first letters, or any truthy attestation, could not
 be told from the gate of the tree on any file; only the byte anchors of the planting record
 noticed. Three groups of tests state those rules: a third kind registered for the test, a
@@ -369,7 +369,7 @@ def test_the_dry_run_record_cannot_be_taken_for_a_review_report(pack, population
 # `startswith("professional")`, or any truthy attestation, answers as the gate of the tree
 # does. The tests below take the parser's refusal away on purpose (a third kind registered, a
 # parsed file changed after the parse) and read the gate alone. They are controls of the
-# scorer and of the import, not cases a reviewer's file can reach in this tree (D103).
+# scorer and of the import, not cases a reviewer's file can reach in this tree (D111).
 
 LOOKALIKE_KINDS = (
     "professional_in_training",
@@ -541,7 +541,7 @@ def test_planting_record_is_of_these_plantings_and_these_test_files() -> None:
     assert record["declared_equivalent_and_caught"] == []
     for pid in neither:
         assert rows[pid]["declared_equivalent_because"]
-    # D103: the three plantings of the wave-4 verifier fail a test that states their rule. The
+    # D111: the three plantings of the wave-4 verifier fail a test that states their rule. The
     # runs of the record deselect this test, so none of these rows is the anchors failing.
     assert plantings.rule_test_problems(record) == []
     assert record["behind_the_parser"] == list(plantings.BEHIND_THE_PARSER)
@@ -577,7 +577,7 @@ def test_contract_protocol_issue_and_makefile_name_the_rule_this_file_checks() -
     assert "data/manifests/review_kind_plantings.json" in protocol
     assert "is believed" in protocol  # the limit stays stated: a label is not an identity
     assert "review_kind_plantings.json" in issues
-    # D103: the documents say what the tests behind the parser are, and what they are not
+    # D111: the documents say what the tests behind the parser are, and what they are not
     assert "no reviewer's file can reach them in this tree" in protocol
     assert "`behind_the_parser`" in protocol and "`behind_the_parser`" in issues
     assert "the scorer writes a report for one response file" in issues
