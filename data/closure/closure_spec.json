@@ -1,0 +1,1766 @@
+{
+  "schema_version": "1.0.0",
+  "what": "Every open gate between this tree and the tag prereg-v1, the probe of test_frozen, the freeze generation, the confirmatory run and the paper. Hand-written; scripts/closure_matrix.py reads it, adds one gate per item of scripts/freeze_tools.py, and holds it to ISSUES.md. It decides nothing.",
+  "decision": "DECISIONS.md D117",
+  "closed_issues": [
+    {
+      "issue": 3,
+      "basis": {
+        "path": "ISSUES.md",
+        "quote": "**Closed in the tree by D055.**"
+      },
+      "residue": "the GitHub issue is not closed"
+    }
+  ],
+  "issues_carried_by_freeze_items": {
+    "11": [
+      "freeze:prereg-not-a-draft",
+      "freeze:frozen-split-hashed",
+      "freeze:replay-admits-frozen-split",
+      "freeze:outside-reproduction",
+      "freeze:seed-decision"
+    ]
+  },
+  "freeze_overrides": {
+    "lockfile-and-ci": {
+      "owner": "session"
+    },
+    "replay-receipt": {
+      "owner": "session"
+    },
+    "rfb-receipt": {
+      "owner": "session"
+    },
+    "temporal-endpoint-ignores-date-blind-policies": {
+      "owner": "session",
+      "evidence_missing": [
+        "claim C-ENDPOINT-DIRECTIONAL supported in data/claims/claims.json"
+      ]
+    },
+    "interval-coverage": {
+      "owner": "operator",
+      "evidence_missing": [
+        "every planted coverage cell of data/manifests/confirmatory_planted_effects.json inside the bounds, or a dated entry that changes the interval or the bounds"
+      ]
+    },
+    "model-arm-summary-on-current-gold": {
+      "owner": "operator",
+      "issue": 14,
+      "depends_on": [
+        "issue-14-pilot-path"
+      ],
+      "evidence_missing": [
+        "a val_cal model-arm summary under results/llm_runs that make replay rebuilds"
+      ]
+    },
+    "rehearsal-decision": {
+      "owner": "operator",
+      "issue": 20,
+      "depends_on": [
+        "issue-20-rehearsal-config",
+        "freeze:model-arm-summary-on-current-gold"
+      ],
+      "evidence_missing": [
+        "the rehearsal summaries of at least two frontier models",
+        "the dated entry in the wording fixed in advance"
+      ]
+    },
+    "gold-review-bound": {
+      "owner": "reviewers",
+      "issue": 1,
+      "depends_on": [
+        "review-reviewers-engaged",
+        "review-adjudicator",
+        "review-not-gated-report-rule"
+      ],
+      "evidence_missing": [
+        "the adjudication file and the report of make review-score under data/review/",
+        "claim C-GOLD-REVIEW supported"
+      ]
+    },
+    "prereg-not-a-draft": {
+      "owner": "operator",
+      "issue": 11,
+      "depends_on": [
+        "freeze:h4-reading-signed",
+        "freeze:prereg-one-claim-both-outcomes",
+        "freeze:seed-decision",
+        "issue-23-component-reading",
+        "issue-25-amount-type",
+        "issue-26-number-channel",
+        "issue-27-fields-contract",
+        "issue-31-loss-profiles"
+      ],
+      "evidence_missing": [
+        "PRE-REGISTRATION.md without the word draft, in the commit to be tagged"
+      ]
+    },
+    "h4-reading-signed": {
+      "owner": "operator",
+      "issue": 18,
+      "packet": "docs/H4_SIGNOFF_PACKET.md",
+      "evidence_missing": [
+        "a signing line for the H4 reading in a dated entry and a record that make h4-signoff-check passes"
+      ]
+    },
+    "prereg-one-claim-both-outcomes": {
+      "owner": "operator",
+      "depends_on": [
+        "issue-19-frame"
+      ],
+      "evidence_missing": [
+        "a dated entry in which an outside reader confirms no hypothesis is true by construction"
+      ]
+    },
+    "seed-decision": {
+      "owner": "operator",
+      "issue": 22,
+      "evidence_missing": [
+        "a dated entry: the published seed is kept, or a private one is committed"
+      ]
+    },
+    "seed-commitment": {
+      "owner": "operator",
+      "depends_on": [
+        "freeze:seed-decision"
+      ],
+      "evidence_missing": [
+        "data/manifests/frozen_seed_commitment.json, if the seed is private"
+      ]
+    },
+    "no-frozen-answer-in-tree": {
+      "owner": "session"
+    },
+    "claims-gate-catches-planted-numbers": {
+      "owner": "session"
+    },
+    "leak-evidence-current": {
+      "owner": "operator",
+      "issue": 22,
+      "volatile": true,
+      "depends_on": [
+        "issue-22-probe-authorization"
+      ],
+      "after_every_engine_gate": true,
+      "packet": "docs/LEAK_PROBE_OPERATOR_PACKET.md",
+      "evidence_missing": [
+        "a record of an authorized probe in data/manifests/leak_probe_access.json, made on the engine to be tagged, with no engine change after it"
+      ]
+    },
+    "frozen-split-hashed": {
+      "owner": "operator",
+      "issue": 11,
+      "depends_on": [
+        "action:tag"
+      ],
+      "evidence_missing": [
+        "an entry that authorizes freeze_generation",
+        "hashes of the split in data/manifests/gold_hashes.json, keyed if the seed is private"
+      ]
+    },
+    "replay-admits-frozen-split": {
+      "owner": "session",
+      "issue": 11,
+      "depends_on": [
+        "action:tag"
+      ],
+      "evidence_missing": [
+        "test_frozen among REPLAYABLE_SPLITS of src/contabench/audit/replay.py"
+      ]
+    },
+    "outside-reproduction": {
+      "owner": "outside_party",
+      "issue": 11,
+      "depends_on": [
+        "freeze:frozen-split-hashed",
+        "freeze:replay-admits-frozen-split"
+      ],
+      "packet": "docs/OUTSIDE_RESCORE.md",
+      "evidence_missing": [
+        "a report under data/reproductions/ that passed and is not a rehearsal"
+      ]
+    },
+    "paper-sources-gated": {
+      "owner": "session"
+    }
+  },
+  "after_every_engine_gate": [
+    "issue-25-named-defects-full-run",
+    "verifier-statute-report-fresh"
+  ],
+  "gates": [
+    {
+      "id": "review-reviewers-engaged",
+      "issue": 1,
+      "kind": "external",
+      "owner": "operator",
+      "title": "Two reviewers are engaged and their response files are in the tree",
+      "stage": "before_tag",
+      "stage_basis": {
+        "path": "ISSUES.md",
+        "quote": "(blocks the freeze)"
+      },
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": {
+        "type": "glob_nonempty",
+        "glob": "data/review/*.json"
+      },
+      "volatile": false,
+      "options": [],
+      "packet": "docs/REVIEW_PROTOCOL.md",
+      "sources": [
+        "CONTRACTS.md section 10",
+        "D065",
+        "D079",
+        "D088"
+      ],
+      "evidence_missing": [
+        "two response files under data/review/, taken in by make review-import from kits built on the commit whose pack is current",
+        "how the operator records who each reviewer is"
+      ]
+    },
+    {
+      "id": "review-adjudicator",
+      "issue": 1,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Who adjudicates when the two reviewers do not agree after seeing the gold",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "decided",
+          "means": "the entry that carries the line states the choice in words"
+        }
+      ],
+      "packet": "docs/REVIEW_PROTOCOL.md",
+      "sources": [
+        "D065"
+      ],
+      "evidence_missing": [
+        "a dated entry naming the adjudication rule"
+      ]
+    },
+    {
+      "id": "review-t7-bound",
+      "issue": 1,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Whether a bound is registered for T7 alone",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "register_t7_bound",
+          "means": "a bound for T7 alone is registered, with the sample it needs"
+        },
+        {
+          "id": "no_t7_bound",
+          "means": "no bound for T7 alone is registered and the registration says so"
+        }
+      ],
+      "packet": "docs/REVIEW_PROTOCOL.md",
+      "sources": [
+        "D065"
+      ],
+      "evidence_missing": [
+        "a dated entry; data/manifests/review_pack/manifest.json error_bound_design shows the random part cannot give one under the registered value"
+      ]
+    },
+    {
+      "id": "review-not-gated-report-rule",
+      "issue": 1,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Whether a report that passes with a gold fix owed or a split counted under gate.not_gated may be called passed",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "decided",
+          "means": "the entry that carries the line states the choice in words"
+        }
+      ],
+      "packet": "docs/REVIEW_PROTOCOL.md",
+      "sources": [
+        "D079"
+      ],
+      "evidence_missing": [
+        "a dated entry; data/manifests/review_dry_run.json limits_demonstrated holds what was observed"
+      ]
+    },
+    {
+      "id": "verifier-reviewer-rule-behaviour-tests",
+      "issue": 1,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "Three reviewer-rule plantings are caught only by a byte gate on the scorer",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "wave-4 verifier report, finding 4",
+        "D088"
+      ],
+      "evidence_missing": [
+        "a behaviour test each for the startswith kind, the truthy attestation and the dropped minimum reviewer count, and a planting record that shows each killed by it"
+      ]
+    },
+    {
+      "id": "issue-2-anchor-a",
+      "issue": 2,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Anchor A: real CFC items are ingested or H6 leaves the draft",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "ingest_items",
+          "means": "real CFC items with source and licence go in data/anchor/"
+        },
+        {
+          "id": "remove_h6",
+          "means": "H6 is removed from the pre-registration draft"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D006"
+      ],
+      "evidence_missing": [
+        "real items with source and licence under data/anchor/, or the draft without H6"
+      ]
+    },
+    {
+      "id": "issue-4-simples-refusals",
+      "issue": 4,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "Simples cases the engine refuses each get a source, a test and a path, and one official 2027 worked example is reproduced",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D024",
+        "D025",
+        "D055"
+      ],
+      "evidence_missing": [
+        "a corpus source and a test for each refusal listed in issue 4",
+        "one official worked example on the 2027 annexes"
+      ]
+    },
+    {
+      "id": "issue-5-cigarette-ipi-field",
+      "issue": 5,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "The ipi_rate field leaves NcmTaxProfile in a change that regenerates the RFB receipt",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": {
+        "type": "json",
+        "path": "data/manifests/tipi_ipi_check.json",
+        "pointer": "/n_assumed",
+        "op": "eq",
+        "value": 0
+      },
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D018",
+        "D046",
+        "AGENTS.md rule 11"
+      ],
+      "evidence_missing": [
+        "the edit of rules/tables.py",
+        "a new data/manifests/rfb_diff_fuzz_receipt.json from make diff-fuzz-live",
+        "scripts/verify_ipi_tipi.py without its ASSUMED entry"
+      ]
+    },
+    {
+      "id": "issue-6-tipi-acts",
+      "issue": 6,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "The two unread TIPI acts are read into the builder and the Ex-row sampling is settled",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D018",
+        "D046"
+      ],
+      "evidence_missing": [
+        "ADE RFB 3/2025 and ADE RFB 1/2026 read by the builder",
+        "T1 samples Ex rows with descriptions that select them, or the benchmark says it will not"
+      ]
+    },
+    {
+      "id": "issue-17-t1-chain-level",
+      "issue": 17,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "The T1 2025 target mixes two levels of the chain",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "fix_entity",
+          "means": "the T1 entity is one link of the chain and the 2025 target follows it"
+        },
+        {
+          "id": "declare_convention",
+          "means": "the target is named a convention in CONTRACTS.md"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D046"
+      ],
+      "evidence_missing": [
+        "a dated entry; under fix_entity the concentrated rates from their statutes"
+      ]
+    },
+    {
+      "id": "issue-7-cst-questions",
+      "issue": 7,
+      "kind": "external",
+      "owner": "reviewers",
+      "title": "Q1 to Q9 of the PIS/COFINS code review are answered",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [
+        "review-reviewers-engaged"
+      ],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": "docs/CST_PIS_COFINS_REVIEW.md",
+      "sources": [
+        "D015",
+        "D054"
+      ],
+      "evidence_missing": [
+        "an answer to each of Q1 to Q9 from the professional review or an official source, each recorded in DECISIONS.md",
+        "gold regenerated where an answer changes it"
+      ]
+    },
+    {
+      "id": "issue-9-t1real-post-cutoff",
+      "issue": 9,
+      "kind": "external",
+      "owner": "operator",
+      "title": "T1-Real has no ruling after any model's training cutoff",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D016"
+      ],
+      "evidence_missing": [
+        "rulings with publication dates after a tested model's cutoff",
+        "T1-Real proposed as a hypothesis in a new pre-registration version"
+      ]
+    },
+    {
+      "id": "issue-10-pilot-width",
+      "issue": 10,
+      "kind": "evidence",
+      "owner": "operator",
+      "title": "A frontier model and the remaining arms have a val_cal run, and a run on a replicate other than first10 exists",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [
+        "freeze:rehearsal-decision"
+      ],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": "docs/SAMPLING.md",
+      "sources": [
+        "D048",
+        "D052"
+      ],
+      "evidence_missing": [
+        "a val_cal run of at least one frontier model",
+        "a val_cal run of arm1a_rag, arm2_code_tool and arm3_neuro_symbolic",
+        "a model-arm run on a replicate other than first10"
+      ]
+    },
+    {
+      "id": "issue-12-history",
+      "issue": 12,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Partial run files remain in pushed history",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "rewrite_history",
+          "means": "the history is rewritten and force-pushed"
+        },
+        {
+          "id": "leave",
+          "means": "the files are left in history"
+        }
+      ],
+      "packet": null,
+      "sources": [],
+      "evidence_missing": [
+        "a dated entry"
+      ]
+    },
+    {
+      "id": "issue-13-regimes-rule",
+      "issue": 13,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "The regimes D047 left without a rule, and the IBS proportion, get a rule and source or a line in CONTRACTS.md",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D047"
+      ],
+      "evidence_missing": [
+        "registry rules and corpus text for the IPI rate and the single-phase, substitution and zero-rate regimes, or their declaration in CONTRACTS.md",
+        "a source or a convention line for the IBS proportion of 2029 to 2032"
+      ]
+    },
+    {
+      "id": "issue-14-pilot-path",
+      "issue": 14,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "The withdrawn pilot is collected again, or a new run design replaces it",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "recollect",
+          "means": "the pending answers are collected in the order docs/RECOLLECTION.md gives and an entry reverses D043"
+        },
+        {
+          "id": "replace_design",
+          "means": "the pilot is not collected again and a new run design replaces it"
+        }
+      ],
+      "packet": "docs/RECOLLECTION.md",
+      "sources": [
+        "D043",
+        "D083",
+        "data/manifests/pilot_withdrawal.json",
+        "data/manifests/pilot_pending_amendments.json",
+        "data/manifests/recollection_plan.json"
+      ],
+      "evidence_missing": [
+        "a dated entry; under recollect: the unit, the provider, the quota, the budget and the approval, then make recollection-gate DECISION=<entry> passing"
+      ]
+    },
+    {
+      "id": "issue-15-t2-post-d040",
+      "issue": 15,
+      "kind": "evidence",
+      "owner": "reviewers",
+      "title": "A run collected after D040 exists and the review covers T2 items dated 2030",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [
+        "issue-14-pilot-path",
+        "review-reviewers-engaged"
+      ],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D040"
+      ],
+      "evidence_missing": [
+        "a model run collected after D040",
+        "the review's statement on the T2 stake and on the step-down reading"
+      ]
+    },
+    {
+      "id": "issue-16-tag-commit-rule",
+      "issue": 16,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Whether the tag goes on the content commit that was observed or on the recording commit after it",
+      "stage": "before_tag",
+      "stage_basis": {
+        "path": "ISSUES.md",
+        "quote": "whether a tag goes on the content commit that was observed or on the recording commit after it"
+      },
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "content_commit",
+          "means": "the tag goes on the content commit hosted CI observed"
+        },
+        {
+          "id": "recording_commit",
+          "means": "the tag goes on the recording commit after it"
+        }
+      ],
+      "packet": "docs/CI_RECEIPT.md",
+      "sources": [
+        "D091",
+        "D092",
+        "D093"
+      ],
+      "evidence_missing": [
+        "a dated entry"
+      ]
+    },
+    {
+      "id": "issue-16-ci-head-check-rule",
+      "issue": 16,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Whether recording_only_since_green is accepted by make ci-head-check, and whether that check is a condition of the freeze",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "decided",
+          "means": "the entry that carries the line states the choice in words"
+        }
+      ],
+      "packet": "docs/CI_RECEIPT.md",
+      "sources": [
+        "D092"
+      ],
+      "evidence_missing": [
+        "a dated entry"
+      ]
+    },
+    {
+      "id": "verifier-ci-head-recorded",
+      "issue": 16,
+      "kind": "evidence",
+      "owner": "session",
+      "title": "The hosted run of the head to be tagged is recorded by a later commit",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [
+        "issue-16-tag-commit-rule"
+      ],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": "docs/CI_RECEIPT.md",
+      "sources": [
+        "wave-4 verifier report, finding 8"
+      ],
+      "evidence_missing": [
+        "make ci-receipt-fetch SHA=<head> committed, green or not",
+        "make ci-head-check passing on the commit to be tagged"
+      ]
+    },
+    {
+      "id": "issue-18-h4-command",
+      "issue": 18,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "A command writes the H4 reading from committed rows with a replay rule",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [
+        "freeze:h4-reading-signed"
+      ],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D068",
+        "D081",
+        "D099"
+      ],
+      "evidence_missing": [
+        "the command",
+        "its replay rule in CONTRACTS.md section 8 terms"
+      ]
+    },
+    {
+      "id": "issue-19-frame",
+      "issue": 19,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "The prompt frame is unified across splits or declared kept",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "unify_frame",
+          "means": "one frame for every split; prompts and input hashes move"
+        },
+        {
+          "id": "keep_frame",
+          "means": "the frame is kept and the pre-registration draft says so"
+        }
+      ],
+      "packet": "docs/PROMPT_FRAME_SHADOW.md",
+      "sources": [
+        "D052",
+        "D070",
+        "D082"
+      ],
+      "evidence_missing": [
+        "a dated entry; under unify_frame every input hash moves and the G-b evidence needs an authorized probe; under keep_frame the pre-registration draft says so",
+        "dev against val_cal gated, or G-b's scope stated to exclude it",
+        "the held-out measurement of test_frozen in the freeze procedure"
+      ]
+    },
+    {
+      "id": "issue-20-rehearsal-config",
+      "issue": 20,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "The wave-2 rehearsal has recorded frontier models, prices, a budget and approved wording",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "decided",
+          "means": "the entry that carries the line states the choice in words"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D053",
+        "data/manifests/wave2_rehearsal_plan.json"
+      ],
+      "evidence_missing": [
+        "at least two frontier models with prices and a budget in data/rehearsal/wave2_config.json",
+        "approved Portuguese wording for C1, C2, C3, the component system prompt and the S0 second turn",
+        "a transport that sends a second turn, its rows passing audit_rehearsal_rows"
+      ]
+    },
+    {
+      "id": "verifier-statute-report-fresh",
+      "issue": 21,
+      "kind": "evidence",
+      "owner": "session",
+      "title": "The committed statute-mutants report is of the tree it sits in",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": {
+        "type": "command_live",
+        "argv": [
+          "scripts/statute_mutants.py",
+          "--check"
+        ]
+      },
+      "volatile": true,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "wave-4 verifier report, finding 1",
+        "D089"
+      ],
+      "evidence_missing": [
+        "a full make statute-mutants run on the tree to be tagged, committed; make statute-mutants-check exiting zero"
+      ]
+    },
+    {
+      "id": "issue-21-mutant-report-policy",
+      "issue": 21,
+      "kind": "decision",
+      "owner": "owner",
+      "title": "What keeps the mutation report from falling behind the suite",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "decided",
+          "means": "the entry that carries the line states the choice in words"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D089"
+      ],
+      "evidence_missing": [
+        "a dated entry: how far behind a report may be, or a run cheap enough to gate"
+      ]
+    },
+    {
+      "id": "verifier-regeneration-only-selfreference",
+      "issue": 21,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "The regeneration-only mode can name its own test as the rule-stating test of a mutant",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "wave-4 verifier report, finding 5",
+        "D074",
+        "D102"
+      ],
+      "evidence_missing": [
+        "the hardening of lane contabench-wave4/regeneration-only-selfreference-fix merged, or the mode removed"
+      ]
+    },
+    {
+      "id": "issue-21-iss-readings",
+      "issue": 21,
+      "kind": "external",
+      "owner": "reviewers",
+      "title": "The ISS readings A1, A2 and the open points of A3 have a source or the review's answer",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [
+        "review-reviewers-engaged"
+      ],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": "docs/ADVERSARIAL_AUDIT.md",
+      "sources": [
+        "D056",
+        "D064"
+      ],
+      "evidence_missing": [
+        "a corpus source or a reviewer's answer for the situs of subitem 4.22, the Simples provider without withholding, and the points D064 left open"
+      ]
+    },
+    {
+      "id": "issue-21-t5-design",
+      "issue": 21,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "T5 gold exercises every defect code or the unused codes leave the task, and a copy-vISS floor is reported",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D056"
+      ],
+      "evidence_missing": [
+        "T5 items for the three defect codes that never occur, or their removal",
+        "a copy-vISS floor arm beside the others"
+      ]
+    },
+    {
+      "id": "issue-22-prior-accesses",
+      "issue": 22,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Whether the accesses to test_frozen before D058 are accepted as they stand",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "accepted",
+          "means": "the accesses before D058 stand as a recorded deviation and do not spend the split"
+        },
+        {
+          "id": "not_accepted",
+          "means": "the split is treated as spent and a new seed is needed"
+        }
+      ],
+      "packet": "docs/LEAK_PROBE_OPERATOR_PACKET.md",
+      "sources": [
+        "D058"
+      ],
+      "evidence_missing": [
+        "a dated entry"
+      ]
+    },
+    {
+      "id": "issue-22-failed-probe-rule",
+      "issue": 22,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "What follows a failed probe, and whether freeze_generation and confirmatory_run get a ledger",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "decided",
+          "means": "the entry that carries the line states the choice in words"
+        }
+      ],
+      "packet": "docs/LEAK_PROBE_OPERATOR_PACKET.md",
+      "sources": [
+        "D076",
+        "D095"
+      ],
+      "evidence_missing": [
+        "a dated entry"
+      ]
+    },
+    {
+      "id": "issue-22-grant-label-rules",
+      "issue": 22,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Whether the label and placement rules of a grant are the wanted ones, and whether a hidden withdrawal keeps withdrawing",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "decided",
+          "means": "the entry that carries the line states the choice in words"
+        }
+      ],
+      "packet": "docs/LEAK_PROBE_OPERATOR_PACKET.md",
+      "sources": [
+        "D094",
+        "D102"
+      ],
+      "evidence_missing": [
+        "a dated entry"
+      ]
+    },
+    {
+      "id": "verifier-auth-context-residuals",
+      "issue": 22,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "Two contexts still grant an authorization: after an unclosed inline code span, and inside a math block",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "wave-4 verifier report, finding 3",
+        "D094"
+      ],
+      "evidence_missing": [
+        "a refusal of both in src/contabench/frozen.py with a control for each, or the operator's entry that they stand"
+      ]
+    },
+    {
+      "id": "issue-22-other-frozen-paths",
+      "issue": 22,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "eval-t1-real on the split and the T1 amount grid drawn by a test are outside the guard",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D095"
+      ],
+      "evidence_missing": [
+        "a decision entry or a guard for eval-t1-real --split test_frozen",
+        "the same for the T1 grid of tests/test_tipi_ipi_check.py"
+      ]
+    },
+    {
+      "id": "issue-22-probe-authorization",
+      "issue": 22,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "One probe of test_frozen is authorized on the final engine",
+      "stage": "before_tag",
+      "stage_basis": {
+        "path": "docs/FREEZE.md",
+        "quote": "`leak-evidence-current` is among them"
+      },
+      "depends_on": [
+        "verifier-auth-context-residuals",
+        "issue-22-failed-probe-rule",
+        "issue-22-grant-label-rules",
+        "issue-22-prior-accesses",
+        "freeze:seed-decision"
+      ],
+      "may_change_engine": false,
+      "probe": {
+        "type": "standing_grant",
+        "purpose": "leak_probe"
+      },
+      "volatile": false,
+      "options": [],
+      "packet": "docs/LEAK_PROBE_OPERATOR_PACKET.md",
+      "sources": [
+        "D058",
+        "D076"
+      ],
+      "evidence_missing": [
+        "an entry carrying the authorization line for leak_probe, written by the operator after every gate that can move the engine is closed"
+      ]
+    },
+    {
+      "id": "issue-23-component-reading",
+      "issue": 23,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "The T7 component reading is registered with its prompt or called exploratory, and the tool budget of the one arm that has one is stated",
+      "stage": "before_tag",
+      "stage_basis": {
+        "path": "ISSUES.md",
+        "quote": "the pre-registration, before it is tagged, either registers the component reading"
+      },
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "register",
+          "means": "the component reading is registered with the prompt that asks for it"
+        },
+        {
+          "id": "exploratory",
+          "means": "the component reading is called exploratory in the pre-registration"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D059",
+        "D033"
+      ],
+      "evidence_missing": [
+        "the pre-registration draft edited under a dated entry"
+      ]
+    },
+    {
+      "id": "issue-23-arm-name",
+      "issue": 23,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "The arm name arm2_code_tool names a tool that does not exist",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "rename",
+          "means": "the arm is renamed"
+        },
+        {
+          "id": "keep_label",
+          "means": "the label is kept by decision"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D059"
+      ],
+      "evidence_missing": [
+        "a dated entry that regenerates the arm manifest"
+      ]
+    },
+    {
+      "id": "issue-23-schema-comment",
+      "issue": 23,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "The comment above TRANSITION_COMPONENT_FIELDS omits the D033 reading",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D059",
+        "AGENTS.md rule 11"
+      ],
+      "evidence_missing": [
+        "the corrected comment in src/contabench/schema.py",
+        "a new RFB receipt from make diff-fuzz-live, since the edit invalidates the committed one"
+      ]
+    },
+    {
+      "id": "issue-24-planalto-archive",
+      "issue": 24,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "The Planalto archive stays in the repository or is taken out",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "keep",
+          "means": "data/planalto_archive stays"
+        },
+        {
+          "id": "remove",
+          "means": "the archive commit is reverted as D097 says"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D080",
+        "D097"
+      ],
+      "evidence_missing": [
+        "a dated entry"
+      ]
+    },
+    {
+      "id": "issue-24-live-recheck-procedure",
+      "issue": 24,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "How a changed Planalto page is noticed",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "ci_schedule",
+          "means": "CI runs the two live targets on a schedule"
+        },
+        {
+          "id": "manual_before_release",
+          "means": "a manual rerun before each release is the recorded procedure"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D061",
+        "D097"
+      ],
+      "evidence_missing": [
+        "a dated entry"
+      ]
+    },
+    {
+      "id": "verifier-planalto-other-sources",
+      "issue": 24,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "The PDF, Word, SIJUT and TIPI spreadsheet sources are not archived and not rebuilt in a clean checkout",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D097",
+        "issue 24 still open (3) and (4)"
+      ],
+      "evidence_missing": [
+        "an archive or a pinned hash with a rebuild check for each source that is not a Planalto HTML page",
+        "a fetch date for the pages of data/tipi/tipi_rates.json"
+      ]
+    },
+    {
+      "id": "issue-25-named-defects-full-run",
+      "issue": 25,
+      "kind": "evidence",
+      "owner": "session",
+      "title": "A full named-defects run on the tree to be tagged, with neutral rows that hold the gate lists",
+      "stage": "before_tag",
+      "stage_basis": {
+        "path": "ISSUES.md",
+        "quote": "a full run of `make named-defects` on the tree to be tagged is committed"
+      },
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": {
+        "type": "all",
+        "of": [
+          {
+            "type": "json",
+            "path": "data/manifests/named_defects_report.json",
+            "pointer": "/gate_list_held_by_neutral_edits",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "type": "json",
+            "path": "data/manifests/named_defects_report.json",
+            "pointer": "/neutral_controls",
+            "op": "nonempty"
+          }
+        ]
+      },
+      "volatile": false,
+      "options": [],
+      "packet": "docs/NAMED_DEFECTS_RERUN.md",
+      "sources": [
+        "wave-4 verifier report, finding 2",
+        "D090"
+      ],
+      "evidence_missing": [
+        "a full make named-defects run committed with gate_list_held_by_neutral_edits true and a neutral row for each defect file"
+      ],
+      "not_checked_by_the_probe": "that the report is of the tree to be tagged: the report is not bound to the tree by a hash this probe reads"
+    },
+    {
+      "id": "issue-25-amount-type",
+      "issue": 25,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "The type of an amount in a model answer",
+      "stage": "before_tag",
+      "stage_basis": {
+        "path": "ISSUES.md",
+        "quote": "the amount type is fixed in a decision before the tag"
+      },
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "any_json_number",
+          "means": "an amount may be any JSON number"
+        },
+        {
+          "id": "number_without_exponent",
+          "means": "an amount may be a JSON number without an exponent"
+        },
+        {
+          "id": "string_only",
+          "means": "an amount is a string only"
+        }
+      ],
+      "packet": "docs/STRICT_JSON_OPERATOR_PACKET.md",
+      "sources": [
+        "D077",
+        "D096",
+        "data/manifests/strict_json_decision_packages.json"
+      ],
+      "evidence_missing": [
+        "a dated entry; under a policy other than the tree's, the parser change and its effect on the withdrawn rows"
+      ]
+    },
+    {
+      "id": "issue-25-t1real-envelope",
+      "issue": 25,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "How T1-Real reads an object inside prose",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "first_to_last_brace",
+          "means": "the object is read from the first to the last brace"
+        },
+        {
+          "id": "opening_object",
+          "means": "an opening object with text after it"
+        },
+        {
+          "id": "arms_envelope",
+          "means": "the envelope the arms use"
+        },
+        {
+          "id": "bare_object",
+          "means": "a bare object only"
+        }
+      ],
+      "packet": "docs/STRICT_JSON_OPERATOR_PACKET.md",
+      "sources": [
+        "D075",
+        "D077",
+        "D096"
+      ],
+      "evidence_missing": [
+        "a dated entry; a policy other than the tree's moves committed T1-Real results"
+      ]
+    },
+    {
+      "id": "issue-25-flagged-token-rule",
+      "issue": 25,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "What a flagged token report does to a run",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "decided",
+          "means": "the entry that carries the line states the choice in words"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D077"
+      ],
+      "evidence_missing": [
+        "a dated entry stating whether a flagged run is admitted"
+      ]
+    },
+    {
+      "id": "issue-25-strict-provenance",
+      "issue": 25,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "Strict provenance is required for every model run under results/llm_runs",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D067"
+      ],
+      "evidence_missing": [
+        "the requirement in the audit and a test that a scripted row under a model's name is refused"
+      ]
+    },
+    {
+      "id": "issue-25-adversarial-only-catch",
+      "issue": 25,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Whether a defect caught as a wrong result only by the adversarial tests is caught well enough",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "decided",
+          "means": "the entry that carries the line states the choice in words"
+        }
+      ],
+      "packet": "docs/NAMED_DEFECTS_RERUN.md",
+      "sources": [
+        "D090"
+      ],
+      "evidence_missing": [
+        "a dated entry"
+      ]
+    },
+    {
+      "id": "issue-26-number-channel",
+      "issue": 26,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "The item number printed in a prompt: redesign the prompts or keep the number and register the floor",
+      "stage": "before_tag",
+      "stage_basis": {
+        "path": "ISSUES.md",
+        "quote": "Either before the tag."
+      },
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "redesign_prompts",
+          "means": "the printed number no longer orders the cases; every prompt, input hash, the review pack and every withdrawn row move"
+        },
+        {
+          "id": "keep_and_register",
+          "means": "the number is kept and a number-only floor arm is registered in the pre-registration draft"
+        }
+      ],
+      "packet": "docs/NUMBER_ONLY_POSITIONING.md",
+      "sources": [
+        "D069",
+        "D078",
+        "D098"
+      ],
+      "evidence_missing": [
+        "a dated entry; under redesign_prompts the hashes that moved and the audit's same-number counts at the number-blind level; under keep_and_register the pre-registration draft naming the arm"
+      ]
+    },
+    {
+      "id": "issue-26-floor-registration",
+      "issue": 26,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "If the number is kept: which arm, the reference split on test_frozen, and comparison or gate",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [
+        "issue-26-number-channel"
+      ],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "decided",
+          "means": "the entry that carries the line states the choice in words"
+        }
+      ],
+      "packet": "docs/NUMBER_ONLY_POSITIONING.md",
+      "sources": [
+        "D098"
+      ],
+      "evidence_missing": [
+        "a dated entry fixing the parameters docs/NUMBER_ONLY_POSITIONING.md lists; not needed under redesign_prompts"
+      ]
+    },
+    {
+      "id": "issue-27-fields-contract",
+      "issue": 27,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Which equivalences the fields comparison accepts",
+      "stage": "before_tag",
+      "stage_basis": {
+        "path": "ISSUES.md",
+        "quote": "it belongs in an entry before the tag"
+      },
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "fix_types",
+          "means": "the accepted types per field are fixed and the function and D010's sentence made to agree"
+        },
+        {
+          "id": "declare_present",
+          "means": "the present behaviour is declared the contract"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D010",
+        "D075"
+      ],
+      "evidence_missing": [
+        "a dated entry with a test for each equivalence kept and each refused"
+      ]
+    },
+    {
+      "id": "issue-28-claims-masks",
+      "issue": 28,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "The claims gate does not see some ways of writing a number",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "state_forms",
+          "means": "docs/CLAIMS.md states the forms the gate does not read"
+        },
+        {
+          "id": "narrow_masks",
+          "means": "the masks are narrowed with a test line for each form"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D075"
+      ],
+      "evidence_missing": [
+        "a dated entry"
+      ]
+    },
+    {
+      "id": "issue-29-simples-edges",
+      "issue": 29,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Two edges of the Simples engine and the T3 target sentence are decided by an entry that cites the text",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "decided",
+          "means": "the entry that carries the line states the choice in words"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D075"
+      ],
+      "evidence_missing": [
+        "a dated entry citing the primary text for the Fator R comparison and the revenue above the limit",
+        "the T3 target sentence changed or declared kept"
+      ]
+    },
+    {
+      "id": "issue-30-paper-choice",
+      "issue": 30,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Which paper is written",
+      "stage": "before_paper",
+      "stage_basis": {
+        "path": "ISSUES.md",
+        "quote": "the choice of paper is a dated entry"
+      },
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": {
+        "type": "json",
+        "path": "data/paper/paper_values.json",
+        "pointer": "/submission/paper_choice",
+        "op": "not_null"
+      },
+      "volatile": false,
+      "options": [],
+      "packet": "docs/PAPER.md",
+      "sources": [
+        "D084",
+        "D100"
+      ],
+      "evidence_missing": [
+        "a dated entry and /submission/paper_choice set in data/paper/paper_values.json"
+      ]
+    },
+    {
+      "id": "issue-30-paper-sections",
+      "issue": 30,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "The sections of the chosen outline are drafted through the value specification and the submission check passes or names its failures",
+      "stage": "before_paper",
+      "stage_basis": {
+        "path": "ISSUES.md",
+        "quote": "the sections of the chosen outline whose slots read \"exists\" are drafted"
+      },
+      "depends_on": [
+        "issue-30-paper-choice",
+        "freeze:outside-reproduction"
+      ],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": "docs/PAPER.md",
+      "sources": [
+        "D100"
+      ],
+      "evidence_missing": [
+        "make paper-submission-check exiting zero, or each remaining failure named in the paper's limitations"
+      ]
+    },
+    {
+      "id": "issue-31-loss-profiles",
+      "issue": 31,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Each loss-profile coefficient has its arithmetic and source, or the profile is called a convention",
+      "stage": "before_tag",
+      "stage_basis": {
+        "path": "ISSUES.md",
+        "quote": "an entry before the tag gives each coefficient's arithmetic and source"
+      },
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "derive",
+          "means": "each coefficient gets its arithmetic and source"
+        },
+        {
+          "id": "declare_convention",
+          "means": "the profiles without a derivation are called conventions in CONTRACTS.md section 4"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D101"
+      ],
+      "evidence_missing": [
+        "a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4",
+        "the citation strings and the registered value made to agree with it"
+      ]
+    },
+    {
+      "id": "issue-31-zero-base",
+      "issue": 31,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "The zero-base branch of efl_bps_item raises, or the freeze generation records that no item reaches it",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D101"
+      ],
+      "evidence_missing": [
+        "the raise with a test, or a count taken at the freeze generation"
+      ]
+    },
+    {
+      "id": "issue-31-contract-header",
+      "issue": 31,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "The first lines of CONTRACTS.md say what the tag will freeze",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "decided",
+          "means": "the entry that carries the line states the choice in words"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D101"
+      ],
+      "evidence_missing": [
+        "the header edited under a dated entry"
+      ]
+    }
+  ]
+}

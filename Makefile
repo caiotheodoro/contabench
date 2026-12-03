@@ -444,3 +444,22 @@ strict-json-signoff-check: ## Fail if data/manifests/strict_json_signoff.json is
 
 strict-json-signoff-template: ## Print the record and the DECISIONS.md line a signature would be: make strict-json-signoff-template ARGS="--amount-type string_only --t1-real-envelope one_object_bare_or_fenced". Writes nothing and signs nothing.
 	PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py signoff-template $(ARGS)
+
+.PHONY: closure-matrix closure-matrix-check closure-status closure-preflight closure-controls closure-controls-check
+closure-matrix: ## Rewrite data/manifests/closure_matrix.json and the generated blocks of docs/CLOSURE_MATRIX.md and docs/CLOSURE_SIGNOFF_PACKETS.md: every open gate, its owner, what it waits on, the evidence missing (DECISIONS.md D117). Reads committed files; no model call, no test_frozen, decides nothing.
+	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py build --write
+
+closure-matrix-check: ## The committed closure matrix and its two documents are what this tree gives (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py build
+
+closure-status: ## The closure matrix with the hash-dependent gates (leak evidence, statute-mutants report, the tag) evaluated on this clone. Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py status
+
+closure-preflight: ## Why an action would be refused today: make closure-preflight ACTION=tag|leak_probe|freeze_generation|confirmatory_run. Exits 2 when refused. Performs nothing and authorizes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py preflight $(ACTION)
+
+closure-controls: ## Dry-run refusal controls of the closure matrix on scripted text, in memory; writes data/manifests/closure_controls.json.
+	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py controls --write
+
+closure-controls-check: ## The committed refusal controls are what this tree gives and all held (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py controls

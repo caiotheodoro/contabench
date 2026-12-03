@@ -63,4 +63,5 @@ uv run contabench baselines --split dev --seed 42
 | H4 reading choices: the matrix, the signoff packet, the unsigned record and its gate (D081, D099) | `data/manifests/h4_sensitivity_matrix.json`, `docs/H4_SIGNOFF_PACKET.md`, `data/manifests/h4_signoff.json`, `scripts/h4_signoff.py` |
 | H4 signoff: every path rehearsed in scratch, the operator's key and attestation (D109). Never sign the record, enroll a key or write a signing line for the operator | `docs/H4_SIGNOFF_REHEARSAL.md`, `scripts/h4_signoff_rehearsal.py`, `scripts/h4_attestation.py`, `data/manifests/h4_operator_key.json` |
 | Sources that are not Planalto pages, as committed bytes, and one live comparison | `data/source_archive/`, `data/manifests/source_archive.json`, `scripts/source_archive.py` |
+| Every open gate before the tag, the probe and the run: owner, order, evidence missing, signoff packets, refusal controls; decides nothing (D117) | `docs/CLOSURE_MATRIX.md`, `docs/CLOSURE_SIGNOFF_PACKETS.md`, `data/closure/closure_spec.json`, `scripts/closure_matrix.py` |
 | Open issues and what closes each | `ISSUES.md` |
