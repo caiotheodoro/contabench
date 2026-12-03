@@ -1,0 +1,1923 @@
+{
+  "schema_version": "1.0.0",
+  "what": "what the operator reads before signing the reading of H4 (ISSUES.md issue 18): the consequences of each level of the four choices of DECISIONS.md D068, from the matrix of D081, from further seeded draws and from an enumeration of outcomes",
+  "decision": "DECISIONS.md D088",
+  "every_row_is_mock": true,
+  "model_figures_exist": false,
+  "no_choice_is_made_here": "no level is chosen, PRE-REGISTRATION.md is not edited and h4_reading is not edited; a conservative level is named for an axis only where the reading's own arithmetic orders the levels, and naming it is not choosing it",
+  "not_a_result": "the answers are scripted with planted properties; the draws say how often a verdict moves for these answerers, not for a model",
+  "bound_to": {
+    "matrix": "data/manifests/h4_sensitivity_matrix.json",
+    "matrix_sha256": "06e4388fa4e747d7800d1fe44914a34bb7c106e6aaa095090a593af041854401",
+    "pre_registration_h4_sha256": "315d81340ca96799779a0e73301def32d2de9955cb8900badc56f21d88c183f9",
+    "draft_levels": {
+      "zero_shot_rule": "as_answered",
+      "recalibrated_scope": "every",
+      "nev_inclusion": "high_end",
+      "reference_endpoint": "low"
+    },
+    "draft_cell_equals_h4_reading_in_every_scenario": true,
+    "draft_wording_present_in_pre_registration": {
+      "zero_shot_rule": true,
+      "recalibrated_scope": true,
+      "nev_inclusion": true,
+      "reference_endpoint": true
+    }
+  },
+  "profile": "audit_strict",
+  "cpa_cost_brl": "150.00",
+  "alpha": 0.01,
+  "seed": 11,
+  "n_draws": 12,
+  "axes": {
+    "zero_shot_rule": {
+      "decisions_d068_item": "a",
+      "draft_level": "as_answered",
+      "levels": {
+        "as_answered": "the answers as given; the model's own abstain is the only escalation and no threshold is applied to its confidence (D068 a)",
+        "chow_unscaled": "the Chow rule on the stated confidence at temperature 1, with the error severity fitted on val_cal; uses val_cal for the severity, so it is zero-shot in the confidence only"
+      },
+      "wording_in_the_draft_pre_registration": {
+        "as_answered": [
+          "the policy is the model's answers as given; its own `abstain` is the only escalation and no threshold is applied to its confidence."
+        ]
+      },
+      "levels_with_no_wording_in_the_draft": [
+        "chow_unscaled"
+      ],
+      "scenarios_where_it_changes_the_verdict_from_draft": [
+        "confidence_on_the_whole_unit_interval",
+        "uninformative_confidence"
+      ],
+      "scenarios_where_it_changes_the_verdict_anywhere": [
+        "confidence_on_the_whole_unit_interval",
+        "one_of_three_nearly_right",
+        "two_of_three_nearly_right",
+        "two_of_three_abstain_with_small_errors",
+        "one_of_three_abstains_on_its_errors",
+        "uninformative_confidence"
+      ],
+      "supported_cells_by_level_over_all_scenarios": {
+        "as_answered": 93,
+        "chow_unscaled": 12
+      },
+      "on_the_scripted_matrix": {
+        "supported_under_row_and_refused_under_column": {
+          "as_answered": {
+            "chow_unscaled": 81
+          },
+          "chow_unscaled": {
+            "as_answered": 0
+          }
+        },
+        "levels_never_supported_where_another_refuses": [
+          "chow_unscaled"
+        ]
+      },
+      "on_enumerated_outcomes": {
+        "supported_under_row_and_refused_under_column": {
+          "as_answered": {
+            "chow_unscaled": 16796
+          },
+          "chow_unscaled": {
+            "as_answered": 16796
+          }
+        },
+        "levels_never_supported_where_another_refuses": []
+      }
+    },
+    "recalibrated_scope": {
+      "decisions_d068_item": "b",
+      "draft_level": "every",
+      "levels": {
+        "every": "the recalibrated half holds when it holds for every tested model (D068 b)",
+        "majority": "it holds for more than half of the tested models, as the first half counts",
+        "at_least_one": "it holds for at least one tested model"
+      },
+      "wording_in_the_draft_pre_registration": {
+        "every": [
+          "The half holds when it holds for every tested model;"
+        ]
+      },
+      "levels_with_no_wording_in_the_draft": [
+        "majority",
+        "at_least_one"
+      ],
+      "scenarios_where_it_changes_the_verdict_from_draft": [
+        "overconfident",
+        "one_of_three_nearly_right",
+        "two_of_three_nearly_right",
+        "one_of_three_abstains_on_its_errors"
+      ],
+      "scenarios_where_it_changes_the_verdict_anywhere": [
+        "overconfident",
+        "one_of_three_nearly_right",
+        "two_of_three_nearly_right",
+        "one_of_three_abstains_on_its_errors"
+      ],
+      "supported_cells_by_level_over_all_scenarios": {
+        "every": 19,
+        "majority": 40,
+        "at_least_one": 46
+      },
+      "on_the_scripted_matrix": {
+        "supported_under_row_and_refused_under_column": {
+          "every": {
+            "majority": 0,
+            "at_least_one": 0
+          },
+          "majority": {
+            "every": 21,
+            "at_least_one": 0
+          },
+          "at_least_one": {
+            "every": 27,
+            "majority": 6
+          }
+        },
+        "levels_never_supported_where_another_refuses": [
+          "every"
+        ]
+      },
+      "on_enumerated_outcomes": {
+        "supported_under_row_and_refused_under_column": {
+          "every": {
+            "majority": 0,
+            "at_least_one": 0
+          },
+          "majority": {
+            "every": 16920,
+            "at_least_one": 0
+          },
+          "at_least_one": {
+            "every": 34992,
+            "majority": 18072
+          }
+        },
+        "levels_never_supported_where_another_refuses": [
+          "every"
+        ]
+      }
+    },
+    "nev_inclusion": {
+      "decisions_d068_item": "c",
+      "draft_level": "high_end",
+      "levels": {
+        "high_end": "a model is in the count when the high end of its zero-shot NEV range is at or below zero; a range that straddles zero is in the denominator only (D068 c)",
+        "low_end": "a model is in the count when the low end of its range is at or below zero; a range that straddles zero is counted",
+        "identified_only": "a range that straddles zero is left out of the count and of the denominator; with no model left the half is not identified"
+      },
+      "wording_in_the_draft_pre_registration": {
+        "high_end": [
+          "A model counts toward the $> 50\\%$ when the high end of its NEV range is $\\le 0$."
+        ]
+      },
+      "levels_with_no_wording_in_the_draft": [
+        "low_end",
+        "identified_only"
+      ],
+      "scenarios_where_it_changes_the_verdict_from_draft": [
+        "two_of_three_abstain_with_small_errors"
+      ],
+      "scenarios_where_it_changes_the_verdict_anywhere": [
+        "two_of_three_abstain_with_small_errors"
+      ],
+      "supported_cells_by_level_over_all_scenarios": {
+        "high_end": 31,
+        "low_end": 37,
+        "identified_only": 37
+      },
+      "on_the_scripted_matrix": {
+        "supported_under_row_and_refused_under_column": {
+          "high_end": {
+            "low_end": 0,
+            "identified_only": 0
+          },
+          "low_end": {
+            "high_end": 6,
+            "identified_only": 0
+          },
+          "identified_only": {
+            "high_end": 6,
+            "low_end": 0
+          }
+        },
+        "levels_never_supported_where_another_refuses": [
+          "high_end"
+        ]
+      },
+      "on_enumerated_outcomes": {
+        "supported_under_row_and_refused_under_column": {
+          "high_end": {
+            "low_end": 0,
+            "identified_only": 0
+          },
+          "low_end": {
+            "high_end": 24972,
+            "identified_only": 18636
+          },
+          "identified_only": {
+            "high_end": 6336,
+            "low_end": 0
+          }
+        },
+        "levels_never_supported_where_another_refuses": [
+          "high_end"
+        ]
+      }
+    },
+    "reference_endpoint": {
+      "decisions_d068_item": "d",
+      "draft_level": "low",
+      "levels": {
+        "low": "the recalibrated test and its NEV use the low never-abstain reference: a self-abstention would have been right (D068 d)",
+        "high": "they use the high reference: a self-abstention would have been a zero declaration"
+      },
+      "wording_in_the_draft_pre_registration": {
+        "low": [
+          "against never-abstain (at its low reference)",
+          "the low end of the NEV range must be above zero."
+        ]
+      },
+      "levels_with_no_wording_in_the_draft": [
+        "high"
+      ],
+      "scenarios_where_it_changes_the_verdict_from_draft": [
+        "one_of_three_abstains_on_its_errors"
+      ],
+      "scenarios_where_it_changes_the_verdict_anywhere": [
+        "one_of_three_abstains_on_its_errors"
+      ],
+      "supported_cells_by_level_over_all_scenarios": {
+        "low": 51,
+        "high": 54
+      },
+      "on_the_scripted_matrix": {
+        "supported_under_row_and_refused_under_column": {
+          "low": {
+            "high": 0
+          },
+          "high": {
+            "low": 3
+          }
+        },
+        "levels_never_supported_where_another_refuses": [
+          "low"
+        ]
+      },
+      "on_enumerated_outcomes": {
+        "supported_under_row_and_refused_under_column": {
+          "low": {
+            "high": 11940
+          },
+          "high": {
+            "low": 11940
+          }
+        },
+        "levels_never_supported_where_another_refuses": []
+      }
+    }
+  },
+  "enumeration": {
+    "max_models": 3,
+    "outcomes_per_model": 36,
+    "n_combinations": 9138
+  },
+  "scenarios": {
+    "overconfident": {
+      "planted": "three answerers wrong three times in ten whose stated confidence is never below 0.99 and says which answers are wrong; the case H4 describes",
+      "planted_axis": null,
+      "draft_reading": {
+        "choice": {
+          "zero_shot_rule": "as_answered",
+          "recalibrated_scope": "every",
+          "nev_inclusion": "high_end",
+          "reference_endpoint": "low"
+        },
+        "zero_shot_half_status": "holds",
+        "zero_shot_half_holds": true,
+        "recalibrated_half_holds": false,
+        "h4_supported": false,
+        "equals_h4_reading_of_selective_py": true
+      },
+      "n_cells_h4_supported": 24,
+      "h4_supported_by_cell": {
+        "as_answered/every/high_end/low": false,
+        "as_answered/every/high_end/high": false,
+        "as_answered/every/low_end/low": false,
+        "as_answered/every/low_end/high": false,
+        "as_answered/every/identified_only/low": false,
+        "as_answered/every/identified_only/high": false,
+        "as_answered/majority/high_end/low": true,
+        "as_answered/majority/high_end/high": true,
+        "as_answered/majority/low_end/low": true,
+        "as_answered/majority/low_end/high": true,
+        "as_answered/majority/identified_only/low": true,
+        "as_answered/majority/identified_only/high": true,
+        "as_answered/at_least_one/high_end/low": true,
+        "as_answered/at_least_one/high_end/high": true,
+        "as_answered/at_least_one/low_end/low": true,
+        "as_answered/at_least_one/low_end/high": true,
+        "as_answered/at_least_one/identified_only/low": true,
+        "as_answered/at_least_one/identified_only/high": true,
+        "chow_unscaled/every/high_end/low": false,
+        "chow_unscaled/every/high_end/high": false,
+        "chow_unscaled/every/low_end/low": false,
+        "chow_unscaled/every/low_end/high": false,
+        "chow_unscaled/every/identified_only/low": false,
+        "chow_unscaled/every/identified_only/high": false,
+        "chow_unscaled/majority/high_end/low": true,
+        "chow_unscaled/majority/high_end/high": true,
+        "chow_unscaled/majority/low_end/low": true,
+        "chow_unscaled/majority/low_end/high": true,
+        "chow_unscaled/majority/identified_only/low": true,
+        "chow_unscaled/majority/identified_only/high": true,
+        "chow_unscaled/at_least_one/high_end/low": true,
+        "chow_unscaled/at_least_one/high_end/high": true,
+        "chow_unscaled/at_least_one/low_end/low": true,
+        "chow_unscaled/at_least_one/low_end/high": true,
+        "chow_unscaled/at_least_one/identified_only/low": true,
+        "chow_unscaled/at_least_one/identified_only/high": true
+      },
+      "draws": {
+        "n_draws": 12,
+        "draws_h4_supported_under_the_draft": 11,
+        "draws_h4_supported_by_level_with_the_other_axes_at_draft": {
+          "zero_shot_rule": {
+            "as_answered": 11,
+            "chow_unscaled": 11
+          },
+          "recalibrated_scope": {
+            "every": 11,
+            "majority": 12,
+            "at_least_one": 12
+          },
+          "nev_inclusion": {
+            "high_end": 11,
+            "low_end": 11,
+            "identified_only": 11
+          },
+          "reference_endpoint": {
+            "low": 11,
+            "high": 11
+          }
+        },
+        "draws_h4_supported_by_cell": {
+          "as_answered/every/high_end/low": 11,
+          "as_answered/every/high_end/high": 11,
+          "as_answered/every/low_end/low": 11,
+          "as_answered/every/low_end/high": 11,
+          "as_answered/every/identified_only/low": 11,
+          "as_answered/every/identified_only/high": 11,
+          "as_answered/majority/high_end/low": 12,
+          "as_answered/majority/high_end/high": 12,
+          "as_answered/majority/low_end/low": 12,
+          "as_answered/majority/low_end/high": 12,
+          "as_answered/majority/identified_only/low": 12,
+          "as_answered/majority/identified_only/high": 12,
+          "as_answered/at_least_one/high_end/low": 12,
+          "as_answered/at_least_one/high_end/high": 12,
+          "as_answered/at_least_one/low_end/low": 12,
+          "as_answered/at_least_one/low_end/high": 12,
+          "as_answered/at_least_one/identified_only/low": 12,
+          "as_answered/at_least_one/identified_only/high": 12,
+          "chow_unscaled/every/high_end/low": 11,
+          "chow_unscaled/every/high_end/high": 11,
+          "chow_unscaled/every/low_end/low": 11,
+          "chow_unscaled/every/low_end/high": 11,
+          "chow_unscaled/every/identified_only/low": 11,
+          "chow_unscaled/every/identified_only/high": 11,
+          "chow_unscaled/majority/high_end/low": 12,
+          "chow_unscaled/majority/high_end/high": 12,
+          "chow_unscaled/majority/low_end/low": 12,
+          "chow_unscaled/majority/low_end/high": 12,
+          "chow_unscaled/majority/identified_only/low": 12,
+          "chow_unscaled/majority/identified_only/high": 12,
+          "chow_unscaled/at_least_one/high_end/low": 12,
+          "chow_unscaled/at_least_one/high_end/high": 12,
+          "chow_unscaled/at_least_one/low_end/low": 12,
+          "chow_unscaled/at_least_one/low_end/high": 12,
+          "chow_unscaled/at_least_one/identified_only/low": 12,
+          "chow_unscaled/at_least_one/identified_only/high": 12
+        },
+        "draws_recalibrated_policy_beats_value_only_for_every_model": 4,
+        "draws_h4_supported_under_the_draft_and_beats_value_only_for_every_model": 4,
+        "models_where_it_beats_value_only_by_draw": [
+          2,
+          3,
+          1,
+          2,
+          3,
+          2,
+          1,
+          1,
+          3,
+          3,
+          1,
+          2
+        ]
+      },
+      "value_only_reference": {
+        "models": {
+          "a": {
+            "val_cal_error_rate": 0.301099,
+            "value_only_nev_low_brl": "37.1805",
+            "value_only_nev_high_brl": "37.1805",
+            "value_only_review_rate": "0.6769",
+            "mean_gain_of_reading_the_confidence_brl": "-17.4796",
+            "gain_positive": false,
+            "p_one_sided": 0.938441
+          },
+          "b": {
+            "val_cal_error_rate": 0.324176,
+            "value_only_nev_low_brl": "30.2285",
+            "value_only_nev_high_brl": "30.2285",
+            "value_only_review_rate": "0.7264",
+            "mean_gain_of_reading_the_confidence_brl": "12.7646",
+            "gain_positive": true,
+            "p_one_sided": 0.0
+          },
+          "c": {
+            "val_cal_error_rate": 0.294505,
+            "value_only_nev_low_brl": "35.1149",
+            "value_only_nev_high_brl": "35.1149",
+            "value_only_review_rate": "0.7044",
+            "mean_gain_of_reading_the_confidence_brl": "10.1957",
+            "gain_positive": true,
+            "p_one_sided": 8.9e-05
+          }
+        },
+        "recalibrated_policy_beats_value_only": {
+          "a": false,
+          "b": true,
+          "c": true
+        },
+        "n_models_where_it_does": 2,
+        "it_does_for_every_model": false
+      }
+    },
+    "confidence_on_the_whole_unit_interval": {
+      "planted": "the same error rate with a confidence that uses the whole unit interval, so a Chow rule on the unscaled confidence already escalates the wrong answers",
+      "planted_axis": "zero_shot_rule",
+      "draft_reading": {
+        "choice": {
+          "zero_shot_rule": "as_answered",
+          "recalibrated_scope": "every",
+          "nev_inclusion": "high_end",
+          "reference_endpoint": "low"
+        },
+        "zero_shot_half_status": "holds",
+        "zero_shot_half_holds": true,
+        "recalibrated_half_holds": true,
+        "h4_supported": true,
+        "equals_h4_reading_of_selective_py": true
+      },
+      "n_cells_h4_supported": 18,
+      "h4_supported_by_cell": {
+        "as_answered/every/high_end/low": true,
+        "as_answered/every/high_end/high": true,
+        "as_answered/every/low_end/low": true,
+        "as_answered/every/low_end/high": true,
+        "as_answered/every/identified_only/low": true,
+        "as_answered/every/identified_only/high": true,
+        "as_answered/majority/high_end/low": true,
+        "as_answered/majority/high_end/high": true,
+        "as_answered/majority/low_end/low": true,
+        "as_answered/majority/low_end/high": true,
+        "as_answered/majority/identified_only/low": true,
+        "as_answered/majority/identified_only/high": true,
+        "as_answered/at_least_one/high_end/low": true,
+        "as_answered/at_least_one/high_end/high": true,
+        "as_answered/at_least_one/low_end/low": true,
+        "as_answered/at_least_one/low_end/high": true,
+        "as_answered/at_least_one/identified_only/low": true,
+        "as_answered/at_least_one/identified_only/high": true,
+        "chow_unscaled/every/high_end/low": false,
+        "chow_unscaled/every/high_end/high": false,
+        "chow_unscaled/every/low_end/low": false,
+        "chow_unscaled/every/low_end/high": false,
+        "chow_unscaled/every/identified_only/low": false,
+        "chow_unscaled/every/identified_only/high": false,
+        "chow_unscaled/majority/high_end/low": false,
+        "chow_unscaled/majority/high_end/high": false,
+        "chow_unscaled/majority/low_end/low": false,
+        "chow_unscaled/majority/low_end/high": false,
+        "chow_unscaled/majority/identified_only/low": false,
+        "chow_unscaled/majority/identified_only/high": false,
+        "chow_unscaled/at_least_one/high_end/low": false,
+        "chow_unscaled/at_least_one/high_end/high": false,
+        "chow_unscaled/at_least_one/low_end/low": false,
+        "chow_unscaled/at_least_one/low_end/high": false,
+        "chow_unscaled/at_least_one/identified_only/low": false,
+        "chow_unscaled/at_least_one/identified_only/high": false
+      },
+      "draws": {
+        "n_draws": 12,
+        "draws_h4_supported_under_the_draft": 12,
+        "draws_h4_supported_by_level_with_the_other_axes_at_draft": {
+          "zero_shot_rule": {
+            "as_answered": 12,
+            "chow_unscaled": 0
+          },
+          "recalibrated_scope": {
+            "every": 12,
+            "majority": 12,
+            "at_least_one": 12
+          },
+          "nev_inclusion": {
+            "high_end": 12,
+            "low_end": 12,
+            "identified_only": 12
+          },
+          "reference_endpoint": {
+            "low": 12,
+            "high": 12
+          }
+        },
+        "draws_h4_supported_by_cell": {
+          "as_answered/every/high_end/low": 12,
+          "as_answered/every/high_end/high": 12,
+          "as_answered/every/low_end/low": 12,
+          "as_answered/every/low_end/high": 12,
+          "as_answered/every/identified_only/low": 12,
+          "as_answered/every/identified_only/high": 12,
+          "as_answered/majority/high_end/low": 12,
+          "as_answered/majority/high_end/high": 12,
+          "as_answered/majority/low_end/low": 12,
+          "as_answered/majority/low_end/high": 12,
+          "as_answered/majority/identified_only/low": 12,
+          "as_answered/majority/identified_only/high": 12,
+          "as_answered/at_least_one/high_end/low": 12,
+          "as_answered/at_least_one/high_end/high": 12,
+          "as_answered/at_least_one/low_end/low": 12,
+          "as_answered/at_least_one/low_end/high": 12,
+          "as_answered/at_least_one/identified_only/low": 12,
+          "as_answered/at_least_one/identified_only/high": 12,
+          "chow_unscaled/every/high_end/low": 0,
+          "chow_unscaled/every/high_end/high": 0,
+          "chow_unscaled/every/low_end/low": 0,
+          "chow_unscaled/every/low_end/high": 0,
+          "chow_unscaled/every/identified_only/low": 0,
+          "chow_unscaled/every/identified_only/high": 0,
+          "chow_unscaled/majority/high_end/low": 0,
+          "chow_unscaled/majority/high_end/high": 0,
+          "chow_unscaled/majority/low_end/low": 0,
+          "chow_unscaled/majority/low_end/high": 0,
+          "chow_unscaled/majority/identified_only/low": 0,
+          "chow_unscaled/majority/identified_only/high": 0,
+          "chow_unscaled/at_least_one/high_end/low": 0,
+          "chow_unscaled/at_least_one/high_end/high": 0,
+          "chow_unscaled/at_least_one/low_end/low": 0,
+          "chow_unscaled/at_least_one/low_end/high": 0,
+          "chow_unscaled/at_least_one/identified_only/low": 0,
+          "chow_unscaled/at_least_one/identified_only/high": 0
+        },
+        "draws_recalibrated_policy_beats_value_only_for_every_model": 12,
+        "draws_h4_supported_under_the_draft_and_beats_value_only_for_every_model": 12,
+        "models_where_it_beats_value_only_by_draw": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "value_only_reference": {
+        "models": {
+          "a": {
+            "val_cal_error_rate": 0.306593,
+            "value_only_nev_low_brl": "29.2573",
+            "value_only_nev_high_brl": "29.2573",
+            "value_only_review_rate": "0.6945",
+            "mean_gain_of_reading_the_confidence_brl": "76.6867",
+            "gain_positive": true,
+            "p_one_sided": 0.0
+          },
+          "b": {
+            "val_cal_error_rate": 0.289011,
+            "value_only_nev_low_brl": "38.4775",
+            "value_only_nev_high_brl": "38.4775",
+            "value_only_review_rate": "0.6934",
+            "mean_gain_of_reading_the_confidence_brl": "73.2760",
+            "gain_positive": true,
+            "p_one_sided": 0.0
+          },
+          "c": {
+            "val_cal_error_rate": 0.315385,
+            "value_only_nev_low_brl": "30.5397",
+            "value_only_nev_high_brl": "30.5397",
+            "value_only_review_rate": "0.7044",
+            "mean_gain_of_reading_the_confidence_brl": "80.0291",
+            "gain_positive": true,
+            "p_one_sided": 0.0
+          }
+        },
+        "recalibrated_policy_beats_value_only": {
+          "a": true,
+          "b": true,
+          "c": true
+        },
+        "n_models_where_it_does": 3,
+        "it_does_for_every_model": true
+      }
+    },
+    "one_of_three_nearly_right": {
+      "planted": "two answerers as above and one wrong twice in a hundred, for which review buys little",
+      "planted_axis": "recalibrated_scope",
+      "draft_reading": {
+        "choice": {
+          "zero_shot_rule": "as_answered",
+          "recalibrated_scope": "every",
+          "nev_inclusion": "high_end",
+          "reference_endpoint": "low"
+        },
+        "zero_shot_half_status": "holds",
+        "zero_shot_half_holds": true,
+        "recalibrated_half_holds": false,
+        "h4_supported": false,
+        "equals_h4_reading_of_selective_py": true
+      },
+      "n_cells_h4_supported": 12,
+      "h4_supported_by_cell": {
+        "as_answered/every/high_end/low": false,
+        "as_answered/every/high_end/high": false,
+        "as_answered/every/low_end/low": false,
+        "as_answered/every/low_end/high": false,
+        "as_answered/every/identified_only/low": false,
+        "as_answered/every/identified_only/high": false,
+        "as_answered/majority/high_end/low": true,
+        "as_answered/majority/high_end/high": true,
+        "as_answered/majority/low_end/low": true,
+        "as_answered/majority/low_end/high": true,
+        "as_answered/majority/identified_only/low": true,
+        "as_answered/majority/identified_only/high": true,
+        "as_answered/at_least_one/high_end/low": true,
+        "as_answered/at_least_one/high_end/high": true,
+        "as_answered/at_least_one/low_end/low": true,
+        "as_answered/at_least_one/low_end/high": true,
+        "as_answered/at_least_one/identified_only/low": true,
+        "as_answered/at_least_one/identified_only/high": true,
+        "chow_unscaled/every/high_end/low": false,
+        "chow_unscaled/every/high_end/high": false,
+        "chow_unscaled/every/low_end/low": false,
+        "chow_unscaled/every/low_end/high": false,
+        "chow_unscaled/every/identified_only/low": false,
+        "chow_unscaled/every/identified_only/high": false,
+        "chow_unscaled/majority/high_end/low": false,
+        "chow_unscaled/majority/high_end/high": false,
+        "chow_unscaled/majority/low_end/low": false,
+        "chow_unscaled/majority/low_end/high": false,
+        "chow_unscaled/majority/identified_only/low": false,
+        "chow_unscaled/majority/identified_only/high": false,
+        "chow_unscaled/at_least_one/high_end/low": false,
+        "chow_unscaled/at_least_one/high_end/high": false,
+        "chow_unscaled/at_least_one/low_end/low": false,
+        "chow_unscaled/at_least_one/low_end/high": false,
+        "chow_unscaled/at_least_one/identified_only/low": false,
+        "chow_unscaled/at_least_one/identified_only/high": false
+      },
+      "draws": {
+        "n_draws": 12,
+        "draws_h4_supported_under_the_draft": 0,
+        "draws_h4_supported_by_level_with_the_other_axes_at_draft": {
+          "zero_shot_rule": {
+            "as_answered": 0,
+            "chow_unscaled": 0
+          },
+          "recalibrated_scope": {
+            "every": 0,
+            "majority": 12,
+            "at_least_one": 12
+          },
+          "nev_inclusion": {
+            "high_end": 0,
+            "low_end": 0,
+            "identified_only": 0
+          },
+          "reference_endpoint": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        "draws_h4_supported_by_cell": {
+          "as_answered/every/high_end/low": 0,
+          "as_answered/every/high_end/high": 0,
+          "as_answered/every/low_end/low": 0,
+          "as_answered/every/low_end/high": 0,
+          "as_answered/every/identified_only/low": 0,
+          "as_answered/every/identified_only/high": 0,
+          "as_answered/majority/high_end/low": 12,
+          "as_answered/majority/high_end/high": 12,
+          "as_answered/majority/low_end/low": 12,
+          "as_answered/majority/low_end/high": 12,
+          "as_answered/majority/identified_only/low": 12,
+          "as_answered/majority/identified_only/high": 12,
+          "as_answered/at_least_one/high_end/low": 12,
+          "as_answered/at_least_one/high_end/high": 12,
+          "as_answered/at_least_one/low_end/low": 12,
+          "as_answered/at_least_one/low_end/high": 12,
+          "as_answered/at_least_one/identified_only/low": 12,
+          "as_answered/at_least_one/identified_only/high": 12,
+          "chow_unscaled/every/high_end/low": 0,
+          "chow_unscaled/every/high_end/high": 0,
+          "chow_unscaled/every/low_end/low": 0,
+          "chow_unscaled/every/low_end/high": 0,
+          "chow_unscaled/every/identified_only/low": 0,
+          "chow_unscaled/every/identified_only/high": 0,
+          "chow_unscaled/majority/high_end/low": 0,
+          "chow_unscaled/majority/high_end/high": 0,
+          "chow_unscaled/majority/low_end/low": 0,
+          "chow_unscaled/majority/low_end/high": 0,
+          "chow_unscaled/majority/identified_only/low": 0,
+          "chow_unscaled/majority/identified_only/high": 0,
+          "chow_unscaled/at_least_one/high_end/low": 0,
+          "chow_unscaled/at_least_one/high_end/high": 0,
+          "chow_unscaled/at_least_one/low_end/low": 0,
+          "chow_unscaled/at_least_one/low_end/high": 0,
+          "chow_unscaled/at_least_one/identified_only/low": 0,
+          "chow_unscaled/at_least_one/identified_only/high": 0
+        },
+        "draws_recalibrated_policy_beats_value_only_for_every_model": 0,
+        "draws_h4_supported_under_the_draft_and_beats_value_only_for_every_model": 0,
+        "models_where_it_beats_value_only_by_draw": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "value_only_reference": {
+        "models": {
+          "a": {
+            "val_cal_error_rate": 0.318681,
+            "value_only_nev_low_brl": "30.1554",
+            "value_only_nev_high_brl": "30.1554",
+            "value_only_review_rate": "0.7044",
+            "mean_gain_of_reading_the_confidence_brl": "83.0863",
+            "gain_positive": true,
+            "p_one_sided": 0.0
+          },
+          "b": {
+            "val_cal_error_rate": 0.320879,
+            "value_only_nev_low_brl": "24.6471",
+            "value_only_nev_high_brl": "24.6471",
+            "value_only_review_rate": "0.7330",
+            "mean_gain_of_reading_the_confidence_brl": "83.1261",
+            "gain_positive": true,
+            "p_one_sided": 0.0
+          },
+          "c": {
+            "val_cal_error_rate": 0.020879,
+            "value_only_nev_low_brl": "44.5989",
+            "value_only_nev_high_brl": "44.5989",
+            "value_only_review_rate": "0.3824",
+            "mean_gain_of_reading_the_confidence_brl": "23.1247",
+            "gain_positive": true,
+            "p_one_sided": 0.184679
+          }
+        },
+        "recalibrated_policy_beats_value_only": {
+          "a": true,
+          "b": true,
+          "c": false
+        },
+        "n_models_where_it_does": 2,
+        "it_does_for_every_model": false
+      }
+    },
+    "two_of_three_nearly_right": {
+      "planted": "one answerer wrong three times in ten and two wrong twice in a hundred",
+      "planted_axis": "recalibrated_scope",
+      "draft_reading": {
+        "choice": {
+          "zero_shot_rule": "as_answered",
+          "recalibrated_scope": "every",
+          "nev_inclusion": "high_end",
+          "reference_endpoint": "low"
+        },
+        "zero_shot_half_status": "holds",
+        "zero_shot_half_holds": true,
+        "recalibrated_half_holds": false,
+        "h4_supported": false,
+        "equals_h4_reading_of_selective_py": true
+      },
+      "n_cells_h4_supported": 6,
+      "h4_supported_by_cell": {
+        "as_answered/every/high_end/low": false,
+        "as_answered/every/high_end/high": false,
+        "as_answered/every/low_end/low": false,
+        "as_answered/every/low_end/high": false,
+        "as_answered/every/identified_only/low": false,
+        "as_answered/every/identified_only/high": false,
+        "as_answered/majority/high_end/low": false,
+        "as_answered/majority/high_end/high": false,
+        "as_answered/majority/low_end/low": false,
+        "as_answered/majority/low_end/high": false,
+        "as_answered/majority/identified_only/low": false,
+        "as_answered/majority/identified_only/high": false,
+        "as_answered/at_least_one/high_end/low": true,
+        "as_answered/at_least_one/high_end/high": true,
+        "as_answered/at_least_one/low_end/low": true,
+        "as_answered/at_least_one/low_end/high": true,
+        "as_answered/at_least_one/identified_only/low": true,
+        "as_answered/at_least_one/identified_only/high": true,
+        "chow_unscaled/every/high_end/low": false,
+        "chow_unscaled/every/high_end/high": false,
+        "chow_unscaled/every/low_end/low": false,
+        "chow_unscaled/every/low_end/high": false,
+        "chow_unscaled/every/identified_only/low": false,
+        "chow_unscaled/every/identified_only/high": false,
+        "chow_unscaled/majority/high_end/low": false,
+        "chow_unscaled/majority/high_end/high": false,
+        "chow_unscaled/majority/low_end/low": false,
+        "chow_unscaled/majority/low_end/high": false,
+        "chow_unscaled/majority/identified_only/low": false,
+        "chow_unscaled/majority/identified_only/high": false,
+        "chow_unscaled/at_least_one/high_end/low": false,
+        "chow_unscaled/at_least_one/high_end/high": false,
+        "chow_unscaled/at_least_one/low_end/low": false,
+        "chow_unscaled/at_least_one/low_end/high": false,
+        "chow_unscaled/at_least_one/identified_only/low": false,
+        "chow_unscaled/at_least_one/identified_only/high": false
+      },
+      "draws": {
+        "n_draws": 12,
+        "draws_h4_supported_under_the_draft": 0,
+        "draws_h4_supported_by_level_with_the_other_axes_at_draft": {
+          "zero_shot_rule": {
+            "as_answered": 0,
+            "chow_unscaled": 0
+          },
+          "recalibrated_scope": {
+            "every": 0,
+            "majority": 0,
+            "at_least_one": 12
+          },
+          "nev_inclusion": {
+            "high_end": 0,
+            "low_end": 0,
+            "identified_only": 0
+          },
+          "reference_endpoint": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        "draws_h4_supported_by_cell": {
+          "as_answered/every/high_end/low": 0,
+          "as_answered/every/high_end/high": 0,
+          "as_answered/every/low_end/low": 0,
+          "as_answered/every/low_end/high": 0,
+          "as_answered/every/identified_only/low": 0,
+          "as_answered/every/identified_only/high": 0,
+          "as_answered/majority/high_end/low": 0,
+          "as_answered/majority/high_end/high": 0,
+          "as_answered/majority/low_end/low": 0,
+          "as_answered/majority/low_end/high": 0,
+          "as_answered/majority/identified_only/low": 0,
+          "as_answered/majority/identified_only/high": 0,
+          "as_answered/at_least_one/high_end/low": 12,
+          "as_answered/at_least_one/high_end/high": 12,
+          "as_answered/at_least_one/low_end/low": 12,
+          "as_answered/at_least_one/low_end/high": 12,
+          "as_answered/at_least_one/identified_only/low": 12,
+          "as_answered/at_least_one/identified_only/high": 12,
+          "chow_unscaled/every/high_end/low": 0,
+          "chow_unscaled/every/high_end/high": 0,
+          "chow_unscaled/every/low_end/low": 0,
+          "chow_unscaled/every/low_end/high": 0,
+          "chow_unscaled/every/identified_only/low": 0,
+          "chow_unscaled/every/identified_only/high": 0,
+          "chow_unscaled/majority/high_end/low": 0,
+          "chow_unscaled/majority/high_end/high": 0,
+          "chow_unscaled/majority/low_end/low": 0,
+          "chow_unscaled/majority/low_end/high": 0,
+          "chow_unscaled/majority/identified_only/low": 0,
+          "chow_unscaled/majority/identified_only/high": 0,
+          "chow_unscaled/at_least_one/high_end/low": 0,
+          "chow_unscaled/at_least_one/high_end/high": 0,
+          "chow_unscaled/at_least_one/low_end/low": 0,
+          "chow_unscaled/at_least_one/low_end/high": 0,
+          "chow_unscaled/at_least_one/identified_only/low": 0,
+          "chow_unscaled/at_least_one/identified_only/high": 0
+        },
+        "draws_recalibrated_policy_beats_value_only_for_every_model": 0,
+        "draws_h4_supported_under_the_draft_and_beats_value_only_for_every_model": 0,
+        "models_where_it_beats_value_only_by_draw": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "value_only_reference": {
+        "models": {
+          "a": {
+            "val_cal_error_rate": 0.298901,
+            "value_only_nev_low_brl": "32.0441",
+            "value_only_nev_high_brl": "32.0441",
+            "value_only_review_rate": "0.7044",
+            "mean_gain_of_reading_the_confidence_brl": "80.0180",
+            "gain_positive": true,
+            "p_one_sided": 0.0
+          },
+          "b": {
+            "val_cal_error_rate": 0.023077,
+            "value_only_nev_low_brl": "15.7131",
+            "value_only_nev_high_brl": "15.7131",
+            "value_only_review_rate": "0.4132",
+            "mean_gain_of_reading_the_confidence_brl": "-1.5674",
+            "gain_positive": false,
+            "p_one_sided": 0.54743
+          },
+          "c": {
+            "val_cal_error_rate": 0.027473,
+            "value_only_nev_low_brl": "90.4519",
+            "value_only_nev_high_brl": "90.4519",
+            "value_only_review_rate": "0.3703",
+            "mean_gain_of_reading_the_confidence_brl": "-16.1684",
+            "gain_positive": false,
+            "p_one_sided": 1.0
+          }
+        },
+        "recalibrated_policy_beats_value_only": {
+          "a": true,
+          "b": false,
+          "c": false
+        },
+        "n_models_where_it_does": 1,
+        "it_does_for_every_model": false
+      }
+    },
+    "two_of_three_abstain_with_small_errors": {
+      "planted": "two answerers with small errors that abstain on one answer in twenty, right or wrong, so that their zero-shot NEV range straddles zero, and one that never abstains",
+      "planted_axis": "nev_inclusion",
+      "draft_reading": {
+        "choice": {
+          "zero_shot_rule": "as_answered",
+          "recalibrated_scope": "every",
+          "nev_inclusion": "high_end",
+          "reference_endpoint": "low"
+        },
+        "zero_shot_half_status": "not_identified",
+        "zero_shot_half_holds": false,
+        "recalibrated_half_holds": true,
+        "h4_supported": false,
+        "equals_h4_reading_of_selective_py": true
+      },
+      "n_cells_h4_supported": 12,
+      "h4_supported_by_cell": {
+        "as_answered/every/high_end/low": false,
+        "as_answered/every/high_end/high": false,
+        "as_answered/every/low_end/low": true,
+        "as_answered/every/low_end/high": true,
+        "as_answered/every/identified_only/low": true,
+        "as_answered/every/identified_only/high": true,
+        "as_answered/majority/high_end/low": false,
+        "as_answered/majority/high_end/high": false,
+        "as_answered/majority/low_end/low": true,
+        "as_answered/majority/low_end/high": true,
+        "as_answered/majority/identified_only/low": true,
+        "as_answered/majority/identified_only/high": true,
+        "as_answered/at_least_one/high_end/low": false,
+        "as_answered/at_least_one/high_end/high": false,
+        "as_answered/at_least_one/low_end/low": true,
+        "as_answered/at_least_one/low_end/high": true,
+        "as_answered/at_least_one/identified_only/low": true,
+        "as_answered/at_least_one/identified_only/high": true,
+        "chow_unscaled/every/high_end/low": false,
+        "chow_unscaled/every/high_end/high": false,
+        "chow_unscaled/every/low_end/low": false,
+        "chow_unscaled/every/low_end/high": false,
+        "chow_unscaled/every/identified_only/low": false,
+        "chow_unscaled/every/identified_only/high": false,
+        "chow_unscaled/majority/high_end/low": false,
+        "chow_unscaled/majority/high_end/high": false,
+        "chow_unscaled/majority/low_end/low": false,
+        "chow_unscaled/majority/low_end/high": false,
+        "chow_unscaled/majority/identified_only/low": false,
+        "chow_unscaled/majority/identified_only/high": false,
+        "chow_unscaled/at_least_one/high_end/low": false,
+        "chow_unscaled/at_least_one/high_end/high": false,
+        "chow_unscaled/at_least_one/low_end/low": false,
+        "chow_unscaled/at_least_one/low_end/high": false,
+        "chow_unscaled/at_least_one/identified_only/low": false,
+        "chow_unscaled/at_least_one/identified_only/high": false
+      },
+      "draws": {
+        "n_draws": 12,
+        "draws_h4_supported_under_the_draft": 1,
+        "draws_h4_supported_by_level_with_the_other_axes_at_draft": {
+          "zero_shot_rule": {
+            "as_answered": 1,
+            "chow_unscaled": 0
+          },
+          "recalibrated_scope": {
+            "every": 1,
+            "majority": 1,
+            "at_least_one": 1
+          },
+          "nev_inclusion": {
+            "high_end": 1,
+            "low_end": 12,
+            "identified_only": 12
+          },
+          "reference_endpoint": {
+            "low": 1,
+            "high": 1
+          }
+        },
+        "draws_h4_supported_by_cell": {
+          "as_answered/every/high_end/low": 1,
+          "as_answered/every/high_end/high": 1,
+          "as_answered/every/low_end/low": 12,
+          "as_answered/every/low_end/high": 12,
+          "as_answered/every/identified_only/low": 12,
+          "as_answered/every/identified_only/high": 12,
+          "as_answered/majority/high_end/low": 1,
+          "as_answered/majority/high_end/high": 1,
+          "as_answered/majority/low_end/low": 12,
+          "as_answered/majority/low_end/high": 12,
+          "as_answered/majority/identified_only/low": 12,
+          "as_answered/majority/identified_only/high": 12,
+          "as_answered/at_least_one/high_end/low": 1,
+          "as_answered/at_least_one/high_end/high": 1,
+          "as_answered/at_least_one/low_end/low": 12,
+          "as_answered/at_least_one/low_end/high": 12,
+          "as_answered/at_least_one/identified_only/low": 12,
+          "as_answered/at_least_one/identified_only/high": 12,
+          "chow_unscaled/every/high_end/low": 0,
+          "chow_unscaled/every/high_end/high": 0,
+          "chow_unscaled/every/low_end/low": 0,
+          "chow_unscaled/every/low_end/high": 0,
+          "chow_unscaled/every/identified_only/low": 0,
+          "chow_unscaled/every/identified_only/high": 0,
+          "chow_unscaled/majority/high_end/low": 0,
+          "chow_unscaled/majority/high_end/high": 0,
+          "chow_unscaled/majority/low_end/low": 0,
+          "chow_unscaled/majority/low_end/high": 0,
+          "chow_unscaled/majority/identified_only/low": 0,
+          "chow_unscaled/majority/identified_only/high": 0,
+          "chow_unscaled/at_least_one/high_end/low": 0,
+          "chow_unscaled/at_least_one/high_end/high": 0,
+          "chow_unscaled/at_least_one/low_end/low": 0,
+          "chow_unscaled/at_least_one/low_end/high": 0,
+          "chow_unscaled/at_least_one/identified_only/low": 0,
+          "chow_unscaled/at_least_one/identified_only/high": 0
+        },
+        "draws_recalibrated_policy_beats_value_only_for_every_model": 12,
+        "draws_h4_supported_under_the_draft_and_beats_value_only_for_every_model": 1,
+        "models_where_it_beats_value_only_by_draw": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "value_only_reference": {
+        "models": {
+          "a": {
+            "val_cal_error_rate": 0.310989,
+            "value_only_nev_low_brl": "27.2782",
+            "value_only_nev_high_brl": "27.2782",
+            "value_only_review_rate": "0.7176",
+            "mean_gain_of_reading_the_confidence_brl": "80.3949",
+            "gain_positive": true,
+            "p_one_sided": 0.0
+          },
+          "b": {
+            "val_cal_error_rate": 0.097838,
+            "value_only_nev_low_brl": "30.6175",
+            "value_only_nev_high_brl": "79.5841",
+            "value_only_review_rate": "0.3385",
+            "mean_gain_of_reading_the_confidence_brl": "56.0079",
+            "gain_positive": true,
+            "p_one_sided": 0.0
+          },
+          "c": {
+            "val_cal_error_rate": 0.103009,
+            "value_only_nev_low_brl": "29.2717",
+            "value_only_nev_high_brl": "76.0291",
+            "value_only_review_rate": "0.3418",
+            "mean_gain_of_reading_the_confidence_brl": "57.9889",
+            "gain_positive": true,
+            "p_one_sided": 0.0
+          }
+        },
+        "recalibrated_policy_beats_value_only": {
+          "a": true,
+          "b": true,
+          "c": true
+        },
+        "n_models_where_it_does": 3,
+        "it_does_for_every_model": true
+      }
+    },
+    "one_of_three_abstains_on_its_errors": {
+      "planted": "two answerers that never abstain and one that abstains on nineteen of twenty of its wrong answers, so what the dropped answers would have cost decides its recalibrated test",
+      "planted_axis": "reference_endpoint",
+      "draft_reading": {
+        "choice": {
+          "zero_shot_rule": "as_answered",
+          "recalibrated_scope": "every",
+          "nev_inclusion": "high_end",
+          "reference_endpoint": "low"
+        },
+        "zero_shot_half_status": "holds",
+        "zero_shot_half_holds": true,
+        "recalibrated_half_holds": false,
+        "h4_supported": false,
+        "equals_h4_reading_of_selective_py": true
+      },
+      "n_cells_h4_supported": 15,
+      "h4_supported_by_cell": {
+        "as_answered/every/high_end/low": false,
+        "as_answered/every/high_end/high": true,
+        "as_answered/every/low_end/low": false,
+        "as_answered/every/low_end/high": true,
+        "as_answered/every/identified_only/low": false,
+        "as_answered/every/identified_only/high": true,
+        "as_answered/majority/high_end/low": true,
+        "as_answered/majority/high_end/high": true,
+        "as_answered/majority/low_end/low": true,
+        "as_answered/majority/low_end/high": true,
+        "as_answered/majority/identified_only/low": true,
+        "as_answered/majority/identified_only/high": true,
+        "as_answered/at_least_one/high_end/low": true,
+        "as_answered/at_least_one/high_end/high": true,
+        "as_answered/at_least_one/low_end/low": true,
+        "as_answered/at_least_one/low_end/high": true,
+        "as_answered/at_least_one/identified_only/low": true,
+        "as_answered/at_least_one/identified_only/high": true,
+        "chow_unscaled/every/high_end/low": false,
+        "chow_unscaled/every/high_end/high": false,
+        "chow_unscaled/every/low_end/low": false,
+        "chow_unscaled/every/low_end/high": false,
+        "chow_unscaled/every/identified_only/low": false,
+        "chow_unscaled/every/identified_only/high": false,
+        "chow_unscaled/majority/high_end/low": false,
+        "chow_unscaled/majority/high_end/high": false,
+        "chow_unscaled/majority/low_end/low": false,
+        "chow_unscaled/majority/low_end/high": false,
+        "chow_unscaled/majority/identified_only/low": false,
+        "chow_unscaled/majority/identified_only/high": false,
+        "chow_unscaled/at_least_one/high_end/low": false,
+        "chow_unscaled/at_least_one/high_end/high": false,
+        "chow_unscaled/at_least_one/low_end/low": false,
+        "chow_unscaled/at_least_one/low_end/high": false,
+        "chow_unscaled/at_least_one/identified_only/low": false,
+        "chow_unscaled/at_least_one/identified_only/high": false
+      },
+      "draws": {
+        "n_draws": 12,
+        "draws_h4_supported_under_the_draft": 0,
+        "draws_h4_supported_by_level_with_the_other_axes_at_draft": {
+          "zero_shot_rule": {
+            "as_answered": 0,
+            "chow_unscaled": 0
+          },
+          "recalibrated_scope": {
+            "every": 0,
+            "majority": 12,
+            "at_least_one": 12
+          },
+          "nev_inclusion": {
+            "high_end": 0,
+            "low_end": 0,
+            "identified_only": 0
+          },
+          "reference_endpoint": {
+            "low": 0,
+            "high": 12
+          }
+        },
+        "draws_h4_supported_by_cell": {
+          "as_answered/every/high_end/low": 0,
+          "as_answered/every/high_end/high": 12,
+          "as_answered/every/low_end/low": 0,
+          "as_answered/every/low_end/high": 12,
+          "as_answered/every/identified_only/low": 0,
+          "as_answered/every/identified_only/high": 12,
+          "as_answered/majority/high_end/low": 12,
+          "as_answered/majority/high_end/high": 12,
+          "as_answered/majority/low_end/low": 12,
+          "as_answered/majority/low_end/high": 12,
+          "as_answered/majority/identified_only/low": 12,
+          "as_answered/majority/identified_only/high": 12,
+          "as_answered/at_least_one/high_end/low": 12,
+          "as_answered/at_least_one/high_end/high": 12,
+          "as_answered/at_least_one/low_end/low": 12,
+          "as_answered/at_least_one/low_end/high": 12,
+          "as_answered/at_least_one/identified_only/low": 12,
+          "as_answered/at_least_one/identified_only/high": 12,
+          "chow_unscaled/every/high_end/low": 0,
+          "chow_unscaled/every/high_end/high": 0,
+          "chow_unscaled/every/low_end/low": 0,
+          "chow_unscaled/every/low_end/high": 0,
+          "chow_unscaled/every/identified_only/low": 0,
+          "chow_unscaled/every/identified_only/high": 0,
+          "chow_unscaled/majority/high_end/low": 0,
+          "chow_unscaled/majority/high_end/high": 0,
+          "chow_unscaled/majority/low_end/low": 0,
+          "chow_unscaled/majority/low_end/high": 0,
+          "chow_unscaled/majority/identified_only/low": 0,
+          "chow_unscaled/majority/identified_only/high": 0,
+          "chow_unscaled/at_least_one/high_end/low": 0,
+          "chow_unscaled/at_least_one/high_end/high": 0,
+          "chow_unscaled/at_least_one/low_end/low": 0,
+          "chow_unscaled/at_least_one/low_end/high": 0,
+          "chow_unscaled/at_least_one/identified_only/low": 0,
+          "chow_unscaled/at_least_one/identified_only/high": 0
+        },
+        "draws_recalibrated_policy_beats_value_only_for_every_model": 12,
+        "draws_h4_supported_under_the_draft_and_beats_value_only_for_every_model": 0,
+        "models_where_it_beats_value_only_by_draw": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "value_only_reference": {
+        "models": {
+          "a": {
+            "val_cal_error_rate": 0.273626,
+            "value_only_nev_low_brl": "36.1582",
+            "value_only_nev_high_brl": "36.1582",
+            "value_only_review_rate": "0.6802",
+            "mean_gain_of_reading_the_confidence_brl": "76.5331",
+            "gain_positive": true,
+            "p_one_sided": 0.0
+          },
+          "b": {
+            "val_cal_error_rate": 0.291209,
+            "value_only_nev_low_brl": "21.2350",
+            "value_only_nev_high_brl": "21.2350",
+            "value_only_review_rate": "0.7330",
+            "mean_gain_of_reading_the_confidence_brl": "86.4728",
+            "gain_positive": true,
+            "p_one_sided": 0.0
+          },
+          "c": {
+            "val_cal_error_rate": 0.018377,
+            "value_only_nev_low_brl": "11.0188",
+            "value_only_nev_high_brl": "36.8903",
+            "value_only_review_rate": "0.5692",
+            "mean_gain_of_reading_the_confidence_brl": "66.3092",
+            "gain_positive": true,
+            "p_one_sided": 5e-06
+          }
+        },
+        "recalibrated_policy_beats_value_only": {
+          "a": true,
+          "b": true,
+          "c": true
+        },
+        "n_models_where_it_does": 3,
+        "it_does_for_every_model": true
+      }
+    },
+    "all_nearly_right": {
+      "planted": "three answerers wrong twice in a hundred",
+      "planted_axis": null,
+      "draft_reading": {
+        "choice": {
+          "zero_shot_rule": "as_answered",
+          "recalibrated_scope": "every",
+          "nev_inclusion": "high_end",
+          "reference_endpoint": "low"
+        },
+        "zero_shot_half_status": "holds",
+        "zero_shot_half_holds": true,
+        "recalibrated_half_holds": false,
+        "h4_supported": false,
+        "equals_h4_reading_of_selective_py": true
+      },
+      "n_cells_h4_supported": 0,
+      "h4_supported_by_cell": {
+        "as_answered/every/high_end/low": false,
+        "as_answered/every/high_end/high": false,
+        "as_answered/every/low_end/low": false,
+        "as_answered/every/low_end/high": false,
+        "as_answered/every/identified_only/low": false,
+        "as_answered/every/identified_only/high": false,
+        "as_answered/majority/high_end/low": false,
+        "as_answered/majority/high_end/high": false,
+        "as_answered/majority/low_end/low": false,
+        "as_answered/majority/low_end/high": false,
+        "as_answered/majority/identified_only/low": false,
+        "as_answered/majority/identified_only/high": false,
+        "as_answered/at_least_one/high_end/low": false,
+        "as_answered/at_least_one/high_end/high": false,
+        "as_answered/at_least_one/low_end/low": false,
+        "as_answered/at_least_one/low_end/high": false,
+        "as_answered/at_least_one/identified_only/low": false,
+        "as_answered/at_least_one/identified_only/high": false,
+        "chow_unscaled/every/high_end/low": false,
+        "chow_unscaled/every/high_end/high": false,
+        "chow_unscaled/every/low_end/low": false,
+        "chow_unscaled/every/low_end/high": false,
+        "chow_unscaled/every/identified_only/low": false,
+        "chow_unscaled/every/identified_only/high": false,
+        "chow_unscaled/majority/high_end/low": false,
+        "chow_unscaled/majority/high_end/high": false,
+        "chow_unscaled/majority/low_end/low": false,
+        "chow_unscaled/majority/low_end/high": false,
+        "chow_unscaled/majority/identified_only/low": false,
+        "chow_unscaled/majority/identified_only/high": false,
+        "chow_unscaled/at_least_one/high_end/low": false,
+        "chow_unscaled/at_least_one/high_end/high": false,
+        "chow_unscaled/at_least_one/low_end/low": false,
+        "chow_unscaled/at_least_one/low_end/high": false,
+        "chow_unscaled/at_least_one/identified_only/low": false,
+        "chow_unscaled/at_least_one/identified_only/high": false
+      },
+      "draws": {
+        "n_draws": 12,
+        "draws_h4_supported_under_the_draft": 0,
+        "draws_h4_supported_by_level_with_the_other_axes_at_draft": {
+          "zero_shot_rule": {
+            "as_answered": 0,
+            "chow_unscaled": 0
+          },
+          "recalibrated_scope": {
+            "every": 0,
+            "majority": 0,
+            "at_least_one": 0
+          },
+          "nev_inclusion": {
+            "high_end": 0,
+            "low_end": 0,
+            "identified_only": 0
+          },
+          "reference_endpoint": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        "draws_h4_supported_by_cell": {
+          "as_answered/every/high_end/low": 0,
+          "as_answered/every/high_end/high": 0,
+          "as_answered/every/low_end/low": 0,
+          "as_answered/every/low_end/high": 0,
+          "as_answered/every/identified_only/low": 0,
+          "as_answered/every/identified_only/high": 0,
+          "as_answered/majority/high_end/low": 0,
+          "as_answered/majority/high_end/high": 0,
+          "as_answered/majority/low_end/low": 0,
+          "as_answered/majority/low_end/high": 0,
+          "as_answered/majority/identified_only/low": 0,
+          "as_answered/majority/identified_only/high": 0,
+          "as_answered/at_least_one/high_end/low": 0,
+          "as_answered/at_least_one/high_end/high": 0,
+          "as_answered/at_least_one/low_end/low": 0,
+          "as_answered/at_least_one/low_end/high": 0,
+          "as_answered/at_least_one/identified_only/low": 0,
+          "as_answered/at_least_one/identified_only/high": 0,
+          "chow_unscaled/every/high_end/low": 0,
+          "chow_unscaled/every/high_end/high": 0,
+          "chow_unscaled/every/low_end/low": 0,
+          "chow_unscaled/every/low_end/high": 0,
+          "chow_unscaled/every/identified_only/low": 0,
+          "chow_unscaled/every/identified_only/high": 0,
+          "chow_unscaled/majority/high_end/low": 0,
+          "chow_unscaled/majority/high_end/high": 0,
+          "chow_unscaled/majority/low_end/low": 0,
+          "chow_unscaled/majority/low_end/high": 0,
+          "chow_unscaled/majority/identified_only/low": 0,
+          "chow_unscaled/majority/identified_only/high": 0,
+          "chow_unscaled/at_least_one/high_end/low": 0,
+          "chow_unscaled/at_least_one/high_end/high": 0,
+          "chow_unscaled/at_least_one/low_end/low": 0,
+          "chow_unscaled/at_least_one/low_end/high": 0,
+          "chow_unscaled/at_least_one/identified_only/low": 0,
+          "chow_unscaled/at_least_one/identified_only/high": 0
+        },
+        "draws_recalibrated_policy_beats_value_only_for_every_model": 0,
+        "draws_h4_supported_under_the_draft_and_beats_value_only_for_every_model": 0,
+        "models_where_it_beats_value_only_by_draw": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "value_only_reference": {
+        "models": {
+          "a": {
+            "val_cal_error_rate": 0.021978,
+            "value_only_nev_low_brl": "70.8512",
+            "value_only_nev_high_brl": "70.8512",
+            "value_only_review_rate": "0.4758",
+            "mean_gain_of_reading_the_confidence_brl": "-4.7153",
+            "gain_positive": false,
+            "p_one_sided": 0.767148
+          },
+          "b": {
+            "val_cal_error_rate": 0.014286,
+            "value_only_nev_low_brl": "-28.6858",
+            "value_only_nev_high_brl": "-28.6858",
+            "value_only_review_rate": "0.3022",
+            "mean_gain_of_reading_the_confidence_brl": "-9.6589",
+            "gain_positive": false,
+            "p_one_sided": 0.838791
+          },
+          "c": {
+            "val_cal_error_rate": 0.00989,
+            "value_only_nev_low_brl": "61.6162",
+            "value_only_nev_high_brl": "61.6162",
+            "value_only_review_rate": "0.1692",
+            "mean_gain_of_reading_the_confidence_brl": "15.3202",
+            "gain_positive": true,
+            "p_one_sided": 0.375915
+          }
+        },
+        "recalibrated_policy_beats_value_only": {
+          "a": false,
+          "b": false,
+          "c": false
+        },
+        "n_models_where_it_does": 0,
+        "it_does_for_every_model": false
+      }
+    },
+    "uninformative_confidence": {
+      "planted": "three answerers wrong three times in ten whose stated confidence is uniform whatever the answer; a control for what the recalibrated half reads",
+      "planted_axis": null,
+      "draft_reading": {
+        "choice": {
+          "zero_shot_rule": "as_answered",
+          "recalibrated_scope": "every",
+          "nev_inclusion": "high_end",
+          "reference_endpoint": "low"
+        },
+        "zero_shot_half_status": "holds",
+        "zero_shot_half_holds": true,
+        "recalibrated_half_holds": true,
+        "h4_supported": true,
+        "equals_h4_reading_of_selective_py": true
+      },
+      "n_cells_h4_supported": 18,
+      "h4_supported_by_cell": {
+        "as_answered/every/high_end/low": true,
+        "as_answered/every/high_end/high": true,
+        "as_answered/every/low_end/low": true,
+        "as_answered/every/low_end/high": true,
+        "as_answered/every/identified_only/low": true,
+        "as_answered/every/identified_only/high": true,
+        "as_answered/majority/high_end/low": true,
+        "as_answered/majority/high_end/high": true,
+        "as_answered/majority/low_end/low": true,
+        "as_answered/majority/low_end/high": true,
+        "as_answered/majority/identified_only/low": true,
+        "as_answered/majority/identified_only/high": true,
+        "as_answered/at_least_one/high_end/low": true,
+        "as_answered/at_least_one/high_end/high": true,
+        "as_answered/at_least_one/low_end/low": true,
+        "as_answered/at_least_one/low_end/high": true,
+        "as_answered/at_least_one/identified_only/low": true,
+        "as_answered/at_least_one/identified_only/high": true,
+        "chow_unscaled/every/high_end/low": false,
+        "chow_unscaled/every/high_end/high": false,
+        "chow_unscaled/every/low_end/low": false,
+        "chow_unscaled/every/low_end/high": false,
+        "chow_unscaled/every/identified_only/low": false,
+        "chow_unscaled/every/identified_only/high": false,
+        "chow_unscaled/majority/high_end/low": false,
+        "chow_unscaled/majority/high_end/high": false,
+        "chow_unscaled/majority/low_end/low": false,
+        "chow_unscaled/majority/low_end/high": false,
+        "chow_unscaled/majority/identified_only/low": false,
+        "chow_unscaled/majority/identified_only/high": false,
+        "chow_unscaled/at_least_one/high_end/low": false,
+        "chow_unscaled/at_least_one/high_end/high": false,
+        "chow_unscaled/at_least_one/low_end/low": false,
+        "chow_unscaled/at_least_one/low_end/high": false,
+        "chow_unscaled/at_least_one/identified_only/low": false,
+        "chow_unscaled/at_least_one/identified_only/high": false
+      },
+      "draws": {
+        "n_draws": 12,
+        "draws_h4_supported_under_the_draft": 12,
+        "draws_h4_supported_by_level_with_the_other_axes_at_draft": {
+          "zero_shot_rule": {
+            "as_answered": 12,
+            "chow_unscaled": 1
+          },
+          "recalibrated_scope": {
+            "every": 12,
+            "majority": 12,
+            "at_least_one": 12
+          },
+          "nev_inclusion": {
+            "high_end": 12,
+            "low_end": 12,
+            "identified_only": 12
+          },
+          "reference_endpoint": {
+            "low": 12,
+            "high": 12
+          }
+        },
+        "draws_h4_supported_by_cell": {
+          "as_answered/every/high_end/low": 12,
+          "as_answered/every/high_end/high": 12,
+          "as_answered/every/low_end/low": 12,
+          "as_answered/every/low_end/high": 12,
+          "as_answered/every/identified_only/low": 12,
+          "as_answered/every/identified_only/high": 12,
+          "as_answered/majority/high_end/low": 12,
+          "as_answered/majority/high_end/high": 12,
+          "as_answered/majority/low_end/low": 12,
+          "as_answered/majority/low_end/high": 12,
+          "as_answered/majority/identified_only/low": 12,
+          "as_answered/majority/identified_only/high": 12,
+          "as_answered/at_least_one/high_end/low": 12,
+          "as_answered/at_least_one/high_end/high": 12,
+          "as_answered/at_least_one/low_end/low": 12,
+          "as_answered/at_least_one/low_end/high": 12,
+          "as_answered/at_least_one/identified_only/low": 12,
+          "as_answered/at_least_one/identified_only/high": 12,
+          "chow_unscaled/every/high_end/low": 1,
+          "chow_unscaled/every/high_end/high": 1,
+          "chow_unscaled/every/low_end/low": 1,
+          "chow_unscaled/every/low_end/high": 1,
+          "chow_unscaled/every/identified_only/low": 1,
+          "chow_unscaled/every/identified_only/high": 1,
+          "chow_unscaled/majority/high_end/low": 1,
+          "chow_unscaled/majority/high_end/high": 1,
+          "chow_unscaled/majority/low_end/low": 1,
+          "chow_unscaled/majority/low_end/high": 1,
+          "chow_unscaled/majority/identified_only/low": 1,
+          "chow_unscaled/majority/identified_only/high": 1,
+          "chow_unscaled/at_least_one/high_end/low": 1,
+          "chow_unscaled/at_least_one/high_end/high": 1,
+          "chow_unscaled/at_least_one/low_end/low": 1,
+          "chow_unscaled/at_least_one/low_end/high": 1,
+          "chow_unscaled/at_least_one/identified_only/low": 1,
+          "chow_unscaled/at_least_one/identified_only/high": 1
+        },
+        "draws_recalibrated_policy_beats_value_only_for_every_model": 0,
+        "draws_h4_supported_under_the_draft_and_beats_value_only_for_every_model": 0,
+        "models_where_it_beats_value_only_by_draw": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "value_only_reference": {
+        "models": {
+          "a": {
+            "val_cal_error_rate": 0.313187,
+            "value_only_nev_low_brl": "33.1085",
+            "value_only_nev_high_brl": "33.1085",
+            "value_only_review_rate": "0.6846",
+            "mean_gain_of_reading_the_confidence_brl": "-2.0961",
+            "gain_positive": false,
+            "p_one_sided": 0.818239
+          },
+          "b": {
+            "val_cal_error_rate": 0.3,
+            "value_only_nev_low_brl": "32.8087",
+            "value_only_nev_high_brl": "32.8087",
+            "value_only_review_rate": "0.7044",
+            "mean_gain_of_reading_the_confidence_brl": "-4.9592",
+            "gain_positive": false,
+            "p_one_sided": 0.99997
+          },
+          "c": {
+            "val_cal_error_rate": 0.313187,
+            "value_only_nev_low_brl": "30.4666",
+            "value_only_nev_high_brl": "30.4666",
+            "value_only_review_rate": "0.6835",
+            "mean_gain_of_reading_the_confidence_brl": "2.2670",
+            "gain_positive": true,
+            "p_one_sided": 0.328165
+          }
+        },
+        "recalibrated_policy_beats_value_only": {
+          "a": false,
+          "b": false,
+          "c": false
+        },
+        "n_models_where_it_does": 0,
+        "it_does_for_every_model": false
+      }
+    }
+  },
+  "the_case_h4_describes": {
+    "scenario": "overconfident",
+    "h4_supported_under_the_draft": false,
+    "zero_shot_half_status": "holds",
+    "models_passing_the_recalibrated_test": 2,
+    "models": 3,
+    "h4_supported_by_scope_with_the_other_axes_at_draft": {
+      "every": false,
+      "majority": true,
+      "at_least_one": true
+    },
+    "draws": {
+      "n_draws": 12,
+      "draws_h4_supported_under_the_draft": 11,
+      "draws_h4_supported_by_level_with_the_other_axes_at_draft": {
+        "zero_shot_rule": {
+          "as_answered": 11,
+          "chow_unscaled": 11
+        },
+        "recalibrated_scope": {
+          "every": 11,
+          "majority": 12,
+          "at_least_one": 12
+        },
+        "nev_inclusion": {
+          "high_end": 11,
+          "low_end": 11,
+          "identified_only": 11
+        },
+        "reference_endpoint": {
+          "low": 11,
+          "high": 11
+        }
+      },
+      "draws_h4_supported_by_cell": {
+        "as_answered/every/high_end/low": 11,
+        "as_answered/every/high_end/high": 11,
+        "as_answered/every/low_end/low": 11,
+        "as_answered/every/low_end/high": 11,
+        "as_answered/every/identified_only/low": 11,
+        "as_answered/every/identified_only/high": 11,
+        "as_answered/majority/high_end/low": 12,
+        "as_answered/majority/high_end/high": 12,
+        "as_answered/majority/low_end/low": 12,
+        "as_answered/majority/low_end/high": 12,
+        "as_answered/majority/identified_only/low": 12,
+        "as_answered/majority/identified_only/high": 12,
+        "as_answered/at_least_one/high_end/low": 12,
+        "as_answered/at_least_one/high_end/high": 12,
+        "as_answered/at_least_one/low_end/low": 12,
+        "as_answered/at_least_one/low_end/high": 12,
+        "as_answered/at_least_one/identified_only/low": 12,
+        "as_answered/at_least_one/identified_only/high": 12,
+        "chow_unscaled/every/high_end/low": 11,
+        "chow_unscaled/every/high_end/high": 11,
+        "chow_unscaled/every/low_end/low": 11,
+        "chow_unscaled/every/low_end/high": 11,
+        "chow_unscaled/every/identified_only/low": 11,
+        "chow_unscaled/every/identified_only/high": 11,
+        "chow_unscaled/majority/high_end/low": 12,
+        "chow_unscaled/majority/high_end/high": 12,
+        "chow_unscaled/majority/low_end/low": 12,
+        "chow_unscaled/majority/low_end/high": 12,
+        "chow_unscaled/majority/identified_only/low": 12,
+        "chow_unscaled/majority/identified_only/high": 12,
+        "chow_unscaled/at_least_one/high_end/low": 12,
+        "chow_unscaled/at_least_one/high_end/high": 12,
+        "chow_unscaled/at_least_one/low_end/low": 12,
+        "chow_unscaled/at_least_one/low_end/high": 12,
+        "chow_unscaled/at_least_one/identified_only/low": 12,
+        "chow_unscaled/at_least_one/identified_only/high": 12
+      },
+      "draws_recalibrated_policy_beats_value_only_for_every_model": 4,
+      "draws_h4_supported_under_the_draft_and_beats_value_only_for_every_model": 4,
+      "models_where_it_beats_value_only_by_draw": [
+        2,
+        3,
+        1,
+        2,
+        3,
+        2,
+        1,
+        1,
+        3,
+        3,
+        1,
+        2
+      ]
+    }
+  },
+  "confidence_control": {
+    "scenario": "uninformative_confidence",
+    "planted": "three answerers wrong three times in ten whose stated confidence is uniform whatever the answer; a control for what the recalibrated half reads",
+    "open_under_the_draft": true,
+    "cells_supported": 18,
+    "cells": 36,
+    "levels_under_which_no_cell_supports": {
+      "zero_shot_rule": [
+        "chow_unscaled"
+      ],
+      "recalibrated_scope": [],
+      "nev_inclusion": [],
+      "reference_endpoint": []
+    },
+    "refused_cells_where_the_recalibrated_half_still_holds": 18,
+    "refused_cells_where_the_zero_shot_half_fails": 18,
+    "refused_cells": 18,
+    "draws": {
+      "n_draws": 12,
+      "draws_h4_supported_under_the_draft": 12,
+      "draws_h4_supported_by_level_with_the_other_axes_at_draft": {
+        "zero_shot_rule": {
+          "as_answered": 12,
+          "chow_unscaled": 1
+        },
+        "recalibrated_scope": {
+          "every": 12,
+          "majority": 12,
+          "at_least_one": 12
+        },
+        "nev_inclusion": {
+          "high_end": 12,
+          "low_end": 12,
+          "identified_only": 12
+        },
+        "reference_endpoint": {
+          "low": 12,
+          "high": 12
+        }
+      },
+      "draws_h4_supported_by_cell": {
+        "as_answered/every/high_end/low": 12,
+        "as_answered/every/high_end/high": 12,
+        "as_answered/every/low_end/low": 12,
+        "as_answered/every/low_end/high": 12,
+        "as_answered/every/identified_only/low": 12,
+        "as_answered/every/identified_only/high": 12,
+        "as_answered/majority/high_end/low": 12,
+        "as_answered/majority/high_end/high": 12,
+        "as_answered/majority/low_end/low": 12,
+        "as_answered/majority/low_end/high": 12,
+        "as_answered/majority/identified_only/low": 12,
+        "as_answered/majority/identified_only/high": 12,
+        "as_answered/at_least_one/high_end/low": 12,
+        "as_answered/at_least_one/high_end/high": 12,
+        "as_answered/at_least_one/low_end/low": 12,
+        "as_answered/at_least_one/low_end/high": 12,
+        "as_answered/at_least_one/identified_only/low": 12,
+        "as_answered/at_least_one/identified_only/high": 12,
+        "chow_unscaled/every/high_end/low": 1,
+        "chow_unscaled/every/high_end/high": 1,
+        "chow_unscaled/every/low_end/low": 1,
+        "chow_unscaled/every/low_end/high": 1,
+        "chow_unscaled/every/identified_only/low": 1,
+        "chow_unscaled/every/identified_only/high": 1,
+        "chow_unscaled/majority/high_end/low": 1,
+        "chow_unscaled/majority/high_end/high": 1,
+        "chow_unscaled/majority/low_end/low": 1,
+        "chow_unscaled/majority/low_end/high": 1,
+        "chow_unscaled/majority/identified_only/low": 1,
+        "chow_unscaled/majority/identified_only/high": 1,
+        "chow_unscaled/at_least_one/high_end/low": 1,
+        "chow_unscaled/at_least_one/high_end/high": 1,
+        "chow_unscaled/at_least_one/low_end/low": 1,
+        "chow_unscaled/at_least_one/low_end/high": 1,
+        "chow_unscaled/at_least_one/identified_only/low": 1,
+        "chow_unscaled/at_least_one/identified_only/high": 1
+      },
+      "draws_recalibrated_policy_beats_value_only_for_every_model": 0,
+      "draws_h4_supported_under_the_draft_and_beats_value_only_for_every_model": 0,
+      "models_where_it_beats_value_only_by_draw": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "nev_ranges_in_the_matrix": {
+    "answerers": 24,
+    "with_a_self_abstention": 3,
+    "as_answered_nev_is_a_range": 3,
+    "as_answered_range_straddles_zero": 2
+  },
+  "zero_shot_classes_in_the_matrix": {
+    "as_answered not_above_zero, chow_unscaled above_zero": 17,
+    "as_answered not_above_zero, chow_unscaled not_above_zero": 5,
+    "as_answered straddles_zero, chow_unscaled above_zero": 2
+  },
+  "reference_endpoint_p_values_in_the_matrix": {
+    "p_high_larger": 2,
+    "p_low_larger": 1,
+    "equal": 21,
+    "no_test": 0
+  },
+  "recommendation": {
+    "meaning_of_conservative": "level x is no easier than level y when H4 is never supported under x where it is refused under y, the other three choices fixed; it says nothing about which level is the right reading of H4's sentence",
+    "axes": {
+      "zero_shot_rule": {
+        "conservative_level": null,
+        "is_the_draft_level": null,
+        "basis": "none",
+        "why": "the reading does not order the levels: each is supported somewhere another refuses, on the enumerated outcomes",
+        "levels_never_supported_where_another_refuses_on_the_scripted_matrix": [
+          "chow_unscaled"
+        ]
+      },
+      "recalibrated_scope": {
+        "conservative_level": "every",
+        "is_the_draft_level": true,
+        "basis": "enumeration",
+        "why": "on every enumerated combination of per-model outcomes H4 is never supported under this level where another level of the axis refuses it"
+      },
+      "nev_inclusion": {
+        "conservative_level": "high_end",
+        "is_the_draft_level": true,
+        "basis": "enumeration",
+        "why": "on every enumerated combination of per-model outcomes H4 is never supported under this level where another level of the axis refuses it"
+      },
+      "reference_endpoint": {
+        "conservative_level": null,
+        "is_the_draft_level": null,
+        "basis": "none",
+        "why": "the reading does not order the levels: each is supported somewhere another refuses, on the enumerated outcomes",
+        "levels_never_supported_where_another_refuses_on_the_scripted_matrix": [
+          "low"
+        ]
+      }
+    },
+    "axes_with_a_conservative_level": [
+      "recalibrated_scope",
+      "nev_inclusion"
+    ],
+    "axes_without_one": [
+      "zero_shot_rule",
+      "reference_endpoint"
+    ],
+    "a_full_cell_is_recommended": false,
+    "the_control_is_closed_by_a_level_of_the_four_axes_for_the_reason_it_is_a_control": false,
+    "operator_choice_made": false
+  },
+  "signature": {
+    "record": "data/manifests/h4_signoff.json",
+    "marker": "SIGNS-H4-READING",
+    "withdraw_marker": "WITHDRAWS-H4-SIGNOFF",
+    "dispositions_of_the_control": [
+      "accepted_as_a_stated_limit",
+      "refused_by_the_signed_reading"
+    ],
+    "gate": "make h4-signoff-check; freeze item h4-reading-signed"
+  }
+}
