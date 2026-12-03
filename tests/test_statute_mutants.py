@@ -261,7 +261,7 @@ def test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to() -> None
     assert committed["not_generated"] == ["test_frozen"]
 
 
-# --- what `--check` calls current (D088) --------------------------------------------------------
+# --- what `--check` calls current (D089) --------------------------------------------------------
 # These build a small tree of their own and read no committed report, so they run on a mutant.
 
 

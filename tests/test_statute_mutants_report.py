@@ -8,7 +8,7 @@ and `tests/test_regeneration_only_mutants.py`.
 
 Whether the report is of the files as they are now is not tested here. `scripts/statute_mutants.py
 --check` says so and names what changed; a test of it would fail on every commit that adds a
-test, and a new run takes over an hour (`ISSUES.md` 21, `DECISIONS.md` D088).
+test, and a new run takes over an hour (`ISSUES.md` 21, `DECISIONS.md` D089).
 """
 
 from __future__ import annotations

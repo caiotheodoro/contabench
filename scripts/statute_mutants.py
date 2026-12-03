@@ -59,7 +59,7 @@ no such mutant it is a leftover of an earlier report and `--check` says to delet
 reversal clause).
 
 The report is evidence about the files whose hashes it records: the mutated files, and since
-D088 every tracked file under `src/contabench/` and `tests/` (`suite_file_sha256`), because a
+D089 every tracked file under `src/contabench/` and `tests/` (`suite_file_sha256`), because a
 row is a list of tests that failed and a test added, changed or removed after the run is not in
 it. `--check` exits 1 when the mutant list or any of those files has changed since, and names
 what changed; a report that records no suite hashes cannot be shown current and is reported
@@ -483,7 +483,7 @@ def _regeneration_only() -> int:
     listed = report["killed_only_by_regeneration_gate"]
     if not listed:
         # Nothing to plant and nothing a control could be compared with: no pytest process, and
-        # no file. A recheck file left in the tree is of an earlier report (D074, D088).
+        # no file. A recheck file left in the tree is of an earlier report (D074, D089).
         print("the report lists no regeneration-only mutant; nothing planted, nothing written")
         return 0
     control = _run(None, ENGINE_TESTS, REGENERATION_GATES)
