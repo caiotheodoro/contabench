@@ -4,7 +4,7 @@ what it left to its commit, its log and its rows when it has ended, and copy it 
 `scripts/named_defects.py` keeps its rows in memory and writes its report once, at the end,
 in the clone it ran in. A run takes hours, so the lane that starts one is seldom the lane that
 reads it. This script is the reading. It starts no run, stops none, and writes nothing
-outside this tree (DECISIONS.md D139, docs/NAMED_DEFECTS_RERUN.md "Taking up a run made in
+outside this tree (DECISIONS.md D141, docs/NAMED_DEFECTS_RERUN.md "Taking up a run made in
 another clone").
 
     PYTHONPATH=src python scripts/named_defects_harvest.py status --clone DIR --log FILE [--pid N]
@@ -31,7 +31,7 @@ takes the rows as a full run with that exit code. Then it copies the report and 
 for byte as an archived run, writes the record, and writes the comparison below. An archived
 run is evidence about its commit and is never the tree's count.
 
-The report is held to the script of the commit told, loaded from its blob (D140): a tree
+The report is held to the script of the commit told, loaded from its blob (D142): a tree
 that takes a run up after its own gate lists changed still takes it, and the totals this
 tree's script would write from the same rows are not the run's.
 

@@ -1,4 +1,4 @@
-"""Taking up a named-defect run another clone made (DECISIONS.md D139).
+"""Taking up a named-defect run another clone made (DECISIONS.md D141).
 
 `scripts/named_defects_harvest.py` reads a run it did not start: the process list, the clone,
 the log. Section 1 holds the reading of a log against rows, on the committed log and file of
