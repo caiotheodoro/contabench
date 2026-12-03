@@ -366,7 +366,7 @@ prompt-frame-shadow-check: ## The committed shadow comparison is what this tree 
 	PYTHONPATH=src $(PYTHON) scripts/prompt_frame_shadow.py build --check
 
 .PHONY: closure-matrix closure-matrix-check closure-status closure-preflight closure-controls closure-controls-check
-closure-matrix: ## Rewrite data/manifests/closure_matrix.json and the generated blocks of docs/CLOSURE_MATRIX.md and docs/CLOSURE_SIGNOFF_PACKETS.md: every open gate, its owner, what it waits on, the evidence missing (DECISIONS.md D103). Reads committed files; no model call, no test_frozen, decides nothing.
+closure-matrix: ## Rewrite data/manifests/closure_matrix.json and the generated blocks of docs/CLOSURE_MATRIX.md and docs/CLOSURE_SIGNOFF_PACKETS.md: every open gate, its owner, what it waits on, the evidence missing (DECISIONS.md D117). Reads committed files; no model call, no test_frozen, decides nothing.
 	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py build --write
 
 closure-matrix-check: ## The committed closure matrix and its two documents are what this tree gives (also a test). Writes nothing.

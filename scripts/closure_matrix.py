@@ -1,7 +1,7 @@
 """Closure matrix: every open gate before the tag, the probe, the freeze generation and the run.
 
 Reads committed files only. Calls no model, builds no `test_frozen` item, creates no tag, writes
-no authorization and decides nothing (DECISIONS.md D103). `data/closure/closure_spec.json` is the
+no authorization and decides nothing (DECISIONS.md D117). `data/closure/closure_spec.json` is the
 hand-written list of gates; one more gate is added per item of `scripts/freeze_tools.py`.
 
     build [--write]        compare (or rewrite) data/manifests/closure_matrix.json and the

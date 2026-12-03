@@ -1,4 +1,4 @@
-"""Closure matrix (DECISIONS.md D103): current, complete, nothing closed by fiat, refusals hold."""
+"""Closure matrix (DECISIONS.md D117): current, complete, nothing closed by fiat, refusals hold."""
 
 from __future__ import annotations
 

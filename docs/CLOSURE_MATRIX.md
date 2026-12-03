@@ -5,7 +5,7 @@ pilot is withdrawn, `test_frozen` has not been generated for a freeze or scored.
 is written by `scripts/closure_matrix.py` (`make closure-matrix`) from
 `data/closure/closure_spec.json`, the items of `scripts/freeze_tools.py`, `ISSUES.md` and
 `DECISIONS.md`; `tests/test_closure_matrix.py` fails when it is not what the tree gives
-(`DECISIONS.md` D103).
+(`DECISIONS.md` D117).
 
 ## How to read it
 
