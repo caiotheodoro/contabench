@@ -62,7 +62,14 @@
         "run_on",
         "suite_file_sha256"
       ]
-    }
+    },
+    "control_failure_only_in_this_report_run_once_by_the_importing_lane": {
+      "test": "tests/test_strict_json_policy_consequences.py::test_manifest_and_document_are_what_the_tree_produces",
+      "in_a_git_archive_export_of_run_on": "passed",
+      "in_the_same_export_with_the_control_comment_appended_to_the_six_mutated_files": "failed",
+      "so": "it fails on a change of bytes that changes no behaviour, which is what a control failure is; one pytest process each, with the environment variables the script sets, not a control run of the suite"
+    },
+    "second_pass_by_the_importing_lane": "every comparison above was computed again by a second script that reads the tree of run_on from a git archive export and shares no code with the first pass but the functions of scripts/statute_mutants.py of run_on; each held"
   },
   "not_checked_at_import": [
     "no mutant was planted again by the importing lane; the rows are the verifier session's",
@@ -70,7 +77,7 @@
     "that no file of the scratch clone was changed and restored during the run, beyond what the script checks at its start and end",
     "the command line of the run: the verifier's notes say --fresh --jobs 2; the report says two pytest processes at a time and the log has no resumed entry, and nothing else was seen of it",
     "the packages installed in the environment the run used, beyond the Python version the report names",
-    "why the control failure that is new in this report fails in a copy of the tree; it was not read"
+    "the eight control failures that are in both reports were not read one by one"
   ],
   "decision": "D139"
 }

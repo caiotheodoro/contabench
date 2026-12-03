@@ -1056,7 +1056,8 @@
         "wave-4 verifier report, finding 1",
         "D089",
         "D105",
-        "D118"
+        "D118",
+        "D139"
       ],
       "evidence_missing": [
         "a full make statute-mutants run on the tree to be tagged, committed; make statute-mutants-check exiting zero"
@@ -2605,7 +2606,7 @@
   },
   "decisions_ingested": {
     "from": "D103",
-    "through": "D138",
+    "through": "D139",
     "own_entries": [],
     "entries": {
       "D103": {
@@ -2818,6 +2819,12 @@
       "D138": {
         "gates": [
           "verifier-ci-head-recorded"
+        ]
+      },
+      "D139": {
+        "gates": [
+          "verifier-statute-report-fresh",
+          "issue-21-mutant-report-policy"
         ]
       }
     }
