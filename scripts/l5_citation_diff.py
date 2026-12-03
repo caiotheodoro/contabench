@@ -112,8 +112,7 @@ def compare(before: dict, after: dict) -> dict:
         ),
         "statute_context_lines_moved_by_rule_split_family": dict(sorted(context_moves.items())),
         "trajectories_moved": {
-            split: before["trajectories"][split] != after["trajectories"][split]
-            for split in SPLITS
+            split: before["trajectories"][split] != after["trajectories"][split] for split in SPLITS
         },
         "statute_arm_context_moved_families": sorted(
             fam for fam, text in after["contexts"].items() if before["contexts"][fam] != text

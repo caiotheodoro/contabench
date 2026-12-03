@@ -768,6 +768,69 @@ def ci_ledger_entry() -> dict[str, Any]:
     }
 
 
+# Registry wordings changed after the lane was cut (DECISIONS.md D119). The lane's hashes are of
+# items that carry the wordings of its date, so before the comparison the rewritten items get
+# those wordings back, from the record of what D119 moved. Nothing else of an item is touched,
+# and an item that carries neither wording of a moved rule stops the build.
+WORDINGS_MOVED_REL = "data/manifests/l5_citation_gold_diff.json"
+
+
+def wordings_moved_since_the_lane() -> dict[str, dict[str, dict[str, str]]]:
+    return _read_json(WORDINGS_MOVED_REL)["registry_rows_moved"]
+
+
+def _line(rule_id: str, citation: str, summary: str) -> str:
+    return f"[{rule_id}] ({citation}): {summary}"
+
+
+def with_the_wordings_of_the_lane(
+    item: TaskInstance, moved: dict[str, dict[str, dict[str, str]]]
+) -> TaskInstance:
+    """`item` with the citation and summary each moved rule had when the lane was cut."""
+    steps = []
+    for step in item.proof_dag:
+        change = moved.get(step.rule_id, {}).get("citation")
+        if change is None:
+            steps.append(step)
+            continue
+        if step.citation != change["after"]:
+            raise ShadowError(
+                f"{item.task_id}: {step.rule_id} carries a citation D119 did not write"
+            )
+        steps.append(step.model_copy(update={"citation": change["before"]}))
+    context = []
+    for line in item.statute_context:
+        rule_id = line[1 : line.index("]")] if line.startswith("[") and "]" in line else None
+        if rule_id not in moved:
+            context.append(line)
+            continue
+        rule = suite.DEFAULT_REGISTRY.get(rule_id)
+        if line != _line(rule_id, rule.citation, rule.summary):
+            raise ShadowError(
+                f"{item.task_id}: the context line of {rule_id} is not the registry's"
+            )
+        change = moved[rule_id]
+        context.append(
+            _line(
+                rule_id,
+                change.get("citation", {}).get("before", rule.citation),
+                change.get("summary", {}).get("before", rule.summary),
+            )
+        )
+    return item.model_copy(update={"proof_dag": steps, "statute_context": context})
+
+
+def split_with_the_wordings_of_the_lane(
+    items: Sequence[TaskInstance], trajectories: Sequence[TemporalTrajectory]
+) -> tuple[list[TaskInstance], list[TemporalTrajectory]]:
+    moved = wordings_moved_since_the_lane()
+    by_id = {it.task_id: with_the_wordings_of_the_lane(it, moved) for it in items}
+    return [by_id[it.task_id] for it in items], [
+        tr.model_copy(update={"items": [by_id[it.task_id] for it in tr.items]})
+        for tr in trajectories
+    ]
+
+
 def lane_cross_check(reference: dict[str, Any], hashes: dict, markers: dict) -> dict[str, Any]:
     """The rewritten items against what the lane committed. Any difference is listed."""
     differences: list[str] = []
@@ -853,9 +916,22 @@ def build() -> dict[str, Any]:
             if entry["changes"][split]["untouched"]["n_items_where_any_of_it_differs"]:
                 raise ShadowError(f"{name}/{split}: the rewrite touched what a frame may not")
         if frame["held_to_lane_hashes"]:
+            lane_era = {
+                s: hash_split(*split_with_the_wordings_of_the_lane(*shadow[s]))
+                for s in SHADOW_SPLITS
+            }
             entry["lane_cross_check"] = lane_cross_check(
-                reference, hashes, measured["split_markers"]
+                reference, lane_era, measured["split_markers"]
             )
+            entry["lane_cross_check"]["wordings_restored_before_comparing"] = {
+                "why": "the lane's hashes are of items that carry the registry wordings of "
+                "its date; D119 narrowed them, and the record of what it moved gives them back",
+                "record": WORDINGS_MOVED_REL,
+                "rules": sorted(wordings_moved_since_the_lane()),
+                "n_values_different_without_restoring": lane_cross_check(
+                    reference, hashes, measured["split_markers"]
+                )["n_values_different"],
+            }
             if entry["lane_cross_check"]["n_values_different"]:
                 raise ShadowError(
                     f"{name}: the rewrite is not the lane's result: "

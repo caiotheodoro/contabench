@@ -107,7 +107,7 @@ Every figure below is read from `data/manifests/prompt_frame_shadow.json`; `dev`
 | prompts whose `ask` line changed | `1820` | `1820` |
 | items where gold, proof, statute context, ids or the decision tuple differ | `0` | `0` |
 | withdrawn pilot rows | `1760` | `1760` |
-| of them pending now | `480` | `480` |
+| of them pending now | `1040` | `1040` |
 | pending under the frame | `1760` | `1760` |
 | reusable under the frame | `0` | `0` |
 | review-pack prompts changed / in the pack | `236` / `236` | `236` / `236` |

@@ -119,14 +119,43 @@ def test_one_family_rewritten_equals_the_hashes_the_lane_committed(split, family
     )
     assert is_the_splits_draw == (family == "T1_ncm_rgi")
     if is_the_splits_draw:
-        assert got == REFERENCE["gold_hashes_splits"][split]["families"][family]
+        # The lane's hashes carry the registry wordings of its date; D119 narrowed some, and the
+        # record of what it moved gives them back. Without that the hashes differ.
+        restored, _ = shadow.split_with_the_wordings_of_the_lane(rewritten, [])
+        lane_era = hash_split(restored, [])["families"][family]
+        assert lane_era == REFERENCE["gold_hashes_splits"][split]["families"][family]
+        assert got != lane_era
     assert got["gold_sha256"] == hash_split(items, [])["families"][family]["gold_sha256"]
     assert got["inputs_sha256"] != hash_split(items, [])["families"][family]["inputs_sha256"]
+
+
+def test_restoring_the_lane_wordings_touches_two_fields_and_stops_on_an_unknown_wording(dev_t6):
+    moved = shadow.wordings_moved_since_the_lane()
+    changed = 0
+    for item in dev_t6:
+        back = shadow.with_the_wordings_of_the_lane(item, moved)
+        a, b = item.model_dump(mode="json"), back.model_dump(mode="json")
+        assert {k for k in a if a[k] != b[k]} <= {"proof_dag", "statute_context"}
+        assert back.ground_truth == item.ground_truth
+        for old, new in zip(item.proof_dag, back.proof_dag, strict=True):
+            assert old.model_copy(update={"citation": new.citation}) == new
+        changed += a != b
+    assert changed
+    cited = next(it for it in dev_t6 if any(s.rule_id in moved for s in it.proof_dag))
+    steps = [
+        s.model_copy(update={"citation": s.citation + " & art. 1"}) if s.rule_id in moved else s
+        for s in cited.proof_dag
+    ]
+    with pytest.raises(shadow.ShadowError):
+        shadow.with_the_wordings_of_the_lane(cited.model_copy(update={"proof_dag": steps}), moved)
 
 
 def test_committed_manifest_says_what_the_packet_and_the_lane_reference_say():
     lane = MANIFEST["candidates"]["lane_v2"]
     assert lane["lane_cross_check"]["n_values_different"] == 0
+    restored = lane["lane_cross_check"]["wordings_restored_before_comparing"]
+    assert restored["n_values_different_without_restoring"] > 0
+    assert restored["rules"] == sorted(shadow.wordings_moved_since_the_lane())
     assert lane["lane_cross_check"]["n_values_compared"] > 0
     assert MANIFEST["lane"]["commit"] == REFERENCE["lane_commit"] == shadow.LANE_COMMIT
     assert MANIFEST["lane"]["merged"] is False

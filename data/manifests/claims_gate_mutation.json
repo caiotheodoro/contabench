@@ -126,9 +126,9 @@
     "survivors": []
   },
   "readme": {
-    "n_numbers": 311,
-    "n_caught": 274,
-    "n_not_gated": 37,
+    "n_numbers": 313,
+    "n_caught": 273,
+    "n_not_gated": 40,
     "by_section": {
       "(before the first heading)": {
         "n_numbers": 3,
@@ -140,10 +140,10 @@
       },
       "Verified Dev Floors (`split=dev`, `seed=42`, `n=910` items, `62` 5-date trajectories)": {
         "n_numbers": 102,
-        "n_caught": 98
+        "n_caught": 96
       },
       "Dev and Val-Cal Pilot (Withdrawn — No Current Model Number)": {
-        "n_numbers": 151,
+        "n_numbers": 152,
         "n_caught": 142
       },
       "Quick Verification (Offline, No API Key)": {
@@ -159,8 +159,8 @@
         "n_caught": 11
       },
       "Remaining Pre-Freeze Gates (Before Tagging `prereg-v1` & Scoring `seed 999`)": {
-        "n_numbers": 25,
-        "n_caught": 15
+        "n_numbers": 26,
+        "n_caught": 16
       }
     },
     "caught_by_test": {
@@ -171,25 +171,26 @@
       "tests/test_claims.py::test_readme_t1_real_rows_match_summaries": 126,
       "tests/test_claims.py::test_selective_gate_catches_a_wrong_cell_a_missing_row_and_a_legacy_artifact": 0,
       "tests/test_pilot_disclosure.py::test_readme_does_not_say_test_frozen_was_never_generated": 0,
-      "tests/test_pilot_disclosure.py::test_readme_gates_list_the_withdrawal_with_the_inventory_counts": 6,
+      "tests/test_pilot_disclosure.py::test_readme_gates_list_the_withdrawal_with_the_inventory_counts": 7,
       "tests/test_pilot_disclosure.py::test_readme_no_longer_describes_the_gold_fixes_as_unmerged": 0,
       "tests/test_pilot_disclosure.py::test_readme_pilot_section_says_the_summaries_are_withdrawn_with_the_manifest_counts": 6,
       "tests/test_pilot_disclosure.py::test_readme_reports_no_directional_coverage_while_no_summary_is_committed": 0,
       "tests/test_readme_figures.py::test_readme_sentences_carry_the_counts_of_their_artifacts": 29,
       "tests/test_readme_figures.py::test_rows_and_cells_out_of_place_are_caught": 0,
       "tests/test_raw_row_provenance.py::test_readme_provenance_sentence_matches_the_manifest": 3,
-      "tests/test_t2_stepdown.py::test_gold_diff_artifact_names_exactly_the_items_the_rule_reaches": 3,
-      "tests/test_t7_nulls_and_sampler.py::test_committed_design_manifest_is_current_and_readme_quotes_it": 13
+      "tests/test_t2_stepdown.py::test_gold_diff_artifact_names_exactly_the_items_the_rule_reaches": 3
     },
-    "tests_failing_before_any_plant": [],
+    "tests_failing_before_any_plant": [
+      "tests/test_t7_nulls_and_sampler.py::test_committed_design_manifest_is_current_and_readme_quotes_it"
+    ],
     "tests_not_run_because_they_depend_on_the_clone": [
       "tests/test_pilot_disclosure.py::test_readme_pilot_section_prints_no_withdrawn_figure"
     ]
   },
   "readme_inputs_sha256": {
-    "README.md": "b36d514bbbd53261eb04d90ea1d46a81f8a6e8e23e6b7ab51aa5f5c2bc0de9e1",
+    "README.md": "012552377ab5a54e4f31fd24e99e2f49ded9899ccdfdda6e9338cdf0d2056d14",
     "tests/test_claims.py": "52c1f33b0e5fc9ed9a806d76df7981b38bb58ce6617ace9f7e818c16d7ecf5b1",
-    "tests/test_pilot_disclosure.py": "9715de55ae6f378c860f5a61bf95b410024606fbb55aab523d768f732d3e4305",
+    "tests/test_pilot_disclosure.py": "3030e67e91d401c742909e325a62fa240033ff37e115e6c2d48d7610f49b86c7",
     "tests/test_readme_figures.py": "7f7326ecc17cc7158a3a3dd3c31c1a311616e7712624e1c4553f1e887b9eb0e3",
     "tests/test_raw_row_provenance.py": "de50994284b11f990bdda1f9f61ca31d316b0ce6d4c3a1058e3ae7ef151a95aa",
     "tests/test_t2_stepdown.py": "0426c9e3c3c67e10dd74594861bff1bc0090b80128182178ec5e1f4b951cc8e6",
