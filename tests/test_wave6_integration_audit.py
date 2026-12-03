@@ -1,4 +1,4 @@
-"""Findings of a hostile pass over `5986e38` and the wave-6 verifier's report (DECISIONS.md D139).
+"""Findings of a hostile pass over `5986e38` and the wave-6 verifier's report (DECISIONS.md D154).
 
 Four things, each read from committed files or from the engine and none from a typed count.
 
@@ -124,7 +124,7 @@ def test_ibs_is_charged_at_the_reference_rate_times_the_factor_contracts_prints(
 def test_every_killed_row_of_the_mutant_report_names_a_test_that_is_not_a_listed_gate() -> None:
     """What `killed_by_behaviour_test` means in the committed report, held to its rows: a test
     outside `regeneration_gates` failed. It does not mean a test of the arithmetic failed; for
-    M07 at `5986e38` the one such test reads `CONTRACTS.md` (D139)."""
+    M07 at `5986e38` the one such test reads `CONTRACTS.md` (D154)."""
     report = _json(ROOT / "data/manifests/statute_mutants_report.json")
     gates = set(report["regeneration_gates"])
     for row in report["rows"]:
