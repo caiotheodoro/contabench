@@ -140,6 +140,24 @@
    "format": {
     "kind": "text"
    }
+  },
+  {
+   "key": "rfb-calculator-commit",
+   "claim": "C-RFB-AGREE",
+   "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+   "pointer": "/rfb_commit_sha",
+   "format": {
+    "kind": "code"
+   }
+  },
+  {
+   "key": "rfb-calculator-repository",
+   "claim": "C-RFB-AGREE",
+   "artifact": "data/manifests/rfb_diff_fuzz_receipt.json",
+   "pointer": "/rfb_repo",
+   "format": {
+    "kind": "code"
+   }
   }
  ],
  "tables": [
@@ -318,15 +336,123 @@
      "null_text": "not defined"
     }
    ]
+  },
+  {
+   "name": "tab-number-channel-valcal",
+   "claim": "C-NUMBER-CHANNEL",
+   "artifact": "results/number_only_floor.json",
+   "rows_pointer": "/directions/0/arms",
+   "label": "tab:number-channel-valcal",
+   "row_header": "Arm",
+   "caption": "The item-number channel, priced by scripted arms on the calibration split answered from the gold of the development split: an arm that copies by the printed number, the same arm with the amount rescaled, and the number-blind control of each. Loss is under the strict audit profile. No model was tested for using the number, so the arms are not an upper bound on the channel.",
+   "columns": [
+    {
+     "header": "Exact acc.",
+     "pointer": "/profiles/audit_strict/exact_accuracy",
+     "format": {
+      "kind": "decimal",
+      "places": 4
+     }
+    },
+    {
+     "header": "Fields acc.",
+     "pointer": "/profiles/audit_strict/fields_accuracy",
+     "format": {
+      "kind": "decimal",
+      "places": 4
+     }
+    },
+    {
+     "header": "EFL (bps)",
+     "pointer": "/profiles/audit_strict/efl_bps/mean",
+     "format": {
+      "kind": "decimal",
+      "places": 2
+     }
+    },
+    {
+     "header": "Interval low",
+     "pointer": "/profiles/audit_strict/efl_bps/ci_low",
+     "format": {
+      "kind": "decimal",
+      "places": 2
+     }
+    },
+    {
+     "header": "Interval high",
+     "pointer": "/profiles/audit_strict/efl_bps/ci_high",
+     "format": {
+      "kind": "decimal",
+      "places": 2
+     }
+    }
+   ]
+  },
+  {
+   "name": "tab-number-channel-dev",
+   "claim": "C-NUMBER-CHANNEL",
+   "artifact": "results/number_only_floor.json",
+   "rows_pointer": "/directions/1/arms",
+   "label": "tab:number-channel-dev",
+   "row_header": "Arm",
+   "caption": "The item-number channel, priced by scripted arms on the development split answered from the gold of the calibration split: an arm that copies by the printed number, the same arm with the amount rescaled, and the number-blind control of each. Loss is under the strict audit profile. No model was tested for using the number, so the arms are not an upper bound on the channel.",
+   "columns": [
+    {
+     "header": "Exact acc.",
+     "pointer": "/profiles/audit_strict/exact_accuracy",
+     "format": {
+      "kind": "decimal",
+      "places": 4
+     }
+    },
+    {
+     "header": "Fields acc.",
+     "pointer": "/profiles/audit_strict/fields_accuracy",
+     "format": {
+      "kind": "decimal",
+      "places": 4
+     }
+    },
+    {
+     "header": "EFL (bps)",
+     "pointer": "/profiles/audit_strict/efl_bps/mean",
+     "format": {
+      "kind": "decimal",
+      "places": 2
+     }
+    },
+    {
+     "header": "Interval low",
+     "pointer": "/profiles/audit_strict/efl_bps/ci_low",
+     "format": {
+      "kind": "decimal",
+      "places": 2
+     }
+    },
+    {
+     "header": "Interval high",
+     "pointer": "/profiles/audit_strict/efl_bps/ci_high",
+     "format": {
+      "kind": "decimal",
+      "places": 2
+     }
+    }
+   ]
   }
  ],
  "required_inputs": [
   "generated/values",
   "generated/status",
+  "generated/tab-argument",
   "generated/tab-floors",
   "generated/tab-floors-temporal",
   "generated/tab-floors-selective",
+  "generated/tab-number-channel-valcal",
+  "generated/tab-number-channel-dev",
+  "generated/tab-gates",
+  "generated/tab-freeze-open",
   "generated/tab-open-claims",
+  "generated/tab-retired-claims",
   "generated/tab-provenance",
   "generated/references"
  ],
@@ -336,6 +462,148 @@
   "C-NOT-FROZEN",
   "C-GOLD-COVERAGE",
   "C-TEMPORAL-FINDING",
-  "C-PILOT-NO-STALE"
- ]
+  "C-PILOT-NO-STALE",
+  "C-NUMBER-CHANNEL",
+  "C-GOLD-REVIEW"
+ ],
+ "argument": [
+  {
+   "id": "oracle",
+   "paper": "both",
+   "claims": [
+    "C-EXT-EXECUTABLE-ORACLE"
+   ],
+   "step": "The gold is computed by an executable rule engine in which each rule carries its citation and its validity window."
+  },
+  {
+   "id": "authority",
+   "paper": "both",
+   "claims": [
+    "C-RFB-AGREE",
+    "C-RFB-NEGCTRL",
+    "C-DELTA-AUTHORITY-GATE"
+   ],
+   "step": "On the reform taxes the engine agrees with the tax authority's own calculator, and the comparison is shown able to fail."
+  },
+  {
+   "id": "gold-elsewhere",
+   "paper": "both",
+   "claims": [
+    "C-GOLD-COVERAGE",
+    "C-GOLD-REVIEW"
+   ],
+   "step": "Outside the reform arithmetic, where no authority calculator exists, the gold has a bound on its error from professional review."
+  },
+  {
+   "id": "construction",
+   "paper": "both",
+   "claims": [
+    "C-TRAJECTORIES",
+    "C-LEAK",
+    "C-DELTA-BRAZIL-REFORM"
+   ],
+   "step": "Items are generated deterministically in trajectories over the reform, and the splits share no decision content."
+  },
+  {
+   "id": "number-channel",
+   "paper": "both",
+   "claims": [
+    "C-NUMBER-CHANNEL"
+   ],
+   "step": "A known channel from the printed item number to the gold is priced by scripted arms. It is priced, not closed."
+  },
+  {
+   "id": "scoring",
+   "paper": "both",
+   "claims": [
+    "C-EXT-PRICED-LOSS",
+    "C-EXT-CLUSTER-CI"
+   ],
+   "step": "An error is priced by an asymmetric statutory loss, with intervals that respect the clustering of items in trajectories."
+  },
+  {
+   "id": "floors",
+   "paper": "both",
+   "claims": [
+    "C-FLOORS"
+   ],
+   "step": "Every result is read against deterministic floors, including the floor that applies the earliest law at every date."
+  },
+  {
+   "id": "gate",
+   "paper": "both",
+   "claims": [
+    "C-GATE-PLANTED"
+   ],
+   "step": "A wrong number planted where the claims gate reads fails the gate."
+  },
+  {
+   "id": "reproduction",
+   "paper": "both",
+   "claims": [
+    "C-OUTSIDE-RESCORE"
+   ],
+   "step": "A party outside the project rebuilds every committed result from the committed rows."
+  },
+  {
+   "id": "endpoint",
+   "paper": "temporal",
+   "claims": [
+    "C-ENDPOINT-DIRECTIONAL"
+   ],
+   "step": "The temporal endpoint cannot be moved by a policy that ignores the date."
+  },
+  {
+   "id": "finding",
+   "paper": "temporal",
+   "claims": [
+    "C-TEMPORAL-FINDING",
+    "C-HYP-H1",
+    "C-HYP-H2",
+    "C-HYP-H3",
+    "C-HYP-H4",
+    "C-HYP-H5"
+   ],
+   "step": "Model behaviour over the reform is as the registered hypotheses state, on a held-out split scored a single time after the tag."
+  }
+ ],
+ "artifact_kinds": {
+  "MEASUREMENT_CARD.json": "scripted floors, development split",
+  "data/manifests/rfb_diff_fuzz_receipt.json": "receipt of a live run",
+  "data/manifests/pilot_withdrawal.json": "status manifest",
+  "data/manifests/pilot_pending_amendments.json": "status manifest",
+  "data/manifests/freeze_readiness.json": "checklist read from the tree",
+  "results/number_only_floor.json": "scripted arms, public splits",
+  "data/paper/paper_values.json": "specification, hand-written",
+  "data/claims/claims.json": "register, hand-written",
+  "data/paper/fallback_outline.json": "outline, hand-written",
+  "data/prior_art/registry.json": "fetched bibliographic records"
+ },
+ "submission": {
+  "paper_choice": null,
+  "decision": null,
+  "what": "which paper is written is the operator's decision; it is recorded here only together with the DECISIONS.md entry that makes it",
+  "choices": {
+   "temporal": {
+    "claims": [
+     "C-TEMPORAL-FINDING",
+     "C-HYP-H1",
+     "C-HYP-H2",
+     "C-HYP-H3",
+     "C-HYP-H4",
+     "C-HYP-H5",
+     "C-ENDPOINT-DIRECTIONAL",
+     "C-GOLD-REVIEW",
+     "C-OUTSIDE-RESCORE"
+    ]
+   },
+   "fallback": {
+    "claims": [
+     "C-GOLD-REVIEW",
+     "C-OUTSIDE-RESCORE"
+    ],
+    "outline": "data/paper/fallback_outline.json"
+   }
+  }
+ }
 }

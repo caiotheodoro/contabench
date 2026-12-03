@@ -1,0 +1,28 @@
+% <!-- BEGIN GENERATED: tab-freeze-open -->
+% Written by scripts/paper.py build from data/paper/paper_values.json. Do not edit.
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.1\linewidth}>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
+\caption{Freeze checklist items that do not pass, as the checklist states them. Source: \cbcode{data/\allowbreak{}manifests/\allowbreak{}freeze\_\allowbreak{}readiness.json}. \claim[C-NOT-FROZEN]}\label{tab:freeze-open}\\
+\toprule
+Item & Stage & Status & Detail \\
+\midrule
+\endfirsthead
+\toprule
+Item & Stage & Status & Detail \\
+\midrule
+\endhead
+temporal-\allowbreak{}endpoint-\allowbreak{}ignores-\allowbreak{}date-\allowbreak{}blind-\allowbreak{}policies & before tag & fail & claim C-ENDPOINT-DIRECTIONAL is open \\
+interval-\allowbreak{}coverage & before tag & fail & 6 of 12 planted cells outside [0.93, 0.97]: coverage\textbar{}closed\_book\_rate\textbar{}n=144\textbar{}rate=0.02; coverage\textbar{}closed\_book\_rate\textbar{}n=144\textbar{}rate=0.05; coverage\textbar{}closed\_book\_rate\textbar{}n=72\textbar{}rate=0.02; coverage\textbar{}closed\_book\_rate\textbar{}n=72\textbar{}rate=0.05; coverage\textbar{}closed\_book\_rate\textbar{}n=72\textbar{}rate=0.1; coverage\textbar{}closed\_minus\_statute\textbar{}n=72\textbar{}delta=0.0 \\
+model-\allowbreak{}arm-\allowbreak{}summary-\allowbreak{}on-\allowbreak{}current-\allowbreak{}gold & before tag & fail & 0 val\_cal model-arm summaries under results/llm\_runs \\
+rehearsal-\allowbreak{}decision & before tag & manual & no machine check: needs the rehearsal summaries and the dated entry \\
+gold-\allowbreak{}review-\allowbreak{}bound & before tag & fail & claim C-GOLD-REVIEW is open \\
+prereg-\allowbreak{}not-\allowbreak{}a-\allowbreak{}draft & before tag & fail & title line: contabench --- Pre-Registration Protocol (v1 Draft --- Freeze Prior to Confirmatory \cbcode{seed 999} Runs) \\
+prereg-\allowbreak{}one-\allowbreak{}claim-\allowbreak{}both-\allowbreak{}outcomes & before tag & manual & no machine check: an outside reader confirms no hypothesis is true by construction \\
+seed-\allowbreak{}decision & before tag & manual & no machine check: the operator's decision, recorded in DECISIONS.md \\
+seed-\allowbreak{}commitment & before tag & fail & no commitment record in the tree \\
+leak-\allowbreak{}evidence-\allowbreak{}current & before tag & fail & access 1 (adopted from f0e8fd4) was authorized by no entry; it measured another engine \\
+frozen-\allowbreak{}split-\allowbreak{}hashed & before run & fail & test\_frozen is listed under not\_hashed \\
+replay-\allowbreak{}admits-\allowbreak{}frozen-\allowbreak{}split & before run & fail & replay rebuilds dev, val\_cal \\
+outside-\allowbreak{}reproduction & before paper & fail & 0 reports, 0 passed and not a rehearsal \\
+\bottomrule
+\end{longtable}
+% <!-- END GENERATED: tab-freeze-open -->

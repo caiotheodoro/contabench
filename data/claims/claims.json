@@ -16,7 +16,13 @@
   "paper/generated/tab-floors-selective.tex",
   "paper/generated/tab-open-claims.tex",
   "paper/generated/tab-provenance.tex",
-  "paper/generated/references.tex"
+  "paper/generated/references.tex",
+  "paper/generated/tab-argument.tex",
+  "paper/generated/tab-number-channel-valcal.tex",
+  "paper/generated/tab-number-channel-dev.tex",
+  "paper/generated/tab-gates.tex",
+  "paper/generated/tab-freeze-open.tex",
+  "paper/generated/tab-retired-claims.tex"
  ],
  "claims": [
   {
@@ -238,6 +244,32 @@
     {
      "artifact": "data/manifests/leak_probe.json",
      "pointer": "/rendered_minhash_max"
+    }
+   ]
+  },
+  {
+   "id": "C-NUMBER-CHANNEL",
+   "class": "limitation",
+   "status": "supported",
+   "statement": "The item number a prompt prints is a channel to the gold: a scripted arm that reads the number and no fact is above its number-blind control. The channel is priced on the public splits and is not closed.",
+   "scope": "Scripted arms on the development and calibration splits, each answered from the other's gold; no model was tested for using the number, so the arms are not an upper bound; the held-out split was not generated and the size of the channel there is unmeasured.",
+   "evidence": [
+    {
+     "artifact": "results/number_only_floor.json",
+     "pointer": "/directions/0/target_split",
+     "equals": "val_cal"
+    },
+    {
+     "artifact": "results/number_only_floor.json",
+     "pointer": "/directions/1/target_split",
+     "equals": "dev"
+    },
+    {
+     "artifact": "results/number_only_floor.json",
+     "pointer": "/not_measured/test_frozen"
+    },
+    {
+     "artifact": "tests/test_number_only_floor.py"
     }
    ]
   },

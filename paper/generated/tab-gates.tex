@@ -1,0 +1,26 @@
+% <!-- BEGIN GENERATED: tab-gates -->
+% Written by scripts/paper.py build from data/paper/paper_values.json. Do not edit.
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+\caption{The submission gate, which this document does not pass. Each condition is read from a committed file; a condition marked run time is decided in the clone and cannot be printed here. The scaffold gate is a different check: it is a step of the exit condition, it holds, and it reads none of these conditions. Sources: \cbcode{data/\allowbreak{}paper/\allowbreak{}paper\_\allowbreak{}values.json}, \cbcode{data/\allowbreak{}manifests/\allowbreak{}pilot\_\allowbreak{}withdrawal.json}, \cbcode{data/\allowbreak{}manifests/\allowbreak{}freeze\_\allowbreak{}readiness.json}, \cbcode{data/\allowbreak{}claims/\allowbreak{}claims.json}, \cbcode{data/\allowbreak{}paper/\allowbreak{}fallback\_\allowbreak{}outline.json}. \claim[C-NOT-FROZEN]}\label{tab:gates}\\
+\toprule
+Condition & Stage & State & Detail \\
+\midrule
+\endfirsthead
+\toprule
+Condition & Stage & State & Detail \\
+\midrule
+\endhead
+paper-\allowbreak{}choice-\allowbreak{}recorded & operator decision & does not hold & no choice is recorded; the decision is the operator's and is a dated entry \\
+pilot-\allowbreak{}not-\allowbreak{}withdrawn & before tag & does not hold & the model-arm pilot is withdrawn (decision D043) \\
+ready-\allowbreak{}to-\allowbreak{}tag & before tag & does not hold & the checklist reads ready to tag prereg-v1: no \\
+freeze-\allowbreak{}items-\allowbreak{}before-\allowbreak{}tag & before tag & does not hold & not passing: temporal-endpoint-ignores-date-blind-policies (fail), interval-coverage (fail), model-arm-summary-on-current-gold (fail), rehearsal-decision (manual), gold-review-bound (fail), prereg-not-a-draft (fail), prereg-one-claim-both-outcomes (manual), seed-decision (manual), seed-commitment (fail), leak-evidence-current (fail) \\
+freeze-\allowbreak{}items-\allowbreak{}before-\allowbreak{}run & before run & does not hold & not passing: frozen-split-hashed (fail), replay-admits-frozen-split (fail) \\
+freeze-\allowbreak{}items-\allowbreak{}before-\allowbreak{}paper & before paper & does not hold & not passing: outside-reproduction (fail) \\
+claims-\allowbreak{}of-\allowbreak{}the-\allowbreak{}temporal-\allowbreak{}paper & before paper & does not hold & claims not supported: C-TEMPORAL-FINDING, C-HYP-H1, C-HYP-H2, C-HYP-H3, C-HYP-H4, C-HYP-H5, C-ENDPOINT-DIRECTIONAL, C-GOLD-REVIEW, C-OUTSIDE-RESCORE (this paper is not the recorded choice) \\
+claims-\allowbreak{}of-\allowbreak{}the-\allowbreak{}fallback-\allowbreak{}paper & before paper & does not hold & claims not supported: C-GOLD-REVIEW, C-OUTSIDE-RESCORE; outline slots not met: abstract: Bound on gold error from professional review; abstract: Statement that no behavioural finding is made; engine: Rule registry: citation, validity window, status per rule; validation: Coverage matrix: family by kind of evidence, generated from code; validation: Professional review with a bound stated in advance; validation: History of gold defects, by the instrument that found each; scoring: Priced asymmetric loss, as an extension, with a derivation per coefficient; scoring: Temporal labels on scripted policies, not on models; floors: Pipeline check on model rows, labelled not a result; floors: Rehearsal outcome that fired the trigger, in the fixed wording; reproducibility: Outside reproduction report (this paper is not the recorded choice) \\
+tag-\allowbreak{}exists-\allowbreak{}in-\allowbreak{}clone & run time & decided in the clone & the registration tag exists in the clone the paper is built from \\
+artifacts-\allowbreak{}committed-\allowbreak{}unmodified & run time & decided in the clone & every file the paper reads is tracked by git and unmodified in the work tree \\
+compiles-\allowbreak{}without-\allowbreak{}warning & run time & decided in the clone & the document compiles with no error, unresolved reference or overflowing line; a missing LaTeX engine fails this gate, where the scaffold gate skips the compilation \\
+\bottomrule
+\end{longtable}
+% <!-- END GENERATED: tab-gates -->

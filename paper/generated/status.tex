@@ -3,34 +3,12 @@
 \begin{cbstatus}
 \textbf{Status of this document.} A scaffold built from committed artifacts. It is not a paper and reports no model result.
 
-\textbf{Model-arm pilot:} withdrawn (decision D043, 2026-12-01). The 16 pilot run summaries under results/llm\_runs and the README pilot rows and claims read from them. A temporary withdrawal of a measurement: the answer rows and usage sidecars are kept unchanged outside results/, and the summaries stay in git history. Source: \cbcode{data/\allowbreak{}manifests/\allowbreak{}pilot\_withdrawal.json}. \claim[C-PILOT-WITHDRAWN]
+\textbf{Model-arm pilot:} withdrawn (decision D043, 2026-12-01). The 16 pilot run summaries under results/llm\_runs and the README pilot rows and claims read from them. A temporary withdrawal of a measurement: the answer rows and usage sidecars are kept unchanged outside results/, and the summaries stay in git history. Source: \cbcode{data/\allowbreak{}manifests/\allowbreak{}pilot\_\allowbreak{}withdrawal.json}. \claim[C-PILOT-WITHDRAWN]
 
-\textbf{Pre-registration:} tag \cbcode{prereg-v1}, ready to tag: no. Checklist items by stage: before tag: 5 pass, 7 fail, 3 manual; before run: 0 pass, 2 fail, 0 manual; before paper: 1 pass, 1 fail, 0 manual. Source: \cbcode{data/\allowbreak{}manifests/\allowbreak{}freeze\_readiness.json}. \claim[C-NOT-FROZEN]
+\textbf{Pre-registration:} tag \cbcode{prereg-v1}, ready to tag: no. Checklist items by stage: before tag: 5 pass, 7 fail, 3 manual; before run: 0 pass, 2 fail, 0 manual; before paper: 1 pass, 1 fail, 0 manual. Source: \cbcode{data/\allowbreak{}manifests/\allowbreak{}freeze\_\allowbreak{}readiness.json}. \claim[C-NOT-FROZEN]
+
+\textbf{Which paper is written:} not decided; the decision is the operator's. Source: \cbcode{data/\allowbreak{}paper/\allowbreak{}paper\_\allowbreak{}values.json}, \cbcode{/\allowbreak{}submission}.
+
+\textbf{Gates.} The scaffold gate holds for the tree these files were built from and says only that nothing printed here is typed by hand. The submission gate is a separate check, is not passed, and is not a step of the exit condition; Table~\ref{tab:gates} lists its conditions and Table~\ref{tab:freeze-open} the checklist items that do not pass. \claim[C-NOT-FROZEN]
 \end{cbstatus}
-
-\begin{longtable}{@{}p{0.27\linewidth}p{0.1\linewidth}p{0.08\linewidth}p{0.47\linewidth}@{}}
-\caption{Freeze checklist items that do not pass, as the checklist states them. Source: \cbcode{data/\allowbreak{}manifests/\allowbreak{}freeze\_readiness.json}. \claim[C-NOT-FROZEN]}\label{tab:freeze-open}\\
-\toprule
-Item & Stage & Status & Detail \\
-\midrule
-\endfirsthead
-\toprule
-Item & Stage & Status & Detail \\
-\midrule
-\endhead
-temporal-\allowbreak{}endpoint-\allowbreak{}ignores-\allowbreak{}date-\allowbreak{}blind-\allowbreak{}policies & before tag & fail & claim C-ENDPOINT-DIRECTIONAL is open \\
-interval-\allowbreak{}coverage & before tag & fail & 6 of 12 planted cells outside [0.93, 0.97]: coverage\textbar{}closed\_book\_rate\textbar{}n=144\textbar{}rate=0.02; coverage\textbar{}closed\_book\_rate\textbar{}n=144\textbar{}rate=0.05; coverage\textbar{}closed\_book\_rate\textbar{}n=72\textbar{}rate=0.02; coverage\textbar{}closed\_book\_rate\textbar{}n=72\textbar{}rate=0.05; coverage\textbar{}closed\_book\_rate\textbar{}n=72\textbar{}rate=0.1; coverage\textbar{}closed\_minus\_statute\textbar{}n=72\textbar{}delta=0.0 \\
-model-\allowbreak{}arm-\allowbreak{}summary-\allowbreak{}on-\allowbreak{}current-\allowbreak{}gold & before tag & fail & 0 val\_cal model-arm summaries under results/llm\_runs \\
-rehearsal-\allowbreak{}decision & before tag & manual & no machine check: needs the rehearsal summaries and the dated entry \\
-gold-\allowbreak{}review-\allowbreak{}bound & before tag & fail & claim C-GOLD-REVIEW is open \\
-prereg-\allowbreak{}not-\allowbreak{}a-\allowbreak{}draft & before tag & fail & title line: contabench --- Pre-Registration Protocol (v1 Draft --- Freeze Prior to Confirmatory \cbcode{seed 999} Runs) \\
-prereg-\allowbreak{}one-\allowbreak{}claim-\allowbreak{}both-\allowbreak{}outcomes & before tag & manual & no machine check: an outside reader confirms no hypothesis is true by construction \\
-seed-\allowbreak{}decision & before tag & manual & no machine check: the operator's decision, recorded in DECISIONS.md \\
-seed-\allowbreak{}commitment & before tag & fail & no commitment record in the tree \\
-leak-\allowbreak{}evidence-\allowbreak{}current & before tag & fail & access 1 (adopted from f0e8fd4) was authorized by no entry; it measured another engine \\
-frozen-\allowbreak{}split-\allowbreak{}hashed & before run & fail & test\_frozen is listed under not\_hashed \\
-replay-\allowbreak{}admits-\allowbreak{}frozen-\allowbreak{}split & before run & fail & replay rebuilds dev, val\_cal \\
-outside-\allowbreak{}reproduction & before paper & fail & 0 reports, 0 passed and not a rehearsal \\
-\bottomrule
-\end{longtable}
 % <!-- END GENERATED: status -->
