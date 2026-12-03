@@ -27,14 +27,27 @@ continued by the line below, an entry heading that is not a heading on the page.
 by this reading was refused by D076's, and a withdrawal is read exactly as D076 read it: every
 context added here refuses a grant and none stops a withdrawal.
 
+Since DECISIONS.md D095 two more things hold. Every family generator of `generators/suite.py`
+refuses the split by itself (`require_build`), so calling one directly is no longer a way round
+`generate_full_split`. And an access is coupled to what it was issued for: it builds only when
+it was issued from the `DECISIONS.md` of this tree, and an access for `leak_probe` builds only
+inside the probe that records it (`probe_session`, opened by
+`audit.leak_protocol.run_authorized_probe` after its preflight passed). The lane of D095 also
+read a marker line in an HTML comment or indented as code as granting and withdrawing nothing;
+that rule was not merged, because D094's reading above refuses those grants and more, and keeps
+the withdrawal (DECISIONS.md D102).
+
 This is a guard against an access nobody decided on. It is not secrecy: the seed is printed in
-`CONTRACTS.md` section 5, and the family generators can be called directly. Whether the split
-keeps a published seed is a separate, open decision (`docs/FREEZE.md`, `seed-decision`).
+`CONTRACTS.md` section 5, and a caller who patches this module builds what it likes. Whether
+the split keeps a published seed is a separate, open decision (`docs/FREEZE.md`,
+`seed-decision`).
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -80,6 +93,8 @@ _REGION_END = {"comment": "-->", "cdata": "]]>", "decl": ">", "pi": "?>"}
 _VOID = frozenset("area base br col embed hr img input link meta param source track wbr".split())
 _NEVER_CLOSED = frozenset({"plaintext"})
 _TOKEN = object()
+# The accesses for `leak_probe` that a running probe has opened. Identity, not equality.
+_PROBE_SESSIONS: list[FrozenAccess] = []
 
 
 class FrozenSplitAccessError(PermissionError):
@@ -93,6 +108,8 @@ class FrozenAccess:
     purpose: str
     decision: str
     _token: object = None
+    # The resolved path of the file `authorize` read the grant from (D095).
+    issued_from: str = ""
 
     def __post_init__(self) -> None:
         if self._token is not _TOKEN:
@@ -426,11 +443,18 @@ def authorize(
             f"line of its own; {FROZEN_SPLIT} is not built"
             + (f" (marker lines read and not counted: {'; '.join(near)})" if near else "")
         )
-    return FrozenAccess(purpose=purpose, decision=decision, _token=_TOKEN)
+    return FrozenAccess(
+        purpose=purpose, decision=decision, _token=_TOKEN, issued_from=str(path.resolve())
+    )
 
 
 def require(split: str, access: FrozenAccess | None) -> None:
-    """Raise unless `split` may be built with `access`. Other splits need none."""
+    """Raise unless `split` may be built with `access`. Other splits need none.
+
+    An access for `leak_probe` builds only while the probe that records it is running
+    (`probe_session`): issued and then handed to a generator directly, it is refused, because
+    that build would leave no record in the ledger (DECISIONS.md D095).
+    """
     if split != FROZEN_SPLIT:
         return
     if not isinstance(access, FrozenAccess):
@@ -438,3 +462,49 @@ def require(split: str, access: FrozenAccess | None) -> None:
             f"{FROZEN_SPLIT} is not built without an authorized access "
             "(contabench.frozen.authorize, DECISIONS.md D058)"
         )
+    if access.purpose == "leak_probe" and not any(a is access for a in _PROBE_SESSIONS):
+        raise FrozenSplitAccessError(
+            f"an access for 'leak_probe' builds {FROZEN_SPLIT} only inside the probe that "
+            "records it (contabench.audit.leak_protocol.run_authorized_probe, DECISIONS.md D095)"
+        )
+
+
+def require_build(split: str, access: FrozenAccess | None) -> None:
+    """`require`, for the code that draws real items: the grant must also be this tree's.
+
+    `authorize` reads any file it is pointed at, which the rehearsal and the tests need. An
+    access issued from another file is an authorization nobody wrote into `DECISIONS.md`, so
+    the generators of `generators/suite.py` refuse it (DECISIONS.md D095).
+    """
+    require(split, access)
+    if split != FROZEN_SPLIT:
+        return
+    assert isinstance(access, FrozenAccess)
+    if access.issued_from != str(DECISIONS_PATH.resolve()):
+        raise FrozenSplitAccessError(
+            f"the access for {access.purpose!r} under {access.decision} was not issued from "
+            f"the DECISIONS.md of this tree; {FROZEN_SPLIT} is not built (DECISIONS.md D095)"
+        )
+
+
+@contextmanager
+def probe_session(access: FrozenAccess) -> Iterator[FrozenAccess]:
+    """The span in which an access for `leak_probe` builds the split.
+
+    Opened in one place, `audit.leak_protocol.run_authorized_probe`, after every refusal the
+    preflight can give and immediately before the build; the ledger record follows it. One
+    access opens one session: an access that was used does not build again.
+    """
+    if not isinstance(access, FrozenAccess) or access.purpose != "leak_probe":
+        raise FrozenSplitAccessError("a probe session needs an access issued for 'leak_probe'")
+    if any(a is access for a in _PROBE_SESSIONS) or getattr(access, "_used", False):
+        raise FrozenSplitAccessError(
+            f"the access under {access.decision} already opened a probe session; one "
+            "authorization builds the split once (DECISIONS.md D076, D095)"
+        )
+    _PROBE_SESSIONS.append(access)
+    try:
+        yield access
+    finally:
+        _PROBE_SESSIONS[:] = [a for a in _PROBE_SESSIONS if a is not access]
+        object.__setattr__(access, "_used", True)

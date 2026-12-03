@@ -1,0 +1,629 @@
+{
+  "schema_version": "1.0.0",
+  "decision": "DECISIONS.md D095",
+  "what": "negative controls of the guards on test_frozen: refusals by the generators, defects planted in text, authorization lines that grant nothing, and what makes evidence usable. Not a measurement of test_frozen and not evidence for Guard G-b",
+  "test_frozen_built": false,
+  "says_about_test_frozen": "nothing",
+  "accesses_issued_from_the_tree": 0,
+  "static_audit": {
+    "method": "the source is parsed, not run; no generator is called",
+    "guarded_generators": [
+      "_t7_trajectory",
+      "generate_anchor_cfc_pairs",
+      "generate_full_split",
+      "generate_t1_ncm",
+      "generate_t2_fiscal_coding",
+      "generate_t3_simples",
+      "generate_t4_iss",
+      "generate_t5_nfse_audit",
+      "generate_t6_transition",
+      "generate_t7_trajectories"
+    ],
+    "exempt": {
+      "_company_name": "returns a company name drawn from the split's pool; builds no item",
+      "_render_prompt": "returns the prompt text for facts it is handed, under the split's framing; draws nothing and builds no item",
+      "_sample_t1_value": "returns one amount on the split's T1 grid from the caller's generator; builds no item (tests/test_tipi_ipi_check.py reads the grid of every split to show they are disjoint)"
+    },
+    "passed": true
+  },
+  "access_sites": {
+    "src/contabench/audit/leak_protocol.py": "run_authorized_probe: purpose leak_probe, inside a probe session, recorded in the ledger",
+    "src/contabench/cli.py": "generate (purpose freeze_generation), leak-probe (leak_probe) and eval-llm (confirmatory_run): each asks authorize with the entry the operator names",
+    "src/contabench/frozen.py": "defines authorize, require, require_build and probe_session",
+    "src/contabench/generators/suite.py": "generate_full_split passes the access it was given to the family generators",
+    "src/contabench/harness/summaries.py": "run_summary passes a confirmatory_run access to generate_full_split",
+    "scripts/frozen_guard_controls.py": "the negative controls of D095: accesses issued from scripted files, every one refused",
+    "scripts/leak_probe_rehearsal.py": "the rehearsal: accesses issued from scripted files in a temporary copy, handed to a stand-in that builds no item of the split"
+  },
+  "controls": [
+    {
+      "id": "refuses/_t7_trajectory",
+      "what": "_t7_trajectory called for test_frozen under each access that must not build",
+      "expected": "every call refused for the reason named, before a draw",
+      "observed": {
+        "refusals": {
+          "no access": "no_access",
+          "a string naming a purpose": "no_access",
+          "an access for leak_probe, outside a probe session": "outside_the_probe",
+          "an access for leak_probe from a scripted file, inside a probe session": "not_this_trees_decisions",
+          "an access for freeze_generation from a scripted file": "not_this_trees_decisions",
+          "an access for confirmatory_run from a scripted file": "not_this_trees_decisions"
+        },
+        "draws": 0
+      },
+      "held": true
+    },
+    {
+      "id": "refuses/generate_anchor_cfc_pairs",
+      "what": "generate_anchor_cfc_pairs called for test_frozen under each access that must not build",
+      "expected": "every call refused for the reason named, before a draw",
+      "observed": {
+        "refusals": {
+          "no access": "no_access",
+          "a string naming a purpose": "no_access",
+          "an access for leak_probe, outside a probe session": "outside_the_probe",
+          "an access for leak_probe from a scripted file, inside a probe session": "not_this_trees_decisions",
+          "an access for freeze_generation from a scripted file": "not_this_trees_decisions",
+          "an access for confirmatory_run from a scripted file": "not_this_trees_decisions"
+        },
+        "draws": 0
+      },
+      "held": true
+    },
+    {
+      "id": "refuses/generate_full_split",
+      "what": "generate_full_split called for test_frozen under each access that must not build",
+      "expected": "every call refused for the reason named, before a draw",
+      "observed": {
+        "refusals": {
+          "no access": "no_access",
+          "a string naming a purpose": "no_access",
+          "an access for leak_probe, outside a probe session": "outside_the_probe",
+          "an access for leak_probe from a scripted file, inside a probe session": "not_this_trees_decisions",
+          "an access for freeze_generation from a scripted file": "not_this_trees_decisions",
+          "an access for confirmatory_run from a scripted file": "not_this_trees_decisions"
+        },
+        "draws": 0
+      },
+      "held": true
+    },
+    {
+      "id": "refuses/generate_t1_ncm",
+      "what": "generate_t1_ncm called for test_frozen under each access that must not build",
+      "expected": "every call refused for the reason named, before a draw",
+      "observed": {
+        "refusals": {
+          "no access": "no_access",
+          "a string naming a purpose": "no_access",
+          "an access for leak_probe, outside a probe session": "outside_the_probe",
+          "an access for leak_probe from a scripted file, inside a probe session": "not_this_trees_decisions",
+          "an access for freeze_generation from a scripted file": "not_this_trees_decisions",
+          "an access for confirmatory_run from a scripted file": "not_this_trees_decisions"
+        },
+        "draws": 0
+      },
+      "held": true
+    },
+    {
+      "id": "refuses/generate_t2_fiscal_coding",
+      "what": "generate_t2_fiscal_coding called for test_frozen under each access that must not build",
+      "expected": "every call refused for the reason named, before a draw",
+      "observed": {
+        "refusals": {
+          "no access": "no_access",
+          "a string naming a purpose": "no_access",
+          "an access for leak_probe, outside a probe session": "outside_the_probe",
+          "an access for leak_probe from a scripted file, inside a probe session": "not_this_trees_decisions",
+          "an access for freeze_generation from a scripted file": "not_this_trees_decisions",
+          "an access for confirmatory_run from a scripted file": "not_this_trees_decisions"
+        },
+        "draws": 0
+      },
+      "held": true
+    },
+    {
+      "id": "refuses/generate_t3_simples",
+      "what": "generate_t3_simples called for test_frozen under each access that must not build",
+      "expected": "every call refused for the reason named, before a draw",
+      "observed": {
+        "refusals": {
+          "no access": "no_access",
+          "a string naming a purpose": "no_access",
+          "an access for leak_probe, outside a probe session": "outside_the_probe",
+          "an access for leak_probe from a scripted file, inside a probe session": "not_this_trees_decisions",
+          "an access for freeze_generation from a scripted file": "not_this_trees_decisions",
+          "an access for confirmatory_run from a scripted file": "not_this_trees_decisions"
+        },
+        "draws": 0
+      },
+      "held": true
+    },
+    {
+      "id": "refuses/generate_t4_iss",
+      "what": "generate_t4_iss called for test_frozen under each access that must not build",
+      "expected": "every call refused for the reason named, before a draw",
+      "observed": {
+        "refusals": {
+          "no access": "no_access",
+          "a string naming a purpose": "no_access",
+          "an access for leak_probe, outside a probe session": "outside_the_probe",
+          "an access for leak_probe from a scripted file, inside a probe session": "not_this_trees_decisions",
+          "an access for freeze_generation from a scripted file": "not_this_trees_decisions",
+          "an access for confirmatory_run from a scripted file": "not_this_trees_decisions"
+        },
+        "draws": 0
+      },
+      "held": true
+    },
+    {
+      "id": "refuses/generate_t5_nfse_audit",
+      "what": "generate_t5_nfse_audit called for test_frozen under each access that must not build",
+      "expected": "every call refused for the reason named, before a draw",
+      "observed": {
+        "refusals": {
+          "no access": "no_access",
+          "a string naming a purpose": "no_access",
+          "an access for leak_probe, outside a probe session": "outside_the_probe",
+          "an access for leak_probe from a scripted file, inside a probe session": "not_this_trees_decisions",
+          "an access for freeze_generation from a scripted file": "not_this_trees_decisions",
+          "an access for confirmatory_run from a scripted file": "not_this_trees_decisions"
+        },
+        "draws": 0
+      },
+      "held": true
+    },
+    {
+      "id": "refuses/generate_t6_transition",
+      "what": "generate_t6_transition called for test_frozen under each access that must not build",
+      "expected": "every call refused for the reason named, before a draw",
+      "observed": {
+        "refusals": {
+          "no access": "no_access",
+          "a string naming a purpose": "no_access",
+          "an access for leak_probe, outside a probe session": "outside_the_probe",
+          "an access for leak_probe from a scripted file, inside a probe session": "not_this_trees_decisions",
+          "an access for freeze_generation from a scripted file": "not_this_trees_decisions",
+          "an access for confirmatory_run from a scripted file": "not_this_trees_decisions"
+        },
+        "draws": 0
+      },
+      "held": true
+    },
+    {
+      "id": "refuses/generate_t7_trajectories",
+      "what": "generate_t7_trajectories called for test_frozen under each access that must not build",
+      "expected": "every call refused for the reason named, before a draw",
+      "observed": {
+        "refusals": {
+          "no access": "no_access",
+          "a string naming a purpose": "no_access",
+          "an access for leak_probe, outside a probe session": "outside_the_probe",
+          "an access for leak_probe from a scripted file, inside a probe session": "not_this_trees_decisions",
+          "an access for freeze_generation from a scripted file": "not_this_trees_decisions",
+          "an access for confirmatory_run from a scripted file": "not_this_trees_decisions"
+        },
+        "draws": 0
+      },
+      "held": true
+    },
+    {
+      "id": "public_split_unaffected",
+      "what": "the same functions called for dev with no access",
+      "expected": "each returns",
+      "observed": {
+        "_t7_trajectory": "TemporalTrajectory",
+        "generate_anchor_cfc_pairs": "list",
+        "generate_full_split": "tuple",
+        "generate_t1_ncm": "list",
+        "generate_t2_fiscal_coding": "list",
+        "generate_t3_simples": "list",
+        "generate_t4_iss": "list",
+        "generate_t5_nfse_audit": "list",
+        "generate_t6_transition": "list",
+        "generate_t7_trajectories": "list"
+      },
+      "held": true
+    },
+    {
+      "id": "one_access_one_session",
+      "what": "a used leak_probe access opens a second session; a freeze_generation access opens one",
+      "expected": "both refused",
+      "observed": {
+        "second_session": "refused",
+        "other_purpose": "refused"
+      },
+      "held": true
+    },
+    {
+      "id": "static/guard_removed",
+      "what": "the guard deleted from generate_t3_simples",
+      "expected": "the audit reports a problem that names generate_t3_simples",
+      "observed": [
+        "generate_t3_simples: its first statement is not require_frozen_access(split, frozen_access)"
+      ],
+      "held": true
+    },
+    {
+      "id": "static/guard_after_a_statement",
+      "what": "a statement placed before the guard of generate_t4_iss",
+      "expected": "the audit reports a problem that names generate_t4_iss",
+      "observed": [
+        "generate_t4_iss: its first statement is not require_frozen_access(split, frozen_access)"
+      ],
+      "held": true
+    },
+    {
+      "id": "static/guard_under_a_condition",
+      "what": "the guard of generate_t1_ncm run only when n is positive",
+      "expected": "the audit reports a problem that names generate_t1_ncm",
+      "observed": [
+        "generate_t1_ncm: its first statement is not require_frozen_access(split, frozen_access)"
+      ],
+      "held": true
+    },
+    {
+      "id": "static/guard_handed_none",
+      "what": "the guard of generate_t6_transition handed None for the access",
+      "expected": "the audit reports a problem that names generate_t6_transition",
+      "observed": [
+        "generate_t6_transition: its first statement is not require_frozen_access(split, frozen_access)"
+      ],
+      "held": true
+    },
+    {
+      "id": "static/guard_handed_another_split",
+      "what": "the guard of generate_t5_nfse_audit handed the literal dev",
+      "expected": "the audit reports a problem that names generate_t5_nfse_audit",
+      "observed": [
+        "generate_t5_nfse_audit: its first statement is not require_frozen_access(split, frozen_access)"
+      ],
+      "held": true
+    },
+    {
+      "id": "static/weaker_guard_imported",
+      "what": "require_frozen_access imported as frozen.require, which does not ask where the access was issued",
+      "expected": "the audit reports a problem that names require_frozen_access",
+      "observed": [
+        "require_frozen_access is contabench.frozen.require, not contabench.frozen.require_build"
+      ],
+      "held": true
+    },
+    {
+      "id": "static/guard_rebound",
+      "what": "require_frozen_access reassigned to a function that does nothing",
+      "expected": "the audit reports a problem that names require_frozen_access",
+      "observed": [
+        "line 1285: require_frozen_access is given another meaning"
+      ],
+      "held": true
+    },
+    {
+      "id": "static/new_generator_unguarded",
+      "what": "a new generator that takes a split and has no guard",
+      "expected": "the audit reports a problem that names generate_t8_new",
+      "observed": [
+        "generate_t8_new: has no keyword-only parameter frozen_access; its first statement is not require_frozen_access(split, frozen_access)"
+      ],
+      "held": true
+    },
+    {
+      "id": "static/item_built_without_a_split",
+      "what": "a new function that constructs an item and takes no split",
+      "expected": "the audit reports a problem that names build_one",
+      "observed": [
+        "build_one: takes no split to check, and constructs an item; has no keyword-only parameter frozen_access; its first statement is not require_frozen_access(split, frozen_access)"
+      ],
+      "held": true
+    },
+    {
+      "id": "static/access_dropped_in_a_call",
+      "what": "generate_full_split calls generate_t2_fiscal_coding without the access",
+      "expected": "the audit reports a problem that names generate_full_split",
+      "observed": [
+        "generate_full_split: line 1270 calls generate_t2_fiscal_coding without frozen_access=frozen_access"
+      ],
+      "held": true
+    },
+    {
+      "id": "static/exempt_function_builds",
+      "what": "the exempt _company_name made to construct an item",
+      "expected": "the audit reports a problem that names _company_name",
+      "observed": [
+        "_company_name: listed as exempt and constructs an item"
+      ],
+      "held": true
+    },
+    {
+      "id": "static/generator_renamed",
+      "what": "generate_t7_trajectories renamed, guard kept",
+      "expected": "the audit reports a problem that names generate_t7_trajectories",
+      "observed": [
+        "generate_t7_trajectories: expected in the suite and not found"
+      ],
+      "held": true
+    },
+    {
+      "id": "tree/unguarded_generator",
+      "what": "the guard deleted from generate_t3_simples in the copy",
+      "expected": "the preflight and the check each name it; the probe, under an entry of the copy that grants it, refuses; the generator is not asked for the split; evidence and ledger are untouched",
+      "observed": {
+        "preflight": [
+          "guards: src/contabench/generators/suite.py: generate_t3_simples: its first statement is not require_frozen_access(split, frozen_access)"
+        ],
+        "check": [
+          "guards: src/contabench/generators/suite.py: generate_t3_simples: its first statement is not require_frozen_access(split, frozen_access)"
+        ],
+        "probe": "refused before the split is built",
+        "generator_asked_for_the_split": false,
+        "evidence_and_ledger_untouched": true
+      },
+      "held": true
+    },
+    {
+      "id": "tree/unlisted_access_site",
+      "what": "a new script in the copy that hands an access to generate_full_split",
+      "expected": "the preflight and the check each name it; the probe, under an entry of the copy that grants it, refuses; the generator is not asked for the split; evidence and ledger are untouched",
+      "observed": {
+        "preflight": [
+          "guards: scripts/build_it.py: hands over an access (lines 5) and is not listed in ACCESS_SITES"
+        ],
+        "check": [
+          "guards: scripts/build_it.py: hands over an access (lines 5) and is not listed in ACCESS_SITES"
+        ],
+        "probe": "refused before the split is built",
+        "generator_asked_for_the_split": false,
+        "evidence_and_ledger_untouched": true
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/own_line",
+      "what": "the line as a bullet of the entry (positive control)",
+      "expected": "grants",
+      "observed": {
+        "grants": true,
+        "not_counted_because": []
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/nested_bullet",
+      "what": "the line as a bullet indented two columns: a nested list item, not a code block; refused since the merge with D094, whose reading refuses any indented grant (D102)",
+      "expected": "grants nothing",
+      "observed": {
+        "grants": false,
+        "not_counted_because": [
+          "indented"
+        ]
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/html_comment",
+      "what": "the line inside an HTML comment that spans lines",
+      "expected": "grants nothing",
+      "observed": {
+        "grants": false,
+        "not_counted_because": [
+          "inside an HTML comment opened on line 4"
+        ]
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/html_comment_one_line",
+      "what": "the comment and the line on one line",
+      "expected": "grants nothing",
+      "observed": {
+        "grants": false,
+        "not_counted_because": [
+          "not a line of its own"
+        ]
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/after_a_closed_comment",
+      "what": "the line after a comment that was closed and a blank line (positive control; D094 refuses the line directly under the comment as continuing it, D102)",
+      "expected": "grants",
+      "observed": {
+        "grants": true,
+        "not_counted_because": []
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/comment_left_open_in_an_earlier_entry",
+      "what": "a comment opened in the entry before and never closed",
+      "expected": "grants nothing",
+      "observed": {
+        "grants": false,
+        "not_counted_because": [
+          "inside an HTML comment opened on line 4"
+        ]
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/comment_opener_inside_a_fence",
+      "what": "a comment opener inside a fenced block, the line after the fence and a blank line (positive control; D094 refuses the line directly under the fence, D102)",
+      "expected": "grants",
+      "observed": {
+        "grants": true,
+        "not_counted_because": []
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/indented_four",
+      "what": "the line indented four columns",
+      "expected": "grants nothing",
+      "observed": {
+        "grants": false,
+        "not_counted_because": [
+          "indented"
+        ]
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/indented_tab",
+      "what": "the line indented with a tab",
+      "expected": "grants nothing",
+      "observed": {
+        "grants": false,
+        "not_counted_because": [
+          "indented"
+        ]
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/bullet_indented_four",
+      "what": "the line as a bullet indented four columns",
+      "expected": "grants nothing",
+      "observed": {
+        "grants": false,
+        "not_counted_because": [
+          "indented"
+        ]
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/withdrawal_in_a_comment",
+      "what": "a withdrawing line inside an HTML comment of a later entry",
+      "expected": "withdraws, as D094 reads a withdrawal in every context (the lane of D095 expected it to withdraw nothing; D102)",
+      "observed": {
+        "withdrawn": true,
+        "not_counted_because": []
+      },
+      "held": true
+    },
+    {
+      "id": "freshness/authorized_current_passed",
+      "what": "measured by an authorized access on this engine, gate passed (the only usable case)",
+      "expected": "{\"state\": \"current\", \"staleness\": null, \"reasons\": [], \"usable_at_freeze\": true}",
+      "observed": {
+        "state": "current",
+        "staleness": null,
+        "reasons": [],
+        "usable_at_freeze": true
+      },
+      "held": true
+    },
+    {
+      "id": "freshness/engine_moved_only",
+      "what": "authorized and passed; a fingerprinted file that is not a probe source changed",
+      "expected": "{\"state\": \"stale\", \"staleness\": \"engine_only\", \"reasons\": [\"engine_moved\"], \"usable_at_freeze\": false}",
+      "observed": {
+        "state": "stale",
+        "staleness": "engine_only",
+        "reasons": [
+          "engine_moved"
+        ],
+        "usable_at_freeze": false
+      },
+      "held": true
+    },
+    {
+      "id": "freshness/generator_source_moved",
+      "what": "authorized and passed; the generator changed",
+      "expected": "{\"state\": \"stale\", \"staleness\": \"item_sources\", \"reasons\": [\"item_sources_moved\", \"engine_moved\"], \"usable_at_freeze\": false}",
+      "observed": {
+        "state": "stale",
+        "staleness": "item_sources",
+        "reasons": [
+          "item_sources_moved",
+          "engine_moved"
+        ],
+        "usable_at_freeze": false
+      },
+      "held": true
+    },
+    {
+      "id": "freshness/reference_items_moved",
+      "what": "authorized and passed; a dev family is not the one counted against",
+      "expected": "{\"state\": \"stale\", \"staleness\": \"reference_items\", \"reasons\": [\"reference_items_moved\", \"item_sources_moved\", \"engine_moved\"], \"usable_at_freeze\": false}",
+      "observed": {
+        "state": "stale",
+        "staleness": "reference_items",
+        "reasons": [
+          "reference_items_moved",
+          "item_sources_moved",
+          "engine_moved"
+        ],
+        "usable_at_freeze": false
+      },
+      "held": true
+    },
+    {
+      "id": "freshness/authorization_withdrawn",
+      "what": "authorized, current and passed; the entry was withdrawn afterwards",
+      "expected": "{\"state\": \"revoked\", \"staleness\": null, \"reasons\": [\"authorization_withdrawn\"], \"usable_at_freeze\": false}",
+      "observed": {
+        "state": "revoked",
+        "staleness": null,
+        "reasons": [
+          "authorization_withdrawn"
+        ],
+        "usable_at_freeze": false
+      },
+      "held": true
+    },
+    {
+      "id": "freshness/adopted_on_the_same_engine",
+      "what": "adopted from before D058, engine unmoved, never reproduced",
+      "expected": "{\"state\": \"current\", \"staleness\": null, \"reasons\": [\"adopted_not_measured\", \"not_reproduced\"], \"usable_at_freeze\": false}",
+      "observed": {
+        "state": "current",
+        "staleness": null,
+        "reasons": [
+          "adopted_not_measured",
+          "not_reproduced"
+        ],
+        "usable_at_freeze": false
+      },
+      "held": true
+    },
+    {
+      "id": "freshness/gate_failed",
+      "what": "authorized and current; the probe counted one repeat",
+      "expected": "{\"state\": \"current\", \"staleness\": null, \"reasons\": [\"gate_not_passed\"], \"usable_at_freeze\": false}",
+      "observed": {
+        "state": "current",
+        "staleness": null,
+        "reasons": [
+          "gate_not_passed"
+        ],
+        "usable_at_freeze": false
+      },
+      "held": true
+    },
+    {
+      "id": "freshness/record_without_a_binding",
+      "what": "authorized and passed; the record does not say what was measured",
+      "expected": "{\"state\": \"stale\", \"staleness\": \"unknown\", \"reasons\": [\"binding_unreadable\"], \"usable_at_freeze\": false}",
+      "observed": {
+        "state": "stale",
+        "staleness": "unknown",
+        "reasons": [
+          "binding_unreadable"
+        ],
+        "usable_at_freeze": false
+      },
+      "held": true
+    }
+  ],
+  "n_controls": 45,
+  "n_held": 45,
+  "all_held": true,
+  "not_covered": [
+    "code that patches contabench.frozen or the suite at run time; the guard is against an access nobody decided on, not against a caller who removes it",
+    "the engine functions the generators call, which take facts and no split",
+    "the T1-Real rulings of eval-t1-real --split test_frozen, which are read from a file and have their own interlock",
+    "_sample_t1_value, _company_name and _render_prompt, which take the split's name and build no item",
+    "an access for freeze_generation or confirmatory_run issued from this tree: it builds as often as it is used, and no ledger records it (issue 22, open)",
+    "the authorized probe itself: no run of it exists, and nothing here stands in for one"
+  ]
+}

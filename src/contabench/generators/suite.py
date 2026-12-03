@@ -11,7 +11,7 @@ from decimal import Decimal
 from typing import Literal
 
 from contabench.frozen import FrozenAccess
-from contabench.frozen import require as require_frozen_access
+from contabench.frozen import require_build as require_frozen_access
 from contabench.rules.fiscal_coding import audit_nfse_document, evaluate_fiscal_coding
 from contabench.rules.iss import evaluate_iss
 from contabench.rules.registry import DEFAULT_REGISTRY
@@ -429,6 +429,8 @@ def generate_t1_ncm(
     rng: random.Random,
     split: Literal["dev", "val_cal", "test_frozen"],
     n: int,
+    *,
+    frozen_access: FrozenAccess | None = None,
 ) -> list[TaskInstance]:
     """Generate T1 NCM classification & multi-tax fiscal cliff items.
 
@@ -436,6 +438,7 @@ def generate_t1_ncm(
     row's rate on `T1_LEGACY_IPI_DATE` whatever the item's date. The only date that charges IPI
     is that same date.
     """
+    require_frozen_access(split, frozen_access)
     ncms = t1_ncms()
     dates = [T1_LEGACY_IPI_DATE, date(2027, 6, 15), date(2033, 6, 15)]
     items: list[TaskInstance] = []
@@ -517,8 +520,11 @@ def generate_t2_fiscal_coding(
     rng: random.Random,
     split: Literal["dev", "val_cal", "test_frozen"],
     n: int,
+    *,
+    frozen_access: FrozenAccess | None = None,
 ) -> list[TaskInstance]:
     """Generate T2a (legacy), T2b (reform CST-IBS/CBS + cClassTrib), and T2c (dual) items."""
+    require_frozen_access(split, frozen_access)
     ncms = list(NCM_CLIFF_TABLE.keys())
     regimes = ["simples", "lucro_presumido", "lucro_real"]
     st_roles = ["none", "none", "substituto", "substituido"]
@@ -609,8 +615,11 @@ def generate_t3_simples(
     rng: random.Random,
     split: Literal["dev", "val_cal", "test_frozen"],
     n: int,
+    *,
+    frozen_access: FrozenAccess | None = None,
 ) -> list[TaskInstance]:
     """Generate T3 Simples Nacional items (Fator R cliff, sublimite 3.6M, segregation, T3-Opt Híbrido)."""
+    require_frozen_access(split, frozen_access)
     items: list[TaskInstance] = []
     for i in range(n):
         pattern = i % 5
@@ -758,8 +767,11 @@ def generate_t4_iss(
     rng: random.Random,
     split: Literal["dev", "val_cal", "test_frozen"],
     n: int,
+    *,
+    frozen_access: FrozenAccess | None = None,
 ) -> list[TaskInstance]:
     """Generate T4 ISS (LC 116/2003) items."""
+    require_frozen_access(split, frozen_access)
     service_codes = list(ISS_SERVICE_CATALOG.keys())
     dates = [date(2025, 6, 15), date(2030, 6, 15), date(2033, 6, 15)]
     items: list[TaskInstance] = []
@@ -828,8 +840,11 @@ def generate_t5_nfse_audit(
     rng: random.Random,
     split: Literal["dev", "val_cal", "test_frozen"],
     n: int,
+    *,
+    frozen_access: FrozenAccess | None = None,
 ) -> list[TaskInstance]:
     """Generate T5 schema-valid, fiscally illegal (and clean) NFS-e audit items."""
+    require_frozen_access(split, frozen_access)
     service_codes = list(ISS_SERVICE_CATALOG.keys())
     items: list[TaskInstance] = []
     for i in range(n):
@@ -924,8 +939,11 @@ def generate_t6_transition(
     rng: random.Random,
     split: Literal["dev", "val_cal", "test_frozen"],
     n: int,
+    *,
+    frozen_access: FrozenAccess | None = None,
 ) -> list[TaskInstance]:
     """Generate T6 2026–2033 dual-regime transition calculus items."""
+    require_frozen_access(split, frozen_access)
     dates = [
         date(2026, 6, 15),
         date(2027, 6, 15),
@@ -1014,8 +1032,11 @@ def _t7_trajectory(
     is_export: bool,
     is_null_flip: bool,
     milestone_ids: bool,
+    *,
+    frozen_access: FrozenAccess | None = None,
 ) -> TemporalTrajectory:
     """One transaction priced at each of `dates`. The order of the RNG draws is fixed."""
+    require_frozen_access(split, frozen_access)
     schedule = rng.choice(SCHEDULES)
     op_kind = rng.choice(["goods", "service"])
     v_net = _sample_value(rng)
@@ -1090,6 +1111,8 @@ def generate_t7_trajectories(
     rng: random.Random,
     split: Literal["dev", "val_cal", "test_frozen"],
     n_trajectories: int,
+    *,
+    frozen_access: FrozenAccess | None = None,
 ) -> list[TemporalTrajectory]:
     """Five-date trajectories: treated, export controls, then era-held controls (D034).
 
@@ -1099,6 +1122,7 @@ def generate_t7_trajectories(
     gold is one non-zero amount. The era-held controls are drawn after every milestone
     trajectory, so adding them changes no earlier item.
     """
+    require_frozen_access(split, frozen_access)
     trajectories: list[TemporalTrajectory] = []
     for i in range(n_trajectories):
         is_null_flip = (i % 4) == 0
@@ -1112,6 +1136,7 @@ def generate_t7_trajectories(
                 is_export=is_null_flip,
                 is_null_flip=is_null_flip,
                 milestone_ids=True,
+                frozen_access=frozen_access,
             )
         )
     for j in range(n_trajectories // 4):
@@ -1125,6 +1150,7 @@ def generate_t7_trajectories(
             is_export=False,
             is_null_flip=True,
             milestone_ids=False,
+            frozen_access=frozen_access,
         )
         golds = {Decimal(str(it.ground_truth["primary_tax_brl"])) for it in traj.items}
         if len(golds) != 1 or min(golds) <= 0:
@@ -1141,11 +1167,14 @@ def generate_anchor_cfc_pairs(
     rng: random.Random,
     split: Literal["dev", "val_cal", "test_frozen"],
     n_pairs: int,
+    *,
+    frozen_access: FrozenAccess | None = None,
 ) -> list[TaskInstance]:
     """Synthetic placeholder pairs. NOT a contamination anchor: no item here is a CFC question.
 
     Kept only as the pairing scaffold for when real public CFC items are ingested.
     """
+    require_frozen_access(split, frozen_access)
     items: list[TaskInstance] = []
     for i in range(n_pairs):
         base_rbt12 = Decimal(rng.choice([250_000, 500_000, 900_000, 1_400_000]))
@@ -1230,18 +1259,22 @@ def generate_full_split(
 
     `test_frozen` is refused, at any seed and any size, unless `frozen_access` was issued by
     `contabench.frozen.authorize` (DECISIONS.md D058). The check comes before the first draw.
+    Every family generator it calls makes the same check on its own (DECISIONS.md D095), and
+    `contabench.audit.frozen_guards` fails `make validate` if one of them stops.
     """
     require_frozen_access(split, frozen_access)
     actual_seed = SPLIT_SEEDS[split] if seed is None else seed
     rng = random.Random(actual_seed)
     items: list[TaskInstance] = []
-    items.extend(generate_t1_ncm(rng, split, n_per_family))
-    items.extend(generate_t2_fiscal_coding(rng, split, n_per_family))
-    items.extend(generate_t3_simples(rng, split, n_per_family))
-    items.extend(generate_t4_iss(rng, split, n_per_family))
-    items.extend(generate_t5_nfse_audit(rng, split, n_per_family))
-    items.extend(generate_t6_transition(rng, split, n_per_family))
-    trajectories = generate_t7_trajectories(rng, split, max(20, n_per_family // 2))
+    items.extend(generate_t1_ncm(rng, split, n_per_family, frozen_access=frozen_access))
+    items.extend(generate_t2_fiscal_coding(rng, split, n_per_family, frozen_access=frozen_access))
+    items.extend(generate_t3_simples(rng, split, n_per_family, frozen_access=frozen_access))
+    items.extend(generate_t4_iss(rng, split, n_per_family, frozen_access=frozen_access))
+    items.extend(generate_t5_nfse_audit(rng, split, n_per_family, frozen_access=frozen_access))
+    items.extend(generate_t6_transition(rng, split, n_per_family, frozen_access=frozen_access))
+    trajectories = generate_t7_trajectories(
+        rng, split, max(20, n_per_family // 2), frozen_access=frozen_access
+    )
     for traj in trajectories:
         items.extend(traj.items)
     # Anchor A is not part of any split: `generate_anchor_cfc_pairs` emits synthetic Simples

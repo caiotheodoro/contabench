@@ -212,6 +212,12 @@ _ALLOWED_LITERAL_CALLS = {
 }
 
 
+# The one script that hands an access to a generator: the negative controls of D095, where
+# every access is issued from a scripted file and every call is a refusal
+# (`tests/test_generator_guards.py` holds its manifest to that).
+_REFUSAL_CONTROLS = "scripts/frozen_guard_controls.py"
+
+
 def _called_name(node: ast.Call) -> str:
     func = node.func
     return func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
@@ -244,7 +250,11 @@ def test_no_code_names_test_frozen_in_a_generator_call_or_builds_an_access() -> 
                 "tests/test_leak_probe_protocol.py",
             ):
                 found.append(f"{rel}:{node.lineno}: constructs a FrozenAccess")
-            if any(kw.arg == "frozen_access" for kw in node.keywords) and rel.startswith("scripts"):
+            if (
+                any(kw.arg == "frozen_access" for kw in node.keywords)
+                and rel.startswith("scripts")
+                and rel != _REFUSAL_CONTROLS
+            ):
                 found.append(f"{rel}:{node.lineno}: a script passes frozen_access")
     assert not found, found
 
