@@ -9,17 +9,29 @@ and `tests/test_regeneration_only_mutants.py`.
 Whether the report is of the files as they are now is not tested here. `scripts/statute_mutants.py
 --check` says so and names what changed; a test of it would fail on every commit that adds a
 test, and a new run takes over an hour (`ISSUES.md` 21, `DECISIONS.md` D089).
+
+Since D105 a change to this file does not make the report stale: no test here is run on a
+mutant, so none can be in a row. The second half of the file holds that rule and its limits on
+small trees of its own, and holds `data/manifests/statute_mutants_freshness.json` and
+`data/manifests/statute_mutants_report_origin.json` to the report they name. Those tests do not
+compare the freshness file with the tree either, for the reason above: they fail when it names
+another report or lists a file that does not differ, and not when a later commit adds one.
 """
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import re
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "data/manifests/statute_mutants_report.json"
+FRESHNESS = ROOT / "data/manifests/statute_mutants_freshness.json"
+ORIGIN = ROOT / "data/manifests/statute_mutants_report_origin.json"
+THIS_FILE = "tests/test_statute_mutants_report.py"
 RULE_TESTS = "tests/test_regeneration_only_mutants.py::"
 # Listed under `killed_only_by_regeneration_gate` by the run of D063 (nine) or of D073 (seven).
 ONCE_ONLY_A_REGENERATION_GATE = ("M01", "M14", "M19", "M22", "M36", "M37", "M38", "M41", "M48")
@@ -140,3 +152,183 @@ def test_no_control_failure_is_a_test_that_reads_the_report() -> None:
     ]
     for test in recorded:
         assert not test.startswith(script.REPORT_TESTS), test
+
+
+# --- what does not make a report stale, and the freshness file (D105) ---------------------------
+# The trees below are built in a temporary directory; no committed report is read by the first
+# five tests.
+
+PASSING = "def test_nothing() -> None:\n    pass\n"
+FAILING = "def test_fails() -> None:\n    raise AssertionError\n"
+
+
+def _small_tree(tmp_path: Path, script, never_run: bool = True) -> Path:
+    """The six mutated files, this file's name and one other test, with a report of their hashes."""
+    for rel in (*script.MUTATED_FILES, THIS_FILE, "tests/test_a.py"):
+        target = tmp_path / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if (ROOT / rel).exists() and rel != THIS_FILE:
+            shutil.copyfile(ROOT / rel, target)
+        else:
+            target.write_text(PASSING, encoding="utf-8")
+    report = {
+        "mutants_sha256": script.mutants_sha256(),
+        "mutated_file_sha256": script.mutated_file_sha256(tmp_path),
+        "suite_file_sha256": script.suite_file_sha256(tmp_path),
+        "tests_not_run": dict(script.TESTS_NOT_RUN_WHY) if never_run else {},
+        "killed_only_by_regeneration_gate": [],
+        "survivors": ["M15"],
+        "run_on": {"commit": "0" * 40, "tracked_files_changed": []},
+    }
+    path = tmp_path / script.REPORT.relative_to(ROOT)
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(report), encoding="utf-8")
+    return path
+
+
+def test_a_change_to_a_file_never_run_on_a_mutant_is_named_and_does_not_make_the_report_stale(
+    tmp_path: Path,
+) -> None:
+    script = _script()
+    assert script.NEVER_RUN_FILES == (THIS_FILE,)
+    _small_tree(tmp_path, script)
+    assert script.report_differences(tmp_path) == ([], [])
+    assert script.freshness(tmp_path)["state"] == "current"
+    (tmp_path / THIS_FILE).write_text(PASSING + "\n# edited after the run\n", encoding="utf-8")
+    assert script.report_differences(tmp_path) == ([], [f"{THIS_FILE} changed"])
+    assert script.report_staleness(tmp_path) == []
+    record = script.freshness(tmp_path)
+    assert record["state"] == "current_but_for_files_never_run_on_a_mutant"
+    assert record["differ_and_are_never_run_on_a_mutant"] == [f"{THIS_FILE} changed"]
+    assert record["differ_and_make_the_report_stale"] == []
+    # Removed altogether: still no test of it in any row.
+    (tmp_path / THIS_FILE).unlink()
+    assert script.report_differences(tmp_path) == ([], [f"{THIS_FILE} was removed"])
+    # Any other test file makes the report stale as before, and both kinds are named.
+    (tmp_path / "tests/test_a.py").write_text(FAILING, encoding="utf-8")
+    assert script.report_differences(tmp_path) == (
+        ["tests/test_a.py changed"],
+        [f"{THIS_FILE} was removed"],
+    )
+    assert script.freshness(tmp_path)["state"] == "behind"
+
+
+def test_the_exemption_needs_the_run_to_have_left_the_file_out_and_the_file_to_parse(
+    tmp_path: Path,
+) -> None:
+    script = _script()
+    # A report of a run that did not leave the file out (no `tests_not_run` entry for it): its
+    # rows could name a test of the file, so a change is stale.
+    _small_tree(tmp_path / "ran_it", script, never_run=False)
+    (tmp_path / "ran_it" / THIS_FILE).write_text(FAILING, encoding="utf-8")
+    assert script.report_differences(tmp_path / "ran_it") == ([f"{THIS_FILE} changed"], [])
+    # A file pytest cannot collect stops the control and every mutant: not exempt.
+    _small_tree(tmp_path / "broken", script)
+    (tmp_path / "broken" / THIS_FILE).write_text("def test_x( -> None:\n", encoding="utf-8")
+    assert script.report_differences(tmp_path / "broken") == ([f"{THIS_FILE} changed"], [])
+    assert script.freshness(tmp_path / "broken")["state"] == "behind"
+    # A file of which one test is deselected by name is run on a mutant: never exempt.
+    for entry in script.TESTS_NOT_RUN:
+        rel, sep, _name = entry.partition("::")
+        assert not sep or rel not in script.NEVER_RUN_FILES
+
+
+def test_pytest_runs_no_test_of_a_file_left_out_as_a_whole_and_stops_on_one_it_cannot_collect(
+    tmp_path: Path,
+) -> None:
+    # The claim the exemption rests on, shown with the function a run uses.
+    script = _script()
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests/test_a.py").write_text(FAILING, encoding="utf-8")
+    (tmp_path / THIS_FILE).write_text(FAILING + FAILING.replace("test_fails", "test_too"), "utf-8")
+    assert script._pytest(tmp_path, ()) == ["tests/test_a.py::test_fails"]
+    # Why the file has to parse: a collection error is in the output of every run.
+    (tmp_path / THIS_FILE).write_text("def test_x( -> None:\n", encoding="utf-8")
+    failed = script._pytest(tmp_path, ())
+    assert THIS_FILE in failed and any(f.startswith("pytest exited 2") for f in failed)
+
+
+def test_the_recheck_mode_cannot_name_the_test_that_reads_its_own_file(tmp_path: Path) -> None:
+    # `--regeneration-only` calls `_pytest` with the engine test files and the regeneration
+    # gates deselected. The test that reads the file the mode writes is deselected in every
+    # call, so it cannot be recorded as the test that states a mutant's rule. The rest of the
+    # hardening of the lane D102 left out is not in the tree (`ISSUES.md` 21).
+    script = _script()
+    rel, _, name = script.RECHECK_TEST.partition("::")
+    assert rel in script.ENGINE_TESTS and script.RECHECK_TEST in script.TESTS_NOT_RUN
+    (tmp_path / "tests").mkdir()
+    (tmp_path / rel).write_text(
+        FAILING.replace("test_fails", name) + FAILING.replace("test_fails", "test_a_rule"),
+        encoding="utf-8",
+    )
+    assert script._pytest(tmp_path, script.ENGINE_TESTS, script.REGENERATION_GATES) == [
+        f"{rel}::test_a_rule"
+    ]
+
+
+def test_origin_file_is_held_to_the_report_it_names(tmp_path: Path) -> None:
+    script = _script()
+    path = _small_tree(tmp_path, script)
+    origin = tmp_path / script.ORIGIN.relative_to(ROOT)
+    assert script.origin_problems(tmp_path) == []
+    assert script.freshness(tmp_path)["report_origin"] is None
+    origin.write_text(
+        json.dumps({"report_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}), "utf-8"
+    )
+    assert script.origin_problems(tmp_path) == []
+    assert script.freshness(tmp_path)["report_origin"]["names_this_report"] is True
+    # A later run replaces the report: the origin file describes one that is gone.
+    path.write_text(path.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    assert "delete the file" in script.origin_problems(tmp_path)[0]
+    assert script.freshness(tmp_path)["report_origin"]["names_this_report"] is False
+    # The freshness file is compared whole with what the tree gives.
+    fresh = tmp_path / script.FRESHNESS.relative_to(ROOT)
+    assert script.freshness_problems(tmp_path) == ["no freshness file: run with --freshness"]
+    fresh.write_text(json.dumps(script.freshness(tmp_path)), encoding="utf-8")
+    assert script.freshness_problems(tmp_path) == []
+    (tmp_path / "tests/test_a.py").write_text(FAILING, encoding="utf-8")
+    assert script.freshness_problems(tmp_path) == [
+        "it is not what this tree gives: run with --freshness"
+    ]
+
+
+def test_committed_freshness_and_origin_files_name_the_committed_report() -> None:
+    # Not a comparison with the tree (see the docstring): a later commit that adds a test is
+    # reported by `--check`, not here.
+    script = _script()
+    report_sha = hashlib.sha256(REPORT.read_bytes()).hexdigest()
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    record = json.loads(FRESHNESS.read_text(encoding="utf-8"))
+    assert record["report_sha256"] == report_sha, "run `make statute-mutants-freshness`"
+    assert record["run_on"] == report["run_on"]
+    assert record["survivors"] == report["survivors"] == ["M15"]
+    assert record["killed_only_by_regeneration_gate"] == []
+    assert record["not_compared"] == script.NOT_COMPARED
+    assert set(record) == set(script.freshness())
+    stale = record["differ_and_make_the_report_stale"]
+    never_run = record["differ_and_are_never_run_on_a_mutant"]
+    assert record["state"] == (
+        "behind"
+        if stale
+        else "current_but_for_files_never_run_on_a_mutant"
+        if never_run
+        else "current"
+    )
+    # It never lists a difference the tree does not have, and never calls a file exempt that
+    # the report or the script does not leave out.
+    now_stale, now_never_run = script.report_differences()
+    assert set(stale) <= set(now_stale), "run `make statute-mutants-freshness`"
+    assert set(never_run) <= set(now_never_run), "run `make statute-mutants-freshness`"
+    assert set(record["never_run_on_a_mutant"]) <= set(script.NEVER_RUN_FILES)
+    assert set(record["never_run_on_a_mutant"]) <= set(report["tests_not_run"])
+    if ORIGIN.exists():
+        origin = json.loads(ORIGIN.read_text(encoding="utf-8"))
+        assert origin["report_sha256"] == report_sha, (
+            "the report was replaced: delete the origin file or write the new origin"
+        )
+        assert record["report_origin"]["names_this_report"] is True
+        assert origin["copied_byte_for_byte"] is True
+        # An imported report is of the commit the origin file says the run was made on.
+        assert origin["checked_at_import"]["scratch_clone_head"] == report["run_on"]["commit"]
+    else:
+        assert record["report_origin"] is None
