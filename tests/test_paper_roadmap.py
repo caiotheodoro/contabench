@@ -600,3 +600,22 @@ def test_the_whole_gate_reports_a_roadmap_problem_and_passes_when_it_is_undone(b
     assert any("no longer holds its open value" in p for p in paper.check(box))
     shutil.copy(ROOT / H4, box / H4)
     assert paper.check(box) == []
+
+
+def test_without_the_decision_log_nothing_is_shown_decided(box: Path) -> None:
+    """A copy without the log (D108 lets it pass) still cannot print a record as decided."""
+    (box / paper.DECISIONS).unlink()
+    assert _problems(box) == []
+    _edit_json(box, H4, lambda d: d.update(status="signed"))
+    _edit_json(
+        box,
+        roadmap.ROADMAP,
+        lambda d: _row(d, "operator_records", "h-four-reading").update(decided_by="D068"),
+    )
+    assert _fails(box, "no longer holds its open value")
+    _edit_json(
+        box,
+        roadmap.ROADMAP,
+        lambda d: _row(d, "negative_results", "pilot-withdrawn").update(decision=None),
+    )
+    assert _fails(box, "is not an entry of")

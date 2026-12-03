@@ -421,9 +421,12 @@ def _artifact(P: Any, root: Path, where: str, artifact: Any, tracked: set[str] |
     return problems
 
 
-def _decisions(P: Any, root: Path) -> set[str]:
+def _decisions(P: Any, root: Path) -> set[str] | None:
+    """Entry ids of the decision log; None in a copy that does not carry the log."""
     log = root / P.DECISIONS
-    text = log.read_text(encoding="utf-8") if log.is_file() else ""
+    if not log.is_file():
+        return None
+    text = log.read_text(encoding="utf-8")
     return set(re.findall(r"^## \d{4}-\d{2}-\d{2} — (D\d+):", text, re.MULTILINE))
 
 
@@ -446,7 +449,9 @@ def problems(P: Any, root: Path, tracked: set[str] | None) -> list[str]:
     if found:
         return found
     claims = {c["id"]: c for c in P.load_artifact(root / P.CLAIMS)["claims"]}
-    decisions, issues, gates = _decisions(P, root), _issues(root), _gates(P, root)
+    log, issues, gates = _decisions(P, root), _issues(root), _gates(P, root)
+    # Without the log no record can be shown decided; a row's entry cannot be looked up either.
+    decisions = log or set()
     seen: set[str] = set()
 
     def ident(section: str, row: dict[str, Any], key: str = "id") -> str:
@@ -511,7 +516,7 @@ def problems(P: Any, root: Path, tracked: set[str] | None) -> list[str]:
             found.append(f"{where}: the deciding entry is typed or read, not both")
         if value == row["open_value"] and decided is not None:
             found.append(f"{where}: names a deciding entry while the record is open")
-        if value != row["open_value"] and decided not in decisions:
+        if value != row["open_value"] and not (isinstance(decided, str) and decided in decisions):
             found.append(
                 f"{where}: {row['artifact']}{row['pointer']} no longer holds its open value; an "
                 f"operator's decision is printed only with the dated {P.DECISIONS} entry that "
@@ -533,7 +538,9 @@ def problems(P: Any, root: Path, tracked: set[str] | None) -> list[str]:
         recorded(where, row)
         if row.get("kind") not in NEGATIVE_KINDS:
             found.append(f"{where}: kind is one of {', '.join(NEGATIVE_KINDS)}")
-        if row.get("decision") not in decisions:
+        if not isinstance(row.get("decision"), str) or (
+            log is not None and row["decision"] not in decisions
+        ):
             found.append(f"{where}: {row.get('decision')!r} is not an entry of {P.DECISIONS}")
         result = probed(where, row, row.get("state"))
         if result is not None and not result[0]:
