@@ -2,11 +2,11 @@
   "schema_version": 1,
   "decision": "DECISIONS.md D119",
   "what_this_is": "how the rehearsal in data/manifests/strict_json_migration_rehearsal.json ran: the tree it copied, when each stage ran and whether a stage was taken from a checkpoint of an earlier invocation. data/manifests/strict_json_migration_rehearsal_progress.jsonl is the log of every invocation, line by line. The manifest holds what the copies did; this file holds no measurement and a rerun does not give the same times",
-  "manifest_sha256": "95bf1c20d9b196d0013b7c70a8423493509a4817a45d2cd7f897ef0846f484e5",
-  "progress_log_sha256": "1f0fbbb8dab5307be8b2b6b88baf18b53eca499e48b1504b1f3f03d1453637bc",
-  "run_key": "44bd3a08958d51609dd6fe200246e0ce23b6ab3213ffa958bd7860e5869a6d99",
+  "manifest_sha256": "6034e8134c787321ee4959b844551de177163af94609f34cbfc187e2c4eb17ef",
+  "progress_log_sha256": "4ef389c27736b978963a85275b1b4251c2560b4c0242eca5e7bed40b93c1bfe4",
+  "run_key": "aa54f486f528f281f4f9223fa6ef66350a0909d6713fc817c7a87d44fd620a9d",
   "tree_at_the_last_invocation": {
-    "head": "b49374f1eb180fc448d5b31dc7d1046c5a8ae835",
+    "head": "054b546ddaae9be2e946ad04030e4cdb2c7ea76f",
     "n_paths_differing_from_head": 0,
     "paths_differing_from_head": []
   },
@@ -18,44 +18,44 @@
   "stages": [
     {
       "stage": "untouched_copy",
-      "started_utc": "2026-12-03T12:54:56Z",
-      "ended_utc": "2026-12-03T12:57:13Z",
-      "seconds": 136.7,
+      "started_utc": "2026-12-03T14:45:59Z",
+      "ended_utc": "2026-12-03T14:48:52Z",
+      "seconds": 173.0,
       "resumed_from_a_checkpoint": false
     },
     {
       "stage": "amount_number_plain",
-      "started_utc": "2026-12-03T12:57:13Z",
-      "ended_utc": "2026-12-03T13:01:11Z",
-      "seconds": 238.3,
+      "started_utc": "2026-12-03T14:48:52Z",
+      "ended_utc": "2026-12-03T14:54:30Z",
+      "seconds": 338.1,
       "resumed_from_a_checkpoint": false
     },
     {
       "stage": "amount_string_only",
-      "started_utc": "2026-12-03T13:01:11Z",
-      "ended_utc": "2026-12-03T13:05:07Z",
-      "seconds": 236.0,
+      "started_utc": "2026-12-03T14:54:30Z",
+      "ended_utc": "2026-12-03T14:59:45Z",
+      "seconds": 315.4,
       "resumed_from_a_checkpoint": false
     },
     {
       "stage": "envelope_object_first_then_text",
-      "started_utc": "2026-12-03T13:05:07Z",
-      "ended_utc": "2026-12-03T13:09:01Z",
-      "seconds": 234.1,
+      "started_utc": "2026-12-03T14:59:45Z",
+      "ended_utc": "2026-12-03T15:05:35Z",
+      "seconds": 350.0,
       "resumed_from_a_checkpoint": false
     },
     {
       "stage": "envelope_one_object_bare_or_fenced",
-      "started_utc": "2026-12-03T13:09:01Z",
-      "ended_utc": "2026-12-03T13:12:34Z",
-      "seconds": 212.6,
+      "started_utc": "2026-12-03T15:05:35Z",
+      "ended_utc": "2026-12-03T15:11:11Z",
+      "seconds": 335.6,
       "resumed_from_a_checkpoint": false
     },
     {
       "stage": "string_only_and_one_object_bare_or_fenced",
-      "started_utc": "2026-12-03T13:12:34Z",
-      "ended_utc": "2026-12-03T13:23:19Z",
-      "seconds": 644.6,
+      "started_utc": "2026-12-03T15:11:11Z",
+      "ended_utc": "2026-12-03T15:24:58Z",
+      "seconds": 826.5,
       "resumed_from_a_checkpoint": false
     }
   ]
