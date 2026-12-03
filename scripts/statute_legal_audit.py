@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recount the findings of the wave-5 legal and source audit (DECISIONS.md D103, ISSUES.md 32).
+"""Recount the findings of the wave-5 legal and source audit (DECISIONS.md D116, ISSUES.md 32).
 
 Reads the committed corpus, the committed Planalto archive, the rule registry and the engine,
 generates `dev` and `val_cal` only, and writes data/manifests/statute_legal_audit.json. It never

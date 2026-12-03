@@ -266,7 +266,7 @@ Still refused or open:
 - **Why it is left:** a profile value is registered in the draft (H4, H5 name them); changing one or its citation is the operator's, and a derivation needs the SELIC period and the audit probability stated with a source.
 - **Closes when:** an entry before the tag gives each coefficient's arithmetic and source or calls the profile a convention in `CONTRACTS.md` §4, with the citation strings and the `0.60` made to agree with it; the zero-base branch raises or the freeze generation records that no item reaches it; and the contract's first lines say what the tag will freeze.
 
-## 32. Legal and source audit of the transition excerpts and rules: five findings, none corrected (D103) (not filed on GitHub)
+## 32. Legal and source audit of the transition excerpts and rules: five findings, none corrected (D116) (not filed on GitHub)
 
 - **L1, excerpt quality:** the note "Vigência encerrada" of struck wording is printed alone above wording in force in the `STF_TEMA69_ICMS_EX_PIS_COFINS` excerpt, on the line above the ICMS exclusion itself; revoked provisions are kept as notes without their number. T6 and T7 statute contexts carry it.
 - **L2, engine, no generated item:** IPI and the Imposto Seletivo are both charged from 2033 on a `is_zfm_protected_ipi` good with a selective category; ADCT art. 126, III, "b" is in the corpus.

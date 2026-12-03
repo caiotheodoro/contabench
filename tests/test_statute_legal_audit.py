@@ -1,7 +1,7 @@
 """The wave-5 legal audit manifest is of this tree, and its findings are still as recorded.
 
 A finding closed by a later change makes one of these fail; the change then rewrites the manifest
-and the entry that records it (DECISIONS.md D103, ISSUES.md issue 32).
+and the entry that records it (DECISIONS.md D116, ISSUES.md issue 32).
 """
 
 from __future__ import annotations

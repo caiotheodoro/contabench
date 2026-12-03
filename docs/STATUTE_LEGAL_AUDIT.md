@@ -1,6 +1,6 @@
 # Legal and source audit of the statute corpus and the transition rules (wave 5)
 
-Recorded by `DECISIONS.md` D103 and `ISSUES.md` issue 32. Every count below is in
+Recorded by `DECISIONS.md` D116 and `ISSUES.md` issue 32. Every count below is in
 `data/manifests/statute_legal_audit.json`, written by `scripts/statute_legal_audit.py`
 (`make statute-legal-audit`) and held to the tree by `tests/test_statute_legal_audit.py`. The
 script reads the committed corpus, the committed Planalto archive, the registry and the engine,
