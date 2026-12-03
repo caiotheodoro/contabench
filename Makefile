@@ -321,6 +321,13 @@ statute-legal-audit: ## Recount the findings of docs/STATUTE_LEGAL_AUDIT.md from
 statute-legal-audit-check: ## Is data/manifests/statute_legal_audit.json of this tree? Rebuilds and compares; changes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/statute_legal_audit.py --check
 
+.PHONY: l4-credit-evidence l4-credit-evidence-check
+l4-credit-evidence: ## Evidence and review packet for finding L4 (credit denied on personal consumption through 2026, T6): every affected dev and val_cal item, the committed statute lines, the options. Writes data/manifests/l4_credit_evidence.json and docs/L4_REVIEW_PACKET.md (DECISIONS.md D119). No model call, no network, no test_frozen item; corrects nothing.
+	PYTHONPATH=src $(PYTHON) scripts/l4_credit_evidence.py
+
+l4-credit-evidence-check: ## Are the L4 manifest and packet of this tree? Rebuilds and compares; changes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/l4_credit_evidence.py --check
+
 .PHONY: planalto-archive planalto-archive-check planalto-hashes planalto-hash-check planalto-hashes-live planalto-tipi-hashes planalto-tipi-hashes-live planalto-text-interpreters
 planalto-hashes: ## Token-stripped and text hashes of the Planalto pages, beside the raw-fetch record; writes data/manifests/planalto_source_hashes.json. Needs data/statutes/raw and the git history.
 	$(PYTHON) scripts/planalto_source_hashes.py --write
