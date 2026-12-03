@@ -181,7 +181,7 @@
   },
   "decisions_ingested": {
     "from": "D103",
-    "through": "D147",
+    "through": "D148",
     "own_entries": [],
     "entries": {
       "D103": {
@@ -440,6 +440,11 @@
       "D147": {
         "gates": [],
         "nothing_open_because": "the entry adds a hand-kept map of generated files, an audit of which check fails at which commit and planted controls; none of it is a step of validate, and it closes, signs, waives and stages nothing. The lane left the entry out of this spec and it is ingested at integration (D155)"
+      },
+      "D148": {
+        "gates": [
+          "review-adjudicator"
+        ]
       }
     }
   },
