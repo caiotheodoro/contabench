@@ -210,7 +210,7 @@ def _auth_cases() -> list[dict[str, Any]]:
         case("bullet, bold label, backticks", f"{e900}- **Access:** `{g}`\n", True),
         case("bullet only", f"{e900}- {g}\n", True),
         case("bare line", f"{e900}\n{g}\n", True),
-        case("backticks only, trailing spaces", f"{e900}`{g}`   \n", True),
+        case("backticks only, trailing spaces", f"{e900}\n`{g}`   \n", True),
         case("CRLF line endings", (e900 + f"- {g}\n").replace("\n", "\r\n"), True),
         case(
             "two purposes on two lines, asked for the second",
@@ -246,6 +246,18 @@ def _auth_cases() -> list[dict[str, Any]]:
         case("words after the line", f"{e900}- {g} once the engine is final\n", False),
         case("block quote", f"{e900}> {g}\n", False),
         case("fenced block", f"{e900}```\n{g}\n```\n", False),
+        # Read on the page since D094; each of these granted under D076.
+        case("HTML comment over several lines", f"{e900}\n<!--\n{g}\n-->\n", False),
+        case("indented line", f"{e900}\n    {g}\n", False),
+        case("bare line straight under a list item", f"{e900}{g}\n", False),
+        case("line continued by the line below", f"{e900}- {g}\nis not granted.\n", False),
+        case("bold label that is not the label", f"{e900}- **Not granted:** {g}\n", False),
+        case("collapsed HTML element", f"{e900}\n<details>\n\n- {g}\n\n</details>\n", False),
+        case(
+            "entry that exists only inside a fence of another",
+            f"{e901}\n```\n{e900}\n{g}\n\n```\n",
+            False,
+        ),
         case("id heads two entries", f"{e900}- {g}\n\n{e900}- **Decision:** other.\n", False),
         case("a `## ` line inside the entry", f"{e900}- {g}\n## Notes\n", False),
         case("withdrawn in a later entry", f"{e900}- {g}\n\n{e901}- {r}\n", False),

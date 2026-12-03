@@ -19,6 +19,14 @@ An id that heads two entries grants nothing. A grant is withdrawn by a line of t
 
 anywhere in the file; a withdrawn grant is not restored, a new access needs a new entry.
 
+Since DECISIONS.md D094 a grant is also read in its context, because a line of its own in the
+file is not always a line of its own on the page. `_grant_problem` lists what refuses one: an
+indented line, a label other than `**Access:**`, an HTML comment or an open HTML element, a
+fenced block the D076 reading lost track of, a line that continues the paragraph above it or is
+continued by the line below, an entry heading that is not a heading on the page. Nothing granted
+by this reading was refused by D076's, and a withdrawal is read exactly as D076 read it: every
+context added here refuses a grant and none stops a withdrawal.
+
 This is a guard against an access nobody decided on. It is not secrecy: the seed is printed in
 `CONTRACTS.md` section 5, and the family generators can be called directly. Whether the split
 keeps a published seed is a separate, open decision (`docs/FREEZE.md`, `seed-decision`).
@@ -42,11 +50,35 @@ DECISIONS_PATH = Path(__file__).resolve().parents[2] / "DECISIONS.md"
 _ID = re.compile(r"D\d{3}")
 _HEADING = re.compile(r"^## \d{4}-\d{2}-\d{2} — (D\d{3}):", re.MULTILINE)
 # A line of its own: optional bullet, optional bold label, the marker text, optional backticks.
+# The groups name the parts; what the pattern matches is what D076's matched.
 _OWN_LINE = re.compile(
-    r"[ \t]*(?:[-*][ \t]+)?(?:\*\*[^*\n]{1,60}\*\*[ \t]+)?(?P<tick>`?)"
-    rf"(?P<marker>{MARKER}|{REVOKE_MARKER}): (?P<id>\S+) (?P<purpose>\S+)(?P=tick)[ \t]*"
+    r"(?P<indent>[ \t]*)(?P<bullet>[-*][ \t]+)?(?P<label>\*\*[^*\n]{1,60}\*\*[ \t]+)?"
+    rf"(?P<tick>`?)(?P<marker>{MARKER}|{REVOKE_MARKER}): (?P<id>\S+) (?P<purpose>\S+)(?P=tick)"
+    r"[ \t]*"
 )
 _FENCE = re.compile(r"[ \t]*(```|~~~)")
+
+# --- The page a grant is read on (DECISIONS.md D094) ---------------------------------------
+# D076's reading above is kept as it was: it decides what a withdrawal is, and no line grants
+# that it refused. What follows refuses more grants and nothing else.
+_ASCII_ID = re.compile(r"D[0-9]{3}")
+GRANT_LABEL = "**Access:**"
+# A fence this reader follows: column 0, and for backticks no backtick after the fence.
+_FENCE_OPEN = re.compile(r"(?P<fence>`{3,}(?=[^`]*$)|~{3,})")
+# Any line a Markdown reader may take for a fence, inside a quote, a list item or a footnote.
+_FENCE_LIKE = re.compile(r"(?:[ \t>*+\-]|[0-9]{1,9}[.)]|\[\^[^\]\n]*\]:)*(?:```|~~~)")
+# A line that may open an HTML block, which runs to the next blank line.
+_HTML_LINE = re.compile(r"(?:[ \t>*+\-]|[0-9]{1,9}[.)]|\[\^[^\]\n]*\]:)*<")
+_BULLET_LINE = re.compile(r"[-*] ")
+_CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")
+# Openers and closers of what a page does not show as text of its own.
+_HTML_TOKEN = re.compile(
+    r"(?P<comment><!--)|(?P<cdata><!\[CDATA\[)|(?P<decl><![A-Za-z])|(?P<pi><\?)"
+    r"|</(?P<close>[A-Za-z][A-Za-z0-9-]*)>|<(?P<open>[A-Za-z][A-Za-z0-9-]*)(?=[\s/>]|$)"
+)
+_REGION_END = {"comment": "-->", "cdata": "]]>", "decl": ">", "pi": "?>"}
+_VOID = frozenset("area base br col embed hr img input link meta param source track wbr".split())
+_NEVER_CLOSED = frozenset({"plaintext"})
 _TOKEN = object()
 
 
@@ -84,6 +116,8 @@ class DecisionsReading:
     ignored: tuple[tuple[str, int, str], ...]
     # Entry ids whose text holds a `## ` line that is not an entry heading.
     stray_headings: tuple[str, ...]
+    # First line that may be a fence and is not one this reader follows; no later line grants.
+    fence_unread_from: int | None = None
 
     @property
     def standing(self) -> tuple[tuple[str, str], ...]:
@@ -107,6 +141,171 @@ def decision_entries(text: str) -> dict[str, str]:
     return out
 
 
+@dataclass(frozen=True)
+class _PageLine:
+    """Where one line of the file stands on the rendered page, as far as this reader can say."""
+
+    body: str
+    plain: bool  # holds no line separator other than its newline
+    fenced: bool
+    hidden: str  # what hides it ("" when nothing does)
+    fence_unread_from: int | None  # a line at or above this one that may be a fence
+    prev: str  # "open" (start, blank line, heading), "bullets" (unbroken list items) or "no"
+    heading: bool  # a heading of its own on the page
+
+
+class _Hidden:
+    """HTML comments, declarations, CDATA, processing instructions and open elements.
+
+    It errs to one side. Whatever a CommonMark reader treats as raw HTML that runs past the
+    line, this holds open at least as long, and an element is closed only where the closing
+    tag cannot be text: on the line that opened it, or alone on a line after a blank one, and
+    then only if it is the element opened last. A line it calls hidden may be visible."""
+
+    def __init__(self) -> None:
+        self.regions: dict[str, int] = {}  # kind -> line it opened on
+        self.stack: list[tuple[str, int]] = []  # (element name, line it opened on)
+
+    def what(self) -> str:
+        if self.regions:
+            kind, line = min(self.regions.items(), key=lambda kv: kv[1])
+            name = {"comment": "an HTML comment", "cdata": "a CDATA section"}.get(
+                kind, "an HTML declaration or processing instruction"
+            )
+            return f"inside {name} opened on line {line}"
+        if self.stack:
+            name, line = self.stack[0]
+            return f"inside the HTML element <{name}> opened on line {line} and not closed"
+        return ""
+
+    def feed(self, body: str, lineno: int, *, raw_html: bool, after_blank: bool) -> None:
+        # In raw HTML a backtick is a character, so there a code span shields no opener. A
+        # closing tag in a code span never closes: if the span is real the tag is text.
+        spans = [m.span() for m in _CODE_SPAN.finditer(body)]
+        literal = raw_html or bool(self.regions or self.stack)
+        if after_blank and not self.regions and self.stack:
+            name = self.stack[-1][0]
+            alone = re.fullmatch(rf"</{re.escape(name)}>[ \t]*", body, re.IGNORECASE)
+            if alone and name not in _NEVER_CLOSED:
+                self.stack.pop()
+                return
+        pos = 0
+        while True:
+            # A region closes at the first closer after its opener, wherever other regions are.
+            ends = [
+                (at, kind)
+                for kind in self.regions
+                if (at := body.find(_REGION_END[kind], pos)) >= 0
+            ]
+            token = _HTML_TOKEN.search(body, pos)
+            if token is None and not ends:
+                return
+            first_end = min(ends) if ends else None
+            if first_end is not None and (token is None or first_end[0] < token.start()):
+                del self.regions[first_end[1]]
+                pos = first_end[0] + 1
+                continue
+            assert token is not None
+            pos = token.end()
+            kind = token.lastgroup
+            shielded = any(lo <= token.start() < hi for lo, hi in spans)
+            if kind == "close":
+                # Only an element opened on this very line, and opened last, closes here.
+                if not shielded and self.stack[-1:] == [(token["close"].lower(), lineno)]:
+                    self.stack.pop()
+            elif shielded and not literal:
+                continue
+            elif kind == "open":
+                if token["open"].lower() not in _VOID:
+                    self.stack.append((token["open"].lower(), lineno))
+            elif kind is not None:
+                self.regions.setdefault(kind, lineno)
+
+
+def _page(text: str) -> list[_PageLine]:
+    """One `_PageLine` per newline-separated line of `text`."""
+    out: list[_PageLine] = []
+    hidden = _Hidden()
+    fence: tuple[str, int] | None = None
+    unread: int | None = None
+    html_run = False  # a line since the last blank one may have opened an HTML block
+    prev = "open"
+    for lineno, raw in enumerate(text.split("\n"), start=1):
+        body = raw[:-1] if raw.endswith("\r") else raw
+        plain = body.splitlines() in ([], [body])
+        blank = not body.strip(" \t")
+        was_hidden = hidden.what()
+        fenced = heading = False
+        if fence is not None:
+            fenced = True
+            closer = re.fullmatch(r" {0,3}(?P<fence>`{3,}|~{3,})[ \t]*", body)
+            if closer and closer["fence"][0] == fence[0] and len(closer["fence"]) >= fence[1]:
+                fence = None
+        elif _FENCE_LIKE.match(body):
+            opener = _FENCE_OPEN.match(body)
+            if opener and unread is None and not was_hidden and not html_run:
+                fence, fenced = (opener["fence"][0], len(opener["fence"])), True
+            elif unread is None:
+                unread = lineno
+        else:
+            html_run = html_run or bool(_HTML_LINE.match(body))
+            hidden.feed(body, lineno, raw_html=html_run, after_blank=prev == "open" and not unread)
+            heading = bool(
+                _HEADING.match(body) and plain and prev != "no" and not was_hidden and not unread
+            )
+        out.append(_PageLine(body, plain, fenced, was_hidden, unread, prev, heading))
+        if blank:
+            html_run = False
+        if blank and fence is None or heading:
+            prev = "open"
+        elif not fenced and plain and prev != "no" and _BULLET_LINE.match(body):
+            prev = "bullets"
+        elif not fenced and plain and prev == "bullets" and body[0] in " \t":
+            pass  # nested or continued content of a list item; the next bullet at column 0
+            # still starts an item
+        else:
+            prev = "no"
+    return out
+
+
+def _grant_problem(
+    page: list[_PageLine], index: int, match: re.Match[str], heading: int | None
+) -> str | None:
+    """Why a line that D076 read as a grant grants nothing on the page, or None."""
+    line = page[index]
+    if not line.plain:
+        return "shares its line with a line separator that is not a newline"
+    if match["indent"]:
+        return "indented"
+    if match["bullet"] not in (None, "- ", "* "):
+        return "more than one space after the list bullet"
+    if match["label"] not in (None, f"{GRANT_LABEL} "):
+        return f"a bold label other than `{GRANT_LABEL}` and one space"
+    if not _ASCII_ID.fullmatch(match["id"]):
+        return "names no entry id in ASCII digits"
+    if line.fenced:
+        return "inside a fenced block"
+    if line.hidden:
+        return line.hidden
+    if line.fence_unread_from is not None:
+        return (
+            f"below line {line.fence_unread_from}, which may open a fenced block and is not a "
+            "fence at the start of a line after a blank one"
+        )
+    if heading is None or not page[heading].heading:
+        return "the heading of its entry is not a heading of its own on the page"
+    if line.prev == "no" or (line.prev == "bullets" and not match["bullet"]):
+        return (
+            "continues the text above it: it follows neither a blank line, nor its entry's "
+            "heading, nor (as a list item) an unbroken run of list items"
+        )
+    if index + 1 < len(page):
+        below = page[index + 1].body
+        if below.strip(" \t") and not _BULLET_LINE.match(below) and not _HEADING.match(below):
+            return "the line below continues it"
+    return None
+
+
 def read_decisions(text: str) -> DecisionsReading:
     """Every grant and withdrawal in the file, and every marker line that is neither."""
     spans = _entry_spans(text)
@@ -116,35 +315,47 @@ def read_decisions(text: str) -> DecisionsReading:
     revocations: dict[tuple[str, str], str] = {}
     ignored: list[tuple[str, int, str]] = []
     stray: list[str] = []
+    page = _page(text)
     # The text before the first entry is read too: a withdrawal there still withdraws.
     preamble = [("", 0, spans[0][1] if spans else len(text))]
     for ident, start, end in preamble + spans:
         first_line = text.count("\n", 0, start) + 1
-        fenced = False
-        for offset, line in enumerate(text[start:end].splitlines()):
-            lineno = first_line + offset
-            if _FENCE.match(line):
-                fenced = not fenced
-                continue
-            if ident and offset and not fenced and line.startswith("## ") and ident not in stray:
-                stray.append(ident)
-            if MARKER not in line and REVOKE_MARKER not in line:
-                continue
-            match = _OWN_LINE.fullmatch(line)
-            if fenced or line.lstrip().startswith(">"):
-                ignored.append((ident, lineno, "inside a fenced block or a block quote"))
-            elif match is None:
-                ignored.append((ident, lineno, "not a line of its own"))
-            elif not _ID.fullmatch(match["id"]) or match["purpose"] not in PURPOSES:
-                ignored.append((ident, lineno, "names no entry id or no known purpose"))
-            elif match["marker"] == REVOKE_MARKER:
-                revocations.setdefault((match["id"], match["purpose"]), ident)
-            elif match["id"] != ident:
-                ignored.append((ident, lineno, f"names {match['id']}, not the entry it is in"))
-            elif ident in duplicates:
-                ignored.append((ident, lineno, f"{ident} heads more than one entry"))
-            elif (ident, match["purpose"]) not in grants:
-                grants.append((ident, match["purpose"]))
+        heading = first_line - 1 if ident else None
+        fenced = False  # as D076 counted fences: per entry, any fence line toggles
+        offset = 0
+        chunk = text[start:end]
+        n_lines = chunk.count("\n") + (0 if chunk.endswith("\n") or not chunk else 1)
+        for index in range(first_line - 1, first_line - 1 + n_lines):
+            # D076 read `str.splitlines` lines, which also break at U+2028 and the like.
+            for line in page[index].body.splitlines() or [""]:
+                lineno = index + 1
+                offset += 1
+                if _FENCE.match(line):
+                    fenced = not fenced
+                    continue
+                if ident and offset > 1 and not fenced and line.startswith("## "):
+                    if ident not in stray:
+                        stray.append(ident)
+                if MARKER not in line and REVOKE_MARKER not in line:
+                    continue
+                match = _OWN_LINE.fullmatch(line)
+                if fenced or line.lstrip().startswith(">"):
+                    ignored.append((ident, lineno, "inside a fenced block or a block quote"))
+                elif match is None:
+                    ignored.append((ident, lineno, "not a line of its own"))
+                elif not _ID.fullmatch(match["id"]) or match["purpose"] not in PURPOSES:
+                    ignored.append((ident, lineno, "names no entry id or no known purpose"))
+                elif match["marker"] == REVOKE_MARKER:
+                    revocations.setdefault((match["id"], match["purpose"]), ident)
+                elif match["id"] != ident:
+                    ignored.append((ident, lineno, f"names {match['id']}, not the entry it is in"))
+                elif ident in duplicates:
+                    ignored.append((ident, lineno, f"{ident} heads more than one entry"))
+                elif why := _grant_problem(page, index, match, heading):
+                    ignored.append((ident, lineno, why))
+                elif (ident, match["purpose"]) not in grants:
+                    grants.append((ident, match["purpose"]))
+    unread = [line.fence_unread_from for line in page if line.fence_unread_from is not None]
     return DecisionsReading(
         entries=decision_entries(text),
         duplicate_ids=duplicates,
@@ -152,6 +363,7 @@ def read_decisions(text: str) -> DecisionsReading:
         revocations=revocations,
         ignored=tuple(ignored),
         stray_headings=tuple(stray),
+        fence_unread_from=unread[0] if unread else None,
     )
 
 
@@ -181,7 +393,7 @@ def authorize(
     """Return a `FrozenAccess` for `purpose`, or raise saying what is missing."""
     if purpose not in PURPOSES:
         raise FrozenSplitAccessError(f"unknown purpose {purpose!r}; one of {PURPOSES}")
-    if decision is None or not _ID.fullmatch(decision):
+    if decision is None or not _ASCII_ID.fullmatch(decision):
         raise FrozenSplitAccessError(
             f"building {FROZEN_SPLIT} needs the id of a DECISIONS.md entry that authorizes "
             f"{purpose!r} (DECISIONS.md D058); got {decision!r}"
