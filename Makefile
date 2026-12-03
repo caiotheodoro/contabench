@@ -442,6 +442,13 @@ loss-profile-derivation-check: ## The committed derivation manifest and document
 loss-profile-evidence-fetch: ## Fetch again the three Planalto pages and the BCB SELIC series the derivation reads (network; each source twice); rewrites data/loss_evidence. Not part of validate. Run loss-profile-derivation after it.
 	$(PYTHON) scripts/loss_profile_derivation.py fetch
 
+.PHONY: strict-json-consequences strict-json-consequences-check
+strict-json-consequences: ## What each strict-parsing policy does one level below the packet: the rows that move and what they agreed with, where the two choices meet, what a walk back does not restore, the README rows, sentences and hash-holding files that follow, and hostile probes; writes data/manifests/strict_json_policy_consequences.json and the block in docs/STRICT_JSON_POLICY_CONSEQUENCES.md. Changes no parser, walks no migration; no model call; no test_frozen (seconds; make test checks it is current; DECISIONS.md D126).
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_policy_consequences.py --write
+
+strict-json-consequences-check: ## Fail if the committed consequences manifest or its document block are not what the tree produces. Writes nothing.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_policy_consequences.py
+
 .PHONY: strict-json-rehearsal strict-json-rehearsal-check strict-json-rehearsal-dry-run strict-json-rehearsal-dry-run-check strict-json-status strict-json-signoff-check strict-json-signoff-template
 strict-json-rehearsal: ## Walk the migration each rehearsed strict-parsing policy needs on temporary copies of the tree, and its reversal; writes data/manifests/strict_json_migration_rehearsal.json, the block of docs/STRICT_JSON_MIGRATION.md, and the record and progress log of the run. Six stages, one child process at a time; a finished stage is kept outside the tree and the same command continues after it if stopped (ARGS="--work-dir DIR", "--only STAGE", "--redo STAGE", "--step-timeout SECONDS"). Changes no parser of the tree; no model call; no test_frozen (tens of minutes on a shared machine; not part of validate; DECISIONS.md D113, D119).
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py rehearse --write $(ARGS)
