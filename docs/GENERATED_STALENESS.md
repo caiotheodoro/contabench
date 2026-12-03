@@ -1,0 +1,116 @@
+# Generated files against their inputs, commit by commit
+
+The wave-6 integration merged fifteen lanes one after another and rebuilt the generated files
+once, on the merged tree. `DECISIONS.md` D134 says, as its first known limit, that the merge
+commits before that rebuild were not validated one by one and that generated manifests are
+stale in several of them; the wave-6 verifier lists it as finding N7. This document is the
+audit of that statement and the check that is meant to keep it from recurring (D139).
+
+Nothing here rewrites a commit. The merge commits stay in history as they are, with what they
+carried.
+
+## What is read
+
+`data/staleness/generated_file_map.json` is written by hand. An entry names
+
+- `outputs`: the files one generator writes;
+- `check`: the Makefile target that says whether those files are what the tree gives;
+- `inputs`: patterns over the tracked files that check reads (`dir/**` is everything under
+  `dir`);
+- `build`: the target that rewrites the outputs, for the reader;
+- `run_record: true` when the outputs record a run the check cannot repeat (a mutation run, a
+  rehearsal) and the check compares the hashes that record names;
+- `reads_history: true` when the check reads git history, so that it is run at every commit.
+
+Two lists keep the map honest about what it leaves out. `checks_not_mapped` holds every
+Makefile target ending in `-check` that is not the check of an entry, with the reason.
+`outputs_not_mapped` holds every tracked file under a directory the map calls generated
+(`generated_directories`) that is the output of no entry, with the reason. `make
+generated-map-check` (seconds, also a test) fails when a `-check` target or a file under those
+directories is on neither side. A lane that adds a manifest or a check target has to say which.
+
+## How a commit is read
+
+`scripts/generated_staleness.py` makes one clone under a temporary directory, checks out the
+commit and runs `make <check>` there with the Makefile of that commit, one process at a time.
+Exit 0 is `current`. Any other exit is `fails`, and the last lines printed are kept. The script
+does not decide whether a failing check failed because a file is stale: the lines are there to
+be read.
+
+A check is run once per key. The key of an entry at a commit is the rule of its target in that
+commit's Makefile, without the description after `##`, and the blob id of every tracked file
+its inputs and outputs match. A commit whose key was already run takes the state of that run
+and says so (`inherited_from`). This is sound only if `inputs` names everything the check
+reads. So every run is traced: each Python process the recipe starts loads an audit hook that
+writes down the files it opens under the clone, and a tracked file a check opened that no
+pattern of its entry covers is recorded as an undeclared read.
+
+## What a merge is asked
+
+For the first commit at which an entry fails after being current, the record keeps the files
+of the entry that moved since the first parent and, when the commit is a merge, the state of
+the same entry at the second parent, the tip of the merged lane:
+
+- `both_parents_current_the_merge_is_not`: each side was current alone and the merge is not.
+  No lane could have seen it; only a rebuild in the merge commit prevents it.
+- `the_merged_lane_tip_already_fails`: the lane was merged with the check already failing on
+  its own tip.
+- `the_lane_has_no_such_file_or_check`: the entry came from the other side.
+
+## After each merge
+
+    make merge-staleness-check                 # HEAD against its first parent
+    make merge-staleness-check COMMIT=<merge>  # any commit against its first parent
+    make head-staleness-check                  # every entry, nothing skipped
+
+The first runs the checks of the entries whose inputs or outputs moved since the first parent
+and exits 2 naming those that fail, with the inputs that moved. It reads the commit, not the
+working tree, so what it passes is what was committed. The integration is expected to run it
+after each merge commit and to rebuild inside that merge (`git commit --amend` before the next
+merge, or a rebuild commit recorded as such) what it names. This is a procedure the tree
+offers; nothing enforces it on a branch, and `make validate` does not run it.
+
+## Wave 6, as read
+
+<!-- BEGIN GENERATED: generated_staleness history -->
+<!-- END GENERATED: generated_staleness history -->
+
+The record is `data/manifests/generated_staleness_history.json`: per entry, the state at each
+commit, the events, the lines the failing check printed and the files that moved.
+
+## The map against one commit
+
+<!-- BEGIN GENERATED: generated_staleness trace -->
+<!-- END GENERATED: generated_staleness trace -->
+
+The record is `data/manifests/generated_file_trace.json`.
+
+## Planted cases
+
+`data/manifests/generated_staleness_controls.json` (`make generated-staleness-controls`,
+seconds, checked by a test) runs the same functions on a scripted repository of one generator
+and two inputs: a merge of two lanes each current alone, the same merge with the rebuild
+inside it, a lane merged already stale, an ordinary commit that goes stale before an unrelated
+merge, a change to a file nothing reads, an output edited by hand, a map that leaves an input
+out, and seven defects of the map. They show what the audit says of a case made for it. They
+are not evidence about this repository.
+
+## Limits
+
+- **A failing check is not always a stale file.** A check can fail in a scratch clone for a
+  reason of its own (a file outside the tree, a tool that is not installed, the commit's own
+  defect). The record keeps the lines; the reading is the reader's.
+- **Inherited states rest on the map.** A file read by a process that is not Python, or
+  through a route the audit hook does not see, is not traced. An entry with a missing input
+  inherits a state it should not; the planted case
+  `an_input_missing_from_the_map_is_named_and_shown_to_matter` shows it happening.
+- **The patterns are those of the map as it is now**, applied to every commit of the chain.
+  A check of an older commit that read other files is covered only as far as the patterns are
+  wide.
+- **One run each, one interpreter, one machine.** The second interpreter of the CI matrix was
+  not used.
+- **Only the first-parent chain is read**, and second parents where a merge first fails.
+  Commits inside a lane are not.
+- **Not every generated file is in the map.** `outputs_not_mapped` and `checks_not_mapped` say
+  which and why; the long checks named there are not run by this audit.
+- **Nothing is enforced on a branch.** No hook and no hosted job runs the merge check.
