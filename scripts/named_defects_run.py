@@ -55,7 +55,10 @@ NOT_COMPARED = (
     "scripts other than scripts/named_defects.py, data files and documents that tests read; "
     "the environment the run was made in beyond the Python version it was told"
 )
-GATE_LIST_NAMES = ("BYTE_CHANGE_GATES", "FILE_BYTE_CHANGE_GATES")
+GATE_LIST_NAMES = ("BYTE_CHANGE_GATES", "FILE_BYTE_CHANGE_GATES", "LINE_SHIFT_GATES")
+# The list D140 added. A script or a file older than it has none, and its lists are written
+# without the key, so a record made before D140 is still what its inputs give.
+LINE_SHIFT_KEY = "line_shift_gates"
 
 # What `scripts/named_defects.py` returns from a full run. Only 0 and 3 leave a report.
 EXIT_CODES: dict[int, str] = {
@@ -200,7 +203,7 @@ def _canonical(node: object) -> object:
 def script_facts(source: str) -> dict:
     """The gate lists, the defects and a hash of everything else, of one text of the script.
 
-    `logic_sha256` is of the syntax tree with the two gate lists taken out: a change to a list
+    `logic_sha256` is of the syntax tree with the gate lists taken out: a change to a list
     or to a comment does not move it, any other change does. The rows of a run depend on the
     rest of the script (which defects, which edit, which tests are run) and not on the lists,
     which only say how the rows are counted.
@@ -216,12 +219,18 @@ def script_facts(source: str) -> dict:
         if not any(_assigned(ast.Module(body=[node], type_ignores=[]), n) for n in GATE_LIST_NAMES)
     ]
     dump = json.dumps(_canonical(ast.Module(body=kept, type_ignores=[])), separators=(",", ":"))
+    gate_lists: dict[str, object] = {
+        "byte_change_gates": list(_literal(tree, "BYTE_CHANGE_GATES")),  # type: ignore[call-overload]
+        "file_byte_change_gates": {rel: list(v) for rel, v in file_gates.items()},
+    }
+    if _assigned(tree, "LINE_SHIFT_GATES") is not None:
+        shift_gates = _literal(tree, "LINE_SHIFT_GATES")
+        assert isinstance(shift_gates, dict)
+        gate_lists[LINE_SHIFT_KEY] = {rel: list(v) for rel, v in shift_gates.items()}
     return {
-        "gate_lists": {
-            "byte_change_gates": list(_literal(tree, "BYTE_CHANGE_GATES")),  # type: ignore[call-overload]
-            "file_byte_change_gates": {rel: list(v) for rel, v in file_gates.items()},
-        },
+        "gate_lists": gate_lists,
         "defect_ids": [d[0] for d in defects],
+        "defects_that_shift_lines": [d[0] for d in defects if d[3].count("\n") != d[4].count("\n")],
         "defect_files": list(dict.fromkeys(d[1] for d in defects)),
         "logic_sha256": _sha256(dump.encode("utf-8")),
     }
@@ -238,15 +247,43 @@ def gates_for(lists: dict, rel: str) -> list[str]:
     return [*lists["byte_change_gates"], *lists["file_byte_change_gates"].get(rel, [])]
 
 
-def counted(report: dict, lists: dict, defect_files: list[str]) -> dict:
-    """What the rows give with these lists: the same arithmetic as the script's `summarise`."""
+def line_shift_gates_for(lists: dict, rel: str) -> list[str]:
+    return list(lists.get(LINE_SHIFT_KEY, {}).get(rel, []))
+
+
+def not_counted_for(lists: dict, rel: str) -> list[str]:
+    return [*gates_for(lists, rel), *line_shift_gates_for(lists, rel)]
+
+
+def lists_of_file(report: dict) -> dict:
+    """The gate lists a file of rows is counted with, as the file states them."""
+    lists: dict[str, object] = {
+        "byte_change_gates": list(report["byte_change_gates"]),
+        "file_byte_change_gates": {
+            rel: list(v) for rel, v in report.get("file_byte_change_gates", {}).items()
+        },
+    }
+    if LINE_SHIFT_KEY in report:
+        lists[LINE_SHIFT_KEY] = {rel: list(v) for rel, v in report[LINE_SHIFT_KEY].items()}
+    return lists
+
+
+def counted(
+    report: dict, lists: dict, defect_files: list[str], shifting: list[str] | None = None
+) -> dict:
+    """What the rows give with these lists: the same arithmetic as the script's `summarise`.
+
+    `shifting` names the defects that move a line of their file; a line-shift gate is owed by
+    their rows and by the neutral rows, and is taken out of the count of every row of its file.
+    """
+    shifting = list(shifting or [])
     neutral = {row["file"]: row for row in report.get("neutral_controls", [])}
     not_listed: dict[str, list[str]] = {}
     not_observed: dict[str, list[str]] = {}
     for rel, row in neutral.items():
         observed, listed = (
             names_of_tests(row["prior_suite_failing_tests"]),
-            set(gates_for(lists, rel)),
+            set(not_counted_for(lists, rel)),
         )
         if observed - listed:
             not_listed[rel] = sorted(observed - listed)
@@ -266,7 +303,7 @@ def counted(report: dict, lists: dict, defect_files: list[str]) -> dict:
     besides = [
         r["id"]
         for r in rows
-        if names_of_tests(r["prior_suite_failing_tests"]) - set(gates_for(lists, r["file"]))
+        if names_of_tests(r["prior_suite_failing_tests"]) - set(not_counted_for(lists, r["file"]))
     ]
     return {
         "gate_list_against_neutral_edits": against,
@@ -281,7 +318,11 @@ def counted(report: dict, lists: dict, defect_files: list[str]) -> dict:
             {
                 gate
                 for r in rows
-                for gate in gates_for(lists, r["file"])
+                for gate in (
+                    not_counted_for(lists, r["file"])
+                    if r["id"] in shifting
+                    else gates_for(lists, r["file"])
+                )
                 if gate not in names_of_tests(r["prior_suite_failing_tests"])
             }
         ),
@@ -294,6 +335,9 @@ def list_changes(before: dict, after: dict) -> dict:
     def flat(lists: dict) -> dict[str, set[str]]:
         out = {"*": set(lists["byte_change_gates"])}
         out.update({rel: set(v) for rel, v in lists["file_byte_change_gates"].items()})
+        out.update(
+            {f"line shift: {rel}": set(v) for rel, v in lists.get(LINE_SHIFT_KEY, {}).items()}
+        )
         return out
 
     a, b = flat(before), flat(after)
@@ -361,15 +405,11 @@ def build(
             "a run that departed from its commit is archived evidence, not the tree's report"
         )
     facts = script_facts(script_source)
-    file_lists = {
-        "byte_change_gates": list(report["byte_change_gates"]),
-        "file_byte_change_gates": {
-            rel: list(v) for rel, v in report.get("file_byte_change_gates", {}).items()
-        },
-    }
+    file_lists = lists_of_file(report)
     defect_files = facts["defect_files"]
-    at_run = counted(report, facts["gate_lists"], defect_files)
-    in_file = counted(report, file_lists, defect_files)
+    shifting = facts["defects_that_shift_lines"]
+    at_run = counted(report, facts["gate_lists"], defect_files, shifting)
+    in_file = counted(report, file_lists, defect_files, shifting)
     missing = at_run["gate_list_against_neutral_edits"]["files_without_a_neutral_row"]
     if missing:
         raise Refused(f"not a full run: no neutral row for {missing}")
@@ -437,6 +477,9 @@ def build(
         "compared_file_blobs": blobs,
         "observed": observed or {},
     }
+    if LINE_SHIFT_KEY in facts["gate_lists"] or LINE_SHIFT_KEY in file_lists:
+        # Only where a line-shift list is in play: a record older than D140 has no such key.
+        record["defects_that_shift_lines"] = shifting
     record["count_besides_gates_unsupported_on_the_run_commit_because"] = unsupported_because(
         record
     )
@@ -528,21 +571,17 @@ def problems_without_git(record: dict, root: Path = ROOT) -> list[str]:
     if record["role"] == "report" and record["departures_from_the_commit"]:
         out.append("the tree's report cannot be of a run that departed from its commit")
     lists = record["gate_lists_of_the_run"]
-    at_run = counted(report, lists, record["defect_files"])
+    shifting = record.get("defects_that_shift_lines", [])
+    at_run = counted(report, lists, record["defect_files"], shifting)
     if at_run != record["with_the_lists_of_the_run"]:
         out.append("the rows counted with the lists of the run are not what is recorded")
     held = record["with_the_lists_of_the_run"]["gate_list_held_by_neutral_edits"]
     if record["exit_code"] != (0 if held else 3):
         out.append("the exit code is not the one the rows give with the lists of the run")
-    file_lists = {
-        "byte_change_gates": list(report["byte_change_gates"]),
-        "file_byte_change_gates": {
-            rel: list(v) for rel, v in report.get("file_byte_change_gates", {}).items()
-        },
-    }
+    file_lists = lists_of_file(report)
     if file_lists != record["gate_lists_of_the_file"]:
         out.append("the gate lists of the file are not the lists recorded; write the record again")
-    elif counted(report, file_lists, record["defect_files"]) != record["with_the_lists_of_the_file"]:  # fmt: skip
+    elif counted(report, file_lists, record["defect_files"], shifting) != record["with_the_lists_of_the_file"]:  # fmt: skip
         out.append("the rows counted with the lists of the file are not what is recorded")
     if list_changes(lists, record["gate_lists_of_the_file"]) != record["gate_lists_changed_after_the_run"]:  # fmt: skip
         out.append("the change of the lists after the run is not what the two lists give")
