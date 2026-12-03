@@ -168,7 +168,7 @@ def render(P: Any, root: Path) -> dict[str, str]:
 def _evidence(P: Any, root: Path, claims: list[dict[str, Any]]) -> str:
     out = [
         P._longtable(
-            ("0.19", "0.12", "0.1", "0.2", "0.25"),
+            ("0.2", "0.12", "0.1", "0.2", "0.24"),
             "Every registered claim with the files its evidence names and the first characters "
             "of the SHA-256 of each as committed. A claim with no file is not supported and "
             "says so. The table says which files a claim rests on; it is not evidence that the "
