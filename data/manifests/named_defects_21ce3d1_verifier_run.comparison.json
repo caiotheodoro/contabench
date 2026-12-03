@@ -1,0 +1,536 @@
+{
+  "schema": "named_defects_harvest_comparison/1",
+  "what": "the rows of one archived named-defect run read against the gate lists of this tree and the other rows the tree holds; no test run, no blob id compared",
+  "does_not_say": "whether this tree is still the tree of the run: `make named-defects-check RECORD=` names the files that differ from the run commit",
+  "record": "data/manifests/named_defects_21ce3d1_verifier_run.record.json",
+  "file": "data/manifests/named_defects_21ce3d1_verifier_run.json",
+  "run_commit": "21ce3d14e60b5e60b2d529826eebd690cefdba5e",
+  "run_exit_code": 3,
+  "departures_from_the_commit": [],
+  "n_defects": 23,
+  "caught_by_prior_suite": 23,
+  "caught_by_new_tests": 23,
+  "gate_lists_of_the_run": {
+    "byte_change_gates": [
+      "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+      "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+      "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+      "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
+      "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
+      "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
+      "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces"
+    ],
+    "file_byte_change_gates": {
+      "src/contabench/audit/contamination.py": [
+        "tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held"
+      ]
+    }
+  },
+  "gate_lists_of_this_tree": {
+    "byte_change_gates": [
+      "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+      "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+      "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+      "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
+      "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
+      "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
+      "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces"
+    ],
+    "file_byte_change_gates": {
+      "src/contabench/audit/contamination.py": [
+        "tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held"
+      ]
+    }
+  },
+  "gate_lists_changed_since_the_run": {
+    "added": {},
+    "removed": {}
+  },
+  "with_the_lists_of_the_run": {
+    "gate_list_against_neutral_edits": {
+      "files_without_a_neutral_row": [],
+      "fail_on_a_neutral_edit_and_are_not_listed": {
+        "src/contabench/generators/suite.py": [
+          "tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held"
+        ]
+      },
+      "listed_and_do_not_fail_on_a_neutral_edit": {},
+      "new_tests_that_fail_on_a_neutral_edit": {}
+    },
+    "gate_list_held_by_neutral_edits": false,
+    "caught_by_prior_suite_only_by_byte_change_gates": [
+      "S05",
+      "S11",
+      "L02",
+      "G02"
+    ],
+    "caught_by_neither": [],
+    "listed_gates_missing_from_a_row_of_their_file": []
+  },
+  "with_the_lists_of_this_tree": {
+    "gate_list_against_neutral_edits": {
+      "files_without_a_neutral_row": [],
+      "fail_on_a_neutral_edit_and_are_not_listed": {
+        "src/contabench/generators/suite.py": [
+          "tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held"
+        ]
+      },
+      "listed_and_do_not_fail_on_a_neutral_edit": {},
+      "new_tests_that_fail_on_a_neutral_edit": {}
+    },
+    "gate_list_held_by_neutral_edits": false,
+    "caught_by_prior_suite_only_by_byte_change_gates": [
+      "S05",
+      "S11",
+      "L02",
+      "G02"
+    ],
+    "caught_by_neither": [],
+    "listed_gates_missing_from_a_row_of_their_file": []
+  },
+  "kinds": {
+    "gate_of_every_defect_file": "failed on the comment in every defect file and under every defect: a byte-change gate",
+    "gate_of_this_file": "failed on the comment in this file and under every defect of it, and on no comment elsewhere: a gate of one file",
+    "fails_on_the_comment_alone": "failed on the comment and not under every defect of the file: listed, it is a listed gate missing from a row; unlisted, the neutral row contradicts the lists"
+  },
+  "failed_on_a_comment_and_not_listed_in_this_tree": {
+    "src/contabench/generators/suite.py": {
+      "tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held": {
+        "kind": "fails_on_the_comment_alone",
+        "fails_under_defects_of_the_file": [],
+        "defects_of_the_file": 2,
+        "fails_on_the_comment_in_other_files": []
+      }
+    }
+  },
+  "lists_that_are_exactly_what_failed_on_the_comments": {
+    "byte_change_gates": [
+      "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
+      "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
+      "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+      "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+      "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces",
+      "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+      "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
+    ],
+    "file_byte_change_gates": {
+      "src/contabench/audit/contamination.py": [
+        "tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held"
+      ],
+      "src/contabench/generators/suite.py": [
+        "tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held"
+      ]
+    }
+  },
+  "with_those_lists": {
+    "gate_list_against_neutral_edits": {
+      "files_without_a_neutral_row": [],
+      "fail_on_a_neutral_edit_and_are_not_listed": {},
+      "listed_and_do_not_fail_on_a_neutral_edit": {},
+      "new_tests_that_fail_on_a_neutral_edit": {}
+    },
+    "gate_list_held_by_neutral_edits": true,
+    "caught_by_prior_suite_only_by_byte_change_gates": [
+      "S05",
+      "S11",
+      "L02",
+      "G02"
+    ],
+    "caught_by_neither": [],
+    "listed_gates_missing_from_a_row_of_their_file": [
+      "tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held"
+    ]
+  },
+  "caught_only_by_gates": {
+    "with_the_lists_of_the_run": [
+      "S05",
+      "S11",
+      "L02",
+      "G02"
+    ],
+    "with_the_lists_of_this_tree": [
+      "S05",
+      "S11",
+      "L02",
+      "G02"
+    ],
+    "with_the_lists_that_are_what_failed_on_the_comments": [
+      "S05",
+      "S11",
+      "L02",
+      "G02"
+    ]
+  },
+  "count_besides_gates_supported_on_the_run_commit_with_the_lists_of_this_tree": false,
+  "unsupported_because": [
+    "the lists of this tree are not what failed on the neutral edits of the run"
+  ],
+  "against_the_other_rows_in_the_tree": {
+    "data/manifests/named_defects_d929806_verifier_run.json": {
+      "only_by_gates_as_that_file_says": null,
+      "has_neutral_rows": false,
+      "defects_only_in_the_other_file": [],
+      "defects_that_differ": {
+        "S02": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_strict_json_decision_packages.py::test_an_exponent_amount_is_priced_as_the_plain_amount_it_equals",
+            "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+            "tests/test_strict_json_decision_packages.py::test_packet_figures_for_the_amount"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "S03": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_h4_signoff.py::test_committed_packet_and_document_are_what_the_tree_produces",
+            "tests/test_number_only_positioning.py::test_the_routes_of_one_direction_are_rebuilt_from_the_generator"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "S04": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+            "tests/test_strict_json_decision_packages.py::test_packet_figures_for_t1_real",
+            "tests/test_strict_json_decision_packages.py::test_packet_figures_for_the_amount"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "S06": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "S08": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_h4_signoff.py::test_committed_packet_and_document_are_what_the_tree_produces"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "S09": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_h4_signoff.py::test_committed_packet_and_document_are_what_the_tree_produces",
+            "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+            "tests/test_wave3_residual_audit.py::test_the_two_profiles_that_name_24_months_of_selic_do_not_price_it_alike"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "P01": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+            "tests/test_strict_json_decision_packages.py::test_packet_figures_for_t1_real",
+            "tests/test_strict_json_decision_packages.py::test_packet_figures_for_the_amount",
+            "tests/test_strict_json_decision_packages.py::test_t1_policies_only_refuse_and_the_arms_envelope_is_the_arms_parser",
+            "tests/test_strict_json_decision_packages.py::test_the_arms_parser_refuses_every_envelope_but_a_bare_object_and_one_fence"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "P03": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_strict_json_decision_packages.py::test_a_numeric_amount_with_an_exponent_is_read_today",
+            "tests/test_strict_json_decision_packages.py::test_a_stored_row_of_an_exponent_amount_keeps_the_exponent_and_reads_back",
+            "tests/test_strict_json_decision_packages.py::test_an_exponent_amount_is_priced_as_the_plain_amount_it_equals",
+            "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+            "tests/test_strict_json_decision_packages.py::test_number_and_string_differ_in_sign_and_leading_zeros_too"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "P05": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_strict_json_decision_packages.py::test_t1_policies_only_refuse_and_the_arms_envelope_is_the_arms_parser",
+            "tests/test_strict_json_decision_packages.py::test_the_arms_parser_refuses_every_envelope_but_a_bare_object_and_one_fence"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "L01": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_number_only_positioning.py::test_the_routes_of_one_direction_are_rebuilt_from_the_generator"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "L03": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_number_only_positioning.py::test_the_routes_of_one_direction_are_rebuilt_from_the_generator"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "G01": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_h4_signoff.py::test_committed_packet_and_document_are_what_the_tree_produces",
+            "tests/test_number_only_positioning.py::test_the_routes_of_one_direction_are_rebuilt_from_the_generator",
+            "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+            "tests/test_t7_nulls_and_sampler.py::test_sampler_refuses_short_cells_and_the_confirmatory_split"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        }
+      },
+      "defects_whose_verdict_besides_gates_differs": []
+    },
+    "data/manifests/named_defects_report.json": {
+      "only_by_gates_as_that_file_says": [
+        "S05",
+        "S11",
+        "L02",
+        "G02"
+      ],
+      "has_neutral_rows": false,
+      "defects_only_in_the_other_file": [],
+      "defects_that_differ": {
+        "S01": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_number_only_floor.py::test_replay_rebuilds_the_artifact_and_notices_a_changed_number",
+            "tests/test_number_only_floor.py::test_the_committed_artifact_is_what_this_tree_builds"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "S02": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_strict_json_decision_packages.py::test_an_exponent_amount_is_priced_as_the_plain_amount_it_equals",
+            "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+            "tests/test_strict_json_decision_packages.py::test_packet_figures_for_the_amount"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "S03": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_h4_sensitivity.py::test_committed_matrix_is_current_and_says_what_it_is",
+            "tests/test_h4_sensitivity.py::test_draft_cell_is_h4_reading_on_every_scenario",
+            "tests/test_h4_signoff.py::test_committed_packet_and_document_are_what_the_tree_produces",
+            "tests/test_number_only_floor.py::test_replay_rebuilds_the_artifact_and_notices_a_changed_number",
+            "tests/test_number_only_floor.py::test_the_committed_artifact_is_what_this_tree_builds",
+            "tests/test_number_only_positioning.py::test_the_routes_of_one_direction_are_rebuilt_from_the_generator"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "S04": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_number_only_floor.py::test_replay_rebuilds_the_artifact_and_notices_a_changed_number",
+            "tests/test_number_only_floor.py::test_the_committed_artifact_is_what_this_tree_builds",
+            "tests/test_replay.py::test_an_edited_t1_real_row_is_refused_and_write_does_not_score_it",
+            "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+            "tests/test_strict_json_decision_packages.py::test_packet_figures_for_t1_real",
+            "tests/test_strict_json_decision_packages.py::test_packet_figures_for_the_amount"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "S06": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_number_only_floor.py::test_replay_rebuilds_the_artifact_and_notices_a_changed_number",
+            "tests/test_number_only_floor.py::test_the_committed_artifact_is_what_this_tree_builds",
+            "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "S08": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_h4_sensitivity.py::test_committed_matrix_is_current_and_says_what_it_is",
+            "tests/test_h4_sensitivity.py::test_draft_cell_is_h4_reading_on_every_scenario",
+            "tests/test_h4_signoff.py::test_committed_packet_and_document_are_what_the_tree_produces",
+            "tests/test_number_only_floor.py::test_replay_rebuilds_the_artifact_and_notices_a_changed_number",
+            "tests/test_number_only_floor.py::test_the_committed_artifact_is_what_this_tree_builds"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "S09": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_h4_sensitivity.py::test_committed_matrix_is_current_and_says_what_it_is",
+            "tests/test_h4_sensitivity.py::test_draft_cell_is_h4_reading_on_every_scenario",
+            "tests/test_h4_signoff.py::test_committed_packet_and_document_are_what_the_tree_produces",
+            "tests/test_number_only_floor.py::test_replay_rebuilds_the_artifact_and_notices_a_changed_number",
+            "tests/test_number_only_floor.py::test_the_committed_artifact_is_what_this_tree_builds",
+            "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+            "tests/test_wave3_residual_audit.py::test_the_two_profiles_that_name_24_months_of_selic_do_not_price_it_alike"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "S10": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_number_only_floor.py::test_replay_rebuilds_the_artifact_and_notices_a_changed_number",
+            "tests/test_number_only_floor.py::test_the_committed_artifact_is_what_this_tree_builds"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "P01": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+            "tests/test_strict_json_decision_packages.py::test_packet_figures_for_t1_real",
+            "tests/test_strict_json_decision_packages.py::test_packet_figures_for_the_amount",
+            "tests/test_strict_json_decision_packages.py::test_t1_policies_only_refuse_and_the_arms_envelope_is_the_arms_parser",
+            "tests/test_strict_json_decision_packages.py::test_the_arms_parser_refuses_every_envelope_but_a_bare_object_and_one_fence",
+            "tests/test_strict_json_residuals.py::test_no_withdrawn_pilot_answer_wrote_its_amount_as_a_number"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "P03": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_strict_json_decision_packages.py::test_a_numeric_amount_with_an_exponent_is_read_today",
+            "tests/test_strict_json_decision_packages.py::test_a_stored_row_of_an_exponent_amount_keeps_the_exponent_and_reads_back",
+            "tests/test_strict_json_decision_packages.py::test_an_exponent_amount_is_priced_as_the_plain_amount_it_equals",
+            "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+            "tests/test_strict_json_decision_packages.py::test_number_and_string_differ_in_sign_and_leading_zeros_too",
+            "tests/test_strict_json_residuals.py::test_a_numeric_amount_is_read_from_its_text_not_through_a_float"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "P05": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_strict_json_decision_packages.py::test_t1_policies_only_refuse_and_the_arms_envelope_is_the_arms_parser",
+            "tests/test_strict_json_decision_packages.py::test_the_arms_parser_refuses_every_envelope_but_a_bare_object_and_one_fence"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "L01": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_number_only_positioning.py::test_the_routes_of_one_direction_are_rebuilt_from_the_generator",
+            "tests/test_prompt_frame_shadow.py::test_the_rewrite_leaves_the_production_item_and_gold_alone"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "L03": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_number_only_positioning.py::test_the_routes_of_one_direction_are_rebuilt_from_the_generator"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        },
+        "G01": {
+          "prior_tests_besides_gates_only_here": [
+            "tests/test_h4_sensitivity.py::test_committed_matrix_is_current_and_says_what_it_is",
+            "tests/test_h4_sensitivity.py::test_draft_cell_is_h4_reading_on_every_scenario",
+            "tests/test_h4_signoff.py::test_committed_packet_and_document_are_what_the_tree_produces",
+            "tests/test_number_only_floor.py::test_replay_rebuilds_the_artifact_and_notices_a_changed_number",
+            "tests/test_number_only_floor.py::test_the_committed_artifact_is_what_this_tree_builds",
+            "tests/test_number_only_positioning.py::test_the_routes_of_one_direction_are_rebuilt_from_the_generator",
+            "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+            "tests/test_t7_nulls_and_sampler.py::test_balanced_sample_is_balanced_nested_and_deterministic",
+            "tests/test_t7_nulls_and_sampler.py::test_sampler_refuses_short_cells_and_the_confirmatory_split",
+            "tests/test_wave2_rehearsal.py::test_a_missing_call_an_unplanned_call_and_a_length_stop_are_reported",
+            "tests/test_wave2_rehearsal.py::test_c1_changes_the_target_substring_and_nothing_else",
+            "tests/test_wave2_rehearsal.py::test_clean_mock_rows_pass_only_when_mock_rows_are_allowed",
+            "tests/test_wave2_rehearsal.py::test_conditions_are_those_of_the_decision_function_and_refuse_other_items",
+            "tests/test_wave2_rehearsal.py::test_dry_run_dates_remove_the_effect_then_the_claim_proceeds",
+            "tests/test_wave2_rehearsal.py::test_dry_run_indeterminate_k1_extends_once_then_fires_by_default",
+            "tests/test_wave2_rehearsal.py::test_dry_run_oracle_fires_ng4_and_ng5_without_any_network",
+            "tests/test_wave2_rehearsal.py::test_dry_run_stale_law_everywhere_is_not_a_knowledge_gap",
+            "tests/test_wave2_rehearsal.py::test_dry_run_wording_artefact_fires_ng6",
+            "tests/test_wave2_rehearsal.py::test_each_planted_provenance_defect_is_caught",
+            "tests/test_wave2_rehearsal.py::test_plan_manifest_is_what_the_tree_produces",
+            "tests/test_wave2_rehearsal.py::test_unparseable_second_turns_close_the_coverage_gate_and_nothing_is_decided",
+            "tests/test_wave2_synthetic.py::test_each_behaviour_through_the_strict_parser_and_the_scorer",
+            "tests/test_wave2_synthetic.py::test_plants_with_one_key_are_nested_and_use_no_random_generator",
+            "tests/test_wave2_synthetic.py::test_sum_every_listed_tax_total_is_the_sum_of_its_components"
+          ],
+          "prior_tests_besides_gates_only_there": [],
+          "adversarial_tests_only_here": [],
+          "adversarial_tests_only_there": [],
+          "caught_besides_gates_here": true,
+          "caught_besides_gates_there": true
+        }
+      },
+      "defects_whose_verdict_besides_gates_differs": []
+    }
+  },
+  "against_the_focused_gate_check": {
+    "file": "data/manifests/named_defects_gate_check.json",
+    "listed_gates_the_focused_check_saw_fail_and_the_run_did_not": {},
+    "listed_gates_the_run_saw_fail_and_the_focused_check_did_not": {}
+  }
+}

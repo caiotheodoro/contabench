@@ -108,6 +108,22 @@ named-defects-record: ## After a full named-defects run: write the record of the
 named-defects-check: ## Is the named-defect report of this tree (RECORD= for an archived run)? The script exits 0 current, 1 the tree is not the tree of the run, 2 no record, 3 the tree of the run and the lists not held, 4 the record is not what its inputs give; make prints 2 for any of them and the line `exit N:` names the code. Compares blob ids of src/contabench, tests and scripts/named_defects.py; scripts, data and documents are not compared. No test run; not part of validate.
 	PYTHONPATH=src $(PYTHON) scripts/named_defects_run.py check $(if $(RECORD),--record $(RECORD),)
 
+.PHONY: named-defects-harvest-status named-defects-harvest named-defects-harvest-check named-defects-harvest-compare named-defects-adopt
+named-defects-harvest-status: ## Look at a full named-defect run another clone is making or has made (CLONE=, LOG=; optional PID=): the processes, the copies being run and the row each is, the clone's HEAD and status, what the log says. Exits 1 while the run has not ended. Reads only; starts and stops nothing (D139).
+	PYTHONPATH=src $(PYTHON) scripts/named_defects_harvest.py status --clone $(CLONE) --log $(LOG) $(if $(PID),--pid $(PID),)
+
+named-defects-harvest: ## Take up a run that ended in another clone (CLONE=, LOG=, COMMIT=, WORKERS=, PYVER=; optional PID=, LABEL=, WHO='text', DEPARTURE='text', DRY=1): copies its report and log byte for byte as an archived run, writes the record and the comparison. Refuses (exit 4, nothing written) a run still alive, a log without one rc=0 or rc=3 line, a clone that is not the commit, a report the log or the rows do not give. Never touches the tree's report; runs no test (D139).
+	PYTHONPATH=src $(PYTHON) scripts/named_defects_harvest.py harvest --clone $(CLONE) --log $(LOG) --commit $(COMMIT) --workers $(WORKERS) --python $(PYVER) $(if $(PID),--pid $(PID),) $(if $(LABEL),--label $(LABEL),) $(if $(WHO),--who '$(WHO)',) $(if $(DEPARTURE),--departure '$(DEPARTURE)',) $(if $(DRY),--dry-run,)
+
+named-defects-harvest-check: ## Is every archived run that has a comparison still held to its file, its log and this tree's gate lists? No test run; not part of validate (tests/test_named_defect_harvest.py holds the same).
+	PYTHONPATH=src $(PYTHON) scripts/named_defects_harvest.py check
+
+named-defects-harvest-compare: ## Write again the comparison of an archived run with this tree's gate lists and the other rows in the tree (RECORD=; without it, every comparison in the tree). Needed after a gate list changes, a run is archived or the report is replaced. Runs no test.
+	PYTHONPATH=src $(PYTHON) scripts/named_defects_harvest.py compare $(if $(RECORD),--record $(RECORD),)
+
+named-defects-adopt: ## Make an archived run the tree's report and write data/manifests/named_defects_run.json (RECORD=; DRY=1 writes nothing). Refuses a run that departed from its commit, rows whose defect files or script logic are not this tree's, and a tree that already has a record. Changes no gate list; `make named-defects-check` then says what the tree is against the run (D139).
+	PYTHONPATH=src $(PYTHON) scripts/named_defects_harvest.py adopt --record $(RECORD) $(if $(DRY),--dry-run,)
+
 .PHONY: components-manifest
 components-manifest: ## T6/T7 component identities and gold hashes on dev and val_cal; writes data/manifests/transition_components.json.
 	PYTHONPATH=src $(PYTHON) -m contabench.validators.transition_components --out data/manifests/transition_components.json > /dev/null
