@@ -452,11 +452,11 @@ closure-matrix: ## Rewrite data/manifests/closure_matrix.json and the generated 
 closure-matrix-check: ## The committed closure matrix and its two documents are what this tree gives (also a test). Writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py build
 
-closure-status: ## The closure matrix with the hash-dependent gates (leak evidence, statute-mutants report, the tag) evaluated on this clone. Writes nothing.
+closure-status: ## The closure matrix with the hash-dependent gates (leak evidence, statute-mutants report, the tag) evaluated on this clone, and the entries of DECISIONS.md the spec has not ingested. One gate runs one test in a git archive export of HEAD under a temporary directory. Writes nothing in the tree.
 	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py status
 
-closure-preflight: ## Why an action would be refused today: make closure-preflight ACTION=tag|leak_probe|freeze_generation|confirmatory_run. Exits 2 when refused. Performs nothing and authorizes nothing.
-	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py preflight $(ACTION)
+closure-preflight: ## Why an action would be refused today, per owner, with the step that moves each reason: make closure-preflight ACTION=tag|leak_probe|freeze_generation|confirmatory_run [OWNER=operator|owner|reviewers|outside_party|session] [FORMAT=json]. Exits 2 when refused. Performs nothing and authorizes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py preflight $(ACTION) $(if $(OWNER),--owner $(OWNER),) $(if $(filter json,$(FORMAT)),--json,)
 
 closure-controls: ## Dry-run refusal controls of the closure matrix on scripted text, in memory; writes data/manifests/closure_controls.json.
 	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py controls --write

@@ -20,17 +20,42 @@ is written by `scripts/closure_matrix.py` (`make closure-matrix`) from
   sentence. The rest are `unstaged`. The tag preflight refuses on an open unstaged gate. That
   is a rule of this tool, chosen because it refuses more; it is not a rule of the
   registration, and one line of the operator stages, defers or waives a gate.
+- **Binding stage (D119).** A gate that an earlier gate waits on, directly or through other
+  gates, binds at that gate's stage: an unstaged gate that a before-tag gate waits on is needed
+  before the tag whatever its own stage says, and the table marks it `(inherited)`. Inheritance
+  only tightens. An unstaged gate that nothing before the tag waits on stays unstaged and still
+  refuses the tag by the tool's rule, and a line that defers or unblocks a gate an earlier gate
+  waits on does not move it; the matrix lists such a line as overridden.
 - **Waits on** is the order the work allows, not a ranking. A gate that can move the engine or
   a prompt comes before the probe of `test_frozen` and before the two full reruns, because each
   is evidence about one tree.
 - **Hash-dependent gates** (the leak evidence, the statute-mutants report, the tag itself) are
   recorded as open in the committed file whatever their probe gives; `make closure-status`
-  evaluates them on the clone. The committed file therefore never reports them closed.
+  evaluates them on the clone. The committed file therefore never reports them closed. Since
+  D119 these also include the hosted-CI check of HEAD, the named-defect run check, the
+  strict-parsing rehearsal check, and one test run in a `git archive` export of HEAD.
+- **Findings and entries.** The spec maps each finding of the wave-5 verifier report (N1 to
+  N9 as the report numbers them, and N10 for its unnumbered finding on the hosted run of the
+  head) and each entry D103 to D118 to the gates that carry what it left open, or to a stated
+  reason there is none; the build fails on a finding or an entry left out. The report is not a
+  file of the tree; the spec records its SHA-256. An entry of `DECISIONS.md` written after
+  D118 that the spec does not name is reported by `make closure-status` and refuses the tag
+  in `make closure-preflight` until the spec accounts for it; the committed file does not list
+  such entries, so that an entry added by another lane does not make it stale.
+- **Preflight.** `make closure-preflight ACTION=tag` groups the reasons by owner, puts what can
+  be worked now first, gives each reason its class (`staged`, `dependency`, `unstaged`,
+  `authorization`, `not_ingested`) and one next step: the signing line and its options for a
+  decision, what the probe reads and the command to run for evidence, the gates to wait for
+  otherwise. `OWNER=operator` keeps one owner's reasons and `FORMAT=json` prints the same as
+  JSON. The next step names no option as the better one.
 
 ## What it does not do
 
 It does not show that a closed gate's work is right: a probe says a file is in a stated
-condition. It does not rank options or recommend one. The dependencies are this lane's reading
+condition. A gate closed in D119 by a probe on text
+(a function's name in a file, a sentence of `CONTRACTS.md`) says that the text is there and
+nothing about its behaviour; the table of closed gates states for each what the probe leaves
+unchecked. It does not rank options or recommend one. The dependencies are this lane's reading
 of the issues and are hand-made; an operator who orders the work otherwise edits the spec in a
 dated entry. `make closure-preflight ACTION=...` performs nothing: with no reason left it still
 creates no tag and builds no split, and the guards of `src/contabench/frozen.py` and
@@ -39,47 +64,57 @@ creates no tag and builds no split, and the guards of `src/contabench/frozen.py`
 ## The matrix
 
 <!-- BEGIN GENERATED: closure-matrix -->
-Gates: 79. Open and needed before the tag, directly or through a dependency: 45. Open with no open dependency: 51.
+Gates: 93. Open and needed before the tag, directly or through a dependency: 50. Open with no open dependency: 56.
 
 | Stage | open | closed | signed | waived |
 |---|---|---|---|---|
 | before tag | 20 | 5 | 0 | 0 |
 | before run | 3 | 0 | 0 | 0 |
 | before paper | 3 | 1 | 0 | 0 |
-| unstaged | 47 | 0 | 0 | 0 |
+| unstaged | 55 | 6 | 0 | 0 |
+| not blocking | 0 | 0 | 0 | 0 |
+
+With inheritance: a gate that an earlier gate waits on binds at that gate's stage.
+
+| Binding stage | open | closed | signed | waived |
+|---|---|---|---|---|
+| before tag | 50 | 7 | 0 | 0 |
+| before run | 3 | 0 | 0 | 0 |
+| before paper | 3 | 1 | 0 | 0 |
+| unstaged | 25 | 4 | 0 | 0 |
 | not blocking | 0 | 0 | 0 | 0 |
 
 | Owner | open | closed | signed | waived |
 |---|---|---|---|---|
-| operator | 46 | 0 | 0 | 0 |
+| operator | 50 | 0 | 0 | 0 |
 | owner | 1 | 0 | 0 | 0 |
 | reviewers | 4 | 0 | 0 | 0 |
 | outside party | 1 | 0 | 0 | 0 |
-| session | 21 | 6 | 0 | 0 |
+| session | 25 | 12 | 0 | 0 |
 
 ### What each action is refused on today
 
-- `tag`: refused on 67 reasons.
-- `leak_probe`: refused on 30 reasons.
-- `freeze_generation`: refused on 68 reasons.
-- `confirmatory_run`: refused on 71 reasons.
+- `tag`: refused on 75 reasons (13 staged, 37 dependency, 25 unstaged); by owner: 47 operator, 1 owner, 4 reviewers, 23 session; workable now: 55.
+- `leak_probe`: refused on 33 reasons (32 dependency, 1 authorization); by owner: 20 operator, 2 reviewers, 11 session; workable now: 25.
+- `freeze_generation`: refused on 76 reasons (13 staged, 37 dependency, 25 unstaged, 1 authorization); by owner: 48 operator, 1 owner, 4 reviewers, 23 session; workable now: 55.
+- `confirmatory_run`: refused on 79 reasons (15 staged, 38 dependency, 25 unstaged, 1 authorization); by owner: 50 operator, 1 owner, 4 reviewers, 24 session; workable now: 55.
 
 ### Order the dependencies allow, open gates only
 
-0. `freeze:h4-reading-signed`, `freeze:interval-coverage`, `freeze:seed-decision`, `freeze:temporal-endpoint-ignores-date-blind-policies`, `issue-12-history`, `issue-13-regimes-rule`, `issue-14-pilot-path`, `issue-16-ci-head-check-rule`, `issue-16-tag-commit-rule`, `issue-17-t1-chain-level`, `issue-19-frame`, `issue-2-anchor-a`, `issue-20-rehearsal-config`, `issue-21-mutant-report-policy`, `issue-21-t5-design`, `issue-22-failed-probe-rule`, `issue-22-grant-label-rules`, `issue-22-other-frozen-paths`, `issue-22-prior-accesses`, `issue-23-arm-name`, `issue-23-component-reading`, `issue-23-schema-comment`, `issue-24-live-recheck-procedure`, `issue-24-planalto-archive`, `issue-25-adversarial-only-catch`, `issue-25-amount-type`, `issue-25-flagged-token-rule`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-28-claims-masks`, `issue-29-simples-edges`, `issue-30-paper-choice`, `issue-31-contract-header`, `issue-31-loss-profiles`, `issue-31-zero-base`, `issue-32-excerpt-notes-and-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-9-t1real-post-cutoff`, `review-adjudicator`, `review-not-gated-report-rule`, `review-reviewers-engaged`, `review-t7-bound`, `verifier-auth-context-residuals`, `verifier-planalto-other-sources`, `verifier-regeneration-only-selfreference`, `verifier-reviewer-rule-behaviour-tests`
-1. `freeze:gold-review-bound`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-one-claim-both-outcomes`, `freeze:seed-commitment`, `issue-15-t2-post-d040`, `issue-18-h4-command`, `issue-21-iss-readings`, `issue-22-probe-authorization`, `issue-26-floor-registration`, `issue-7-cst-questions`, `verifier-ci-head-recorded`
-2. `freeze:leak-evidence-current`, `freeze:prereg-not-a-draft`, `freeze:rehearsal-decision`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`
-3. `action:tag`, `issue-10-pilot-width`
-4. `freeze:frozen-split-hashed`, `freeze:replay-admits-frozen-split`
-5. `freeze:outside-reproduction`
-6. `issue-30-paper-sections`
+0. `freeze:interval-coverage`, `freeze:seed-decision`, `freeze:temporal-endpoint-ignores-date-blind-policies`, `issue-12-history`, `issue-13-regimes-rule`, `issue-14-pilot-path`, `issue-16-ci-head-check-rule`, `issue-16-reattempt-rule`, `issue-16-tag-commit-rule`, `issue-17-t1-chain-level`, `issue-18-h4-operator-key`, `issue-19-frame`, `issue-2-anchor-a`, `issue-20-rehearsal-config`, `issue-21-mutant-report-policy`, `issue-21-t5-design`, `issue-22-failed-probe-rule`, `issue-22-grant-label-rules`, `issue-22-other-frozen-paths`, `issue-22-prior-accesses`, `issue-23-arm-name`, `issue-23-component-reading`, `issue-23-schema-comment`, `issue-24-live-recheck-procedure`, `issue-24-planalto-archive`, `issue-24-struck-ordinal-sign`, `issue-24-tipi-fetch-date`, `issue-25-adversarial-only-catch`, `issue-25-flagged-token-rule`, `issue-25-strict-json-rehearsal`, `issue-25-strict-provenance`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-28-claims-masks`, `issue-29-simples-edges`, `issue-30-paper-choice`, `issue-31-loss-profiles`, `issue-32-l1-struck-notes`, `issue-32-l4-personal-consumption-credit`, `issue-32-l5-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-9-t1real-post-cutoff`, `review-adjudicator`, `review-minimum-files-rule`, `review-not-gated-report-rule`, `review-reviewers-engaged`, `review-t7-bound`, `verifier5-n1-suite-in-export`, `verifier5-n10-wave5-head-run-recorded`, `verifier5-n2-gate-lists-known-gap`, `verifier5-n3-red-lane-head-observed`, `verifier5-n4-zero-base-on-frozen`, `verifier5-n8-regeneration-only-real-run`
+1. `freeze:gold-review-bound`, `freeze:h4-reading-signed`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-one-claim-both-outcomes`, `freeze:seed-commitment`, `issue-15-t2-post-d040`, `issue-21-iss-readings`, `issue-22-probe-authorization`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-floor-registration`, `issue-7-cst-questions`, `verifier-ci-head-recorded`
+2. `freeze:prereg-not-a-draft`, `freeze:rehearsal-decision`, `issue-18-h4-command`
+3. `freeze:leak-evidence-current`, `issue-10-pilot-width`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`
+4. `action:tag`
+5. `freeze:frozen-split-hashed`, `freeze:replay-admits-frozen-split`
+6. `freeze:outside-reproduction`
+7. `issue-30-paper-sections`
 
 ### Every gate
 
 | Gate | Issue | Kind | Owner | Stage | State | Needed before tag | Waits on | Evidence still missing |
 |---|---|---|---|---|---|---|---|---|
 | `freeze:claims-gate-catches-planted-numbers` |  | evidence | session | before tag | closed | yes | nothing | none |
-| `freeze:h4-reading-signed` | 18 | evidence | operator | before tag | open | yes | nothing | a signing line for the H4 reading in a dated entry and a record that make h4-signoff-check passes |
 | `freeze:interval-coverage` |  | evidence | operator | before tag | open | yes | nothing | every planted coverage cell of data/manifests/confirmatory_planted_effects.json inside the bounds, or a dated entry that changes the interval or the bounds |
 | `freeze:lockfile-and-ci` |  | evidence | session | before tag | closed | yes | nothing | none |
 | `freeze:no-frozen-answer-in-tree` |  | evidence | session | before tag | closed | yes | nothing | none |
@@ -89,72 +124,142 @@ Gates: 79. Open and needed before the tag, directly or through a dependency: 45.
 | `freeze:seed-decision` | 22 | evidence | operator | before tag | open | yes | nothing | a dated entry: the published seed is kept, or a private one is committed |
 | `freeze:temporal-endpoint-ignores-date-blind-policies` |  | evidence | session | before tag | open | yes | nothing | claim C-ENDPOINT-DIRECTIONAL supported in data/claims/claims.json |
 | `issue-12-history` | 12 | decision | operator | unstaged | open | no | nothing | a dated entry |
-| `issue-13-regimes-rule` | 13 | engineering | session | unstaged | open | yes | nothing | registry rules and corpus text for the IPI rate and the single-phase, substitution and zero-rate regimes, or their declaration in CONTRACTS.md; a source or a convention line for the IBS proportion of 2029 to 2032 |
-| `issue-14-pilot-path` | 14 | decision | operator | unstaged | open | yes | nothing | a dated entry; under recollect: the unit, the provider, the quota, the budget and the approval, then make recollection-gate DECISION=<entry> passing |
+| `issue-13-regimes-rule` | 13 | engineering | session | before tag (inherited) | open | yes | nothing | registry rules and corpus text for the IPI rate and the single-phase, substitution and zero-rate regimes, or their declaration in CONTRACTS.md; a source or a convention line for the IBS proportion of 2029 to 2032 |
+| `issue-14-pilot-path` | 14 | decision | operator | before tag (inherited) | open | yes | nothing | a dated entry; under recollect: the unit, the provider, the quota, the budget and the approval, then make recollection-gate DECISION=<entry> passing |
 | `issue-16-ci-head-check-rule` | 16 | decision | operator | unstaged | open | no | nothing | a dated entry |
+| `issue-16-reattempt-rule` | 16 | decision | operator | unstaged | open | no | nothing | a dated entry |
 | `issue-16-tag-commit-rule` | 16 | decision | operator | before tag | open | yes | nothing | a dated entry |
-| `issue-17-t1-chain-level` | 17 | decision | operator | unstaged | open | yes | nothing | a dated entry; under fix_entity the concentrated rates from their statutes |
-| `issue-19-frame` | 19 | decision | operator | unstaged | open | yes | nothing | a dated entry; under unify_frame every input hash moves and the G-b evidence needs an authorized probe; under keep_frame the pre-registration draft says so; dev against val_cal gated, or G-b's scope stated to exclude it; the held-out measurement of test_frozen in the freeze procedure |
+| `issue-17-t1-chain-level` | 17 | decision | operator | before tag (inherited) | open | yes | nothing | a dated entry; under fix_entity the concentrated rates from their statutes |
+| `issue-18-h4-operator-key` | 18 | evidence | operator | before tag (inherited) | open | yes | nothing | a key in data/manifests/h4_operator_key.json, enrolled in a dated entry; make h4-signoff-anchor-check (network, run by a person at the tag) finding that key listed |
+| `issue-19-frame` | 19 | decision | operator | before tag (inherited) | open | yes | nothing | a dated entry; under unify_frame every input hash moves and the G-b evidence needs an authorized probe; under keep_frame the pre-registration draft says so; dev against val_cal gated, or G-b's scope stated to exclude it; the held-out measurement of test_frozen in the freeze procedure |
 | `issue-2-anchor-a` | 2 | decision | operator | unstaged | open | no | nothing | real items with source and licence under data/anchor/, or the draft without H6 |
-| `issue-20-rehearsal-config` | 20 | decision | operator | unstaged | open | yes | nothing | at least two frontier models with prices and a budget in data/rehearsal/wave2_config.json; approved Portuguese wording for C1, C2, C3, the component system prompt and the S0 second turn; a transport that sends a second turn, its rows passing audit_rehearsal_rows |
+| `issue-20-rehearsal-config` | 20 | decision | operator | before tag (inherited) | open | yes | nothing | at least two frontier models with prices and a budget in data/rehearsal/wave2_config.json; approved Portuguese wording for C1, C2, C3, the component system prompt and the S0 second turn; a transport that sends a second turn, its rows passing audit_rehearsal_rows |
 | `issue-21-mutant-report-policy` | 21 | decision | owner | unstaged | open | no | nothing | a dated entry: how far behind a report may be, or a run cheap enough to gate |
-| `issue-21-t5-design` | 21 | engineering | session | unstaged | open | yes | nothing | T5 items for the three defect codes that never occur, or their removal; a copy-vISS floor arm beside the others |
-| `issue-22-failed-probe-rule` | 22 | decision | operator | unstaged | open | yes | nothing | a dated entry |
-| `issue-22-grant-label-rules` | 22 | decision | operator | unstaged | open | yes | nothing | a dated entry |
+| `issue-21-t5-design` | 21 | engineering | session | before tag (inherited) | open | yes | nothing | T5 items for the three defect codes that never occur, or their removal; a copy-vISS floor arm beside the others |
+| `issue-22-failed-probe-rule` | 22 | decision | operator | before tag (inherited) | open | yes | nothing | a dated entry |
+| `issue-22-grant-label-rules` | 22 | decision | operator | before tag (inherited) | open | yes | nothing | a dated entry; the render evidence behind D107 is four texts from one endpoint; the entry says whether that is enough |
 | `issue-22-other-frozen-paths` | 22 | engineering | session | unstaged | open | no | nothing | a decision entry or a guard for eval-t1-real --split test_frozen; the same for the T1 grid of tests/test_tipi_ipi_check.py |
-| `issue-22-prior-accesses` | 22 | decision | operator | unstaged | open | yes | nothing | a dated entry |
+| `issue-22-prior-accesses` | 22 | decision | operator | before tag (inherited) | open | yes | nothing | a dated entry |
 | `issue-23-arm-name` | 23 | decision | operator | unstaged | open | no | nothing | a dated entry that regenerates the arm manifest |
 | `issue-23-component-reading` | 23 | decision | operator | before tag | open | yes | nothing | the pre-registration draft edited under a dated entry |
-| `issue-23-schema-comment` | 23 | engineering | session | unstaged | open | yes | nothing | the corrected comment in src/contabench/schema.py; a new RFB receipt from make diff-fuzz-live, since the edit invalidates the committed one |
-| `issue-24-live-recheck-procedure` | 24 | decision | operator | unstaged | open | no | nothing | a dated entry |
-| `issue-24-planalto-archive` | 24 | decision | operator | unstaged | open | no | nothing | a dated entry |
+| `issue-23-schema-comment` | 23 | engineering | session | before tag (inherited) | open | yes | nothing | the corrected comment in src/contabench/schema.py; a new RFB receipt from make diff-fuzz-live, since the edit invalidates the committed one |
+| `issue-24-live-recheck-procedure` | 24 | decision | operator | unstaged | open | no | nothing | a dated entry; make source-archive-live named in the procedure; its committed recheck is one run |
+| `issue-24-planalto-archive` | 24 | decision | operator | unstaged | open | no | nothing | a dated entry; the entry names both archives; committing the PDF, Word and spreadsheet files beside the extractions is a separate choice of the same entry (issue 24 still open (9)) |
+| `issue-24-struck-ordinal-sign` | 24 | decision | operator | before tag (inherited) | open | yes | nothing | a dated entry; under keep_sign the change to scripts/statute_text.py, the corpus and every excerpt hash it moves rebuilt |
+| `issue-24-tipi-fetch-date` | 24 | engineering | session | unstaged | open | no | nothing | a fetch date for the pages of data/tipi/tipi_rates.json, written by its builder |
 | `issue-25-adversarial-only-catch` | 25 | decision | operator | unstaged | open | no | nothing | a dated entry |
-| `issue-25-amount-type` | 25 | decision | operator | before tag | open | yes | nothing | a dated entry; under a policy other than the tree's, the parser change and its effect on the withdrawn rows |
 | `issue-25-flagged-token-rule` | 25 | decision | operator | unstaged | open | no | nothing | a dated entry stating whether a flagged run is admitted |
-| `issue-25-strict-provenance` | 25 | engineering | session | unstaged | open | yes | nothing | the requirement in the audit and a test that a scripted row under a model's name is refused |
-| `issue-25-t1real-envelope` | 25 | decision | operator | unstaged | open | yes | nothing | a dated entry; a policy other than the tree's moves committed T1-Real results |
-| `issue-26-number-channel` | 26 | decision | operator | before tag | open | yes | nothing | a dated entry; under redesign_prompts the hashes that moved and the audit's same-number counts at the number-blind level; under keep_and_register the pre-registration draft naming the arm |
+| `issue-25-strict-json-rehearsal` | 25 | evidence | session | before tag (inherited) | open | yes | nothing | data/manifests/strict_json_migration_rehearsal.json from make strict-json-rehearsal (one long process), with make strict-json-rehearsal-check exiting zero |
+| `issue-25-strict-provenance` | 25 | engineering | session | before tag (inherited) | open | yes | nothing | the requirement in the audit and a test that a scripted row under a model's name is refused |
+| `issue-26-number-channel` | 26 | decision | operator | before tag | open | yes | nothing | a dated entry; under redesign_prompts the hashes that moved and the audit's same-number counts at the number-blind level; under keep_and_register the pre-registration draft naming the arm; under redesign_prompts an acceptance rule chosen with its false-alarm rate in view: the wording of D098 E1 held on none of the keys D115 tried (docs/NUMBER_CHANNEL_REDESIGN.md) |
 | `issue-27-fields-contract` | 27 | decision | operator | before tag | open | yes | nothing | a dated entry with a test for each equivalence kept and each refused |
 | `issue-28-claims-masks` | 28 | decision | operator | unstaged | open | no | nothing | a dated entry |
-| `issue-29-simples-edges` | 29 | decision | operator | unstaged | open | yes | nothing | a dated entry citing the primary text for the Fator R comparison and the revenue above the limit; the T3 target sentence changed or declared kept |
-| `issue-30-paper-choice` | 30 | decision | operator | before paper | open | no | nothing | a dated entry and /submission/paper_choice set in data/paper/paper_values.json |
-| `issue-31-contract-header` | 31 | decision | operator | unstaged | open | no | nothing | the header edited under a dated entry |
-| `issue-31-loss-profiles` | 31 | decision | operator | before tag | open | yes | nothing | a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4; the citation strings and the registered value made to agree with it |
-| `issue-31-zero-base` | 31 | engineering | session | unstaged | open | yes | nothing | the raise with a test, or a count taken at the freeze generation |
-| `issue-32-excerpt-notes-and-registry-wording` | 32 | engineering | session | unstaged | open | yes | nothing | the corpus, the Planalto manifests and the archive index rebuilt from the raw caches after the builder change (L1); the summary and the two citations narrowed in a change that regenerates the gold hashes (L5) |
-| `issue-32-legal-scope` | 32 | decision | operator | unstaged | open | yes | nothing | a dated entry for L2, L3 and L4 of docs/STATUTE_LEGAL_AUDIT.md; the RFB receipt path if rules/transition.py changes |
-| `issue-4-simples-refusals` | 4 | engineering | session | unstaged | open | yes | nothing | a corpus source and a test for each refusal listed in issue 4; one official worked example on the 2027 annexes |
-| `issue-5-cigarette-ipi-field` | 5 | engineering | session | unstaged | open | yes | nothing | the edit of rules/tables.py; a new data/manifests/rfb_diff_fuzz_receipt.json from make diff-fuzz-live; scripts/verify_ipi_tipi.py without its ASSUMED entry |
-| `issue-6-tipi-acts` | 6 | engineering | session | unstaged | open | yes | nothing | ADE RFB 3/2025 and ADE RFB 1/2026 read by the builder; T1 samples Ex rows with descriptions that select them, or the benchmark says it will not |
+| `issue-29-simples-edges` | 29 | decision | operator | before tag (inherited) | open | yes | nothing | a dated entry citing the primary text for the Fator R comparison and the revenue above the limit; the T3 target sentence changed or declared kept |
+| `issue-30-paper-choice` | 30 | decision | operator | before paper | open | no | nothing | a dated entry and /submission/paper_choice set in data/paper/paper_values.json; the entry carries the recording line scripts/paper_choice.py reads; make paper-choice-check |
+| `issue-31-contract-header` | 31 | engineering | session | unstaged | closed | no | nothing | none |
+| `issue-31-loss-profiles` | 31 | decision | operator | before tag | open | yes | nothing | a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4; the citation strings and the registered value made to agree with it; an answer to each of (1) to (6) of issue 31 as D110 lists them, with make loss-profile-derivation rerun |
+| `issue-31-zero-base` | 31 | engineering | session | before tag (inherited) | closed | yes | nothing | none |
+| `issue-32-l1-struck-notes` | 32 | engineering | session | before tag (inherited) | open | yes | nothing | the corpus, the Planalto manifests and the archive index rebuilt from the raw caches after the builder change (L1) |
+| `issue-32-l4-personal-consumption-credit` | 32 | decision | operator | before tag (inherited) | open | yes | nothing | a dated entry; under cite_source the rule and its excerpt in the corpus and the proof step that cites it; under send_to_review the item ids in the reviewers' kit and their answer (issue 1); gold regenerated if the answer moves it |
+| `issue-32-l5-registry-wording` | 32 | engineering | session | before tag (inherited) | open | yes | nothing | the summary and the two citations narrowed in a change that regenerates the gold hashes (L5) |
+| `issue-32-legal-scope` | 32 | decision | operator | before tag (inherited) | open | yes | nothing | a dated entry for L2 and L3 of docs/STATUTE_LEGAL_AUDIT.md; the RFB receipt path if rules/transition.py changes |
+| `issue-4-simples-refusals` | 4 | engineering | session | before tag (inherited) | open | yes | nothing | a corpus source and a test for each refusal listed in issue 4; one official worked example on the 2027 annexes |
+| `issue-5-cigarette-ipi-field` | 5 | engineering | session | before tag (inherited) | open | yes | nothing | the edit of rules/tables.py; a new data/manifests/rfb_diff_fuzz_receipt.json from make diff-fuzz-live; scripts/verify_ipi_tipi.py without its ASSUMED entry |
+| `issue-6-tipi-acts` | 6 | engineering | session | before tag (inherited) | open | yes | nothing | ADE RFB 3/2025 and ADE RFB 1/2026 read by the builder; T1 samples Ex rows with descriptions that select them, or the benchmark says it will not |
 | `issue-9-t1real-post-cutoff` | 9 | external | operator | unstaged | open | no | nothing | rulings with publication dates after a tested model's cutoff; T1-Real proposed as a hypothesis in a new pre-registration version |
-| `review-adjudicator` | 1 | decision | operator | unstaged | open | yes | nothing | a dated entry naming the adjudication rule |
-| `review-not-gated-report-rule` | 1 | decision | operator | unstaged | open | yes | nothing | a dated entry; data/manifests/review_dry_run.json limits_demonstrated holds what was observed |
+| `review-adjudicator` | 1 | decision | operator | before tag (inherited) | open | yes | nothing | a dated entry naming the adjudication rule |
+| `review-minimum-files-rule` | 1 | decision | operator | unstaged | open | no | nothing | a dated entry; under refuse_below_minimum the change to the scorer with a test |
+| `review-not-gated-report-rule` | 1 | decision | operator | before tag (inherited) | open | yes | nothing | a dated entry; data/manifests/review_dry_run.json limits_demonstrated holds what was observed |
 | `review-reviewers-engaged` | 1 | external | operator | before tag | open | yes | nothing | two response files under data/review/, taken in by make review-import from kits built on the commit whose pack is current; how the operator records who each reviewer is |
 | `review-t7-bound` | 1 | decision | operator | unstaged | open | no | nothing | a dated entry; data/manifests/review_pack/manifest.json error_bound_design shows the random part cannot give one under the registered value |
-| `verifier-auth-context-residuals` | 22 | engineering | session | unstaged | open | yes | nothing | a refusal of both in src/contabench/frozen.py with a control for each, or the operator's entry that they stand |
-| `verifier-planalto-other-sources` | 24 | engineering | session | unstaged | open | no | nothing | an archive or a pinned hash with a rebuild check for each source that is not a Planalto HTML page; a fetch date for the pages of data/tipi/tipi_rates.json |
-| `verifier-regeneration-only-selfreference` | 21 | engineering | session | unstaged | open | no | nothing | the hardening of lane contabench-wave4/regeneration-only-selfreference-fix merged, or the mode removed |
-| `verifier-reviewer-rule-behaviour-tests` | 1 | engineering | session | unstaged | open | no | nothing | a behaviour test each for the startswith kind, the truthy attestation and the dropped minimum reviewer count, and a planting record that shows each killed by it |
+| `verifier-auth-context-residuals` | 22 | engineering | session | before tag (inherited) | closed | yes | nothing | none |
+| `verifier-planalto-other-sources` | 24 | engineering | session | unstaged | closed | no | nothing | none |
+| `verifier-regeneration-only-selfreference` | 21 | engineering | session | unstaged | closed | no | nothing | none |
+| `verifier-reviewer-rule-behaviour-tests` | 1 | engineering | session | unstaged | closed | no | nothing | none |
+| `verifier5-n1-suite-in-export` | 25 | engineering | session | before tag (inherited) | open | yes | nothing | the named test passing in a git archive export of the tree: by a change to the test, to how scripts/strict_json_migration.py tells a scratch copy, or to the copy scripts/named_defects.py makes, in a dated entry that says which |
+| `verifier5-n10-wave5-head-run-recorded` | 16 | evidence | session | unstaged | open | no | nothing | make ci-receipt-fetch SHA=4bd99c1 committed by a later commit, green or not |
+| `verifier5-n2-gate-lists-known-gap` | 25 | engineering | session | before tag (inherited) | open | yes | nothing | tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held listed as a gate of generators/suite.py in scripts/named_defects.py, with make named-defects-gate-check rerun; each byte-comparison test added in wave 5 (D110 and others) listed, or shown by a neutral row not to be a gate |
+| `verifier5-n3-red-lane-head-observed` | 16 | evidence | session | unstaged | open | no | nothing | make ci-receipt-fetch SHA=60d2bcd committed as an observation that is not green, answered by a green observation of a commit that contains it; the test that holds every failed run of a merged commit to be an observation extended past the wave-4 range |
+| `verifier5-n4-zero-base-on-frozen` | 31 | evidence | session | unstaged | open | no | nothing | a generator refusal or a test that no generated item of any split can carry a transaction value of zero or less (dev and val_cal are held by a test), or a count recorded at the freeze generation; the integration record saying that D110 changed scoring behaviour and not only the fingerprint |
+| `verifier5-n8-regeneration-only-real-run` | 21 | evidence | session | unstaged | open | no | nothing | a recheck run of scripts/statute_mutants.py --regeneration-only on a mutant that a full run lists under killed_only_by_regeneration_gate; the committed report lists none, so no such run can be made today and the gate leaves the matrix only by the operator's line or by a later report that lists one |
 | `freeze:gold-review-bound` | 1 | evidence | reviewers | before tag | open | yes | `review-adjudicator`, `review-not-gated-report-rule`, `review-reviewers-engaged` | the adjudication file and the report of make review-score under data/review/; claim C-GOLD-REVIEW supported |
+| `freeze:h4-reading-signed` | 18 | evidence | operator | before tag | open | yes | `issue-18-h4-operator-key` | a signing line for the H4 reading in a dated entry and a record that make h4-signoff-check passes; the operator's SSH signature of the record under the enrolled key, and a disposition of the control (D109) |
 | `freeze:model-arm-summary-on-current-gold` | 14 | evidence | operator | before tag | open | yes | `issue-14-pilot-path` | a val_cal model-arm summary under results/llm_runs that make replay rebuilds |
 | `freeze:prereg-one-claim-both-outcomes` |  | evidence | operator | before tag | open | yes | `issue-19-frame` | a dated entry in which an outside reader confirms no hypothesis is true by construction |
 | `freeze:seed-commitment` |  | evidence | operator | before tag | open | yes | `freeze:seed-decision` | data/manifests/frozen_seed_commitment.json, if the seed is private |
 | `issue-15-t2-post-d040` | 15 | evidence | reviewers | unstaged | open | no | `issue-14-pilot-path`, `review-reviewers-engaged` | a model run collected after D040; the review's statement on the T2 stake and on the step-down reading |
-| `issue-18-h4-command` | 18 | engineering | session | unstaged | open | yes | `freeze:h4-reading-signed` | the command; its replay rule in CONTRACTS.md section 8 terms |
-| `issue-21-iss-readings` | 21 | external | reviewers | unstaged | open | yes | `review-reviewers-engaged` | a corpus source or a reviewer's answer for the situs of subitem 4.22, the Simples provider without withholding, and the points D064 left open |
-| `issue-22-probe-authorization` | 22 | decision | operator | before tag | open | yes | `freeze:seed-decision`, `issue-22-failed-probe-rule`, `issue-22-grant-label-rules`, `issue-22-prior-accesses`, `verifier-auth-context-residuals` | an entry carrying the authorization line for leak_probe, written by the operator after every gate that can move the engine is closed |
+| `issue-21-iss-readings` | 21 | external | reviewers | before tag (inherited) | open | yes | `review-reviewers-engaged` | a corpus source or a reviewer's answer for the situs of subitem 4.22, the Simples provider without withholding, and the points D064 left open |
+| `issue-22-probe-authorization` | 22 | decision | operator | before tag | open | yes | `freeze:seed-decision`, `issue-22-failed-probe-rule`, `issue-22-grant-label-rules`, `issue-22-prior-accesses` | an entry carrying the authorization line for leak_probe, written by the operator after every gate that can move the engine is closed |
+| `issue-25-amount-type` | 25 | decision | operator | before tag | open | yes | `issue-25-strict-json-rehearsal` | the signature record of D113 (data/manifests/strict_json_signoff.json) signed with /choices/amount_type one of: any_json_number, number_without_exponent, string_only; make strict-json-signoff-check passing; a closure signing line does not close this gate; the rehearsal dependency is this lane's reading: the signature gate refuses a choice that moves a parser until a rehearsal is committed, and does not refuse one that keeps the tree's parsers; a dated entry; under a policy other than the tree's, the parser change and its effect on the withdrawn rows |
+| `issue-25-t1real-envelope` | 25 | decision | operator | before tag (inherited) | open | yes | `issue-25-strict-json-rehearsal` | the signature record of D113 (data/manifests/strict_json_signoff.json) signed with /choices/t1_real_envelope one of: first_to_last_brace, opening_object, arms_envelope, bare_object; make strict-json-signoff-check passing; a closure signing line does not close this gate; the rehearsal dependency is this lane's reading: the signature gate refuses a choice that moves a parser until a rehearsal is committed, and does not refuse one that keeps the tree's parsers; a dated entry; a policy other than the tree's moves committed T1-Real results |
 | `issue-26-floor-registration` | 26 | decision | operator | unstaged | open | no | `issue-26-number-channel` | a dated entry fixing the parameters docs/NUMBER_ONLY_POSITIONING.md lists; not needed under redesign_prompts |
-| `issue-7-cst-questions` | 7 | external | reviewers | unstaged | open | yes | `review-reviewers-engaged` | an answer to each of Q1 to Q9 from the professional review or an official source, each recorded in DECISIONS.md; gold regenerated where an answer changes it |
+| `issue-7-cst-questions` | 7 | external | reviewers | before tag (inherited) | open | yes | `review-reviewers-engaged` | an answer to each of Q1 to Q9 from the professional review or an official source, each recorded in DECISIONS.md; gold regenerated where an answer changes it |
 | `verifier-ci-head-recorded` | 16 | evidence | session | unstaged | open | no | `issue-16-tag-commit-rule` | make ci-receipt-fetch SHA=<head> committed, green or not; make ci-head-check passing on the commit to be tagged |
-| `freeze:leak-evidence-current` | 22 | evidence | operator | before tag | open | yes | `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-22-probe-authorization`, `issue-23-schema-comment`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-31-zero-base`, `issue-32-excerpt-notes-and-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`, `verifier-auth-context-residuals` | a record of an authorized probe in data/manifests/leak_probe_access.json, made on the engine to be tagged, with no engine change after it |
 | `freeze:prereg-not-a-draft` | 11 | evidence | operator | before tag | open | yes | `freeze:h4-reading-signed`, `freeze:prereg-one-claim-both-outcomes`, `freeze:seed-decision`, `issue-23-component-reading`, `issue-25-amount-type`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-31-loss-profiles` | PRE-REGISTRATION.md without the word draft, in the commit to be tagged |
 | `freeze:rehearsal-decision` | 20 | evidence | operator | before tag | open | yes | `freeze:model-arm-summary-on-current-gold`, `issue-20-rehearsal-config` | the rehearsal summaries of at least two frontier models; the dated entry in the wording fixed in advance |
-| `issue-25-named-defects-full-run` | 25 | evidence | session | before tag | open | yes | `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-23-schema-comment`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-31-zero-base`, `issue-32-excerpt-notes-and-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`, `verifier-auth-context-residuals` | a full make named-defects run committed with gate_list_held_by_neutral_edits true and a neutral row for each defect file |
-| `verifier-statute-report-fresh` | 21 | evidence | session | unstaged | open | no | `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-23-schema-comment`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-31-zero-base`, `issue-32-excerpt-notes-and-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`, `verifier-auth-context-residuals` | a full make statute-mutants run on the tree to be tagged, committed; make statute-mutants-check exiting zero |
-| `action:tag` | 11 | evidence | operator | before run | open | no | `freeze:gold-review-bound`, `freeze:h4-reading-signed`, `freeze:interval-coverage`, `freeze:leak-evidence-current`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft`, `freeze:prereg-one-claim-both-outcomes`, `freeze:rehearsal-decision`, `freeze:seed-commitment`, `freeze:seed-decision`, `freeze:temporal-endpoint-ignores-date-blind-policies`, `issue-16-tag-commit-rule`, `issue-22-probe-authorization`, `issue-23-component-reading`, `issue-25-amount-type`, `issue-25-named-defects-full-run`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-31-loss-profiles`, `review-reviewers-engaged` | the tag prereg-v1, local and on origin |
+| `issue-18-h4-command` | 18 | engineering | session | before tag (inherited) | open | yes | `freeze:h4-reading-signed` | the command; its replay rule in CONTRACTS.md section 8 terms |
+| `freeze:leak-evidence-current` | 22 | evidence | operator | before tag | open | yes | `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-22-probe-authorization`, `issue-23-schema-comment`, `issue-24-struck-ordinal-sign`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-32-l1-struck-notes`, `issue-32-l4-personal-consumption-credit`, `issue-32-l5-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions` | a record of an authorized probe in data/manifests/leak_probe_access.json, made on the engine to be tagged, with no engine change after it |
 | `issue-10-pilot-width` | 10 | evidence | operator | unstaged | open | no | `freeze:rehearsal-decision` | a val_cal run of at least one frontier model; a val_cal run of arm1a_rag, arm2_code_tool and arm3_neuro_symbolic; a model-arm run on a replicate other than first10 |
+| `issue-25-named-defects-full-run` | 25 | evidence | session | before tag | open | yes | `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-23-schema-comment`, `issue-24-struck-ordinal-sign`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-32-l1-struck-notes`, `issue-32-l4-personal-consumption-credit`, `issue-32-l5-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`, `verifier5-n1-suite-in-export`, `verifier5-n2-gate-lists-known-gap` | a full make named-defects run of the unpatched script on the tree to be tagged, committed with gate_list_held_by_neutral_edits true and a neutral row for each defect file; data/manifests/named_defects_run.json from make named-defects-record, with make named-defects-check exiting zero |
+| `verifier-statute-report-fresh` | 21 | evidence | session | unstaged | open | no | `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-23-schema-comment`, `issue-24-struck-ordinal-sign`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-32-l1-struck-notes`, `issue-32-l4-personal-consumption-credit`, `issue-32-l5-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions` | a full make statute-mutants run on the tree to be tagged, committed; make statute-mutants-check exiting zero |
+| `action:tag` | 11 | evidence | operator | before run | open | no | `freeze:gold-review-bound`, `freeze:h4-reading-signed`, `freeze:interval-coverage`, `freeze:leak-evidence-current`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft`, `freeze:prereg-one-claim-both-outcomes`, `freeze:rehearsal-decision`, `freeze:seed-commitment`, `freeze:seed-decision`, `freeze:temporal-endpoint-ignores-date-blind-policies`, `issue-16-tag-commit-rule`, `issue-22-probe-authorization`, `issue-23-component-reading`, `issue-25-amount-type`, `issue-25-named-defects-full-run`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-31-loss-profiles`, `review-reviewers-engaged` | the tag prereg-v1, local and on origin |
 | `freeze:frozen-split-hashed` | 11 | evidence | operator | before run | open | no | `action:tag` | an entry that authorizes freeze_generation; hashes of the split in data/manifests/gold_hashes.json, keyed if the seed is private |
 | `freeze:replay-admits-frozen-split` | 11 | evidence | session | before run | open | no | `action:tag` | test_frozen among REPLAYABLE_SPLITS of src/contabench/audit/replay.py |
 | `freeze:outside-reproduction` | 11 | evidence | outside party | before paper | open | no | `freeze:frozen-split-hashed`, `freeze:replay-admits-frozen-split` | a report under data/reproductions/ that passed and is not a rehearsal |
 | `issue-30-paper-sections` | 30 | engineering | session | before paper | open | no | `freeze:outside-reproduction`, `issue-30-paper-choice` | make paper-submission-check exiting zero, or each remaining failure named in the paper's limitations |
+
+### Closed gates, and what each probe does not check
+
+| Gate | Issue | What the probe read | Not checked by the probe |
+|---|---|---|---|
+| `freeze:claims-gate-catches-planted-numbers` |  | freeze item claims-gate-catches-planted-numbers: pass | nothing stated |
+| `freeze:lockfile-and-ci` |  | freeze item lockfile-and-ci: pass | nothing stated |
+| `freeze:no-frozen-answer-in-tree` |  | freeze item no-frozen-answer-in-tree: pass | nothing stated |
+| `freeze:paper-sources-gated` |  | freeze item paper-sources-gated: pass | nothing stated |
+| `freeze:replay-receipt` |  | freeze item replay-receipt: pass | nothing stated |
+| `freeze:rfb-receipt` |  | freeze item rfb-receipt: pass | nothing stated |
+| `issue-31-contract-header` | 31 | CONTRACTS.md has 'Nothing here is frozen yet: the tag `prereg-v1` does not exist.' | that the operator accepts the wording D110 gave the first lines, and the title, which still carries a version number that D110 says names the draft |
+| `issue-31-zero-base` | 31 | src/contabench/eval/loss.py has 'def positive_base_brl('; CONTRACTS.md has 'D110' | that every scoring path calls it, and what a value of zero or less would do on test_frozen, where the behaviour changed from a cost of nothing to a refusal (gate verifier5-n4-zero-base-on-frozen) |
+| `verifier-auth-context-residuals` | 22 | data/manifests/frozen_guard_controls.json /all_held = true; CONTRACTS.md has 'D107'; tests/test_frozen_authorization_inline_context.py has 'def test_closed_spans_single_dollars_and_text_below_the_line_bar_nothing(' | that the reader refuses both contexts: tests/test_frozen_authorization_inline_context.py does that inside make test. The render evidence behind D107 is four texts from one endpoint (finding N8) |
+| `verifier-planalto-other-sources` | 24 | data/manifests/source_archive.json /sources has 15 entries; 15 files match data/source_archive/*/* | that every excerpt is cut again from the archive (make source-archive-check and tests/test_source_archive.py do that), that an extracted text is what its PDF or Word file holds (shown only where the raw cache and the recorded tool are), and that a file is what its publisher serves (one live run) |
+| `verifier-regeneration-only-selfreference` | 21 | scripts/statute_mutants.py has 'def regeneration_only_refusal(' | that the refusal is complete: a test that builds the recheck file's name from parts is not found (D106 limit 4), and the mode has never run on a real mutant (gate verifier5-n8-regeneration-only-real-run) |
+| `verifier-reviewer-rule-behaviour-tests` | 1 | data/manifests/review_kind_plantings.json /plantings has 25 entries; data/manifests/review_kind_plantings.json /verifier_wave4_plantings has 3 entries; data/manifests/review_kind_plantings.json /copy_passes_before_any_planting = true; data/manifests/review_kind_plantings.json /caught_by_neither has 0 entries; data/manifests/review_kind_plantings.json /caught_by_neither_and_not_declared_equivalent has 0 entries | that each test states its rule rightly, and that the record is of this tree: tests/test_review_reviewer_kind.py holds the record to the tree inside make test, this probe does not |
+
+### Findings of the wave-5 verifier report and the gates that carry them
+
+The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5cd3fd3e2c1181502981078aa9ab56d1c` and it read commit `4bd99c1`. The wording below is this file's, not the report's.
+
+| Finding | What | Gates | Open among them |
+|---|---|---|---|
+| N1 | make named-defects stops at its baseline: one test fails in a copy of the tree without .git | `verifier5-n1-suite-in-export` | 1 of 1 |
+| N2 | no full named-defect run of the head; the count besides the gates rests on gate lists known to miss a gate | `issue-25-named-defects-full-run`, `verifier5-n2-gate-lists-known-gap` | 2 of 2 |
+| N3 | a merged lane head that failed hosted CI is a ledger row only | `verifier5-n3-red-lane-head-observed` | 1 of 1 |
+| N4 | D110 changed scoring behaviour: a transaction value of zero or less raises | `issue-31-zero-base`, `verifier5-n4-zero-base-on-frozen` | 1 of 2 |
+| N5 | the strict-parsing rehearsal never completed | `issue-25-strict-json-rehearsal` | 1 of 1 |
+| N6 | five legal and source findings, none corrected | `issue-32-legal-scope`, `issue-32-l4-personal-consumption-credit`, `issue-32-l1-struck-notes`, `issue-32-l5-registry-wording` | 4 of 4 |
+| N7 | the integrator ran the full validation on the commit before the head; the verifier ran it on the head | `verifier-ci-head-recorded`, `issue-16-tag-commit-rule` | 2 of 2 |
+| N8 | not evidence yet: no real regeneration-only run, render evidence from one endpoint, one live recheck of the source archive | `verifier5-n8-regeneration-only-real-run`, `issue-22-grant-label-rules`, `issue-24-live-recheck-procedure` | 3 of 3 |
+| N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
+| N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 1 of 1 |
+
+### Entries D103 to D118 and the gates that carry what each left open
+
+| Entry | Gates | Open among them |
+|---|---|---|
+| D103 | `issue-16-reattempt-rule`, `verifier-ci-head-recorded` | 2 of 2 |
+| D104 | `verifier5-n3-red-lane-head-observed`, `issue-24-struck-ordinal-sign` | 2 of 2 |
+| D105 | `verifier-statute-report-fresh`, `issue-21-mutant-report-policy` | 2 of 2 |
+| D106 | `verifier-regeneration-only-selfreference`, `verifier5-n8-regeneration-only-real-run` | 1 of 2 |
+| D107 | `verifier-auth-context-residuals`, `issue-22-grant-label-rules` | 1 of 2 |
+| D108 | `issue-30-paper-choice` | 1 of 1 |
+| D109 | `freeze:h4-reading-signed`, `issue-18-h4-operator-key` | 2 of 2 |
+| D110 | `issue-31-loss-profiles`, `issue-31-zero-base`, `issue-31-contract-header`, `verifier5-n4-zero-base-on-frozen` | 2 of 4 |
+| D111 | `verifier-reviewer-rule-behaviour-tests`, `review-minimum-files-rule` | 1 of 2 |
+| D112 | `issue-25-named-defects-full-run`, `verifier5-n1-suite-in-export`, `verifier5-n2-gate-lists-known-gap` | 3 of 3 |
+| D113 | `issue-25-strict-json-rehearsal`, `issue-25-amount-type`, `issue-25-t1real-envelope` | 3 of 3 |
+| D114 | `verifier-planalto-other-sources`, `issue-24-planalto-archive`, `issue-24-live-recheck-procedure`, `issue-24-tipi-fetch-date` | 3 of 4 |
+| D115 | `issue-26-number-channel`, `issue-26-floor-registration` | 2 of 2 |
+| D116 | `issue-32-legal-scope`, `issue-32-l4-personal-consumption-credit`, `issue-32-l1-struck-notes`, `issue-32-l5-registry-wording` | 4 of 4 |
+| D117 | none: the entry adds this matrix and closes, signs, waives and stages nothing; its staging rule, dependencies and owners are the lane's reading and the operator's to change, as docs/CLOSURE_MATRIX.md says | 0 of 0 |
+| D118 | `verifier5-n10-wave5-head-run-recorded`, `issue-25-named-defects-full-run`, `issue-25-strict-json-rehearsal` | 3 of 3 |
 <!-- END GENERATED: closure-matrix -->

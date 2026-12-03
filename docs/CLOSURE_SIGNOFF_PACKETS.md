@@ -30,22 +30,13 @@ line; `data/manifests/closure_controls.json` holds the forms that were tried and
 
 Who: the person who authorizes accesses, spends quota and signs the registration.
 
-### `freeze:h4-reading-signed`
-
-- **Question or task:** The operator signed the reading of H4: one level for each choice D068 left open and a disposition of the confidence control, consistent with the sensitivity matrix..
-- **Recorded in:** ISSUES.md issue 18; data/manifests/h4_signoff.json; docs/H4_SIGNOFF_PACKET.md; ISSUES.md issue 18.
-- **Read first:** `docs/H4_SIGNOFF_PACKET.md`.
-- **Stage:** before tag (`scripts/freeze_tools.py`: ""h4-reading-signed"").
-- **Waits on:** nothing. **Unblocks:** `action:tag`, `freeze:prereg-not-a-draft`, `issue-18-h4-command`.
-- **Evidence still missing:** a signing line for the H4 reading in a dated entry and a record that make h4-signoff-check passes.
-- **Closes when its probe passes:** freeze item h4-reading-signed: fail.
-
 ### `freeze:interval-coverage`
 
 - **Question or task:** The registered interval covers within the stated bounds in every planted coverage cell..
 - **Recorded in:** no issue; data/manifests/confirmatory_planted_effects.json.
 - **Read first:** `docs/FREEZE.md`.
 - **Stage:** before tag (`scripts/freeze_tools.py`: ""interval-coverage"").
+- **Next step:** operator: closes when freeze item interval-coverage of make freeze-check passes. Read docs/FREEZE.md.
 - **Waits on:** nothing. **Unblocks:** `action:tag`.
 - **Evidence still missing:** every planted coverage cell of data/manifests/confirmatory_planted_effects.json inside the bounds, or a dated entry that changes the interval or the bounds.
 - **Closes when its probe passes:** freeze item interval-coverage: fail.
@@ -56,6 +47,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 22; CONTRACTS.md section 5; src/contabench/generators/suite.py SPLIT_SEEDS.
 - **Read first:** `docs/FREEZE.md`.
 - **Stage:** before tag (`scripts/freeze_tools.py`: ""seed-decision"").
+- **Next step:** operator: closes when freeze item seed-decision of make freeze-check passes. Read docs/FREEZE.md.
 - **Waits on:** nothing. **Unblocks:** `action:tag`, `freeze:prereg-not-a-draft`, `freeze:seed-commitment`, `issue-22-probe-authorization`.
 - **Evidence still missing:** a dated entry: the published seed is kept, or a private one is committed.
 - **Closes when its probe passes:** freeze item seed-decision: manual.
@@ -65,6 +57,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Question or task:** Partial run files remain in pushed history.
 - **Recorded in:** ISSUES.md issue 12; .
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-12-history=<rewrite_history|leave>.
 - **Waits on:** nothing. **Unblocks:** nothing.
 - **Evidence still missing:** a dated entry.
 - **Options, none recommended:**
@@ -78,6 +71,8 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 14; D043; D083; data/manifests/pilot_withdrawal.json; data/manifests/pilot_pending_amendments.json; data/manifests/recollection_plan.json.
 - **Read first:** `docs/RECOLLECTION.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:model-arm-summary-on-current-gold`, `freeze:rehearsal-decision` wait on it, directly or through other gates.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-14-pilot-path=<recollect|replace_design>. Read docs/RECOLLECTION.md.
 - **Waits on:** nothing. **Unblocks:** `freeze:model-arm-summary-on-current-gold`, `issue-15-t2-post-d040`.
 - **Evidence still missing:** a dated entry; under recollect: the unit, the provider, the quota, the budget and the approval, then make recollection-gate DECISION=<entry> passing.
 - **Options, none recommended:**
@@ -91,11 +86,25 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 16; D092.
 - **Read first:** `docs/CI_RECEIPT.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-16-ci-head-check-rule=<decided>. Read docs/CI_RECEIPT.md.
 - **Waits on:** nothing. **Unblocks:** nothing.
 - **Evidence still missing:** a dated entry.
 - **Options, none recommended:**
   - `decided`: the entry that carries the line states the choice in words.
 - **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-16-ci-head-check-rule=<option>`
+
+### `issue-16-reattempt-rule`
+
+- **Question or task:** Whether a green attempt after a red attempt of the same commit counts as green for a tag.
+- **Recorded in:** ISSUES.md issue 16; D103.
+- **Read first:** `docs/CI_RECEIPT.md`.
+- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-16-reattempt-rule=<decided>. Read docs/CI_RECEIPT.md.
+- **Waits on:** nothing. **Unblocks:** nothing.
+- **Evidence still missing:** a dated entry.
+- **Options, none recommended:**
+  - `decided`: the entry states the rule; the receipt names both attempts and decides nothing.
+- **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-16-reattempt-rule=<option>`
 
 ### `issue-16-tag-commit-rule`
 
@@ -103,6 +112,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 16; D091; D092; D093.
 - **Read first:** `docs/CI_RECEIPT.md`.
 - **Stage:** before tag (`ISSUES.md`: "whether a tag goes on the content commit that was observed or on the recording commit after it").
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-16-tag-commit-rule=<content_commit|recording_commit>. Read docs/CI_RECEIPT.md.
 - **Waits on:** nothing. **Unblocks:** `action:tag`, `verifier-ci-head-recorded`.
 - **Evidence still missing:** a dated entry.
 - **Options, none recommended:**
@@ -115,6 +125,8 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Question or task:** The T1 2025 target mixes two levels of the chain.
 - **Recorded in:** ISSUES.md issue 17; D046.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-17-t1-chain-level=<fix_entity|declare_convention>.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** a dated entry; under fix_entity the concentrated rates from their statutes.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
@@ -123,12 +135,27 @@ Who: the person who authorizes accesses, spends quota and signs the registration
   - `declare_convention`: the target is named a convention in CONTRACTS.md.
 - **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-17-t1-chain-level=<option>`
 
+### `issue-18-h4-operator-key`
+
+- **Question or task:** The operator's signing key for the H4 record is enrolled.
+- **Recorded in:** ISSUES.md issue 18; D109.
+- **Read first:** `docs/H4_SIGNOFF_PACKET.md`.
+- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:h4-reading-signed`, `freeze:leak-evidence-current`, `freeze:prereg-not-a-draft`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** operator: closes when data/manifests/h4_operator_key.json /public_key is not null. Run: make h4-signoff-check, make h4-signoff-anchor-check. Read docs/H4_SIGNOFF_PACKET.md.
+- **Waits on:** nothing. **Unblocks:** `freeze:h4-reading-signed`.
+- **Evidence still missing:** a key in data/manifests/h4_operator_key.json, enrolled in a dated entry; make h4-signoff-anchor-check (network, run by a person at the tag) finding that key listed.
+- **Not checked by the probe:** whose key it is: the offline probe cannot know, and the anchor check needs the network.
+- **Closes when its probe passes:** data/manifests/h4_operator_key.json /public_key = null.
+
 ### `issue-19-frame`
 
 - **Question or task:** The prompt frame is unified across splits or declared kept.
 - **Recorded in:** ISSUES.md issue 19; D052; D070; D082.
 - **Read first:** `docs/PROMPT_FRAME_SHADOW.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `freeze:prereg-not-a-draft`, `freeze:prereg-one-claim-both-outcomes`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-19-frame=<unify_frame|keep_frame>. Read docs/PROMPT_FRAME_SHADOW.md.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `freeze:prereg-one-claim-both-outcomes`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** a dated entry; under unify_frame every input hash moves and the G-b evidence needs an authorized probe; under keep_frame the pre-registration draft says so; dev against val_cal gated, or G-b's scope stated to exclude it; the held-out measurement of test_frozen in the freeze procedure.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
@@ -142,6 +169,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Question or task:** Anchor A: real CFC items are ingested or H6 leaves the draft.
 - **Recorded in:** ISSUES.md issue 2; D006.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-2-anchor-a=<ingest_items|remove_h6>.
 - **Waits on:** nothing. **Unblocks:** nothing.
 - **Evidence still missing:** real items with source and licence under data/anchor/, or the draft without H6.
 - **Options, none recommended:**
@@ -154,6 +182,8 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Question or task:** The wave-2 rehearsal has recorded frontier models, prices, a budget and approved wording.
 - **Recorded in:** ISSUES.md issue 20; D053; data/manifests/wave2_rehearsal_plan.json.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:rehearsal-decision` wait on it, directly or through other gates.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-20-rehearsal-config=<decided>.
 - **Waits on:** nothing. **Unblocks:** `freeze:rehearsal-decision`.
 - **Evidence still missing:** at least two frontier models with prices and a budget in data/rehearsal/wave2_config.json; approved Portuguese wording for C1, C2, C3, the component system prompt and the S0 second turn; a transport that sends a second turn, its rows passing audit_rehearsal_rows.
 - **Options, none recommended:**
@@ -166,6 +196,8 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 22; D076; D095.
 - **Read first:** `docs/LEAK_PROBE_OPERATOR_PACKET.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-22-probe-authorization` wait on it, directly or through other gates.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-22-failed-probe-rule=<decided>. Read docs/LEAK_PROBE_OPERATOR_PACKET.md.
 - **Waits on:** nothing. **Unblocks:** `issue-22-probe-authorization`.
 - **Evidence still missing:** a dated entry.
 - **Options, none recommended:**
@@ -175,11 +207,13 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 ### `issue-22-grant-label-rules`
 
 - **Question or task:** Whether the label and placement rules of a grant are the wanted ones, and whether a hidden withdrawal keeps withdrawing.
-- **Recorded in:** ISSUES.md issue 22; D094; D102.
+- **Recorded in:** ISSUES.md issue 22; D094; D102; D107; wave-5 verifier report, finding N8.
 - **Read first:** `docs/LEAK_PROBE_OPERATOR_PACKET.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-22-probe-authorization` wait on it, directly or through other gates.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-22-grant-label-rules=<decided>. Read docs/LEAK_PROBE_OPERATOR_PACKET.md.
 - **Waits on:** nothing. **Unblocks:** `issue-22-probe-authorization`.
-- **Evidence still missing:** a dated entry.
+- **Evidence still missing:** a dated entry; the render evidence behind D107 is four texts from one endpoint; the entry says whether that is enough.
 - **Options, none recommended:**
   - `decided`: the entry that carries the line states the choice in words.
 - **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-22-grant-label-rules=<option>`
@@ -190,6 +224,8 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 22; D058.
 - **Read first:** `docs/LEAK_PROBE_OPERATOR_PACKET.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-22-probe-authorization` wait on it, directly or through other gates.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-22-prior-accesses=<accepted|not_accepted>. Read docs/LEAK_PROBE_OPERATOR_PACKET.md.
 - **Waits on:** nothing. **Unblocks:** `issue-22-probe-authorization`.
 - **Evidence still missing:** a dated entry.
 - **Options, none recommended:**
@@ -202,6 +238,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Question or task:** The arm name arm2_code_tool names a tool that does not exist.
 - **Recorded in:** ISSUES.md issue 23; D059.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-23-arm-name=<rename|keep_label>.
 - **Waits on:** nothing. **Unblocks:** nothing.
 - **Evidence still missing:** a dated entry that regenerates the arm manifest.
 - **Options, none recommended:**
@@ -214,6 +251,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Question or task:** The T7 component reading is registered with its prompt or called exploratory, and the tool budget of the one arm that has one is stated.
 - **Recorded in:** ISSUES.md issue 23; D059; D033.
 - **Stage:** before tag (`ISSUES.md`: "the pre-registration, before it is tagged, either registers the component reading").
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-23-component-reading=<register|exploratory>.
 - **Waits on:** nothing. **Unblocks:** `action:tag`, `freeze:prereg-not-a-draft`.
 - **Evidence still missing:** the pre-registration draft edited under a dated entry.
 - **Options, none recommended:**
@@ -224,10 +262,11 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 ### `issue-24-live-recheck-procedure`
 
 - **Question or task:** How a changed Planalto page is noticed.
-- **Recorded in:** ISSUES.md issue 24; D061; D097.
+- **Recorded in:** ISSUES.md issue 24; D061; D097; D114; wave-5 verifier report, finding N8.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-24-live-recheck-procedure=<ci_schedule|manual_before_release>.
 - **Waits on:** nothing. **Unblocks:** nothing.
-- **Evidence still missing:** a dated entry.
+- **Evidence still missing:** a dated entry; make source-archive-live named in the procedure; its committed recheck is one run.
 - **Options, none recommended:**
   - `ci_schedule`: CI runs the two live targets on a schedule.
   - `manual_before_release`: a manual rerun before each release is the recorded procedure.
@@ -235,15 +274,31 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 
 ### `issue-24-planalto-archive`
 
-- **Question or task:** The Planalto archive stays in the repository or is taken out.
-- **Recorded in:** ISSUES.md issue 24; D080; D097.
+- **Question or task:** The Planalto archive (D097) and the archive of the other sources (D114) stay in the repository or are taken out.
+- **Recorded in:** ISSUES.md issue 24; D080; D097; D114.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-24-planalto-archive=<keep|remove>.
 - **Waits on:** nothing. **Unblocks:** nothing.
-- **Evidence still missing:** a dated entry.
+- **Evidence still missing:** a dated entry; the entry names both archives; committing the PDF, Word and spreadsheet files beside the extractions is a separate choice of the same entry (issue 24 still open (9)).
 - **Options, none recommended:**
   - `keep`: data/planalto_archive stays.
   - `remove`: the archive commit is reverted as D097 says.
 - **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-24-planalto-archive=<option>`
+
+### `issue-24-struck-ordinal-sign`
+
+- **Question or task:** Whether the statute builder keeps an ordinal sign the page strikes through inside a sentence in force.
+- **Recorded in:** ISSUES.md issue 24; D104.
+- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-24-struck-ordinal-sign=<keep_dropped|keep_sign>.
+- **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
+- **Evidence still missing:** a dated entry; under keep_sign the change to scripts/statute_text.py, the corpus and every excerpt hash it moves rebuilt.
+- **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
+- **Options, none recommended:**
+  - `keep_dropped`: the builder's reading stands: struck text is dropped and three excerpts print a number without its sign.
+  - `keep_sign`: the builder keeps the sign; every excerpt hash it touches moves.
+- **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-24-struck-ordinal-sign=<option>`
 
 ### `issue-25-adversarial-only-catch`
 
@@ -251,62 +306,34 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 25; D090.
 - **Read first:** `docs/NAMED_DEFECTS_RERUN.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-25-adversarial-only-catch=<decided>. Read docs/NAMED_DEFECTS_RERUN.md.
 - **Waits on:** nothing. **Unblocks:** nothing.
 - **Evidence still missing:** a dated entry.
 - **Options, none recommended:**
   - `decided`: the entry that carries the line states the choice in words.
 - **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-25-adversarial-only-catch=<option>`
 
-### `issue-25-amount-type`
-
-- **Question or task:** The type of an amount in a model answer.
-- **Recorded in:** ISSUES.md issue 25; D077; D096; data/manifests/strict_json_decision_packages.json.
-- **Read first:** `docs/STRICT_JSON_OPERATOR_PACKET.md`.
-- **Stage:** before tag (`ISSUES.md`: "the amount type is fixed in a decision before the tag").
-- **Waits on:** nothing. **Unblocks:** `action:tag`, `freeze:leak-evidence-current`, `freeze:prereg-not-a-draft`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
-- **Evidence still missing:** a dated entry; under a policy other than the tree's, the parser change and its effect on the withdrawn rows.
-- **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
-- **Options, none recommended:**
-  - `any_json_number`: an amount may be any JSON number.
-  - `number_without_exponent`: an amount may be a JSON number without an exponent.
-  - `string_only`: an amount is a string only.
-- **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-25-amount-type=<option>`
-
 ### `issue-25-flagged-token-rule`
 
 - **Question or task:** What a flagged token report does to a run.
 - **Recorded in:** ISSUES.md issue 25; D077.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-25-flagged-token-rule=<decided>.
 - **Waits on:** nothing. **Unblocks:** nothing.
 - **Evidence still missing:** a dated entry stating whether a flagged run is admitted.
 - **Options, none recommended:**
   - `decided`: the entry that carries the line states the choice in words.
 - **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-25-flagged-token-rule=<option>`
 
-### `issue-25-t1real-envelope`
-
-- **Question or task:** How T1-Real reads an object inside prose.
-- **Recorded in:** ISSUES.md issue 25; D075; D077; D096.
-- **Read first:** `docs/STRICT_JSON_OPERATOR_PACKET.md`.
-- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
-- **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
-- **Evidence still missing:** a dated entry; a policy other than the tree's moves committed T1-Real results.
-- **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
-- **Options, none recommended:**
-  - `first_to_last_brace`: the object is read from the first to the last brace.
-  - `opening_object`: an opening object with text after it.
-  - `arms_envelope`: the envelope the arms use.
-  - `bare_object`: a bare object only.
-- **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-25-t1real-envelope=<option>`
-
 ### `issue-26-number-channel`
 
 - **Question or task:** The item number printed in a prompt: redesign the prompts or keep the number and register the floor.
-- **Recorded in:** ISSUES.md issue 26; D069; D078; D098.
+- **Recorded in:** ISSUES.md issue 26; D069; D078; D098; D115.
 - **Read first:** `docs/NUMBER_ONLY_POSITIONING.md`.
 - **Stage:** before tag (`ISSUES.md`: "Either before the tag.").
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-26-number-channel=<redesign_prompts|keep_and_register>. Read docs/NUMBER_ONLY_POSITIONING.md.
 - **Waits on:** nothing. **Unblocks:** `action:tag`, `freeze:leak-evidence-current`, `freeze:prereg-not-a-draft`, `issue-25-named-defects-full-run`, `issue-26-floor-registration`, `verifier-statute-report-fresh`.
-- **Evidence still missing:** a dated entry; under redesign_prompts the hashes that moved and the audit's same-number counts at the number-blind level; under keep_and_register the pre-registration draft naming the arm.
+- **Evidence still missing:** a dated entry; under redesign_prompts the hashes that moved and the audit's same-number counts at the number-blind level; under keep_and_register the pre-registration draft naming the arm; under redesign_prompts an acceptance rule chosen with its false-alarm rate in view: the wording of D098 E1 held on none of the keys D115 tried (docs/NUMBER_CHANNEL_REDESIGN.md).
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
 - **Options, none recommended:**
   - `redesign_prompts`: the printed number no longer orders the cases; every prompt, input hash, the review pack and every withdrawn row move.
@@ -318,6 +345,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Question or task:** Which equivalences the fields comparison accepts.
 - **Recorded in:** ISSUES.md issue 27; D010; D075.
 - **Stage:** before tag (`ISSUES.md`: "it belongs in an entry before the tag").
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-27-fields-contract=<fix_types|declare_present>.
 - **Waits on:** nothing. **Unblocks:** `action:tag`, `freeze:leak-evidence-current`, `freeze:prereg-not-a-draft`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** a dated entry with a test for each equivalence kept and each refused.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
@@ -331,6 +359,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Question or task:** The claims gate does not see some ways of writing a number.
 - **Recorded in:** ISSUES.md issue 28; D075.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-28-claims-masks=<state_forms|narrow_masks>.
 - **Waits on:** nothing. **Unblocks:** nothing.
 - **Evidence still missing:** a dated entry.
 - **Options, none recommended:**
@@ -343,6 +372,8 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Question or task:** Two edges of the Simples engine and the T3 target sentence are decided by an entry that cites the text.
 - **Recorded in:** ISSUES.md issue 29; D075.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-29-simples-edges=<decided>.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** a dated entry citing the primary text for the Fator R comparison and the revenue above the limit; the T3 target sentence changed or declared kept.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
@@ -353,44 +384,55 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 ### `issue-30-paper-choice`
 
 - **Question or task:** Which paper is written.
-- **Recorded in:** ISSUES.md issue 30; D084; D100.
+- **Recorded in:** ISSUES.md issue 30; D084; D100; D108.
 - **Read first:** `docs/PAPER.md`.
 - **Stage:** before paper (`ISSUES.md`: "the choice of paper is a dated entry").
+- **Next step:** operator: closes when data/paper/paper_values.json /submission/paper_choice is not null. Read docs/PAPER.md.
 - **Waits on:** nothing. **Unblocks:** `issue-30-paper-sections`.
-- **Evidence still missing:** a dated entry and /submission/paper_choice set in data/paper/paper_values.json.
+- **Evidence still missing:** a dated entry and /submission/paper_choice set in data/paper/paper_values.json; the entry carries the recording line scripts/paper_choice.py reads; make paper-choice-check.
+- **Not checked by the probe:** that the entry named carries a standing recording line: make paper-choice-check does that (D108).
 - **Closes when its probe passes:** data/paper/paper_values.json /submission/paper_choice = null.
-
-### `issue-31-contract-header`
-
-- **Question or task:** The first lines of CONTRACTS.md say what the tag will freeze.
-- **Recorded in:** ISSUES.md issue 31; D101.
-- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
-- **Waits on:** nothing. **Unblocks:** nothing.
-- **Evidence still missing:** the header edited under a dated entry.
-- **Options, none recommended:**
-  - `decided`: the entry that carries the line states the choice in words.
-- **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-31-contract-header=<option>`
 
 ### `issue-31-loss-profiles`
 
 - **Question or task:** Each loss-profile coefficient has its arithmetic and source, or the profile is called a convention.
-- **Recorded in:** ISSUES.md issue 31; D101.
+- **Recorded in:** ISSUES.md issue 31; D101; D110.
+- **Read first:** `docs/LOSS_PROFILES.md`.
 - **Stage:** before tag (`ISSUES.md`: "an entry before the tag gives each coefficient's arithmetic and source").
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-31-loss-profiles=<derive|declare_convention>. Read docs/LOSS_PROFILES.md.
 - **Waits on:** nothing. **Unblocks:** `action:tag`, `freeze:leak-evidence-current`, `freeze:prereg-not-a-draft`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
-- **Evidence still missing:** a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4; the citation strings and the registered value made to agree with it.
+- **Evidence still missing:** a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4; the citation strings and the registered value made to agree with it; an answer to each of (1) to (6) of issue 31 as D110 lists them, with make loss-profile-derivation rerun.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
 - **Options, none recommended:**
   - `derive`: each coefficient gets its arithmetic and source.
   - `declare_convention`: the profiles without a derivation are called conventions in CONTRACTS.md section 4.
 - **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-31-loss-profiles=<option>`
 
+### `issue-32-l4-personal-consumption-credit`
+
+- **Question or task:** L4: through 2026 is_personal_consumption zeroes the legacy credit in T6 gold and no proof step cites a rule.
+- **Recorded in:** ISSUES.md issue 32; D116; wave-5 verifier report, finding N6.
+- **Read first:** `docs/STATUTE_LEGAL_AUDIT.md`.
+- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-32-l4-personal-consumption-credit=<cite_source|send_to_review>. Read docs/STATUTE_LEGAL_AUDIT.md.
+- **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
+- **Evidence still missing:** a dated entry; under cite_source the rule and its excerpt in the corpus and the proof step that cites it; under send_to_review the item ids in the reviewers' kit and their answer (issue 1); gold regenerated if the answer moves it.
+- **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
+- **Options, none recommended:**
+  - `cite_source`: a cited source for the denial enters the corpus and the proof.
+  - `send_to_review`: the denial goes to the professional review with the item ids.
+- **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-32-l4-personal-consumption-credit=<option>`
+
 ### `issue-32-legal-scope`
 
-- **Question or task:** The two engine pairs and the pre-2027 credit denial of the legal audit are priced with a cited text, refused, or declared out of scope.
-- **Recorded in:** ISSUES.md issue 32; D116.
+- **Question or task:** L2 and L3 of the legal reading: two engine cases no generated item reaches are priced or refused with a cited text, or declared out of scope.
+- **Recorded in:** ISSUES.md issue 32; D116; wave-5 verifier report, finding N6.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-32-legal-scope=<price_or_refuse|out_of_scope>.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
-- **Evidence still missing:** a dated entry for L2, L3 and L4 of docs/STATUTE_LEGAL_AUDIT.md; the RFB receipt path if rules/transition.py changes.
+- **Evidence still missing:** a dated entry for L2 and L3 of docs/STATUTE_LEGAL_AUDIT.md; the RFB receipt path if rules/transition.py changes.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
 - **Options, none recommended:**
   - `price_or_refuse`: the engine refuses or prices the ZFM-with-selective and export-of-extraction pairs with a cited text, and the credit denial gets a cited source.
@@ -402,6 +444,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Question or task:** T1-Real has no ruling after any model's training cutoff.
 - **Recorded in:** ISSUES.md issue 9; D016.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** operator: no program checks it. Supply: rulings with publication dates after a tested model's cutoff; T1-Real proposed as a hypothesis in a new pre-registration version. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-9-t1real-post-cutoff=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
 - **Waits on:** nothing. **Unblocks:** nothing.
 - **Evidence still missing:** rulings with publication dates after a tested model's cutoff; T1-Real proposed as a hypothesis in a new pre-registration version.
 - **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
@@ -412,11 +455,27 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 1; D065.
 - **Read first:** `docs/REVIEW_PROTOCOL.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:gold-review-bound` wait on it, directly or through other gates.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> review-adjudicator=<decided>. Read docs/REVIEW_PROTOCOL.md.
 - **Waits on:** nothing. **Unblocks:** `freeze:gold-review-bound`.
 - **Evidence still missing:** a dated entry naming the adjudication rule.
 - **Options, none recommended:**
   - `decided`: the entry that carries the line states the choice in words.
 - **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> review-adjudicator=<option>`
+
+### `review-minimum-files-rule`
+
+- **Question or task:** Whether the review scorer refuses fewer response files than the minimum instead of writing a report marked not_a_professional_review.
+- **Recorded in:** ISSUES.md issue 1; D111.
+- **Read first:** `docs/REVIEW_PROTOCOL.md`.
+- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> review-minimum-files-rule=<refuse_below_minimum|keep_report>. Read docs/REVIEW_PROTOCOL.md.
+- **Waits on:** nothing. **Unblocks:** nothing.
+- **Evidence still missing:** a dated entry; under refuse_below_minimum the change to the scorer with a test.
+- **Options, none recommended:**
+  - `refuse_below_minimum`: the scorer refuses.
+  - `keep_report`: the report is written, marked, with the gate closed, as today.
+- **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> review-minimum-files-rule=<option>`
 
 ### `review-not-gated-report-rule`
 
@@ -424,6 +483,8 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 1; D079.
 - **Read first:** `docs/REVIEW_PROTOCOL.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:gold-review-bound` wait on it, directly or through other gates.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> review-not-gated-report-rule=<decided>. Read docs/REVIEW_PROTOCOL.md.
 - **Waits on:** nothing. **Unblocks:** `freeze:gold-review-bound`.
 - **Evidence still missing:** a dated entry; data/manifests/review_dry_run.json limits_demonstrated holds what was observed.
 - **Options, none recommended:**
@@ -436,6 +497,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 1; CONTRACTS.md section 10; D065; D079; D088.
 - **Read first:** `docs/REVIEW_PROTOCOL.md`.
 - **Stage:** before tag (`ISSUES.md`: "(blocks the freeze)").
+- **Next step:** operator: closes when a file matches data/review/*.json. Read docs/REVIEW_PROTOCOL.md.
 - **Waits on:** nothing. **Unblocks:** `action:tag`, `freeze:gold-review-bound`, `issue-15-t2-post-d040`, `issue-21-iss-readings`, `issue-7-cst-questions`.
 - **Evidence still missing:** two response files under data/review/, taken in by make review-import from kits built on the commit whose pack is current; how the operator records who each reviewer is.
 - **Closes when its probe passes:** 0 files match data/review/*.json.
@@ -446,6 +508,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 1; D065.
 - **Read first:** `docs/REVIEW_PROTOCOL.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> review-t7-bound=<register_t7_bound|no_t7_bound>. Read docs/REVIEW_PROTOCOL.md.
 - **Waits on:** nothing. **Unblocks:** nothing.
 - **Evidence still missing:** a dated entry; data/manifests/review_pack/manifest.json error_bound_design shows the random part cannot give one under the registered value.
 - **Options, none recommended:**
@@ -453,12 +516,24 @@ Who: the person who authorizes accesses, spends quota and signs the registration
   - `no_t7_bound`: no bound for T7 alone is registered and the registration says so.
 - **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> review-t7-bound=<option>`
 
+### `freeze:h4-reading-signed`
+
+- **Question or task:** The operator signed the reading of H4: one level for each choice D068 left open and a disposition of the confidence control, consistent with the sensitivity matrix..
+- **Recorded in:** ISSUES.md issue 18; data/manifests/h4_signoff.json; docs/H4_SIGNOFF_PACKET.md; ISSUES.md issue 18.
+- **Read first:** `docs/H4_SIGNOFF_PACKET.md`.
+- **Stage:** before tag (`scripts/freeze_tools.py`: ""h4-reading-signed"").
+- **Next step:** wait: 1 open gates come first (issue-18-h4-operator-key).
+- **Waits on:** `issue-18-h4-operator-key`. **Unblocks:** `action:tag`, `freeze:prereg-not-a-draft`, `issue-18-h4-command`.
+- **Evidence still missing:** a signing line for the H4 reading in a dated entry and a record that make h4-signoff-check passes; the operator's SSH signature of the record under the enrolled key, and a disposition of the control (D109).
+- **Closes when its probe passes:** freeze item h4-reading-signed: fail.
+
 ### `freeze:model-arm-summary-on-current-gold`
 
 - **Question or task:** The pipeline has produced a committed val_cal model-arm summary on the current gold..
 - **Recorded in:** ISSUES.md issue 14; results/llm_runs; ISSUES.md issue 14.
 - **Read first:** `docs/FREEZE.md`.
 - **Stage:** before tag (`scripts/freeze_tools.py`: ""model-arm-summary-on-current-gold"").
+- **Next step:** wait: 1 open gates come first (issue-14-pilot-path).
 - **Waits on:** `issue-14-pilot-path`. **Unblocks:** `action:tag`, `freeze:rehearsal-decision`.
 - **Evidence still missing:** a val_cal model-arm summary under results/llm_runs that make replay rebuilds.
 - **Closes when its probe passes:** freeze item model-arm-summary-on-current-gold: fail.
@@ -469,6 +544,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** no issue; PRE-REGISTRATION.md; data/manifests/leak_probe.json.
 - **Read first:** `docs/FREEZE.md`.
 - **Stage:** before tag (`scripts/freeze_tools.py`: ""prereg-one-claim-both-outcomes"").
+- **Next step:** wait: 1 open gates come first (issue-19-frame).
 - **Waits on:** `issue-19-frame`. **Unblocks:** `action:tag`, `freeze:prereg-not-a-draft`.
 - **Evidence still missing:** a dated entry in which an outside reader confirms no hypothesis is true by construction.
 - **Closes when its probe passes:** freeze item prereg-one-claim-both-outcomes: manual.
@@ -479,6 +555,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** no issue; data/manifests/frozen_seed_commitment.json.
 - **Read first:** `docs/FREEZE.md`.
 - **Stage:** before tag (`scripts/freeze_tools.py`: ""seed-commitment"").
+- **Next step:** wait: 1 open gates come first (freeze:seed-decision).
 - **Waits on:** `freeze:seed-decision`. **Unblocks:** `action:tag`.
 - **Evidence still missing:** data/manifests/frozen_seed_commitment.json, if the seed is private.
 - **Closes when its probe passes:** freeze item seed-commitment: fail.
@@ -489,9 +566,37 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 22; D058; D076.
 - **Read first:** `docs/LEAK_PROBE_OPERATOR_PACKET.md`.
 - **Stage:** before tag (`docs/FREEZE.md`: "`leak-evidence-current` is among them").
-- **Waits on:** `freeze:seed-decision`, `issue-22-failed-probe-rule`, `issue-22-grant-label-rules`, `issue-22-prior-accesses`, `verifier-auth-context-residuals`. **Unblocks:** `action:tag`, `freeze:leak-evidence-current`.
+- **Next step:** wait: 4 open gates come first (freeze:seed-decision, issue-22-failed-probe-rule, issue-22-grant-label-rules, issue-22-prior-accesses).
+- **Waits on:** `freeze:seed-decision`, `issue-22-failed-probe-rule`, `issue-22-grant-label-rules`, `issue-22-prior-accesses`. **Unblocks:** `action:tag`, `freeze:leak-evidence-current`.
 - **Evidence still missing:** an entry carrying the authorization line for leak_probe, written by the operator after every gate that can move the engine is closed.
 - **Closes when its probe passes:** 0 standing authorization lines for leak_probe in DECISIONS.md.
+
+### `issue-25-amount-type`
+
+- **Question or task:** The type of an amount in a model answer.
+- **Recorded in:** ISSUES.md issue 25; D077; D096; data/manifests/strict_json_decision_packages.json; D113.
+- **Read first:** `docs/STRICT_JSON_OPERATOR_PACKET.md`.
+- **Stage:** before tag (`ISSUES.md`: "the amount type is fixed in a decision before the tag").
+- **Next step:** wait: 1 open gates come first (issue-25-strict-json-rehearsal).
+- **Waits on:** `issue-25-strict-json-rehearsal`. **Unblocks:** `action:tag`, `freeze:leak-evidence-current`, `freeze:prereg-not-a-draft`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
+- **Evidence still missing:** the signature record of D113 (data/manifests/strict_json_signoff.json) signed with /choices/amount_type one of: any_json_number, number_without_exponent, string_only; make strict-json-signoff-check passing; a closure signing line does not close this gate; the rehearsal dependency is this lane's reading: the signature gate refuses a choice that moves a parser until a rehearsal is committed, and does not refuse one that keeps the tree's parsers; a dated entry; under a policy other than the tree's, the parser change and its effect on the withdrawn rows.
+- **Not checked by the probe:** that the signature is bound to the tree and to a signing line of DECISIONS.md: make strict-json-signoff-check does that.
+- **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
+- **Closes when its probe passes:** data/manifests/strict_json_signoff.json /status = "unsigned"; data/manifests/strict_json_signoff.json /choices/amount_type = null.
+
+### `issue-25-t1real-envelope`
+
+- **Question or task:** How T1-Real reads an object inside prose.
+- **Recorded in:** ISSUES.md issue 25; D075; D077; D096; D113.
+- **Read first:** `docs/STRICT_JSON_OPERATOR_PACKET.md`.
+- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** wait: 1 open gates come first (issue-25-strict-json-rehearsal).
+- **Waits on:** `issue-25-strict-json-rehearsal`. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
+- **Evidence still missing:** the signature record of D113 (data/manifests/strict_json_signoff.json) signed with /choices/t1_real_envelope one of: first_to_last_brace, opening_object, arms_envelope, bare_object; make strict-json-signoff-check passing; a closure signing line does not close this gate; the rehearsal dependency is this lane's reading: the signature gate refuses a choice that moves a parser until a rehearsal is committed, and does not refuse one that keeps the tree's parsers; a dated entry; a policy other than the tree's moves committed T1-Real results.
+- **Not checked by the probe:** that the signature is bound to the tree and to a signing line of DECISIONS.md: make strict-json-signoff-check does that.
+- **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
+- **Closes when its probe passes:** data/manifests/strict_json_signoff.json /status = "unsigned"; data/manifests/strict_json_signoff.json /choices/t1_real_envelope = null.
 
 ### `issue-26-floor-registration`
 
@@ -499,21 +604,12 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 26; D098.
 - **Read first:** `docs/NUMBER_ONLY_POSITIONING.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** wait: 1 open gates come first (issue-26-number-channel).
 - **Waits on:** `issue-26-number-channel`. **Unblocks:** nothing.
 - **Evidence still missing:** a dated entry fixing the parameters docs/NUMBER_ONLY_POSITIONING.md lists; not needed under redesign_prompts.
 - **Options, none recommended:**
   - `decided`: the entry that carries the line states the choice in words.
 - **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-26-floor-registration=<option>`
-
-### `freeze:leak-evidence-current`
-
-- **Question or task:** The Guard G-b counts in the tree were measured on the engine being tagged, by an access a decision entry authorized..
-- **Recorded in:** ISSUES.md issue 22; data/manifests/leak_probe_access.json; DECISIONS.md D058.
-- **Read first:** `docs/LEAK_PROBE_OPERATOR_PACKET.md`.
-- **Stage:** before tag (`scripts/freeze_tools.py`: ""leak-evidence-current"").
-- **Waits on:** `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-22-probe-authorization`, `issue-23-schema-comment`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-31-zero-base`, `issue-32-excerpt-notes-and-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`, `verifier-auth-context-residuals`. **Unblocks:** `action:tag`.
-- **Evidence still missing:** a record of an authorized probe in data/manifests/leak_probe_access.json, made on the engine to be tagged, with no engine change after it.
-- **Closes when its probe passes:** freeze item leak-evidence-current: fail.
 
 ### `freeze:prereg-not-a-draft`
 
@@ -521,6 +617,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 11; PRE-REGISTRATION.md, first line.
 - **Read first:** `docs/FREEZE.md`.
 - **Stage:** before tag (`scripts/freeze_tools.py`: ""prereg-not-a-draft"").
+- **Next step:** wait: 8 open gates come first (freeze:h4-reading-signed, freeze:prereg-one-claim-both-outcomes, freeze:seed-decision, issue-23-component-reading, and 4 more).
 - **Waits on:** `freeze:h4-reading-signed`, `freeze:prereg-one-claim-both-outcomes`, `freeze:seed-decision`, `issue-23-component-reading`, `issue-25-amount-type`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-31-loss-profiles`. **Unblocks:** `action:tag`.
 - **Evidence still missing:** PRE-REGISTRATION.md without the word draft, in the commit to be tagged.
 - **Closes when its probe passes:** freeze item prereg-not-a-draft: fail.
@@ -531,19 +628,21 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 20; DECISIONS.md D030; ISSUES.md issue 10.
 - **Read first:** `docs/FREEZE.md`.
 - **Stage:** before tag (`scripts/freeze_tools.py`: ""rehearsal-decision"").
+- **Next step:** wait: 2 open gates come first (freeze:model-arm-summary-on-current-gold, issue-20-rehearsal-config).
 - **Waits on:** `freeze:model-arm-summary-on-current-gold`, `issue-20-rehearsal-config`. **Unblocks:** `action:tag`, `issue-10-pilot-width`.
 - **Evidence still missing:** the rehearsal summaries of at least two frontier models; the dated entry in the wording fixed in advance.
 - **Closes when its probe passes:** freeze item rehearsal-decision: manual.
 
-### `action:tag`
+### `freeze:leak-evidence-current`
 
-- **Question or task:** The tag prereg-v1 exists on the commit whose before-tag gates all hold.
-- **Recorded in:** ISSUES.md issue 11; docs/FREEZE.md.
-- **Read first:** `docs/FREEZE.md`.
-- **Stage:** before run (`docs/FREEZE.md`: "## Between the tag and the run").
-- **Waits on:** `freeze:gold-review-bound`, `freeze:h4-reading-signed`, `freeze:interval-coverage`, `freeze:leak-evidence-current`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft`, `freeze:prereg-one-claim-both-outcomes`, `freeze:rehearsal-decision`, `freeze:seed-commitment`, `freeze:seed-decision`, `freeze:temporal-endpoint-ignores-date-blind-policies`, `issue-16-tag-commit-rule`, `issue-22-probe-authorization`, `issue-23-component-reading`, `issue-25-amount-type`, `issue-25-named-defects-full-run`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-31-loss-profiles`, `review-reviewers-engaged`. **Unblocks:** `freeze:frozen-split-hashed`, `freeze:replay-admits-frozen-split`.
-- **Evidence still missing:** the tag prereg-v1, local and on origin.
-- **Closes when its probe passes:** read on a clone by status and preflight; the committed file records it open.
+- **Question or task:** The Guard G-b counts in the tree were measured on the engine being tagged, by an access a decision entry authorized..
+- **Recorded in:** ISSUES.md issue 22; data/manifests/leak_probe_access.json; DECISIONS.md D058.
+- **Read first:** `docs/LEAK_PROBE_OPERATOR_PACKET.md`.
+- **Stage:** before tag (`scripts/freeze_tools.py`: ""leak-evidence-current"").
+- **Next step:** wait: 24 open gates come first (issue-13-regimes-rule, issue-17-t1-chain-level, issue-18-h4-command, issue-19-frame, and 20 more).
+- **Waits on:** `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-22-probe-authorization`, `issue-23-schema-comment`, `issue-24-struck-ordinal-sign`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-32-l1-struck-notes`, `issue-32-l4-personal-consumption-credit`, `issue-32-l5-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`. **Unblocks:** `action:tag`.
+- **Evidence still missing:** a record of an authorized probe in data/manifests/leak_probe_access.json, made on the engine to be tagged, with no engine change after it.
+- **Closes when its probe passes:** freeze item leak-evidence-current: fail.
 
 ### `issue-10-pilot-width`
 
@@ -551,9 +650,21 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 10; D048; D052.
 - **Read first:** `docs/SAMPLING.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** wait: 1 open gates come first (freeze:rehearsal-decision).
 - **Waits on:** `freeze:rehearsal-decision`. **Unblocks:** nothing.
 - **Evidence still missing:** a val_cal run of at least one frontier model; a val_cal run of arm1a_rag, arm2_code_tool and arm3_neuro_symbolic; a model-arm run on a replicate other than first10.
 - **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
+
+### `action:tag`
+
+- **Question or task:** The tag prereg-v1 exists on the commit whose before-tag gates all hold.
+- **Recorded in:** ISSUES.md issue 11; docs/FREEZE.md.
+- **Read first:** `docs/FREEZE.md`.
+- **Stage:** before run (`docs/FREEZE.md`: "## Between the tag and the run").
+- **Next step:** wait: 20 open gates come first (freeze:gold-review-bound, freeze:h4-reading-signed, freeze:interval-coverage, freeze:leak-evidence-current, and 16 more).
+- **Waits on:** `freeze:gold-review-bound`, `freeze:h4-reading-signed`, `freeze:interval-coverage`, `freeze:leak-evidence-current`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft`, `freeze:prereg-one-claim-both-outcomes`, `freeze:rehearsal-decision`, `freeze:seed-commitment`, `freeze:seed-decision`, `freeze:temporal-endpoint-ignores-date-blind-policies`, `issue-16-tag-commit-rule`, `issue-22-probe-authorization`, `issue-23-component-reading`, `issue-25-amount-type`, `issue-25-named-defects-full-run`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-31-loss-profiles`, `review-reviewers-engaged`. **Unblocks:** `freeze:frozen-split-hashed`, `freeze:replay-admits-frozen-split`.
+- **Evidence still missing:** the tag prereg-v1, local and on origin.
+- **Closes when its probe passes:** read on a clone by status and preflight; the committed file records it open.
 
 ### `freeze:frozen-split-hashed`
 
@@ -561,6 +672,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 11; data/manifests/gold_hashes.json; DECISIONS.md D026 reversal clause.
 - **Read first:** `docs/FREEZE.md`.
 - **Stage:** before run (`scripts/freeze_tools.py`: ""frozen-split-hashed"").
+- **Next step:** wait: 1 open gates come first (action:tag).
 - **Waits on:** `action:tag`. **Unblocks:** `freeze:outside-reproduction`.
 - **Evidence still missing:** an entry that authorizes freeze_generation; hashes of the split in data/manifests/gold_hashes.json, keyed if the seed is private.
 - **Closes when its probe passes:** freeze item frozen-split-hashed: fail.
@@ -574,6 +686,7 @@ Who: the repository owner, as ISSUES.md issue 21 names the role.
 - **Question or task:** What keeps the mutation report from falling behind the suite.
 - **Recorded in:** ISSUES.md issue 21; D089.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** owner: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-21-mutant-report-policy=<decided>.
 - **Waits on:** nothing. **Unblocks:** nothing.
 - **Evidence still missing:** a dated entry: how far behind a report may be, or a run cheap enough to gate.
 - **Options, none recommended:**
@@ -590,6 +703,7 @@ Who: the two outside professionals of the blinded review.
 - **Recorded in:** ISSUES.md issue 1; data/claims/claims.json, C-GOLD-REVIEW; ISSUES.md issue 1.
 - **Read first:** `docs/FREEZE.md`.
 - **Stage:** before tag (`scripts/freeze_tools.py`: ""gold-review-bound"").
+- **Next step:** wait: 3 open gates come first (review-adjudicator, review-not-gated-report-rule, review-reviewers-engaged).
 - **Waits on:** `review-adjudicator`, `review-not-gated-report-rule`, `review-reviewers-engaged`. **Unblocks:** `action:tag`.
 - **Evidence still missing:** the adjudication file and the report of make review-score under data/review/; claim C-GOLD-REVIEW supported.
 - **Closes when its probe passes:** freeze item gold-review-bound: fail.
@@ -599,6 +713,7 @@ Who: the two outside professionals of the blinded review.
 - **Question or task:** A run collected after D040 exists and the review covers T2 items dated 2030.
 - **Recorded in:** ISSUES.md issue 15; D040.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** wait: 2 open gates come first (issue-14-pilot-path, review-reviewers-engaged).
 - **Waits on:** `issue-14-pilot-path`, `review-reviewers-engaged`. **Unblocks:** nothing.
 - **Evidence still missing:** a model run collected after D040; the review's statement on the T2 stake and on the step-down reading.
 - **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
@@ -609,6 +724,8 @@ Who: the two outside professionals of the blinded review.
 - **Recorded in:** ISSUES.md issue 21; D056; D064.
 - **Read first:** `docs/ADVERSARIAL_AUDIT.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** wait: 1 open gates come first (review-reviewers-engaged).
 - **Waits on:** `review-reviewers-engaged`. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** a corpus source or a reviewer's answer for the situs of subitem 4.22, the Simples provider without withholding, and the points D064 left open.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
@@ -620,6 +737,8 @@ Who: the two outside professionals of the blinded review.
 - **Recorded in:** ISSUES.md issue 7; D015; D054.
 - **Read first:** `docs/CST_PIS_COFINS_REVIEW.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** wait: 1 open gates come first (review-reviewers-engaged).
 - **Waits on:** `review-reviewers-engaged`. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** an answer to each of Q1 to Q9 from the professional review or an official source, each recorded in DECISIONS.md; gold regenerated where an answer changes it.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
@@ -635,6 +754,7 @@ Who: a party outside the project.
 - **Recorded in:** ISSUES.md issue 11; data/reproductions/.
 - **Read first:** `docs/OUTSIDE_RESCORE.md`.
 - **Stage:** before paper (`scripts/freeze_tools.py`: ""outside-reproduction"").
+- **Next step:** wait: 2 open gates come first (freeze:frozen-split-hashed, freeze:replay-admits-frozen-split).
 - **Waits on:** `freeze:frozen-split-hashed`, `freeze:replay-admits-frozen-split`. **Unblocks:** `issue-30-paper-sections`.
 - **Evidence still missing:** a report under data/reproductions/ that passed and is not a rehearsal.
 - **Closes when its probe passes:** freeze item outside-reproduction: fail.
@@ -649,6 +769,7 @@ Who: work a session may do under AGENTS.md without a new authorization.
 - **Recorded in:** no issue; data/claims/claims.json, C-ENDPOINT-DIRECTIONAL.
 - **Read first:** `docs/FREEZE.md`.
 - **Stage:** before tag (`scripts/freeze_tools.py`: ""temporal-endpoint-ignores-date-blind-policies"").
+- **Next step:** session: closes when freeze item temporal-endpoint-ignores-date-blind-policies of make freeze-check passes. Read docs/FREEZE.md.
 - **Waits on:** nothing. **Unblocks:** `action:tag`.
 - **Evidence still missing:** claim C-ENDPOINT-DIRECTIONAL supported in data/claims/claims.json.
 - **Closes when its probe passes:** freeze item temporal-endpoint-ignores-date-blind-policies: fail.
@@ -658,6 +779,8 @@ Who: work a session may do under AGENTS.md without a new authorization.
 - **Question or task:** The regimes D047 left without a rule, and the IBS proportion, get a rule and source or a line in CONTRACTS.md.
 - **Recorded in:** ISSUES.md issue 13; D047.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** session: no program checks it. Supply: registry rules and corpus text for the IPI rate and the single-phase, substitution and zero-rate regimes, or their declaration in CONTRACTS.md; a source or a convention line for the IBS proportion of 2029 to 2032. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-13-regimes-rule=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** registry rules and corpus text for the IPI rate and the single-phase, substitution and zero-rate regimes, or their declaration in CONTRACTS.md; a source or a convention line for the IBS proportion of 2029 to 2032.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
@@ -668,6 +791,8 @@ Who: work a session may do under AGENTS.md without a new authorization.
 - **Question or task:** T5 gold exercises every defect code or the unused codes leave the task, and a copy-vISS floor is reported.
 - **Recorded in:** ISSUES.md issue 21; D056.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** session: no program checks it. Supply: T5 items for the three defect codes that never occur, or their removal; a copy-vISS floor arm beside the others. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-21-t5-design=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** T5 items for the three defect codes that never occur, or their removal; a copy-vISS floor arm beside the others.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
@@ -678,6 +803,7 @@ Who: work a session may do under AGENTS.md without a new authorization.
 - **Question or task:** eval-t1-real on the split and the T1 amount grid drawn by a test are outside the guard.
 - **Recorded in:** ISSUES.md issue 22; D095.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** session: no program checks it. Supply: a decision entry or a guard for eval-t1-real --split test_frozen; the same for the T1 grid of tests/test_tipi_ipi_check.py. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-22-other-frozen-paths=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
 - **Waits on:** nothing. **Unblocks:** nothing.
 - **Evidence still missing:** a decision entry or a guard for eval-t1-real --split test_frozen; the same for the T1 grid of tests/test_tipi_ipi_check.py.
 - **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
@@ -687,46 +813,82 @@ Who: work a session may do under AGENTS.md without a new authorization.
 - **Question or task:** The comment above TRANSITION_COMPONENT_FIELDS omits the D033 reading.
 - **Recorded in:** ISSUES.md issue 23; D059; AGENTS.md rule 11.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** session: no program checks it. Supply: the corrected comment in src/contabench/schema.py; a new RFB receipt from make diff-fuzz-live, since the edit invalidates the committed one. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-23-schema-comment=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** the corrected comment in src/contabench/schema.py; a new RFB receipt from make diff-fuzz-live, since the edit invalidates the committed one.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
 - **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
+
+### `issue-24-tipi-fetch-date`
+
+- **Question or task:** data/tipi/tipi_rates.json records no fetch date for its pages.
+- **Recorded in:** ISSUES.md issue 24; issue 24 still open (4); D097.
+- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** session: no program checks it. Supply: a fetch date for the pages of data/tipi/tipi_rates.json, written by its builder. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-24-tipi-fetch-date=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
+- **Waits on:** nothing. **Unblocks:** nothing.
+- **Evidence still missing:** a fetch date for the pages of data/tipi/tipi_rates.json, written by its builder.
+- **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
+
+### `issue-25-strict-json-rehearsal`
+
+- **Question or task:** A completed rehearsal of the strict-parsing migrations is committed and is of the tree.
+- **Recorded in:** ISSUES.md issue 25; D113; D118; wave-5 verifier report, finding N5.
+- **Read first:** `docs/STRICT_JSON_MIGRATION.md`.
+- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `freeze:prereg-not-a-draft`, `issue-25-amount-type`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** session: closes when a file matches data/manifests/strict_json_migration_rehearsal.json and python scripts/strict_json_migration.py check exits 0 on the clone. Run: make strict-json-rehearsal, make strict-json-rehearsal-check. Read docs/STRICT_JSON_MIGRATION.md.
+- **Waits on:** nothing. **Unblocks:** `issue-25-amount-type`, `issue-25-t1real-envelope`.
+- **Evidence still missing:** data/manifests/strict_json_migration_rehearsal.json from make strict-json-rehearsal (one long process), with make strict-json-rehearsal-check exiting zero.
+- **Closes when its probe passes:** 0 files match data/manifests/strict_json_migration_rehearsal.json; read on a clone by status and preflight; the committed file records it open.
 
 ### `issue-25-strict-provenance`
 
 - **Question or task:** Strict provenance is required for every model run under results/llm_runs.
 - **Recorded in:** ISSUES.md issue 25; D067.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** session: no program checks it. Supply: the requirement in the audit and a test that a scripted row under a model's name is refused. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-25-strict-provenance=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** the requirement in the audit and a test that a scripted row under a model's name is refused.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
 - **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
 
-### `issue-31-zero-base`
+### `issue-32-l1-struck-notes`
 
-- **Question or task:** The zero-base branch of efl_bps_item raises, or the freeze generation records that no item reaches it.
-- **Recorded in:** ISSUES.md issue 31; D101.
+- **Question or task:** L1: a note of struck wording is printed alone above wording in force in an excerpt.
+- **Recorded in:** ISSUES.md issue 32; D116; wave-5 verifier report, finding N6.
+- **Read first:** `docs/STATUTE_LEGAL_AUDIT.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** session: closes when data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/l10637 equals 0 and data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/l10833 equals 0 and data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/l9718 equals 0 and data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/lc116 equals 0 and data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/lc123 equals 0 and data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/lc214 equals 0. Run: make statute-legal-audit-check. Read docs/STATUTE_LEGAL_AUDIT.md.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
-- **Evidence still missing:** the raise with a test, or a count taken at the freeze generation.
+- **Evidence still missing:** the corpus, the Planalto manifests and the archive index rebuilt from the raw caches after the builder change (L1).
+- **Not checked by the probe:** that the manifest is of the tree (make statute-legal-audit-check, inside make test) and that revoked provisions kept as notes carry their number.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
-- **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
+- **Closes when its probe passes:** data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/l10637 = 3; data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/l10833 = 3; data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/l9718 = 0; data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/lc116 = 0; data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/lc123 = 0; data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/lc214 = 0.
 
-### `issue-32-excerpt-notes-and-registry-wording`
+### `issue-32-l5-registry-wording`
 
-- **Question or task:** The builder drops a note whose wording is struck, and the three registry wordings are narrowed to their excerpts.
-- **Recorded in:** ISSUES.md issue 32; D116.
+- **Question or task:** L5: one registry summary and two citations are wider than their excerpts.
+- **Recorded in:** ISSUES.md issue 32; D116; wave-5 verifier report, finding N6.
+- **Read first:** `docs/STATUTE_LEGAL_AUDIT.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** session: closes when data/manifests/statute_legal_audit.json /registry_against_excerpts/EC132_ADCT128_STEPDOWN_2029_2032/summary_names_an_ibs_ramp equals false and data/manifests/statute_legal_audit.json /registry_against_excerpts/EC132_2033_FULL_DUAL_VAT/citation_names_a_law_without_an_article equals false and data/manifests/statute_legal_audit.json /registry_against_excerpts/LC214_REDUCED_RATES_ANNEXES/annexes_I_to_XV_not_in_corpus is empty. Run: make statute-legal-audit-check. Read docs/STATUTE_LEGAL_AUDIT.md.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
-- **Evidence still missing:** the corpus, the Planalto manifests and the archive index rebuilt from the raw caches after the builder change (L1); the summary and the two citations narrowed in a change that regenerates the gold hashes (L5).
+- **Evidence still missing:** the summary and the two citations narrowed in a change that regenerates the gold hashes (L5).
+- **Not checked by the probe:** that the manifest is of the tree (make statute-legal-audit-check, inside make test).
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
-- **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
+- **Closes when its probe passes:** data/manifests/statute_legal_audit.json /registry_against_excerpts/EC132_ADCT128_STEPDOWN_2029_2032/summary_names_an_ibs_ramp = true; data/manifests/statute_legal_audit.json /registry_against_excerpts/EC132_2033_FULL_DUAL_VAT/citation_names_a_law_without_an_article = true; data/manifests/statute_legal_audit.json /registry_against_excerpts/LC214_REDUCED_RATES_ANNEXES/annexes_I_to_XV_not_in_corpus has 1 entries.
 
 ### `issue-4-simples-refusals`
 
 - **Question or task:** Simples cases the engine refuses each get a source, a test and a path, and one official 2027 worked example is reproduced.
 - **Recorded in:** ISSUES.md issue 4; D024; D025; D055.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** session: no program checks it. Supply: a corpus source and a test for each refusal listed in issue 4; one official worked example on the 2027 annexes. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-4-simples-refusals=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** a corpus source and a test for each refusal listed in issue 4; one official worked example on the 2027 annexes.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
@@ -737,6 +899,8 @@ Who: work a session may do under AGENTS.md without a new authorization.
 - **Question or task:** The ipi_rate field leaves NcmTaxProfile in a change that regenerates the RFB receipt.
 - **Recorded in:** ISSUES.md issue 5; D018; D046; AGENTS.md rule 11.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** session: closes when data/manifests/tipi_ipi_check.json /n_assumed equals 0.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** the edit of rules/tables.py; a new data/manifests/rfb_diff_fuzz_receipt.json from make diff-fuzz-live; scripts/verify_ipi_tipi.py without its ASSUMED entry.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
@@ -747,85 +911,124 @@ Who: work a session may do under AGENTS.md without a new authorization.
 - **Question or task:** The two unread TIPI acts are read into the builder and the Ex-row sampling is settled.
 - **Recorded in:** ISSUES.md issue 6; D018; D046.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** session: no program checks it. Supply: ADE RFB 3/2025 and ADE RFB 1/2026 read by the builder; T1 samples Ex rows with descriptions that select them, or the benchmark says it will not. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-6-tipi-acts=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** ADE RFB 3/2025 and ADE RFB 1/2026 read by the builder; T1 samples Ex rows with descriptions that select them, or the benchmark says it will not.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
 - **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
 
-### `verifier-auth-context-residuals`
+### `verifier5-n1-suite-in-export`
 
-- **Question or task:** Two contexts still grant an authorization: after an unclosed inline code span, and inside a math block.
-- **Recorded in:** ISSUES.md issue 22; wave-4 verifier report, finding 3; D094.
+- **Question or task:** The suite passes in a copy of the tree without .git, which is where make named-defects runs it.
+- **Recorded in:** ISSUES.md issue 25; D113; wave-5 verifier report, finding N1.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
-- **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-22-probe-authorization`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
-- **Evidence still missing:** a refusal of both in src/contabench/frozen.py with a control for each, or the operator's entry that they stand.
-- **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
-- **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
+- **Binds before tag by inheritance:** `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** session: closes when these tests pass in a git archive export of HEAD: tests/test_strict_json_migration.py::test_the_tree_needs_no_migration_and_a_parser_change_is_refused_without_a_signature. Run: make closure-status.
+- **Waits on:** nothing. **Unblocks:** `issue-25-named-defects-full-run`.
+- **Evidence still missing:** the named test passing in a git archive export of the tree: by a change to the test, to how scripts/strict_json_migration.py tells a scratch copy, or to the copy scripts/named_defects.py makes, in a dated entry that says which.
+- **Not checked by the probe:** the rest of the suite in an export, and uncommitted changes: the probe exports HEAD and runs the one test the verifier named.
+- **Closes when its probe passes:** read on a clone by status and preflight; the committed file records it open.
 
-### `verifier-planalto-other-sources`
+### `verifier5-n10-wave5-head-run-recorded`
 
-- **Question or task:** The PDF, Word, SIJUT and TIPI spreadsheet sources are not archived and not rebuilt in a clean checkout.
-- **Recorded in:** ISSUES.md issue 24; D097; issue 24 still open (3) and (4).
+- **Question or task:** The hosted run of the wave-5 branch head 4bd99c1 (run 47058479172) is not recorded in the tree.
+- **Recorded in:** ISSUES.md issue 16; D103; D118; wave-5 verifier report, section 2 row Hosted CI and section 3 row 8 (not numbered there).
+- **Read first:** `docs/CI_RECEIPT.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** session: closes when a row of data/manifests/ci_receipt.json /observations has commit starting 4bd99c1. Run: make ci-receipt-fetch SHA=4bd99c1. Read docs/CI_RECEIPT.md.
 - **Waits on:** nothing. **Unblocks:** nothing.
-- **Evidence still missing:** an archive or a pinned hash with a rebuild check for each source that is not a Planalto HTML page; a fetch date for the pages of data/tipi/tipi_rates.json.
-- **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
+- **Evidence still missing:** make ci-receipt-fetch SHA=4bd99c1 committed by a later commit, green or not.
+- **Not checked by the probe:** what the run concluded: the verifier read success once from the public page, unauthenticated.
+- **Closes when its probe passes:** 0 rows of data/manifests/ci_receipt.json /observations have commit starting 4bd99c1.
 
-### `verifier-regeneration-only-selfreference`
+### `verifier5-n2-gate-lists-known-gap`
 
-- **Question or task:** The regeneration-only mode can name its own test as the rule-stating test of a mutant.
-- **Recorded in:** ISSUES.md issue 21; wave-4 verifier report, finding 5; D074; D102.
+- **Question or task:** A gate the wave-4 verifier's full run observed is not on the named-defect gate lists, and the byte-comparison tests of wave 5 are unplaced.
+- **Recorded in:** ISSUES.md issue 25; D090; D112; wave-5 verifier report, finding N2.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
-- **Waits on:** nothing. **Unblocks:** nothing.
-- **Evidence still missing:** the hardening of lane contabench-wave4/regeneration-only-selfreference-fix merged, or the mode removed.
-- **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
+- **Binds before tag by inheritance:** `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** session: closes when scripts/named_defects.py has 'tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held'. Run: make named-defects-gate-check.
+- **Waits on:** nothing. **Unblocks:** `issue-25-named-defects-full-run`.
+- **Evidence still missing:** tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held listed as a gate of generators/suite.py in scripts/named_defects.py, with make named-defects-gate-check rerun; each byte-comparison test added in wave 5 (D110 and others) listed, or shown by a neutral row not to be a gate.
+- **Not checked by the probe:** that the lists are complete: only the neutral rows of a full run show that.
+- **Closes when its probe passes:** scripts/named_defects.py does not have 'tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held'.
 
-### `verifier-reviewer-rule-behaviour-tests`
+### `verifier5-n3-red-lane-head-observed`
 
-- **Question or task:** Three reviewer-rule plantings are caught only by a byte gate on the scorer.
-- **Recorded in:** ISSUES.md issue 1; wave-4 verifier report, finding 4; D088.
+- **Question or task:** The merged wave-5 lane head 60d2bcd failed hosted CI (run 47043023993) and is a ledger row, not an observation.
+- **Recorded in:** ISSUES.md issue 16; D104; docs/CI_OBSERVATIONS.md; wave-5 verifier report, finding N3.
+- **Read first:** `docs/CI_RECEIPT.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** session: closes when a row of data/manifests/ci_receipt.json /observations has commit starting 60d2bcd. Run: make ci-receipt-fetch SHA=60d2bcd. Read docs/CI_RECEIPT.md.
 - **Waits on:** nothing. **Unblocks:** nothing.
-- **Evidence still missing:** a behaviour test each for the startswith kind, the truthy attestation and the dropped minimum reviewer count, and a planting record that shows each killed by it.
+- **Evidence still missing:** make ci-receipt-fetch SHA=60d2bcd committed as an observation that is not green, answered by a green observation of a commit that contains it; the test that holds every failed run of a merged commit to be an observation extended past the wave-4 range.
+- **Not checked by the probe:** that no other merged commit of wave 5 failed a hosted run and is unrecorded.
+- **Closes when its probe passes:** 0 rows of data/manifests/ci_receipt.json /observations have commit starting 60d2bcd.
+
+### `verifier5-n4-zero-base-on-frozen`
+
+- **Question or task:** Since D110 a transaction value of zero or less raises at scoring; whether a test_frozen item can carry one is unmeasured.
+- **Recorded in:** ISSUES.md issue 31; D110; D118; wave-5 verifier report, finding N4.
+- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** session: no program checks it. Supply: a generator refusal or a test that no generated item of any split can carry a transaction value of zero or less (dev and val_cal are held by a test), or a count recorded at the freeze generation; the integration record saying that D110 changed scoring behaviour and not only the fingerprint. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> verifier5-n4-zero-base-on-frozen=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
+- **Waits on:** nothing. **Unblocks:** nothing.
+- **Evidence still missing:** a generator refusal or a test that no generated item of any split can carry a transaction value of zero or less (dev and val_cal are held by a test), or a count recorded at the freeze generation; the integration record saying that D110 changed scoring behaviour and not only the fingerprint.
 - **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
+
+### `verifier5-n8-regeneration-only-real-run`
+
+- **Question or task:** The hardened regeneration-only mode has never run on a real mutant.
+- **Recorded in:** ISSUES.md issue 21; D106; wave-5 verifier report, finding N8.
+- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** session: no program checks it. Supply: a recheck run of scripts/statute_mutants.py --regeneration-only on a mutant that a full run lists under killed_only_by_regeneration_gate; the committed report lists none, so no such run can be made today and the gate leaves the matrix only by the operator's line or by a later report that lists one. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> verifier5-n8-regeneration-only-real-run=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
+- **Waits on:** nothing. **Unblocks:** nothing.
+- **Evidence still missing:** a recheck run of scripts/statute_mutants.py --regeneration-only on a mutant that a full run lists under killed_only_by_regeneration_gate; the committed report lists none, so no such run can be made today and the gate leaves the matrix only by the operator's line or by a later report that lists one.
+- **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
+
+### `verifier-ci-head-recorded`
+
+- **Question or task:** The hosted run of the head to be tagged is recorded by a later commit.
+- **Recorded in:** ISSUES.md issue 16; wave-4 verifier report, finding 8; D103; wave-5 verifier report, finding N7.
+- **Read first:** `docs/CI_RECEIPT.md`.
+- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Next step:** wait: 1 open gates come first (issue-16-tag-commit-rule).
+- **Waits on:** `issue-16-tag-commit-rule`. **Unblocks:** nothing.
+- **Evidence still missing:** make ci-receipt-fetch SHA=<head> committed, green or not; make ci-head-check passing on the commit to be tagged.
+- **Not checked by the probe:** that HEAD of this clone is the commit to be tagged, and that its own hosted run is recorded: the accepted state recording_only_since_green is a difference of trees, not an observation (D092).
+- **Closes when its probe passes:** read on a clone by status and preflight; the committed file records it open.
 
 ### `issue-18-h4-command`
 
 - **Question or task:** A command writes the H4 reading from committed rows with a replay rule.
 - **Recorded in:** ISSUES.md issue 18; D068; D081; D099.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Binds before tag by inheritance:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run` wait on it, directly or through other gates.
+- **Next step:** wait: 1 open gates come first (freeze:h4-reading-signed).
 - **Waits on:** `freeze:h4-reading-signed`. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** the command; its replay rule in CONTRACTS.md section 8 terms.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
 - **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
 
-### `verifier-ci-head-recorded`
-
-- **Question or task:** The hosted run of the head to be tagged is recorded by a later commit.
-- **Recorded in:** ISSUES.md issue 16; wave-4 verifier report, finding 8.
-- **Read first:** `docs/CI_RECEIPT.md`.
-- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
-- **Waits on:** `issue-16-tag-commit-rule`. **Unblocks:** nothing.
-- **Evidence still missing:** make ci-receipt-fetch SHA=<head> committed, green or not; make ci-head-check passing on the commit to be tagged.
-- **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
-
 ### `issue-25-named-defects-full-run`
 
 - **Question or task:** A full named-defects run on the tree to be tagged, with neutral rows that hold the gate lists.
-- **Recorded in:** ISSUES.md issue 25; wave-4 verifier report, finding 2; D090.
+- **Recorded in:** ISSUES.md issue 25; wave-4 verifier report, finding 2; D090; D112; D118; wave-5 verifier report, finding N2.
 - **Read first:** `docs/NAMED_DEFECTS_RERUN.md`.
 - **Stage:** before tag (`ISSUES.md`: "a full run of `make named-defects` on the tree to be tagged is committed").
-- **Waits on:** `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-23-schema-comment`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-31-zero-base`, `issue-32-excerpt-notes-and-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`, `verifier-auth-context-residuals`. **Unblocks:** `action:tag`.
-- **Evidence still missing:** a full make named-defects run committed with gate_list_held_by_neutral_edits true and a neutral row for each defect file.
-- **Not checked by the probe:** that the report is of the tree to be tagged: the report is not bound to the tree by a hash this probe reads.
-- **Closes when its probe passes:** data/manifests/named_defects_report.json /gate_list_held_by_neutral_edits = false; data/manifests/named_defects_report.json /neutral_controls has 0 entries.
+- **Next step:** wait: 25 open gates come first (issue-13-regimes-rule, issue-17-t1-chain-level, issue-18-h4-command, issue-19-frame, and 21 more).
+- **Waits on:** `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-23-schema-comment`, `issue-24-struck-ordinal-sign`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-32-l1-struck-notes`, `issue-32-l4-personal-consumption-credit`, `issue-32-l5-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`, `verifier5-n1-suite-in-export`, `verifier5-n2-gate-lists-known-gap`. **Unblocks:** `action:tag`.
+- **Evidence still missing:** a full make named-defects run of the unpatched script on the tree to be tagged, committed with gate_list_held_by_neutral_edits true and a neutral row for each defect file; data/manifests/named_defects_run.json from make named-defects-record, with make named-defects-check exiting zero.
+- **Not checked by the probe:** that the suite of the run was the whole suite: a run of a script patched to deselect a test is not the tree's report.
+- **Closes when its probe passes:** data/manifests/named_defects_report.json /gate_list_held_by_neutral_edits = false; data/manifests/named_defects_report.json /neutral_controls has 0 entries; read on a clone by status and preflight; the committed file records it open.
 
 ### `verifier-statute-report-fresh`
 
 - **Question or task:** The committed statute-mutants report is of the tree it sits in.
-- **Recorded in:** ISSUES.md issue 21; wave-4 verifier report, finding 1; D089.
+- **Recorded in:** ISSUES.md issue 21; wave-4 verifier report, finding 1; D089; D105; D118.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
-- **Waits on:** `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-23-schema-comment`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-31-zero-base`, `issue-32-excerpt-notes-and-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`, `verifier-auth-context-residuals`. **Unblocks:** nothing.
+- **Next step:** wait: 23 open gates come first (issue-13-regimes-rule, issue-17-t1-chain-level, issue-18-h4-command, issue-19-frame, and 19 more).
+- **Waits on:** `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-23-schema-comment`, `issue-24-struck-ordinal-sign`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-32-l1-struck-notes`, `issue-32-l4-personal-consumption-credit`, `issue-32-l5-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`. **Unblocks:** nothing.
 - **Evidence still missing:** a full make statute-mutants run on the tree to be tagged, committed; make statute-mutants-check exiting zero.
 - **Closes when its probe passes:** read on a clone by status and preflight; the committed file records it open.
 
@@ -835,6 +1038,7 @@ Who: work a session may do under AGENTS.md without a new authorization.
 - **Recorded in:** ISSUES.md issue 11; src/contabench/audit/replay.py REPLAYABLE_SPLITS.
 - **Read first:** `docs/FREEZE.md`.
 - **Stage:** before run (`scripts/freeze_tools.py`: ""replay-admits-frozen-split"").
+- **Next step:** wait: 1 open gates come first (action:tag).
 - **Waits on:** `action:tag`. **Unblocks:** `freeze:outside-reproduction`.
 - **Evidence still missing:** test_frozen among REPLAYABLE_SPLITS of src/contabench/audit/replay.py.
 - **Closes when its probe passes:** freeze item replay-admits-frozen-split: fail.
@@ -845,6 +1049,7 @@ Who: work a session may do under AGENTS.md without a new authorization.
 - **Recorded in:** ISSUES.md issue 30; D100.
 - **Read first:** `docs/PAPER.md`.
 - **Stage:** before paper (`ISSUES.md`: "the sections of the chosen outline whose slots read "exists" are drafted").
+- **Next step:** wait: 2 open gates come first (freeze:outside-reproduction, issue-30-paper-choice).
 - **Waits on:** `freeze:outside-reproduction`, `issue-30-paper-choice`. **Unblocks:** nothing.
 - **Evidence still missing:** make paper-submission-check exiting zero, or each remaining failure named in the paper's limitations.
 - **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.

@@ -1,7 +1,7 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "what": "Every open gate between this tree and the tag prereg-v1, the probe of test_frozen, the freeze generation, the confirmatory run and the paper. Hand-written; scripts/closure_matrix.py reads it, adds one gate per item of scripts/freeze_tools.py, and holds it to ISSUES.md. It decides nothing.",
-  "decision": "DECISIONS.md D117",
+  "decision": "DECISIONS.md D117, D119",
   "closed_issues": [
     {
       "issue": 3,
@@ -100,7 +100,11 @@
       "issue": 18,
       "packet": "docs/H4_SIGNOFF_PACKET.md",
       "evidence_missing": [
-        "a signing line for the H4 reading in a dated entry and a record that make h4-signoff-check passes"
+        "a signing line for the H4 reading in a dated entry and a record that make h4-signoff-check passes",
+        "the operator's SSH signature of the record under the enrolled key, and a disposition of the control (D109)"
+      ],
+      "depends_on": [
+        "issue-18-h4-operator-key"
       ]
     },
     "prereg-one-claim-both-outcomes": {
@@ -303,6 +307,36 @@
       ]
     },
     {
+      "id": "review-minimum-files-rule",
+      "issue": 1,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Whether the review scorer refuses fewer response files than the minimum instead of writing a report marked not_a_professional_review",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "refuse_below_minimum",
+          "means": "the scorer refuses"
+        },
+        {
+          "id": "keep_report",
+          "means": "the report is written, marked, with the gate closed, as today"
+        }
+      ],
+      "packet": "docs/REVIEW_PROTOCOL.md",
+      "sources": [
+        "D111"
+      ],
+      "evidence_missing": [
+        "a dated entry; under refuse_below_minimum the change to the scorer with a test"
+      ]
+    },
+    {
       "id": "verifier-reviewer-rule-behaviour-tests",
       "issue": 1,
       "kind": "engineering",
@@ -312,16 +346,58 @@
       "stage_basis": null,
       "depends_on": [],
       "may_change_engine": false,
-      "probe": null,
+      "probe": {
+        "type": "all",
+        "of": [
+          {
+            "type": "json",
+            "path": "data/manifests/review_kind_plantings.json",
+            "pointer": "/plantings",
+            "op": "nonempty"
+          },
+          {
+            "type": "json",
+            "path": "data/manifests/review_kind_plantings.json",
+            "pointer": "/verifier_wave4_plantings",
+            "op": "nonempty"
+          },
+          {
+            "type": "json",
+            "path": "data/manifests/review_kind_plantings.json",
+            "pointer": "/copy_passes_before_any_planting",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "type": "json",
+            "path": "data/manifests/review_kind_plantings.json",
+            "pointer": "/caught_by_neither",
+            "op": "empty"
+          },
+          {
+            "type": "json",
+            "path": "data/manifests/review_kind_plantings.json",
+            "pointer": "/caught_by_neither_and_not_declared_equivalent",
+            "op": "empty"
+          }
+        ]
+      },
       "volatile": false,
       "options": [],
       "packet": null,
       "sources": [
         "wave-4 verifier report, finding 4",
-        "D088"
+        "D088",
+        "D111",
+        "D118",
+        "wave-5 verifier report, section 3 row 4"
       ],
       "evidence_missing": [
         "a behaviour test each for the startswith kind, the truthy attestation and the dropped minimum reviewer count, and a planting record that shows each killed by it"
+      ],
+      "not_checked_by_the_probe": "that each test states its rule rightly, and that the record is of this tree: tests/test_review_reviewer_kind.py holds the record to the tree inside make test, this probe does not",
+      "commands": [
+        "make review-kind-plantings-check"
       ]
     },
     {
@@ -706,6 +782,32 @@
       ]
     },
     {
+      "id": "issue-16-reattempt-rule",
+      "issue": 16,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Whether a green attempt after a red attempt of the same commit counts as green for a tag",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "decided",
+          "means": "the entry states the rule; the receipt names both attempts and decides nothing"
+        }
+      ],
+      "packet": "docs/CI_RECEIPT.md",
+      "sources": [
+        "D103"
+      ],
+      "evidence_missing": [
+        "a dated entry"
+      ]
+    },
+    {
       "id": "verifier-ci-head-recorded",
       "issue": 16,
       "kind": "evidence",
@@ -717,16 +819,96 @@
         "issue-16-tag-commit-rule"
       ],
       "may_change_engine": false,
-      "probe": null,
-      "volatile": false,
+      "probe": {
+        "type": "command_live",
+        "argv": [
+          "scripts/ci_receipt.py",
+          "head-check"
+        ]
+      },
+      "volatile": true,
       "options": [],
       "packet": "docs/CI_RECEIPT.md",
       "sources": [
-        "wave-4 verifier report, finding 8"
+        "wave-4 verifier report, finding 8",
+        "D103",
+        "wave-5 verifier report, finding N7"
       ],
       "evidence_missing": [
         "make ci-receipt-fetch SHA=<head> committed, green or not",
         "make ci-head-check passing on the commit to be tagged"
+      ],
+      "not_checked_by_the_probe": "that HEAD of this clone is the commit to be tagged, and that its own hosted run is recorded: the accepted state recording_only_since_green is a difference of trees, not an observation (D092)",
+      "commands": [
+        "make ci-receipt-fetch SHA=<commit>",
+        "make ci-head-check"
+      ]
+    },
+    {
+      "id": "verifier5-n3-red-lane-head-observed",
+      "issue": 16,
+      "kind": "evidence",
+      "owner": "session",
+      "title": "The merged wave-5 lane head 60d2bcd failed hosted CI (run 47043023993) and is a ledger row, not an observation",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": {
+        "type": "json_any",
+        "path": "data/manifests/ci_receipt.json",
+        "pointer": "/observations",
+        "key": "commit",
+        "prefix": "60d2bcd"
+      },
+      "volatile": false,
+      "options": [],
+      "packet": "docs/CI_RECEIPT.md",
+      "sources": [
+        "D104",
+        "docs/CI_OBSERVATIONS.md",
+        "wave-5 verifier report, finding N3"
+      ],
+      "evidence_missing": [
+        "make ci-receipt-fetch SHA=60d2bcd committed as an observation that is not green, answered by a green observation of a commit that contains it",
+        "the test that holds every failed run of a merged commit to be an observation extended past the wave-4 range"
+      ],
+      "not_checked_by_the_probe": "that no other merged commit of wave 5 failed a hosted run and is unrecorded",
+      "commands": [
+        "make ci-receipt-fetch SHA=60d2bcd"
+      ]
+    },
+    {
+      "id": "verifier5-n10-wave5-head-run-recorded",
+      "issue": 16,
+      "kind": "evidence",
+      "owner": "session",
+      "title": "The hosted run of the wave-5 branch head 4bd99c1 (run 47058479172) is not recorded in the tree",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": {
+        "type": "json_any",
+        "path": "data/manifests/ci_receipt.json",
+        "pointer": "/observations",
+        "key": "commit",
+        "prefix": "4bd99c1"
+      },
+      "volatile": false,
+      "options": [],
+      "packet": "docs/CI_RECEIPT.md",
+      "sources": [
+        "D103",
+        "D118",
+        "wave-5 verifier report, section 2 row Hosted CI and section 3 row 8 (not numbered there)"
+      ],
+      "evidence_missing": [
+        "make ci-receipt-fetch SHA=4bd99c1 committed by a later commit, green or not"
+      ],
+      "not_checked_by_the_probe": "what the run concluded: the verifier read success once from the public page, unauthenticated",
+      "commands": [
+        "make ci-receipt-fetch SHA=4bd99c1"
       ]
     },
     {
@@ -753,6 +935,38 @@
       "evidence_missing": [
         "the command",
         "its replay rule in CONTRACTS.md section 8 terms"
+      ]
+    },
+    {
+      "id": "issue-18-h4-operator-key",
+      "issue": 18,
+      "kind": "evidence",
+      "owner": "operator",
+      "title": "The operator's signing key for the H4 record is enrolled",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": {
+        "type": "json",
+        "path": "data/manifests/h4_operator_key.json",
+        "pointer": "/public_key",
+        "op": "not_null"
+      },
+      "volatile": false,
+      "options": [],
+      "packet": "docs/H4_SIGNOFF_PACKET.md",
+      "sources": [
+        "D109"
+      ],
+      "evidence_missing": [
+        "a key in data/manifests/h4_operator_key.json, enrolled in a dated entry",
+        "make h4-signoff-anchor-check (network, run by a person at the tag) finding that key listed"
+      ],
+      "not_checked_by_the_probe": "whose key it is: the offline probe cannot know, and the anchor check needs the network",
+      "commands": [
+        "make h4-signoff-check",
+        "make h4-signoff-anchor-check"
       ]
     },
     {
@@ -840,7 +1054,9 @@
       "packet": null,
       "sources": [
         "wave-4 verifier report, finding 1",
-        "D089"
+        "D089",
+        "D105",
+        "D118"
       ],
       "evidence_missing": [
         "a full make statute-mutants run on the tree to be tagged, committed; make statute-mutants-check exiting zero"
@@ -882,17 +1098,47 @@
       "stage_basis": null,
       "depends_on": [],
       "may_change_engine": false,
-      "probe": null,
+      "probe": {
+        "type": "text",
+        "path": "scripts/statute_mutants.py",
+        "quote": "def regeneration_only_refusal(",
+        "present": true
+      },
       "volatile": false,
       "options": [],
       "packet": null,
       "sources": [
         "wave-4 verifier report, finding 5",
         "D074",
-        "D102"
+        "D102",
+        "D106",
+        "wave-5 verifier report, section 3 row 5"
       ],
       "evidence_missing": [
         "the hardening of lane contabench-wave4/regeneration-only-selfreference-fix merged, or the mode removed"
+      ],
+      "not_checked_by_the_probe": "that the refusal is complete: a test that builds the recheck file's name from parts is not found (D106 limit 4), and the mode has never run on a real mutant (gate verifier5-n8-regeneration-only-real-run)"
+    },
+    {
+      "id": "verifier5-n8-regeneration-only-real-run",
+      "issue": 21,
+      "kind": "evidence",
+      "owner": "session",
+      "title": "The hardened regeneration-only mode has never run on a real mutant",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": null,
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D106",
+        "wave-5 verifier report, finding N8"
+      ],
+      "evidence_missing": [
+        "a recheck run of scripts/statute_mutants.py --regeneration-only on a mutant that a full run lists under killed_only_by_regeneration_gate; the committed report lists none, so no such run can be made today and the gate leaves the matrix only by the operator's line or by a later report that lists one"
       ]
     },
     {
@@ -1019,10 +1265,13 @@
       "packet": "docs/LEAK_PROBE_OPERATOR_PACKET.md",
       "sources": [
         "D094",
-        "D102"
+        "D102",
+        "D107",
+        "wave-5 verifier report, finding N8"
       ],
       "evidence_missing": [
-        "a dated entry"
+        "a dated entry",
+        "the render evidence behind D107 is four texts from one endpoint; the entry says whether that is enough"
       ]
     },
     {
@@ -1035,17 +1284,43 @@
       "stage_basis": null,
       "depends_on": [],
       "may_change_engine": true,
-      "probe": null,
+      "probe": {
+        "type": "all",
+        "of": [
+          {
+            "type": "json",
+            "path": "data/manifests/frozen_guard_controls.json",
+            "pointer": "/all_held",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "type": "text",
+            "path": "CONTRACTS.md",
+            "quote": "D107",
+            "present": true
+          },
+          {
+            "type": "text",
+            "path": "tests/test_frozen_authorization_inline_context.py",
+            "quote": "def test_closed_spans_single_dollars_and_text_below_the_line_bar_nothing(",
+            "present": true
+          }
+        ]
+      },
       "volatile": false,
       "options": [],
       "packet": null,
       "sources": [
         "wave-4 verifier report, finding 3",
-        "D094"
+        "D094",
+        "D107",
+        "wave-5 verifier report, section 3 row 3"
       ],
       "evidence_missing": [
         "a refusal of both in src/contabench/frozen.py with a control for each, or the operator's entry that they stand"
-      ]
+      ],
+      "not_checked_by_the_probe": "that the reader refuses both contexts: tests/test_frozen_authorization_inline_context.py does that inside make test. The render evidence behind D107 is four texts from one endpoint (finding N8)"
     },
     {
       "id": "issue-22-other-frozen-paths",
@@ -1195,7 +1470,7 @@
       "issue": 24,
       "kind": "decision",
       "owner": "operator",
-      "title": "The Planalto archive stays in the repository or is taken out",
+      "title": "The Planalto archive (D097) and the archive of the other sources (D114) stay in the repository or are taken out",
       "stage": "unstaged",
       "stage_basis": null,
       "depends_on": [],
@@ -1215,10 +1490,12 @@
       "packet": null,
       "sources": [
         "D080",
-        "D097"
+        "D097",
+        "D114"
       ],
       "evidence_missing": [
-        "a dated entry"
+        "a dated entry",
+        "the entry names both archives; committing the PDF, Word and spreadsheet files beside the extractions is a separate choice of the same entry (issue 24 still open (9))"
       ]
     },
     {
@@ -1246,10 +1523,43 @@
       "packet": null,
       "sources": [
         "D061",
-        "D097"
+        "D097",
+        "D114",
+        "wave-5 verifier report, finding N8"
       ],
       "evidence_missing": [
-        "a dated entry"
+        "a dated entry",
+        "make source-archive-live named in the procedure; its committed recheck is one run"
+      ]
+    },
+    {
+      "id": "issue-24-struck-ordinal-sign",
+      "issue": 24,
+      "kind": "decision",
+      "owner": "operator",
+      "title": "Whether the statute builder keeps an ordinal sign the page strikes through inside a sentence in force",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": null,
+      "volatile": false,
+      "options": [
+        {
+          "id": "keep_dropped",
+          "means": "the builder's reading stands: struck text is dropped and three excerpts print a number without its sign"
+        },
+        {
+          "id": "keep_sign",
+          "means": "the builder keeps the sign; every excerpt hash it touches moves"
+        }
+      ],
+      "packet": null,
+      "sources": [
+        "D104"
+      ],
+      "evidence_missing": [
+        "a dated entry; under keep_sign the change to scripts/statute_text.py, the corpus and every excerpt hash it moves rebuilt"
       ]
     },
     {
@@ -1257,7 +1567,48 @@
       "issue": 24,
       "kind": "engineering",
       "owner": "session",
-      "title": "The PDF, Word, SIJUT and TIPI spreadsheet sources are not archived and not rebuilt in a clean checkout",
+      "title": "The PDF, Word, SIJUT and TIPI spreadsheet sources are in the tree in a stated form and their excerpts are cut again in a clean checkout",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": {
+        "type": "all",
+        "of": [
+          {
+            "type": "json",
+            "path": "data/manifests/source_archive.json",
+            "pointer": "/sources",
+            "op": "nonempty"
+          },
+          {
+            "type": "glob_nonempty",
+            "glob": "data/source_archive/*/*"
+          }
+        ]
+      },
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D097",
+        "issue 24 still open (3) and (4)",
+        "D114"
+      ],
+      "evidence_missing": [
+        "data/manifests/source_archive.json and the files it names under data/source_archive/"
+      ],
+      "not_checked_by_the_probe": "that every excerpt is cut again from the archive (make source-archive-check and tests/test_source_archive.py do that), that an extracted text is what its PDF or Word file holds (shown only where the raw cache and the recorded tool are), and that a file is what its publisher serves (one live run)",
+      "commands": [
+        "make source-archive-check"
+      ]
+    },
+    {
+      "id": "issue-24-tipi-fetch-date",
+      "issue": 24,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "data/tipi/tipi_rates.json records no fetch date for its pages",
       "stage": "unstaged",
       "stage_basis": null,
       "depends_on": [],
@@ -1267,12 +1618,11 @@
       "options": [],
       "packet": null,
       "sources": [
-        "D097",
-        "issue 24 still open (3) and (4)"
+        "issue 24 still open (4)",
+        "D097"
       ],
       "evidence_missing": [
-        "an archive or a pinned hash with a rebuild check for each source that is not a Planalto HTML page",
-        "a fetch date for the pages of data/tipi/tipi_rates.json"
+        "a fetch date for the pages of data/tipi/tipi_rates.json, written by its builder"
       ]
     },
     {
@@ -1286,7 +1636,10 @@
         "path": "ISSUES.md",
         "quote": "a full run of `make named-defects` on the tree to be tagged is committed"
       },
-      "depends_on": [],
+      "depends_on": [
+        "verifier5-n1-suite-in-export",
+        "verifier5-n2-gate-lists-known-gap"
+      ],
       "may_change_engine": false,
       "probe": {
         "type": "all",
@@ -1303,20 +1656,100 @@
             "path": "data/manifests/named_defects_report.json",
             "pointer": "/neutral_controls",
             "op": "nonempty"
+          },
+          {
+            "type": "command_live",
+            "argv": [
+              "scripts/named_defects_run.py",
+              "check"
+            ]
           }
         ]
       },
-      "volatile": false,
+      "volatile": true,
       "options": [],
       "packet": "docs/NAMED_DEFECTS_RERUN.md",
       "sources": [
         "wave-4 verifier report, finding 2",
-        "D090"
+        "D090",
+        "D112",
+        "D118",
+        "wave-5 verifier report, finding N2"
       ],
       "evidence_missing": [
-        "a full make named-defects run committed with gate_list_held_by_neutral_edits true and a neutral row for each defect file"
+        "a full make named-defects run of the unpatched script on the tree to be tagged, committed with gate_list_held_by_neutral_edits true and a neutral row for each defect file",
+        "data/manifests/named_defects_run.json from make named-defects-record, with make named-defects-check exiting zero"
       ],
-      "not_checked_by_the_probe": "that the report is of the tree to be tagged: the report is not bound to the tree by a hash this probe reads"
+      "not_checked_by_the_probe": "that the suite of the run was the whole suite: a run of a script patched to deselect a test is not the tree's report",
+      "commands": [
+        "make named-defects",
+        "make named-defects-record",
+        "make named-defects-check"
+      ]
+    },
+    {
+      "id": "verifier5-n1-suite-in-export",
+      "issue": 25,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "The suite passes in a copy of the tree without .git, which is where make named-defects runs it",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": {
+        "type": "pytest_in_export",
+        "tests": [
+          "tests/test_strict_json_migration.py::test_the_tree_needs_no_migration_and_a_parser_change_is_refused_without_a_signature"
+        ]
+      },
+      "volatile": true,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D113",
+        "wave-5 verifier report, finding N1"
+      ],
+      "evidence_missing": [
+        "the named test passing in a git archive export of the tree: by a change to the test, to how scripts/strict_json_migration.py tells a scratch copy, or to the copy scripts/named_defects.py makes, in a dated entry that says which"
+      ],
+      "not_checked_by_the_probe": "the rest of the suite in an export, and uncommitted changes: the probe exports HEAD and runs the one test the verifier named",
+      "commands": [
+        "make closure-status"
+      ]
+    },
+    {
+      "id": "verifier5-n2-gate-lists-known-gap",
+      "issue": 25,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "A gate the wave-4 verifier's full run observed is not on the named-defect gate lists, and the byte-comparison tests of wave 5 are unplaced",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": {
+        "type": "text",
+        "path": "scripts/named_defects.py",
+        "quote": "tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held",
+        "present": true
+      },
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D090",
+        "D112",
+        "wave-5 verifier report, finding N2"
+      ],
+      "evidence_missing": [
+        "tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held listed as a gate of generators/suite.py in scripts/named_defects.py, with make named-defects-gate-check rerun",
+        "each byte-comparison test added in wave 5 (D110 and others) listed, or shown by a neutral row not to be a gate"
+      ],
+      "not_checked_by_the_probe": "that the lists are complete: only the neutral rows of a full run show that",
+      "commands": [
+        "make named-defects-gate-check"
+      ]
     },
     {
       "id": "issue-25-amount-type",
@@ -1329,32 +1762,88 @@
         "path": "ISSUES.md",
         "quote": "the amount type is fixed in a decision before the tag"
       },
-      "depends_on": [],
-      "may_change_engine": true,
-      "probe": null,
-      "volatile": false,
-      "options": [
-        {
-          "id": "any_json_number",
-          "means": "an amount may be any JSON number"
-        },
-        {
-          "id": "number_without_exponent",
-          "means": "an amount may be a JSON number without an exponent"
-        },
-        {
-          "id": "string_only",
-          "means": "an amount is a string only"
-        }
+      "depends_on": [
+        "issue-25-strict-json-rehearsal"
       ],
+      "may_change_engine": true,
+      "probe": {
+        "type": "all",
+        "of": [
+          {
+            "type": "json",
+            "path": "data/manifests/strict_json_signoff.json",
+            "pointer": "/status",
+            "op": "eq",
+            "value": "signed"
+          },
+          {
+            "type": "json",
+            "path": "data/manifests/strict_json_signoff.json",
+            "pointer": "/choices/amount_type",
+            "op": "not_null"
+          }
+        ]
+      },
+      "volatile": false,
+      "options": [],
       "packet": "docs/STRICT_JSON_OPERATOR_PACKET.md",
       "sources": [
         "D077",
         "D096",
-        "data/manifests/strict_json_decision_packages.json"
+        "data/manifests/strict_json_decision_packages.json",
+        "D113"
       ],
       "evidence_missing": [
+        "the signature record of D113 (data/manifests/strict_json_signoff.json) signed with /choices/amount_type one of: any_json_number, number_without_exponent, string_only; make strict-json-signoff-check passing; a closure signing line does not close this gate",
+        "the rehearsal dependency is this lane's reading: the signature gate refuses a choice that moves a parser until a rehearsal is committed, and does not refuse one that keeps the tree's parsers",
         "a dated entry; under a policy other than the tree's, the parser change and its effect on the withdrawn rows"
+      ],
+      "not_checked_by_the_probe": "that the signature is bound to the tree and to a signing line of DECISIONS.md: make strict-json-signoff-check does that",
+      "commands": [
+        "make strict-json-status",
+        "make strict-json-signoff-check"
+      ]
+    },
+    {
+      "id": "issue-25-strict-json-rehearsal",
+      "issue": 25,
+      "kind": "evidence",
+      "owner": "session",
+      "title": "A completed rehearsal of the strict-parsing migrations is committed and is of the tree",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": {
+        "type": "all",
+        "of": [
+          {
+            "type": "glob_nonempty",
+            "glob": "data/manifests/strict_json_migration_rehearsal.json"
+          },
+          {
+            "type": "command_live",
+            "argv": [
+              "scripts/strict_json_migration.py",
+              "check"
+            ]
+          }
+        ]
+      },
+      "volatile": true,
+      "options": [],
+      "packet": "docs/STRICT_JSON_MIGRATION.md",
+      "sources": [
+        "D113",
+        "D118",
+        "wave-5 verifier report, finding N5"
+      ],
+      "evidence_missing": [
+        "data/manifests/strict_json_migration_rehearsal.json from make strict-json-rehearsal (one long process), with make strict-json-rehearsal-check exiting zero"
+      ],
+      "commands": [
+        "make strict-json-rehearsal",
+        "make strict-json-rehearsal-check"
       ]
     },
     {
@@ -1365,36 +1854,46 @@
       "title": "How T1-Real reads an object inside prose",
       "stage": "unstaged",
       "stage_basis": null,
-      "depends_on": [],
-      "may_change_engine": true,
-      "probe": null,
-      "volatile": false,
-      "options": [
-        {
-          "id": "first_to_last_brace",
-          "means": "the object is read from the first to the last brace"
-        },
-        {
-          "id": "opening_object",
-          "means": "an opening object with text after it"
-        },
-        {
-          "id": "arms_envelope",
-          "means": "the envelope the arms use"
-        },
-        {
-          "id": "bare_object",
-          "means": "a bare object only"
-        }
+      "depends_on": [
+        "issue-25-strict-json-rehearsal"
       ],
+      "may_change_engine": true,
+      "probe": {
+        "type": "all",
+        "of": [
+          {
+            "type": "json",
+            "path": "data/manifests/strict_json_signoff.json",
+            "pointer": "/status",
+            "op": "eq",
+            "value": "signed"
+          },
+          {
+            "type": "json",
+            "path": "data/manifests/strict_json_signoff.json",
+            "pointer": "/choices/t1_real_envelope",
+            "op": "not_null"
+          }
+        ]
+      },
+      "volatile": false,
+      "options": [],
       "packet": "docs/STRICT_JSON_OPERATOR_PACKET.md",
       "sources": [
         "D075",
         "D077",
-        "D096"
+        "D096",
+        "D113"
       ],
       "evidence_missing": [
+        "the signature record of D113 (data/manifests/strict_json_signoff.json) signed with /choices/t1_real_envelope one of: first_to_last_brace, opening_object, arms_envelope, bare_object; make strict-json-signoff-check passing; a closure signing line does not close this gate",
+        "the rehearsal dependency is this lane's reading: the signature gate refuses a choice that moves a parser until a rehearsal is committed, and does not refuse one that keeps the tree's parsers",
         "a dated entry; a policy other than the tree's moves committed T1-Real results"
+      ],
+      "not_checked_by_the_probe": "that the signature is bound to the tree and to a signing line of DECISIONS.md: make strict-json-signoff-check does that",
+      "commands": [
+        "make strict-json-status",
+        "make strict-json-signoff-check"
       ]
     },
     {
@@ -1499,10 +1998,12 @@
       "sources": [
         "D069",
         "D078",
-        "D098"
+        "D098",
+        "D115"
       ],
       "evidence_missing": [
-        "a dated entry; under redesign_prompts the hashes that moved and the audit's same-number counts at the number-blind level; under keep_and_register the pre-registration draft naming the arm"
+        "a dated entry; under redesign_prompts the hashes that moved and the audit's same-number counts at the number-blind level; under keep_and_register the pre-registration draft naming the arm",
+        "under redesign_prompts an acceptance rule chosen with its false-alarm rate in view: the wording of D098 E1 held on none of the keys D115 tried (docs/NUMBER_CHANNEL_REDESIGN.md)"
       ]
     },
     {
@@ -1648,11 +2149,14 @@
       "packet": "docs/PAPER.md",
       "sources": [
         "D084",
-        "D100"
+        "D100",
+        "D108"
       ],
       "evidence_missing": [
-        "a dated entry and /submission/paper_choice set in data/paper/paper_values.json"
-      ]
+        "a dated entry and /submission/paper_choice set in data/paper/paper_values.json",
+        "the entry carries the recording line scripts/paper_choice.py reads; make paper-choice-check"
+      ],
+      "not_checked_by_the_probe": "that the entry named carries a standing recording line: make paper-choice-check does that (D108)"
     },
     {
       "id": "issue-30-paper-sections",
@@ -1706,13 +2210,15 @@
           "means": "the profiles without a derivation are called conventions in CONTRACTS.md section 4"
         }
       ],
-      "packet": null,
+      "packet": "docs/LOSS_PROFILES.md",
       "sources": [
-        "D101"
+        "D101",
+        "D110"
       ],
       "evidence_missing": [
         "a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4",
-        "the citation strings and the registered value made to agree with it"
+        "the citation strings and the registered value made to agree with it",
+        "an answer to each of (1) to (6) of issue 31 as D110 lists them, with make loss-profile-derivation rerun"
       ]
     },
     {
@@ -1725,49 +2231,94 @@
       "stage_basis": null,
       "depends_on": [],
       "may_change_engine": true,
-      "probe": null,
+      "probe": {
+        "type": "all",
+        "of": [
+          {
+            "type": "text",
+            "path": "src/contabench/eval/loss.py",
+            "quote": "def positive_base_brl(",
+            "present": true
+          },
+          {
+            "type": "text",
+            "path": "CONTRACTS.md",
+            "quote": "D110",
+            "present": true
+          }
+        ]
+      },
       "volatile": false,
       "options": [],
       "packet": null,
       "sources": [
-        "D101"
+        "D101",
+        "D110",
+        "wave-5 verifier report, finding N4"
       ],
       "evidence_missing": [
         "the raise with a test, or a count taken at the freeze generation"
-      ]
+      ],
+      "not_checked_by_the_probe": "that every scoring path calls it, and what a value of zero or less would do on test_frozen, where the behaviour changed from a cost of nothing to a refusal (gate verifier5-n4-zero-base-on-frozen)"
     },
     {
-      "id": "issue-31-contract-header",
+      "id": "verifier5-n4-zero-base-on-frozen",
       "issue": 31,
-      "kind": "decision",
-      "owner": "operator",
-      "title": "The first lines of CONTRACTS.md say what the tag will freeze",
+      "kind": "evidence",
+      "owner": "session",
+      "title": "Since D110 a transaction value of zero or less raises at scoring; whether a test_frozen item can carry one is unmeasured",
       "stage": "unstaged",
       "stage_basis": null,
       "depends_on": [],
       "may_change_engine": false,
       "probe": null,
       "volatile": false,
-      "options": [
-        {
-          "id": "decided",
-          "means": "the entry that carries the line states the choice in words"
-        }
-      ],
+      "options": [],
       "packet": null,
       "sources": [
-        "D101"
+        "D110",
+        "D118",
+        "wave-5 verifier report, finding N4"
+      ],
+      "evidence_missing": [
+        "a generator refusal or a test that no generated item of any split can carry a transaction value of zero or less (dev and val_cal are held by a test), or a count recorded at the freeze generation",
+        "the integration record saying that D110 changed scoring behaviour and not only the fingerprint"
+      ]
+    },
+    {
+      "id": "issue-31-contract-header",
+      "issue": 31,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "The first lines of CONTRACTS.md say what the tag will freeze",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": false,
+      "probe": {
+        "type": "text",
+        "path": "CONTRACTS.md",
+        "quote": "Nothing here is frozen yet: the tag `prereg-v1` does not exist.",
+        "present": true
+      },
+      "volatile": false,
+      "options": [],
+      "packet": null,
+      "sources": [
+        "D101",
+        "D110"
       ],
       "evidence_missing": [
         "the header edited under a dated entry"
-      ]
+      ],
+      "not_checked_by_the_probe": "that the operator accepts the wording D110 gave the first lines, and the title, which still carries a version number that D110 says names the draft"
     },
     {
       "id": "issue-32-legal-scope",
       "issue": 32,
       "kind": "decision",
       "owner": "operator",
-      "title": "The two engine pairs and the pre-2027 credit denial of the legal audit are priced with a cited text, refused, or declared out of scope",
+      "title": "L2 and L3 of the legal reading: two engine cases no generated item reaches are priced or refused with a cited text, or declared out of scope",
       "stage": "unstaged",
       "stage_basis": null,
       "depends_on": [],
@@ -1786,34 +2337,377 @@
       ],
       "packet": null,
       "sources": [
-        "D116"
+        "D116",
+        "wave-5 verifier report, finding N6"
       ],
       "evidence_missing": [
-        "a dated entry for L2, L3 and L4 of docs/STATUTE_LEGAL_AUDIT.md",
-        "the RFB receipt path if rules/transition.py changes"
+        "a dated entry for L2 and L3 of docs/STATUTE_LEGAL_AUDIT.md; the RFB receipt path if rules/transition.py changes"
       ]
     },
     {
-      "id": "issue-32-excerpt-notes-and-registry-wording",
+      "id": "issue-32-l4-personal-consumption-credit",
       "issue": 32,
-      "kind": "engineering",
-      "owner": "session",
-      "title": "The builder drops a note whose wording is struck, and the three registry wordings are narrowed to their excerpts",
+      "kind": "decision",
+      "owner": "operator",
+      "title": "L4: through 2026 is_personal_consumption zeroes the legacy credit in T6 gold and no proof step cites a rule",
       "stage": "unstaged",
       "stage_basis": null,
       "depends_on": [],
       "may_change_engine": true,
       "probe": null,
       "volatile": false,
-      "options": [],
-      "packet": null,
+      "options": [
+        {
+          "id": "cite_source",
+          "means": "a cited source for the denial enters the corpus and the proof"
+        },
+        {
+          "id": "send_to_review",
+          "means": "the denial goes to the professional review with the item ids"
+        }
+      ],
+      "packet": "docs/STATUTE_LEGAL_AUDIT.md",
       "sources": [
-        "D116"
+        "D116",
+        "wave-5 verifier report, finding N6"
       ],
       "evidence_missing": [
-        "the corpus, the Planalto manifests and the archive index rebuilt from the raw caches after the builder change (L1)",
+        "a dated entry; under cite_source the rule and its excerpt in the corpus and the proof step that cites it; under send_to_review the item ids in the reviewers' kit and their answer (issue 1); gold regenerated if the answer moves it"
+      ]
+    },
+    {
+      "id": "issue-32-l1-struck-notes",
+      "issue": 32,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "L1: a note of struck wording is printed alone above wording in force in an excerpt",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": {
+        "type": "all",
+        "of": [
+          {
+            "type": "json",
+            "path": "data/manifests/statute_legal_audit.json",
+            "pointer": "/note_only_lines/vigencia_encerrada_lines_by_source/l10637",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "type": "json",
+            "path": "data/manifests/statute_legal_audit.json",
+            "pointer": "/note_only_lines/vigencia_encerrada_lines_by_source/l10833",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "type": "json",
+            "path": "data/manifests/statute_legal_audit.json",
+            "pointer": "/note_only_lines/vigencia_encerrada_lines_by_source/l9718",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "type": "json",
+            "path": "data/manifests/statute_legal_audit.json",
+            "pointer": "/note_only_lines/vigencia_encerrada_lines_by_source/lc116",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "type": "json",
+            "path": "data/manifests/statute_legal_audit.json",
+            "pointer": "/note_only_lines/vigencia_encerrada_lines_by_source/lc123",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "type": "json",
+            "path": "data/manifests/statute_legal_audit.json",
+            "pointer": "/note_only_lines/vigencia_encerrada_lines_by_source/lc214",
+            "op": "eq",
+            "value": 0
+          }
+        ]
+      },
+      "volatile": false,
+      "options": [],
+      "packet": "docs/STATUTE_LEGAL_AUDIT.md",
+      "sources": [
+        "D116",
+        "wave-5 verifier report, finding N6"
+      ],
+      "evidence_missing": [
+        "the corpus, the Planalto manifests and the archive index rebuilt from the raw caches after the builder change (L1)"
+      ],
+      "not_checked_by_the_probe": "that the manifest is of the tree (make statute-legal-audit-check, inside make test) and that revoked provisions kept as notes carry their number",
+      "commands": [
+        "make statute-legal-audit-check"
+      ]
+    },
+    {
+      "id": "issue-32-l5-registry-wording",
+      "issue": 32,
+      "kind": "engineering",
+      "owner": "session",
+      "title": "L5: one registry summary and two citations are wider than their excerpts",
+      "stage": "unstaged",
+      "stage_basis": null,
+      "depends_on": [],
+      "may_change_engine": true,
+      "probe": {
+        "type": "all",
+        "of": [
+          {
+            "type": "json",
+            "path": "data/manifests/statute_legal_audit.json",
+            "pointer": "/registry_against_excerpts/EC132_ADCT128_STEPDOWN_2029_2032/summary_names_an_ibs_ramp",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "type": "json",
+            "path": "data/manifests/statute_legal_audit.json",
+            "pointer": "/registry_against_excerpts/EC132_2033_FULL_DUAL_VAT/citation_names_a_law_without_an_article",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "type": "json",
+            "path": "data/manifests/statute_legal_audit.json",
+            "pointer": "/registry_against_excerpts/LC214_REDUCED_RATES_ANNEXES/annexes_I_to_XV_not_in_corpus",
+            "op": "empty"
+          }
+        ]
+      },
+      "volatile": false,
+      "options": [],
+      "packet": "docs/STATUTE_LEGAL_AUDIT.md",
+      "sources": [
+        "D116",
+        "wave-5 verifier report, finding N6"
+      ],
+      "evidence_missing": [
         "the summary and the two citations narrowed in a change that regenerates the gold hashes (L5)"
+      ],
+      "not_checked_by_the_probe": "that the manifest is of the tree (make statute-legal-audit-check, inside make test)",
+      "commands": [
+        "make statute-legal-audit-check"
       ]
     }
-  ]
+  ],
+  "verifier_findings": {
+    "report": {
+      "name": "wave-5 verifier report",
+      "file": "WAVE5_VERIFIER_REPORT.md",
+      "in_tree": false,
+      "sha256": "c5050e568a6d4136ef6f234681150fb5cd3fd3e2c1181502981078aa9ab56d1c",
+      "head": "4bd99c13986844de93c5f55ecf54e6214fbd3313",
+      "verdict": "ready as an integration base; not ready for the tag, the probe, the confirmatory run or a paper"
+    },
+    "findings": [
+      {
+        "id": "N1",
+        "what": "make named-defects stops at its baseline: one test fails in a copy of the tree without .git",
+        "gates": [
+          "verifier5-n1-suite-in-export"
+        ]
+      },
+      {
+        "id": "N2",
+        "what": "no full named-defect run of the head; the count besides the gates rests on gate lists known to miss a gate",
+        "gates": [
+          "issue-25-named-defects-full-run",
+          "verifier5-n2-gate-lists-known-gap"
+        ]
+      },
+      {
+        "id": "N3",
+        "what": "a merged lane head that failed hosted CI is a ledger row only",
+        "gates": [
+          "verifier5-n3-red-lane-head-observed"
+        ]
+      },
+      {
+        "id": "N4",
+        "what": "D110 changed scoring behaviour: a transaction value of zero or less raises",
+        "gates": [
+          "issue-31-zero-base",
+          "verifier5-n4-zero-base-on-frozen"
+        ]
+      },
+      {
+        "id": "N5",
+        "what": "the strict-parsing rehearsal never completed",
+        "gates": [
+          "issue-25-strict-json-rehearsal"
+        ]
+      },
+      {
+        "id": "N6",
+        "what": "five legal and source findings, none corrected",
+        "gates": [
+          "issue-32-legal-scope",
+          "issue-32-l4-personal-consumption-credit",
+          "issue-32-l1-struck-notes",
+          "issue-32-l5-registry-wording"
+        ]
+      },
+      {
+        "id": "N7",
+        "what": "the integrator ran the full validation on the commit before the head; the verifier ran it on the head",
+        "gates": [
+          "verifier-ci-head-recorded",
+          "issue-16-tag-commit-rule"
+        ]
+      },
+      {
+        "id": "N8",
+        "what": "not evidence yet: no real regeneration-only run, render evidence from one endpoint, one live recheck of the source archive",
+        "gates": [
+          "verifier5-n8-regeneration-only-real-run",
+          "issue-22-grant-label-rules",
+          "issue-24-live-recheck-procedure"
+        ]
+      },
+      {
+        "id": "N9",
+        "what": "every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence",
+        "gates": [
+          "issue-30-paper-choice",
+          "freeze:h4-reading-signed",
+          "issue-18-h4-operator-key",
+          "issue-31-loss-profiles",
+          "issue-25-amount-type",
+          "issue-25-t1real-envelope",
+          "issue-26-number-channel",
+          "issue-24-planalto-archive",
+          "freeze:leak-evidence-current",
+          "review-reviewers-engaged",
+          "freeze:model-arm-summary-on-current-gold",
+          "freeze:prereg-not-a-draft"
+        ]
+      },
+      {
+        "id": "N10",
+        "what": "the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8)",
+        "gates": [
+          "verifier5-n10-wave5-head-run-recorded"
+        ]
+      }
+    ]
+  },
+  "decisions_ingested": {
+    "from": "D103",
+    "through": "D118",
+    "own_entries": [
+      "D119"
+    ],
+    "entries": {
+      "D103": {
+        "gates": [
+          "issue-16-reattempt-rule",
+          "verifier-ci-head-recorded"
+        ]
+      },
+      "D104": {
+        "gates": [
+          "verifier5-n3-red-lane-head-observed",
+          "issue-24-struck-ordinal-sign"
+        ]
+      },
+      "D105": {
+        "gates": [
+          "verifier-statute-report-fresh",
+          "issue-21-mutant-report-policy"
+        ]
+      },
+      "D106": {
+        "gates": [
+          "verifier-regeneration-only-selfreference",
+          "verifier5-n8-regeneration-only-real-run"
+        ]
+      },
+      "D107": {
+        "gates": [
+          "verifier-auth-context-residuals",
+          "issue-22-grant-label-rules"
+        ]
+      },
+      "D108": {
+        "gates": [
+          "issue-30-paper-choice"
+        ]
+      },
+      "D109": {
+        "gates": [
+          "freeze:h4-reading-signed",
+          "issue-18-h4-operator-key"
+        ]
+      },
+      "D110": {
+        "gates": [
+          "issue-31-loss-profiles",
+          "issue-31-zero-base",
+          "issue-31-contract-header",
+          "verifier5-n4-zero-base-on-frozen"
+        ]
+      },
+      "D111": {
+        "gates": [
+          "verifier-reviewer-rule-behaviour-tests",
+          "review-minimum-files-rule"
+        ]
+      },
+      "D112": {
+        "gates": [
+          "issue-25-named-defects-full-run",
+          "verifier5-n1-suite-in-export",
+          "verifier5-n2-gate-lists-known-gap"
+        ]
+      },
+      "D113": {
+        "gates": [
+          "issue-25-strict-json-rehearsal",
+          "issue-25-amount-type",
+          "issue-25-t1real-envelope"
+        ]
+      },
+      "D114": {
+        "gates": [
+          "verifier-planalto-other-sources",
+          "issue-24-planalto-archive",
+          "issue-24-live-recheck-procedure",
+          "issue-24-tipi-fetch-date"
+        ]
+      },
+      "D115": {
+        "gates": [
+          "issue-26-number-channel",
+          "issue-26-floor-registration"
+        ]
+      },
+      "D116": {
+        "gates": [
+          "issue-32-legal-scope",
+          "issue-32-l4-personal-consumption-credit",
+          "issue-32-l1-struck-notes",
+          "issue-32-l5-registry-wording"
+        ]
+      },
+      "D117": {
+        "gates": [],
+        "nothing_open_because": "the entry adds this matrix and closes, signs, waives and stages nothing; its staging rule, dependencies and owners are the lane's reading and the operator's to change, as docs/CLOSURE_MATRIX.md says"
+      },
+      "D118": {
+        "gates": [
+          "verifier5-n10-wave5-head-run-recorded",
+          "issue-25-named-defects-full-run",
+          "issue-25-strict-json-rehearsal"
+        ]
+      }
+    }
+  }
 }
