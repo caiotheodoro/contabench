@@ -1,6 +1,6 @@
 # contabench — Contracts (v1.0.0)
 
-Frozen specification of schemas, bi-temporal statutory DSL, task families, loss profiles, experimental arms, data splits, and guard conditions.
+Specification of schemas, bi-temporal statutory DSL, task families, loss profiles, experimental arms, data splits, and guard conditions. Nothing here is frozen yet: the tag `prereg-v1` does not exist. The tag will freeze this file as it stands in the tagged commit, together with `PRE-REGISTRATION.md`; until then a change is a dated `DECISIONS.md` entry with a reversal clause, and the version number in the title names the draft, not a release (`DECISIONS.md` D110).
 
 ---
 
@@ -55,7 +55,7 @@ Five items below are choices made for this benchmark. They are inputs, scoring c
 
 ## 4. Statutory Asymmetric Fiscal Loss Profiles (`src/contabench/eval/loss.py`)
 
-Grounded in **Lei 9.430/1996 art. 44** (as amended by **Lei 14.689/2023**):
+One coefficient of this table is read from **Lei 9.430/1996 art. 44**: the 75% of item I, in `audit_strict` and `audit_strict_selic`. The rest is listed under the table (`DECISIONS.md` D110).
 
 $$\ell_\phi(\hat{T}, T^*) = \begin{cases} c_{\text{under}}(\phi)(T^* - \hat{T}) + c_{\text{fixed}}(\phi)\mathbb{I}[\hat{T} < T^*] & \hat{T} < T^* \\ c_{\text{over}}(\phi)(\hat{T} - T^*) & \hat{T} > T^* \\ 0 & \hat{T} = T^* \end{cases}$$
 
@@ -67,6 +67,8 @@ $$\ell_\phi(\hat{T}, T^*) = \begin{cases} c_{\text{under}}(\phi)(T^* - \hat{T}) 
 | `risk_adjusted` | `0.60` | `0.35` | `0.00` | `1.71` | `0.6316` |
 | `symmetric_l1` *(floor)* | `1.00` | `1.00` | `0.00` | `1.00` | `0.5000` |
 
+- **What each coefficient rests on** (`docs/LOSS_PROFILES.md`, `data/manifests/loss_profile_derivation.json`, `make loss-profile-derivation-check`; D110, which changed no value). Statute, found in an archived excerpt: the `0.75` of art. 44, I, and the `0.20` of `self_correction`, which is the ceiling of the late-payment fine of art. 61, § 2 of the same law and not art. 44. Conventions of this benchmark, set by no statute: the `1.00` of the tax itself inside every `c_under`, so that a profile prices the amount assessed and not the amount an error adds; that every underpayment is assessed, without the reductions art. 44, § 3 refers to; the `0.30` of interest in `audit_strict_selic`, a round figure that no 24-month window of the archived SELIC series has reached in recent years; and the `1.00` of `c_over`, the case in which the right to a refund is never used. Without a source of any kind: the `0.35` of `c_over` and the audit probability behind `risk_adjusted`, whose `0.60` is not the product its citation names. The profiles other than `audit_strict` are conventions until an entry settles the questions listed in that document (`ISSUES.md` issue 31).
+- A transaction value $V$ of zero or less is refused: `efl_bps_item` and the selective rows raise, and nothing is scored (D110). Before, such an item's loss read as zero basis points.
 - Scale-normalized primary metric: $\text{EFL}_{\text{bps}}(\phi) = 10^4 \cdot \mathbb{E}[\ell_\phi(\hat{T}, T^*) / V]$.
 - Selective prediction CPA review cost grid: $c_{\text{CPA}} \in \{\text{R\$ 50}, \text{R\$ 150}, \text{R\$ 300}\}$ (primary: `150.00`).
 - Net Economic Value: $\text{NEV} = \min(\text{EL}(\text{never\_abstain}), \text{EL}(\text{always\_abstain})) - \text{EL}(\text{policy})$.

@@ -82,14 +82,30 @@ def fiscal_loss_brl(
     return Decimal("0.00")
 
 
+def positive_base_brl(transaction_value_brl: Decimal, task_id: str = "") -> Decimal:
+    """The base a loss is divided by, refused when it is zero or negative (DECISIONS.md D110).
+
+    A loss over a base of zero has no value in basis points. Before D110 it was read as 0.0,
+    so a wrong answer on such an item cost nothing; now nothing is scored.
+    """
+    if not transaction_value_brl > 0:
+        where = f" for {task_id}" if task_id else ""
+        raise ValueError(
+            f"transaction_value_brl is {transaction_value_brl}{where}: "
+            "a loss in basis points needs a positive base; nothing was scored"
+        )
+    return transaction_value_brl
+
+
 def efl_bps_item(
     loss_brl: Decimal,
     transaction_value_brl: Decimal,
 ) -> float:
-    """Scale-normalized Expected Fiscal Loss in basis points of transaction base."""
-    if transaction_value_brl <= 0:
-        return 0.0
-    return float((loss_brl / transaction_value_brl) * Decimal("10000"))
+    """Scale-normalized Expected Fiscal Loss in basis points of transaction base.
+
+    Raises `ValueError` on a base that is zero or negative (`positive_base_brl`).
+    """
+    return float((loss_brl / positive_base_brl(transaction_value_brl)) * Decimal("10000"))
 
 
 def citation_dag_f1(predicted_rules: Sequence[str], gold_rules: Sequence[str]) -> float:
@@ -602,7 +618,8 @@ def score_predictions(
             cpa_cost_brl=cpa_cost_brl,
             parsed_ok=pred.parsed_ok,
         )
-        losses_bps.append(efl_bps_item(l_brl, it.transaction_value_brl))
+        base_brl = positive_base_brl(it.transaction_value_brl, it.task_id)
+        losses_bps.append(efl_bps_item(l_brl, base_brl))
         clusters.append(it.cluster_id)
         hit = (
             pred.parsed_ok
