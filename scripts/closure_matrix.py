@@ -255,7 +255,7 @@ def _hidden_from_above(page: list[Any], index: int, heading: int) -> str | None:
 
     `_entry_unplain` reads the entry that holds the line. A fence, an HTML comment or block, a
     math block or a code span opened in an entry above and not closed there runs on into this
-    one, heading included, and the page shows none of it (D119). The page is the one the
+    one, heading included, and the page shows none of it (D121). The page is the one the
     reader of the authorization line builds (`contabench.frozen`, D094, D107).
     """
     line = page[index]

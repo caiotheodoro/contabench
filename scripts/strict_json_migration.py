@@ -479,12 +479,12 @@ _HEADING = re.compile(r"^## (\d{4}-\d{2}-\d{2}) — (D\d{3}):", re.MULTILINE)
 _SIGN_LINE = re.compile(
     rf"{SIGN_MARKER}: (D\d{{3}}) amount_type=([a-z_]+) t1_real_envelope=([a-z_]+)"
 )
-# The withdrawing marker followed by an entry id, wherever on a line it stands (D119).
+# The withdrawing marker followed by an entry id, wherever on a line it stands (D121).
 _WITHDRAWS_ANYWHERE = re.compile(rf"{WITHDRAW_MARKER}:?[ \t]*`?(D\d{{3}})")
 
 
 def read_signatures(decisions_text: str) -> dict[str, Any]:
-    """Signing and withdrawing lines of `DECISIONS.md`, read on the page (D094, D107, D119).
+    """Signing and withdrawing lines of `DECISIONS.md`, read on the page (D094, D107, D121).
 
     A signing line counts only as a whole line at column 0 inside the entry it names, and only
     where the reader of the authorization line (`contabench.frozen`) would let a grant stand:

@@ -1,4 +1,4 @@
-"""Residuals of the wave-5 verification, each held by a test (DECISIONS.md D119).
+"""Residuals of the wave-5 verification, each held by a test (DECISIONS.md D121).
 
 Three things. The lane head of wave 5 that failed hosted CI and is in this branch's history
 is an observation of the receipt, not a ledger row only, and the wave-5 branch head is
@@ -123,7 +123,7 @@ def test_a_plain_signing_line_signs_and_the_committed_file_carries_none(migratio
     ],
 )
 def test_a_signing_line_the_page_does_not_show_as_its_own_signs_nothing(migration, name) -> None:
-    """Before D119 the first six and the last signed: the reader of D113 knew fences and
+    """Before D121 the first six and the last signed: the reader of D113 knew fences and
     column 0 and nothing else of the page."""
     mg = migration
     line = _sign(mg)
@@ -156,7 +156,7 @@ def test_a_signing_line_the_page_does_not_show_as_its_own_signs_nothing(migratio
 )
 @pytest.mark.parametrize("before", [False, True])
 def test_a_withdrawal_withdraws_wherever_it_is_written(migration, written, before) -> None:
-    """Before D119 only a whole line at column 0 withdrew; in the other four forms the
+    """Before D121 only a whole line at column 0 withdrew; in the other four forms the
     signature stayed in force. A refusal costs a rewritten entry; a signature that outlives
     its withdrawal moves a parser."""
     mg = migration
@@ -222,7 +222,7 @@ def test_a_closure_signing_line_hidden_from_an_entry_above_signs_nothing(
     closure, opens, closes
 ) -> None:
     """The entry that holds the line is plain; what hides it was opened in the entry above
-    and is closed, if at all, in the entry below. Before D119 each of these stood."""
+    and is closed, if at all, in the entry below. Before D121 each of these stood."""
     cm, gates, line = closure
     text = (
         _entry(900, f"- text\n\n{opens}")
