@@ -1,0 +1,2173 @@
+{
+  "schema_version": 1,
+  "decision": "DECISIONS.md D139",
+  "what_this_is": "the committed prediction (the consequences manifest, D126) and the committed walk (the rehearsal, D113, D137) of each strict-parsing policy of ISSUES.md issue 25 read side by side, with the source variants read in memory and the signature gate tried on a signature that is written nowhere. Neither choice is made",
+  "no_model_call": true,
+  "no_test_frozen_item": true,
+  "no_parser_changed": true,
+  "no_signature_written": true,
+  "chooses_no_policy": true,
+  "tree_policies": {
+    "amount_type": "number_any",
+    "t1_real_envelope": "first_to_last_brace"
+  },
+  "inputs": {
+    "rehearsal": {
+      "manifest": "data/manifests/strict_json_migration_rehearsal.json",
+      "bound_files_that_differ_from_the_tree": [],
+      "run_record_problems": [],
+      "n_scenarios": 5,
+      "n_scenarios_held": 5,
+      "commit_the_run_copied": "054b546ddaae9be2e946ad04030e4cdb2c7ea76f",
+      "n_paths_differing_from_that_commit": 0,
+      "n_invocations": 1,
+      "n_stages_taken_from_a_checkpoint": 0,
+      "n_runs_this_evidence_rests_on": 1
+    },
+    "consequences": {
+      "manifest": "data/manifests/strict_json_policy_consequences.json",
+      "is_what_the_tree_produces": true
+    },
+    "signoff_record": {
+      "file": "data/manifests/strict_json_signoff.json",
+      "status": "unsigned",
+      "signatures_in_force_in_decisions_md": []
+    }
+  },
+  "options": {
+    "amount_type": [
+      {
+        "policy": "number_any",
+        "is_the_tree": true,
+        "walked_alone_as": null,
+        "walked_in_the_pairs": [],
+        "t1_real_rows_predicted_to_move": 0,
+        "readme_rows_predicted_to_change": 0,
+        "withdrawn_pilot_rows_read_differently": 0,
+        "n_files_predicted_stale": 0,
+        "n_files_the_walk_moved": null,
+        "n_focused_tests_failing_after_the_walk": null,
+        "gates_failing_after_the_walk": null,
+        "n_sentences_that_stop_being_true": 0,
+        "n_hostile_probes_the_tree_reads": 14,
+        "n_of_them_this_policy_refuses": 0,
+        "walk_restored_every_byte": null,
+        "gate_refuses_a_signature_of_it_alone_today": false
+      },
+      {
+        "policy": "number_plain",
+        "is_the_tree": false,
+        "walked_alone_as": "amount_number_plain",
+        "walked_in_the_pairs": [],
+        "t1_real_rows_predicted_to_move": 0,
+        "readme_rows_predicted_to_change": 0,
+        "withdrawn_pilot_rows_read_differently": 0,
+        "n_files_predicted_stale": 12,
+        "n_files_the_walk_moved": 6,
+        "n_focused_tests_failing_after_the_walk": 7,
+        "gates_failing_after_the_walk": [
+          "strict-json-packages-check",
+          "strict-json-signoff-check"
+        ],
+        "n_sentences_that_stop_being_true": 3,
+        "n_hostile_probes_the_tree_reads": 14,
+        "n_of_them_this_policy_refuses": 2,
+        "walk_restored_every_byte": true,
+        "gate_refuses_a_signature_of_it_alone_today": false
+      },
+      {
+        "policy": "string_only",
+        "is_the_tree": false,
+        "walked_alone_as": "amount_string_only",
+        "walked_in_the_pairs": [
+          "string_only_and_one_object_bare_or_fenced"
+        ],
+        "t1_real_rows_predicted_to_move": 0,
+        "readme_rows_predicted_to_change": 0,
+        "withdrawn_pilot_rows_read_differently": 0,
+        "n_files_predicted_stale": 12,
+        "n_files_the_walk_moved": 6,
+        "n_focused_tests_failing_after_the_walk": 9,
+        "gates_failing_after_the_walk": [
+          "strict-json-packages-check",
+          "strict-json-signoff-check"
+        ],
+        "n_sentences_that_stop_being_true": 3,
+        "n_hostile_probes_the_tree_reads": 14,
+        "n_of_them_this_policy_refuses": 3,
+        "walk_restored_every_byte": true,
+        "gate_refuses_a_signature_of_it_alone_today": false
+      }
+    ],
+    "t1_real_envelope": [
+      {
+        "policy": "first_to_last_brace",
+        "is_the_tree": true,
+        "walked_alone_as": null,
+        "walked_in_the_pairs": [],
+        "t1_real_rows_predicted_to_move": 0,
+        "readme_rows_predicted_to_change": 0,
+        "withdrawn_pilot_rows_read_differently": 0,
+        "n_files_predicted_stale": 0,
+        "n_files_the_walk_moved": null,
+        "n_focused_tests_failing_after_the_walk": null,
+        "gates_failing_after_the_walk": null,
+        "n_sentences_that_stop_being_true": 0,
+        "n_hostile_probes_the_tree_reads": 11,
+        "n_of_them_this_policy_refuses": 0,
+        "walk_restored_every_byte": null,
+        "gate_refuses_a_signature_of_it_alone_today": false
+      },
+      {
+        "policy": "object_first_then_text",
+        "is_the_tree": false,
+        "walked_alone_as": "envelope_object_first_then_text",
+        "walked_in_the_pairs": [],
+        "t1_real_rows_predicted_to_move": 0,
+        "readme_rows_predicted_to_change": 0,
+        "withdrawn_pilot_rows_read_differently": 0,
+        "n_files_predicted_stale": 12,
+        "n_files_the_walk_moved": 6,
+        "n_focused_tests_failing_after_the_walk": 3,
+        "gates_failing_after_the_walk": [
+          "strict-json-packages-check",
+          "strict-json-signoff-check"
+        ],
+        "n_sentences_that_stop_being_true": 3,
+        "n_hostile_probes_the_tree_reads": 11,
+        "n_of_them_this_policy_refuses": 3,
+        "walk_restored_every_byte": true,
+        "gate_refuses_a_signature_of_it_alone_today": false
+      },
+      {
+        "policy": "one_object_bare_or_fenced",
+        "is_the_tree": false,
+        "walked_alone_as": "envelope_one_object_bare_or_fenced",
+        "walked_in_the_pairs": [
+          "string_only_and_one_object_bare_or_fenced"
+        ],
+        "t1_real_rows_predicted_to_move": 31,
+        "readme_rows_predicted_to_change": 3,
+        "withdrawn_pilot_rows_read_differently": 0,
+        "n_files_predicted_stale": 15,
+        "n_files_the_walk_moved": 9,
+        "n_focused_tests_failing_after_the_walk": 5,
+        "gates_failing_after_the_walk": [
+          "strict-json-packages-check",
+          "strict-json-signoff-check"
+        ],
+        "n_sentences_that_stop_being_true": 4,
+        "n_hostile_probes_the_tree_reads": 11,
+        "n_of_them_this_policy_refuses": 4,
+        "walk_restored_every_byte": true,
+        "gate_refuses_a_signature_of_it_alone_today": false
+      },
+      {
+        "policy": "one_bare_object",
+        "is_the_tree": false,
+        "walked_alone_as": null,
+        "walked_in_the_pairs": [],
+        "t1_real_rows_predicted_to_move": 82,
+        "readme_rows_predicted_to_change": 3,
+        "withdrawn_pilot_rows_read_differently": 0,
+        "n_files_predicted_stale": 15,
+        "n_files_the_walk_moved": null,
+        "n_focused_tests_failing_after_the_walk": null,
+        "gates_failing_after_the_walk": null,
+        "n_sentences_that_stop_being_true": 4,
+        "n_hostile_probes_the_tree_reads": 11,
+        "n_of_them_this_policy_refuses": 4,
+        "walk_restored_every_byte": null,
+        "gate_refuses_a_signature_of_it_alone_today": true
+      }
+    ]
+  },
+  "prediction_against_walk": [
+    {
+      "scenario": "amount_number_plain",
+      "policies": {
+        "amount_type": "number_plain",
+        "t1_real_envelope": "first_to_last_brace"
+      },
+      "files": {
+        "n_predicted_stale": 12,
+        "n_moved_by_the_walk": 6,
+        "predicted_and_moved": [
+          "data/manifests/gold_hashes.json",
+          "data/manifests/pilot_pending_amendments.json",
+          "data/manifests/replay_receipt.json",
+          "paper/generated/tab-provenance.tex"
+        ],
+        "predicted_and_not_moved": [
+          {
+            "path": "data/manifests/ci_receipt.json",
+            "written_by": "a record of hosted runs; not rebuilt, it names past trees",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/recollection_plan.json",
+            "written_by": "make recollection-plan",
+            "named_by_the_rehearsal_as_not_rebuilt": true
+          },
+          {
+            "path": "data/manifests/regeneration_only_exercise.json",
+            "written_by": "make regeneration-only-exercise (about ten minutes)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/statute_mutants_freshness.json",
+            "written_by": "make statute-mutants-freshness",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/statute_mutants_report.json",
+            "written_by": "make statute-mutants (over an hour)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_migration_rehearsal.json",
+            "written_by": "make strict-json-rehearsal (one long process)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_migration_rehearsal_run.json",
+            "written_by": "make strict-json-rehearsal (one long process)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_rehearsal_dry_run.json",
+            "written_by": "make strict-json-rehearsal-dry-run",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          }
+        ],
+        "moved_and_not_predicted": [
+          {
+            "path": "paper/generated/tab-evidence-matrix.tex",
+            "what": "not found by the hash search and predicted nowhere"
+          },
+          {
+            "path": "src/contabench/harness/api_runner.py",
+            "what": "the parser the scenario edits"
+          }
+        ]
+      },
+      "t1_real_rows": {
+        "predicted": 0,
+        "walked": 0
+      },
+      "t1_real_summary_values": {
+        "predicted": 0,
+        "walked": 0
+      },
+      "readme_rows": {
+        "predicted": 0,
+        "walked_lines_added": 0,
+        "every_predicted_row_is_a_row_the_copy_ended_with": true,
+        "no_row_the_prediction_replaces_is_left_in_the_copy": true
+      }
+    },
+    {
+      "scenario": "amount_string_only",
+      "policies": {
+        "amount_type": "string_only",
+        "t1_real_envelope": "first_to_last_brace"
+      },
+      "files": {
+        "n_predicted_stale": 12,
+        "n_moved_by_the_walk": 6,
+        "predicted_and_moved": [
+          "data/manifests/gold_hashes.json",
+          "data/manifests/pilot_pending_amendments.json",
+          "data/manifests/replay_receipt.json",
+          "paper/generated/tab-provenance.tex"
+        ],
+        "predicted_and_not_moved": [
+          {
+            "path": "data/manifests/ci_receipt.json",
+            "written_by": "a record of hosted runs; not rebuilt, it names past trees",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/recollection_plan.json",
+            "written_by": "make recollection-plan",
+            "named_by_the_rehearsal_as_not_rebuilt": true
+          },
+          {
+            "path": "data/manifests/regeneration_only_exercise.json",
+            "written_by": "make regeneration-only-exercise (about ten minutes)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/statute_mutants_freshness.json",
+            "written_by": "make statute-mutants-freshness",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/statute_mutants_report.json",
+            "written_by": "make statute-mutants (over an hour)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_migration_rehearsal.json",
+            "written_by": "make strict-json-rehearsal (one long process)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_migration_rehearsal_run.json",
+            "written_by": "make strict-json-rehearsal (one long process)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_rehearsal_dry_run.json",
+            "written_by": "make strict-json-rehearsal-dry-run",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          }
+        ],
+        "moved_and_not_predicted": [
+          {
+            "path": "paper/generated/tab-evidence-matrix.tex",
+            "what": "not found by the hash search and predicted nowhere"
+          },
+          {
+            "path": "src/contabench/harness/api_runner.py",
+            "what": "the parser the scenario edits"
+          }
+        ]
+      },
+      "t1_real_rows": {
+        "predicted": 0,
+        "walked": 0
+      },
+      "t1_real_summary_values": {
+        "predicted": 0,
+        "walked": 0
+      },
+      "readme_rows": {
+        "predicted": 0,
+        "walked_lines_added": 0,
+        "every_predicted_row_is_a_row_the_copy_ended_with": true,
+        "no_row_the_prediction_replaces_is_left_in_the_copy": true
+      }
+    },
+    {
+      "scenario": "envelope_object_first_then_text",
+      "policies": {
+        "amount_type": "number_any",
+        "t1_real_envelope": "object_first_then_text"
+      },
+      "files": {
+        "n_predicted_stale": 12,
+        "n_moved_by_the_walk": 6,
+        "predicted_and_moved": [
+          "data/manifests/gold_hashes.json",
+          "data/manifests/pilot_pending_amendments.json",
+          "data/manifests/replay_receipt.json",
+          "paper/generated/tab-provenance.tex"
+        ],
+        "predicted_and_not_moved": [
+          {
+            "path": "data/manifests/ci_receipt.json",
+            "written_by": "a record of hosted runs; not rebuilt, it names past trees",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/recollection_plan.json",
+            "written_by": "make recollection-plan",
+            "named_by_the_rehearsal_as_not_rebuilt": true
+          },
+          {
+            "path": "data/manifests/regeneration_only_exercise.json",
+            "written_by": "make regeneration-only-exercise (about ten minutes)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/statute_mutants_freshness.json",
+            "written_by": "make statute-mutants-freshness",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/statute_mutants_report.json",
+            "written_by": "make statute-mutants (over an hour)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_migration_rehearsal.json",
+            "written_by": "make strict-json-rehearsal (one long process)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_migration_rehearsal_run.json",
+            "written_by": "make strict-json-rehearsal (one long process)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_rehearsal_dry_run.json",
+            "written_by": "make strict-json-rehearsal-dry-run",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          }
+        ],
+        "moved_and_not_predicted": [
+          {
+            "path": "paper/generated/tab-evidence-matrix.tex",
+            "what": "not found by the hash search and predicted nowhere"
+          },
+          {
+            "path": "src/contabench/eval/t1_real.py",
+            "what": "the parser the scenario edits"
+          }
+        ]
+      },
+      "t1_real_rows": {
+        "predicted": 0,
+        "walked": 0
+      },
+      "t1_real_summary_values": {
+        "predicted": 0,
+        "walked": 0
+      },
+      "readme_rows": {
+        "predicted": 0,
+        "walked_lines_added": 0,
+        "every_predicted_row_is_a_row_the_copy_ended_with": true,
+        "no_row_the_prediction_replaces_is_left_in_the_copy": true
+      }
+    },
+    {
+      "scenario": "envelope_one_object_bare_or_fenced",
+      "policies": {
+        "amount_type": "number_any",
+        "t1_real_envelope": "one_object_bare_or_fenced"
+      },
+      "files": {
+        "n_predicted_stale": 15,
+        "n_moved_by_the_walk": 9,
+        "predicted_and_moved": [
+          "data/manifests/gold_hashes.json",
+          "data/manifests/pilot_pending_amendments.json",
+          "data/manifests/replay_receipt.json",
+          "paper/generated/tab-provenance.tex"
+        ],
+        "predicted_and_not_moved": [
+          {
+            "path": "data/manifests/ci_receipt.json",
+            "written_by": "a record of hosted runs; not rebuilt, it names past trees",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/claims_gate_mutation.json",
+            "written_by": "make claims-mutation",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/recollection_inventory.json",
+            "written_by": "make recollection-inventory",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/recollection_plan.json",
+            "written_by": "make recollection-plan",
+            "named_by_the_rehearsal_as_not_rebuilt": true
+          },
+          {
+            "path": "data/manifests/regeneration_only_exercise.json",
+            "written_by": "make regeneration-only-exercise (about ten minutes)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/statute_mutants_freshness.json",
+            "written_by": "make statute-mutants-freshness",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/statute_mutants_report.json",
+            "written_by": "make statute-mutants (over an hour)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_decision_packages.json",
+            "written_by": "make strict-json-packages",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_migration_rehearsal.json",
+            "written_by": "make strict-json-rehearsal (one long process)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_migration_rehearsal_run.json",
+            "written_by": "make strict-json-rehearsal (one long process)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_rehearsal_dry_run.json",
+            "written_by": "make strict-json-rehearsal-dry-run",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          }
+        ],
+        "moved_and_not_predicted": [
+          {
+            "path": "README.md",
+            "what": "the README; predicted as rows of its T1-Real table, not as a hash"
+          },
+          {
+            "path": "paper/generated/tab-evidence-matrix.tex",
+            "what": "not found by the hash search and predicted nowhere"
+          },
+          {
+            "path": "results/t1_real/opencode-go_glm-5.3-flash_dev_s0_n60.jsonl",
+            "what": "a T1-Real file; predicted as rows and summary values, not as a hash"
+          },
+          {
+            "path": "results/t1_real/opencode-go_glm-5.3-flash_dev_s0_n60_summary.json",
+            "what": "a T1-Real file; predicted as rows and summary values, not as a hash"
+          },
+          {
+            "path": "src/contabench/eval/t1_real.py",
+            "what": "the parser the scenario edits"
+          }
+        ]
+      },
+      "t1_real_rows": {
+        "predicted": 31,
+        "walked": 31
+      },
+      "t1_real_summary_values": {
+        "predicted": 39,
+        "walked": 39
+      },
+      "readme_rows": {
+        "predicted": 3,
+        "walked_lines_added": 3,
+        "every_predicted_row_is_a_row_the_copy_ended_with": true,
+        "no_row_the_prediction_replaces_is_left_in_the_copy": true
+      }
+    },
+    {
+      "scenario": "string_only_and_one_object_bare_or_fenced",
+      "policies": {
+        "amount_type": "string_only",
+        "t1_real_envelope": "one_object_bare_or_fenced"
+      },
+      "files": {
+        "n_predicted_stale": 15,
+        "n_moved_by_the_walk": 11,
+        "predicted_and_moved": [
+          "data/manifests/gold_hashes.json",
+          "data/manifests/pilot_pending_amendments.json",
+          "data/manifests/recollection_plan.json",
+          "data/manifests/replay_receipt.json",
+          "paper/generated/tab-provenance.tex"
+        ],
+        "predicted_and_not_moved": [
+          {
+            "path": "data/manifests/ci_receipt.json",
+            "written_by": "a record of hosted runs; not rebuilt, it names past trees",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/claims_gate_mutation.json",
+            "written_by": "make claims-mutation",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/recollection_inventory.json",
+            "written_by": "make recollection-inventory",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/regeneration_only_exercise.json",
+            "written_by": "make regeneration-only-exercise (about ten minutes)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/statute_mutants_freshness.json",
+            "written_by": "make statute-mutants-freshness",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/statute_mutants_report.json",
+            "written_by": "make statute-mutants (over an hour)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_decision_packages.json",
+            "written_by": "make strict-json-packages",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_migration_rehearsal.json",
+            "written_by": "make strict-json-rehearsal (one long process)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_migration_rehearsal_run.json",
+            "written_by": "make strict-json-rehearsal (one long process)",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          },
+          {
+            "path": "data/manifests/strict_json_rehearsal_dry_run.json",
+            "written_by": "make strict-json-rehearsal-dry-run",
+            "named_by_the_rehearsal_as_not_rebuilt": false
+          }
+        ],
+        "moved_and_not_predicted": [
+          {
+            "path": "README.md",
+            "what": "the README; predicted as rows of its T1-Real table, not as a hash"
+          },
+          {
+            "path": "paper/generated/tab-evidence-matrix.tex",
+            "what": "not found by the hash search and predicted nowhere"
+          },
+          {
+            "path": "results/t1_real/opencode-go_glm-5.3-flash_dev_s0_n60.jsonl",
+            "what": "a T1-Real file; predicted as rows and summary values, not as a hash"
+          },
+          {
+            "path": "results/t1_real/opencode-go_glm-5.3-flash_dev_s0_n60_summary.json",
+            "what": "a T1-Real file; predicted as rows and summary values, not as a hash"
+          },
+          {
+            "path": "src/contabench/eval/t1_real.py",
+            "what": "the parser the scenario edits"
+          },
+          {
+            "path": "src/contabench/harness/api_runner.py",
+            "what": "the parser the scenario edits"
+          }
+        ]
+      },
+      "t1_real_rows": {
+        "predicted": 31,
+        "walked": 31
+      },
+      "t1_real_summary_values": {
+        "predicted": 39,
+        "walked": 39
+      },
+      "readme_rows": {
+        "predicted": 3,
+        "walked_lines_added": 3,
+        "every_predicted_row_is_a_row_the_copy_ended_with": true,
+        "no_row_the_prediction_replaces_is_left_in_the_copy": true
+      }
+    }
+  ],
+  "composition": [
+    {
+      "pair": "string_only_and_one_object_bare_or_fenced",
+      "single_walks": [
+        "amount_string_only",
+        "envelope_one_object_bare_or_fenced"
+      ],
+      "files_moved_by_the_pair_and_by_neither_single_walk": [
+        "data/manifests/recollection_plan.json"
+      ],
+      "of_those_left_unbuilt_by_the_single_walks_on_purpose": [
+        "data/manifests/recollection_plan.json"
+      ],
+      "files_moved_by_a_single_walk_and_not_by_the_pair": [],
+      "files_both_moved_whose_description_differs_from_each_single_walk": [
+        "data/manifests/gold_hashes.json"
+      ],
+      "focused_tests_failing_are_the_union": true,
+      "focused_tests_failing_only_in_the_pair": [],
+      "focused_tests_failing_only_in_a_single_walk": [],
+      "gates_failing_after_the_migration_are_the_union": true
+    }
+  ],
+  "restoration": {
+    "stages": [
+      {
+        "stage": "untouched_copy",
+        "n_steps": 8,
+        "n_steps_failed": 0,
+        "every_byte_as_before": true,
+        "files_left_different": [],
+        "caches_left": []
+      },
+      {
+        "stage": "amount_number_plain",
+        "n_steps": 8,
+        "n_steps_failed": 0,
+        "n_reversal_steps": 8,
+        "n_reversal_steps_failed": 0,
+        "reversal_walks_the_same_steps": true,
+        "every_byte_as_before": true,
+        "files_left_different": [],
+        "files_added": [],
+        "files_removed": [],
+        "caches_left": [],
+        "edited_source_is_lint_clean": true
+      },
+      {
+        "stage": "amount_string_only",
+        "n_steps": 8,
+        "n_steps_failed": 0,
+        "n_reversal_steps": 8,
+        "n_reversal_steps_failed": 0,
+        "reversal_walks_the_same_steps": true,
+        "every_byte_as_before": true,
+        "files_left_different": [],
+        "files_added": [],
+        "files_removed": [],
+        "caches_left": [],
+        "edited_source_is_lint_clean": true
+      },
+      {
+        "stage": "envelope_object_first_then_text",
+        "n_steps": 8,
+        "n_steps_failed": 0,
+        "n_reversal_steps": 8,
+        "n_reversal_steps_failed": 0,
+        "reversal_walks_the_same_steps": true,
+        "every_byte_as_before": true,
+        "files_left_different": [],
+        "files_added": [],
+        "files_removed": [],
+        "caches_left": [],
+        "edited_source_is_lint_clean": true
+      },
+      {
+        "stage": "envelope_one_object_bare_or_fenced",
+        "n_steps": 8,
+        "n_steps_failed": 0,
+        "n_reversal_steps": 8,
+        "n_reversal_steps_failed": 0,
+        "reversal_walks_the_same_steps": true,
+        "every_byte_as_before": true,
+        "files_left_different": [],
+        "files_added": [],
+        "files_removed": [],
+        "caches_left": [],
+        "edited_source_is_lint_clean": true
+      },
+      {
+        "stage": "string_only_and_one_object_bare_or_fenced",
+        "n_steps": 9,
+        "n_steps_failed": 0,
+        "n_reversal_steps": 9,
+        "n_reversal_steps_failed": 0,
+        "reversal_walks_the_same_steps": true,
+        "every_byte_as_before": true,
+        "files_left_different": [],
+        "files_added": [],
+        "files_removed": [],
+        "caches_left": [],
+        "edited_source_is_lint_clean": true
+      }
+    ],
+    "source_round_trips": {
+      "what": "the source variants of scripts/strict_json_migration.py written into a temporary copy of the two parser files and written back. It is the first and last step of a migration and of its reversal, and nothing between; the tree's parsers are not written",
+      "pairs": [
+        {
+          "pair": "number_any + first_to_last_brace",
+          "walked_by_the_rehearsal": false,
+          "source_recognised_as_the_pair": true,
+          "parser_files_as_committed_after_writing_the_tree_s_back": true
+        },
+        {
+          "pair": "number_any + object_first_then_text",
+          "walked_by_the_rehearsal": true,
+          "source_recognised_as_the_pair": true,
+          "parser_files_as_committed_after_writing_the_tree_s_back": true
+        },
+        {
+          "pair": "number_any + one_object_bare_or_fenced",
+          "walked_by_the_rehearsal": true,
+          "source_recognised_as_the_pair": true,
+          "parser_files_as_committed_after_writing_the_tree_s_back": true
+        },
+        {
+          "pair": "number_any + one_bare_object",
+          "walked_by_the_rehearsal": false,
+          "source_recognised_as_the_pair": true,
+          "parser_files_as_committed_after_writing_the_tree_s_back": true
+        },
+        {
+          "pair": "number_plain + first_to_last_brace",
+          "walked_by_the_rehearsal": true,
+          "source_recognised_as_the_pair": true,
+          "parser_files_as_committed_after_writing_the_tree_s_back": true
+        },
+        {
+          "pair": "number_plain + object_first_then_text",
+          "walked_by_the_rehearsal": false,
+          "source_recognised_as_the_pair": true,
+          "parser_files_as_committed_after_writing_the_tree_s_back": true
+        },
+        {
+          "pair": "number_plain + one_object_bare_or_fenced",
+          "walked_by_the_rehearsal": false,
+          "source_recognised_as_the_pair": true,
+          "parser_files_as_committed_after_writing_the_tree_s_back": true
+        },
+        {
+          "pair": "number_plain + one_bare_object",
+          "walked_by_the_rehearsal": false,
+          "source_recognised_as_the_pair": true,
+          "parser_files_as_committed_after_writing_the_tree_s_back": true
+        },
+        {
+          "pair": "string_only + first_to_last_brace",
+          "walked_by_the_rehearsal": true,
+          "source_recognised_as_the_pair": true,
+          "parser_files_as_committed_after_writing_the_tree_s_back": true
+        },
+        {
+          "pair": "string_only + object_first_then_text",
+          "walked_by_the_rehearsal": false,
+          "source_recognised_as_the_pair": true,
+          "parser_files_as_committed_after_writing_the_tree_s_back": true
+        },
+        {
+          "pair": "string_only + one_object_bare_or_fenced",
+          "walked_by_the_rehearsal": true,
+          "source_recognised_as_the_pair": true,
+          "parser_files_as_committed_after_writing_the_tree_s_back": true
+        },
+        {
+          "pair": "string_only + one_bare_object",
+          "walked_by_the_rehearsal": false,
+          "source_recognised_as_the_pair": true,
+          "parser_files_as_committed_after_writing_the_tree_s_back": true
+        }
+      ],
+      "n_routes_between_pairs_tried": 144,
+      "routes_whose_bytes_depend_on_the_start": []
+    },
+    "not_walked_on_any_copy": [
+      "make validate, the whole test suite, make named-defects, make statute-mutants (the committed report of the last one hashes the two parser files and is stale under any source edit)",
+      "gates that read git (ci-receipt-check, freeze-check): a copy has no history",
+      "a live comparison with RFB: no policy touches a file of the RFB receipt"
+    ],
+    "test_files_not_run_on_any_copy": [
+      "tests/test_strict_json_migration.py",
+      "tests/test_replay.py",
+      "tests/test_arm_harnesses.py",
+      "tests/test_arm_harness_hardening.py"
+    ],
+    "not_restored_by_a_walk_back": [
+      "DECISIONS.md: entries are never deleted, so a change that is signed and taken back leaves three entries (the signature, its withdrawal, the signature that walks back)",
+      "data/manifests/strict_json_signoff.json: after a walk back it names the later entry and date, not the unsigned record it is today",
+      "the history: the README table and the summaries under the other policy stay in the commits between, and a hosted run of each is recorded in data/manifests/ci_receipt.json",
+      "a cache or clone made in between: eval/t1_real.py::run refuses a stored row that is not the tree's reading of its text, so rows written under one reader are not resumed under the other without setting their stored fields again",
+      "data/manifests/statute_mutants_report.json: it holds the hash of each parser file; a report made in between is of the other parser and is stale after the walk back"
+    ]
+  },
+  "source_variants": {
+    "what": "each source variant of scripts/strict_json_migration.py compiled in memory as the parser module it would be, and read beside the packet's policy (the tree's reading with a refusal on top). The rehearsal made this comparison in a copy for the policies it walked, on its corpus only",
+    "comparisons": [
+      {
+        "axis": "amount_type",
+        "policy": "number_any",
+        "is_the_tree": true,
+        "compared_by_the_rehearsal_in_a_copy": false,
+        "texts": "probes of the consequences manifest",
+        "n_texts": 46,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "amount_type",
+        "policy": "number_any",
+        "is_the_tree": true,
+        "compared_by_the_rehearsal_in_a_copy": false,
+        "texts": "corpus of the rehearsal",
+        "n_texts": 1869,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "amount_type",
+        "policy": "number_any",
+        "is_the_tree": true,
+        "compared_by_the_rehearsal_in_a_copy": false,
+        "texts": "texts aimed at the variants",
+        "n_texts": 23,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "amount_type",
+        "policy": "number_plain",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": true,
+        "texts": "probes of the consequences manifest",
+        "n_texts": 46,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "amount_type",
+        "policy": "number_plain",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": true,
+        "texts": "corpus of the rehearsal",
+        "n_texts": 1869,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "amount_type",
+        "policy": "number_plain",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": true,
+        "texts": "texts aimed at the variants",
+        "n_texts": 23,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "amount_type",
+        "policy": "string_only",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": true,
+        "texts": "probes of the consequences manifest",
+        "n_texts": 46,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "amount_type",
+        "policy": "string_only",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": true,
+        "texts": "corpus of the rehearsal",
+        "n_texts": 1869,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "amount_type",
+        "policy": "string_only",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": true,
+        "texts": "texts aimed at the variants",
+        "n_texts": 23,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "t1_real_envelope",
+        "policy": "first_to_last_brace",
+        "is_the_tree": true,
+        "compared_by_the_rehearsal_in_a_copy": false,
+        "texts": "probes of the consequences manifest",
+        "n_texts": 29,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "t1_real_envelope",
+        "policy": "first_to_last_brace",
+        "is_the_tree": true,
+        "compared_by_the_rehearsal_in_a_copy": false,
+        "texts": "corpus of the rehearsal",
+        "n_texts": 777,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "t1_real_envelope",
+        "policy": "first_to_last_brace",
+        "is_the_tree": true,
+        "compared_by_the_rehearsal_in_a_copy": false,
+        "texts": "texts aimed at the variants",
+        "n_texts": 27,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "t1_real_envelope",
+        "policy": "object_first_then_text",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": true,
+        "texts": "probes of the consequences manifest",
+        "n_texts": 29,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "t1_real_envelope",
+        "policy": "object_first_then_text",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": true,
+        "texts": "corpus of the rehearsal",
+        "n_texts": 777,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "t1_real_envelope",
+        "policy": "object_first_then_text",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": true,
+        "texts": "texts aimed at the variants",
+        "n_texts": 27,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "t1_real_envelope",
+        "policy": "one_object_bare_or_fenced",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": true,
+        "texts": "probes of the consequences manifest",
+        "n_texts": 29,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "t1_real_envelope",
+        "policy": "one_object_bare_or_fenced",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": true,
+        "texts": "corpus of the rehearsal",
+        "n_texts": 777,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "t1_real_envelope",
+        "policy": "one_object_bare_or_fenced",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": true,
+        "texts": "texts aimed at the variants",
+        "n_texts": 27,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "t1_real_envelope",
+        "policy": "one_bare_object",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": false,
+        "texts": "probes of the consequences manifest",
+        "n_texts": 29,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "t1_real_envelope",
+        "policy": "one_bare_object",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": false,
+        "texts": "corpus of the rehearsal",
+        "n_texts": 777,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      },
+      {
+        "axis": "t1_real_envelope",
+        "policy": "one_bare_object",
+        "is_the_tree": false,
+        "compared_by_the_rehearsal_in_a_copy": false,
+        "texts": "texts aimed at the variants",
+        "n_texts": 27,
+        "n_read_differently_by_the_variant_and_the_policy": 0,
+        "read_differently": []
+      }
+    ],
+    "n_comparisons": 21,
+    "n_comparisons_with_a_difference": 0,
+    "texts_aimed_at_the_variants": {
+      "amount_type": [
+        {
+          "id": "integer",
+          "what": "an integer, which the second reading never sees",
+          "text": "{\"primary_tax_brl\": 100}",
+          "read_as_by_the_source_variant": {
+            "number_any": "100",
+            "number_plain": "100",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "capital_exponent",
+          "what": "a capital exponent",
+          "text": "{\"primary_tax_brl\": 1E2}",
+          "read_as_by_the_source_variant": {
+            "number_any": "1E+2",
+            "number_plain": "unparsed",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "exponent_zero",
+          "what": "an exponent of zero",
+          "text": "{\"primary_tax_brl\": 1.0e0}",
+          "read_as_by_the_source_variant": {
+            "number_any": "1.0",
+            "number_plain": "unparsed",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "fraction_only",
+          "what": "a fraction and no exponent",
+          "text": "{\"primary_tax_brl\": 100.0}",
+          "read_as_by_the_source_variant": {
+            "number_any": "100.0",
+            "number_plain": "100.0",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "minus_zero_integer",
+          "what": "minus zero as an integer",
+          "text": "{\"primary_tax_brl\": -0}",
+          "read_as_by_the_source_variant": {
+            "number_any": "0",
+            "number_plain": "0",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "overflow",
+          "what": "an exponent no double holds",
+          "text": "{\"primary_tax_brl\": 1e400}",
+          "read_as_by_the_source_variant": {
+            "number_any": "unparsed",
+            "number_plain": "unparsed",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "underflow",
+          "what": "an exponent that underflows to zero",
+          "text": "{\"primary_tax_brl\": 1e-400}",
+          "read_as_by_the_source_variant": {
+            "number_any": "1E-400",
+            "number_plain": "unparsed",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "no_decimal",
+          "what": "an exponent Decimal refuses",
+          "text": "{\"primary_tax_brl\": 1e99999999999999999999}",
+          "read_as_by_the_source_variant": {
+            "number_any": "unparsed",
+            "number_plain": "unparsed",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "escaped_key",
+          "what": "the key written with an escape",
+          "text": "{\"primary\\u005ftax_brl\": 1e2}",
+          "read_as_by_the_source_variant": {
+            "number_any": "1E+2",
+            "number_plain": "unparsed",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "nested_same_key_plain_outside",
+          "what": "a plain amount, and the same key one level down with an exponent",
+          "text": "{\"primary_tax_brl\": 1.5, \"fields\": {\"primary_tax_brl\": 1e2}}",
+          "read_as_by_the_source_variant": {
+            "number_any": "1.5",
+            "number_plain": "1.5",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "nested_same_key_exponent_outside",
+          "what": "an exponent amount, and the same key one level down written plainly",
+          "text": "{\"fields\": {\"primary_tax_brl\": 1.5}, \"primary_tax_brl\": 1e2}",
+          "read_as_by_the_source_variant": {
+            "number_any": "1E+2",
+            "number_plain": "unparsed",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "exponent_elsewhere",
+          "what": "a plain amount beside a confidence with an exponent",
+          "text": "{\"primary_tax_brl\": 100.5, \"confidence\": 1e-1}",
+          "read_as_by_the_source_variant": {
+            "number_any": "100.5",
+            "number_plain": "100.5",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "letter_e_elsewhere",
+          "what": "the letter e in another value",
+          "text": "{\"primary_tax_brl\": 1.5, \"x\": \"e\"}",
+          "read_as_by_the_source_variant": {
+            "number_any": "1.5",
+            "number_plain": "1.5",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "null",
+          "what": "a null amount",
+          "text": "{\"primary_tax_brl\": null}",
+          "read_as_by_the_source_variant": {
+            "number_any": "no amount",
+            "number_plain": "no amount",
+            "string_only": "no amount"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "abstain_exponent",
+          "what": "an abstention",
+          "text": "{\"primary_tax_brl\": 1e2, \"abstain\": true}",
+          "read_as_by_the_source_variant": {
+            "number_any": "abstained",
+            "number_plain": "abstained",
+            "string_only": "abstained"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "string_exponent",
+          "what": "an exponent inside a string",
+          "text": "{\"primary_tax_brl\": \"1e2\"}",
+          "read_as_by_the_source_variant": {
+            "number_any": "unparsed",
+            "number_plain": "unparsed",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "fenced_exponent",
+          "what": "an exponent in a fence",
+          "text": "```json\n{\"primary_tax_brl\": 1e2}\n```",
+          "read_as_by_the_source_variant": {
+            "number_any": "1E+2",
+            "number_plain": "unparsed",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "bare_fence_fraction",
+          "what": "a fraction in a bare fence",
+          "text": "```\n{\"primary_tax_brl\": 100.5}\n```",
+          "read_as_by_the_source_variant": {
+            "number_any": "100.5",
+            "number_plain": "100.5",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "past_double",
+          "what": "more digits than a double",
+          "text": "{\"primary_tax_brl\": 12345678901234567.89}",
+          "read_as_by_the_source_variant": {
+            "number_any": "12345678901234567.89",
+            "number_plain": "12345678901234567.89",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "fraction_of_4400_digits",
+          "what": "a fraction after more digits than Python converts to an integer",
+          "text_starts": "{\"primary_tax_brl\": 99999999999999999999",
+          "text_ends": "99999999999999999.5}",
+          "n_characters": 4423,
+          "read_as_by_the_source_variant": {
+            "number_any": "unparsed",
+            "number_plain": "unparsed",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "four_hundred_zeros",
+          "what": "a fraction of four hundred zeros and a one",
+          "text_starts": "{\"primary_tax_brl\": 0.000000000000000000",
+          "text_ends": "0000000000000000001}",
+          "n_characters": 424,
+          "read_as_by_the_source_variant": {
+            "number_any": "1E-401",
+            "number_plain": "1E-401",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "list",
+          "what": "an exponent inside a list",
+          "text": "{\"primary_tax_brl\": [1e2]}",
+          "read_as_by_the_source_variant": {
+            "number_any": "unparsed",
+            "number_plain": "unparsed",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "abstain_null",
+          "what": "abstain written as null",
+          "text": "{\"primary_tax_brl\": 100, \"abstain\": null}",
+          "read_as_by_the_source_variant": {
+            "number_any": "unparsed",
+            "number_plain": "unparsed",
+            "string_only": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        }
+      ],
+      "t1_real_envelope": [
+        {
+          "id": "fence",
+          "what": "one fence",
+          "text": "```json\n{\"ncm_8\": \"84713012\"}\n```",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "84713012",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "bare_fence_then_text",
+          "what": "a bare fence, then text",
+          "text": "```\n{\"ncm_8\": \"84713012\"}\n```\ntext",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "fence_on_one_line",
+          "what": "a fence on one line",
+          "text": "``` {\"ncm_8\": \"84713012\"} ```",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "84713012",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "text_before",
+          "what": "text before the object",
+          "text": "x {\"ncm_8\": \"84713012\"}",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "unparsed",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "text_after",
+          "what": "text after the object",
+          "text": "{\"ncm_8\": \"84713012\"} x",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "no_break_spaces",
+          "what": "no-break spaces around the object",
+          "text": " {\"ncm_8\": \"84713012\"} ",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "84713012",
+            "one_bare_object": "84713012"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "form_feed",
+          "what": "a form feed before the object",
+          "text": "\f{\"ncm_8\": \"84713012\"}",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "84713012",
+            "one_bare_object": "84713012"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "unit_separator",
+          "what": "a unit separator before the object",
+          "text": "\u001f{\"ncm_8\": \"84713012\"}",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "84713012",
+            "one_bare_object": "84713012"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "file_separator_after",
+          "what": "a file separator after the object",
+          "text": "{\"ncm_8\": \"84713012\"}\u001c",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "84713012",
+            "one_bare_object": "84713012"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "line_separator",
+          "what": "a line separator before the object",
+          "text": " {\"ncm_8\": \"84713012\"}",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "84713012",
+            "one_bare_object": "84713012"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "next_line_after_fence",
+          "what": "a next-line character after a fence",
+          "text": "```json\n{\"ncm_8\": \"84713012\"}\n```",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "84713012",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "vertical_tabs_in_fence",
+          "what": "vertical tabs inside a fence",
+          "text": "```json\u000b{\"ncm_8\": \"84713012\"}\u000b```",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "84713012",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "no_break_space_in_fence",
+          "what": "a no-break space after the tag",
+          "text": "```json {\"ncm_8\": \"84713012\"}```",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "84713012",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "fence_crlf",
+          "what": "a fence with Windows line ends",
+          "text": "```json\r\n{\"ncm_8\": \"84713012\"}\r\n```",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "84713012",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "fence_unclosed",
+          "what": "a fence that is not closed",
+          "text": "```json\n{\"ncm_8\": \"84713012\"}",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "unparsed",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "fence_only_closed",
+          "what": "a closing fence and no opening one",
+          "text": "{\"ncm_8\": \"84713012\"}\n```",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "fence_in_a_fence",
+          "what": "a fence opened twice",
+          "text": "```\n```json\n{\"ncm_8\": \"84713012\"}\n```",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "unparsed",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "empty_fence_then_object",
+          "what": "an empty fence, then the object",
+          "text": "```json\n```\n{\"ncm_8\": \"84713012\"}",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "unparsed",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "fence_then_empty_object",
+          "what": "a fence, then an empty object",
+          "text": "```json\n{\"ncm_8\": \"84713012\"}\n```\n{}",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "unparsed",
+            "object_first_then_text": "unparsed",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "fence_then_fence_marks",
+          "what": "a fence, then another fence mark",
+          "text": "```json\n{\"ncm_8\": \"84713012\"}\n``` ```",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "84713012",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "two_objects",
+          "what": "two objects with nothing between",
+          "text": "{\"ncm_8\": \"84713012\"}{\"ncm_8\": \"84713012\"}",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "unparsed",
+            "object_first_then_text": "unparsed",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "list_of_one",
+          "what": "the object inside a list",
+          "text": "[{\"ncm_8\": \"84713012\"}]",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "unparsed",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "fenced_list",
+          "what": "a list inside a fence",
+          "text": "```json\n[{\"ncm_8\": \"84713012\"}]\n```",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "84713012",
+            "object_first_then_text": "unparsed",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "abstention",
+          "what": "an abstention and no code",
+          "text": "{\"abstain\": true}",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "no code, abstained",
+            "object_first_then_text": "no code, abstained",
+            "one_object_bare_or_fenced": "no code, abstained",
+            "one_bare_object": "no code, abstained"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        },
+        {
+          "id": "abstention_after_text",
+          "what": "text, then an abstention",
+          "text": "x {\"abstain\": true}",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "no code, abstained",
+            "object_first_then_text": "unparsed",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "fenced_abstention_then_text",
+          "what": "as the pilot wrote",
+          "text": "```json\n{\"abstain\": true}\n```\nporque",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "no code, abstained",
+            "object_first_then_text": "no code, abstained",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": false
+        },
+        {
+          "id": "empty_object",
+          "what": "an empty object",
+          "text": "{}",
+          "read_as_by_the_source_variant": {
+            "first_to_last_brace": "unparsed",
+            "object_first_then_text": "unparsed",
+            "one_object_bare_or_fenced": "unparsed",
+            "one_bare_object": "unparsed"
+          },
+          "every_variant_reads_it_as_the_tree": true
+        }
+      ]
+    }
+  },
+  "signature_gate": [
+    {
+      "pair": "number_any + first_to_last_brace",
+      "is_the_tree": true,
+      "walked_as": null,
+      "signed_with_the_parsers_moved": [],
+      "signed_with_the_parsers_as_they_are": [],
+      "signed_with_the_parsers_moved_then_withdrawn": [
+        "the signature of D999 is withdrawn in DECISIONS.md"
+      ],
+      "record_and_parsers_moved_with_no_signing_line": [
+        "D999 has no signing line of its own for these policies: `SIGNS-STRICT-JSON: D999 amount_type=number_any t1_real_envelope=first_to_last_brace`",
+        "signed_on is not the date of the entry's heading"
+      ]
+    },
+    {
+      "pair": "number_any + object_first_then_text",
+      "is_the_tree": false,
+      "walked_as": "envelope_object_first_then_text",
+      "signed_with_the_parsers_moved": [],
+      "signed_with_the_parsers_as_they_are": [
+        "t1_real_envelope: signed as object_first_then_text and the tree implements first_to_last_brace"
+      ],
+      "signed_with_the_parsers_moved_then_withdrawn": [
+        "the signature of D999 is withdrawn in DECISIONS.md"
+      ],
+      "record_and_parsers_moved_with_no_signing_line": [
+        "D999 has no signing line of its own for these policies: `SIGNS-STRICT-JSON: D999 amount_type=number_any t1_real_envelope=object_first_then_text`",
+        "signed_on is not the date of the entry's heading"
+      ]
+    },
+    {
+      "pair": "number_any + one_object_bare_or_fenced",
+      "is_the_tree": false,
+      "walked_as": "envelope_one_object_bare_or_fenced",
+      "signed_with_the_parsers_moved": [],
+      "signed_with_the_parsers_as_they_are": [
+        "t1_real_envelope: signed as one_object_bare_or_fenced and the tree implements first_to_last_brace"
+      ],
+      "signed_with_the_parsers_moved_then_withdrawn": [
+        "the signature of D999 is withdrawn in DECISIONS.md"
+      ],
+      "record_and_parsers_moved_with_no_signing_line": [
+        "D999 has no signing line of its own for these policies: `SIGNS-STRICT-JSON: D999 amount_type=number_any t1_real_envelope=one_object_bare_or_fenced`",
+        "signed_on is not the date of the entry's heading"
+      ]
+    },
+    {
+      "pair": "number_any + one_bare_object",
+      "is_the_tree": false,
+      "walked_as": null,
+      "signed_with_the_parsers_moved": [
+        "no scenario of the rehearsal walks this pair of policies"
+      ],
+      "signed_with_the_parsers_as_they_are": [
+        "t1_real_envelope: signed as one_bare_object and the tree implements first_to_last_brace"
+      ],
+      "signed_with_the_parsers_moved_then_withdrawn": [
+        "the signature of D999 is withdrawn in DECISIONS.md",
+        "no scenario of the rehearsal walks this pair of policies"
+      ],
+      "record_and_parsers_moved_with_no_signing_line": [
+        "D999 has no signing line of its own for these policies: `SIGNS-STRICT-JSON: D999 amount_type=number_any t1_real_envelope=one_bare_object`",
+        "signed_on is not the date of the entry's heading",
+        "no scenario of the rehearsal walks this pair of policies"
+      ]
+    },
+    {
+      "pair": "number_plain + first_to_last_brace",
+      "is_the_tree": false,
+      "walked_as": "amount_number_plain",
+      "signed_with_the_parsers_moved": [],
+      "signed_with_the_parsers_as_they_are": [
+        "amount_type: signed as number_plain and the tree implements number_any"
+      ],
+      "signed_with_the_parsers_moved_then_withdrawn": [
+        "the signature of D999 is withdrawn in DECISIONS.md"
+      ],
+      "record_and_parsers_moved_with_no_signing_line": [
+        "D999 has no signing line of its own for these policies: `SIGNS-STRICT-JSON: D999 amount_type=number_plain t1_real_envelope=first_to_last_brace`",
+        "signed_on is not the date of the entry's heading"
+      ]
+    },
+    {
+      "pair": "number_plain + object_first_then_text",
+      "is_the_tree": false,
+      "walked_as": null,
+      "signed_with_the_parsers_moved": [
+        "no scenario of the rehearsal walks this pair of policies"
+      ],
+      "signed_with_the_parsers_as_they_are": [
+        "amount_type: signed as number_plain and the tree implements number_any",
+        "t1_real_envelope: signed as object_first_then_text and the tree implements first_to_last_brace"
+      ],
+      "signed_with_the_parsers_moved_then_withdrawn": [
+        "the signature of D999 is withdrawn in DECISIONS.md",
+        "no scenario of the rehearsal walks this pair of policies"
+      ],
+      "record_and_parsers_moved_with_no_signing_line": [
+        "D999 has no signing line of its own for these policies: `SIGNS-STRICT-JSON: D999 amount_type=number_plain t1_real_envelope=object_first_then_text`",
+        "signed_on is not the date of the entry's heading",
+        "no scenario of the rehearsal walks this pair of policies"
+      ]
+    },
+    {
+      "pair": "number_plain + one_object_bare_or_fenced",
+      "is_the_tree": false,
+      "walked_as": null,
+      "signed_with_the_parsers_moved": [
+        "no scenario of the rehearsal walks this pair of policies"
+      ],
+      "signed_with_the_parsers_as_they_are": [
+        "amount_type: signed as number_plain and the tree implements number_any",
+        "t1_real_envelope: signed as one_object_bare_or_fenced and the tree implements first_to_last_brace"
+      ],
+      "signed_with_the_parsers_moved_then_withdrawn": [
+        "the signature of D999 is withdrawn in DECISIONS.md",
+        "no scenario of the rehearsal walks this pair of policies"
+      ],
+      "record_and_parsers_moved_with_no_signing_line": [
+        "D999 has no signing line of its own for these policies: `SIGNS-STRICT-JSON: D999 amount_type=number_plain t1_real_envelope=one_object_bare_or_fenced`",
+        "signed_on is not the date of the entry's heading",
+        "no scenario of the rehearsal walks this pair of policies"
+      ]
+    },
+    {
+      "pair": "number_plain + one_bare_object",
+      "is_the_tree": false,
+      "walked_as": null,
+      "signed_with_the_parsers_moved": [
+        "no scenario of the rehearsal walks this pair of policies"
+      ],
+      "signed_with_the_parsers_as_they_are": [
+        "amount_type: signed as number_plain and the tree implements number_any",
+        "t1_real_envelope: signed as one_bare_object and the tree implements first_to_last_brace"
+      ],
+      "signed_with_the_parsers_moved_then_withdrawn": [
+        "the signature of D999 is withdrawn in DECISIONS.md",
+        "no scenario of the rehearsal walks this pair of policies"
+      ],
+      "record_and_parsers_moved_with_no_signing_line": [
+        "D999 has no signing line of its own for these policies: `SIGNS-STRICT-JSON: D999 amount_type=number_plain t1_real_envelope=one_bare_object`",
+        "signed_on is not the date of the entry's heading",
+        "no scenario of the rehearsal walks this pair of policies"
+      ]
+    },
+    {
+      "pair": "string_only + first_to_last_brace",
+      "is_the_tree": false,
+      "walked_as": "amount_string_only",
+      "signed_with_the_parsers_moved": [],
+      "signed_with_the_parsers_as_they_are": [
+        "amount_type: signed as string_only and the tree implements number_any"
+      ],
+      "signed_with_the_parsers_moved_then_withdrawn": [
+        "the signature of D999 is withdrawn in DECISIONS.md"
+      ],
+      "record_and_parsers_moved_with_no_signing_line": [
+        "D999 has no signing line of its own for these policies: `SIGNS-STRICT-JSON: D999 amount_type=string_only t1_real_envelope=first_to_last_brace`",
+        "signed_on is not the date of the entry's heading"
+      ]
+    },
+    {
+      "pair": "string_only + object_first_then_text",
+      "is_the_tree": false,
+      "walked_as": null,
+      "signed_with_the_parsers_moved": [
+        "no scenario of the rehearsal walks this pair of policies"
+      ],
+      "signed_with_the_parsers_as_they_are": [
+        "amount_type: signed as string_only and the tree implements number_any",
+        "t1_real_envelope: signed as object_first_then_text and the tree implements first_to_last_brace"
+      ],
+      "signed_with_the_parsers_moved_then_withdrawn": [
+        "the signature of D999 is withdrawn in DECISIONS.md",
+        "no scenario of the rehearsal walks this pair of policies"
+      ],
+      "record_and_parsers_moved_with_no_signing_line": [
+        "D999 has no signing line of its own for these policies: `SIGNS-STRICT-JSON: D999 amount_type=string_only t1_real_envelope=object_first_then_text`",
+        "signed_on is not the date of the entry's heading",
+        "no scenario of the rehearsal walks this pair of policies"
+      ]
+    },
+    {
+      "pair": "string_only + one_object_bare_or_fenced",
+      "is_the_tree": false,
+      "walked_as": "string_only_and_one_object_bare_or_fenced",
+      "signed_with_the_parsers_moved": [],
+      "signed_with_the_parsers_as_they_are": [
+        "amount_type: signed as string_only and the tree implements number_any",
+        "t1_real_envelope: signed as one_object_bare_or_fenced and the tree implements first_to_last_brace"
+      ],
+      "signed_with_the_parsers_moved_then_withdrawn": [
+        "the signature of D999 is withdrawn in DECISIONS.md"
+      ],
+      "record_and_parsers_moved_with_no_signing_line": [
+        "D999 has no signing line of its own for these policies: `SIGNS-STRICT-JSON: D999 amount_type=string_only t1_real_envelope=one_object_bare_or_fenced`",
+        "signed_on is not the date of the entry's heading"
+      ]
+    },
+    {
+      "pair": "string_only + one_bare_object",
+      "is_the_tree": false,
+      "walked_as": null,
+      "signed_with_the_parsers_moved": [
+        "no scenario of the rehearsal walks this pair of policies"
+      ],
+      "signed_with_the_parsers_as_they_are": [
+        "amount_type: signed as string_only and the tree implements number_any",
+        "t1_real_envelope: signed as one_bare_object and the tree implements first_to_last_brace"
+      ],
+      "signed_with_the_parsers_moved_then_withdrawn": [
+        "the signature of D999 is withdrawn in DECISIONS.md",
+        "no scenario of the rehearsal walks this pair of policies"
+      ],
+      "record_and_parsers_moved_with_no_signing_line": [
+        "D999 has no signing line of its own for these policies: `SIGNS-STRICT-JSON: D999 amount_type=string_only t1_real_envelope=one_bare_object`",
+        "signed_on is not the date of the entry's heading",
+        "no scenario of the rehearsal walks this pair of policies"
+      ]
+    }
+  ],
+  "signing_line_probes": [
+    {
+      "id": "plain",
+      "what": "the line between blank lines in its entry",
+      "reading": "stands",
+      "withdrawn": false
+    },
+    {
+      "id": "crlf",
+      "what": "the same text with Windows line ends",
+      "reading": "stands",
+      "withdrawn": false
+    },
+    {
+      "id": "between_no_break_space_lines",
+      "what": "between two lines that hold only a no-break space",
+      "reading": "signs nothing",
+      "withdrawn": false
+    },
+    {
+      "id": "trailing_space",
+      "what": "a space after the line",
+      "reading": "signs nothing",
+      "withdrawn": false
+    },
+    {
+      "id": "trailing_no_break_space",
+      "what": "a no-break space after the line",
+      "reading": "signs nothing",
+      "withdrawn": false
+    },
+    {
+      "id": "indented",
+      "what": "one space before the line",
+      "reading": "signs nothing",
+      "withdrawn": false
+    },
+    {
+      "id": "list_item",
+      "what": "as a list item",
+      "reading": "signs nothing",
+      "withdrawn": false
+    },
+    {
+      "id": "joined_to_text",
+      "what": "directly below a sentence",
+      "reading": "signs nothing",
+      "withdrawn": false
+    },
+    {
+      "id": "in_a_fence",
+      "what": "inside a fence",
+      "reading": "signs nothing",
+      "withdrawn": false
+    },
+    {
+      "id": "in_a_comment",
+      "what": "inside an HTML comment",
+      "reading": "signs nothing",
+      "withdrawn": false
+    },
+    {
+      "id": "in_another_entry",
+      "what": "in an entry it does not name",
+      "reading": "signs nothing",
+      "withdrawn": false
+    },
+    {
+      "id": "entry_headed_twice",
+      "what": "under an id that heads two entries",
+      "reading": "signs nothing",
+      "withdrawn": false
+    },
+    {
+      "id": "twice",
+      "what": "twice in its entry",
+      "reading": "stands",
+      "withdrawn": false
+    },
+    {
+      "id": "unknown_policy",
+      "what": "naming a policy the packet does not have",
+      "reading": "stands for another choice",
+      "withdrawn": false
+    },
+    {
+      "id": "withdrawn_in_a_comment",
+      "what": "signed, and withdrawn inside an HTML comment",
+      "reading": "signs nothing",
+      "withdrawn": true
+    }
+  ],
+  "documents": {
+    "what": "what the walk did to the paper files and the pending amendments beside what the consequences manifest predicted, and the tests a signature has to change. The sentences are hand-written and no copy has them",
+    "paper_files_predicted_to_hold_a_moved_hash": [
+      "paper/generated/tab-provenance.tex"
+    ],
+    "amendments_predicted_to_carry_the_fingerprint": 3,
+    "n_pending_rows": 1040,
+    "tests_failing_after_every_walk": [
+      "tests/test_strict_json_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces"
+    ],
+    "per_scenario": [
+      {
+        "scenario": "amount_number_plain",
+        "paper_files_moved": [
+          "paper/generated/tab-evidence-matrix.tex",
+          "paper/generated/tab-provenance.tex"
+        ],
+        "paper_files_moved_and_not_predicted": [
+          "paper/generated/tab-evidence-matrix.tex"
+        ],
+        "paper_lines_added": 3,
+        "amendment_values_moved": 3,
+        "amendment_values_moved_that_are_not_digests": [],
+        "tests_to_change_with_the_behaviour": [
+          "tests/test_strict_json_decision_packages.py::test_a_numeric_amount_with_an_exponent_is_read_today",
+          "tests/test_strict_json_decision_packages.py::test_a_stored_row_of_an_exponent_amount_keeps_the_exponent_and_reads_back",
+          "tests/test_strict_json_decision_packages.py::test_an_exponent_amount_is_priced_as_the_plain_amount_it_equals",
+          "tests/test_strict_json_decision_packages.py::test_packet_figures_for_the_amount",
+          "tests/test_strict_json_decision_packages.py::test_the_exponent_writing_of_a_gold_amount_is_json_and_equals_the_gold",
+          "tests/test_strict_json_residuals.py::test_a_numeric_amount_is_read_from_its_text_not_through_a_float"
+        ]
+      },
+      {
+        "scenario": "amount_string_only",
+        "paper_files_moved": [
+          "paper/generated/tab-evidence-matrix.tex",
+          "paper/generated/tab-provenance.tex"
+        ],
+        "paper_files_moved_and_not_predicted": [
+          "paper/generated/tab-evidence-matrix.tex"
+        ],
+        "paper_lines_added": 3,
+        "amendment_values_moved": 3,
+        "amendment_values_moved_that_are_not_digests": [],
+        "tests_to_change_with_the_behaviour": [
+          "tests/test_adversarial_validation.py::test_well_formed_output_is_read_as_written",
+          "tests/test_strict_json_decision_packages.py::test_a_numeric_amount_with_an_exponent_is_read_today",
+          "tests/test_strict_json_decision_packages.py::test_a_stored_row_of_an_exponent_amount_keeps_the_exponent_and_reads_back",
+          "tests/test_strict_json_decision_packages.py::test_an_exponent_amount_is_priced_as_the_plain_amount_it_equals",
+          "tests/test_strict_json_decision_packages.py::test_packet_figures_for_the_amount",
+          "tests/test_strict_json_decision_packages.py::test_the_exponent_writing_of_a_gold_amount_is_json_and_equals_the_gold",
+          "tests/test_strict_json_residuals.py::test_a_numeric_amount_is_read_from_its_text_not_through_a_float",
+          "tests/test_strict_json_residuals.py::test_reading_a_numeric_amount_exactly_does_not_decide_on_another_key"
+        ]
+      },
+      {
+        "scenario": "envelope_object_first_then_text",
+        "paper_files_moved": [
+          "paper/generated/tab-evidence-matrix.tex",
+          "paper/generated/tab-provenance.tex"
+        ],
+        "paper_files_moved_and_not_predicted": [
+          "paper/generated/tab-evidence-matrix.tex"
+        ],
+        "paper_lines_added": 3,
+        "amendment_values_moved": 3,
+        "amendment_values_moved_that_are_not_digests": [],
+        "tests_to_change_with_the_behaviour": [
+          "tests/test_strict_json_decision_packages.py::test_t1_real_reads_an_object_from_surrounding_text_today",
+          "tests/test_strict_json_residuals.py::test_t1_real_code_is_a_string_and_keeps_its_one_tolerance"
+        ]
+      },
+      {
+        "scenario": "envelope_one_object_bare_or_fenced",
+        "paper_files_moved": [
+          "paper/generated/tab-evidence-matrix.tex",
+          "paper/generated/tab-provenance.tex"
+        ],
+        "paper_files_moved_and_not_predicted": [
+          "paper/generated/tab-evidence-matrix.tex"
+        ],
+        "paper_lines_added": 3,
+        "amendment_values_moved": 3,
+        "amendment_values_moved_that_are_not_digests": [],
+        "tests_to_change_with_the_behaviour": [
+          "tests/test_strict_json_decision_packages.py::test_packet_figures_for_t1_real",
+          "tests/test_strict_json_decision_packages.py::test_t1_real_reads_an_object_from_surrounding_text_today",
+          "tests/test_strict_json_residuals.py::test_every_committed_t1_real_row_reads_the_same_and_none_needed_a_choice",
+          "tests/test_strict_json_residuals.py::test_t1_real_code_is_a_string_and_keeps_its_one_tolerance"
+        ]
+      },
+      {
+        "scenario": "string_only_and_one_object_bare_or_fenced",
+        "paper_files_moved": [
+          "paper/generated/tab-evidence-matrix.tex",
+          "paper/generated/tab-provenance.tex"
+        ],
+        "paper_files_moved_and_not_predicted": [
+          "paper/generated/tab-evidence-matrix.tex"
+        ],
+        "paper_lines_added": 3,
+        "amendment_values_moved": 3,
+        "amendment_values_moved_that_are_not_digests": [],
+        "tests_to_change_with_the_behaviour": [
+          "tests/test_adversarial_validation.py::test_well_formed_output_is_read_as_written",
+          "tests/test_strict_json_decision_packages.py::test_a_numeric_amount_with_an_exponent_is_read_today",
+          "tests/test_strict_json_decision_packages.py::test_a_stored_row_of_an_exponent_amount_keeps_the_exponent_and_reads_back",
+          "tests/test_strict_json_decision_packages.py::test_an_exponent_amount_is_priced_as_the_plain_amount_it_equals",
+          "tests/test_strict_json_decision_packages.py::test_packet_figures_for_t1_real",
+          "tests/test_strict_json_decision_packages.py::test_packet_figures_for_the_amount",
+          "tests/test_strict_json_decision_packages.py::test_t1_real_reads_an_object_from_surrounding_text_today",
+          "tests/test_strict_json_decision_packages.py::test_the_exponent_writing_of_a_gold_amount_is_json_and_equals_the_gold",
+          "tests/test_strict_json_residuals.py::test_a_numeric_amount_is_read_from_its_text_not_through_a_float",
+          "tests/test_strict_json_residuals.py::test_every_committed_t1_real_row_reads_the_same_and_none_needed_a_choice",
+          "tests/test_strict_json_residuals.py::test_reading_a_numeric_amount_exactly_does_not_decide_on_another_key",
+          "tests/test_strict_json_residuals.py::test_t1_real_code_is_a_string_and_keeps_its_one_tolerance"
+        ]
+      }
+    ],
+    "sentences_by_hand": [
+      {
+        "file": "CONTRACTS.md",
+        "words": "or a finite JSON number",
+        "stops_being_true_under": [
+          "number_plain",
+          "string_only"
+        ]
+      },
+      {
+        "file": "CONTRACTS.md",
+        "words": "from the first `{` to the last `}` of the text, with prose around it",
+        "stops_being_true_under": [
+          "object_first_then_text",
+          "one_object_bare_or_fenced",
+          "one_bare_object"
+        ]
+      },
+      {
+        "file": "CONTRACTS.md",
+        "words": "still takes an object with prose around it",
+        "stops_being_true_under": [
+          "one_object_bare_or_fenced",
+          "one_bare_object"
+        ]
+      },
+      {
+        "file": "ISSUES.md",
+        "words": "the object is taken from inside surrounding prose",
+        "stops_being_true_under": [
+          "object_first_then_text",
+          "one_object_bare_or_fenced",
+          "one_bare_object"
+        ]
+      },
+      {
+        "file": "src/contabench/harness/strict_json.py",
+        "words": "a plain decimal string or a finite JSON number",
+        "stops_being_true_under": [
+          "number_plain",
+          "string_only"
+        ]
+      },
+      {
+        "file": "src/contabench/harness/api_runner.py",
+        "words": "an amount that is not a plain decimal string or a",
+        "stops_being_true_under": [
+          "number_plain",
+          "string_only"
+        ]
+      },
+      {
+        "file": "src/contabench/eval/t1_real.py",
+        "words": "prose around it is passed over",
+        "stops_being_true_under": [
+          "object_first_then_text",
+          "one_object_bare_or_fenced",
+          "one_bare_object"
+        ]
+      }
+    ],
+    "readme_unparseable_column_explained_by_the_token_budget": {
+      "first_to_last_brace": true,
+      "object_first_then_text": true,
+      "one_object_bare_or_fenced": false,
+      "one_bare_object": false
+    }
+  },
+  "not_shown": [
+    "one run of the rehearsal, on one machine and one interpreter; every restoration figure here is that run's",
+    "the pairs the rehearsal did not walk have the source round trip and the in-memory readings only: no step, gate or test was run under them, and the signature gate refuses them",
+    "the composition check rests on the one walked pair; that another pair is the union of its single walks is not shown",
+    "the in-memory variant is the parser module alone; callers that import the module were not rebuilt around it",
+    "the texts aimed at the variants were written by the author of this script after reading the variants; a difference on a text nobody wrote is not excluded",
+    "the signing-line probes try the strict-parsing reader only; the closure-matrix reader of scripts/closure_matrix.py has another line and is not compared here",
+    "the files predicted stale and not moved are stale after any signature until their own targets run; the statute-mutant and named-defect reports take hours and no copy ran them",
+    "no model answer was collected or scored, and no withdrawn row was scored"
+  ]
+}

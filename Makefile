@@ -470,6 +470,13 @@ strict-json-consequences: ## What each strict-parsing policy does one level belo
 strict-json-consequences-check: ## Fail if the committed consequences manifest or its document block are not what the tree produces. Writes nothing.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_policy_consequences.py
 
+.PHONY: strict-json-evidence strict-json-evidence-check
+strict-json-evidence: ## The committed prediction (strict-json-consequences) beside the committed walk (strict-json-rehearsal) for each strict-parsing policy and pair: files predicted stale against files moved, the walked pair against its single walks, what each stage restored, every source variant written and written back on a temporary copy of the two parser files and read in memory on hostile text, and the signature gate tried on a signature written nowhere; writes data/manifests/strict_json_decision_evidence.json and the block in docs/STRICT_JSON_DECISION_EVIDENCE.md. Chooses no policy, changes no parser, walks no migration; no model call; no test_frozen (about a minute; make test checks it is current; DECISIONS.md D139).
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_decision_evidence.py --write
+
+strict-json-evidence-check: ## Fail if the committed decision evidence or its document block are not what the tree produces. Writes nothing.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_decision_evidence.py
+
 .PHONY: strict-json-rehearsal strict-json-rehearsal-check strict-json-rehearsal-dry-run strict-json-rehearsal-dry-run-check strict-json-status strict-json-signoff-check strict-json-signoff-template
 strict-json-rehearsal: ## Walk the migration each rehearsed strict-parsing policy needs on temporary copies of the tree, and its reversal; writes data/manifests/strict_json_migration_rehearsal.json, the block of docs/STRICT_JSON_MIGRATION.md, and the record and progress log of the run. Six stages, one child process at a time; a finished stage is kept outside the tree and the same command continues after it if stopped (ARGS="--work-dir DIR", "--only STAGE", "--redo STAGE", "--step-timeout SECONDS"). Changes no parser of the tree; no model call; no test_frozen (tens of minutes on a shared machine; not part of validate; DECISIONS.md D113, D119).
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py rehearse --write $(ARGS)
