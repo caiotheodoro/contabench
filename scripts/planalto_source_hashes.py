@@ -372,6 +372,29 @@ def check(raw_dir: Path) -> list[str]:
     return problems
 
 
+CACHE_EVIDENCE = {
+    "none": (
+        "no cached page was compared: the manifest was held to the committed files only, and "
+        "this run says nothing about a fetched page"
+    ),
+    "partial": "some pages were compared with the raw cache and the others with nothing fetched",
+    "all": "every page of the manifest was compared with the raw cache on this machine",
+}
+
+
+def check_report(set_name: str, n_pages: int, cached: int, problems: list[str]) -> dict:
+    """What `--check` prints: how many cached pages it read, and in words what that covers."""
+    kind = "none" if cached == 0 else ("all" if cached >= n_pages else "partial")
+    return {
+        "set": set_name,
+        "pages_in_the_manifest": n_pages,
+        "cached_pages_compared": cached,
+        "cache_evidence": kind,
+        "what_that_covers": CACHE_EVIDENCE[kind],
+        "problems": problems,
+    }
+
+
 def fetch(url: str, timeout: float = 60.0) -> dict:
     """One request. What comes back is the body, the final URL, the status and Last-Modified.
 
@@ -689,6 +712,11 @@ def main() -> None:
         help="corpus: the pages of corpus.json. tipi: the pages scripts/verify_ipi_tipi.py reads.",
     )
     ap.add_argument("--raw", type=Path, help="Directory of cached pages (default: by --set).")
+    ap.add_argument(
+        "--require-cache",
+        action="store_true",
+        help="With --check: exit 4 unless every page of the manifest is in the raw cache.",
+    )
     ap.add_argument("--fetches", type=int, default=2, help="Fetches per page with --live.")
     ap.add_argument("--receipt", type=Path, help="Where --live writes (default: by --set).")
     ap.add_argument("--log", type=Path, help="The log --live appends to (default: the committed).")
@@ -727,12 +755,19 @@ def main() -> None:
             problems = check(raw_dir)
             names = [f"{k}.htm" for k in corpus_sources()]
         cached = sum((raw_dir / name).exists() for name in names)
-        print(
-            json.dumps(
-                {"set": args.set, "cached_pages_compared": cached, "problems": problems}, indent=1
+        print(json.dumps(check_report(args.set, len(names), cached, problems), indent=1))
+        if problems:
+            raise SystemExit(1)
+        # Without the cache the comparison is of committed files with each other. A caller that
+        # needs the pages compared says so and is refused when they are not all there (D139).
+        if args.require_cache and cached < len(names):
+            print(
+                f"REFUSED: --require-cache and {cached} of {len(names)} pages are in "
+                f"{raw_dir}; no fetched page was compared with the manifest",
+                file=sys.stderr,
             )
-        )
-        raise SystemExit(1 if problems else 0)
+            raise SystemExit(4)
+        raise SystemExit(0)
     else:
         if args.fetches < 2:
             raise SystemExit("--fetches must be at least 2: one fetch cannot show the token moves")

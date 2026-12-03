@@ -1,0 +1,895 @@
+"""Evidence provenance: which committed records are a stand-in, a planting, a scripted control
+or a single run, and what each may not be read as (DECISIONS.md D139).
+
+Reads committed files only, except `repeat-review-kind`, which starts the planting run of
+`scripts/review_kind_plantings.py` once more. Calls no model, fetches nothing, builds no
+`test_frozen` item, and changes none of the records it labels.
+
+    build [--write]          compare (or rewrite) data/manifests/evidence_provenance.json and the
+                             generated block of docs/EVIDENCE_PROVENANCE.md; exit 1 on a
+                             difference or on a problem
+    status                   one line per record: its class and whether it is production evidence
+    require-production PATH  exit 0 only if PATH is labelled production evidence; exit 2 if it
+                             is labelled and is not; exit 3 if this file does not label it
+    require CLAIM            exit 0 only if the claim holds on the committed files; exit 2 if it
+                             does not; exit 3 if the claim is not one this file states
+    repeat-review-kind       run the reviewer-kind plantings again in a temporary copy and write
+                             data/manifests/review_kind_plantings_repeat.json: whether every row
+                             is the committed record's (minutes; one pytest process at a time)
+
+A label is not typed and believed: each record names the facts in the labelled file that make
+it what the label says, and `build` fails when one of them no longer holds. Nothing here is a
+result about a model or about the gold, and no label promotes a record: no record this file
+labels is production evidence, and the only way one becomes that is the command named beside
+it, run on the tree.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import platform
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT_REL = "data/manifests/evidence_provenance.json"
+DOC_REL = "docs/EVIDENCE_PROVENANCE.md"
+REPEAT_REL = "data/manifests/review_kind_plantings_repeat.json"
+BEGIN, END = "<!-- evidence-provenance:begin -->", "<!-- evidence-provenance:end -->"
+
+EXERCISE_REL = "data/manifests/regeneration_only_exercise.json"
+REPORT_REL = "data/manifests/statute_mutants_report.json"
+RECHECK_REL = "data/manifests/statute_mutants_regeneration_only.json"
+PLANTINGS_REL = "data/manifests/review_kind_plantings.json"
+GAPS_REL = "data/manifests/review_evidence_gaps.json"
+REVIEW_GLOB = "data/review/*.json"
+PLANALTO = {
+    "corpus": ("data/manifests/planalto_source_hashes.json", "data/statutes/raw/"),
+    "tipi": ("data/manifests/planalto_tipi_source_hashes.json", "data/tipi/raw/"),
+}
+PLANALTO_RECEIPTS = {
+    "corpus": "data/manifests/planalto_live_recheck.json",
+    "tipi": "data/manifests/planalto_tipi_live_recheck.json",
+}
+PLANALTO_LOG_REL = "data/manifests/planalto_live_log.json"
+PLANALTO_ARCHIVE_REL = "data/manifests/planalto_archive.json"
+SOURCE_LIVE_REL = "data/manifests/source_archive_live_recheck.json"
+SOURCE_LOG_REL = "data/manifests/source_archive_live_log.json"
+CONTROLS_REL = "data/manifests/closure_controls.json"
+MATRIX_REL = "data/manifests/closure_matrix.json"
+SPEC_REL = "data/closure/closure_spec.json"
+PAPER_FILES = ("data/paper/paper_values.json", "data/paper/paper_roadmap.json")
+
+CLASSES = {
+    "stand_in_exercise": (
+        "a real command started on an input no run produced, in copies of the tree; it shows "
+        "how the command behaves and nothing about the committed input"
+    ),
+    "planting_record": (
+        "defects planted one at a time in a copy of the tree and the tests that failed; "
+        "evidence about tests, none about the gold or about a reviewer"
+    ),
+    "scripted_control": (
+        "a reader or gate run in memory on text or files written for the control; it shows "
+        "what the code refuses or admits and nothing that a person wrote, signed or answered"
+    ),
+    "offline_check": (
+        "a comparison of committed files with each other; what it would compare with a file "
+        "that git ignores is not compared in a clean checkout"
+    ),
+    "live_recheck": (
+        "public sources fetched on one machine and compared with recorded hashes; a record of "
+        "the moments in its log and of no other"
+    ),
+}
+PRODUCTION_MEANS = (
+    "an observation the named command made on the tracked tree and its committed input, with "
+    "nothing planted and nothing standing in for an input"
+)
+# A gate of the closure matrix whose probe reads a labelled file is refused unless it is here:
+# a stand-in must not close a gate that asks for the thing it stands in for.
+GATES_ALLOWED = {
+    PLANTINGS_REL: {
+        "verifier-reviewer-rule-behaviour-tests": (
+            "the gate asks which tests fail on the plantings, which is what the record holds; "
+            "it asks nothing about a review"
+        )
+    }
+}
+MARKERS = (
+    "stand-in",
+    "scratch",
+    "dry-run",
+    "dry run",
+    "rehears",
+    "scripted",
+    "in memory",
+    "planted",
+    "synthetic",
+    "simulat",
+    "one run",
+)
+SWEEP_GLOB = "data/manifests/*.json"
+
+
+def _json(root: Path, rel: str) -> Any:
+    return json.loads((root / rel).read_text(encoding="utf-8"))
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def render(obj: Any) -> str:
+    return json.dumps(obj, indent=1, ensure_ascii=False) + "\n"
+
+
+def _plantings_module(root: Path):
+    spec = importlib.util.spec_from_file_location(
+        "review_kind_plantings_for_provenance", root / "scripts/review_kind_plantings.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# --- the records --------------------------------------------------------------------------
+
+
+def regeneration_only(root: Path) -> dict[str, Any]:
+    exercise = _json(root, EXERCISE_REL)
+    report = _json(root, REPORT_REL)
+    listed = report.get("killed_only_by_regeneration_gate")
+    recheck = (root / RECHECK_REL).exists()
+    facts = {
+        "the_record_says_its_report_is_a_stand_in": isinstance(exercise.get("stand_in"), str),
+        "scenarios": exercise.get("n_scenarios"),
+        "scenarios_held": exercise.get("n_held"),
+        "scenarios_not_held": exercise.get("not_held"),
+        "limit_the_record_states": exercise.get("limit_observed"),
+        "run_on_commit": (exercise.get("run_on") or {}).get("commit"),
+        "mutants_the_committed_report_lists_as_killed_only_by_a_regeneration_gate": listed,
+        "the_committed_report_carries_a_stand_in_key": "stand_in" in report,
+        "the_tree_holds_a_recheck_file": recheck,
+    }
+    problems = []
+    if not facts["the_record_says_its_report_is_a_stand_in"]:
+        problems.append(f"{EXERCISE_REL} no longer says its report is a stand-in")
+    if "stand_in" in report:
+        problems.append(
+            f"{REPORT_REL} carries the key stand_in: it is the report of a scratch copy and no "
+            "run produced its list"
+        )
+    if not isinstance(listed, list):
+        problems.append(f"{REPORT_REL} holds no list killed_only_by_regeneration_gate")
+    if recheck and not listed:
+        problems.append(
+            f"{RECHECK_REL} is in the tree and the committed report lists no mutant: the mode "
+            "plants nothing on this tree, so the file is not of it"
+        )
+    if recheck and listed:
+        rows = _json(root, RECHECK_REL)
+        ids = sorted(r.get("id") for r in rows.get("rows", []) if isinstance(r, dict))
+        if ids != sorted(listed):
+            problems.append(f"{RECHECK_REL} does not name the mutants the committed report lists")
+    return {
+        "class": "stand_in_exercise",
+        "labelled_files": [EXERCISE_REL],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": RECHECK_REL,
+            "command": "make statute-mutants-regeneration-only",
+            "in_the_tree": recheck,
+            "can_exist_when": (
+                "a full run's report lists a mutant under killed_only_by_regeneration_gate"
+            ),
+        },
+        "facts": facts,
+        "not_evidence_of": [
+            "a recheck of the committed mutation report",
+            "which mutant is killed only by a regeneration gate today",
+            "that a mutant of the committed report is killed by a test that states a rule",
+        ],
+        "problems": problems,
+    }
+
+
+def review_kind(root: Path) -> dict[str, Any]:
+    record = _json(root, PLANTINGS_REL)
+    module = _plantings_module(root)
+    planted = sorted({row["file"] for row in record.get("plantings", [])})
+    bound = sorted(record.get("test_file_sha256", {}))
+    responses = sorted(p.name for p in root.glob(REVIEW_GLOB))
+    facts: dict[str, Any] = {
+        "plantings": record.get("n_plantings"),
+        "files_a_planting_changes": planted,
+        "files_the_record_binds_by_hash": bound,
+        "a_planted_file_is_bound_by_hash": bool(set(planted) & set(bound)),
+        "the_record_names_a_commit": "run_on" in record,
+        "the_record_names_an_interpreter": "python" in record,
+        "the_record_is_of_these_plantings_and_test_files": not module.stale_reasons(record, root),
+        "reviewer_response_files_in_the_tree": len(responses),
+    }
+    problems = []
+    if "no reviewer has answered" not in record.get("what_this_is", ""):
+        problems.append(f"{PLANTINGS_REL} no longer says that no reviewer has answered")
+    repeat_path = root / REPEAT_REL
+    labelled = [PLANTINGS_REL]
+    if repeat_path.exists():
+        repeat = _json(root, REPEAT_REL)
+        labelled.append(REPEAT_REL)
+        source_now = {rel: _sha(root / rel) for rel in sorted(repeat["source_file_sha256"])}
+        tests_now = module.test_file_sha256(root)
+        facts["repeat"] = {
+            "run_on_commit": repeat["run_on"]["commit"],
+            "python": repeat["python"],
+            "every_row_is_the_committed_record's": repeat["every_row_is_the_committed_record's"],
+            "rows_that_differ": repeat["rows_that_differ"],
+            "the_repeat_is_of_the_committed_record": (
+                repeat["committed_record_sha256"] == _sha(root / PLANTINGS_REL)
+            ),
+            "the_planted_files_are_as_the_repeat_ran_them": (
+                source_now == repeat["source_file_sha256"]
+            ),
+            "the_test_files_are_as_the_repeat_ran_them": tests_now == repeat["test_file_sha256"],
+        }
+        if facts["repeat"]["the_repeat_is_of_the_committed_record"] and (
+            repeat["every_row_is_the_committed_record's"] is not True
+        ):
+            problems.append(
+                f"{REPEAT_REL}: a second run of the plantings did not give the committed rows"
+            )
+    else:
+        facts["repeat"] = None
+    return {
+        "class": "planting_record",
+        "labelled_files": labelled,
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": REVIEW_GLOB,
+            "command": "make review-import, on response files two outside reviewers wrote",
+            "in_the_tree": bool(responses),
+            "can_exist_when": "two reviewers have answered (ISSUES.md issue 1)",
+        },
+        "facts": facts,
+        "not_evidence_of": [
+            "a professional review, or anything about the gold",
+            "that a response file was written by the person it names",
+            "that a defect not on the list of plantings is caught",
+        ],
+        "problems": problems,
+    }
+
+
+def review_gate_controls(root: Path) -> dict[str, Any]:
+    gaps = _json(root, GAPS_REL)
+    passing = [
+        case["case"]
+        for case in gaps.get("hostile_cases", [])
+        if isinstance(case.get("observed"), dict) and case["observed"].get("gate_passed") is True
+    ]
+    status = gaps.get("review_status", {})
+    facts = {
+        "evidence_status_of_the_record": gaps.get("evidence_status"),
+        "review_stage": status.get("stage"),
+        "responses": len(status.get("responses", [])),
+        "scripted_cases": len(gaps.get("hostile_cases", [])),
+        "scripted_cases_in_which_the_gate_passed": passing,
+    }
+    problems = []
+    if gaps.get("evidence_status") != "no_review_scripted_cases_only":
+        problems.append(f"{GAPS_REL}: evidence_status is no longer no_review_scripted_cases_only")
+    return {
+        "class": "scripted_control",
+        "labelled_files": [GAPS_REL],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": REVIEW_GLOB,
+            "command": "make review-import, then make review-score",
+            "in_the_tree": bool(sorted(root.glob(REVIEW_GLOB))),
+            "can_exist_when": "two reviewers have answered (ISSUES.md issue 1)",
+        },
+        "facts": facts,
+        "not_evidence_of": [
+            "a review: every case is a file written for the control, with the gold copied in",
+            "that a gate that passes had a blind answer behind it (DECISIONS.md D125)",
+        ],
+        "problems": problems,
+    }
+
+
+def _dates(rows: list[dict], key: str) -> list[str]:
+    return sorted({str(row[key])[:10] for row in rows})
+
+
+def planalto_offline(root: Path) -> dict[str, Any]:
+    ignore = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
+    log = _json(root, PLANALTO_LOG_REL)
+    archive = _json(root, PLANALTO_ARCHIVE_REL)
+    sets = {}
+    problems = []
+    for name, (manifest_rel, raw_rel) in PLANALTO.items():
+        manifest = _json(root, manifest_rel)
+        runs = [r for r in log["runs"] if r["set"] == name]
+        complete = [r for r in runs if r["complete"]]
+        receipt = _json(root, PLANALTO_RECEIPTS[name])
+        sets[name] = {
+            "manifest": manifest_rel,
+            "pages": len(manifest["sources"]),
+            "raw_cache": raw_rel,
+            "raw_cache_is_ignored_by_git": raw_rel in ignore,
+            "cached_pages_a_clean_checkout_compares": 0 if raw_rel in ignore else None,
+            "live_runs_logged": len(runs),
+            "live_runs_complete": len(complete),
+            "days_with_a_complete_live_run": _dates(complete, "started_utc"),
+            "pages_whose_text_in_force_differed_in_a_complete_run": sum(
+                r["sources_with_a_completed_fetch_that_differs_in_text_in_force"] for r in complete
+            ),
+            "receipt": PLANALTO_RECEIPTS[name],
+            "receipt_is_of_the_day": receipt.get("checked_on"),
+        }
+        if raw_rel not in ignore:
+            problems.append(
+                f"{raw_rel} is no longer ignored by git: say what a clean checkout compares"
+            )
+    return {
+        "class": "offline_check",
+        "labelled_files": [PLANALTO_LOG_REL, *PLANALTO_RECEIPTS.values()],
+        "labelled_commands": ["make planalto-hash-check"],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": None,
+            "command": (
+                "make planalto-hash-check-cached (refuses unless every page is on disk), or "
+                "make planalto-hashes-live and make planalto-tipi-hashes-live (network)"
+            ),
+            "in_the_tree": False,
+            "can_exist_when": (
+                "the raw pages are fetched again; a raw fetch is never committed (D097)"
+            ),
+        },
+        "facts": {
+            "sets": sets,
+            "pages_in_the_committed_archive": len(archive.get("pages", archive.get("sources", {}))),
+            "what_the_offline_target_compares_in_a_clean_checkout": (
+                "the two manifests with corpus.json and tipi_rates.json, and the archived "
+                "pages with the manifests; no fetched page"
+            ),
+        },
+        "not_evidence_of": [
+            "that a page as the site serves it today has the committed text",
+            "a comparison with a raw fetch, in a checkout that holds no raw cache",
+        ],
+        "problems": problems,
+    }
+
+
+def source_archive_live(root: Path) -> dict[str, Any]:
+    receipt = _json(root, SOURCE_LIVE_REL)
+    log = _json(root, SOURCE_LOG_REL)
+    runs = log["runs"]
+    complete = [r for r in runs if r["complete"]]
+    problems = []
+    if not complete or complete[-1]["checked_at_utc"] != receipt["checked_at_utc"]:
+        problems.append(f"{SOURCE_LIVE_REL} is not the last complete run of {SOURCE_LOG_REL}")
+    if "One run on one machine" not in receipt.get("what", ""):
+        problems.append(f"{SOURCE_LIVE_REL} no longer says it is one run on one machine")
+    return {
+        "class": "live_recheck",
+        "labelled_files": [SOURCE_LIVE_REL, SOURCE_LOG_REL],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": None,
+            "command": "make source-archive-live, on another machine or another day (network)",
+            "in_the_tree": False,
+            "can_exist_when": (
+                "a run is made by someone else, or the log records where a run was made; "
+                "no row of the log names a machine"
+            ),
+        },
+        "facts": {
+            "runs_logged": len(runs),
+            "runs_complete": len(complete),
+            "moments_of_the_complete_runs": [r["checked_at_utc"] for r in complete],
+            "days_with_a_complete_run": _dates(complete, "checked_at_utc"),
+            "sources_per_complete_run": sorted({r["n_sources"] for r in complete}),
+            "sources_differing_in_a_complete_run": [
+                r["n_differing_from_recorded"] for r in complete
+            ],
+            "a_row_names_the_machine": any("machine" in r or "host" in r for r in runs),
+            "the_receipt_is_the_last_complete_run": not problems,
+        },
+        "not_evidence_of": [
+            "that a source equals its recorded hash at any moment not in the log",
+            "an independent repetition: every run is by this project and names no machine",
+            "that the text extracted from a PDF or Word file is the file's text; the live "
+            "comparison is of the fetched bytes",
+        ],
+        "problems": problems,
+    }
+
+
+def closure_controls(root: Path) -> dict[str, Any]:
+    controls = _json(root, CONTROLS_REL)
+    matrix = _json(root, MATRIX_REL)
+    states: dict[str, int] = {}
+    for gate in matrix["gates"]:
+        states[gate["state"]] = states.get(gate["state"], 0) + 1
+    standing = matrix.get("signatures", {}).get("standing", {})
+    problems = []
+    if "scripted" not in controls.get("what", "") or "in memory" not in controls.get("what", ""):
+        problems.append(f"{CONTROLS_REL} no longer says its inputs are scripted and in memory")
+    return {
+        "class": "scripted_control",
+        "labelled_files": [CONTROLS_REL],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": "DECISIONS.md",
+            "command": "make closure-status, after the operator writes a signing line",
+            "in_the_tree": bool(standing),
+            "can_exist_when": "the operator signs a gate in a dated entry; nothing here writes one",
+        },
+        "facts": {
+            "controls": controls.get("n_controls"),
+            "controls_held": controls.get("n_held"),
+            "what_the_record_says_it_does_not_show": controls.get("does_not_show"),
+            "standing_signatures_in_the_committed_matrix": len(standing),
+            "gates_of_the_committed_matrix_by_state": dict(sorted(states.items())),
+        },
+        "not_evidence_of": [
+            "that a gate is signed, closed or waived: a control that expects signed reads a "
+            "line written for the control",
+            "that a real signing line would be read as the operator meant it",
+        ],
+        "problems": problems,
+    }
+
+
+RECORDS = {
+    "regeneration_only_exercise": regeneration_only,
+    "review_kind_plantings": review_kind,
+    "review_gate_scripted_cases": review_gate_controls,
+    "planalto_offline_check": planalto_offline,
+    "source_archive_live_recheck": source_archive_live,
+    "closure_controls": closure_controls,
+}
+
+
+# --- who reads a labelled file ------------------------------------------------------------
+
+
+def _probe_paths(node: Any, found: set[str]) -> set[str]:
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key in ("path", "glob") and isinstance(value, str):
+                found.add(value)
+            else:
+                _probe_paths(value, found)
+    elif isinstance(node, list):
+        for item in node:
+            _probe_paths(item, found)
+    return found
+
+
+def gates_reading(root: Path, labelled: dict[str, str]) -> tuple[list[dict], list[str]]:
+    rows, problems = [], []
+    for gate in _json(root, SPEC_REL)["gates"]:
+        for path in sorted(_probe_paths(gate.get("probe"), set()) & set(labelled)):
+            why = GATES_ALLOWED.get(path, {}).get(gate["id"])
+            rows.append(
+                {
+                    "gate": gate["id"],
+                    "kind": gate["kind"],
+                    "owner": gate["owner"],
+                    "reads": path,
+                    "record": labelled[path],
+                    "allowed_because": why,
+                }
+            )
+            if why is None:
+                problems.append(
+                    f"closure gate {gate['id']} would close on {path}, which is labelled "
+                    f"{labelled[path]} and is not production evidence"
+                )
+    return rows, problems
+
+
+def paper_reading(root: Path, labelled: dict[str, str]) -> tuple[list[dict], list[str]]:
+    rows, problems = [], []
+    for rel in PAPER_FILES:
+        text = (root / rel).read_text(encoding="utf-8")
+        for path in sorted(p for p in labelled if p in text):
+            rows.append({"file": rel, "reads": path, "record": labelled[path]})
+            problems.append(
+                f"{rel} names {path}, which is labelled {labelled[path]} and is not "
+                "production evidence; a paper value is not read from it"
+            )
+    return rows, problems
+
+
+def unlabelled_with_a_marker(root: Path, labelled: dict[str, str]) -> list[dict]:
+    """Records under data/manifests whose own first-level text carries a marker word.
+
+    A list, not a label: this file has read only the records under `records`. A file here says
+    of itself that it is planted, scripted, rehearsed or one run, and nothing in this file
+    holds a reader to that.
+    """
+    rows = []
+    own = {OUT_REL}
+    for path in sorted(root.glob(SWEEP_GLOB)):
+        rel = path.relative_to(root).as_posix()
+        if rel in labelled or rel in own:
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if not isinstance(data, dict):
+            continue
+        text = " ".join(
+            f"{key} {value}" if isinstance(value, str) else key for key, value in data.items()
+        ).lower()
+        found = [m for m in MARKERS if m in text]
+        if found:
+            rows.append({"path": rel, "markers": found})
+    return rows
+
+
+# --- claims -------------------------------------------------------------------------------
+
+
+def claims(records: dict[str, dict]) -> dict[str, dict]:
+    regen = records["regeneration_only_exercise"]["facts"]
+    kind = records["review_kind_plantings"]["facts"]
+    planalto = records["planalto_offline_check"]["facts"]["sets"]
+    source = records["source_archive_live_recheck"]["facts"]
+    closure = records["closure_controls"]["facts"]
+    repeat = kind["repeat"]
+    out = {
+        "regeneration_only_recheck_of_the_committed_report_exists": (
+            regen["the_tree_holds_a_recheck_file"]
+            and bool(
+                regen["mutants_the_committed_report_lists_as_killed_only_by_a_regeneration_gate"]
+            )
+            and not records["regeneration_only_exercise"]["problems"],
+            f"no file {RECHECK_REL} that is of the committed report",
+        ),
+        "professional_review_response_exists": (
+            kind["reviewer_response_files_in_the_tree"] > 0,
+            f"no file matches {REVIEW_GLOB}",
+        ),
+        "review_kind_plantings_repeated_with_the_same_rows": (
+            bool(repeat)
+            and repeat["every_row_is_the_committed_record's"] is True
+            and repeat["the_repeat_is_of_the_committed_record"],
+            f"no {REPEAT_REL} of the committed record with every row equal",
+        ),
+        "review_kind_repeat_is_of_the_planted_files_as_they_are": (
+            bool(repeat)
+            and repeat["the_planted_files_are_as_the_repeat_ran_them"]
+            and repeat["the_test_files_are_as_the_repeat_ran_them"]
+            and repeat["the_repeat_is_of_the_committed_record"],
+            "no repeat, or a planted file, a test file or the record changed after it",
+        ),
+        "planalto_pages_compared_with_a_raw_cache_in_a_clean_checkout": (
+            all(
+                s["cached_pages_a_clean_checkout_compares"] not in (0, None)
+                for s in planalto.values()
+            ),
+            "the raw caches are ignored by git, so a clean checkout compares no cached page",
+        ),
+        "planalto_live_recheck_complete_on_two_days": (
+            all(len(s["days_with_a_complete_live_run"]) >= 2 for s in planalto.values()),
+            "a set has complete live runs on fewer than two days",
+        ),
+        "source_archive_live_recheck_complete_twice": (
+            source["runs_complete"] >= 2 and source["the_receipt_is_the_last_complete_run"],
+            "fewer than two complete runs are in the log",
+        ),
+        "source_archive_live_recheck_complete_on_two_days": (
+            len(source["days_with_a_complete_run"]) >= 2,
+            "the complete runs of the log are of fewer than two days",
+        ),
+        "source_archive_live_recheck_independent": (
+            source["a_row_names_the_machine"] and source["runs_complete"] >= 2,
+            "no row of the log names a machine, so two runs cannot be told from one place",
+        ),
+        "closure_gate_signed_by_the_operator": (
+            closure["standing_signatures_in_the_committed_matrix"] > 0,
+            "the committed matrix holds no standing signature",
+        ),
+    }
+    return {
+        name: {"holds": bool(holds), "if_not_because": None if holds else why}
+        for name, (holds, why) in out.items()
+    }
+
+
+# --- build --------------------------------------------------------------------------------
+
+
+def build(root: Path = ROOT) -> dict[str, Any]:
+    records = {name: make(root) for name, make in RECORDS.items()}
+    labelled = {path: name for name, record in records.items() for path in record["labelled_files"]}
+    gate_rows, gate_problems = gates_reading(root, labelled)
+    paper_rows, paper_problems = paper_reading(root, labelled)
+    problems = [p for record in records.values() for p in record["problems"]]
+    problems += gate_problems + paper_problems
+    for name, record in records.items():
+        if record["class"] not in CLASSES:
+            problems.append(f"{name}: class {record['class']} is not one of this file's")
+        if record["production_evidence"] is not False:
+            problems.append(f"{name}: a label here never says production evidence")
+    return {
+        "schema_version": 1,
+        "what": (
+            "Which committed records are a stand-in, a planting record, a scripted control, an "
+            "offline check or a live recheck, the facts in each that make it so, and what "
+            "each is not evidence of. Rebuilt from committed files; no run is repeated, no "
+            "model is called, nothing is fetched and no test_frozen item is built. Not a "
+            "result, and no label here makes a record more than it was."
+        ),
+        "written_by": "scripts/evidence_provenance.py",
+        "decision": "DECISIONS.md D139",
+        "production_evidence_means": PRODUCTION_MEANS,
+        "classes": CLASSES,
+        "n_records": len(records),
+        "n_records_that_are_production_evidence": sum(
+            r["production_evidence"] is True for r in records.values()
+        ),
+        "records": records,
+        "claims": claims(records),
+        "closure_gates_whose_probe_reads_a_labelled_file": gate_rows,
+        "paper_files_that_name_a_labelled_file": paper_rows,
+        "not_labelled_here": {
+            "what": (
+                "records under data/manifests whose own first-level text says planted, "
+                "scripted, rehearsed, synthetic, simulated, scratch, stand-in, in memory or "
+                "one run, and that this file has not read. A list and not a label: nothing "
+                "here says what they are or holds a reader to what they say of themselves"
+            ),
+            "markers": list(MARKERS),
+            "files": unlabelled_with_a_marker(root, labelled),
+        },
+        "problems": problems,
+    }
+
+
+def doc_block(manifest: dict[str, Any]) -> str:
+    lines = [
+        BEGIN,
+        "",
+        "Generated by `make evidence-provenance` from `data/manifests/evidence_provenance.json`; "
+        "do not edit between the markers.",
+        "",
+        "| Record | Class | Labelled files | Production evidence | What would be | In the tree |",
+        "|---|---|---|---|---|---|",
+    ]
+    for name, record in manifest["records"].items():
+        counterpart = record["production_counterpart"]
+        files = ", ".join(f"`{p}`" for p in record["labelled_files"])
+        lines.append(
+            f"| `{name}` | `{record['class']}` | {files} | "
+            f"{'yes' if record['production_evidence'] else 'no'} | {counterpart['command']} | "
+            f"{'yes' if counterpart['in_the_tree'] else 'no'} |"
+        )
+    lines += ["", "What each is not evidence of:", ""]
+    for name, record in manifest["records"].items():
+        for item in record["not_evidence_of"]:
+            lines.append(f"- `{name}`: {item}")
+    lines += ["", "| Claim | Holds on the committed files | If not, because |", "|---|---|---|"]
+    for name, claim in manifest["claims"].items():
+        lines.append(
+            f"| `{name}` | {'yes' if claim['holds'] else 'no'} | {claim['if_not_because'] or ''} |"
+        )
+    lines += ["", "Closure gates whose probe reads a labelled file:", ""]
+    for row in manifest["closure_gates_whose_probe_reads_a_labelled_file"]:
+        lines.append(
+            f"- `{row['gate']}` reads `{row['reads']}`: "
+            f"{row['allowed_because'] or 'REFUSED, not on the list of gates allowed'}"
+        )
+    if not manifest["closure_gates_whose_probe_reads_a_labelled_file"]:
+        lines.append("- none")
+    lines += ["", "Paper files that name a labelled file:", ""]
+    for row in manifest["paper_files_that_name_a_labelled_file"]:
+        lines.append(f"- `{row['file']}` names `{row['reads']}`: REFUSED")
+    if not manifest["paper_files_that_name_a_labelled_file"]:
+        lines.append("- none")
+    lines += ["", "Records that carry a marker word and are not labelled here (a list only):", ""]
+    for row in manifest["not_labelled_here"]["files"]:
+        lines.append(f"- `{row['path']}`: {', '.join(row['markers'])}")
+    lines += ["", "Problems:", ""]
+    lines += [f"- {p}" for p in manifest["problems"]] or ["- none"]
+    lines += ["", END]
+    return "\n".join(lines)
+
+
+def doc_with(block: str, text: str) -> str:
+    if text.count(BEGIN) != 1 or text.count(END) != 1 or text.index(BEGIN) > text.index(END):
+        raise SystemExit(f"{DOC_REL} does not hold one generated block")
+    return text[: text.index(BEGIN)] + block + text[text.index(END) + len(END) :]
+
+
+def differences(root: Path = ROOT) -> list[str]:
+    manifest = build(root)
+    out = []
+    path, doc = root / OUT_REL, root / DOC_REL
+    if not path.exists() or path.read_text(encoding="utf-8") != render(manifest):
+        out.append(f"{OUT_REL} is not what this tree gives; run make evidence-provenance")
+    if not doc.exists() or doc.read_text(encoding="utf-8") != doc_with(
+        doc_block(manifest), doc.read_text(encoding="utf-8")
+    ):
+        out.append(f"the generated block of {DOC_REL} is not what this tree gives")
+    return out + manifest["problems"]
+
+
+# --- refusals -----------------------------------------------------------------------------
+
+
+def require_production(rel: str, root: Path = ROOT) -> tuple[int, str]:
+    manifest = build(root)
+    rel = Path(rel).as_posix()
+    for name, record in manifest["records"].items():
+        if rel in record["labelled_files"]:
+            if record["production_evidence"] is True and not record["problems"]:
+                return 0, f"{rel}: production evidence ({name})"
+            not_of = "; ".join(record["not_evidence_of"])
+            return 2, (
+                f"REFUSED: {rel} is labelled {record['class']} ({name}) and is not production "
+                f"evidence. It is not evidence of: {not_of}. What would be: "
+                f"{record['production_counterpart']['command']}"
+            )
+    return 3, (
+        f"REFUSED: {rel} is not labelled by {OUT_REL}; this file says nothing about it, and "
+        "that is not a statement that it is production evidence"
+    )
+
+
+def require_claim(name: str, root: Path = ROOT) -> tuple[int, str]:
+    stated = build(root)["claims"]
+    if name not in stated:
+        return 3, f"REFUSED: {name} is not a claim this file states; it states {sorted(stated)}"
+    if stated[name]["holds"]:
+        return 0, f"{name}: holds on the committed files"
+    return 2, f"REFUSED: {name} does not hold: {stated[name]['if_not_because']}"
+
+
+# --- the repeat of the reviewer-kind plantings ---------------------------------------------
+
+ROW_KEYS = (
+    "older_review_tests_fail",
+    "older_review_tests_failing",
+    "reviewer_kind_tests_fail",
+    "reviewer_kind_tests_failing",
+)
+
+
+def repeat_record(committed: dict, again: dict, root: Path, git: dict, sha: str) -> dict:
+    """What a second run of the plantings gave, set against the committed record."""
+    first = {row["id"]: row for row in committed["plantings"]}
+    second = {row["id"]: row for row in again["plantings"]}
+    differing = sorted(
+        pid
+        for pid in sorted(set(first) | set(second))
+        if pid not in first
+        or pid not in second
+        or any(first[pid][k] != second[pid][k] for k in ROW_KEYS)
+    )
+    planted = sorted({row["file"] for row in again["plantings"]})
+    return {
+        "what": (
+            "One more run of scripts/review_kind_plantings.py in a temporary copy of the tree, "
+            "set against the committed record row by row. The committed record is not "
+            "rewritten. Evidence about the tests on one machine and none about the gold: no "
+            "reviewer has answered."
+        ),
+        "written_by": "scripts/evidence_provenance.py repeat-review-kind",
+        "run_on": git,
+        "python": platform.python_version(),
+        "committed_record": PLANTINGS_REL,
+        "committed_record_sha256": sha,
+        "plantings_sha256": again["plantings_sha256"],
+        "plantings_are_the_committed_record's": (
+            again["plantings_sha256"] == committed["plantings_sha256"]
+        ),
+        "test_file_sha256": again["test_file_sha256"],
+        "source_file_sha256": {rel: _sha(root / rel) for rel in planted},
+        "copy_passes_before_any_planting": again["copy_passes_before_any_planting"],
+        "n_plantings": again["n_plantings"],
+        "rows_compared_on": list(ROW_KEYS),
+        "rows_that_differ": differing,
+        "every_row_is_the_committed_record's": not differing
+        and again["plantings_sha256"] == committed["plantings_sha256"],
+        "caught_by_neither": again["caught_by_neither"],
+    }
+
+
+def _git_state(root: Path) -> dict:
+    def run(*argv: str) -> str:
+        return subprocess.run(
+            ["git", *argv], cwd=root, capture_output=True, text=True, check=True
+        ).stdout
+
+    return {
+        "commit": run("rev-parse", "HEAD").strip(),
+        "tracked_files_changed": sorted(
+            line[3:] for line in run("status", "--porcelain", "-uno").splitlines()
+        ),
+    }
+
+
+def repeat_review_kind(root: Path = ROOT) -> int:
+    module = _plantings_module(root)
+    committed = _json(root, PLANTINGS_REL)
+    git = _git_state(root)
+    again = module.build()
+    record = repeat_record(committed, again, root, git, _sha(root / PLANTINGS_REL))
+    (root / REPEAT_REL).write_text(render(record), encoding="utf-8")
+    print(
+        json.dumps(
+            {k: record[k] for k in ("n_plantings", "rows_that_differ", "caught_by_neither")}
+            | {"every_row_is_the_committed_record's": record["every_row_is_the_committed_record's"]}
+        )
+    )
+    return 0 if record["every_row_is_the_committed_record's"] else 1
+
+
+# --- command line -------------------------------------------------------------------------
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="mode", required=True)
+    sub.add_parser("build").add_argument("--write", action="store_true")
+    sub.add_parser("status")
+    sub.add_parser("require-production").add_argument("path")
+    sub.add_parser("require").add_argument("claim")
+    sub.add_parser("repeat-review-kind")
+    args = ap.parse_args()
+    if args.mode == "build":
+        if args.write:
+            manifest = build()
+            (ROOT / OUT_REL).write_text(render(manifest), encoding="utf-8")
+            doc = ROOT / DOC_REL
+            doc.write_text(
+                doc_with(doc_block(manifest), doc.read_text(encoding="utf-8")), encoding="utf-8"
+            )
+        found = differences()
+        for line in found:
+            print(line, file=sys.stderr)
+        if not found:
+            print(
+                "evidence-provenance: the labels are what this tree gives; no record labelled "
+                "here is production evidence"
+            )
+        return 1 if found else 0
+    if args.mode == "status":
+        manifest = build()
+        for name, record in manifest["records"].items():
+            print(
+                f"{name}: {record['class'].upper()}, NOT PRODUCTION EVIDENCE; what would be: "
+                f"{record['production_counterpart']['command']}"
+            )
+        for name, claim in manifest["claims"].items():
+            print(f"claim {name}: {'holds' if claim['holds'] else 'does not hold'}")
+        for line in manifest["problems"]:
+            print(f"problem: {line}", file=sys.stderr)
+        return 1 if manifest["problems"] else 0
+    if args.mode == "repeat-review-kind":
+        return repeat_review_kind()
+    code, line = (
+        require_production(args.path)
+        if args.mode == "require-production"
+        else require_claim(args.claim)
+    )
+    print(line, file=sys.stderr if code else sys.stdout)
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

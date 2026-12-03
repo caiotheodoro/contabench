@@ -341,7 +341,7 @@ l4-credit-evidence: ## Evidence and review packet for finding L4 (credit denied 
 l4-credit-evidence-check: ## Are the L4 manifest and packet of this tree? Rebuilds and compares; changes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/l4_credit_evidence.py --check
 
-.PHONY: planalto-archive planalto-archive-check planalto-hashes planalto-hash-check planalto-hashes-live planalto-tipi-hashes planalto-tipi-hashes-live planalto-text-interpreters
+.PHONY: planalto-archive planalto-archive-check planalto-hashes planalto-hash-check planalto-hash-check-cached planalto-hashes-live planalto-tipi-hashes planalto-tipi-hashes-live planalto-text-interpreters
 planalto-hashes: ## Token-stripped and text hashes of the Planalto pages, beside the raw-fetch record; writes data/manifests/planalto_source_hashes.json. Needs data/statutes/raw and the git history.
 	$(PYTHON) scripts/planalto_source_hashes.py --write
 
@@ -349,6 +349,10 @@ planalto-hash-check: ## Both manifests agree with corpus.json and tipi_rates.jso
 	$(PYTHON) scripts/planalto_source_hashes.py --check
 	$(PYTHON) scripts/planalto_source_hashes.py --check --set tipi
 	PYTHONPATH=src $(PYTHON) scripts/planalto_archive.py --check
+
+planalto-hash-check-cached: ## The same comparison, refused (exit 4) unless every page of both manifests is in the raw cache on this machine: in a clean checkout planalto-hash-check compares no fetched page (D139). No network; needs data/statutes/raw and data/tipi/raw.
+	$(PYTHON) scripts/planalto_source_hashes.py --check --require-cache
+	$(PYTHON) scripts/planalto_source_hashes.py --check --set tipi --require-cache
 
 planalto-archive: ## Write data/planalto_archive and data/manifests/planalto_archive.json: each Planalto page without its F5 element, as xz. Needs both raw caches; refuses a page its manifest does not pin.
 	$(PYTHON) scripts/planalto_archive.py --write
@@ -491,6 +495,19 @@ strict-json-signoff-check: ## Fail if data/manifests/strict_json_signoff.json is
 
 strict-json-signoff-template: ## Print the record and the DECISIONS.md line a signature would be: make strict-json-signoff-template ARGS="--amount-type string_only --t1-real-envelope one_object_bare_or_fenced". Writes nothing and signs nothing.
 	PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py signoff-template $(ARGS)
+
+.PHONY: evidence-provenance evidence-provenance-check evidence-provenance-status review-kind-plantings-repeat
+evidence-provenance: ## Label the committed records that are a stand-in, a planting record, a scripted control, an offline check or a live recheck, from the facts in each; writes data/manifests/evidence_provenance.json and the generated block of docs/EVIDENCE_PROVENANCE.md (D139). Committed files only; repeats no run. Rerun after any labelled record, the closure specification or a file under data/manifests changes.
+	PYTHONPATH=src $(PYTHON) scripts/evidence_provenance.py build --write
+
+evidence-provenance-check: ## The labels are what this tree gives and nothing refused: no stand-in report at the real path, no closure gate or paper file reading a labelled record outside the list (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/evidence_provenance.py build
+
+evidence-provenance-status: ## One line per labelled record and per claim; no record labelled is production evidence. Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/evidence_provenance.py status
+
+review-kind-plantings-repeat: ## Run the reviewer-kind plantings once more in a temporary copy and set the rows against the committed record's; writes data/manifests/review_kind_plantings_repeat.json and leaves the committed record as it is (minutes, one pytest process at a time; not part of validate). Not a review. Then make evidence-provenance.
+	PYTHONPATH=src $(PYTHON) scripts/evidence_provenance.py repeat-review-kind
 
 .PHONY: closure-matrix closure-matrix-check closure-status closure-preflight closure-controls closure-controls-check
 closure-matrix: ## Rewrite data/manifests/closure_matrix.json and the generated blocks of docs/CLOSURE_MATRIX.md and docs/CLOSURE_SIGNOFF_PACKETS.md: every open gate, its owner, what it waits on, the evidence missing (DECISIONS.md D117). Reads committed files; no model call, no test_frozen, decides nothing.
