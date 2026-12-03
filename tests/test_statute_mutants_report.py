@@ -359,7 +359,7 @@ def test_recheck_file_is_absent_or_one_this_script_wrote_for_the_committed_repor
         )
 
 
-# --- the recheck mode run for real in scratch copies (D119) -------------------------------------
+# --- the recheck mode run for real in scratch copies (D124) -------------------------------------
 #
 # These tests are here and not in `tests/test_regeneration_only_manifest.py` because that file
 # is run on mutants in stage 2 of a full run and is hashed into the report: a test added there
@@ -379,7 +379,7 @@ def _exercise():
 def test_the_line_printed_for_a_mutant_says_killed_only_for_an_outcome_the_recheck_can_have() -> (
     None
 ):
-    # Until D119 the mode printed `killed` for any line that was not a control failure, a
+    # Until D124 the mode printed `killed` for any line that was not a control failure, a
     # pytest crash line included, and refused the file only at the end of the run.
     script = _script()
     gate = "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
