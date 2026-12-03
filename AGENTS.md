@@ -59,7 +59,7 @@ uv run contabench baselines --split dev --seed 42
 | Named defects: which commit a run's rows are of, what its exit code meant, and whether a tree is still that tree (D112, D123; the tree's report has no record, the archived run on `21ce3d1` exited 3) | `scripts/named_defects_run.py`, `make named-defects-check`, `docs/NAMED_DEFECTS_RERUN.md` "The run record", `tests/test_named_defect_run.py` |
 | Findings L2 and L3 of the legal audit as operator decision packages, every policy priced, nothing chosen (D128) | `docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md`, `scripts/selective_pair_decision_packages.py` |
 | Decisions and their reversal clauses | `DECISIONS.md` |
-| Which tree each decision entry was written on (the line or a lane), what moved before the next entry on the line, and which titles are true of a lane only (D139). A lane entry speaks of its lane; read the head from the head's manifests | `docs/DECISION_SCOPE.md`, `scripts/decision_scope.py` |
+| Which tree each decision entry was written on (the line or a lane), what moved before the next entry on the line, and which titles are true of a lane only (D146). A lane entry speaks of its lane; read the head from the head's manifests | `docs/DECISION_SCOPE.md`, `scripts/decision_scope.py` |
 | Candidate prompt frames compared with the tree's, no prompt changed (D082) | `docs/PROMPT_FRAME_SHADOW.md`, `scripts/prompt_frame_shadow.py` |
 | The two strict-parsing choices left to the operator, under every policy (D096) | `docs/STRICT_JSON_OPERATOR_PACKET.md`, `scripts/strict_json_decision_packages.py` |
 | What the number-only floor supports for issue 26, options and what a registration must fix; decides nothing (D098) | `docs/NUMBER_ONLY_POSITIONING.md`, `scripts/number_only_positioning.py` |

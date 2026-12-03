@@ -335,7 +335,7 @@ statute-legal-audit-check: ## Is data/manifests/statute_legal_audit.json of this
 	PYTHONPATH=src $(PYTHON) scripts/statute_legal_audit.py --check
 
 .PHONY: decision-scope decision-scope-check
-decision-scope: ## Which tree each DECISIONS.md entry was written on (the line or a lane), and which gold hashes and engine fingerprint moved between a lane's base and the next entry written on the line; names the entries whose title reads as false of the integrated tree. Writes data/manifests/decision_scope.json and docs/DECISION_SCOPE.md from git history and committed manifests (DECISIONS.md D139). Edits no entry; no model call, no network, no test_frozen item.
+decision-scope: ## Which tree each DECISIONS.md entry was written on (the line or a lane), and which gold hashes and engine fingerprint moved between a lane's base and the next entry written on the line; names the entries whose title reads as false of the integrated tree. Writes data/manifests/decision_scope.json and docs/DECISION_SCOPE.md from git history and committed manifests (DECISIONS.md D146). Edits no entry; no model call, no network, no test_frozen item.
 	$(PYTHON) scripts/decision_scope.py --write
 
 decision-scope-check: ## Are data/manifests/decision_scope.json and docs/DECISION_SCOPE.md of this tree, and is every entry that differs from the text it arrived with on record? Rebuilds and compares; changes nothing. Without git history it compares the entry list only and says so.

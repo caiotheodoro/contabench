@@ -1,5 +1,5 @@
 """Lane-local statements of `DECISIONS.md` entries are not read as statements about the
-integrated tree (D139).
+integrated tree (D146).
 
 The wave-6 verifier (N6) found the title of D130, "No Gold Hash Moves", true of its lane and
 false of the merged tree, where D131 moved four families. Entries are not edited.
