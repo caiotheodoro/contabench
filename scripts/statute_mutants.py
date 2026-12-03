@@ -66,7 +66,8 @@ while a test file it runs refers to the file in code (`recheck_readers`); the te
 the file are in `RECHECK_CHECK_FILES`, outside `ENGINE_TESTS`, and so are not run; and the file
 is built from the report's bytes and the pytest outcomes alone (`regeneration_only_manifest`),
 which refuses an outcome that is not a test of a file the mode ran, is a test it deselected, or
-is not a test at all (a pytest process that did not end as a test run). The file carries
+is not a test at all (a pytest process that did not end as a test run). The line printed for a
+mutant while the mode runs says `NOT DECIDED` for such an outcome, not `killed`. The file carries
 `schema_version` 2. Before that the check was a test of an engine-facing file: it failed in the
 control whenever the file was behind the report, and the file written then recorded that failure
 and was not what a second run writes. `regeneration_only_problems` says why a file is not one
@@ -904,6 +905,24 @@ def regeneration_only_problems(recheck: object, report: dict, root: Path = ROOT)
     return why
 
 
+def regeneration_only_progress(control: list[str], failed: list[str], root: Path = ROOT) -> str:
+    """The line `--regeneration-only` prints for one mutant while it runs.
+
+    An outcome the mode cannot have produced is not a kill here either: the file is refused at
+    the end of the run (`regeneration_only_manifest`), and the line printed before that does
+    not say `killed` for a pytest process that did not end as a test run.
+    """
+    files_run = tuple(rel for rel in ENGINE_TESTS if (root / rel).exists())
+    not_run = (*TESTS_NOT_RUN, *REGENERATION_GATES)
+    for test in [*control, *failed]:
+        problem = _outcome_problem(test, files_run, not_run)
+        if problem:
+            return "NOT DECIDED: " + problem
+    if any(t not in control for t in failed):
+        return "killed"
+    return "STILL ONLY A REGENERATION GATE"
+
+
 def _regeneration_only(report_path: Path | None = None, out_path: Path | None = None) -> int:
     """Plant the report's regeneration-only mutants; record the tests that state a rule."""
     report_path = REPORT if report_path is None else report_path
@@ -930,8 +949,7 @@ def _regeneration_only(report_path: Path | None = None, out_path: Path | None = 
     failed_by_id: dict[str, list[str]] = {}
     for mid in listed:
         failed_by_id[mid] = _run(by_id[mid], ENGINE_TESTS, REGENERATION_GATES, without)
-        killed = any(t not in control for t in failed_by_id[mid])
-        print(mid, "killed" if killed else "STILL ONLY A REGENERATION GATE", flush=True)
+        print(mid, regeneration_only_progress(control, failed_by_id[mid]), flush=True)
     try:
         out = regeneration_only_manifest(report_bytes, control, failed_by_id)
     except ValueError as exc:
