@@ -314,6 +314,14 @@ adversarial-audit: ## Recount the findings of docs/ADVERSARIAL_AUDIT.md on dev a
 	PYTHONPATH=src $(PYTHON) scripts/adversarial_statute_audit.py > /dev/null
 
 .PHONY: source-archive source-archive-check source-archive-live planalto-archive planalto-archive-check planalto-hashes planalto-hash-check planalto-hashes-live planalto-tipi-hashes planalto-tipi-hashes-live planalto-text-interpreters
+.PHONY: statute-legal-audit statute-legal-audit-check
+statute-legal-audit: ## Recount the findings of docs/STATUTE_LEGAL_AUDIT.md from the corpus, the Planalto archive, the registry and the engine on dev and val_cal; writes data/manifests/statute_legal_audit.json. No model call, no network, no test_frozen item.
+	PYTHONPATH=src $(PYTHON) scripts/statute_legal_audit.py > /dev/null
+
+statute-legal-audit-check: ## Is data/manifests/statute_legal_audit.json of this tree? Rebuilds and compares; changes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/statute_legal_audit.py --check
+
+.PHONY: planalto-archive planalto-archive-check planalto-hashes planalto-hash-check planalto-hashes-live planalto-tipi-hashes planalto-tipi-hashes-live planalto-text-interpreters
 planalto-hashes: ## Token-stripped and text hashes of the Planalto pages, beside the raw-fetch record; writes data/manifests/planalto_source_hashes.json. Needs data/statutes/raw and the git history.
 	$(PYTHON) scripts/planalto_source_hashes.py --write
 
