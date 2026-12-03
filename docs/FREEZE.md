@@ -29,7 +29,7 @@ the tree does (`make freeze-check`, `tests/test_freeze_tools.py`).
 | `frozen-split-hashed` | before run | Hashes of the confirmatory split are committed before any model is scored on it. | data/manifests/gold_hashes.json; DECISIONS.md D026 reversal clause | fail | test_frozen is listed under not_hashed |
 | `replay-admits-frozen-split` | before run | Replay can rebuild a test_frozen summary, so a second party can re-score the run. | src/contabench/audit/replay.py REPLAYABLE_SPLITS | fail | replay rebuilds dev, val_cal |
 | `outside-reproduction` | before paper | A party outside the project re-scored from raw rows on a clean export and the report is committed. | data/reproductions/ | fail | 0 reports, 0 passed and not a rehearsal |
-| `paper-sources-gated` | before paper | Every paper source is a gated document of the claims gate. | data/claims/claims.json gated_documents | pass | 10 paper sources, 0 not gated |
+| `paper-sources-gated` | before paper | Every paper source is a gated document of the claims gate. | data/claims/claims.json gated_documents | pass | 16 paper sources, 0 not gated |
 <!-- END GENERATED: freeze-readiness -->
 
 `pass` and `fail` are read from committed files. `manual` is an item no program can decide; it

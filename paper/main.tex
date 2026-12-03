@@ -1,11 +1,14 @@
 % contabench paper scaffold. See docs/PAPER.md.
 %
 % Rules scripts/paper.py check enforces on this file: no typed number and no number word; a
-% value is printed with the cb macro on a line that cites its claim with the claim macro; the
-% generated status block, floor tables and table of open claims stay included.
+% value is printed with the cb macro on a line that cites its claim with the claim macro; no
+% macro is defined and no counter is stepped here; the generated status block, argument table,
+% floor tables, number-channel tables, gate table and tables of open and retired claims stay
+% included. This check is the scaffold gate. It is not the submission gate.
 \documentclass{article}
 \usepackage[T1]{fontenc}
 \usepackage{fullpage}
+\usepackage{array}
 \usepackage{booktabs}
 \usepackage{longtable}
 \input{contabench}
@@ -24,14 +27,25 @@
 
 This is the frame a paper will be written in, not a draft of that paper.
 Which paper is written, the temporal one or the fallback on the engine and its validation, is the operator's decision and is not made here.
-Every value below is read from a committed file when the document is built, and Table~\ref{tab:provenance} lists the file and pointer of each.
-The sections say what the artifacts support today and what they do not.
+Every value below is read from a committed file when the document is built; Table~\ref{tab:artifacts} lists the files and Table~\ref{tab:provenance} the pointer of each value.
+The order of the sections is the order of the argument: what a paper would have to show, what the artifacts support today, the floors, the negative results, what is not claimed, and the gates between this scaffold and a submission.
+
+\section{The argument, and where it stands}
+
+Table~\ref{tab:argument} states the argument as steps and binds each step to registered claims.
+Whether a step stands is read from the claims register when the document is built, so a step cannot be marked as standing by hand.
+Steps marked as needed by both papers are shared; the others belong to the temporal paper only.
+The steps that do not stand are the review of the gold \claim[C-GOLD-REVIEW], the outside reproduction \claim[C-OUTSIDE-RESCORE], the test of the endpoint on scripted policies \claim[C-ENDPOINT-DIRECTIONAL] and every statement about model behaviour \claim[C-TEMPORAL-FINDING].
+A step that stands is supported by its artifacts within the scope its claim states, and no further.
+
+\input{generated/tab-argument}
 
 \section{What the artifacts support}
 
 \paragraph{Agreement with the authority's calculator.}
 The live differential fuzz drew \cb{rfb-vectors} vectors, compared \cb{rfb-compared} of them with the pinned calculator and recorded \cb{rfb-discrepancies} discrepancies \claim[C-RFB-AGREE].
-The comparison covers the reform taxes only, on the vectors the calculator accepted, at the pinned calculator commit \claim[C-RFB-AGREE].
+The calculator is the repository \cb{rfb-calculator-repository} at commit \cb{rfb-calculator-commit} \claim[C-RFB-AGREE].
+The comparison covers the reform taxes only, on the vectors the calculator accepted \claim[C-RFB-AGREE].
 A rounding change planted in the engine produced \cb{rfb-negctrl-discrepancies} discrepancies on \cb{rfb-negctrl-compared} compared vectors \claim[C-RFB-NEGCTRL].
 That shows the comparison can fail; it does not measure how sensitive it is \claim[C-RFB-NEGCTRL].
 
@@ -49,13 +63,36 @@ No model row stands beside them in this document \claim[C-PILOT-WITHDRAWN].
 \input{generated/tab-floors-temporal}
 \input{generated/tab-floors-selective}
 
-\section{What this document does not claim}
+\section{Negative results}
 
-\paragraph{No model-arm result.}
+These are results against the project's own instrument and its own earlier statements.
+They are placed before the list of what is not claimed because they are findings, and that list is not.
+
+\paragraph{The pilot is withdrawn.}
 The pilot is \cb{pilot-status} by decision \cb{pilot-decision} of \cb{pilot-withdrawn-on} \claim[C-PILOT-WITHDRAWN].
 It covered \cb{pilot-runs} runs, \cb{pilot-summaries-on-current-gold} of their summaries were scored against the current gold, and \cb{pilot-pending} answers are pending collection \claim[C-PILOT-WITHDRAWN].
 The answer rows are kept as history and no value in this document is read from them \claim[C-PILOT-WITHDRAWN].
 The earlier reading that the pilot showed no stale-law answer is not made \claim[C-PILOT-NO-STALE].
+
+\paragraph{The printed item number gives away gold.}
+The generators choose the case by the position of the item and print that position in the prompt \claim[C-NUMBER-CHANNEL].
+Tables~\ref{tab:number-channel-valcal} and~\ref{tab:number-channel-dev} price the channel with an arm that reads the number and no fact, beside its number-blind control \claim[C-NUMBER-CHANNEL].
+The arms are programs, no model was tested for using the number, and nothing is measured on the held-out split \claim[C-NUMBER-CHANNEL].
+Whether the prompts are redesigned or the arm is registered as a floor is the operator's decision and is not made here \claim[C-NUMBER-CHANNEL].
+These arms need a second split and are therefore reported beside the measurement card, not as rows of it \claim[C-NUMBER-CHANNEL].
+
+\input{generated/tab-number-channel-valcal}
+\input{generated/tab-number-channel-dev}
+
+\paragraph{Labels taken back.}
+Table~\ref{tab:retired-claims} lists the descriptions the project used for itself and retired, each with its reason.
+
+\input{generated/tab-retired-claims}
+
+\section{What this document does not claim}
+
+\paragraph{No model-arm result.}
+No model row is printed, and the specification refuses a value of a pilot or confirmatory claim \claim[C-PILOT-WITHDRAWN].
 
 \paragraph{No confirmatory result.}
 The tag \cb{prereg-tag} does not exist and the tree is not ready for it \claim[C-NOT-FROZEN].
@@ -66,7 +103,7 @@ A further hypothesis is suspended because the data it needs is in no split \clai
 \paragraph{No bound on gold error.}
 Outside the reform arithmetic no authority calculator checks the gold, and no professional has reviewed it \claim[C-GOLD-COVERAGE] \claim[C-GOLD-REVIEW].
 
-Table~\ref{tab:open-claims} lists every registered claim that is open or retired, with what each waits for.
+Table~\ref{tab:open-claims} lists every registered claim that is open, with what each waits for.
 
 \input{generated/tab-open-claims}
 
@@ -76,6 +113,20 @@ The splits share no decision content, and prompts of different splits are near-d
 The floors are reported for the development split only \claim[C-FLOORS].
 Reference rates after the opening reform year are inputs to the engine, not law \claim[C-GOLD-COVERAGE].
 The wrong-number test of the claims gate reaches the gated documents and the claim values; it does not test whether a sentence says what its artifact means \claim[C-GATE-PLANTED].
+The state of a step in Table~\ref{tab:argument} is read from the register, and the judgement that a claim is the right support for its step is made by hand.
+
+\section{The gates between this scaffold and a submission}
+
+The scaffold gate and the submission gate are kept apart.
+The scaffold gate is a step of the exit condition of the repository.
+It holds when every generated file is what the artifacts render, no number is typed, every value cites its claim, and the status block, the floors, the negative results and the open claims are included.
+It says nothing about readiness to submit.
+The submission gate is run on request and is not a step of the exit condition.
+Table~\ref{tab:gates} lists its conditions by stage with the state of each, and Table~\ref{tab:freeze-open} gives the checklist items behind the stage rows \claim[C-NOT-FROZEN].
+A condition that no file can decide is counted as not holding.
+
+\input{generated/tab-gates}
+\input{generated/tab-freeze-open}
 
 \appendix
 \section{Provenance of every printed value}

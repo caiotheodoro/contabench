@@ -1,0 +1,18 @@
+% <!-- BEGIN GENERATED: tab-number-channel-dev -->
+% Written by scripts/paper.py build from data/paper/paper_values.json. Do not edit.
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{The item-number channel, priced by scripted arms on the development split answered from the gold of the calibration split: an arm that copies by the printed number, the same arm with the amount rescaled, and the number-blind control of each. Loss is under the strict audit profile. No model was tested for using the number, so the arms are not an upper bound on the channel. Source: \cbcode{results/\allowbreak{}number\_\allowbreak{}only\_\allowbreak{}floor.json}, \cbcode{/\allowbreak{}directions/\allowbreak{}1/\allowbreak{}arms}. \claim[C-NUMBER-CHANNEL]}
+\label{tab:number-channel-dev}
+\begin{tabular}{lrrrrr}
+\toprule
+Arm & Exact acc. & Fields acc. & EFL (bps) & Interval low & Interval high \\
+\midrule
+\cbcode{number\_\allowbreak{}only} & 0.1495 & 0.6682 & 43{,}759.02 & 26{,}001.23 & 68{,}793.09 \\
+\cbcode{number\_\allowbreak{}blind\_\allowbreak{}copy} & 0.0626 & 0.2898 & 39{,}851.57 & 22{,}729.97 & 62{,}000.38 \\
+\cbcode{number\_\allowbreak{}only\_\allowbreak{}scaled} & 0.2659 & 0.6682 & 813.79 & 646.66 & 991.60 \\
+\cbcode{number\_\allowbreak{}blind\_\allowbreak{}scaled} & 0.1231 & 0.2898 & 1{,}201.77 & 1{,}025.98 & 1{,}386.43 \\
+\bottomrule
+\end{tabular}
+\end{table}
+% <!-- END GENERATED: tab-number-channel-dev -->
