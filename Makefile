@@ -283,15 +283,21 @@ planalto-tipi-hashes-live: ## Fetch those pages twice and compare with their man
 planalto-text-interpreters: ## Hash the cached pages of both manifests under each interpreter in PYTHONS="path path ..."; writes data/manifests/planalto_text_hash_interpreters.json. Needs both raw caches; not part of validate.
 	$(PYTHON) scripts/planalto_source_hashes.py --interpreters $(PYTHONS)
 
-.PHONY: ci-receipt ci-receipt-fetch ci-receipt-check
-ci-receipt: ## Rebuild data/manifests/ci_receipt.json from the committed CI evidence (offline; make test checks it is current).
+.PHONY: ci-receipt ci-receipt-fetch ci-receipt-check ci-head-status ci-head-check
+ci-receipt: ## Rebuild data/manifests/ci_receipt.json and docs/CI_OBSERVATIONS.md from the committed CI evidence (offline; make test checks both are current).
 	$(PYTHON) scripts/ci_receipt.py build
 
-ci-receipt-fetch: ## Record the GitHub Actions run of one pushed commit: make ci-receipt-fetch SHA=<commit>. Read-only `gh api`; needs network. Not part of validate.
+ci-receipt-fetch: ## Record the GitHub Actions run of one pushed commit, green or not: make ci-receipt-fetch SHA=<commit>. Read-only `gh api`; needs network. Not part of validate.
 	$(PYTHON) scripts/ci_receipt.py fetch --sha $(SHA)
 
-ci-receipt-check: ## The committed CI receipt is what the committed evidence gives, and every observation in it is green (offline).
+ci-receipt-check: ## The committed CI receipt and table are what the evidence gives, the ledger agrees with the stored runs, no typed claim is contradicted, and every run observed not green has a green observed descendant (offline; reads git).
 	$(PYTHON) scripts/ci_receipt.py check
+
+ci-head-status: ## Where HEAD stands against the observed commits (docs/CI_RECEIPT.md). Reads git and the receipt; writes nothing; never an observation of HEAD.
+	$(PYTHON) scripts/ci_receipt.py head-status
+
+ci-head-check: ## Gate before a tag or a run: HEAD is observed green, or differs from one green observed commit only in the receipt's own files. Not part of validate.
+	$(PYTHON) scripts/ci_receipt.py head-check
 
 .PHONY: wave2-synthetic wave2-synthetic-check
 wave2-synthetic: ## Planted synthetic answers through the audit, scorer, decision function, wording, abstention and control readings and the call estimator; writes data/manifests/wave2_synthetic_rehearsal.json (minutes; not part of validate). No model call.
