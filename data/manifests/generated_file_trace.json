@@ -1,0 +1,895 @@
+{
+ "schema": "contabench.generated_file_trace.v1",
+ "what_this_is": "Each check of the map run once on one commit in a scratch clone with every Python process traced, then once more per output with one byte of that output changed. `undeclared_reads` are tracked files a check opened that no input pattern of its entry covers. `noticed: false` is an output the check does not hold; for an entry the map marks `run_record` (the file records a run the check cannot repeat, and the check compares the hashes it names) that is listed apart. One run, one interpreter; a file read by a process that is not Python is not seen.",
+ "commit": "58d79dd2380614c523de617b447247a90eb0f15e",
+ "map": {
+  "path": "data/staleness/generated_file_map.json",
+  "sha256": "25f8b31295bd28ed8de75039e078a0f0624e7d0fc60b428f36d9aa68fe48bd52"
+ },
+ "entries": 36,
+ "entries_not_run_because_long": [
+  "number-channel-redesign",
+  "number-only-positioning",
+  "h4-signoff-rehearsal",
+  "recollection-plan",
+  "wave2-synthetic",
+  "leak-probe-rehearsal",
+  "prompt-frame-shadow"
+ ],
+ "check_runs": 94,
+ "entries_current": 27,
+ "entries_failing": [
+  "statute-mutants-report",
+  "closure-controls"
+ ],
+ "entries_with_undeclared_reads": [],
+ "entries_that_wrote_in_the_tree": [],
+ "outputs_altered": 65,
+ "outputs_altered_and_noticed": 52,
+ "outputs_altered_and_not_noticed": [
+  "h4-signoff-packet: docs/H4_SIGNOFF_PACKET.md",
+  "planalto-hashes: data/manifests/planalto_source_hashes.json",
+  "planalto-hashes: data/manifests/planalto_tipi_source_hashes.json",
+  "planalto-archive: data/manifests/planalto_archive.json",
+  "source-archive: data/manifests/source_archive.json",
+  "selective-pair-packages: docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md",
+  "strict-json-packages: docs/STRICT_JSON_OPERATOR_PACKET.md",
+  "strict-json-consequences: docs/STRICT_JSON_POLICY_CONSEQUENCES.md",
+  "closure-matrix: docs/CLOSURE_MATRIX.md",
+  "closure-matrix: docs/CLOSURE_SIGNOFF_PACKETS.md"
+ ],
+ "run_record_outputs_altered_and_not_noticed": [
+  "review-kind-plantings: data/manifests/review_kind_plantings.json",
+  "regeneration-only-exercise: data/manifests/regeneration_only_exercise.json",
+  "strict-json-rehearsal: docs/STRICT_JSON_MIGRATION.md"
+ ],
+ "rows": [
+  {
+   "id": "review-pack",
+   "check": "review-pack-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 63,
+   "seconds_at_this_run": 10.2,
+   "output_altered": [
+    {
+     "output": "data/manifests/review_pack/COVERAGE.md",
+     "byte_altered_at": 346,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "data/manifests/review_pack/items.jsonl",
+     "byte_altered_at": 11,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "data/manifests/review_pack/key.jsonl",
+     "byte_altered_at": 11,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "data/manifests/review_pack/kits.json",
+     "byte_altered_at": 193,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "data/manifests/review_pack/manifest.json",
+     "byte_altered_at": 23,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "data/manifests/review_pack/randomization_audit.json",
+     "byte_altered_at": 174,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "review-dry-run",
+   "check": "review-dry-run-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 58,
+   "seconds_at_this_run": 59.4,
+   "output_altered": [
+    {
+     "output": "data/manifests/review_dry_run.json",
+     "byte_altered_at": 236,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "review-kind-plantings",
+   "check": "review-kind-plantings-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 8,
+   "seconds_at_this_run": 0.1,
+   "output_altered": [
+    {
+     "output": "data/manifests/review_kind_plantings.json",
+     "byte_altered_at": 1145,
+     "rc": 0,
+     "noticed": false
+    }
+   ]
+  },
+  {
+   "id": "review-evidence-gaps",
+   "check": "review-evidence-gaps-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 44,
+   "seconds_at_this_run": 3.4,
+   "output_altered": [
+    {
+     "output": "data/manifests/review_evidence_gaps.json",
+     "byte_altered_at": 448,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/REVIEW_EVIDENCE_GAPS.md",
+     "byte_altered_at": 309,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "number-only-floor",
+   "check": "number-only-floor-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 59,
+   "seconds_at_this_run": 15.0,
+   "output_altered": [
+    {
+     "output": "results/number_only_floor.json",
+     "byte_altered_at": 22,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "number-channel-redesign",
+   "check": "number-channel-redesign-check",
+   "state": "not_run_long",
+   "output_altered": []
+  },
+  {
+   "id": "number-only-positioning",
+   "check": "number-only-positioning-check",
+   "state": "not_run_long",
+   "output_altered": []
+  },
+  {
+   "id": "gold-hashes",
+   "check": "gold-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 81,
+   "seconds_at_this_run": 1.1,
+   "output_altered": [
+    {
+     "output": "data/manifests/gold_hashes.json",
+     "byte_altered_at": 23,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "h4-sensitivity",
+   "check": "h4-sensitivity-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 37,
+   "seconds_at_this_run": 3.2,
+   "output_altered": [
+    {
+     "output": "data/manifests/h4_sensitivity_matrix.json",
+     "byte_altered_at": 14,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "h4-signoff-packet",
+   "check": "h4-signoff-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 45,
+   "seconds_at_this_run": 37.3,
+   "output_altered": [
+    {
+     "output": "data/manifests/h4_signoff_packet.json",
+     "byte_altered_at": 23,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/H4_SIGNOFF_PACKET.md",
+     "byte_altered_at": 3,
+     "rc": 0,
+     "noticed": false
+    }
+   ]
+  },
+  {
+   "id": "h4-signoff-rehearsal",
+   "check": "h4-signoff-rehearsal-check",
+   "state": "not_run_long",
+   "output_altered": []
+  },
+  {
+   "id": "recollection-plan",
+   "check": "recollection-plan-check",
+   "state": "not_run_long",
+   "output_altered": []
+  },
+  {
+   "id": "paper-generated",
+   "check": "paper-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [
+    "ls-files"
+   ],
+   "tracked_files_read": 138,
+   "seconds_at_this_run": 4.7,
+   "output_altered": [
+    {
+     "output": "paper/generated/references.tex",
+     "byte_altered_at": 147,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/status.tex",
+     "byte_altered_at": 308,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-argument.tex",
+     "byte_altered_at": 178,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-closure-open.tex",
+     "byte_altered_at": 182,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-evidence-matrix.tex",
+     "byte_altered_at": 185,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-floors-selective.tex",
+     "byte_altered_at": 199,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-floors-temporal.tex",
+     "byte_altered_at": 198,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-floors.tex",
+     "byte_altered_at": 189,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-freeze-open.tex",
+     "byte_altered_at": 181,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-gates.tex",
+     "byte_altered_at": 175,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-missing-experiments.tex",
+     "byte_altered_at": 189,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-negative-results.tex",
+     "byte_altered_at": 186,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-number-channel-dev.tex",
+     "byte_altered_at": 201,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-number-channel-valcal.tex",
+     "byte_altered_at": 204,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-open-claims.tex",
+     "byte_altered_at": 181,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-operator-open.tex",
+     "byte_altered_at": 183,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-provenance.tex",
+     "byte_altered_at": 180,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-reproducibility.tex",
+     "byte_altered_at": 185,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-retired-claims.tex",
+     "byte_altered_at": 184,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/tab-scope.tex",
+     "byte_altered_at": 175,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "paper/generated/values.tex",
+     "byte_altered_at": 201,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "wave2-plan",
+   "check": "wave2-plan-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 60,
+   "seconds_at_this_run": 1.1,
+   "output_altered": [
+    {
+     "output": "data/manifests/wave2_rehearsal_plan.json",
+     "byte_altered_at": 6,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "statute-mutants-report",
+   "check": "statute-mutants-check",
+   "state": "fails",
+   "rc": 2,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [
+    "ls-files"
+   ],
+   "tracked_files_read": 180,
+   "tail": [
+    "51 mutants, every anchor occurs exactly once",
+    "data/manifests/statute_mutants_regeneration_only.json: absent, and the report lists no mutant to recheck",
+    "differs from the run and is not counted as stale, because no test of it is run on a mutant: tests/test_statute_mutants_report.py changed",
+    "data/manifests/statute_mutants_report.json is stale: src/contabench/rules/registry.py changed; tests/test_named_defect_run.py changed; tests/test_paper.py changed; tests/test_paper_choice.py changed; tests/test_pilot_disclosure.py changed; tests/test_pilot_withdrawal.py changed; tests/test_prompt_frame_shadow.py changed; tests/test_statute_legal_audit.py changed; tests/test_strict_json_migration.py changed; tests/test_ci_recording_order.py was added; tests/test_citation_coverage.py was added; tests/test_generated_staleness.py was added; and 9 more",
+    "data/manifests/statute_mutants_freshness.json: it is not what this tree gives: run with --freshness",
+    "make: *** [Makefile:312: statute-mutants-check] Error 1"
+   ],
+   "seconds_at_this_run": 0.5,
+   "output_altered": []
+  },
+  {
+   "id": "regeneration-only-exercise",
+   "check": "regeneration-only-exercise-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 26,
+   "seconds_at_this_run": 0.2,
+   "output_altered": [
+    {
+     "output": "data/manifests/regeneration_only_exercise.json",
+     "byte_altered_at": 781,
+     "rc": 0,
+     "noticed": false
+    }
+   ]
+  },
+  {
+   "id": "statute-legal-audit",
+   "check": "statute-legal-audit-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 38,
+   "seconds_at_this_run": 3.7,
+   "output_altered": [
+    {
+     "output": "data/manifests/statute_legal_audit.json",
+     "byte_altered_at": 269,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "l4-credit-evidence",
+   "check": "l4-credit-evidence-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 38,
+   "seconds_at_this_run": 3.0,
+   "output_altered": [
+    {
+     "output": "data/manifests/l4_credit_evidence.json",
+     "byte_altered_at": 16,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/L4_REVIEW_PACKET.md",
+     "byte_altered_at": 3,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "planalto-hashes",
+   "check": "planalto-hash-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 35,
+   "seconds_at_this_run": 6.2,
+   "output_altered": [
+    {
+     "output": "data/manifests/planalto_source_hashes.json",
+     "byte_altered_at": 178,
+     "rc": 0,
+     "noticed": false
+    },
+    {
+     "output": "data/manifests/planalto_tipi_source_hashes.json",
+     "byte_altered_at": 217,
+     "rc": 0,
+     "noticed": false
+    }
+   ]
+  },
+  {
+   "id": "planalto-archive",
+   "check": "planalto-archive-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 34,
+   "seconds_at_this_run": 6.6,
+   "output_altered": [
+    {
+     "output": "data/manifests/planalto_archive.json",
+     "byte_altered_at": 196,
+     "rc": 0,
+     "noticed": false
+    }
+   ]
+  },
+  {
+   "id": "source-archive",
+   "check": "source-archive-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 53,
+   "seconds_at_this_run": 11.5,
+   "output_altered": [
+    {
+     "output": "data/manifests/source_archive.json",
+     "byte_altered_at": 21,
+     "rc": 0,
+     "noticed": false
+    }
+   ]
+  },
+  {
+   "id": "ci-receipt",
+   "check": "ci-receipt-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [
+    "merge-base --is-ancestor"
+   ],
+   "tracked_files_read": 125,
+   "seconds_at_this_run": 0.9,
+   "output_altered": [
+    {
+     "output": "data/manifests/ci_receipt.json",
+     "byte_altered_at": 23,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/CI_OBSERVATIONS.md",
+     "byte_altered_at": 512,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "wave2-synthetic",
+   "check": "wave2-synthetic-check",
+   "state": "not_run_long",
+   "output_altered": []
+  },
+  {
+   "id": "leak-probe-rehearsal",
+   "check": "leak-probe-rehearsal-check",
+   "state": "not_run_long",
+   "output_altered": []
+  },
+  {
+   "id": "frozen-guard-controls",
+   "check": "frozen-guard-controls-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 146,
+   "seconds_at_this_run": 20.0,
+   "output_altered": [
+    {
+     "output": "data/manifests/frozen_guard_controls.json",
+     "byte_altered_at": 23,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "selective-pair-packages",
+   "check": "selective-pair-packages-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 84,
+   "seconds_at_this_run": 5.7,
+   "output_altered": [
+    {
+     "output": "data/manifests/selective_pair_decision_packages.json",
+     "byte_altered_at": 30,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md",
+     "byte_altered_at": 93,
+     "rc": 0,
+     "noticed": false
+    }
+   ]
+  },
+  {
+   "id": "strict-json-packages",
+   "check": "strict-json-packages-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 64,
+   "seconds_at_this_run": 16.0,
+   "output_altered": [
+    {
+     "output": "data/manifests/strict_json_decision_packages.json",
+     "byte_altered_at": 22,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/STRICT_JSON_OPERATOR_PACKET.md",
+     "byte_altered_at": 64,
+     "rc": 0,
+     "noticed": false
+    }
+   ]
+  },
+  {
+   "id": "prompt-frame-shadow",
+   "check": "prompt-frame-shadow-check",
+   "state": "not_run_long",
+   "output_altered": []
+  },
+  {
+   "id": "loss-profile-derivation",
+   "check": "loss-profile-derivation-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 115,
+   "seconds_at_this_run": 0.6,
+   "output_altered": [
+    {
+     "output": "data/manifests/loss_profile_derivation.json",
+     "byte_altered_at": 291,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/LOSS_PROFILES.md",
+     "byte_altered_at": 271,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "loss-profile-sensitivity",
+   "check": "loss-profile-sensitivity-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 43,
+   "seconds_at_this_run": 35.7,
+   "output_altered": [
+    {
+     "output": "data/manifests/loss_profile_sensitivity.json",
+     "byte_altered_at": 88,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/LOSS_PROFILE_DECISION_PACKET.md",
+     "byte_altered_at": 345,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "strict-json-consequences",
+   "check": "strict-json-consequences-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 260,
+   "seconds_at_this_run": 1.9,
+   "output_altered": [
+    {
+     "output": "data/manifests/strict_json_policy_consequences.json",
+     "byte_altered_at": 22,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/STRICT_JSON_POLICY_CONSEQUENCES.md",
+     "byte_altered_at": 147,
+     "rc": 0,
+     "noticed": false
+    }
+   ]
+  },
+  {
+   "id": "strict-json-rehearsal-dry-run",
+   "check": "strict-json-rehearsal-dry-run-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [
+    "ls-files -z"
+   ],
+   "tracked_files_read": 632,
+   "seconds_at_this_run": 23.6,
+   "output_altered": [
+    {
+     "output": "data/manifests/strict_json_rehearsal_dry_run.json",
+     "byte_altered_at": 22,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "strict-json-rehearsal",
+   "check": "strict-json-rehearsal-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 30,
+   "seconds_at_this_run": 0.1,
+   "output_altered": [
+    {
+     "output": "data/manifests/strict_json_migration_rehearsal.json",
+     "byte_altered_at": 22,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/STRICT_JSON_MIGRATION.md",
+     "byte_altered_at": 158,
+     "rc": 0,
+     "noticed": false
+    }
+   ]
+  },
+  {
+   "id": "closure-matrix",
+   "check": "closure-matrix-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 117,
+   "seconds_at_this_run": 5.2,
+   "output_altered": [
+    {
+     "output": "data/manifests/closure_matrix.json",
+     "byte_altered_at": 23,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/CLOSURE_MATRIX.md",
+     "byte_altered_at": 155,
+     "rc": 0,
+     "noticed": false
+    },
+    {
+     "output": "docs/CLOSURE_SIGNOFF_PACKETS.md",
+     "byte_altered_at": 442,
+     "rc": 0,
+     "noticed": false
+    }
+   ]
+  },
+  {
+   "id": "closure-controls",
+   "check": "closure-controls-check",
+   "state": "fails",
+   "rc": 2,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 116,
+   "tail": [
+    "closure-controls: 60 of 62 held",
+    "closure: data/manifests/closure_controls.json is stale; run with --write",
+    "make: *** [Makefile:512: closure-controls-check] Error 1"
+   ],
+   "seconds_at_this_run": 62.5,
+   "output_altered": []
+  },
+  {
+   "id": "generated-staleness-controls",
+   "check": "generated-staleness-controls-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [
+    "-C /tmp/cb_staleness_15suv9x5/tree",
+    "-C /tmp/cb_staleness_7ceny275/tree",
+    "-C /tmp/cb_staleness_7tvyjqo8/tree",
+    "-C /tmp/cb_staleness_9w0pgwj5/tree",
+    "-C /tmp/cb_staleness_e52i37wc/tree",
+    "-C /tmp/cb_staleness_q70c3qq5/tree",
+    "-C /tmp/cb_staleness_rczb7u6p/tree",
+    "-C /tmp/cb_staleness_slt3sfrw/tree",
+    "-C /tmp/cb_staleness_toy_0ub1bkx9",
+    "-C /tmp/cb_staleness_toy_12k3y90_",
+    "-C /tmp/cb_staleness_toy_6szh8on8",
+    "-C /tmp/cb_staleness_toy_a42nzahl",
+    "-C /tmp/cb_staleness_toy_g6koabmz",
+    "-C /tmp/cb_staleness_toy_r4vlqqbk",
+    "-C /tmp/cb_staleness_toy_xmeizoy2",
+    "-C /tmp/cb_staleness_toy_ys5px0l9",
+    "-C /tmp/cb_staleness_w1a9zov4/tree",
+    "clone -q"
+   ],
+   "tracked_files_read": 2,
+   "seconds_at_this_run": 3.2,
+   "output_altered": [
+    {
+     "output": "data/manifests/generated_staleness_controls.json",
+     "byte_altered_at": 55,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  }
+ ]
+}

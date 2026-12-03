@@ -1,0 +1,283 @@
+{
+ "schema": "contabench.generated_staleness_controls.v1",
+ "what_this_is": "Planted cases on a scripted repository of one generator and two inputs, built under a temporary directory and read by the functions that read this repository. They show what the audit says of a case made to be stale, current or unmapped. They are not a reading of this repository's history.",
+ "scenarios": 10,
+ "held": 10,
+ "all_held": true,
+ "rows": [
+  {
+   "name": "merge_of_two_current_lanes_is_stale",
+   "what": "lane A changes one input, lane B the other, each rebuilds; the second merge keeps the first lane's output; a later commit rebuilds",
+   "expected": {
+    "states": [
+     "base=current",
+     "merge-a=current",
+     "merge-b=fails",
+     "rebuild=current"
+    ],
+    "first_failing_commit": "merge-b",
+    "events": [
+     {
+      "kind": "went_stale",
+      "commit": "merge-b",
+      "merge": true,
+      "how": "both_parents_current_the_merge_is_not",
+      "outputs_differ_from_both_parents": false
+     },
+     {
+      "kind": "repaired",
+      "commit": "rebuild",
+      "merge": false
+     }
+    ]
+   },
+   "observed": {
+    "states": [
+     "base=current",
+     "merge-a=current",
+     "merge-b=fails",
+     "rebuild=current"
+    ],
+    "first_failing_commit": "merge-b",
+    "events": [
+     {
+      "kind": "went_stale",
+      "commit": "merge-b",
+      "merge": true,
+      "how": "both_parents_current_the_merge_is_not",
+      "outputs_differ_from_both_parents": false
+     },
+     {
+      "kind": "repaired",
+      "commit": "rebuild",
+      "merge": false
+     }
+    ]
+   },
+   "held": true
+  },
+  {
+   "name": "audit_after_that_merge_refuses",
+   "what": "the audit of the second merge against its first parent",
+   "expected": {
+    "failing": [
+     "sum"
+    ],
+    "moved_inputs": [
+     "b.txt"
+    ],
+    "moved_outputs": []
+   },
+   "observed": {
+    "failing": [
+     "sum"
+    ],
+    "moved_inputs": [
+     "b.txt"
+    ],
+    "moved_outputs": []
+   },
+   "held": true
+  },
+  {
+   "name": "audit_after_the_rebuild_passes",
+   "what": "the audit of the rebuilding commit",
+   "expected": {
+    "failing": [],
+    "state": "current"
+   },
+   "observed": {
+    "failing": [],
+    "state": "current"
+   },
+   "held": true
+  },
+  {
+   "name": "merge_that_rebuilds_is_not_reported",
+   "what": "the same two lanes; the second merge commit carries the rebuilt output",
+   "expected": {
+    "states": [
+     "base=current",
+     "merge-a=current",
+     "merge-b=current"
+    ],
+    "first_failing_commit": null,
+    "events": []
+   },
+   "observed": {
+    "states": [
+     "base=current",
+     "merge-a=current",
+     "merge-b=current"
+    ],
+    "first_failing_commit": null,
+    "events": []
+   },
+   "held": true
+  },
+  {
+   "name": "merge_of_a_lane_already_stale_names_the_lane",
+   "what": "a lane changes an input and does not rebuild; it is merged as it is",
+   "expected": {
+    "first_failing_commit": "merge-a",
+    "events": [
+     {
+      "kind": "went_stale",
+      "commit": "merge-a",
+      "merge": true,
+      "how": "the_merged_lane_tip_already_fails",
+      "outputs_differ_from_both_parents": false
+     }
+    ]
+   },
+   "observed": {
+    "first_failing_commit": "merge-a",
+    "events": [
+     {
+      "kind": "went_stale",
+      "commit": "merge-a",
+      "merge": true,
+      "how": "the_merged_lane_tip_already_fails",
+      "outputs_differ_from_both_parents": false
+     }
+    ]
+   },
+   "held": true
+  },
+  {
+   "name": "a_later_merge_is_not_blamed_for_an_earlier_commit",
+   "what": "an ordinary commit changes an input without rebuilding; a merge of an unrelated lane follows",
+   "expected": {
+    "states": [
+     "base=current",
+     "edit=fails",
+     "merge-n=fails"
+    ],
+    "first_failing_commit": "edit",
+    "events": [
+     {
+      "kind": "went_stale",
+      "commit": "edit",
+      "merge": false
+     }
+    ],
+    "check_runs": 2,
+    "states_inherited": 1
+   },
+   "observed": {
+    "states": [
+     "base=current",
+     "edit=fails",
+     "merge-n=fails"
+    ],
+    "first_failing_commit": "edit",
+    "events": [
+     {
+      "kind": "went_stale",
+      "commit": "edit",
+      "merge": false
+     }
+    ],
+    "check_runs": 2,
+    "states_inherited": 1
+   },
+   "held": true
+  },
+  {
+   "name": "a_change_outside_the_inputs_runs_nothing",
+   "what": "a commit changes a file no entry reads",
+   "expected": {
+    "states": [
+     "base=current",
+     "notes=current"
+    ],
+    "events": [],
+    "check_runs": 1,
+    "states_inherited": 1
+   },
+   "observed": {
+    "states": [
+     "base=current",
+     "notes=current"
+    ],
+    "events": [],
+    "check_runs": 1,
+    "states_inherited": 1
+   },
+   "held": true
+  },
+  {
+   "name": "an_output_edited_by_hand_fails",
+   "what": "a commit changes the generated file and no input",
+   "expected": {
+    "states": [
+     "base=current",
+     "hand=fails"
+    ],
+    "first_failing_commit": "hand"
+   },
+   "observed": {
+    "states": [
+     "base=current",
+     "hand=fails"
+    ],
+    "first_failing_commit": "hand"
+   },
+   "held": true
+  },
+  {
+   "name": "an_input_missing_from_the_map_is_named_and_shown_to_matter",
+   "what": "the map omits b.txt; a commit changes b.txt without rebuilding. The state is inherited and wrong, and the run at base names the read the map lacks",
+   "expected": {
+    "states": [
+     "base=current",
+     "edit=current"
+    ],
+    "undeclared_reads": [
+     {
+      "id": "sum",
+      "path": "b.txt"
+     }
+    ]
+   },
+   "observed": {
+    "states": [
+     "base=current",
+     "edit=current"
+    ],
+    "undeclared_reads": [
+     {
+      "id": "sum",
+      "path": "b.txt"
+     }
+    ]
+   },
+   "held": true
+  },
+  {
+   "name": "map_defects_are_refused",
+   "what": "seven defects planted in the map or the tree, one at a time, and the map as it is",
+   "expected": {
+    "a_new_check_target_on_no_list": true,
+    "a_new_generated_file_on_no_list": true,
+    "an_output_that_is_not_tracked": true,
+    "an_input_pattern_matching_nothing": true,
+    "a_check_that_is_not_a_target": true,
+    "a_check_set_aside_without_a_reason": true,
+    "a_check_that_builds_the_held_out_split": true,
+    "the_map_as_it_is": true
+   },
+   "observed": {
+    "a_new_check_target_on_no_list": true,
+    "a_new_generated_file_on_no_list": true,
+    "an_output_that_is_not_tracked": true,
+    "an_input_pattern_matching_nothing": true,
+    "a_check_that_is_not_a_target": true,
+    "a_check_set_aside_without_a_reason": true,
+    "a_check_that_builds_the_held_out_split": true,
+    "the_map_as_it_is": true
+   },
+   "held": true
+  }
+ ]
+}

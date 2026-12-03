@@ -536,3 +536,29 @@ closure-controls: ## Dry-run refusal controls of the closure matrix on scripted 
 
 closure-controls-check: ## The committed refusal controls are what this tree gives and all held (also a test). Writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py controls
+
+.PHONY: generated-map-check merge-staleness-check head-staleness-check generated-staleness-trace generated-staleness-history generated-staleness-records-check generated-staleness-controls generated-staleness-controls-check
+generated-map-check: ## data/staleness/generated_file_map.json against the tree: every target ending in -check is the check of an entry or is set aside with a reason, and so is every tracked file under a directory the map calls generated (also a test; seconds). Runs no check.
+	$(PYTHON) scripts/generated_staleness.py map-check
+
+merge-staleness-check: ## After a merge commit and before the next: run, in a scratch clone of COMMIT (default HEAD), the check of every map entry whose inputs or outputs moved since SINCE (default the first parent). Exits 2 and names the entries when one fails. Reads the commit, not the working tree; one process; writes nothing in the tree (DECISIONS.md D147). ONLY="id id" limits it.
+	$(PYTHON) scripts/generated_staleness.py audit --commit $(or $(COMMIT),HEAD) --since $(or $(SINCE),$(or $(COMMIT),HEAD)^1) $(if $(ONLY),--only $(ONLY),)
+
+head-staleness-check: ## The same on every entry of the map, with nothing skipped: the audit of a final head. Tens of minutes on a shared machine; not part of validate.
+	$(PYTHON) scripts/generated_staleness.py audit --commit $(or $(COMMIT),HEAD) $(if $(ONLY),--only $(ONLY),)
+
+generated-staleness-trace: ## Every entry on HEAD with each Python process traced, then each output altered by one byte in turn; writes data/manifests/generated_file_trace.json and its block of docs/GENERATED_STALENESS.md. Exits 2 when a check opened a tracked file its entry does not name or did not notice an altered output. Tens of minutes; not part of validate.
+	$(PYTHON) scripts/generated_staleness.py trace --write $(if $(ONLY),--only $(ONLY),)
+
+generated-staleness-history: ## Read the first-parent chain from BASE to HEAD: which check fails at which commit, which commit first, whether it is a merge and what its second parent says; writes data/manifests/generated_staleness_history.json and its block of the document. make generated-staleness-history BASE=<commit>. Rewrites no commit. Long; not part of validate.
+	@if [ -z "$(BASE)" ]; then echo "generated-staleness-history needs BASE=<commit the chain starts at>" >&2; exit 2; fi
+	$(PYTHON) scripts/generated_staleness.py history --base $(BASE) --write
+
+generated-staleness-records-check: ## Were the committed history record and trace read with the map as it is, and are the document blocks what they give? Names the entries a record does not hold. Runs no check again. Not part of validate.
+	$(PYTHON) scripts/generated_staleness.py history-check
+
+generated-staleness-controls: ## Planted cases on a scripted repository under a temporary directory (a merge of two current lanes, a merge that rebuilds, a lane already stale, an input the map lacks, defects of the map); writes data/manifests/generated_staleness_controls.json (seconds). Not a reading of this repository.
+	$(PYTHON) scripts/generated_staleness.py controls --write
+
+generated-staleness-controls-check: ## The committed planted cases are what this tree gives and all held (also a test). Writes nothing.
+	$(PYTHON) scripts/generated_staleness.py controls
