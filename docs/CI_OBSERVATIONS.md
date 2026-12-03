@@ -21,12 +21,16 @@ A run whose job records and logs are in the tree. One row per commit.
 | `b148d7fc59e7c58bc4a87ab95773d9b70d1943b8` | `47011346805` | `contabench-wave4/ci-receipt-ledger-truthfulness` | 2026-12-03T01:24:57Z | 3.12.3, 3.15.2 | green | none | none |
 | `a65bc62aa462288fc54b6edccdc9f39aa99ba6cc` | `47012323545` | `contabench-wave4/ci-receipt-ledger-truthfulness` | 2026-12-03T01:31:54Z | 3.12.3, 3.15.2 | green | none | none |
 | `9a9ee7cc8a7dc3f2322d0de0b67ba7953597b27d` | `47024434715` | `contabench-wave4-integrated` | 2026-12-03T03:01:48Z | 3.12.3, 3.15.2 | green | none | none |
+| `21ce3d14e60b5e60b2d529826eebd690cefdba5e` | `47027209566` | `contabench-wave4-integrated` | 2026-12-03T03:22:58Z | 3.12.3, 3.15.2 | green | none | none |
+| `620479ee6f2ed6dd13e2125e8e3c0d5933bb4a84` | `47035953121` | `contabench-wave5/ci-final-head-receipt-close` | 2026-12-03T04:32:00Z | 3.12.3, 3.15.2 | green | none | none |
+| `1369dd0fb3de07e91fbffaf82768b60f31765ef7` | `47037768409` | `contabench-wave5/ci-final-head-receipt-close` | 2026-12-03T04:46:58Z | 3.12.3, 3.15.2 | green | none | none |
+| `d75ff6d33d2a15692f8558eb576f8237e2c14984` | `47039288878` | `contabench-wave5/ci-final-head-receipt-close` | 2026-12-03T04:59:38Z | 3.12.3, 3.15.2 | green | none | none |
 
-`all_observations_green` is `false`: green `11`, not green `2`, of `13` observations. The field is about the rows above only.
+`all_observations_green` is `false`: green `15`, not green `2`, of `17` observations. The field is about the rows above only.
 
 ## Ledger rows that are not observations
 
-`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-03T03:12:03Z and lists `79` runs of the workflow; `13` are the observations above and `66` are rows only, of which `13` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
+`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-03T05:10:24Z and lists `92` runs of the workflow; `17` are the observations above and `75` are rows only, of which `13` did not conclude `success` and `3` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
 
 | Run | Branch | Commit | Created | Conclusion | Sub-target running | Observed |
 |---|---|---|---|---|---|---|

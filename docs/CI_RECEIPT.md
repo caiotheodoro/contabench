@@ -14,11 +14,13 @@
 
 `make ci-receipt-check` fails when the receipt or the table is not what the evidence gives, when the ledger and a stored run disagree (a row missing, a conclusion that differs, a later run of an observed commit, a ledger fetched before an observed run ended), when a prose claim is contradicted, or when a run observed not green has no green observation of a commit that descends from it. The last condition reads git. A red commit stays red: "answered" means only that the failure is not the last thing the receipt knows about that line of history.
 
+**A commit that was run more than once (`DECISIONS.md` D103).** An observation is of one attempt of one run. `fetch` stores the latest run of the commit and the logs of that run's latest attempt. When the run record names an attempt after the first, or `jobs.json` holds job records of another attempt, the observation carries `other_attempts`: the attempt the verdict is of, and what the job records say the other attempts concluded. No log of another attempt is stored, so that part is the API's word. When the ledger lists another run of the same commit, the observation's ledger row carries `other_listed_runs_of_this_commit`, each with its conclusion and whether it was created before or after the observed run. In both cases the verdict cell of the table names them: a commit that failed and was run again until it passed is not shown as a bare `green`. `green_on_every_matrix_interpreter` stays what the checks on the observed attempt give. Whether a green attempt after a red one should count as green for a tag is the operator's to decide. A later run of an observed commit already fails `make ci-receipt-check`; an earlier one does not, and is named.
+
 `tests/test_ci_receipt.py` requires every run id written in `DECISIONS.md`, `ISSUES.md`, `README.md` or this file to be an observation, a ledger row or a prose claim.
 
 ## The fourth thing: the commit that holds the receipt
 
-The evidence of a run names the commit it ran on. Adding the evidence to the tree makes another commit, with another id, whose own run is not in it. So no commit can hold an observation of itself, and there is no last commit of a branch whose run is in the branch. A receipt that claimed otherwise would be typed.
+The evidence of a run names the commit it ran on. Adding the evidence to the tree makes another commit, with another id, whose own run is not in it. So no commit can hold an observation of itself, and there is no last commit of a branch whose run is in the branch. A receipt that claimed otherwise would be typed. `head-status` refuses to answer in that case: if the receipt committed at a commit lists an observation of that commit, it exits with an error that says a commit cannot hold its own run, whatever states `head-check` was told to accept (D103). Git cannot produce such a commit; the refusal is there so that no state can say it.
 
 What can be said of such a commit is a difference of trees. `make ci-head-status` reads git and the committed receipt, writes nothing, and reports one state:
 
@@ -50,6 +52,9 @@ What a tag or a held-out run should require is the operator's to decide, and no 
 - **Tag a recording commit.** The tagged tree contains the receipt of `C`, and `ci-head-check` passes on it as `recording_only_since_green`. The tagged commit itself has no observation.
 
 ## What this does not establish
+
+- That a red run answered by a green one was followed by it in time. "Answered" is by descent and not by date: a green observation of a commit that contains the red one answers it even if the red run was made later, as a re-run of the older commit would be. A green run of a parent, of a sibling branch or of a commit that only came later by the clock answers nothing (`tests/test_ci_chronology.py`).
+- What an earlier attempt of a run did, beyond the conclusions in `jobs.json`. Its logs are not stored, and a `jobs.json` without those records leaves only the attempt number.
 
 - That the ledger is what the API returned. It is a projection written by `fetch`; a ledger edited to agree with the stored runs passes every check here.
 - That a stored log is the log GitHub produced. The files are hashed in the receipt, which detects a change after the receipt was built and not before.
