@@ -19,8 +19,14 @@ The option is one the packet lists, or one of `waive`, `stage_before_tag`, `defe
 `defer_before_paper`, `not_blocking`. The last four move a gate and do not close it; `waive`
 lifts it and is reported as waived. An entry that signs is plain text: a fenced block, HTML, a
 math block or an unclosed code span anywhere in it makes every signing line in it sign nothing,
-and so does an id that heads two entries. `WITHDRAWS-CLOSURE-SIGNOFF: <entry id> <gate id>`
-anywhere in the file withdraws every earlier signature of that gate. A gate with a probe is not
+and so does an id that heads two entries. A blank line holds spaces and tabs and nothing else:
+a line of no-break spaces (U+00A0), a line separator or a form feed is a line of text, and the
+line between such lines signs nothing. The file is read with newline line ends: a signing line
+that ends with a carriage return, or stands beside a line that does, signs nothing, and
+`make closure-status` names the reason (`DECISIONS.md` D145).
+`WITHDRAWS-CLOSURE-SIGNOFF: <entry id> <gate id>`
+anywhere in the file withdraws every earlier signature of that gate, whatever white space
+separates its three parts on the line. A gate with a probe is not
 closed by a line: H4 is signed with its own line (`docs/H4_SIGNOFF_PACKET.md`), an access to
 `test_frozen` with its own (`docs/LEAK_PROBE_OPERATOR_PACKET.md`). No session writes a signing
 line; `data/manifests/closure_controls.json` holds the forms that were tried and sign nothing.
