@@ -1,0 +1,1911 @@
+﻿2026-12-03T01:06:25.2682223Z Current runner version: '2.338.2'
+2026-12-03T01:06:25.2703747Z ##[group]Runner Image Provisioner
+2026-12-03T01:06:25.2704457Z Hosted Compute Agent
+2026-12-03T01:06:25.2704950Z Version: 20261111.635
+2026-12-03T01:06:25.2705551Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T01:06:25.2706198Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T01:06:25.2706789Z Worker ID: {39e886c8-f730-4dda-891d-0b60ea3f788c}
+2026-12-03T01:06:25.2707392Z Region: westus2
+2026-12-03T01:06:25.2707894Z Cloud: Azure
+2026-12-03T01:06:25.2708554Z ##[endgroup]
+2026-12-03T01:06:25.2709907Z ##[group]Operating System
+2026-12-03T01:06:25.2710472Z Ubuntu
+2026-12-03T01:06:25.2710936Z 24.04.5
+2026-12-03T01:06:25.2711377Z LTS
+2026-12-03T01:06:25.2712200Z ##[endgroup]
+2026-12-03T01:06:25.2712704Z ##[group]Runner Image
+2026-12-03T01:06:25.2713198Z Image: ubuntu-24.04
+2026-12-03T01:06:25.2713768Z Version: 20261122.23.1
+2026-12-03T01:06:25.2714763Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T01:06:25.2716086Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-03T01:06:25.2716861Z ##[endgroup]
+2026-12-03T01:06:25.2717851Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T01:06:25.2719765Z Contents: read
+2026-12-03T01:06:25.2720351Z Metadata: read
+2026-12-03T01:06:25.2720832Z ##[endgroup]
+2026-12-03T01:06:25.2722561Z Secret source: Actions
+2026-12-03T01:06:25.2723327Z Cache mode: write
+2026-12-03T01:06:25.2724154Z Prepare workflow directory
+2026-12-03T01:06:25.3127661Z Prepare all required actions
+2026-12-03T01:06:25.3185112Z Getting action download info
+2026-12-03T01:06:25.7078891Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T01:06:25.8533963Z Download action repository 'astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9' (SHA:c771a70e6277c0a99b617c7a806ffedaca235ff9)
+2026-12-03T01:06:26.2229859Z Complete job name: validate (3.15)
+2026-12-03T01:06:26.2845592Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T01:06:26.2846416Z with:
+2026-12-03T01:06:26.2846773Z   persist-credentials: false
+2026-12-03T01:06:26.2847178Z   fetch-depth: 0
+2026-12-03T01:06:26.2847552Z   repository: caiotheodoro/contabench
+2026-12-03T01:06:26.2850667Z   token: ***
+2026-12-03T01:06:26.2851025Z   ssh-strict: true
+2026-12-03T01:06:26.2851381Z   ssh-user: git
+2026-12-03T01:06:26.2851725Z   clean: true
+2026-12-03T01:06:26.2852083Z   sparse-checkout-cone-mode: true
+2026-12-03T01:06:26.2852507Z   fetch-tags: false
+2026-12-03T01:06:26.2852866Z   show-progress: true
+2026-12-03T01:06:26.2853227Z   lfs: false
+2026-12-03T01:06:26.2853558Z   submodules: false
+2026-12-03T01:06:26.2853928Z   set-safe-directory: true
+2026-12-03T01:06:26.2854327Z   allow-unsafe-pr-checkout: false
+2026-12-03T01:06:26.2854893Z env:
+2026-12-03T01:06:26.2855216Z   UV_PYTHON: 3.15
+2026-12-03T01:06:26.2855563Z ##[endgroup]
+2026-12-03T01:06:26.8299161Z Syncing repository: caiotheodoro/contabench
+2026-12-03T01:06:26.8301394Z ##[group]Getting Git version info
+2026-12-03T01:06:26.8302639Z Working directory is '/home/runner/work/contabench/contabench'
+2026-12-03T01:06:26.8304524Z [command]/usr/bin/git version
+2026-12-03T01:06:26.8362471Z git version 2.56.1
+2026-12-03T01:06:26.8379582Z ##[endgroup]
+2026-12-03T01:06:26.8387359Z Temporarily overriding HOME='/home/runner/work/_temp/44434e48-2979-4913-bf65-d63522a0dbb9' before making global git config changes
+2026-12-03T01:06:26.8390424Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T01:06:26.8393121Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/contabench/contabench
+2026-12-03T01:06:26.8432396Z Deleting the contents of '/home/runner/work/contabench/contabench'
+2026-12-03T01:06:26.8435203Z ##[group]Determining repository object format
+2026-12-03T01:06:26.8437524Z ##[endgroup]
+2026-12-03T01:06:26.8440140Z ##[group]Initializing the repository
+2026-12-03T01:06:26.8442953Z [command]/usr/bin/git init /home/runner/work/contabench/contabench
+2026-12-03T01:06:26.9552619Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T01:06:26.9554927Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T01:06:26.9557218Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T01:06:26.9558991Z hint: call:
+2026-12-03T01:06:26.9559892Z hint:
+2026-12-03T01:06:26.9560970Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T01:06:26.9562422Z hint:
+2026-12-03T01:06:26.9563773Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T01:06:26.9565772Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T01:06:26.9567853Z hint:
+2026-12-03T01:06:26.9569204Z hint: 	git branch -m <name>
+2026-12-03T01:06:26.9570539Z hint:
+2026-12-03T01:06:26.9572501Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T01:06:26.9574933Z Initialized empty Git repository in /home/runner/work/contabench/contabench/.git/
+2026-12-03T01:06:26.9579469Z [command]/usr/bin/git remote add origin https://github.com/caiotheodoro/contabench
+2026-12-03T01:06:26.9696269Z ##[endgroup]
+2026-12-03T01:06:26.9698170Z ##[group]Disabling automatic garbage collection
+2026-12-03T01:06:26.9699613Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T01:06:26.9736420Z ##[endgroup]
+2026-12-03T01:06:26.9738516Z ##[group]Setting up auth
+2026-12-03T01:06:26.9739674Z Removing SSH command configuration
+2026-12-03T01:06:26.9741603Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T01:06:26.9777728Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T01:06:27.0114145Z Removing HTTP extra header
+2026-12-03T01:06:27.0118890Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T01:06:27.0155295Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T01:06:27.0354589Z Removing includeIf entries pointing to credentials config files
+2026-12-03T01:06:27.0358727Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T01:06:27.0394438Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T01:06:27.0599539Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-9d0dc85c-c624-4a18-a371-3a62166aae99.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T01:06:27.0639517Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/contabench/contabench/.git.path /home/runner/work/_temp/git-credentials-9d0dc85c-c624-4a18-a371-3a62166aae99.config
+2026-12-03T01:06:27.0675188Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-9d0dc85c-c624-4a18-a371-3a62166aae99.config
+2026-12-03T01:06:27.0714011Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9d0dc85c-c624-4a18-a371-3a62166aae99.config
+2026-12-03T01:06:27.0751511Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9d0dc85c-c624-4a18-a371-3a62166aae99.config
+2026-12-03T01:06:27.0787127Z ##[endgroup]
+2026-12-03T01:06:27.0789334Z ##[group]Fetching the repository
+2026-12-03T01:06:27.0792914Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-03T01:06:28.0221509Z From https://github.com/caiotheodoro/contabench
+2026-12-03T01:06:28.0222727Z  * [new branch]      contabench-wave0-closure -> origin/contabench-wave0-closure
+2026-12-03T01:06:28.0223900Z  * [new branch]      contabench-wave0-goldfix-base -> origin/contabench-wave0-goldfix-base
+2026-12-03T01:06:28.0224818Z  * [new branch]      contabench-wave0-integrated -> origin/contabench-wave0-integrated
+2026-12-03T01:06:28.0225718Z  * [new branch]      contabench-wave0/adversarial-validation -> origin/contabench-wave0/adversarial-validation
+2026-12-03T01:06:28.0226624Z  * [new branch]      contabench-wave0/analysis-decision -> origin/contabench-wave0/analysis-decision
+2026-12-03T01:06:28.0227746Z  * [new branch]      contabench-wave0/component-gold -> origin/contabench-wave0/component-gold
+2026-12-03T01:06:28.0228812Z  * [new branch]      contabench-wave0/contracts-conventions -> origin/contabench-wave0/contracts-conventions
+2026-12-03T01:06:28.0229783Z  * [new branch]      contabench-wave0/directional-endpoint -> origin/contabench-wave0/directional-endpoint
+2026-12-03T01:06:28.0230683Z  * [new branch]      contabench-wave0/docs-disclosure -> origin/contabench-wave0/docs-disclosure
+2026-12-03T01:06:28.0231570Z  * [new branch]      contabench-wave0/gold-is-icms-base -> origin/contabench-wave0/gold-is-icms-base
+2026-12-03T01:06:28.0232451Z  * [new branch]      contabench-wave0/gold-t2-stepdown -> origin/contabench-wave0/gold-t2-stepdown
+2026-12-03T01:06:28.0233313Z  * [new branch]      contabench-wave0/infra-ci-replay -> origin/contabench-wave0/infra-ci-replay
+2026-12-03T01:06:28.0234192Z  * [new branch]      contabench-wave0/measurement-design -> origin/contabench-wave0/measurement-design
+2026-12-03T01:06:28.0235073Z  * [new branch]      contabench-wave0/merge-is-gold -> origin/contabench-wave0/merge-is-gold
+2026-12-03T01:06:28.0235853Z  * [new branch]      contabench-wave0/merge-t2-gold -> origin/contabench-wave0/merge-t2-gold
+2026-12-03T01:06:28.0237042Z  * [new branch]      contabench-wave0/paper-position-prep -> origin/contabench-wave0/paper-position-prep
+2026-12-03T01:06:28.0237981Z  * [new branch]      contabench-wave0/provider-provenance -> origin/contabench-wave0/provider-provenance
+2026-12-03T01:06:28.0239011Z  * [new branch]      contabench-wave0/rate-consistency -> origin/contabench-wave0/rate-consistency
+2026-12-03T01:06:28.0239686Z  * [new branch]      contabench-wave0/recollect-deepseek -> origin/contabench-wave0/recollect-deepseek
+2026-12-03T01:06:28.0240206Z  * [new branch]      contabench-wave0/recollect-glm -> origin/contabench-wave0/recollect-glm
+2026-12-03T01:06:28.0240700Z  * [new branch]      contabench-wave0/recollect-qwen -> origin/contabench-wave0/recollect-qwen
+2026-12-03T01:06:28.0241184Z  * [new branch]      contabench-wave0/sampler-nulls -> origin/contabench-wave0/sampler-nulls
+2026-12-03T01:06:28.0241689Z  * [new branch]      contabench-wave0/withdraw-pilot -> origin/contabench-wave0/withdraw-pilot
+2026-12-03T01:06:28.0242178Z  * [new branch]      contabench-wave1-integrated -> origin/contabench-wave1-integrated
+2026-12-03T01:06:28.0242780Z  * [new branch]      contabench-wave1/adversarial-statute-validation -> origin/contabench-wave1/adversarial-statute-validation
+2026-12-03T01:06:28.0243455Z  * [new branch]      contabench-wave1/cst-official-source-audit -> origin/contabench-wave1/cst-official-source-audit
+2026-12-03T01:06:28.0244140Z  * [new branch]      contabench-wave1/freeze-paper-repro-infrastructure -> origin/contabench-wave1/freeze-paper-repro-infrastructure
+2026-12-03T01:06:28.0244825Z  * [new branch]      contabench-wave1/ipi-tipi-dated-rates -> origin/contabench-wave1/ipi-tipi-dated-rates
+2026-12-03T01:06:28.0245494Z  * [new branch]      contabench-wave1/missing-arm-harnesses -> origin/contabench-wave1/missing-arm-harnesses
+2026-12-03T01:06:28.0246170Z  * [new branch]      contabench-wave1/reviewer-pack-infrastructure -> origin/contabench-wave1/reviewer-pack-infrastructure
+2026-12-03T01:06:28.0246834Z  * [new branch]      contabench-wave1/sampling-leakage-heldout -> origin/contabench-wave1/sampling-leakage-heldout
+2026-12-03T01:06:28.0247603Z  * [new branch]      contabench-wave1/selective-abstention-slp -> origin/contabench-wave1/selective-abstention-slp
+2026-12-03T01:06:28.0248706Z  * [new branch]      contabench-wave1/simples-resolution-corpus -> origin/contabench-wave1/simples-resolution-corpus
+2026-12-03T01:06:28.0249688Z  * [new branch]      contabench-wave1/t1-lc214-citation -> origin/contabench-wave1/t1-lc214-citation
+2026-12-03T01:06:28.0250563Z  * [new branch]      contabench-wave1/t2-difal-rate-citation -> origin/contabench-wave1/t2-difal-rate-citation
+2026-12-03T01:06:28.0251426Z  * [new branch]      contabench-wave1/validation-closure-hygiene -> origin/contabench-wave1/validation-closure-hygiene
+2026-12-03T01:06:28.0252538Z  * [new branch]      contabench-wave1/wave2-rehearsal-infrastructure -> origin/contabench-wave1/wave2-rehearsal-infrastructure
+2026-12-03T01:06:28.0253551Z  * [new branch]      contabench-wave2-integrated -> origin/contabench-wave2-integrated
+2026-12-03T01:06:28.0254595Z  * [new branch]      contabench-wave2/adversarial-wave1-integration-audit -> origin/contabench-wave2/adversarial-wave1-integration-audit
+2026-12-03T01:06:28.0255916Z  * [new branch]      contabench-wave2/arm-harness-adversarial-hardening -> origin/contabench-wave2/arm-harness-adversarial-hardening
+2026-12-03T01:06:28.0257179Z  * [new branch]      contabench-wave2/ci-observation-receipt-closure -> origin/contabench-wave2/ci-observation-receipt-closure
+2026-12-03T01:06:28.0258522Z  * [new branch]      contabench-wave2/contracts-wording-consistency -> origin/contabench-wave2/contracts-wording-consistency
+2026-12-03T01:06:28.0259772Z  * [new branch]      contabench-wave2/documentation-count-corrections -> origin/contabench-wave2/documentation-count-corrections
+2026-12-03T01:06:28.0261001Z  * [new branch]      contabench-wave2/iss-floor-bug-investigation -> origin/contabench-wave2/iss-floor-bug-investigation
+2026-12-03T01:06:28.0262367Z  * [new branch]      contabench-wave2/mutation-evidence-completion -> origin/contabench-wave2/mutation-evidence-completion
+2026-12-03T01:06:28.0263750Z  * [new branch]      contabench-wave2/operator-testfrozen-leakprobe-decision -> origin/contabench-wave2/operator-testfrozen-leakprobe-decision
+2026-12-03T01:06:28.0265052Z  * [new branch]      contabench-wave2/planalto-normalized-source-hashes -> origin/contabench-wave2/planalto-normalized-source-hashes
+2026-12-03T01:06:28.0266275Z  * [new branch]      contabench-wave2/professional-review-hardening -> origin/contabench-wave2/professional-review-hardening
+2026-12-03T01:06:28.0267413Z  * [new branch]      contabench-wave2/prompt-split-leakage-redesign -> origin/contabench-wave2/prompt-split-leakage-redesign
+2026-12-03T01:06:28.0268708Z  * [new branch]      contabench-wave2/selective-figures-unification -> origin/contabench-wave2/selective-figures-unification
+2026-12-03T01:06:28.0269873Z  * [new branch]      contabench-wave2/wave2-directional-rehearsal -> origin/contabench-wave2/wave2-directional-rehearsal
+2026-12-03T01:06:28.0270829Z  * [new branch]      contabench-wave3-integrated -> origin/contabench-wave3-integrated
+2026-12-03T01:06:28.0271887Z  * [new branch]      contabench-wave3/adversarial-wave2-integration-audit -> origin/contabench-wave3/adversarial-wave2-integration-audit
+2026-12-03T01:06:28.0272883Z  * [new branch]      contabench-wave3/h4-reading-sensitivity-matrix -> origin/contabench-wave3/h4-reading-sensitivity-matrix
+2026-12-03T01:06:28.0273620Z  * [new branch]      contabench-wave3/index-leak-numberonly-floor -> origin/contabench-wave3/index-leak-numberonly-floor
+2026-12-03T01:06:28.0274712Z  * [new branch]      contabench-wave3/leakprobe-access-rehearsal -> origin/contabench-wave3/leakprobe-access-rehearsal
+2026-12-03T01:06:28.0275884Z  * [new branch]      contabench-wave3/paper-provenance-infrastructure -> origin/contabench-wave3/paper-provenance-infrastructure
+2026-12-03T01:06:28.0276914Z  * [new branch]      contabench-wave3/planalto-s19-s21-source-pinning -> origin/contabench-wave3/planalto-s19-s21-source-pinning
+2026-12-03T01:06:28.0278367Z  * [new branch]      contabench-wave3/professional-review-negative-controls -> origin/contabench-wave3/professional-review-negative-controls
+2026-12-03T01:06:28.0279644Z  * [new branch]      contabench-wave3/prompt-frame-shadow-validation -> origin/contabench-wave3/prompt-frame-shadow-validation
+2026-12-03T01:06:28.0280933Z  * [new branch]      contabench-wave3/recollection-infrastructure-validation -> origin/contabench-wave3/recollection-infrastructure-validation
+2026-12-03T01:06:28.0282358Z  * [new branch]      contabench-wave3/regeneration-only-mutant-behavior-tests -> origin/contabench-wave3/regeneration-only-mutant-behavior-tests
+2026-12-03T01:06:28.0283747Z  * [new branch]      contabench-wave3/s12-missing-prediction-behavioral-gate -> origin/contabench-wave3/s12-missing-prediction-behavioral-gate
+2026-12-03T01:06:28.0285050Z  * [new branch]      contabench-wave3/statute-mutant-report-refresh -> origin/contabench-wave3/statute-mutant-report-refresh
+2026-12-03T01:06:28.0286250Z  * [new branch]      contabench-wave3/strict-json-residual-hardening -> origin/contabench-wave3/strict-json-residual-hardening
+2026-12-03T01:06:28.0287133Z  * [new branch]      contabench-wave4/adversarial-wave3-verifier-residual-audit -> origin/contabench-wave4/adversarial-wave3-verifier-residual-audit
+2026-12-03T01:06:28.0288405Z  * [new branch]      contabench-wave4/ci-receipt-ledger-truthfulness -> origin/contabench-wave4/ci-receipt-ledger-truthfulness
+2026-12-03T01:06:28.0289768Z  * [new branch]      contabench-wave4/guard-gb-generator-evidence-staleness -> origin/contabench-wave4/guard-gb-generator-evidence-staleness
+2026-12-03T01:06:28.0291063Z  * [new branch]      contabench-wave4/h4-choice-signoff-infrastructure -> origin/contabench-wave4/h4-choice-signoff-infrastructure
+2026-12-03T01:06:28.0292339Z  * [new branch]      contabench-wave4/itemnumber-prereg-floor-positioning -> origin/contabench-wave4/itemnumber-prereg-floor-positioning
+2026-12-03T01:06:28.0293844Z  * [new branch]      contabench-wave4/named-defect-gate-list-correction -> origin/contabench-wave4/named-defect-gate-list-correction
+2026-12-03T01:06:28.0295268Z  * [new branch]      contabench-wave4/paper-scaffold-deepening-submission-gate -> origin/contabench-wave4/paper-scaffold-deepening-submission-gate
+2026-12-03T01:06:28.0296656Z  * [new branch]      contabench-wave4/planalto-raw-archive-live-robustness -> origin/contabench-wave4/planalto-raw-archive-live-robustness
+2026-12-03T01:06:28.0298203Z  * [new branch]      contabench-wave4/regeneration-only-selfreference-fix -> origin/contabench-wave4/regeneration-only-selfreference-fix
+2026-12-03T01:06:28.0299579Z  * [new branch]      contabench-wave4/strict-json-operator-decision-packages -> origin/contabench-wave4/strict-json-operator-decision-packages
+2026-12-03T01:06:28.0300553Z  * [new branch]      main       -> origin/main
+2026-12-03T01:06:28.0301906Z [command]/usr/bin/git branch --list --remote origin/contabench-wave4/guard-gb-generator-evidence-staleness
+2026-12-03T01:06:28.0309084Z   origin/contabench-wave4/guard-gb-generator-evidence-staleness
+2026-12-03T01:06:28.0310725Z [command]/usr/bin/git rev-parse refs/remotes/origin/contabench-wave4/guard-gb-generator-evidence-staleness
+2026-12-03T01:06:28.0335500Z c2f5532d988145f720b4869f448d02f7d97bcd05
+2026-12-03T01:06:28.0339745Z ##[endgroup]
+2026-12-03T01:06:28.0340348Z ##[group]Determining the checkout info
+2026-12-03T01:06:28.0341203Z ##[endgroup]
+2026-12-03T01:06:28.0345736Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T01:06:28.0402619Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T01:06:28.0440632Z ##[group]Checking out the ref
+2026-12-03T01:06:28.0444439Z [command]/usr/bin/git checkout --progress --force -B contabench-wave4/guard-gb-generator-evidence-staleness refs/remotes/origin/contabench-wave4/guard-gb-generator-evidence-staleness
+2026-12-03T01:06:28.1041865Z Switched to a new branch 'contabench-wave4/guard-gb-generator-evidence-staleness'
+2026-12-03T01:06:28.1045730Z branch 'contabench-wave4/guard-gb-generator-evidence-staleness' set up to track 'origin/contabench-wave4/guard-gb-generator-evidence-staleness'.
+2026-12-03T01:06:28.1057129Z ##[endgroup]
+2026-12-03T01:06:28.1119697Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T01:06:28.1151122Z c2f5532d988145f720b4869f448d02f7d97bcd05
+2026-12-03T01:06:28.1159876Z ##[group]Removing auth
+2026-12-03T01:06:28.1160313Z Removing SSH command configuration
+2026-12-03T01:06:28.1163789Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T01:06:28.1199646Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T01:06:28.1403190Z Removing HTTP extra header
+2026-12-03T01:06:28.1405560Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T01:06:28.1441263Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T01:06:28.1641088Z Removing includeIf entries pointing to credentials config files
+2026-12-03T01:06:28.1653817Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T01:06:28.1685137Z includeif.gitdir:/home/runner/work/contabench/contabench/.git.path
+2026-12-03T01:06:28.1685875Z includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path
+2026-12-03T01:06:28.1686308Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T01:06:28.1686664Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T01:06:28.1692901Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/contabench/contabench/.git.path
+2026-12-03T01:06:28.1723544Z /home/runner/work/_temp/git-credentials-9d0dc85c-c624-4a18-a371-3a62166aae99.config
+2026-12-03T01:06:28.1731292Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/contabench/contabench/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-9d0dc85c\-c624\-4a18\-a371\-3a62166aae99\.config
+2026-12-03T01:06:28.1770273Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path
+2026-12-03T01:06:28.1801406Z /home/runner/work/_temp/git-credentials-9d0dc85c-c624-4a18-a371-3a62166aae99.config
+2026-12-03T01:06:28.1808576Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-9d0dc85c\-c624\-4a18\-a371\-3a62166aae99\.config
+2026-12-03T01:06:28.1845146Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T01:06:28.1874622Z /github/runner_temp/git-credentials-9d0dc85c-c624-4a18-a371-3a62166aae99.config
+2026-12-03T01:06:28.1880978Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-9d0dc85c\-c624\-4a18\-a371\-3a62166aae99\.config
+2026-12-03T01:06:28.1917667Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T01:06:28.1945874Z /github/runner_temp/git-credentials-9d0dc85c-c624-4a18-a371-3a62166aae99.config
+2026-12-03T01:06:28.1952403Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-9d0dc85c\-c624\-4a18\-a371\-3a62166aae99\.config
+2026-12-03T01:06:28.2192900Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T01:06:28.2194744Z Removing credentials config '/home/runner/work/_temp/git-credentials-9d0dc85c-c624-4a18-a371-3a62166aae99.config'
+2026-12-03T01:06:28.2202620Z ##[endgroup]
+2026-12-03T01:06:28.2427969Z ##[group]Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+2026-12-03T01:06:28.2428920Z with:
+2026-12-03T01:06:28.2429137Z   version: 0.13.10
+2026-12-03T01:06:28.2429353Z   enable-cache: false
+2026-12-03T01:06:28.2429593Z   activate-environment: false
+2026-12-03T01:06:28.2429832Z   no-project: false
+2026-12-03T01:06:28.2430107Z   working-directory: /home/runner/work/contabench/contabench
+2026-12-03T01:06:28.2432098Z   github-token: ***
+2026-12-03T01:06:28.2432598Z   cache-dependency-glob: **/*requirements*.txt
+**/*requirements*.in
+**/*constraints*.txt
+**/*constraints*.in
+**/pyproject.toml
+**/uv.lock
+**/*.py.lock
+
+2026-12-03T01:06:28.2433130Z   restore-cache: true
+2026-12-03T01:06:28.2433348Z   save-cache: true
+2026-12-03T01:06:28.2433557Z   prune-cache: false
+2026-12-03T01:06:28.2433771Z   cache-python: false
+2026-12-03T01:06:28.2433997Z   ignore-nothing-to-cache: false
+2026-12-03T01:06:28.2434249Z   ignore-empty-workdir: false
+2026-12-03T01:06:28.2434543Z   download-from-astral-mirror: true
+2026-12-03T01:06:28.2434808Z   add-problem-matchers: true
+2026-12-03T01:06:28.2435036Z   quiet: false
+2026-12-03T01:06:28.2435245Z   resolution-strategy: highest
+2026-12-03T01:06:28.2435487Z env:
+2026-12-03T01:06:28.2435694Z   UV_PYTHON: 3.15
+2026-12-03T01:06:28.2435899Z ##[endgroup]
+2026-12-03T01:06:28.3899014Z Fetching manifest data from https://raw.githubusercontent.com/astral-sh/versions/main/v1/uv.ndjson ...
+2026-12-03T01:06:28.4684241Z Downloading uv from "https://releases.astral.sh/github/uv/releases/download/0.13.10/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+2026-12-03T01:06:28.6326918Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/3932283b-6d6a-47ea-b2ad-647c0e93c42e -f /home/runner/work/_temp/866a6df0-e637-4512-a362-1528ebefd9ce
+2026-12-03T01:06:29.1326745Z Added /home/runner/.local/bin to the path
+2026-12-03T01:06:29.1328165Z Added /opt/hostedtoolcache/uv/0.13.10/x86_64 to the path
+2026-12-03T01:06:29.1329876Z Set UV_PYTHON_INSTALL_DIR to /home/runner/work/_temp/uv-python-dir
+2026-12-03T01:06:29.1330503Z Added /home/runner/work/_temp/uv-python-dir to the path
+2026-12-03T01:06:29.1347779Z Successfully installed uv version 0.13.10
+2026-12-03T01:06:29.3117362Z ##[group]Run uv sync --locked --extra dev
+2026-12-03T01:06:29.3117679Z [36;1muv sync --locked --extra dev[0m
+2026-12-03T01:06:29.3160877Z shell: /usr/bin/bash -e {0}
+2026-12-03T01:06:29.3161101Z env:
+2026-12-03T01:06:29.3161316Z   UV_PYTHON: 3.15
+2026-12-03T01:06:29.3161565Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-03T01:06:29.3161855Z ##[endgroup]
+2026-12-03T01:06:29.4868812Z Downloading cpython-3.15.2-linux-x86_64-gnu (download) (36.5MiB)
+2026-12-03T01:06:30.0274513Z  Downloaded cpython-3.15.2-linux-x86_64-gnu (download)
+2026-12-03T01:06:30.1686431Z Using CPython 3.15.2
+2026-12-03T01:06:30.1686820Z Creating virtual environment at: .venv
+2026-12-03T01:06:30.1704217Z Resolved 32 packages in 0.67ms
+2026-12-03T01:06:30.1746443Z    Building contabench @ file:///home/runner/work/contabench/contabench
+2026-12-03T01:06:30.2010508Z Downloading pydantic-core (2.2MiB)
+2026-12-03T01:06:30.2011464Z Downloading ruff (10.2MiB)
+2026-12-03T01:06:30.2099946Z Downloading pygments (1.2MiB)
+2026-12-03T01:06:30.2610050Z  Downloaded pydantic-core
+2026-12-03T01:06:30.2643567Z  Downloaded pygments
+2026-12-03T01:06:30.3059503Z  Downloaded ruff
+2026-12-03T01:06:30.7433958Z       Built contabench @ file:///home/runner/work/contabench/contabench
+2026-12-03T01:06:30.7443744Z Prepared 18 packages in 573ms
+2026-12-03T01:06:30.7540080Z Installed 18 packages in 9ms
+2026-12-03T01:06:30.7540587Z  + annotated-doc==0.0.7
+2026-12-03T01:06:30.7541045Z  + annotated-types==0.8.0
+2026-12-03T01:06:30.7541581Z  + contabench==0.1.0 (from file:///home/runner/work/contabench/contabench)
+2026-12-03T01:06:30.7542142Z  + iniconfig==2.3.1
+2026-12-03T01:06:30.7542432Z  + markdown-it-py==4.3.0
+2026-12-03T01:06:30.7542779Z  + mdurl==0.1.2
+2026-12-03T01:06:30.7543067Z  + packaging==26.4
+2026-12-03T01:06:30.7543609Z  + pluggy==1.7.0
+2026-12-03T01:06:30.7544412Z  + pydantic==2.14.4
+2026-12-03T01:06:30.7544900Z  + pydantic-core==2.50.5
+2026-12-03T01:06:30.7545232Z  + pygments==2.21.0
+2026-12-03T01:06:30.7545524Z  + pytest==9.2.0
+2026-12-03T01:06:30.7545790Z  + rich==15.0.0
+2026-12-03T01:06:30.7546149Z  + ruff==0.17.6
+2026-12-03T01:06:30.7546332Z  + shellingham==1.5.4
+2026-12-03T01:06:30.7546521Z  + typer==0.29.3
+2026-12-03T01:06:30.7546700Z  + typing-extensions==4.16.0
+2026-12-03T01:06:30.7546905Z  + typing-inspection==0.4.5
+2026-12-03T01:06:30.7682176Z ##[group]Run .venv/bin/python -VV
+2026-12-03T01:06:30.7682447Z [36;1m.venv/bin/python -VV[0m
+2026-12-03T01:06:30.7721947Z shell: /usr/bin/bash -e {0}
+2026-12-03T01:06:30.7722163Z env:
+2026-12-03T01:06:30.7722326Z   UV_PYTHON: 3.15
+2026-12-03T01:06:30.7722565Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-03T01:06:30.7722840Z ##[endgroup]
+2026-12-03T01:06:30.7791122Z Python 3.15.2 (main, Nov 24 2026, 17:00:04) [Clang 23.1.3 ]
+2026-12-03T01:06:30.7817251Z ##[group]Run make validate
+2026-12-03T01:06:30.7817480Z [36;1mmake validate[0m
+2026-12-03T01:06:30.7851986Z shell: /usr/bin/bash -e {0}
+2026-12-03T01:06:30.7852195Z env:
+2026-12-03T01:06:30.7852357Z   UV_PYTHON: 3.15
+2026-12-03T01:06:30.7852598Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-03T01:06:30.7852865Z ##[endgroup]
+2026-12-03T01:06:30.7923476Z make lint
+2026-12-03T01:06:30.7935852Z make[1]: Entering directory '/home/runner/work/contabench/contabench'
+2026-12-03T01:06:30.7947442Z .venv/bin/ruff check src tests
+2026-12-03T01:06:30.8223719Z All checks passed!
+2026-12-03T01:06:30.8232935Z .venv/bin/ruff format --check src tests
+2026-12-03T01:06:30.8539704Z 143 files already formatted
+2026-12-03T01:06:30.8550194Z make[1]: Leaving directory '/home/runner/work/contabench/contabench'
+2026-12-03T01:06:30.8551610Z make test
+2026-12-03T01:06:30.8565528Z make[1]: Entering directory '/home/runner/work/contabench/contabench'
+2026-12-03T01:06:30.8572312Z PYTHONPATH=src .venv/bin/pytest -q
+2026-12-03T01:06:35.6035029Z ........................................................................ [  4%]
+2026-12-03T01:06:46.1363996Z ........................................................................ [  9%]
+2026-12-03T01:07:08.4417989Z ........................................................................ [ 13%]
+2026-12-03T01:07:16.2667614Z ........................................................................ [ 18%]
+2026-12-03T01:07:18.0032440Z ........................................................................ [ 22%]
+2026-12-03T01:07:38.3217087Z ........................................................................ [ 27%]
+2026-12-03T01:07:38.3496284Z ........................................................................ [ 31%]
+2026-12-03T01:07:38.4684763Z ........................................................................ [ 36%]
+2026-12-03T01:07:56.7737866Z ........................................................................ [ 40%]
+2026-12-03T01:08:42.1204212Z ...........................................F...EEEEEEEEEEEEEEEEEEEEEEEEE [ 45%]
+2026-12-03T01:08:54.1102300Z EEEEEEEEEEEEEEEEE..s..............................s.........s........... [ 49%]
+2026-12-03T01:08:55.0832092Z ........................................................................ [ 54%]
+2026-12-03T01:08:55.3290590Z ........................................................................ [ 59%]
+2026-12-03T01:09:46.6113363Z ..........................s......sss.................................... [ 63%]
+2026-12-03T01:10:26.3845697Z ........................................................................ [ 68%]
+2026-12-03T01:10:35.6028661Z ........................................................................ [ 72%]
+2026-12-03T01:10:56.0453549Z ........................................................................ [ 77%]
+2026-12-03T01:10:59.1429860Z ........................................................................ [ 81%]
+2026-12-03T01:10:59.2371747Z ........................................................................ [ 86%]
+2026-12-03T01:11:00.9169573Z ........................................................................ [ 90%]
+2026-12-03T01:11:10.6135372Z ........................................................................ [ 95%]
+2026-12-03T01:11:37.7345645Z ........................................................................ [ 99%]
+2026-12-03T01:11:37.9073371Z .                                                                        [100%]
+2026-12-03T01:11:37.9073874Z ==================================== ERRORS ====================================
+2026-12-03T01:11:37.9074383Z _ ERROR at setup of test_a_changed_artifact_or_an_edited_generated_value_is_stale _
+2026-12-03T01:11:37.9074737Z 
+2026-12-03T01:11:37.9075037Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_a_changed_artifact_or_an_0')
+2026-12-03T01:11:37.9096745Z 
+2026-12-03T01:11:37.9096871Z     @pytest.fixture
+2026-12-03T01:11:37.9097193Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9098268Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9098950Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9099534Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9099960Z         for rel in sorted(files):
+2026-12-03T01:11:37.9100304Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9100698Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9101122Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9101532Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9101914Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9102273Z E         
+2026-12-03T01:11:37.9102838Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9103447Z E         
+2026-12-03T01:11:37.9103728Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9104075Z E         - []
+2026-12-03T01:11:37.9104280Z E         + [
+2026-12-03T01:11:37.9104644Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9105112Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9105382Z E         + ]
+2026-12-03T01:11:37.9105502Z 
+2026-12-03T01:11:37.9105620Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9106128Z _ ERROR at setup of test_planted_text_fails[Accuracy was 0.91 \\claim[C-FLOORS].-number 0.91 is typed] _
+2026-12-03T01:11:37.9106545Z 
+2026-12-03T01:11:37.9106807Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails_Accura0')
+2026-12-03T01:11:37.9107174Z 
+2026-12-03T01:11:37.9107260Z     @pytest.fixture
+2026-12-03T01:11:37.9107501Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9107939Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9108910Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9109502Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9109922Z         for rel in sorted(files):
+2026-12-03T01:11:37.9110261Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9110637Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9111031Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9111410Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9111784Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9112137Z E         
+2026-12-03T01:11:37.9112665Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9113569Z E         
+2026-12-03T01:11:37.9113829Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9114174Z E         - []
+2026-12-03T01:11:37.9114373Z E         + [
+2026-12-03T01:11:37.9114742Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9115220Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9115490Z E         + ]
+2026-12-03T01:11:37.9115617Z 
+2026-12-03T01:11:37.9115739Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9116182Z _ ERROR at setup of test_planted_text_fails[12 models were run.-number 12 is typed] _
+2026-12-03T01:11:37.9116520Z 
+2026-12-03T01:11:37.9116783Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails_12_mod0')
+2026-12-03T01:11:37.9117132Z 
+2026-12-03T01:11:37.9117227Z     @pytest.fixture
+2026-12-03T01:11:37.9117455Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9120801Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9121525Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9122140Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9122564Z         for rel in sorted(files):
+2026-12-03T01:11:37.9122903Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9123294Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9123699Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9124096Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9124476Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9124838Z E         
+2026-12-03T01:11:37.9125377Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9125985Z E         
+2026-12-03T01:11:37.9126252Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9126605Z E         - []
+2026-12-03T01:11:37.9126801Z E         + [
+2026-12-03T01:11:37.9127161Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9127618Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9127882Z E         + ]
+2026-12-03T01:11:37.9128001Z 
+2026-12-03T01:11:37.9128275Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9128680Z _ ERROR at setup of test_planted_text_fails[It rose by 4\\%.-number 4 is typed] _
+2026-12-03T01:11:37.9129007Z 
+2026-12-03T01:11:37.9129267Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails_It_ros0')
+2026-12-03T01:11:37.9129613Z 
+2026-12-03T01:11:37.9129710Z     @pytest.fixture
+2026-12-03T01:11:37.9129946Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9130381Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9131009Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9131586Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9132023Z         for rel in sorted(files):
+2026-12-03T01:11:37.9132365Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9132750Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9133152Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9133532Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9133904Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9134258Z E         
+2026-12-03T01:11:37.9134777Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9135573Z E         
+2026-12-03T01:11:37.9135850Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9136198Z E         - []
+2026-12-03T01:11:37.9136396Z E         + [
+2026-12-03T01:11:37.9136820Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9137269Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9137546Z E         + ]
+2026-12-03T01:11:37.9137661Z 
+2026-12-03T01:11:37.9137767Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9138424Z _ ERROR at setup of test_planted_text_fails[Agreement held on ninety percent of vectors.-number word 'ninety'] _
+2026-12-03T01:11:37.9138887Z 
+2026-12-03T01:11:37.9139144Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails_Agreem0')
+2026-12-03T01:11:37.9139523Z 
+2026-12-03T01:11:37.9139618Z     @pytest.fixture
+2026-12-03T01:11:37.9140020Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9140485Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9141103Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9141715Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9142158Z         for rel in sorted(files):
+2026-12-03T01:11:37.9142495Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9142900Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9143323Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9143722Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9144116Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9144488Z E         
+2026-12-03T01:11:37.9145051Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9145670Z E         
+2026-12-03T01:11:37.9145949Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9146306Z E         - []
+2026-12-03T01:11:37.9146518Z E         + [
+2026-12-03T01:11:37.9146893Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9147383Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9147672Z E         + ]
+2026-12-03T01:11:37.9147794Z 
+2026-12-03T01:11:37.9147915Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9148826Z _ ERROR at setup of test_planted_text_fails[There were zero discrepancies.-number word 'zero'] _
+2026-12-03T01:11:37.9149247Z 
+2026-12-03T01:11:37.9149497Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails_There_0')
+2026-12-03T01:11:37.9149866Z 
+2026-12-03T01:11:37.9149947Z     @pytest.fixture
+2026-12-03T01:11:37.9150193Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9150638Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9151226Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9151802Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9152214Z         for rel in sorted(files):
+2026-12-03T01:11:37.9152547Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9152923Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9153305Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9153704Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9154151Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9154501Z E         
+2026-12-03T01:11:37.9155027Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9155775Z E         
+2026-12-03T01:11:37.9156040Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9156383Z E         - []
+2026-12-03T01:11:37.9156572Z E         + [
+2026-12-03T01:11:37.9156926Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9157380Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9157656Z E         + ]
+2026-12-03T01:11:37.9157775Z 
+2026-12-03T01:11:37.9157883Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9158495Z __ ERROR at setup of test_planted_text_fails[Results: TBD.-placeholder 'TBD'] __
+2026-12-03T01:11:37.9158832Z 
+2026-12-03T01:11:37.9159071Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails_Result0')
+2026-12-03T01:11:37.9159442Z 
+2026-12-03T01:11:37.9159531Z     @pytest.fixture
+2026-12-03T01:11:37.9159912Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9160351Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9160941Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9161508Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9161918Z         for rel in sorted(files):
+2026-12-03T01:11:37.9162245Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9162618Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9163003Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9163380Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9163737Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9164079Z E         
+2026-12-03T01:11:37.9164588Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9165186Z E         
+2026-12-03T01:11:37.9165447Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9165780Z E         - []
+2026-12-03T01:11:37.9165978Z E         + [
+2026-12-03T01:11:37.9166322Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9166761Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9167027Z E         + ]
+2026-12-03T01:11:37.9167142Z 
+2026-12-03T01:11:37.9167248Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9167650Z __ ERROR at setup of test_planted_text_fails[See Table~??.-placeholder '??'] ___
+2026-12-03T01:11:37.9167973Z 
+2026-12-03T01:11:37.9168371Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails_See_Ta0')
+2026-12-03T01:11:37.9168718Z 
+2026-12-03T01:11:37.9168811Z     @pytest.fixture
+2026-12-03T01:11:37.9169038Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9169458Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9170032Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9170584Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9170983Z         for rel in sorted(files):
+2026-12-03T01:11:37.9171303Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9171679Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9172058Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9172424Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9172779Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9173123Z E         
+2026-12-03T01:11:37.9173639Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9174396Z E         
+2026-12-03T01:11:37.9174651Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9174982Z E         - []
+2026-12-03T01:11:37.9175180Z E         + [
+2026-12-03T01:11:37.9175529Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9175980Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9176245Z E         + ]
+2026-12-03T01:11:37.9176359Z 
+2026-12-03T01:11:37.9176482Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9176894Z __ ERROR at setup of test_planted_text_fails[\\todo{write this}-placeholder] ___
+2026-12-03T01:11:37.9177215Z 
+2026-12-03T01:11:37.9177450Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails___todo0')
+2026-12-03T01:11:37.9177797Z 
+2026-12-03T01:11:37.9177880Z     @pytest.fixture
+2026-12-03T01:11:37.9178434Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9178847Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9179426Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9179976Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9180382Z         for rel in sorted(files):
+2026-12-03T01:11:37.9180712Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9181084Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9181473Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9181849Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9182215Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9182566Z E         
+2026-12-03T01:11:37.9183086Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9183661Z E         
+2026-12-03T01:11:37.9183918Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9184251Z E         - []
+2026-12-03T01:11:37.9184433Z E         + [
+2026-12-03T01:11:37.9184777Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9185232Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9185503Z E         + ]
+2026-12-03T01:11:37.9185606Z 
+2026-12-03T01:11:37.9185716Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9186241Z _ ERROR at setup of test_planted_text_fails[The loss is \\cb{no-such-value} \\claim[C-FLOORS].-is not a value of] _
+2026-12-03T01:11:37.9186672Z 
+2026-12-03T01:11:37.9186917Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails_The_lo0')
+2026-12-03T01:11:37.9187281Z 
+2026-12-03T01:11:37.9187362Z     @pytest.fixture
+2026-12-03T01:11:37.9187588Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9188008Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9188727Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9189295Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9189702Z         for rel in sorted(files):
+2026-12-03T01:11:37.9190021Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9190386Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9190773Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9191149Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9191506Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9191851Z E         
+2026-12-03T01:11:37.9192373Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9193138Z E         
+2026-12-03T01:11:37.9193399Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9193734Z E         - []
+2026-12-03T01:11:37.9193922Z E         + [
+2026-12-03T01:11:37.9194277Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9194717Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9194976Z E         + ]
+2026-12-03T01:11:37.9195089Z 
+2026-12-03T01:11:37.9195199Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9195772Z _ ERROR at setup of test_planted_text_fails[The fuzz drew \\cb{rfb-vectors} vectors.-needs \\claim[C-RFB-AGREE] on its line] _
+2026-12-03T01:11:37.9196258Z 
+2026-12-03T01:11:37.9196511Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails_The_fu0')
+2026-12-03T01:11:37.9196854Z 
+2026-12-03T01:11:37.9197076Z     @pytest.fixture
+2026-12-03T01:11:37.9197308Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9197737Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9198431Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9199082Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9199490Z         for rel in sorted(files):
+2026-12-03T01:11:37.9199810Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9200192Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9200568Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9200937Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9201298Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9201647Z E         
+2026-12-03T01:11:37.9202183Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9202788Z E         
+2026-12-03T01:11:37.9203054Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9203401Z E         - []
+2026-12-03T01:11:37.9203587Z E         + [
+2026-12-03T01:11:37.9203929Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9204362Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9204621Z E         + ]
+2026-12-03T01:11:37.9204739Z 
+2026-12-03T01:11:37.9204848Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9205424Z _ ERROR at setup of test_planted_text_fails[The fuzz drew \\cb{rfb-vectors} vectors \\claim[C-FLOORS].-needs \\claim[C-RFB-AGREE]] _
+2026-12-03T01:11:37.9205914Z 
+2026-12-03T01:11:37.9206155Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails_The_fu1')
+2026-12-03T01:11:37.9206523Z 
+2026-12-03T01:11:37.9206610Z     @pytest.fixture
+2026-12-03T01:11:37.9206842Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9207253Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9207837Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9208626Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9209035Z         for rel in sorted(files):
+2026-12-03T01:11:37.9209379Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9209751Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9210134Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9210511Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9210875Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9211237Z E         
+2026-12-03T01:11:37.9211903Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9212492Z E         
+2026-12-03T01:11:37.9212759Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9213107Z E         - []
+2026-12-03T01:11:37.9213297Z E         + [
+2026-12-03T01:11:37.9213653Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9214112Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9214385Z E         + ]
+2026-12-03T01:11:37.9214504Z 
+2026-12-03T01:11:37.9214611Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9215083Z _ ERROR at setup of test_planted_text_fails[A new effect \\claim[C-NOT-REGISTERED].-unknown claim] _
+2026-12-03T01:11:37.9215476Z 
+2026-12-03T01:11:37.9215720Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails_A_new_0')
+2026-12-03T01:11:37.9216205Z 
+2026-12-03T01:11:37.9216302Z     @pytest.fixture
+2026-12-03T01:11:37.9216524Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9216937Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9217545Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9218252Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9218672Z         for rel in sorted(files):
+2026-12-03T01:11:37.9218996Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9219361Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9219750Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9220116Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9220459Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9220799Z E         
+2026-12-03T01:11:37.9221295Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9221847Z E         
+2026-12-03T01:11:37.9222108Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9222432Z E         - []
+2026-12-03T01:11:37.9222629Z E         + [
+2026-12-03T01:11:37.9222958Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9223379Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9223632Z E         + ]
+2026-12-03T01:11:37.9223745Z 
+2026-12-03T01:11:37.9223852Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9224285Z _ ERROR at setup of test_planted_text_fails[See Table~\\ref{tab:model-results}.-has no label] _
+2026-12-03T01:11:37.9224634Z 
+2026-12-03T01:11:37.9224888Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails_See_Ta1')
+2026-12-03T01:11:37.9225218Z 
+2026-12-03T01:11:37.9225312Z     @pytest.fixture
+2026-12-03T01:11:37.9225527Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9225925Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9226477Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9227007Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9227421Z         for rel in sorted(files):
+2026-12-03T01:11:37.9227753Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9228261Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9228636Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9229018Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9229400Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9229769Z E         
+2026-12-03T01:11:37.9230484Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9231073Z E         
+2026-12-03T01:11:37.9231344Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9231680Z E         - []
+2026-12-03T01:11:37.9231879Z E         + [
+2026-12-03T01:11:37.9232235Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9232686Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9232956Z E         + ]
+2026-12-03T01:11:37.9233074Z 
+2026-12-03T01:11:37.9233182Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9233681Z _ ERROR at setup of test_planted_text_fails[As shown \\cite{arxiv:2599.99999}.-is not a registered work] _
+2026-12-03T01:11:37.9234071Z 
+2026-12-03T01:11:37.9234573Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails_As_sho0')
+2026-12-03T01:11:37.9234941Z 
+2026-12-03T01:11:37.9235033Z     @pytest.fixture
+2026-12-03T01:11:37.9235263Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9235685Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9236272Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9236889Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9237309Z         for rel in sorted(files):
+2026-12-03T01:11:37.9237660Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9238167Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9238560Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9238942Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9239315Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9239668Z E         
+2026-12-03T01:11:37.9240185Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9240760Z E         
+2026-12-03T01:11:37.9241047Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9241392Z E         - []
+2026-12-03T01:11:37.9241594Z E         + [
+2026-12-03T01:11:37.9241958Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9242383Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9242658Z E         + ]
+2026-12-03T01:11:37.9242774Z 
+2026-12-03T01:11:37.9242882Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9243317Z _ ERROR at setup of test_planted_text_fails[\\includegraphics{curve}-is not traceable] _
+2026-12-03T01:11:37.9243666Z 
+2026-12-03T01:11:37.9243916Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails___incl0')
+2026-12-03T01:11:37.9244279Z 
+2026-12-03T01:11:37.9244374Z     @pytest.fixture
+2026-12-03T01:11:37.9244613Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9245028Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9245626Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9246198Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9246607Z         for rel in sorted(files):
+2026-12-03T01:11:37.9246935Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9247311Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9247720Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9248218Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9248586Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9249092Z E         
+2026-12-03T01:11:37.9249621Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9250192Z E         
+2026-12-03T01:11:37.9250467Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9250803Z E         - []
+2026-12-03T01:11:37.9250995Z E         + [
+2026-12-03T01:11:37.9251351Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9251796Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9252062Z E         + ]
+2026-12-03T01:11:37.9252171Z 
+2026-12-03T01:11:37.9252287Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9252694Z ____ ERROR at setup of test_planted_text_fails[\\num{0.5}-is not traceable] ____
+2026-12-03T01:11:37.9253020Z 
+2026-12-03T01:11:37.9253409Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails___num_0')
+2026-12-03T01:11:37.9253768Z 
+2026-12-03T01:11:37.9253855Z     @pytest.fixture
+2026-12-03T01:11:37.9254090Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9254516Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9255102Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9255667Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9256093Z         for rel in sorted(files):
+2026-12-03T01:11:37.9256422Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9256802Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9257185Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9257558Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9257944Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9258446Z E         
+2026-12-03T01:11:37.9258995Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9259571Z E         
+2026-12-03T01:11:37.9259842Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9260176Z E         - []
+2026-12-03T01:11:37.9260367Z E         + [
+2026-12-03T01:11:37.9260724Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9261183Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9261461Z E         + ]
+2026-12-03T01:11:37.9261567Z 
+2026-12-03T01:11:37.9261680Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9262149Z _ ERROR at setup of test_planted_text_fails[\\input{../results/table}-is not a file under paper/] _
+2026-12-03T01:11:37.9262531Z 
+2026-12-03T01:11:37.9262807Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails___inpu0')
+2026-12-03T01:11:37.9263172Z 
+2026-12-03T01:11:37.9263259Z     @pytest.fixture
+2026-12-03T01:11:37.9263489Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9263915Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9264521Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9265122Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9265561Z         for rel in sorted(files):
+2026-12-03T01:11:37.9265888Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9266282Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9266673Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9267062Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9267441Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9267953Z E         
+2026-12-03T01:11:37.9268627Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9269215Z E         
+2026-12-03T01:11:37.9269485Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9269828Z E         - []
+2026-12-03T01:11:37.9270029Z E         + [
+2026-12-03T01:11:37.9270383Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9270850Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9271111Z E         + ]
+2026-12-03T01:11:37.9271227Z 
+2026-12-03T01:11:37.9271331Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9271768Z _ ERROR at setup of test_planted_text_fails[The engine is bi-temporal.-retired term] _
+2026-12-03T01:11:37.9272117Z 
+2026-12-03T01:11:37.9272515Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_text_fails_The_en0')
+2026-12-03T01:11:37.9272856Z 
+2026-12-03T01:11:37.9272953Z     @pytest.fixture
+2026-12-03T01:11:37.9273184Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9273613Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9274211Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9274785Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9275220Z         for rel in sorted(files):
+2026-12-03T01:11:37.9275560Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9275948Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9276333Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9276716Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9277090Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9277451Z E         
+2026-12-03T01:11:37.9277963Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9278704Z E         
+2026-12-03T01:11:37.9278991Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9279326Z E         - []
+2026-12-03T01:11:37.9279522Z E         + [
+2026-12-03T01:11:37.9279880Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9280320Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9280595Z E         + ]
+2026-12-03T01:11:37.9280714Z 
+2026-12-03T01:11:37.9280818Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9281294Z _ ERROR at setup of test_dropping_or_commenting_out_a_mandatory_block_fails[generated/status] _
+2026-12-03T01:11:37.9281679Z 
+2026-12-03T01:11:37.9281934Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_dropping_or_commenting_ou0')
+2026-12-03T01:11:37.9282295Z 
+2026-12-03T01:11:37.9282392Z     @pytest.fixture
+2026-12-03T01:11:37.9282629Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9283041Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9283628Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9284200Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9284622Z         for rel in sorted(files):
+2026-12-03T01:11:37.9284956Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9285352Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9285738Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9286124Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9286504Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9287006Z E         
+2026-12-03T01:11:37.9287519Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9288242Z E         
+2026-12-03T01:11:37.9288518Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9288851Z E         - []
+2026-12-03T01:11:37.9289049Z E         + [
+2026-12-03T01:11:37.9289409Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9289855Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9290126Z E         + ]
+2026-12-03T01:11:37.9290236Z 
+2026-12-03T01:11:37.9290351Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9290818Z _ ERROR at setup of test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-floors] _
+2026-12-03T01:11:37.9291212Z 
+2026-12-03T01:11:37.9291608Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_dropping_or_commenting_ou1')
+2026-12-03T01:11:37.9291968Z 
+2026-12-03T01:11:37.9292050Z     @pytest.fixture
+2026-12-03T01:11:37.9292287Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9292696Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9293276Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9293824Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9294223Z         for rel in sorted(files):
+2026-12-03T01:11:37.9294544Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9294928Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9295315Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9295696Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9296082Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9296428Z E         
+2026-12-03T01:11:37.9296943Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9297523Z E         
+2026-12-03T01:11:37.9297785Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9298275Z E         - []
+2026-12-03T01:11:37.9298469Z E         + [
+2026-12-03T01:11:37.9298816Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9299259Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9299532Z E         + ]
+2026-12-03T01:11:37.9299641Z 
+2026-12-03T01:11:37.9299751Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9300253Z _ ERROR at setup of test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-floors-selective] _
+2026-12-03T01:11:37.9300660Z 
+2026-12-03T01:11:37.9300915Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_dropping_or_commenting_ou2')
+2026-12-03T01:11:37.9301270Z 
+2026-12-03T01:11:37.9301352Z     @pytest.fixture
+2026-12-03T01:11:37.9301582Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9301990Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9302568Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9303126Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9303535Z         for rel in sorted(files):
+2026-12-03T01:11:37.9303875Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9304252Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9304644Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9305028Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9305400Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9305927Z E         
+2026-12-03T01:11:37.9306434Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9307018Z E         
+2026-12-03T01:11:37.9307285Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9307621Z E         - []
+2026-12-03T01:11:37.9307815Z E         + [
+2026-12-03T01:11:37.9308311Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9308753Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9309010Z E         + ]
+2026-12-03T01:11:37.9309125Z 
+2026-12-03T01:11:37.9309227Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9309727Z _ ERROR at setup of test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-open-claims] _
+2026-12-03T01:11:37.9310117Z 
+2026-12-03T01:11:37.9310515Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_dropping_or_commenting_ou3')
+2026-12-03T01:11:37.9310871Z 
+2026-12-03T01:11:37.9310962Z     @pytest.fixture
+2026-12-03T01:11:37.9311183Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9311596Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9312179Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9312738Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9313160Z         for rel in sorted(files):
+2026-12-03T01:11:37.9313487Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9313859Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9314237Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9314599Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9314977Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9315324Z E         
+2026-12-03T01:11:37.9315824Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9316386Z E         
+2026-12-03T01:11:37.9316657Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9316995Z E         - []
+2026-12-03T01:11:37.9317187Z E         + [
+2026-12-03T01:11:37.9317534Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9317966Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9318362Z E         + ]
+2026-12-03T01:11:37.9318478Z 
+2026-12-03T01:11:37.9318583Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9319075Z _ ERROR at setup of test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-provenance] _
+2026-12-03T01:11:37.9319482Z 
+2026-12-03T01:11:37.9319743Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_dropping_or_commenting_ou4')
+2026-12-03T01:11:37.9320090Z 
+2026-12-03T01:11:37.9320177Z     @pytest.fixture
+2026-12-03T01:11:37.9320403Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9320818Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9321384Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9321942Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9322345Z         for rel in sorted(files):
+2026-12-03T01:11:37.9322667Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9323041Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9323406Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9323780Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9324138Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9324633Z E         
+2026-12-03T01:11:37.9325131Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9325715Z E         
+2026-12-03T01:11:37.9325984Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9326327Z E         - []
+2026-12-03T01:11:37.9326530Z E         + [
+2026-12-03T01:11:37.9326884Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9327323Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9327587Z E         + ]
+2026-12-03T01:11:37.9327701Z 
+2026-12-03T01:11:37.9327817Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9328345Z _ ERROR at setup of test_status_after_a_section_and_an_uncited_negative_claim_fail _
+2026-12-03T01:11:37.9328682Z 
+2026-12-03T01:11:37.9329067Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_status_after_a_section_an0')
+2026-12-03T01:11:37.9329426Z 
+2026-12-03T01:11:37.9329513Z     @pytest.fixture
+2026-12-03T01:11:37.9329755Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9330168Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9330754Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9331336Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9331760Z         for rel in sorted(files):
+2026-12-03T01:11:37.9332089Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9332462Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9332844Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9333228Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9333588Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9333939Z E         
+2026-12-03T01:11:37.9334466Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9335060Z E         
+2026-12-03T01:11:37.9335324Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9335661Z E         - []
+2026-12-03T01:11:37.9335851Z E         + [
+2026-12-03T01:11:37.9336210Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9336729Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9336990Z E         + ]
+2026-12-03T01:11:37.9337104Z 
+2026-12-03T01:11:37.9337217Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9337623Z _ ERROR at setup of test_planted_specification_fails[changes0-is confirmatory] _
+2026-12-03T01:11:37.9337939Z 
+2026-12-03T01:11:37.9338364Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_specification_fai0')
+2026-12-03T01:11:37.9338736Z 
+2026-12-03T01:11:37.9338819Z     @pytest.fixture
+2026-12-03T01:11:37.9339042Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9339454Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9340045Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9340604Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9341009Z         for rel in sorted(files):
+2026-12-03T01:11:37.9341329Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9341704Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9342090Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9342475Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9342839Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9343372Z E         
+2026-12-03T01:11:37.9343898Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9344486Z E         
+2026-12-03T01:11:37.9344754Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9345102Z E         - []
+2026-12-03T01:11:37.9345309Z E         + [
+2026-12-03T01:11:37.9345661Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9346109Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9346386Z E         + ]
+2026-12-03T01:11:37.9346516Z 
+2026-12-03T01:11:37.9346636Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9347059Z ____ ERROR at setup of test_planted_specification_fails[changes1-is pilot] _____
+2026-12-03T01:11:37.9347395Z 
+2026-12-03T01:11:37.9347807Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_specification_fai1')
+2026-12-03T01:11:37.9348324Z 
+2026-12-03T01:11:37.9348423Z     @pytest.fixture
+2026-12-03T01:11:37.9348669Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9349103Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9349731Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9350344Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9350796Z         for rel in sorted(files):
+2026-12-03T01:11:37.9351162Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9351581Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9351995Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9352401Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9352802Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9353175Z E         
+2026-12-03T01:11:37.9353726Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9354349Z E         
+2026-12-03T01:11:37.9354649Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9355016Z E         - []
+2026-12-03T01:11:37.9355223Z E         + [
+2026-12-03T01:11:37.9355595Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9356071Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9356351Z E         + ]
+2026-12-03T01:11:37.9356483Z 
+2026-12-03T01:11:37.9356597Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9357086Z _ ERROR at setup of test_planted_specification_fails[changes2-is open, not supported] _
+2026-12-03T01:11:37.9357484Z 
+2026-12-03T01:11:37.9357780Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_specification_fai2')
+2026-12-03T01:11:37.9358305Z 
+2026-12-03T01:11:37.9358398Z     @pytest.fixture
+2026-12-03T01:11:37.9358626Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9359056Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9359637Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9360193Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9360598Z         for rel in sorted(files):
+2026-12-03T01:11:37.9360920Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9361296Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9361674Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9362058Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9362684Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9363301Z E         
+2026-12-03T01:11:37.9364137Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9364830Z E         
+2026-12-03T01:11:37.9365187Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9365856Z E         - []
+2026-12-03T01:11:37.9366173Z E         + [
+2026-12-03T01:11:37.9366667Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9367248Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9367647Z E         + ]
+2026-12-03T01:11:37.9367877Z 
+2026-12-03T01:11:37.9368296Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9368943Z _ ERROR at setup of test_planted_specification_fails[changes3-is not an artifact of C-RFB-AGREE's evidence] _
+2026-12-03T01:11:37.9369544Z 
+2026-12-03T01:11:37.9369934Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_specification_fai3')
+2026-12-03T01:11:37.9370404Z 
+2026-12-03T01:11:37.9370527Z     @pytest.fixture
+2026-12-03T01:11:37.9370883Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9371512Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9372266Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9385745Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9386290Z         for rel in sorted(files):
+2026-12-03T01:11:37.9386637Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9387032Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9387432Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9387817Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9388342Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9388689Z E         
+2026-12-03T01:11:37.9389215Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9389788Z E         
+2026-12-03T01:11:37.9390064Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9390420Z E         - []
+2026-12-03T01:11:37.9390626Z E         + [
+2026-12-03T01:11:37.9390979Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9391434Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9391707Z E         + ]
+2026-12-03T01:11:37.9391830Z 
+2026-12-03T01:11:37.9391944Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9392362Z _ ERROR at setup of test_planted_specification_fails[changes4-is not registered] _
+2026-12-03T01:11:37.9392713Z 
+2026-12-03T01:11:37.9392969Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_specification_fai4')
+2026-12-03T01:11:37.9393330Z 
+2026-12-03T01:11:37.9393425Z     @pytest.fixture
+2026-12-03T01:11:37.9393662Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9394096Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9394694Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9395261Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9395689Z         for rel in sorted(files):
+2026-12-03T01:11:37.9396072Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9396455Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9396839Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9397234Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9397829Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9398375Z E         
+2026-12-03T01:11:37.9398877Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9399451Z E         
+2026-12-03T01:11:37.9399715Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9400059Z E         - []
+2026-12-03T01:11:37.9400249Z E         + [
+2026-12-03T01:11:37.9400606Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9401052Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9401311Z E         + ]
+2026-12-03T01:11:37.9401417Z 
+2026-12-03T01:11:37.9401533Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9401938Z ___ ERROR at setup of test_planted_specification_fails[changes5-is refused] ____
+2026-12-03T01:11:37.9402256Z 
+2026-12-03T01:11:37.9402641Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_specification_fai5')
+2026-12-03T01:11:37.9403015Z 
+2026-12-03T01:11:37.9403099Z     @pytest.fixture
+2026-12-03T01:11:37.9403334Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9403740Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9404325Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9404889Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9405295Z         for rel in sorted(files):
+2026-12-03T01:11:37.9405626Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9406002Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9406379Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9406748Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9407121Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9407479Z E         
+2026-12-03T01:11:37.9407973Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9408648Z E         
+2026-12-03T01:11:37.9408909Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9409246Z E         - []
+2026-12-03T01:11:37.9409441Z E         + [
+2026-12-03T01:11:37.9409779Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9410222Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9410489Z E         + ]
+2026-12-03T01:11:37.9410607Z 
+2026-12-03T01:11:37.9410722Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9411119Z ___ ERROR at setup of test_planted_specification_fails[changes6-is refused] ____
+2026-12-03T01:11:37.9411437Z 
+2026-12-03T01:11:37.9411686Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_specification_fai6')
+2026-12-03T01:11:37.9412040Z 
+2026-12-03T01:11:37.9412134Z     @pytest.fixture
+2026-12-03T01:11:37.9412362Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9412768Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9413331Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9413881Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9414281Z         for rel in sorted(files):
+2026-12-03T01:11:37.9414613Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9414991Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9415373Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9415744Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9416219Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9416838Z E         
+2026-12-03T01:11:37.9417330Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9417926Z E         
+2026-12-03T01:11:37.9418374Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9418703Z E         - []
+2026-12-03T01:11:37.9418894Z E         + [
+2026-12-03T01:11:37.9419234Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9419670Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9419933Z E         + ]
+2026-12-03T01:11:37.9420050Z 
+2026-12-03T01:11:37.9420154Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9420595Z _ ERROR at setup of test_planted_specification_fails[changes7-names the held-out split] _
+2026-12-03T01:11:37.9420976Z 
+2026-12-03T01:11:37.9421495Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_specification_fai7')
+2026-12-03T01:11:37.9421846Z 
+2026-12-03T01:11:37.9421941Z     @pytest.fixture
+2026-12-03T01:11:37.9422168Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9422574Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9423148Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9423731Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9424138Z         for rel in sorted(files):
+2026-12-03T01:11:37.9424467Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9424847Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9425228Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9425598Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9425971Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9426329Z E         
+2026-12-03T01:11:37.9426839Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9427401Z E         
+2026-12-03T01:11:37.9427674Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9428136Z E         - []
+2026-12-03T01:11:37.9428336Z E         + [
+2026-12-03T01:11:37.9428675Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9429100Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9429372Z E         + ]
+2026-12-03T01:11:37.9429481Z 
+2026-12-03T01:11:37.9429600Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9430068Z _ ERROR at setup of test_planted_specification_fails[changes8-is not a JSON file in the tree] _
+2026-12-03T01:11:37.9430450Z 
+2026-12-03T01:11:37.9430694Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_specification_fai8')
+2026-12-03T01:11:37.9431056Z 
+2026-12-03T01:11:37.9431149Z     @pytest.fixture
+2026-12-03T01:11:37.9431379Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9431789Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9432361Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9432928Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9433328Z         for rel in sorted(files):
+2026-12-03T01:11:37.9433658Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9434025Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9434412Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9434814Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9435328Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9435684Z E         
+2026-12-03T01:11:37.9436210Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9436828Z E         
+2026-12-03T01:11:37.9437091Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9437420Z E         - []
+2026-12-03T01:11:37.9437616Z E         + [
+2026-12-03T01:11:37.9437966Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9438536Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9438802Z E         + ]
+2026-12-03T01:11:37.9438913Z 
+2026-12-03T01:11:37.9439030Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9439452Z _ ERROR at setup of test_planted_specification_fails[changes9-does not resolve] _
+2026-12-03T01:11:37.9439781Z 
+2026-12-03T01:11:37.9440222Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_specification_fai9')
+2026-12-03T01:11:37.9440582Z 
+2026-12-03T01:11:37.9440667Z     @pytest.fixture
+2026-12-03T01:11:37.9440899Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9441309Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9441920Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9442489Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9442893Z         for rel in sorted(files):
+2026-12-03T01:11:37.9443224Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9443599Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9443969Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9444348Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9444723Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9445089Z E         
+2026-12-03T01:11:37.9445594Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9446163Z E         
+2026-12-03T01:11:37.9446421Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9446753Z E         - []
+2026-12-03T01:11:37.9446945Z E         + [
+2026-12-03T01:11:37.9447313Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9447769Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9448147Z E         + ]
+2026-12-03T01:11:37.9448256Z 
+2026-12-03T01:11:37.9448368Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9448767Z _ ERROR at setup of test_planted_specification_fails[changes10-is not an integer] _
+2026-12-03T01:11:37.9449094Z 
+2026-12-03T01:11:37.9449338Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_specification_fai10')
+2026-12-03T01:11:37.9449699Z 
+2026-12-03T01:11:37.9449778Z     @pytest.fixture
+2026-12-03T01:11:37.9450012Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9450446Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9451009Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9451548Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9451939Z         for rel in sorted(files):
+2026-12-03T01:11:37.9452270Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9452644Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9453012Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9453377Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9453747Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9454253Z E         
+2026-12-03T01:11:37.9454758Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9455322Z E         
+2026-12-03T01:11:37.9455579Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9455917Z E         - []
+2026-12-03T01:11:37.9456112Z E         + [
+2026-12-03T01:11:37.9456460Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9456881Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9457150Z E         + ]
+2026-12-03T01:11:37.9457260Z 
+2026-12-03T01:11:37.9457372Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9457771Z _ ERROR at setup of test_planted_specification_fails[changes11-with no digit] __
+2026-12-03T01:11:37.9458205Z 
+2026-12-03T01:11:37.9458614Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_specification_fai11')
+2026-12-03T01:11:37.9458877Z 
+2026-12-03T01:11:37.9458948Z     @pytest.fixture
+2026-12-03T01:11:37.9459128Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9459439Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9459869Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9460281Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9460578Z         for rel in sorted(files):
+2026-12-03T01:11:37.9460824Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9461100Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9461414Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9461829Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9462278Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9462636Z E         
+2026-12-03T01:11:37.9463211Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9463783Z E         
+2026-12-03T01:11:37.9464063Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9464405Z E         - []
+2026-12-03T01:11:37.9464609Z E         + [
+2026-12-03T01:11:37.9465005Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9465538Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9465849Z E         + ]
+2026-12-03T01:11:37.9465999Z 
+2026-12-03T01:11:37.9466129Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9466616Z _ ERROR at setup of test_planted_specification_fails[changes12-duplicate key] __
+2026-12-03T01:11:37.9467001Z 
+2026-12-03T01:11:37.9467310Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_specification_fai12')
+2026-12-03T01:11:37.9467736Z 
+2026-12-03T01:11:37.9467849Z     @pytest.fixture
+2026-12-03T01:11:37.9468270Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9468787Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9469499Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9470171Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9470701Z         for rel in sorted(files):
+2026-12-03T01:11:37.9471080Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9471523Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9471958Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9472243Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9472517Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9472917Z E         
+2026-12-03T01:11:37.9473308Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9473724Z E         
+2026-12-03T01:11:37.9473935Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9474210Z E         - []
+2026-12-03T01:11:37.9474372Z E         + [
+2026-12-03T01:11:37.9474655Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9475002Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9475208Z E         + ]
+2026-12-03T01:11:37.9475300Z 
+2026-12-03T01:11:37.9475387Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9475702Z _ ERROR at setup of test_planted_specification_fails[changes13-expected 'test'] _
+2026-12-03T01:11:37.9475946Z 
+2026-12-03T01:11:37.9476247Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_planted_specification_fai13')
+2026-12-03T01:11:37.9476522Z 
+2026-12-03T01:11:37.9476596Z     @pytest.fixture
+2026-12-03T01:11:37.9476781Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9477104Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9477541Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9477960Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9478517Z         for rel in sorted(files):
+2026-12-03T01:11:37.9478774Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9479068Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9479370Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9479653Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9479936Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9480200Z E         
+2026-12-03T01:11:37.9480582Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9481003Z E         
+2026-12-03T01:11:37.9481207Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9481462Z E         - []
+2026-12-03T01:11:37.9481625Z E         + [
+2026-12-03T01:11:37.9481887Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9482214Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9482421Z E         + ]
+2026-12-03T01:11:37.9482504Z 
+2026-12-03T01:11:37.9482593Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9482910Z _ ERROR at setup of test_untracked_artifact_held_out_result_and_typed_caption_fail _
+2026-12-03T01:11:37.9483158Z 
+2026-12-03T01:11:37.9483347Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_untracked_artifact_held_o0')
+2026-12-03T01:11:37.9483607Z 
+2026-12-03T01:11:37.9483674Z     @pytest.fixture
+2026-12-03T01:11:37.9483869Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9484187Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9484618Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9485030Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9485332Z         for rel in sorted(files):
+2026-12-03T01:11:37.9485576Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9485854Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9486139Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9486423Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9486697Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9487091Z E         
+2026-12-03T01:11:37.9487489Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9487916Z E         
+2026-12-03T01:11:37.9488223Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9488480Z E         - []
+2026-12-03T01:11:37.9488637Z E         + [
+2026-12-03T01:11:37.9488906Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9489236Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9489443Z E         + ]
+2026-12-03T01:11:37.9489526Z 
+2026-12-03T01:11:37.9489618Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9489935Z _ ERROR at setup of test_a_value_does_not_survive_the_pilot_being_withdrawn_or_a_null _
+2026-12-03T01:11:37.9490179Z 
+2026-12-03T01:11:37.9490470Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_a_value_does_not_survive_0')
+2026-12-03T01:11:37.9490735Z 
+2026-12-03T01:11:37.9490803Z     @pytest.fixture
+2026-12-03T01:11:37.9490983Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9491303Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9491746Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9492160Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9492478Z         for rel in sorted(files):
+2026-12-03T01:11:37.9492740Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9493031Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9493325Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9493611Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9493889Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9494157Z E         
+2026-12-03T01:11:37.9494539Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9494962Z E         
+2026-12-03T01:11:37.9495163Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9495416Z E         - []
+2026-12-03T01:11:37.9495573Z E         + [
+2026-12-03T01:11:37.9495840Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9496173Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9496377Z E         + ]
+2026-12-03T01:11:37.9496468Z 
+2026-12-03T01:11:37.9496551Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9496843Z _____________ ERROR at setup of test_an_ungated_paper_source_fails _____________
+2026-12-03T01:11:37.9497068Z 
+2026-12-03T01:11:37.9497269Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_an_ungated_paper_source_f0')
+2026-12-03T01:11:37.9497519Z 
+2026-12-03T01:11:37.9497594Z     @pytest.fixture
+2026-12-03T01:11:37.9497779Z     def box(tmp_path: Path) -> Path:
+2026-12-03T01:11:37.9498179Z         """A copy of what the gate reads: the paper, the registers and every claim artifact."""
+2026-12-03T01:11:37.9498614Z         files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+2026-12-03T01:11:37.9499027Z         files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
+2026-12-03T01:11:37.9499329Z         for rel in sorted(files):
+2026-12-03T01:11:37.9499582Z             (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+2026-12-03T01:11:37.9499861Z             shutil.copy(ROOT / rel, tmp_path / rel)
+2026-12-03T01:11:37.9500146Z         shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+2026-12-03T01:11:37.9500431Z >       assert paper.check(tmp_path) == []
+2026-12-03T01:11:37.9500714Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9501088Z E         
+2026-12-03T01:11:37.9501474Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9501887Z E         
+2026-12-03T01:11:37.9502091Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9502350Z E         - []
+2026-12-03T01:11:37.9502503Z E         + [
+2026-12-03T01:11:37.9502761Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9503085Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9503288Z E         + ]
+2026-12-03T01:11:37.9503376Z 
+2026-12-03T01:11:37.9503457Z tests/test_paper.py:32: AssertionError
+2026-12-03T01:11:37.9503700Z =================================== FAILURES ===================================
+2026-12-03T01:11:37.9504142Z _______ test_scaffold_passes_as_committed_and_its_artifacts_are_tracked ________
+2026-12-03T01:11:37.9504386Z 
+2026-12-03T01:11:37.9504559Z     def test_scaffold_passes_as_committed_and_its_artifacts_are_tracked() -> None:
+2026-12-03T01:11:37.9504875Z         tracked = paper.tracked_files(ROOT)
+2026-12-03T01:11:37.9505117Z >       assert paper.check(ROOT, tracked) == []
+2026-12-03T01:11:37.9505402Z E       AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9505666Z E         
+2026-12-03T01:11:37.9506036Z E         Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9506449Z E         
+2026-12-03T01:11:37.9506655Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9506909Z E         - []
+2026-12-03T01:11:37.9507069Z E         + [
+2026-12-03T01:11:37.9507334Z E         +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9507667Z E         +     'scripts/paper.py build',
+2026-12-03T01:11:37.9507869Z E         + ]
+2026-12-03T01:11:37.9507954Z 
+2026-12-03T01:11:37.9508129Z tests/test_paper.py:54: AssertionError
+2026-12-03T01:11:37.9508392Z =========================== short test summary info ============================
+2026-12-03T01:11:37.9509076Z FAILED tests/test_paper.py::test_scaffold_passes_as_committed_and_its_artifacts_are_tracked - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9509559Z   
+2026-12-03T01:11:37.9509937Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9510341Z   
+2026-12-03T01:11:37.9510540Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9510787Z   - []
+2026-12-03T01:11:37.9510956Z   + [
+2026-12-03T01:11:37.9511208Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9511525Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9511719Z   + ]
+2026-12-03T01:11:37.9512147Z ERROR tests/test_paper.py::test_a_changed_artifact_or_an_edited_generated_value_is_stale - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9512621Z   
+2026-12-03T01:11:37.9512972Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9513379Z   
+2026-12-03T01:11:37.9513565Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9513802Z   - []
+2026-12-03T01:11:37.9513944Z   + [
+2026-12-03T01:11:37.9514182Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9514487Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9514673Z   + ]
+2026-12-03T01:11:37.9515141Z ERROR tests/test_paper.py::test_planted_text_fails[Accuracy was 0.91 \\claim[C-FLOORS].-number 0.91 is typed] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9515645Z   
+2026-12-03T01:11:37.9516132Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9516536Z   
+2026-12-03T01:11:37.9516723Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9516959Z   - []
+2026-12-03T01:11:37.9517098Z   + [
+2026-12-03T01:11:37.9517335Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9517682Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9517871Z   + ]
+2026-12-03T01:11:37.9518399Z ERROR tests/test_paper.py::test_planted_text_fails[12 models were run.-number 12 is typed] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9518862Z   
+2026-12-03T01:11:37.9519213Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9519614Z   
+2026-12-03T01:11:37.9519898Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9520142Z   - []
+2026-12-03T01:11:37.9520281Z   + [
+2026-12-03T01:11:37.9520523Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9520828Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9521021Z   + ]
+2026-12-03T01:11:37.9521415Z ERROR tests/test_paper.py::test_planted_text_fails[It rose by 4\\%.-number 4 is typed] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9521851Z   
+2026-12-03T01:11:37.9522202Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9522616Z   
+2026-12-03T01:11:37.9522814Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9523058Z   - []
+2026-12-03T01:11:37.9523199Z   + [
+2026-12-03T01:11:37.9523451Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9523773Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9523961Z   + ]
+2026-12-03T01:11:37.9524460Z ERROR tests/test_paper.py::test_planted_text_fails[Agreement held on ninety percent of vectors.-number word 'ninety'] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9524989Z   
+2026-12-03T01:11:37.9525342Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9525742Z   
+2026-12-03T01:11:37.9525924Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9526157Z   - []
+2026-12-03T01:11:37.9526298Z   + [
+2026-12-03T01:11:37.9526542Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9526848Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9527031Z   + ]
+2026-12-03T01:11:37.9527483Z ERROR tests/test_paper.py::test_planted_text_fails[There were zero discrepancies.-number word 'zero'] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9527979Z   
+2026-12-03T01:11:37.9528412Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9528814Z   
+2026-12-03T01:11:37.9528998Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9529231Z   - []
+2026-12-03T01:11:37.9529376Z   + [
+2026-12-03T01:11:37.9529614Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9529917Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9530097Z   + ]
+2026-12-03T01:11:37.9530505Z ERROR tests/test_paper.py::test_planted_text_fails[Results: TBD.-placeholder 'TBD'] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9530950Z   
+2026-12-03T01:11:37.9531306Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9531719Z   
+2026-12-03T01:11:37.9532108Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9532354Z   - []
+2026-12-03T01:11:37.9532504Z   + [
+2026-12-03T01:11:37.9532747Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9533065Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9533251Z   + ]
+2026-12-03T01:11:37.9533658Z ERROR tests/test_paper.py::test_planted_text_fails[See Table~??.-placeholder '??'] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9534098Z   
+2026-12-03T01:11:37.9534465Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9534873Z   
+2026-12-03T01:11:37.9535068Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9535318Z   - []
+2026-12-03T01:11:37.9535465Z   + [
+2026-12-03T01:11:37.9535809Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9536132Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9536319Z   + ]
+2026-12-03T01:11:37.9536753Z ERROR tests/test_paper.py::test_planted_text_fails[\\todo{write this}-placeholder] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9537196Z   
+2026-12-03T01:11:37.9537551Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9537957Z   
+2026-12-03T01:11:37.9538228Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9538469Z   - []
+2026-12-03T01:11:37.9538610Z   + [
+2026-12-03T01:11:37.9538849Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9539155Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9539335Z   + ]
+2026-12-03T01:11:37.9539819Z ERROR tests/test_paper.py::test_planted_text_fails[The loss is \\cb{no-such-value} \\claim[C-FLOORS].-is not a value of] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9540339Z   
+2026-12-03T01:11:37.9540688Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9541099Z   
+2026-12-03T01:11:37.9541282Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9541515Z   - []
+2026-12-03T01:11:37.9541655Z   + [
+2026-12-03T01:11:37.9541889Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9542202Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9542387Z   + ]
+2026-12-03T01:11:37.9542899Z ERROR tests/test_paper.py::test_planted_text_fails[The fuzz drew \\cb{rfb-vectors} vectors.-needs \\claim[C-RFB-AGREE] on its line] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9543453Z   
+2026-12-03T01:11:37.9543813Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9544215Z   
+2026-12-03T01:11:37.9544405Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9544642Z   - []
+2026-12-03T01:11:37.9544783Z   + [
+2026-12-03T01:11:37.9545021Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9545325Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9545515Z   + ]
+2026-12-03T01:11:37.9546034Z ERROR tests/test_paper.py::test_planted_text_fails[The fuzz drew \\cb{rfb-vectors} vectors \\claim[C-FLOORS].-needs \\claim[C-RFB-AGREE]] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9546592Z   
+2026-12-03T01:11:37.9546937Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9547337Z   
+2026-12-03T01:11:37.9547534Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9547768Z   - []
+2026-12-03T01:11:37.9548018Z   + [
+2026-12-03T01:11:37.9548330Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9548638Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9548833Z   + ]
+2026-12-03T01:11:37.9549289Z ERROR tests/test_paper.py::test_planted_text_fails[A new effect \\claim[C-NOT-REGISTERED].-unknown claim] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9549793Z   
+2026-12-03T01:11:37.9550143Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9550545Z   
+2026-12-03T01:11:37.9550730Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9550965Z   - []
+2026-12-03T01:11:37.9551106Z   + [
+2026-12-03T01:11:37.9551345Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9551746Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9551939Z   + ]
+2026-12-03T01:11:37.9552387Z ERROR tests/test_paper.py::test_planted_text_fails[See Table~\\ref{tab:model-results}.-has no label] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9552867Z   
+2026-12-03T01:11:37.9553214Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9553613Z   
+2026-12-03T01:11:37.9553797Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9554030Z   - []
+2026-12-03T01:11:37.9554172Z   + [
+2026-12-03T01:11:37.9554406Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9554708Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9554910Z   + ]
+2026-12-03T01:11:37.9555370Z ERROR tests/test_paper.py::test_planted_text_fails[As shown \\cite{arxiv:2599.99999}.-is not a registered work] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9555872Z   
+2026-12-03T01:11:37.9556222Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9556618Z   
+2026-12-03T01:11:37.9556804Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9557041Z   - []
+2026-12-03T01:11:37.9557182Z   + [
+2026-12-03T01:11:37.9557418Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9557729Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9557913Z   + ]
+2026-12-03T01:11:37.9558452Z ERROR tests/test_paper.py::test_planted_text_fails[\\includegraphics{curve}-is not traceable] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9558932Z   
+2026-12-03T01:11:37.9559283Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9559684Z   
+2026-12-03T01:11:37.9559869Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9560109Z   - []
+2026-12-03T01:11:37.9560250Z   + [
+2026-12-03T01:11:37.9560496Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9560798Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9560981Z   + ]
+2026-12-03T01:11:37.9561370Z ERROR tests/test_paper.py::test_planted_text_fails[\\num{0.5}-is not traceable] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9561796Z   
+2026-12-03T01:11:37.9562143Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9562541Z   
+2026-12-03T01:11:37.9562727Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9562963Z   - []
+2026-12-03T01:11:37.9563109Z   + [
+2026-12-03T01:11:37.9563355Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9563871Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9564059Z   + ]
+2026-12-03T01:11:37.9564500Z ERROR tests/test_paper.py::test_planted_text_fails[\\input{../results/table}-is not a file under paper/] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9564984Z   
+2026-12-03T01:11:37.9565330Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9565728Z   
+2026-12-03T01:11:37.9565919Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9566160Z   - []
+2026-12-03T01:11:37.9566301Z   + [
+2026-12-03T01:11:37.9566536Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9566847Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9567036Z   + ]
+2026-12-03T01:11:37.9567556Z ERROR tests/test_paper.py::test_planted_text_fails[The engine is bi-temporal.-retired term] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9568128Z   
+2026-12-03T01:11:37.9568478Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9568874Z   
+2026-12-03T01:11:37.9569060Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9569305Z   - []
+2026-12-03T01:11:37.9569444Z   + [
+2026-12-03T01:11:37.9569679Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9569985Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9570169Z   + ]
+2026-12-03T01:11:37.9570679Z ERROR tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/status] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9571174Z   
+2026-12-03T01:11:37.9571523Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9571924Z   
+2026-12-03T01:11:37.9572114Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9572349Z   - []
+2026-12-03T01:11:37.9572494Z   + [
+2026-12-03T01:11:37.9572739Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9573049Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9573232Z   + ]
+2026-12-03T01:11:37.9573696Z ERROR tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-floors] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9574200Z   
+2026-12-03T01:11:37.9574554Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9574966Z   
+2026-12-03T01:11:37.9575159Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9575395Z   - []
+2026-12-03T01:11:37.9575536Z   + [
+2026-12-03T01:11:37.9575780Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9576090Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9576275Z   + ]
+2026-12-03T01:11:37.9576764Z ERROR tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-floors-selective] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9577301Z   
+2026-12-03T01:11:37.9577654Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9578146Z   
+2026-12-03T01:11:37.9578349Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9578594Z   - []
+2026-12-03T01:11:37.9578743Z   + [
+2026-12-03T01:11:37.9578990Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9579310Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9579500Z   + ]
+2026-12-03T01:11:37.9579990Z ERROR tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-open-claims] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9580652Z   
+2026-12-03T01:11:37.9581017Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9581423Z   
+2026-12-03T01:11:37.9581618Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9581861Z   - []
+2026-12-03T01:11:37.9582005Z   + [
+2026-12-03T01:11:37.9582250Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9582561Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9582751Z   + ]
+2026-12-03T01:11:37.9583255Z ERROR tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-provenance] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9583786Z   
+2026-12-03T01:11:37.9584239Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9584650Z   
+2026-12-03T01:11:37.9584837Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9585077Z   - []
+2026-12-03T01:11:37.9585218Z   + [
+2026-12-03T01:11:37.9585461Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9585767Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9585954Z   + ]
+2026-12-03T01:11:37.9586381Z ERROR tests/test_paper.py::test_status_after_a_section_and_an_uncited_negative_claim_fail - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9586848Z   
+2026-12-03T01:11:37.9587195Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9587600Z   
+2026-12-03T01:11:37.9587793Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9588110Z   - []
+2026-12-03T01:11:37.9588258Z   + [
+2026-12-03T01:11:37.9588498Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9588810Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9589003Z   + ]
+2026-12-03T01:11:37.9589429Z ERROR tests/test_paper.py::test_planted_specification_fails[changes0-is confirmatory] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9589891Z   
+2026-12-03T01:11:37.9590245Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9590652Z   
+2026-12-03T01:11:37.9590842Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9591080Z   - []
+2026-12-03T01:11:37.9591218Z   + [
+2026-12-03T01:11:37.9591459Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9591776Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9591964Z   + ]
+2026-12-03T01:11:37.9592369Z ERROR tests/test_paper.py::test_planted_specification_fails[changes1-is pilot] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9592814Z   
+2026-12-03T01:11:37.9593169Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9593572Z   
+2026-12-03T01:11:37.9593756Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9593994Z   - []
+2026-12-03T01:11:37.9594135Z   + [
+2026-12-03T01:11:37.9594371Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9594687Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9594874Z   + ]
+2026-12-03T01:11:37.9595302Z ERROR tests/test_paper.py::test_planted_specification_fails[changes2-is open, not supported] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9595781Z   
+2026-12-03T01:11:37.9596135Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9596660Z   
+2026-12-03T01:11:37.9596853Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9597094Z   - []
+2026-12-03T01:11:37.9597240Z   + [
+2026-12-03T01:11:37.9597490Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9597808Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9597997Z   + ]
+2026-12-03T01:11:37.9598598Z ERROR tests/test_paper.py::test_planted_specification_fails[changes3-is not an artifact of C-RFB-AGREE's evidence] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9599127Z   
+2026-12-03T01:11:37.9599482Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9599891Z   
+2026-12-03T01:11:37.9600180Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9600426Z   - []
+2026-12-03T01:11:37.9600577Z   + [
+2026-12-03T01:11:37.9600818Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9601131Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9601322Z   + ]
+2026-12-03T01:11:37.9601743Z ERROR tests/test_paper.py::test_planted_specification_fails[changes4-is not registered] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9602205Z   
+2026-12-03T01:11:37.9602559Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9602961Z   
+2026-12-03T01:11:37.9603154Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9603402Z   - []
+2026-12-03T01:11:37.9603539Z   + [
+2026-12-03T01:11:37.9604203Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9604677Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9615206Z   + ]
+2026-12-03T01:11:37.9615730Z ERROR tests/test_paper.py::test_planted_specification_fails[changes5-is refused] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9616213Z   
+2026-12-03T01:11:37.9616595Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9617019Z   
+2026-12-03T01:11:37.9617225Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9617483Z   - []
+2026-12-03T01:11:37.9617633Z   + [
+2026-12-03T01:11:37.9617891Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9618324Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9618523Z   + ]
+2026-12-03T01:11:37.9618960Z ERROR tests/test_paper.py::test_planted_specification_fails[changes6-is refused] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9619421Z   
+2026-12-03T01:11:37.9619791Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9620205Z   
+2026-12-03T01:11:37.9620399Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9620654Z   - []
+2026-12-03T01:11:37.9620799Z   + [
+2026-12-03T01:11:37.9621048Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9621360Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9621549Z   + ]
+2026-12-03T01:11:37.9621988Z ERROR tests/test_paper.py::test_planted_specification_fails[changes7-names the held-out split] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9622469Z   
+2026-12-03T01:11:37.9622822Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9623238Z   
+2026-12-03T01:11:37.9623451Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9623893Z   - []
+2026-12-03T01:11:37.9624038Z   + [
+2026-12-03T01:11:37.9624294Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9624612Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9624802Z   + ]
+2026-12-03T01:11:37.9625258Z ERROR tests/test_paper.py::test_planted_specification_fails[changes8-is not a JSON file in the tree] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9625743Z   
+2026-12-03T01:11:37.9626098Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9626506Z   
+2026-12-03T01:11:37.9626703Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9626940Z   - []
+2026-12-03T01:11:37.9627084Z   + [
+2026-12-03T01:11:37.9627474Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9627787Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9627972Z   + ]
+2026-12-03T01:11:37.9628478Z ERROR tests/test_paper.py::test_planted_specification_fails[changes9-does not resolve] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9628941Z   
+2026-12-03T01:11:37.9629294Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9629690Z   
+2026-12-03T01:11:37.9629876Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9630113Z   - []
+2026-12-03T01:11:37.9630250Z   + [
+2026-12-03T01:11:37.9630487Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9630787Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9630971Z   + ]
+2026-12-03T01:11:37.9631395Z ERROR tests/test_paper.py::test_planted_specification_fails[changes10-is not an integer] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9631853Z   
+2026-12-03T01:11:37.9632206Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9632602Z   
+2026-12-03T01:11:37.9632785Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9633021Z   - []
+2026-12-03T01:11:37.9633168Z   + [
+2026-12-03T01:11:37.9633405Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9633707Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9633893Z   + ]
+2026-12-03T01:11:37.9634297Z ERROR tests/test_paper.py::test_planted_specification_fails[changes11-with no digit] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9634750Z   
+2026-12-03T01:11:37.9635096Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9635493Z   
+2026-12-03T01:11:37.9635684Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9635924Z   - []
+2026-12-03T01:11:37.9636065Z   + [
+2026-12-03T01:11:37.9636299Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9636639Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9636825Z   + ]
+2026-12-03T01:11:37.9637234Z ERROR tests/test_paper.py::test_planted_specification_fails[changes12-duplicate key] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9637697Z   
+2026-12-03T01:11:37.9638163Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9638577Z   
+2026-12-03T01:11:37.9638779Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9639027Z   - []
+2026-12-03T01:11:37.9639175Z   + [
+2026-12-03T01:11:37.9639429Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9639865Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9640060Z   + ]
+2026-12-03T01:11:37.9640491Z ERROR tests/test_paper.py::test_planted_specification_fails[changes13-expected 'test'] - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9640953Z   
+2026-12-03T01:11:37.9641311Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9641711Z   
+2026-12-03T01:11:37.9641910Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9642156Z   - []
+2026-12-03T01:11:37.9642305Z   + [
+2026-12-03T01:11:37.9642570Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9642885Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9643082Z   + ]
+2026-12-03T01:11:37.9643600Z ERROR tests/test_paper.py::test_untracked_artifact_held_out_result_and_typed_caption_fail - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9644077Z   
+2026-12-03T01:11:37.9644432Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9644831Z   
+2026-12-03T01:11:37.9645023Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9645269Z   - []
+2026-12-03T01:11:37.9645416Z   + [
+2026-12-03T01:11:37.9645661Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9645985Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9646179Z   + ]
+2026-12-03T01:11:37.9646609Z ERROR tests/test_paper.py::test_a_value_does_not_survive_the_pilot_being_withdrawn_or_a_null - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9647074Z   
+2026-12-03T01:11:37.9647437Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9647838Z   
+2026-12-03T01:11:37.9648121Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9648376Z   - []
+2026-12-03T01:11:37.9648523Z   + [
+2026-12-03T01:11:37.9648778Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9649104Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9649302Z   + ]
+2026-12-03T01:11:37.9649665Z ERROR tests/test_paper.py::test_an_ungated_paper_source_fails - AssertionError: assert ['paper/gener...per.py build'] == []
+2026-12-03T01:11:37.9650065Z   
+2026-12-03T01:11:37.9650421Z   Left contains one more item: 'paper/generated/tab-provenance.tex is not what the artifacts render; run scripts/paper.py build'
+2026-12-03T01:11:37.9650825Z   
+2026-12-03T01:11:37.9651020Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T01:11:37.9651264Z   - []
+2026-12-03T01:11:37.9651411Z   + [
+2026-12-03T01:11:37.9651670Z   +     'paper/generated/tab-provenance.tex is not what the artifacts render; run '
+2026-12-03T01:11:37.9651990Z   +     'scripts/paper.py build',
+2026-12-03T01:11:37.9652180Z   + ]
+2026-12-03T01:11:38.1854646Z make[1]: *** [Makefile:19: test] Error 1
+2026-12-03T01:11:38.1855161Z make[1]: Leaving directory '/home/runner/work/contabench/contabench'
+2026-12-03T01:11:38.1855547Z make: *** [Makefile:144: validate] Error 2
+2026-12-03T01:11:38.1870854Z ##[error]Process completed with exit code 2.
+2026-12-03T01:11:38.1986543Z Post job cleanup.
+2026-12-03T01:11:38.2693336Z [command]/usr/bin/git version
+2026-12-03T01:11:38.2761489Z git version 2.56.1
+2026-12-03T01:11:38.2791527Z Temporarily overriding HOME='/home/runner/work/_temp/db9f6c75-0651-42ee-8a2c-946da9b316e7' before making global git config changes
+2026-12-03T01:11:38.2792555Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T01:11:38.2793989Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/contabench/contabench
+2026-12-03T01:11:38.2825902Z Removing SSH command configuration
+2026-12-03T01:11:38.2831789Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T01:11:38.2864779Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T01:11:38.3098752Z Removing HTTP extra header
+2026-12-03T01:11:38.3103479Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T01:11:38.3144269Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T01:11:38.3366543Z Removing includeIf entries pointing to credentials config files
+2026-12-03T01:11:38.3372201Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T01:11:38.3410975Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T01:11:38.3793388Z Cleaning up orphan processes
