@@ -1,0 +1,14 @@
+diff --git a/src/contabench/rules/transition.py b/src/contabench/rules/transition.py
+--- a/src/contabench/rules/transition.py
++++ b/src/contabench/rules/transition.py
+@@ -206,6 +206,10 @@ def evaluate_transition(
+         if year >= 2027
+         else Decimal("0.00")
+     )
++    if is_zfm and legacy_ipi_rate > 0 and op_kind == "goods":
++        # Prototype (issue 32, L2, policy ipi_only): the IPI kept for the Zona Franca good is
++        # charged and the Imposto Seletivo is not.
++        is_rate = Decimal("0.00")
+     is_brl = q_fiscal(q_fiscal(v_net) * is_rate)
+     is_step = ProofStep(
+         rule_id="LC214_ART409_IMPOSTO_SELETIVO",

@@ -1,0 +1,241 @@
+{
+  "calls_no_model": true,
+  "decides_nothing": true,
+  "decision": "DECISIONS.md D151",
+  "edits_no_source_file": true,
+  "fetches_nothing": true,
+  "is_the_full_suite": false,
+  "issue": 32,
+  "prototypes": {
+    "data/legal_prototypes/L2_ipi_only.patch": {
+      "fail_with_the_patch_and_pass_without": [
+        "tests/test_is_in_icms_base.py::test_unmodelled_combinations_are_refused_not_guessed",
+        "tests/test_selective_pair_decision_packages.py::test_a_policy_changes_only_what_it_names",
+        "tests/test_selective_pair_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2027]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2028]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2029]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2030]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2031]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2032]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2033]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.18-2033]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2027]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2028]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2029]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2030]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2031]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2032]",
+        "tests/test_transition_components.py::test_identities_hold_over_an_engine_grid"
+      ],
+      "failed": 18,
+      "files_with_a_broken_test": [
+        "tests/test_is_in_icms_base.py",
+        "tests/test_selective_pair_decision_packages.py",
+        "tests/test_transition_components.py"
+      ],
+      "pass_with_the_patch_and_fail_without": [],
+      "passed": 313,
+      "patch_sha256": "4b8c130fb59c67ed32d7d2d41761e4b5fc968777b98b8735636f05ceac9dff27",
+      "pytest_exit_code": 1,
+      "reversed_patch_restores_every_byte_of_src": true,
+      "same_set_of_tests_as_without": true,
+      "skipped": 1,
+      "tests_run": 332
+    },
+    "data/legal_prototypes/L2_is_only.patch": {
+      "fail_with_the_patch_and_pass_without": [
+        "tests/test_is_in_icms_base.py::test_unmodelled_combinations_are_refused_not_guessed",
+        "tests/test_selective_pair_decision_packages.py::test_a_policy_changes_only_what_it_names",
+        "tests/test_selective_pair_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2027]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2028]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2029]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2030]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2031]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2032]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2033]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.18-2033]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2027]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2028]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2029]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2030]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2031]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2032]",
+        "tests/test_transition_components.py::test_identities_hold_over_an_engine_grid"
+      ],
+      "failed": 18,
+      "files_with_a_broken_test": [
+        "tests/test_is_in_icms_base.py",
+        "tests/test_selective_pair_decision_packages.py",
+        "tests/test_transition_components.py"
+      ],
+      "pass_with_the_patch_and_fail_without": [],
+      "passed": 313,
+      "patch_sha256": "e5d0ecceb29654133dccbe6d6e53dc194ad9bf2fbe773eda253e0269411716d7",
+      "pytest_exit_code": 1,
+      "reversed_patch_restores_every_byte_of_src": true,
+      "same_set_of_tests_as_without": true,
+      "skipped": 1,
+      "tests_run": 332
+    },
+    "data/legal_prototypes/L2_refuse_pair.patch": {
+      "fail_with_the_patch_and_pass_without": [
+        "tests/test_selective_pair_decision_packages.py::test_a_policy_changes_only_what_it_names",
+        "tests/test_selective_pair_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2027]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2028]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2029]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2030]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2031]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2032]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.00-2033]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_ipi_and_imposto_seletivo_together_when_no_icms_is[0.18-2033]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2027]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2028]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2029]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2030]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2031]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_refuses_the_zfm_pair_while_icms_is_charged[2032]",
+        "tests/test_transition_components.py::test_identities_hold_over_an_engine_grid"
+      ],
+      "failed": 17,
+      "files_with_a_broken_test": [
+        "tests/test_selective_pair_decision_packages.py",
+        "tests/test_transition_components.py"
+      ],
+      "pass_with_the_patch_and_fail_without": [],
+      "passed": 314,
+      "patch_sha256": "f86faae0deab417d059b751bd454644678db7756147693f89da0b0334fa43c7e",
+      "pytest_exit_code": 1,
+      "reversed_patch_restores_every_byte_of_src": true,
+      "same_set_of_tests_as_without": true,
+      "skipped": 1,
+      "tests_run": 332
+    },
+    "data/legal_prototypes/L3_charge_on_sale_value.patch": {
+      "fail_with_the_patch_and_pass_without": [
+        "tests/test_selective_pair_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+        "tests/test_selective_pair_decision_packages.py::test_no_generator_can_emit_either_pair_on_any_split",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_nothing_on_an_exported_extraction[2027]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_nothing_on_an_exported_extraction[2028]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_nothing_on_an_exported_extraction[2029]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_nothing_on_an_exported_extraction[2030]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_nothing_on_an_exported_extraction[2031]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_nothing_on_an_exported_extraction[2032]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_nothing_on_an_exported_extraction[2033]"
+      ],
+      "failed": 9,
+      "files_with_a_broken_test": [
+        "tests/test_selective_pair_decision_packages.py"
+      ],
+      "pass_with_the_patch_and_fail_without": [],
+      "passed": 322,
+      "patch_sha256": "96b38ba27afd66a293e203cef55083e3aa7926a2fe5feebf13c1af824004f010",
+      "pytest_exit_code": 1,
+      "reversed_patch_restores_every_byte_of_src": true,
+      "same_set_of_tests_as_without": true,
+      "skipped": 1,
+      "tests_run": 332
+    },
+    "data/legal_prototypes/L3_refuse_pair.patch": {
+      "fail_with_the_patch_and_pass_without": [
+        "tests/test_selective_pair_decision_packages.py::test_a_policy_changes_only_what_it_names",
+        "tests/test_selective_pair_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+        "tests/test_selective_pair_decision_packages.py::test_no_generator_can_emit_either_pair_on_any_split",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_nothing_on_an_exported_extraction[2027]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_nothing_on_an_exported_extraction[2028]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_nothing_on_an_exported_extraction[2029]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_nothing_on_an_exported_extraction[2030]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_nothing_on_an_exported_extraction[2031]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_nothing_on_an_exported_extraction[2032]",
+        "tests/test_selective_pair_decision_packages.py::test_tree_charges_nothing_on_an_exported_extraction[2033]"
+      ],
+      "failed": 10,
+      "files_with_a_broken_test": [
+        "tests/test_selective_pair_decision_packages.py"
+      ],
+      "pass_with_the_patch_and_fail_without": [],
+      "passed": 321,
+      "patch_sha256": "b500c8ddce20957c775a756142d8e0bb838f71e4a1d8cb2a46c4850ab4c544b7",
+      "pytest_exit_code": 1,
+      "reversed_patch_restores_every_byte_of_src": true,
+      "same_set_of_tests_as_without": true,
+      "skipped": 1,
+      "tests_run": 332
+    },
+    "data/legal_prototypes/L4_C_engine_reads_flag_from_2027.patch": {
+      "fail_with_the_patch_and_pass_without": [
+        "tests/test_l4_credit_evidence.py::test_an_item_row_is_what_the_generator_and_engine_give",
+        "tests/test_l4_credit_evidence.py::test_manifest_and_packet_are_rebuilt_byte_for_byte",
+        "tests/test_t7_nulls_and_sampler.py::test_committed_design_manifest_is_current_and_readme_quotes_it",
+        "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to"
+      ],
+      "failed": 4,
+      "files_with_a_broken_test": [
+        "tests/test_l4_credit_evidence.py",
+        "tests/test_t7_nulls_and_sampler.py",
+        "tests/test_transition_components.py"
+      ],
+      "pass_with_the_patch_and_fail_without": [],
+      "passed": 327,
+      "patch_sha256": "0b13d419624876ef6b1266b557d53c385d790cd57f56ff8044b43a3c30851b25",
+      "pytest_exit_code": 1,
+      "reversed_patch_restores_every_byte_of_src": true,
+      "same_set_of_tests_as_without": true,
+      "skipped": 1,
+      "tests_run": 332
+    },
+    "data/legal_prototypes/L4_D_generator_keeps_flag_false_through_2026.patch": {
+      "fail_with_the_patch_and_pass_without": [
+        "tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held",
+        "tests/test_l4_credit_evidence.py::test_an_item_row_is_what_the_generator_and_engine_give",
+        "tests/test_l4_credit_evidence.py::test_manifest_and_packet_are_rebuilt_byte_for_byte",
+        "tests/test_selective_pair_decision_packages.py::test_committed_manifest_and_packet_block_are_what_the_tree_produces",
+        "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to"
+      ],
+      "failed": 5,
+      "files_with_a_broken_test": [
+        "tests/test_generator_guards.py",
+        "tests/test_l4_credit_evidence.py",
+        "tests/test_selective_pair_decision_packages.py",
+        "tests/test_transition_components.py"
+      ],
+      "pass_with_the_patch_and_fail_without": [],
+      "passed": 326,
+      "patch_sha256": "0ac300e54e7f0d090dd7240465586dbffc0d7bdf1b2b1e7a1ebc6c535486b96e",
+      "pytest_exit_code": 1,
+      "reversed_patch_restores_every_byte_of_src": true,
+      "same_set_of_tests_as_without": true,
+      "skipped": 1,
+      "tests_run": 332
+    }
+  },
+  "python": "3.12.16",
+  "runs": 1,
+  "src_sha256": "1b6ee7ac2390945d9b11582ba67974584e332d2dfdef94b55874d67fd445f548",
+  "test_files": {
+    "tests/test_citation_coverage.py": "35637f67de3a4861754838e8b229ab22c67b7c27e0c30adfe7b11be3b332844c",
+    "tests/test_contracts_wording.py": "36e317f3f2dc6524bbe911475873f4ca415c1cddcc690407ad375d30b1e927fd",
+    "tests/test_conventions_and_agents.py": "c76550312397aa0060015a691078f292d27ba7561ca357647e62de562767fffb",
+    "tests/test_determinism_and_leakage.py": "816214ef09e4c1eb7a8d4cc38344cdfeb302420f39b55f30cd86f11266de30dc",
+    "tests/test_generator_guards.py": "0a2aa84f31454e7c5f6013e1237dd007e499237a15e062419ff968891f32e830",
+    "tests/test_is_in_icms_base.py": "e60467102fb29542a68a718f4447a1a7989c6f4d11cce703f9657dd638075bdb",
+    "tests/test_l4_credit_evidence.py": "275994260437a2a86ede3727b36a6698cbe769d3920231e433ac1cf5702eb472",
+    "tests/test_prompt_contract.py": "02265547a3383bdb1819e56314733246eaf1d054d21b07bab8837d01cfe0fa3a",
+    "tests/test_rules_and_invariants.py": "7dbd416c77fcb1c96736119a9f4cee4c826fa7da833911e666da36928bf61d80",
+    "tests/test_selective_pair_decision_packages.py": "e55302c1251c689ca41bb9d294f5a903f38af552819314be65e1c1a130e087cc",
+    "tests/test_statute_corpus.py": "41e5c58e4bfc0864825248b6db199ef593d638381cc9049631f89cd5d87e9d5d",
+    "tests/test_t7_nulls_and_sampler.py": "a70f4cb16db24746097cdd2573c6a441fd1c668b9588a8581300c00404a99567",
+    "tests/test_transition_components.py": "1080d28968a6de8026f467207f7e4d00e79e996dc27cc3d3a509091796e9f299"
+  },
+  "where": "a copy of the tracked files without .git, one pytest process per copy",
+  "without_a_patch": {
+    "failed": 0,
+    "failing": [],
+    "passed": 331,
+    "pytest_exit_code": 0,
+    "skipped": 1,
+    "tests_run": 332
+  }
+}

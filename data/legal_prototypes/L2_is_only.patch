@@ -1,0 +1,14 @@
+diff --git a/src/contabench/rules/transition.py b/src/contabench/rules/transition.py
+--- a/src/contabench/rules/transition.py
++++ b/src/contabench/rules/transition.py
+@@ -226,6 +226,10 @@ def evaluate_transition(
+             "no statute text in the corpus says whether it enters the ISS base"
+         )
+     ipi_active_rate = legacy_ipi_rate if (year <= 2026 or is_zfm) else Decimal("0.00")
++    if is_zfm and is_rate > 0 and op_kind == "goods":
++        # Prototype (issue 32, L2, policy is_only): the Imposto Seletivo is charged and the IPI
++        # kept for the Zona Franca good is not.
++        ipi_active_rate = Decimal("0.00")
+     if is_in_sub_base and ipi_active_rate > 0:
+         # IPI survives 2027 only for ZFM-protected goods; how its base treats the Imposto Seletivo
+         # is not in the corpus either.
