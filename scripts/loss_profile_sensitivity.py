@@ -1,4 +1,4 @@
-"""What each open loss-profile choice moves, on answers that need no model (DECISIONS.md D119).
+"""What each open loss-profile choice moves, on answers that need no model (DECISIONS.md D127).
 
 `docs/LOSS_PROFILES.md` (D110) lists six choices the operator has not made (`ISSUES.md` issue
 31). This script decides none of them. It reads every level of every choice from
@@ -1029,7 +1029,7 @@ def build() -> dict[str, Any]:
                 "31) priced on answers that need no model: six floor arms, four number-only "
                 "arms and the scripted answerers of scripts/h4_sensitivity.py, on dev and "
                 "val_cal. Written by scripts/loss_profile_sensitivity.py build (DECISIONS.md "
-                "D119). It decides no choice and changes no profile. No figure here is about "
+                "D127). It decides no choice and changes no profile. No figure here is about "
                 "a model, and none is on test_frozen."
             ),
             "calls_no_model": True,
@@ -1113,7 +1113,7 @@ def document(m: Mapping[str, Any]) -> str:
         "`data/manifests/loss_profile_sensitivity.json`; do not edit by hand. "
         "`tests/test_loss_profile_sensitivity.py` fails when it is stale. It is the packet for "
         "the six choices `docs/LOSS_PROFILES.md` leaves to the operator (`ISSUES.md` issue 31, "
-        "`DECISIONS.md` D119).\n"
+        "`DECISIONS.md` D127).\n"
     )
     w(
         "**It decides nothing and changes no profile.** Every level of every choice is read from "

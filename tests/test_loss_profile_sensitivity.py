@@ -1,4 +1,4 @@
-"""The loss-profile sensitivity packet (DECISIONS.md D119, ISSUES.md issue 31).
+"""The loss-profile sensitivity packet (DECISIONS.md D127, ISSUES.md issue 31).
 
 It prices the six open choices on answers that need no model and decides none. These tests
 hold the committed manifest and packet to the tree, the linear form to the scorer, the

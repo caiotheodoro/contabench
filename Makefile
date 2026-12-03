@@ -430,7 +430,7 @@ loss-profile-evidence-fetch: ## Fetch again the three Planalto pages and the BCB
 	$(PYTHON) scripts/loss_profile_derivation.py fetch
 
 .PHONY: loss-profile-sensitivity loss-profile-sensitivity-check
-loss-profile-sensitivity: ## What each of the six open loss-profile choices moves (ISSUES.md issue 31, D119): prices floor, number-only and scripted answers on dev and val_cal under every level the derivation manifest holds; writes data/manifests/loss_profile_sensitivity.json and docs/LOSS_PROFILE_DECISION_PACKET.md. About a minute. No model call, no test_frozen, no profile changed. Run after loss-profile-derivation.
+loss-profile-sensitivity: ## What each of the six open loss-profile choices moves (ISSUES.md issue 31, D127): prices floor, number-only and scripted answers on dev and val_cal under every level the derivation manifest holds; writes data/manifests/loss_profile_sensitivity.json and docs/LOSS_PROFILE_DECISION_PACKET.md. About a minute. No model call, no test_frozen, no profile changed. Run after loss-profile-derivation.
 	PYTHONPATH=src $(PYTHON) scripts/loss_profile_sensitivity.py build
 
 loss-profile-sensitivity-check: ## The committed sensitivity manifest and decision packet are what this tree gives (also a test). Writes nothing.
