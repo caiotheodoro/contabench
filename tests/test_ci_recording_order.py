@@ -1,4 +1,4 @@
-"""Order of the steps that record a hosted run (DECISIONS.md D119).
+"""Order of the steps that record a hosted run (DECISIONS.md D122).
 
 `tests/test_ci_chronology.py` holds what a receipt says about order once it exists. This file
 is about how one comes to exist: what `fetch` asks for and in which order, which of several
@@ -622,13 +622,13 @@ def test_recording_only_since_green_has_been_followed_by_green_runs_and_by_a_red
 
 
 def test_the_head_of_this_tree_is_not_said_to_be_observed_by_the_prose() -> None:
-    """D119 records a run; it does not close the chain. The issue and the entry say that the
+    """D122 records a run; it does not close the chain. The issue and the entry say that the
     commit holding the receipt has no run in it, and name the test file that holds the order."""
     section = base._issue_16()
-    assert "D119" in section
+    assert "D122" in section
     assert "tests/test_ci_recording_order.py" in section
     decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
-    (heading,) = [ln for ln in decisions.splitlines() if ln.startswith("## ") and "D119:" in ln]
+    (heading,) = [ln for ln in decisions.splitlines() if ln.startswith("## ") and "D122:" in ln]
     assert "Not Closed" in heading
     status = ci.head_status(ROOT, RECEIPT)
     if status["commit_holds_the_receipt_read"]:

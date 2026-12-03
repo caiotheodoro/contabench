@@ -1249,7 +1249,7 @@ def fetch(root: Path, sha: str, *, with_ledger: bool = True) -> None:
         if j.get("run_attempt") == run.get("run_attempt")
     }
     tree = commit_tree(root, sha)
-    # DECISIONS.md D119. Every request is made before anything is written, the ledger last, so
+    # DECISIONS.md D122. Every request is made before anything is written, the ledger last, so
     # a fetch that stops part-way leaves the tree as it was. The ledger is read after the run:
     # if it lists another run of the commit as the latest, the commit was run again while this
     # fetch was reading, and the run just read is not the one to record.
