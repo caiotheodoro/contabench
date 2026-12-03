@@ -6,7 +6,7 @@ registered claim (`data/claims/claims.json`) and an artifact that claim's eviden
 the tree renders, when a hand-written source carries a number, a number word or a placeholder,
 when a value is read from the withdrawn pilot, a model-run summary or the held-out split, or
 when the floors, the withdrawn-pilot status or the list of open claims is not included.
-The roadmap tables (`scripts/paper_roadmap.py`, DECISIONS.md D119) are built and gated here too:
+The roadmap tables (`scripts/paper_roadmap.py`, DECISIONS.md D133) are built and gated here too:
 the evidence matrix, the negative results, the operator's open records, the open closure gates,
 the missing experiments, the reproduction commands and the scope.
 `pdf` compiles a copy outside the tree and fails on any LaTeX error, unresolved reference or

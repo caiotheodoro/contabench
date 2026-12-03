@@ -18,7 +18,7 @@ state of every row is read from a committed file when the tables are built, neve
 
 `scripts/paper.py` calls `render` and `problems` and passes itself, so the rules for text,
 artifacts and rendering are the paper gate's own. Nothing here calls a model, scores anything,
-builds a split or decides a question left to the operator (DECISIONS.md D119).
+builds a split or decides a question left to the operator (DECISIONS.md D133).
 """
 
 from __future__ import annotations

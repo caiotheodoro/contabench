@@ -92,7 +92,7 @@ more than a point. `make test` runs the same compilation when `pdflatex` is on t
 skips that one test when it is not; hosted CI installs no LaTeX, so there the compilation is
 not run and the static gate is what holds. No PDF is committed.
 
-## Roadmap tables (D119)
+## Roadmap tables (D133)
 
 `data/paper/paper_roadmap.json` is hand-written and carries no number. `scripts/paper_roadmap.py`
 reads the state of each row from the committed file the row names; `scripts/paper.py` builds and
