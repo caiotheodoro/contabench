@@ -165,6 +165,19 @@ h4-signoff-check: ## Fail if the packet is stale or data/manifests/h4_signoff.js
 h4-signoff-template: ## Print the record and the DECISIONS.md line a signature for one cell would be: make h4-signoff-template ARGS="--choice recalibrated_scope=majority". Writes nothing and signs nothing.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/h4_signoff.py template $(ARGS)
 
+.PHONY: h4-signoff-rehearsal h4-signoff-rehearsal-check h4-signoff-payload h4-signoff-anchor-check
+h4-signoff-rehearsal: ## Every cell of the H4 matrix with each disposition of the control, signed with a public rehearsal key in a scratch copy outside the tree, taken through the gate and taken back; forgeries planted; writes data/manifests/h4_signoff_rehearsal.json and the generated block of docs/H4_SIGNOFF_REHEARSAL.md. Signs nothing. No model call, no test_frozen (about a minute; make test checks it is current).
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/h4_signoff_rehearsal.py --write
+
+h4-signoff-rehearsal-check: ## Fail if the committed rehearsal is not what the tree produces or one of its expectations does not hold. Writes nothing in the tree.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/h4_signoff_rehearsal.py
+
+h4-signoff-payload: ## Print the bytes the operator's key signs for a filled-in data/manifests/h4_signoff.json. Writes nothing and signs nothing.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/h4_signoff.py payload
+
+h4-signoff-anchor-check: ## NETWORK. Ask the operator's GitHub account whether it lists the key enrolled in data/manifests/h4_operator_key.json. Not a step of validate; fails while no key is enrolled.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/h4_signoff.py anchor-check
+
 .PHONY: selective-planted
 selective-planted: ## Rebuild the planted-effect check of the selective-prediction readings (no model data, no benchmark item; minutes; not part of validate).
 	PYTHONPATH=src $(PYTHON) -m contabench.analysis.selective_planted --out data/manifests/selective_planted_effects.json

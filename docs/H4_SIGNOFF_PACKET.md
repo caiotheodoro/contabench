@@ -196,11 +196,14 @@ reference.
 
 ## What a signature is
 
-A signature is three things in one commit, written by the operator:
+A signature is these things in one commit, written by the operator (the key and the attestation since D109):
 
 1. A dated `DECISIONS.md` entry with a line of its own, the marker `SIGNS-H4-READING` followed
    by the entry id, the four `axis=level` pairs and `confidence_control=` with a disposition.
-   `python scripts/h4_signoff.py template` prints the line for a cell.
+   `python scripts/h4_signoff.py template` prints the line for a cell. The line signs only
+   where it stands on the rendered page as a line of its own: after a blank line or as an
+   item of the entry's list, not indented, outside a fence, a block quote, an HTML comment or
+   element and a `$$` block.
 2. `data/manifests/h4_signoff.json` with `status` `signed`: the four levels, the sentences of
    `PRE-REGISTRATION.md` H4 that word them, what the matrix and the draws read under that cell
    in every scenario, the disposition of the control with the sentence of H4's block that
@@ -209,6 +212,19 @@ A signature is three things in one commit, written by the operator:
 3. If a level other than the draft's is signed: the edit to H4's definitions, to `h4_reading`
    and to the draft level in `scripts/h4_sensitivity.py`, as the reversal clauses of D068 and
    D081 require.
+4. A key enrolled in `data/manifests/h4_operator_key.json`: one `ssh-ed25519` public key, its
+   fingerprint, and the dated `DECISIONS.md` entry that prints that fingerprint. The file is
+   committed with no key. Which key speaks for the operator is the operator's to say.
+5. An attestation in the record: the signature of the record's own bytes by that key.
+   `python scripts/h4_signoff.py payload` prints the bytes once the record is filled in;
+   `ssh-keygen -Y sign -f <private key> -n contabench-h4-signoff <file>` signs them; the lines
+   of the `.sig` file go in `attestation.signature`. No command of the repository signs, and
+   none writes the record, the key file or the line.
+
+At the tag, `make h4-signoff-anchor-check` asks the operator's GitHub account whether it lists
+the enrolled key. It needs the network and is run by a person; `make validate` and the freeze
+item do not run it. `docs/H4_SIGNOFF_REHEARSAL.md` walks every cell through the gate in a
+scratch copy and takes it back.
 
 The two dispositions of the control are `accepted_as_a_stated_limit` (H4 is signed although
 the control can support it, and H4's block says so) and `refused_by_the_signed_reading` (the
@@ -224,7 +240,11 @@ against the matrix.
 - states a consequence the matrix or the packet does not read under the signed cell;
 - carries a hash of another matrix, another packet or another wording of H4;
 - names an entry without the signing line, with a line for other levels, with a withdrawn
-  line, or when two signing lines stand;
+  line, or when two signing lines stand; a withdrawal withdraws wherever it is written;
+- carries no attestation, one by a key other than the enrolled one, one in another namespace,
+  or one given before any field of the record changed;
+- is held to a key file that enrolls no key, the rehearsal key, a key of another type, a key
+  no entry prints, or an anchor other than the one `scripts/h4_signoff.py` defines;
 - or is unsigned while a signing line stands in `DECISIONS.md`.
 
 While the record is unsigned the same gate holds the draft together: the packet is current
@@ -234,8 +254,9 @@ draft cell is `h4_reading`. Editing H4's block makes the packet stale.
 ## Limits
 
 - Every row is scripted. The draws vary the stream, not the planted parameters.
-- The gate checks that a signature is consistent with the evidence. It cannot check who wrote
-  it, and it does not judge the choice.
+- The gate checks that a signature is consistent with the evidence and that the enrolled key
+  signed it. It cannot check offline whose key that is (`make h4-signoff-anchor-check` asks
+  the operator's account), and it does not judge the choice.
 - The enumeration covers a small number of models and treats the four per-model outcomes as
   free of each other. An order found there holds on any answers. A pair it does not order may
   still be ordered on real answers.
