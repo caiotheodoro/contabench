@@ -1248,15 +1248,30 @@ def fetch(root: Path, sha: str, *, with_ledger: bool = True) -> None:
         for j in jobs
         if j.get("run_attempt") == run.get("run_attempt")
     }
+    tree = commit_tree(root, sha)
+    # DECISIONS.md D122. Every request is made before anything is written, the ledger last, so
+    # a fetch that stops part-way leaves the tree as it was. The ledger is read after the run:
+    # if it lists another run of the commit as the latest, the commit was run again while this
+    # fetch was reading, and the run just read is not the one to record.
+    ledger = fetch_ledger(root) if with_ledger else None
+    if ledger is not None:
+        listed_now = [r for r in ledger["runs"] if r["head_sha"] == sha]
+        latest_now = max(listed_now, key=lambda r: (r["created_at"], r["id"]), default=None)
+        if latest_now is None or latest_now["id"] != run_id:
+            raise EvidenceError(
+                f"run {run_id} of {sha} is not the latest run of the commit the ledger lists "
+                f"({None if latest_now is None else latest_now['id']}): nothing written; "
+                "fetch again"
+            )
     base = root / EVIDENCE / sha
     base.mkdir(parents=True, exist_ok=True)
     (base / "run.json").write_text(dump(run_record(run)), encoding="utf-8")
     (base / "jobs.json").write_bytes(jobs_raw)
     for job_id, raw in logs.items():
         (base / f"job_{job_id}.log").write_bytes(raw)
-    (base / "tree.json").write_text(dump(commit_tree(root, sha)), encoding="utf-8")
-    if with_ledger:
-        (root / LEDGER).write_text(dump(fetch_ledger(root)), encoding="utf-8")
+    (base / "tree.json").write_text(dump(tree), encoding="utf-8")
+    if ledger is not None:
+        (root / LEDGER).write_text(dump(ledger), encoding="utf-8")
 
 
 # --------------------------------------------------------------------------------------------
