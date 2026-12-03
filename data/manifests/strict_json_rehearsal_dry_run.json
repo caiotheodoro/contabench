@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "decision": "DECISIONS.md D119",
+  "what_this_is": "preconditions of the strict-parsing rehearsal and defects planted in one temporary copy that the harness has to notice. It walks no migration step, runs no gate and no test, and is not a rehearsal: it says the rehearsal can start and that its comparisons can fail",
+  "no_model_call": true,
+  "no_test_frozen_item": true,
+  "bound_to": {
+    "scripts/strict_json_migration.py": "2f50bb41a75b382d10b2ab477ae944cd445a633d14392d6771f0fc1322eaecc6",
+    "scripts/strict_json_decision_packages.py": "72658c3dd11fae846534a3abfee5e3b3d967d437a36c64c80dc9259283c9821e",
+    "src/contabench/harness/api_runner.py": "c75ff3c0847e56d77584c3efd2ff2e9007de8fdd5b4210d85444ac502f522bd5",
+    "src/contabench/eval/t1_real.py": "1b0c1cca1ef4884e8b2981edaa8db41f7587eef6ca06a2209f322b005852c43f",
+    "src/contabench/harness/strict_json.py": "35821b8c3524ed2664e73c2e84cc72b6148f4f85d97f42eeb24eb9b20ce45153",
+    "data/manifests/strict_json_decision_packages.json": "e2c1b0d55206468e9026dd7455e61cb9e59f870c2a63c834aff549874d675c3d",
+    "results/t1_real/opencode-go_deepseek-v4.1-flash_dev_s0_n60.jsonl": "6c5316ba2c8c0a0468a0a28e97fc819dfa9c27a57ac2a155cb83fdadf6a9784f",
+    "results/t1_real/opencode-go_glm-5.3-flash_dev_s0_n60.jsonl": "60cea48a14aea5568dacbe8d2b8039f16c389453445de900ca8b9ddee474f5c7",
+    "results/t1_real/opencode-go_qwen3.8-flash_dev_s0_n60.jsonl": "70b0d51314d3ea08fff1a1568b1ba8c03b4b10342acea8f7f534b0fea358a7f7"
+  },
+  "stages_a_rehearsal_runs": [
+    "untouched_copy",
+    "amount_number_plain",
+    "amount_string_only",
+    "envelope_object_first_then_text",
+    "envelope_one_object_bare_or_fenced",
+    "string_only_and_one_object_bare_or_fenced"
+  ],
+  "n_preflight": 10,
+  "n_preflight_held": 10,
+  "preflight": [
+    {
+      "check": "the_temporary_directory_is_outside_every_repository",
+      "held": true,
+      "what": "the copies of a rehearsal live under the system's temporary directory by default"
+    },
+    {
+      "check": "a_child_process_reads_the_package_of_the_copy",
+      "held": true,
+      "what": "an interpreter with the package installed from another checkout must still read the copy's source, or an edited parser would not be the one that runs"
+    },
+    {
+      "check": "ruff_answers_in_the_copy",
+      "held": true,
+      "what": "the rehearsal runs ruff as a module of this interpreter"
+    },
+    {
+      "check": "pytest_answers_in_the_copy",
+      "held": true,
+      "what": "the rehearsal runs pytest as a module of this interpreter"
+    },
+    {
+      "check": "git_is_on_the_path",
+      "held": true,
+      "what": "the recollection gates and the recollection plan apply patches with git"
+    },
+    {
+      "check": "no_key_reaches_a_child_process",
+      "held": true,
+      "what": "two variables named as keys were set for this check and a child saw neither"
+    },
+    {
+      "check": "a_child_process_writes_its_temporary_files_beside_the_copy",
+      "held": true,
+      "what": "not in the copy, not in a repository, and removed with the stage"
+    },
+    {
+      "check": "every_script_and_test_file_the_rehearsal_names_is_in_the_copy",
+      "held": true,
+      "what": "18 files named by the gates, the steps and the focused tests"
+    },
+    {
+      "check": "the_tree_implements_its_own_policies",
+      "held": true,
+      "what": "a rehearsal starts from the parsers the packet calls the tree's"
+    },
+    {
+      "check": "the_dry_run_left_the_copy_as_it_was",
+      "held": true,
+      "what": "every planted defect was taken out again; the tree itself is never written"
+    }
+  ],
+  "n_controls": 21,
+  "n_controls_held": 21,
+  "controls": [
+    {
+      "control": "scratch_is_refused_on_the_working_tree",
+      "held": true,
+      "what": "--scratch on a git working tree changes nothing (checked without writing)"
+    },
+    {
+      "control": "a_parser_change_without_a_signing_entry_is_refused",
+      "held": true,
+      "what": "without --scratch, in the tree or in a copy, set-policy and apply refuse and leave every byte"
+    },
+    {
+      "control": "scratch_is_refused_in_a_copy_the_rehearsal_did_not_make",
+      "held": true,
+      "what": "a tree without .git and without the marker (a source export, a mutation copy), or beside a marker that names another directory, is not edited"
+    },
+    {
+      "control": "a_parser_whose_region_is_not_a_known_variant_is_refused",
+      "held": true,
+      "what": "set-policy writes a variant only over a variant; a hand-edited region stops it before the other parser is written"
+    },
+    {
+      "control": "amount_number_plain:the_edit_reads_as_the_packet_policy_and_not_as_the_tree",
+      "held": true,
+      "what": "the variant written into the copy reads the corpus as the packet's policy; the same comparison against the tree's policy finds texts read differently (so the comparison can fail); status names the policy; only the parser files of the policies written change; writing the tree's variants back restores every byte",
+      "n_texts": {
+        "t1_real": 777,
+        "amount": 1869
+      },
+      "n_read_differently_from_the_packet_policy": {
+        "t1_real": 0,
+        "amount": 0
+      },
+      "n_read_differently_from_the_tree_policy": {
+        "t1_real": 0,
+        "amount": 312
+      },
+      "files_edited": [
+        "src/contabench/harness/api_runner.py"
+      ]
+    },
+    {
+      "control": "amount_string_only:the_edit_reads_as_the_packet_policy_and_not_as_the_tree",
+      "held": true,
+      "what": "the variant written into the copy reads the corpus as the packet's policy; the same comparison against the tree's policy finds texts read differently (so the comparison can fail); status names the policy; only the parser files of the policies written change; writing the tree's variants back restores every byte",
+      "n_texts": {
+        "t1_real": 777,
+        "amount": 1869
+      },
+      "n_read_differently_from_the_packet_policy": {
+        "t1_real": 0,
+        "amount": 0
+      },
+      "n_read_differently_from_the_tree_policy": {
+        "t1_real": 0,
+        "amount": 626
+      },
+      "files_edited": [
+        "src/contabench/harness/api_runner.py"
+      ]
+    },
+    {
+      "control": "envelope_object_first_then_text:the_edit_reads_as_the_packet_policy_and_not_as_the_tree",
+      "held": true,
+      "what": "the variant written into the copy reads the corpus as the packet's policy; the same comparison against the tree's policy finds texts read differently (so the comparison can fail); status names the policy; only the parser files of the policies written change; writing the tree's variants back restores every byte",
+      "n_texts": {
+        "t1_real": 777,
+        "amount": 1869
+      },
+      "n_read_differently_from_the_packet_policy": {
+        "t1_real": 0,
+        "amount": 0
+      },
+      "n_read_differently_from_the_tree_policy": {
+        "t1_real": 281,
+        "amount": 0
+      },
+      "files_edited": [
+        "src/contabench/eval/t1_real.py"
+      ]
+    },
+    {
+      "control": "envelope_one_object_bare_or_fenced:the_edit_reads_as_the_packet_policy_and_not_as_the_tree",
+      "held": true,
+      "what": "the variant written into the copy reads the corpus as the packet's policy; the same comparison against the tree's policy finds texts read differently (so the comparison can fail); status names the policy; only the parser files of the policies written change; writing the tree's variants back restores every byte",
+      "n_texts": {
+        "t1_real": 777,
+        "amount": 1869
+      },
+      "n_read_differently_from_the_packet_policy": {
+        "t1_real": 0,
+        "amount": 0
+      },
+      "n_read_differently_from_the_tree_policy": {
+        "t1_real": 338,
+        "amount": 0
+      },
+      "files_edited": [
+        "src/contabench/eval/t1_real.py"
+      ]
+    },
+    {
+      "control": "string_only_and_one_object_bare_or_fenced:the_edit_reads_as_the_packet_policy_and_not_as_the_tree",
+      "held": true,
+      "what": "the variant written into the copy reads the corpus as the packet's policy; the same comparison against the tree's policy finds texts read differently (so the comparison can fail); status names the policy; only the parser files of the policies written change; writing the tree's variants back restores every byte",
+      "n_texts": {
+        "t1_real": 777,
+        "amount": 1869
+      },
+      "n_read_differently_from_the_packet_policy": {
+        "t1_real": 0,
+        "amount": 0
+      },
+      "n_read_differently_from_the_tree_policy": {
+        "t1_real": 338,
+        "amount": 626
+      },
+      "files_edited": [
+        "src/contabench/eval/t1_real.py",
+        "src/contabench/harness/api_runner.py"
+      ]
+    },
+    {
+      "control": "a_file_added_or_removed_is_reported",
+      "held": true,
+      "what": "a reversal that leaves a new file behind, or loses one, is not byte for byte"
+    },
+    {
+      "control": "a_cache_directory_is_named_and_is_not_a_moved_file",
+      "held": true,
+      "what": "caches a tool leaves are outside the byte comparison and are listed by name"
+    },
+    {
+      "control": "a_stored_field_that_is_not_the_parsers_reading_is_reported_and_rewritten",
+      "held": true,
+      "what": "migrate-rows without --write names the row and changes nothing; with --write it sets the stored fields to what the parser reads in the unchanged answer"
+    },
+    {
+      "control": "a_failing_or_hanging_child_is_a_failed_step",
+      "held": true,
+      "what": "a child that exits non-zero keeps its code; one that outlives its time is stopped and recorded as 124, and the run goes on"
+    },
+    {
+      "control": "a_stopped_stage_leaves_no_checkpoint_and_runs_again",
+      "held": true,
+      "what": "a stage stopped half way writes no result; the next run removes its copy and runs the stage from the start"
+    },
+    {
+      "control": "a_finished_stage_is_not_run_twice",
+      "held": true,
+      "what": "the second run of a finished stage takes the saved result and starts no process"
+    },
+    {
+      "control": "a_checkpoint_set_aside_is_kept_and_logged_and_the_stage_runs_again",
+      "held": true,
+      "what": "a stage is run again only by renaming its checkpoint, which the log records"
+    },
+    {
+      "control": "a_checkpoint_of_another_tree_is_refused_and_kept",
+      "held": true,
+      "what": "a result saved under another run key is never used and never deleted"
+    },
+    {
+      "control": "an_unreadable_checkpoint_is_refused",
+      "held": true,
+      "what": "a checkpoint file that is not whole JSON is refused, not read as absent"
+    },
+    {
+      "control": "no_manifest_while_a_stage_has_no_result",
+      "held": true,
+      "what": "the manifest is assembled only from a result of every stage"
+    },
+    {
+      "control": "a_work_directory_in_a_repository_or_holding_other_files_is_refused",
+      "held": true,
+      "what": "copies are made outside every repository, in a directory that is this script's"
+    },
+    {
+      "control": "a_failed_step_an_unrestored_tree_or_a_parser_of_another_policy_does_not_hold",
+      "held": true,
+      "what": "a scenario holds only when every step returned zero, the reversal restored every byte and the edited parser read the corpus as the packet's policy"
+    }
+  ]
+}
