@@ -611,11 +611,15 @@ def test_a_ledger_fetched_before_an_observed_run_ended_is_reported(tmp_path: Pat
 
 def test_deleting_the_red_evidence_does_not_make_the_failure_go_away(tmp_path: Path) -> None:
     """Without its evidence the red run is a ledger row, counted as a failure nobody stored;
-    the receipt is green again only in the sense its scope states."""
+    the observations are greener only in the sense the receipt's scope states."""
     root = _copy(tmp_path)
     shutil.rmtree(root / ci.EVIDENCE / RED_HEAD)
     receipt = ci.build_receipt(root)
-    assert receipt["all_observations_green"] is True
+    # Not asserted to be all green: another failed run may be recorded (D089).
+    before, after = RECEIPT["coverage"]["observations"], receipt["coverage"]["observations"]
+    assert after["n_not_green"] == before["n_not_green"] - 1
+    assert RED_HEAD not in {r["commit"] for r in after["not_green"]}
+    assert receipt["all_observations_green"] is (after["n_not_green"] == 0)
     (row,) = [r for r in receipt["ledger"]["runs_not_success"] if r["run_id"] == RED_RUN]
     assert row["observed"] is False
     assert (

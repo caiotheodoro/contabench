@@ -16,12 +16,14 @@ A run whose job records and logs are in the tree. One row per commit.
 | `1c7a66dad4015b0e71352b87115941a2df26ab1f` | `46973804236` | `contabench-wave3-integrated` | 2026-12-02T21:23:29Z | 3.12.3, 3.15.2 | **not green** | `test` | `tests/test_claims_mutation.py::test_readme_scope_was_built_from_the_committed_readme_and_tests` |
 | `d929806ebb10a781f1799f63fdb3f5179aeae43e` | `46976468708` | `contabench-wave3-integrated` | 2026-12-02T21:38:16Z | 3.12.3, 3.15.2 | green | none | none |
 | `9e7a0e57ee437d8b0caf2043e30359f4d9ed28ea` | `47007358856` | `contabench-wave4/ci-receipt-ledger-truthfulness` | 2026-12-03T00:56:22Z | 3.12.3, 3.15.2 | green | none | none |
+| `4a70e81eb6fefd5935f0dfccbc0b166ed41e1677` | `47008717096` | `contabench-wave4/ci-receipt-ledger-truthfulness` | 2026-12-03T01:06:11Z | 3.12.3, 3.15.2 | **not green** | `test` | `tests/test_ci_receipt.py::test_issue_16_names_the_receipt_the_table_and_every_run_that_is_not_green`<br>`tests/test_ci_receipt.py::test_the_red_commit_is_observed_as_it_failed_and_its_repair_is_observed_green`<br>`tests/test_ci_receipt.py::test_the_red_observation_of_this_tree_is_answered_by_a_green_descendant` |
+| `29e11ca8c4e6dc3112e0e10cc40784bc10c82805` | `47009922396` | `contabench-wave4/ci-receipt-ledger-truthfulness` | 2026-12-03T01:14:40Z | 3.12.3, 3.15.2 | green | none | none |
 
-`all_observations_green` is `false`: green `7`, not green `1`, of `8` observations. The field is about the rows above only.
+`all_observations_green` is `false`: green `8`, not green `2`, of `10` observations. The field is about the rows above only.
 
 ## Ledger rows that are not observations
 
-`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-03T01:05:53Z and lists `69` runs of the workflow; `8` are the observations above and `61` are rows only, of which `12` did not conclude `success` and `1` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
+`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-03T01:23:40Z and lists `76` runs of the workflow; `10` are the observations above and `66` are rows only, of which `13` did not conclude `success` and `1` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
 
 | Run | Branch | Commit | Created | Conclusion | Sub-target running | Observed |
 |---|---|---|---|---|---|---|
@@ -38,6 +40,8 @@ A run whose job records and logs are in the tree. One row per commit.
 | `46901054388` | `contabench-wave2/prompt-split-leakage-redesign` | `a054d33b2ab86c47f1dac3db4d82f95375876f4f` | 2026-12-02T14:18:26Z | failure | `check-no-tbd` | no |
 | `46973804236` | `contabench-wave3-integrated` | `1c7a66dad4015b0e71352b87115941a2df26ab1f` | 2026-12-02T21:23:29Z | failure | `test` | yes |
 | `47007352910` | `contabench-wave4/h4-choice-signoff-infrastructure` | `806a69ed44ef1c3924bb0dbdc26edc1700682327` | 2026-12-03T00:56:19Z | failure | `test` | no |
+| `47008717096` | `contabench-wave4/ci-receipt-ledger-truthfulness` | `4a70e81eb6fefd5935f0dfccbc0b166ed41e1677` | 2026-12-03T01:06:11Z | failure | `test` | yes |
+| `47008739632` | `contabench-wave4/guard-gb-generator-evidence-staleness` | `c2f5532d988145f720b4869f448d02f7d97bcd05` | 2026-12-03T01:06:20Z | failure | `test` | no |
 
 Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_creation` holds; `every_observed_run_is_listed_once` holds; `every_listed_row_agrees_with_the_observed_run` holds; `every_observed_run_is_the_latest_listed_run_of_its_commit` holds; `fetched_no_earlier_than_every_observed_run_ended` holds.
 
@@ -48,7 +52,7 @@ Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_c
 | Run | Commit | Claimed | Claimed in | State | Contradicted |
 |---|---|---|---|---|---|
 | `46973804236` | `1c7a66dad4015b0e71352b87115941a2df26ab1f` | failure | DECISIONS.md D087 | `recorded_as_observation` | no |
-| `47008717096` | `4a70e81eb6fefd5935f0dfccbc0b166ed41e1677` | failure | DECISIONS.md D089 | `not_recorded` | no record to compare |
+| `47008717096` | `4a70e81eb6fefd5935f0dfccbc0b166ed41e1677` | failure | DECISIONS.md D089 | `recorded_as_observation` | no |
 
 ## The commit that holds this file
 
