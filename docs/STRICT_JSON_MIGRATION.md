@@ -3,7 +3,7 @@
 `docs/STRICT_JSON_OPERATOR_PACKET.md` states the two choices of `ISSUES.md` issue 25 and what
 each policy reads. It lists the downstream steps of a policy and says they were not rehearsed.
 This document is that rehearsal, and the gate a signature would have to pass. It decides
-neither choice (`DECISIONS.md` D103). The tree's parsers are as they were.
+neither choice (`DECISIONS.md` D113). The tree's parsers are as they were.
 
 **State: the tooling is committed and the full rehearsal has not completed.** The manifest
 `data/manifests/strict_json_migration_rehearsal.json` is not in the tree, the generated block

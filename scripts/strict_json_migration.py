@@ -1,6 +1,6 @@
 """The strict-parsing choices of issue 25, rehearsed on scratch copies; and the gate on a signature.
 
-Offline; calls no model, builds no `test_frozen` item, scores no withdrawn row. DECISIONS.md D103.
+Offline; calls no model, builds no `test_frozen` item, scores no withdrawn row. DECISIONS.md D113.
 
 `scripts/strict_json_decision_packages.py` (D096) reads the tree's data under each policy the
 two open choices could take, with a refusal put on top of the tree's parsers. It changed no
@@ -70,7 +70,7 @@ AMENDMENTS_REL = "data/manifests/pilot_pending_amendments.json"
 T1_DIR_REL = "results/t1_real"
 BEGIN = "<!-- BEGIN GENERATED: strict-json-migration -->"
 END = "<!-- END GENERATED: strict-json-migration -->"
-DECISION = "DECISIONS.md D103"
+DECISION = "DECISIONS.md D113"
 SCHEMA_VERSION = 1
 T1_HEADING = "### T1-Real"
 SIGN_MARKER = "SIGNS-STRICT-JSON"

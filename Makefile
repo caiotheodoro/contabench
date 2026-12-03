@@ -366,7 +366,7 @@ prompt-frame-shadow-check: ## The committed shadow comparison is what this tree 
 	PYTHONPATH=src $(PYTHON) scripts/prompt_frame_shadow.py build --check
 
 .PHONY: strict-json-rehearsal strict-json-rehearsal-check strict-json-status strict-json-signoff-check strict-json-signoff-template
-strict-json-rehearsal: ## Walk the migration each rehearsed strict-parsing policy needs on temporary copies of the tree, and its reversal; writes data/manifests/strict_json_migration_rehearsal.json and the block of docs/STRICT_JSON_MIGRATION.md. Changes no parser of the tree; no model call; no test_frozen (tens of minutes on a shared machine, one process; not part of validate; DECISIONS.md D103).
+strict-json-rehearsal: ## Walk the migration each rehearsed strict-parsing policy needs on temporary copies of the tree, and its reversal; writes data/manifests/strict_json_migration_rehearsal.json and the block of docs/STRICT_JSON_MIGRATION.md. Changes no parser of the tree; no model call; no test_frozen (tens of minutes on a shared machine, one process; not part of validate; DECISIONS.md D113).
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py rehearse --write
 
 strict-json-rehearsal-check: ## Is the committed rehearsal of this tree? Compares the files it depends on and the document block; reruns nothing (make test does the same).

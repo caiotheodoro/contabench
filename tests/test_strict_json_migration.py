@@ -1,4 +1,4 @@
-"""The strict-parsing migration rehearsal and the signature gate (DECISIONS.md D103).
+"""The strict-parsing migration rehearsal and the signature gate (DECISIONS.md D113).
 
 No model call, no `test_frozen` item. The rehearsal itself takes minutes and is not rerun here:
 these tests hold the committed manifest to the files it depends on, the source variants to the
@@ -28,7 +28,7 @@ MANIFEST = (
 )
 needs_rehearsal = pytest.mark.skipif(
     MANIFEST is None,
-    reason="no completed rehearsal is committed (DECISIONS.md D103); make strict-json-rehearsal",
+    reason="no completed rehearsal is committed (DECISIONS.md D113); make strict-json-rehearsal",
 )
 PACKET = json.loads((ROOT / mg.PACKET_REL).read_text(encoding="utf-8"))
 DECISIONS = (ROOT / mg.DECISIONS_REL).read_text(encoding="utf-8")
@@ -110,7 +110,7 @@ def test_the_tree_needs_no_migration_and_a_parser_change_is_refused_without_a_si
     with pytest.raises(SystemExit, match="refused"):
         mg._authorize(choice, scratch=False, decision=None)
     with pytest.raises(SystemExit, match="refused"):
-        mg._authorize(choice, scratch=False, decision="D103")
+        mg._authorize(choice, scratch=False, decision="D113")
     with pytest.raises(SystemExit, match="copy without .git"):
         mg._authorize(choice, scratch=True, decision=None)
 
