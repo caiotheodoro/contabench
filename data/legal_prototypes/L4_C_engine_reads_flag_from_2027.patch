@@ -1,0 +1,25 @@
+diff --git a/src/contabench/generators/suite.py b/src/contabench/generators/suite.py
+--- a/src/contabench/generators/suite.py
++++ b/src/contabench/generators/suite.py
+@@ -176,7 +176,7 @@ _TRANSITION_GLOSSARY = (
+     "`supplier_is_simples_puro` = fornecedor do Simples Nacional que recolhe IBS e CBS dentro "
+     "do DAS, caso em que o crédito se limita a `simples_puro_embedded_credit_brl`. Hipóteses "
+     "deste benchmark: até 2026 o crédito da etapa anterior é integral no `lucro_real` e nulo "
+-    "no `lucro_presumido` ou em aquisição de uso ou consumo pessoal; de 2027 em diante segue as condições de crédito de IBS e CBS; o "
++    "no `lucro_presumido`; de 2027 em diante segue as condições de crédito de IBS e CBS; o "
+     "PIS/COFINS de serviços incide sobre o preço com o ISS por dentro."
+ )
+ # Fields a model is asked for, per family; scored as a secondary metric.
+diff --git a/src/contabench/rules/transition.py b/src/contabench/rules/transition.py
+--- a/src/contabench/rules/transition.py
++++ b/src/contabench/rules/transition.py
+@@ -400,7 +400,8 @@ def evaluate_transition(
+     supplier_simples_puro = bool(facts.get("supplier_is_simples_puro", False))
+     simples_embedded = Decimal(str(facts.get("simples_puro_embedded_credit_brl", "0")))
+ 
+-    if prior_tax <= 0 or personal_use:
++    # Prototype (issue 32, L4, option C): the flag is read from 2027 only.
++    if prior_tax <= 0 or (personal_use and year >= 2027):
+         recoverable_credit = Decimal("0.00")
+         if personal_use and year >= 2027:
+             steps.append(

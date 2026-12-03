@@ -425,6 +425,13 @@ frozen-guard-controls: ## Negative controls of the guards on test_frozen: refusa
 frozen-guard-controls-check: ## Rerun those controls and fail if one does not hold or the manifest differs (also a test). Writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/frozen_guard_controls.py --check
 
+.PHONY: legal-l234-evidence legal-l234-evidence-check
+legal-l234-evidence: ## Findings L2, L3 and L4 of issue 32 one level below their packets: acts and articles the quoted wording points at and the tree does not hold, each source-editing policy as a patch under data/legal_prototypes/ applied and reversed in a scratch copy with every moved dev and val_cal item, questions for a tax professional in Portuguese, and the policies each answer leaves standing; writes data/manifests/legal_l234_review_evidence.json, docs/LEGAL_L234_REVIEW_EVIDENCE.md and docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md (DECISIONS.md D139). Edits no source file, decides nothing; no model call, no network, no test_frozen item (about half a minute; make test checks it is current).
+	PYTHONPATH=src $(PYTHON) scripts/legal_l234_review_evidence.py
+
+legal-l234-evidence-check: ## Fail if the committed L2/L3/L4 evidence manifest or its two documents are not what the tree produces. Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/legal_l234_review_evidence.py --check
+
 .PHONY: selective-pair-packages selective-pair-packages-check
 selective-pair-packages: ## Findings L2 and L3 of issue 32 (IPI with Imposto Seletivo on a Zona Franca good; an exported extraction) under every policy, with the archived wording, the reach in source and on dev and val_cal; writes data/manifests/selective_pair_decision_packages.json and the block in docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md (DECISIONS.md D128). Changes no engine file; no model call; no test_frozen (seconds; make test checks it is current).
 	PYTHONPATH=src $(PYTHON) scripts/selective_pair_decision_packages.py --write

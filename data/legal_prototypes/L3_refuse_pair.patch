@@ -1,0 +1,19 @@
+diff --git a/src/contabench/rules/transition.py b/src/contabench/rules/transition.py
+--- a/src/contabench/rules/transition.py
++++ b/src/contabench/rules/transition.py
+@@ -131,6 +131,15 @@ def evaluate_transition(
+     is_cat = str(facts.get("selective_tax_category", "none"))
+     acc_met = bool(facts.get("accessory_obligations_met", True))
+ 
++    if (
++        is_export
++        and year >= 2027
++        and is_cat == "mineral_extraction"
++        and schedule.selective_tax_rates.get(is_cat, Decimal("0.00")) > 0
++    ):
++        # Prototype (issue 32, L3, policy refuse_pair): an exported extraction is refused in
++        # every year the Imposto Seletivo is charged.
++        raise ValueError("An export in the extraction category is not modelled")
+     # Direct exports are immune/zero-rated across all dates (important null-flip invariant!)
+     if is_export:
+         steps.append(

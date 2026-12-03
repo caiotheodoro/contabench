@@ -1,0 +1,14 @@
+diff --git a/src/contabench/generators/suite.py b/src/contabench/generators/suite.py
+--- a/src/contabench/generators/suite.py
++++ b/src/contabench/generators/suite.py
+@@ -980,6 +980,10 @@ def generate_t6_transition(
+             "supplier_is_simples_puro": rng.random() < 0.20,
+             "simples_puro_embedded_credit_brl": str(q_brl(prior_tax * Decimal("0.30"))),
+         }
++        # Prototype (issue 32, L4, option D): the draw is kept (stable RNG stream) and the flag
++        # is false through 2026, where no rule is cited for it.
++        if as_of.year <= 2026:
++            facts["is_personal_consumption"] = False
+         # Keep the draws above (stable RNG stream) but drop combinations no real invoice has:
+         # the sampled Imposto Seletivo categories are goods, and none of them has a reduced rate.
+         if op_kind == "service":

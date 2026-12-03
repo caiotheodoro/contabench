@@ -1,0 +1,55 @@
+diff --git a/src/contabench/rules/transition.py b/src/contabench/rules/transition.py
+--- a/src/contabench/rules/transition.py
++++ b/src/contabench/rules/transition.py
+@@ -142,6 +142,39 @@ def evaluate_transition(
+                 output="0.00",
+             )
+         )
++        # Prototype (issue 32, L3, policy charge_on_sale_value): the Imposto Seletivo of an
++        # exported extraction, on the sale value. The sale value stands in for the reference
++        # value of LC 214/2025 art. 414, which no item carries.
++        export_is_rate = (
++            schedule.selective_tax_rates.get(is_cat, Decimal("0.00"))
++            if year >= 2027 and is_cat == "mineral_extraction"
++            else Decimal("0.00")
++        )
++        if export_is_rate > 0:
++            export_is = q_fiscal(q_fiscal(v_net) * export_is_rate)
++            steps.append(
++                ProofStep(
++                    rule_id="LC214_ART409_IMPOSTO_SELETIVO",
++                    citation=DEFAULT_REGISTRY.get("LC214_ART409_IMPOSTO_SELETIVO").citation,
++                    formula="IS ad valorem on the sale value of an exported extraction",
++                    inputs={"category": is_cat, "rate": str(export_is_rate)},
++                    output=str(export_is),
++                )
++            )
++            return {
++                "regime_era": f"export_{year}",
++                "legacy_tax_brl": "0.00",
++                "cbs_highlighted_brl": "0.00",
++                "ibs_highlighted_brl": "0.00",
++                "is_highlighted_brl": str(export_is),
++                "highlighted_tax_brl": str(q_brl(export_is)),
++                "net_cash_payable_brl": str(q_brl(export_is)),
++                "recoverable_credit_brl": "0.00",
++                "pis_cofins_compensation_2026_brl": "0.00",
++                "total_invoice_brl": str(q_brl(v_net + export_is)),
++                **dict.fromkeys(TRANSITION_COMPONENT_FIELDS, "0.00"),
++                "is_brl": str(export_is),
++            }, steps
+         return {
+             "regime_era": f"export_{year}",
+             "legacy_tax_brl": "0.00",
+@@ -524,7 +557,10 @@ def transition_component_violations(
+     year = as_of.year
+     must_be_zero: list[str] = []
+     if bool(facts.get("is_export", False)):
+-        must_be_zero.extend(TRANSITION_COMPONENT_FIELDS)
++        extraction = str(facts.get("selective_tax_category", "none")) == "mineral_extraction"
++        must_be_zero.extend(
++            f for f in TRANSITION_COMPONENT_FIELDS if not (extraction and f == "is_brl")
++        )
+     if year <= 2025:
+         must_be_zero.extend(["cbs_cash_brl", "ibs_cash_brl"])
+     if year <= 2026:
