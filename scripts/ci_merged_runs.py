@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Every hosted run in merged history that did not pass is an observation or has a stated
-reason not to be one (DECISIONS.md D139; ISSUES.md issue 16).
+reason not to be one (DECISIONS.md D143; ISSUES.md issue 16).
 
 D104 held the wave-4 range and D121 the wave-5 range, each with a test that named its range.
 Wave 6 merged lane commits whose runs had failed and left them ledger rows, as the two waves

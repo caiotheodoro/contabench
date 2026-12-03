@@ -1,4 +1,4 @@
-"""Every hosted run in merged history that did not pass is observed or justified (D139).
+"""Every hosted run in merged history that did not pass is observed or justified (D143).
 
 D104 and D121 each held one wave's range with a test that named the range, and the pattern
 they repaired came back one wave later both times. `scripts/ci_merged_runs.py` reads no
@@ -133,12 +133,12 @@ def test_issue_16_and_the_entry_name_each_commit_and_do_not_call_the_history_gre
     start = issues.index("\n## 16. ")
     section = issues[start : issues.index("\n## ", start + 1)]
     decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
-    (heading,) = [ln for ln in decisions.splitlines() if ln.startswith("## ") and "D139:" in ln]
+    (heading,) = [ln for ln in decisions.splitlines() if ln.startswith("## ") and "D143:" in ln]
     entry = decisions[decisions.index(heading) :]
     for sha in FAILED_IN_WAVE6_HISTORY | CANCELLED_IN_WAVE6_HISTORY:
         assert f"`{sha[:7]}`" in section, sha
         assert f"`{sha[:7]}`" in entry, sha
-    assert "scripts/ci_merged_runs.py" in section and "D139" in section
+    assert "scripts/ci_merged_runs.py" in section and "D143" in section
     protocol = (ROOT / "docs/CI_RECEIPT.md").read_text(encoding="utf-8")
     assert "make ci-merged-runs-check" in protocol
     for kind in mr.KINDS:
