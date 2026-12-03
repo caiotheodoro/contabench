@@ -1,0 +1,76 @@
+{
+  "what": "where data/manifests/statute_mutants_report.json came from: it was not written by a run made in the lane that committed it",
+  "report_sha256": "9dc85c7e8cc9c545a944d439aa3b768351248d8220db1be5816a812d951a4f4f",
+  "written_by": "scripts/statute_mutants.py, full run, in a scratch clone of the wave-6 verifier session (its report is a file of that session and is not in the tree)",
+  "copied_from": [
+    "<verifier clone>/.git/w6v/logs/statute_mutants_report_5986e38.json",
+    "<verifier clone>/.git/w6v/tree_mut/data/manifests/statute_mutants_report.json"
+  ],
+  "copied_byte_for_byte": true,
+  "checked_at_import": {
+    "scratch_clone_head": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+    "scratch_clone_tracked_files_changed": [
+      "data/manifests/statute_mutants_freshness.json",
+      "data/manifests/statute_mutants_report.json"
+    ],
+    "scratch_clone_script_is_the_blob_of_run_on": true,
+    "scratch_clone_freshness_file": {
+      "sha256": "0d7d5d978cb01ffba8c34693d89119e3bb1269af812507e675e27db57c5af9e5",
+      "equals_what_the_importing_checkout_writes_with_the_report_and_no_origin_file": true
+    },
+    "journal": {
+      "file": "statute_mutants_af9174f789efcf13.jsonl in the system temporary directory",
+      "sha256": "16c86ee651eeafc426f7d9ff7a5769f39c0bf05e7d84902537630e57e55fd6f1",
+      "name_is_the_tree_key_of": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a as checked out in the importing lane, computed there by _tree_key() under the Python version the report names; the key covers every tracked file but the report, the mutant list, the tests not run, the engine test files and the Python version",
+      "one_entry_per_key_and_no_other_key": true,
+      "control_entry_equals_the_report": true,
+      "every_mutant_entry_equals_its_row": true
+    },
+    "log_of_the_run": {
+      "file": "<verifier clone>/.git/w6v/logs/statute_mutants_full.log",
+      "sha256": "8a470f2518d4efcfdd51a7f98c2df35a16b8be52571c0986d76139e56568fbbc",
+      "one_line_per_mutant_and_each_equals_the_verdict_of_its_row": true,
+      "order_of_the_lines_is_the_order_of_the_journal": true,
+      "no_line_says_an_entry_was_taken_from_a_journal": true,
+      "exit_code_line": "rc=0"
+    },
+    "suite_file_sha256_equals_the_tree_of_run_on": true,
+    "mutated_file_sha256_equals_the_tree_of_run_on": true,
+    "mutants_sha256_equals_the_script_of_run_on": true,
+    "tests_not_run_equals_the_script_of_run_on": true,
+    "summary_equals_what_the_script_derives_from_the_rows": true,
+    "compared_with_the_report_this_one_replaces": {
+      "replaced_report_sha256": "c96ca666026879a3f4d72998d5afd52b7a1c76435d63e2a40d08de4243421b9e",
+      "replaced_report_run_on": "a800945c47dfe2f9e906861e32adc82e4f214d86",
+      "rows": false,
+      "rows_that_differ": ["M15"],
+      "what_differs_in_those_rows": ["byte_gates_failing"],
+      "killed_by_behaviour_test_of_every_row": true,
+      "decided_at_of_every_row": true,
+      "behaviour_tests_failing_of_every_row": true,
+      "control_failures_not_counted_as_kills": false,
+      "control_failures_only_in_the_replaced_report": [
+        "tests/test_strict_json_migration.py::test_the_tree_needs_no_migration_and_a_parser_change_is_refused_without_a_signature"
+      ],
+      "control_failures_only_in_this_report": [
+        "tests/test_strict_json_policy_consequences.py::test_manifest_and_document_are_what_the_tree_produces"
+      ],
+      "keys_that_differ": [
+        "control_failures_not_counted_as_kills",
+        "pytest_processes_at_a_time",
+        "rows",
+        "run_on",
+        "suite_file_sha256"
+      ]
+    }
+  },
+  "not_checked_at_import": [
+    "no mutant was planted again by the importing lane; the rows are the verifier session's",
+    "the journal, the log and the scratch clone are files of a shared machine and are not in the tree; only their hashes are",
+    "that no file of the scratch clone was changed and restored during the run, beyond what the script checks at its start and end",
+    "the command line of the run: the verifier's notes say --fresh --jobs 2; the report says two pytest processes at a time and the log has no resumed entry, and nothing else was seen of it",
+    "the packages installed in the environment the run used, beyond the Python version the report names",
+    "why the control failure that is new in this report fails in a copy of the tree; it was not read"
+  ],
+  "decision": "D139"
+}

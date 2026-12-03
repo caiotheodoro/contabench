@@ -294,10 +294,10 @@ Files that hold a hash a parser change moves (searched: `*.md`, `*.json`, `data/
 | `data/manifests/pilot_pending_amendments.json` | `engine_fingerprint` | the hash itself | scripts/recollection.py amend, per decision |
 | `data/manifests/recollection_inventory.json` | `t1_real_rows` | the hash itself | make recollection-inventory |
 | `data/manifests/recollection_plan.json` | `engine_fingerprint` | the hash itself | make recollection-plan |
-| `data/manifests/regeneration_only_exercise.json` | `amount_parser_file`, `envelope_parser_file` | the hash of a file that holds it | make regeneration-only-exercise (about ten minutes) |
 | `data/manifests/replay_receipt.json` | `engine_fingerprint`, `t1_real_rows`, `t1_real_summaries` | the hash itself | make manifests |
 | `data/manifests/statute_mutants_freshness.json` | `amount_parser_file`, `envelope_parser_file` | the hash of a file that holds it | make statute-mutants-freshness |
 | `data/manifests/statute_mutants_report.json` | `amount_parser_file`, `envelope_parser_file` | the hash itself | make statute-mutants (over an hour) |
+| `data/manifests/statute_mutants_report_origin.json` | `amount_parser_file`, `envelope_parser_file` | the hash of a file that holds it | written by hand when a report is imported from another session's run (D105); a full run deletes it |
 | `data/manifests/strict_json_decision_packages.json` | `t1_real_rows`, `t1_real_summaries` | the hash itself | make strict-json-packages |
 | `data/manifests/strict_json_migration_rehearsal.json` | `amount_parser_file`, `envelope_parser_file`, `t1_real_rows`, `t1_real_summaries` | the hash itself | make strict-json-rehearsal (one long process) |
 | `data/manifests/strict_json_migration_rehearsal_run.json` | `amount_parser_file`, `envelope_parser_file`, `t1_real_rows`, `t1_real_summaries` | the hash of a file that holds it | make strict-json-rehearsal (one long process) |
