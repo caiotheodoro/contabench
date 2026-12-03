@@ -463,6 +463,13 @@ loss-profile-sensitivity: ## What each of the six open loss-profile choices move
 loss-profile-sensitivity-check: ## The committed sensitivity manifest and decision packet are what this tree gives (also a test). Writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/loss_profile_sensitivity.py check
 
+.PHONY: loss-profile-deepening loss-profile-deepening-check
+loss-profile-deepening: ## The decision evidence of D127 read further (ISSUES.md issue 31, D139): choices taken together, the fee and the arm that abstains, every reading of H5 named there, the intervals under other draws, and what adopting or taking back each level changes; writes data/manifests/loss_profile_decision_deepening.json and docs/LOSS_PROFILE_DECISION_DEEPENING.md. About a minute. No model call, no test_frozen, no profile changed, nothing decided. Run after loss-profile-sensitivity.
+	PYTHONPATH=src $(PYTHON) scripts/loss_profile_decision_deepening.py build
+
+loss-profile-deepening-check: ## The committed deepening manifest and document are what this tree gives (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/loss_profile_decision_deepening.py check
+
 .PHONY: strict-json-consequences strict-json-consequences-check
 strict-json-consequences: ## What each strict-parsing policy does one level below the packet: the rows that move and what they agreed with, where the two choices meet, what a walk back does not restore, the README rows, sentences and hash-holding files that follow, and hostile probes; writes data/manifests/strict_json_policy_consequences.json and the block in docs/STRICT_JSON_POLICY_CONSEQUENCES.md. Changes no parser, walks no migration; no model call; no test_frozen (seconds; make test checks it is current; DECISIONS.md D126).
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_policy_consequences.py --write
