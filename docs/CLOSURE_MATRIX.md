@@ -153,7 +153,7 @@ With inheritance: a gate that an earlier gate waits on binds at that gate's stag
 | `verifier-reviewer-rule-behaviour-tests` | 1 | engineering | session | unstaged | closed | no | nothing | none |
 | `verifier5-n1-suite-in-export` | 25 | engineering | session | before tag (inherited) | open | yes | nothing | the named test passing in a git archive export of the tree: by a change to the test, to how scripts/strict_json_migration.py tells a scratch copy, or to the copy scripts/named_defects.py makes, in a dated entry that says which |
 | `verifier5-n10-wave5-head-run-recorded` | 16 | evidence | session | unstaged | closed | no | nothing | none |
-| `verifier5-n2-gate-lists-known-gap` | 25 | engineering | session | before tag (inherited) | open | yes | nothing | tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held listed as a gate of generators/suite.py in scripts/named_defects.py, with make named-defects-gate-check rerun; each byte-comparison test added in wave 5 (D110 and others) listed, or shown by a neutral row not to be a gate |
+| `verifier5-n2-gate-lists-known-gap` | 25 | engineering | session | before tag (inherited) | open | yes | nothing | the three strict-JSON tests D139 limit 2 names listed as byte-change gates of harness/api_runner.py once a neutral row of a full run shows them, and each other byte-comparison test added in waves 5 and 6 (D110 and others) listed as a gate of its kind, or shown by a neutral row not to be a gate; the neutral rows of a full run on this tree failing exactly the listed gates of both kinds |
 | `verifier5-n3-red-lane-head-observed` | 16 | evidence | session | unstaged | closed | no | nothing | none |
 | `verifier5-n4-zero-base-on-frozen` | 31 | evidence | session | unstaged | open | no | nothing | a generator refusal or a test that no generated item of any split can carry a transaction value of zero or less (dev and val_cal are held by a test), or a count recorded at the freeze generation; the integration record saying that D110 changed scoring behaviour and not only the fingerprint |
 | `verifier5-n8-regeneration-only-real-run` | 21 | evidence | session | unstaged | open | no | nothing | a recheck run of scripts/statute_mutants.py --regeneration-only on a mutant that a full run lists under killed_only_by_regeneration_gate; the committed report lists none, so no such run can be made today and the gate leaves the matrix only by the operator's line or by a later report that lists one |
@@ -219,7 +219,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
 | N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 0 of 1 |
 
-### Entries D103 to D138 and the gates that carry what each left open
+### Entries D103 to D139 and the gates that carry what each left open
 
 | Entry | Gates | Open among them |
 |---|---|---|
@@ -259,4 +259,5 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | D136 | `issue-25-named-defects-full-run`, `verifier-ci-head-recorded` | 2 of 2 |
 | D137 | `issue-25-strict-json-rehearsal`, `issue-25-named-defects-full-run`, `verifier-ci-head-recorded` | 3 of 3 |
 | D138 | `verifier-ci-head-recorded` | 1 of 1 |
+| D139 | `issue-25-named-defects-full-run`, `verifier5-n2-gate-lists-known-gap` | 2 of 2 |
 <!-- END GENERATED: closure-matrix -->
