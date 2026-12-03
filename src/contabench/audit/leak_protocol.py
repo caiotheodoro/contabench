@@ -20,6 +20,13 @@ in order (`preflight_problems`); one entry authorizes one probe; a probe whose a
 was withdrawn afterwards keeps its record and its evidence reads `revoked`; and the ledger of a
 tree must extend the ledger of every earlier tree (`ledger_extends`).
 
+Since DECISIONS.md D088: the check and the preflight also read the generators' source for a
+function that would build the split without asking (`audit.frozen_guards`); the build happens
+inside a `frozen.probe_session`, outside which an access for `leak_probe` builds nothing; and
+the check says why the evidence is not usable (`freshness`), naming what moved. No reason for
+staleness is milder than another at the freeze: only `current`, measured by an authorized
+access, with a passed gate, is usable.
+
 The `dev` against `val_cal` count is not a measurement of `test_frozen`. It shows that the
 generator separates the two splits anyone may build; it says nothing about the third.
 """
@@ -31,6 +38,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+from contabench.audit import frozen_guards
 from contabench.audit.contamination import _decision_tuple, run_leak_probe
 from contabench.audit.provenance import (
     MANIFEST_N_PER_FAMILY,
@@ -43,6 +51,7 @@ from contabench.frozen import (
     FROZEN_SPLIT,
     FrozenAccess,
     FrozenSplitAccessError,
+    probe_session,
     read_decisions,
 )
 from contabench.generators.suite import generate_full_split
@@ -76,6 +85,25 @@ LEDGER_HEADER_KEYS: tuple[str, ...] = (
     "before_protocol",
 )
 BINDING_KEYS = frozenset({"engine_sha256", "probe_sources", "reference_items"})
+# Why evidence is not usable at the freeze (DECISIONS.md D088), in the order reported. Each is
+# sufficient by itself; none is milder than another.
+FRESHNESS_REASONS: dict[str, str] = {
+    "authorization_withdrawn": "the entry that authorized the measurement was withdrawn",
+    "binding_unreadable": "the record does not say which engine and items were measured",
+    "reference_items_moved": "dev or val_cal items are not the ones the split was counted against",
+    "item_sources_moved": "a file that decides which items a seed yields, or how overlap is "
+    "counted, changed since the measurement",
+    "engine_moved": "the engine fingerprint is not the one measured on",
+    "adopted_not_measured": "the evidence was adopted from before D058, not measured by an "
+    "access an entry authorized",
+    "not_reproduced": "nobody has reproduced the adopted evidence",
+    "gate_not_passed": "the evidence does not show a passed gate",
+}
+# What moved, for evidence whose state is `stale`; the widest class that applies is reported.
+# `engine_only`: neither the reference items nor a probe source moved. That is a reason to
+# expect the same counts from a new probe. It is not a measurement and is not usable.
+# `unknown`: the record has no readable binding, so what moved cannot be said.
+STALENESS_CLASSES: tuple[str, ...] = ("unknown", "reference_items", "item_sources", "engine_only")
 
 
 def ledger_parameters() -> dict[str, Any]:
@@ -141,6 +169,61 @@ def moved_since(recorded: dict[str, Any], current: dict[str, Any]) -> dict[str, 
             rel for rel in set(old_src) | set(new_src) if old_src.get(rel) != new_src.get(rel)
         ),
         "reference_items": families,
+    }
+
+
+def freshness(
+    last: dict[str, Any],
+    evidence: dict[str, Any],
+    moved: dict[str, Any] | None,
+    revoked_by: str | None,
+) -> dict[str, Any]:
+    """Why the evidence is or is not usable at the freeze. Pure: reads its arguments only.
+
+    `moved` is `moved_since(record binding, tree binding)`, or `None` when the record carries
+    no readable binding. `usable_at_freeze` is true only with no reason at all.
+    """
+    reasons: list[str] = []
+    if revoked_by:
+        reasons.append("authorization_withdrawn")
+    if moved is None:
+        reasons.append("binding_unreadable")
+    else:
+        if moved["reference_items"]:
+            reasons.append("reference_items_moved")
+        if moved["probe_sources"]:
+            reasons.append("item_sources_moved")
+        if moved["engine"]:
+            reasons.append("engine_moved")
+    if last.get("kind") != "authorized":
+        reasons.append("adopted_not_measured")
+        if last.get("reproduced_since") is not True:
+            reasons.append("not_reproduced")
+    if evidence.get("passed") is not True or any(
+        evidence.get(key) != 0 for key in GATED_EVIDENCE_KEYS
+    ):
+        reasons.append("gate_not_passed")
+    engine_moved = moved is None or moved["engine"]
+    state = "revoked" if revoked_by else "stale" if engine_moved else "current"
+    staleness = None
+    if state == "stale":
+        staleness = (
+            "unknown"
+            if moved is None
+            else "reference_items"
+            if moved["reference_items"]
+            else "item_sources"
+            if moved["probe_sources"]
+            else "engine_only"
+        )
+    return {
+        "state": state,
+        "staleness": staleness,
+        "reasons": [key for key in FRESHNESS_REASONS if key in reasons],
+        "usable_at_freeze": not reasons,
+        "needs": None
+        if not reasons
+        else "one authorized probe on the engine to be tagged (make leak-probe DECISION=<id>)",
     }
 
 
@@ -289,8 +372,10 @@ def preflight_problems(
 
     Everything here is decided before an item of `test_frozen` exists, so a refusal costs no
     access. With `decision`, the entry must also hold a standing, unspent grant for a leak probe.
+    The generators' source is read first (`frozen_guards`): a probe is not run on a tree where
+    a generator would build the split without asking.
     """
-    problems: list[str] = []
+    problems: list[str] = [f"guards: {p}" for p in frozen_guards.problems(root)]
     evidence_bytes = (root / EVIDENCE_REL).read_bytes()
     log = json.loads((root / ACCESS_LOG_REL).read_text(encoding="utf-8"))
     decisions_text = (root / "DECISIONS.md").read_text(encoding="utf-8")
@@ -348,6 +433,8 @@ def check(root: Path = REPO_ROOT, require_current: bool = False) -> dict[str, An
     log = json.loads((root / ACCESS_LOG_REL).read_text(encoding="utf-8"))
     decisions_text = (root / "DECISIONS.md").read_text(encoding="utf-8")
     problems += access_log_problems(log, decisions_text)
+    guards = frozen_guards.audit(root)
+    problems += [f"guards: {p}" for p in guards["problems"]]
 
     last = log["accesses"][-1] if log.get("accesses") else {}
     evidence_sha = sha256_bytes(evidence_bytes)
@@ -365,19 +452,17 @@ def check(root: Path = REPO_ROOT, require_current: bool = False) -> dict[str, An
     if isinstance(gate, dict) and gate != {key: evidence.get(key) for key in GATE_KEYS}:
         problems.append(f"{EVIDENCE_REL}: the gated counts are not the ones the record holds")
 
+    readable = isinstance(last.get("binding"), dict) and set(last["binding"]) == BINDING_KEYS
     moved = (
         moved_since(last["binding"], current_binding(root))
-        if isinstance(last.get("binding"), dict) and set(last["binding"]) == BINDING_KEYS
+        if readable
         else {"engine": True, "probe_sources": [], "reference_items": []}
     )
     revoked_by = read_decisions(decisions_text).revocations.get(
         (last.get("authorized_by"), "leak_probe")
     )
-    state = "revoked" if revoked_by else "stale" if moved["engine"] else "current"
-    gate_passed = evidence.get("passed") is True and all(
-        evidence.get(key) == 0 for key in GATED_EVIDENCE_KEYS
-    )
-    usable = state == "current" and last.get("kind") == "authorized" and gate_passed
+    fresh = freshness(last, evidence, moved if readable else None, revoked_by)
+    state, usable = fresh["state"], fresh["usable_at_freeze"]
     if require_current and state == "revoked":
         problems.append(
             f"the entry that authorized the Guard G-b measurement was withdrawn in {revoked_by}; "
@@ -410,6 +495,9 @@ def check(root: Path = REPO_ROOT, require_current: bool = False) -> dict[str, An
             "passed": evidence.get("passed"),
             "state": state,
             "usable_at_freeze": usable,
+            "staleness": fresh["staleness"],
+            "not_usable_because": fresh["reasons"],
+            "needs": fresh["needs"],
             "revoked_by": revoked_by,
             "moved_since_measured": moved,
             "last_access": {
@@ -419,6 +507,10 @@ def check(root: Path = REPO_ROOT, require_current: bool = False) -> dict[str, An
             "n_accesses_recorded": len(log.get("accesses") or []),
         },
         "dev_val_cal": proxy,
+        "generator_guards": {
+            key: guards[key]
+            for key in ("method", "guarded_generators", "exempt", "access_sites", "passed")
+        },
         "problems": problems,
         "passed": not problems,
     }
@@ -456,7 +548,10 @@ def run_authorized_probe(access: FrozenAccess | None, root: Path = REPO_ROOT) ->
     log = json.loads(log_path.read_text(encoding="utf-8"))
     binding = current_binding(root)
     reference = [it for split in REFERENCE_SPLITS for it in built[split][0]]
-    frozen, _ = generate_full_split(FROZEN_SPLIT, n_per_family=N_PER_FAMILY, frozen_access=access)
+    with probe_session(access):
+        frozen, _ = generate_full_split(
+            FROZEN_SPLIT, n_per_family=N_PER_FAMILY, frozen_access=access
+        )
     report = run_leak_probe(reference, frozen, max_jaccard_threshold=THRESHOLD)
     del frozen
     text = render_evidence(report)

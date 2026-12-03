@@ -19,14 +19,26 @@ An id that heads two entries grants nothing. A grant is withdrawn by a line of t
 
 anywhere in the file; a withdrawn grant is not restored, a new access needs a new entry.
 
+Since DECISIONS.md D088 three more things are read strictly. A marker line inside an HTML
+comment, or indented as a Markdown code block (four columns or a tab), grants and withdraws
+nothing. Every family generator of `generators/suite.py` refuses the split by itself
+(`require_build`), so calling one directly is no longer a way round `generate_full_split`. And
+an access is coupled to what it was issued for: it builds only when it was issued from the
+`DECISIONS.md` of this tree, and an access for `leak_probe` builds only inside the probe that
+records it (`probe_session`, opened by `audit.leak_protocol.run_authorized_probe` after its
+preflight passed).
+
 This is a guard against an access nobody decided on. It is not secrecy: the seed is printed in
-`CONTRACTS.md` section 5, and the family generators can be called directly. Whether the split
-keeps a published seed is a separate, open decision (`docs/FREEZE.md`, `seed-decision`).
+`CONTRACTS.md` section 5, and a caller who patches this module builds what it likes. Whether
+the split keeps a published seed is a separate, open decision (`docs/FREEZE.md`,
+`seed-decision`).
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -48,6 +60,11 @@ _OWN_LINE = re.compile(
 )
 _FENCE = re.compile(r"[ \t]*(```|~~~)")
 _TOKEN = object()
+# Leading whitespace that makes a Markdown line an indented code block (D088).
+_CODE_INDENT = re.compile(r"(?: {4}|[ ]{0,3}\t)")
+_COMMENT_OPEN, _COMMENT_CLOSE = "<!--", "-->"
+# The accesses for `leak_probe` that a running probe has opened. Identity, not equality.
+_PROBE_SESSIONS: list[FrozenAccess] = []
 
 
 class FrozenSplitAccessError(PermissionError):
@@ -61,6 +78,8 @@ class FrozenAccess:
     purpose: str
     decision: str
     _token: object = None
+    # The resolved path of the file `authorize` read the grant from (D088).
+    issued_from: str = ""
 
     def __post_init__(self) -> None:
         if self._token is not _TOKEN:
@@ -88,6 +107,17 @@ class DecisionsReading:
     @property
     def standing(self) -> tuple[tuple[str, str], ...]:
         return tuple(g for g in self.grants if g not in self.revocations)
+
+
+def _comment_open_after(line: str, open_before: bool) -> bool:
+    """Whether an HTML comment is open at the end of `line`."""
+    state, rest = open_before, line
+    while True:
+        cut = rest.find(_COMMENT_CLOSE if state else _COMMENT_OPEN)
+        if cut < 0:
+            return state
+        rest = rest[cut + 3 :] if state else rest[cut + 4 :]
+        state = not state
 
 
 def _entry_spans(text: str) -> list[tuple[str, int, int]]:
@@ -118,14 +148,22 @@ def read_decisions(text: str) -> DecisionsReading:
     stray: list[str] = []
     # The text before the first entry is read too: a withdrawal there still withdraws.
     preamble = [("", 0, spans[0][1] if spans else len(text))]
+    # A comment left open hides what follows it, in whatever entry: the state is the file's.
+    commented = False
     for ident, start, end in preamble + spans:
         first_line = text.count("\n", 0, start) + 1
         fenced = False
         for offset, line in enumerate(text[start:end].splitlines()):
             lineno = first_line + offset
-            if _FENCE.match(line):
+            if not commented and _FENCE.match(line):
                 fenced = not fenced
                 continue
+            # An HTML comment that opens outside a fence hides every line up to its close. A
+            # line that opens or closes one is never a line of its own, so only the lines
+            # strictly inside need the flag.
+            in_comment = commented
+            if not fenced:
+                commented = _comment_open_after(line, commented)
             if ident and offset and not fenced and line.startswith("## ") and ident not in stray:
                 stray.append(ident)
             if MARKER not in line and REVOKE_MARKER not in line:
@@ -133,6 +171,10 @@ def read_decisions(text: str) -> DecisionsReading:
             match = _OWN_LINE.fullmatch(line)
             if fenced or line.lstrip().startswith(">"):
                 ignored.append((ident, lineno, "inside a fenced block or a block quote"))
+            elif in_comment:
+                ignored.append((ident, lineno, "inside an HTML comment"))
+            elif _CODE_INDENT.match(line):
+                ignored.append((ident, lineno, "indented as a code block"))
             elif match is None:
                 ignored.append((ident, lineno, "not a line of its own"))
             elif not _ID.fullmatch(match["id"]) or match["purpose"] not in PURPOSES:
@@ -214,11 +256,18 @@ def authorize(
             f"line of its own; {FROZEN_SPLIT} is not built"
             + (f" (marker lines read and not counted: {'; '.join(near)})" if near else "")
         )
-    return FrozenAccess(purpose=purpose, decision=decision, _token=_TOKEN)
+    return FrozenAccess(
+        purpose=purpose, decision=decision, _token=_TOKEN, issued_from=str(path.resolve())
+    )
 
 
 def require(split: str, access: FrozenAccess | None) -> None:
-    """Raise unless `split` may be built with `access`. Other splits need none."""
+    """Raise unless `split` may be built with `access`. Other splits need none.
+
+    An access for `leak_probe` builds only while the probe that records it is running
+    (`probe_session`): issued and then handed to a generator directly, it is refused, because
+    that build would leave no record in the ledger (DECISIONS.md D088).
+    """
     if split != FROZEN_SPLIT:
         return
     if not isinstance(access, FrozenAccess):
@@ -226,3 +275,49 @@ def require(split: str, access: FrozenAccess | None) -> None:
             f"{FROZEN_SPLIT} is not built without an authorized access "
             "(contabench.frozen.authorize, DECISIONS.md D058)"
         )
+    if access.purpose == "leak_probe" and not any(a is access for a in _PROBE_SESSIONS):
+        raise FrozenSplitAccessError(
+            f"an access for 'leak_probe' builds {FROZEN_SPLIT} only inside the probe that "
+            "records it (contabench.audit.leak_protocol.run_authorized_probe, DECISIONS.md D088)"
+        )
+
+
+def require_build(split: str, access: FrozenAccess | None) -> None:
+    """`require`, for the code that draws real items: the grant must also be this tree's.
+
+    `authorize` reads any file it is pointed at, which the rehearsal and the tests need. An
+    access issued from another file is an authorization nobody wrote into `DECISIONS.md`, so
+    the generators of `generators/suite.py` refuse it (DECISIONS.md D088).
+    """
+    require(split, access)
+    if split != FROZEN_SPLIT:
+        return
+    assert isinstance(access, FrozenAccess)
+    if access.issued_from != str(DECISIONS_PATH.resolve()):
+        raise FrozenSplitAccessError(
+            f"the access for {access.purpose!r} under {access.decision} was not issued from "
+            f"the DECISIONS.md of this tree; {FROZEN_SPLIT} is not built (DECISIONS.md D088)"
+        )
+
+
+@contextmanager
+def probe_session(access: FrozenAccess) -> Iterator[FrozenAccess]:
+    """The span in which an access for `leak_probe` builds the split.
+
+    Opened in one place, `audit.leak_protocol.run_authorized_probe`, after every refusal the
+    preflight can give and immediately before the build; the ledger record follows it. One
+    access opens one session: an access that was used does not build again.
+    """
+    if not isinstance(access, FrozenAccess) or access.purpose != "leak_probe":
+        raise FrozenSplitAccessError("a probe session needs an access issued for 'leak_probe'")
+    if any(a is access for a in _PROBE_SESSIONS) or getattr(access, "_used", False):
+        raise FrozenSplitAccessError(
+            f"the access under {access.decision} already opened a probe session; one "
+            "authorization builds the split once (DECISIONS.md D076, D088)"
+        )
+    _PROBE_SESSIONS.append(access)
+    try:
+        yield access
+    finally:
+        _PROBE_SESSIONS[:] = [a for a in _PROBE_SESSIONS if a is not access]
+        object.__setattr__(access, "_used", True)
