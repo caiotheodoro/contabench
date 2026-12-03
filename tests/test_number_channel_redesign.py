@@ -1,4 +1,4 @@
-"""The redesign prototype of the printed number decides nothing and types no figure (D103).
+"""The redesign prototype of the printed number decides nothing and types no figure (D115).
 
 The full rebuild is `make number-channel-redesign-check` (several minutes; not part of
 validate). These tests hold the manifest to the artifacts it reads, the document block to the
