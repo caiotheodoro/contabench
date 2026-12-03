@@ -371,6 +371,8 @@ def build_observation(root: Path, sha: str) -> dict[str, Any]:
         files[rel] = _read(root, rel)
         job_records.append(read_job(job, files[rel], tree))
 
+    other_attempts = [j for j in jobs if j.get("run_attempt") != run.get("run_attempt")]
+
     matrix = tree["matrix_python"]
     green_by_python = {
         py: [j["green"] for j in job_records if j["matrix_python"] == py] for py in matrix
@@ -398,7 +400,7 @@ def build_observation(root: Path, sha: str) -> dict[str, Any]:
             len(v) == 1 and v != ["None"] for v in same.values()
         ),
     }
-    return {
+    out = {
         "commit": sha,
         "commit_tree": tree,
         "run": {
@@ -428,6 +430,33 @@ def build_observation(root: Path, sha: str) -> dict[str, Any]:
         ),
         "evidence_sha256": {rel: sha256_bytes(data) for rel, data in sorted(files.items())},
     }
+    # DECISIONS.md D103. Every check above is made on the attempt the run record names. When
+    # that is not the first attempt, or `jobs.json` holds jobs of another one, the run was
+    # made again on the same commit, and a verdict that did not say so would hide what the
+    # earlier attempt concluded. The key is added only then, so an observation of a run made
+    # once rebuilds unchanged.
+    if other_attempts or run.get("run_attempt") != 1:
+        out["other_attempts"] = {
+            "what": (
+                "The run of this commit was attempted more than once. The checks and the "
+                "verdict are of run_attempt_observed alone. No log of another attempt is "
+                "stored; jobs lists what jobs.json holds of them, which may be nothing."
+            ),
+            "run_attempt_observed": run.get("run_attempt"),
+            "jobs": sorted(
+                (
+                    {
+                        "run_attempt": j.get("run_attempt"),
+                        "name": j.get("name"),
+                        "conclusion": j.get("conclusion"),
+                    }
+                    for j in other_attempts
+                ),
+                key=lambda j: (str(j["run_attempt"]), str(j["name"])),
+            ),
+            "any_not_success": any(j.get("conclusion") != "success" for j in other_attempts),
+        }
+    return out
 
 
 def summarise_ledger(ledger: dict[str, Any], observed_run_ids: set[Any]) -> dict[str, Any]:
@@ -499,7 +528,7 @@ def ledger_row_of(observation: dict[str, Any], runs: list[dict[str, Any]]) -> di
         if listed_jobs != sorted((j["name"], j["conclusion"]) for j in observation["jobs"]):
             disagree.append("jobs")
     latest = max(of_commit, key=lambda r: (r["created_at"], r["id"])) if of_commit else None
-    return {
+    out = {
         "n_rows_with_this_run_id": len(rows),
         "n_rows_of_this_commit": len(of_commit),
         "fields_that_disagree": sorted(disagree),
@@ -507,6 +536,22 @@ def ledger_row_of(observation: dict[str, Any], runs: list[dict[str, Any]]) -> di
         and latest is not None
         and latest["id"] == row["id"],
     }
+    # DECISIONS.md D103. Another run of the same commit is a ledger row and not an observation,
+    # but a commit shown green whose other run failed is not simply green. Named only when
+    # there is one, so the row of a commit that ran once rebuilds unchanged.
+    others = [r for r in of_commit if r["id"] != run["id"]]
+    if others:
+        out["other_listed_runs_of_this_commit"] = [
+            {
+                "run_id": r["id"],
+                "created_at": r["created_at"],
+                "conclusion": r["conclusion"],
+                "created_before_the_observed_run": (r["created_at"], r["id"])
+                < (run["created_at"] or "", run["id"]),
+            }
+            for r in sorted(others, key=lambda r: (r["created_at"], r["id"]))
+        ]
+    return out
 
 
 def ledger_checks(ledger: dict[str, Any], observations: list[dict[str, Any]]) -> dict[str, bool]:
@@ -725,6 +770,30 @@ def build_receipt(root: Path) -> dict[str, Any]:
     }
 
 
+def verdict_cell(observation: dict[str, Any]) -> str:
+    """The verdict of one observation, with every other attempt or run of the commit beside it.
+
+    A commit that was run again is never shown with the bare word: the cell says which attempt
+    the verdict is of and what the tree holds of the others (DECISIONS.md D103).
+    """
+    cell = "green" if observation["green_on_every_matrix_interpreter"] else "**not green**"
+    notes: list[str] = []
+    attempts = observation.get("other_attempts")
+    if attempts is not None:
+        concluded = sorted({str(j["conclusion"]) for j in attempts["jobs"]})
+        notes.append(
+            f"attempt `{attempts['run_attempt_observed']}` of the run; jobs of other attempts: "
+            + (", ".join(concluded) if concluded else "none recorded")
+        )
+    for other in (observation.get("ledger_row") or {}).get("other_listed_runs_of_this_commit", []):
+        notes.append(
+            f"run `{other['run_id']}` of the same commit, created "
+            f"{'before' if other['created_before_the_observed_run'] else 'after'} this one, "
+            f"is listed as {other['conclusion'] or 'not concluded'}"
+        )
+    return cell if not notes else f"{cell} ({'; '.join(notes)})"
+
+
 def render_observations_doc(receipt: dict[str, Any]) -> str:
     """`docs/CI_OBSERVATIONS.md`: the receipt as a table. Written by `build`, never by hand."""
     cov = receipt["coverage"]
@@ -754,7 +823,7 @@ def render_observations_doc(receipt: dict[str, Any]) -> str:
                 o["run"]["head_branch"],
                 o["run"]["created_at"],
                 ", ".join(str(j["interpreter"]) for j in o["jobs"]),
-                "green" if o["green_on_every_matrix_interpreter"] else "**not green**",
+                verdict_cell(o),
                 ", ".join(f"`{t}`" for t in subtargets) or "none",
                 "<br>".join(f"`{t}`" for t in tests) or "none",
             )
@@ -895,6 +964,14 @@ def unanswered_not_green(root: Path, receipt: dict[str, Any]) -> list[str]:
     return out
 
 
+def _committed_receipt(root: Path, sha: str) -> bytes | None:
+    """The bytes of the receipt in the tree of `sha`, or None when that tree has none."""
+    held = subprocess.run(
+        ["git", "show", f"{sha}:{RECEIPT}"], cwd=root, capture_output=True, check=False
+    )
+    return held.stdout if held.returncode == 0 else None
+
+
 def head_status(root: Path, receipt: dict[str, Any], rev: str = "HEAD") -> dict[str, Any]:
     """Where `rev` stands against the observations of `receipt`. Reads git; writes nothing."""
     sha = _git(root, "rev-parse", "--verify", f"{rev}^{{commit}}").strip()
@@ -948,10 +1025,15 @@ def head_status(root: Path, receipt: dict[str, Any], rev: str = "HEAD") -> dict[
         state = "recording_only_since_green"
     else:
         state = "content_since_green"
-    held = subprocess.run(
-        ["git", "show", f"{sha}:{RECEIPT}"], cwd=root, capture_output=True, check=False
-    )
-    holds_this_receipt = held.returncode == 0 and held.stdout == dump(receipt).encode("utf-8")
+    holds_this_receipt = _committed_receipt(root, sha) == dump(receipt).encode("utf-8")
+    if holds_this_receipt and sha in by_commit:
+        # Not reachable with real commits: the receipt would have to name the id of the
+        # commit that contains it. Refused all the same, so that no state can say a commit
+        # observed itself (DECISIONS.md D103).
+        raise EvidenceError(
+            f"the receipt committed at {sha[:12]} lists an observation of {sha[:12]}: "
+            "a commit cannot hold its own run"
+        )
     return {
         "commit": sha,
         "state": state,
@@ -1261,6 +1343,8 @@ def main(argv: list[str] | None = None) -> int:
     for o in receipt["observations"]:
         interpreters = ", ".join(str(j["interpreter"]) for j in o["jobs"])
         verdict = "green" if o["green_on_every_matrix_interpreter"] else "NOT GREEN"
+        if "other_attempts" in o or "other_listed_runs_of_this_commit" in o["ledger_row"]:
+            verdict += " (not the only attempt or run of this commit; see the table)"
         print(f"ci-receipt: {o['commit'][:12]} run {o['run']['id']} on {interpreters}: {verdict}")
     cov = receipt["coverage"]
     print(
