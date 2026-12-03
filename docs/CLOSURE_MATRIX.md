@@ -219,7 +219,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
 | N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 0 of 1 |
 
-### Entries D103 to D132 and the gates that carry what each left open
+### Entries D103 to D134 and the gates that carry what each left open
 
 | Entry | Gates | Open among them |
 |---|---|---|
@@ -253,4 +253,6 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | D130 | `issue-32-l1-struck-notes` | 1 of 1 |
 | D131 | `issue-32-l5-registry-wording` | 1 of 1 |
 | D132 | none: the entry updates this matrix for the wave-5 verifier report and closes by probe only what committed files show; it signs, waives and stages nothing, and its owners, order and staging are the lane's reading and the operator's to change | 0 of 0 |
+| D133 | `issue-30-paper-choice` | 1 of 1 |
+| D134 | `issue-25-named-defects-full-run`, `issue-25-strict-json-rehearsal`, `verifier-ci-head-recorded` | 3 of 3 |
 <!-- END GENERATED: closure-matrix -->

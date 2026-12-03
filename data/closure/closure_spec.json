@@ -2605,7 +2605,7 @@
   },
   "decisions_ingested": {
     "from": "D103",
-    "through": "D132",
+    "through": "D134",
     "own_entries": [],
     "entries": {
       "D103": {
@@ -2784,6 +2784,18 @@
       "D132": {
         "gates": [],
         "nothing_open_because": "the entry updates this matrix for the wave-5 verifier report and closes by probe only what committed files show; it signs, waives and stages nothing, and its owners, order and staging are the lane's reading and the operator's to change"
+      },
+      "D133": {
+        "gates": [
+          "issue-30-paper-choice"
+        ]
+      },
+      "D134": {
+        "gates": [
+          "issue-25-named-defects-full-run",
+          "issue-25-strict-json-rehearsal",
+          "verifier-ci-head-recorded"
+        ]
       }
     }
   }

@@ -98,21 +98,24 @@
   "pilot_model_answers_pending": {
     "source": "data/manifests/recollection_plan.json",
     "what_it_counts": "rows of the withdrawn model pilot whose prompt changed and that a recollection would send to a model again (docs/RECOLLECTION.md)",
-    "n_pending_model_answers": 480,
+    "n_pending_model_answers": 1040,
     "by_split": {
-      "dev": 60,
-      "val_cal": 420
+      "dev": 130,
+      "val_cal": 910
     },
     "by_family": {
       "T1_ncm_rgi": 160,
       "T2_fiscal_coding": 160,
       "T3_simples_nacional": 80,
-      "T6_transition_calc": 80
+      "T4_iss_lc116": 80,
+      "T5_nfse_audit": 80,
+      "T6_transition_calc": 80,
+      "T7_temporal_trajectories": 400
     },
-    "distinct_items": 80,
-    "distinct_items_in_the_review_population_split": 40,
-    "distinct_items_that_are_review_pack_items": 12,
-    "of_those_in_the_random_part": 7,
+    "distinct_items": 220,
+    "distinct_items_in_the_review_population_split": 110,
+    "distinct_items_that_are_review_pack_items": 24,
+    "of_those_in_the_random_part": 18,
     "is_a_review_answer": false,
     "reading": "None of these is owed by a reviewer and none can stand for one. They are model answers, most of them on val_cal, which the review never draws from. Collecting them is a model run and needs the operator; the review needs two professionals. The two counts close different gaps and neither closes the other."
   },

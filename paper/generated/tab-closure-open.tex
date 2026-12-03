@@ -14,7 +14,7 @@ review-\allowbreak{}reviewers-\allowbreak{}engaged & operator & before tag & ope
 review-\allowbreak{}adjudicator & operator & unstaged & open & Who adjudicates when the two reviewers do not agree after seeing the gold \\
 review-\allowbreak{}t7-\allowbreak{}bound & operator & unstaged & open & Whether a bound is registered for T7 alone \\
 review-\allowbreak{}not-\allowbreak{}gated-\allowbreak{}report-\allowbreak{}rule & operator & unstaged & open & Whether a report that passes with a gold fix owed or a split counted under gate.not\_gated may be called passed \\
-verifier-\allowbreak{}reviewer-\allowbreak{}rule-\allowbreak{}behaviour-\allowbreak{}tests & session & unstaged & open & Three reviewer-rule plantings are caught only by a byte gate on the scorer \\
+review-\allowbreak{}minimum-\allowbreak{}files-\allowbreak{}rule & operator & unstaged & open & Whether the review scorer refuses fewer response files than the minimum instead of writing a report marked not\_a\_professional\_review \\
 issue-\allowbreak{}2-\allowbreak{}anchor-\allowbreak{}a & operator & unstaged & open & Anchor A: real CFC items are ingested or H6 leaves the draft \\
 issue-\allowbreak{}4-\allowbreak{}simples-\allowbreak{}refusals & session & unstaged & open & Simples cases the engine refuses each get a source, a test and a path, and one official 2027 worked example is reproduced \\
 issue-\allowbreak{}5-\allowbreak{}cigarette-\allowbreak{}ipi-\allowbreak{}field & session & unstaged & open & The ipi\_rate field leaves NcmTaxProfile in a change that regenerates the RFB receipt \\
@@ -29,29 +29,34 @@ issue-\allowbreak{}14-\allowbreak{}pilot-\allowbreak{}path & operator & unstaged
 issue-\allowbreak{}15-\allowbreak{}t2-\allowbreak{}post-\allowbreak{}d040 & reviewers & unstaged & open & A run collected after D040 exists and the review covers T2 items dated 2030 \\
 issue-\allowbreak{}16-\allowbreak{}tag-\allowbreak{}commit-\allowbreak{}rule & operator & before tag & open & Whether the tag goes on the content commit that was observed or on the recording commit after it \\
 issue-\allowbreak{}16-\allowbreak{}ci-\allowbreak{}head-\allowbreak{}check-\allowbreak{}rule & operator & unstaged & open & Whether recording\_only\_since\_green is accepted by make ci-head-check, and whether that check is a condition of the freeze \\
+issue-\allowbreak{}16-\allowbreak{}reattempt-\allowbreak{}rule & operator & unstaged & open & Whether a green attempt after a red attempt of the same commit counts as green for a tag \\
 verifier-\allowbreak{}ci-\allowbreak{}head-\allowbreak{}recorded & session & unstaged & open & The hosted run of the head to be tagged is recorded by a later commit \\
 issue-\allowbreak{}18-\allowbreak{}h4-\allowbreak{}command & session & unstaged & open & A command writes the H4 reading from committed rows with a replay rule \\
+issue-\allowbreak{}18-\allowbreak{}h4-\allowbreak{}operator-\allowbreak{}key & operator & unstaged & open & The operator's signing key for the H4 record is enrolled \\
 issue-\allowbreak{}19-\allowbreak{}frame & operator & unstaged & open & The prompt frame is unified across splits or declared kept \\
 issue-\allowbreak{}20-\allowbreak{}rehearsal-\allowbreak{}config & operator & unstaged & open & The wave-2 rehearsal has recorded frontier models, prices, a budget and approved wording \\
 verifier-\allowbreak{}statute-\allowbreak{}report-\allowbreak{}fresh & session & unstaged & open & The committed statute-mutants report is of the tree it sits in \\
 issue-\allowbreak{}21-\allowbreak{}mutant-\allowbreak{}report-\allowbreak{}policy & owner & unstaged & open & What keeps the mutation report from falling behind the suite \\
-verifier-\allowbreak{}regeneration-\allowbreak{}only-\allowbreak{}selfreference & session & unstaged & open & The regeneration-only mode can name its own test as the rule-stating test of a mutant \\
+verifier5-\allowbreak{}n8-\allowbreak{}regeneration-\allowbreak{}only-\allowbreak{}real-\allowbreak{}run & session & unstaged & open & The hardened regeneration-only mode has never run on a real mutant \\
 issue-\allowbreak{}21-\allowbreak{}iss-\allowbreak{}readings & reviewers & unstaged & open & The ISS readings A1, A2 and the open points of A3 have a source or the review's answer \\
 issue-\allowbreak{}21-\allowbreak{}t5-\allowbreak{}design & session & unstaged & open & T5 gold exercises every defect code or the unused codes leave the task, and a copy-vISS floor is reported \\
 issue-\allowbreak{}22-\allowbreak{}prior-\allowbreak{}accesses & operator & unstaged & open & Whether the accesses to test\_frozen before D058 are accepted as they stand \\
 issue-\allowbreak{}22-\allowbreak{}failed-\allowbreak{}probe-\allowbreak{}rule & operator & unstaged & open & What follows a failed probe, and whether freeze\_generation and confirmatory\_run get a ledger \\
 issue-\allowbreak{}22-\allowbreak{}grant-\allowbreak{}label-\allowbreak{}rules & operator & unstaged & open & Whether the label and placement rules of a grant are the wanted ones, and whether a hidden withdrawal keeps withdrawing \\
-verifier-\allowbreak{}auth-\allowbreak{}context-\allowbreak{}residuals & session & unstaged & open & Two contexts still grant an authorization: after an unclosed inline code span, and inside a math block \\
 issue-\allowbreak{}22-\allowbreak{}other-\allowbreak{}frozen-\allowbreak{}paths & session & unstaged & open & eval-t1-real on the split and the T1 amount grid drawn by a test are outside the guard \\
 issue-\allowbreak{}22-\allowbreak{}probe-\allowbreak{}authorization & operator & before tag & open & One probe of test\_frozen is authorized on the final engine \\
 issue-\allowbreak{}23-\allowbreak{}component-\allowbreak{}reading & operator & before tag & open & The T7 component reading is registered with its prompt or called exploratory, and the tool budget of the one arm that has one is stated \\
 issue-\allowbreak{}23-\allowbreak{}arm-\allowbreak{}name & operator & unstaged & open & The arm name arm2\_code\_tool names a tool that does not exist \\
 issue-\allowbreak{}23-\allowbreak{}schema-\allowbreak{}comment & session & unstaged & open & The comment above TRANSITION\_COMPONENT\_FIELDS omits the D033 reading \\
-issue-\allowbreak{}24-\allowbreak{}planalto-\allowbreak{}archive & operator & unstaged & open & The Planalto archive stays in the repository or is taken out \\
+issue-\allowbreak{}24-\allowbreak{}planalto-\allowbreak{}archive & operator & unstaged & open & The Planalto archive (D097) and the archive of the other sources (D114) stay in the repository or are taken out \\
 issue-\allowbreak{}24-\allowbreak{}live-\allowbreak{}recheck-\allowbreak{}procedure & operator & unstaged & open & How a changed Planalto page is noticed \\
-verifier-\allowbreak{}planalto-\allowbreak{}other-\allowbreak{}sources & session & unstaged & open & The PDF, Word, SIJUT and TIPI spreadsheet sources are not archived and not rebuilt in a clean checkout \\
+issue-\allowbreak{}24-\allowbreak{}struck-\allowbreak{}ordinal-\allowbreak{}sign & operator & unstaged & open & Whether the statute builder keeps an ordinal sign the page strikes through inside a sentence in force \\
+issue-\allowbreak{}24-\allowbreak{}tipi-\allowbreak{}fetch-\allowbreak{}date & session & unstaged & open & data/tipi/tipi\_rates.json records no fetch date for its pages \\
 issue-\allowbreak{}25-\allowbreak{}named-\allowbreak{}defects-\allowbreak{}full-\allowbreak{}run & session & before tag & open & A full named-defects run on the tree to be tagged, with neutral rows that hold the gate lists \\
+verifier5-\allowbreak{}n1-\allowbreak{}suite-\allowbreak{}in-\allowbreak{}export & session & unstaged & open & The suite passes in a copy of the tree without .git, which is where make named-defects runs it \\
+verifier5-\allowbreak{}n2-\allowbreak{}gate-\allowbreak{}lists-\allowbreak{}known-\allowbreak{}gap & session & unstaged & open & A gate the wave-4 verifier's full run observed is not on the named-defect gate lists, and the byte-comparison tests of wave 5 are unplaced \\
 issue-\allowbreak{}25-\allowbreak{}amount-\allowbreak{}type & operator & before tag & open & The type of an amount in a model answer \\
+issue-\allowbreak{}25-\allowbreak{}strict-\allowbreak{}json-\allowbreak{}rehearsal & session & unstaged & open & A completed rehearsal of the strict-parsing migrations is committed and is of the tree \\
 issue-\allowbreak{}25-\allowbreak{}t1real-\allowbreak{}envelope & operator & unstaged & open & How T1-Real reads an object inside prose \\
 issue-\allowbreak{}25-\allowbreak{}flagged-\allowbreak{}token-\allowbreak{}rule & operator & unstaged & open & What a flagged token report does to a run \\
 issue-\allowbreak{}25-\allowbreak{}strict-\allowbreak{}provenance & session & unstaged & open & Strict provenance is required for every model run under results/llm\_runs \\
@@ -64,10 +69,11 @@ issue-\allowbreak{}29-\allowbreak{}simples-\allowbreak{}edges & operator & unsta
 issue-\allowbreak{}30-\allowbreak{}paper-\allowbreak{}choice & operator & before paper & open & Which paper is written \\
 issue-\allowbreak{}30-\allowbreak{}paper-\allowbreak{}sections & session & before paper & open & The sections of the chosen outline are drafted through the value specification and the submission check passes or names its failures \\
 issue-\allowbreak{}31-\allowbreak{}loss-\allowbreak{}profiles & operator & before tag & open & Each loss-profile coefficient has its arithmetic and source, or the profile is called a convention \\
-issue-\allowbreak{}31-\allowbreak{}zero-\allowbreak{}base & session & unstaged & open & The zero-base branch of efl\_bps\_item raises, or the freeze generation records that no item reaches it \\
-issue-\allowbreak{}31-\allowbreak{}contract-\allowbreak{}header & operator & unstaged & open & The first lines of CONTRACTS.md say what the tag will freeze \\
-issue-\allowbreak{}32-\allowbreak{}legal-\allowbreak{}scope & operator & unstaged & open & The two engine pairs and the pre-2027 credit denial of the legal audit are priced with a cited text, refused, or declared out of scope \\
-issue-\allowbreak{}32-\allowbreak{}excerpt-\allowbreak{}notes-\allowbreak{}and-\allowbreak{}registry-\allowbreak{}wording & session & unstaged & open & The builder drops a note whose wording is struck, and the three registry wordings are narrowed to their excerpts \\
+verifier5-\allowbreak{}n4-\allowbreak{}zero-\allowbreak{}base-\allowbreak{}on-\allowbreak{}frozen & session & unstaged & open & Since D110 a transaction value of zero or less raises at scoring; whether a test\_frozen item can carry one is unmeasured \\
+issue-\allowbreak{}32-\allowbreak{}legal-\allowbreak{}scope & operator & unstaged & open & L2 and L3 of the legal reading: two engine cases no generated item reaches are priced or refused with a cited text, or declared out of scope \\
+issue-\allowbreak{}32-\allowbreak{}l4-\allowbreak{}personal-\allowbreak{}consumption-\allowbreak{}credit & operator & unstaged & open & L4: through 2026 is\_personal\_consumption zeroes the legacy credit in T6 gold and no proof step cites a rule \\
+issue-\allowbreak{}32-\allowbreak{}l1-\allowbreak{}struck-\allowbreak{}notes & session & unstaged & open & L1: a note of struck wording is printed alone above wording in force in an excerpt \\
+issue-\allowbreak{}32-\allowbreak{}l5-\allowbreak{}registry-\allowbreak{}wording & session & unstaged & open & L5: one registry summary and two citations are wider than their excerpts \\
 freeze:temporal-\allowbreak{}endpoint-\allowbreak{}ignores-\allowbreak{}date-\allowbreak{}blind-\allowbreak{}policies & session & before tag & open & The temporal endpoint is zero for every scripted policy that ignores the date. \\
 freeze:interval-\allowbreak{}coverage & operator & before tag & open & The registered interval covers within the stated bounds in every planted coverage cell. \\
 freeze:model-\allowbreak{}arm-\allowbreak{}summary-\allowbreak{}on-\allowbreak{}current-\allowbreak{}gold & operator & before tag & open & The pipeline has produced a committed val\_cal model-arm summary on the current gold. \\

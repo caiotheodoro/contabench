@@ -1596,7 +1596,6 @@
         "readme_rows_changed": 0,
         "pilot_rows_read_differently": 0,
         "files_holding_a_hash_that_moves": [
-          "data/manifests/ci_receipt.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/pilot_pending_amendments.json",
           "data/manifests/recollection_plan.json",
@@ -1622,7 +1621,6 @@
         "readme_rows_changed": 3,
         "pilot_rows_read_differently": 0,
         "files_holding_a_hash_that_moves": [
-          "data/manifests/ci_receipt.json",
           "data/manifests/claims_gate_mutation.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1651,7 +1649,6 @@
         "readme_rows_changed": 3,
         "pilot_rows_read_differently": 0,
         "files_holding_a_hash_that_moves": [
-          "data/manifests/ci_receipt.json",
           "data/manifests/claims_gate_mutation.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1680,7 +1677,6 @@
         "readme_rows_changed": 0,
         "pilot_rows_read_differently": 0,
         "files_holding_a_hash_that_moves": [
-          "data/manifests/ci_receipt.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/pilot_pending_amendments.json",
           "data/manifests/recollection_plan.json",
@@ -1707,7 +1703,6 @@
         "readme_rows_changed": 0,
         "pilot_rows_read_differently": 0,
         "files_holding_a_hash_that_moves": [
-          "data/manifests/ci_receipt.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/pilot_pending_amendments.json",
           "data/manifests/recollection_plan.json",
@@ -1734,7 +1729,6 @@
         "readme_rows_changed": 3,
         "pilot_rows_read_differently": 0,
         "files_holding_a_hash_that_moves": [
-          "data/manifests/ci_receipt.json",
           "data/manifests/claims_gate_mutation.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1764,7 +1758,6 @@
         "readme_rows_changed": 3,
         "pilot_rows_read_differently": 0,
         "files_holding_a_hash_that_moves": [
-          "data/manifests/ci_receipt.json",
           "data/manifests/claims_gate_mutation.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1793,7 +1786,6 @@
         "readme_rows_changed": 0,
         "pilot_rows_read_differently": 0,
         "files_holding_a_hash_that_moves": [
-          "data/manifests/ci_receipt.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/pilot_pending_amendments.json",
           "data/manifests/recollection_plan.json",
@@ -1820,7 +1812,6 @@
         "readme_rows_changed": 0,
         "pilot_rows_read_differently": 0,
         "files_holding_a_hash_that_moves": [
-          "data/manifests/ci_receipt.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/pilot_pending_amendments.json",
           "data/manifests/recollection_plan.json",
@@ -1847,7 +1838,6 @@
         "readme_rows_changed": 3,
         "pilot_rows_read_differently": 0,
         "files_holding_a_hash_that_moves": [
-          "data/manifests/ci_receipt.json",
           "data/manifests/claims_gate_mutation.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1877,7 +1867,6 @@
         "readme_rows_changed": 3,
         "pilot_rows_read_differently": 0,
         "files_holding_a_hash_that_moves": [
-          "data/manifests/ci_receipt.json",
           "data/manifests/claims_gate_mutation.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -2026,14 +2015,6 @@
         "t1_real_summaries"
       ],
       "files": {
-        "data/manifests/ci_receipt.json": {
-          "follows": [
-            "engine_fingerprint"
-          ],
-          "through": "the hash itself",
-          "level": 1,
-          "written_by": "a record of hosted runs; not rebuilt, it names past trees"
-        },
         "data/manifests/claims_gate_mutation.json": {
           "follows": [
             "readme"
@@ -2134,7 +2115,9 @@
         },
         "paper/generated/tab-provenance.tex": {
           "follows": [
-            "engine_fingerprint"
+            "amount_parser_file",
+            "engine_fingerprint",
+            "envelope_parser_file"
           ],
           "through": "the hash of a file that holds it",
           "level": 2,
@@ -2317,11 +2300,12 @@
       "file": "data/manifests/pilot_pending_amendments.json",
       "decisions": [
         "D046",
-        "D055"
+        "D055",
+        "D130"
       ],
-      "n_amendments": 2,
-      "n_carrying_the_tree_s_engine_fingerprint": 2,
-      "n_pending_rows": 480
+      "n_amendments": 3,
+      "n_carrying_the_tree_s_engine_fingerprint": 3,
+      "n_pending_rows": 1040
     },
     "rfb_receipt": {
       "files_its_fingerprint_reads": [

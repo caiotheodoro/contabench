@@ -267,7 +267,8 @@
     "freeze:prereg-one-claim-both-outcomes",
     "freeze:seed-decision",
     "freeze:seed-commitment",
-    "action:tag"
+    "action:tag",
+    "issue-18-h4-operator-key"
    ],
    "produces": null,
    "needs": [
@@ -282,6 +283,20 @@
    "gates": [
     "freeze:leak-evidence-current",
     "freeze:frozen-split-hashed"
+   ],
+   "produces": null,
+   "needs": [
+    "an operator decision",
+    "the held-out split"
+   ]
+  },
+  {
+   "id": "zero-base-on-the-held-out-split",
+   "paper": "temporal",
+   "what": "A generator refusal or a test showing that no generated item of any split carries a transaction value that is not positive, or a count taken when the held-out split is generated under a dated entry; since D110 such a value raises at scoring, and a test holds the public splits only.",
+   "claims": [],
+   "gates": [
+    "verifier5-n4-zero-base-on-frozen"
    ],
    "produces": null,
    "needs": [
@@ -354,7 +369,8 @@
    "what": "A statute-mutant report of the tree to be tagged, and a real run of the mode that plants again the mutants killed only by a regeneration gate; none is listed today, so that mode has never run.",
    "claims": [],
    "gates": [
-    "verifier-statute-report-fresh"
+    "verifier-statute-report-fresh",
+    "verifier5-n8-regeneration-only-real-run"
    ],
    "produces": null,
    "needs": [
@@ -367,6 +383,7 @@
    "what": "The rehearsal of the strict-parsing migrations, run to its end.",
    "claims": [],
    "gates": [
+    "issue-25-strict-json-rehearsal",
     "issue-25-amount-type",
     "issue-25-t1real-envelope"
    ],

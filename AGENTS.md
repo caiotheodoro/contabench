@@ -57,7 +57,6 @@ uv run contabench baselines --split dev --seed 42
 | What each loss-profile coefficient rests on (statute, series, convention or nothing), and the open choices (D110) | `docs/LOSS_PROFILES.md`, `data/manifests/loss_profile_derivation.json`, `scripts/loss_profile_derivation.py`, `data/loss_evidence/` |
 | What each open loss-profile choice moves on floor, number-only and scripted answers; decides none (D127) | `docs/LOSS_PROFILE_DECISION_PACKET.md`, `data/manifests/loss_profile_sensitivity.json`, `scripts/loss_profile_sensitivity.py` |
 | Named defects: which commit a run's rows are of, what its exit code meant, and whether a tree is still that tree (D112, D123; the tree's report has no record, the archived run on `21ce3d1` exited 3) | `scripts/named_defects_run.py`, `make named-defects-check`, `docs/NAMED_DEFECTS_RERUN.md` "The run record", `tests/test_named_defect_run.py` |
-| Named defects: which commit the report's rows are of (D112; no full run is recorded yet) | `scripts/named_defects_run.py`, `make named-defects-check`, `tests/test_named_defect_run.py` |
 | Findings L2 and L3 of the legal audit as operator decision packages, every policy priced, nothing chosen (D128) | `docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md`, `scripts/selective_pair_decision_packages.py` |
 | Decisions and their reversal clauses | `DECISIONS.md` |
 | Candidate prompt frames compared with the tree's, no prompt changed (D082) | `docs/PROMPT_FRAME_SHADOW.md`, `scripts/prompt_frame_shadow.py` |
