@@ -1196,12 +1196,22 @@ def stale_bindings(root: Path = ROOT) -> list[str]:
 
 
 def _is_scratch(root: Path) -> bool:
+    """True for a copy of the tree: a directory with no `.git` entry, directory or file."""
     return not (root / ".git").exists()
 
 
-def _authorize(choice: Mapping[str, str], scratch: bool, decision: str | None) -> None:
+def _authorize(
+    choice: Mapping[str, str], scratch: bool, decision: str | None, root: Path = ROOT
+) -> None:
+    """Refuse a parser change in `root` unless it is a copy or an entry in force signs it.
+
+    Which of the two `root` is decides what `--scratch` does, so a statement about the rule
+    names the tree it is about. The tree this file is in can be either: a git working tree, or
+    a copy without `.git` (a rehearsal copy, a copy `scripts/named_defects.py` or
+    `scripts/statute_mutants.py` runs the suite in, a `git archive` export). D119.
+    """
     if scratch:
-        if not _is_scratch(ROOT):
+        if not _is_scratch(root):
             raise SystemExit("--scratch is for a copy without .git; this is a git working tree")
         return
     if decision is None:
@@ -1209,7 +1219,7 @@ def _authorize(choice: Mapping[str, str], scratch: bool, decision: str | None) -
             "refused: changing a parser is the operator's choice. Name the entry that signs it "
             f"(--decision Dnnn, carrying `{signing_line(choice)}`), or work on a copy (--scratch)"
         )
-    signed = read_signatures((ROOT / DECISIONS_REL).read_text(encoding="utf-8"))["in_force"]
+    signed = read_signatures((root / DECISIONS_REL).read_text(encoding="utf-8"))["in_force"]
     if signed.get(decision) != dict(choice):
         raise SystemExit(
             f"refused: {decision} has no signing line in force for these policies: "

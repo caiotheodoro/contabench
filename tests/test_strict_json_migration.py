@@ -8,7 +8,9 @@ packet's policies, and the signature gate to its negative controls.
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import subprocess
 import sys
 import types
 from pathlib import Path
@@ -104,15 +106,203 @@ def test_set_policy_round_trips_a_copy_and_a_foreign_region_is_refused(tmp_path:
 
 
 def test_the_tree_needs_no_migration_and_a_parser_change_is_refused_without_a_signature() -> None:
+    """Of the tree this file is in, which is a git working tree or a copy without `.git`.
+
+    `scripts/named_defects.py`, `scripts/statute_mutants.py` and the rehearsal run this file in
+    a copy, and a `git archive` export is one too. Until D119 the last statement below was
+    made of a working tree only and failed in every copy, so the named-defect run stopped at
+    its baseline. The rule itself is stated of both kinds of tree, whichever this one is, in
+    the tests that follow.
+    """
     assert all(run["n_rows_moved"] == 0 for run in mg.migrate_rows(ROOT, write=False).values())
     assert mg.readme_table(ROOT, write=False)["n_rows_changed"] == 0
-    choice = {"amount_type": "string_only", "t1_real_envelope": "one_object_bare_or_fenced"}
     with pytest.raises(SystemExit, match="refused"):
-        mg._authorize(choice, scratch=False, decision=None)
+        mg._authorize(CHOICE, scratch=False, decision=None)
     with pytest.raises(SystemExit, match="refused"):
-        mg._authorize(choice, scratch=False, decision="D113")
-    with pytest.raises(SystemExit, match="copy without .git"):
-        mg._authorize(choice, scratch=True, decision=None)
+        mg._authorize(CHOICE, scratch=False, decision="D113")
+    if (ROOT / ".git").exists():
+        assert not mg._is_scratch(ROOT)
+        with pytest.raises(SystemExit, match="copy without .git"):
+            mg._authorize(CHOICE, scratch=True, decision=None)
+    else:
+        # A copy: a scratch edit of a parser is what the rehearsal makes here.
+        assert mg._is_scratch(ROOT)
+        assert mg._authorize(CHOICE, scratch=True, decision=None) is None
+
+
+# ---- a working tree and a copy, whichever this tree is (D119) ---------------------------------
+
+# How a tree can carry `.git`: a directory (a clone), a file (a linked worktree, a submodule),
+# or not at all (a copy, an export).
+TREE_KINDS = ("git_directory", "git_file", "copy")
+
+
+def _tree(tmp_path: Path, kind: str, decisions: str) -> Path:
+    root = tmp_path / kind
+    root.mkdir(parents=True)
+    (root / mg.DECISIONS_REL).write_text(decisions, encoding="utf-8")
+    if kind == "git_directory":
+        (root / ".git").mkdir()
+    elif kind == "git_file":
+        (root / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")
+    return root
+
+
+def _outcome(authorize: Any, root: Path, scratch: bool, decision: str | None) -> str:
+    try:
+        authorize(CHOICE, scratch, decision, root)
+    except SystemExit as stop:
+        return "git_tree" if "copy without .git" in str(stop) else "refused"
+    return "allowed"
+
+
+def scratch_rule_problems(authorize: Any, tmp_path: Path) -> list[str]:
+    """Where `authorize` departs from the rule, on trees built here; empty when it holds.
+
+    The rule: `--scratch` is taken in a copy and refused in a git working tree; without it a
+    parser changes only under an entry whose signing line is in force for exactly the policies
+    asked, in a working tree and in a copy alike.
+    """
+    signed = DECISIONS + "\n" + ENTRY + LINE + "\n"
+    other = DECISIONS + "\n" + ENTRY + LINE.replace("string_only", "number_plain") + "\n"
+    problems = []
+    for kind in TREE_KINDS:
+        want_scratch = "allowed" if kind == "copy" else "git_tree"
+        cases = (
+            ("scratch", DECISIONS, True, None, want_scratch),
+            ("scratch beside a signature", signed, True, "D900", want_scratch),
+            ("no flag, no entry", DECISIONS, False, None, "refused"),
+            ("an entry that signs nothing", DECISIONS, False, "D113", "refused"),
+            ("an entry that signs other policies", other, False, "D900", "refused"),
+            ("a signed entry, another named", signed, False, "D113", "refused"),
+            ("a signed entry", signed, False, "D900", "allowed"),
+        )
+        for n, (name, decisions, scratch, decision, want) in enumerate(cases):
+            root = _tree(tmp_path / f"{n}", kind, decisions)
+            got = _outcome(authorize, root, scratch, decision)
+            if got != want:
+                problems.append(f"{kind}: {name}: {got}, not {want}")
+    return problems
+
+
+def test_scratch_is_for_a_copy_and_a_signature_is_needed_everywhere_else(tmp_path: Path) -> None:
+    assert scratch_rule_problems(mg._authorize, tmp_path) == []
+    for kind in TREE_KINDS:
+        assert mg._is_scratch(_tree(tmp_path / "kinds", kind, "")) == (kind == "copy")
+
+
+def _planted_rules() -> dict[str, Any]:
+    """Rules that are not the rule; each must be reported by `scratch_rule_problems`."""
+
+    def of_this_tree_only(choice: Any, scratch: bool, decision: str | None, root: Path) -> None:
+        # The rule as it was before D119: about the tree the script is in, whatever is asked.
+        mg._authorize(choice, scratch, decision)
+
+    def scratch_anywhere(choice: Any, scratch: bool, decision: str | None, root: Path) -> None:
+        if not scratch:
+            mg._authorize(choice, scratch, decision, root)
+
+    def scratch_nowhere(choice: Any, scratch: bool, decision: str | None, root: Path) -> None:
+        if scratch:
+            raise SystemExit("--scratch is for a copy without .git; this is a git working tree")
+        mg._authorize(choice, scratch, decision, root)
+
+    def git_directory_only(choice: Any, scratch: bool, decision: str | None, root: Path) -> None:
+        if not (scratch and not (root / ".git").is_dir()):
+            mg._authorize(choice, scratch, decision, root)
+
+    def any_decision_named(choice: Any, scratch: bool, decision: str | None, root: Path) -> None:
+        if scratch or decision is None:
+            mg._authorize(choice, scratch, decision, root)
+
+    def copy_needs_nothing(choice: Any, scratch: bool, decision: str | None, root: Path) -> None:
+        if (root / ".git").exists():
+            mg._authorize(choice, scratch, decision, root)
+
+    def refuses_all(choice: Any, scratch: bool, decision: str | None, root: Path) -> None:
+        raise SystemExit("refused")
+
+    return {
+        f.__name__: f
+        for f in (
+            of_this_tree_only,
+            scratch_anywhere,
+            scratch_nowhere,
+            git_directory_only,
+            any_decision_named,
+            copy_needs_nothing,
+            refuses_all,
+        )
+    }
+
+
+@pytest.mark.parametrize("name", list(_planted_rules()))
+def test_each_rule_that_is_not_the_scratch_rule_is_reported(name: str, tmp_path: Path) -> None:
+    """Negative controls. The first is the defect D119 repairs, and it is reported in a working
+    tree (it refuses the copy built here) and in a copy (it lets a working tree through)."""
+    problems = scratch_rule_problems(_planted_rules()[name], tmp_path)
+    assert problems, name
+    if name == "of_this_tree_only":
+        # It reads this tree's `.git` for every tree: wrong about the kind this tree is not.
+        about_scratch = [p for p in problems if ": scratch" in p]
+        wrong = "copy" if (ROOT / ".git").exists() else "git_"
+        assert about_scratch and all(p.startswith(wrong) for p in about_scratch), problems
+
+
+def _script_tree(tmp_path: Path, with_git: bool) -> Path:
+    """What `set-policy` needs, copied: the scripts, the package, the decisions file."""
+    root = tmp_path / ("work" if with_git else "copy")
+    for top in ("scripts", "src/contabench"):
+        shutil.copytree(ROOT / top, root / top, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copyfile(ROOT / mg.DECISIONS_REL, root / mg.DECISIONS_REL)
+    if with_git:
+        (root / ".git").mkdir()
+    return root
+
+
+def _set_policy(root: Path, *flags: str) -> subprocess.CompletedProcess[str]:
+    env = {**os.environ, "PYTHONPATH": str(root / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
+    return subprocess.run(
+        [sys.executable, "scripts/strict_json_migration.py", "set-policy", *flags],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+
+
+@pytest.mark.parametrize("with_git", [True, False])
+def test_the_command_writes_a_parser_only_in_a_copy_without_git(
+    with_git: bool, tmp_path: Path
+) -> None:
+    """The command itself, run in a tree of each kind built here: bytes written or not."""
+    root = _script_tree(tmp_path, with_git)
+    files = (mg.AMOUNT_FILE, mg.ENVELOPE_FILE)
+    first = {rel: (root / rel).read_bytes() for rel in files}
+    flags = [f"--{axis.replace('_', '-')}={CHOICE[axis]}" for axis in mg.AXES]
+
+    def unchanged() -> bool:
+        return all((root / rel).read_bytes() == first[rel] for rel in files)
+
+    for refused in (flags, [*flags, "--decision", "D113"]):
+        done = _set_policy(root, *refused)
+        assert done.returncode != 0 and "refused" in done.stderr, done.stderr
+        assert unchanged()
+    done = _set_policy(root, "--scratch", *flags)
+    if with_git:
+        assert done.returncode != 0 and "copy without .git" in done.stderr, done.stderr
+        assert unchanged()
+        return
+    assert done.returncode == 0, done.stderr
+    assert not unchanged()
+    assert {axis: mg.source_policy(root, axis) for axis in mg.AXES} == CHOICE
+    back = [f"--{axis.replace('_', '-')}={mg.TREE_POLICY[axis]}" for axis in mg.AXES]
+    assert _set_policy(root, "--scratch", *back).returncode == 0
+    assert unchanged()
+    # The same copy once it is a working tree: the flag is refused again.
+    (root / ".git").mkdir()
+    assert _set_policy(root, "--scratch", *flags).returncode != 0
+    assert unchanged()
 
 
 # ---- the committed rehearsal ------------------------------------------------------------------
