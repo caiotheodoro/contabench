@@ -84,9 +84,15 @@ heldout: ## Held-out levels, split frame and prompt similarity of val_cal agains
 audit-provenance: ## Audit provider provenance in committed raw answer rows; writes data/manifests/raw_row_provenance_audit.json. Reads files only.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run audit-provenance --results results --out data/manifests/raw_row_provenance_audit.json > /dev/null
 
-.PHONY: named-defects
-named-defects: ## Plant each named defect in a copy of the tree and record which tests fail (minutes; not part of validate).
-	PYTHONPATH=src $(PYTHON) scripts/named_defects.py
+.PHONY: named-defects named-defects-gate-check named-defects-resummarise
+named-defects: ## Plant each named defect, and a comment line in each file a defect touches, in a copy of the tree and record which tests fail (the whole suite once per row, WORKERS=4 at a time; not part of validate). Exits 3 when the listed byte-change gates are not the tests that fail on a comment (docs/NAMED_DEFECTS_RERUN.md).
+	PYTHONPATH=src $(PYTHON) scripts/named_defects.py --workers $(or $(WORKERS),4)
+
+named-defects-gate-check: ## Run only the listed byte-change gates on a copy with a comment line added to each defect file; writes data/manifests/named_defects_gate_check.json (minutes; not part of validate). Does not show that no other test is a gate.
+	PYTHONPATH=src $(PYTHON) scripts/named_defects.py --gate-check --workers $(or $(WORKERS),2)
+
+named-defects-resummarise: ## Recompute the totals of data/manifests/named_defects_report.json from its committed rows after a change to the gate lists. Runs no test.
+	PYTHONPATH=src $(PYTHON) scripts/named_defects.py --resummarise
 
 .PHONY: components-manifest
 components-manifest: ## T6/T7 component identities and gold hashes on dev and val_cal; writes data/manifests/transition_components.json.
