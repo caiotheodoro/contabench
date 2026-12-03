@@ -37,12 +37,13 @@ A run whose job records and logs are in the tree. One row per commit.
 | `ceb923ca8605576b509e3aca500e06e582cc9ccb` | `47090651648` | `contabench-wave6/legal-l5-citation-narrowing` | 2026-12-03T10:54:08Z | 3.12.3, 3.15.2 | **not green** | `test` | `tests/test_item_subsets.py::test_committed_manifest_is_current_and_holds_no_item_content`<br>`tests/test_item_subsets.py::test_manifest_subsets_are_the_ones_the_sampler_returns`<br>`tests/test_positioning.py::test_claims_gate_passes_as_committed`<br>`tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to` |
 | `b49374f1eb180fc448d5b31dc7d1046c5a8ae835` | `47110328672` | `contabench-wave6-integrated` | 2026-12-03T12:54:59Z | 3.12.3, 3.15.2 | **not green** | `test` | `tests/test_named_defect_run.py::test_the_21ce3d1_record_is_what_its_commit_file_and_log_give` |
 | `222641ceed47e0d7b85b2633e754fc0793f21937` | `47145293775` | `contabench-wave6-integrated` | 2026-12-03T15:59:59Z | 3.12.3, 3.15.2 | green | none | none |
+| `5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a` | `47157399177` | `contabench-wave6-integrated` | 2026-12-03T17:00:42Z | 3.12.3, 3.15.2 | green | none | none |
 
-`all_observations_green` is `false`: green `18`, not green `11`, of `29` observations. The field is about the rows above only.
+`all_observations_green` is `false`: green `19`, not green `11`, of `30` observations. The field is about the rows above only.
 
 ## Ledger rows that are not observations
 
-`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-03T18:41:18Z and lists `123` runs of the workflow; `29` are the observations above and `94` are rows only, of which `13` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
+`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-03T18:42:04Z and lists `123` runs of the workflow; `30` are the observations above and `93` are rows only, of which `13` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
 
 | Run | Branch | Commit | Created | Conclusion | Sub-target running | Observed |
 |---|---|---|---|---|---|---|

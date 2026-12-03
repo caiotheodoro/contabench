@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget and failed_tests are read from the log of a job that did not succeed, which is not stored; for a cancelled job failed_subtarget is the sub-target that was running when the job was cancelled, not one that failed.",
-  "fetched_at": "2026-12-03T18:41:18Z",
+  "fetched_at": "2026-12-03T18:42:04Z",
   "runs": [
     {
       "id": 46576852079,
@@ -275,16 +275,9 @@
           "failed_steps": [
             "make validate"
           ],
-          "failed_subtarget": "test",
-          "failed_tests": [
-            "tests/test_replay.py::test_a_changed_raw_answer_fails",
-            "tests/test_replay.py::test_a_missing_answer_is_an_error_and_is_never_fetched",
-            "tests/test_replay.py::test_a_planted_wrong_number_in_a_summary_fails",
-            "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
-            "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact",
-            "tests/test_replay.py::test_whitespace_only_change_to_a_summary_fails",
-            "tests/test_replay.py::test_write_restores_a_tampered_summary_from_the_raw_rows"
-          ]
+          "failed_subtarget": null,
+          "failed_tests": [],
+          "log_unavailable": "gh api repos/caiotheodoro/contabench/actions/jobs/142478348450/logs: gh: HTTP 503"
         },
         {
           "id": 142478348704,
