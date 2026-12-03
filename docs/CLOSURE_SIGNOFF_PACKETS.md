@@ -384,6 +384,19 @@ Who: the person who authorizes accesses, spends quota and signs the registration
   - `declare_convention`: the profiles without a derivation are called conventions in CONTRACTS.md section 4.
 - **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-31-loss-profiles=<option>`
 
+### `issue-32-legal-scope`
+
+- **Question or task:** The two engine pairs and the pre-2027 credit denial of the legal audit are priced with a cited text, refused, or declared out of scope.
+- **Recorded in:** ISSUES.md issue 32; D116.
+- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
+- **Evidence still missing:** a dated entry for L2, L3 and L4 of docs/STATUTE_LEGAL_AUDIT.md; the RFB receipt path if rules/transition.py changes.
+- **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
+- **Options, none recommended:**
+  - `price_or_refuse`: the engine refuses or prices the ZFM-with-selective and export-of-extraction pairs with a cited text, and the credit denial gets a cited source.
+  - `out_of_scope`: a decision entry says the pairs stay out of scope and the credit denial goes to the professional review with the item ids.
+- **Signing line, written by the operator in a dated entry, alone between blank lines:** `SIGNS-CLOSURE-GATE: <entry id> issue-32-legal-scope=<option>`
+
 ### `issue-9-t1real-post-cutoff`
 
 - **Question or task:** T1-Real has no ruling after any model's training cutoff.
@@ -498,7 +511,7 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 - **Recorded in:** ISSUES.md issue 22; data/manifests/leak_probe_access.json; DECISIONS.md D058.
 - **Read first:** `docs/LEAK_PROBE_OPERATOR_PACKET.md`.
 - **Stage:** before tag (`scripts/freeze_tools.py`: ""leak-evidence-current"").
-- **Waits on:** `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-22-probe-authorization`, `issue-23-schema-comment`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-31-zero-base`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`, `verifier-auth-context-residuals`. **Unblocks:** `action:tag`.
+- **Waits on:** `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-22-probe-authorization`, `issue-23-schema-comment`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-31-zero-base`, `issue-32-excerpt-notes-and-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`, `verifier-auth-context-residuals`. **Unblocks:** `action:tag`.
 - **Evidence still missing:** a record of an authorized probe in data/manifests/leak_probe_access.json, made on the engine to be tagged, with no engine change after it.
 - **Closes when its probe passes:** freeze item leak-evidence-current: fail.
 
@@ -699,6 +712,16 @@ Who: work a session may do under AGENTS.md without a new authorization.
 - **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
 - **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
 
+### `issue-32-excerpt-notes-and-registry-wording`
+
+- **Question or task:** The builder drops a note whose wording is struck, and the three registry wordings are narrowed to their excerpts.
+- **Recorded in:** ISSUES.md issue 32; D116.
+- **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
+- **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
+- **Evidence still missing:** the corpus, the Planalto manifests and the archive index rebuilt from the raw caches after the builder change (L1); the summary and the two citations narrowed in a change that regenerates the gold hashes (L5).
+- **Can move the engine or a prompt:** yes, so it comes before the probe of `test_frozen` and before the two full reruns.
+- **No program can check it.** It stays open in the matrix until a probe is added in a decision entry or the operator waives or stages it.
+
 ### `issue-4-simples-refusals`
 
 - **Question or task:** Simples cases the engine refuses each get a source, a test and a path, and one official 2027 worked example is reproduced.
@@ -792,7 +815,7 @@ Who: work a session may do under AGENTS.md without a new authorization.
 - **Recorded in:** ISSUES.md issue 25; wave-4 verifier report, finding 2; D090.
 - **Read first:** `docs/NAMED_DEFECTS_RERUN.md`.
 - **Stage:** before tag (`ISSUES.md`: "a full run of `make named-defects` on the tree to be tagged is committed").
-- **Waits on:** `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-23-schema-comment`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-31-zero-base`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`, `verifier-auth-context-residuals`. **Unblocks:** `action:tag`.
+- **Waits on:** `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-23-schema-comment`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-31-zero-base`, `issue-32-excerpt-notes-and-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`, `verifier-auth-context-residuals`. **Unblocks:** `action:tag`.
 - **Evidence still missing:** a full make named-defects run committed with gate_list_held_by_neutral_edits true and a neutral row for each defect file.
 - **Not checked by the probe:** that the report is of the tree to be tagged: the report is not bound to the tree by a hash this probe reads.
 - **Closes when its probe passes:** data/manifests/named_defects_report.json /gate_list_held_by_neutral_edits = false; data/manifests/named_defects_report.json /neutral_controls has 0 entries.
@@ -802,7 +825,7 @@ Who: work a session may do under AGENTS.md without a new authorization.
 - **Question or task:** The committed statute-mutants report is of the tree it sits in.
 - **Recorded in:** ISSUES.md issue 21; wave-4 verifier report, finding 1; D089.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
-- **Waits on:** `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-23-schema-comment`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-31-zero-base`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`, `verifier-auth-context-residuals`. **Unblocks:** nothing.
+- **Waits on:** `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-23-schema-comment`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-31-zero-base`, `issue-32-excerpt-notes-and-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`, `verifier-auth-context-residuals`. **Unblocks:** nothing.
 - **Evidence still missing:** a full make statute-mutants run on the tree to be tagged, committed; make statute-mutants-check exiting zero.
 - **Closes when its probe passes:** read on a clone by status and preflight; the committed file records it open.
 
