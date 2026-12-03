@@ -418,6 +418,13 @@ frozen-guard-controls: ## Negative controls of the guards on test_frozen: refusa
 frozen-guard-controls-check: ## Rerun those controls and fail if one does not hold or the manifest differs (also a test). Writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/frozen_guard_controls.py --check
 
+.PHONY: selective-pair-packages selective-pair-packages-check
+selective-pair-packages: ## Findings L2 and L3 of issue 32 (IPI with Imposto Seletivo on a Zona Franca good; an exported extraction) under every policy, with the archived wording, the reach in source and on dev and val_cal; writes data/manifests/selective_pair_decision_packages.json and the block in docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md (DECISIONS.md D128). Changes no engine file; no model call; no test_frozen (seconds; make test checks it is current).
+	PYTHONPATH=src $(PYTHON) scripts/selective_pair_decision_packages.py --write
+
+selective-pair-packages-check: ## Fail if the committed L2/L3 packages or the packet block are not what the tree produces. Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/selective_pair_decision_packages.py
+
 .PHONY: strict-json-packages strict-json-packages-check
 strict-json-packages: ## The two strict-parsing choices D077 left open (amount type; T1-Real envelope) read under every policy on committed rows and on dev and val_cal gold; writes data/manifests/strict_json_decision_packages.json and the block in docs/STRICT_JSON_OPERATOR_PACKET.md. Changes no parser; no model call; no test_frozen (seconds; make test checks it is current).
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_decision_packages.py --write

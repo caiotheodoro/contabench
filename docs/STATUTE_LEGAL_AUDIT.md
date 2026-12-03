@@ -79,6 +79,14 @@ Rule summaries are not printed in a prompt; citations are (`oracle_context`). No
 `registry.py` is fingerprinted, and a citation is part of every proof step and of the gold
 hashes.
 
+## L2 and L3 since D128
+
+The two engine pairs are put to the operator in `docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md`, with
+the archived wording, every policy the engine could take and what each returns
+(`data/manifests/selective_pair_decision_packages.json`). One correction to L2 as worded above:
+the engine also charges both taxes in 2027–2032 when the item's ICMS rate is zero. Neither
+finding is decided or corrected there.
+
 ## Not read
 
 The Simples, ISS, T1 and T2 excerpts beyond the note-line scan; the documents that are not

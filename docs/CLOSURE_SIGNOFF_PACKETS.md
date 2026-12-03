@@ -387,7 +387,8 @@ Who: the person who authorizes accesses, spends quota and signs the registration
 ### `issue-32-legal-scope`
 
 - **Question or task:** The two engine pairs and the pre-2027 credit denial of the legal audit are priced with a cited text, refused, or declared out of scope.
-- **Recorded in:** ISSUES.md issue 32; D116.
+- **Recorded in:** ISSUES.md issue 32; D116; D128.
+- **Read first:** `docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md`.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
 - **Waits on:** nothing. **Unblocks:** `freeze:leak-evidence-current`, `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`.
 - **Evidence still missing:** a dated entry for L2, L3 and L4 of docs/STATUTE_LEGAL_AUDIT.md; the RFB receipt path if rules/transition.py changes.
