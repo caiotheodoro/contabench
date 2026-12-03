@@ -1,11 +1,14 @@
 """The H4 signoff packet and the gate on the signature (DECISIONS.md D099, ISSUES.md issue 18).
 
 Scripted answers only; no model is called and no `test_frozen` item is built. The signed
-records below are built in a temporary copy of five files; the tree's record is unsigned.
+records below are built in a temporary copy of six files; the tree's record is unsigned and
+its key file enrolls no key. The key that signs here is derived from a sentence in this file
+(DECISIONS.md D103): it is a fixture, anybody can sign with it, and the anchor does not list it.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -20,13 +23,24 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import freeze_tools as ft  # noqa: E402
+import h4_attestation as att  # noqa: E402
 import h4_sensitivity as h4s  # noqa: E402
 import h4_signoff as sg  # noqa: E402
 
 from contabench.analysis.selective import ANSWERED, SelectiveRow  # noqa: E402
 from contabench.calibration.calibrator import CalibratedChowPolicy  # noqa: E402
 
-FILES = (sg.RECORD_REL, sg.MATRIX_REL, sg.PACKET_REL, sg.PREREG_REL, sg.DECISIONS_REL)
+FILES = (
+    sg.RECORD_REL,
+    sg.MATRIX_REL,
+    sg.PACKET_REL,
+    sg.PREREG_REL,
+    sg.DECISIONS_REL,
+    sg.KEY_REL,
+)
+FIXTURE_SEED = hashlib.sha256(b"tests/test_h4_signoff.py: the operator of a fixture").digest()
+FIXTURE_KEY = att.PublicKey(att.ed25519_public(FIXTURE_SEED))
+KEY_ENTRY_ID = "D996"
 PACKET = json.loads((ROOT / sg.PACKET_REL).read_text(encoding="utf-8"))
 MATRIX = json.loads((ROOT / sg.MATRIX_REL).read_text(encoding="utf-8"))
 CONTROL_SENTENCE = (
@@ -275,9 +289,36 @@ def test_the_tree_is_unsigned_and_consistent() -> None:
 
 def _entry(line: str, ident: str = ENTRY_ID) -> str:
     return (
-        f"## {ENTRY_DATE} — {ident}: The Operator Signs a Reading of H4 (test fixture)\n\n"
-        f"- **Decision:** a fixture of tests/test_h4_signoff.py.\n{line}\n"
+        f"\n## {ENTRY_DATE} — {ident}: The Operator Signs a Reading of H4 (test fixture)\n\n"
+        f"- **Decision:** a fixture of tests/test_h4_signoff.py.\n\n{line}\n"
     )
+
+
+def _attest(record: dict[str, Any], seed: bytes = FIXTURE_SEED) -> None:
+    """Sign the record as it stands with a fixture key, as `ssh-keygen -Y sign` would."""
+    payload = sg.signing_payload(record)
+    record["attestation"] = {
+        "namespace": att.NAMESPACE,
+        "key_fingerprint": att.PublicKey(att.ed25519_public(seed)).fingerprint,
+        "payload_sha256": hashlib.sha256(payload).hexdigest(),
+        "signature": att.sign(seed, payload),
+    }
+
+
+def _enroll(tmp: Path, key: att.PublicKey = FIXTURE_KEY) -> None:
+    key_file = sg.unenrolled_key_file()
+    key_file.update(
+        status="enrolled",
+        public_key=key.line,
+        fingerprint=key.fingerprint,
+        enrolled_in=KEY_ENTRY_ID,
+    )
+    (tmp / sg.KEY_REL).write_text(sg.render_record(key_file), encoding="utf-8")
+    with (tmp / sg.DECISIONS_REL).open("a", encoding="utf-8") as fh:
+        fh.write(
+            f"\n## {ENTRY_DATE} — {KEY_ENTRY_ID}: A Fixture Enrolls a Key\n\n"
+            f"- **Decision:** the key `{key.fingerprint}` is enrolled (test fixture).\n"
+        )
 
 
 def _signed_tree(
@@ -286,7 +327,7 @@ def _signed_tree(
     disposition: str = sg.DISPOSITIONS[0],
     line: str | None = None,
 ) -> Path:
-    """A copy of the five files in which the operator of a fixture signed `choice`."""
+    """A copy of the six files in which the operator of a fixture signed `choice`."""
     choice = dict(choice or h4s.DRAFT)
     for rel in FILES:
         (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -302,7 +343,9 @@ def _signed_tree(
     record = sg.template(choice, disposition, root=tmp)
     record[sg.CONTROL_KEY]["wording_in_pre_registration"] = [CONTROL_SENTENCE]
     record.update(decision=ENTRY_ID, signed_by="the operator of a fixture", signed_on=ENTRY_DATE)
+    _attest(record)
     (tmp / sg.RECORD_REL).write_text(sg.render_record(record), encoding="utf-8")
+    _enroll(tmp)
     if line is None:
         line = sg.signing_line(choice, disposition, ENTRY_ID)
     with (tmp / sg.DECISIONS_REL).open("a", encoding="utf-8") as fh:
@@ -310,9 +353,13 @@ def _signed_tree(
     return tmp
 
 
-def _edit_record(tmp: Path, fn: Any) -> None:
+def _edit_record(tmp: Path, fn: Any, attest: bool = True) -> None:
+    """Edit the record and, unless told not to, sign it again with the fixture key: a defect
+    planted this way is one the holder of the key signed, and the gate still has to refuse it."""
     record = json.loads((tmp / sg.RECORD_REL).read_text(encoding="utf-8"))
     fn(record)
+    if attest and isinstance(record.get("attestation"), dict):
+        _attest(record)
     (tmp / sg.RECORD_REL).write_text(sg.render_record(record), encoding="utf-8")
 
 
@@ -446,6 +493,9 @@ def test_gate_reads_the_record_strictly(tmp_path: Path) -> None:
     assert sg.check_tree(tmp)[0] == "unreadable"
     path.write_text(good.replace('"signed_by": "the operator of a fixture"', '"signed_by": NaN'))
     assert sg.check_tree(tmp)[0] == "unreadable"
+    # The record of the schema before D103, with no attestation key, is not a record.
+    path.write_text(sg.render_record({k: v for k, v in record.items() if k != "attestation"}))
+    assert sg.check_tree(tmp)[0] == "unreadable"
 
 
 def test_a_matrix_that_moved_after_the_signature_voids_it(tmp_path: Path) -> None:
@@ -478,6 +528,7 @@ def test_a_reworded_h4_voids_the_signature_and_the_unsigned_packet(tmp_path: Pat
         (ROOT / sg.PACKET_REL).read_text(encoding="utf-8"),
         (ROOT / sg.PREREG_REL).read_text(encoding="utf-8").replace(sentence, "The half holds;"),
         (ROOT / sg.DECISIONS_REL).read_text(encoding="utf-8"),
+        (ROOT / sg.KEY_REL).read_text(encoding="utf-8"),
     )
     assert status == "unsigned" and len(unsigned) == 2
 
@@ -532,7 +583,24 @@ LINE_DEFECTS = {
     "for another disposition": LINE.replace(sg.DISPOSITIONS[0], sg.DISPOSITIONS[1]),
     "one choice missing": LINE.replace(" nev_inclusion=high_end", ""),
     "one choice twice": LINE + " nev_inclusion=low_end",
-    "withdrawn": f"{LINE}\n{sg.WITHDRAW_MARKER}: {ENTRY_ID}",
+    "withdrawn": f"{LINE}\n\n{sg.WITHDRAW_MARKER}: {ENTRY_ID}",
+    # D103: the page is read as contabench.frozen reads it for a grant (D094).
+    "withdrawn inside a fence": f"{LINE}\n\n```\n{sg.WITHDRAW_MARKER}: {ENTRY_ID}\n```",
+    "withdrawn inside an HTML comment": f"{LINE}\n\n<!-- {sg.WITHDRAW_MARKER}: {ENTRY_ID} -->",
+    "withdrawn in a sentence": f"{LINE}\n\nOn reflection, `{sg.WITHDRAW_MARKER}: {ENTRY_ID}`.",
+    "inside an HTML comment": f"<!--\n\n{LINE}\n\n-->",
+    "inside an HTML comment on one line": f"<!-- {LINE} -->",
+    "inside an open HTML element": f"<details>\n\n{LINE}",
+    "indented as code": f"    {LINE}",
+    "indented by two": f"  {LINE}",
+    "inside a math block": f"$$\n\n{LINE}\n\n$$",
+    "joined to the paragraph above": f"The operator has not decided.\n{LINE}",
+    "joined to the paragraph below": f"{LINE}\nand that is a quotation.",
+    "a lazy continuation of a list item": f"- **Known limits:** none.\n{LINE}",
+    "split off by a line separator that is not a newline": f"Nothing here.\u2028{LINE}\u2028Nor here.",
+    "split off by a form feed": f"Nothing here.\x0c{LINE}",
+    "an entry id in other digits": LINE.replace(ENTRY_ID, "D\u0669\u0669\u0669"),
+    "two spaces after the bullet": f"-  {LINE}",
 }
 
 
@@ -544,8 +612,14 @@ def test_gate_refuses_a_signature_whose_decision_line_does_not_stand(
     assert sg.SIGN_MARKER in _problems(tmp)
 
 
-def test_gate_accepts_the_line_with_a_bullet_a_label_and_backticks(tmp_path: Path) -> None:
-    tmp = _signed_tree(tmp_path, line=f"- **Signature:** `{LINE}`")
+@pytest.mark.parametrize(
+    "line",
+    [f"- **Signature:** `{LINE}`", f"- {LINE}", f"* `{LINE}`", f"**Signature:** {LINE}", LINE],
+)
+def test_gate_accepts_the_line_with_a_bullet_a_label_and_backticks(
+    tmp_path: Path, line: str
+) -> None:
+    tmp = _signed_tree(tmp_path, line=line)
     assert sg.check_tree(tmp) == ("signed", [])
 
 
