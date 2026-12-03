@@ -73,6 +73,48 @@ offers; nothing enforces it on a branch, and `make validate` does not run it.
 ## Wave 6, as read
 
 <!-- BEGIN GENERATED: generated_staleness history -->
+Read on the first-parent chain `4bd99c1` to `5986e38`: 22 commits, 15 of them merges, 36 entries (7 of them marked long in the map and not run), 277 check runs, 291 states taken from a run at another commit. Merge commits on which at least one check fails: 15.
+
+| commit | merge | checks failing | first failing here |
+|---|---|---|---|
+| `4bd99c1` | no | 1 | - |
+| `96b17e3` | yes | 2 | statute-mutants-report |
+| `238a94e` | yes | 2 | - |
+| `5570109` | yes | 2 | - |
+| `60e18a4` | yes | 2 | - |
+| `bfb453c` | yes | 2 | - |
+| `703a5a1` | yes | 2 | - |
+| `4eba1bd` | yes | 2 | - |
+| `6db2cf6` | yes | 2 | - |
+| `8eca247` | yes | 2 | - |
+| `3f53760` | yes | 2 | - |
+| `732a780` | yes | 2 | - |
+| `aa4ddab` | yes | 6 | review-evidence-gaps, paper-generated, loss-profile-sensitivity, strict-json-consequences |
+| `80f54eb` | yes | 8 | gold-hashes, closure-matrix |
+| `530e6ec` | yes | 7 | - |
+| `b4dbeae` | yes | 8 | closure-controls |
+| `2cff9a7` | no | 2 | - |
+| `b49374f` | no | 2 | - |
+| `73ee23e` | no | 3 | paper-generated, strict-json-consequences |
+| `054b546` | no | 2 | strict-json-rehearsal |
+| `222641c` | no | 1 | - |
+| `5986e38` | no | 1 | - |
+
+| entry | first failing commit | merge | how | repaired at | at head |
+|---|---|---|---|---|---|
+| `review-evidence-gaps` | `aa4ddab` | yes | the lane has no such file or check | `2cff9a7` | current |
+| `gold-hashes` | `80f54eb` | yes | both parents current the merge is not | `2cff9a7` | current |
+| `paper-generated` | `aa4ddab` | yes | the merged lane tip already fails | `2cff9a7` | current |
+| `statute-mutants-report` | `96b17e3` | yes | the merged lane tip already fails | - | fails |
+| `loss-profile-sensitivity` | `aa4ddab` | yes | the lane has no such file or check | `2cff9a7` | current |
+| `strict-json-consequences` | `aa4ddab` | yes | the lane has no such file or check | `2cff9a7` | current |
+| `strict-json-rehearsal` | `4bd99c1` | no | fails at base | `73ee23e` | current |
+| `closure-matrix` | `80f54eb` | yes | both parents current the merge is not | `530e6ec` | current |
+| `closure-controls` | `b4dbeae` | yes | both parents current the merge is not | `2cff9a7` | current |
+
+Entries with no failing commit on the chain: 23.
+
+No run opened a tracked file its entry does not name.
 <!-- END GENERATED: generated_staleness history -->
 
 The record is `data/manifests/generated_staleness_history.json`: per entry, the state at each
@@ -81,6 +123,26 @@ commit, the events, the lines the failing check printed and the files that moved
 ## The map against one commit
 
 <!-- BEGIN GENERATED: generated_staleness trace -->
+Read on `58d79dd`: 36 entries, 7 marked long and not run, 27 current, 2 failing (`statute-mutants-report`, `closure-controls`). Outputs altered by one byte: 65; noticed by the check: 52.
+
+Not noticed:
+- `h4-signoff-packet: docs/H4_SIGNOFF_PACKET.md`
+- `planalto-hashes: data/manifests/planalto_source_hashes.json`
+- `planalto-hashes: data/manifests/planalto_tipi_source_hashes.json`
+- `planalto-archive: data/manifests/planalto_archive.json`
+- `source-archive: data/manifests/source_archive.json`
+- `selective-pair-packages: docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md`
+- `strict-json-packages: docs/STRICT_JSON_OPERATOR_PACKET.md`
+- `strict-json-consequences: docs/STRICT_JSON_POLICY_CONSEQUENCES.md`
+- `closure-matrix: docs/CLOSURE_MATRIX.md`
+- `closure-matrix: docs/CLOSURE_SIGNOFF_PACKETS.md`
+
+Not noticed, in a record of a run the check cannot repeat:
+- `review-kind-plantings: data/manifests/review_kind_plantings.json`
+- `regeneration-only-exercise: data/manifests/regeneration_only_exercise.json`
+- `strict-json-rehearsal: docs/STRICT_JSON_MIGRATION.md`
+
+No check opened a tracked file its entry does not name.
 <!-- END GENERATED: generated_staleness trace -->
 
 The record is `data/manifests/generated_file_trace.json`.
@@ -113,4 +175,16 @@ are not evidence about this repository.
   Commits inside a lane are not.
 - **Not every generated file is in the map.** `outputs_not_mapped` and `checks_not_mapped` say
   which and why; the long checks named there are not run by this audit.
+- **One altered byte is one byte.** The trace alters the first digit of an output, or its middle
+  byte when it holds none. In a document that byte can lie in the title or in hand-written
+  text outside the block a generator writes, and in a manifest it can lie in a field the check
+  does not compare. An output listed as not noticed is a place to look; it is not a finding
+  that its check holds nothing of that file.
+- **The trace was read on the commit before the records were committed, and one check it
+  names is still failing.** It says the planted cases of the closure matrix fail there. That
+  commit added a decision entry, and `data/closure/closure_spec.json` does not account for an
+  entry after its range; a rebuild alone does not repair it, because two of the planted cases
+  then do not hold. The spec was not extended in this lane and `closure-controls-check` fails on
+  this tree until the integration, which renumbers the entry, accounts for it. The trace was
+  not read again.
 - **Nothing is enforced on a branch.** No hook and no hosted job runs the merge check.
