@@ -181,7 +181,7 @@
   },
   "decisions_ingested": {
     "from": "D103",
-    "through": "D153",
+    "through": "D154",
     "own_entries": [],
     "entries": {
       "D103": {
@@ -475,6 +475,12 @@
       "D153": {
         "gates": [],
         "nothing_open_because": "the entry labels committed records from their own facts and refuses the labelled ones as production evidence; it closes, signs, waives and stages nothing, and a labelled record supports nothing more than before. It was listed under own_entries on its lane; at integration it is inside the ingested range (D155)"
+      },
+      "D154": {
+        "gates": [
+          "verifier-ci-head-recorded",
+          "verifier-statute-report-fresh"
+        ]
       }
     }
   },
