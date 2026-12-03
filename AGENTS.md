@@ -54,4 +54,5 @@ uv run contabench baselines --split dev --seed 42
 | Paper scaffold, its value specification and its gate | `paper/`, `data/paper/paper_values.json`, `scripts/paper.py`, `docs/PAPER.md` |
 | Decisions and their reversal clauses | `DECISIONS.md` |
 | Candidate prompt frames compared with the tree's, no prompt changed (D082) | `docs/PROMPT_FRAME_SHADOW.md`, `scripts/prompt_frame_shadow.py` |
+| The two strict-parsing choices left to the operator, under every policy (D088) | `docs/STRICT_JSON_OPERATOR_PACKET.md`, `scripts/strict_json_decision_packages.py` |
 | Open issues and what closes each | `ISSUES.md` |
