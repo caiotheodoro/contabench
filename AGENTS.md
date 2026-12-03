@@ -58,4 +58,5 @@ uv run contabench baselines --split dev --seed 42
 | The two strict-parsing choices left to the operator, under every policy (D096) | `docs/STRICT_JSON_OPERATOR_PACKET.md`, `scripts/strict_json_decision_packages.py` |
 | What the number-only floor supports for issue 26, options and what a registration must fix; decides nothing (D098) | `docs/NUMBER_ONLY_POSITIONING.md`, `scripts/number_only_positioning.py` |
 | H4 reading choices: the matrix, the signoff packet, the unsigned record and its gate (D081, D099) | `data/manifests/h4_sensitivity_matrix.json`, `docs/H4_SIGNOFF_PACKET.md`, `data/manifests/h4_signoff.json`, `scripts/h4_signoff.py` |
+| Every open gate before the tag, the probe and the run: owner, order, evidence missing, signoff packets, refusal controls; decides nothing (D103) | `docs/CLOSURE_MATRIX.md`, `docs/CLOSURE_SIGNOFF_PACKETS.md`, `data/closure/closure_spec.json`, `scripts/closure_matrix.py` |
 | Open issues and what closes each | `ISSUES.md` |
