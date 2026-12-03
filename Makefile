@@ -247,13 +247,20 @@ statute-mutants-regeneration-only: ## Plant again the mutants the report lists a
 adversarial-audit: ## Recount the findings of docs/ADVERSARIAL_AUDIT.md on dev and val_cal; writes data/manifests/adversarial_statute_audit.json. No model call.
 	PYTHONPATH=src $(PYTHON) scripts/adversarial_statute_audit.py > /dev/null
 
-.PHONY: planalto-hashes planalto-hash-check planalto-hashes-live planalto-tipi-hashes planalto-tipi-hashes-live planalto-text-interpreters
+.PHONY: planalto-archive planalto-archive-check planalto-hashes planalto-hash-check planalto-hashes-live planalto-tipi-hashes planalto-tipi-hashes-live planalto-text-interpreters
 planalto-hashes: ## Token-stripped and text hashes of the Planalto pages, beside the raw-fetch record; writes data/manifests/planalto_source_hashes.json. Needs data/statutes/raw and the git history.
 	$(PYTHON) scripts/planalto_source_hashes.py --write
 
-planalto-hash-check: ## Both manifests agree with corpus.json and tipi_rates.json, and with the raw caches when they are on disk. No network.
+planalto-hash-check: ## Both manifests agree with corpus.json and tipi_rates.json, with the raw caches when they are on disk, and with the committed archive of the pages. No network.
 	$(PYTHON) scripts/planalto_source_hashes.py --check
 	$(PYTHON) scripts/planalto_source_hashes.py --check --set tipi
+	PYTHONPATH=src $(PYTHON) scripts/planalto_archive.py --check
+
+planalto-archive: ## Write data/planalto_archive and data/manifests/planalto_archive.json: each Planalto page without its F5 element, as xz. Needs both raw caches; refuses a page its manifest does not pin.
+	$(PYTHON) scripts/planalto_archive.py --write
+
+planalto-archive-check: ## The archived pages are the bytes the manifests pin, carry no token, and give again every Planalto excerpt of corpus.json and every field verify_ipi_tipi.py took from its pages. No network, no cache.
+	PYTHONPATH=src $(PYTHON) scripts/planalto_archive.py --check
 
 planalto-hashes-live: ## Fetch every Planalto page twice and compare with the manifest; writes data/manifests/planalto_live_recheck.json and appends the run to data/manifests/planalto_live_log.json; a run with an unanswered fetch exits 3 and is logged only (network; not part of validate).
 	$(PYTHON) scripts/planalto_source_hashes.py --live
