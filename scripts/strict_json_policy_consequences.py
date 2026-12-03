@@ -436,6 +436,14 @@ WRITTEN_BY = {
     "data/manifests/claims_gate_mutation.json": "make claims-mutation",
     "data/manifests/ci_receipt.json": "a record of hosted runs; not rebuilt, it names past trees",
     "paper/generated/tab-provenance.tex": "make paper-infra",
+    "data/manifests/decision_scope.json": (
+        "make decision-scope; it names the trees of past entries and follows the fingerprint "
+        "when an entry is next written on the line"
+    ),
+    "docs/DECISION_SCOPE.md": (
+        "make decision-scope; it names the trees of past entries and follows the fingerprint "
+        "when an entry is next written on the line"
+    ),
 }
 
 

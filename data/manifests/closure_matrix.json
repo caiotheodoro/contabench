@@ -181,10 +181,8 @@
   },
   "decisions_ingested": {
     "from": "D103",
-    "through": "D144",
-    "own_entries": [
-      "D145"
-    ],
+    "through": "D146",
+    "own_entries": [],
     "entries": {
       "D103": {
         "gates": [
@@ -430,6 +428,14 @@
           "issue-16-ci-head-check-rule",
           "verifier-ci-head-recorded"
         ]
+      },
+      "D145": {
+        "gates": [],
+        "nothing_open_because": "the entry narrows this matrix's own signing reader and adds refusal controls; it closes, signs, waives and stages nothing. It was listed under own_entries on its lane, where it lay after the ingested range; at integration it is inside the range (D155). The two withdrawal gaps it names in readers it did not change are in ISSUES.md issue 11"
+      },
+      "D146": {
+        "gates": [],
+        "nothing_open_because": "the entry adds a generated index of which tree each entry was written on and a check that no entry changed after it arrived; it edits no entry, moves no hash, and signs, waives and stages nothing"
       }
     }
   },

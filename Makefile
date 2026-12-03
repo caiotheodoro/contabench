@@ -350,6 +350,13 @@ statute-legal-audit: ## Recount the findings of docs/STATUTE_LEGAL_AUDIT.md from
 statute-legal-audit-check: ## Is data/manifests/statute_legal_audit.json of this tree? Rebuilds and compares; changes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/statute_legal_audit.py --check
 
+.PHONY: decision-scope decision-scope-check
+decision-scope: ## Which tree each DECISIONS.md entry was written on (the line or a lane), and which gold hashes and engine fingerprint moved between a lane's base and the next entry written on the line; names the entries whose title reads as false of the integrated tree. Writes data/manifests/decision_scope.json and docs/DECISION_SCOPE.md from git history and committed manifests (DECISIONS.md D146). Edits no entry; no model call, no network, no test_frozen item.
+	$(PYTHON) scripts/decision_scope.py --write
+
+decision-scope-check: ## Are data/manifests/decision_scope.json and docs/DECISION_SCOPE.md of this tree, and is every entry that differs from the text it arrived with on record? Rebuilds and compares; changes nothing. Without git history it compares the entry list only and says so.
+	$(PYTHON) scripts/decision_scope.py --check
+
 .PHONY: l4-credit-evidence l4-credit-evidence-check
 l4-credit-evidence: ## Evidence and review packet for finding L4 (credit denied on personal consumption through 2026, T6): every affected dev and val_cal item, the committed statute lines, the options. Writes data/manifests/l4_credit_evidence.json and docs/L4_REVIEW_PACKET.md (DECISIONS.md D129). No model call, no network, no test_frozen item; corrects nothing.
 	PYTHONPATH=src $(PYTHON) scripts/l4_credit_evidence.py
