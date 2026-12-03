@@ -24,8 +24,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-
-from tests.history import missing_history
+from history import missing_history
 
 ROOT = Path(__file__).resolve().parents[1]
 

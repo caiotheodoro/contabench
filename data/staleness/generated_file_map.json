@@ -801,6 +801,91 @@
    "inputs": [
     "scripts/generated_staleness.py"
    ]
+  },
+  {
+   "id": "decision-scope",
+   "check": "decision-scope-check",
+   "build": "decision-scope",
+   "outputs": [
+    "data/manifests/decision_scope.json",
+    "docs/DECISION_SCOPE.md"
+   ],
+   "inputs": [
+    "**"
+   ],
+   "reads_history": true
+  },
+  {
+   "id": "evidence-provenance",
+   "check": "evidence-provenance-check",
+   "build": "evidence-provenance",
+   "outputs": [
+    "data/manifests/evidence_provenance.json",
+    "docs/EVIDENCE_PROVENANCE.md"
+   ],
+   "inputs": [
+    "**"
+   ]
+  },
+  {
+   "id": "gb-renewal-design",
+   "check": "gb-renewal-design-check",
+   "build": "gb-renewal-design",
+   "outputs": [
+    "data/manifests/gb_renewal_design.json",
+    "docs/GB_RENEWAL_PROTOCOL.md"
+   ],
+   "inputs": [
+    "**"
+   ]
+  },
+  {
+   "id": "legal-l234-evidence",
+   "check": "legal-l234-evidence-check",
+   "build": "legal-l234-evidence",
+   "outputs": [
+    "data/manifests/legal_l234_review_evidence.json",
+    "docs/LEGAL_L234_REVIEW_EVIDENCE.md"
+   ],
+   "inputs": [
+    "**"
+   ]
+  },
+  {
+   "id": "loss-profile-deepening",
+   "check": "loss-profile-deepening-check",
+   "build": "loss-profile-deepening",
+   "outputs": [
+    "data/manifests/loss_profile_decision_deepening.json",
+    "docs/LOSS_PROFILE_DECISION_DEEPENING.md"
+   ],
+   "inputs": [
+    "**"
+   ]
+  },
+  {
+   "id": "review-blind-minimum",
+   "check": "review-blind-minimum-check",
+   "build": "review-blind-minimum",
+   "outputs": [
+    "data/manifests/review_blind_minimum.json",
+    "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+   ],
+   "inputs": [
+    "**"
+   ]
+  },
+  {
+   "id": "strict-json-evidence",
+   "check": "strict-json-evidence-check",
+   "build": "strict-json-evidence",
+   "outputs": [
+    "data/manifests/strict_json_decision_evidence.json",
+    "docs/STRICT_JSON_DECISION_EVIDENCE.md"
+   ],
+   "inputs": [
+    "**"
+   ]
   }
  ],
  "checks_not_mapped": [
@@ -867,6 +952,22 @@
   {
    "target": "generated-staleness-records-check",
    "reason": "says whether the audit's own records were read with the map as it is; rebuilds nothing"
+  },
+  {
+   "target": "ci-merged-runs-check",
+   "reason": "added at the wave-7 integration (D155) without a traced run: holds the hand-kept justification rows to the run ledger and the history of HEAD; rebuilds nothing"
+  },
+  {
+   "target": "gb-renewal-record-check",
+   "reason": "added at the wave-7 integration (D155) without a traced run: holds the hand-kept, undecided renewal record to DECISIONS.md and the design manifest; rebuilds nothing"
+  },
+  {
+   "target": "legal-l234-prototype-tests-check",
+   "reason": "added at the wave-7 integration (D155) without a traced run: holds the record of one run of the prototype patches to the patches and its document; it does not repeat the run and prints stale with exit 0"
+  },
+  {
+   "target": "named-defects-harvest-check",
+   "reason": "added at the wave-7 integration (D155) without a traced run: holds each archived named-defect run to its file, its log and the gate lists; the archive is a run record no check repeats"
   }
  ],
  "outputs_not_mapped": [
@@ -1065,6 +1166,26 @@
   {
    "pattern": "data/manifests/prompt_frame_lane_reference.json",
    "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+  },
+  {
+   "pattern": "data/manifests/ci_merged_run_justifications.json",
+   "reason": "added at the wave-7 integration (D155) without a traced run: kept by hand; `make ci-merged-runs-check` holds it"
+  },
+  {
+   "pattern": "data/manifests/gb_renewal_record.json",
+   "reason": "added at the wave-7 integration (D155) without a traced run: kept by hand and undecided; `make gb-renewal-record-check` holds it"
+  },
+  {
+   "pattern": "data/manifests/legal_l234_prototype_tests.json",
+   "reason": "added at the wave-7 integration (D155) without a traced run: the record of one run; `make legal-l234-prototype-tests-check` holds it and does not repeat the run"
+  },
+  {
+   "pattern": "data/manifests/review_kind_plantings_repeat.json",
+   "reason": "added at the wave-7 integration (D155) without a traced run: the record of one repeat of the reviewer-kind plantings (D153); no check target rebuilds it"
+  },
+  {
+   "pattern": "data/manifests/statute_mutants_report_origin.json",
+   "reason": "added at the wave-7 integration (D155) without a traced run: the record of where the adopted statute-mutant report was made (D139); a run on this tree deletes it"
   }
  ]
 }

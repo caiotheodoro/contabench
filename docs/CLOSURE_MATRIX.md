@@ -219,7 +219,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
 | N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 0 of 1 |
 
-### Entries D103 to D154 and the gates that carry what each left open
+### Entries D103 to D155 and the gates that carry what each left open
 
 | Entry | Gates | Open among them |
 |---|---|---|
@@ -275,4 +275,5 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | D152 | `issue-22-prior-accesses`, `issue-22-failed-probe-rule`, `issue-22-other-frozen-paths`, `issue-22-probe-authorization` | 4 of 4 |
 | D153 | none: the entry labels committed records from their own facts and refuses the labelled ones as production evidence; it closes, signs, waives and stages nothing, and a labelled record supports nothing more than before. It was listed under own_entries on its lane; at integration it is inside the ingested range (D155) | 0 of 0 |
 | D154 | `verifier-ci-head-recorded`, `verifier-statute-report-fresh` | 2 of 2 |
+| D155 | `issue-25-named-defects-full-run`, `verifier-statute-report-fresh`, `verifier-ci-head-recorded` | 3 of 3 |
 <!-- END GENERATED: closure-matrix -->
