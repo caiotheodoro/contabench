@@ -47,7 +47,7 @@ Each is open. Nothing in the tree takes one of them.
 3. Write a dated `DECISIONS.md` entry with a reversal clause. The grant is a line of its own
    in that entry: optionally a bullet and one bold label, then the marker `AUTHORIZES-TEST-FROZEN-ACCESS`, a colon, a
    space, the entry's own id, a space and the purpose `leak_probe`, optionally in backticks,
-   and nothing else on the line. A sentence that quotes it grants nothing. Since D088 the
+   and nothing else on the line. A sentence that quotes it grants nothing. Since D094 the
    line is also read on the page: write it as a list item among the entry's list items,
    starting at the first column, with no label or the label `**Access:**`, and leave the
    line below it blank or start another list item there. An indented line, another label, an
@@ -62,7 +62,7 @@ Each is open. Nothing in the tree takes one of them.
 
 To withdraw an authorization, before or after its probe, write a later entry with a line of
 its own of the same shape that starts with `REVOKES-TEST-FROZEN-ACCESS`. A withdrawal is read by D076's rule alone:
-it withdraws wherever it stands outside a fenced block and a block quote, a comment included (D088). Before the probe, the entry no longer issues
+it withdraws wherever it stands outside a fenced block and a block quote, a comment included (D094). Before the probe, the entry no longer issues
 an access. After it, the record stays, the evidence reads `revoked`, and the freeze item fails.
 A withdrawal is not undone; a new access needs a new entry.
 

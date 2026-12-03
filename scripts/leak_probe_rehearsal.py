@@ -246,7 +246,7 @@ def _auth_cases() -> list[dict[str, Any]]:
         case("words after the line", f"{e900}- {g} once the engine is final\n", False),
         case("block quote", f"{e900}> {g}\n", False),
         case("fenced block", f"{e900}```\n{g}\n```\n", False),
-        # Read on the page since D088; each of these granted under D076.
+        # Read on the page since D094; each of these granted under D076.
         case("HTML comment over several lines", f"{e900}\n<!--\n{g}\n-->\n", False),
         case("indented line", f"{e900}\n    {g}\n", False),
         case("bare line straight under a list item", f"{e900}{g}\n", False),

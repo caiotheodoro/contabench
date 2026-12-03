@@ -380,7 +380,7 @@ def test_a_sentence_that_mentions_the_authorization_line_grants_nothing(tmp_path
         with pytest.raises(frozen.FrozenSplitAccessError):
             frozen.authorize("leak_probe", "D900", _decisions(tmp_path, text))
         assert frozen.authorizations(f"{ENTRY}{text}\n") == []
-    # `_decisions` writes each as a list item; the bare line is checked beside it. Since D088
+    # `_decisions` writes each as a list item; the bare line is checked beside it. Since D094
     # the bare line stands after a blank line: straight under a list item it continues that
     # item's sentence on the page, and grants nothing.
     for text in (line, f"`{line}`", f"**Access:** `{line}`", f"{line}  "):

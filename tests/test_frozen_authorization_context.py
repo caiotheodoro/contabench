@@ -1,4 +1,4 @@
-"""The authorization line is read on the page, not only on its line (DECISIONS.md D088).
+"""The authorization line is read on the page, not only on its line (DECISIONS.md D094).
 
 The wave-3 verifier found that a grant inside an HTML comment and a grant on an indented line
 issued an access. Both are reproduced here against the reading of D076, kept below as it was,

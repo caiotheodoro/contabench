@@ -19,7 +19,7 @@ An id that heads two entries grants nothing. A grant is withdrawn by a line of t
 
 anywhere in the file; a withdrawn grant is not restored, a new access needs a new entry.
 
-Since DECISIONS.md D088 a grant is also read in its context, because a line of its own in the
+Since DECISIONS.md D094 a grant is also read in its context, because a line of its own in the
 file is not always a line of its own on the page. `_grant_problem` lists what refuses one: an
 indented line, a label other than `**Access:**`, an HTML comment or an open HTML element, a
 fenced block the D076 reading lost track of, a line that continues the paragraph above it or is
@@ -58,7 +58,7 @@ _OWN_LINE = re.compile(
 )
 _FENCE = re.compile(r"[ \t]*(```|~~~)")
 
-# --- The page a grant is read on (DECISIONS.md D088) ---------------------------------------
+# --- The page a grant is read on (DECISIONS.md D094) ---------------------------------------
 # D076's reading above is kept as it was: it decides what a withdrawal is, and no line grants
 # that it refused. What follows refuses more grants and nothing else.
 _ASCII_ID = re.compile(r"D[0-9]{3}")
