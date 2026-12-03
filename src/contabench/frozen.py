@@ -37,6 +37,13 @@ read a marker line in an HTML comment or indented as code as granting and withdr
 that rule was not merged, because D094's reading above refuses those grants and more, and keeps
 the withdrawal (DECISIONS.md D102).
 
+Since DECISIONS.md D103 two more contexts refuse a grant, and again none stops a withdrawal.
+A line that leaves an inline code span open (a run of backticks with no closing run of the same
+length on that line, with a backslash before a backtick read every way) and a line that holds
+two dollar signs in a row outside a code span each refuse every grant below them in the file:
+a page that lets a code span or a display-math block run past a blank line does not show a
+later line as a line of its own, and this reader cannot tell where such a page ends either.
+
 This is a guard against an access nobody decided on. It is not secrecy: the seed is printed in
 `CONTRACTS.md` section 5, and a caller who patches this module builds what it likes. Whether
 the split keeps a published seed is a separate, open decision (`docs/FREEZE.md`,
@@ -92,6 +99,7 @@ _HTML_TOKEN = re.compile(
 _REGION_END = {"comment": "-->", "cdata": "]]>", "decl": ">", "pi": "?>"}
 _VOID = frozenset("area base br col embed hr img input link meta param source track wbr".split())
 _NEVER_CLOSED = frozenset({"plaintext"})
+_MATH_DELIMITER = "$$"
 _TOKEN = object()
 # The accesses for `leak_probe` that a running probe has opened. Identity, not equality.
 _PROBE_SESSIONS: list[FrozenAccess] = []
@@ -135,6 +143,8 @@ class DecisionsReading:
     stray_headings: tuple[str, ...]
     # First line that may be a fence and is not one this reader follows; no later line grants.
     fence_unread_from: int | None = None
+    # First line that leaves an inline code span open or shows `$$`; no later line grants (D103).
+    inline_unread_from: int | None = None
 
     @property
     def standing(self) -> tuple[tuple[str, str], ...]:
@@ -169,6 +179,8 @@ class _PageLine:
     fence_unread_from: int | None  # a line at or above this one that may be a fence
     prev: str  # "open" (start, blank line, heading), "bullets" (unbroken list items) or "no"
     heading: bool  # a heading of its own on the page
+    # Why inline text opened on a line above may still run here ("" when nothing may), D103.
+    inline_unread: str = ""
 
 
 class _Hidden:
@@ -239,6 +251,53 @@ class _Hidden:
                 self.regions.setdefault(kind, lineno)
 
 
+def _backticks_left_open(body: str) -> bool:
+    """Whether a run of backticks on the line finds no closing run of the same length on it.
+
+    Read three times: with a backslash before a backtick taken as text; taken as an escape
+    outside a code span, as CommonMark does; and taken as an escape inside one too. Open in any
+    reading is open. A run CommonMark would print as text because nothing closes it counts as
+    open: a page that lets a code span cross a blank line closes it somewhere below
+    (DECISIONS.md D103)."""
+    for escapes in ("nowhere", "outside a span", "everywhere"):
+        open_run: int | None = None
+        i = 0
+        while i < len(body):
+            escaped = (
+                body[i] == "\\"
+                and body[i + 1 : i + 2] in ("\\", "`")
+                and (escapes == "everywhere" or (escapes == "outside a span" and open_run is None))
+            )
+            if escaped:
+                i += 2
+            elif body[i] == "`":
+                end = i
+                while end < len(body) and body[end] == "`":
+                    end += 1
+                if open_run is None:
+                    open_run = end - i
+                elif open_run == end - i:
+                    open_run = None
+                i = end
+            else:
+                i += 1
+        if open_run is not None:
+            return True
+    return False
+
+
+def _math_delimiter_shown(body: str, *, literal: bool) -> bool:
+    """Whether the line holds `$$` where a page with math may read it as a delimiter: anywhere
+    in raw HTML, and elsewhere outside the code spans that close on the line."""
+    spans = [] if literal else [m.span() for m in _CODE_SPAN.finditer(body)]
+    at = body.find(_MATH_DELIMITER)
+    while at >= 0:
+        if not any(lo <= at and at + len(_MATH_DELIMITER) <= hi for lo, hi in spans):
+            return True
+        at = body.find(_MATH_DELIMITER, at + 1)
+    return False
+
+
 def _page(text: str) -> list[_PageLine]:
     """One `_PageLine` per newline-separated line of `text`."""
     out: list[_PageLine] = []
@@ -247,12 +306,14 @@ def _page(text: str) -> list[_PageLine]:
     unread: int | None = None
     html_run = False  # a line since the last blank one may have opened an HTML block
     prev = "open"
+    inline_unread = ""  # set once, by the first line that leaves a span or a math block open
     for lineno, raw in enumerate(text.split("\n"), start=1):
         body = raw[:-1] if raw.endswith("\r") else raw
         plain = body.splitlines() in ([], [body])
         blank = not body.strip(" \t")
         was_hidden = hidden.what()
         fenced = heading = False
+        inline_above = inline_unread
         if fence is not None:
             fenced = True
             closer = re.fullmatch(r" {0,3}(?P<fence>`{3,}|~{3,})[ \t]*", body)
@@ -266,11 +327,23 @@ def _page(text: str) -> list[_PageLine]:
                 unread = lineno
         else:
             html_run = html_run or bool(_HTML_LINE.match(body))
+            if not inline_unread and _backticks_left_open(body):
+                inline_unread = (
+                    f"below line {lineno}, which leaves an inline code span open: a run of "
+                    "backticks there has no closing run of the same length on the line"
+                )
+            elif not inline_unread and _math_delimiter_shown(
+                body, literal=html_run or bool(was_hidden)
+            ):
+                inline_unread = (
+                    f"below line {lineno}, which holds `{_MATH_DELIMITER}` outside a code "
+                    "span: a page that reads it as math may not show the lines after it"
+                )
             hidden.feed(body, lineno, raw_html=html_run, after_blank=prev == "open" and not unread)
             heading = bool(
                 _HEADING.match(body) and plain and prev != "no" and not was_hidden and not unread
             )
-        out.append(_PageLine(body, plain, fenced, was_hidden, unread, prev, heading))
+        out.append(_PageLine(body, plain, fenced, was_hidden, unread, prev, heading, inline_above))
         if blank:
             html_run = False
         if blank and fence is None or heading:
@@ -309,6 +382,8 @@ def _grant_problem(
             f"below line {line.fence_unread_from}, which may open a fenced block and is not a "
             "fence at the start of a line after a blank one"
         )
+    if line.inline_unread:
+        return line.inline_unread
     if heading is None or not page[heading].heading:
         return "the heading of its entry is not a heading of its own on the page"
     if line.prev == "no" or (line.prev == "bullets" and not match["bullet"]):
@@ -373,6 +448,7 @@ def read_decisions(text: str) -> DecisionsReading:
                 elif (ident, match["purpose"]) not in grants:
                     grants.append((ident, match["purpose"]))
     unread = [line.fence_unread_from for line in page if line.fence_unread_from is not None]
+    inline = next((n for n, line in enumerate(page) if line.inline_unread), None)
     return DecisionsReading(
         entries=decision_entries(text),
         duplicate_ids=duplicates,
@@ -381,6 +457,8 @@ def read_decisions(text: str) -> DecisionsReading:
         ignored=tuple(ignored),
         stray_headings=tuple(stray),
         fence_unread_from=unread[0] if unread else None,
+        # `inline_unread` is set on the lines below the one that opened it.
+        inline_unread_from=inline,
     )
 
 
