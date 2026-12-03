@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget and failed_tests are read from the log of a job that did not succeed, which is not stored; for a cancelled job failed_subtarget is the sub-target that was running when the job was cancelled, not one that failed.",
-  "fetched_at": "2026-12-03T03:12:03Z",
+  "fetched_at": "2026-12-03T04:34:32Z",
   "runs": [
     {
       "id": 46576852079,
@@ -2791,6 +2791,70 @@
           "name": "validate (3.15)",
           "status": "completed",
           "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 47027209566,
+      "run_number": 80,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave4-integrated",
+      "head_sha": "21ce3d14e60b5e60b2d529826eebd690cefdba5e",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-03T03:22:58Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47027209566",
+      "jobs": [
+        {
+          "id": 143982950923,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 143982951446,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 47035953121,
+      "run_number": 81,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave5/ci-final-head-receipt-close",
+      "head_sha": "620479ee6f2ed6dd13e2125e8e3c0d5933bb4a84",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:32:00Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47035953121",
+      "jobs": [
+        {
+          "id": 144012065908,
+          "name": "validate (3.12)",
+          "status": "in_progress",
+          "conclusion": null,
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 144012066219,
+          "name": "validate (3.15)",
+          "status": "in_progress",
+          "conclusion": null,
           "failed_steps": [],
           "failed_subtarget": null,
           "failed_tests": []
