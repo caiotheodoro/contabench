@@ -1,4 +1,4 @@
-"""Hostile cases of the professional-review workflow, and what the review still owes (D119).
+"""Hostile cases of the professional-review workflow, and what the review still owes (D125).
 
 No reviewer has answered. Every response here is a scripted file that copies the gold of the
 tree, built in memory and relabelled; a report from one is evidence about the workflow and none
@@ -314,7 +314,7 @@ def test_a_review_with_no_blind_answer_is_shown_for_what_it_is(fresh) -> None:
     assert out["gate_passed"] is True  # the registered rule as it stands; ISSUES.md issue 1
 
 
-@pytest.mark.xfail(strict=True, reason="D119: the parser takes dates not written YYYY-MM-DD")
+@pytest.mark.xfail(strict=True, reason="D125: the parser takes dates not written YYYY-MM-DD")
 @pytest.mark.parametrize("form", ("20261202", "2026-W49-3"))
 def test_a_date_not_written_as_the_parser_says_is_refused(pack, population, form) -> None:
     data = gaps.scripted(pack, population, "A")
