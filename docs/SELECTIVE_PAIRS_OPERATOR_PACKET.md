@@ -3,7 +3,7 @@
 `ISSUES.md` issue 32 and `docs/STATUTE_LEGAL_AUDIT.md` leave findings L2 and L3 to the operator.
 This packet states each pair, the committed wording on it, what the engine does today, the
 policies it could take, what each policy returns, and what choosing each one costs and how it is
-undone. It decides neither (`DECISIONS.md` D119). It is an engineer's reading of committed text,
+undone. It decides neither (`DECISIONS.md` D128). It is an engineer's reading of committed text,
 not a professional review (`ISSUES.md` issue 1), and it does not say what the law charges.
 
 Every figure is below the generated marker and comes from

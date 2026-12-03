@@ -1,4 +1,4 @@
-"""The two engine pairs of issue 32 (L2, L3): pinned as they are, probed, and not decided (D119).
+"""The two engine pairs of issue 32 (L2, L3): pinned as they are, probed, and not decided (D128).
 
 No model call, no `test_frozen` item. The tests of the tree's behaviour fail when the engine or a
 generator changes how it treats either pair, which is the point: that change is the operator's

@@ -79,7 +79,7 @@ Rule summaries are not printed in a prompt; citations are (`oracle_context`). No
 `registry.py` is fingerprinted, and a citation is part of every proof step and of the gold
 hashes.
 
-## L2 and L3 since D119
+## L2 and L3 since D128
 
 The two engine pairs are put to the operator in `docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md`, with
 the archived wording, every policy the engine could take and what each returns

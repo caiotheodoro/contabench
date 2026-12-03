@@ -406,7 +406,7 @@ frozen-guard-controls-check: ## Rerun those controls and fail if one does not ho
 	PYTHONPATH=src $(PYTHON) scripts/frozen_guard_controls.py --check
 
 .PHONY: selective-pair-packages selective-pair-packages-check
-selective-pair-packages: ## Findings L2 and L3 of issue 32 (IPI with Imposto Seletivo on a Zona Franca good; an exported extraction) under every policy, with the archived wording, the reach in source and on dev and val_cal; writes data/manifests/selective_pair_decision_packages.json and the block in docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md (DECISIONS.md D119). Changes no engine file; no model call; no test_frozen (seconds; make test checks it is current).
+selective-pair-packages: ## Findings L2 and L3 of issue 32 (IPI with Imposto Seletivo on a Zona Franca good; an exported extraction) under every policy, with the archived wording, the reach in source and on dev and val_cal; writes data/manifests/selective_pair_decision_packages.json and the block in docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md (DECISIONS.md D128). Changes no engine file; no model call; no test_frozen (seconds; make test checks it is current).
 	PYTHONPATH=src $(PYTHON) scripts/selective_pair_decision_packages.py --write
 
 selective-pair-packages-check: ## Fail if the committed L2/L3 packages or the packet block are not what the tree produces. Writes nothing.

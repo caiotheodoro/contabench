@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Two engine pairs of the legal audit, probed and priced under every policy (DECISIONS.md D119).
+"""Two engine pairs of the legal audit, probed and priced under every policy (DECISIONS.md D128).
 
 `ISSUES.md` issue 32 leaves two findings of `docs/STATUTE_LEGAL_AUDIT.md` to the operator:
 
@@ -62,7 +62,7 @@ ARCHIVE = ROOT / "data" / "planalto_archive" / "corpus"
 SRC = ROOT / "src" / "contabench"
 BEGIN = "<!-- BEGIN GENERATED: selective-pair-packages -->"
 END = "<!-- END GENERATED: selective-pair-packages -->"
-DECISION = "DECISIONS.md D119"
+DECISION = "DECISIONS.md D128"
 SPLITS = ("dev", "val_cal")  # `test_frozen` is never built here (DECISIONS.md D058)
 TRANSITION_FAMILIES = ("T6_transition_calc", "T7_temporal_trajectories")
 YEARS = tuple(range(2025, 2034))
