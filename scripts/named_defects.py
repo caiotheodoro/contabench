@@ -15,7 +15,7 @@ neutral rows are what holds them to the tree: the run exits 3 when a test fails 
 edit and is not listed, or is listed and does not fail (DECISIONS.md D090,
 docs/NAMED_DEFECTS_RERUN.md). `--gate-check` runs the listed gates alone on each neutral edit.
 
-Two kinds of gate are listed (D139). A byte-change gate fails on any edit to its file. A
+Two kinds of gate are listed (D140). A byte-change gate fails on any edit to its file. A
 line-shift gate fails when an edit moves the line numbers of its file and passes on an edit
 that keeps every line where it was; a comment line added at the end is the first kind of edit,
 so such a test fails on the neutral row and need not fail under a defect. Both kinds are taken
@@ -220,13 +220,13 @@ FILE_BYTE_CHANGE_GATES: dict[str, tuple[str, ...]] = {
 }
 
 
-# Line-shift gates of one file (D139): a committed manifest holds a line number of that file,
+# Line-shift gates of one file (D140): a committed manifest holds a line number of that file,
 # so its test fails when an edit adds or removes a line above that number and passes on an edit
 # that keeps the lines where they were. The neutral edit of a full run adds lines at the end of
 # the file, so such a test fails on the neutral row; it does not fail under a defect that
 # replaces lines one for one, so it is not a byte-change gate and listing it as one would put
 # it under `listed_gates_missing_from_a_row_of_their_file`. The one listed was found by the
-# neutral row of `generators/suite.py` in the full run on `21ce3d1` (D123) and traced in D139:
+# neutral row of `generators/suite.py` in the full run on `21ce3d1` (D123) and traced in D140:
 # `data/manifests/frozen_guard_controls.json` holds two problem lines of the static audit that
 # carry a line number of the suite, one of them the line after the end of the file.
 # A line-shift gate is taken out of the count for every defect of its file, whether or not the

@@ -401,7 +401,7 @@ def test_the_gate_check_is_of_the_current_lists_and_every_listed_gate_failed_whe
         assert row["listed_gates_that_failed"] == sorted(nd.gates_for(rel)), rel
         assert row["listed_gates_that_did_not_fail"] == [], rel
         assert row["gates_of_another_file_that_failed"] == [], rel
-        # D139: a line-shift gate fails on the added line and passes on the comment that adds
+        # D140: a line-shift gate fails on the added line and passes on the comment that adds
         # none, where every byte-change gate of the file still fails.
         assert row["line_shift_gates_that_failed"] == sorted(nd.line_shift_gates_for(rel)), rel
         assert row["line_shift_gates_that_did_not_fail"] == [], rel
@@ -429,7 +429,7 @@ def test_the_gate_check_is_of_the_current_lists_and_every_listed_gate_failed_whe
 
 
 # ---------------------------------------------------------------------------
-# D139: line-shift gates, and the comment that adds no line
+# D140: line-shift gates, and the comment that adds no line
 # ---------------------------------------------------------------------------
 
 RUN_21CE3D1 = json.loads(

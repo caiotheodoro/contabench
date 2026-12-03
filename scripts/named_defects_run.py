@@ -56,8 +56,8 @@ NOT_COMPARED = (
     "the environment the run was made in beyond the Python version it was told"
 )
 GATE_LIST_NAMES = ("BYTE_CHANGE_GATES", "FILE_BYTE_CHANGE_GATES", "LINE_SHIFT_GATES")
-# The list D139 added. A script or a file older than it has none, and its lists are written
-# without the key, so a record made before D139 is still what its inputs give.
+# The list D140 added. A script or a file older than it has none, and its lists are written
+# without the key, so a record made before D140 is still what its inputs give.
 LINE_SHIFT_KEY = "line_shift_gates"
 
 # What `scripts/named_defects.py` returns from a full run. Only 0 and 3 leave a report.
@@ -478,7 +478,7 @@ def build(
         "observed": observed or {},
     }
     if LINE_SHIFT_KEY in facts["gate_lists"] or LINE_SHIFT_KEY in file_lists:
-        # Only where a line-shift list is in play: a record older than D139 has no such key.
+        # Only where a line-shift list is in play: a record older than D140 has no such key.
         record["defects_that_shift_lines"] = shifting
     record["count_besides_gates_unsupported_on_the_run_commit_because"] = unsupported_because(
         record

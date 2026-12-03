@@ -134,7 +134,7 @@ The code told must be the one the rows give when counted with the gate lists the
 
 `make` prints 2 for every failure; the first line of output, `exit N: state`, names the script's code. The check also prints how many commits HEAD is after the run commit; that count is not part of the state. No test compares the tree with a record, because such a test would fail on a comment line and be a byte-change gate. A record says nothing by itself about a later head: every merge that changes a file under `src/contabench/` or `tests/` leaves it behind, and only the check says so.
 
-## Two kinds of gate (D139)
+## Two kinds of gate (D140)
 
 **Byte-change gate** (`BYTE_CHANGE_GATES`, `FILE_BYTE_CHANGE_GATES`): fails on any edit to its file. Owed by the neutral row and by every defect row of the file.
 
@@ -144,7 +144,7 @@ The one listed is `tests/test_generator_guards.py::test_committed_controls_are_c
 
 **Telling them apart.** `make named-defects-gate-check` runs the listed gates of both kinds on two copies per defect file: one with the comment line added, one with a comment put after the last line (no line added, same syntax tree; refused where that cannot be done). On the first every listed gate of the file fails. On the second every byte-change gate fails and no line-shift gate does. It exits 3 otherwise. A test that fails on both belongs in a byte-change list; one that fails on neither is not a gate. The check runs no unlisted test, so it does not show the lists complete.
 
-**Known to be unlisted.** Three tests of the wave-6 strict-JSON manifests fail on both neutral edits of `harness/api_runner.py` and pass on an unmodified copy (focused runs, D139 limit 2). No full run has a neutral row with them, so they are not listed and a full run on this tree exits 3. Its `fail_on_a_neutral_edit_and_are_not_listed` is then the list to add.
+**Known to be unlisted.** Three tests of the wave-6 strict-JSON manifests fail on both neutral edits of `harness/api_runner.py` and pass on an unmodified copy (focused runs, D140 limit 2). No full run has a neutral row with them, so they are not listed and a full run on this tree exits 3. Its `fail_on_a_neutral_edit_and_are_not_listed` is then the list to add.
 
 **After an exit 3 of a full run.** For each test under `fail_on_a_neutral_edit_and_are_not_listed`: if it also failed under every defect row of the file, list it as a byte-change gate; if it failed only under the rows of `defects_that_shift_lines`, or under none, find the line number its manifest holds before listing it as a line-shift gate, and say in a decision entry what was found. Then `make named-defects-resummarise` and `make named-defects-gate-check`.
 
@@ -154,7 +154,7 @@ The one listed is `tests/test_generator_guards.py::test_committed_controls_are_c
 
 **What the rows say.** Every defect file has a neutral row. On four files the tests that failed on the comment are the listed gates. On `generators/suite.py` one more failed: `tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held`. That test did not fail under either defect of the file, so it is not a test that fails on any edit. Unlisted, the neutral row contradicts the lists; listed, `listed_gates_missing_from_a_row_of_their_file` names it. The table under "Exit code" assumed a test that fails on a comment is a gate and did not foresee this. D123 changes no list. The defects caught in the prior suite by gates alone are the same with the test listed or not, and the same as in the rows of `d929806` and in the report; every defect fails an adversarial test. `tests/test_named_defect_run.py` holds each of these statements to the rows.
 
-**Since D139** the cause is traced and the test is listed as a line-shift gate (section above); the two paragraphs around this one are as D123 wrote them.
+**Since D140** the cause is traced and the test is listed as a line-shift gate (section above); the two paragraphs around this one are as D123 wrote them.
 
 **Not decided here.** Why that test fails on a trailing comment and not on an edit inside a function was not traced. Whether the test is changed so that it does not fail on a comment, or the script gains a class for a test that fails on the neutral edit alone, is open (`ISSUES.md` 25).
 

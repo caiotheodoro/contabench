@@ -46,7 +46,7 @@ LISTS = {
     "file_byte_change_gates": {rel: list(v) for rel, v in nd.FILE_BYTE_CHANGE_GATES.items()},
     "line_shift_gates": {rel: list(v) for rel, v in nd.LINE_SHIFT_GATES.items()},
 }
-# The lists as they were before D139 added the third: what a run older than it was made with.
+# The lists as they were before D140 added the third: what a run older than it was made with.
 LISTS_BEFORE_D139 = {k: v for k, v in LISTS.items() if k != "line_shift_gates"}
 
 RULE = "tests/test_rule.py::test_states_a_rule"
@@ -701,7 +701,7 @@ def test_the_21ce3d1_run_exited_3_for_one_unlisted_test_of_one_file() -> None:
 def test_listing_the_test_that_run_found_would_not_hold_its_rows_either() -> None:
     """It failed on the comment and under neither defect of the file, so it is not a test that
     fails on any edit. Unlisted, the neutral row contradicts the lists; listed, the defect rows
-    do. D123 left the lists as they were and the count of that run unsupported. D139 lists it
+    do. D123 left the lists as they were and the count of that run unsupported. D140 lists it
     as a line-shift gate instead; this test counts with a script that has no such list."""
     before_d139 = SCRIPT_TEXT.replace(f'    SUITE: ("{FOUND_ON_21CE3D1}",),\n', "")
     assert ndr.script_facts(before_d139)["gate_lists"]["line_shift_gates"] == {}
@@ -754,7 +754,7 @@ def test_listing_the_test_that_run_found_would_not_hold_its_rows_either() -> Non
 
 
 def test_as_a_line_shift_gate_the_test_holds_the_21ce3d1_rows_and_the_run_still_exited_3() -> None:
-    """D139. The rows are not rewritten and the archived file keeps the lists it was written
+    """D140. The rows are not rewritten and the archived file keeps the lists it was written
     with; counted with the lists of the script as it is now, the neutral rows are the lists
     and no listed gate is missing. The exit code of the run stays the one its script gave."""
     assert nd.LINE_SHIFT_GATES == {nd.SUITE: (FOUND_ON_21CE3D1,)}

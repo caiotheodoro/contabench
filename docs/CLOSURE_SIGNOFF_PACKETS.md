@@ -933,13 +933,13 @@ Who: work a session may do under AGENTS.md without a new authorization.
 
 ### `verifier5-n2-gate-lists-known-gap`
 
-- **Question or task:** The test the wave-4 verifier's full run observed is listed as a line-shift gate (D139); the byte-comparison tests of waves 5 and 6 are unplaced, and no neutral row of this tree holds the lists.
-- **Recorded in:** ISSUES.md issue 25; D090; D112; D123; D139; wave-5 verifier report, finding N2; wave-6 verifier report, findings N1 and N2.
+- **Question or task:** The test the wave-4 verifier's full run observed is listed as a line-shift gate (D140); the byte-comparison tests of waves 5 and 6 are unplaced, and no neutral row of this tree holds the lists.
+- **Recorded in:** ISSUES.md issue 25; D090; D112; D123; D140; wave-5 verifier report, finding N2; wave-6 verifier report, findings N1 and N2.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
 - **Binds before tag by inheritance:** `issue-25-named-defects-full-run` wait on it, directly or through other gates.
 - **Next step:** session: closes when data/manifests/named_defects_report.json /gate_list_held_by_neutral_edits equals true. Run: make named-defects-gate-check.
 - **Waits on:** nothing. **Unblocks:** `issue-25-named-defects-full-run`.
-- **Evidence still missing:** the three strict-JSON tests D139 limit 2 names listed as byte-change gates of harness/api_runner.py once a neutral row of a full run shows them, and each other byte-comparison test added in waves 5 and 6 (D110 and others) listed as a gate of its kind, or shown by a neutral row not to be a gate; the neutral rows of a full run on this tree failing exactly the listed gates of both kinds.
+- **Evidence still missing:** the three strict-JSON tests D140 limit 2 names listed as byte-change gates of harness/api_runner.py once a neutral row of a full run shows them, and each other byte-comparison test added in waves 5 and 6 (D110 and others) listed as a gate of its kind, or shown by a neutral row not to be a gate; the neutral rows of a full run on this tree failing exactly the listed gates of both kinds.
 - **Not checked by the probe:** that the report's rows are of this tree and of an unpatched script (issue-25-named-defects-full-run holds that), and that a test listed as a line-shift gate was traced to a line number.
 - **Closes when its probe passes:** data/manifests/named_defects_report.json /gate_list_held_by_neutral_edits = false.
 
