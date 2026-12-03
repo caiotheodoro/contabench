@@ -30,6 +30,8 @@ Two kinds of statement are kept apart:
 
 **Note of 2026-12-03, wave 5 (D105).** The report is now a full run on the wave-4 head, the commit it names under `run_on`. It was not run in the lane that committed it: it is the file the wave-4 verifier's run wrote in a scratch clone, copied byte for byte, and `data/manifests/statute_mutants_report_origin.json` says so and what was compared at import. Its rows equal those of the report of D089: M15 is the one survivor and `killed_only_by_regeneration_gate` is empty. `data/manifests/statute_mutants_freshness.json` (`make statute-mutants-freshness`) says which hashed files of the tree it is committed with differ from the run. A change to `tests/test_statute_mutants_report.py`, which no mutant run executes, is named by `--check` and no longer counted as stale.
 
+**Note of 2026-12-03, wave 5 (D106).** The `--regeneration-only` mode named in the notes above can no longer run the test that checks its own file, read that file back, or record a pytest crash as a test that states a rule. There is still no recheck file: the report of D089 lists no mutant for one, and the mode was not run on a mutant. The report is unchanged.
+
 ## 1. Mutation run: partial
 
 `scripts/statute_mutants.py` holds 51 mutants: one wrong rate, date boundary, rounding mode or rule

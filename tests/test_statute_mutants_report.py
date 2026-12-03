@@ -6,6 +6,12 @@ copy of the tree they would judge the report of the run before, and they state n
 the engine. The tests that state what the engine does are in `tests/test_statute_mutants.py`
 and `tests/test_regeneration_only_mutants.py`.
 
+The check of the recheck file (`data/manifests/statute_mutants_regeneration_only.json`) is here
+too since D106. It was a test of `tests/test_regeneration_only_mutants.py`, a file the recheck
+runs, so the recheck could record its own check. This file is not run by the recheck or on any
+mutant. The tests of the mode itself build files of their own and are in
+`tests/test_regeneration_only_manifest.py`.
+
 Whether the report is of the files as they are now is not tested here. `scripts/statute_mutants.py
 --check` says so and names what changed; a test of it would fail on every commit that adds a
 test, and a new run takes over an hour (`ISSUES.md` 21, `DECISIONS.md` D089).
@@ -251,8 +257,9 @@ def test_pytest_runs_no_test_of_a_file_left_out_as_a_whole_and_stops_on_one_it_c
 def test_the_recheck_mode_cannot_name_the_test_that_reads_its_own_file(tmp_path: Path) -> None:
     # `--regeneration-only` calls `_pytest` with the engine test files and the regeneration
     # gates deselected. The test that reads the file the mode writes is deselected in every
-    # call, so it cannot be recorded as the test that states a mutant's rule. The rest of the
-    # hardening of the lane D102 left out is not in the tree (`ISSUES.md` 21).
+    # call, so it cannot be recorded as the test that states a mutant's rule. Since D106 that
+    # name is a retired one (no test of the tree has it) and the copies of a recheck run do not
+    # hold the file either; this test still holds the deselection by name.
     script = _script()
     rel, _, name = script.RECHECK_TEST.partition("::")
     assert rel in script.ENGINE_TESTS and script.RECHECK_TEST in script.TESTS_NOT_RUN
@@ -332,3 +339,21 @@ def test_committed_freshness_and_origin_files_name_the_committed_report() -> Non
         assert origin["checked_at_import"]["scratch_clone_head"] == report["run_on"]["commit"]
     else:
         assert record["report_origin"] is None
+
+
+def test_recheck_file_is_absent_or_one_this_script_wrote_for_the_committed_report() -> None:
+    # While the report lists no mutant under `killed_only_by_regeneration_gate` there is no
+    # recheck file (D074's reversal clause, D089). While it lists one, the file is of that
+    # report, names a rule test of this tree for every row and holds no outcome of a test the
+    # recheck does not run (D106). Hashes of test files are not compared here:
+    # `scripts/statute_mutants.py --check` reports a recheck made on other files.
+    script = _script()
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    recheck = None
+    if script.REGENERATION_ONLY.exists():
+        recheck = json.loads(script.REGENERATION_ONLY.read_text(encoding="utf-8"))
+    assert script.regeneration_only_problems(recheck, report) == []
+    if recheck is not None:
+        assert recheck["report_sha256"] == hashlib.sha256(REPORT.read_bytes()).hexdigest(), (
+            "the recheck is of another report: rerun `make statute-mutants-regeneration-only`"
+        )

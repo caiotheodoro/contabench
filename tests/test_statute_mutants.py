@@ -12,7 +12,6 @@ that is not already in the tree.
 from __future__ import annotations
 
 import ast
-import hashlib
 import importlib.util
 import json
 import shutil
@@ -340,36 +339,6 @@ def test_a_report_without_suite_hashes_is_never_called_current(tmp_path: Path) -
     assert script.report_staleness(tmp_path) == ["no report file"]
 
 
-def test_a_recheck_is_stale_once_its_report_is_replaced_and_a_leftover_when_none_is_listed(
-    tmp_path: Path,
-) -> None:
-    script = _script()
-    path = _small_tree(tmp_path, script)
-    recheck = tmp_path / script.REGENERATION_ONLY.relative_to(ROOT)
-    # The report lists no mutant: no file is wanted, and one that is there is a leftover.
-    assert script.regeneration_only_staleness(tmp_path) == []
-    recheck.write_text("{}", encoding="utf-8")
-    assert "delete it" in script.regeneration_only_staleness(tmp_path)[0]
-    # The report lists one: the recheck must be of that report, byte for byte.
-    report = json.loads(path.read_text(encoding="utf-8"))
-    report["killed_only_by_regeneration_gate"] = ["M01"]
-    path.write_text(json.dumps(report), encoding="utf-8")
-    recheck.write_text(
-        json.dumps(
-            {
-                "mutants_sha256": script.mutants_sha256(),
-                "report_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-            }
-        ),
-        encoding="utf-8",
-    )
-    assert script.regeneration_only_staleness(tmp_path) == []
-    path.write_text(json.dumps(report, indent=1), encoding="utf-8")
-    assert script.regeneration_only_staleness(tmp_path) == ["the report it rechecks was replaced"]
-    recheck.unlink()
-    assert script.regeneration_only_staleness(tmp_path) == ["no recheck file"]
-
-
 def test_tests_that_read_the_report_are_never_run_on_a_mutant() -> None:
     script = _script()
     # A test that judges the committed report would, on a copy, judge the run before.
@@ -382,6 +351,15 @@ def test_tests_that_read_the_report_are_never_run_on_a_mutant() -> None:
             # deselected; if a test of that name returns, the reason given for it must too.
             assert name not in (ROOT / rel).read_text(encoding="utf-8")
             assert "not a test of this tree" in script.TESTS_NOT_RUN_WHY[entry]
+            continue
+        if entry == script.RECHECK_TEST:
+            # Checked the recheck file from inside a file the recheck runs. The check is in
+            # `tests/test_statute_mutants_report.py` since D106; the name is kept deselected so
+            # that the set is the one the committed report was run with, and no test of that
+            # name may come back to an engine-facing file.
+            assert name not in (ROOT / rel).read_text(encoding="utf-8")
+            assert "not a test of this tree" in script.TESTS_NOT_RUN_WHY[entry]
+            assert rel in script.ENGINE_TESTS
             continue
         tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
         names = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
