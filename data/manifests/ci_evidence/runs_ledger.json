@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget and failed_tests are read from the log of a job that did not succeed, which is not stored; for a cancelled job failed_subtarget is the sub-target that was running when the job was cancelled, not one that failed.",
-  "fetched_at": "2026-12-03T01:31:30Z",
+  "fetched_at": "2026-12-03T02:44:52Z",
   "runs": [
     {
       "id": 46576852079,
@@ -2724,6 +2724,38 @@
         },
         {
           "id": 143929723773,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 47012323545,
+      "run_number": 78,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave4/ci-receipt-ledger-truthfulness",
+      "head_sha": "a65bc62aa462288fc54b6edccdc9f39aa99ba6cc",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-03T01:31:54Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47012323545",
+      "jobs": [
+        {
+          "id": 143933031067,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 143933030650,
           "name": "validate (3.15)",
           "status": "completed",
           "conclusion": "success",

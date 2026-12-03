@@ -21,6 +21,8 @@ import pytest
 from contabench import frozen
 from contabench.eval.loss import FISCAL_PROFILES, efl_bps_item
 from contabench.generators.suite import generate_full_split
+from contabench.validators import review_pack as review_pack_module
+from contabench.validators import review_score
 
 ROOT = Path(__file__).resolve().parents[1]
 HEAD = "## 2026-12-09 — D900: An Entry Written for a Test\n\n- **Decision:** none.\n"
@@ -101,6 +103,62 @@ def test_the_committed_decisions_hold_no_marker_line_in_either_form() -> None:
         in_comment = (in_comment or "<!--" in line) and "-->" not in line
         own_line = frozen._OWN_LINE.fullmatch(line) is not None
         assert not (own_line and (in_comment or line[:1] in " \t")), line
+
+
+# --- the reviewer kind ---------------------------------------------------------------------
+
+
+def _load_review_tests():
+    spec = importlib.util.spec_from_file_location(
+        "_w3r_review_pack_tests", ROOT / "tests" / "test_review_pack.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_review_tests = _load_review_tests()
+
+
+@pytest.fixture(scope="module")
+def review_population():
+    return review_pack_module.population_items()
+
+
+@pytest.fixture(scope="module")
+def review_pack(review_population):
+    return review_pack_module.build_review_pack(review_population)
+
+
+def test_an_attesting_reviewer_who_is_not_a_professional_does_not_open_the_gate(
+    review_pack, review_population
+) -> None:
+    """The kind is read, not only the attestation (DECISIONS.md D101). Dropping the comparison
+    with `professional` in `build_report` left every review test passing: no fixture attested
+    blind work under another kind. On fixture answers relabelled in memory; not a review.
+
+    The lane wrote this test in `tests/test_review_pack.py`. It is here since D102, so that the
+    three older review files stay the ones the planting record of D088 was made with."""
+    relabelled = {}
+    for slot in ("A", "B"):
+        data = _review_tests._scripted(review_pack, review_population, slot)
+        data["reviewer"].update(reviewer_kind="professional", attests_blind_and_independent=True)
+        relabelled[slot] = data
+    for slots in (("A",), ("B",), ("A", "B")):
+        for slot in ("A", "B"):
+            kind = "scripted_test_fixture" if slot in slots else "professional"
+            relabelled[slot]["reviewer"]["reviewer_kind"] = kind
+        report = review_score.build_report(
+            review_pack,
+            review_population,
+            {s: _review_tests._text(d) for s, d in relabelled.items()},
+            None,
+            "",
+        )
+        assert not report["gate"]["checks"]["professional_reviewers_attesting_blind"], slots
+        assert not report["gate"]["passed"], slots
+        assert report["evidence_status"] == "not_a_professional_review", slots
 
 
 # --- two readings of the loss the public splits do not reach --------------------------------
