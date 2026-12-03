@@ -94,6 +94,13 @@ named-defects-gate-check: ## Run only the listed byte-change gates on a copy wit
 named-defects-resummarise: ## Recompute the totals of data/manifests/named_defects_report.json from its committed rows after a change to the gate lists. Runs no test.
 	PYTHONPATH=src $(PYTHON) scripts/named_defects.py --resummarise
 
+.PHONY: named-defects-record named-defects-check
+named-defects-record: ## After a full named-defects run is committed as the report: write data/manifests/named_defects_run.json, the commit the rows are of and the blob ids of its source and test files (COMMIT=, WORKERS=, EXIT=, PYVER=, optional NOTES=file.json). Runs no test; never edits the report.
+	PYTHONPATH=src $(PYTHON) scripts/named_defects_run.py record --commit $(COMMIT) --workers $(WORKERS) --exit-code $(EXIT) --python $(PYVER) $(if $(NOTES),--notes $(NOTES),)
+
+named-defects-check: ## Is the named-defect report of this tree? Compares the recorded blob ids of src/contabench, tests and scripts/named_defects.py with the tree and names what differs; scripts, data and documents are not compared. No test run. Exits 1 on a difference or when no run is recorded; not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/named_defects_run.py check
+
 .PHONY: components-manifest
 components-manifest: ## T6/T7 component identities and gold hashes on dev and val_cal; writes data/manifests/transition_components.json.
 	PYTHONPATH=src $(PYTHON) -m contabench.validators.transition_components --out data/manifests/transition_components.json > /dev/null
