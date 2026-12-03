@@ -364,3 +364,22 @@ prompt-frame-shadow: ## Compare candidate prompt frames with the tree's on dev a
 
 prompt-frame-shadow-check: ## The committed shadow comparison is what this tree gives, and the rewrite still equals the unmerged lane's hashes. Writes nothing; about a minute; not part of validate.
 	PYTHONPATH=src $(PYTHON) scripts/prompt_frame_shadow.py build --check
+
+.PHONY: closure-matrix closure-matrix-check closure-status closure-preflight closure-controls closure-controls-check
+closure-matrix: ## Rewrite data/manifests/closure_matrix.json and the generated blocks of docs/CLOSURE_MATRIX.md and docs/CLOSURE_SIGNOFF_PACKETS.md: every open gate, its owner, what it waits on, the evidence missing (DECISIONS.md D103). Reads committed files; no model call, no test_frozen, decides nothing.
+	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py build --write
+
+closure-matrix-check: ## The committed closure matrix and its two documents are what this tree gives (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py build
+
+closure-status: ## The closure matrix with the hash-dependent gates (leak evidence, statute-mutants report, the tag) evaluated on this clone. Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py status
+
+closure-preflight: ## Why an action would be refused today: make closure-preflight ACTION=tag|leak_probe|freeze_generation|confirmatory_run. Exits 2 when refused. Performs nothing and authorizes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py preflight $(ACTION)
+
+closure-controls: ## Dry-run refusal controls of the closure matrix on scripted text, in memory; writes data/manifests/closure_controls.json.
+	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py controls --write
+
+closure-controls-check: ## The committed refusal controls are what this tree gives and all held (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py controls
