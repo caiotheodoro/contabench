@@ -3,7 +3,7 @@
 Some records in this tree are of a command run on an input that stands in for the real one, of
 defects planted in a copy, of a reader run on text written for the control, or of one run on
 one machine. Each says so in its own text. This page and `data/manifests/evidence_provenance.json`
-(`scripts/evidence_provenance.py`, `DECISIONS.md` D139) put those statements in one place, tie
+(`scripts/evidence_provenance.py`, `DECISIONS.md` D153) put those statements in one place, tie
 each label to the facts in the labelled file that make it true, and refuse the readings the
 label rules out. Nothing here is a result, and no label makes a record more than it was.
 

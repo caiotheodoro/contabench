@@ -1,5 +1,5 @@
 """Evidence provenance: which committed records are a stand-in, a planting, a scripted control
-or a single run, and what each may not be read as (DECISIONS.md D139).
+or a single run, and what each may not be read as (DECISIONS.md D153).
 
 Reads committed files only, except `repeat-review-kind`, which starts the planting run of
 `scripts/review_kind_plantings.py` once more. Calls no model, fetches nothing, builds no
@@ -635,7 +635,7 @@ def build(root: Path = ROOT) -> dict[str, Any]:
             "result, and no label here makes a record more than it was."
         ),
         "written_by": "scripts/evidence_provenance.py",
-        "decision": "DECISIONS.md D139",
+        "decision": "DECISIONS.md D153",
         "production_evidence_means": PRODUCTION_MEANS,
         "classes": CLASSES,
         "n_records": len(records),

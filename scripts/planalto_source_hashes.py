@@ -759,7 +759,7 @@ def main() -> None:
         if problems:
             raise SystemExit(1)
         # Without the cache the comparison is of committed files with each other. A caller that
-        # needs the pages compared says so and is refused when they are not all there (D139).
+        # needs the pages compared says so and is refused when they are not all there (D153).
         if args.require_cache and cached < len(names):
             print(
                 f"REFUSED: --require-cache and {cached} of {len(names)} pages are in "

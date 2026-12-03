@@ -350,7 +350,7 @@ planalto-hash-check: ## Both manifests agree with corpus.json and tipi_rates.jso
 	$(PYTHON) scripts/planalto_source_hashes.py --check --set tipi
 	PYTHONPATH=src $(PYTHON) scripts/planalto_archive.py --check
 
-planalto-hash-check-cached: ## The same comparison, refused (exit 4) unless every page of both manifests is in the raw cache on this machine: in a clean checkout planalto-hash-check compares no fetched page (D139). No network; needs data/statutes/raw and data/tipi/raw.
+planalto-hash-check-cached: ## The same comparison, refused (exit 4) unless every page of both manifests is in the raw cache on this machine: in a clean checkout planalto-hash-check compares no fetched page (D153). No network; needs data/statutes/raw and data/tipi/raw.
 	$(PYTHON) scripts/planalto_source_hashes.py --check --require-cache
 	$(PYTHON) scripts/planalto_source_hashes.py --check --set tipi --require-cache
 
@@ -497,7 +497,7 @@ strict-json-signoff-template: ## Print the record and the DECISIONS.md line a si
 	PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py signoff-template $(ARGS)
 
 .PHONY: evidence-provenance evidence-provenance-check evidence-provenance-status review-kind-plantings-repeat
-evidence-provenance: ## Label the committed records that are a stand-in, a planting record, a scripted control, an offline check or a live recheck, from the facts in each; writes data/manifests/evidence_provenance.json and the generated block of docs/EVIDENCE_PROVENANCE.md (D139). Committed files only; repeats no run. Rerun after any labelled record, the closure specification or a file under data/manifests changes.
+evidence-provenance: ## Label the committed records that are a stand-in, a planting record, a scripted control, an offline check or a live recheck, from the facts in each; writes data/manifests/evidence_provenance.json and the generated block of docs/EVIDENCE_PROVENANCE.md (D153). Committed files only; repeats no run. Rerun after any labelled record, the closure specification or a file under data/manifests changes.
 	PYTHONPATH=src $(PYTHON) scripts/evidence_provenance.py build --write
 
 evidence-provenance-check: ## The labels are what this tree gives and nothing refused: no stand-in report at the real path, no closure gate or paper file reading a labelled record outside the list (also a test). Writes nothing.
