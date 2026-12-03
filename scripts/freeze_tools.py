@@ -223,6 +223,27 @@ def _c_prereg_title(root: Path) -> tuple[bool, str]:
     return "draft" not in title.lower(), f"title line: {title.strip('# ').strip()}"
 
 
+def _c_h4_signed(root: Path) -> tuple[bool, str]:
+    """Reads files only: the record against the matrix, the packet, H4's block and DECISIONS.md.
+
+    Whether the matrix and the packet are what the tree produces is `make h4-signoff-check`
+    and `tests/test_h4_signoff.py`; nothing is generated here.
+    """
+    scripts = str(Path(__file__).resolve().parent)
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import h4_signoff
+
+    status, problems = h4_signoff.check_tree(root)
+    if problems:
+        more = f" (and {len(problems) - 1} more)" if len(problems) > 1 else ""
+        return False, f"{h4_signoff.RECORD_REL}: {problems[0]}{more}"
+    if status != "signed":
+        return False, f"{h4_signoff.RECORD_REL} is unsigned: no level of D068 (a) to (d) is signed"
+    record = _json(root, h4_signoff.RECORD_REL)
+    return True, f"signed in {record['decision']}"
+
+
 def _c_commitment(root: Path) -> tuple[bool, str]:
     path = root / COMMITMENT.relative_to(ROOT)
     if not path.exists():
@@ -397,6 +418,14 @@ ITEMS: tuple[tuple[str, str, str, str, Callable[[Path], tuple[bool | None, str]]
         "PRE-REGISTRATION.md no longer calls itself a draft.",
         "PRE-REGISTRATION.md, first line",
         _c_prereg_title,
+    ),
+    (
+        "h4-reading-signed",
+        "before_tag",
+        "The operator signed the reading of H4: one level for each choice D068 left open and a "
+        "disposition of the confidence control, consistent with the sensitivity matrix.",
+        "data/manifests/h4_signoff.json; docs/H4_SIGNOFF_PACKET.md; ISSUES.md issue 18",
+        _c_h4_signed,
     ),
     (
         "prereg-one-claim-both-outcomes",

@@ -6,7 +6,7 @@
   "by_stage": {
     "before_tag": {
       "pass": 5,
-      "fail": 7,
+      "fail": 8,
       "manual": 3
     },
     "before_run": {
@@ -92,6 +92,14 @@
       "source": "PRE-REGISTRATION.md, first line",
       "status": "fail",
       "detail": "title line: contabench — Pre-Registration Protocol (v1 Draft — Freeze Prior to Confirmatory `seed 999` Runs)"
+    },
+    {
+      "id": "h4-reading-signed",
+      "stage": "before_tag",
+      "statement": "The operator signed the reading of H4: one level for each choice D068 left open and a disposition of the confidence control, consistent with the sensitivity matrix.",
+      "source": "data/manifests/h4_signoff.json; docs/H4_SIGNOFF_PACKET.md; ISSUES.md issue 18",
+      "status": "fail",
+      "detail": "data/manifests/h4_signoff.json is unsigned: no level of D068 (a) to (d) is signed"
     },
     {
       "id": "prereg-one-claim-both-outcomes",

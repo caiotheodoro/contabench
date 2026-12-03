@@ -155,6 +155,16 @@ h4-sensitivity: ## H4 under every combination of the four reading choices D068 l
 h4-sensitivity-check: ## Fail if the committed H4 sensitivity matrix is not what the tree produces. Writes nothing.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/h4_sensitivity.py
 
+.PHONY: h4-signoff-packet h4-signoff-check h4-signoff-template
+h4-signoff-packet: ## What the operator reads before signing H4's reading (issue 18): the matrix level by level, further seeded draws, an enumeration; writes data/manifests/h4_signoff_packet.json and the generated block of docs/H4_SIGNOFF_PACKET.md. Chooses nothing. No model call, no test_frozen (about half a minute; make test checks it is current).
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/h4_signoff.py packet --write
+
+h4-signoff-check: ## Fail if the packet is stale or data/manifests/h4_signoff.json is not held by the matrix, the packet, PRE-REGISTRATION.md H4 and a signing line in DECISIONS.md. Passes on the unsigned record. Writes nothing.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/h4_signoff.py check
+
+h4-signoff-template: ## Print the record and the DECISIONS.md line a signature for one cell would be: make h4-signoff-template ARGS="--choice recalibrated_scope=majority". Writes nothing and signs nothing.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/h4_signoff.py template $(ARGS)
+
 .PHONY: selective-planted
 selective-planted: ## Rebuild the planted-effect check of the selective-prediction readings (no model data, no benchmark item; minutes; not part of validate).
 	PYTHONPATH=src $(PYTHON) -m contabench.analysis.selective_planted --out data/manifests/selective_planted_effects.json
