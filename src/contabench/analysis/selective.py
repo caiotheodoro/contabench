@@ -36,7 +36,7 @@ from fractions import Fraction
 from typing import Any
 
 from contabench.analysis.confirmatory import cluster_t_interval, t_cdf
-from contabench.eval.loss import ACCURACY_TOLERANCE_BRL, calibration_metrics
+from contabench.eval.loss import ACCURACY_TOLERANCE_BRL, calibration_metrics, positive_base_brl
 from contabench.harness import strict_json
 from contabench.harness.api_runner import parse_strict_json_prediction, strict_confidence
 from contabench.schema import FiscalCostProfile, ModelPrediction, TaskInstance, TemporalTrajectory
@@ -158,7 +158,11 @@ class SelectiveRow:
 def build_rows(
     items: Sequence[TaskInstance], predictions: Sequence[ModelPrediction]
 ) -> list[SelectiveRow]:
-    """Rows in item order. Every item needs exactly one prediction."""
+    """Rows in item order. Every item needs exactly one prediction.
+
+    An item whose transaction value is zero or negative raises `ValueError` (DECISIONS.md
+    D103): the per-value readings below would otherwise count its loss as nothing.
+    """
     by_id: dict[str, ModelPrediction] = {}
     for pred in predictions:
         if pred.task_id in by_id:
@@ -182,7 +186,7 @@ def build_rows(
                 task_id=it.task_id,
                 cluster_id=it.cluster_id,
                 family=it.family,
-                value_brl=it.transaction_value_brl,
+                value_brl=positive_base_brl(it.transaction_value_brl, it.task_id),
                 truth_brl=truth,
                 state=state,
                 signed_error_brl=error,

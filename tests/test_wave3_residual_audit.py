@@ -4,7 +4,8 @@ Three kinds of test are here. A gate on the named-defect accounting, so that a t
 on every planted defect cannot be counted as a test that states a rule. Limits written down as
 limits: what the authorization reader of `contabench.frozen` still grants, pinned so that a
 change to it is made on purpose and in an entry. And two readings of the loss that the public
-splits do not reach, held so that a split which reaches them is noticed.
+splits do not reach, held so that a split which reaches them is noticed (the first of them
+is refused since D103).
 
 No test here builds an item of `test_frozen`, calls a model or reads a key.
 """
@@ -165,11 +166,13 @@ def test_an_attesting_reviewer_who_is_not_a_professional_does_not_open_the_gate(
 
 
 @pytest.mark.parametrize("split", ["dev", "val_cal"])
-def test_no_public_item_has_a_base_on_which_a_loss_reads_as_zero(split: str) -> None:
-    """`efl_bps_item` returns 0.0 for a transaction value that is zero or negative, whatever
-    the loss. No item of the public splits has one, so no committed figure passes through
-    that branch; on `test_frozen` this is not measured."""
-    assert efl_bps_item(Decimal("175.00"), Decimal("0.00")) == 0.0
+def test_no_public_item_has_a_base_on_which_a_loss_is_refused(split: str) -> None:
+    """Until D103 `efl_bps_item` returned 0.0 for a transaction value that is zero or negative,
+    whatever the loss; it raises now, and so does the row builder of the selective readings.
+    No item of the public splits has such a value, so no committed figure moved; on
+    `test_frozen` an item that has one stops the scoring instead of costing nothing."""
+    with pytest.raises(ValueError, match="positive base"):
+        efl_bps_item(Decimal("175.00"), Decimal("0.00"))
     items, _trajectories = generate_full_split(split, n_per_family=100)
     assert [it.task_id for it in items if it.transaction_value_brl <= 0] == []
 
