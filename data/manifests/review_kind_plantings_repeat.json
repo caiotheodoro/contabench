@@ -1,0 +1,34 @@
+{
+ "what": "One more run of scripts/review_kind_plantings.py in a temporary copy of the tree, set against the committed record row by row. The committed record is not rewritten. Evidence about the tests on one machine and none about the gold: no reviewer has answered.",
+ "written_by": "scripts/evidence_provenance.py repeat-review-kind",
+ "run_on": {
+  "commit": "90add42f8bb1427583ba8f443f02519f8b42d21d",
+  "tracked_files_changed": []
+ },
+ "python": "3.12.16",
+ "committed_record": "data/manifests/review_kind_plantings.json",
+ "committed_record_sha256": "0747d8b57a82d65c9a5f81a74cd632e4d491cf5fd8b3b6f343edd60e78846ed7",
+ "plantings_sha256": "4c7c1e65cf5a55d21daa8f6b5e1ceee52b6fb9b0163fde20c82d12cf34d775ee",
+ "plantings_are_the_committed_record's": true,
+ "test_file_sha256": {
+  "tests/test_review_pack.py": "4497d1b28c58309b7d29017d1b63e7aaf0466475c30369f04022dea8bdc82cde",
+  "tests/test_review_hardening.py": "70de6ff93a72b9f78666607b73314dc69d811d1818743d55b3d0d11fd69c15a4",
+  "tests/test_review_negative_controls.py": "5179645bf7f9cf2a76210e078ddc05d9dcf0d7a949ebbfffe9de518e591f8d39",
+  "tests/test_review_reviewer_kind.py": "42ae6f34c298944d03635b3db76d05ed0947b3f78db2f21770f35ce42cdb4771"
+ },
+ "source_file_sha256": {
+  "src/contabench/validators/review_score.py": "96e592d40e28eec6e0f916ee7078c67974a3df76080ebec31531dfb7fef60643",
+  "src/contabench/validators/review_workflow.py": "ae22978c6e57e220a9f5ba4fa90642a05104c135ff6afdb4744b40c862239210"
+ },
+ "copy_passes_before_any_planting": true,
+ "n_plantings": 25,
+ "rows_compared_on": [
+  "older_review_tests_fail",
+  "older_review_tests_failing",
+  "reviewer_kind_tests_fail",
+  "reviewer_kind_tests_failing"
+ ],
+ "rows_that_differ": [],
+ "every_row_is_the_committed_record's": true,
+ "caught_by_neither": []
+}

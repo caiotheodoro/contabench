@@ -47,7 +47,8 @@
   "review_kind_plantings": {
    "class": "planting_record",
    "labelled_files": [
-    "data/manifests/review_kind_plantings.json"
+    "data/manifests/review_kind_plantings.json",
+    "data/manifests/review_kind_plantings_repeat.json"
    ],
    "production_evidence": false,
    "production_counterpart": {
@@ -73,7 +74,15 @@
     "the_record_names_an_interpreter": false,
     "the_record_is_of_these_plantings_and_test_files": true,
     "reviewer_response_files_in_the_tree": 0,
-    "repeat": null
+    "repeat": {
+     "run_on_commit": "90add42f8bb1427583ba8f443f02519f8b42d21d",
+     "python": "3.12.16",
+     "every_row_is_the_committed_record's": true,
+     "rows_that_differ": [],
+     "the_repeat_is_of_the_committed_record": true,
+     "the_planted_files_are_as_the_repeat_ran_them": true,
+     "the_test_files_are_as_the_repeat_ran_them": true
+    }
    },
    "not_evidence_of": [
     "a professional review, or anything about the gold",
@@ -247,12 +256,12 @@
    "if_not_because": "no file matches data/review/*.json"
   },
   "review_kind_plantings_repeated_with_the_same_rows": {
-   "holds": false,
-   "if_not_because": "no data/manifests/review_kind_plantings_repeat.json of the committed record with every row equal"
+   "holds": true,
+   "if_not_because": null
   },
   "review_kind_repeat_is_of_the_planted_files_as_they_are": {
-   "holds": false,
-   "if_not_because": "no repeat, or a planted file, a test file or the record changed after it"
+   "holds": true,
+   "if_not_because": null
   },
   "planalto_pages_compared_with_a_raw_cache_in_a_clean_checkout": {
    "holds": false,
