@@ -1,0 +1,89 @@
+{
+  "what": "the listed byte-change gates alone, run on a copy with one comment line added to each defect file in turn; no defect planted, no other test run",
+  "does_not_show": "that no other test fails on a neutral edit; only the neutral rows of a full run of scripts/named_defects.py show that",
+  "neutral_edit": "\n# named-defects neutral control: a comment line, no behaviour\n",
+  "byte_change_gates": [
+    "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+    "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+    "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+    "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
+    "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
+    "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
+    "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces"
+  ],
+  "file_byte_change_gates": {
+    "src/contabench/audit/contamination.py": [
+      "tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held"
+    ]
+  },
+  "failed_on_the_unmodified_copy": [],
+  "files": {
+    "src/contabench/eval/loss.py": {
+      "listed_gates_that_failed": [
+        "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
+        "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
+        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+        "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces",
+        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
+      ],
+      "listed_gates_that_did_not_fail": [],
+      "gates_of_another_file_that_failed": []
+    },
+    "src/contabench/analysis/selective.py": {
+      "listed_gates_that_failed": [
+        "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
+        "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
+        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+        "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces",
+        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
+      ],
+      "listed_gates_that_did_not_fail": [],
+      "gates_of_another_file_that_failed": []
+    },
+    "src/contabench/harness/api_runner.py": {
+      "listed_gates_that_failed": [
+        "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
+        "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
+        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+        "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces",
+        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
+      ],
+      "listed_gates_that_did_not_fail": [],
+      "gates_of_another_file_that_failed": []
+    },
+    "src/contabench/audit/contamination.py": {
+      "listed_gates_that_failed": [
+        "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
+        "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
+        "tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held",
+        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+        "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces",
+        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
+      ],
+      "listed_gates_that_did_not_fail": [],
+      "gates_of_another_file_that_failed": []
+    },
+    "src/contabench/generators/suite.py": {
+      "listed_gates_that_failed": [
+        "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
+        "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
+        "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+        "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
+        "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces",
+        "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
+        "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn"
+      ],
+      "listed_gates_that_did_not_fail": [],
+      "gates_of_another_file_that_failed": []
+    }
+  },
+  "every_listed_gate_fails_on_its_files_and_only_there": true
+}

@@ -5,7 +5,15 @@ Each defect is one textual replacement in a copy of the tree. For every defect t
 which of the two fails to `data/manifests/named_defects_report.json`. The unmodified copy is run
 first and must pass both. Nothing here calls a model or the RFB calculator.
 
-    PYTHONPATH=src python scripts/named_defects.py [--workers 4] [--only S01,P02]
+    PYTHONPATH=src python scripts/named_defects.py [--workers 4] [--only S01,N-loss]
+    PYTHONPATH=src python scripts/named_defects.py --gate-check
+
+A full run also plants a neutral edit (one comment line) in each file a defect touches. A test
+that fails on a comment did not notice a wrong result; it is a byte-change gate, and a defect
+only such tests report is counted as a change. The lists of gates below are kept by hand, so the
+neutral rows are what holds them to the tree: the run exits 3 when a test fails on a neutral
+edit and is not listed, or is listed and does not fail (DECISIONS.md D088,
+docs/NAMED_DEFECTS_RERUN.md). `--gate-check` runs the listed gates alone on each neutral edit.
 
 `tests/test_adversarial_validation.py::test_named_defects_still_apply` checks that every anchor
 below still occurs exactly once, so the list cannot rot silently when the code moves.
@@ -26,6 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "data" / "manifests" / "named_defects_report.json"
+GATE_CHECK = ROOT / "data" / "manifests" / "named_defects_gate_check.json"
 NEW_TESTS = "tests/test_adversarial_validation.py"
 SELF_TESTS = (
     "test_named_defect_report_is_for_the_current_list",
@@ -64,6 +73,15 @@ DEFECTS: tuple[tuple[str, str, str, str, str], ...] = (
     ("G01", SUITE, "generator seed depends on the process hash seed", "    rng = random.Random(actual_seed)\n", '    rng = random.Random(actual_seed + hash("contabench") % 1000)\n'),
     ("G02", SUITE, "generator ignores the seed argument", "    actual_seed = SPLIT_SEEDS[split] if seed is None else seed\n", "    actual_seed = SPLIT_SEEDS[split]\n"),
 )  # fmt: skip
+
+
+DEFECT_FILES: tuple[str, ...] = tuple(dict.fromkeys(d[1] for d in DEFECTS))
+# A line of comment at the end of the file: the bytes change and nothing a test can state does.
+NEUTRAL_EDIT = "\n# named-defects neutral control: a comment line, no behaviour\n"
+
+
+def neutral_id(rel: str) -> str:
+    return f"N-{Path(rel).stem}"
 
 
 def anchors_apply(root: Path = ROOT) -> list[str]:
@@ -109,33 +127,120 @@ def _pytest(tree: Path, args: list[str]) -> tuple[bool, list[str]]:
         capture_output=True,
         text=True,
     )
-    failed = sorted(set(re.findall(r"^(?:FAILED|ERROR) (\S+)", proc.stdout, flags=re.MULTILINE)))
+    failed = failed_test_names(proc.stdout)
     if proc.returncode != 0 and not failed:
         failed = ["<collection or import error>"]
-    return proc.returncode == 0, [re.sub(r"\[.*\]$", "", f) for f in failed]
+    return proc.returncode == 0, failed
 
 
-# Four tests compare committed bytes that hold the engine fingerprint with the tree, so they
-# fail on any edit to a fingerprinted file, a correct one included. A defect that only they
+def failed_test_names(pytest_stdout: str) -> list[str]:
+    """Test functions pytest reported as FAILED or ERROR, each once, without the parameter id.
+
+    A parameter id can hold spaces and brackets, so the name is cut at the first `[`. Rows
+    written before D088 cut only an id that ended the token, and name one test once per failing
+    parameter set; `names_of_tests` reads those rows the same way.
+    """
+    found = re.findall(r"^(?:FAILED|ERROR) (\S+)", pytest_stdout, flags=re.MULTILINE)
+    return sorted({f.split("[", 1)[0] for f in found})
+
+
+def names_of_tests(listed: list[str]) -> set[str]:
+    return {name.split("[", 1)[0] for name in listed}
+
+
+# These tests compare committed bytes that hold the engine fingerprint with the tree, so they
+# fail on an edit to any fingerprinted file, a correct one included. A defect that only they
 # report was noticed as a change, not as a wrong result; the report counts those separately.
-# The last two were added to the list in DECISIONS.md D071: the pending-amendments register and
-# the rendered replay receipt both carry `engine_sha256`. The replay test also fails when a
-# result file no longer rebuilds, and a row cannot tell the two reasons apart, so a defect it
-# alone reports is counted as a change only.
+# Rows three and four were added in DECISIONS.md D071: the pending-amendments register and the
+# rendered replay receipt both carry `engine_sha256`. The replay test also fails when a result
+# file no longer rebuilds, and a row cannot tell the two reasons apart, so a defect it alone
+# reports is counted as a change only.
+# The last three were added in D088. They came with wave 3 (the leak-probe protocol and its
+# rehearsal check the fingerprint in `gold_hashes.json` before they do anything else; the
+# recollection plan carries `engine_sha256`), failed under every defect of a full run on
+# `d929806` and were not listed, so that run's total counted every defect as caught besides
+# the gates.
 BYTE_CHANGE_GATES: tuple[str, ...] = (
     "tests/test_provenance.py::test_committed_manifest_is_what_this_tree_produces",
     "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
     "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
     "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
+    "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
+    "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
+    "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces",
 )
+
+# Gates of one file: a committed manifest that records the SHA-256 of that file, so its test
+# fails on any edit to it and on no edit to the other defect files. The rehearsal manifest
+# hashes `audit/contamination.py` and its test compares the hashes before it reads an
+# expectation; under a defect in that file the row cannot tell a moved hash from an expectation
+# that no longer holds, so, as with the replay test, it is counted as a change only (D088).
+FILE_BYTE_CHANGE_GATES: dict[str, tuple[str, ...]] = {
+    LEAK: (
+        "tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held",
+    ),
+}
+
+
+def gates_for(rel: str) -> tuple[str, ...]:
+    """The listed byte-change gates of a defect planted in `rel`."""
+    return BYTE_CHANGE_GATES + FILE_BYTE_CHANGE_GATES.get(rel, ())
 
 
 def prior_suite_fails_on_behaviour(row: dict) -> bool:
-    """True when a prior test other than the byte-change gates fails for this defect."""
-    return any(t not in BYTE_CHANGE_GATES for t in row["prior_suite_failing_tests"])
+    """True when a prior test other than the row's byte-change gates fails for this defect."""
+    return bool(names_of_tests(row["prior_suite_failing_tests"]) - set(gates_for(row["file"])))
 
 
-def summarise(rows: list[dict]) -> dict:
+def gate_list_against_neutral_edits(neutral: list[dict]) -> dict:
+    """Compare the listed gates with what failed when only a comment was planted.
+
+    `not_listed` inflates the count of defects caught besides the gates; `not_observed`
+    deflates it. Both are per file. A file without a neutral row is unchecked.
+    """
+    by_file = {row["file"]: row for row in neutral}
+    not_listed: dict[str, list[str]] = {}
+    not_observed: dict[str, list[str]] = {}
+    for rel, row in by_file.items():
+        observed = names_of_tests(row["prior_suite_failing_tests"])
+        listed = set(gates_for(rel))
+        if observed - listed:
+            not_listed[rel] = sorted(observed - listed)
+        if listed - observed:
+            not_observed[rel] = sorted(listed - observed)
+    return {
+        "files_without_a_neutral_row": [rel for rel in DEFECT_FILES if rel not in by_file],
+        "fail_on_a_neutral_edit_and_are_not_listed": not_listed,
+        "listed_and_do_not_fail_on_a_neutral_edit": not_observed,
+        "new_tests_that_fail_on_a_neutral_edit": {
+            rel: sorted(names_of_tests(row["new_failing_tests"]))
+            for rel, row in by_file.items()
+            if row["new_failing_tests"]
+        },
+    }
+
+
+def gate_list_holds(check: dict) -> bool:
+    """True only when every defect file has a neutral row and the lists equal what failed."""
+    return not any(check.values())
+
+
+def summarise(rows: list[dict], neutral: list[dict] | None = None) -> dict:
+    neutral = list(neutral or [])
+    gate_only = [
+        r["id"] for r in rows if r["prior_suite_fails"] and not prior_suite_fails_on_behaviour(r)
+    ]
+    # A listed gate fails under every defect of its file. One that is in no such row was not
+    # there, or not a gate, when the rows were made: the rows are older than the list.
+    in_no_row = sorted(
+        {
+            gate
+            for r in rows
+            for gate in gates_for(r["file"])
+            if gate not in names_of_tests(r["prior_suite_failing_tests"])
+        }
+    )
+    check = gate_list_against_neutral_edits(neutral)
     return {
         "what": "one textual defect at a time; which tests fail",
         "prior_suite": f"tests/ without {NEW_TESTS}",
@@ -145,28 +250,47 @@ def summarise(rows: list[dict]) -> dict:
         "n_defects": len(rows),
         "caught_by_prior_suite": sum(r["prior_suite_fails"] for r in rows),
         "byte_change_gates": list(BYTE_CHANGE_GATES),
+        "file_byte_change_gates": {rel: list(v) for rel, v in FILE_BYTE_CHANGE_GATES.items()},
         "caught_by_prior_suite_besides_byte_change_gates": sum(
             prior_suite_fails_on_behaviour(r) for r in rows
         ),
+        "caught_by_prior_suite_only_by_byte_change_gates": gate_only,
+        "listed_gates_missing_from_a_row_of_their_file": in_no_row,
+        "neutral_edit": NEUTRAL_EDIT,
+        "gate_list_against_neutral_edits": check,
+        "gate_list_held_by_neutral_edits": gate_list_holds(check),
         "caught_by_new_tests": sum(r["new_tests_fail"] for r in rows),
         "caught_by_neither": [
             r["id"] for r in rows if not (r["prior_suite_fails"] or r["new_tests_fail"])
         ],
         "defects": rows,
+        "neutral_controls": neutral,
     }
 
 
-def _run_one(defect: tuple[str, str, str, str, str] | None) -> dict:
+def _plant(tree: Path, defect: tuple[str, str, str, str, str]) -> None:
+    _id, rel, _what, old, new = defect
+    target = tree / rel
+    text = target.read_text(encoding="utf-8")
+    if text.count(old) != 1:
+        raise RuntimeError(f"{_id}: anchor occurs {text.count(old)} times in {rel}")
+    target.write_text(text.replace(old, new), encoding="utf-8")
+
+
+def _plant_neutral(tree: Path, rel: str) -> None:
+    target = tree / rel
+    target.write_text(target.read_text(encoding="utf-8") + NEUTRAL_EDIT, encoding="utf-8")
+
+
+def _run_one(defect: tuple[str, str, str, str, str] | str | None) -> dict:
+    """Run both suites on a copy: unmodified (None), a neutral edit (a path), or a defect."""
     with tempfile.TemporaryDirectory(prefix="cb-named-") as tmp:
         tree = Path(tmp)
         _copy_tree(tree)
-        if defect is not None:
-            _id, rel, _what, old, new = defect
-            target = tree / rel
-            text = target.read_text(encoding="utf-8")
-            if text.count(old) != 1:
-                raise RuntimeError(f"{_id}: anchor occurs {text.count(old)} times in {rel}")
-            target.write_text(text.replace(old, new), encoding="utf-8")
+        if isinstance(defect, str):
+            _plant_neutral(tree, defect)
+        elif defect is not None:
+            _plant(tree, defect)
         prior_ok, prior_failed = _pytest(tree, ["tests", f"--ignore={NEW_TESTS}"])
         # Left out: the test that reads this script's own report, and the test that checks the
         # anchors, which a planted defect removes by construction.
@@ -180,31 +304,100 @@ def _run_one(defect: tuple[str, str, str, str, str] | None) -> dict:
     }
 
 
+def _gate_check_one(rel: str | None) -> list[str]:
+    """Listed gates that fail on a copy with a neutral edit in `rel` (None: unmodified)."""
+    listed = sorted({g for f in DEFECT_FILES for g in gates_for(f)})
+    with tempfile.TemporaryDirectory(prefix="cb-named-gates-") as tmp:
+        tree = Path(tmp)
+        _copy_tree(tree)
+        if rel is not None:
+            _plant_neutral(tree, rel)
+        _ok, failed = _pytest(tree, listed)
+    return failed
+
+
+def gate_check_report(unmodified: list[str], by_file: dict[str, list[str]]) -> dict:
+    files = {}
+    for rel in DEFECT_FILES:
+        failed, listed = set(by_file[rel]), set(gates_for(rel))
+        files[rel] = {
+            "listed_gates_that_failed": sorted(failed & listed),
+            "listed_gates_that_did_not_fail": sorted(listed - failed),
+            "gates_of_another_file_that_failed": sorted(failed - listed),
+        }
+    return {
+        "what": (
+            "the listed byte-change gates alone, run on a copy with one comment line added "
+            "to each defect file in turn; no defect planted, no other test run"
+        ),
+        "does_not_show": (
+            "that no other test fails on a neutral edit; only the neutral rows of a full run "
+            "of scripts/named_defects.py show that"
+        ),
+        "neutral_edit": NEUTRAL_EDIT,
+        "byte_change_gates": list(BYTE_CHANGE_GATES),
+        "file_byte_change_gates": {rel: list(v) for rel, v in FILE_BYTE_CHANGE_GATES.items()},
+        "failed_on_the_unmodified_copy": unmodified,
+        "files": files,
+        "every_listed_gate_fails_on_its_files_and_only_there": not unmodified
+        and all(
+            not (f["listed_gates_that_did_not_fail"] or f["gates_of_another_file_that_failed"])
+            for f in files.values()
+        ),
+    }
+
+
+def render(payload: dict) -> str:
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument(
         "--resummarise",
         action="store_true",
-        help="recompute the report's totals from its committed per-defect rows; runs no test",
+        help="recompute the report's totals from its committed rows; runs no test",
     )
-    parser.add_argument("--only", default="", help="comma-separated defect ids; no report written")
+    parser.add_argument(
+        "--gate-check",
+        action="store_true",
+        help=f"run the listed gates alone on each neutral edit; writes {GATE_CHECK.name}",
+    )
+    parser.add_argument(
+        "--only",
+        default="",
+        help="comma-separated defect ids or neutral ids (N-loss, ...); no report written",
+    )
     args = parser.parse_args()
 
     if args.resummarise:
-        rows = json.loads(REPORT.read_text(encoding="utf-8"))["defects"]
-        REPORT.write_text(
-            json.dumps(summarise(rows), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-        )
+        old = json.loads(REPORT.read_text(encoding="utf-8"))
+        report = summarise(old["defects"], old.get("neutral_controls"))
+        REPORT.write_text(render(report), encoding="utf-8")
         print(f"rewrote the totals of {REPORT.relative_to(ROOT)}")
         return 0
+
+    if args.gate_check:
+        unmodified = _gate_check_one(None)
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            failed = list(pool.map(_gate_check_one, DEFECT_FILES))
+        report = gate_check_report(unmodified, dict(zip(DEFECT_FILES, failed, strict=True)))
+        GATE_CHECK.write_text(render(report), encoding="utf-8")
+        print(f"wrote {GATE_CHECK.relative_to(ROOT)}")
+        return 0 if report["every_listed_gate_fails_on_its_files_and_only_there"] else 3
 
     bad = anchors_apply()
     if bad:
         print(f"anchors no longer apply: {bad}", file=sys.stderr)
         return 2
     wanted = {x for x in args.only.split(",") if x}
+    known = {d[0] for d in DEFECTS} | {neutral_id(rel) for rel in DEFECT_FILES}
+    if wanted - known:
+        print(f"unknown ids: {sorted(wanted - known)}", file=sys.stderr)
+        return 2
     defects = [d for d in DEFECTS if not wanted or d[0] in wanted]
+    neutral_files = [rel for rel in DEFECT_FILES if not wanted or neutral_id(rel) in wanted]
 
     baseline = _run_one(None)
     if baseline["prior_suite_fails"] or baseline["new_tests_fail"]:
@@ -212,25 +405,36 @@ def main() -> int:
         return 1
 
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        results = list(pool.map(_run_one, defects))
+        results = list(pool.map(_run_one, [*neutral_files, *defects]))
 
+    neutral = [
+        {"id": neutral_id(rel), "file": rel, "defect": "a comment line is added", **res}
+        for rel, res in zip(neutral_files, results, strict=False)
+    ]
     rows = [
         {"id": d[0], "file": d[1], "defect": d[2], **res}
-        for d, res in zip(defects, results, strict=True)
+        for d, res in zip(defects, results[len(neutral_files) :], strict=True)
     ]
-    report = summarise(rows)
-    text = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+    report = summarise(rows, neutral)
     if wanted:
-        sys.stdout.write(text)
-    else:
-        REPORT.write_text(text, encoding="utf-8")
-        print(f"wrote {REPORT.relative_to(ROOT)}")
+        sys.stdout.write(render(report))
+        return 0
+    REPORT.write_text(render(report), encoding="utf-8")
+    print(f"wrote {REPORT.relative_to(ROOT)}")
+    print(
+        f"{report['n_defects']} defects: prior suite {report['caught_by_prior_suite']} "
+        f"({report['caught_by_prior_suite_besides_byte_change_gates']} besides the "
+        "byte-change gates), "
+        f"new tests {report['caught_by_new_tests']}, neither {report['caught_by_neither']}"
+    )
+    if not report["gate_list_held_by_neutral_edits"]:
         print(
-            f"{report['n_defects']} defects: prior suite {report['caught_by_prior_suite']} "
-            f"({report['caught_by_prior_suite_besides_byte_change_gates']} besides the "
-            "byte-change gates), "
-            f"new tests {report['caught_by_new_tests']}, neither {report['caught_by_neither']}"
+            "the listed gates are not what failed on the neutral edits; the totals above are "
+            "not supportable until the lists are corrected and `--resummarise` is run:\n"
+            + json.dumps(report["gate_list_against_neutral_edits"], indent=2),
+            file=sys.stderr,
         )
+        return 3
     return 0
 
 

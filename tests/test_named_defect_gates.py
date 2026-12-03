@@ -1,0 +1,420 @@
+"""The named-defect report counts a defect as caught only by a test that states a rule.
+
+DECISIONS.md D088. `scripts/named_defects.py` keeps by hand the list of tests that fail on any
+edit to a fingerprinted file. Wave 3 added three such tests and the list was not extended; a
+full run on `d929806` then reported every defect as caught besides the gates. These tests hold
+the accounting to the rows of that run, which are committed as they were written
+(`data/manifests/named_defects_d929806_verifier_run.json`), and hold the mechanism that now
+ties the list to the tree: the neutral rows of a full run and the focused gate check.
+
+Nothing here plants a defect or reads a file a defect is planted in, so no test of this file is
+itself a byte-change gate.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RUN_D929806 = ROOT / "data" / "manifests" / "named_defects_d929806_verifier_run.json"
+# The bytes of the wave-3 verifier's `.git/w3v/logs/named_defects_rebuilt.json`.
+RUN_D929806_SHA256 = "dcd81faeef650fe10bbe409f4bf63e6c545f53066449051b7f6ea04c53619cd4"
+
+
+def _module():
+    spec = importlib.util.spec_from_file_location(
+        "_gates_named_defects", ROOT / "scripts" / "named_defects.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+nd = _module()
+RUN = json.loads(RUN_D929806.read_text(encoding="utf-8"))
+REPORT = json.loads(nd.REPORT.read_text(encoding="utf-8"))
+GATE_CHECK = json.loads(nd.GATE_CHECK.read_text(encoding="utf-8"))
+
+GATES_BEFORE_D088 = nd.BYTE_CHANGE_GATES[:4]
+ADDED_IN_D088 = nd.BYTE_CHANGE_GATES[4:]
+
+
+def _caught_besides(rows: list[dict], gates_of) -> list[str]:  # noqa: ANN001
+    return [
+        r["id"]
+        for r in rows
+        if nd.names_of_tests(r["prior_suite_failing_tests"]) - set(gates_of(r["file"]))
+    ]
+
+
+def _row(defect_id: str, rel: str, prior: list[str], new: list[str] | None = None) -> dict:
+    return {
+        "id": defect_id,
+        "file": rel,
+        "defect": "synthetic",
+        "prior_suite_fails": bool(prior),
+        "prior_suite_failing_tests": prior,
+        "new_tests_fail": bool(new),
+        "new_failing_tests": new or [],
+    }
+
+
+# ---------------------------------------------------------------------------
+# 1. The run on d929806, counted with the list the script had and with the lists it has now
+# ---------------------------------------------------------------------------
+
+
+def test_the_d929806_run_is_the_file_the_verifier_wrote_and_is_not_the_report() -> None:
+    assert hashlib.sha256(RUN_D929806.read_bytes()).hexdigest() == RUN_D929806_SHA256
+    assert RUN["byte_change_gates"] == list(GATES_BEFORE_D088)
+    assert [(r["id"], r["file"], r["defect"]) for r in RUN["defects"]] == [
+        (d[0], d[1], d[2]) for d in nd.DEFECTS
+    ]
+    # It carries no neutral row, and it is not what the report file holds.
+    assert "neutral_controls" not in RUN
+    assert RUN["defects"] != REPORT["defects"]
+
+
+def test_the_three_wave3_tests_fail_under_every_defect_of_that_run() -> None:
+    assert len(ADDED_IN_D088) == 3
+    for row in RUN["defects"]:
+        assert set(ADDED_IN_D088) <= nd.names_of_tests(row["prior_suite_failing_tests"]), row["id"]
+    # No other unlisted test fails under all of them.
+    everywhere = set.intersection(
+        *(nd.names_of_tests(r["prior_suite_failing_tests"]) for r in RUN["defects"])
+    )
+    assert everywhere == set(nd.BYTE_CHANGE_GATES)
+
+
+def test_the_tests_that_fail_under_every_defect_of_a_file_are_the_gates_listed_for_it() -> None:
+    """Indirect: the run has no neutral row. A gate of a file fails under each of its defects."""
+    for rel in nd.DEFECT_FILES:
+        rows = [r for r in RUN["defects"] if r["file"] == rel]
+        assert rows, rel
+        under_all = set.intersection(
+            *(nd.names_of_tests(r["prior_suite_failing_tests"]) for r in rows)
+        )
+        assert under_all == set(nd.gates_for(rel)), rel
+
+
+def test_the_run_counted_every_defect_and_three_were_caught_by_gates_alone() -> None:
+    rows = RUN["defects"]
+    as_the_script_stood = _caught_besides(rows, lambda rel: GATES_BEFORE_D088)
+    assert len(as_the_script_stood) == RUN["caught_by_prior_suite_besides_byte_change_gates"]
+    assert len(as_the_script_stood) == RUN["n_defects"] == len(nd.DEFECTS)
+
+    with_the_three = _caught_besides(rows, lambda rel: nd.BYTE_CHANGE_GATES)
+    assert sorted(set(as_the_script_stood) - set(with_the_three)) == ["G02", "S05", "S11"]
+
+    as_listed_now = _caught_besides(rows, nd.gates_for)
+    assert sorted(set(with_the_three) - set(as_listed_now)) == ["L02"]
+
+    summary = nd.summarise(rows)
+    assert summary["caught_by_prior_suite_only_by_byte_change_gates"] == [
+        "S05",
+        "S11",
+        "L02",
+        "G02",
+    ]
+    assert summary["caught_by_prior_suite_besides_byte_change_gates"] == len(as_listed_now)
+    assert len(as_listed_now) == len(nd.DEFECTS) - 4
+    # Every one of the four fails an adversarial test, so none is caught by nothing.
+    assert summary["caught_by_neither"] == []
+    assert summary["listed_gates_missing_from_a_row_of_their_file"] == []
+
+
+def test_l02_is_caught_besides_the_gates_only_by_the_manifest_that_hashes_its_file() -> None:
+    row = next(r for r in RUN["defects"] if r["id"] == "L02")
+    assert row["file"] == nd.LEAK
+    rest = nd.names_of_tests(row["prior_suite_failing_tests"]) - set(nd.BYTE_CHANGE_GATES)
+    assert rest == set(nd.FILE_BYTE_CHANGE_GATES[nd.LEAK])
+    # That test fails under every defect planted in the file and under none planted elsewhere.
+    (gate,) = nd.FILE_BYTE_CHANGE_GATES[nd.LEAK]
+    hit = [
+        r["id"] for r in RUN["defects"] if gate in nd.names_of_tests(r["prior_suite_failing_tests"])
+    ]
+    assert hit == ["L01", "L02", "L03", "L04"]
+
+
+def test_the_run_fails_the_neutral_edit_check_for_want_of_neutral_rows() -> None:
+    summary = nd.summarise(RUN["defects"])
+    assert summary["gate_list_held_by_neutral_edits"] is False
+    assert summary["gate_list_against_neutral_edits"]["files_without_a_neutral_row"] == list(
+        nd.DEFECT_FILES
+    )
+
+
+# ---------------------------------------------------------------------------
+# 2. The mechanism, on rows written here
+# ---------------------------------------------------------------------------
+
+RULE = "tests/test_rule.py::test_states_a_rule"
+UNLISTED = "tests/test_new_manifest.py::test_committed_manifest_is_current"
+
+
+def test_a_gate_is_scoped_to_its_file() -> None:
+    (leak_gate,) = nd.FILE_BYTE_CHANGE_GATES[nd.LEAK]
+    assert leak_gate in nd.gates_for(nd.LEAK)
+    assert leak_gate not in nd.gates_for(nd.LOSS)
+    assert set(nd.BYTE_CHANGE_GATES) <= set(nd.gates_for(nd.SUITE))
+    gates = list(nd.BYTE_CHANGE_GATES)
+    assert not nd.prior_suite_fails_on_behaviour(_row("X", nd.LEAK, [*gates, leak_gate]))
+    assert nd.prior_suite_fails_on_behaviour(_row("X", nd.LOSS, [*gates, leak_gate]))
+    assert nd.prior_suite_fails_on_behaviour(_row("X", nd.LEAK, [*gates, RULE]))
+    assert not nd.prior_suite_fails_on_behaviour(_row("X", nd.LOSS, []))
+
+
+def test_failing_parameter_sets_are_one_test_and_a_parametrized_gate_is_still_a_gate() -> None:
+    out = (
+        'FAILED tests/test_a.py::test_p[{"p": 1}] - AssertionError\n'
+        'FAILED tests/test_a.py::test_p[{"p": 2}] - AssertionError\n'
+        "FAILED tests/test_a.py::test_p[x[0]]\n"
+        "ERROR tests/test_b.py::test_q - RuntimeError\n"
+        "tests/test_c.py::test_r PASSED\n"
+    )
+    assert nd.failed_test_names(out) == ["tests/test_a.py::test_p", "tests/test_b.py::test_q"]
+    # Rows written before D088 keep the opening of a parameter id that held a space.
+    gate = nd.BYTE_CHANGE_GATES[0]
+    old_style = _row("X", nd.LOSS, [gate, gate, f'{gate}[{{"p":'])
+    assert not nd.prior_suite_fails_on_behaviour(old_style)
+
+
+def _neutral(rel: str, prior: list[str], new: list[str] | None = None) -> dict:
+    return {**_row(nd.neutral_id(rel), rel, prior, new), "defect": "a comment line is added"}
+
+
+def _all_neutral(extra: dict[str, list[str]] | None = None) -> list[dict]:
+    extra = extra or {}
+    return [_neutral(rel, [*nd.gates_for(rel), *extra.get(rel, [])]) for rel in nd.DEFECT_FILES]
+
+
+def test_neutral_rows_that_fail_exactly_the_listed_gates_hold_the_list() -> None:
+    rows = [_row("A", nd.LOSS, [*nd.gates_for(nd.LOSS), RULE]), _row("B", nd.LEAK, [])]
+    summary = nd.summarise(rows, _all_neutral())
+    assert summary["gate_list_held_by_neutral_edits"] is True
+    assert not any(summary["gate_list_against_neutral_edits"].values())
+    assert summary["caught_by_prior_suite_besides_byte_change_gates"] == 1
+    assert summary["neutral_controls"] == _all_neutral()
+    assert [n["id"] for n in summary["neutral_controls"]] == [
+        "N-loss",
+        "N-selective",
+        "N-api_runner",
+        "N-contamination",
+        "N-suite",
+    ]
+
+
+def test_an_unlisted_test_that_fails_on_a_comment_is_reported_and_the_list_does_not_hold() -> None:
+    """The wave-3 case: a new manifest test fails on every edit and nobody lists it."""
+    rows = [_row("A", nd.LOSS, [*nd.gates_for(nd.LOSS), UNLISTED])]
+    summary = nd.summarise(rows, _all_neutral({nd.LOSS: [UNLISTED]}))
+    assert summary["caught_by_prior_suite_besides_byte_change_gates"] == 1  # inflated
+    assert summary["gate_list_held_by_neutral_edits"] is False
+    check = summary["gate_list_against_neutral_edits"]
+    assert check["fail_on_a_neutral_edit_and_are_not_listed"] == {nd.LOSS: [UNLISTED]}
+    assert check["listed_and_do_not_fail_on_a_neutral_edit"] == {}
+
+
+def test_a_listed_gate_that_passes_on_a_comment_is_reported_too() -> None:
+    dropped = nd.BYTE_CHANGE_GATES[-1]
+    neutral = [
+        _neutral(rel, [g for g in nd.gates_for(rel) if g != dropped or rel != nd.SUITE])
+        for rel in nd.DEFECT_FILES
+    ]
+    summary = nd.summarise([], neutral)
+    assert summary["gate_list_held_by_neutral_edits"] is False
+    assert summary["gate_list_against_neutral_edits"][
+        "listed_and_do_not_fail_on_a_neutral_edit"
+    ] == {nd.SUITE: [dropped]}
+
+
+def test_a_missing_neutral_row_or_a_failing_adversarial_test_does_not_hold() -> None:
+    missing = nd.summarise([], _all_neutral()[:-1])
+    assert missing["gate_list_held_by_neutral_edits"] is False
+    assert missing["gate_list_against_neutral_edits"]["files_without_a_neutral_row"] == [nd.SUITE]
+    noisy = _all_neutral()
+    noisy[0] = _neutral(nd.DEFECT_FILES[0], list(nd.gates_for(nd.DEFECT_FILES[0])), [RULE])
+    summary = nd.summarise([], noisy)
+    assert summary["gate_list_held_by_neutral_edits"] is False
+    assert summary["gate_list_against_neutral_edits"]["new_tests_that_fail_on_a_neutral_edit"] == {
+        nd.DEFECT_FILES[0]: [RULE]
+    }
+
+
+def test_rows_older_than_a_listed_gate_are_flagged() -> None:
+    old = [_row("A", nd.LOSS, list(GATES_BEFORE_D088))]
+    assert nd.summarise(old)["listed_gates_missing_from_a_row_of_their_file"] == sorted(
+        ADDED_IN_D088
+    )
+
+
+def test_the_neutral_edit_is_a_comment_and_every_defect_file_gets_one() -> None:
+    lines = [line for line in nd.NEUTRAL_EDIT.splitlines() if line]
+    assert lines and all(line.startswith("#") for line in lines)
+    assert nd.NEUTRAL_EDIT.startswith("\n") and nd.NEUTRAL_EDIT.endswith("\n")
+    assert set(nd.DEFECT_FILES) == {d[1] for d in nd.DEFECTS}
+    assert set(nd.FILE_BYTE_CHANGE_GATES) <= set(nd.DEFECT_FILES)
+    assert len({nd.neutral_id(rel) for rel in nd.DEFECT_FILES}) == len(nd.DEFECT_FILES)
+    assert not {nd.neutral_id(rel) for rel in nd.DEFECT_FILES} & {d[0] for d in nd.DEFECTS}
+    listed = [g for rel in nd.DEFECT_FILES for g in nd.gates_for(rel)]
+    assert len(set(nd.BYTE_CHANGE_GATES)) == len(nd.BYTE_CHANGE_GATES)
+    for gate in set(listed):
+        path, _, name = gate.partition("::")
+        assert f"def {name}(" in (ROOT / path).read_text(encoding="utf-8"), gate
+
+
+def _stub_run(extra_on_neutral: dict[str, list[str]] | None = None):  # noqa: ANN202
+    """Stands in for the suites: the unmodified copy passes, a comment fails its file's gates,
+    a defect fails those gates and, S05 apart, a test that states a rule."""
+    extra = extra_on_neutral or {}
+    calls: list[object] = []
+
+    def run(defect):  # noqa: ANN001, ANN202
+        calls.append(defect)
+        if defect is None:
+            prior: list[str] = []
+        elif isinstance(defect, str):
+            prior = [*nd.gates_for(defect), *extra.get(defect, [])]
+        else:
+            prior = [*nd.gates_for(defect[1]), *([] if defect[0] == "S05" else [RULE])]
+        return {
+            "prior_suite_fails": bool(prior),
+            "prior_suite_failing_tests": sorted(prior),
+            "new_tests_fail": not isinstance(defect, str) and defect is not None,
+            "new_failing_tests": [],
+        }
+
+    return run, calls
+
+
+def _main(monkeypatch, tmp_path: Path, argv: list[str], run) -> tuple[int, Path]:  # noqa: ANN001
+    report = tmp_path / "report.json"
+    monkeypatch.setattr(nd, "REPORT", report)
+    monkeypatch.setattr(nd, "ROOT", tmp_path)
+    monkeypatch.setattr(nd, "anchors_apply", lambda: [])
+    monkeypatch.setattr(nd, "_run_one", run)
+    monkeypatch.setattr("sys.argv", ["named_defects.py", *argv])
+    return nd.main(), report
+
+
+def test_a_full_run_plants_a_comment_in_every_defect_file_and_writes_the_rows(
+    monkeypatch, tmp_path: Path, capsys
+) -> None:  # noqa: ANN001
+    run, calls = _stub_run()
+    code, report = _main(monkeypatch, tmp_path, ["--workers", "1"], run)
+    assert code == 0
+    assert calls == [None, *nd.DEFECT_FILES, *nd.DEFECTS]
+    written = json.loads(report.read_text(encoding="utf-8"))
+    assert written == nd.summarise(written["defects"], written["neutral_controls"])
+    assert [n["file"] for n in written["neutral_controls"]] == list(nd.DEFECT_FILES)
+    assert [r["id"] for r in written["defects"]] == [d[0] for d in nd.DEFECTS]
+    assert written["gate_list_held_by_neutral_edits"] is True
+    assert written["caught_by_prior_suite_only_by_byte_change_gates"] == ["S05"]
+    assert written["caught_by_prior_suite_besides_byte_change_gates"] == len(nd.DEFECTS) - 1
+    assert "besides the byte-change gates" in capsys.readouterr().out
+
+
+def test_a_full_run_exits_3_when_an_unlisted_test_fails_on_a_comment(
+    monkeypatch, tmp_path: Path, capsys
+) -> None:  # noqa: ANN001
+    run, _calls = _stub_run({nd.RUNNER: [UNLISTED]})
+    code, report = _main(monkeypatch, tmp_path, ["--workers", "1"], run)
+    assert code == 3
+    written = json.loads(report.read_text(encoding="utf-8"))
+    assert written["gate_list_held_by_neutral_edits"] is False
+    assert written["gate_list_against_neutral_edits"][
+        "fail_on_a_neutral_edit_and_are_not_listed"
+    ] == {nd.RUNNER: [UNLISTED]}
+    err = capsys.readouterr().err
+    assert UNLISTED in err and "not supportable" in err
+
+
+def test_only_runs_the_ids_asked_for_and_writes_no_report(
+    monkeypatch, tmp_path: Path, capsys
+) -> None:  # noqa: ANN001
+    run, calls = _stub_run()
+    code, report = _main(monkeypatch, tmp_path, ["--only", "N-contamination,L02"], run)
+    assert code == 0 and not report.exists()
+    assert calls == [None, nd.LEAK, next(d for d in nd.DEFECTS if d[0] == "L02")]
+    printed = json.loads(capsys.readouterr().out)
+    assert [n["id"] for n in printed["neutral_controls"]] == ["N-contamination"]
+    assert printed["caught_by_prior_suite_besides_byte_change_gates"] == 1
+    run, calls = _stub_run()
+    code, _ = _main(monkeypatch, tmp_path, ["--only", "S99"], run)
+    assert code == 2 and calls == []
+
+
+def test_a_baseline_that_fails_stops_the_run_before_any_defect(monkeypatch, tmp_path: Path) -> None:  # noqa: ANN001
+    calls: list[object] = []
+
+    def run(defect):  # noqa: ANN001, ANN202
+        calls.append(defect)
+        return {
+            "prior_suite_fails": True,
+            "prior_suite_failing_tests": [RULE],
+            "new_tests_fail": False,
+            "new_failing_tests": [],
+        }
+
+    code, report = _main(monkeypatch, tmp_path, [], run)
+    assert code == 1 and calls == [None] and not report.exists()
+
+
+def test_planting_edits_one_file_of_the_copy(tmp_path: Path) -> None:
+    target = tmp_path / "pkg" / "mod.py"
+    target.parent.mkdir()
+    target.write_text("x = 1\ny = 2\n", encoding="utf-8")
+    nd._plant_neutral(tmp_path, "pkg/mod.py")
+    assert target.read_text(encoding="utf-8") == "x = 1\ny = 2\n" + nd.NEUTRAL_EDIT
+    compile(target.read_text(encoding="utf-8"), "mod.py", "exec")
+    nd._plant(tmp_path, ("Z1", "pkg/mod.py", "y is three", "y = 2\n", "y = 3\n"))
+    assert target.read_text(encoding="utf-8") == "x = 1\ny = 3\n" + nd.NEUTRAL_EDIT
+
+
+# ---------------------------------------------------------------------------
+# 3. The committed files
+# ---------------------------------------------------------------------------
+
+
+def test_the_gate_check_is_of_the_current_lists_and_every_listed_gate_failed_where_listed() -> None:
+    """`make named-defects-gate-check` writes it; it is one direction of the check only."""
+    assert GATE_CHECK["byte_change_gates"] == list(nd.BYTE_CHANGE_GATES)
+    assert GATE_CHECK["file_byte_change_gates"] == {
+        rel: list(v) for rel, v in nd.FILE_BYTE_CHANGE_GATES.items()
+    }
+    assert GATE_CHECK["neutral_edit"] == nd.NEUTRAL_EDIT
+    assert list(GATE_CHECK["files"]) == list(nd.DEFECT_FILES)
+    assert GATE_CHECK["failed_on_the_unmodified_copy"] == []
+    for rel, row in GATE_CHECK["files"].items():
+        assert row["listed_gates_that_failed"] == sorted(nd.gates_for(rel)), rel
+        assert row["listed_gates_that_did_not_fail"] == [], rel
+        assert row["gates_of_another_file_that_failed"] == [], rel
+    assert GATE_CHECK["every_listed_gate_fails_on_its_files_and_only_there"] is True
+    by_file = {rel: row["listed_gates_that_failed"] for rel, row in GATE_CHECK["files"].items()}
+    assert nd.gate_check_report([], by_file) == GATE_CHECK
+    assert "no other test" in GATE_CHECK["does_not_show"]
+
+
+def test_the_report_says_whether_its_rows_hold_the_gate_list() -> None:
+    """Until a full run with neutral rows is committed the report says it is unchecked.
+
+    A report that claims the list is held must carry a neutral row for every defect file and
+    no row older than a listed gate; one that does not claim it is the state D088 leaves.
+    """
+    assert REPORT == nd.summarise(REPORT["defects"], REPORT["neutral_controls"])
+    stale = REPORT["listed_gates_missing_from_a_row_of_their_file"]
+    if REPORT["gate_list_held_by_neutral_edits"]:
+        assert [n["file"] for n in REPORT["neutral_controls"]] == list(nd.DEFECT_FILES)
+        assert stale == []
+    else:
+        check = REPORT["gate_list_against_neutral_edits"]
+        # Unchecked is allowed; contradicted is not.
+        assert check["fail_on_a_neutral_edit_and_are_not_listed"] == {}
+        assert check["listed_and_do_not_fail_on_a_neutral_edit"] == {}
+        assert check["new_tests_that_fail_on_a_neutral_edit"] == {}
+        assert check["files_without_a_neutral_row"] == list(nd.DEFECT_FILES)
+        assert REPORT["neutral_controls"] == []
