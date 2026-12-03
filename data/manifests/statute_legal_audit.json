@@ -165,26 +165,765 @@
  },
  "registry_against_excerpts": {
   "EC132_ADCT128_STEPDOWN_2029_2032": {
-   "summary": "ICMS and ISS rates step down 10% per year (90% in 2029, 80% in 2030, 70% in 2031, 60% in 2032) as IBS ramps 10%→40%.",
-   "summary_names_an_ibs_ramp": true,
+   "summary": "ICMS and ISS rates are fixed at 9/10 (2029), 8/10 (2030), 7/10 (2031) and 6/10 (2032) of the rates fixed in the respective legislation.",
+   "summary_names_ibs": false,
    "excerpt_names_ibs_or_art_156A": false,
-   "note": "The IBS factor is a declared convention (CONTRACTS.md §3); the summary of the rule words it as part of what ADCT art. 128 says."
+   "note": "The 2029-2032 IBS factor is a declared convention (CONTRACTS.md §3) and no excerpt states it; the summary of this rule is held to what ADCT art. 128 says."
   },
   "EC132_2033_FULL_DUAL_VAT": {
-   "citation": "EC 132/2023 ADCT art. 129; LC 214/2025",
-   "citation_names_a_law_without_an_article": true
+   "citation": "EC 132/2023 ADCT art. 129",
+   "citation_names_a_law_without_an_article": false,
+   "summary": "From 2033-01-01, ICMS and ISS are extinct.",
+   "summary_names_ibs_or_cbs": false,
+   "excerpt_names_ibs_or_cbs": false,
+   "note": "Still open: in a T6 or T7 item dated 2033 or later the step that carries this citation outputs the CBS and IBS amounts, and the excerpt states the extinction of ICMS and ISS only. The step is in rules/transition.py."
   },
   "LC214_REDUCED_RATES_ANNEXES": {
-   "citation": "LC 214/2025 arts. 125–148 & Anexos I–XV",
-   "annexes_I_to_XV_not_in_corpus": [
-    "XIV"
-   ],
+   "citation": "LC 214/2025 arts. 125–128",
+   "citation_names_an_annex": false,
    "articles_in_corpus": [
     "LC 214/2025, art. 125",
     "LC 214/2025, art. 126",
     "LC 214/2025, art. 127",
     "LC 214/2025, art. 128"
+   ],
+   "cited_and_not_in_corpus": [],
+   "families_whose_context_prints_annexes": [
+    "T1_ncm_rgi"
+   ],
+   "families_whose_context_prints_the_rule": [
+    "T1_ncm_rgi",
+    "T6_transition_calc",
+    "T7_temporal_trajectories"
    ]
+  },
+  "citation_coverage": {
+   "rules_read": 44,
+   "rules_citing_text_no_excerpt_of_their_context_holds": {
+    "LC123_ART18_PROP_RBT12": [
+     "Res. CGSN 140/2018 art. 21"
+    ],
+    "CGSN196_ANEXOS_2027": [
+     "LC 214/2025 art. 519"
+    ],
+    "LC123_ART13A_SUBLIMITE_3600K": [
+     "Res. CGSN 140/2018 art. 24"
+    ],
+    "EC87_2015_DIFAL": [
+     "EC 87/2015 (no article)",
+     "LC 190/2022 (no article)"
+    ]
+   },
+   "rules_citing_text_only_another_rule_of_the_context_holds": {
+    "LC214_ART409_IMPOSTO_SELETIVO": [
+     "LC 214/2025 art. 12 §1"
+    ]
+   },
+   "citation_parts_not_read": {
+    "STF_TEMA69_ICMS_EX_PIS_COFINS": [
+     "STF RE 574.706"
+    ],
+    "NT2025_002_CST_CCLASSTRIB": [
+     "NT 2025.002   / SVRS Tabela cClassTrib"
+    ],
+    "RFB_EFD_CONTRIB_CST_PIS_COFINS": [
+     "RFB, EFD-Contribuições: Tabela 4.3.3   e Perguntas e Respostas, itens 102 e 116"
+    ],
+    "LEI13097_BEBIDAS_FRIAS_PIS_COFINS": [
+     "Nota Técnica EFD-Contribuições 005/2015"
+    ],
+    "NCM_RGI_SH": [
+     "TIPI   Regras Gerais para Interpretação do SH  , RGC 1–2 & RGC/TIPI"
+    ]
+   },
+   "per_rule": {
+    "LC123_ART18_PROG_FORMULA": {
+     "citation": "LC 123/2006 art. 18 § 1º-A",
+     "excerpt_locators": [
+      "LC 123/2006, art. 18 (caput, §1, §1-A, §1-B, §3)",
+      "LC 123/2006, Anexo I",
+      "LC 123/2006, Anexo II",
+      "LC 123/2006, Anexo III",
+      "LC 123/2006, Anexo IV",
+      "LC 123/2006, Anexo V"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 123/2006 art. 18 §1-A"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC123_ART18_PROP_RBT12": {
+     "citation": "LC 123/2006 art. 18 § 2º; Res. CGSN 140/2018 art. 21",
+     "excerpt_locators": [
+      "LC 123/2006, art. 18 (§2)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 123/2006 art. 18 §2"
+     ],
+     "in_context_only": [],
+     "uncovered": [
+      "Res. CGSN 140/2018 art. 21"
+     ],
+     "not_read": []
+    },
+    "LC123_ART18_WINDOW_2027": {
+     "citation": "LC 123/2006 art. 18 §§ 1º, 1º-A e 5º-K (redação da LC 214/2025 art. 517)",
+     "excerpt_locators": [
+      "LC 123/2006, art. 18, na redação dada pela LC 214/2025, art. 517 (§1, §1-A, §5-K)",
+      "LC 214/2025, art. 544 (caput)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "LC 123/2006 art. 18 §1 §1-A §5-K"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 214/2025 art. 517"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "RFB_PR_SN_START_OF_ACTIVITY_2027": {
+     "citation": "Res. CGSN 140/2018 art. 22 §§ 2º e 4º (redação da Res. CGSN 190/2026)",
+     "excerpt_locators": [
+      "Resolução CGSN 190/2026, com as alterações da Resolução CGSN 196/2026 (RFB, idAto 152832), art. 1º: art. 22 da Resolução CGSN 140/2018 (redação a partir de 1º/1/2027)",
+      "Resolução CGSN 190/2026, com as alterações da Resolução CGSN 196/2026 (RFB, idAto 152832), art. 9º (produção de efeitos, redação da Resolução CGSN 196/2026)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "Res. CGSN 140/2018 art. 22 §2 §4"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "RFB_CURSO_SN_FATOR_R_START_2027": {
+     "citation": "Res. CGSN 140/2018 art. 26 § 6º (redação da Res. CGSN 190/2026)",
+     "excerpt_locators": [
+      "Resolução CGSN 190/2026, com as alterações da Resolução CGSN 196/2026 (RFB, idAto 152832), art. 1º: art. 26 da Resolução CGSN 140/2018 (redação a partir de 1º/1/2027)",
+      "Resolução CGSN 140/2018, texto compilado em vigor na data da consulta (RFB, idAto 92278), art. 26 (texto em vigor na data da consulta)",
+      "Resolução CGSN 196/2026, texto original (RFB, idAto 154694), arts. 7º e 8º (revogações na Resolução CGSN 140/2018 e produção de efeitos)",
+      "Resolução CGSN 190/2026, com as alterações da Resolução CGSN 196/2026 (RFB, idAto 152832), art. 9º (produção de efeitos, redação da Resolução CGSN 196/2026)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "Res. CGSN 140/2018 art. 26 §6"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "CGSN140_ART26_FATOR_R_START": {
+     "citation": "Res. CGSN 140/2018 art. 26 §§ 4º, 6º e 7º",
+     "excerpt_locators": [
+      "Resolução CGSN 140/2018, texto compilado em vigor na data da consulta (RFB, idAto 92278), art. 22 (texto em vigor na data da consulta)",
+      "Resolução CGSN 140/2018, texto compilado em vigor na data da consulta (RFB, idAto 92278), art. 26 (texto em vigor na data da consulta)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "Res. CGSN 140/2018 art. 26 §4 §6 §7"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "CGSN196_ANEXOS_2027": {
+     "citation": "Res. CGSN 140/2018 Anexos I a V (redação da Res. CGSN 196/2026 art. 3º; LC 214/2025 art. 519)",
+     "excerpt_locators": [
+      "Resolução CGSN 196/2026, texto original (RFB, idAto 154694), art. 3º (nova redação dos Anexos I a V da Resolução CGSN 140/2018)",
+      "Resolução CGSN 196/2026, art. 3º: Anexo I da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694), Anexo I (redação a partir de 1º/1/2027)",
+      "Resolução CGSN 196/2026, art. 3º: Anexo II da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694), Anexo II (redação a partir de 1º/1/2027)",
+      "Resolução CGSN 196/2026, art. 3º: Anexo III da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694), Anexo III (redação a partir de 1º/1/2027)",
+      "Resolução CGSN 196/2026, art. 3º: Anexo IV da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694), Anexo IV (redação a partir de 1º/1/2027)",
+      "Resolução CGSN 196/2026, art. 3º: Anexo V da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694), Anexo V (redação a partir de 1º/1/2027)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "Res. CGSN 140/2018 Anexo I",
+      "Res. CGSN 140/2018 Anexo II",
+      "Res. CGSN 140/2018 Anexo III",
+      "Res. CGSN 140/2018 Anexo IV",
+      "Res. CGSN 140/2018 Anexo V",
+      "Res. CGSN 196/2026 art. 3"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [
+      "LC 214/2025 art. 519"
+     ],
+     "not_read": []
+    },
+    "CGSN140_ART25_SEGREGACAO_2027": {
+     "citation": "Res. CGSN 140/2018 art. 25 (redação da Res. CGSN 190/2026)",
+     "excerpt_locators": [
+      "Resolução CGSN 190/2026, com as alterações da Resolução CGSN 196/2026 (RFB, idAto 152832), art. 1º: art. 25 da Resolução CGSN 140/2018 (redação a partir de 1º/1/2027)",
+      "Resolução CGSN 190/2026, com as alterações da Resolução CGSN 196/2026 (RFB, idAto 152832), art. 9º (produção de efeitos, redação da Resolução CGSN 196/2026)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "Res. CGSN 140/2018 art. 25"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "CGSN140_ART22A_REGIME_REGULAR_2027": {
+     "citation": "Res. CGSN 140/2018 art. 22-A (redação da Res. CGSN 190/2026)",
+     "excerpt_locators": [
+      "Resolução CGSN 190/2026, com as alterações da Resolução CGSN 196/2026 (RFB, idAto 152832), art. 1º: art. 22-A da Resolução CGSN 140/2018 (redação a partir de 1º/1/2027)",
+      "Resolução CGSN 190/2026, com as alterações da Resolução CGSN 196/2026 (RFB, idAto 152832), art. 9º (produção de efeitos, redação da Resolução CGSN 196/2026)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "Res. CGSN 140/2018 art. 22-A"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC123_ART18_FATOR_R": {
+     "citation": "LC 123/2006 art. 18 § 5º-J",
+     "excerpt_locators": [
+      "LC 123/2006, art. 18 (§5-J, §5-K, §5-M, §24)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 123/2006 art. 18 §5-J"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC123_ART13A_SUBLIMITE_3600K": {
+     "citation": "LC 123/2006 art. 13-A & art. 19; Res. CGSN 140/2018 art. 24",
+     "excerpt_locators": [
+      "LC 123/2006, art. 13-A",
+      "LC 123/2006, art. 19"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "LC 123/2006 art. 13-A",
+      "LC 123/2006 art. 19"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [
+      "Res. CGSN 140/2018 art. 24"
+     ],
+     "not_read": []
+    },
+    "LC123_ART18_SEGREGACAO": {
+     "citation": "LC 123/2006 art. 18 § 4º-A",
+     "excerpt_locators": [
+      "LC 123/2006, art. 18 (§4, §4-A)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 123/2006 art. 18 §4-A"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC123_ART18_ANEXO_IV_CPP": {
+     "citation": "LC 123/2006 art. 18 § 5º-C",
+     "excerpt_locators": [
+      "LC 123/2006, art. 18 (§5-C)",
+      "LC 123/2006, art. 13 (caput)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 123/2006 art. 18 §5-C"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC123_ART18_ISS_CAP_5PCT": {
+     "citation": "LC 123/2006 Anexos III–V, nota (*)",
+     "excerpt_locators": [
+      "LC 123/2006, Anexo III",
+      "LC 123/2006, Anexo IV",
+      "LC 123/2006, Anexo V"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "LC 123/2006 Anexo III",
+      "LC 123/2006 Anexo IV",
+      "LC 123/2006 Anexo V"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC214_ART41_SIMPLES_HIBRIDO": {
+     "citation": "LC 214/2025 art. 41 § 3º & art. 47 § 9º",
+     "excerpt_locators": [
+      "LC 214/2025, art. 41",
+      "LC 214/2025, art. 47 (§3, §9)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "LC 214/2025 art. 41 §3"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 214/2025 art. 47 §9"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC116_ART3_SITUS_GENERAL": {
+     "citation": "LC 116/2003 art. 3º caput",
+     "excerpt_locators": [
+      "LC 116/2003, art. 3",
+      "LC 116/2003, art. 4"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "LC 116/2003 art. 3"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC116_ART3_SITUS_EXCEPTIONS": {
+     "citation": "LC 116/2003 art. 3º incisos I–XXV",
+     "excerpt_locators": [
+      "LC 116/2003, art. 3"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "LC 116/2003 art. 3"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC116_ART6_RETENCAO": {
+     "citation": "LC 116/2003 art. 6º § 2º",
+     "excerpt_locators": [
+      "LC 116/2003, art. 6"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "LC 116/2003 art. 6 §2"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC123_ART21_SIMPLES_ISS_5PCT_PENALTY": {
+     "citation": "LC 123/2006 art. 21 § 4º, V",
+     "excerpt_locators": [
+      "LC 123/2006, art. 21 (§4, §4-A)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 123/2006 art. 21 §4"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC116_ART8A_FLOOR_CEILING": {
+     "citation": "LC 116/2003 art. 8º & art. 8º-A (LC 157/2016)",
+     "excerpt_locators": [
+      "LC 116/2003, art. 8",
+      "LC 116/2003, art. 8-A"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "LC 116/2003 art. 8",
+      "LC 116/2003 art. 8-A"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC116_ART2_EXPORT_RESULTADO": {
+     "citation": "LC 116/2003 art. 2º, I & parágrafo único",
+     "excerpt_locators": [
+      "LC 116/2003, art. 2"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "LC 116/2003 art. 2"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "STF_TEMA69_ICMS_EX_PIS_COFINS": {
+     "citation": "STF RE 574.706 (Tema 69); Lei 10.637/2002 art. 1º § 3º XIV; Lei 10.833/2003 art. 1º § 3º XIII",
+     "excerpt_locators": [
+      "Lei 10.637/2002, art. 1 (§3)",
+      "Lei 10.833/2003, art. 1 (§3)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "Lei 10.637/2002 art. 1 §3",
+      "Lei 10.833/2003 art. 1 §3"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": [
+      "STF RE 574.706"
+     ]
+    },
+    "SENADO_RES13_2012_4PCT": {
+     "citation": "Resolução do Senado Federal nº 13/2012",
+     "excerpt_locators": [
+      "Resolução do Senado Federal 13/2012, arts. 1 e 2"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "Res. Senado 13/2012 (no article)"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "EC87_2015_DIFAL": {
+     "citation": "EC 87/2015; LC 190/2022",
+     "excerpt_locators": [
+      "LC 87/1996, art. 4 (§2)",
+      "LC 87/1996, art. 11 (caput)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [
+      "EC 87/2015 (no article)",
+      "LC 190/2022 (no article)"
+     ],
+     "not_read": []
+    },
+    "LC214_ART12_POR_FORA": {
+     "citation": "LC 214/2025 art. 12 § 2º",
+     "excerpt_locators": [
+      "LC 214/2025, art. 12 (caput, §1, §2)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 214/2025 art. 12 §2"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC214_ART348_2026_TEST_WAIVER": {
+     "citation": "EC 132/2023 ADCT art. 125; LC 214/2025 arts. 343, 346 & 348",
+     "excerpt_locators": [
+      "ADCT, art. 125 (redação da EC 132/2023)",
+      "LC 214/2025, art. 343",
+      "LC 214/2025, art. 346",
+      "LC 214/2025, art. 348"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "EC 132/2023 art. 125",
+      "LC 214/2025 art. 343",
+      "LC 214/2025 art. 346",
+      "LC 214/2025 art. 348"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC214_2027_CBS_FULL_PIS_EXTINCT": {
+     "citation": "EC 132/2023 ADCT arts. 126–127; LC 214/2025 arts. 344 & 347",
+     "excerpt_locators": [
+      "ADCT, art. 126 (redação da EC 132/2023)",
+      "ADCT, art. 127 (redação da EC 132/2023)",
+      "LC 214/2025, art. 344",
+      "LC 214/2025, art. 347"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "EC 132/2023 art. 126",
+      "EC 132/2023 art. 127",
+      "LC 214/2025 art. 344",
+      "LC 214/2025 art. 347"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "EC132_ADCT128_STEPDOWN_2029_2032": {
+     "citation": "EC 132/2023 ADCT art. 128",
+     "excerpt_locators": [
+      "ADCT, art. 128 (redação da EC 132/2023)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "EC 132/2023 art. 128"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "EC132_2033_FULL_DUAL_VAT": {
+     "citation": "EC 132/2023 ADCT art. 129",
+     "excerpt_locators": [
+      "ADCT, art. 129 (redação da EC 132/2023)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "EC 132/2023 art. 129"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC214_ART47_SPLIT_PAYMENT_CREDIT": {
+     "citation": "LC 214/2025 art. 47 & art. 27",
+     "excerpt_locators": [
+      "LC 214/2025, art. 47 (caput, §1, §2, §3, §9)",
+      "LC 214/2025, art. 27"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "LC 214/2025 art. 27"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 214/2025 art. 47"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC214_ART57_PERSONAL_CONSUMPTION": {
+     "citation": "LC 214/2025 art. 57",
+     "excerpt_locators": [
+      "LC 214/2025, art. 57"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "LC 214/2025 art. 57"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "EXPORT_IMMUNITY_ALL_REGIMES": {
+     "citation": "LC 87/1996 art. 3º II; LC 116/2003 art. 2º I; Lei 10.637/2002 art. 5º; Lei 10.833/2003 art. 6º; LC 214/2025 arts. 8º & 79",
+     "excerpt_locators": [
+      "LC 87/1996, art. 3 (caput)",
+      "LC 116/2003, art. 2",
+      "Lei 10.637/2002, art. 5 (caput)",
+      "Lei 10.833/2003, art. 6 (caput)",
+      "LC 214/2025, art. 8",
+      "LC 214/2025, art. 79"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "LC 116/2003 art. 2",
+      "LC 214/2025 art. 8",
+      "LC 214/2025 art. 79"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 87/1996 art. 3",
+      "Lei 10.637/2002 art. 5",
+      "Lei 10.833/2003 art. 6"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC214_REDUCED_RATES_ANNEXES": {
+     "citation": "LC 214/2025 arts. 125–128",
+     "excerpt_locators": [
+      "LC 214/2025, art. 125",
+      "LC 214/2025, art. 126",
+      "LC 214/2025, art. 127",
+      "LC 214/2025, art. 128"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "LC 214/2025 art. 125",
+      "LC 214/2025 art. 126",
+      "LC 214/2025 art. 127",
+      "LC 214/2025 art. 128"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "NT2025_002_CST_CCLASSTRIB": {
+     "citation": "NT 2025.002 (Grupo UB) / SVRS Tabela cClassTrib",
+     "excerpt_locators": [
+      "Tabela cClassTrib IBS/CBS (base da calculadora RFB, sha256 f28fa640e502)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": [
+      "NT 2025.002   / SVRS Tabela cClassTrib"
+     ]
+    },
+    "ATO_CONJUNTO_7_2026_NFSE_FIELDS": {
+     "citation": "Ato Conjunto RFB/CGIBS nº 4/2026 art. 1º III & § 1º, com a redação do Ato Conjunto nº 7/2026",
+     "excerpt_locators": [
+      "Ato Conjunto RFB/CGIBS 4/2026, art. 1 (redação original)",
+      "Ato Conjunto RFB/CGIBS 7/2026, art. 1 (alterações ao Ato Conjunto 4/2026)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "Ato Conjunto 4/2026 art. 1"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "Ato Conjunto 7/2026 (no article)"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC87_ART13_ICMS_POR_DENTRO": {
+     "citation": "LC 87/1996 art. 13 § 1º, I",
+     "excerpt_locators": [
+      "LC 87/1996, art. 13 (§1)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 87/1996 art. 13 §1"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC87_ART13_IS_IN_ICMS_BASE_2027": {
+     "citation": "LC 87/1996 art. 13 § 1º, III (incluído pela LC 227/2026); LC 214/2025 art. 417 § 4º",
+     "excerpt_locators": [
+      "LC 87/1996, art. 13 (§1)",
+      "LC 214/2025, art. 417 (§4)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 87/1996 art. 13 §1",
+      "LC 214/2025 art. 417 §4"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC116_ART7_ISS_BASE": {
+     "citation": "LC 116/2003 art. 7º",
+     "excerpt_locators": [
+      "LC 116/2003, art. 7 (caput)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 116/2003 art. 7"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LEI10637_10833_PIS_COFINS_NC": {
+     "citation": "Lei 10.637/2002 art. 2º; Lei 10.833/2003 art. 2º",
+     "excerpt_locators": [
+      "Lei 10.637/2002, art. 2 (caput)",
+      "Lei 10.833/2003, art. 2 (caput)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "Lei 10.637/2002 art. 2",
+      "Lei 10.833/2003 art. 2"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "RFB_EFD_CONTRIB_CST_PIS_COFINS": {
+     "citation": "RFB, EFD-Contribuições: Tabela 4.3.3 (CST-PIS) e Perguntas e Respostas, itens 102 e 116",
+     "excerpt_locators": [
+      "RFB, EFD-Contribuições, Tabela 4.3.3 (CST-PIS), versão 1.0.0, códigos de saída (01 a 49)",
+      "RFB, Perguntas e Respostas EFD-Contribuições (arquivo de 16/12/2022), item 102 (optante do Simples Nacional)",
+      "RFB, Perguntas e Respostas EFD-Contribuições (arquivo de 16/12/2022), item 116 (revenda sob substituição tributária)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": [
+      "RFB, EFD-Contribuições: Tabela 4.3.3   e Perguntas e Respostas, itens 102 e 116"
+     ]
+    },
+    "LEI13097_BEBIDAS_FRIAS_PIS_COFINS": {
+     "citation": "Lei 13.097/2015 arts. 14, 17, 25 e 28; Nota Técnica EFD-Contribuições 005/2015",
+     "excerpt_locators": [
+      "Lei 13.097/2015, art. 14",
+      "Lei 13.097/2015, art. 17",
+      "Lei 13.097/2015, art. 25 (caput, §1, §2)",
+      "Lei 13.097/2015, art. 28",
+      "RFB, Nota Técnica EFD-Contribuições 005/2015, considerandos e itens 1 a 8"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "Lei 13.097/2015 art. 14",
+      "Lei 13.097/2015 art. 17",
+      "Lei 13.097/2015 art. 28"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "Lei 13.097/2015 art. 25"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": [
+      "Nota Técnica EFD-Contribuições 005/2015"
+     ]
+    },
+    "LEI9718_9715_PIS_COFINS_CUM": {
+     "citation": "Lei 9.715/1998 art. 8º, I; Lei 9.718/1998 art. 8º",
+     "excerpt_locators": [
+      "Lei 9.715/1998, art. 8 (caput)",
+      "Lei 9.718/1998, art. 8 (caput)"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "Lei 9.715/1998 art. 8",
+      "Lei 9.718/1998 art. 8"
+     ],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": []
+    },
+    "LC214_ART409_IMPOSTO_SELETIVO": {
+     "citation": "LC 214/2025 arts. 409, 414, 415, 417; art. 12 § 1º, V",
+     "excerpt_locators": [
+      "LC 214/2025, art. 409",
+      "LC 214/2025, art. 410",
+      "LC 214/2025, art. 414 (caput)",
+      "LC 214/2025, art. 415",
+      "LC 214/2025, art. 417",
+      "LC 214/2025, art. 422"
+     ],
+     "held_by_an_excerpt_of_the_rule": [
+      "LC 214/2025 art. 409",
+      "LC 214/2025 art. 415",
+      "LC 214/2025 art. 417"
+     ],
+     "held_in_part_by_an_excerpt_of_the_rule": [
+      "LC 214/2025 art. 414"
+     ],
+     "in_context_only": [
+      "LC 214/2025 art. 12 §1"
+     ],
+     "uncovered": [],
+     "not_read": []
+    },
+    "NCM_RGI_SH": {
+     "citation": "TIPI (Decreto 11.158/2022) Regras Gerais para Interpretação do SH (RGI 1–6), RGC 1–2 & RGC/TIPI",
+     "excerpt_locators": [
+      "Decreto 11.158/2022 (TIPI), Anexo I, Regras Gerais para Interpretação do Sistema Harmonizado, RGC e RGC/TIPI"
+     ],
+     "held_by_an_excerpt_of_the_rule": [],
+     "held_in_part_by_an_excerpt_of_the_rule": [],
+     "in_context_only": [],
+     "uncovered": [],
+     "not_read": [
+      "TIPI   Regras Gerais para Interpretação do SH  , RGC 1–2 & RGC/TIPI"
+     ]
+    }
+   }
   }
  },
  "constants_against_excerpts": {

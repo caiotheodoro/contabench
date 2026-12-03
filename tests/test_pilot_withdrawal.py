@@ -215,6 +215,12 @@ def test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree(
     assert set(d055["by_family"]) == {"T3_simples_nacional"}
     assert all("_arm1b_" in run for run in d055["rows"])
     assert all("_T3_" in key for keys in d055["rows"].values() for key in keys)
+    # D130 took note lines out of excerpts and D131 narrowed citations printed as headings of the
+    # same statute contexts; the rows are recorded once, under D130: the statute arm only, and
+    # no family whose rows an earlier entry or the inventory already holds.
+    d130 = next(e for e in AMENDMENTS["amendments"] if e["decision"] == "D130")
+    assert all("_arm1b_" in run for run in d130["rows"])
+    assert not set(d130["by_family"]) & {"T1_ncm_rgi", "T3_simples_nacional"}
     # Recomputing an entry for this tree must give the file back.
     report = recollection.pending_in_tree(ROOT)
     for entry in AMENDMENTS["amendments"]:

@@ -166,17 +166,42 @@ def _render_runs(runs: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
         rows = []
         for it in items:
             prompt = build_arm_prompt(it, arm=run["arm"], prompt_variant=run["prompt_variant"])
-            rows.append(
-                {
-                    "key": it.task_id,
-                    "family": it.family,
-                    "cluster_id": it.cluster_id,
-                    "prompt_sha256": prompt_sha256(prompt),
-                    "n_bytes": len(f"{SYSTEM_PROMPT}\x00{prompt}".encode()),
+            row = {
+                "key": it.task_id,
+                "family": it.family,
+                "cluster_id": it.cluster_id,
+                "prompt_sha256": prompt_sha256(prompt),
+                "n_bytes": len(f"{SYSTEM_PROMPT}\x00{prompt}".encode()),
+            }
+            earlier = with_earlier_headings(prompt)
+            if earlier != prompt:
+                row["earlier_headings"] = {
+                    "prompt_sha256": prompt_sha256(earlier),
+                    "n_bytes": len(f"{SYSTEM_PROMPT}\x00{earlier}".encode()),
                 }
-            )
+            rows.append(row)
         out[run["run"]] = rows
     return out
+
+
+# A decision that moved only the citation printed above a rule in a statute context is recorded
+# with the wording before and after (DECISIONS.md D131). Putting the earlier headings back gives
+# the prompt that was sent, and the hash the row carries says whether it did: only then is the
+# size of the sent prompt known, and the row can be used to fit tokens per byte.
+HEADINGS_MOVED_REL = "data/manifests/l5_citation_gold_diff.json"
+
+
+def with_earlier_headings(prompt: str, root: Path = ROOT) -> str:
+    moved = json.loads((root / HEADINGS_MOVED_REL).read_text(encoding="utf-8"))[
+        "registry_rows_moved"
+    ]
+    for rule_id, change in sorted(moved.items()):
+        if "citation" in change:
+            prompt = prompt.replace(
+                f"### [{rule_id}] {change['citation']['after']}\n",
+                f"### [{rule_id}] {change['citation']['before']}\n",
+            )
+    return prompt
 
 
 def _usage_index(path: Path) -> dict[tuple[str, str], dict[str, Any]]:
@@ -534,12 +559,20 @@ def build_estimate(root: Path, ledger: dict[str, Any], deps: dict[str, Any]) -> 
             if used is None or used.get("prompt_tokens") is None:
                 n_without_usage += 1
                 continue
-            observed[(name, item["key"])] = {**used, "n_bytes": item["n_bytes"], **item}
+            entry = {**used, **item}
+            earlier = item.get("earlier_headings")
+            if earlier is not None and row["prompt_sha256"] == earlier["prompt_sha256"]:
+                # The answer was given to the prompt with the earlier headings: its size is known.
+                entry["n_bytes"] = earlier["n_bytes"]
+                entry["sent_with_earlier_headings"] = True
+            observed[(name, item["key"])] = entry
 
-    # Tokens per byte, per model and arm, on rows whose prompt is the one that was sent.
+    # Tokens per byte, per model and arm, on rows where the size of the prompt that was sent is
+    # known: the prompt is the one the tree renders, or it is that prompt with the earlier
+    # headings and the row's hash says so.
     fit: dict[str, dict[str, Any]] = {}
     for (name, key), used in observed.items():
-        if (name, key) in pending:
+        if (name, key) in pending and not used.get("sent_with_earlier_headings"):
             continue
         cell = fit.setdefault(_cell(runs[name]), {"rows": []})
         cell["rows"].append(used)
@@ -564,6 +597,9 @@ def build_estimate(root: Path, ledger: dict[str, Any], deps: dict[str, Any]) -> 
         data.update(ratio=ratio, low=min(errors.values()), high=max(errors.values()))
         cells[cell] = {
             "n_rows_fitted": len(rows),
+            "n_rows_fitted_on_the_prompt_with_earlier_headings": sum(
+                bool(r.get("sent_with_earlier_headings")) for r in rows
+            ),
             "prompt_tokens_per_byte": _dec(ratio),
             "leave_one_family_out_relative_error": {
                 family: _dec(err, "0.0001") for family, err in errors.items()

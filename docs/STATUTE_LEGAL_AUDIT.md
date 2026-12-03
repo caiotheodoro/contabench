@@ -1,6 +1,6 @@
 # Legal and source audit of the statute corpus and the transition rules (wave 5)
 
-Recorded by `DECISIONS.md` D116 and `ISSUES.md` issue 32. Every count below is in
+Recorded by `DECISIONS.md` D116 and `ISSUES.md` issue 32; finding L5 was narrowed by D131. Every count below is in
 `data/manifests/statute_legal_audit.json`, written by `scripts/statute_legal_audit.py`
 (`make statute-legal-audit`) and held to the tree by `tests/test_statute_legal_audit.py`. The
 script reads the committed corpus, the committed Planalto archive, the registry and the engine,
@@ -9,8 +9,8 @@ nothing.
 
 This is a reading by an engineer of committed text, not a professional review (`ISSUES.md`
 issue 1). **The audit changed no excerpt, rule, date, citation or gold value.** Finding L1 was
-corrected later by `DECISIONS.md` D130, which rebuilt six excerpts; L2 to L5 stand as recorded.
-No statute text was
+corrected later by `DECISIONS.md` D130, which rebuilt six excerpts, and D131 narrowed the
+registry wordings of L5, as that finding says below; L2 to L4 stand as recorded. No statute text was
 typed: every wording quoted in the manifest is read from `data/statutes/corpus.json` or from a
 page under `data/planalto_archive/`.
 
@@ -88,14 +88,28 @@ After D129: the Planalto archive was read as well as the corpus. `docs/L4_REVIEW
 names each item, prints the archived lines on a legacy credit, and lists the owner's options.
 No citation was added and no gold moved; the finding stands.
 
-**L5. Registry wording wider than the excerpt (metadata; no gold).** The summary of
-`EC132_ADCT128_STEPDOWN_2029_2032` words the IBS ramp as part of what ADCT art. 128 says; the
-excerpt does not name IBS. The citation of `EC132_2033_FULL_DUAL_VAT` names LC 214/2025 without
-an article. The citation of `LC214_REDUCED_RATES_ANNEXES` runs over Anexos I–XV and arts.
-125–148; the corpus holds arts. 125–128 and no Anexo XIV (the builder notes it as revoked).
-Rule summaries are not printed in a prompt; citations are (`oracle_context`). Not corrected:
-`registry.py` is fingerprinted, and a citation is part of every proof step and of the gold
-hashes.
+**L5. Registry wording wider than the excerpt (metadata; narrowed by D131).** As D116 found
+it: the summary of `EC132_ADCT128_STEPDOWN_2029_2032` worded the IBS ramp as part of what ADCT
+art. 128 says, and the excerpt does not name IBS; the citation of `EC132_2033_FULL_DUAL_VAT`
+named LC 214/2025 without an article; the citation of `LC214_REDUCED_RATES_ANNEXES` ran over
+arts. 125–148 and fifteen annexes, and the corpus holds arts. 125–128 under the rule and
+annexes only in the T1 context. `DECISIONS.md` D131 narrowed the three, the summary of
+`EC132_2033_FULL_DUAL_VAT` and the citation of `LC214_ART47_SPLIT_PAYMENT_CREDIT` (which named
+arts. 31–35, not in the corpus, and not the excerpted art. 27). The wordings before and after,
+and what moved in `dev` and `val_cal` (citation strings of proof steps and item context lines;
+no gold value, fact or prompt), are in `data/manifests/l5_citation_gold_diff.json`. A citation
+is printed in a statute-arm context as the heading of its rule and is part of every proof step,
+so the gold hashes moved; a rule summary is a line of an item's `statute_context` and is not
+printed in a prompt.
+
+`registry_against_excerpts.citation_coverage` in the manifest reads every citation of the
+registry against the locators of its excerpts (`scripts/citation_coverage.py`,
+`tests/test_citation_coverage.py`). Still open, by its count: four rules outside the transition
+cite text that no excerpt of their context holds, and the citation of
+`LC214_ART409_IMPOSTO_SELETIVO` names one paragraph excerpted under another rule of the same
+contexts. Also open: in a T6 or T7 item dated 2033 or later, the step that carries the citation
+of `EC132_2033_FULL_DUAL_VAT` outputs the CBS and IBS amounts, and its excerpt states the
+extinction of ICMS and ISS only. The reader compares locators, not wording.
 
 ## L2 and L3 since D128
 

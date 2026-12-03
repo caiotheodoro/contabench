@@ -68,7 +68,8 @@ def test_readme_gates_list_the_withdrawal_with_the_inventory_counts() -> None:
     section = _section(GATES_HEADING)
     # The inventory's count, then the rows later decisions added (D046: every T1 prompt; D055:
     # the statute context of every T3 prompt of the oracle-statute arm; D130: the statute
-    # context of the oracle-statute arm wherever one of six rebuilt excerpts is printed).
+    # context of the oracle-statute arm wherever one of six rebuilt excerpts is printed; D131
+    # narrowed citations printed in the same contexts and so adds no row of its own).
     register = json.loads(
         (ROOT / "data/manifests/pilot_pending_amendments.json").read_text(encoding="utf-8")
     )
