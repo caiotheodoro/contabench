@@ -841,7 +841,7 @@ Who: work a session may do under AGENTS.md without a new authorization.
 - **Next step:** session: closes when a file matches data/manifests/strict_json_migration_rehearsal.json and python scripts/strict_json_migration.py check exits 0 on the clone. Run: make strict-json-rehearsal, make strict-json-rehearsal-check. Read docs/STRICT_JSON_MIGRATION.md.
 - **Waits on:** nothing. **Unblocks:** `issue-25-amount-type`, `issue-25-t1real-envelope`.
 - **Evidence still missing:** data/manifests/strict_json_migration_rehearsal.json from make strict-json-rehearsal (one long process), with make strict-json-rehearsal-check exiting zero.
-- **Closes when its probe passes:** 0 files match data/manifests/strict_json_migration_rehearsal.json; read on a clone by status and preflight; the committed file records it open.
+- **Closes when its probe passes:** 1 files match data/manifests/strict_json_migration_rehearsal.json; read on a clone by status and preflight; the committed file records it open.
 
 ### `issue-25-strict-provenance`
 

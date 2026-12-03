@@ -426,6 +426,8 @@ WRITTEN_BY = {
     "data/manifests/statute_mutants_freshness.json": "make statute-mutants-freshness",
     "data/manifests/regeneration_only_exercise.json": "make regeneration-only-exercise (about ten minutes)",
     "data/manifests/strict_json_rehearsal_dry_run.json": "make strict-json-rehearsal-dry-run",
+    "data/manifests/strict_json_migration_rehearsal.json": "make strict-json-rehearsal (one long process)",
+    "data/manifests/strict_json_migration_rehearsal_run.json": "make strict-json-rehearsal (one long process)",
     "data/manifests/strict_json_decision_packages.json": "make strict-json-packages",
     "data/manifests/claims_gate_mutation.json": "make claims-mutation",
     "data/manifests/ci_receipt.json": "a record of hosted runs; not rebuilt, it names past trees",

@@ -1603,6 +1603,8 @@
           "data/manifests/replay_receipt.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
+          "data/manifests/strict_json_migration_rehearsal.json",
+          "data/manifests/strict_json_migration_rehearsal_run.json",
           "data/manifests/strict_json_rehearsal_dry_run.json",
           "paper/generated/tab-provenance.tex"
         ]
@@ -1631,6 +1633,8 @@
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
           "data/manifests/strict_json_decision_packages.json",
+          "data/manifests/strict_json_migration_rehearsal.json",
+          "data/manifests/strict_json_migration_rehearsal_run.json",
           "data/manifests/strict_json_rehearsal_dry_run.json",
           "paper/generated/tab-provenance.tex"
         ]
@@ -1659,6 +1663,8 @@
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
           "data/manifests/strict_json_decision_packages.json",
+          "data/manifests/strict_json_migration_rehearsal.json",
+          "data/manifests/strict_json_migration_rehearsal_run.json",
           "data/manifests/strict_json_rehearsal_dry_run.json",
           "paper/generated/tab-provenance.tex"
         ]
@@ -1684,6 +1690,8 @@
           "data/manifests/replay_receipt.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
+          "data/manifests/strict_json_migration_rehearsal.json",
+          "data/manifests/strict_json_migration_rehearsal_run.json",
           "data/manifests/strict_json_rehearsal_dry_run.json",
           "paper/generated/tab-provenance.tex"
         ]
@@ -1710,6 +1718,8 @@
           "data/manifests/replay_receipt.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
+          "data/manifests/strict_json_migration_rehearsal.json",
+          "data/manifests/strict_json_migration_rehearsal_run.json",
           "data/manifests/strict_json_rehearsal_dry_run.json",
           "paper/generated/tab-provenance.tex"
         ]
@@ -1739,6 +1749,8 @@
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
           "data/manifests/strict_json_decision_packages.json",
+          "data/manifests/strict_json_migration_rehearsal.json",
+          "data/manifests/strict_json_migration_rehearsal_run.json",
           "data/manifests/strict_json_rehearsal_dry_run.json",
           "paper/generated/tab-provenance.tex"
         ]
@@ -1768,6 +1780,8 @@
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
           "data/manifests/strict_json_decision_packages.json",
+          "data/manifests/strict_json_migration_rehearsal.json",
+          "data/manifests/strict_json_migration_rehearsal_run.json",
           "data/manifests/strict_json_rehearsal_dry_run.json",
           "paper/generated/tab-provenance.tex"
         ]
@@ -1793,6 +1807,8 @@
           "data/manifests/replay_receipt.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
+          "data/manifests/strict_json_migration_rehearsal.json",
+          "data/manifests/strict_json_migration_rehearsal_run.json",
           "data/manifests/strict_json_rehearsal_dry_run.json",
           "paper/generated/tab-provenance.tex"
         ]
@@ -1819,6 +1835,8 @@
           "data/manifests/replay_receipt.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
+          "data/manifests/strict_json_migration_rehearsal.json",
+          "data/manifests/strict_json_migration_rehearsal_run.json",
           "data/manifests/strict_json_rehearsal_dry_run.json",
           "paper/generated/tab-provenance.tex"
         ]
@@ -1848,6 +1866,8 @@
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
           "data/manifests/strict_json_decision_packages.json",
+          "data/manifests/strict_json_migration_rehearsal.json",
+          "data/manifests/strict_json_migration_rehearsal_run.json",
           "data/manifests/strict_json_rehearsal_dry_run.json",
           "paper/generated/tab-provenance.tex"
         ]
@@ -1877,6 +1897,8 @@
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
           "data/manifests/strict_json_decision_packages.json",
+          "data/manifests/strict_json_migration_rehearsal.json",
+          "data/manifests/strict_json_migration_rehearsal_run.json",
           "data/manifests/strict_json_rehearsal_dry_run.json",
           "paper/generated/tab-provenance.tex"
         ]
@@ -2102,6 +2124,28 @@
           "through": "the hash itself",
           "level": 1,
           "written_by": "make strict-json-packages"
+        },
+        "data/manifests/strict_json_migration_rehearsal.json": {
+          "follows": [
+            "amount_parser_file",
+            "envelope_parser_file",
+            "t1_real_rows",
+            "t1_real_summaries"
+          ],
+          "through": "the hash itself",
+          "level": 1,
+          "written_by": "make strict-json-rehearsal (one long process)"
+        },
+        "data/manifests/strict_json_migration_rehearsal_run.json": {
+          "follows": [
+            "amount_parser_file",
+            "envelope_parser_file",
+            "t1_real_rows",
+            "t1_real_summaries"
+          ],
+          "through": "the hash of a file that holds it",
+          "level": 2,
+          "written_by": "make strict-json-rehearsal (one long process)"
         },
         "data/manifests/strict_json_rehearsal_dry_run.json": {
           "follows": [

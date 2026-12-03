@@ -630,6 +630,10 @@ def test_the_head_of_this_tree_is_not_said_to_be_observed_by_the_prose() -> None
     decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
     (heading,) = [ln for ln in decisions.splitlines() if ln.startswith("## ") and "D122:" in ln]
     assert "Not Closed" in heading
+    if not (ROOT / ".git").exists():
+        # A source export or a named-defect copy has no history to place HEAD in (D136); the
+        # sentences above are held there, the position of HEAD is held in a clone.
+        return
     status = ci.head_status(ROOT, RECEIPT)
     if status["commit_holds_the_receipt_read"]:
         assert status["has_an_observation_in_this_receipt"] is False

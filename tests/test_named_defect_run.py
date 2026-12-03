@@ -110,6 +110,33 @@ def test_the_script_is_read_as_text_and_its_lists_and_defects_are_the_ones_it_ru
         assert ndr.gates_for(LISTS, rel) == list(nd.gates_for(rel))
 
 
+def test_the_hash_of_the_script_logic_is_not_of_the_interpreter() -> None:
+    """D136: the hash was of `ast.dump`, whose text differs between the interpreters of the CI
+    matrix, so the archived record was refused under one of them. The form hashed leaves out
+    what an interpreter may or may not write: a field that is None, empty or a zero flag."""
+    import ast
+
+    tree = ast.parse("import os\nfrom a import b\nasync def f(x): return [x, None, 0, '0']\n")
+    plain = ndr._canonical(tree)
+    text = json.dumps(plain)
+    assert '"lineno"' not in text and '"col_offset"' not in text
+    # Fields an interpreter writes for a flag that is not set, or for nothing given.
+    for name in ("is_lazy", "is_async", "type_comment", "type_params", "decorator_list", "kind"):
+        assert f'"{name}"' not in text, name
+    # What the code says is kept: a constant keeps its type, a relative import its level.
+    assert '["Constant", "NoneType", "None"]' in text
+    assert '["Constant", "int", "0"]' in text and '["Constant", "str", "\'0\'"]' in text
+    relative = json.dumps(ndr._canonical(ast.parse("from . import b\n")))
+    assert '"level"' in relative and '"level"' not in text
+    assert ndr._canonical(ast.parse("x = 1\n")) != ndr._canonical(ast.parse("x = 2\n"))
+    assert ndr._canonical(ast.parse("x = 1\n")) != ndr._canonical(ast.parse("x = '1'\n"))
+    # The value for the script of the archived run, as each interpreter of the matrix gives it.
+    assert (
+        RECORD_21CE3D1["run_on"]["script_logic_sha256"]
+        == "850164352bb7a5125d421cd4b18eef7b59f77f8e685881ae074a1de262d71ab6"
+    )
+
+
 def test_a_change_to_a_gate_list_or_a_comment_is_not_a_change_to_what_the_rows_are() -> None:
     logic = ndr.script_facts(SCRIPT_TEXT)["logic_sha256"]
     gate = nd.BYTE_CHANGE_GATES[0]

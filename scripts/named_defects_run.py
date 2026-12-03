@@ -173,6 +173,30 @@ def _literal(tree: ast.Module, name: str) -> object:
     return eval(code, {"__builtins__": {}}, _module_constants(tree))  # noqa: S307
 
 
+def _canonical(node: object) -> object:
+    """A syntax tree as nested lists that do not depend on the interpreter that parsed it.
+
+    `ast.dump` writes a field that is None or an empty list on some interpreters and leaves it
+    out on others, and later interpreters add optional fields; a hash of its text is therefore
+    of the interpreter as much as of the script (D136). Here a field that is None, an empty
+    list or a bare zero (a flag such as `level` or `is_async` not set) is left out
+    everywhere, positions are not read, and a constant is its type and its `repr`.
+    """
+    if isinstance(node, ast.Constant):
+        return ["Constant", type(node.value).__name__, repr(node.value)]
+    if isinstance(node, ast.AST):
+        fields = []
+        for name in node._fields:
+            value = getattr(node, name, None)
+            if value is None or value == [] or (isinstance(value, int) and value == 0):
+                continue
+            fields.append([name, _canonical(value)])
+        return [type(node).__name__, fields]
+    if isinstance(node, list):
+        return [_canonical(item) for item in node]
+    return [type(node).__name__, repr(node)]
+
+
 def script_facts(source: str) -> dict:
     """The gate lists, the defects and a hash of everything else, of one text of the script.
 
@@ -191,7 +215,7 @@ def script_facts(source: str) -> dict:
         for node in tree.body
         if not any(_assigned(ast.Module(body=[node], type_ignores=[]), n) for n in GATE_LIST_NAMES)
     ]
-    dump = ast.dump(ast.Module(body=kept, type_ignores=[]), include_attributes=False)
+    dump = json.dumps(_canonical(ast.Module(body=kept, type_ignores=[])), separators=(",", ":"))
     return {
         "gate_lists": {
             "byte_change_gates": list(_literal(tree, "BYTE_CHANGE_GATES")),  # type: ignore[call-overload]

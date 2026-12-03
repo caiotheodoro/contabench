@@ -266,8 +266,12 @@ def test_a_consistent_signature_holds_and_each_defect_fails() -> None:
         good + f"\n{mg.WITHDRAW_MARKER}: D900\n",
     ):
         assert _check(_signed(), bad), bad[-200:]
-    # A withdrawal that is quoted withdraws nothing.
-    assert _check(_signed(), good + f"\nSee `{mg.WITHDRAW_MARKER}: D900`.\n") == []
+    # A withdrawal that is quoted withdraws as well (D121): the marker and the id on one line
+    # are enough, since a signature that stands after its withdrawal moves a parser. This
+    # test said the opposite and was skipped while no rehearsal manifest existed (D136).
+    assert _check(_signed(), good + f"\nSee `{mg.WITHDRAW_MARKER}: D900`.\n")
+    # A marker that names no entry withdraws nothing.
+    assert _check(_signed(), good + f"\nSee `{mg.WITHDRAW_MARKER}: <entry id>`.\n") == []
     # Record fields.
     for key, value in (
         ("signed_on", "2027-01-06"),

@@ -115,16 +115,6 @@
    "issue": 25
   },
   {
-   "id": "strict-parsing-rehearsal",
-   "kind": "not run",
-   "what": "The rehearsal of the strict-parsing migrations never completed, so what each choice would move is not measured.",
-   "state": {
-    "absent": "data/manifests/strict_json_migration_rehearsal.json"
-   },
-   "decision": "D113",
-   "issue": 25
-  },
-  {
    "id": "legal-findings",
    "kind": "uncorrected",
    "what": "The legal and source reading of the transition rules recorded findings and corrected none; no excerpt, rule or gold value was changed.",
@@ -291,6 +281,22 @@
    ]
   },
   {
+   "id": "strict-parsing-rehearsal-of-the-tagged-tree",
+   "paper": "neither",
+   "what": "The rehearsal of the strict-parsing migrations repeated on the tree to be tagged, after the operator's choices; the committed rehearsal is of an earlier tree, moves no claim, and its check is read on each clone.",
+   "claims": [],
+   "gates": [
+    "issue-25-strict-json-rehearsal",
+    "issue-25-amount-type",
+    "issue-25-t1real-envelope"
+   ],
+   "produces": null,
+   "needs": [
+    "a long local run",
+    "an operator decision"
+   ]
+  },
+  {
    "id": "zero-base-on-the-held-out-split",
    "paper": "temporal",
    "what": "A generator refusal or a test showing that no generated item of any split carries a transaction value that is not positive, or a count taken when the held-out split is generated under a dated entry; since D110 such a value raises at scoring, and a test holds the public splits only.",
@@ -375,22 +381,6 @@
    "produces": null,
    "needs": [
     "a long local run"
-   ]
-  },
-  {
-   "id": "strict-parsing-rehearsal",
-   "paper": "neither",
-   "what": "The rehearsal of the strict-parsing migrations, run to its end.",
-   "claims": [],
-   "gates": [
-    "issue-25-strict-json-rehearsal",
-    "issue-25-amount-type",
-    "issue-25-t1real-envelope"
-   ],
-   "produces": "data/manifests/strict_json_migration_rehearsal.json",
-   "needs": [
-    "a long local run",
-    "an operator decision"
    ]
   },
   {
@@ -517,10 +507,7 @@
    "what": "Whether the committed rehearsal of the strict-parsing migrations is of this tree.",
    "needs": [
     "nothing beyond the lockfile"
-   ],
-   "fails_today_while": {
-    "absent": "data/manifests/strict_json_migration_rehearsal.json"
-   }
+   ]
   },
   {
    "target": "named-defects",

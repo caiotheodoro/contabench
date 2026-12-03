@@ -382,10 +382,56 @@ def test_a_negative_result_whose_file_changed_fails_and_does_not_fade(
 
 
 def test_a_file_that_appears_ends_a_not_run_row_in_the_open(box: Path) -> None:
-    (box / "data/manifests/strict_json_migration_rehearsal.json").write_text("{}\n", "utf-8")
-    assert _fails(box, "/negative_results strict-parsing-rehearsal: the file no longer says so")
-    assert _fails(box, "/experiments strict-parsing-rehearsal: data/manifests/strict_json_")
-    assert _fails(box, "/reproduction strict-json-rehearsal-check: the file no longer makes it")
+    """The rows this test planted against until D135 said the strict-parsing rehearsal had not
+    run; the rehearsal then ran and the rows were changed in the open, which is what the gate
+    asks for. The rows are put back here as they stood, in a copy that lacks the manifest, and
+    the manifest then appears. The row of the tree that is still `not run` (no review file) is
+    held the same way."""
+    manifest = "data/manifests/strict_json_migration_rehearsal.json"
+    (box / manifest).unlink(missing_ok=True)
+
+    def put_back(doc: dict) -> None:
+        doc["negative_results"].append(
+            {
+                "id": "strict-parsing-rehearsal",
+                "kind": "not run",
+                "what": "The rehearsal of the strict-parsing migrations never completed.",
+                "state": {"absent": manifest},
+                "decision": "D113",
+                "issue": 25,
+            }
+        )
+        doc["experiments"].append(
+            {
+                "id": "strict-parsing-rehearsal",
+                "paper": "neither",
+                "what": "The rehearsal of the strict-parsing migrations, run to its end.",
+                "claims": [],
+                "gates": ["issue-25-strict-json-rehearsal"],
+                "produces": manifest,
+                "needs": ["a long local run"],
+            }
+        )
+        row = _row(doc, "reproduction", "strict-json-rehearsal-check", "target")
+        row["fails_today_while"] = {"absent": manifest}
+
+    _edit_json(box, roadmap.ROADMAP, put_back)
+    needles = (
+        "/negative_results strict-parsing-rehearsal: the file no longer says so",
+        "/experiments strict-parsing-rehearsal: data/manifests/strict_json_",
+        "/reproduction strict-json-rehearsal-check: the file no longer makes it",
+    )
+    for needle in needles:
+        assert not _fails(box, needle), needle
+    (box / manifest).write_text("{}\n", "utf-8")
+    for needle in needles:
+        assert _fails(box, needle), needle
+    # The tree's own row: a response file that appears ends it and the experiment that owes it.
+    assert not _fails(box, "/negative_results no-review-file: the file no longer says so")
+    (box / "data/review").mkdir(parents=True, exist_ok=True)
+    (box / "data/review/reviewer_a.json").write_text("{}\n", "utf-8")
+    assert _fails(box, "/negative_results no-review-file: the file no longer says so")
+    assert _fails(box, "/experiments professional-review: data/review/")
 
 
 def test_the_withdrawal_cannot_be_dropped_from_the_negative_results(box: Path) -> None:
