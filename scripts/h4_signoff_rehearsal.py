@@ -1,9 +1,9 @@
 """Every path a signature of H4's reading could take, rehearsed in a scratch copy. Signs nothing.
 
-Offline; calls no model, builds no `test_frozen` item, reads no withdrawn row. DECISIONS.md D103.
+Offline; calls no model, builds no `test_frozen` item, reads no withdrawn row. DECISIONS.md D109.
 
 `scripts/h4_signoff.py` holds a signed record to the matrix, the packet, H4's block, a signing
-line and, since D103, the operator's key. Until this script nothing had walked a signature
+line and, since D109, the operator's key. Until this script nothing had walked a signature
 through that gate except one test for the draft cell. Here every cell of the matrix is taken
 with each disposition of the control, in a temporary directory outside the repository:
 
@@ -744,7 +744,7 @@ def build(root: Path = ROOT, scratch_parent: Path | None = None) -> dict[str, An
             "back; forgeries planted on the draft cell; what a signature would rest on that "
             "the tree does not hold"
         ),
-        "decision": "DECISIONS.md D103",
+        "decision": "DECISIONS.md D109",
         "signs_nothing": (
             "every rehearsed record is signed with a key whose private half is printed in "
             "scripts/h4_attestation.py and names nobody; the gate refuses that key, and no file "

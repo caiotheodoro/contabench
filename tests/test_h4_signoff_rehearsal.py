@@ -1,4 +1,4 @@
-"""The H4 signoff rehearsal and the operator's attestation (DECISIONS.md D103).
+"""The H4 signoff rehearsal and the operator's attestation (DECISIONS.md D109).
 
 No model is called and no `test_frozen` item is built. Every signature here is made with a
 key derived from a printed sentence, in a temporary directory; the tree's record is unsigned

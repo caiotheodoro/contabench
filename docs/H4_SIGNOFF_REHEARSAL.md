@@ -1,6 +1,6 @@
 # H4: every signing path, rehearsed in scratch
 
-`DECISIONS.md` D103. Nothing in this document signs a reading of H4, chooses a level, enrolls
+`DECISIONS.md` D109. Nothing in this document signs a reading of H4, chooses a level, enrolls
 a key, edits `PRE-REGISTRATION.md` or changes `h4_reading`. `data/manifests/h4_signoff.json`
 is `unsigned` and `data/manifests/h4_operator_key.json` enrolls no key.
 

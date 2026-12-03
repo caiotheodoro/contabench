@@ -196,7 +196,7 @@ reference.
 
 ## What a signature is
 
-A signature is these things in one commit, written by the operator (the key and the attestation since D103):
+A signature is these things in one commit, written by the operator (the key and the attestation since D109):
 
 1. A dated `DECISIONS.md` entry with a line of its own, the marker `SIGNS-H4-READING` followed
    by the entry id, the four `axis=level` pairs and `confidence_control=` with a disposition.

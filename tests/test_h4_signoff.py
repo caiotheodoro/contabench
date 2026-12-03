@@ -3,7 +3,7 @@
 Scripted answers only; no model is called and no `test_frozen` item is built. The signed
 records below are built in a temporary copy of six files; the tree's record is unsigned and
 its key file enrolls no key. The key that signs here is derived from a sentence in this file
-(DECISIONS.md D103): it is a fixture, anybody can sign with it, and the anchor does not list it.
+(DECISIONS.md D109): it is a fixture, anybody can sign with it, and the anchor does not list it.
 """
 
 from __future__ import annotations
@@ -493,7 +493,7 @@ def test_gate_reads_the_record_strictly(tmp_path: Path) -> None:
     assert sg.check_tree(tmp)[0] == "unreadable"
     path.write_text(good.replace('"signed_by": "the operator of a fixture"', '"signed_by": NaN'))
     assert sg.check_tree(tmp)[0] == "unreadable"
-    # The record of the schema before D103, with no attestation key, is not a record.
+    # The record of the schema before D109, with no attestation key, is not a record.
     path.write_text(sg.render_record({k: v for k, v in record.items() if k != "attestation"}))
     assert sg.check_tree(tmp)[0] == "unreadable"
 
@@ -584,7 +584,7 @@ LINE_DEFECTS = {
     "one choice missing": LINE.replace(" nev_inclusion=high_end", ""),
     "one choice twice": LINE + " nev_inclusion=low_end",
     "withdrawn": f"{LINE}\n\n{sg.WITHDRAW_MARKER}: {ENTRY_ID}",
-    # D103: the page is read as contabench.frozen reads it for a grant (D094).
+    # D109: the page is read as contabench.frozen reads it for a grant (D094).
     "withdrawn inside a fence": f"{LINE}\n\n```\n{sg.WITHDRAW_MARKER}: {ENTRY_ID}\n```",
     "withdrawn inside an HTML comment": f"{LINE}\n\n<!-- {sg.WITHDRAW_MARKER}: {ENTRY_ID} -->",
     "withdrawn in a sentence": f"{LINE}\n\nOn reflection, `{sg.WITHDRAW_MARKER}: {ENTRY_ID}`.",

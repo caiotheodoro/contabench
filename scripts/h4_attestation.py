@@ -1,6 +1,6 @@
 """An operator's attestation of the H4 signoff record: an OpenSSH signature, read offline.
 
-DECISIONS.md D103. No model call, no `test_frozen` item, no network, no subprocess.
+DECISIONS.md D109. No model call, no `test_frozen` item, no network, no subprocess.
 
 `scripts/h4_signoff.py` could tell that a signature was consistent with the evidence and could
 not tell who wrote it (D099, known limit 2). Commit authorship does not tell either: the rules
