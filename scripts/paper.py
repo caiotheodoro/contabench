@@ -15,6 +15,11 @@ submission gate: it is not a step of `validate`, it fails today, and it lists by
 stands between the scaffold and a paper (`submission_conditions`). The scaffold gate never
 reads a submission condition, and passing it says nothing about readiness to submit.
 
+One thing both gates read: the choice of paper. `/submission/paper_choice` is null, or it names
+a choice together with the `DECISIONS.md` entry that makes it, and `scripts/paper_choice.py`
+reads that entry: it carries the recording line for that choice, nothing withdraws it and no
+other entry records a choice that stands (DECISIONS.md D103). `choice` prints the reading.
+
 Arithmetic is `Decimal` on the literal the artifact carries; no value is computed here beyond
 rounding to the stated places. No model is called and nothing is scored.
 """
@@ -36,6 +41,9 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import paper_choice  # noqa: E402
 
 from contabench.audit import claims_gate as gate  # noqa: E402
 from contabench.audit.positioning import BLOCK  # noqa: E402
@@ -104,8 +112,8 @@ REFUSED_POINTERS = ((WITHDRAWAL, "/runs"), (WITHDRAWAL, "/reason/mixed_gold/by_a
 MODEL_RUN_KEYS = ("model_id", "model", "provider")
 SPLIT_KEYS = ("split", "target_split", "reference_split")
 HELD_OUT = "test_frozen"
-PAPER_CHOICES = ("temporal", "fallback")
-DECISION_ID = re.compile(r"D\d{3}")
+PAPER_CHOICES = paper_choice.PAPER_CHOICES
+DECISION_ID = paper_choice.DECISION_ID
 OVERFULL = re.compile(r"Overfull \\hbox \(([0-9.]+)pt too wide\)")
 OVERFULL_LIMIT_PT = Decimal("1")
 MACROS = "paper/contabench.tex"
@@ -590,13 +598,18 @@ def submission_conditions(root: Path = ROOT) -> list[dict[str, Any]]:
         rows.append({"id": cid, "stage": stage, "holds": holds, "detail": detail, "source": source})
 
     choice = sub["paper_choice"]
+    # Read again here, and not taken from the scaffold gate: a caller that asks only for the
+    # conditions must not be told a choice is recorded that no entry makes (D103).
+    unmade = choice_problems(root, sub)
     add(
         "paper-choice-recorded",
         "operator decision",
-        choice is not None,
+        choice is not None and not unmade,
         "no choice is recorded; the decision is the operator's and is a dated entry"
-        if choice is None
-        else f"{choice}, by decision {sub['decision']}",
+        if choice is None and not unmade
+        else f"{choice}, by decision {sub['decision']}"
+        if not unmade
+        else f"the choice does not stand: {'; '.join(unmade)}",
         f"{SPEC} /submission",
     )
     status = str(withdrawal.get("status"))
@@ -926,24 +939,42 @@ def structure_problems(spec: dict[str, Any], claims: dict[str, Any], root: Path)
                 problems.append(f"{SPEC}: /submission/choices/{name}: unknown claim {cid}")
         if needed.get("outline") not in (None, OUTLINE):
             problems.append(f"{SPEC}: /submission/choices/{name}: the outline is {OUTLINE}")
+    return problems + choice_problems(root, sub)
+
+
+def choice_problems(root: Path, sub: dict[str, Any]) -> list[str]:
+    """The choice of paper is null, or the entry named makes it and nothing unmakes it.
+
+    The reading of `DECISIONS.md` is `scripts/paper_choice.py` (DECISIONS.md D103): the entry
+    carries a recording line for the choice, no line withdraws it, and no other entry records a
+    choice that stands. A choice the file records while the specification is null fails too.
+    """
+    problems = [
+        f"{SPEC}: {p}"
+        for p in paper_choice.duplicate_keys((root / SPEC).read_text(encoding="utf-8"))
+    ]
     choice, decision = sub.get("paper_choice"), sub.get("decision")
+    log = root / DECISIONS
+    reading = paper_choice.read_choices(log.read_text(encoding="utf-8")) if log.is_file() else None
     if choice is None:
         if decision is not None:
             problems.append(f"{SPEC}: /submission names a decision and no choice")
-    elif choice not in PAPER_CHOICES:
+        if reading is not None:
+            problems += [f"{SPEC}: {p}" for p in paper_choice.unrecorded_problems(reading)]
+    elif not isinstance(choice, str) or choice not in PAPER_CHOICES:
         problems.append(f"{SPEC}: /submission/paper_choice is null or one of {PAPER_CHOICES}")
     elif not isinstance(decision, str) or not DECISION_ID.fullmatch(decision):
         problems.append(
             f"{SPEC}: the choice of paper is the operator's and is recorded by a dated "
             f"{DECISIONS} entry; /submission/decision names none"
         )
+    elif reading is None:
+        problems.append(f"{SPEC}: /submission/decision {decision} is not an entry of {DECISIONS}")
     else:
-        log = root / DECISIONS
-        heading = re.compile(rf"^## \d{{4}}-\d{{2}}-\d{{2}} — {decision}: ", re.MULTILINE)
-        if not log.is_file() or not heading.search(log.read_text(encoding="utf-8")):
-            problems.append(
-                f"{SPEC}: /submission/decision {decision} is not an entry of {DECISIONS}"
-            )
+        problems += [
+            f"{SPEC}: /submission/decision {p}"
+            for p in paper_choice.standing_problems(reading, choice, decision)
+        ]
     return problems
 
 
@@ -1255,12 +1286,44 @@ def compile_pdf(root: Path = ROOT, out: Path | None = None) -> tuple[list[str], 
     return [], pdf
 
 
+def choice_report(root: Path = ROOT) -> int:
+    """What the log records about the choice of paper, beside what the specification says."""
+    sub = load_artifact(root / SPEC)["submission"]
+    log = root / DECISIONS
+    text = log.read_text(encoding="utf-8") if log.is_file() else ""
+    said = {k: sub.get(k) for k in ("paper_choice", "decision")}
+    print(f"{SPEC} /submission: {json.dumps(said, default=str)}")
+    for line in paper_choice.describe(paper_choice.read_choices(text)):
+        print(f"{DECISIONS}: {line}")
+    problems = choice_problems(root, sub)
+    if problems:
+        print("\n".join(problems), file=sys.stderr)
+        print(f"paper-choice-check: {len(problems)} problems; no choice stands", file=sys.stderr)
+        return 1
+    if sub.get("paper_choice") is None:
+        print(
+            "paper-choice-check: no choice is recorded and no entry makes one; the decision is "
+            "the operator's (docs/PAPER.md, Recording the choice of paper)"
+        )
+    else:
+        print(
+            f"paper-choice-check: the choice {sub['paper_choice']} stands by entry "
+            f"{sub['decision']}; this says the entry carries the line, not that it is right"
+        )
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("build", help="write paper/generated from the artifacts, then run the gate")
     checker = sub.add_parser("check", help="run the gate; writes nothing")
     checker.add_argument("--submission", action="store_true")
+    sub.add_parser(
+        "choice",
+        help="print what DECISIONS.md records about the choice of paper and whether the "
+        "specification says the same; writes nothing and makes no choice",
+    )
     pdf = sub.add_parser("pdf", help="run the gate, then compile a copy outside the tree")
     pdf.add_argument("--out", type=Path, default=Path("/tmp/contabench_paper"))
     args = parser.parse_args()
@@ -1271,6 +1334,8 @@ def main() -> int:
             print(f"paper: {exc}", file=sys.stderr)
             return 1
         print(f"paper: wrote {len(written)} generated files")
+    if args.command == "choice":
+        return choice_report()
     if args.command == "check" and args.submission:
         problems = submission_problems()
         if problems and not problems[0].startswith("scaffold gate"):

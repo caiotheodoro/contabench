@@ -357,14 +357,12 @@ def test_the_choice_of_paper_is_recorded_only_with_its_decision_entry(box: Path)
     ):
         _edit_json(box, paper.SPEC, choose(choice, decision))
         assert _fails(box, needle), (choice, decision, paper.check(box))
-    # With an entry that exists the choice is well-formed; the gate cannot tell that the entry
-    # makes the choice, so the committed specification is held to null by the test above.
+    # An entry that exists and does not make the choice is refused as well (D103); the cases
+    # of an entry that makes it, withdraws it or contradicts it are tests/test_paper_choice.py.
     _edit_json(box, paper.SPEC, choose("fallback", "D084"))
-    paper.build(box)
-    assert paper.check(box) == []
-    left = paper.submission_problems(box, runtime=False)
-    assert not any("paper-choice-recorded" in p for p in left)
-    assert any("claims-of-the-fallback-paper" in p for p in left)
+    assert _fails(box, "entry D084 does not make the choice"), paper.check(box)
+    row = next(r for r in paper.submission_conditions(box) if r["id"] == "paper-choice-recorded")
+    assert row["holds"] is False
 
 
 @pytest.mark.parametrize(
