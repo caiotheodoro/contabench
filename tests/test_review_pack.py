@@ -378,6 +378,29 @@ def test_only_attesting_professionals_can_open_the_gate(pack, population) -> Non
     assert one["random_part"]["pooled"]["errors"] == rp.N_RANDOM  # one reviewer clears nothing
 
 
+def test_an_attesting_reviewer_who_is_not_a_professional_does_not_open_the_gate(
+    pack, population
+) -> None:
+    """The kind is read, not only the attestation (DECISIONS.md D088). Dropping the comparison
+    with `professional` in `build_report` left every review test passing: no fixture attested
+    blind work under another kind. On fixture answers relabelled in memory; not a review."""
+    relabelled = {}
+    for slot in ("A", "B"):
+        data = _scripted(pack, population, slot)
+        data["reviewer"].update(reviewer_kind="professional", attests_blind_and_independent=True)
+        relabelled[slot] = data
+    for slots in (("A",), ("B",), ("A", "B")):
+        for slot in ("A", "B"):
+            kind = "scripted_test_fixture" if slot in slots else "professional"
+            relabelled[slot]["reviewer"]["reviewer_kind"] = kind
+        report = rs.build_report(
+            pack, population, {s: _text(d) for s, d in relabelled.items()}, None, ""
+        )
+        assert not report["gate"]["checks"]["professional_reviewers_attesting_blind"], slots
+        assert not report["gate"]["passed"], slots
+        assert report["evidence_status"] == "not_a_professional_review", slots
+
+
 def test_response_parsing_is_strict_and_repairs_nothing(pack, population) -> None:
     good = _scripted(pack, population, "A")
     rs.parse_response(_text(good), pack)

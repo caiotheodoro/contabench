@@ -112,10 +112,11 @@ def _pytest(tree: Path, args: list[str]) -> tuple[bool, list[str]]:
     failed = sorted(set(re.findall(r"^(?:FAILED|ERROR) (\S+)", proc.stdout, flags=re.MULTILINE)))
     if proc.returncode != 0 and not failed:
         failed = ["<collection or import error>"]
-    return proc.returncode == 0, [re.sub(r"\[.*\]$", "", f) for f in failed]
+    # A parametrized test is one name however many of its cases fail.
+    return proc.returncode == 0, sorted({re.sub(r"\[.*\]$", "", f) for f in failed})
 
 
-# Four tests compare committed bytes that hold the engine fingerprint with the tree, so they
+# The tests below compare committed bytes that hold the engine fingerprint with the tree, so they
 # fail on any edit to a fingerprinted file, a correct one included. A defect that only they
 # report was noticed as a change, not as a wrong result; the report counts those separately.
 # The last two were added to the list in DECISIONS.md D071: the pending-amendments register and
@@ -127,6 +128,15 @@ BYTE_CHANGE_GATES: tuple[str, ...] = (
     "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
     "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
     "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
+    # Added in DECISIONS.md D088. The first three were written in wave 3 and fail on every
+    # defect of the list whatever it does: the probe and its preflight refuse a tree whose
+    # gold manifest is of another engine, and the recollection plan carries `engine_sha256`.
+    # The fourth compares `leak_probe_rehearsal.json` with the hashes of five files, among them
+    # the leak-probe source, so it fails on any edit to that file before it reads a count.
+    "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
+    "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
+    "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces",
+    "tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held",
 )
 
 
