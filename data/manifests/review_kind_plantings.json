@@ -4,14 +4,38 @@
     "The plantings are the ones listed; a defect not listed is not shown caught.",
     "The record is held to the plantings and to the bytes of the four test files, not to the bytes of the source. After a change to a review module the anchors are checked and the runs are not repeated until this script is run again.",
     "Only the four review test files were run on each copy, not the suite.",
-    "A file that declares professional and attests is believed; no test can tell who wrote it (docs/REVIEW_PROTOCOL.md)."
+    "A file that declares professional and attests is believed; no test can tell who wrote it (docs/REVIEW_PROTOCOL.md).",
+    "The plantings under behind_the_parser change no output on a file the parser admits. They are caught by tests that register a third kind or change a parsed file after the parse; that a test fails on them says the gate states its own rule, not that a file could have reached the defect."
   ],
-  "plantings_sha256": "625ede1b33e2218fe23d8e4ac7fc8c0641c662f09a96b036a0c3dfddc422d35d",
+  "behind_the_parser": [
+    "K12",
+    "K15",
+    "K16",
+    "K17",
+    "K18",
+    "K19",
+    "K20"
+  ],
+  "verifier_wave4_plantings": {
+    "K15": {
+      "rule_test": "test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional",
+      "failing_tests_of_that_name": 5
+    },
+    "K19": {
+      "rule_test": "test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate",
+      "failing_tests_of_that_name": 9
+    },
+    "K21": {
+      "rule_test": "test_one_professional_file_alone_is_not_a_professional_review",
+      "failing_tests_of_that_name": 2
+    }
+  },
+  "plantings_sha256": "4c7c1e65cf5a55d21daa8f6b5e1ceee52b6fb9b0163fde20c82d12cf34d775ee",
   "test_file_sha256": {
     "tests/test_review_pack.py": "4497d1b28c58309b7d29017d1b63e7aaf0466475c30369f04022dea8bdc82cde",
     "tests/test_review_hardening.py": "70de6ff93a72b9f78666607b73314dc69d811d1818743d55b3d0d11fd69c15a4",
     "tests/test_review_negative_controls.py": "5179645bf7f9cf2a76210e078ddc05d9dcf0d7a949ebbfffe9de518e591f8d39",
-    "tests/test_review_reviewer_kind.py": "499c49669a51605412d0ca763cba13bd75b04e27af546dd7132bb04184f67522"
+    "tests/test_review_reviewer_kind.py": "42ae6f34c298944d03635b3db76d05ed0947b3f78db2f21770f35ce42cdb4771"
   },
   "older_review_tests": [
     "tests/test_review_pack.py",
@@ -23,7 +47,7 @@
     "test_planting_record_is_of_these_plantings_and_these_test_files"
   ],
   "copy_passes_before_any_planting": true,
-  "n_plantings": 14,
+  "n_plantings": 25,
   "caught_by_older_review_tests": [
     "K03",
     "K04",
@@ -31,7 +55,10 @@
     "K06",
     "K07",
     "K08",
-    "K13"
+    "K13",
+    "K22",
+    "K23",
+    "K25"
   ],
   "caught_by_reviewer_kind_tests": [
     "K01",
@@ -45,12 +72,21 @@
     "K09",
     "K10",
     "K11",
+    "K12",
     "K13",
-    "K14"
+    "K14",
+    "K15",
+    "K16",
+    "K17",
+    "K18",
+    "K19",
+    "K20",
+    "K21",
+    "K22",
+    "K23",
+    "K24"
   ],
-  "caught_by_neither": [
-    "K12"
-  ],
+  "caught_by_neither": [],
   "caught_by_neither_and_not_declared_equivalent": [],
   "declared_equivalent_and_caught": [],
   "plantings": [
@@ -63,6 +99,15 @@
       "older_review_tests_failing": [],
       "reviewer_kind_tests_fail": true,
       "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['PROFESSIONAL']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['Professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional ']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional/scripted_test_fixture']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional2']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional_in_training']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professionals']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['semi_professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['unprofessional']",
         "tests/test_review_reviewer_kind.py::test_an_attesting_fixture_file_is_not_a_professional_whatever_else_it_says",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-scripted_test_fixture-True]",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-professional-True]",
@@ -80,6 +125,15 @@
       "older_review_tests_failing": [],
       "reviewer_kind_tests_fail": true,
       "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['PROFESSIONAL']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['Professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional ']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional/scripted_test_fixture']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional2']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional_in_training']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professionals']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['semi_professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['unprofessional']",
         "tests/test_review_reviewer_kind.py::test_an_attesting_fixture_file_is_not_a_professional_whatever_else_it_says",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-scripted_test_fixture-True]",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-professional-True]",
@@ -99,6 +153,20 @@
       ],
       "reviewer_kind_tests_fail": true,
       "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate['']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[None]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[[]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[{}]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['True']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['false']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['sim']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['true']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1.0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[2]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[[True]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[{'value': True}]",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-False]",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-True]",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-professional-False]",
@@ -116,6 +184,29 @@
       ],
       "reviewer_kind_tests_fail": true,
       "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['PROFESSIONAL']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['Professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional ']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional/scripted_test_fixture']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional2']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional_in_training']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professionals']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['semi_professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['unprofessional']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate['']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[None]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[[]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[{}]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['True']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['false']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['sim']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['true']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1.0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[2]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[[True]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[{'value': True}]",
         "tests/test_review_reviewer_kind.py::test_an_attesting_fixture_file_is_not_a_professional_whatever_else_it_says",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-True]",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-professional-False]",
@@ -123,7 +214,9 @@
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-scripted_test_fixture-True]",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-False-professional-True]",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-professional-True]",
-        "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation"
+        "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation",
+        "tests/test_review_reviewer_kind.py::test_one_professional_file_alone_is_not_a_professional_review[A]",
+        "tests/test_review_reviewer_kind.py::test_one_professional_file_alone_is_not_a_professional_review[B]"
       ]
     },
     {
@@ -139,6 +232,29 @@
       ],
       "reviewer_kind_tests_fail": true,
       "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['PROFESSIONAL']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['Professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional ']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional/scripted_test_fixture']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional2']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional_in_training']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professionals']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['semi_professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['unprofessional']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate['']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[None]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[[]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[{}]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['True']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['false']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['sim']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['true']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1.0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[2]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[[True]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[{'value': True}]",
         "tests/test_review_reviewer_kind.py::test_an_attesting_fixture_file_is_not_a_professional_whatever_else_it_says",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-False]",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-True]",
@@ -155,7 +271,9 @@
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-professional-True]",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-scripted_test_fixture-False]",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[scripted_test_fixture-True-scripted_test_fixture-True]",
-        "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation"
+        "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation",
+        "tests/test_review_reviewer_kind.py::test_one_professional_file_alone_is_not_a_professional_review[A]",
+        "tests/test_review_reviewer_kind.py::test_one_professional_file_alone_is_not_a_professional_review[B]"
       ]
     },
     {
@@ -169,6 +287,29 @@
       ],
       "reviewer_kind_tests_fail": true,
       "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['PROFESSIONAL']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['Professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional ']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional/scripted_test_fixture']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional2']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional_in_training']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professionals']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['semi_professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['unprofessional']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate['']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[None]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[[]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[{}]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['True']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['false']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['sim']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['true']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1.0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[2]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[[True]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[{'value': True}]",
         "tests/test_review_reviewer_kind.py::test_an_attesting_fixture_file_is_not_a_professional_whatever_else_it_says",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-True]",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-True-professional-False]",
@@ -193,6 +334,29 @@
       ],
       "reviewer_kind_tests_fail": true,
       "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['PROFESSIONAL']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['Professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional ']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional/scripted_test_fixture']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional2']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional_in_training']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professionals']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['semi_professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['unprofessional']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate['']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[None]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[[]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[{}]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['True']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['false']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['sim']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['true']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1.0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[2]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[[True]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[{'value': True}]",
         "tests/test_review_reviewer_kind.py::test_an_attesting_fixture_file_is_not_a_professional_whatever_else_it_says",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-False]",
         "tests/test_review_reviewer_kind.py::test_gate_opens_only_when_both_files_declare_professional_and_attest[professional-False-professional-True]",
@@ -238,6 +402,15 @@
         "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere[True]",
         "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere[['professional']]",
         "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere[{'professional': True}]",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['PROFESSIONAL']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['Professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional ']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional/scripted_test_fixture']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional2']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional_in_training']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professionals']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['semi_professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['unprofessional']",
         "tests/test_review_reviewer_kind.py::test_the_unanswered_kit_file_declares_no_kind_and_is_refused_for_it"
       ]
     },
@@ -253,7 +426,10 @@
         "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere[' professional']",
         "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['PROFESSIONAL']",
         "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['Professional']",
-        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['professional ']"
+        "tests/test_review_reviewer_kind.py::test_a_kind_that_is_not_one_of_the_two_words_is_refused_everywhere['professional ']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['PROFESSIONAL']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['Professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional ']"
       ]
     },
     {
@@ -273,6 +449,15 @@
         "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere[None]",
         "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere[[True]]",
         "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere[{'value': True}]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['True']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['false']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['sim']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['true']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1.0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[2]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[[True]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[{'value': True}]",
         "tests/test_review_reviewer_kind.py::test_the_unanswered_kit_file_declares_no_kind_and_is_refused_for_it"
       ]
     },
@@ -286,18 +471,23 @@
       "reviewer_kind_tests_fail": true,
       "reviewer_kind_tests_failing": [
         "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere[0]",
-        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere[1]"
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_not_a_json_boolean_is_refused_everywhere[1]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[2]"
       ]
     },
     {
       "id": "K12",
       "file": "src/contabench/validators/review_score.py",
-      "what": "the gate compares the attestation with == instead of is",
-      "declared_equivalent_because": "the parser admits only a JSON boolean, and for a boolean == True and is True agree; with K11 planted as well the two differ, and K11 is caught",
+      "what": "the gate compares the attestation with == instead of is (1 equals True); declared equivalent in D088, since the parser admits only a JSON boolean, and caught since D111 by a test that changes the parsed attestation",
+      "declared_equivalent_because": null,
       "older_review_tests_fail": false,
       "older_review_tests_failing": [],
-      "reviewer_kind_tests_fail": false,
-      "reviewer_kind_tests_failing": []
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1.0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1]"
+      ]
     },
     {
       "id": "K13",
@@ -311,6 +501,15 @@
       "reviewer_kind_tests_fail": true,
       "reviewer_kind_tests_failing": [
         "tests/test_review_reviewer_kind.py::test_a_fixture_file_placed_beside_an_imported_one_is_a_problem_of_the_status",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['PROFESSIONAL']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['Professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional ']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional/scripted_test_fixture']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional2']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional_in_training']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professionals']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['semi_professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['unprofessional']",
         "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation",
         "tests/test_review_reviewer_kind.py::test_import_refuses_a_fixture_file_even_when_it_attests"
       ]
@@ -325,9 +524,197 @@
       "reviewer_kind_tests_fail": true,
       "reviewer_kind_tests_failing": [
         "tests/test_review_reviewer_kind.py::test_a_fixture_file_placed_beside_an_imported_one_is_a_problem_of_the_status",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['PROFESSIONAL']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['Professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional ']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional/scripted_test_fixture']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional2']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional_in_training']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professionals']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['semi_professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['unprofessional']",
         "tests/test_review_reviewer_kind.py::test_import_and_score_disagree_only_on_the_attestation",
         "tests/test_review_reviewer_kind.py::test_import_refuses_a_fixture_file_even_when_it_attests"
       ]
+    },
+    {
+      "id": "K15",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the wave-4 verifier's planting: the gate takes a kind that starts with 'professional'",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional ']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional/scripted_test_fixture']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional2']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional_in_training']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professionals']"
+      ]
+    },
+    {
+      "id": "K16",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the gate takes a kind that contains 'professional'",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional ']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional/scripted_test_fixture']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional2']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional_in_training']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professionals']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['semi_professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['unprofessional']"
+      ]
+    },
+    {
+      "id": "K17",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the gate compares the kind after trimming and case folding (a repair)",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['PROFESSIONAL']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['Professional']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional ']"
+      ]
+    },
+    {
+      "id": "K18",
+      "file": "src/contabench/validators/review_workflow.py",
+      "what": "the import takes a kind that starts with 'professional'",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional ']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional/scripted_test_fixture']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional2']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professional_in_training']",
+        "tests/test_review_reviewer_kind.py::test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional['professionals']"
+      ]
+    },
+    {
+      "id": "K19",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the wave-4 verifier's planting: the gate takes any truthy attestation",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['True']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['false']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['sim']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['true']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1.0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[2]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[[True]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[{'value': True}]"
+      ]
+    },
+    {
+      "id": "K20",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the gate takes any attestation that is not false",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate['']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[None]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[[]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate[{}]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['True']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['false']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['sim']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate['true']",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1.0]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[1]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[2]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[[True]]",
+        "tests/test_review_reviewer_kind.py::test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate[{'value': True}]"
+      ]
+    },
+    {
+      "id": "K21",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the wave-4 verifier's planting: the minimum is dropped from the status, so one attesting professional file scored alone is called a professional_review",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_one_professional_file_alone_is_not_a_professional_review[A]",
+        "tests/test_review_reviewer_kind.py::test_one_professional_file_alone_is_not_a_professional_review[B]"
+      ]
+    },
+    {
+      "id": "K22",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "an item one reviewer examined blind is not an error for the count",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": true,
+      "older_review_tests_failing": [
+        "tests/test_review_hardening.py::test_every_negative_control_holds_and_the_committed_file_is_current",
+        "tests/test_review_pack.py::test_adjudication_clears_only_with_a_verdict_a_decision_entry_and_two_blind_reviews",
+        "tests/test_review_pack.py::test_only_attesting_professionals_can_open_the_gate"
+      ],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_one_professional_file_alone_is_not_a_professional_review[A]",
+        "tests/test_review_reviewer_kind.py::test_one_professional_file_alone_is_not_a_professional_review[B]"
+      ]
+    },
+    {
+      "id": "K23",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the check of blind examination holds when one reviewer examined each item",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": true,
+      "older_review_tests_failing": [
+        "tests/test_review_pack.py::test_adjudication_clears_only_with_a_verdict_a_decision_entry_and_two_blind_reviews"
+      ],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_one_professional_file_alone_is_not_a_professional_review[A]",
+        "tests/test_review_reviewer_kind.py::test_one_professional_file_alone_is_not_a_professional_review[B]"
+      ]
+    },
+    {
+      "id": "K24",
+      "file": "src/contabench/validators/review_score.py",
+      "what": "the count before resolution leaves out an item one reviewer examined blind",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": false,
+      "older_review_tests_failing": [],
+      "reviewer_kind_tests_fail": true,
+      "reviewer_kind_tests_failing": [
+        "tests/test_review_reviewer_kind.py::test_one_professional_file_alone_is_not_a_professional_review[A]",
+        "tests/test_review_reviewer_kind.py::test_one_professional_file_alone_is_not_a_professional_review[B]"
+      ]
+    },
+    {
+      "id": "K25",
+      "file": "src/contabench/validators/review_workflow.py",
+      "what": "the status takes one response file as the required reviewers",
+      "declared_equivalent_because": null,
+      "older_review_tests_fail": true,
+      "older_review_tests_failing": [
+        "tests/test_review_hardening.py::test_import_takes_a_clean_file_unchanged_and_fixes_it"
+      ],
+      "reviewer_kind_tests_fail": false,
+      "reviewer_kind_tests_failing": []
     }
   ]
 }
