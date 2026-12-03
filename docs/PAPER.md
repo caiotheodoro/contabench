@@ -5,7 +5,8 @@ in. It prints what the committed artifacts support today, the deterministic floo
 of what is not claimed. It reports no model result: the pilot is withdrawn (`DECISIONS.md`
 D043) and `prereg-v1` is not tagged. Which paper is written, the temporal one or the fallback
 of `docs/PAPER_OUTLINE_FALLBACK.md`, is the operator's decision and is not made here.
-`DECISIONS.md` D084 records this infrastructure and D100 its second pass; `ISSUES.md` issue 30 lists what is left open.
+`DECISIONS.md` D084 records this infrastructure, D100 its second pass and D108 how the gate
+reads a choice of paper once one is made; `ISSUES.md` issue 30 lists what is left open.
 
 ## How a number reaches the page
 
@@ -49,7 +50,41 @@ Added by `DECISIONS.md` D100, all inside the same check:
 | A numeral that is not ASCII | a full-width digit, a fraction or superscript character |
 | Withdrawn-pilot contamination | a run name or model identifier of `data/manifests/pilot_withdrawal.json` in any paper text, hand-written or generated; a pointer into the manifest's list of runs; an artifact that is the summary of a model run under any path; a split field naming the held-out split anywhere in an artifact; an artifact that is a link or leaves the tree |
 | An argument step marked by hand | `tab-argument` is rendered from `/argument` of the specification and the register: a step stands only when every claim it names is `supported`; a step with no claim, an unknown claim, a typed number or a retired term fails |
-| A choice of paper made by fiat | `/submission/paper_choice` other than null without a `/submission/decision` that is an entry of `DECISIONS.md` |
+| A choice of paper made by fiat | `/submission/paper_choice` other than null without a `/submission/decision` that is an entry of `DECISIONS.md` and makes that choice (D108, next section) |
+
+## Recording the choice of paper
+
+No choice is recorded, and nothing in the tree records one. When the operator decides, the
+decision is a dated entry of `DECISIONS.md` that carries one line of its own, with the entry's
+id and the choice in place of the two bracketed words:
+
+```
+RECORDS-PAPER-CHOICE: <entry id> <temporal or fallback>
+```
+
+and `/submission` of `data/paper/paper_values.json` is set to that choice and that id. Then
+`make paper` rewrites the status block and the gate table. `make paper-choice-check` prints
+what the log records, line by line, and whether the specification says the same; it passes
+with no choice made and makes none.
+
+`scripts/paper_choice.py` reads the log (D108). Both gates use it: the scaffold gate because
+the status block prints the choice, the submission gate in its first row. The choice stands
+only when all of these hold.
+
+| Condition | What fails |
+|---|---|
+| The entry named makes the choice | an entry that exists and carries no recording line; a line for the other choice; lines for both choices |
+| The line is the entry's own, on the page | a line in a sentence, a block quote, a fenced block, an HTML comment or an open HTML element; an indented line; a line that continues a paragraph or is continued; a bold label other than `**Paper choice:**`; a line that names another entry or stands before the first entry; a choice or an id not written in plain ASCII |
+| The entry is one dated entry | an id that heads more than one entry; a date that is not a date; a `## ` line inside the entry that is not an entry heading |
+| The entry does not deny it | a heading that says no choice is made, as D100's does |
+| Nothing withdraws it | a line `WITHDRAWS-PAPER-CHOICE: <entry id> <choice>` anywhere in the file, and also any line that carries that marker followed by the id, hidden or quoted; a withdrawn choice is not restored by writing the line again |
+| Nothing contradicts it | another entry with a recording line that is not withdrawn, for the same choice or the other; the specification null while an entry's choice stands; a key written more than once in one object of the specification |
+
+To change the choice: a new entry that withdraws the old one by its id and carries its own
+recording line, and the specification names the new entry. The page rules are those of the
+`test_frozen` authorization line (`src/contabench/frozen.py`, D076 and D094), read by the same
+code. They differ on purpose in one direction: a recording line is read strictly and a
+withdrawal loosely, so that a doubt never leaves a choice standing.
 
 `make paper-pdf` compiles a copy outside the tree with `pdflatex` and fails on any LaTeX
 error, undefined value, unresolved reference or citation, or a line that overflows its box by
@@ -71,7 +106,7 @@ the clone. A manual checklist item counts as not holding, because no file says i
 
 | Stage | Condition | Read from |
 |---|---|---|
-| operator decision | a choice of paper is recorded with its entry | `data/paper/paper_values.json` `/submission` |
+| operator decision | a choice of paper is recorded, and the entry named makes it and is neither withdrawn nor contradicted | `data/paper/paper_values.json` `/submission`, `DECISIONS.md` |
 | before tag | the pilot is not withdrawn; the checklist reads ready to tag; every `before_tag` item passes | `data/manifests/pilot_withdrawal.json`, `data/manifests/freeze_readiness.json` |
 | before run | every `before_run` item passes | `data/manifests/freeze_readiness.json` |
 | before paper | every `before_paper` item passes; the claims each candidate paper needs are `supported` and, for the fallback, every outline slot is met | `data/manifests/freeze_readiness.json`, `data/claims/claims.json`, `data/paper/fallback_outline.json` |
@@ -92,8 +127,12 @@ Passing the submission gate is necessary and not sufficient: it does not read th
 - That a claim is the right support for the argument step that names it, or that the claims
   listed under `/submission/choices` are the ones each paper needs. Both lists are hand-made
   (D100) and are the operator's to correct.
-- That an entry named in `/submission/decision` makes the choice. The gate checks the entry
-  exists; `tests/test_paper.py` holds the committed choice to null until the test is changed.
+- That the entry named in `/submission/decision` is right, is the operator's, or says in its
+  prose what its line says. The gate reads the recording and withdrawing lines and the entry's
+  heading (D108); a paragraph that argues against the line is not read. `tests/test_paper.py`
+  and `tests/test_paper_choice.py` hold the committed choice to null until they are changed.
+- That a recorded choice is the paper in `paper/`. The choice selects which claims and outline
+  slots the submission gate asks for; it does not read the sections.
 - A run or model of the withdrawn pilot named by a paraphrase. The check matches the
   identifiers the withdrawal manifest lists.
 - T1-Real has no registered claim, so its rows cannot be printed until one is registered.

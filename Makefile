@@ -244,7 +244,7 @@ paper-infra: ## After a change to claims, README or the gated documents: rebuild
 	PYTHONPATH=src $(PYTHON) scripts/build_evidence_matrix.py
 	PYTHONPATH=src $(PYTHON) scripts/paper.py build
 
-.PHONY: paper paper-check paper-pdf paper-submission-check
+.PHONY: paper paper-check paper-pdf paper-submission-check paper-choice-check
 paper: ## Rewrite paper/generated from the artifacts named in data/paper/paper_values.json, then run the paper gate.
 	PYTHONPATH=src $(PYTHON) scripts/paper.py build
 
@@ -256,6 +256,9 @@ paper-pdf: ## Run the paper gate, then compile a copy outside the tree: make pap
 
 paper-submission-check: ## Submission gate of the paper, by stage: the scaffold gate, the choice of paper, the withdrawal, the freeze items, the open claims, then the tag, a clean tree and a clean compilation in this clone. Fails today. Not part of validate.
 	PYTHONPATH=src $(PYTHON) scripts/paper.py check --submission
+
+paper-choice-check: ## What DECISIONS.md records about the choice of paper, line by line, and whether data/paper/paper_values.json says the same (D108). Passes with no choice made. Writes nothing and makes no choice.
+	PYTHONPATH=src $(PYTHON) scripts/paper.py choice
 
 .PHONY: wave2-plan wave2-plan-check wave2-dry-run
 wave2-plan: ## Staged wave-2 plan, call counts, token readings, C1 design and NG wording; writes data/manifests/wave2_rehearsal_plan.json. No model call.
