@@ -258,6 +258,18 @@ def _auth_cases() -> list[dict[str, Any]]:
             f"{e901}\n```\n{e900}\n{g}\n\n```\n",
             False,
         ),
+        # Refused since D103; each of these granted under D094.
+        case(
+            "inline code span left open above, across a blank line",
+            f"{e900}\nThe line is `not\n\n{g}\n",
+            False,
+        ),
+        case("block of two dollar signs around the line", f"{e900}\n$$\n\n{g}\n\n$$\n", False),
+        case(
+            "two dollar signs in a code span and single dollar signs above",
+            f"{e900}- A `$$` block; R$ 0.05.\n- {g}\n",
+            True,
+        ),
         case("id heads two entries", f"{e900}- {g}\n\n{e900}- **Decision:** other.\n", False),
         case("a `## ` line inside the entry", f"{e900}- {g}\n## Notes\n", False),
         case("withdrawn in a later entry", f"{e900}- {g}\n\n{e901}- {r}\n", False),
