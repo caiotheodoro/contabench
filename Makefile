@@ -121,6 +121,13 @@ number-only-floor: ## Number-only floor and its number-blind controls on dev and
 number-only-floor-check: ## The committed number-only floor is what this tree builds (make replay checks the same bytes).
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run number-only-floor --out results/number_only_floor.json --check
 
+.PHONY: number-channel-redesign number-channel-redesign-check
+number-channel-redesign: ## A redesign of the printed number prototyped in memory on dev and val_cal (ISSUES.md issue 26): every place that prints the position rewritten, copies and class policies beside the number-blind control, acceptance rules over keys; writes data/manifests/number_channel_redesign.json and the block of docs/NUMBER_CHANNEL_REDESIGN.md. No model call, no test_frozen, no prompt of the tree changed, decides nothing.
+	PYTHONPATH=src $(PYTHON) scripts/number_channel_redesign.py --write
+
+number-channel-redesign-check: ## The committed redesign manifest and document block are what this tree gives. Writes nothing; several minutes; not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/number_channel_redesign.py --check
+
 .PHONY: number-only-positioning number-only-positioning-check
 number-only-positioning: ## What the number-only floor supports for the decision on ISSUES.md issue 26: paired comparisons, routes, permuted numbers, reference rules on stand-ins; writes data/manifests/number_only_positioning.json and the block of docs/NUMBER_ONLY_POSITIONING.md. No model call, no test_frozen, decides nothing.
 	PYTHONPATH=src $(PYTHON) scripts/number_only_positioning.py --write
