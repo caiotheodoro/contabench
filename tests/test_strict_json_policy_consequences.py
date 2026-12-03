@@ -1,4 +1,4 @@
-"""The consequences of each strict-parsing policy, rebuilt and held (DECISIONS.md D119).
+"""The consequences of each strict-parsing policy, rebuilt and held (DECISIONS.md D126).
 
 No model call, no `test_frozen` item, no parser changed. The tests that pin a reading of the
 tree fail when a parser is changed, which is the point: a change is the operator's choice and

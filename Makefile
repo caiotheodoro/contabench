@@ -430,7 +430,7 @@ loss-profile-evidence-fetch: ## Fetch again the three Planalto pages and the BCB
 	$(PYTHON) scripts/loss_profile_derivation.py fetch
 
 .PHONY: strict-json-consequences strict-json-consequences-check
-strict-json-consequences: ## What each strict-parsing policy does one level below the packet: the rows that move and what they agreed with, where the two choices meet, what a walk back does not restore, the README rows, sentences and hash-holding files that follow, and hostile probes; writes data/manifests/strict_json_policy_consequences.json and the block in docs/STRICT_JSON_POLICY_CONSEQUENCES.md. Changes no parser, walks no migration; no model call; no test_frozen (seconds; make test checks it is current; DECISIONS.md D119).
+strict-json-consequences: ## What each strict-parsing policy does one level below the packet: the rows that move and what they agreed with, where the two choices meet, what a walk back does not restore, the README rows, sentences and hash-holding files that follow, and hostile probes; writes data/manifests/strict_json_policy_consequences.json and the block in docs/STRICT_JSON_POLICY_CONSEQUENCES.md. Changes no parser, walks no migration; no model call; no test_frozen (seconds; make test checks it is current; DECISIONS.md D126).
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_policy_consequences.py --write
 
 strict-json-consequences-check: ## Fail if the committed consequences manifest or its document block are not what the tree produces. Writes nothing.

@@ -5,7 +5,7 @@ the operator and counts, per policy, the rows and summary values that move.
 `docs/STRICT_JSON_MIGRATION.md` is the tooling that would walk a change. This document reads
 the same committed files one level down: which rows, how the two choices meet, what a walk
 back does not restore, which sentences and files follow, and how the tree's two parsers read
-hostile answers under every policy. It decides neither choice (`DECISIONS.md` D119).
+hostile answers under every policy. It decides neither choice (`DECISIONS.md` D126).
 
 Every figure is below the generated marker and comes from
 `data/manifests/strict_json_policy_consequences.json`, which

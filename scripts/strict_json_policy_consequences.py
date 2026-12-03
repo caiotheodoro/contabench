@@ -1,4 +1,4 @@
-"""What each strict-parsing policy does to committed rows, documents and hashes (DECISIONS.md D119).
+"""What each strict-parsing policy does to committed rows, documents and hashes (DECISIONS.md D126).
 
 Offline; calls no model, builds no `test_frozen` item, changes no parser and walks no migration.
 `--write` writes `data/manifests/strict_json_policy_consequences.json` and the generated block of
@@ -55,7 +55,7 @@ OUT = ROOT / "data" / "manifests" / "strict_json_policy_consequences.json"
 DOC = ROOT / "docs" / "STRICT_JSON_POLICY_CONSEQUENCES.md"
 BEGIN = "<!-- BEGIN GENERATED: strict-json-consequences -->"
 END = "<!-- END GENERATED: strict-json-consequences -->"
-DECISION = "DECISIONS.md D119"
+DECISION = "DECISIONS.md D126"
 PACKAGES = ROOT / "data" / "manifests" / "strict_json_decision_packages.json"
 
 AMOUNT_POLICIES = tuple(packages.AMOUNT_POLICIES)
