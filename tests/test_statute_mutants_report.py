@@ -6,6 +6,12 @@ copy of the tree they would judge the report of the run before, and they state n
 the engine. The tests that state what the engine does are in `tests/test_statute_mutants.py`
 and `tests/test_regeneration_only_mutants.py`.
 
+The check of the recheck file (`data/manifests/statute_mutants_regeneration_only.json`) is here
+too since D103. It was a test of `tests/test_regeneration_only_mutants.py`, a file the recheck
+runs, so the recheck could record its own check. This file is not run by the recheck or on any
+mutant. The tests of the mode itself build files of their own and are in
+`tests/test_regeneration_only_manifest.py`.
+
 Whether the report is of the files as they are now is not tested here. `scripts/statute_mutants.py
 --check` says so and names what changed; a test of it would fail on every commit that adds a
 test, and a new run takes over an hour (`ISSUES.md` 21, `DECISIONS.md` D089).
@@ -13,6 +19,7 @@ test, and a new run takes over an hour (`ISSUES.md` 21, `DECISIONS.md` D089).
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import re
@@ -140,3 +147,21 @@ def test_no_control_failure_is_a_test_that_reads_the_report() -> None:
     ]
     for test in recorded:
         assert not test.startswith(script.REPORT_TESTS), test
+
+
+def test_recheck_file_is_absent_or_one_this_script_wrote_for_the_committed_report() -> None:
+    # While the report lists no mutant under `killed_only_by_regeneration_gate` there is no
+    # recheck file (D074's reversal clause, D089). While it lists one, the file is of that
+    # report, names a rule test of this tree for every row and holds no outcome of a test the
+    # recheck does not run (D103). Hashes of test files are not compared here:
+    # `scripts/statute_mutants.py --check` reports a recheck made on other files.
+    script = _script()
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    recheck = None
+    if script.REGENERATION_ONLY.exists():
+        recheck = json.loads(script.REGENERATION_ONLY.read_text(encoding="utf-8"))
+    assert script.regeneration_only_problems(recheck, report) == []
+    if recheck is not None:
+        assert recheck["report_sha256"] == hashlib.sha256(REPORT.read_bytes()).hexdigest(), (
+            "the recheck is of another report: rerun `make statute-mutants-regeneration-only`"
+        )
