@@ -1,0 +1,431 @@
+﻿2026-12-03T09:58:09.5619831Z Current runner version: '2.338.2'
+2026-12-03T09:58:09.5645596Z ##[group]Runner Image Provisioner
+2026-12-03T09:58:09.5646573Z Hosted Compute Agent
+2026-12-03T09:58:09.5647149Z Version: 20261111.635
+2026-12-03T09:58:09.5647822Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T09:58:09.5648636Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T09:58:09.5649458Z Worker ID: {aeddae17-df85-4176-a54b-34b5cd9a201e}
+2026-12-03T09:58:09.5650179Z Region: eastus3
+2026-12-03T09:58:09.5650711Z Cloud: Azure
+2026-12-03T09:58:09.5651335Z ##[endgroup]
+2026-12-03T09:58:09.5652678Z ##[group]Operating System
+2026-12-03T09:58:09.5653255Z Ubuntu
+2026-12-03T09:58:09.5653726Z 24.04.5
+2026-12-03T09:58:09.5654619Z LTS
+2026-12-03T09:58:09.5655128Z ##[endgroup]
+2026-12-03T09:58:09.5655748Z ##[group]Runner Image
+2026-12-03T09:58:09.5656314Z Image: ubuntu-24.04
+2026-12-03T09:58:09.5656916Z Version: 20261129.29.1
+2026-12-03T09:58:09.5658572Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T09:58:09.5660031Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T09:58:09.5660914Z ##[endgroup]
+2026-12-03T09:58:09.5661932Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T09:58:09.5664472Z Contents: read
+2026-12-03T09:58:09.5665062Z Metadata: read
+2026-12-03T09:58:09.5665636Z ##[endgroup]
+2026-12-03T09:58:09.5668243Z Secret source: Actions
+2026-12-03T09:58:09.5669160Z Cache mode: write
+2026-12-03T09:58:09.5670015Z Prepare workflow directory
+2026-12-03T09:58:09.6175650Z Prepare all required actions
+2026-12-03T09:58:09.6242726Z Getting action download info
+2026-12-03T09:58:09.9548688Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T09:58:10.0571830Z Download action repository 'astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9' (SHA:c771a70e6277c0a99b617c7a806ffedaca235ff9)
+2026-12-03T09:58:10.5220540Z Complete job name: validate (3.15)
+2026-12-03T09:58:10.5943187Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T09:58:10.5944333Z with:
+2026-12-03T09:58:10.5945173Z   persist-credentials: false
+2026-12-03T09:58:10.5945736Z   fetch-depth: 0
+2026-12-03T09:58:10.5946224Z   repository: caiotheodoro/contabench
+2026-12-03T09:58:10.5950319Z   token: ***
+2026-12-03T09:58:10.5950884Z   ssh-strict: true
+2026-12-03T09:58:10.5951403Z   ssh-user: git
+2026-12-03T09:58:10.5951876Z   clean: true
+2026-12-03T09:58:10.5952360Z   sparse-checkout-cone-mode: true
+2026-12-03T09:58:10.5952959Z   fetch-tags: false
+2026-12-03T09:58:10.5953481Z   show-progress: true
+2026-12-03T09:58:10.5953980Z   lfs: false
+2026-12-03T09:58:10.5954598Z   submodules: false
+2026-12-03T09:58:10.5955430Z   set-safe-directory: true
+2026-12-03T09:58:10.5956044Z   allow-unsafe-pr-checkout: false
+2026-12-03T09:58:10.5956907Z env:
+2026-12-03T09:58:10.5957363Z   UV_PYTHON: 3.15
+2026-12-03T09:58:10.5957863Z ##[endgroup]
+2026-12-03T09:58:10.8453154Z Syncing repository: caiotheodoro/contabench
+2026-12-03T09:58:10.8457651Z ##[group]Getting Git version info
+2026-12-03T09:58:10.8459716Z Working directory is '/home/runner/work/contabench/contabench'
+2026-12-03T09:58:10.8462813Z [command]/usr/bin/git version
+2026-12-03T09:58:10.8525674Z git version 2.56.1
+2026-12-03T09:58:10.8546997Z ##[endgroup]
+2026-12-03T09:58:10.8557913Z Temporarily overriding HOME='/home/runner/work/_temp/bd884bfc-c795-4907-9834-9bfa3db6abab' before making global git config changes
+2026-12-03T09:58:10.8562320Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T09:58:10.8566862Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/contabench/contabench
+2026-12-03T09:58:10.8602098Z Deleting the contents of '/home/runner/work/contabench/contabench'
+2026-12-03T09:58:10.8606437Z ##[group]Determining repository object format
+2026-12-03T09:58:10.8610060Z ##[endgroup]
+2026-12-03T09:58:10.8612754Z ##[group]Initializing the repository
+2026-12-03T09:58:10.8617257Z [command]/usr/bin/git init /home/runner/work/contabench/contabench
+2026-12-03T09:58:10.8757433Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T09:58:10.8776392Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T09:58:10.8779321Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T09:58:10.8781326Z hint: call:
+2026-12-03T09:58:10.8783729Z hint:
+2026-12-03T09:58:10.8786730Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T09:58:10.8790232Z hint:
+2026-12-03T09:58:10.8792903Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T09:58:10.8796005Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T09:58:10.8798815Z hint:
+2026-12-03T09:58:10.8800271Z hint: 	git branch -m <name>
+2026-12-03T09:58:10.8801920Z hint:
+2026-12-03T09:58:10.8805155Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T09:58:10.8809207Z Initialized empty Git repository in /home/runner/work/contabench/contabench/.git/
+2026-12-03T09:58:10.8815459Z [command]/usr/bin/git remote add origin https://github.com/caiotheodoro/contabench
+2026-12-03T09:58:10.8827171Z ##[endgroup]
+2026-12-03T09:58:10.8830319Z ##[group]Disabling automatic garbage collection
+2026-12-03T09:58:10.8833133Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T09:58:10.8864587Z ##[endgroup]
+2026-12-03T09:58:10.8867819Z ##[group]Setting up auth
+2026-12-03T09:58:10.8869896Z Removing SSH command configuration
+2026-12-03T09:58:10.8873194Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:58:10.8902617Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T09:58:10.9256248Z Removing HTTP extra header
+2026-12-03T09:58:10.9267921Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:58:10.9294641Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T09:58:10.9502563Z Removing includeIf entries pointing to credentials config files
+2026-12-03T09:58:10.9506714Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:58:10.9541110Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T09:58:10.9726017Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-1012be13-fe63-4da8-842e-296bfa7dafa3.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T09:58:10.9762510Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/contabench/contabench/.git.path /home/runner/work/_temp/git-credentials-1012be13-fe63-4da8-842e-296bfa7dafa3.config
+2026-12-03T09:58:10.9793968Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-1012be13-fe63-4da8-842e-296bfa7dafa3.config
+2026-12-03T09:58:10.9825183Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-1012be13-fe63-4da8-842e-296bfa7dafa3.config
+2026-12-03T09:58:10.9855819Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-1012be13-fe63-4da8-842e-296bfa7dafa3.config
+2026-12-03T09:58:10.9885648Z ##[endgroup]
+2026-12-03T09:58:10.9887368Z ##[group]Fetching the repository
+2026-12-03T09:58:10.9890670Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-03T09:58:12.2793398Z From https://github.com/caiotheodoro/contabench
+2026-12-03T09:58:12.2794831Z  * [new branch]      contabench-wave0-closure -> origin/contabench-wave0-closure
+2026-12-03T09:58:12.2796002Z  * [new branch]      contabench-wave0-goldfix-base -> origin/contabench-wave0-goldfix-base
+2026-12-03T09:58:12.2797270Z  * [new branch]      contabench-wave0-integrated -> origin/contabench-wave0-integrated
+2026-12-03T09:58:12.2798375Z  * [new branch]      contabench-wave0/adversarial-validation -> origin/contabench-wave0/adversarial-validation
+2026-12-03T09:58:12.2799529Z  * [new branch]      contabench-wave0/analysis-decision -> origin/contabench-wave0/analysis-decision
+2026-12-03T09:58:12.2800667Z  * [new branch]      contabench-wave0/component-gold -> origin/contabench-wave0/component-gold
+2026-12-03T09:58:12.2801889Z  * [new branch]      contabench-wave0/contracts-conventions -> origin/contabench-wave0/contracts-conventions
+2026-12-03T09:58:12.2803167Z  * [new branch]      contabench-wave0/directional-endpoint -> origin/contabench-wave0/directional-endpoint
+2026-12-03T09:58:12.2804552Z  * [new branch]      contabench-wave0/docs-disclosure -> origin/contabench-wave0/docs-disclosure
+2026-12-03T09:58:12.2805473Z  * [new branch]      contabench-wave0/gold-is-icms-base -> origin/contabench-wave0/gold-is-icms-base
+2026-12-03T09:58:12.2806275Z  * [new branch]      contabench-wave0/gold-t2-stepdown -> origin/contabench-wave0/gold-t2-stepdown
+2026-12-03T09:58:12.2807017Z  * [new branch]      contabench-wave0/infra-ci-replay -> origin/contabench-wave0/infra-ci-replay
+2026-12-03T09:58:12.2807881Z  * [new branch]      contabench-wave0/measurement-design -> origin/contabench-wave0/measurement-design
+2026-12-03T09:58:12.2808737Z  * [new branch]      contabench-wave0/merge-is-gold -> origin/contabench-wave0/merge-is-gold
+2026-12-03T09:58:12.2809482Z  * [new branch]      contabench-wave0/merge-t2-gold -> origin/contabench-wave0/merge-t2-gold
+2026-12-03T09:58:12.2810669Z  * [new branch]      contabench-wave0/paper-position-prep -> origin/contabench-wave0/paper-position-prep
+2026-12-03T09:58:12.2811586Z  * [new branch]      contabench-wave0/provider-provenance -> origin/contabench-wave0/provider-provenance
+2026-12-03T09:58:12.2812776Z  * [new branch]      contabench-wave0/rate-consistency -> origin/contabench-wave0/rate-consistency
+2026-12-03T09:58:12.2813914Z  * [new branch]      contabench-wave0/recollect-deepseek -> origin/contabench-wave0/recollect-deepseek
+2026-12-03T09:58:12.2815188Z  * [new branch]      contabench-wave0/recollect-glm -> origin/contabench-wave0/recollect-glm
+2026-12-03T09:58:12.2816311Z  * [new branch]      contabench-wave0/recollect-qwen -> origin/contabench-wave0/recollect-qwen
+2026-12-03T09:58:12.2817360Z  * [new branch]      contabench-wave0/sampler-nulls -> origin/contabench-wave0/sampler-nulls
+2026-12-03T09:58:12.2818443Z  * [new branch]      contabench-wave0/withdraw-pilot -> origin/contabench-wave0/withdraw-pilot
+2026-12-03T09:58:12.2819522Z  * [new branch]      contabench-wave1-integrated -> origin/contabench-wave1-integrated
+2026-12-03T09:58:12.2820720Z  * [new branch]      contabench-wave1/adversarial-statute-validation -> origin/contabench-wave1/adversarial-statute-validation
+2026-12-03T09:58:12.2822183Z  * [new branch]      contabench-wave1/cst-official-source-audit -> origin/contabench-wave1/cst-official-source-audit
+2026-12-03T09:58:12.2823636Z  * [new branch]      contabench-wave1/freeze-paper-repro-infrastructure -> origin/contabench-wave1/freeze-paper-repro-infrastructure
+2026-12-03T09:58:12.2824802Z  * [new branch]      contabench-wave1/ipi-tipi-dated-rates -> origin/contabench-wave1/ipi-tipi-dated-rates
+2026-12-03T09:58:12.2825727Z  * [new branch]      contabench-wave1/missing-arm-harnesses -> origin/contabench-wave1/missing-arm-harnesses
+2026-12-03T09:58:12.2826820Z  * [new branch]      contabench-wave1/reviewer-pack-infrastructure -> origin/contabench-wave1/reviewer-pack-infrastructure
+2026-12-03T09:58:12.2827798Z  * [new branch]      contabench-wave1/sampling-leakage-heldout -> origin/contabench-wave1/sampling-leakage-heldout
+2026-12-03T09:58:12.2828909Z  * [new branch]      contabench-wave1/selective-abstention-slp -> origin/contabench-wave1/selective-abstention-slp
+2026-12-03T09:58:12.2829805Z  * [new branch]      contabench-wave1/simples-resolution-corpus -> origin/contabench-wave1/simples-resolution-corpus
+2026-12-03T09:58:12.2830610Z  * [new branch]      contabench-wave1/t1-lc214-citation -> origin/contabench-wave1/t1-lc214-citation
+2026-12-03T09:58:12.2831441Z  * [new branch]      contabench-wave1/t2-difal-rate-citation -> origin/contabench-wave1/t2-difal-rate-citation
+2026-12-03T09:58:12.2832689Z  * [new branch]      contabench-wave1/validation-closure-hygiene -> origin/contabench-wave1/validation-closure-hygiene
+2026-12-03T09:58:12.2834237Z  * [new branch]      contabench-wave1/wave2-rehearsal-infrastructure -> origin/contabench-wave1/wave2-rehearsal-infrastructure
+2026-12-03T09:58:12.2835124Z  * [new branch]      contabench-wave2-integrated -> origin/contabench-wave2-integrated
+2026-12-03T09:58:12.2835994Z  * [new branch]      contabench-wave2/adversarial-wave1-integration-audit -> origin/contabench-wave2/adversarial-wave1-integration-audit
+2026-12-03T09:58:12.2837009Z  * [new branch]      contabench-wave2/arm-harness-adversarial-hardening -> origin/contabench-wave2/arm-harness-adversarial-hardening
+2026-12-03T09:58:12.2838053Z  * [new branch]      contabench-wave2/ci-observation-receipt-closure -> origin/contabench-wave2/ci-observation-receipt-closure
+2026-12-03T09:58:12.2839026Z  * [new branch]      contabench-wave2/contracts-wording-consistency -> origin/contabench-wave2/contracts-wording-consistency
+2026-12-03T09:58:12.2840046Z  * [new branch]      contabench-wave2/documentation-count-corrections -> origin/contabench-wave2/documentation-count-corrections
+2026-12-03T09:58:12.2840988Z  * [new branch]      contabench-wave2/iss-floor-bug-investigation -> origin/contabench-wave2/iss-floor-bug-investigation
+2026-12-03T09:58:12.2842031Z  * [new branch]      contabench-wave2/mutation-evidence-completion -> origin/contabench-wave2/mutation-evidence-completion
+2026-12-03T09:58:12.2843132Z  * [new branch]      contabench-wave2/operator-testfrozen-leakprobe-decision -> origin/contabench-wave2/operator-testfrozen-leakprobe-decision
+2026-12-03T09:58:12.2844353Z  * [new branch]      contabench-wave2/planalto-normalized-source-hashes -> origin/contabench-wave2/planalto-normalized-source-hashes
+2026-12-03T09:58:12.2845406Z  * [new branch]      contabench-wave2/professional-review-hardening -> origin/contabench-wave2/professional-review-hardening
+2026-12-03T09:58:12.2846367Z  * [new branch]      contabench-wave2/prompt-split-leakage-redesign -> origin/contabench-wave2/prompt-split-leakage-redesign
+2026-12-03T09:58:12.2847308Z  * [new branch]      contabench-wave2/selective-figures-unification -> origin/contabench-wave2/selective-figures-unification
+2026-12-03T09:58:12.2848321Z  * [new branch]      contabench-wave2/wave2-directional-rehearsal -> origin/contabench-wave2/wave2-directional-rehearsal
+2026-12-03T09:58:12.2849175Z  * [new branch]      contabench-wave3-integrated -> origin/contabench-wave3-integrated
+2026-12-03T09:58:12.2850058Z  * [new branch]      contabench-wave3/adversarial-wave2-integration-audit -> origin/contabench-wave3/adversarial-wave2-integration-audit
+2026-12-03T09:58:12.2851103Z  * [new branch]      contabench-wave3/h4-reading-sensitivity-matrix -> origin/contabench-wave3/h4-reading-sensitivity-matrix
+2026-12-03T09:58:12.2852018Z  * [new branch]      contabench-wave3/index-leak-numberonly-floor -> origin/contabench-wave3/index-leak-numberonly-floor
+2026-12-03T09:58:12.2853073Z  * [new branch]      contabench-wave3/leakprobe-access-rehearsal -> origin/contabench-wave3/leakprobe-access-rehearsal
+2026-12-03T09:58:12.2854499Z  * [new branch]      contabench-wave3/paper-provenance-infrastructure -> origin/contabench-wave3/paper-provenance-infrastructure
+2026-12-03T09:58:12.2856079Z  * [new branch]      contabench-wave3/planalto-s19-s21-source-pinning -> origin/contabench-wave3/planalto-s19-s21-source-pinning
+2026-12-03T09:58:12.2857776Z  * [new branch]      contabench-wave3/professional-review-negative-controls -> origin/contabench-wave3/professional-review-negative-controls
+2026-12-03T09:58:12.2859418Z  * [new branch]      contabench-wave3/prompt-frame-shadow-validation -> origin/contabench-wave3/prompt-frame-shadow-validation
+2026-12-03T09:58:12.2861072Z  * [new branch]      contabench-wave3/recollection-infrastructure-validation -> origin/contabench-wave3/recollection-infrastructure-validation
+2026-12-03T09:58:12.2862643Z  * [new branch]      contabench-wave3/regeneration-only-mutant-behavior-tests -> origin/contabench-wave3/regeneration-only-mutant-behavior-tests
+2026-12-03T09:58:12.2864616Z  * [new branch]      contabench-wave3/s12-missing-prediction-behavioral-gate -> origin/contabench-wave3/s12-missing-prediction-behavioral-gate
+2026-12-03T09:58:12.2866199Z  * [new branch]      contabench-wave3/statute-mutant-report-refresh -> origin/contabench-wave3/statute-mutant-report-refresh
+2026-12-03T09:58:12.2867764Z  * [new branch]      contabench-wave3/strict-json-residual-hardening -> origin/contabench-wave3/strict-json-residual-hardening
+2026-12-03T09:58:12.2869099Z  * [new branch]      contabench-wave4-integrated -> origin/contabench-wave4-integrated
+2026-12-03T09:58:12.2870511Z  * [new branch]      contabench-wave4/adversarial-wave3-verifier-residual-audit -> origin/contabench-wave4/adversarial-wave3-verifier-residual-audit
+2026-12-03T09:58:12.2872245Z  * [new branch]      contabench-wave4/ci-receipt-ledger-truthfulness -> origin/contabench-wave4/ci-receipt-ledger-truthfulness
+2026-12-03T09:58:12.2873622Z  * [new branch]      contabench-wave4/frozen-authorization-context-strictness -> origin/contabench-wave4/frozen-authorization-context-strictness
+2026-12-03T09:58:12.2875021Z  * [new branch]      contabench-wave4/guard-gb-generator-evidence-staleness -> origin/contabench-wave4/guard-gb-generator-evidence-staleness
+2026-12-03T09:58:12.2876352Z  * [new branch]      contabench-wave4/h4-choice-signoff-infrastructure -> origin/contabench-wave4/h4-choice-signoff-infrastructure
+2026-12-03T09:58:12.2877681Z  * [new branch]      contabench-wave4/itemnumber-prereg-floor-positioning -> origin/contabench-wave4/itemnumber-prereg-floor-positioning
+2026-12-03T09:58:12.2878984Z  * [new branch]      contabench-wave4/named-defect-gate-list-correction -> origin/contabench-wave4/named-defect-gate-list-correction
+2026-12-03T09:58:12.2880405Z  * [new branch]      contabench-wave4/paper-scaffold-deepening-submission-gate -> origin/contabench-wave4/paper-scaffold-deepening-submission-gate
+2026-12-03T09:58:12.2882062Z  * [new branch]      contabench-wave4/planalto-raw-archive-live-robustness -> origin/contabench-wave4/planalto-raw-archive-live-robustness
+2026-12-03T09:58:12.2883336Z  * [new branch]      contabench-wave4/regeneration-only-selfreference-fix -> origin/contabench-wave4/regeneration-only-selfreference-fix
+2026-12-03T09:58:12.2884896Z  * [new branch]      contabench-wave4/review-score-professional-comparison-gate -> origin/contabench-wave4/review-score-professional-comparison-gate
+2026-12-03T09:58:12.2886495Z  * [new branch]      contabench-wave4/statute-mutant-full-report-commit -> origin/contabench-wave4/statute-mutant-full-report-commit
+2026-12-03T09:58:12.2887966Z  * [new branch]      contabench-wave4/strict-json-operator-decision-packages -> origin/contabench-wave4/strict-json-operator-decision-packages
+2026-12-03T09:58:12.2889005Z  * [new branch]      contabench-wave5-integrated -> origin/contabench-wave5-integrated
+2026-12-03T09:58:12.2889925Z  * [new branch]      contabench-wave5/adversarial-wave4-verifier-residual-audit -> origin/contabench-wave5/adversarial-wave4-verifier-residual-audit
+2026-12-03T09:58:12.2891314Z  * [new branch]      contabench-wave5/ci-final-head-receipt-close -> origin/contabench-wave5/ci-final-head-receipt-close
+2026-12-03T09:58:12.2892569Z  * [new branch]      contabench-wave5/freeze-prereg-gap-closure-infrastructure -> origin/contabench-wave5/freeze-prereg-gap-closure-infrastructure
+2026-12-03T09:58:12.2894490Z  * [new branch]      contabench-wave5/frozen-auth-markdown-context-residuals -> origin/contabench-wave5/frozen-auth-markdown-context-residuals
+2026-12-03T09:58:12.2895566Z  * [new branch]      contabench-wave5/h4-signoff-operator-rehearsal -> origin/contabench-wave5/h4-signoff-operator-rehearsal
+2026-12-03T09:58:12.2896488Z  * [new branch]      contabench-wave5/loss-profile-derivation-audit -> origin/contabench-wave5/loss-profile-derivation-audit
+2026-12-03T09:58:12.2897494Z  * [new branch]      contabench-wave5/named-defect-full-run-commit -> origin/contabench-wave5/named-defect-full-run-commit
+2026-12-03T09:58:12.2898786Z  * [new branch]      contabench-wave5/number-only-redesign-prototype -> origin/contabench-wave5/number-only-redesign-prototype
+2026-12-03T09:58:12.2900399Z  * [new branch]      contabench-wave5/paper-submission-choice-gate-strengthening -> origin/contabench-wave5/paper-submission-choice-gate-strengthening
+2026-12-03T09:58:12.2901935Z  * [new branch]      contabench-wave5/planalto-pdf-word-source-archive -> origin/contabench-wave5/planalto-pdf-word-source-archive
+2026-12-03T09:58:12.2902984Z  * [new branch]      contabench-wave5/regeneration-only-hardening-remerge -> origin/contabench-wave5/regeneration-only-hardening-remerge
+2026-12-03T09:58:12.2903955Z  * [new branch]      contabench-wave5/reviewer-rule-behavior-tests -> origin/contabench-wave5/reviewer-rule-behavior-tests
+2026-12-03T09:58:12.2905167Z  * [new branch]      contabench-wave5/statute-corpus-independent-legal-audit -> origin/contabench-wave5/statute-corpus-independent-legal-audit
+2026-12-03T09:58:12.2906607Z  * [new branch]      contabench-wave5/statute-mutant-head-report-commit -> origin/contabench-wave5/statute-mutant-head-report-commit
+2026-12-03T09:58:12.2907607Z  * [new branch]      contabench-wave5/strict-json-migration-rehearsal -> origin/contabench-wave5/strict-json-migration-rehearsal
+2026-12-03T09:58:12.2908710Z  * [new branch]      contabench-wave6/ci-head-run-47058479172-receipt -> origin/contabench-wave6/ci-head-run-47058479172-receipt
+2026-12-03T09:58:12.2909647Z  * [new branch]      contabench-wave6/legal-l1-struck-note-parser -> origin/contabench-wave6/legal-l1-struck-note-parser
+2026-12-03T09:58:12.2910518Z  * [new branch]      contabench-wave6/legal-l4-t6-credit-evidence -> origin/contabench-wave6/legal-l4-t6-credit-evidence
+2026-12-03T09:58:12.2911549Z  * [new branch]      contabench-wave6/named-defect-run-record-hardening -> origin/contabench-wave6/named-defect-run-record-hardening
+2026-12-03T09:58:12.2912284Z  * [new branch]      main       -> origin/main
+2026-12-03T09:58:12.2913860Z [command]/usr/bin/git branch --list --remote origin/contabench-wave6/named-defect-run-record-hardening
+2026-12-03T09:58:12.2914842Z   origin/contabench-wave6/named-defect-run-record-hardening
+2026-12-03T09:58:12.2916484Z [command]/usr/bin/git rev-parse refs/remotes/origin/contabench-wave6/named-defect-run-record-hardening
+2026-12-03T09:58:12.2917323Z d29e8819ea34e80ffcad686921f5c31c282183df
+2026-12-03T09:58:12.2918689Z ##[endgroup]
+2026-12-03T09:58:12.2919337Z ##[group]Determining the checkout info
+2026-12-03T09:58:12.2919969Z ##[endgroup]
+2026-12-03T09:58:12.2920366Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T09:58:12.2956061Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T09:58:12.2988514Z ##[group]Checking out the ref
+2026-12-03T09:58:12.2992753Z [command]/usr/bin/git checkout --progress --force -B contabench-wave6/named-defect-run-record-hardening refs/remotes/origin/contabench-wave6/named-defect-run-record-hardening
+2026-12-03T09:58:12.3931733Z Switched to a new branch 'contabench-wave6/named-defect-run-record-hardening'
+2026-12-03T09:58:12.3943947Z branch 'contabench-wave6/named-defect-run-record-hardening' set up to track 'origin/contabench-wave6/named-defect-run-record-hardening'.
+2026-12-03T09:58:12.3967773Z ##[endgroup]
+2026-12-03T09:58:12.3997342Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T09:58:12.4026027Z d29e8819ea34e80ffcad686921f5c31c282183df
+2026-12-03T09:58:12.4036519Z ##[group]Removing auth
+2026-12-03T09:58:12.4037156Z Removing SSH command configuration
+2026-12-03T09:58:12.4038774Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:58:12.4070913Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T09:58:12.4276994Z Removing HTTP extra header
+2026-12-03T09:58:12.4280504Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:58:12.4310415Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T09:58:12.4517221Z Removing includeIf entries pointing to credentials config files
+2026-12-03T09:58:12.4518079Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:58:12.4549625Z includeif.gitdir:/home/runner/work/contabench/contabench/.git.path
+2026-12-03T09:58:12.4550623Z includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path
+2026-12-03T09:58:12.4551391Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T09:58:12.4552126Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T09:58:12.4560185Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/contabench/contabench/.git.path
+2026-12-03T09:58:12.4585089Z /home/runner/work/_temp/git-credentials-1012be13-fe63-4da8-842e-296bfa7dafa3.config
+2026-12-03T09:58:12.4597017Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/contabench/contabench/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-1012be13\-fe63\-4da8\-842e\-296bfa7dafa3\.config
+2026-12-03T09:58:12.4638017Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path
+2026-12-03T09:58:12.4676316Z /home/runner/work/_temp/git-credentials-1012be13-fe63-4da8-842e-296bfa7dafa3.config
+2026-12-03T09:58:12.4681297Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-1012be13\-fe63\-4da8\-842e\-296bfa7dafa3\.config
+2026-12-03T09:58:12.4719203Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T09:58:12.4743000Z /github/runner_temp/git-credentials-1012be13-fe63-4da8-842e-296bfa7dafa3.config
+2026-12-03T09:58:12.4751594Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-1012be13\-fe63\-4da8\-842e\-296bfa7dafa3\.config
+2026-12-03T09:58:12.4789285Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T09:58:12.4812668Z /github/runner_temp/git-credentials-1012be13-fe63-4da8-842e-296bfa7dafa3.config
+2026-12-03T09:58:12.4821114Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-1012be13\-fe63\-4da8\-842e\-296bfa7dafa3\.config
+2026-12-03T09:58:12.4858757Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T09:58:12.5056669Z Removing credentials config '/home/runner/work/_temp/git-credentials-1012be13-fe63-4da8-842e-296bfa7dafa3.config'
+2026-12-03T09:58:12.5067557Z ##[endgroup]
+2026-12-03T09:58:12.5316750Z ##[group]Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+2026-12-03T09:58:12.5317355Z with:
+2026-12-03T09:58:12.5317638Z   version: 0.13.10
+2026-12-03T09:58:12.5317948Z   enable-cache: false
+2026-12-03T09:58:12.5318291Z   activate-environment: false
+2026-12-03T09:58:12.5318600Z   no-project: false
+2026-12-03T09:58:12.5319164Z   working-directory: /home/runner/work/contabench/contabench
+2026-12-03T09:58:12.5321552Z   github-token: ***
+2026-12-03T09:58:12.5322186Z   cache-dependency-glob: **/*requirements*.txt
+**/*requirements*.in
+**/*constraints*.txt
+**/*constraints*.in
+**/pyproject.toml
+**/uv.lock
+**/*.py.lock
+
+2026-12-03T09:58:12.5322841Z   restore-cache: true
+2026-12-03T09:58:12.5323144Z   save-cache: true
+2026-12-03T09:58:12.5323467Z   prune-cache: false
+2026-12-03T09:58:12.5323769Z   cache-python: false
+2026-12-03T09:58:12.5324245Z   ignore-nothing-to-cache: false
+2026-12-03T09:58:12.5324653Z   ignore-empty-workdir: false
+2026-12-03T09:58:12.5325143Z   download-from-astral-mirror: true
+2026-12-03T09:58:12.5325506Z   add-problem-matchers: true
+2026-12-03T09:58:12.5325811Z   quiet: false
+2026-12-03T09:58:12.5326131Z   resolution-strategy: highest
+2026-12-03T09:58:12.5326463Z env:
+2026-12-03T09:58:12.5327094Z   UV_PYTHON: 3.15
+2026-12-03T09:58:12.5327408Z ##[endgroup]
+2026-12-03T09:58:12.7045086Z Fetching manifest data from https://raw.githubusercontent.com/astral-sh/versions/main/v1/uv.ndjson ...
+2026-12-03T09:58:12.7776245Z Downloading uv from "https://releases.astral.sh/github/uv/releases/download/0.13.10/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+2026-12-03T09:58:12.8900032Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/8826a575-3dd8-4ba2-b957-4e4486a1066a -f /home/runner/work/_temp/44f819e6-2e9c-4297-a026-f09853e74402
+2026-12-03T09:58:13.2860313Z Added /home/runner/.local/bin to the path
+2026-12-03T09:58:13.2862861Z Added /opt/hostedtoolcache/uv/0.13.10/x86_64 to the path
+2026-12-03T09:58:13.2864267Z Set UV_PYTHON_INSTALL_DIR to /home/runner/work/_temp/uv-python-dir
+2026-12-03T09:58:13.2865118Z Added /home/runner/work/_temp/uv-python-dir to the path
+2026-12-03T09:58:13.2893163Z Successfully installed uv version 0.13.10
+2026-12-03T09:58:13.4613419Z ##[group]Run uv sync --locked --extra dev
+2026-12-03T09:58:13.4613914Z [36;1muv sync --locked --extra dev[0m
+2026-12-03T09:58:13.4647891Z shell: /usr/bin/bash -e {0}
+2026-12-03T09:58:13.4648268Z env:
+2026-12-03T09:58:13.4648646Z   UV_PYTHON: 3.15
+2026-12-03T09:58:13.4649057Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-03T09:58:13.4649469Z ##[endgroup]
+2026-12-03T09:58:13.6386838Z Downloading cpython-3.15.2-linux-x86_64-gnu (download) (36.5MiB)
+2026-12-03T09:58:14.4684307Z  Downloaded cpython-3.15.2-linux-x86_64-gnu (download)
+2026-12-03T09:58:14.6459845Z Using CPython 3.15.2
+2026-12-03T09:58:14.6460368Z Creating virtual environment at: .venv
+2026-12-03T09:58:14.6478361Z Resolved 32 packages in 0.70ms
+2026-12-03T09:58:14.6537577Z    Building contabench @ file:///home/runner/work/contabench/contabench
+2026-12-03T09:58:14.6696984Z Downloading pygments (1.2MiB)
+2026-12-03T09:58:14.6720205Z Downloading ruff (10.2MiB)
+2026-12-03T09:58:14.6721516Z Downloading pydantic-core (2.2MiB)
+2026-12-03T09:58:14.7234478Z  Downloaded pydantic-core
+2026-12-03T09:58:14.7345560Z  Downloaded pygments
+2026-12-03T09:58:14.7804998Z  Downloaded ruff
+2026-12-03T09:58:15.2783730Z       Built contabench @ file:///home/runner/work/contabench/contabench
+2026-12-03T09:58:15.2795802Z Prepared 18 packages in 631ms
+2026-12-03T09:58:15.2870494Z Installed 18 packages in 7ms
+2026-12-03T09:58:15.2871372Z  + annotated-doc==0.0.7
+2026-12-03T09:58:15.2871872Z  + annotated-types==0.8.0
+2026-12-03T09:58:15.2872455Z  + contabench==0.1.0 (from file:///home/runner/work/contabench/contabench)
+2026-12-03T09:58:15.2872905Z  + iniconfig==2.3.1
+2026-12-03T09:58:15.2873232Z  + markdown-it-py==4.3.0
+2026-12-03T09:58:15.2873552Z  + mdurl==0.1.2
+2026-12-03T09:58:15.2873832Z  + packaging==26.4
+2026-12-03T09:58:15.2874227Z  + pluggy==1.7.0
+2026-12-03T09:58:15.2874577Z  + pydantic==2.14.4
+2026-12-03T09:58:15.2874895Z  + pydantic-core==2.50.5
+2026-12-03T09:58:15.2875426Z  + pygments==2.21.0
+2026-12-03T09:58:15.2875994Z  + pytest==9.2.0
+2026-12-03T09:58:15.2876419Z  + rich==15.0.0
+2026-12-03T09:58:15.2876866Z  + ruff==0.17.6
+2026-12-03T09:58:15.2877442Z  + shellingham==1.5.4
+2026-12-03T09:58:15.2878098Z  + typer==0.29.3
+2026-12-03T09:58:15.2878550Z  + typing-extensions==4.16.0
+2026-12-03T09:58:15.2878980Z  + typing-inspection==0.4.5
+2026-12-03T09:58:15.2992662Z ##[group]Run .venv/bin/python -VV
+2026-12-03T09:58:15.2993073Z [36;1m.venv/bin/python -VV[0m
+2026-12-03T09:58:15.3022945Z shell: /usr/bin/bash -e {0}
+2026-12-03T09:58:15.3023361Z env:
+2026-12-03T09:58:15.3023664Z   UV_PYTHON: 3.15
+2026-12-03T09:58:15.3024244Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-03T09:58:15.3024693Z ##[endgroup]
+2026-12-03T09:58:15.3089047Z Python 3.15.2 (main, Nov 24 2026, 17:00:04) [Clang 23.1.3 ]
+2026-12-03T09:58:15.3124281Z ##[group]Run make validate
+2026-12-03T09:58:15.3124707Z [36;1mmake validate[0m
+2026-12-03T09:58:15.3150134Z shell: /usr/bin/bash -e {0}
+2026-12-03T09:58:15.3150476Z env:
+2026-12-03T09:58:15.3150742Z   UV_PYTHON: 3.15
+2026-12-03T09:58:15.3151186Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-03T09:58:15.3151615Z ##[endgroup]
+2026-12-03T09:58:15.3221930Z make lint
+2026-12-03T09:58:15.3236789Z make[1]: Entering directory '/home/runner/work/contabench/contabench'
+2026-12-03T09:58:15.3249843Z .venv/bin/ruff check src tests
+2026-12-03T09:58:15.3642695Z All checks passed!
+2026-12-03T09:58:15.3650003Z .venv/bin/ruff format --check src tests
+2026-12-03T09:58:15.4111639Z 165 files already formatted
+2026-12-03T09:58:15.4119606Z make[1]: Leaving directory '/home/runner/work/contabench/contabench'
+2026-12-03T09:58:15.4121312Z make test
+2026-12-03T09:58:15.4137089Z make[1]: Entering directory '/home/runner/work/contabench/contabench'
+2026-12-03T09:58:15.4143776Z PYTHONPATH=src .venv/bin/pytest -q
+2026-12-03T09:58:21.1030243Z ........................................................................ [  3%]
+2026-12-03T09:58:34.2733859Z ........................................................................ [  6%]
+2026-12-03T09:59:03.3485892Z ........................................................................ [  9%]
+2026-12-03T09:59:05.0161777Z ........................................................................ [ 12%]
+2026-12-03T09:59:38.0216348Z ........................................................................ [ 15%]
+2026-12-03T09:59:39.5692309Z ........................................................................ [ 18%]
+2026-12-03T09:59:39.6539005Z ........................................................................ [ 21%]
+2026-12-03T10:00:18.0621391Z ........................................................................ [ 24%]
+2026-12-03T10:00:55.4116682Z ........................................................................ [ 27%]
+2026-12-03T10:02:46.2080359Z ........................................................................ [ 30%]
+2026-12-03T10:02:46.2473274Z ........................................................................ [ 33%]
+2026-12-03T10:02:46.2866197Z ........................................................................ [ 36%]
+2026-12-03T10:02:58.5060622Z ........................................................................ [ 39%]
+2026-12-03T10:03:16.7279212Z ........................................................................ [ 42%]
+2026-12-03T10:03:43.4266490Z .......................F................................................ [ 45%]
+2026-12-03T10:07:06.6996887Z ........................................................................ [ 48%]
+2026-12-03T10:08:23.9078267Z .......s................................................................ [ 51%]
+2026-12-03T10:09:11.7509737Z ......................................s..............s................s. [ 54%]
+2026-12-03T10:09:13.1336116Z ........................................................................ [ 57%]
+2026-12-03T10:09:13.5254825Z ........................................................................ [ 60%]
+2026-12-03T10:09:28.0046694Z ....................................s......sss.......................... [ 63%]
+2026-12-03T10:09:49.0103036Z ........................................................................ [ 66%]
+2026-12-03T10:11:02.2620420Z ........................................................................ [ 69%]
+2026-12-03T10:11:14.6085816Z ........................................................................ [ 72%]
+2026-12-03T10:11:17.5116849Z ........................................................................ [ 75%]
+2026-12-03T10:11:42.4403959Z ........................................................................ [ 78%]
+2026-12-03T10:11:53.0174579Z ....................................................s................... [ 81%]
+2026-12-03T10:11:59.5698723Z ........................................................................ [ 84%]
+2026-12-03T10:12:02.7842803Z ...........................ssss.ss...................................... [ 87%]
+2026-12-03T10:12:02.8951643Z ........................................................................ [ 90%]
+2026-12-03T10:12:04.9972723Z ........................................................................ [ 93%]
+2026-12-03T10:12:18.1418280Z ........................................................................ [ 96%]
+2026-12-03T10:12:56.7724562Z ........................................................................ [ 99%]
+2026-12-03T10:13:03.7508431Z ...........                                                              [100%]
+2026-12-03T10:13:03.7509743Z =================================== FAILURES ===================================
+2026-12-03T10:13:03.7510845Z _________ test_the_21ce3d1_record_is_what_its_commit_file_and_log_give _________
+2026-12-03T10:13:03.7511591Z 
+2026-12-03T10:13:03.7511913Z     @in_a_clone
+2026-12-03T10:13:03.7512884Z     def test_the_21ce3d1_record_is_what_its_commit_file_and_log_give() -> None:
+2026-12-03T10:13:03.7513973Z >       assert ndr.problems(RECORD_21CE3D1) == []
+2026-12-03T10:13:03.7515326Z E       AssertionError: assert ['`run_on` is...the log give'] == []
+2026-12-03T10:13:03.7516167Z E         
+2026-12-03T10:13:03.7517109Z E         Left contains one more item: '`run_on` is not what the commit, the file and the log give'
+2026-12-03T10:13:03.7518134Z E         
+2026-12-03T10:13:03.7518839Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T10:13:03.7519670Z E         - []
+2026-12-03T10:13:03.7520181Z E         + [
+2026-12-03T10:13:03.7520872Z E         +     '`run_on` is not what the commit, the file and the log give',
+2026-12-03T10:13:03.7521684Z E         + ]
+2026-12-03T10:13:03.7521987Z 
+2026-12-03T10:13:03.7522273Z tests/test_named_defect_run.py:642: AssertionError
+2026-12-03T10:13:03.7523287Z =========================== short test summary info ============================
+2026-12-03T10:13:03.7525148Z FAILED tests/test_named_defect_run.py::test_the_21ce3d1_record_is_what_its_commit_file_and_log_give - AssertionError: assert ['`run_on` is...the log give'] == []
+2026-12-03T10:13:03.7526711Z   
+2026-12-03T10:13:03.7527506Z   Left contains one more item: '`run_on` is not what the commit, the file and the log give'
+2026-12-03T10:13:03.7528493Z   
+2026-12-03T10:13:03.7529158Z   Full diff: (-: missing in left side, +: extra in left side)
+2026-12-03T10:13:03.7529916Z   - []
+2026-12-03T10:13:03.7530431Z   + [
+2026-12-03T10:13:03.7531132Z   +     '`run_on` is not what the commit, the file and the log give',
+2026-12-03T10:13:03.7531926Z   + ]
+2026-12-03T10:13:04.0048169Z make[1]: *** [Makefile:19: test] Error 1
+2026-12-03T10:13:04.0049131Z make[1]: Leaving directory '/home/runner/work/contabench/contabench'
+2026-12-03T10:13:04.0049874Z make: *** [Makefile:201: validate] Error 2
+2026-12-03T10:13:04.0064000Z ##[error]Process completed with exit code 2.
+2026-12-03T10:13:04.0214866Z Post job cleanup.
+2026-12-03T10:13:04.1025834Z [command]/usr/bin/git version
+2026-12-03T10:13:04.1065248Z git version 2.56.1
+2026-12-03T10:13:04.1096470Z Temporarily overriding HOME='/home/runner/work/_temp/a76fb539-b183-42b1-bef4-33867467d8a7' before making global git config changes
+2026-12-03T10:13:04.1097923Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:13:04.1100668Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/contabench/contabench
+2026-12-03T10:13:04.1132675Z Removing SSH command configuration
+2026-12-03T10:13:04.1139189Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:13:04.1171225Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:13:04.1371936Z Removing HTTP extra header
+2026-12-03T10:13:04.1377633Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:13:04.1429615Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:13:04.1649160Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:13:04.1654639Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:13:04.1684916Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:13:04.2047435Z Cleaning up orphan processes
