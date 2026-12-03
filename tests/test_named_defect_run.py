@@ -44,7 +44,10 @@ SCRIPT_TEXT = (ROOT / ndr.SCRIPT).read_text(encoding="utf-8")
 LISTS = {
     "byte_change_gates": list(nd.BYTE_CHANGE_GATES),
     "file_byte_change_gates": {rel: list(v) for rel, v in nd.FILE_BYTE_CHANGE_GATES.items()},
+    "line_shift_gates": {rel: list(v) for rel, v in nd.LINE_SHIFT_GATES.items()},
 }
+# The lists as they were before D139 added the third: what a run older than it was made with.
+LISTS_BEFORE_D139 = {k: v for k, v in LISTS.items() if k != "line_shift_gates"}
 
 RULE = "tests/test_rule.py::test_states_a_rule"
 UNLISTED = "tests/test_new_manifest.py::test_committed_manifest_is_current"
@@ -68,7 +71,7 @@ def _full_run(extra_on_neutral: dict[str, list[str]] | None = None) -> dict:
     fails those and, S05 apart, a test that states a rule."""
     extra = extra_on_neutral or {}
     neutral = [
-        _row(nd.neutral_id(rel), rel, "a comment line is added", [*nd.gates_for(rel), *extra.get(rel, [])], False)
+        _row(nd.neutral_id(rel), rel, "a comment line is added", [*nd.not_counted_for(rel), *extra.get(rel, [])], False)
         for rel in nd.DEFECT_FILES
     ]  # fmt: skip
     rows = [
@@ -149,7 +152,7 @@ def test_a_change_to_a_gate_list_or_a_comment_is_not_a_change_to_what_the_rows_a
     # Another defect, another neutral edit or another way to run the suite is a change.
     for old, new in (
         ('"abstention is free"', '"abstention costs nothing"'),
-        ("# named-defects neutral control", "# another control"),
+        ("control: a comment line, no behaviour", "control: another comment"),
         ('"-rfE"', '"-rf"'),
     ):
         assert SCRIPT_TEXT.count(old) == 1, old
@@ -692,13 +695,16 @@ def test_the_21ce3d1_run_exited_3_for_one_unlisted_test_of_one_file() -> None:
     assert record["rows"]["defect_ids"] == [d[0] for d in nd.DEFECTS]
     # As written the count is not supportable, on the run commit or anywhere.
     assert record["count_besides_gates_supported_on_the_run_commit"] is False
-    assert record["gate_lists_of_the_run"] == LISTS  # D123 changed no list
+    assert record["gate_lists_of_the_run"] == LISTS_BEFORE_D139  # D123 changed no list
 
 
 def test_listing_the_test_that_run_found_would_not_hold_its_rows_either() -> None:
     """It failed on the comment and under neither defect of the file, so it is not a test that
     fails on any edit. Unlisted, the neutral row contradicts the lists; listed, the defect rows
-    do. D123 leaves the lists as they were and the count of that run unsupported."""
+    do. D123 left the lists as they were and the count of that run unsupported. D139 lists it
+    as a line-shift gate instead; this test counts with a script that has no such list."""
+    before_d139 = SCRIPT_TEXT.replace(f'    SUITE: ("{FOUND_ON_21CE3D1}",),\n', "")
+    assert ndr.script_facts(before_d139)["gate_lists"]["line_shift_gates"] == {}
     rows = {r["id"]: r for r in ROWS_21CE3D1["defects"]}
     in_suite = [i for i, r in rows.items() if r["file"] == nd.SUITE]
     assert len(in_suite) > 1
@@ -721,7 +727,7 @@ def test_listing_the_test_that_run_found_would_not_hold_its_rows_either() -> Non
         commit=COMMIT,
         tree=TREE,
         script_blob=BLOB,
-        script_source=SCRIPT_TEXT,
+        script_source=before_d139,
         blobs={},
         workers=2,
         exit_code=3,
@@ -745,6 +751,72 @@ def test_listing_the_test_that_run_found_would_not_hold_its_rows_either() -> Non
     assert as_run == REPORT["caught_by_prior_suite_only_by_byte_change_gates"]
     assert RECORD_21CE3D1["with_the_lists_of_the_run"]["caught_by_neither"] == []
     assert ROWS_21CE3D1["caught_by_new_tests"] == len(nd.DEFECTS)  # fmt: skip
+
+
+def test_as_a_line_shift_gate_the_test_holds_the_21ce3d1_rows_and_the_run_still_exited_3() -> None:
+    """D139. The rows are not rewritten and the archived file keeps the lists it was written
+    with; counted with the lists of the script as it is now, the neutral rows are the lists
+    and no listed gate is missing. The exit code of the run stays the one its script gave."""
+    assert nd.LINE_SHIFT_GATES == {nd.SUITE: (FOUND_ON_21CE3D1,)}
+    facts = ndr.script_facts(SCRIPT_TEXT)
+    assert facts["gate_lists"] == LISTS
+    assert facts["defects_that_shift_lines"] == [
+        d[0] for d in nd.DEFECTS if d[0] in nd.defects_that_shift_lines()
+    ]
+    files = list(nd.DEFECT_FILES)
+    counted = ndr.counted(ROWS_21CE3D1, LISTS, files, facts["defects_that_shift_lines"])
+    assert counted["gate_list_held_by_neutral_edits"] is True
+    assert counted["listed_gates_missing_from_a_row_of_their_file"] == []
+    again = nd.summarise(ROWS_21CE3D1["defects"], ROWS_21CE3D1["neutral_controls"])
+    for key, value in counted.items():
+        assert again[key] == value, key
+    as_run = RECORD_21CE3D1["with_the_lists_of_the_run"]
+    for key in ("caught_by_prior_suite_only_by_byte_change_gates", "caught_by_neither"):
+        assert counted[key] == as_run[key], key
+    # The archived record is of a script and a file older than the list: neither names it.
+    assert "line_shift_gates" not in RECORD_21CE3D1["gate_lists_of_the_run"]
+    assert "line_shift_gates" not in RECORD_21CE3D1["gate_lists_of_the_file"]
+    assert "defects_that_shift_lines" not in RECORD_21CE3D1
+    assert RECORD_21CE3D1["exit_code"] == 3
+    assert ndr.list_changes(LISTS_BEFORE_D139, LISTS) == {
+        "added": {f"line shift: {nd.SUITE}": [FOUND_ON_21CE3D1]},
+        "removed": {},
+    }
+    # A file of these rows written with the lists of today is a file with corrected lists
+    # after an exit 3 (an archived run is kept as written, so this is the shape of a report): recorded as a change, the code kept, and the count held on that commit.
+    resummarised = {**ROWS_21CE3D1, **again}
+    record = ndr.build(
+        report=resummarised,
+        report_rel="x.json",
+        report_bytes=b"",
+        role="report",
+        commit=COMMIT,
+        tree=TREE,
+        script_blob=BLOB,
+        script_source=SCRIPT_TEXT.replace(f'    SUITE: ("{FOUND_ON_21CE3D1}",),\n', ""),
+        blobs={},
+        workers=2,
+        exit_code=3,
+        python="3.12.0",
+    )
+    assert record["gate_lists_changed_after_the_run"]["added"] == {
+        f"line shift: {nd.SUITE}": [FOUND_ON_21CE3D1]
+    }
+    assert record["with_the_lists_of_the_run"]["gate_list_held_by_neutral_edits"] is False
+    assert record["with_the_lists_of_the_file"]["gate_list_held_by_neutral_edits"] is True
+    assert record["count_besides_gates_supported_on_the_run_commit"] is True
+    assert record["defects_that_shift_lines"] == facts["defects_that_shift_lines"]
+    # A line-shift gate that a line-moving defect of its file did not fail is still missing.
+    moved = next(d for d in nd.DEFECTS if d[0] in nd.defects_that_shift_lines())
+    lists = {**LISTS, "line_shift_gates": {moved[1]: [RULE.replace("rule", "lines")]}}
+    counted = ndr.counted(ROWS_21CE3D1, lists, files, facts["defects_that_shift_lines"])
+    assert counted["listed_gates_missing_from_a_row_of_their_file"] == [
+        RULE.replace("rule", "lines")
+    ]
+    assert (
+        ndr.counted(ROWS_21CE3D1, lists, files, [])["listed_gates_missing_from_a_row_of_their_file"]
+        == []
+    )
 
 
 def test_a_report_that_says_its_lists_are_held_has_a_record_and_one_without_neutral_rows_has_none() -> (

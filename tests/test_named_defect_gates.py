@@ -18,6 +18,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 RUN_D929806 = ROOT / "data" / "manifests" / "named_defects_d929806_verifier_run.json"
 # The bytes of the wave-3 verifier's `.git/w3v/logs/named_defects_rebuilt.json`.
@@ -189,7 +191,9 @@ def _neutral(rel: str, prior: list[str], new: list[str] | None = None) -> dict:
 
 def _all_neutral(extra: dict[str, list[str]] | None = None) -> list[dict]:
     extra = extra or {}
-    return [_neutral(rel, [*nd.gates_for(rel), *extra.get(rel, [])]) for rel in nd.DEFECT_FILES]
+    return [
+        _neutral(rel, [*nd.not_counted_for(rel), *extra.get(rel, [])]) for rel in nd.DEFECT_FILES
+    ]
 
 
 def test_neutral_rows_that_fail_exactly_the_listed_gates_hold_the_list() -> None:
@@ -222,7 +226,7 @@ def test_an_unlisted_test_that_fails_on_a_comment_is_reported_and_the_list_does_
 def test_a_listed_gate_that_passes_on_a_comment_is_reported_too() -> None:
     dropped = nd.BYTE_CHANGE_GATES[-1]
     neutral = [
-        _neutral(rel, [g for g in nd.gates_for(rel) if g != dropped or rel != nd.SUITE])
+        _neutral(rel, [g for g in nd.not_counted_for(rel) if g != dropped or rel != nd.SUITE])
         for rel in nd.DEFECT_FILES
     ]
     summary = nd.summarise([], neutral)
@@ -278,7 +282,7 @@ def _stub_run(extra_on_neutral: dict[str, list[str]] | None = None):  # noqa: AN
         if defect is None:
             prior: list[str] = []
         elif isinstance(defect, str):
-            prior = [*nd.gates_for(defect), *extra.get(defect, [])]
+            prior = [*nd.not_counted_for(defect), *extra.get(defect, [])]
         else:
             prior = [*nd.gates_for(defect[1]), *([] if defect[0] == "S05" else [RULE])]
         return {
@@ -386,17 +390,158 @@ def test_the_gate_check_is_of_the_current_lists_and_every_listed_gate_failed_whe
     assert GATE_CHECK["file_byte_change_gates"] == {
         rel: list(v) for rel, v in nd.FILE_BYTE_CHANGE_GATES.items()
     }
+    assert GATE_CHECK["line_shift_gates"] == {
+        rel: list(v) for rel, v in nd.LINE_SHIFT_GATES.items()
+    }
     assert GATE_CHECK["neutral_edit"] == nd.NEUTRAL_EDIT
+    assert GATE_CHECK["inline_neutral_edit"] == nd.INLINE_NEUTRAL_EDIT
     assert list(GATE_CHECK["files"]) == list(nd.DEFECT_FILES)
     assert GATE_CHECK["failed_on_the_unmodified_copy"] == []
     for rel, row in GATE_CHECK["files"].items():
         assert row["listed_gates_that_failed"] == sorted(nd.gates_for(rel)), rel
         assert row["listed_gates_that_did_not_fail"] == [], rel
         assert row["gates_of_another_file_that_failed"] == [], rel
+        # D139: a line-shift gate fails on the added line and passes on the comment that adds
+        # none, where every byte-change gate of the file still fails.
+        assert row["line_shift_gates_that_failed"] == sorted(nd.line_shift_gates_for(rel)), rel
+        assert row["line_shift_gates_that_did_not_fail"] == [], rel
+        inline = row["on_an_inline_comment"]
+        assert inline["listed_gates_that_failed"] == sorted(nd.gates_for(rel)), rel
+        assert inline["listed_gates_that_did_not_fail"] == [], rel
+        assert inline["line_shift_gates_that_failed"] == [], rel
+        assert inline["gates_of_another_file_that_failed"] == [], rel
     assert GATE_CHECK["every_listed_gate_fails_on_its_files_and_only_there"] is True
-    by_file = {rel: row["listed_gates_that_failed"] for rel, row in GATE_CHECK["files"].items()}
-    assert nd.gate_check_report([], by_file) == GATE_CHECK
+    assert (
+        GATE_CHECK["every_line_shift_gate_fails_on_an_added_line_and_not_on_an_inline_comment"]
+        is True
+    )
+    assert nd.gate_check_holds(GATE_CHECK)
+    by_file = {
+        rel: [*row["listed_gates_that_failed"], *row["line_shift_gates_that_failed"]]
+        for rel, row in GATE_CHECK["files"].items()
+    }
+    inline_by_file = {
+        rel: row["on_an_inline_comment"]["listed_gates_that_failed"]
+        for rel, row in GATE_CHECK["files"].items()
+    }
+    assert nd.gate_check_report([], by_file, inline_by_file) == GATE_CHECK
     assert "no other test" in GATE_CHECK["does_not_show"]
+
+
+# ---------------------------------------------------------------------------
+# D139: line-shift gates, and the comment that adds no line
+# ---------------------------------------------------------------------------
+
+RUN_21CE3D1 = json.loads(
+    (ROOT / "data/manifests/named_defects_21ce3d1_verifier_run.json").read_text(encoding="utf-8")
+)
+GUARD_CONTROLS = "tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held"
+
+
+def test_the_one_line_shift_gate_is_the_test_the_21ce3d1_neutral_row_found() -> None:
+    assert nd.LINE_SHIFT_GATES == {nd.SUITE: (GUARD_CONTROLS,)}
+    assert set(nd.LINE_SHIFT_GATES) <= set(nd.DEFECT_FILES)
+    every_byte_gate = {g for rel in nd.DEFECT_FILES for g in nd.gates_for(rel)}
+    for rel, gates in nd.LINE_SHIFT_GATES.items():
+        assert not set(gates) & every_byte_gate, rel
+        assert nd.not_counted_for(rel) == nd.gates_for(rel) + gates
+    assert nd.not_counted_for(nd.LOSS) == nd.gates_for(nd.LOSS)
+    found = RUN_21CE3D1["gate_list_against_neutral_edits"][
+        "fail_on_a_neutral_edit_and_are_not_listed"
+    ]
+    assert found == {rel: list(v) for rel, v in nd.LINE_SHIFT_GATES.items()}
+
+
+def test_the_21ce3d1_rows_hold_the_lists_once_the_test_is_a_line_shift_gate() -> None:
+    """Rows of another commit, counted again; no test was run for this and it is not the
+    tree's count. Listed as a byte-change gate the test contradicts the defect rows of its
+    file; as a line-shift gate it is owed by neither, because neither moves a line."""
+    again = nd.summarise(RUN_21CE3D1["defects"], RUN_21CE3D1["neutral_controls"])
+    assert again["gate_list_held_by_neutral_edits"] is True
+    assert again["listed_gates_missing_from_a_row_of_their_file"] == []
+    in_suite = [r for r in RUN_21CE3D1["defects"] if r["file"] == nd.SUITE]
+    assert in_suite and not {r["id"] for r in in_suite} & nd.defects_that_shift_lines()
+    for row in in_suite:
+        assert GUARD_CONTROLS not in nd.names_of_tests(row["prior_suite_failing_tests"])
+    # The reclassification moves no defect in or out of the count, in these rows or the report's.
+    for key in (
+        "caught_by_prior_suite_besides_byte_change_gates",
+        "caught_by_prior_suite_only_by_byte_change_gates",
+        "caught_by_neither",
+    ):
+        assert again[key] == RUN_21CE3D1[key] == REPORT[key], key
+    assert REPORT["line_shift_gates"] == again["line_shift_gates"]
+    assert REPORT["gate_list_held_by_neutral_edits"] is False  # the report has no neutral row
+
+
+def test_a_line_shift_gate_is_never_counted_and_is_owed_only_where_a_line_moves() -> None:
+    gates = list(nd.gates_for(nd.SUITE))
+    shifting = sorted(nd.defects_that_shift_lines())
+    assert shifting == sorted(d[0] for d in nd.DEFECTS if d[3].count("\n") != d[4].count("\n"))
+    assert shifting and len(shifting) < len(nd.DEFECTS)
+    moves, keeps = shifting[0], next(d[0] for d in nd.DEFECTS if d[0] not in shifting)
+    # Counted: the gate alone, with or without the byte gates, is a change and not a catch.
+    only_gates = _row(keeps, nd.SUITE, [*gates, GUARD_CONTROLS])
+    assert nd.prior_suite_fails_on_behaviour(only_gates) is False
+    assert nd.prior_suite_fails_on_behaviour(_row(keeps, nd.SUITE, [*gates, RULE])) is True
+    # The same test under a defect of another file is not a listed gate there, and counts.
+    assert nd.prior_suite_fails_on_behaviour(_row(keeps, nd.LOSS, [GUARD_CONTROLS])) is True
+    # Owed: by a row whose defect moves a line, not by one whose defect moves none.
+    assert nd.listed_gates_missing_from_rows([_row(keeps, nd.SUITE, gates)]) == []
+    assert nd.listed_gates_missing_from_rows([_row(moves, nd.SUITE, gates)]) == [GUARD_CONTROLS]
+    assert (
+        nd.listed_gates_missing_from_rows([_row(moves, nd.SUITE, [*gates, GUARD_CONTROLS])]) == []
+    )
+    # A byte-change gate is owed by every row of its file, as before.
+    assert nd.listed_gates_missing_from_rows([_row(keeps, nd.SUITE, gates[1:])]) == [gates[0]]
+
+
+def test_a_line_shift_gate_that_passes_on_the_added_line_does_not_hold_the_list() -> None:
+    neutral = [
+        _neutral(rel, list(nd.gates_for(rel))) for rel in nd.DEFECT_FILES
+    ]  # the byte-change gates only
+    summary = nd.summarise([], neutral)
+    assert summary["gate_list_held_by_neutral_edits"] is False
+    assert summary["gate_list_against_neutral_edits"][
+        "listed_and_do_not_fail_on_a_neutral_edit"
+    ] == {rel: sorted(v) for rel, v in nd.LINE_SHIFT_GATES.items()}
+
+
+def test_the_inline_comment_changes_bytes_and_no_line_and_refuses_where_it_is_not_neutral() -> None:
+    for rel in nd.DEFECT_FILES:
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        changed = nd.inline_neutral_text(text)
+        assert changed != text and changed.count("\n") == text.count("\n"), rel
+        assert changed.splitlines()[:-1] == text.splitlines()[:-1], rel
+        assert changed.splitlines()[-1] == text.splitlines()[-1] + nd.INLINE_NEUTRAL_EDIT, rel
+        assert (text + nd.NEUTRAL_EDIT).count("\n") > text.count("\n")
+    assert nd.INLINE_NEUTRAL_EDIT.lstrip().startswith("#") and "\n" not in nd.INLINE_NEUTRAL_EDIT
+    # No line break at the end, or a line continued past the end: not neutral, refused.
+    for not_neutral in ("x = 1", "x = 1\\\n"):
+        with pytest.raises(RuntimeError):
+            nd.inline_neutral_text(not_neutral)
+    assert nd.shifts_lines("a\n", "a\nb\n") and not nd.shifts_lines("a\n", "b\n")
+
+
+def test_the_gate_check_report_tells_the_two_kinds_apart() -> None:
+    added = {rel: list(nd.not_counted_for(rel)) for rel in nd.DEFECT_FILES}
+    inline = {rel: list(nd.gates_for(rel)) for rel in nd.DEFECT_FILES}
+    assert nd.gate_check_holds(nd.gate_check_report([], added, inline))
+    # Fails on the inline comment too: it is a byte-change gate listed in the wrong list.
+    wrong_kind = nd.gate_check_report([], added, added)
+    assert wrong_kind["every_listed_gate_fails_on_its_files_and_only_there"] is True
+    assert not nd.gate_check_holds(wrong_kind)
+    assert wrong_kind["files"][nd.SUITE]["on_an_inline_comment"][
+        "line_shift_gates_that_failed"
+    ] == [GUARD_CONTROLS]
+    # Passes on the added line: not a gate of either kind.
+    not_a_gate = nd.gate_check_report([], inline, inline)
+    assert not_a_gate["files"][nd.SUITE]["line_shift_gates_that_did_not_fail"] == [GUARD_CONTROLS]
+    assert not nd.gate_check_holds(not_a_gate)
+    # A byte-change gate that passes on the inline comment is reported as well.
+    dropped = {**inline, nd.LOSS: list(nd.gates_for(nd.LOSS))[1:]}
+    assert not nd.gate_check_holds(nd.gate_check_report([], added, dropped))
+    assert not nd.gate_check_holds(nd.gate_check_report([GUARD_CONTROLS], added, inline))
 
 
 def test_the_report_says_whether_its_rows_hold_the_gate_list() -> None:

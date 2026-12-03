@@ -15,6 +15,13 @@ neutral rows are what holds them to the tree: the run exits 3 when a test fails 
 edit and is not listed, or is listed and does not fail (DECISIONS.md D090,
 docs/NAMED_DEFECTS_RERUN.md). `--gate-check` runs the listed gates alone on each neutral edit.
 
+Two kinds of gate are listed (D139). A byte-change gate fails on any edit to its file. A
+line-shift gate fails when an edit moves the line numbers of its file and passes on an edit
+that keeps every line where it was; a comment line added at the end is the first kind of edit,
+so such a test fails on the neutral row and need not fail under a defect. Both kinds are taken
+out of the count of defects caught as a wrong result. `--gate-check` plants a second neutral
+edit, a comment at the end of an existing line, to tell the two kinds apart.
+
 `tests/test_adversarial_validation.py::test_named_defects_still_apply` checks that every anchor
 below still occurs exactly once, so the list cannot rot silently when the code moves.
 """
@@ -22,6 +29,7 @@ below still occurs exactly once, so the list cannot rot silently when the code m
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import os
 import re
@@ -80,8 +88,38 @@ DEFECT_FILES: tuple[str, ...] = tuple(dict.fromkeys(d[1] for d in DEFECTS))
 NEUTRAL_EDIT = "\n# named-defects neutral control: a comment line, no behaviour\n"
 
 
+# A comment at the end of the last line of code: the bytes change, no line is added or moved.
+INLINE_NEUTRAL_EDIT = "  # named-defects neutral control: no line added"
+
+
 def neutral_id(rel: str) -> str:
     return f"N-{Path(rel).stem}"
+
+
+def inline_neutral_text(text: str) -> str:
+    """`text` with a comment put after its last line; refuses when that is not neutral.
+
+    The edit is neutral only when the file parses to the same syntax tree and has the same
+    number of lines; a file that ends inside a string, or without a line break, is refused.
+    """
+    if not text.endswith("\n") or text.endswith("\\\n"):
+        raise RuntimeError("the file does not end with a plain line break")
+    changed = text[:-1] + INLINE_NEUTRAL_EDIT + "\n"
+    if ast.dump(ast.parse(changed)) != ast.dump(ast.parse(text)):
+        raise RuntimeError("a comment after the last line changes what the file parses to")
+    if changed.count("\n") != text.count("\n"):
+        raise RuntimeError("a comment after the last line changes the number of lines")
+    return changed
+
+
+def shifts_lines(old: str, new: str) -> bool:
+    """True when replacing `old` by `new` moves the lines below it."""
+    return old.count("\n") != new.count("\n")
+
+
+def defects_that_shift_lines() -> frozenset[str]:
+    """Ids of the defects whose replacement has another number of lines than its anchor."""
+    return frozenset(d[0] for d in DEFECTS if shifts_lines(d[3], d[4]))
 
 
 def anchors_apply(root: Path = ROOT) -> list[str]:
@@ -182,19 +220,66 @@ FILE_BYTE_CHANGE_GATES: dict[str, tuple[str, ...]] = {
 }
 
 
+# Line-shift gates of one file (D139): a committed manifest holds a line number of that file,
+# so its test fails when an edit adds or removes a line above that number and passes on an edit
+# that keeps the lines where they were. The neutral edit of a full run adds lines at the end of
+# the file, so such a test fails on the neutral row; it does not fail under a defect that
+# replaces lines one for one, so it is not a byte-change gate and listing it as one would put
+# it under `listed_gates_missing_from_a_row_of_their_file`. The one listed was found by the
+# neutral row of `generators/suite.py` in the full run on `21ce3d1` (D123) and traced in D139:
+# `data/manifests/frozen_guard_controls.json` holds two problem lines of the static audit that
+# carry a line number of the suite, one of them the line after the end of the file.
+# A line-shift gate is taken out of the count for every defect of its file, whether or not the
+# defect moves a line: under a defect that moves none, the row cannot tell a control whose
+# observation changed from a number that moved, so, as with the replay test, a defect it
+# alone reports is counted as a change only.
+LINE_SHIFT_GATES: dict[str, tuple[str, ...]] = {
+    SUITE: ("tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held",),
+}
+
+
 def gates_for(rel: str) -> tuple[str, ...]:
     """The listed byte-change gates of a defect planted in `rel`."""
     return BYTE_CHANGE_GATES + FILE_BYTE_CHANGE_GATES.get(rel, ())
 
 
+def line_shift_gates_for(rel: str) -> tuple[str, ...]:
+    """The listed line-shift gates of `rel`: they fail when its lines move, not on every edit."""
+    return LINE_SHIFT_GATES.get(rel, ())
+
+
+def not_counted_for(rel: str) -> tuple[str, ...]:
+    """Every listed gate of `rel`, of both kinds: what a defect row is counted without."""
+    return gates_for(rel) + line_shift_gates_for(rel)
+
+
 def prior_suite_fails_on_behaviour(row: dict) -> bool:
-    """True when a prior test other than the row's byte-change gates fails for this defect."""
-    return bool(names_of_tests(row["prior_suite_failing_tests"]) - set(gates_for(row["file"])))
+    """True when a prior test other than the row's listed gates fails for this defect."""
+    failed = names_of_tests(row["prior_suite_failing_tests"])
+    return bool(failed - set(not_counted_for(row["file"])))
+
+
+def listed_gates_missing_from_rows(rows: list[dict]) -> list[str]:
+    """Listed gates that did not fail under a defect they must fail under.
+
+    A byte-change gate fails under every defect of its file. A line-shift gate must fail only
+    under a defect that moves a line; under the others it may pass or fail.
+    """
+    shifting = defects_that_shift_lines()
+    missing = set()
+    for r in rows:
+        failed = names_of_tests(r["prior_suite_failing_tests"])
+        owed = set(gates_for(r["file"]))
+        if r["id"] in shifting:
+            owed |= set(line_shift_gates_for(r["file"]))
+        missing |= owed - failed
+    return sorted(missing)
 
 
 def gate_list_against_neutral_edits(neutral: list[dict]) -> dict:
     """Compare the listed gates with what failed when only a comment was planted.
 
+    The comment is a line added at the end of the file, so the gates of both kinds are owed.
     `not_listed` inflates the count of defects caught besides the gates; `not_observed`
     deflates it. Both are per file. A file without a neutral row is unchecked.
     """
@@ -203,7 +288,7 @@ def gate_list_against_neutral_edits(neutral: list[dict]) -> dict:
     not_observed: dict[str, list[str]] = {}
     for rel, row in by_file.items():
         observed = names_of_tests(row["prior_suite_failing_tests"])
-        listed = set(gates_for(rel))
+        listed = set(not_counted_for(rel))
         if observed - listed:
             not_listed[rel] = sorted(observed - listed)
         if listed - observed:
@@ -230,16 +315,10 @@ def summarise(rows: list[dict], neutral: list[dict] | None = None) -> dict:
     gate_only = [
         r["id"] for r in rows if r["prior_suite_fails"] and not prior_suite_fails_on_behaviour(r)
     ]
-    # A listed gate fails under every defect of its file. One that is in no such row was not
-    # there, or not a gate, when the rows were made: the rows are older than the list.
-    in_no_row = sorted(
-        {
-            gate
-            for r in rows
-            for gate in gates_for(r["file"])
-            if gate not in names_of_tests(r["prior_suite_failing_tests"])
-        }
-    )
+    # A listed byte-change gate fails under every defect of its file. One that is in no such
+    # row was not there, or not a gate, when the rows were made: the rows are older than the
+    # list. A line-shift gate is owed only by the rows of defects that move a line.
+    in_no_row = listed_gates_missing_from_rows(rows)
     check = gate_list_against_neutral_edits(neutral)
     return {
         "what": "one textual defect at a time; which tests fail",
@@ -251,6 +330,13 @@ def summarise(rows: list[dict], neutral: list[dict] | None = None) -> dict:
         "caught_by_prior_suite": sum(r["prior_suite_fails"] for r in rows),
         "byte_change_gates": list(BYTE_CHANGE_GATES),
         "file_byte_change_gates": {rel: list(v) for rel, v in FILE_BYTE_CHANGE_GATES.items()},
+        "line_shift_gates": {rel: list(v) for rel, v in LINE_SHIFT_GATES.items()},
+        "line_shift_gates_are": (
+            "tests that fail when an edit moves the line numbers of the file and pass on an "
+            "edit that moves none; not counted for any defect of the file, owed by the neutral "
+            "row and by the rows of defects_that_shift_lines"
+        ),
+        "defects_that_shift_lines": [d[0] for d in DEFECTS if d[0] in defects_that_shift_lines()],
         "caught_by_prior_suite_besides_byte_change_gates": sum(
             prior_suite_fails_on_behaviour(r) for r in rows
         ),
@@ -282,6 +368,11 @@ def _plant_neutral(tree: Path, rel: str) -> None:
     target.write_text(target.read_text(encoding="utf-8") + NEUTRAL_EDIT, encoding="utf-8")
 
 
+def _plant_inline_neutral(tree: Path, rel: str) -> None:
+    target = tree / rel
+    target.write_text(inline_neutral_text(target.read_text(encoding="utf-8")), encoding="utf-8")
+
+
 def _run_one(defect: tuple[str, str, str, str, str] | str | None) -> dict:
     """Run both suites on a copy: unmodified (None), a neutral edit (a path), or a defect."""
     with tempfile.TemporaryDirectory(prefix="cb-named-") as tmp:
@@ -304,47 +395,98 @@ def _run_one(defect: tuple[str, str, str, str, str] | str | None) -> dict:
     }
 
 
-def _gate_check_one(rel: str | None) -> list[str]:
-    """Listed gates that fail on a copy with a neutral edit in `rel` (None: unmodified)."""
-    listed = sorted({g for f in DEFECT_FILES for g in gates_for(f)})
+def listed_gates_of_every_file() -> list[str]:
+    """Every listed gate of either kind, once, sorted: what `--gate-check` runs."""
+    return sorted({g for f in DEFECT_FILES for g in not_counted_for(f)})
+
+
+def _gate_check_one(case: tuple[str, str] | None) -> list[str]:
+    """Listed gates that fail on a copy with one neutral edit (None: unmodified).
+
+    `case` is a defect file and the edit: `line_added` (the neutral edit of a full run) or
+    `inline` (a comment after the last line, no line added).
+    """
     with tempfile.TemporaryDirectory(prefix="cb-named-gates-") as tmp:
         tree = Path(tmp)
         _copy_tree(tree)
-        if rel is not None:
-            _plant_neutral(tree, rel)
-        _ok, failed = _pytest(tree, listed)
+        if case is not None:
+            rel, edit = case
+            (_plant_neutral if edit == "line_added" else _plant_inline_neutral)(tree, rel)
+        _ok, failed = _pytest(tree, listed_gates_of_every_file())
     return failed
 
 
-def gate_check_report(unmodified: list[str], by_file: dict[str, list[str]]) -> dict:
+def gate_check_report(
+    unmodified: list[str],
+    by_file: dict[str, list[str]],
+    inline_by_file: dict[str, list[str]],
+) -> dict:
+    """What the listed gates did on the two neutral edits of each defect file.
+
+    On an added line every gate of the file fails, of both kinds, and no gate of another file.
+    On a comment after the last line the byte-change gates of the file fail and no line-shift
+    gate does: that is what makes a test of the second list a line-shift gate.
+    """
     files = {}
     for rel in DEFECT_FILES:
-        failed, listed = set(by_file[rel]), set(gates_for(rel))
+        failed, inline = set(by_file[rel]), set(inline_by_file[rel])
+        byte_gates, shift_gates = set(gates_for(rel)), set(line_shift_gates_for(rel))
         files[rel] = {
-            "listed_gates_that_failed": sorted(failed & listed),
-            "listed_gates_that_did_not_fail": sorted(listed - failed),
-            "gates_of_another_file_that_failed": sorted(failed - listed),
+            "listed_gates_that_failed": sorted(failed & byte_gates),
+            "listed_gates_that_did_not_fail": sorted(byte_gates - failed),
+            "gates_of_another_file_that_failed": sorted(failed - byte_gates - shift_gates),
+            "line_shift_gates_that_failed": sorted(failed & shift_gates),
+            "line_shift_gates_that_did_not_fail": sorted(shift_gates - failed),
+            "on_an_inline_comment": {
+                "listed_gates_that_failed": sorted(inline & byte_gates),
+                "listed_gates_that_did_not_fail": sorted(byte_gates - inline),
+                "line_shift_gates_that_failed": sorted(inline & shift_gates),
+                "gates_of_another_file_that_failed": sorted(inline - byte_gates - shift_gates),
+            },
         }
     return {
         "what": (
-            "the listed byte-change gates alone, run on a copy with one comment line added "
-            "to each defect file in turn; no defect planted, no other test run"
+            "the listed gates alone, run on a copy with one comment line added to each defect "
+            "file in turn, and on a copy with a comment put after the last line of each defect "
+            "file in turn; no defect planted, no other test run"
         ),
         "does_not_show": (
             "that no other test fails on a neutral edit; only the neutral rows of a full run "
             "of scripts/named_defects.py show that"
         ),
         "neutral_edit": NEUTRAL_EDIT,
+        "inline_neutral_edit": INLINE_NEUTRAL_EDIT,
         "byte_change_gates": list(BYTE_CHANGE_GATES),
         "file_byte_change_gates": {rel: list(v) for rel, v in FILE_BYTE_CHANGE_GATES.items()},
+        "line_shift_gates": {rel: list(v) for rel, v in LINE_SHIFT_GATES.items()},
         "failed_on_the_unmodified_copy": unmodified,
         "files": files,
         "every_listed_gate_fails_on_its_files_and_only_there": not unmodified
         and all(
-            not (f["listed_gates_that_did_not_fail"] or f["gates_of_another_file_that_failed"])
+            not (
+                f["listed_gates_that_did_not_fail"]
+                or f["gates_of_another_file_that_failed"]
+                or f["on_an_inline_comment"]["listed_gates_that_did_not_fail"]
+                or f["on_an_inline_comment"]["gates_of_another_file_that_failed"]
+            )
+            for f in files.values()
+        ),
+        "every_line_shift_gate_fails_on_an_added_line_and_not_on_an_inline_comment": not unmodified
+        and all(
+            not (
+                f["line_shift_gates_that_did_not_fail"]
+                or f["on_an_inline_comment"]["line_shift_gates_that_failed"]
+            )
             for f in files.values()
         ),
     }
+
+
+def gate_check_holds(report: dict) -> bool:
+    return bool(
+        report["every_listed_gate_fails_on_its_files_and_only_there"]
+        and report["every_line_shift_gate_fails_on_an_added_line_and_not_on_an_inline_comment"]
+    )
 
 
 def render(payload: dict) -> str:
@@ -362,7 +504,7 @@ def main() -> int:
     parser.add_argument(
         "--gate-check",
         action="store_true",
-        help=f"run the listed gates alone on each neutral edit; writes {GATE_CHECK.name}",
+        help=f"run the listed gates alone on both neutral edits; writes {GATE_CHECK.name}",
     )
     parser.add_argument(
         "--only",
@@ -380,12 +522,17 @@ def main() -> int:
 
     if args.gate_check:
         unmodified = _gate_check_one(None)
+        cases = [(rel, edit) for edit in ("line_added", "inline") for rel in DEFECT_FILES]
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
-            failed = list(pool.map(_gate_check_one, DEFECT_FILES))
-        report = gate_check_report(unmodified, dict(zip(DEFECT_FILES, failed, strict=True)))
+            failed = dict(zip(cases, pool.map(_gate_check_one, cases), strict=True))
+        report = gate_check_report(
+            unmodified,
+            {rel: failed[(rel, "line_added")] for rel in DEFECT_FILES},
+            {rel: failed[(rel, "inline")] for rel in DEFECT_FILES},
+        )
         GATE_CHECK.write_text(render(report), encoding="utf-8")
         print(f"wrote {GATE_CHECK.relative_to(ROOT)}")
-        return 0 if report["every_listed_gate_fails_on_its_files_and_only_there"] else 3
+        return 0 if gate_check_holds(report) else 3
 
     bad = anchors_apply()
     if bad:

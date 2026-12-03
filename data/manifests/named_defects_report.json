@@ -23,6 +23,19 @@
       "tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held"
     ]
   },
+  "line_shift_gates": {
+    "src/contabench/generators/suite.py": [
+      "tests/test_generator_guards.py::test_committed_controls_are_current_and_all_held"
+    ]
+  },
+  "line_shift_gates_are": "tests that fail when an edit moves the line numbers of the file and pass on an edit that moves none; not counted for any defect of the file, owed by the neutral row and by the rows of defects_that_shift_lines",
+  "defects_that_shift_lines": [
+    "S05",
+    "S11",
+    "S12",
+    "P01",
+    "P05"
+  ],
   "caught_by_prior_suite_besides_byte_change_gates": 19,
   "caught_by_prior_suite_only_by_byte_change_gates": [
     "S05",
