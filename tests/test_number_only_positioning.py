@@ -1,4 +1,4 @@
-"""The positioning of the number-only floor decides nothing and carries no typed figure (D088).
+"""The positioning of the number-only floor decides nothing and carries no typed figure (D098).
 
 The full rebuild is `make number-only-positioning-check` (about a minute; not part of
 validate). These tests hold the committed manifest to the two artifacts it reads, the document
@@ -261,7 +261,7 @@ def test_c7_the_reference_rule_moves_the_level_on_every_stand_in():
             assert s["rules"][split]["n_abstained"] == 0
             assert s["rules"][split]["against_blind_draws"] == "below_every_draw"
         assert s["n_items"] + s["n_removed_for_repeating_dev_or_val_cal"] == s["n_drawn"]
-        assert s["n_removed_for_repeating_dev_or_val_cal"] == 0  # D088 says none was removed
+        assert s["n_removed_for_repeating_dev_or_val_cal"] == 0  # D098 says none was removed
     across = rules["across_stand_ins"]
     assert across["agree_or_abstain"]["stand_ins_with_lower_loss_than"]["always_abstain"] == n
     for split in PUBLIC_SPLITS:

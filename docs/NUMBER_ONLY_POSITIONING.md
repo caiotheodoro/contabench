@@ -1,6 +1,6 @@
 # Number-only floor: what it supports, how to compare with it, and what a registration has to fix
 
-`DECISIONS.md` D088. This document decides nothing. It is what the operator reads before
+`DECISIONS.md` D098. This document decides nothing. It is what the operator reads before
 deciding `ISSUES.md` issue 26: redesign the prompts so the printed number no longer orders the
 cases, or keep the number and register a number-only floor. `PRE-REGISTRATION.md` is not
 edited, no arm is registered, no prompt changed, no model was called and `test_frozen` was
