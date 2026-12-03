@@ -3,8 +3,9 @@
 % Rules scripts/paper.py check enforces on this file: no typed number and no number word; a
 % value is printed with the cb macro on a line that cites its claim with the claim macro; no
 % macro is defined and no counter is stepped here; the generated status block, argument table,
-% floor tables, number-channel tables, gate table and tables of open and retired claims stay
-% included. This check is the scaffold gate. It is not the submission gate.
+% floor tables, number-channel tables, gate table, tables of open and retired claims and the
+% roadmap tables (evidence matrix, negative results, open records and gates, missing
+% experiments, scope, reproduction) stay included. This check is the scaffold gate. It is not the submission gate.
 \documentclass{article}
 \usepackage[T1]{fontenc}
 \usepackage{fullpage}
@@ -39,6 +40,11 @@ The steps that do not stand are the review of the gold \claim[C-GOLD-REVIEW], th
 A step that stands is supported by its artifacts within the scope its claim states, and no further.
 
 \input{generated/tab-argument}
+
+Table~\ref{tab:evidence-matrix} gives every registered claim, supported or not, with the files its evidence names.
+A claim that names no file is not supported, and the table prints it that way.
+
+\input{generated/tab-evidence-matrix}
 
 \section{What the artifacts support}
 
@@ -84,6 +90,13 @@ These arms need a second split and are therefore reported beside the measurement
 \input{generated/tab-number-channel-valcal}
 \input{generated/tab-number-channel-dev}
 
+\paragraph{Results against the project's own work.}
+Table~\ref{tab:negative-results} holds each such result to the file that carries it.
+A row is printed only while that file says so, and the scaffold gate fails when it stops, so a row leaves the table by a change the gate sees and not by being forgotten.
+The withdrawal of the pilot is a row of it \claim[C-PILOT-WITHDRAWN].
+
+\input{generated/tab-negative-results}
+
 \paragraph{Labels taken back.}
 Table~\ref{tab:retired-claims} lists the descriptions the project used for itself and retired, each with its reason.
 
@@ -107,6 +120,35 @@ Table~\ref{tab:open-claims} lists every registered claim that is open, with what
 
 \input{generated/tab-open-claims}
 
+\section{What is undecided, and whose decision it is}
+
+Table~\ref{tab:operator-open} lists the records in which a decision of the operator would be written.
+Each is open, and an open record is not read here as a decision either way.
+A record that stops being open is printed only together with the dated entry that decides it; until then the scaffold gate fails.
+Table~\ref{tab:closure-open} lists every gate of the closure matrix that is not closed, with its owner.
+Listing a gate closes, signs or waives nothing.
+
+\input{generated/tab-operator-open}
+\input{generated/tab-closure-open}
+
+\section{Experiments that have not been run}
+
+Table~\ref{tab:missing-experiments} is the map of the evidence that no file of the tree carries.
+Every registered claim that is open and every open gate that waits for evidence is named by a row; the scaffold gate fails when one is left out, and when the product of a row exists.
+None of these experiments was run for this document.
+A row that needs model calls or the held-out split is not authorized in this tree, and the registered hypotheses stay open until such a row is run after the tag \claim[C-TEMPORAL-FINDING] \claim[C-NOT-FROZEN].
+
+\input{generated/tab-missing-experiments}
+
+\section{Scope and reproduction}
+
+Table~\ref{tab:scope} states what the artifacts cover and what they leave out, each row with a value read from a file.
+Table~\ref{tab:reproducibility} lists the commands that rebuild or check what this document reads.
+Whether a command is a step of the exit condition is read from the build file, and whether it fails today is read from the file named in its row; no command was run to fill the table.
+
+\input{generated/tab-scope}
+\input{generated/tab-reproducibility}
+
 \section{Limitations}
 
 The splits share no decision content, and prompts of different splits are near-duplicates by construction \claim[C-LEAK].
@@ -114,6 +156,8 @@ The floors are reported for the development split only \claim[C-FLOORS].
 Reference rates after the opening reform year are inputs to the engine, not law \claim[C-GOLD-COVERAGE].
 The wrong-number test of the claims gate reaches the gated documents and the claim values; it does not test whether a sentence says what its artifact means \claim[C-GATE-PLANTED].
 The state of a step in Table~\ref{tab:argument} is read from the register, and the judgement that a claim is the right support for its step is made by hand.
+
+The rows of Tables~\ref{tab:negative-results}, \ref{tab:missing-experiments} and~\ref{tab:scope} are chosen and worded by hand; their states are read from files, and whether a row says what its file means is not checked.
 
 \section{The gates between this scaffold and a submission}
 

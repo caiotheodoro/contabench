@@ -1,0 +1,33 @@
+% <!-- BEGIN GENERATED: tab-reproducibility -->
+% Written by scripts/paper.py build from data/paper/paper_values.json. Do not edit.
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.1\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}@{}}
+\caption{Commands that rebuild or check what this document reads. Whether a command is a step of the exit condition is read from the Makefile; whether it fails today is read from the file named, and no command was run to fill this table. Sources: \cbcode{data/\allowbreak{}paper/\allowbreak{}paper\_\allowbreak{}roadmap.json}, \cbcode{/\allowbreak{}reproduction}; \cbcode{Makefile}.}\label{tab:reproducibility}\\
+\toprule
+Command & What it rebuilds or checks & Exit condition & Needs & State today \\
+\midrule
+\endfirsthead
+\toprule
+Command & What it rebuilds or checks & Exit condition & Needs & State today \\
+\midrule
+\endhead
+\cbcode{make} \cbcode{validate} & The exit condition of the repository: every step below. & not a step & nothing beyond the lockfile & no file of the tree says it fails \\
+\cbcode{make} \cbcode{lint} & Lint and format check of the sources and tests. & a step & nothing beyond the lockfile & no file of the tree says it fails \\
+\cbcode{make} \cbcode{test} & The test suite, the scaffold gate and the claims gate among it. & a step & nothing beyond the lockfile & no file of the tree says it fails \\
+\cbcode{make} \cbcode{leak-\allowbreak{}probe-\allowbreak{}check} & Holds the committed overlap evidence to the recorded access and gates overlap between the public splits; builds no held-out item. & a step & nothing beyond the lockfile & no file of the tree says it fails \\
+\cbcode{make} \cbcode{gold-\allowbreak{}check} & Compares the engine fingerprint and the gold hashes of the public splits with the committed manifest. & a step & nothing beyond the lockfile & no file of the tree says it fails \\
+\cbcode{make} \cbcode{review-\allowbreak{}pack-\allowbreak{}check} & Rebuilds the blinded review pack and compares bytes; holds no reviewer answer. & a step & nothing beyond the lockfile & no file of the tree says it fails \\
+\cbcode{make} \cbcode{replay} & Rebuilds every committed result artifact from committed raw rows without calling a model. & a step & nothing beyond the lockfile & no file of the tree says it fails \\
+\cbcode{make} \cbcode{diff-\allowbreak{}fuzz-\allowbreak{}offline} & Internal invariants of the reform arithmetic; not evidence of agreement with the authority's calculator. & a step & nothing beyond the lockfile & no file of the tree says it fails \\
+\cbcode{make} \cbcode{privacy-\allowbreak{}gate} & Scans the tree for private data and key-shaped strings. & a step & nothing beyond the lockfile & no file of the tree says it fails \\
+\cbcode{make} \cbcode{check-\allowbreak{}no-\allowbreak{}tbd} & Fails on a marker of unwritten text in the gated files. & a step & nothing beyond the lockfile & no file of the tree says it fails \\
+\cbcode{make} \cbcode{paper-\allowbreak{}check} & The scaffold gate of this document. & not a step & nothing beyond the lockfile & no file of the tree says it fails \\
+\cbcode{make} \cbcode{paper-\allowbreak{}pdf} & The scaffold gate, then a compilation of a copy outside the tree. & not a step & a LaTeX engine & no file of the tree says it fails \\
+\cbcode{make} \cbcode{paper-\allowbreak{}submission-\allowbreak{}check} & The submission gate of this document, by stage. & not a step & a LaTeX engine & fails: \cbcode{data/\allowbreak{}manifests/\allowbreak{}pilot\_\allowbreak{}withdrawal.json /\allowbreak{}status}: withdrawn \\
+\cbcode{make} \cbcode{diff-\allowbreak{}fuzz-\allowbreak{}live} & The live comparison with the authority's pinned calculator; writes the receipt. & not a step & network; a long run & no file of the tree says it fails \\
+\cbcode{make} \cbcode{strict-\allowbreak{}json-\allowbreak{}rehearsal-\allowbreak{}check} & Whether the committed rehearsal of the strict-parsing migrations is of this tree. & not a step & nothing beyond the lockfile & fails: \cbcode{data/\allowbreak{}manifests/\allowbreak{}strict\_\allowbreak{}json\_\allowbreak{}migration\_\allowbreak{}rehearsal.json}: no such file \\
+\cbcode{make} \cbcode{named-\allowbreak{}defects} & Plants each named defect in a copy and records which tests fail. & not a step & a long run & no file of the tree says it fails \\
+\cbcode{make} \cbcode{statute-\allowbreak{}mutants} & Plants each statutory error in a copy and records which behaviour tests fail. & not a step & a long run & no file of the tree says it fails \\
+\cbcode{make} \cbcode{closure-\allowbreak{}matrix-\allowbreak{}check} & Whether the committed closure matrix is what the tree gives. & not a step & nothing beyond the lockfile & no file of the tree says it fails \\
+\bottomrule
+\end{longtable}
+% <!-- END GENERATED: tab-reproducibility -->

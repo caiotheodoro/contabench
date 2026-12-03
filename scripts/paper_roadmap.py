@@ -1,0 +1,642 @@
+"""Roadmap tables of the paper scaffold: what is supported, what failed, what is undecided.
+
+`data/paper/paper_roadmap.json` is the specification, hand-written and free of numbers. The
+state of every row is read from a committed file when the tables are built, never typed:
+
+- `tab-evidence-matrix`: every registered claim with its class, status and evidence files.
+- `tab-negative-results`: results against the project's own work, each held to the artifact
+  that carries it. A row whose artifact stops saying so fails the gate; it does not fade.
+- `tab-operator-open`: every record an operator's decision would be written in, with the open
+  value it holds. A record that is no longer open is printed only with the entry that decides it.
+- `tab-closure-open`: every gate of the closure matrix that is not closed.
+- `tab-missing-experiments`: the experiments no file of the tree carries, with the claims and
+  gates each would move and what each needs. An open claim or an open evidence gate that no
+  experiment names fails the gate, and so does an experiment whose product exists.
+- `tab-reproducibility`: Makefile targets, whether each is a step of the exit condition (read
+  from the Makefile), what each needs and whether a file of the tree makes it fail today.
+- `tab-scope`: what the artifacts cover, each row printing a value read from one.
+
+`scripts/paper.py` calls `render` and `problems` and passes itself, so the rules for text,
+artifacts and rendering are the paper gate's own. Nothing here calls a model, scores anything,
+builds a split or decides a question left to the operator (DECISIONS.md D119).
+"""
+
+from __future__ import annotations
+
+import glob as globbing
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+ROADMAP = "data/paper/paper_roadmap.json"
+CLOSURE = "data/manifests/closure_matrix.json"
+MAKEFILE = "Makefile"
+ISSUES = "ISSUES.md"
+TABLES = (
+    "tab-evidence-matrix",
+    "tab-negative-results",
+    "tab-operator-open",
+    "tab-closure-open",
+    "tab-missing-experiments",
+    "tab-reproducibility",
+    "tab-scope",
+)
+NEGATIVE_KINDS = ("withdrawn", "negative", "survivor", "not run", "uncorrected", "not derived")
+EXPERIMENT_NEEDS = (
+    "model calls",
+    "the held-out split",
+    "an operator decision",
+    "professional reviewers",
+    "an outside party",
+    "a long local run",
+    "a later commit",
+)
+REPRODUCTION_NEEDS = ("nothing beyond the lockfile", "network", "a LaTeX engine", "a long run")
+PAPERS = ("both", "temporal", "fallback", "neither")
+# Top-level `status` values that mean a record waits for the operator. A committed JSON file
+# under these folders that carries one must be a row of `operator_records`.
+OPEN_STATUSES = ("unsigned", "not_enrolled")
+RECORD_GLOBS = ("data/manifests/*.json", "data/paper/*.json", "data/closure/*.json")
+# Gates of these kinds wait for evidence somebody has to produce; each open one must be named
+# by a row of `experiments`, so missing evidence cannot be left off the map.
+EVIDENCE_KINDS = ("evidence", "external")
+# A null or an open state is printed in words. These do not say that something is undecided.
+BLANK_TEXT = re.compile(r"^\W*$|^\s*(?:n/?a|nil|null|none|tbd|0+|-+)\s*$", re.IGNORECASE)
+ISSUE_HEADING = re.compile(r"^## (\d+)\. ", re.MULTILINE)
+TARGET = re.compile(r"^([A-Za-z0-9_.-]+):(?!=)", re.MULTILINE)
+MAKE_STEP = re.compile(r"^\t\$\(MAKE\) ([A-Za-z0-9_.-]+)\s*$", re.MULTILINE)
+SHA_PREFIX = 12
+
+
+def inputs(root: Path) -> list[str]:
+    """Every file the roadmap reads, so a test sandbox can copy them."""
+    spec = json.loads((root / ROADMAP).read_text(encoding="utf-8"))
+    files = {ROADMAP, CLOSURE, MAKEFILE, ISSUES}
+    for section in ("operator_records", "negative_results", "scope"):
+        files |= {row["artifact"] for row in spec.get(section, []) if row.get("artifact")}
+    for row in spec.get("reproduction", []):
+        probe = row.get("fails_today_while") or {}
+        files |= {probe["artifact"]} if probe.get("artifact") else set()
+    for rel in open_status_records(root):
+        files.add(rel)
+    return sorted(f for f in files if (root / f).is_file())
+
+
+def open_status_records(root: Path) -> dict[str, str]:
+    """Committed JSON records whose top-level status says they wait for the operator."""
+    found: dict[str, str] = {}
+    for pattern in RECORD_GLOBS:
+        for name in sorted(globbing.glob(str(root / pattern))):
+            try:
+                doc = json.loads(Path(name).read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if isinstance(doc, dict) and doc.get("status") in OPEN_STATUSES:
+                found[Path(name).relative_to(root).as_posix()] = str(doc["status"])
+    return found
+
+
+def makefile_targets(root: Path) -> tuple[set[str], set[str]]:
+    """(every target, the targets `validate` runs), read from the Makefile."""
+    text = (root / MAKEFILE).read_text(encoding="utf-8")
+    targets = set(TARGET.findall(text))
+    match = re.search(r"^validate:.*\n((?:\t.*\n)*)", text, re.MULTILINE)
+    return targets, set(MAKE_STEP.findall(match.group(1))) if match else set()
+
+
+def _resolve(P: Any, root: Path, artifact: str, pointer: str) -> Any:
+    return P.gate.resolve_pointer(P.load_artifact(root / artifact), pointer)
+
+
+def _probe(P: Any, root: Path, row: dict[str, Any]) -> tuple[bool, str]:
+    """(the state the row names still holds, what the file says) for a row with a `state`."""
+    state = row["state"]
+    if "absent" in state:
+        hits = sorted(globbing.glob(str(root / state["absent"])))
+        return not hits, "no such file" if not hits else f"{len(hits)} files match"
+    value = _resolve(P, root, row["artifact"], row["pointer"])
+    if "equals" in state:
+        return value == state["equals"], _show(value)
+    if state.get("nonempty") is True:
+        return isinstance(value, (list, dict)) and bool(value), _show(value)
+    raise P.PaperError(f"{row.get('id')}: a state is absent, equals or nonempty")
+
+
+def _show(value: Any) -> str:
+    """An artifact value as short text: a scalar as JSON, a short list of strings by member."""
+    if isinstance(value, list) and value and all(isinstance(v, str) for v in value):
+        return ", ".join(value) if len(value) <= 6 else f"{len(value)} entries"
+    if isinstance(value, (list, dict)):
+        return f"{len(value)} entries"
+    return value if isinstance(value, str) else json.dumps(value, default=str)
+
+
+def _said(P: Any, text: str) -> str:
+    """What a file says, set as breakable code when it is one long identifier."""
+    return _code(P, text) if re.fullmatch(r"[A-Za-z0-9._/-]{16,}", text) else P.tex_text(text)
+
+
+def _code(P: Any, text: str) -> str:
+    """Code that may break inside a long run and after a hyphen, where the text allows it."""
+    if re.fullmatch(r"[A-Za-z0-9./-]+", text):
+        return P.render_value(text, {"kind": "code"})
+    return P.tex_code(text).replace("-", "-\\allowbreak{}")
+
+
+def _gates(P: Any, root: Path) -> dict[str, dict[str, Any]]:
+    return {g["id"]: g for g in P.load_artifact(root / CLOSURE)["gates"]}
+
+
+# --------------------------------------------------------------------------- rendering
+
+
+def render(P: Any, root: Path) -> dict[str, str]:
+    spec = P.load_artifact(root / ROADMAP)
+    claims = P.load_artifact(root / P.CLAIMS)["claims"]
+    return {
+        "tab-evidence-matrix": _evidence(P, root, claims),
+        "tab-negative-results": _negatives(P, root, spec),
+        "tab-operator-open": _operator(P, root, spec),
+        "tab-closure-open": _closure(P, root),
+        "tab-missing-experiments": _experiments(P, root, spec, claims),
+        "tab-reproducibility": _reproduction(P, root, spec),
+        "tab-scope": _scope(P, root, spec),
+    }
+
+
+def _evidence(P: Any, root: Path, claims: list[dict[str, Any]]) -> str:
+    out = [
+        P._longtable(
+            ("0.19", "0.12", "0.1", "0.2", "0.25"),
+            "Every registered claim with the files its evidence names and the first characters "
+            "of the SHA-256 of each as committed. A claim with no file is not supported and "
+            "says so. The table says which files a claim rests on; it is not evidence that the "
+            f"claim is true. Source: {P.tex_code(P.CLAIMS)}.",
+            "tab:evidence-matrix",
+            "Claim & Class & Status & Evidence files & Scope",
+        )
+    ]
+    for claim in claims:
+        files = sorted({ev["artifact"] for ev in claim.get("evidence", [])})
+        cells = [
+            f"{_code(P, rel)} {_code(P, P.sha256_file(root / rel)[:SHA_PREFIX])}"
+            for rel in files
+        ]
+        out.append(
+            f"{P.tex_id(claim['id'])} & {P.tex_escape(claim['class'])} & "
+            f"{P.tex_escape(claim['status'].replace('_', ' '))} & "
+            f"{'; '.join(cells) or 'no file'} & {P.tex_text(claim.get('scope', ''))} \\\\\n"
+        )
+    out.append(P._LONGTABLE_END)
+    return "".join(out)
+
+
+def _negatives(P: Any, root: Path, spec: dict[str, Any]) -> str:
+    out = [
+        P._longtable(
+            ("0.12", "0.31", "0.3", "0.13"),
+            "Results against the project's own work, each read from the file that carries it "
+            "when the document is built. A row whose file stops saying so fails the scaffold "
+            "gate, so a negative result leaves this table only by a change the gate sees. "
+            f"Source: {P.tex_code(ROADMAP)}, {P.tex_code('/negative_results')}.",
+            "tab:negative-results",
+            "Kind & Result & What the file says & Recorded in",
+        )
+    ]
+    for row in spec["negative_results"]:
+        _, said = _probe(P, root, row)
+        where = row["state"].get("absent") or f"{row['artifact']} {row['pointer']}"
+        recorded = f"{row['decision']}" + (f", issue {row['issue']}" if row.get("issue") else "")
+        out.append(
+            f"{P.tex_escape(row['kind'])} & {P.tex_text(row['what'])} & "
+            f"{_code(P, where)}: {P.tex_text(said)} & {P.tex_escape(recorded)} \\\\\n"
+        )
+    out.append(P._LONGTABLE_END)
+    return "".join(out)
+
+
+def operator_rows(P: Any, root: Path, spec: dict[str, Any]) -> list[tuple[dict[str, Any], bool]]:
+    """Each operator record with whether the file still holds its open value."""
+    rows = []
+    for row in spec["operator_records"]:
+        value = _resolve(P, root, row["artifact"], row["pointer"])
+        rows.append((row, value == row["open_value"]))
+    return rows
+
+
+def _operator(P: Any, root: Path, spec: dict[str, Any]) -> str:
+    out = [
+        P._longtable(
+            ("0.3", "0.28", "0.18", "0.1"),
+            "Records in which a decision of the operator would be written, and what each "
+            "holds. A record is printed as open while its file holds the open value, and "
+            "nothing in this document reads an open record as a decision either way. "
+            f"Source: {P.tex_code(ROADMAP)}, {P.tex_code('/operator_records')}.",
+            "tab:operator-open",
+            "Decision & Record & State & Tracked in",
+        )
+    ]
+    for row, is_open in operator_rows(P, root, spec):
+        state = (
+            f"open: the file holds {P.tex_text(_show(row['open_value']))}"
+            if is_open
+            else f"decided by {P.tex_escape(str(row.get('decided_by')))}"
+        )
+        out.append(
+            f"{P.tex_text(row['what'])} & {_code(P, row['artifact'])} "
+            f"{_code(P, row['pointer'])} & {state} & issue {P.tex_escape(str(row['issue']))} "
+            "\\\\\n"
+        )
+    out.append(P._LONGTABLE_END)
+    return "".join(out)
+
+
+def open_gates(P: Any, root: Path) -> list[dict[str, Any]]:
+    return [g for g in P.load_artifact(root / CLOSURE)["gates"] if g["state"] != "closed"]
+
+
+def _closure(P: Any, root: Path) -> str:
+    out = [
+        P._longtable(
+            ("0.21", "0.1", "0.1", "0.07", "0.37"),
+            "Every gate of the closure matrix that is not closed, with its owner, its stage and "
+            "its state as the matrix records them. No gate is closed, signed or waived by "
+            f"being listed. Source: {P.tex_code(CLOSURE)}, {P.tex_code('/gates')}.",
+            "tab:closure-open",
+            "Gate & Owner & Stage & State & What it asks for",
+        )
+    ]
+    rows = open_gates(P, root)
+    for gate in rows:
+        out.append(
+            f"{P.tex_id(gate['id'])} & {P.tex_escape(gate['owner'].replace('_', ' '))} & "
+            f"{P.tex_escape(gate['stage'].replace('_', ' '))} & {P.tex_escape(gate['state'])} & "
+            f"{P.tex_text(gate['title'])} \\\\\n"
+        )
+    if not rows:
+        out.append("\\multicolumn{5}{@{}l}{every gate is closed} \\\\\n")
+    out.append(P._LONGTABLE_END)
+    return "".join(out)
+
+
+def _experiments(P: Any, root: Path, spec: dict[str, Any], claims: list[dict[str, Any]]) -> str:
+    status = {c["id"]: c["status"] for c in claims}
+    gates = _gates(P, root)
+    out = [
+        P._longtable(
+            ("0.09", "0.24", "0.22", "0.17", "0.13"),
+            "Experiments and evidence that no file of the tree carries. Each row names the "
+            "claims and gates it would move, with the state of each read from the register and "
+            "the closure matrix, and what it needs. None was run for this document, and a row "
+            "that needs model calls or the held-out split is not authorized in this tree. "
+            f"Source: {P.tex_code(ROADMAP)}, {P.tex_code('/experiments')}.",
+            "tab:missing-experiments",
+            "Needed by & Experiment & Claims and gates it would move & Would produce & Needs",
+        )
+    ]
+    for row in spec["experiments"]:
+        moved = [f"{P.tex_id(c)} ({P.tex_escape(status[c])})" for c in row.get("claims", [])]
+        moved += [
+            f"{P.tex_id(g)} ({P.tex_escape(gates[g]['state'])})" for g in row.get("gates", [])
+        ]
+        produce = row.get("produces")
+        out.append(
+            f"{P.tex_escape(row['paper'])} & {P.tex_text(row['what'])} & {', '.join(moved)} & "
+            f"{_code(P, produce) + ', absent' if produce else 'no path fixed'} & "
+            f"{P.tex_escape('; '.join(row['needs']))} \\\\\n"
+        )
+    out.append(P._LONGTABLE_END)
+    return "".join(out)
+
+
+def reproduction_rows(P: Any, root: Path, spec: dict[str, Any]) -> list[dict[str, Any]]:
+    """Each target with what the tree says about it: a step of validate, failing today or not."""
+    _, steps = makefile_targets(root)
+    rows = []
+    for row in spec["reproduction"]:
+        probe = row.get("fails_today_while")
+        fails, said = (False, "")
+        if probe:
+            fails, said = _probe(P, root, {"id": row["target"], "state": probe, **probe})
+        rows.append({**row, "in_validate": row["target"] in steps, "fails": fails, "said": said})
+    return rows
+
+
+def _reproduction(P: Any, root: Path, spec: dict[str, Any]) -> str:
+    out = [
+        P._longtable(
+            ("0.17", "0.27", "0.1", "0.13", "0.18"),
+            "Commands that rebuild or check what this document reads. Whether a command is a "
+            "step of the exit condition is read from the Makefile; whether it fails today is "
+            "read from the file named, and no command was run to fill this table. "
+            f"Sources: {P.tex_code(ROADMAP)}, {P.tex_code('/reproduction')}; "
+            f"{P.tex_code(MAKEFILE)}.",
+            "tab:reproducibility",
+            "Command & What it rebuilds or checks & Exit condition & Needs & State today",
+        )
+    ]
+    for row in reproduction_rows(P, root, spec):
+        probe = row.get("fails_today_while") or {}
+        where = probe.get("absent") or f"{probe.get('artifact')} {probe.get('pointer')}"
+        state = (
+            f"fails: {_code(P, where)}: {P.tex_text(row['said'])}"
+            if row["fails"]
+            else "no file of the tree says it fails"
+        )
+        out.append(
+            f"{_code(P, 'make')} {_code(P, row['target'])} & {P.tex_text(row['what'])} & "
+            f"{'a step' if row['in_validate'] else 'not a step'} & "
+            f"{P.tex_escape('; '.join(row['needs']))} & {state} \\\\\n"
+        )
+    out.append(P._LONGTABLE_END)
+    return "".join(out)
+
+
+def _scope(P: Any, root: Path, spec: dict[str, Any]) -> str:
+    out = [
+        P._longtable(
+            ("0.12", "0.26", "0.26", "0.24"),
+            "What the artifacts cover and what they leave out. Each row prints a value read "
+            "from the file named; the statements of what is left out are the limits the "
+            f"registered claims carry. Source: {P.tex_code(ROADMAP)}, {P.tex_code('/scope')}.",
+            "tab:scope",
+            "Dimension & Covered & Not covered & Read from",
+        )
+    ]
+    for row in spec["scope"]:
+        value = _resolve(P, root, row["artifact"], row["pointer"])
+        if "equals" in row and value != row["equals"]:
+            raise P.PaperError(f"scope {row['id']}: the file holds {value!r}")
+        out.append(
+            f"{P.tex_text(row['dimension'])} & {P.tex_text(row['covered'])} "
+            f"\\claim[{row['claim']}] & {P.tex_text(row['not_covered'])} & "
+            f"{_code(P, row['artifact'])} {_code(P, row['pointer'])}: "
+            f"{_said(P, _show(value))} \\\\\n"
+        )
+    out.append(P._LONGTABLE_END)
+    return "".join(out)
+
+
+# --------------------------------------------------------------------------- the gate
+
+
+def _text(P: Any, where: str, text: Any) -> list[str]:
+    if not isinstance(text, str) or BLANK_TEXT.match(text):
+        return [f"{where}: text is missing or says nothing"]
+    return [f"{where}: {p}" for p in P.text_problems(text)]
+
+
+def _artifact(
+    P: Any, root: Path, where: str, artifact: Any, tracked: set[str] | None
+) -> list[str]:
+    """The paper gate's refusals, for an artifact a roadmap row reads."""
+    if not isinstance(artifact, str) or not artifact.endswith(".json"):
+        return [f"{where}: {artifact!r} is not a JSON file"]
+    path = root / artifact
+    if not path.is_file():
+        return [f"{where}: {artifact} is not a file in the tree"]
+    problems = []
+    if tracked is not None and artifact not in tracked:
+        problems.append(f"{where}: {artifact} is not tracked by git")
+    if path.is_symlink() or root.resolve() not in path.resolve().parents:
+        problems.append(f"{where}: {artifact} is a link or leaves the tree")
+    for prefix, reason, _ in P.REFUSED_PATHS:
+        if artifact.startswith(prefix):
+            problems.append(f"{where}: {artifact} is refused: {reason}")
+    if P.HELD_OUT in artifact:
+        problems.append(f"{where}: {artifact} names the held-out split")
+    doc = P.load_artifact(path)
+    if (isinstance(doc, dict) and doc.get("split") == P.HELD_OUT) or P._names_held_out(doc):
+        problems.append(f"{where}: {artifact} carries a result on the held-out split")
+    if isinstance(doc, dict) and any(k in doc for k in P.MODEL_RUN_KEYS):
+        problems.append(f"{where}: {artifact} is the summary of a model run")
+    return problems
+
+
+def _decisions(P: Any, root: Path) -> set[str]:
+    log = root / P.DECISIONS
+    text = log.read_text(encoding="utf-8") if log.is_file() else ""
+    return set(re.findall(r"^## \d{4}-\d{2}-\d{2} — (D\d+):", text, re.MULTILINE))
+
+
+def _issues(root: Path) -> set[int]:
+    path = root / ISSUES
+    return {int(n) for n in ISSUE_HEADING.findall(path.read_text(encoding="utf-8"))}
+
+
+def problems(P: Any, root: Path, tracked: set[str] | None) -> list[str]:
+    """Why the roadmap tables cannot be printed as specified. Empty when they can."""
+    for rel in (ROADMAP, CLOSURE, MAKEFILE, ISSUES):
+        if not (root / rel).is_file():
+            return [f"{rel} is missing"]
+    text = (root / ROADMAP).read_text(encoding="utf-8")
+    found = [f"{ROADMAP}: {p}" for p in P.paper_choice.duplicate_keys(text)]
+    spec = P.load_artifact(root / ROADMAP)
+    for section in ("operator_records", "negative_results", "experiments", "reproduction", "scope"):
+        if not isinstance(spec.get(section), list) or not spec[section]:
+            found.append(f"{ROADMAP}: /{section} is a non-empty list")
+    if found:
+        return found
+    claims = {c["id"]: c for c in P.load_artifact(root / P.CLAIMS)["claims"]}
+    decisions, issues, gates = _decisions(P, root), _issues(root), _gates(P, root)
+    seen: set[str] = set()
+
+    def ident(section: str, row: dict[str, Any], key: str = "id") -> str:
+        name = str(row.get(key, "?"))
+        where = f"{ROADMAP} /{section} {name}"
+        if not re.fullmatch(r"[a-z]+(?:-[a-z]+)*", name) or (section, name) in seen:
+            found.append(f"{where}: an id is unique lower-case words joined by hyphens")
+        seen.add((section, name))
+        return where
+
+    def recorded(where: str, row: dict[str, Any]) -> None:
+        if row.get("issue") is not None and row["issue"] not in issues:
+            found.append(f"{where}: issue {row['issue']} is not a heading of {ISSUES}")
+
+    def probed(where: str, row: dict[str, Any], state: dict[str, Any]) -> tuple[bool, str] | None:
+        if not isinstance(state, dict) or len(set(state) & {"absent", "equals", "nonempty"}) != 1:
+            found.append(f"{where}: a state names exactly one of absent, equals, nonempty")
+            return None
+        if "absent" in state:
+            if ".." in str(state["absent"]) or str(state["absent"]).startswith("/"):
+                found.append(f"{where}: the absent path leaves the tree")
+                return None
+        else:
+            bad = _artifact(P, root, where, row.get("artifact"), tracked)
+            if bad:
+                found.extend(bad)
+                return None
+        try:
+            return _probe(P, root, {**row, "state": state})
+        except (KeyError, IndexError, ValueError, TypeError):
+            found.append(f"{where}: {row.get('artifact')}{row.get('pointer')} does not resolve")
+            return None
+
+    # Operator records: open while the file holds the open value, decided only by an entry.
+    listed: set[tuple[str, str]] = set()
+    for row in spec["operator_records"]:
+        where = ident("operator_records", row)
+        found.extend(_text(P, where, row.get("what")))
+        recorded(where, row)
+        if row.get("issue") is None:
+            found.append(f"{where}: an operator record names the issue that tracks it")
+        bad = _artifact(P, root, where, row.get("artifact"), tracked)
+        if bad:
+            found.extend(bad)
+            continue
+        listed.add((row["artifact"], str(row.get("pointer"))))
+        if "open_value" not in row:
+            found.append(f"{where}: no open_value; a record is open by a value the file holds")
+            continue
+        try:
+            value = _resolve(P, root, row["artifact"], str(row.get("pointer")))
+        except (KeyError, IndexError, ValueError, TypeError):
+            found.append(f"{where}: {row['artifact']}{row.get('pointer')} does not resolve")
+            continue
+        decided = row.get("decided_by")
+        if value == row["open_value"] and decided is not None:
+            found.append(f"{where}: names a deciding entry while the record is open")
+        if value != row["open_value"] and decided not in decisions:
+            found.append(
+                f"{where}: {row['artifact']}{row['pointer']} no longer holds its open value; an "
+                f"operator's decision is printed only with the dated {P.DECISIONS} entry that "
+                "makes it (decided_by), and no entry is named"
+            )
+    if (P.SPEC, "/submission/paper_choice") not in listed:
+        found.append(f"{ROADMAP}: /operator_records lists {P.SPEC} /submission/paper_choice")
+    for rel, status in open_status_records(root).items():
+        if (rel, "/status") not in listed:
+            found.append(
+                f"{ROADMAP}: {rel} has status {status} and is not a row of /operator_records; "
+                "a record that waits for the operator is printed as open"
+            )
+
+    # Negative results: each held to the file that carries it.
+    for row in spec["negative_results"]:
+        where = ident("negative_results", row)
+        found.extend(_text(P, where, row.get("what")))
+        recorded(where, row)
+        if row.get("kind") not in NEGATIVE_KINDS:
+            found.append(f"{where}: kind is one of {', '.join(NEGATIVE_KINDS)}")
+        if row.get("decision") not in decisions:
+            found.append(f"{where}: {row.get('decision')!r} is not an entry of {P.DECISIONS}")
+        result = probed(where, row, row.get("state"))
+        if result is not None and not result[0]:
+            found.append(
+                f"{where}: the file no longer says so ({result[1]}); a negative result is "
+                "changed or removed in the open, with the entry that says what changed"
+            )
+    if not any(r.get("artifact") == P.WITHDRAWAL for r in spec["negative_results"]):
+        if P.load_artifact(root / P.WITHDRAWAL).get("status") == "withdrawn":
+            found.append(f"{ROADMAP}: /negative_results has no row read from {P.WITHDRAWAL}")
+
+    # Experiments: missing means missing, and nothing open is left off the map.
+    named_claims: set[str] = set()
+    named_gates: set[str] = set()
+    for row in spec["experiments"]:
+        where = ident("experiments", row)
+        found.extend(_text(P, where, row.get("what")))
+        if row.get("paper") not in PAPERS:
+            found.append(f"{where}: paper is one of {', '.join(PAPERS)}")
+        needs = row.get("needs") or []
+        if not needs or any(n not in EXPERIMENT_NEEDS for n in needs):
+            found.append(f"{where}: needs are drawn from: {', '.join(EXPERIMENT_NEEDS)}")
+        if not (row.get("claims") or row.get("gates")):
+            found.append(f"{where}: an experiment names a claim or a gate it would move")
+        for cid in row.get("claims", []):
+            named_claims.add(cid)
+            if cid not in claims:
+                found.append(f"{where}: unknown claim {cid}")
+            elif claims[cid]["status"] in ("supported", "retired"):
+                found.append(
+                    f"{where}: claim {cid} is {claims[cid]['status']}; the experiment is not "
+                    "missing for it"
+                )
+        for gid in row.get("gates", []):
+            named_gates.add(gid)
+            if gid not in gates:
+                found.append(f"{where}: unknown gate {gid} of {CLOSURE}")
+            elif gates[gid]["state"] == "closed":
+                found.append(f"{where}: gate {gid} is closed; the experiment is not missing for it")
+        produce = row.get("produces")
+        if produce is not None:
+            if not isinstance(produce, str) or ".." in produce or produce.startswith("/"):
+                found.append(f"{where}: produces is a path inside the tree")
+            elif globbing.glob(str(root / produce)):
+                found.append(
+                    f"{where}: {produce} exists; the experiment is no longer missing, and its "
+                    "result enters through a registered claim, not through this map"
+                )
+    for cid, claim in claims.items():
+        if claim["status"] not in ("supported", "retired") and cid not in named_claims:
+            found.append(f"{ROADMAP}: open claim {cid} is named by no row of /experiments")
+    for gid, gate in gates.items():
+        if gate["state"] != "closed" and gate["kind"] in EVIDENCE_KINDS and gid not in named_gates:
+            found.append(
+                f"{ROADMAP}: open {gate['kind']} gate {gid} is named by no row of /experiments"
+            )
+
+    # Reproduction: a command exists, and every step of the exit condition has a row.
+    targets, steps = makefile_targets(root)
+    rows = set()
+    for row in spec["reproduction"]:
+        where = f"{ROADMAP} /reproduction {row.get('target')}"
+        rows.add(row.get("target"))
+        found.extend(_text(P, where, row.get("what")))
+        if row.get("target") not in targets:
+            found.append(f"{where}: not a target of {MAKEFILE}")
+        needs = row.get("needs") or []
+        if not needs or any(n not in REPRODUCTION_NEEDS for n in needs):
+            found.append(f"{where}: needs are drawn from: {', '.join(REPRODUCTION_NEEDS)}")
+        if any(k in row for k in ("in_validate", "fails", "state")):
+            found.append(f"{where}: whether a command is a step or fails is read, not typed")
+        if row.get("fails_today_while") is not None:
+            probe = row["fails_today_while"]
+            result = probed(where, probe if isinstance(probe, dict) else {}, probe)
+            if result is not None and not result[0]:
+                found.append(
+                    f"{where}: the file no longer makes it fail ({result[1]}); drop the clause"
+                )
+    if not steps:
+        found.append(f"{MAKEFILE}: the steps of validate cannot be read")
+    for step in sorted(steps - rows):
+        found.append(f"{ROADMAP}: step {step} of the exit condition has no row of /reproduction")
+
+    # Scope: a value read from a file, under a supported claim that is not a model result.
+    for row in spec["scope"]:
+        where = ident("scope", row)
+        for key in ("dimension", "covered", "not_covered"):
+            found.extend(_text(P, f"{where} {key}", row.get(key)))
+        claim = claims.get(row.get("claim", ""))
+        if claim is None or claim["status"] != "supported":
+            found.append(f"{where}: claim {row.get('claim')!r} is not a supported claim")
+        elif claim["class"] in P.MODEL_ARM_CLASSES:
+            found.append(f"{where}: claim {claim['id']} is {claim['class']}")
+        bad = _artifact(P, root, where, row.get("artifact"), tracked)
+        if bad:
+            found.extend(bad)
+            continue
+        try:
+            value = _resolve(P, root, row["artifact"], str(row.get("pointer")))
+        except (KeyError, IndexError, ValueError, TypeError):
+            found.append(f"{where}: {row['artifact']}{row.get('pointer')} does not resolve")
+            continue
+        if value is None:
+            found.append(f"{where}: the file holds null; a scope row prints a value")
+        if "equals" in row and value != row["equals"]:
+            found.append(f"{where}: the file holds {value!r}, not {row['equals']!r}")
+    return found
+
+
+def null_text_problems(spec: dict[str, Any]) -> list[str]:
+    """A null of an artifact is printed in words that say it is a null."""
+    found = []
+    for table in spec.get("tables", []):
+        for column in table.get("columns", []):
+            if "null_text" in column and BLANK_TEXT.match(str(column["null_text"])):
+                found.append(
+                    f"{table.get('name')}: null_text {column['null_text']!r} hides a null; say "
+                    "in words what is not defined"
+                )
+    return found

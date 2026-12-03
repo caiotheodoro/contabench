@@ -1,0 +1,22 @@
+% <!-- BEGIN GENERATED: tab-scope -->
+% Written by scripts/paper.py build from data/paper/paper_values.json. Do not edit.
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}@{}}
+\caption{What the artifacts cover and what they leave out. Each row prints a value read from the file named; the statements of what is left out are the limits the registered claims carry. Source: \cbcode{data/\allowbreak{}paper/\allowbreak{}paper\_\allowbreak{}roadmap.json}, \cbcode{/\allowbreak{}scope}.}\label{tab:scope}\\
+\toprule
+Dimension & Covered & Not covered & Read from \\
+\midrule
+\endfirsthead
+\toprule
+Dimension & Covered & Not covered & Read from \\
+\midrule
+\endhead
+Split scored & The floors are computed on the development split. \claim[C-FLOORS] & The calibration split has no floor row in the card, and the held-out split is not built. & \cbcode{MEASUREMENT\_\allowbreak{}CARD.json} \cbcode{/\allowbreak{}split}: dev \\
+Held-out split & The manifest of gold hashes covers the public splits only. \claim[C-NOT-FROZEN] & Any item, hash or result of the held-out split. & \cbcode{data/\allowbreak{}manifests/\allowbreak{}gold\_\allowbreak{}hashes.json} \cbcode{/\allowbreak{}not\_\allowbreak{}hashed/\allowbreak{}test\_\allowbreak{}frozen/\allowbreak{}reason}: not generated for this manifest; its hash is committed at the freeze, before any model is scored on it (DECISIONS.md D026) \\
+Authority check & The reform taxes, on the vectors the pinned calculator accepted. \claim[C-RFB-AGREE] & Every other tax and every other family of items; no authority calculator checks them. & \cbcode{data/\allowbreak{}manifests/\allowbreak{}rfb\_\allowbreak{}diff\_\allowbreak{}fuzz\_\allowbreak{}receipt.json} \cbcode{/\allowbreak{}rfb\_\allowbreak{}commit\_\allowbreak{}sha}: \cbcode{f1eebd7ce3\allowbreak{}157423b1a6\allowbreak{}aaca7dc1d6\allowbreak{}c3395452c4} \\
+Model arms & None: the pilot is withdrawn and only scripted arms are printed. \claim[C-PILOT-WITHDRAWN] & Any statement about a model. & \cbcode{data/\allowbreak{}manifests/\allowbreak{}pilot\_\allowbreak{}withdrawal.json} \cbcode{/\allowbreak{}status}: withdrawn \\
+Items & Synthetic items from a single template per family, grouped in trajectories. \claim[C-TRAJECTORIES] & Real filings, real companies, and wording that varies within a family. & \cbcode{MEASUREMENT\_\allowbreak{}CARD.json} \cbcode{/\allowbreak{}n\_\allowbreak{}trajectories}: 62 \\
+Overlap between splits & Decision content shared between the public splits and the held-out split, as last measured. \claim[C-LEAK] & The engine of this tree: the measurement is older than it, and prompts of different splits are near-duplicates by construction. & \cbcode{data/\allowbreak{}manifests/\allowbreak{}leak\_\allowbreak{}probe.json} \cbcode{/\allowbreak{}decision\_\allowbreak{}tuple\_\allowbreak{}overlap}: 0 \\
+Registration & A draft registration and a checklist read from the tree. \claim[C-NOT-FROZEN] & Any confirmatory result: the tag does not exist. & \cbcode{data/\allowbreak{}manifests/\allowbreak{}freeze\_\allowbreak{}readiness.json} \cbcode{/\allowbreak{}ready\_\allowbreak{}to\_\allowbreak{}tag}: false \\
+\bottomrule
+\end{longtable}
+% <!-- END GENERATED: tab-scope -->
