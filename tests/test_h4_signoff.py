@@ -594,6 +594,7 @@ LINE_DEFECTS = {
     "indented as code": f"    {LINE}",
     "indented by two": f"  {LINE}",
     "inside a math block": f"$$\n\n{LINE}\n\n$$",
+    "below a math delimiter left open in a sentence": f"A stray $$ here.\n\n{LINE}",
     "joined to the paragraph above": f"The operator has not decided.\n{LINE}",
     "joined to the paragraph below": f"{LINE}\nand that is a quotation.",
     "a lazy continuation of a list item": f"- **Known limits:** none.\n{LINE}",

@@ -930,6 +930,7 @@ _OWN_LINE = re.compile(
 )
 _WITHDRAWAL = re.compile(rf"{WITHDRAW_MARKER}: (?P<wid>D[0-9]{{3}})(?![0-9A-Za-z_])")
 _BULLET = re.compile(r"[-*] ")
+_CODE_SPAN = re.compile(r"`[^`\n]+`")
 
 
 def signing_payload(record: Mapping[str, Any]) -> bytes:
@@ -1029,7 +1030,8 @@ def read_signatures(decisions_text: str) -> dict[str, Any]:
                     ignored.append((*where, "does not name each choice and the control once"))
                 else:
                     signed.append({"decision": ident, "line": index + 1, **dict(pairs)})
-        if not line.fenced and line.body.count("$$") % 2:
+        # A `$$` named inside a code span on one line opens nothing; any other does.
+        if not line.fenced and _CODE_SPAN.sub("", line.body).count("$$") % 2:
             math_open = not math_open
     return {
         "signed": signed,
