@@ -1,4 +1,4 @@
-"""The choice of paper stands only when the entry named makes it (DECISIONS.md D103).
+"""The choice of paper stands only when the entry named makes it (DECISIONS.md D108).
 
 Every case here is hostile: an entry is named that exists and does not make the choice, makes
 another one, makes it where the page does not show it, or made it and was withdrawn or

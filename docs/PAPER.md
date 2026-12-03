@@ -5,7 +5,7 @@ in. It prints what the committed artifacts support today, the deterministic floo
 of what is not claimed. It reports no model result: the pilot is withdrawn (`DECISIONS.md`
 D043) and `prereg-v1` is not tagged. Which paper is written, the temporal one or the fallback
 of `docs/PAPER_OUTLINE_FALLBACK.md`, is the operator's decision and is not made here.
-`DECISIONS.md` D084 records this infrastructure, D100 its second pass and D103 how the gate
+`DECISIONS.md` D084 records this infrastructure, D100 its second pass and D108 how the gate
 reads a choice of paper once one is made; `ISSUES.md` issue 30 lists what is left open.
 
 ## How a number reaches the page
@@ -50,7 +50,7 @@ Added by `DECISIONS.md` D100, all inside the same check:
 | A numeral that is not ASCII | a full-width digit, a fraction or superscript character |
 | Withdrawn-pilot contamination | a run name or model identifier of `data/manifests/pilot_withdrawal.json` in any paper text, hand-written or generated; a pointer into the manifest's list of runs; an artifact that is the summary of a model run under any path; a split field naming the held-out split anywhere in an artifact; an artifact that is a link or leaves the tree |
 | An argument step marked by hand | `tab-argument` is rendered from `/argument` of the specification and the register: a step stands only when every claim it names is `supported`; a step with no claim, an unknown claim, a typed number or a retired term fails |
-| A choice of paper made by fiat | `/submission/paper_choice` other than null without a `/submission/decision` that is an entry of `DECISIONS.md` and makes that choice (D103, next section) |
+| A choice of paper made by fiat | `/submission/paper_choice` other than null without a `/submission/decision` that is an entry of `DECISIONS.md` and makes that choice (D108, next section) |
 
 ## Recording the choice of paper
 
@@ -67,7 +67,7 @@ and `/submission` of `data/paper/paper_values.json` is set to that choice and th
 what the log records, line by line, and whether the specification says the same; it passes
 with no choice made and makes none.
 
-`scripts/paper_choice.py` reads the log (D103). Both gates use it: the scaffold gate because
+`scripts/paper_choice.py` reads the log (D108). Both gates use it: the scaffold gate because
 the status block prints the choice, the submission gate in its first row. The choice stands
 only when all of these hold.
 
@@ -129,7 +129,7 @@ Passing the submission gate is necessary and not sufficient: it does not read th
   (D100) and are the operator's to correct.
 - That the entry named in `/submission/decision` is right, is the operator's, or says in its
   prose what its line says. The gate reads the recording and withdrawing lines and the entry's
-  heading (D103); a paragraph that argues against the line is not read. `tests/test_paper.py`
+  heading (D108); a paragraph that argues against the line is not read. `tests/test_paper.py`
   and `tests/test_paper_choice.py` hold the committed choice to null until they are changed.
 - That a recorded choice is the paper in `paper/`. The choice selects which claims and outline
   slots the submission gate asks for; it does not read the sections.

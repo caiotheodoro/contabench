@@ -357,7 +357,7 @@ def test_the_choice_of_paper_is_recorded_only_with_its_decision_entry(box: Path)
     ):
         _edit_json(box, paper.SPEC, choose(choice, decision))
         assert _fails(box, needle), (choice, decision, paper.check(box))
-    # An entry that exists and does not make the choice is refused as well (D103); the cases
+    # An entry that exists and does not make the choice is refused as well (D108); the cases
     # of an entry that makes it, withdraws it or contradicts it are tests/test_paper_choice.py.
     _edit_json(box, paper.SPEC, choose("fallback", "D084"))
     assert _fails(box, "entry D084 does not make the choice"), paper.check(box)

@@ -257,7 +257,7 @@ paper-pdf: ## Run the paper gate, then compile a copy outside the tree: make pap
 paper-submission-check: ## Submission gate of the paper, by stage: the scaffold gate, the choice of paper, the withdrawal, the freeze items, the open claims, then the tag, a clean tree and a clean compilation in this clone. Fails today. Not part of validate.
 	PYTHONPATH=src $(PYTHON) scripts/paper.py check --submission
 
-paper-choice-check: ## What DECISIONS.md records about the choice of paper, line by line, and whether data/paper/paper_values.json says the same (D103). Passes with no choice made. Writes nothing and makes no choice.
+paper-choice-check: ## What DECISIONS.md records about the choice of paper, line by line, and whether data/paper/paper_values.json says the same (D108). Passes with no choice made. Writes nothing and makes no choice.
 	PYTHONPATH=src $(PYTHON) scripts/paper.py choice
 
 .PHONY: wave2-plan wave2-plan-check wave2-dry-run

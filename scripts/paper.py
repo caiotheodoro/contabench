@@ -18,7 +18,7 @@ reads a submission condition, and passing it says nothing about readiness to sub
 One thing both gates read: the choice of paper. `/submission/paper_choice` is null, or it names
 a choice together with the `DECISIONS.md` entry that makes it, and `scripts/paper_choice.py`
 reads that entry: it carries the recording line for that choice, nothing withdraws it and no
-other entry records a choice that stands (DECISIONS.md D103). `choice` prints the reading.
+other entry records a choice that stands (DECISIONS.md D108). `choice` prints the reading.
 
 Arithmetic is `Decimal` on the literal the artifact carries; no value is computed here beyond
 rounding to the stated places. No model is called and nothing is scored.
@@ -599,7 +599,7 @@ def submission_conditions(root: Path = ROOT) -> list[dict[str, Any]]:
 
     choice = sub["paper_choice"]
     # Read again here, and not taken from the scaffold gate: a caller that asks only for the
-    # conditions must not be told a choice is recorded that no entry makes (D103).
+    # conditions must not be told a choice is recorded that no entry makes (D108).
     unmade = choice_problems(root, sub)
     add(
         "paper-choice-recorded",
@@ -945,7 +945,7 @@ def structure_problems(spec: dict[str, Any], claims: dict[str, Any], root: Path)
 def choice_problems(root: Path, sub: dict[str, Any]) -> list[str]:
     """The choice of paper is null, or the entry named makes it and nothing unmakes it.
 
-    The reading of `DECISIONS.md` is `scripts/paper_choice.py` (DECISIONS.md D103): the entry
+    The reading of `DECISIONS.md` is `scripts/paper_choice.py` (DECISIONS.md D108): the entry
     carries a recording line for the choice, no line withdraws it, and no other entry records a
     choice that stands. A choice the file records while the specification is null fails too.
     """

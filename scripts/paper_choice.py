@@ -1,7 +1,7 @@
 """Whether `DECISIONS.md` makes the choice of paper that the paper specification records.
 
 `data/paper/paper_values.json` `/submission` carries `paper_choice` and the id of the entry said
-to make it. Until DECISIONS.md D103 the paper gate checked only that the entry exists, so any
+to make it. Until DECISIONS.md D108 the paper gate checked only that the entry exists, so any
 entry of the file could be named. Here the entry has to make the choice, in a form a program
 can read, and nothing in the file may withdraw or contradict it.
 
