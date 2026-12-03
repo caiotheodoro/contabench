@@ -1,4 +1,4 @@
-"""The renewal design of the Guard G-b evidence (ISSUES.md issue 22, DECISIONS.md D139).
+"""The renewal design of the Guard G-b evidence (ISSUES.md issue 22, DECISIONS.md D152).
 
 No test here builds an item of `test_frozen` or uses its seed under another split's name. The
 design manifest is rebuilt once and compared whole; the comparison with the evidence commit
