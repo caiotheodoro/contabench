@@ -7,7 +7,7 @@ of the tests the recheck ran: it failed in the control whenever the file was beh
 the file written then listed it as a control failure, and a second run on the same tree wrote
 another file. The report of D089 lists no such mutant, so there is no file in the tree now and
 the mode writes none; the hardening is kept for the day a full run lists one (`DECISIONS.md`
-D103, `ISSUES.md` 21).
+D106, `ISSUES.md` 21).
 
 No test below plants a mutant, starts pytest, or reads the committed report or a committed
 recheck file. Each builds a report of its own that lists three mutants and stands in for the
@@ -272,7 +272,7 @@ def test_what_the_recheck_writes_does_not_depend_on_what_the_file_held(
 ) -> None:
     # The pytest runs are stood in for, so this pins the part of the script between the runs
     # and the file. That the runs do not read the file is the tests above; no real run of the
-    # mode was made for D103, because the committed report lists no mutant to plant.
+    # mode was made for D106, because the committed report lists no mutant to plant.
     script = _script()
     report_path = _report(script, tmp_path)
     control, failed = _outcomes(script)
@@ -436,7 +436,7 @@ def test_the_builder_refuses_an_outcome_the_recheck_cannot_have_produced(
 def test_a_mutant_whose_only_failure_is_a_pytest_crash_is_not_recorded_as_killed_by_a_rule(
     tmp_path: Path,
 ) -> None:
-    # Before D103 the line "pytest exited N: ..." was not a control failure and so counted as a
+    # Before D106 the line "pytest exited N: ..." was not a control failure and so counted as a
     # test that states a rule.
     script = _script()
     report_path = _report(script, tmp_path)

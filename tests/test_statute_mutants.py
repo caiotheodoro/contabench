@@ -354,7 +354,7 @@ def test_tests_that_read_the_report_are_never_run_on_a_mutant() -> None:
             continue
         if entry == script.RECHECK_TEST:
             # Checked the recheck file from inside a file the recheck runs. The check is in
-            # `tests/test_statute_mutants_report.py` since D103; the name is kept deselected so
+            # `tests/test_statute_mutants_report.py` since D106; the name is kept deselected so
             # that the set is the one the committed report was run with, and no test of that
             # name may come back to an engine-facing file.
             assert name not in (ROOT / rel).read_text(encoding="utf-8")

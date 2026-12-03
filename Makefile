@@ -274,7 +274,7 @@ statute-mutants: ## Plant each statutory mutant in a copy of the tree and record
 statute-mutants-check: ## Is the committed mutation report of this tree? Compares the mutant list and every tracked file under src/contabench and tests with the hashes the run recorded, and names what changed; scripts, data and documents are not compared. No test run. Exits 1 on a stale report; not part of validate, because a new run takes over an hour.
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py --check
 
-statute-mutants-regeneration-only: ## Plant again the mutants the report lists as killed only by a regeneration gate and record the tests that state a rule; engine test files only, gates deselected (minutes, one pytest process at a time; not a new mutation run; not part of validate). Writes data/manifests/statute_mutants_regeneration_only.json. The copies it runs in do not hold that file and the tests that check it are not run (D103).
+statute-mutants-regeneration-only: ## Plant again the mutants the report lists as killed only by a regeneration gate and record the tests that state a rule; engine test files only, gates deselected (minutes, one pytest process at a time; not a new mutation run; not part of validate). Writes data/manifests/statute_mutants_regeneration_only.json. The copies it runs in do not hold that file and the tests that check it are not run (D106).
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py --regeneration-only
 
 adversarial-audit: ## Recount the findings of docs/ADVERSARIAL_AUDIT.md on dev and val_cal; writes data/manifests/adversarial_statute_audit.json. No model call.

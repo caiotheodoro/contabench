@@ -28,7 +28,7 @@ fails on every mutant by construction; the Guard G-b test that generated `test_f
 until D058 (the tree no longer has a test of that name; it stays deselected in case one returns);
 and the tests that read the report or the recheck file (`REPORT_TESTS`), which say what a run
 found and nothing about the engine. One name of `REPORT_TESTS` is no longer a test of the tree:
-the check of the recheck file moved into `tests/test_statute_mutants_report.py` (D103), a whole
+the check of the recheck file moved into `tests/test_statute_mutants_report.py` (D106), a whole
 file of the same list, and its old name stays deselected in case a test of that name returns. Run on a copy, those would judge the committed file of the
 run before, and a run made while that file was behind would record them as control failures.
 The report names all of them under `tests_not_run`.
@@ -60,7 +60,7 @@ the report it read by hash and is stale once that report is replaced; beside a r
 no such mutant it is a leftover of an earlier report and `--check` says to delete it (D074's
 reversal clause).
 
-What `--regeneration-only` writes does not depend on what its file held before (D103). The copy
+What `--regeneration-only` writes does not depend on what its file held before (D106). The copy
 of the tree each of its pytest runs is made in does not hold the file; the mode refuses to start
 while a test file it runs refers to the file in code (`recheck_readers`); the tests that check
 the file are in `RECHECK_CHECK_FILES`, outside `ENGINE_TESTS`, and so are not run; and the file
@@ -222,7 +222,7 @@ FROZEN_TEST = (
 )
 # Read the report or the recheck file a run writes. On a copy they would judge the file of the
 # run before; they state nothing about the engine. The first entry is a whole file. The second
-# checked the recheck file until D103 moved that check into the first; it is no longer a test of
+# checked the recheck file until D106 moved that check into the first; it is no longer a test of
 # the tree and stays deselected by name, as FROZEN_TEST does, so that the set is the one the
 # committed report was run with.
 RECHECK_TEST = (
@@ -236,7 +236,7 @@ TESTS_NOT_RUN_WHY = {
     FROZEN_TEST: "generated test_frozen items until D058; not a test of this tree, deselected by name",
     REPORT_TESTS[0]: "reads the report or the recheck file a run writes",
     RECHECK_TEST: (
-        "read the recheck file until D103 moved the check to tests/test_statute_mutants_report.py; "
+        "read the recheck file until D106 moved the check to tests/test_statute_mutants_report.py; "
         "not a test of this tree, deselected by name"
     ),
 }

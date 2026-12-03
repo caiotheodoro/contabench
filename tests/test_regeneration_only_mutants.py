@@ -10,7 +10,7 @@ run (`tests/test_statute_mutants_report.py`). A recheck file,
 lists such a mutant (`scripts/statute_mutants.py --regeneration-only`).
 
 No test here reads that file or the report. The recheck runs this file, so a test of the file
-it writes would report on the file as it was before the run (`DECISIONS.md` D103). The check of
+it writes would report on the file as it was before the run (`DECISIONS.md` D106). The check of
 the committed file is in `tests/test_statute_mutants_report.py`, which is never run on a mutant,
 and the tests of the mode are in `tests/test_regeneration_only_manifest.py`, which the recheck
 does not run.

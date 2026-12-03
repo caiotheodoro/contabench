@@ -7,7 +7,7 @@ the engine. The tests that state what the engine does are in `tests/test_statute
 and `tests/test_regeneration_only_mutants.py`.
 
 The check of the recheck file (`data/manifests/statute_mutants_regeneration_only.json`) is here
-too since D103. It was a test of `tests/test_regeneration_only_mutants.py`, a file the recheck
+too since D106. It was a test of `tests/test_regeneration_only_mutants.py`, a file the recheck
 runs, so the recheck could record its own check. This file is not run by the recheck or on any
 mutant. The tests of the mode itself build files of their own and are in
 `tests/test_regeneration_only_manifest.py`.
@@ -153,7 +153,7 @@ def test_recheck_file_is_absent_or_one_this_script_wrote_for_the_committed_repor
     # While the report lists no mutant under `killed_only_by_regeneration_gate` there is no
     # recheck file (D074's reversal clause, D089). While it lists one, the file is of that
     # report, names a rule test of this tree for every row and holds no outcome of a test the
-    # recheck does not run (D103). Hashes of test files are not compared here:
+    # recheck does not run (D106). Hashes of test files are not compared here:
     # `scripts/statute_mutants.py --check` reports a recheck made on other files.
     script = _script()
     report = json.loads(REPORT.read_text(encoding="utf-8"))
