@@ -70,6 +70,10 @@ moves with the flag and no step cites a rule for it. Whether the legacy non-cumu
 deny that credit is a legal question no excerpt in the corpus answers; it goes to the
 professional review.
 
+After D129: the Planalto archive was read as well as the corpus. `docs/L4_REVIEW_PACKET.md`
+names each item, prints the archived lines on a legacy credit, and lists the owner's options.
+No citation was added and no gold moved; the finding stands.
+
 **L5. Registry wording wider than the excerpt (metadata; no gold).** The summary of
 `EC132_ADCT128_STEPDOWN_2029_2032` words the IBS ramp as part of what ADCT art. 128 says; the
 excerpt does not name IBS. The citation of `EC132_2033_FULL_DUAL_VAT` names LC 214/2025 without
