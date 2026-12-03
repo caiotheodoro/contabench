@@ -2,45 +2,27 @@
   "what": "which tree data/manifests/statute_mutants_report.json is a report of, and how the hashed files of the tree this file is committed with differ from it",
   "written_by": "scripts/statute_mutants.py --freshness; no mutant planted, no test run",
   "holds_for": "the tree this file is committed with. scripts/statute_mutants.py --check exits 1 when it is not what the tree gives; make validate does not run that check",
-  "report_sha256": "c96ca666026879a3f4d72998d5afd52b7a1c76435d63e2a40d08de4243421b9e",
+  "report_sha256": "9dc85c7e8cc9c545a944d439aa3b768351248d8220db1be5816a812d951a4f4f",
   "run_on": {
-    "commit": "a800945c47dfe2f9e906861e32adc82e4f214d86",
+    "commit": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
     "tracked_files_changed": []
   },
-  "pytest_processes_at_a_time": 3,
+  "pytest_processes_at_a_time": 2,
   "survivors": [
     "M15"
   ],
   "killed_only_by_regeneration_gate": [],
-  "state": "behind",
-  "differ_and_make_the_report_stale": [
-    "src/contabench/rules/registry.py changed",
-    "tests/test_named_defect_run.py changed",
-    "tests/test_paper.py changed",
-    "tests/test_paper_choice.py changed",
-    "tests/test_pilot_disclosure.py changed",
-    "tests/test_pilot_withdrawal.py changed",
-    "tests/test_prompt_frame_shadow.py changed",
-    "tests/test_statute_legal_audit.py changed",
-    "tests/test_strict_json_migration.py changed",
-    "tests/test_ci_recording_order.py was added",
-    "tests/test_citation_coverage.py was added",
-    "tests/test_l4_credit_evidence.py was added",
-    "tests/test_loss_profile_sensitivity.py was added",
-    "tests/test_paper_roadmap.py was added",
-    "tests/test_review_hostile.py was added",
-    "tests/test_selective_pair_decision_packages.py was added",
-    "tests/test_statute_struck_notes.py was added",
-    "tests/test_strict_json_policy_consequences.py was added",
-    "tests/test_tree_without_git.py was added",
-    "tests/test_wave5_residual_audit.py was added"
-  ],
-  "differ_and_are_never_run_on_a_mutant": [
-    "tests/test_statute_mutants_report.py changed"
-  ],
+  "state": "current",
+  "differ_and_make_the_report_stale": [],
+  "differ_and_are_never_run_on_a_mutant": [],
   "never_run_on_a_mutant": {
     "tests/test_statute_mutants_report.py": "every test of the file was deselected in the control and on every mutant, so no row and no control failure can name one; the file still has to parse, since pytest collects it"
   },
   "not_compared": "scripts, data files and documents that tests read are not hashed; a change there can move a row and --check does not see it",
-  "report_origin": null
+  "report_origin": {
+    "file": "data/manifests/statute_mutants_report_origin.json",
+    "names_this_report": true,
+    "written_by": "scripts/statute_mutants.py, full run, in a scratch clone of the wave-6 verifier session (its report is a file of that session and is not in the tree)",
+    "copied_byte_for_byte": true
+  }
 }

@@ -424,6 +424,10 @@ WRITTEN_BY = {
     "data/manifests/recollection_inventory.json": "make recollection-inventory",
     "data/manifests/statute_mutants_report.json": "make statute-mutants (over an hour)",
     "data/manifests/statute_mutants_freshness.json": "make statute-mutants-freshness",
+    "data/manifests/statute_mutants_report_origin.json": (
+        "written by hand when a report is imported from another session's run (D105); "
+        "a full run deletes it"
+    ),
     "data/manifests/regeneration_only_exercise.json": "make regeneration-only-exercise (about ten minutes)",
     "data/manifests/strict_json_rehearsal_dry_run.json": "make strict-json-rehearsal-dry-run",
     "data/manifests/strict_json_migration_rehearsal.json": "make strict-json-rehearsal (one long process)",
