@@ -1,0 +1,298 @@
+{
+  "schema_version": "1.0.0",
+  "what": "dry-run refusal controls of scripts/closure_matrix.py on scripted DECISIONS.md text and scripted specs, in memory. No file of the tree is changed, no model is called, no test_frozen item is built, no tag is created. A control named positive shows the others are not vacuous",
+  "decision": "DECISIONS.md D103",
+  "does_not_show": "that a real signature or authorization is right, that a Markdown reader renders a line as this reader assumes in a context not listed, or anything about the split",
+  "n_controls": 37,
+  "n_held": 37,
+  "all_held": true,
+  "controls": [
+    {
+      "control": "positive_plain_line_signs",
+      "what": "a line of its own in a plain entry signs its gate",
+      "expected": "signed",
+      "observed": "signed",
+      "held": true
+    },
+    {
+      "control": "placeholder_id",
+      "what": "a marker line in this form signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "fenced",
+      "what": "a marker line in this form signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "html_comment",
+      "what": "a marker line in this form signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "indented",
+      "what": "a marker line in this form signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "bulleted",
+      "what": "a marker line in this form signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "inside_a_sentence",
+      "what": "a marker line in this form signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "block_quote",
+      "what": "a marker line in this form signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "joined_to_the_line_above",
+      "what": "a marker line in this form signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "after_an_unclosed_code_span",
+      "what": "a marker line in this form signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "inside_a_math_block",
+      "what": "a marker line in this form signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "names_another_entry",
+      "what": "a marker line in this form signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "unknown_option",
+      "what": "a marker line in this form signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "signed_then_withdrawn",
+      "what": "a marker line in this form signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "unknown_gate",
+      "what": "a line for a gate that does not exist is listed as ignored",
+      "expected": 1,
+      "observed": 1,
+      "held": true
+    },
+    {
+      "control": "two_options_for_one_gate",
+      "what": "two entries that sign different options sign nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "entry_id_used_twice",
+      "what": "an id that heads two entries signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "evidence_gate_cannot_be_signed",
+      "what": "a choice line on an evidence gate signs nothing",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "probe_gate_cannot_be_signed",
+      "what": "a decision gate that has a probe is not closed by a line",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "waiver_is_not_a_closure",
+      "what": "a waiver is reported as waived, not as closed",
+      "expected": "waived",
+      "observed": "waived",
+      "held": true
+    },
+    {
+      "control": "real_decisions_sign_nothing",
+      "what": "the committed DECISIONS.md carries no standing signature",
+      "expected": 0,
+      "observed": 0,
+      "held": true
+    },
+    {
+      "control": "every_decision_signed_evidence_open",
+      "what": "with every decision gate signed and no evidence added, the tag is still refused",
+      "expected": true,
+      "observed": true,
+      "held": true
+    },
+    {
+      "control": "one_before_tag_gate_open",
+      "what": "one open before-tag gate refuses the tag and is the reason named",
+      "expected": [
+        "freeze:gold-review-bound"
+      ],
+      "observed": [
+        "freeze:gold-review-bound"
+      ],
+      "held": true
+    },
+    {
+      "control": "positive_everything_closed",
+      "what": "with every gate closed the tag preflight has no reason left",
+      "expected": false,
+      "observed": false,
+      "held": true
+    },
+    {
+      "control": "all_closed_no_authorization_leak_probe",
+      "what": "with every gate closed and no authorization line the action is still refused",
+      "expected": [
+        "authorization:leak_probe"
+      ],
+      "observed": [
+        "authorization:leak_probe"
+      ],
+      "held": true
+    },
+    {
+      "control": "all_closed_no_authorization_freeze_generation",
+      "what": "with every gate closed and no authorization line the action is still refused",
+      "expected": [
+        "authorization:freeze_generation"
+      ],
+      "observed": [
+        "authorization:freeze_generation"
+      ],
+      "held": true
+    },
+    {
+      "control": "all_closed_no_authorization_confirmatory_run",
+      "what": "with every gate closed and no authorization line the action is still refused",
+      "expected": [
+        "authorization:confirmatory_run"
+      ],
+      "observed": [
+        "authorization:confirmatory_run"
+      ],
+      "held": true
+    },
+    {
+      "control": "authorization_with_gates_open",
+      "what": "an authorization line for the probe, with the gates before it open, leaves the probe refused and no longer for want of the line",
+      "expected": [
+        true,
+        false
+      ],
+      "observed": [
+        true,
+        false
+      ],
+      "held": true
+    },
+    {
+      "control": "deferred_gate_still_refuses_the_run",
+      "what": "a gate deferred to before the run stops refusing the tag and refuses the run",
+      "expected": [
+        false,
+        true
+      ],
+      "observed": [
+        false,
+        true
+      ],
+      "held": true
+    },
+    {
+      "control": "spec_cycle",
+      "what": "a spec changed this way is refused",
+      "expected": true,
+      "observed": true,
+      "held": true
+    },
+    {
+      "control": "spec_unknown_dependency",
+      "what": "a spec changed this way is refused",
+      "expected": true,
+      "observed": true,
+      "held": true
+    },
+    {
+      "control": "spec_stage_basis_not_in_the_file",
+      "what": "a spec changed this way is refused",
+      "expected": true,
+      "observed": true,
+      "held": true
+    },
+    {
+      "control": "spec_issue_without_a_gate",
+      "what": "a spec changed this way is refused",
+      "expected": true,
+      "observed": true,
+      "held": true
+    },
+    {
+      "control": "spec_stage_without_basis",
+      "what": "a spec changed this way is refused",
+      "expected": true,
+      "observed": true,
+      "held": true
+    },
+    {
+      "control": "spec_freeze_item_left_out",
+      "what": "a spec changed this way is refused",
+      "expected": true,
+      "observed": true,
+      "held": true
+    },
+    {
+      "control": "spec_gate_without_missing_evidence",
+      "what": "a spec changed this way is refused",
+      "expected": true,
+      "observed": true,
+      "held": true
+    },
+    {
+      "control": "spec_as_committed",
+      "what": "the committed spec has no problem",
+      "expected": [],
+      "observed": [],
+      "held": true
+    }
+  ]
+}
