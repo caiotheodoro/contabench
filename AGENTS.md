@@ -54,6 +54,7 @@ uv run contabench baselines --split dev --seed 42
 | Paper scaffold, its value specification and its gate | `paper/`, `data/paper/paper_values.json`, `scripts/paper.py`, `scripts/paper_choice.py`, `docs/PAPER.md` |
 | Named defects: gate lists, the neutral-edit check and the full-rerun protocol (D090) | `scripts/named_defects.py`, `docs/NAMED_DEFECTS_RERUN.md`, `tests/test_named_defect_gates.py` |
 | What each loss-profile coefficient rests on (statute, series, convention or nothing), and the open choices (D110) | `docs/LOSS_PROFILES.md`, `data/manifests/loss_profile_derivation.json`, `scripts/loss_profile_derivation.py`, `data/loss_evidence/` |
+| What each open loss-profile choice moves on floor, number-only and scripted answers; decides none (D127) | `docs/LOSS_PROFILE_DECISION_PACKET.md`, `data/manifests/loss_profile_sensitivity.json`, `scripts/loss_profile_sensitivity.py` |
 | Named defects: which commit a run's rows are of, what its exit code meant, and whether a tree is still that tree (D112, D123; the tree's report has no record, the archived run on `21ce3d1` exited 3) | `scripts/named_defects_run.py`, `make named-defects-check`, `docs/NAMED_DEFECTS_RERUN.md` "The run record", `tests/test_named_defect_run.py` |
 | Decisions and their reversal clauses | `DECISIONS.md` |
 | Candidate prompt frames compared with the tree's, no prompt changed (D082) | `docs/PROMPT_FRAME_SHADOW.md`, `scripts/prompt_frame_shadow.py` |
