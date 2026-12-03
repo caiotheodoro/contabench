@@ -60,6 +60,13 @@ review-dry-run: ## Negative controls of the review workflow on scripted files; w
 review-dry-run-check: ## The committed negative controls are what this tree gives and all held (also a test).
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-dry-run --check
 
+.PHONY: review-kind-plantings review-kind-plantings-check
+review-kind-plantings: ## Plant each defect of the reviewer-kind rule in a copy of the tree and record which review tests fail; writes data/manifests/review_kind_plantings.json (minutes, one pytest process at a time; four review test files, not the suite; not part of validate). Not a review.
+	PYTHONPATH=src $(PYTHON) scripts/review_kind_plantings.py
+
+review-kind-plantings-check: ## The committed planting record is of the plantings in the script and of the four review test files as they are (also a test); repeats no run.
+	PYTHONPATH=src $(PYTHON) scripts/review_kind_plantings.py --check
+
 .PHONY: review-score
 review-score: ## Score committed reviewer answers: make review-score RESPONSES="a.json b.json" [ADJUDICATION=f] [TEMPLATE=f] [OUT=f]
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-score $(RESPONSES) $(if $(ADJUDICATION),--adjudication $(ADJUDICATION)) $(if $(TEMPLATE),--template-out $(TEMPLATE)) $(if $(OUT),--out $(OUT))
