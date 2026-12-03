@@ -56,4 +56,5 @@ uv run contabench baselines --split dev --seed 42
 | Decisions and their reversal clauses | `DECISIONS.md` |
 | Candidate prompt frames compared with the tree's, no prompt changed (D082) | `docs/PROMPT_FRAME_SHADOW.md`, `scripts/prompt_frame_shadow.py` |
 | The two strict-parsing choices left to the operator, under every policy (D096) | `docs/STRICT_JSON_OPERATOR_PACKET.md`, `scripts/strict_json_decision_packages.py` |
+| What the number-only floor supports for issue 26, options and what a registration must fix; decides nothing (D098) | `docs/NUMBER_ONLY_POSITIONING.md`, `scripts/number_only_positioning.py` |
 | Open issues and what closes each | `ISSUES.md` |
