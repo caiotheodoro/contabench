@@ -128,7 +128,7 @@ BYTE_CHANGE_GATES: tuple[str, ...] = (
     "tests/test_replay.py::test_committed_receipt_covers_every_committed_artifact_as_it_is_now",
     "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
     "tests/test_replay.py::test_committed_tree_replays_with_the_pilot_withdrawn",
-    # Added in DECISIONS.md D088. The first three were written in wave 3 and fail on every
+    # Added in DECISIONS.md D101. The first three were written in wave 3 and fail on every
     # defect of the list whatever it does: the probe and its preflight refuse a tree whose
     # gold manifest is of another engine, and the recollection plan carries `engine_sha256`.
     # The fourth compares `leak_probe_rehearsal.json` with the hashes of five files, among them

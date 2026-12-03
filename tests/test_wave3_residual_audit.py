@@ -1,4 +1,4 @@
-"""Residuals of the wave-3 verification, each held by a test (DECISIONS.md D088).
+"""Residuals of the wave-3 verification, each held by a test (DECISIONS.md D101).
 
 Three kinds of test are here. A gate on the named-defect accounting, so that a test which fails
 on every planted defect cannot be counted as a test that states a rule. Limits written down as

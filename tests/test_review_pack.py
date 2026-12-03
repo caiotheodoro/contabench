@@ -381,7 +381,7 @@ def test_only_attesting_professionals_can_open_the_gate(pack, population) -> Non
 def test_an_attesting_reviewer_who_is_not_a_professional_does_not_open_the_gate(
     pack, population
 ) -> None:
-    """The kind is read, not only the attestation (DECISIONS.md D088). Dropping the comparison
+    """The kind is read, not only the attestation (DECISIONS.md D101). Dropping the comparison
     with `professional` in `build_report` left every review test passing: no fixture attested
     blind work under another kind. On fixture answers relabelled in memory; not a review."""
     relabelled = {}
