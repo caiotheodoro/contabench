@@ -1,7 +1,8 @@
 """The wave-5 legal audit manifest is of this tree, and its findings are still as recorded.
 
 A finding closed by a later change makes one of these fail; the change then rewrites the manifest
-and the entry that records it (DECISIONS.md D116, ISSUES.md issue 32).
+and the entry that records it (DECISIONS.md D116, ISSUES.md issue 32). Finding L1 was closed that
+way by DECISIONS.md D130.
 """
 
 from __future__ import annotations
@@ -40,14 +41,20 @@ def test_transition_figures_are_each_stated_by_their_excerpt() -> None:
     assert doc["constants_against_excerpts"]["all_found"] is True
 
 
-def test_note_lines_come_from_struck_wording_of_the_archived_page() -> None:
+def test_struck_notes_are_out_of_the_excerpts() -> None:
+    """Finding L1 is closed by DECISIONS.md D130: the note of a struck wording is not printed."""
     notes = json.loads(MANIFEST.read_text("utf-8"))["note_only_lines"]
     assert notes["every_such_line_has_a_struck_origin_in_the_page"] is True
-    # The finding: the note is printed on the line above the ICMS exclusion in force.
-    after = [ln for row in notes["excerpts"] for ln in row["line_after_each_vigencia_encerrada"]]
-    assert any(
-        "relativas ao valor do ICMS que tenha incidido sobre a operação" in ln for ln in after
-    )
+    # No excerpt prints "Vigência encerrada" alone, so none prints it above wording in force.
+    assert all(row["vigencia_encerrada_lines"] == 0 for row in notes["excerpts"])
+    assert not any(row["line_after_each_vigencia_encerrada"] for row in notes["excerpts"])
+    assert not any(r["rule_id"] == "STF_TEMA69_ICMS_EX_PIS_COFINS" for r in notes["excerpts"])
+    dropped = notes["dropped_by_the_builder"]
+    assert dropped["lines"] == sum(dropped["lines_by_archived_page"].values()) > 0
+    assert dropped["vigencia_encerrada_alone_dropped_above_a_kept_line"] > 0
+    # What is left is counted, not hidden: notes with no struck wording on their own line.
+    left = sum(r["vigencia_encerrada_lines"] + r["revogado_only_lines"] for r in notes["excerpts"])
+    assert dropped["note_only_lines_left_in_the_excerpts"] == left
 
 
 def test_unreachable_engine_branches_stay_out_of_generated_items() -> None:

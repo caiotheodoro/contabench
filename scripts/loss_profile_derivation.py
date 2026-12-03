@@ -293,6 +293,27 @@ def fetch() -> None:
     print(f"wrote {SOURCES_FILE.relative_to(ROOT)} and {len(pages)} pages")
 
 
+def retext() -> None:
+    """After a change to scripts/statute_text.py: `text_in_force` of each page row of the fetch
+    record computed again from the committed page. The page is held to the `xz` and `page`
+    hashes of its row first; no other field changes and nothing is fetched."""
+    record = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
+    moved = []
+    for key, row in record["pages"].items():
+        packed = (ROOT / row["path"]).read_bytes()
+        if digest(packed) != row["xz"]:
+            raise SystemExit(f"{row['path']}: not the file the fetch record names")
+        page = lzma.decompress(packed, format=lzma.FORMAT_XZ)
+        if digest(page) != row["page"]:
+            raise SystemExit(f"{row['path']}: decompresses to another page")
+        text = page_hashes(page)["text_in_force"]
+        if text != row["text_in_force"]:
+            moved.append(key)
+            row["text_in_force"] = text
+    SOURCES_FILE.write_text(render(record), encoding="utf-8")
+    print(f"wrote {SOURCES_FILE.relative_to(ROOT)}; text_in_force moved for {moved}")
+
+
 # --- evidence ------------------------------------------------------------------------------
 
 
@@ -1032,10 +1053,13 @@ def document(m: dict) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("command", choices=("fetch", "build", "check"))
+    parser.add_argument("command", choices=("fetch", "retext", "build", "check"))
     args = parser.parse_args()
     if args.command == "fetch":
         fetch()
+        return
+    if args.command == "retext":
+        retext()
         return
     manifest = build()
     wanted = {MANIFEST: render(manifest), DOC: document(manifest)}
