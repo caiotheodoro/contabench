@@ -1,0 +1,447 @@
+{
+ "schema_version": 1,
+ "built_by": "scripts/source_archive.py --write",
+ "what": "The sources of data/statutes/corpus.json that are not Planalto HTML pages, and the TIPI spreadsheet of data/tipi/tipi_rates.json. A source is kept as its fetched bytes, as the text extracted from it, or as the rows read from it; `form` says which. A PDF, Word or spreadsheet file is not committed.",
+ "definitions": {
+  "form": "`raw_bytes`: the committed file decompresses to the fetch itself. `extracted_text`: it decompresses to the line-normalised text the builder cuts excerpts from, and the fetched file is not in the tree. `sheet_rows`: it decompresses to the rows of the first sheet as verify_ipi_tipi.sheet_rows returns them, one JSON array per line, and the spreadsheet is not in the tree.",
+  "raw": "SHA-256 and size of the fetched file, copied from the `sources` row of corpus.json or tipi_rates.json. For `raw_bytes` the committed content has this hash. For the other forms nothing in a clean checkout has it.",
+  "content": "SHA-256 and size of what the committed file decompresses to.",
+  "xz": "SHA-256 and size of the committed file. Pins the file; not rebuilt, because xz output is not promised to be the same under every liblzma.",
+  "extractor": "For `extracted_text`, the command whose output was normalised, and the version the tool printed on the machine of `--write`. Another version may lay a page out differently; the committed text is that one run's.",
+  "raw_file_names_a_person_in_metadata": "Whether the fetched file carries a personal name in its document properties (PDF Author, spreadsheet creator or lastModifiedBy). Read at `--write`; the name is not recorded. null when the properties were not read (Word 97 files, JSON).",
+  "tier": {
+   "from_recorded_bytes": "Excerpts cut in a clean checkout from committed bytes whose SHA-256 is the one corpus.json records (SIJUT acts).",
+   "from_committed_extraction": "Excerpts cut in a clean checkout from the committed text of a PDF or Word file that is itself not committed. Shows the excerpt is what the builder cuts from that text; does not show the text is what the file holds.",
+   "from_committed_table": "The cClassTrib excerpt, rendered from data/tables/rfb_cclasstrib_verified.json."
+  }
+ },
+ "n_sources": 15,
+ "n_sources_by_form": {
+  "extracted_text": 11,
+  "raw_bytes": 3,
+  "sheet_rows": 1
+ },
+ "n_raw_files_committed": 3,
+ "n_raw_files_not_committed": 12,
+ "raw_bytes_not_committed": 4515635,
+ "n_raw_files_naming_a_person_in_metadata": 8,
+ "content_bytes": 3781037,
+ "xz_bytes": 415196,
+ "sources": {
+  "corpus/ato4": {
+   "name": "Ato Conjunto RFB/CGIBS 4/2026",
+   "url": "https://www.cgibs.gov.br/upload/arquivos/202607/31091735-20260730-16h30-ato-conjunto-rfb-cgibs-na-c2-ba-4-260731-090909.pdf",
+   "kind": "pdf",
+   "form": "extracted_text",
+   "recorded_in": "data/statutes/corpus.json",
+   "raw": {
+    "sha256": "4a76f0afbf30655716d7488314f736dd17188c0ac7955720eb9ebf17cd771c0e",
+    "bytes": 867240
+   },
+   "raw_file_committed": false,
+   "raw_file_names_a_person_in_metadata": false,
+   "extractor": {
+    "argv": [
+     "pdftotext",
+     "-layout"
+    ],
+    "version": "pdftotext version 22.02.0"
+   },
+   "path": "data/source_archive/corpus/ato4.pdf.txt.xz",
+   "content": {
+    "sha256": "f19648f54da591812f649b45bca922fcbb82f92b91aba4aa31be962c3c88254a",
+    "bytes": 7515
+   },
+   "xz": {
+    "sha256": "470bbd714c4c8b3d680146dd89fdf055c11aab5ef1886010795967c1ab3dd86d",
+    "bytes": 2760
+   }
+  },
+  "corpus/ato7": {
+   "name": "Ato Conjunto RFB/CGIBS 7/2026",
+   "url": "https://www.cgibs.gov.br/upload/arquivos/202611/13061456-ato-conjunto-7-rfb-cgibs-alteracao-ato-4.pdf",
+   "kind": "pdf",
+   "form": "extracted_text",
+   "recorded_in": "data/statutes/corpus.json",
+   "raw": {
+    "sha256": "6a8c6a2605435333685af3112744eb78b6cd50e3afc10a8005db2699b72484b6",
+    "bytes": 360573
+   },
+   "raw_file_committed": false,
+   "raw_file_names_a_person_in_metadata": true,
+   "extractor": {
+    "argv": [
+     "pdftotext",
+     "-layout"
+    ],
+    "version": "pdftotext version 22.02.0"
+   },
+   "path": "data/source_archive/corpus/ato7.pdf.txt.xz",
+   "content": {
+    "sha256": "bc5882208c58c7e2e219c872654099d2eee1f67881754a49c919a6ec654078f1",
+    "bytes": 8023
+   },
+   "xz": {
+    "sha256": "c33eeb709db6a6e08955d68176a4fb45423e848700c091c38d81277260f128e8",
+    "bytes": 2480
+   }
+  },
+  "corpus/cgsn140": {
+   "name": "Resolução CGSN 140/2018, texto compilado em vigor na data da consulta (RFB, idAto 92278)",
+   "url": "https://normasinternet2.receita.fazenda.gov.br/api/consulta-externa/ato/92278/visao/vigente",
+   "kind": "sijut",
+   "form": "raw_bytes",
+   "recorded_in": "data/statutes/corpus.json",
+   "raw": {
+    "sha256": "819f423fc5169cb805d28f77942fb81d3afe5b2025508f120081afdfcb2d30a7",
+    "bytes": 1736989
+   },
+   "raw_file_committed": true,
+   "raw_file_names_a_person_in_metadata": null,
+   "extractor": null,
+   "path": "data/source_archive/corpus/cgsn140.sijut.xz",
+   "content": {
+    "sha256": "819f423fc5169cb805d28f77942fb81d3afe5b2025508f120081afdfcb2d30a7",
+    "bytes": 1736989
+   },
+   "xz": {
+    "sha256": "3c68cd2457e8683a5bc9030afd4cdd635ffdb95639ace19fd6061ae00b772cba",
+    "bytes": 94620
+   }
+  },
+  "corpus/cgsn190": {
+   "name": "Resolução CGSN 190/2026, com as alterações da Resolução CGSN 196/2026 (RFB, idAto 152832)",
+   "url": "https://normasinternet2.receita.fazenda.gov.br/api/consulta-externa/ato/152832/visao/vigente",
+   "kind": "sijut",
+   "form": "raw_bytes",
+   "recorded_in": "data/statutes/corpus.json",
+   "raw": {
+    "sha256": "5b690da2ba50f7441997e3483688a0d677e937a9cfb576ff4c5e57034d26152e",
+    "bytes": 350148
+   },
+   "raw_file_committed": true,
+   "raw_file_names_a_person_in_metadata": null,
+   "extractor": null,
+   "path": "data/source_archive/corpus/cgsn190.sijut.xz",
+   "content": {
+    "sha256": "5b690da2ba50f7441997e3483688a0d677e937a9cfb576ff4c5e57034d26152e",
+    "bytes": 350148
+   },
+   "xz": {
+    "sha256": "a0dd757bd9721c3afde82a1f9561c0352aad644887c3470f55ea310db770348d",
+    "bytes": 22588
+   }
+  },
+  "corpus/cgsn196": {
+   "name": "Resolução CGSN 196/2026, texto original (RFB, idAto 154694)",
+   "url": "https://normasinternet2.receita.fazenda.gov.br/api/consulta-externa/ato/154694/visao/original",
+   "kind": "sijut",
+   "form": "raw_bytes",
+   "recorded_in": "data/statutes/corpus.json",
+   "raw": {
+    "sha256": "89fa0e17cac34e89ee1de6aea16fca6a80ad91258bb1aede312840104e0e12d1",
+    "bytes": 116514
+   },
+   "raw_file_committed": true,
+   "raw_file_names_a_person_in_metadata": null,
+   "extractor": null,
+   "path": "data/source_archive/corpus/cgsn196.sijut.xz",
+   "content": {
+    "sha256": "89fa0e17cac34e89ee1de6aea16fca6a80ad91258bb1aede312840104e0e12d1",
+    "bytes": 116514
+   },
+   "xz": {
+    "sha256": "103349b44972ccb40ab9b316ebd64935ce350c201074c915569f264d8d30f29e",
+    "bytes": 9380
+   }
+  },
+  "corpus/cgsn196_anexo_i": {
+   "name": "Resolução CGSN 196/2026, art. 3º: Anexo I da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694)",
+   "url": "https://normasinternet2.receita.fazenda.gov.br/api/consulta-externa/ato/154694/anexo/87477",
+   "kind": "pdf",
+   "form": "extracted_text",
+   "recorded_in": "data/statutes/corpus.json",
+   "raw": {
+    "sha256": "1d5a2e01b55d1572b603db227d875cec7afd78e93bb28ccda49d8bd8114d8da3",
+    "bytes": 179552
+   },
+   "raw_file_committed": false,
+   "raw_file_names_a_person_in_metadata": true,
+   "extractor": {
+    "argv": [
+     "pdftotext",
+     "-layout"
+    ],
+    "version": "pdftotext version 22.02.0"
+   },
+   "path": "data/source_archive/corpus/cgsn196_anexo_i.pdf.txt.xz",
+   "content": {
+    "sha256": "820b51482c1e4c24204afaeb8f22b30f869200fb570a7491076841f9c0ee9619",
+    "bytes": 5391
+   },
+   "xz": {
+    "sha256": "4a2cc6d88cbcb3a25c6b91e30e18b832dc313f28851fc81e6c745b5562e8b6a8",
+    "bytes": 900
+   }
+  },
+  "corpus/cgsn196_anexo_ii": {
+   "name": "Resolução CGSN 196/2026, art. 3º: Anexo II da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694)",
+   "url": "https://normasinternet2.receita.fazenda.gov.br/api/consulta-externa/ato/154694/anexo/87478",
+   "kind": "pdf",
+   "form": "extracted_text",
+   "recorded_in": "data/statutes/corpus.json",
+   "raw": {
+    "sha256": "bbc0358064d0ab67109e77d49900dd64481885c525fa50687ba8bf6380dd0f99",
+    "bytes": 193084
+   },
+   "raw_file_committed": false,
+   "raw_file_names_a_person_in_metadata": true,
+   "extractor": {
+    "argv": [
+     "pdftotext",
+     "-layout"
+    ],
+    "version": "pdftotext version 22.02.0"
+   },
+   "path": "data/source_archive/corpus/cgsn196_anexo_ii.pdf.txt.xz",
+   "content": {
+    "sha256": "2fb9ced6f1fc1a48b46fb2b84950efe2b20bad09b8be347c171454d679f9eda3",
+    "bytes": 5453
+   },
+   "xz": {
+    "sha256": "5c8d1a2f9f49da6442718ff41fa6a32751bea3c099c8488052bde29ae026e93b",
+    "bytes": 884
+   }
+  },
+  "corpus/cgsn196_anexo_iii": {
+   "name": "Resolução CGSN 196/2026, art. 3º: Anexo III da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694)",
+   "url": "https://normasinternet2.receita.fazenda.gov.br/api/consulta-externa/ato/154694/anexo/87479",
+   "kind": "pdf",
+   "form": "extracted_text",
+   "recorded_in": "data/statutes/corpus.json",
+   "raw": {
+    "sha256": "6f69ff8f9ad48b1c06aead505e0333e11859a1ca98c9bffe5e7deb19739af53a",
+    "bytes": 218684
+   },
+   "raw_file_committed": false,
+   "raw_file_names_a_person_in_metadata": true,
+   "extractor": {
+    "argv": [
+     "pdftotext",
+     "-layout"
+    ],
+    "version": "pdftotext version 22.02.0"
+   },
+   "path": "data/source_archive/corpus/cgsn196_anexo_iii.pdf.txt.xz",
+   "content": {
+    "sha256": "ebc57b2b23acb754aed54c738cf2c51c8dacf580738a024e496e407ba2b91c9a",
+    "bytes": 8655
+   },
+   "xz": {
+    "sha256": "95c270263d00e34ac79761f9bc264f8190a7afcbbb7f21d548cbd93ea75c6382",
+    "bytes": 1412
+   }
+  },
+  "corpus/cgsn196_anexo_iv": {
+   "name": "Resolução CGSN 196/2026, art. 3º: Anexo IV da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694)",
+   "url": "https://normasinternet2.receita.fazenda.gov.br/api/consulta-externa/ato/154694/anexo/87480",
+   "kind": "pdf",
+   "form": "extracted_text",
+   "recorded_in": "data/statutes/corpus.json",
+   "raw": {
+    "sha256": "f43abf935606d16a3728d91eb967e8a8266c916aa8d60baba52431d01707b84e",
+    "bytes": 193568
+   },
+   "raw_file_committed": false,
+   "raw_file_names_a_person_in_metadata": true,
+   "extractor": {
+    "argv": [
+     "pdftotext",
+     "-layout"
+    ],
+    "version": "pdftotext version 22.02.0"
+   },
+   "path": "data/source_archive/corpus/cgsn196_anexo_iv.pdf.txt.xz",
+   "content": {
+    "sha256": "71f0e11af2da7084ea5bc69027a28830d48db4c4459ef9a8bfc579efa0d3fd0f",
+    "bytes": 7930
+   },
+   "xz": {
+    "sha256": "41c8682b165370f7c4bb4ae10bff19d8b2297ba24bd46fcf6c6fa0f4f2a3e150",
+    "bytes": 1300
+   }
+  },
+  "corpus/cgsn196_anexo_v": {
+   "name": "Resolução CGSN 196/2026, art. 3º: Anexo V da Resolução CGSN 140/2018 a partir de 1º/1/2027 (RFB, idAto 154694)",
+   "url": "https://normasinternet2.receita.fazenda.gov.br/api/consulta-externa/ato/154694/anexo/87481",
+   "kind": "pdf",
+   "form": "extracted_text",
+   "recorded_in": "data/statutes/corpus.json",
+   "raw": {
+    "sha256": "c5bad9145121eed320d1077eed135ae43cf47e5cbad46af6db83ccaf4b671538",
+    "bytes": 179706
+   },
+   "raw_file_committed": false,
+   "raw_file_names_a_person_in_metadata": true,
+   "extractor": {
+    "argv": [
+     "pdftotext",
+     "-layout"
+    ],
+    "version": "pdftotext version 22.02.0"
+   },
+   "path": "data/source_archive/corpus/cgsn196_anexo_v.pdf.txt.xz",
+   "content": {
+    "sha256": "f0b8f1c8b807b5ed8a71abec36327b8080f67c3371185f54ae327fa339c8d0b9",
+    "bytes": 5576
+   },
+   "xz": {
+    "sha256": "d8eaf55afafd8a258c23cc433d66c44b4eebba20201ce689edfcda9fcb2d7d26",
+    "bytes": 1008
+   }
+  },
+  "corpus/efd_tab433": {
+   "name": "RFB, EFD-Contribuições, Tabela 4.3.3 (CST-PIS), versão 1.0.0",
+   "url": "http://sped.rfb.gov.br/arquivo/download/1629",
+   "kind": "doc",
+   "form": "extracted_text",
+   "recorded_in": "data/statutes/corpus.json",
+   "raw": {
+    "sha256": "34e886b14ad807447c91662d95347d5406df4f7a52690bdc024283375fd00e66",
+    "bytes": 34304
+   },
+   "raw_file_committed": false,
+   "raw_file_names_a_person_in_metadata": null,
+   "extractor": {
+    "argv": [
+     "catdoc",
+     "-w",
+     "-d",
+     "utf-8"
+    ],
+    "version": "Catdoc Version 0.95"
+   },
+   "path": "data/source_archive/corpus/efd_tab433.doc.txt.xz",
+   "content": {
+    "sha256": "b83302654cfb62bf105ca7a4789803492beacb83d6d040b532cbeee7d182aa06",
+    "bytes": 2601
+   },
+   "xz": {
+    "sha256": "9e865a811ee8331d431d00b281875b6b1a8a5519d3d0a87068825f99226f03c4",
+    "bytes": 628
+   }
+  },
+  "corpus/efd_contrib_pr": {
+   "name": "RFB, Perguntas e Respostas EFD-Contribuições (arquivo de 16/12/2022)",
+   "url": "http://sped.rfb.gov.br/arquivo/download/3024",
+   "kind": "pdf",
+   "form": "extracted_text",
+   "recorded_in": "data/statutes/corpus.json",
+   "raw": {
+    "sha256": "2bc1dfe299777ac198b2808de437617d628afd6a16f453f88a4ae25935fb31a4",
+    "bytes": 791364
+   },
+   "raw_file_committed": false,
+   "raw_file_names_a_person_in_metadata": false,
+   "extractor": {
+    "argv": [
+     "pdftotext",
+     "-layout"
+    ],
+    "version": "pdftotext version 22.02.0"
+   },
+   "path": "data/source_archive/corpus/efd_contrib_pr.pdf.txt.xz",
+   "content": {
+    "sha256": "0510d9cbbbfaf1121107bdb1eb7526ef0705dbf8b2dbe7d5f1ba033c2b48117e",
+    "bytes": 157412
+   },
+   "xz": {
+    "sha256": "62906b68f9e0b3537c712c05438702283ba6a6aa943ad7629f8fa2dfd93e0d7f",
+    "bytes": 42872
+   }
+  },
+  "corpus/efd_nt005_2015": {
+   "name": "RFB, Nota Técnica EFD-Contribuições 005/2015",
+   "url": "http://sped.rfb.gov.br/arquivo/download/1842",
+   "kind": "doc",
+   "form": "extracted_text",
+   "recorded_in": "data/statutes/corpus.json",
+   "raw": {
+    "sha256": "55608867d7666ef68a7a779571ee0202711cb2a7788bf3bee18c2e3589b315da",
+    "bytes": 59392
+   },
+   "raw_file_committed": false,
+   "raw_file_names_a_person_in_metadata": null,
+   "extractor": {
+    "argv": [
+     "catdoc",
+     "-w",
+     "-d",
+     "utf-8"
+    ],
+    "version": "Catdoc Version 0.95"
+   },
+   "path": "data/source_archive/corpus/efd_nt005_2015.doc.txt.xz",
+   "content": {
+    "sha256": "1c5268c20035c8dc93d1d4f5e59b7e3e273a0d9869e0cebe02af51726b77be59",
+    "bytes": 14852
+   },
+   "xz": {
+    "sha256": "324a1a5d2eede9769b53d96071f532f7673d35b8cf10075a7586a0dbdc1d5a0c",
+    "bytes": 4536
+   }
+  },
+  "corpus/tipi": {
+   "name": "Decreto 11.158/2022 (TIPI), Anexo I",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/decreto/Anexo/d11158-anexo1.pdf",
+   "kind": "pdf",
+   "form": "extracted_text",
+   "recorded_in": "data/statutes/corpus.json",
+   "raw": {
+    "sha256": "b2ca40a400a19c740c068852b5bbd9ad9502f2e18005a44df25576bd2aba68fc",
+    "bytes": 764523
+   },
+   "raw_file_committed": false,
+   "raw_file_names_a_person_in_metadata": true,
+   "extractor": {
+    "argv": [
+     "pdftotext",
+     "-layout"
+    ],
+    "version": "pdftotext version 22.02.0"
+   },
+   "path": "data/source_archive/corpus/tipi.pdf.txt.xz",
+   "content": {
+    "sha256": "9484f54c91428fe7f1abf452a3b91291aecfaa2cf2103d7b8908d0ff787bd8bd",
+    "bytes": 249133
+   },
+   "xz": {
+    "sha256": "b4df6c29678ad8698d051429f59e556bf9a7f12c4590d43c46974f78d757b563",
+    "bytes": 53380
+   }
+  },
+  "tipi/tipi_xlsx": {
+   "name": "RFB, TIPI compiled with later changes (tipi.xlsx)",
+   "url": "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/legislacao/documentos-e-arquivos/tipi.xlsx",
+   "kind": "xlsx",
+   "form": "sheet_rows",
+   "recorded_in": "data/tipi/tipi_rates.json",
+   "raw": {
+    "sha256": "d155f1baafb4039dcb74f97bb5abc1aec69f6760da9bd3f94a90bd40b33a2e9a",
+    "bytes": 673645
+   },
+   "raw_file_committed": false,
+   "raw_file_names_a_person_in_metadata": true,
+   "extractor": null,
+   "path": "data/source_archive/tipi/tipi.xlsx.rows.json.xz",
+   "content": {
+    "sha256": "7140359f66892c4dee943810adade655e21faaf8678cde1bb2ce7b319bbb2da5",
+    "bytes": 1104845
+   },
+   "xz": {
+    "sha256": "c935cebabf25460bfa9301bff0b2942aca925592ab01c86780c0fd83761b5274",
+    "bytes": 176448
+   }
+  }
+ }
+}

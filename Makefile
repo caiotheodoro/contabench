@@ -280,7 +280,7 @@ statute-mutants-regeneration-only: ## Plant again the mutants the report lists a
 adversarial-audit: ## Recount the findings of docs/ADVERSARIAL_AUDIT.md on dev and val_cal; writes data/manifests/adversarial_statute_audit.json. No model call.
 	PYTHONPATH=src $(PYTHON) scripts/adversarial_statute_audit.py > /dev/null
 
-.PHONY: planalto-archive planalto-archive-check planalto-hashes planalto-hash-check planalto-hashes-live planalto-tipi-hashes planalto-tipi-hashes-live planalto-text-interpreters
+.PHONY: source-archive source-archive-check source-archive-live planalto-archive planalto-archive-check planalto-hashes planalto-hash-check planalto-hashes-live planalto-tipi-hashes planalto-tipi-hashes-live planalto-text-interpreters
 planalto-hashes: ## Token-stripped and text hashes of the Planalto pages, beside the raw-fetch record; writes data/manifests/planalto_source_hashes.json. Needs data/statutes/raw and the git history.
 	$(PYTHON) scripts/planalto_source_hashes.py --write
 
@@ -294,6 +294,15 @@ planalto-archive: ## Write data/planalto_archive and data/manifests/planalto_arc
 
 planalto-archive-check: ## The archived pages are the bytes the manifests pin, carry no token, and give again every Planalto excerpt of corpus.json and every field verify_ipi_tipi.py took from its pages. No network, no cache.
 	PYTHONPATH=src $(PYTHON) scripts/planalto_archive.py --check
+
+source-archive: ## Write data/source_archive and data/manifests/source_archive.json: the SIJUT acts as fetched, the text extracted from each PDF and Word source, the rows of the TIPI spreadsheet. Needs both raw caches, pdftotext and catdoc; refuses a cached file whose SHA-256 is not the recorded one.
+	PYTHONPATH=src $(PYTHON) scripts/source_archive.py --write
+
+source-archive-check: ## Every excerpt of corpus.json that is not from a Planalto page is cut again from the archive, and tipi_rates.json is built again from the archived rows and pages. No network, no cache, no pdftotext, no catdoc.
+	PYTHONPATH=src $(PYTHON) scripts/source_archive.py --check
+
+source-archive-live: ## Fetch each of those sources once and compare its SHA-256 with the recorded one; writes data/manifests/source_archive_live_recheck.json and appends the run to data/manifests/source_archive_live_log.json (network; not part of validate).
+	PYTHONPATH=src $(PYTHON) scripts/source_archive.py --live
 
 planalto-hashes-live: ## Fetch every Planalto page twice and compare with the manifest; writes data/manifests/planalto_live_recheck.json and appends the run to data/manifests/planalto_live_log.json; a run with an unanswered fetch exits 3 and is logged only (network; not part of validate).
 	$(PYTHON) scripts/planalto_source_hashes.py --live
