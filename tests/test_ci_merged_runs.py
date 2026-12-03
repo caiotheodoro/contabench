@@ -1,0 +1,404 @@
+"""Every hosted run in merged history that did not pass is observed or justified (D143).
+
+D104 and D121 each held one wave's range with a test that named the range, and the pattern
+they repaired came back one wave later both times. `scripts/ci_merged_runs.py` reads no
+range: the history of `HEAD`, the ledger, the receipt and a typed file of reasons. The tests
+here hold the committed tree to it, hold the wave-6 range by name as the two earlier tests
+hold theirs, and plant each way the rule could be met without being true.
+
+No test here builds an item of `test_frozen`, calls a model, reads a key or uses the network.
+"""
+
+from __future__ import annotations
+
+import copy
+import importlib.util
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+from history import missing_history
+
+ROOT = Path(__file__).resolve().parents[1]
+WAVE5_HEAD = "4bd99c13986844de93c5f55ecf54e6214fbd3313"
+WAVE6_HEAD = "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a"
+# Commits merged in wave 6 with a hosted run in which a job failed. The first four are the
+# wave-6 verifier's; `44249af` is a run that concluded `cancelled` after one of its two jobs
+# had failed; `b49374f` is the pushed head D136 and D138 recorded.
+FAILED_IN_WAVE6_HISTORY = {
+    "857c5bd66c57be8f591f006b1a6ac4359634dbf4",
+    "d29e8819ea34e80ffcad686921f5c31c282183df",
+    "44249aff2553638a7f6e20ee867cb7c3d3552b88",
+    "2bb1537a2052b6ac1e834b201e628b3fee695cc7",
+    "ceb923ca8605576b509e3aca500e06e582cc9ccb",
+    "b49374f1eb180fc448d5b31dc7d1046c5a8ae835",
+}
+# Runs of that range that were cancelled with no job failed: superseded by the next push.
+CANCELLED_IN_WAVE6_HISTORY = {
+    "feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4",
+    "2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232",
+}
+
+
+def _script():
+    spec = importlib.util.spec_from_file_location(
+        "_ci_merged_runs", ROOT / "scripts" / "ci_merged_runs.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+mr = _script()
+
+
+def _git(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False)
+
+
+def _json(rel: str):
+    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def _needs_history(*shas: str) -> None:
+    if not (ROOT / ".git").exists():
+        # A source export or a named-defect copy has no history (D136).
+        pytest.skip("no git history in this copy")
+    if _git("rev-parse", "--is-shallow-repository").stdout.strip() == "true":
+        missing_history("this clone is shallow")
+    for sha in shas:
+        if _git("cat-file", "-e", f"{sha}^{{commit}}").returncode != 0:
+            missing_history(f"{sha[:7]} is not in this clone")
+
+
+# --- the committed tree ----------------------------------------------------------------------
+
+
+def test_every_run_in_the_history_of_head_that_did_not_pass_is_observed_or_justified() -> None:
+    _needs_history()
+    result = mr.read(ROOT)
+    assert result["problems"] == []
+    assert result["rows"], "the ledger lists no run of a merged commit that did not pass"
+    assert {row["state"] for row in result["rows"]} <= {"observed", "justified"}
+    # A run in which a job failed, later than the first observation, has no kind to be
+    # justified by: it can only be an observation.
+    for row in result["rows"]:
+        if row["state"] == "justified":
+            assert row["kind"] in mr.KINDS
+            assert row["conclusion"] == "cancelled" or row["kind"] == "before_the_first_observation"
+
+
+def test_the_failed_runs_of_wave_6_are_observations_answered_by_a_green_descendant() -> None:
+    """The wave-6 range by name, as D104's and D121's tests hold theirs. Read from the ledger
+    and git: the commits between the wave-5 and the wave-6 head with a run that did not
+    conclude `success` are these, the ones with a failed job are observations that are not
+    green, and each has a green observation of a commit that descends from it."""
+    _needs_history(WAVE5_HEAD, WAVE6_HEAD)
+    merged = set(_git("rev-list", f"{WAVE5_HEAD}..{WAVE6_HEAD}").stdout.split())
+    ledger = _json(mr.LEDGER)
+    not_success = {
+        run["head_sha"]
+        for run in ledger["runs"]
+        if run["head_sha"] in merged and run["conclusion"] not in ("success", None)
+    }
+    assert not_success == FAILED_IN_WAVE6_HISTORY | CANCELLED_IN_WAVE6_HISTORY
+    with_failed_job = {
+        run["head_sha"]
+        for run in ledger["runs"]
+        if run["head_sha"] in merged
+        and any(
+            job["conclusion"] not in ("success", "cancelled", "skipped", None)
+            for job in run["jobs"]
+        )
+    }
+    assert with_failed_job == FAILED_IN_WAVE6_HISTORY
+    receipt = _json(mr.RECEIPT)
+    observed = {obs["commit"]: obs for obs in receipt["observations"]}
+    green = [sha for sha, obs in observed.items() if obs["green_on_every_matrix_interpreter"]]
+    for sha in sorted(FAILED_IN_WAVE6_HISTORY):
+        assert sha in observed, f"{sha[:7]} failed hosted CI and is a ledger row only"
+        assert observed[sha]["green_on_every_matrix_interpreter"] is False
+        assert any(
+            _git("merge-base", "--is-ancestor", sha, other).returncode == 0 for other in green
+        ), f"{sha[:7]} has no green observed descendant"
+    for sha in CANCELLED_IN_WAVE6_HISTORY:
+        assert sha not in observed
+    assert receipt["all_observations_green"] is False
+
+
+def test_issue_16_and_the_entry_name_each_commit_and_do_not_call_the_history_green() -> None:
+    issues = (ROOT / "ISSUES.md").read_text(encoding="utf-8")
+    start = issues.index("\n## 16. ")
+    section = issues[start : issues.index("\n## ", start + 1)]
+    decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
+    (heading,) = [ln for ln in decisions.splitlines() if ln.startswith("## ") and "D143:" in ln]
+    entry = decisions[decisions.index(heading) :]
+    for sha in FAILED_IN_WAVE6_HISTORY | CANCELLED_IN_WAVE6_HISTORY:
+        assert f"`{sha[:7]}`" in section, sha
+        assert f"`{sha[:7]}`" in entry, sha
+    assert "scripts/ci_merged_runs.py" in section and "D143" in section
+    protocol = (ROOT / "docs/CI_RECEIPT.md").read_text(encoding="utf-8")
+    assert "make ci-merged-runs-check" in protocol
+    for kind in mr.KINDS:
+        assert f"`{kind}`" in protocol
+
+
+# --- the rule, planted -----------------------------------------------------------------------
+
+
+def _fixture():
+    """A ledger of four runs on a history a -> b -> c -> d, in memory."""
+
+    def run(run_id, sha, conclusion, created, branch="lane", jobs=None):
+        return {
+            "id": run_id,
+            "head_sha": sha,
+            "head_branch": branch,
+            "conclusion": conclusion,
+            "created_at": created,
+            "jobs": jobs
+            if jobs is not None
+            else [{"name": "validate (3.12)", "conclusion": conclusion, "failed_tests": []}],
+        }
+
+    ledger = {
+        "runs": [
+            run(1, "a", "failure", "2026-01-01T00:00:00Z"),
+            run(2, "b", "success", "2026-01-02T00:00:00Z", branch="main"),
+            run(3, "c", "cancelled", "2026-01-03T00:00:00Z"),
+            run(4, "d", "failure", "2026-01-04T00:00:00Z"),
+            run(5, "d2", "success", "2026-01-05T00:00:00Z"),
+        ]
+    }
+    receipt = {
+        "observations": [
+            {
+                "commit": "b",
+                "green_on_every_matrix_interpreter": True,
+                "run": {"id": 2, "created_at": "2026-01-02T00:00:00Z"},
+            },
+            {
+                "commit": "d",
+                "green_on_every_matrix_interpreter": False,
+                "run": {"id": 4, "created_at": "2026-01-04T00:00:00Z"},
+            },
+        ]
+    }
+    given = {
+        "justifications": [
+            {
+                "run_id": 1,
+                "head_sha": "a",
+                "conclusion": "failure",
+                "kind": "before_the_first_observation",
+                "stated_in": "D001",
+            },
+            {
+                "run_id": 3,
+                "head_sha": "c",
+                "conclusion": "cancelled",
+                "kind": "cancelled_before_any_job_failed",
+                "stated_in": "D001",
+            },
+        ]
+    }
+    history = {"a": {"a"}, "b": {"a", "b"}, "c": {"a", "b", "c"}, "d": {"a", "b", "c", "d"}}
+    return ledger, receipt, given, history
+
+
+def _cover(ledger, receipt, given, history, decisions=frozenset({"D001"})):
+    return mr.coverage(ledger, receipt, given, history["d"], history.__getitem__, set(decisions))
+
+
+def test_the_fixture_is_covered_and_a_run_outside_the_history_is_not_read() -> None:
+    result = _cover(*_fixture())
+    assert result["problems"] == []
+    assert [(r["run_id"], r["state"]) for r in result["rows"]] == [
+        (1, "justified"),
+        (3, "justified"),
+        (4, "observed"),
+    ]
+
+
+def _drop_the_justification_of_the_failure(ledger, receipt, given, history):
+    given["justifications"] = given["justifications"][1:]
+
+
+def _drop_the_observation_of_the_failure(ledger, receipt, given, history):
+    receipt["observations"] = receipt["observations"][:1]
+
+
+def _justify_a_later_failure_as_early(ledger, receipt, given, history):
+    receipt["observations"] = receipt["observations"][:1]
+    given["justifications"].append(
+        {
+            "run_id": 4,
+            "head_sha": "d",
+            "conclusion": "failure",
+            "kind": "before_the_first_observation",
+            "stated_in": "D001",
+        }
+    )
+
+
+def _justify_a_failure_as_a_cancellation(ledger, receipt, given, history):
+    given["justifications"][0]["kind"] = "cancelled_before_any_job_failed"
+
+
+def _a_job_of_the_cancelled_run_failed(ledger, receipt, given, history):
+    ledger["runs"][2]["jobs"].append(
+        {"name": "validate (3.15)", "conclusion": "failure", "failed_tests": ["tests/t.py::t"]}
+    )
+
+
+def _the_cancelled_run_was_the_last_on_its_branch(ledger, receipt, given, history):
+    ledger["runs"] = ledger["runs"][:3]
+    receipt["observations"] = receipt["observations"][:1]
+
+
+def _the_first_observation_is_not_green(ledger, receipt, given, history):
+    receipt["observations"][0]["green_on_every_matrix_interpreter"] = False
+
+
+def _the_first_observation_does_not_descend_from_the_run(ledger, receipt, given, history):
+    history["b"] = {"b"}
+
+
+def _a_kind_the_script_does_not_know(ledger, receipt, given, history):
+    given["justifications"][0]["kind"] = "not_worth_recording"
+
+
+def _the_row_states_another_conclusion(ledger, receipt, given, history):
+    given["justifications"][1]["conclusion"] = "failure"
+
+
+def _the_row_states_another_commit(ledger, receipt, given, history):
+    given["justifications"][1]["head_sha"] = "b"
+
+
+def _the_row_names_no_entry(ledger, receipt, given, history):
+    given["justifications"][0]["stated_in"] = "the integrator's hand-off"
+
+
+def _the_row_names_an_entry_that_does_not_exist(ledger, receipt, given, history):
+    given["justifications"][0]["stated_in"] = "D002"
+
+
+def _an_observed_run_is_also_justified(ledger, receipt, given, history):
+    given["justifications"].append(
+        {
+            "run_id": 4,
+            "head_sha": "d",
+            "conclusion": "failure",
+            "kind": "before_the_first_observation",
+            "stated_in": "D001",
+        }
+    )
+
+
+def _a_justified_run_is_not_listed(ledger, receipt, given, history):
+    given["justifications"].append(
+        {
+            "run_id": 99,
+            "head_sha": "a",
+            "conclusion": "failure",
+            "kind": "before_the_first_observation",
+            "stated_in": "D001",
+        }
+    )
+
+
+def _a_green_run_is_justified(ledger, receipt, given, history):
+    given["justifications"].append(
+        {
+            "run_id": 2,
+            "head_sha": "b",
+            "conclusion": "success",
+            "kind": "before_the_first_observation",
+            "stated_in": "D001",
+        }
+    )
+
+
+def _a_run_is_justified_twice(ledger, receipt, given, history):
+    given["justifications"].append(dict(given["justifications"][0]))
+
+
+@pytest.mark.parametrize(
+    "plant",
+    [
+        _drop_the_justification_of_the_failure,
+        _drop_the_observation_of_the_failure,
+        _justify_a_later_failure_as_early,
+        _justify_a_failure_as_a_cancellation,
+        _a_job_of_the_cancelled_run_failed,
+        _the_cancelled_run_was_the_last_on_its_branch,
+        _the_first_observation_is_not_green,
+        _the_first_observation_does_not_descend_from_the_run,
+        _a_kind_the_script_does_not_know,
+        _the_row_states_another_conclusion,
+        _the_row_states_another_commit,
+        _the_row_names_no_entry,
+        _the_row_names_an_entry_that_does_not_exist,
+        _an_observed_run_is_also_justified,
+        _a_justified_run_is_not_listed,
+        _a_green_run_is_justified,
+        _a_run_is_justified_twice,
+    ],
+    ids=lambda plant: plant.__name__.lstrip("_"),
+)
+def test_each_way_of_meeting_the_rule_without_it_being_true_is_a_problem(plant) -> None:
+    ledger, receipt, given, history = copy.deepcopy(_fixture())
+    plant(ledger, receipt, given, history)
+    assert _cover(ledger, receipt, given, history)["problems"], plant.__name__
+
+
+def test_a_run_that_has_not_concluded_and_a_commit_that_is_not_merged_are_not_rows() -> None:
+    ledger, receipt, given, history = _fixture()
+    ledger["runs"].append(
+        {
+            "id": 6,
+            "head_sha": "d",
+            "head_branch": "lane",
+            "conclusion": None,
+            "created_at": "2026-01-06T00:00:00Z",
+            "jobs": [],
+        }
+    )
+    ledger["runs"].append(
+        {
+            "id": 7,
+            "head_sha": "unmerged",
+            "head_branch": "other",
+            "conclusion": "failure",
+            "created_at": "2026-01-07T00:00:00Z",
+            "jobs": [],
+        }
+    )
+    result = _cover(ledger, receipt, given, history)
+    assert result["problems"] == []
+    assert {r["run_id"] for r in result["rows"]} == {1, 3, 4}
+
+
+def test_the_committed_file_justifies_no_run_with_a_failed_job_after_the_first_observation() -> (
+    None
+):
+    """Read without git: of the committed rows, a `before_the_first_observation` row is of a
+    run created before the earliest observed run, and every other row is of a run in which
+    every job was cancelled. So no failure the receipt protocol could have recorded is
+    explained away by a row."""
+    ledger = {run["id"]: run for run in _json(mr.LEDGER)["runs"]}
+    receipt = _json(mr.RECEIPT)
+    first = min(o["run"]["created_at"] for o in receipt["observations"])
+    rows = _json(mr.JUSTIFICATIONS)["justifications"]
+    assert rows
+    for row in rows:
+        run = ledger[row["run_id"]]
+        if row["kind"] == "before_the_first_observation":
+            assert run["created_at"] < first
+        else:
+            assert row["kind"] == "cancelled_before_any_job_failed"
+            assert {job["conclusion"] for job in run["jobs"]} == {"cancelled"}
+            assert not any(job["failed_tests"] for job in run["jobs"])

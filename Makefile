@@ -393,7 +393,7 @@ planalto-tipi-hashes-live: ## Fetch those pages twice and compare with their man
 planalto-text-interpreters: ## Hash the cached pages of both manifests under each interpreter in PYTHONS="path path ..."; writes data/manifests/planalto_text_hash_interpreters.json. Needs both raw caches; not part of validate.
 	$(PYTHON) scripts/planalto_source_hashes.py --interpreters $(PYTHONS)
 
-.PHONY: ci-receipt ci-receipt-fetch ci-receipt-check ci-head-status ci-head-check
+.PHONY: ci-receipt ci-receipt-fetch ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
 ci-receipt: ## Rebuild data/manifests/ci_receipt.json and docs/CI_OBSERVATIONS.md from the committed CI evidence (offline; make test checks both are current).
 	$(PYTHON) scripts/ci_receipt.py build
 
@@ -408,6 +408,9 @@ ci-head-status: ## Where HEAD stands against the observed commits (docs/CI_RECEI
 
 ci-head-check: ## Gate before a tag or a run: HEAD is observed green, or differs from one green observed commit only in the receipt's own files. Not part of validate.
 	$(PYTHON) scripts/ci_receipt.py head-check
+
+ci-merged-runs-check: ## Every run in the history of HEAD that did not conclude success is an observation, or a row of data/manifests/ci_merged_run_justifications.json whose condition holds (offline; reads git; also a test).
+	$(PYTHON) scripts/ci_merged_runs.py check
 
 .PHONY: authorization-render-evidence
 authorization-render-evidence: ## Ask GitHub's Markdown endpoint how it renders an authorization line in four contexts; writes data/manifests/authorization_render_evidence.json (read-only `gh api`; network; not part of validate). Grants nothing, reads no entry.

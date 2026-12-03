@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0.0",
+  "what": "Runs of .github/workflows/validate.yml that did not conclude success, are of a commit in merged history, and are ledger rows only: for each, the kind of reason it is not an observation and the entry that states it. Typed by hand; scripts/ci_merged_runs.py checks the condition of each kind against the ledger, the receipt and git, and fails on a run of that description that is neither an observation nor a row here (DECISIONS.md D143). A row is not evidence of what the run did: no log of it is stored.",
+  "justifications": [
+    {
+      "run_id": 46592546183,
+      "head_sha": "23ad399a4f6214640626816762acd79d4a77b373",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46598832189,
+      "head_sha": "13035a234a049173f0fd46e5c86161949108e17e",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46599943385,
+      "head_sha": "18dcf85d3263d0e402738213c2fd45bb88233631",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46600561939,
+      "head_sha": "2d8238d62cd210a646feaf79abda2804df597ac4",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46603061931,
+      "head_sha": "d44017261bbedf219052e893e7610b6c11556190",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46604074291,
+      "head_sha": "95465d75e513bd833f378b6e0b5985589a9d890c",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46836490246,
+      "head_sha": "b43c7cb037b1f61fb2f6f6c91bbfa94ef30e7a75",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46837044363,
+      "head_sha": "2eaf977866ce1d18198c2b92896f2592b573609b",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46838147760,
+      "head_sha": "856f7060551d217c5e34213843176cb04f32bcbe",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46895433671,
+      "head_sha": "a5b547e1eda5d19b259d6bef46a732befa144056",
+      "conclusion": "cancelled",
+      "kind": "cancelled_before_any_job_failed",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062)"
+    },
+    {
+      "run_id": 47088772294,
+      "head_sha": "feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4",
+      "conclusion": "cancelled",
+      "kind": "cancelled_before_any_job_failed",
+      "stated_in": "DECISIONS.md D143"
+    },
+    {
+      "run_id": 47108317480,
+      "head_sha": "2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232",
+      "conclusion": "cancelled",
+      "kind": "cancelled_before_any_job_failed",
+      "stated_in": "DECISIONS.md D136"
+    }
+  ]
+}

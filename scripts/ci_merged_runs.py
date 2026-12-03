@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Every hosted run in merged history that did not pass is an observation or has a stated
+reason not to be one (DECISIONS.md D143; ISSUES.md issue 16).
+
+D104 held the wave-4 range and D121 the wave-5 range, each with a test that named its range.
+Wave 6 merged lane commits whose runs had failed and left them ledger rows, as the two waves
+before it had. This reads no range: for a commit `rev` (default `HEAD`) it takes every run of
+the ledger whose commit `rev` descends from, or is, and whose conclusion is neither `success`
+nor missing, and puts it in one of three states.
+
+- `observed`: the receipt holds an observation of that run, with its job records and logs.
+- `justified`: a row of `data/manifests/ci_merged_run_justifications.json` names the run, and
+  the condition of the row's kind is checked here against the ledger, the receipt and git. A
+  kind is one of `KINDS`; a row of another kind justifies nothing.
+- `neither`: the run is a ledger row only and nothing says why. `check` fails.
+
+`check` also fails on a justification that names no such run, names an observed run, states
+another commit or conclusion than the ledger, or whose condition does not hold.
+
+    python scripts/ci_merged_runs.py report [--rev REV]   # prints the rows as JSON
+    python scripts/ci_merged_runs.py check  [--rev REV]   # exit 1 on a problem, 2 without git
+
+Offline; reads git. It fetches nothing, writes nothing, and no state it gives is an
+observation: a justified run has no stored log, and what its row says of it is the ledger's.
+A run created after the ledger's `fetched_at` is not listed and is not seen here.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+LEDGER = "data/manifests/ci_evidence/runs_ledger.json"
+RECEIPT = "data/manifests/ci_receipt.json"
+JUSTIFICATIONS = "data/manifests/ci_merged_run_justifications.json"
+DECISIONS = "DECISIONS.md"
+
+# The closed list of reasons. Adding one is a change to this file and a decision entry.
+KINDS = {
+    "cancelled_before_any_job_failed": (
+        "The run concluded `cancelled`, every job of it concluded `cancelled` with no failed "
+        "test read from its log, and the ledger lists a later run on the same branch: the "
+        "push that superseded it. Such a run concluded nothing about its commit."
+    ),
+    "before_the_first_observation": (
+        "The run was created before the run of the earliest observation of the receipt, that "
+        "observation is green, and its commit descends from the run's commit. The receipt "
+        "protocol did not exist when the run was made."
+    ),
+}
+_ENTRY_ID = re.compile(r"\bD\d{3}\b")
+
+
+class CoverageError(RuntimeError):
+    """Git, the ledger, the receipt or the justification file cannot be read."""
+
+
+def _load(root: Path, rel: str) -> Any:
+    try:
+        return json.loads((root / rel).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise CoverageError(f"{rel}: {exc}") from exc
+
+
+def ancestors(root: Path, rev: str) -> set[str]:
+    """`rev` and every commit it descends from."""
+    done = subprocess.run(
+        ["git", "rev-list", rev], cwd=root, capture_output=True, text=True, check=False
+    )
+    if done.returncode != 0:
+        raise CoverageError(f"git rev-list {rev}: {done.stderr.strip()}")
+    return set(done.stdout.split())
+
+
+def decision_ids(text: str) -> set[str]:
+    """Ids that head an entry of DECISIONS.md."""
+    return {
+        m.group(0)
+        for line in text.splitlines()
+        if line.startswith("## ")
+        for m in [_ENTRY_ID.search(line.split(":", 1)[0])]
+        if m
+    }
+
+
+def _kind_holds(
+    kind: str,
+    run: dict[str, Any],
+    ledger_runs: list[dict[str, Any]],
+    observations: list[dict[str, Any]],
+    merged_into: Any,
+) -> str | None:
+    """None when the condition of `kind` holds for `run`, else what does not."""
+    if kind == "cancelled_before_any_job_failed":
+        if run["conclusion"] != "cancelled":
+            return f"the run concluded {run['conclusion']}, not cancelled"
+        for job in run["jobs"]:
+            if job["conclusion"] != "cancelled" or job["failed_tests"]:
+                return f"job {job['name']} concluded {job['conclusion']} or names a failed test"
+        later = [
+            r
+            for r in ledger_runs
+            if r["head_branch"] == run["head_branch"]
+            and (r["created_at"], r["id"]) > (run["created_at"], run["id"])
+        ]
+        if not later:
+            return "the ledger lists no later run on the same branch"
+        return None
+    if kind == "before_the_first_observation":
+        if not observations:
+            return "the receipt holds no observation"
+        first = min(observations, key=lambda o: (o["run"]["created_at"], o["run"]["id"]))
+        if not first["green_on_every_matrix_interpreter"]:
+            return "the earliest observation is not green"
+        if not (run["created_at"], run["id"]) < (first["run"]["created_at"], first["run"]["id"]):
+            return "the run was not created before the earliest observed run"
+        if run["head_sha"] == first["commit"] or run["head_sha"] not in merged_into(
+            first["commit"]
+        ):
+            return "the earliest observed commit does not descend from the run's commit"
+        return None
+    return f"{kind!r} is not a kind this script knows"
+
+
+def coverage(
+    ledger: dict[str, Any],
+    receipt: dict[str, Any],
+    justifications: dict[str, Any],
+    merged: set[str],
+    merged_into: Any,
+    decisions: set[str],
+) -> dict[str, Any]:
+    """Pure but for `merged_into(sha)`, which gives the ancestors of a commit."""
+    observations = receipt["observations"]
+    observed_runs = {o["run"]["id"]: o for o in observations}
+    by_run = {}
+    problems: list[str] = []
+    for row in justifications.get("justifications", []):
+        if row.get("run_id") in by_run:
+            problems.append(f"run {row.get('run_id')} is justified twice")
+        by_run[row.get("run_id")] = row
+    listed = {r["id"]: r for r in ledger["runs"]}
+    rows = []
+    for run in ledger["runs"]:
+        if run["head_sha"] not in merged or run["conclusion"] in ("success", None):
+            continue
+        row: dict[str, Any] = {
+            "run_id": run["id"],
+            "head_sha": run["head_sha"],
+            "head_branch": run["head_branch"],
+            "conclusion": run["conclusion"],
+        }
+        given = by_run.get(run["id"])
+        if run["id"] in observed_runs:
+            row["state"] = "observed"
+            if given is not None:
+                problems.append(f"run {run['id']} is an observation and is also justified")
+        elif given is None:
+            row["state"] = "neither"
+            problems.append(
+                f"run {run['id']} of {run['head_sha'][:12]} concluded {run['conclusion']}, is "
+                "in merged history, and is neither an observation nor justified"
+            )
+        else:
+            why_not = _kind_holds(
+                str(given.get("kind")), run, ledger["runs"], observations, merged_into
+            )
+            stated = _ENTRY_ID.findall(str(given.get("stated_in", "")))
+            if (given.get("head_sha"), given.get("conclusion")) != (
+                run["head_sha"],
+                run["conclusion"],
+            ):
+                why_not = "the row states another commit or conclusion than the ledger"
+            elif not stated or not set(stated) <= decisions:
+                why_not = "stated_in names no entry of DECISIONS.md, or one that does not exist"
+            row["kind"] = given.get("kind")
+            row["state"] = "justified" if why_not is None else "neither"
+            if why_not is not None:
+                problems.append(f"run {run['id']}: its justification does not hold: {why_not}")
+        rows.append(row)
+    for run_id in by_run:
+        if run_id not in listed:
+            problems.append(f"justified run {run_id} is not in the ledger")
+        elif listed[run_id]["head_sha"] not in merged:
+            problems.append(f"justified run {run_id} is of a commit outside merged history")
+        elif listed[run_id]["conclusion"] in ("success", None):
+            problems.append(f"justified run {run_id} concluded success or nothing")
+    counts = {
+        state: sum(r["state"] == state for r in rows)
+        for state in ("observed", "justified", "neither")
+    }
+    return {"rows": rows, "counts": counts, "problems": problems}
+
+
+def read(root: Path, rev: str = "HEAD") -> dict[str, Any]:
+    cache: dict[str, set[str]] = {}
+
+    def merged_into(sha: str) -> set[str]:
+        if sha not in cache:
+            cache[sha] = ancestors(root, sha)
+        return cache[sha]
+
+    try:
+        decisions = decision_ids((root / DECISIONS).read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise CoverageError(f"{DECISIONS}: {exc}") from exc
+    return coverage(
+        _load(root, LEDGER),
+        _load(root, RECEIPT),
+        _load(root, JUSTIFICATIONS),
+        merged_into(rev),
+        merged_into,
+        decisions,
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name in ("report", "check"):
+        p = sub.add_parser(name)
+        p.add_argument("--rev", default="HEAD")
+    args = parser.parse_args(argv)
+    try:
+        result = read(ROOT, args.rev)
+    except CoverageError as exc:
+        print(f"ci-merged-runs: {exc}", file=sys.stderr)
+        return 2
+    if args.command == "report":
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
+    counts = result["counts"]
+    print(
+        f"ci-merged-runs: {len(result['rows'])} runs in the history of {args.rev} did not "
+        f"conclude success: {counts['observed']} observed, {counts['justified']} justified, "
+        f"{counts['neither']} neither"
+    )
+    for problem in result["problems"]:
+        print(f"ci-merged-runs: {problem}", file=sys.stderr)
+    return 1 if result["problems"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
