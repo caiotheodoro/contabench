@@ -1,6 +1,12 @@
 {
+  "schema_version": 2,
   "what": "the mutants the report lists under killed_only_by_regeneration_gate, planted again one at a time; engine test files only, regeneration gates deselected",
   "not_a_new_run": "the other mutants are not planted and the files outside test_files are not run; data/manifests/statute_mutants_report.json is unchanged and its staleness is its own",
+  "independent_of_this_file": "the copy of the tree each pytest run is made in does not hold this file, no test file run refers to it, and the tests that check it are in check_file_not_run",
+  "check_file_not_run": "tests/test_regeneration_only_manifest.py",
+  "files_left_out_of_every_copy": [
+    "data/manifests/statute_mutants_regeneration_only.json"
+  ],
   "report_sha256": "de427eb878b41d0a629423eb54574070cea4fe3ad42b898e8cf1ec39f471f087",
   "mutants_sha256": "11801cef76711c9d0a23f75149dfb3d963bfe7ab347e7979bd2e2e09dbf6ffa7",
   "mutated_file_sha256": {
@@ -27,7 +33,7 @@
     "tests/test_prompt_contract.py": "02265547a3383bdb1819e56314733246eaf1d054d21b07bab8837d01cfe0fa3a",
     "tests/test_loss_and_calibration.py": "8436cb46ac6901a36a6c49d2a46fc51721e2671d302d1c849cac20e3d6a7030d",
     "tests/test_statute_mutants.py": "00d45a7d46284f68d1bdda5feaea25d63c5cebfb9b76628c687774f074000bd5",
-    "tests/test_regeneration_only_mutants.py": "a48af05b8261c3308e1d68c40dda95e5ddd44cc959de22abfcb78df07fc30b6a"
+    "tests/test_regeneration_only_mutants.py": "03d440d5914e29c6fdb2be4c7fafcb9aaa0bc96404a029f4dd54fbd59d295035"
   },
   "tests_not_run": {
     "tests/test_statute_mutants.py::test_every_mutant_anchor_occurs_exactly_once": "fails on every mutant by construction",
@@ -54,7 +60,6 @@
   ],
   "python": "3.12.16",
   "control_failures_not_counted_as_kills": [
-    "tests/test_regeneration_only_mutants.py::test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant",
     "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
   ],
   "n_mutants": 7,
@@ -72,7 +77,6 @@
         "tests/test_regeneration_only_mutants.py::test_cumulative_pis_cofins_on_goods_leaves_icms_out_of_its_base"
       ],
       "byte_gates_failing": [
-        "tests/test_regeneration_only_mutants.py::test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant",
         "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
       ]
     },
@@ -86,7 +90,6 @@
         "tests/test_regeneration_only_mutants.py::test_cbs_rounds_half_even_on_an_exact_half_centavo"
       ],
       "byte_gates_failing": [
-        "tests/test_regeneration_only_mutants.py::test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant",
         "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
       ]
     },
@@ -101,7 +104,6 @@
         "tests/test_regeneration_only_mutants.py::test_q_brl_rounds_half_up_and_q_fiscal_half_even"
       ],
       "byte_gates_failing": [
-        "tests/test_regeneration_only_mutants.py::test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant",
         "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
       ]
     },
@@ -115,9 +117,7 @@
         "tests/test_regeneration_only_mutants.py::test_a_service_export_whose_result_is_in_brazil_pays_iss",
         "tests/test_regeneration_only_mutants.py::test_an_nfse_that_declares_no_iss_on_an_export_with_result_in_brazil_is_defective"
       ],
-      "byte_gates_failing": [
-        "tests/test_regeneration_only_mutants.py::test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant"
-      ]
+      "byte_gates_failing": []
     },
     {
       "id": "M37",
@@ -128,9 +128,7 @@
       "tests_failing": [
         "tests/test_regeneration_only_mutants.py::test_the_iss_share_of_the_das_is_capped_at_five_percent_through_2026"
       ],
-      "byte_gates_failing": [
-        "tests/test_regeneration_only_mutants.py::test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant"
-      ]
+      "byte_gates_failing": []
     },
     {
       "id": "M41",
@@ -142,7 +140,6 @@
         "tests/test_regeneration_only_mutants.py::test_the_internal_icms_rate_of_parana_is_nineteen_and_a_half_percent"
       ],
       "byte_gates_failing": [
-        "tests/test_regeneration_only_mutants.py::test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant",
         "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
       ]
     },
@@ -155,9 +152,7 @@
       "tests_failing": [
         "tests/test_regeneration_only_mutants.py::test_a_rate_under_two_percent_on_an_excepted_subitem_is_not_a_floor_violation"
       ],
-      "byte_gates_failing": [
-        "tests/test_regeneration_only_mutants.py::test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant"
-      ]
+      "byte_gates_failing": []
     }
   ]
 }

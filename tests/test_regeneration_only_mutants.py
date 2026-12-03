@@ -7,6 +7,10 @@ states one of those rules on a case built so that the mutant gives another answe
 `data/manifests/statute_mutants_regeneration_only.json` records which of them fail when each
 mutant is planted (`scripts/statute_mutants.py --regeneration-only`).
 
+No test here reads that file. The recheck runs this file, so a test of the file it writes would
+report on the file as it was before the run (DECISIONS D088); those tests are in
+`tests/test_regeneration_only_manifest.py`, which the recheck does not run.
+
 The tests state what the engine does. A comment names the provision the engine cites for the
 case, or says that no source for the figure is in the tree. None is a comparison with a source
 outside the tree, and none stands in for the professional review (`ISSUES.md` 1).
@@ -14,11 +18,8 @@ outside the tree, and none stands in for the professional review (`ISSUES.md` 1)
 
 from __future__ import annotations
 
-import importlib.util
-import json
 from datetime import date
 from decimal import Decimal
-from pathlib import Path
 
 from contabench.rules.fiscal_coding import audit_nfse_document, evaluate_fiscal_coding
 from contabench.rules.iss import evaluate_iss
@@ -27,19 +28,7 @@ from contabench.rules.tables import SIMPLES_TABLES, interstate_icms_rate
 from contabench.rules.transition import evaluate_transition
 from contabench.schema import q_brl, q_fiscal
 
-ROOT = Path(__file__).resolve().parents[1]
-RECHECK = ROOT / "data/manifests/statute_mutants_regeneration_only.json"
-THIS_FILE = "tests/test_regeneration_only_mutants.py"
 CENT = Decimal("0.01")
-
-
-def _script():
-    spec = importlib.util.spec_from_file_location(
-        "statute_mutants", ROOT / "scripts/statute_mutants.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 # --- M01: cumulative PIS/COFINS is 0.65% + 3% (Lei 9.715 art. 8º, I; Lei 9.718 art. 8º) -------
@@ -331,33 +320,3 @@ def test_a_rate_under_two_percent_on_an_excepted_subitem_is_not_a_floor_violatio
     assert codes("7.05", True) == ["WRONG_ISS_RATE_OR_AMOUNT"]
     assert codes("16.01", False) == ["WRONG_ISS_RATE_OR_AMOUNT"]
     assert codes("1.01", False) == ["ISS_BELOW_2PCT_FLOOR"]
-
-
-# --- the recheck file ---------------------------------------------------------------------------
-
-
-def test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant() -> None:
-    # File hashes are not compared here: `scripts/statute_mutants.py --check` reports a recheck
-    # made on other files, as it does for the report.
-    script = _script()
-    report = json.loads(script.REPORT.read_text(encoding="utf-8"))
-    recheck = json.loads(RECHECK.read_text(encoding="utf-8"))
-    assert recheck["mutants_sha256"] == script.mutants_sha256(), (
-        "rerun `make statute-mutants-regeneration-only`"
-    )
-    assert [r["id"] for r in recheck["rows"]] == report["killed_only_by_regeneration_gate"]
-    assert set(script.REGENERATION_GATES) <= set(recheck["tests_not_run"])
-    assert set(script.TESTS_NOT_RUN) <= set(recheck["tests_not_run"])
-    assert recheck["splits_generated_by_the_tests_run"] == ["dev", "val_cal"]
-    assert THIS_FILE in script.ENGINE_TESTS
-    assert recheck["still_only_regeneration_gate"] == [
-        r["id"] for r in recheck["rows"] if not r["tests_failing"]
-    ]
-    assert recheck["still_only_regeneration_gate"] == []
-    for row in recheck["rows"]:
-        assert not set(row["tests_failing"]) & set(recheck["tests_not_run"])
-        assert not set(row["tests_failing"]) & set(recheck["control_failures_not_counted_as_kills"])
-        here = [t.split("::", 1)[1] for t in row["tests_failing"] if t.startswith(THIS_FILE + "::")]
-        assert here, f"{row['id']} fails no test of this file"
-        # A renamed or deleted test must not stay in the file as evidence.
-        assert all(callable(globals().get(name)) for name in here), row["id"]

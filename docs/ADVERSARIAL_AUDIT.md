@@ -26,6 +26,8 @@ Two kinds of statement are kept apart:
 
 **Note of 2026-12-02, wave-3 integration (D085).** The two notes above were written on separate lanes. On the merged tree the report is the full run of D073, the mutants under `killed_only_by_regeneration_gate` are the seven it names, and `data/manifests/statute_mutants_regeneration_only.json` was rebuilt for those seven: each fails a test that states its rule. No full run was completed with the tests of D074 in the suite, so the report still lists the seven.
 
+**Note of 2026-12-03, wave 4 (D088).** The recheck file of the note above was not what a second run on the same tree writes: it listed the test that checked the file as a control failure, because the recheck ran that test while the file was still the one for nine mutants. The seven rows and the tests that state their rules were not affected. The check now lives in `tests/test_regeneration_only_manifest.py`, which the recheck does not run, the copies it runs in do not hold the file, and the file was rebuilt (`schema_version` 2). The report is unchanged and still lists the seven.
+
 ## 1. Mutation run: partial
 
 `scripts/statute_mutants.py` holds 51 mutants: one wrong rate, date boundary, rounding mode or rule

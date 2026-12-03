@@ -51,6 +51,14 @@ that states a rule. It writes `data/manifests/statute_mutants_regeneration_only.
 the report alone. It is not a new run: the other mutants are not planted, the files outside
 `ENGINE_TESTS` are not run, and it does not make a stale report current.
 
+What `--regeneration-only` writes does not depend on what the file held before. The copy of the
+tree each of its pytest runs is made in does not hold the file, the mode refuses to start while a
+test file it runs refers to the file (`recheck_readers`), and the tests that check the file are in
+`RECHECK_CHECK_FILE`, which is outside `ENGINE_TESTS` and so is not run. Before schema version 2
+the check was a test of an engine-facing file: it failed in the control whenever the file was
+behind the report, and the file written then recorded that failure and was not what a second run
+writes. `tests/test_regeneration_only_manifest.py` refuses a file of the older shape.
+
 The report is evidence about the files whose hashes it records. `--check` exits 1 when those
 files or the mutant list have changed since; `tests/test_statute_mutants.py` fails only when
 the mutant list has.
@@ -61,6 +69,7 @@ No model is called and no network is used.
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import platform
@@ -73,7 +82,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "data/manifests/statute_mutants_report.json"
-REGENERATION_ONLY = ROOT / "data/manifests/statute_mutants_regeneration_only.json"
+RECHECK_REL = "data/manifests/statute_mutants_regeneration_only.json"
+REGENERATION_ONLY = ROOT / RECHECK_REL
+# Version of the file `--regeneration-only` writes. 1 (no `schema_version` key): the test that
+# checks the file was among the tests run. 2: it is not, and the copies do not hold the file.
+REGENERATION_ONLY_SCHEMA = 2
+# The one test file that may read the recheck file. Never in ENGINE_TESTS.
+RECHECK_CHECK_FILE = "tests/test_regeneration_only_manifest.py"
+# How code refers to the recheck file: its name in a string, or one of these names of this script.
+RECHECK_FILE_STEM = "statute_mutants_regeneration_only"
+RECHECK_NAMES = ("REGENERATION_ONLY", "RECHECK_REL", "regeneration_only_staleness")
 
 TRANSITION = "src/contabench/rules/transition.py"
 TABLES = "src/contabench/rules/tables.py"
@@ -228,7 +246,11 @@ def _copy_tree(dest: Path) -> None:
     # The mutant list under test is this file, tracked or not.
     (dest / "scripts").mkdir(exist_ok=True)
     shutil.copyfile(Path(__file__), dest / "scripts" / Path(__file__).name)
-    for own_test in ("tests/test_statute_mutants.py", "tests/test_regeneration_only_mutants.py"):
+    for own_test in (
+        "tests/test_statute_mutants.py",
+        "tests/test_regeneration_only_mutants.py",
+        RECHECK_CHECK_FILE,
+    ):
         if (ROOT / own_test).exists():
             shutil.copyfile(ROOT / own_test, dest / own_test)
 
@@ -260,22 +282,34 @@ def _pytest(tree: Path, targets: tuple[str, ...], skip: tuple[str, ...] = ()) ->
     return sorted(set(failed))
 
 
+def _prepare(
+    tree: Path,
+    mutant: tuple[str, str, str, str, str, str] | None,
+    without: tuple[str, ...] = (),
+) -> None:
+    """Copy the tracked files to `tree`, plant `mutant` (or the control), leave out `without`."""
+    _copy_tree(tree)
+    if mutant is None:
+        for rel in MUTATED_FILES:
+            path = tree / rel
+            path.write_text(path.read_text(encoding="utf-8") + COMMENT, encoding="utf-8")
+    else:
+        _mid, rel, _kind, _what, anchor, repl = mutant
+        path = tree / rel
+        path.write_text(path.read_text(encoding="utf-8").replace(anchor, repl), "utf-8")
+    for rel in without:
+        (tree / rel).unlink(missing_ok=True)
+
+
 def _run(
     mutant: tuple[str, str, str, str, str, str] | None,
     targets: tuple[str, ...],
     skip: tuple[str, ...] = (),
+    without: tuple[str, ...] = (),
 ) -> list[str]:
     with tempfile.TemporaryDirectory(prefix="statute-mutant-") as tmp:
         tree = Path(tmp)
-        _copy_tree(tree)
-        if mutant is None:
-            for rel in MUTATED_FILES:
-                path = tree / rel
-                path.write_text(path.read_text(encoding="utf-8") + COMMENT, encoding="utf-8")
-        else:
-            _mid, rel, _kind, _what, anchor, repl = mutant
-            path = tree / rel
-            path.write_text(path.read_text(encoding="utf-8").replace(anchor, repl), "utf-8")
+        _prepare(tree, mutant, without)
         return _pytest(tree, targets, skip)
 
 
@@ -368,13 +402,23 @@ def _recheck() -> int:
 
 def regeneration_only_staleness(root: Path = ROOT) -> list[str]:
     """Why the committed regeneration-only recheck is not evidence about this tree."""
-    path = root / REGENERATION_ONLY.relative_to(ROOT)
+    path = root / RECHECK_REL
     if not path.exists():
         return ["no recheck file"]
     recheck = json.loads(path.read_text(encoding="utf-8"))
     why = []
+    if recheck.get("schema_version") != REGENERATION_ONLY_SCHEMA:
+        why.append(
+            f"schema version {recheck.get('schema_version', 1)}, "
+            f"this script writes {REGENERATION_ONLY_SCHEMA}"
+        )
     if recheck.get("mutants_sha256") != mutants_sha256():
         why.append("the mutant list changed")
+    report = root / REPORT.relative_to(ROOT)
+    if not report.exists() or (
+        hashlib.sha256(report.read_bytes()).hexdigest() != recheck.get("report_sha256")
+    ):
+        why.append("the report whose list it plants changed")
     recorded = {**recheck.get("mutated_file_sha256", {}), **recheck.get("test_file_sha256", {})}
     for rel, sha in recorded.items():
         now = root / rel
@@ -383,19 +427,62 @@ def regeneration_only_staleness(root: Path = ROOT) -> list[str]:
     return why
 
 
-def _regeneration_only() -> int:
-    """Plant the report's regeneration-only mutants; record the tests that state a rule."""
-    report = json.loads(REPORT.read_text(encoding="utf-8"))
-    if report.get("mutants_sha256") != mutants_sha256():
-        print("the mutant list changed since the report; its ids name other mutants", file=sys.stderr)
-        return 1
+def recheck_readers(root: Path = ROOT, files: tuple[str, ...] = ENGINE_TESTS) -> list[str]:
+    """Files among `files` whose code refers to the recheck file. Docstrings are not code.
+
+    A test that reads the file `--regeneration-only` writes says something about the file as it
+    was before the run, so it is not run there. This is how the mode knows none is.
+    """
+    found = []
+    for rel in files:
+        path = root / rel
+        if not path.exists():
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        docstrings = set()
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                first = node.body[0] if node.body else None
+                if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant):
+                    docstrings.add(id(first.value))
+        for node in ast.walk(tree):
+            if (
+                (
+                    isinstance(node, ast.Constant)
+                    and isinstance(node.value, (str, bytes))
+                    and id(node) not in docstrings
+                    and RECHECK_FILE_STEM in (
+                        node.value if isinstance(node.value, str) else node.value.decode("latin-1")
+                    )
+                )
+                or (isinstance(node, ast.Name) and node.id in RECHECK_NAMES)
+                or (isinstance(node, ast.Attribute) and node.attr in RECHECK_NAMES)
+                or (isinstance(node, ast.alias) and node.name.split(".")[-1] in RECHECK_NAMES)
+            ):
+                found.append(rel)
+                break
+    return found
+
+
+def regeneration_only_manifest(
+    report_bytes: bytes, control: list[str], failed_by_id: dict[str, list[str]]
+) -> dict:
+    """What `--regeneration-only` writes, from the report and the pytest outcomes alone.
+
+    Nothing here reads the recheck file. A failure of a test of `RECHECK_CHECK_FILE` is refused:
+    that file is not run, so such a node id can only come from a list changed by hand.
+    """
+    report = json.loads(report_bytes.decode("utf-8"))
+    ids = report["killed_only_by_regeneration_gate"]
+    if list(failed_by_id) != ids:
+        raise ValueError(f"outcomes are for {list(failed_by_id)}, the report lists {ids}")
+    for test in [*control, *(t for tests in failed_by_id.values() for t in tests)]:
+        if test.split("::", 1)[0] == RECHECK_CHECK_FILE:
+            raise ValueError(f"{test} checks the recheck file and is never run by the recheck")
     by_id = {m[0]: m for m in MUTANTS}
-    control = _run(None, ENGINE_TESTS, REGENERATION_GATES)
-    print(f"control: {len(control)} engine tests fail without a behaviour change", flush=True)
     rows = []
-    for mid in report["killed_only_by_regeneration_gate"]:
+    for mid, failed in failed_by_id.items():
         _mid, rel, kind, what, _anchor, _repl = by_id[mid]
-        failed = _run(by_id[mid], ENGINE_TESTS, REGENERATION_GATES)
         behaviour = [t for t in failed if t not in control]
         rows.append(
             {
@@ -408,8 +495,8 @@ def _regeneration_only() -> int:
                 "byte_gates_failing": [t for t in failed if t in control],
             }
         )
-        print(mid, "killed" if behaviour else "STILL ONLY A REGENERATION GATE", flush=True)
-    out = {
+    return {
+        "schema_version": REGENERATION_ONLY_SCHEMA,
         "what": (
             "the mutants the report lists under killed_only_by_regeneration_gate, planted again "
             "one at a time; engine test files only, regeneration gates deselected"
@@ -418,7 +505,13 @@ def _regeneration_only() -> int:
             "the other mutants are not planted and the files outside test_files are not run; "
             "data/manifests/statute_mutants_report.json is unchanged and its staleness is its own"
         ),
-        "report_sha256": hashlib.sha256(REPORT.read_bytes()).hexdigest(),
+        "independent_of_this_file": (
+            "the copy of the tree each pytest run is made in does not hold this file, no test "
+            "file run refers to it, and the tests that check it are in check_file_not_run"
+        ),
+        "check_file_not_run": RECHECK_CHECK_FILE,
+        "files_left_out_of_every_copy": [RECHECK_REL],
+        "report_sha256": hashlib.sha256(report_bytes).hexdigest(),
         "mutants_sha256": mutants_sha256(),
         "mutated_file_sha256": mutated_file_sha256(),
         "test_file_sha256": {
@@ -443,9 +536,37 @@ def _regeneration_only() -> int:
         ],
         "rows": rows,
     }
-    REGENERATION_ONLY.write_text(
-        json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+
+
+def _regeneration_only(out_path: Path = REGENERATION_ONLY) -> int:
+    """Plant the report's regeneration-only mutants; record the tests that state a rule."""
+    report_bytes = REPORT.read_bytes()
+    report = json.loads(report_bytes.decode("utf-8"))
+    if report.get("mutants_sha256") != mutants_sha256():
+        print("the mutant list changed since the report; its ids name other mutants", file=sys.stderr)
+        return 1
+    if RECHECK_CHECK_FILE in ENGINE_TESTS:
+        print(f"{RECHECK_CHECK_FILE} checks the recheck file and cannot be run by it", file=sys.stderr)
+        return 1
+    readers = recheck_readers()
+    if readers:
+        print(
+            f"test files the recheck runs refer to the file it writes: {readers}; "
+            f"move those tests to {RECHECK_CHECK_FILE}",
+            file=sys.stderr,
+        )
+        return 1
+    by_id = {m[0]: m for m in MUTANTS}
+    without = (RECHECK_REL,)
+    control = _run(None, ENGINE_TESTS, REGENERATION_GATES, without)
+    print(f"control: {len(control)} engine tests fail without a behaviour change", flush=True)
+    failed_by_id: dict[str, list[str]] = {}
+    for mid in report["killed_only_by_regeneration_gate"]:
+        failed_by_id[mid] = _run(by_id[mid], ENGINE_TESTS, REGENERATION_GATES, without)
+        killed = any(t not in control for t in failed_by_id[mid])
+        print(mid, "killed" if killed else "STILL ONLY A REGENERATION GATE", flush=True)
+    out = regeneration_only_manifest(report_bytes, control, failed_by_id)
+    out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"still only a regeneration gate: {out['still_only_regeneration_gate']}")
     return 0
 

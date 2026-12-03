@@ -241,7 +241,7 @@ wave2-dry-run: ## Walk the staged plan with a scripted policy (POLICY=oracle|sta
 statute-mutants: ## Plant each statutory mutant in a copy of the tree and record which tests fail on behaviour (over an hour on a shared machine, one pytest process at a time, resumes if stopped; never runs the test that builds test_frozen; not part of validate).
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py
 
-statute-mutants-regeneration-only: ## Plant again the mutants the report lists as killed only by a regeneration gate and record the tests that state a rule; engine test files only, gates deselected (minutes, one pytest process at a time; not a new mutation run; not part of validate). Writes data/manifests/statute_mutants_regeneration_only.json.
+statute-mutants-regeneration-only: ## Plant again the mutants the report lists as killed only by a regeneration gate and record the tests that state a rule; engine test files only, gates deselected (minutes, one pytest process at a time; not a new mutation run; not part of validate). Writes data/manifests/statute_mutants_regeneration_only.json; the copies it runs in do not hold that file and the tests that check it are not run, so a second run writes the same bytes (D088).
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py --regeneration-only
 
 adversarial-audit: ## Recount the findings of docs/ADVERSARIAL_AUDIT.md on dev and val_cal; writes data/manifests/adversarial_statute_audit.json. No model call.
