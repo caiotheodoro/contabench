@@ -237,9 +237,12 @@ wave2-plan-check: ## Fail if the committed wave-2 plan is not what the tree prod
 wave2-dry-run: ## Walk the staged plan with a scripted policy (POLICY=oracle|stale_law|stale_unless_dated|wording_artefact) on mock model records; writes /tmp/contabench_wave2_dry_run. Not a result.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m contabench.rehearsal dry-run --config data/rehearsal/wave2_config.mock.json --policy $(or $(POLICY),oracle) --out-dir /tmp/contabench_wave2_dry_run
 
-.PHONY: statute-mutants statute-mutants-regeneration-only adversarial-audit
+.PHONY: statute-mutants statute-mutants-check statute-mutants-regeneration-only adversarial-audit
 statute-mutants: ## Plant each statutory mutant in a copy of the tree and record which tests fail on behaviour (over an hour on a shared machine, one pytest process at a time, resumes if stopped; never runs the test that builds test_frozen; not part of validate).
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py
+
+statute-mutants-check: ## Is the committed mutation report of this tree? Compares the mutant list and every tracked file under src/contabench and tests with the hashes the run recorded, and names what changed; scripts, data and documents are not compared. No test run. Exits 1 on a stale report; not part of validate, because a new run takes over an hour.
+	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py --check
 
 statute-mutants-regeneration-only: ## Plant again the mutants the report lists as killed only by a regeneration gate and record the tests that state a rule; engine test files only, gates deselected (minutes, one pytest process at a time; not a new mutation run; not part of validate). Writes data/manifests/statute_mutants_regeneration_only.json.
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py --regeneration-only

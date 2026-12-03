@@ -1,7 +1,8 @@
 """Statutory mutants: the list still applies, and each survivor is closed or explained.
 
 `scripts/statute_mutants.py` plants one wrong rate, date boundary or rounding mode at a time.
-`data/manifests/statute_mutants_report.json` is its run over all of them. The mutants that
+`data/manifests/statute_mutants_report.json` is its run over all of them; the tests that read
+that file are in `tests/test_statute_mutants_report.py` and are not run on a mutant. The mutants that
 survived the whole suite, in that run or in the interrupted one before it (DECISIONS D056), were
 test gaps and are closed below, except M15: it cannot change any answer and the reason is
 asserted instead. The tests below state what the engine does; none compares it with a source
@@ -11,8 +12,10 @@ that is not already in the tree.
 from __future__ import annotations
 
 import ast
+import hashlib
 import importlib.util
 import json
+import shutil
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -30,7 +33,6 @@ from contabench.rules.transition import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / "data/manifests/statute_mutants_report.json"
 
 
 def _script():
@@ -47,66 +49,6 @@ def test_every_mutant_anchor_occurs_exactly_once() -> None:
     assert script.anchors_apply() == []
     ids = [m[0] for m in script.MUTANTS]
     assert len(ids) == len(set(ids))
-
-
-def test_report_is_of_this_mutant_list_and_every_survivor_is_closed_or_explained() -> None:
-    script = _script()
-    report = json.loads(REPORT.read_text(encoding="utf-8"))
-    assert report["mutants_sha256"] == script.mutants_sha256(), "rerun `make statute-mutants`"
-    assert [r["id"] for r in report["rows"]] == [m[0] for m in script.MUTANTS]
-    assert report["survivors"] == [
-        r["id"] for r in report["rows"] if not r["killed_by_behaviour_test"]
-    ]
-    assert set(report["tests_not_run"]) == set(script.TESTS_NOT_RUN)
-    assert report["splits_generated_by_the_tests_run"] == ["dev", "val_cal"]
-    # M15 cannot change an answer; the test below asserts why. It is the one survivor that is
-    # explained and not closed.
-    explained = ["M15"]
-    recheck = report.get("recheck_of_survivors")
-    if recheck is None:
-        # The run was made on a tree that already holds the closing tests of this file.
-        assert report["survivors"] == explained
-    else:
-        # The run predates tests of this file; every other survivor fails one since the recheck.
-        assert set(recheck["behaviour_tests_failing"]) == set(report["survivors"])
-        assert recheck["still_surviving"] == explained
-        for mid, tests in recheck["behaviour_tests_failing"].items():
-            assert mid in explained or any(
-                t.startswith("tests/test_statute_mutants.py::") for t in tests
-            )
-    # A mutant that only a regeneration gate catches is not reported as pinned.
-    only_regeneration = [
-        r["id"]
-        for r in report["rows"]
-        if r["behaviour_tests_failing"]
-        and set(r["behaviour_tests_failing"]) <= set(script.REGENERATION_GATES)
-    ]
-    assert report["killed_only_by_regeneration_gate"] == only_regeneration
-    assert report["n_killed_only_by_regeneration_gate"] == len(only_regeneration)
-    assert report["n_killed_by_behaviour_test"] + report["n_survived"] == report["n_mutants"]
-    assert report["regeneration_gates"] == list(script.REGENERATION_GATES)
-    assert "recheck_of_survivors" in report or "full_suite_run_on" in report
-    if "full_suite_run_on" in report:
-        # Survivors and regeneration-only kills are statements about the whole suite.
-        for row in report["rows"]:
-            if row["id"] in report["survivors"] + only_regeneration:
-                assert row["decided_at"] == "full_suite", row["id"]
-            else:
-                # Every other kill names at least one test that is not a comparison with
-                # committed output.
-                assert set(row["behaviour_tests_failing"]) - set(script.REGENERATION_GATES)
-    by_kind = report["by_kind"]
-    assert sum(cell["mutants"] for cell in by_kind.values()) == report["n_mutants"]
-    assert sum(cell["survived"] for cell in by_kind.values()) == report["n_survived"]
-    assert sum(cell["killed_only_by_regeneration_gate"] for cell in by_kind.values()) == len(
-        only_regeneration
-    )
-    for row in report["rows"]:
-        # A control failure is never counted as a kill, and a row does not hide one.
-        assert not set(row["behaviour_tests_failing"]) & set(
-            report["control_failures_not_counted_as_kills"]
-        )
-        assert not set(row["behaviour_tests_failing"]) & set(report["tests_not_run"])
 
 
 def test_every_regeneration_gate_is_a_test_of_the_tree_and_stage_one_knows_its_own() -> None:
@@ -317,3 +259,132 @@ def test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to() -> None
     committed = json.loads(module.OUT.read_text(encoding="utf-8"))
     assert module.build() == committed
     assert committed["not_generated"] == ["test_frozen"]
+
+
+# --- what `--check` calls current (D088) --------------------------------------------------------
+# These build a small tree of their own and read no committed report, so they run on a mutant.
+
+
+def _small_tree(tmp_path: Path, script) -> Path:
+    """The six mutated files and two test files, with a report made of their hashes."""
+    for rel in (*script.MUTATED_FILES, "tests/test_a.py", "tests/test_b.py"):
+        target = tmp_path / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        source = ROOT / rel
+        if source.exists():
+            shutil.copyfile(source, target)
+        else:
+            target.write_text("def test_nothing() -> None:\n    pass\n", encoding="utf-8")
+    report = {
+        "mutants_sha256": script.mutants_sha256(),
+        "mutated_file_sha256": script.mutated_file_sha256(tmp_path),
+        "suite_file_sha256": script.suite_file_sha256(tmp_path),
+        "killed_only_by_regeneration_gate": [],
+    }
+    path = tmp_path / script.REPORT.relative_to(ROOT)
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(report), encoding="utf-8")
+    return path
+
+
+def test_a_report_is_stale_once_a_test_file_changes_is_added_or_is_removed(tmp_path: Path) -> None:
+    script = _script()
+    _small_tree(tmp_path, script)
+    assert script.report_staleness(tmp_path) == []
+    # Bytecode caches are not part of the suite.
+    (tmp_path / "tests/__pycache__").mkdir()
+    (tmp_path / "tests/__pycache__/test_a.cpython-312.pyc").write_bytes(b"x")
+    assert script.report_staleness(tmp_path) == []
+    # A test edited after the run: its verdict on each mutant is not in the rows.
+    (tmp_path / "tests/test_a.py").write_text("def test_other() -> None:\n    pass\n", "utf-8")
+    assert script.report_staleness(tmp_path) == ["tests/test_a.py changed"]
+    # A test file the run never saw, and one it saw that is gone.
+    (tmp_path / "tests/test_c.py").write_text("", encoding="utf-8")
+    (tmp_path / "tests/test_b.py").unlink()
+    assert script.report_staleness(tmp_path) == [
+        "tests/test_a.py changed",
+        "tests/test_c.py was added",
+        "tests/test_b.py was removed",
+    ]
+
+
+def test_a_report_is_stale_once_a_source_file_outside_the_mutated_six_changes(
+    tmp_path: Path,
+) -> None:
+    script = _script()
+    other = tmp_path / "src/contabench/eval/loss.py"
+    other.parent.mkdir(parents=True)
+    other.write_text("X = 1\n", encoding="utf-8")
+    _small_tree(tmp_path, script)
+    assert script.report_staleness(tmp_path) == []
+    other.write_text("X = 2\n", encoding="utf-8")
+    assert script.report_staleness(tmp_path) == ["src/contabench/eval/loss.py changed"]
+    # A mutated file is named once, not once per list it is hashed in.
+    mutated = tmp_path / script.TRANSITION
+    mutated.write_text(mutated.read_text(encoding="utf-8") + "\n# changed\n", encoding="utf-8")
+    assert script.report_staleness(tmp_path).count(f"{script.TRANSITION} changed") == 1
+
+
+def test_a_report_without_suite_hashes_is_never_called_current(tmp_path: Path) -> None:
+    # The report of D073 held the hashes of the six mutated files alone, and `--check` called it
+    # current on a tree whose tests had changed under it.
+    script = _script()
+    path = _small_tree(tmp_path, script)
+    report = json.loads(path.read_text(encoding="utf-8"))
+    del report["suite_file_sha256"]
+    path.write_text(json.dumps(report), encoding="utf-8")
+    assert script.report_staleness(tmp_path) == [
+        "the report records no hash of the source and test files it was run on"
+    ]
+    path.unlink()
+    assert script.report_staleness(tmp_path) == ["no report file"]
+
+
+def test_a_recheck_is_stale_once_its_report_is_replaced_and_a_leftover_when_none_is_listed(
+    tmp_path: Path,
+) -> None:
+    script = _script()
+    path = _small_tree(tmp_path, script)
+    recheck = tmp_path / script.REGENERATION_ONLY.relative_to(ROOT)
+    # The report lists no mutant: no file is wanted, and one that is there is a leftover.
+    assert script.regeneration_only_staleness(tmp_path) == []
+    recheck.write_text("{}", encoding="utf-8")
+    assert "delete it" in script.regeneration_only_staleness(tmp_path)[0]
+    # The report lists one: the recheck must be of that report, byte for byte.
+    report = json.loads(path.read_text(encoding="utf-8"))
+    report["killed_only_by_regeneration_gate"] = ["M01"]
+    path.write_text(json.dumps(report), encoding="utf-8")
+    recheck.write_text(
+        json.dumps(
+            {
+                "mutants_sha256": script.mutants_sha256(),
+                "report_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert script.regeneration_only_staleness(tmp_path) == []
+    path.write_text(json.dumps(report, indent=1), encoding="utf-8")
+    assert script.regeneration_only_staleness(tmp_path) == ["the report it rechecks was replaced"]
+    recheck.unlink()
+    assert script.regeneration_only_staleness(tmp_path) == ["no recheck file"]
+
+
+def test_tests_that_read_the_report_are_never_run_on_a_mutant() -> None:
+    script = _script()
+    # A test that judges the committed report would, on a copy, judge the run before.
+    assert set(script.REPORT_TESTS) <= set(script.TESTS_NOT_RUN)
+    assert set(script.TESTS_NOT_RUN_WHY) == set(script.TESTS_NOT_RUN)
+    for entry in script.TESTS_NOT_RUN:
+        rel, _, name = entry.partition("::")
+        if entry == script.FROZEN_TEST:
+            # Replaced in D058 by a test that builds no `test_frozen` item. The name is kept
+            # deselected; if a test of that name returns, the reason given for it must too.
+            assert name not in (ROOT / rel).read_text(encoding="utf-8")
+            assert "not a test of this tree" in script.TESTS_NOT_RUN_WHY[entry]
+            continue
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        names = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
+        assert not name or name in names, f"{entry} is not a test of this tree"
+    # The engine-facing files exist; a renamed one would silently leave stage 1.
+    assert all((ROOT / rel).exists() for rel in script.ENGINE_TESTS)
