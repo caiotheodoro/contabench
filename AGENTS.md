@@ -59,6 +59,7 @@ uv run contabench baselines --split dev --seed 42
 | Candidate prompt frames compared with the tree's, no prompt changed (D082) | `docs/PROMPT_FRAME_SHADOW.md`, `scripts/prompt_frame_shadow.py` |
 | The two strict-parsing choices left to the operator, under every policy (D096) | `docs/STRICT_JSON_OPERATOR_PACKET.md`, `scripts/strict_json_decision_packages.py` |
 | What the number-only floor supports for issue 26, options and what a registration must fix; decides nothing (D098) | `docs/NUMBER_ONLY_POSITIONING.md`, `scripts/number_only_positioning.py` |
+| A redesign of the printed number prototyped in memory on `dev` and `val_cal`: places, controls, acceptance rules over keys, candidate parameters; decides nothing (D115) | `docs/NUMBER_CHANNEL_REDESIGN.md`, `scripts/number_channel_redesign.py` |
 | H4 reading choices: the matrix, the signoff packet, the unsigned record and its gate (D081, D099) | `data/manifests/h4_sensitivity_matrix.json`, `docs/H4_SIGNOFF_PACKET.md`, `data/manifests/h4_signoff.json`, `scripts/h4_signoff.py` |
 | H4 signoff: every path rehearsed in scratch, the operator's key and attestation (D109). Never sign the record, enroll a key or write a signing line for the operator | `docs/H4_SIGNOFF_REHEARSAL.md`, `scripts/h4_signoff_rehearsal.py`, `scripts/h4_attestation.py`, `data/manifests/h4_operator_key.json` |
 | Sources that are not Planalto pages, as committed bytes, and one live comparison | `data/source_archive/`, `data/manifests/source_archive.json`, `scripts/source_archive.py` |
