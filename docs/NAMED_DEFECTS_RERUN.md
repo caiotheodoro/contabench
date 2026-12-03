@@ -4,6 +4,8 @@
 
 No full run was made for D090. `data/manifests/named_defects_report.json` still holds the rows of `7cb6cfd` and, for S12, of `4148cf8`; D090 recomputed its totals and ran no test for them.
 
+A full run on `21ce3d1` was started by the wave-4 verifier and had not ended when D103 was written; no row of it is committed. The section "The run on `21ce3d1`" below says what was seen of it and how to take it up.
+
 ## How a failing test is classified
 
 | Class | What it is | Where it is listed |
@@ -81,4 +83,29 @@ One process, started once. The script runs the unmodified copy first, then the n
 4. Write the decision entry: the commit the rows are of (not the commit that carries the report), the worker count, what else ran on the machine, and the lists `caught_by_prior_suite_only_by_byte_change_gates` and `caught_by_neither` as the report has them. A defect that moved into either list is reported there, not fixed in the same commit.
 5. Update `ISSUES.md` 25.
 
+6. Record the commit: `make named-defects-record COMMIT=<sha> WORKERS=<n> EXIT=<code> PYVER=<x.y.z>` writes `data/manifests/named_defects_run.json` (the commit, its tree, the blob ids of its files under `src/contabench/` and `tests/` and of the script, a SHA-256 of the rows). It runs no test and does not edit the report. `make named-defects-check` then says whether a tree is still that tree, and names what differs. `tests/test_named_defect_run.py` holds the record to the rows; three of its tests are skipped while no record exists.
+
 `data/manifests/named_defects_d929806_verifier_run.json` stays as it is after the rerun: it is the evidence of the miscount, and the tests of section 1 of `tests/test_named_defect_gates.py` read it.
+
+## The run on `21ce3d1`
+
+Not finished when D103 was written. Nothing in `data/manifests/named_defects_report.json` changed: it holds the rows of `7cb6cfd` and `4148cf8`, no neutral row, and `gate_list_held_by_neutral_edits: false`.
+
+**What was started.** The wave-4 verifier cloned the repository to a scratch directory inside its own checkout (`.git/w4v/tree2`), checked out `21ce3d14e60b5e60b2d529826eebd690cefdba5e`, ran `uv sync --extra dev --locked`, and started `PYTHONPATH=src .venv/bin/python scripts/named_defects.py --workers 2` once, with output to a log beside the clone. The command line is the one `ps` showed for the shell that started it. The D103 lane found the process alive, did not restart it and started no second run.
+
+**What was seen by the D103 lane.** In the clone, `git rev-parse HEAD` printed that commit and `git status --short` printed nothing. The interpreter of its environment reports Python 3.12.16. The log was empty, as it is until the script ends. A read-only watcher, started about an hour after the run, logged each `pytest` process of the run with the planted copy it ran in and what that copy differed in from the clone; `data/manifests/named_defects_21ce3d1_run_watch.log` is that log as written, less one line in which the watcher matched its own shell. Its first lines find the run inside S04 and S05; its last line is the latest copy seen before the checkpoint. The copies it names are the defects of `DEFECTS` in order, two at a time.
+
+**What follows from the script, not from a row.** The script returns 1 before any defect when the unmodified copy fails, so the unmodified copy passed both suites. It hands the neutral edits and then the defects to the pool in order, so the five neutral copies and S01 to S03 ran before the watcher began. No result of any copy is known: the script keeps the rows in memory and writes the report once, at the end.
+
+**What is not known.** Whether the tests that fail on a comment are the listed gates; which defects only gates catch on this commit; the exit code. The count besides the gates in the committed report rests on the lists and on rows older than four of the listed gates.
+
+**What else ran on the machine.** The machine has eight cores and was shared with other lanes' test runs; the load figures are in the watcher log. A copy took between about ten and about nineteen minutes there. Load changes how long a row takes, and nothing else unless a test of the suite depends on time; none is known to.
+
+**To take it up.** If the process ended on its own, the clone holds the report it wrote, and the shell that started it appended `rc=<code>` and the clone's `git status --short` to `.git/w4v/logs/named_defects.log` and copied the report to `.git/w4v/logs/named_defects_rebuilt.json`. Then:
+
+1. Read `rc`. On 1 or 2 nothing was written. On 0 or 3 copy `named_defects_rebuilt.json` over `data/manifests/named_defects_report.json`, byte for byte.
+2. On 3, follow the table above (correct the lists, `make named-defects-resummarise`, `make named-defects-gate-check`).
+3. `make named-defects-record COMMIT=21ce3d14e60b5e60b2d529826eebd690cefdba5e WORKERS=2 EXIT=<rc> PYVER=3.12.16`, then steps 2 to 5 of "After".
+4. `make named-defects-check` on the tree that will carry the report. It names every file under `src/contabench/` and `tests/` that differs from `21ce3d1`. A defect file or the script there means the rows are not of that tree. A test file there means no neutral row has shown that test passes on a comment; `tests/test_named_defect_run.py` is one such file, and reads no defect file.
+
+If the clone or the process is gone, the run is lost and is made again from "Before".
