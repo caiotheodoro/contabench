@@ -55,4 +55,5 @@ uv run contabench baselines --split dev --seed 42
 | Named defects: gate lists, the neutral-edit check and the full-rerun protocol (D090) | `scripts/named_defects.py`, `docs/NAMED_DEFECTS_RERUN.md`, `tests/test_named_defect_gates.py` |
 | Decisions and their reversal clauses | `DECISIONS.md` |
 | Candidate prompt frames compared with the tree's, no prompt changed (D082) | `docs/PROMPT_FRAME_SHADOW.md`, `scripts/prompt_frame_shadow.py` |
+| The two strict-parsing choices left to the operator, under every policy (D096) | `docs/STRICT_JSON_OPERATOR_PACKET.md`, `scripts/strict_json_decision_packages.py` |
 | Open issues and what closes each | `ISSUES.md` |

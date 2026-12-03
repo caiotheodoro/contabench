@@ -327,6 +327,13 @@ frozen-guard-controls: ## Negative controls of the guards on test_frozen: refusa
 frozen-guard-controls-check: ## Rerun those controls and fail if one does not hold or the manifest differs (also a test). Writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/frozen_guard_controls.py --check
 
+.PHONY: strict-json-packages strict-json-packages-check
+strict-json-packages: ## The two strict-parsing choices D077 left open (amount type; T1-Real envelope) read under every policy on committed rows and on dev and val_cal gold; writes data/manifests/strict_json_decision_packages.json and the block in docs/STRICT_JSON_OPERATOR_PACKET.md. Changes no parser; no model call; no test_frozen (seconds; make test checks it is current).
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_decision_packages.py --write
+
+strict-json-packages-check: ## Fail if the committed strict-parsing packages or the packet block are not what the tree produces. Writes nothing.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_decision_packages.py
+
 .PHONY: prompt-frame-shadow prompt-frame-shadow-check
 prompt-frame-shadow: ## Compare candidate prompt frames with the tree's on dev and val_cal, in memory; writes data/manifests/prompt_frame_shadow.json and the block in docs/PROMPT_FRAME_SHADOW.md. Changes no prompt; no model call; no test_frozen (DECISIONS.md D082).
 	PYTHONPATH=src $(PYTHON) scripts/prompt_frame_shadow.py build --write

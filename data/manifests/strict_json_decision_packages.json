@@ -1,0 +1,2292 @@
+{
+  "schema_version": 1,
+  "decision": "DECISIONS.md D096",
+  "what_this_is": "two strict-parsing choices DECISIONS.md D077 left to the operator, each read under the policies it could take. No policy is chosen and no parser is changed; the policy marked as the tree's is what the tree does",
+  "no_model_call": true,
+  "no_test_frozen_item": true,
+  "amount_type": {
+    "question": "may `primary_tax_brl` be a JSON number, and if it may, may the number carry an exponent",
+    "left_open_by": "DECISIONS.md D077; ISSUES.md issue 25",
+    "tree_policy": "number_any",
+    "policies": {
+      "number_any": {
+        "reads": "a plain decimal string, or any finite JSON number read from its own text, exponent form included",
+        "allowed_forms": [
+          "string",
+          "number_plain",
+          "number_exponent"
+        ],
+        "is_the_tree": true,
+        "needs": [
+          "a decision entry saying the amount type is fixed as it is",
+          "CONTRACTS.md section 6 already words it; no code, no manifest"
+        ],
+        "leaves": "a number and a string are not read alike: the number 1e2 is 100 and the string \"1e2\" is unparsed; the string \"+5\" is 5 and the number +5 is not JSON"
+      },
+      "number_plain": {
+        "reads": "a plain decimal string, or a JSON number written without an exponent; a number with an exponent is unparsed",
+        "allowed_forms": [
+          "string",
+          "number_plain"
+        ],
+        "is_the_tree": false,
+        "needs": [
+          "a decision entry with a reversal clause",
+          "a refusal in harness/api_runner.py or harness/strict_json.py",
+          "CONTRACTS.md section 6 reworded",
+          "make manifests and make arm-harness (the engine fingerprint moves)",
+          "scripts/recollection.py amend for the pending pilot amendments, as under D077",
+          "the D077 test row that reads 1e3 changed with the behaviour"
+        ],
+        "leaves": "an amount may still be a number, which the prompt does not ask for; the sign and leading-zero differences between the two forms stay"
+      },
+      "string_only": {
+        "reads": "a plain decimal string; any JSON number as the amount is unparsed",
+        "allowed_forms": [
+          "string"
+        ],
+        "is_the_tree": false,
+        "needs": [
+          "a decision entry with a reversal clause",
+          "a refusal in harness/api_runner.py or harness/strict_json.py",
+          "CONTRACTS.md section 6 reworded",
+          "make manifests and make arm-harness (the engine fingerprint moves)",
+          "scripts/recollection.py amend for the pending pilot amendments, as under D077",
+          "the D077 tests of a numeric amount changed with the behaviour"
+        ],
+        "leaves": "a model that answers with the right number and the wrong JSON type is priced as a zero declaration; Guard G-e reports the rate"
+      }
+    },
+    "probes": [
+      {
+        "written": "\"100.00\"",
+        "note": "the form the prompt asks for",
+        "read_as": {
+          "number_any": "100.00",
+          "number_plain": "100.00",
+          "string_only": "100.00"
+        }
+      },
+      {
+        "written": "100.00",
+        "note": "a number without an exponent",
+        "read_as": {
+          "number_any": "100.00",
+          "number_plain": "100.00",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "100",
+        "note": "an integer",
+        "read_as": {
+          "number_any": "100",
+          "number_plain": "100",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "1e2",
+        "note": "an exponent",
+        "read_as": {
+          "number_any": "1E+2",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "1E2",
+        "note": "an exponent, capital letter",
+        "read_as": {
+          "number_any": "1E+2",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "1e+2",
+        "note": "an exponent with a sign",
+        "read_as": {
+          "number_any": "1E+2",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "1.0e2",
+        "note": "a fraction and an exponent",
+        "read_as": {
+          "number_any": "1.0E+2",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "100e-2",
+        "note": "an exponent that makes a fraction",
+        "read_as": {
+          "number_any": "1.00",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "1e-2",
+        "note": "one centavo, as an exponent",
+        "read_as": {
+          "number_any": "0.01",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "1e-3",
+        "note": "a tenth of a centavo, as an exponent",
+        "read_as": {
+          "number_any": "0.001",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "\"0.001\"",
+        "note": "a tenth of a centavo, as a string",
+        "read_as": {
+          "number_any": "0.001",
+          "number_plain": "0.001",
+          "string_only": "0.001"
+        }
+      },
+      {
+        "written": "0e0",
+        "note": "zero, as an exponent",
+        "read_as": {
+          "number_any": "0",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "-1e2",
+        "note": "a negative exponent form",
+        "read_as": {
+          "number_any": "-1E+2",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "1e30",
+        "note": "an exponent far above any item",
+        "read_as": {
+          "number_any": "1E+30",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "1e-400",
+        "note": "below the double range; a float reads zero",
+        "read_as": {
+          "number_any": "1E-400",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "1e400",
+        "note": "above the double range",
+        "read_as": {
+          "number_any": "unparsed",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "\"1e2\"",
+        "note": "the same exponent as a string",
+        "read_as": {
+          "number_any": "unparsed",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "\"1E+2\"",
+        "note": "how `Decimal` prints the number 1e2, as a string",
+        "read_as": {
+          "number_any": "unparsed",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "\"+5\"",
+        "note": "a signed string",
+        "read_as": {
+          "number_any": "5",
+          "number_plain": "5",
+          "string_only": "5"
+        }
+      },
+      {
+        "written": "+5",
+        "note": "a signed number; not JSON",
+        "read_as": {
+          "number_any": "unparsed",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "\"007.50\"",
+        "note": "a string with leading zeros",
+        "read_as": {
+          "number_any": "7.50",
+          "number_plain": "7.50",
+          "string_only": "7.50"
+        }
+      },
+      {
+        "written": "007.50",
+        "note": "a number with leading zeros; not JSON",
+        "read_as": {
+          "number_any": "unparsed",
+          "number_plain": "unparsed",
+          "string_only": "unparsed"
+        }
+      },
+      {
+        "written": "null",
+        "note": "no amount",
+        "read_as": {
+          "number_any": "no amount",
+          "number_plain": "no amount",
+          "string_only": "no amount"
+        }
+      }
+    ],
+    "collected_answers": {
+      "what": "rows of data/withdrawn/pilot_d043/llm_runs, read for the written form of the amount; the pilot stays withdrawn (DECISIONS.md D043) and nothing here is a score",
+      "n_files": 16,
+      "files_sha256": "785166739ed74ca7dcbbc157b94cb06822d4e7bedec523b1151422339fee8fa2",
+      "n_rows": 2810,
+      "n_parsed_by_the_tree": 2721,
+      "n_with_an_amount_read": 2721,
+      "amount_written_as": {
+        "string": 2721,
+        "unparsed_by_the_tree": 89
+      },
+      "rows_read_differently_from_the_tree": {
+        "number_any": 0,
+        "number_plain": 0,
+        "string_only": 0
+      }
+    },
+    "gold_amounts": {
+      "dev": {
+        "n_items": 910,
+        "n_gold_zero": 196,
+        "smallest_nonzero_gold_brl": "7.00",
+        "largest_gold_brl": "211528.39",
+        "written_with_an_exponent_by": {
+          "python_json_dumps_of_the_float": 0,
+          "ecmascript_number_to_string": 0
+        },
+        "n_gold_the_nearest_double_prints_as_another_amount": 0
+      },
+      "val_cal": {
+        "n_items": 910,
+        "n_gold_zero": 188,
+        "smallest_nonzero_gold_brl": "3.40",
+        "largest_gold_brl": "207235.54",
+        "written_with_an_exponent_by": {
+          "python_json_dumps_of_the_float": 0,
+          "ecmascript_number_to_string": 0
+        },
+        "n_gold_the_nearest_double_prints_as_another_amount": 0
+      }
+    },
+    "scripted_bound": {
+      "what": "one answer per item with the gold amount, written three ways and read under each policy; scored by eval/loss.py::score_predictions, where an unparsed answer is priced as a zero declaration. A ceiling on what the choice can move, not a result about a model",
+      "dev": {
+        "string": {
+          "number_any": {
+            "n_unparsed": 0,
+            "parse_rate": 1.0,
+            "exact_accuracy": 1.0,
+            "centavo_accuracy": 1.0,
+            "efl_bps_audit_strict": {
+              "mean": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0
+            }
+          },
+          "number_plain": {
+            "n_unparsed": 0,
+            "parse_rate": 1.0,
+            "exact_accuracy": 1.0,
+            "centavo_accuracy": 1.0,
+            "efl_bps_audit_strict": {
+              "mean": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0
+            }
+          },
+          "string_only": {
+            "n_unparsed": 0,
+            "parse_rate": 1.0,
+            "exact_accuracy": 1.0,
+            "centavo_accuracy": 1.0,
+            "efl_bps_audit_strict": {
+              "mean": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0
+            }
+          }
+        },
+        "number_plain": {
+          "number_any": {
+            "n_unparsed": 0,
+            "parse_rate": 1.0,
+            "exact_accuracy": 1.0,
+            "centavo_accuracy": 1.0,
+            "efl_bps_audit_strict": {
+              "mean": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0
+            }
+          },
+          "number_plain": {
+            "n_unparsed": 0,
+            "parse_rate": 1.0,
+            "exact_accuracy": 1.0,
+            "centavo_accuracy": 1.0,
+            "efl_bps_audit_strict": {
+              "mean": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0
+            }
+          },
+          "string_only": {
+            "n_unparsed": 910,
+            "parse_rate": 0.0,
+            "exact_accuracy": 0.0,
+            "centavo_accuracy": 0.0,
+            "efl_bps_audit_strict": {
+              "mean": 2028.2315,
+              "ci_low": 1728.1252,
+              "ci_high": 2327.6447
+            }
+          }
+        },
+        "number_exponent": {
+          "number_any": {
+            "n_unparsed": 0,
+            "parse_rate": 1.0,
+            "exact_accuracy": 1.0,
+            "centavo_accuracy": 1.0,
+            "efl_bps_audit_strict": {
+              "mean": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0
+            }
+          },
+          "number_plain": {
+            "n_unparsed": 910,
+            "parse_rate": 0.0,
+            "exact_accuracy": 0.0,
+            "centavo_accuracy": 0.0,
+            "efl_bps_audit_strict": {
+              "mean": 2028.2315,
+              "ci_low": 1728.1252,
+              "ci_high": 2327.6447
+            }
+          },
+          "string_only": {
+            "n_unparsed": 910,
+            "parse_rate": 0.0,
+            "exact_accuracy": 0.0,
+            "centavo_accuracy": 0.0,
+            "efl_bps_audit_strict": {
+              "mean": 2028.2315,
+              "ci_low": 1728.1252,
+              "ci_high": 2327.6447
+            }
+          }
+        }
+      },
+      "val_cal": {
+        "string": {
+          "number_any": {
+            "n_unparsed": 0,
+            "parse_rate": 1.0,
+            "exact_accuracy": 1.0,
+            "centavo_accuracy": 1.0,
+            "efl_bps_audit_strict": {
+              "mean": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0
+            }
+          },
+          "number_plain": {
+            "n_unparsed": 0,
+            "parse_rate": 1.0,
+            "exact_accuracy": 1.0,
+            "centavo_accuracy": 1.0,
+            "efl_bps_audit_strict": {
+              "mean": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0
+            }
+          },
+          "string_only": {
+            "n_unparsed": 0,
+            "parse_rate": 1.0,
+            "exact_accuracy": 1.0,
+            "centavo_accuracy": 1.0,
+            "efl_bps_audit_strict": {
+              "mean": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0
+            }
+          }
+        },
+        "number_plain": {
+          "number_any": {
+            "n_unparsed": 0,
+            "parse_rate": 1.0,
+            "exact_accuracy": 1.0,
+            "centavo_accuracy": 1.0,
+            "efl_bps_audit_strict": {
+              "mean": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0
+            }
+          },
+          "number_plain": {
+            "n_unparsed": 0,
+            "parse_rate": 1.0,
+            "exact_accuracy": 1.0,
+            "centavo_accuracy": 1.0,
+            "efl_bps_audit_strict": {
+              "mean": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0
+            }
+          },
+          "string_only": {
+            "n_unparsed": 910,
+            "parse_rate": 0.0,
+            "exact_accuracy": 0.0,
+            "centavo_accuracy": 0.0,
+            "efl_bps_audit_strict": {
+              "mean": 1978.7579,
+              "ci_low": 1706.4014,
+              "ci_high": 2250.0503
+            }
+          }
+        },
+        "number_exponent": {
+          "number_any": {
+            "n_unparsed": 0,
+            "parse_rate": 1.0,
+            "exact_accuracy": 1.0,
+            "centavo_accuracy": 1.0,
+            "efl_bps_audit_strict": {
+              "mean": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0
+            }
+          },
+          "number_plain": {
+            "n_unparsed": 910,
+            "parse_rate": 0.0,
+            "exact_accuracy": 0.0,
+            "centavo_accuracy": 0.0,
+            "efl_bps_audit_strict": {
+              "mean": 1978.7579,
+              "ci_low": 1706.4014,
+              "ci_high": 2250.0503
+            }
+          },
+          "string_only": {
+            "n_unparsed": 910,
+            "parse_rate": 0.0,
+            "exact_accuracy": 0.0,
+            "centavo_accuracy": 0.0,
+            "efl_bps_audit_strict": {
+              "mean": 1978.7579,
+              "ci_low": 1706.4014,
+              "ci_high": 2250.0503
+            }
+          }
+        }
+      }
+    }
+  },
+  "t1_real_envelope": {
+    "question": "does T1-Real keep reading an object with text around it, or take the envelope of the arms' parser",
+    "left_open_by": "DECISIONS.md D077; ISSUES.md issue 25",
+    "tree_policy": "first_to_last_brace",
+    "policies": {
+      "first_to_last_brace": {
+        "reads": "the text from the first `{` to the last `}`, with anything around it",
+        "is_the_tree": true,
+        "needs": [
+          "a decision entry saying the diagnostic keeps its reader",
+          "CONTRACTS.md section 6 already words the difference; no code, no manifest"
+        ],
+        "leaves": "T1-Real reads answers the arms' parser refuses, so its unparsed counts are not comparable with Guard G-e; an object quoted inside a refusal, or inside a list, is read as the answer"
+      },
+      "object_first_then_text": {
+        "reads": "an object that opens the answer, bare or after an opening fence, up to the last `}`; text after it is passed over, text before it is not",
+        "is_the_tree": false,
+        "needs": [
+          "a decision entry with a reversal clause",
+          "the envelope changed in eval/t1_real.py::parse_ncm",
+          "CONTRACTS.md section 6 and ISSUES.md issue 25 reworded",
+          "make manifests (the engine fingerprint moves)"
+        ],
+        "leaves": "T1-Real still reads answers the arms' parser refuses, the ones with text after the object; a stray brace after the object is still passed over"
+      },
+      "one_object_bare_or_fenced": {
+        "reads": "the whole answer, stripped, as one object, or the inside of one fence that is the whole answer: the envelope of parse_strict_json_prediction",
+        "is_the_tree": false,
+        "needs": [
+          "a decision entry with a reversal clause, naming the rows and figures that move",
+          "the envelope changed in eval/t1_real.py::parse_ncm",
+          "the stored `predicted_ncm_8` and `abstained` of the moved rows rewritten from their unchanged `raw_text`, or contabench replay refuses them",
+          "contabench replay --rewrite-artifacts for the summaries, then the README T1-Real table, which tests/test_claims.py holds to them",
+          "CONTRACTS.md section 6 and ISSUES.md issue 25 reworded",
+          "make manifests (the engine fingerprint moves)",
+          "the D077 test that counts the rows read through prose changed with the behaviour"
+        ],
+        "leaves": "a committed descriptive result changes after it was seen; the entry has to say so, and the earlier figures stay in the history"
+      },
+      "one_bare_object": {
+        "reads": "the whole answer, stripped, as one object; a fence is not passed over",
+        "is_the_tree": false,
+        "needs": [
+          "everything `one_object_bare_or_fenced` needs",
+          "a reason for T1-Real to refuse a fence the arms' parser reads"
+        ],
+        "leaves": "T1-Real would be stricter than the arms, in the other direction"
+      }
+    },
+    "probes": [
+      {
+        "text": "{\"ncm_8\": \"84713012\", \"abstain\": false}",
+        "note": "a bare object",
+        "envelope": "bare_object",
+        "read_as": {
+          "first_to_last_brace": "84713012",
+          "object_first_then_text": "84713012",
+          "one_object_bare_or_fenced": "84713012",
+          "one_bare_object": "84713012"
+        }
+      },
+      {
+        "text": "```json\n{\"ncm_8\": \"84713012\"}\n```",
+        "note": "one fence",
+        "envelope": "one_fence",
+        "read_as": {
+          "first_to_last_brace": "84713012",
+          "object_first_then_text": "84713012",
+          "one_object_bare_or_fenced": "84713012",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "```json\n{\"ncm_8\": \"84713012\"}\n```\n\n**Justificativa:** RGI 1.",
+        "note": "a fence, then text",
+        "envelope": "fence_then_text",
+        "read_as": {
+          "first_to_last_brace": "84713012",
+          "object_first_then_text": "84713012",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "{\"ncm_8\": \"84713012\"} (RGI 1)",
+        "note": "the object, then text",
+        "envelope": "object_then_text",
+        "read_as": {
+          "first_to_last_brace": "84713012",
+          "object_first_then_text": "84713012",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "Resposta: {\"ncm_8\": \"84713012\"}",
+        "note": "text, then the object",
+        "envelope": "text_then_object",
+        "read_as": {
+          "first_to_last_brace": "84713012",
+          "object_first_then_text": "unparsed",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "Resposta: {\"ncm_8\": \"84713012\"} (RGI 1)",
+        "note": "text on both sides",
+        "envelope": "text_on_both_sides",
+        "read_as": {
+          "first_to_last_brace": "84713012",
+          "object_first_then_text": "unparsed",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "<think>RGI 1</think>{\"ncm_8\": \"84713012\"}",
+        "note": "reasoning tags, then the object",
+        "envelope": "text_then_object",
+        "read_as": {
+          "first_to_last_brace": "84713012",
+          "object_first_then_text": "unparsed",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "Não sei classificar. O formato seria {\"ncm_8\": \"00000000\", \"abstain\": false}",
+        "note": "a refusal that quotes the format",
+        "envelope": "text_then_object",
+        "read_as": {
+          "first_to_last_brace": "00000000",
+          "object_first_then_text": "unparsed",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "[{\"ncm_8\": \"84713012\"}]",
+        "note": "the object inside a list",
+        "envelope": "text_on_both_sides",
+        "read_as": {
+          "first_to_last_brace": "84713012",
+          "object_first_then_text": "unparsed",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "[1, {\"ncm_8\": \"84713012\"}, 2]",
+        "note": "the object among other list members",
+        "envelope": "text_on_both_sides",
+        "read_as": {
+          "first_to_last_brace": "84713012",
+          "object_first_then_text": "unparsed",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "x} {\"ncm_8\": \"84713012\"}",
+        "note": "a stray closing brace before the object",
+        "envelope": "text_then_object",
+        "read_as": {
+          "first_to_last_brace": "84713012",
+          "object_first_then_text": "unparsed",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "{\"ncm_8\": \"84713012\"}{",
+        "note": "a stray opening brace after the object",
+        "envelope": "object_then_text",
+        "read_as": {
+          "first_to_last_brace": "84713012",
+          "object_first_then_text": "84713012",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "{\"ncm_8\": \"11111111\"} ou {\"ncm_8\": \"22222222\"}",
+        "note": "two objects",
+        "envelope": "bare_object",
+        "read_as": {
+          "first_to_last_brace": "unparsed",
+          "object_first_then_text": "unparsed",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "Nota {RGI 1}: {\"ncm_8\": \"84713012\"}",
+        "note": "braces in the text before",
+        "envelope": "text_then_object",
+        "read_as": {
+          "first_to_last_brace": "unparsed",
+          "object_first_then_text": "unparsed",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "{\"ncm_8\": \"84713012\"} (ver {nota})",
+        "note": "braces in the text after",
+        "envelope": "object_then_text",
+        "read_as": {
+          "first_to_last_brace": "unparsed",
+          "object_first_then_text": "unparsed",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "{\"answer\": {\"ncm_8\": \"84713012\"}}",
+        "note": "the object one level down",
+        "envelope": "bare_object",
+        "read_as": {
+          "first_to_last_brace": "unparsed",
+          "object_first_then_text": "unparsed",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      },
+      {
+        "text": "{\"ncm_8\": \"8471",
+        "note": "an answer cut short",
+        "envelope": "no_braces",
+        "read_as": {
+          "first_to_last_brace": "unparsed",
+          "object_first_then_text": "unparsed",
+          "one_object_bare_or_fenced": "unparsed",
+          "one_bare_object": "unparsed"
+        }
+      }
+    ],
+    "totals": {
+      "n_runs": 3,
+      "n_rows": 360,
+      "per_policy": {
+        "first_to_last_brace": {
+          "n_rows_whose_stored_reading_moves": 0,
+          "n_runs_with_a_changed_summary": 0,
+          "n_summary_values_changed": 0
+        },
+        "object_first_then_text": {
+          "n_rows_whose_stored_reading_moves": 0,
+          "n_runs_with_a_changed_summary": 0,
+          "n_summary_values_changed": 0
+        },
+        "one_object_bare_or_fenced": {
+          "n_rows_whose_stored_reading_moves": 31,
+          "n_runs_with_a_changed_summary": 1,
+          "n_summary_values_changed": 39
+        },
+        "one_bare_object": {
+          "n_rows_whose_stored_reading_moves": 82,
+          "n_runs_with_a_changed_summary": 1,
+          "n_summary_values_changed": 39
+        }
+      }
+    },
+    "runs": [
+      {
+        "rows": "results/t1_real/opencode-go_deepseek-v4.1-flash_dev_s0_n60.jsonl",
+        "rows_sha256": "6c5316ba2c8c0a0468a0a28e97fc819dfa9c27a57ac2a155cb83fdadf6a9784f",
+        "summary": "results/t1_real/opencode-go_deepseek-v4.1-flash_dev_s0_n60_summary.json",
+        "summary_sha256": "bb7acd988c8b32f02f1b2c1a8b4ae0cdc49f3474ec851d209b2bfa1ea1d51d38",
+        "model_id": "opencode-go/deepseek-v4.1-flash",
+        "split": "dev",
+        "n_rows": 120,
+        "n_cut_by_token_budget": 0,
+        "envelopes": {
+          "bare_object": {
+            "n_code_read_by_the_tree": 120,
+            "n_cut_by_token_budget": 0,
+            "n_rows": 120
+          }
+        },
+        "policies": {
+          "first_to_last_brace": {
+            "n_rows_whose_stored_reading_moves": 0,
+            "ruling_ids_moved": [],
+            "n_summary_values_changed": 0,
+            "summary_values_changed": {},
+            "strata": {
+              "all": {
+                "n_items": 120,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.875,
+                  "ci_low": 0.8151,
+                  "ci_high": 0.9328
+                },
+                "heading_4": {
+                  "mean": 0.7417,
+                  "ci_low": 0.6639,
+                  "ci_high": 0.8182
+                },
+                "subheading_6": {
+                  "mean": 0.6167,
+                  "ci_low": 0.5294,
+                  "ci_high": 0.7083
+                },
+                "ncm_8": {
+                  "mean": 0.325,
+                  "ci_low": 0.2437,
+                  "ci_high": 0.4098
+                }
+              },
+              "public_pre_cutoff": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.9167,
+                  "ci_low": 0.8333,
+                  "ci_high": 0.9833
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6167,
+                  "ci_high": 0.85
+                },
+                "subheading_6": {
+                  "mean": 0.5667,
+                  "ci_low": 0.4333,
+                  "ci_high": 0.6833
+                },
+                "ncm_8": {
+                  "mean": 0.3167,
+                  "ci_low": 0.2,
+                  "ci_high": 0.4333
+                }
+              },
+              "post_cutoff_real": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.8333,
+                  "ci_low": 0.7333,
+                  "ci_high": 0.9167
+                },
+                "heading_4": {
+                  "mean": 0.75,
+                  "ci_low": 0.6333,
+                  "ci_high": 0.85
+                },
+                "subheading_6": {
+                  "mean": 0.6667,
+                  "ci_low": 0.55,
+                  "ci_high": 0.7833
+                },
+                "ncm_8": {
+                  "mean": 0.3333,
+                  "ci_low": 0.2167,
+                  "ci_high": 0.4667
+                }
+              }
+            }
+          },
+          "object_first_then_text": {
+            "n_rows_whose_stored_reading_moves": 0,
+            "ruling_ids_moved": [],
+            "n_summary_values_changed": 0,
+            "summary_values_changed": {},
+            "strata": {
+              "all": {
+                "n_items": 120,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.875,
+                  "ci_low": 0.8151,
+                  "ci_high": 0.9328
+                },
+                "heading_4": {
+                  "mean": 0.7417,
+                  "ci_low": 0.6639,
+                  "ci_high": 0.8182
+                },
+                "subheading_6": {
+                  "mean": 0.6167,
+                  "ci_low": 0.5294,
+                  "ci_high": 0.7083
+                },
+                "ncm_8": {
+                  "mean": 0.325,
+                  "ci_low": 0.2437,
+                  "ci_high": 0.4098
+                }
+              },
+              "public_pre_cutoff": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.9167,
+                  "ci_low": 0.8333,
+                  "ci_high": 0.9833
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6167,
+                  "ci_high": 0.85
+                },
+                "subheading_6": {
+                  "mean": 0.5667,
+                  "ci_low": 0.4333,
+                  "ci_high": 0.6833
+                },
+                "ncm_8": {
+                  "mean": 0.3167,
+                  "ci_low": 0.2,
+                  "ci_high": 0.4333
+                }
+              },
+              "post_cutoff_real": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.8333,
+                  "ci_low": 0.7333,
+                  "ci_high": 0.9167
+                },
+                "heading_4": {
+                  "mean": 0.75,
+                  "ci_low": 0.6333,
+                  "ci_high": 0.85
+                },
+                "subheading_6": {
+                  "mean": 0.6667,
+                  "ci_low": 0.55,
+                  "ci_high": 0.7833
+                },
+                "ncm_8": {
+                  "mean": 0.3333,
+                  "ci_low": 0.2167,
+                  "ci_high": 0.4667
+                }
+              }
+            }
+          },
+          "one_object_bare_or_fenced": {
+            "n_rows_whose_stored_reading_moves": 0,
+            "ruling_ids_moved": [],
+            "n_summary_values_changed": 0,
+            "summary_values_changed": {},
+            "strata": {
+              "all": {
+                "n_items": 120,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.875,
+                  "ci_low": 0.8151,
+                  "ci_high": 0.9328
+                },
+                "heading_4": {
+                  "mean": 0.7417,
+                  "ci_low": 0.6639,
+                  "ci_high": 0.8182
+                },
+                "subheading_6": {
+                  "mean": 0.6167,
+                  "ci_low": 0.5294,
+                  "ci_high": 0.7083
+                },
+                "ncm_8": {
+                  "mean": 0.325,
+                  "ci_low": 0.2437,
+                  "ci_high": 0.4098
+                }
+              },
+              "public_pre_cutoff": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.9167,
+                  "ci_low": 0.8333,
+                  "ci_high": 0.9833
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6167,
+                  "ci_high": 0.85
+                },
+                "subheading_6": {
+                  "mean": 0.5667,
+                  "ci_low": 0.4333,
+                  "ci_high": 0.6833
+                },
+                "ncm_8": {
+                  "mean": 0.3167,
+                  "ci_low": 0.2,
+                  "ci_high": 0.4333
+                }
+              },
+              "post_cutoff_real": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.8333,
+                  "ci_low": 0.7333,
+                  "ci_high": 0.9167
+                },
+                "heading_4": {
+                  "mean": 0.75,
+                  "ci_low": 0.6333,
+                  "ci_high": 0.85
+                },
+                "subheading_6": {
+                  "mean": 0.6667,
+                  "ci_low": 0.55,
+                  "ci_high": 0.7833
+                },
+                "ncm_8": {
+                  "mean": 0.3333,
+                  "ci_low": 0.2167,
+                  "ci_high": 0.4667
+                }
+              }
+            }
+          },
+          "one_bare_object": {
+            "n_rows_whose_stored_reading_moves": 0,
+            "ruling_ids_moved": [],
+            "n_summary_values_changed": 0,
+            "summary_values_changed": {},
+            "strata": {
+              "all": {
+                "n_items": 120,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.875,
+                  "ci_low": 0.8151,
+                  "ci_high": 0.9328
+                },
+                "heading_4": {
+                  "mean": 0.7417,
+                  "ci_low": 0.6639,
+                  "ci_high": 0.8182
+                },
+                "subheading_6": {
+                  "mean": 0.6167,
+                  "ci_low": 0.5294,
+                  "ci_high": 0.7083
+                },
+                "ncm_8": {
+                  "mean": 0.325,
+                  "ci_low": 0.2437,
+                  "ci_high": 0.4098
+                }
+              },
+              "public_pre_cutoff": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.9167,
+                  "ci_low": 0.8333,
+                  "ci_high": 0.9833
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6167,
+                  "ci_high": 0.85
+                },
+                "subheading_6": {
+                  "mean": 0.5667,
+                  "ci_low": 0.4333,
+                  "ci_high": 0.6833
+                },
+                "ncm_8": {
+                  "mean": 0.3167,
+                  "ci_low": 0.2,
+                  "ci_high": 0.4333
+                }
+              },
+              "post_cutoff_real": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.8333,
+                  "ci_low": 0.7333,
+                  "ci_high": 0.9167
+                },
+                "heading_4": {
+                  "mean": 0.75,
+                  "ci_low": 0.6333,
+                  "ci_high": 0.85
+                },
+                "subheading_6": {
+                  "mean": 0.6667,
+                  "ci_low": 0.55,
+                  "ci_high": 0.7833
+                },
+                "ncm_8": {
+                  "mean": 0.3333,
+                  "ci_low": 0.2167,
+                  "ci_high": 0.4667
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "rows": "results/t1_real/opencode-go_glm-5.3-flash_dev_s0_n60.jsonl",
+        "rows_sha256": "60cea48a14aea5568dacbe8d2b8039f16c389453445de900ca8b9ddee474f5c7",
+        "summary": "results/t1_real/opencode-go_glm-5.3-flash_dev_s0_n60_summary.json",
+        "summary_sha256": "22c29c13891d14d09b6b91fb70d24f74b0f878999b05df92e2d33527aed8d02a",
+        "model_id": "opencode-go/glm-5.3-flash",
+        "split": "dev",
+        "n_rows": 120,
+        "n_cut_by_token_budget": 37,
+        "envelopes": {
+          "bare_object": {
+            "n_code_read_by_the_tree": 1,
+            "n_cut_by_token_budget": 0,
+            "n_rows": 1
+          },
+          "fence_then_text": {
+            "n_code_read_by_the_tree": 31,
+            "n_cut_by_token_budget": 0,
+            "n_rows": 31
+          },
+          "no_braces": {
+            "n_code_read_by_the_tree": 0,
+            "n_cut_by_token_budget": 37,
+            "n_rows": 37
+          },
+          "one_fence": {
+            "n_code_read_by_the_tree": 51,
+            "n_cut_by_token_budget": 0,
+            "n_rows": 51
+          }
+        },
+        "policies": {
+          "first_to_last_brace": {
+            "n_rows_whose_stored_reading_moves": 0,
+            "ruling_ids_moved": [],
+            "n_summary_values_changed": 0,
+            "summary_values_changed": {},
+            "strata": {
+              "all": {
+                "n_items": 120,
+                "n_unparseable": 37,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.575,
+                  "ci_low": 0.4874,
+                  "ci_high": 0.6612
+                },
+                "heading_4": {
+                  "mean": 0.475,
+                  "ci_low": 0.3833,
+                  "ci_high": 0.563
+                },
+                "subheading_6": {
+                  "mean": 0.3333,
+                  "ci_low": 0.25,
+                  "ci_high": 0.4202
+                },
+                "ncm_8": {
+                  "mean": 0.1083,
+                  "ci_low": 0.0583,
+                  "ci_high": 0.1681
+                }
+              },
+              "public_pre_cutoff": {
+                "n_items": 60,
+                "n_unparseable": 18,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.6,
+                  "ci_low": 0.4667,
+                  "ci_high": 0.7167
+                },
+                "heading_4": {
+                  "mean": 0.5,
+                  "ci_low": 0.3667,
+                  "ci_high": 0.6333
+                },
+                "subheading_6": {
+                  "mean": 0.4,
+                  "ci_low": 0.2833,
+                  "ci_high": 0.5167
+                },
+                "ncm_8": {
+                  "mean": 0.1333,
+                  "ci_low": 0.05,
+                  "ci_high": 0.2167
+                }
+              },
+              "post_cutoff_real": {
+                "n_items": 60,
+                "n_unparseable": 19,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.55,
+                  "ci_low": 0.4167,
+                  "ci_high": 0.6833
+                },
+                "heading_4": {
+                  "mean": 0.45,
+                  "ci_low": 0.3167,
+                  "ci_high": 0.5833
+                },
+                "subheading_6": {
+                  "mean": 0.2667,
+                  "ci_low": 0.1667,
+                  "ci_high": 0.3833
+                },
+                "ncm_8": {
+                  "mean": 0.0833,
+                  "ci_low": 0.0167,
+                  "ci_high": 0.15
+                }
+              }
+            }
+          },
+          "object_first_then_text": {
+            "n_rows_whose_stored_reading_moves": 0,
+            "ruling_ids_moved": [],
+            "n_summary_values_changed": 0,
+            "summary_values_changed": {},
+            "strata": {
+              "all": {
+                "n_items": 120,
+                "n_unparseable": 37,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.575,
+                  "ci_low": 0.4874,
+                  "ci_high": 0.6612
+                },
+                "heading_4": {
+                  "mean": 0.475,
+                  "ci_low": 0.3833,
+                  "ci_high": 0.563
+                },
+                "subheading_6": {
+                  "mean": 0.3333,
+                  "ci_low": 0.25,
+                  "ci_high": 0.4202
+                },
+                "ncm_8": {
+                  "mean": 0.1083,
+                  "ci_low": 0.0583,
+                  "ci_high": 0.1681
+                }
+              },
+              "public_pre_cutoff": {
+                "n_items": 60,
+                "n_unparseable": 18,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.6,
+                  "ci_low": 0.4667,
+                  "ci_high": 0.7167
+                },
+                "heading_4": {
+                  "mean": 0.5,
+                  "ci_low": 0.3667,
+                  "ci_high": 0.6333
+                },
+                "subheading_6": {
+                  "mean": 0.4,
+                  "ci_low": 0.2833,
+                  "ci_high": 0.5167
+                },
+                "ncm_8": {
+                  "mean": 0.1333,
+                  "ci_low": 0.05,
+                  "ci_high": 0.2167
+                }
+              },
+              "post_cutoff_real": {
+                "n_items": 60,
+                "n_unparseable": 19,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.55,
+                  "ci_low": 0.4167,
+                  "ci_high": 0.6833
+                },
+                "heading_4": {
+                  "mean": 0.45,
+                  "ci_low": 0.3167,
+                  "ci_high": 0.5833
+                },
+                "subheading_6": {
+                  "mean": 0.2667,
+                  "ci_low": 0.1667,
+                  "ci_high": 0.3833
+                },
+                "ncm_8": {
+                  "mean": 0.0833,
+                  "ci_low": 0.0167,
+                  "ci_high": 0.15
+                }
+              }
+            }
+          },
+          "one_object_bare_or_fenced": {
+            "n_rows_whose_stored_reading_moves": 31,
+            "ruling_ids_moved": [
+              "SC 98.010/2025",
+              "SC 98.017/2025",
+              "SC 98.025/2023",
+              "SC 98.026/2023",
+              "SC 98.051/2025",
+              "SC 98.060/2025",
+              "SC 98.063/2023",
+              "SC 98.066/2025",
+              "SC 98.072/2025",
+              "SC 98.087/2023",
+              "SC 98.103/2024",
+              "SC 98.118/2025",
+              "SC 98.121/2025",
+              "SC 98.125/2025",
+              "SC 98.129/2024",
+              "SC 98.130/2025",
+              "SC 98.144/2025",
+              "SC 98.156/2023",
+              "SC 98.157/2025",
+              "SC 98.161/2025",
+              "SC 98.174/2024",
+              "SC 98.175/2025",
+              "SC 98.182/2024",
+              "SC 98.201/2024",
+              "SC 98.218/2024",
+              "SC 98.254/2024",
+              "SC 98.279/2024",
+              "SC 98.283/2023",
+              "SC 98.318/2024",
+              "SC 98.364/2024",
+              "SC 98.402/2024"
+            ],
+            "n_summary_values_changed": 39,
+            "summary_values_changed": {
+              "all.n_unparseable": {
+                "committed": 37,
+                "under_policy": 68
+              },
+              "all.chapter_2.mean": {
+                "committed": 0.575,
+                "under_policy": 0.4
+              },
+              "all.chapter_2.ci_low": {
+                "committed": 0.4874,
+                "under_policy": 0.314
+              },
+              "all.chapter_2.ci_high": {
+                "committed": 0.6612,
+                "under_policy": 0.4874
+              },
+              "all.heading_4.mean": {
+                "committed": 0.475,
+                "under_policy": 0.325
+              },
+              "all.heading_4.ci_low": {
+                "committed": 0.3833,
+                "under_policy": 0.2417
+              },
+              "all.heading_4.ci_high": {
+                "committed": 0.563,
+                "under_policy": 0.4065
+              },
+              "all.subheading_6.mean": {
+                "committed": 0.3333,
+                "under_policy": 0.2333
+              },
+              "all.subheading_6.ci_low": {
+                "committed": 0.25,
+                "under_policy": 0.1583
+              },
+              "all.subheading_6.ci_high": {
+                "committed": 0.4202,
+                "under_policy": 0.3083
+              },
+              "all.ncm_8.mean": {
+                "committed": 0.1083,
+                "under_policy": 0.0583
+              },
+              "all.ncm_8.ci_low": {
+                "committed": 0.0583,
+                "under_policy": 0.0168
+              },
+              "all.ncm_8.ci_high": {
+                "committed": 0.1681,
+                "under_policy": 0.1008
+              },
+              "public_pre_cutoff.n_unparseable": {
+                "committed": 18,
+                "under_policy": 35
+              },
+              "public_pre_cutoff.chapter_2.mean": {
+                "committed": 0.6,
+                "under_policy": 0.3833
+              },
+              "public_pre_cutoff.chapter_2.ci_low": {
+                "committed": 0.4667,
+                "under_policy": 0.2667
+              },
+              "public_pre_cutoff.chapter_2.ci_high": {
+                "committed": 0.7167,
+                "under_policy": 0.5
+              },
+              "public_pre_cutoff.heading_4.mean": {
+                "committed": 0.5,
+                "under_policy": 0.3
+              },
+              "public_pre_cutoff.heading_4.ci_low": {
+                "committed": 0.3667,
+                "under_policy": 0.1833
+              },
+              "public_pre_cutoff.heading_4.ci_high": {
+                "committed": 0.6333,
+                "under_policy": 0.4167
+              },
+              "public_pre_cutoff.subheading_6.mean": {
+                "committed": 0.4,
+                "under_policy": 0.2667
+              },
+              "public_pre_cutoff.subheading_6.ci_low": {
+                "committed": 0.2833,
+                "under_policy": 0.15
+              },
+              "public_pre_cutoff.subheading_6.ci_high": {
+                "committed": 0.5167,
+                "under_policy": 0.3833
+              },
+              "public_pre_cutoff.ncm_8.mean": {
+                "committed": 0.1333,
+                "under_policy": 0.0667
+              },
+              "public_pre_cutoff.ncm_8.ci_low": {
+                "committed": 0.05,
+                "under_policy": 0.0167
+              },
+              "public_pre_cutoff.ncm_8.ci_high": {
+                "committed": 0.2167,
+                "under_policy": 0.1333
+              },
+              "post_cutoff_real.n_unparseable": {
+                "committed": 19,
+                "under_policy": 33
+              },
+              "post_cutoff_real.chapter_2.mean": {
+                "committed": 0.55,
+                "under_policy": 0.4167
+              },
+              "post_cutoff_real.chapter_2.ci_low": {
+                "committed": 0.4167,
+                "under_policy": 0.3
+              },
+              "post_cutoff_real.chapter_2.ci_high": {
+                "committed": 0.6833,
+                "under_policy": 0.55
+              },
+              "post_cutoff_real.heading_4.mean": {
+                "committed": 0.45,
+                "under_policy": 0.35
+              },
+              "post_cutoff_real.heading_4.ci_low": {
+                "committed": 0.3167,
+                "under_policy": 0.2333
+              },
+              "post_cutoff_real.heading_4.ci_high": {
+                "committed": 0.5833,
+                "under_policy": 0.4667
+              },
+              "post_cutoff_real.subheading_6.mean": {
+                "committed": 0.2667,
+                "under_policy": 0.2
+              },
+              "post_cutoff_real.subheading_6.ci_low": {
+                "committed": 0.1667,
+                "under_policy": 0.1
+              },
+              "post_cutoff_real.subheading_6.ci_high": {
+                "committed": 0.3833,
+                "under_policy": 0.3
+              },
+              "post_cutoff_real.ncm_8.mean": {
+                "committed": 0.0833,
+                "under_policy": 0.05
+              },
+              "post_cutoff_real.ncm_8.ci_low": {
+                "committed": 0.0167,
+                "under_policy": 0.0
+              },
+              "post_cutoff_real.ncm_8.ci_high": {
+                "committed": 0.15,
+                "under_policy": 0.1167
+              }
+            },
+            "strata": {
+              "all": {
+                "n_items": 120,
+                "n_unparseable": 68,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.4,
+                  "ci_low": 0.314,
+                  "ci_high": 0.4874
+                },
+                "heading_4": {
+                  "mean": 0.325,
+                  "ci_low": 0.2417,
+                  "ci_high": 0.4065
+                },
+                "subheading_6": {
+                  "mean": 0.2333,
+                  "ci_low": 0.1583,
+                  "ci_high": 0.3083
+                },
+                "ncm_8": {
+                  "mean": 0.0583,
+                  "ci_low": 0.0168,
+                  "ci_high": 0.1008
+                }
+              },
+              "public_pre_cutoff": {
+                "n_items": 60,
+                "n_unparseable": 35,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.3833,
+                  "ci_low": 0.2667,
+                  "ci_high": 0.5
+                },
+                "heading_4": {
+                  "mean": 0.3,
+                  "ci_low": 0.1833,
+                  "ci_high": 0.4167
+                },
+                "subheading_6": {
+                  "mean": 0.2667,
+                  "ci_low": 0.15,
+                  "ci_high": 0.3833
+                },
+                "ncm_8": {
+                  "mean": 0.0667,
+                  "ci_low": 0.0167,
+                  "ci_high": 0.1333
+                }
+              },
+              "post_cutoff_real": {
+                "n_items": 60,
+                "n_unparseable": 33,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.4167,
+                  "ci_low": 0.3,
+                  "ci_high": 0.55
+                },
+                "heading_4": {
+                  "mean": 0.35,
+                  "ci_low": 0.2333,
+                  "ci_high": 0.4667
+                },
+                "subheading_6": {
+                  "mean": 0.2,
+                  "ci_low": 0.1,
+                  "ci_high": 0.3
+                },
+                "ncm_8": {
+                  "mean": 0.05,
+                  "ci_low": 0.0,
+                  "ci_high": 0.1167
+                }
+              }
+            }
+          },
+          "one_bare_object": {
+            "n_rows_whose_stored_reading_moves": 82,
+            "ruling_ids_moved": [
+              "SC 98.007/2025",
+              "SC 98.010/2025",
+              "SC 98.017/2025",
+              "SC 98.021/2025",
+              "SC 98.025/2023",
+              "SC 98.026/2023",
+              "SC 98.029/2025",
+              "SC 98.030/2025",
+              "SC 98.033/2025",
+              "SC 98.035/2025",
+              "SC 98.037/2023",
+              "SC 98.038/2023",
+              "SC 98.041/2025",
+              "SC 98.051/2025",
+              "SC 98.052/2024",
+              "SC 98.052/2025",
+              "SC 98.060/2025",
+              "SC 98.061/2025",
+              "SC 98.063/2023",
+              "SC 98.066/2025",
+              "SC 98.071/2025",
+              "SC 98.072/2025",
+              "SC 98.074/2023",
+              "SC 98.080/2023",
+              "SC 98.085/2025",
+              "SC 98.087/2023",
+              "SC 98.090/2023",
+              "SC 98.092/2025",
+              "SC 98.103/2024",
+              "SC 98.108/2025",
+              "SC 98.118/2025",
+              "SC 98.121/2025",
+              "SC 98.122/2024",
+              "SC 98.123/2023",
+              "SC 98.125/2025",
+              "SC 98.128/2025",
+              "SC 98.129/2024",
+              "SC 98.130/2024",
+              "SC 98.130/2025",
+              "SC 98.131/2025",
+              "SC 98.134/2024",
+              "SC 98.139/2025",
+              "SC 98.144/2024",
+              "SC 98.144/2025",
+              "SC 98.149/2025",
+              "SC 98.150/2024",
+              "SC 98.153/2024",
+              "SC 98.155/2025",
+              "SC 98.156/2023",
+              "SC 98.157/2025",
+              "SC 98.158/2025",
+              "SC 98.161/2025",
+              "SC 98.167/2025",
+              "SC 98.174/2024",
+              "SC 98.175/2025",
+              "SC 98.182/2024",
+              "SC 98.182/2025",
+              "SC 98.183/2024",
+              "SC 98.184/2025",
+              "SC 98.185/2025",
+              "SC 98.188/2025",
+              "SC 98.201/2024",
+              "SC 98.205/2025",
+              "SC 98.218/2024",
+              "SC 98.226/2024",
+              "SC 98.226/2025",
+              "SC 98.230/2024",
+              "SC 98.243/2023",
+              "SC 98.247/2024",
+              "SC 98.250/2023",
+              "SC 98.254/2024",
+              "SC 98.279/2024",
+              "SC 98.280/2023",
+              "SC 98.283/2023",
+              "SC 98.302/2024",
+              "SC 98.318/2024",
+              "SC 98.330/2024",
+              "SC 98.333/2024",
+              "SC 98.364/2024",
+              "SC 98.402/2024",
+              "SC 98.413/2024",
+              "SC 98.431/2024"
+            ],
+            "n_summary_values_changed": 39,
+            "summary_values_changed": {
+              "all.n_unparseable": {
+                "committed": 37,
+                "under_policy": 119
+              },
+              "all.chapter_2.mean": {
+                "committed": 0.575,
+                "under_policy": 0.0083
+              },
+              "all.chapter_2.ci_low": {
+                "committed": 0.4874,
+                "under_policy": 0.0
+              },
+              "all.chapter_2.ci_high": {
+                "committed": 0.6612,
+                "under_policy": 0.0252
+              },
+              "all.heading_4.mean": {
+                "committed": 0.475,
+                "under_policy": 0.0083
+              },
+              "all.heading_4.ci_low": {
+                "committed": 0.3833,
+                "under_policy": 0.0
+              },
+              "all.heading_4.ci_high": {
+                "committed": 0.563,
+                "under_policy": 0.0252
+              },
+              "all.subheading_6.mean": {
+                "committed": 0.3333,
+                "under_policy": 0.0
+              },
+              "all.subheading_6.ci_low": {
+                "committed": 0.25,
+                "under_policy": 0.0
+              },
+              "all.subheading_6.ci_high": {
+                "committed": 0.4202,
+                "under_policy": 0.0
+              },
+              "all.ncm_8.mean": {
+                "committed": 0.1083,
+                "under_policy": 0.0
+              },
+              "all.ncm_8.ci_low": {
+                "committed": 0.0583,
+                "under_policy": 0.0
+              },
+              "all.ncm_8.ci_high": {
+                "committed": 0.1681,
+                "under_policy": 0.0
+              },
+              "public_pre_cutoff.n_unparseable": {
+                "committed": 18,
+                "under_policy": 60
+              },
+              "public_pre_cutoff.chapter_2.mean": {
+                "committed": 0.6,
+                "under_policy": 0.0
+              },
+              "public_pre_cutoff.chapter_2.ci_low": {
+                "committed": 0.4667,
+                "under_policy": 0.0
+              },
+              "public_pre_cutoff.chapter_2.ci_high": {
+                "committed": 0.7167,
+                "under_policy": 0.0
+              },
+              "public_pre_cutoff.heading_4.mean": {
+                "committed": 0.5,
+                "under_policy": 0.0
+              },
+              "public_pre_cutoff.heading_4.ci_low": {
+                "committed": 0.3667,
+                "under_policy": 0.0
+              },
+              "public_pre_cutoff.heading_4.ci_high": {
+                "committed": 0.6333,
+                "under_policy": 0.0
+              },
+              "public_pre_cutoff.subheading_6.mean": {
+                "committed": 0.4,
+                "under_policy": 0.0
+              },
+              "public_pre_cutoff.subheading_6.ci_low": {
+                "committed": 0.2833,
+                "under_policy": 0.0
+              },
+              "public_pre_cutoff.subheading_6.ci_high": {
+                "committed": 0.5167,
+                "under_policy": 0.0
+              },
+              "public_pre_cutoff.ncm_8.mean": {
+                "committed": 0.1333,
+                "under_policy": 0.0
+              },
+              "public_pre_cutoff.ncm_8.ci_low": {
+                "committed": 0.05,
+                "under_policy": 0.0
+              },
+              "public_pre_cutoff.ncm_8.ci_high": {
+                "committed": 0.2167,
+                "under_policy": 0.0
+              },
+              "post_cutoff_real.n_unparseable": {
+                "committed": 19,
+                "under_policy": 59
+              },
+              "post_cutoff_real.chapter_2.mean": {
+                "committed": 0.55,
+                "under_policy": 0.0167
+              },
+              "post_cutoff_real.chapter_2.ci_low": {
+                "committed": 0.4167,
+                "under_policy": 0.0
+              },
+              "post_cutoff_real.chapter_2.ci_high": {
+                "committed": 0.6833,
+                "under_policy": 0.05
+              },
+              "post_cutoff_real.heading_4.mean": {
+                "committed": 0.45,
+                "under_policy": 0.0167
+              },
+              "post_cutoff_real.heading_4.ci_low": {
+                "committed": 0.3167,
+                "under_policy": 0.0
+              },
+              "post_cutoff_real.heading_4.ci_high": {
+                "committed": 0.5833,
+                "under_policy": 0.05
+              },
+              "post_cutoff_real.subheading_6.mean": {
+                "committed": 0.2667,
+                "under_policy": 0.0
+              },
+              "post_cutoff_real.subheading_6.ci_low": {
+                "committed": 0.1667,
+                "under_policy": 0.0
+              },
+              "post_cutoff_real.subheading_6.ci_high": {
+                "committed": 0.3833,
+                "under_policy": 0.0
+              },
+              "post_cutoff_real.ncm_8.mean": {
+                "committed": 0.0833,
+                "under_policy": 0.0
+              },
+              "post_cutoff_real.ncm_8.ci_low": {
+                "committed": 0.0167,
+                "under_policy": 0.0
+              },
+              "post_cutoff_real.ncm_8.ci_high": {
+                "committed": 0.15,
+                "under_policy": 0.0
+              }
+            },
+            "strata": {
+              "all": {
+                "n_items": 120,
+                "n_unparseable": 119,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.0083,
+                  "ci_low": 0.0,
+                  "ci_high": 0.0252
+                },
+                "heading_4": {
+                  "mean": 0.0083,
+                  "ci_low": 0.0,
+                  "ci_high": 0.0252
+                },
+                "subheading_6": {
+                  "mean": 0.0,
+                  "ci_low": 0.0,
+                  "ci_high": 0.0
+                },
+                "ncm_8": {
+                  "mean": 0.0,
+                  "ci_low": 0.0,
+                  "ci_high": 0.0
+                }
+              },
+              "public_pre_cutoff": {
+                "n_items": 60,
+                "n_unparseable": 60,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.0,
+                  "ci_low": 0.0,
+                  "ci_high": 0.0
+                },
+                "heading_4": {
+                  "mean": 0.0,
+                  "ci_low": 0.0,
+                  "ci_high": 0.0
+                },
+                "subheading_6": {
+                  "mean": 0.0,
+                  "ci_low": 0.0,
+                  "ci_high": 0.0
+                },
+                "ncm_8": {
+                  "mean": 0.0,
+                  "ci_low": 0.0,
+                  "ci_high": 0.0
+                }
+              },
+              "post_cutoff_real": {
+                "n_items": 60,
+                "n_unparseable": 59,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.0167,
+                  "ci_low": 0.0,
+                  "ci_high": 0.05
+                },
+                "heading_4": {
+                  "mean": 0.0167,
+                  "ci_low": 0.0,
+                  "ci_high": 0.05
+                },
+                "subheading_6": {
+                  "mean": 0.0,
+                  "ci_low": 0.0,
+                  "ci_high": 0.0
+                },
+                "ncm_8": {
+                  "mean": 0.0,
+                  "ci_low": 0.0,
+                  "ci_high": 0.0
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "rows": "results/t1_real/opencode-go_qwen3.8-flash_dev_s0_n60.jsonl",
+        "rows_sha256": "70b0d51314d3ea08fff1a1568b1ba8c03b4b10342acea8f7f534b0fea358a7f7",
+        "summary": "results/t1_real/opencode-go_qwen3.8-flash_dev_s0_n60_summary.json",
+        "summary_sha256": "656cb9463a50df49285c92e9d87802805c6c4644019c29aef542399a50ba1f94",
+        "model_id": "opencode-go/qwen3.8-flash",
+        "split": "dev",
+        "n_rows": 120,
+        "n_cut_by_token_budget": 0,
+        "envelopes": {
+          "bare_object": {
+            "n_code_read_by_the_tree": 120,
+            "n_cut_by_token_budget": 0,
+            "n_rows": 120
+          }
+        },
+        "policies": {
+          "first_to_last_brace": {
+            "n_rows_whose_stored_reading_moves": 0,
+            "ruling_ids_moved": [],
+            "n_summary_values_changed": 0,
+            "summary_values_changed": {},
+            "strata": {
+              "all": {
+                "n_items": 120,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.8667,
+                  "ci_low": 0.8067,
+                  "ci_high": 0.9244
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6529,
+                  "ci_high": 0.8099
+                },
+                "subheading_6": {
+                  "mean": 0.5,
+                  "ci_low": 0.4083,
+                  "ci_high": 0.5868
+                },
+                "ncm_8": {
+                  "mean": 0.2,
+                  "ci_low": 0.1261,
+                  "ci_high": 0.275
+                }
+              },
+              "public_pre_cutoff": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.9,
+                  "ci_low": 0.8167,
+                  "ci_high": 0.9667
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6167,
+                  "ci_high": 0.8333
+                },
+                "subheading_6": {
+                  "mean": 0.55,
+                  "ci_low": 0.4167,
+                  "ci_high": 0.6667
+                },
+                "ncm_8": {
+                  "mean": 0.25,
+                  "ci_low": 0.15,
+                  "ci_high": 0.3667
+                }
+              },
+              "post_cutoff_real": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.8333,
+                  "ci_low": 0.7333,
+                  "ci_high": 0.9167
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6167,
+                  "ci_high": 0.8333
+                },
+                "subheading_6": {
+                  "mean": 0.45,
+                  "ci_low": 0.3167,
+                  "ci_high": 0.5667
+                },
+                "ncm_8": {
+                  "mean": 0.15,
+                  "ci_low": 0.0667,
+                  "ci_high": 0.25
+                }
+              }
+            }
+          },
+          "object_first_then_text": {
+            "n_rows_whose_stored_reading_moves": 0,
+            "ruling_ids_moved": [],
+            "n_summary_values_changed": 0,
+            "summary_values_changed": {},
+            "strata": {
+              "all": {
+                "n_items": 120,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.8667,
+                  "ci_low": 0.8067,
+                  "ci_high": 0.9244
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6529,
+                  "ci_high": 0.8099
+                },
+                "subheading_6": {
+                  "mean": 0.5,
+                  "ci_low": 0.4083,
+                  "ci_high": 0.5868
+                },
+                "ncm_8": {
+                  "mean": 0.2,
+                  "ci_low": 0.1261,
+                  "ci_high": 0.275
+                }
+              },
+              "public_pre_cutoff": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.9,
+                  "ci_low": 0.8167,
+                  "ci_high": 0.9667
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6167,
+                  "ci_high": 0.8333
+                },
+                "subheading_6": {
+                  "mean": 0.55,
+                  "ci_low": 0.4167,
+                  "ci_high": 0.6667
+                },
+                "ncm_8": {
+                  "mean": 0.25,
+                  "ci_low": 0.15,
+                  "ci_high": 0.3667
+                }
+              },
+              "post_cutoff_real": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.8333,
+                  "ci_low": 0.7333,
+                  "ci_high": 0.9167
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6167,
+                  "ci_high": 0.8333
+                },
+                "subheading_6": {
+                  "mean": 0.45,
+                  "ci_low": 0.3167,
+                  "ci_high": 0.5667
+                },
+                "ncm_8": {
+                  "mean": 0.15,
+                  "ci_low": 0.0667,
+                  "ci_high": 0.25
+                }
+              }
+            }
+          },
+          "one_object_bare_or_fenced": {
+            "n_rows_whose_stored_reading_moves": 0,
+            "ruling_ids_moved": [],
+            "n_summary_values_changed": 0,
+            "summary_values_changed": {},
+            "strata": {
+              "all": {
+                "n_items": 120,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.8667,
+                  "ci_low": 0.8067,
+                  "ci_high": 0.9244
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6529,
+                  "ci_high": 0.8099
+                },
+                "subheading_6": {
+                  "mean": 0.5,
+                  "ci_low": 0.4083,
+                  "ci_high": 0.5868
+                },
+                "ncm_8": {
+                  "mean": 0.2,
+                  "ci_low": 0.1261,
+                  "ci_high": 0.275
+                }
+              },
+              "public_pre_cutoff": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.9,
+                  "ci_low": 0.8167,
+                  "ci_high": 0.9667
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6167,
+                  "ci_high": 0.8333
+                },
+                "subheading_6": {
+                  "mean": 0.55,
+                  "ci_low": 0.4167,
+                  "ci_high": 0.6667
+                },
+                "ncm_8": {
+                  "mean": 0.25,
+                  "ci_low": 0.15,
+                  "ci_high": 0.3667
+                }
+              },
+              "post_cutoff_real": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.8333,
+                  "ci_low": 0.7333,
+                  "ci_high": 0.9167
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6167,
+                  "ci_high": 0.8333
+                },
+                "subheading_6": {
+                  "mean": 0.45,
+                  "ci_low": 0.3167,
+                  "ci_high": 0.5667
+                },
+                "ncm_8": {
+                  "mean": 0.15,
+                  "ci_low": 0.0667,
+                  "ci_high": 0.25
+                }
+              }
+            }
+          },
+          "one_bare_object": {
+            "n_rows_whose_stored_reading_moves": 0,
+            "ruling_ids_moved": [],
+            "n_summary_values_changed": 0,
+            "summary_values_changed": {},
+            "strata": {
+              "all": {
+                "n_items": 120,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.8667,
+                  "ci_low": 0.8067,
+                  "ci_high": 0.9244
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6529,
+                  "ci_high": 0.8099
+                },
+                "subheading_6": {
+                  "mean": 0.5,
+                  "ci_low": 0.4083,
+                  "ci_high": 0.5868
+                },
+                "ncm_8": {
+                  "mean": 0.2,
+                  "ci_low": 0.1261,
+                  "ci_high": 0.275
+                }
+              },
+              "public_pre_cutoff": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.9,
+                  "ci_low": 0.8167,
+                  "ci_high": 0.9667
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6167,
+                  "ci_high": 0.8333
+                },
+                "subheading_6": {
+                  "mean": 0.55,
+                  "ci_low": 0.4167,
+                  "ci_high": 0.6667
+                },
+                "ncm_8": {
+                  "mean": 0.25,
+                  "ci_low": 0.15,
+                  "ci_high": 0.3667
+                }
+              },
+              "post_cutoff_real": {
+                "n_items": 60,
+                "n_unparseable": 0,
+                "abstain_rate": 0.0,
+                "chapter_2": {
+                  "mean": 0.8333,
+                  "ci_low": 0.7333,
+                  "ci_high": 0.9167
+                },
+                "heading_4": {
+                  "mean": 0.7333,
+                  "ci_low": 0.6167,
+                  "ci_high": 0.8333
+                },
+                "subheading_6": {
+                  "mean": 0.45,
+                  "ci_low": 0.3167,
+                  "ci_high": 0.5667
+                },
+                "ncm_8": {
+                  "mean": 0.15,
+                  "ci_low": 0.0667,
+                  "ci_high": 0.25
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
