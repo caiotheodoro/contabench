@@ -432,6 +432,13 @@ legal-l234-evidence: ## Findings L2, L3 and L4 of issue 32 one level below their
 legal-l234-evidence-check: ## Fail if the committed L2/L3/L4 evidence manifest or its two documents are not what the tree produces. Writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/legal_l234_review_evidence.py --check
 
+.PHONY: legal-l234-prototype-tests legal-l234-prototype-tests-check
+legal-l234-prototype-tests: ## Run a fixed list of test files against each patch under data/legal_prototypes/ in a scratch copy of the tracked files, and once with no patch; record the tests that fail with the patch and pass without in data/manifests/legal_l234_prototype_tests.json and docs/LEGAL_L234_PROTOTYPE_TESTS.md (DECISIONS.md D139). Not the full suite; one pytest process at a time; edits no source file, decides nothing (minutes per patch on a loaded machine; not a step of validate).
+	PYTHONPATH=src $(PYTHON) scripts/legal_l234_prototype_tests.py
+
+legal-l234-prototype-tests-check: ## Fail if a patch is not the one the recorded run was made on or the document is not what the manifest gives; print whether src/ or a listed test file moved since (stale, exit 0). Runs no test and writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/legal_l234_prototype_tests.py --check
+
 .PHONY: selective-pair-packages selective-pair-packages-check
 selective-pair-packages: ## Findings L2 and L3 of issue 32 (IPI with Imposto Seletivo on a Zona Franca good; an exported extraction) under every policy, with the archived wording, the reach in source and on dev and val_cal; writes data/manifests/selective_pair_decision_packages.json and the block in docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md (DECISIONS.md D128). Changes no engine file; no model call; no test_frozen (seconds; make test checks it is current).
 	PYTHONPATH=src $(PYTHON) scripts/selective_pair_decision_packages.py --write

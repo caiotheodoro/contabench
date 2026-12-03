@@ -1392,8 +1392,9 @@ def render(m: dict[str, Any]) -> str:
         "- The patterns that find an act, a delegation or an article reference are fixed strings "
         "of the wording read; a reference phrased another way is missed.",
         "- A prototype is compared with the packets on their probes and on `dev` and `val_cal`. "
-        "The committed test suite was not run against a patched copy, so which tests a patch "
-        "breaks is not recorded.",
+        "This script runs no test against a patched copy. One run of a fixed list of test files "
+        "against each patch is recorded in `docs/LEGAL_L234_PROTOTYPE_TESTS.md`; the full suite "
+        "was not run against any.",
         "- `test_frozen` was not built. What a patch moves there is not known; for L2 and L3 the "
         "source reach of D128 says no generator emits the pairs on any split.",
         "- The questions were written by an engineer and read by no professional.",
@@ -1403,8 +1404,9 @@ def render(m: dict[str, Any]) -> str:
         "To remove this: delete `scripts/legal_l234_review_evidence.py`,",
         "`tests/test_legal_l234_review_evidence.py`, `data/legal_prototypes/`,",
         "`data/manifests/legal_l234_review_evidence.json`, this file,",
-        "`docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md`, the two `Makefile` targets, the row in",
-        "`AGENTS.md`, the line under issue 32 and D139. Nothing else reads them.",
+        "`docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md`, `scripts/legal_l234_prototype_tests.py` with",
+        "its test, manifest and document, the four `Makefile` targets, the row in `AGENTS.md`,",
+        "the line under issue 32 and D139. Nothing else reads them.",
         "",
     ]
     return "\n".join(out)
