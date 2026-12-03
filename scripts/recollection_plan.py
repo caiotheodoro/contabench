@@ -573,6 +573,7 @@ def build_estimate(root: Path, ledger: dict[str, Any], deps: dict[str, Any]) -> 
         }
 
     units = []
+    unfitted: set[str] = set()
     for unit in deps["units"]:
         totals = {
             "n_calls": 0,
@@ -587,6 +588,7 @@ def build_estimate(root: Path, ledger: dict[str, Any], deps: dict[str, Any]) -> 
             "completion_tokens_ceiling": 0,
             "n_answers_replaced_cut_by_token_budget": 0,
             "n_rows_without_a_usage_row": 0,
+            "n_moved_prompts_with_no_token_estimate": 0,
         }
         cost = Fraction(0)
         by_model: dict[str, int] = {}
@@ -609,7 +611,12 @@ def build_estimate(root: Path, ledger: dict[str, Any], deps: dict[str, Any]) -> 
                 )
                 if used.get("list_cost_usd") is not None:
                     cost += Fraction(str(used["list_cost_usd"]))
-            if (name, key) in pending:
+            if (name, key) in pending and _cell(run) not in fit:
+                # No row of this model and arm kept its prompt: there is nothing to fit on, and
+                # the row is counted, not estimated from another arm.
+                totals["n_moved_prompts_with_no_token_estimate"] += 1
+                unfitted.add(_cell(run))
+            elif (name, key) in pending:
                 data = fit[_cell(run)]
                 point = data["ratio"] * item["n_bytes"]
                 totals["prompt_tokens_estimated_for_moved_prompts"] += _ceil(point)
@@ -640,6 +647,7 @@ def build_estimate(root: Path, ledger: dict[str, Any], deps: dict[str, Any]) -> 
         "max_retries_per_call": max_retries,
         "n_rows_without_a_usage_row": n_without_usage,
         "prompt_token_fit": cells,
+        "cells_with_moved_prompts_and_no_fit": sorted(unfitted),
         "units": units,
         "cost_forecast_usd": None,
         "cost_forecast_missing_because": "no price record and no budget in data/rehearsal/wave2_config.json",
@@ -1515,6 +1523,19 @@ def render_doc_block(plan: dict[str, Any]) -> str:
             f"| `{cell}` | {fit['n_rows_fitted']} | {fit['prompt_tokens_per_byte']} | "
             f"{fit['relative_error_low']} | {fit['relative_error_high']} |"
         )
+    if est["cells_with_moved_prompts_and_no_fit"]:
+        cells = ", ".join(f"`{c}`" for c in est["cells_with_moved_prompts_and_no_fit"])
+        lines += [
+            "",
+            f"No row of {cells} kept its prompt, so there is nothing to fit on for them. Their "
+            "moved prompts are counted and not estimated "
+            "(`n_moved_prompts_with_no_token_estimate`: "
+            + ", ".join(
+                f"`{e['unit']}` {e['n_moved_prompts_with_no_token_estimate']}"
+                for e in est["units"]
+            )
+            + "); the estimate column above covers the other moved prompts only.",
+        ]
     lines += [
         "",
         "Replay at each phase of the reversal, observed in a temporary copy with a scripted "

@@ -22,7 +22,7 @@ from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from statute_text import text_in_force  # noqa: E402
+from statute_text import dropped_notes, text_in_force  # noqa: E402
 
 from contabench.generators.suite import generate_full_split  # noqa: E402
 from contabench.rules.registry import DEFAULT_REGISTRY  # noqa: E402
@@ -32,6 +32,7 @@ from contabench.rules.transition import evaluate_transition  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "data" / "statutes" / "corpus.json"
 ARCHIVE = ROOT / "data" / "planalto_archive" / "corpus"
+TIPI_ARCHIVE = ROOT / "data" / "planalto_archive" / "tipi"
 OUT = ROOT / "data" / "manifests" / "statute_legal_audit.json"
 SPLITS = ("dev", "val_cal")  # test_frozen is never generated here
 
@@ -88,17 +89,57 @@ def note_only_lines(corpus: dict) -> dict:
     }
     return {
         "what": (
-            "The compiled page prints a struck-through wording (here of Medida Provisória "
-            "1.159/2023, which lapsed) followed by the link 'Vigência encerrada'. The builder "
-            "drops the struck wording and keeps the link, so the note stands alone on the line "
-            "above the wording in force that follows it. A revoked provision is kept as a note "
-            "without its number in the same way."
+            "The compiled page prints a struck-through wording (for instance of Medida "
+            "Provisória 1.159/2023, which lapsed) followed by a linked note such as 'Vigência "
+            "encerrada' or '(Revogado pela ...)'. Since DECISIONS.md D119 the builder leaves "
+            "out a paragraph whose wording is struck and whose remainder is only that note "
+            "(`dropped_by_the_builder`). `excerpts` lists the note-only lines the excerpts "
+            "still carry: each is a note with no struck wording on its own line of the page, "
+            "which the rule does not touch."
         ),
         "excerpts": rows,
         "vigencia_encerrada_lines_by_source": dict(sorted(ended_by_source.items())),
         "archived_page_notes_right_after_struck_wording": in_page,
         "every_such_line_has_a_struck_origin_in_the_page": all(
             in_page[s] >= n for s, n in ended_by_source.items()
+        ),
+        "dropped_by_the_builder": dropped_by_the_builder(corpus),
+    }
+
+
+def dropped_by_the_builder(corpus: dict) -> dict:
+    """What scripts/statute_text.py leaves out of each archived page, and of which excerpts.
+
+    The lines are found by the markup (struck wording on the line, nothing but links left); the
+    words of a note are not read to drop it. `distinct_notes` prints every dropped text so the
+    reader can see that each is an editorial note.
+    """
+    pages = {f"corpus/{p.name[:-7]}": p for p in sorted(ARCHIVE.glob("*.htm.xz"))}
+    pages |= {f"tipi/{p.name[:-7]}": p for p in sorted(TIPI_ARCHIVE.glob("*.htm.xz"))}
+    by_page, distinct, bare_ended_followed = {}, {}, 0
+    dropped_of = {}
+    for key, path in pages.items():
+        notes = dropped_notes(lzma.decompress(path.read_bytes()))
+        by_page[key] = len(notes)
+        dropped_of[key] = notes
+        for note in notes:
+            distinct[note["note"]] = distinct.get(note["note"], 0) + 1
+            bare_ended_followed += bool(_ENDED.match(note["note"]) and note["next_line_kept"])
+    return {
+        "rule": (
+            "a line of the page is left out when struck-through wording was removed from it "
+            "and no letter or digit is left outside a link"
+        ),
+        "lines_by_archived_page": by_page,
+        "lines": sum(by_page.values()),
+        "distinct_notes": dict(sorted(distinct.items())),
+        "vigencia_encerrada_alone_dropped_above_a_kept_line": bare_ended_followed,
+        "note_only_lines_left_in_the_excerpts": sum(
+            1
+            for excerpts in corpus["excerpts"].values()
+            for ex in excerpts
+            for ln in ex["text"].split("\n")
+            if _ENDED.match(ln.strip()) or _REVOKED.match(ln.strip())
         ),
     }
 

@@ -9,23 +9,13 @@
  "calls_no_model": true,
  "changes_no_excerpt_rule_or_gold": true,
  "note_only_lines": {
-  "what": "The compiled page prints a struck-through wording (here of Medida Provisória 1.159/2023, which lapsed) followed by the link 'Vigência encerrada'. The builder drops the struck wording and keeps the link, so the note stands alone on the line above the wording in force that follows it. A revoked provision is kept as a note without its number in the same way.",
+  "what": "The compiled page prints a struck-through wording (for instance of Medida Provisória 1.159/2023, which lapsed) followed by a linked note such as 'Vigência encerrada' or '(Revogado pela ...)'. Since DECISIONS.md D119 the builder leaves out a paragraph whose wording is struck and whose remainder is only that note (`dropped_by_the_builder`). `excerpts` lists the note-only lines the excerpts still carry: each is a note with no struck wording on its own line of the page, which the rule does not touch.",
   "excerpts": [
    {
     "rule_id": "LC123_ART18_PROG_FORMULA",
     "locator": "LC 123/2006, Anexo V",
     "vigencia_encerrada_lines": 0,
     "revogado_only_lines": 1,
-    "line_after_each_vigencia_encerrada": [],
-    "families_shown": [
-     "T3_simples_nacional"
-    ]
-   },
-   {
-    "rule_id": "LC123_ART13A_SUBLIMITE_3600K",
-    "locator": "LC 123/2006, art. 19",
-    "vigencia_encerrada_lines": 0,
-    "revogado_only_lines": 2,
     "line_after_each_vigencia_encerrada": [],
     "families_shown": [
      "T3_simples_nacional"
@@ -40,88 +30,96 @@
     "families_shown": [
      "T3_simples_nacional"
     ]
-   },
-   {
-    "rule_id": "LC116_ART6_RETENCAO",
-    "locator": "LC 116/2003, art. 6",
-    "vigencia_encerrada_lines": 0,
-    "revogado_only_lines": 1,
-    "line_after_each_vigencia_encerrada": [],
-    "families_shown": [
-     "T4_iss_lc116",
-     "T5_nfse_audit"
-    ]
-   },
-   {
-    "rule_id": "LC214_ART57_PERSONAL_CONSUMPTION",
-    "locator": "LC 214/2025, art. 57",
-    "vigencia_encerrada_lines": 0,
-    "revogado_only_lines": 3,
-    "line_after_each_vigencia_encerrada": [],
-    "families_shown": [
-     "T6_transition_calc",
-     "T7_temporal_trajectories"
-    ]
-   },
-   {
-    "rule_id": "STF_TEMA69_ICMS_EX_PIS_COFINS",
-    "locator": "Lei 10.637/2002, art. 1 (§3)",
-    "vigencia_encerrada_lines": 3,
-    "revogado_only_lines": 2,
-    "line_after_each_vigencia_encerrada": [
-     "XII - relativas ao valor do imposto que deixar de ser pago em virtude das isenções e reduções de que tratam as alíneas “a”, “b”, “c” e “e” do § 1º do art. 19 do Decreto-Lei nº 1.598, de 26 de dezembro de 1977; (Redação dada pela Lei nº 14.592, de 2023)",
-     "XIII - relativas ao prêmio na emissão de debêntures; e (Redação dada pela Lei nº 14.592, de 2023)",
-     "XIV - relativas ao valor do ICMS que tenha incidido sobre a operação. (Incluído pela Lei nº 14.592, de 2023)"
-    ],
-    "families_shown": [
-     "T6_transition_calc",
-     "T7_temporal_trajectories"
-    ]
-   },
-   {
-    "rule_id": "STF_TEMA69_ICMS_EX_PIS_COFINS",
-    "locator": "Lei 10.833/2003, art. 1 (§3)",
-    "vigencia_encerrada_lines": 3,
-    "revogado_only_lines": 2,
-    "line_after_each_vigencia_encerrada": [
-     "XI - relativas ao valor do imposto que deixar de ser pago em virtude das isenções e reduções de que tratam as alíneas “a”, “b”, “c” e “e” do § 1º do art. 19 do Decreto-Lei nº 1.598, de 26 de dezembro de 1977; (Redação dada pela Lei nº 14.592, de 2023)",
-     "XII - relativas ao prêmio na emissão de debêntures; e (Redação dada pela Lei nº 14.592, de 2023)",
-     "XIII - relativas ao valor do ICMS que tenha incidido sobre a operação. (Redação dada pela Lei nº 14.592, de 2023)"
-    ],
-    "families_shown": [
-     "T6_transition_calc",
-     "T7_temporal_trajectories"
-    ]
-   },
-   {
-    "rule_id": "LEI9718_9715_PIS_COFINS_CUM",
-    "locator": "Lei 9.718/1998, art. 8 (caput)",
-    "vigencia_encerrada_lines": 0,
-    "revogado_only_lines": 6,
-    "line_after_each_vigencia_encerrada": [],
-    "families_shown": [
-     "T6_transition_calc",
-     "T7_temporal_trajectories"
-    ]
    }
   ],
   "vigencia_encerrada_lines_by_source": {
-   "l10637": 3,
-   "l10833": 3,
-   "l9718": 0,
-   "lc116": 0,
-   "lc123": 0,
-   "lc214": 0
+   "lc123": 0
   },
   "archived_page_notes_right_after_struck_wording": {
-   "l10637": 5,
-   "l10833": 7,
-   "l9718": 0,
-   "lc116": 0,
-   "lc123": 0,
-   "lc214": 0
+   "lc123": 0
   },
-  "every_such_line_has_a_struck_origin_in_the_page": true
+  "every_such_line_has_a_struck_origin_in_the_page": true,
+  "dropped_by_the_builder": {
+   "rule": "a line of the page is left out when struck-through wording was removed from it and no letter or digit is left outside a link",
+   "lines_by_archived_page": {
+    "corpus/ec132": 0,
+    "corpus/l10637": 80,
+    "corpus/l10833": 64,
+    "corpus/l13097": 5,
+    "corpus/l9715": 6,
+    "corpus/l9718": 29,
+    "corpus/lc116": 1,
+    "corpus/lc123": 5,
+    "corpus/lc214": 33,
+    "corpus/lc87": 9,
+    "corpus/rsf13": 0,
+    "tipi/D12549": 0,
+    "tipi/D12665": 0,
+    "tipi/l12546": 131
+   },
+   "lines": 363,
+   "distinct_notes": {
+    "( Vigência encerrada": 1,
+    "(Parágrafo Revogado pela LCP nº 115, de 26.12.2002)": 1,
+    "(Revogado Lei nº 14.789, de 2023) (Produção de efeitos)": 1,
+    "(Revogado pela Lcp nº 102, de 11.7.2000)": 2,
+    "(Revogado pela Lei Complementar nº 147, de 2014)": 1,
+    "(Revogado pela Lei Complementar nº 155, de 2016) (Vigência)": 4,
+    "(Revogado pela Lei Complementar nº 175, de 2020)": 1,
+    "(Revogado pela Lei Complementar nº 201, de 2023)": 1,
+    "(Revogado pela Lei Complementar nº 204, de 2023) Vigência": 4,
+    "(Revogado pela Lei Complementar nº 214, de 2025) Produção de efeitos": 14,
+    "(Revogado pela Lei Complementar nº 225, de 2026)": 20,
+    "(Revogado pela Lei Complementar nº 227, de 2026)": 33,
+    "(Revogado pela Lei nº 10.828, de 2003)": 2,
+    "(Revogado pela Lei nº 10.833, de 29.12.2003)": 1,
+    "(Revogado pela Lei nº 10.925, de 2004)": 15,
+    "(Revogado pela Lei nº 11.051, de 2004)": 8,
+    "(Revogado pela Lei nº 11.196, de 2005)": 20,
+    "(Revogado pela Lei nº 11.727, de 2008)": 5,
+    "(Revogado pela Lei nº 11.941, de 2009)": 1,
+    "(Revogado pela Lei nº 12.111, de 2009)": 1,
+    "(Revogado pela Lei nº 12.350, de 2010)": 1,
+    "(Revogado pela Lei nº 12.712, de 2012)": 7,
+    "(Revogado pela Lei nº 12.715, de 2012) Produção de efeito e vigência": 4,
+    "(Revogado pela Lei nº 12.844, de 2013)": 4,
+    "(Revogado pela Lei nº 12.844, de 2013) (Revogado pela Lei nº 13.670, de 2018) (Vigência)": 4,
+    "(Revogado pela Lei nº 12.865, de 2013)": 9,
+    "(Revogado pela Lei nº 12.973, de 2014)": 4,
+    "(Revogado pela Lei nº 12.973, de 2014) (Vigência)": 1,
+    "(Revogado pela Lei nº 13.043, de 2014)": 4,
+    "(Revogado pela Lei nº 13.097, de 2015) (Vigência)": 30,
+    "(Revogado pela Lei nº 13.137, de 2015) (Vigência)": 1,
+    "(Revogado pela Lei nº 13.670, de 2018) (Vigência)": 32,
+    "(Revogado pela Lei nº 14.195, de 2021) (Produção de efeitos)": 3,
+    "(Revogado pela Lei nº 14.360, de 2022)": 2,
+    "(Revogado pela Lei nº 14.366, de 2022)": 1,
+    "(Revogado pela Lei nº 14.596, de 2023) Vigência": 9,
+    "(Revogado pela Lei nº 14.789, de 2023) (Produção de efeitos)": 1,
+    "(Revogado pela Medida Provisória nº 1.063, de 2021) (Produção de efeitos)": 1,
+    "(Revogado pela Medida Provisória nº 1.085, de 2021)": 1,
+    "(Revogado pela Medida Provisória nº 1.089, de 2021)": 1,
+    "(Revogado pela Medida Provisória nº 2.158-35, de 2001)": 5,
+    "(Revogado pela Medida Provisória nº 2.158-35, de 24.8.2001)": 1,
+    "(Revogado pela Medida Provisória nº 392)": 1,
+    "(Vide Medida Provisória nº 794 de 2017) (Vigência encerrada)": 42,
+    "(Vigência encerrada)": 11,
+    "(Vigência encerrada) ( (Vigência encerrada)": 1,
+    "(Vigência encerrada) (Vigência encerrada)": 12,
+    ") (Revogado pela Lei nº 13.670, de 2018) (Vigência)": 1,
+    ". (Revogado pela Lcp nº 102, de 11.7.2000)": 1,
+    ". (Revogado pela Lei nº 10.925, de 2004)": 1,
+    ". (Revogado pela Medida Provisória nº 2158-35, de 2001)": 1,
+    ".(Revogado pela Medida Provisória nº 2.158-35, de 2001)": 6,
+    ": (Revogado pela Lei nº 10.828, de 2003)": 1,
+    ": (Revogado pela Lei nº 10.925, de 2004)": 1,
+    "Produção de efeito": 1,
+    "Sem eficácia": 8,
+    "Vigência encerrada": 13
+   },
+   "vigencia_encerrada_alone_dropped_above_a_kept_line": 13,
+   "note_only_lines_left_in_the_excerpts": 2
+  }
  },
  "engine_against_text": {
   "ipi_and_imposto_seletivo_together_2033": {

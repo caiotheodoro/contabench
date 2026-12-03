@@ -8,7 +8,9 @@ and generates `dev` and `val_cal`. It builds no `test_frozen` item, calls no mod
 nothing.
 
 This is a reading by an engineer of committed text, not a professional review (`ISSUES.md`
-issue 1). **No excerpt, rule, date, citation or gold value was changed.** No statute text was
+issue 1). **The audit changed no excerpt, rule, date, citation or gold value.** Finding L1 was
+corrected later by `DECISIONS.md` D119, which rebuilt six excerpts; L2 to L5 stand as recorded.
+No statute text was
 typed: every wording quoted in the manifest is read from `data/statutes/corpus.json` or from a
 page under `data/planalto_archive/`.
 
@@ -42,10 +44,22 @@ there for. A reader of the context can take the note as saying the exclusion end
 `note_only_lines` counts these lines, names the line under each, and checks that each has a
 struck origin in the archived page. The same block counts revoked provisions kept as a note
 without their number (`(Revogado pela ...)`), which include the lines after the caput of
-Lei 9.718/1998 art. 8 under a locator that says "caput". Not corrected: the fix is a change to
-`scripts/statute_text.py`, which moves the corpus, the text hashes of every Planalto manifest,
-the archive index and every statute-arm prompt; it needs the raw caches of the non-Planalto
-sources, which are not committed.
+Lei 9.718/1998 art. 8 under a locator that says "caput".
+
+*Corrected by `DECISIONS.md` D119.* `scripts/statute_text.py` now leaves out a line of the page
+when struck-through wording was removed from it and no letter or digit is left outside a link:
+the paragraph is the struck wording and its note. The rule reads the markup and never the words
+of a note. `note_only_lines.dropped_by_the_builder` counts the lines left out of each archived
+page and prints every distinct text, and `tests/test_statute_struck_notes.py` holds that the
+text of each page is the earlier text less those lines and that no article boundary moved. The
+corpus was rebuilt from the two committed archives (`scripts/build_statute_corpus.py
+--from-archive`) and the same bytes came out of the raw caches; six excerpts lost lines and
+nothing else in the corpus changed. `note_only_lines.excerpts` now lists what is left: a
+`(Revogado pela ...)` line whose paragraph in the page has no struck wording of its own (it
+closes the Anexo V excerpt of LC 123/2006, printed under two rules). The rule does not reach
+it, by design: a note with nothing struck on its line cannot be tied to struck wording by the
+markup alone, and the wider rule that would reach it also removes a note of a table in force
+from the LC 214/2025 page.
 
 **L2. IPI and Imposto Seletivo are both charged on one operation from 2033 (engine; no
 generated item).** ADCT art. 126, III, "b", printed under `LC214_2027_CBS_FULL_PIS_EXTINCT`,
