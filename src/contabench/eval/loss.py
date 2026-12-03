@@ -83,9 +83,9 @@ def fiscal_loss_brl(
 
 
 def positive_base_brl(transaction_value_brl: Decimal, task_id: str = "") -> Decimal:
-    """The base a loss is divided by, refused when it is zero or negative (DECISIONS.md D103).
+    """The base a loss is divided by, refused when it is zero or negative (DECISIONS.md D110).
 
-    A loss over a base of zero has no value in basis points. Before D103 it was read as 0.0,
+    A loss over a base of zero has no value in basis points. Before D110 it was read as 0.0,
     so a wrong answer on such an item cost nothing; now nothing is scored.
     """
     if not transaction_value_brl > 0:

@@ -161,7 +161,7 @@ def build_rows(
     """Rows in item order. Every item needs exactly one prediction.
 
     An item whose transaction value is zero or negative raises `ValueError` (DECISIONS.md
-    D103): the per-value readings below would otherwise count its loss as nothing.
+    D110): the per-value readings below would otherwise count its loss as nothing.
     """
     by_id: dict[str, ModelPrediction] = {}
     for pred in predictions:

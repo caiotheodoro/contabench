@@ -1,4 +1,4 @@
-"""The loss profiles held to their sources, and the base a loss is divided by (DECISIONS.md D103).
+"""The loss profiles held to their sources, and the base a loss is divided by (DECISIONS.md D110).
 
 `scripts/loss_profile_derivation.py` writes `data/manifests/loss_profile_derivation.json` and
 `docs/LOSS_PROFILES.md` from the archived statute pages and SELIC series under
@@ -179,7 +179,7 @@ def test_a_base_of_zero_or_less_is_refused(base: str) -> None:
 
 @pytest.mark.parametrize("base", ["0.00", "-1000.00"])
 def test_scoring_stops_on_an_item_with_a_base_of_zero_or_less(base: str) -> None:
-    """Planted in memory on public items. Before D103 a wrong answer on such an item added
+    """Planted in memory on public items. Before D110 a wrong answer on such an item added
     nothing to the mean; the right answer and the wrong one now both stop the scoring."""
     items, _trajectories = generate_full_split("dev", n_per_family=3)
     items = list(items)

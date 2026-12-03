@@ -147,7 +147,7 @@ def test_unparseable_output_is_charged_as_a_zero_declaration() -> None:
 def test_basis_points_are_ten_thousandths_of_the_transaction_value() -> None:
     assert efl_bps_item(Decimal("1.00"), Decimal("10000.00")) == 1.0
     assert efl_bps_item(Decimal("250.00"), Decimal("1000.00")) == 2500.0
-    # A base of zero or less is refused, whatever the loss (DECISIONS.md D103).
+    # A base of zero or less is refused, whatever the loss (DECISIONS.md D110).
     for base in ("0.00", "-1000.00"):
         for loss in ("5.00", "0.00"):
             with pytest.raises(ValueError, match="positive base"):
