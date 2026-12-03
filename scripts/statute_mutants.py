@@ -68,6 +68,24 @@ change there can move a row too, and `--check` says so every time it calls a rep
 `tests/test_statute_mutants_report.py` fails only when the mutant list has changed: a gate on
 the suite hashes would fail on every commit that adds a test, and the run takes over an hour.
 
+One kind of change does not make a report stale (D103): a change to a test file that the run
+deselected as a whole (`NEVER_RUN_FILES`, today `tests/test_statute_mutants_report.py`). No test
+of such a file is in any row or in the control, so a row cannot name one, and the file reads the
+report: under the rule of D089 the commit that records a run could not update the tests of the
+report without making the report stale in the same commit. `--check` names such a change every
+time and does not call it stale. It is stale again if the file no longer parses (pytest would
+stop at collection on every copy), if the report does not say the run left the file out, or if
+this script no longer leaves it out. A file of which one test is deselected by name is not
+exempt.
+
+`--freshness` writes `data/manifests/statute_mutants_freshness.json`: the report's hash, the
+commit it names, which hashed files differ from the tree and of which kind, and what the origin
+file says if the report was imported. It starts no test. It is a statement about the tree it is
+committed with; `--check` exits 1 when it is not what the tree gives, and `make validate` does
+not run `--check`. `data/manifests/statute_mutants_report_origin.json` is written by hand when a
+report was not produced by a run of the lane that commits it; it names the report by hash, and
+`--check` says to delete it once the report is replaced.
+
 No model is called and no network is used.
 """
 
@@ -87,6 +105,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "data/manifests/statute_mutants_report.json"
 REGENERATION_ONLY = ROOT / "data/manifests/statute_mutants_regeneration_only.json"
+FRESHNESS = ROOT / "data/manifests/statute_mutants_freshness.json"
+ORIGIN = ROOT / "data/manifests/statute_mutants_report_origin.json"
 
 TRANSITION = "src/contabench/rules/transition.py"
 TABLES = "src/contabench/rules/tables.py"
@@ -197,6 +217,12 @@ TESTS_NOT_RUN_WHY = {
     FROZEN_TEST: "generated test_frozen items until D058; not a test of this tree, deselected by name",
     **dict.fromkeys(REPORT_TESTS, "reads the report or the recheck file a run writes"),
 }
+# Test files deselected as a whole: no test of theirs is run on a mutant or in the control.
+NEVER_RUN_FILES = tuple(entry for entry in TESTS_NOT_RUN if "::" not in entry)
+NEVER_RUN_WHY = (
+    "every test of the file was deselected in the control and on every mutant, so no row and no "
+    "control failure can name one; the file still has to parse, since pytest collects it"
+)
 # Every tracked file under these is hashed into the report; a change makes it stale.
 SUITE_DIRS = ("src/contabench", "tests")
 NOT_COMPARED = (
@@ -354,11 +380,31 @@ def mutated_file_sha256(root: Path = ROOT) -> dict[str, str]:
     return {rel: hashlib.sha256((root / rel).read_bytes()).hexdigest() for rel in MUTATED_FILES}
 
 
-def report_staleness(root: Path = ROOT) -> list[str]:
-    """Why the committed report is not evidence about this tree; empty when it is."""
+def never_run_files(report: dict, root: Path = ROOT) -> list[str]:
+    """Hashed files whose change cannot move a row: left out as a whole by the run and by this script.
+
+    The report must say so itself (`tests_not_run`), the script must still leave the file out,
+    and the file, if it is there, must parse: a file pytest cannot collect stops every run.
+    """
+    out = []
+    for rel in NEVER_RUN_FILES:
+        if rel not in report.get("tests_not_run", {}):
+            continue
+        path = root / rel
+        if path.exists():
+            try:
+                compile(path.read_bytes(), rel, "exec", dont_inherit=True)
+            except (SyntaxError, ValueError):
+                continue
+        out.append(rel)
+    return out
+
+
+def report_differences(root: Path = ROOT) -> tuple[list[str], list[str]]:
+    """(why the report is stale, hashed files that differ and cannot move a row)."""
     path = root / REPORT.relative_to(ROOT)
     if not path.exists():
-        return ["no report file"]
+        return ["no report file"], []
     report = json.loads(path.read_text(encoding="utf-8"))
     why = []
     if report.get("mutants_sha256") != mutants_sha256():
@@ -369,13 +415,87 @@ def report_staleness(root: Path = ROOT) -> list[str]:
     if not suite:
         # Hashes of six files say nothing about which tests existed when the rows were made.
         why.append("the report records no hash of the source and test files it was run on")
-        return why
+        return why, []
     now = suite_file_sha256(root)
     mutated = set(MUTATED_FILES)
-    why += [f"{rel} changed" for rel in sorted(set(suite) & set(now) - mutated) if suite[rel] != now[rel]]
-    why += [f"{rel} was added" for rel in sorted(set(now) - set(suite))]
-    why += [f"{rel} was removed" for rel in sorted(set(suite) - set(now))]
-    return why
+    differ = [(rel, "changed") for rel in sorted(set(suite) & set(now) - mutated) if suite[rel] != now[rel]]
+    differ += [(rel, "was added") for rel in sorted(set(now) - set(suite))]
+    differ += [(rel, "was removed") for rel in sorted(set(suite) - set(now))]
+    exempt = set(never_run_files(report, root))
+    why += [f"{rel} {how}" for rel, how in differ if rel not in exempt]
+    return why, [f"{rel} {how}" for rel, how in differ if rel in exempt]
+
+
+def report_staleness(root: Path = ROOT) -> list[str]:
+    """Why the committed report is not evidence about this tree; empty when it is."""
+    return report_differences(root)[0]
+
+
+def origin_problems(root: Path = ROOT) -> list[str]:
+    """Why the origin file, if there is one, does not describe the committed report."""
+    path = root / ORIGIN.relative_to(ROOT)
+    if not path.exists():
+        return []
+    report = root / REPORT.relative_to(ROOT)
+    origin = json.loads(path.read_text(encoding="utf-8"))
+    if not report.exists() or origin.get("report_sha256") != _sha256(report):
+        return ["it names another report: the report was replaced, delete the file or write the new origin"]
+    return []
+
+
+def freshness(root: Path = ROOT) -> dict:
+    """What the committed report is a report of, set against the tree as it is. No test run."""
+    path = root / REPORT.relative_to(ROOT)
+    stale, never_run = report_differences(root)
+    report = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    origin_path = root / ORIGIN.relative_to(ROOT)
+    origin = None
+    if origin_path.exists():
+        read = json.loads(origin_path.read_text(encoding="utf-8"))
+        origin = {
+            "file": str(ORIGIN.relative_to(ROOT)),
+            "names_this_report": not origin_problems(root),
+            "written_by": read.get("written_by"),
+            "copied_byte_for_byte": read.get("copied_byte_for_byte"),
+        }
+    if stale:
+        state = "behind"
+    elif never_run:
+        state = "current_but_for_files_never_run_on_a_mutant"
+    else:
+        state = "current"
+    return {
+        "what": (
+            "which tree data/manifests/statute_mutants_report.json is a report of, and how the "
+            "hashed files of the tree this file is committed with differ from it"
+        ),
+        "written_by": "scripts/statute_mutants.py --freshness; no mutant planted, no test run",
+        "holds_for": (
+            "the tree this file is committed with. scripts/statute_mutants.py --check exits 1 "
+            "when it is not what the tree gives; make validate does not run that check"
+        ),
+        "report_sha256": _sha256(path) if path.exists() else None,
+        "run_on": report.get("run_on"),
+        "pytest_processes_at_a_time": report.get("pytest_processes_at_a_time"),
+        "survivors": report.get("survivors"),
+        "killed_only_by_regeneration_gate": report.get("killed_only_by_regeneration_gate"),
+        "state": state,
+        "differ_and_make_the_report_stale": stale,
+        "differ_and_are_never_run_on_a_mutant": never_run,
+        "never_run_on_a_mutant": {rel: NEVER_RUN_WHY for rel in never_run_files(report, root)},
+        "not_compared": NOT_COMPARED,
+        "report_origin": origin,
+    }
+
+
+def freshness_problems(root: Path = ROOT) -> list[str]:
+    """Why the committed freshness file is not what this tree gives."""
+    path = root / FRESHNESS.relative_to(ROOT)
+    if not path.exists():
+        return ["no freshness file: run with --freshness"]
+    if json.loads(path.read_text(encoding="utf-8")) != freshness(root):
+        return ["it is not what this tree gives: run with --freshness"]
+    return []
 
 
 def _summary(rows: list[dict]) -> dict:
@@ -592,6 +712,9 @@ def main() -> int:
     parser.add_argument(
         "--summarise", action="store_true", help="rewrite the report's summary from its rows"
     )
+    parser.add_argument(
+        "--freshness", action="store_true", help="write the freshness file; no test run"
+    )
     args = parser.parse_args()
 
     bad = anchors_apply()
@@ -600,12 +723,13 @@ def main() -> int:
         return 1
     if args.check:
         print(f"{len(MUTANTS)} mutants, every anchor occurs exactly once")
-        stale = report_staleness()
+        stale, never_run = report_differences()
         stale_recheck = regeneration_only_staleness()
         current = (
             "is of the current mutant list and of every tracked file under "
             + " and ".join(SUITE_DIRS)
-            + f" as it is now. Not compared: {NOT_COMPARED}"
+            + (" as it is now" if not never_run else " that a mutant run executes")
+            + f". Not compared: {NOT_COMPARED}"
         )
         current_recheck = "is of the committed report, the current mutant list and the files it hashed"
         for path, why, ok in (
@@ -619,8 +743,29 @@ def main() -> int:
                 print(f"{path.relative_to(ROOT)} is stale: {shown}", file=sys.stderr)
             else:
                 print(f"{path.relative_to(ROOT)} {ok}")
-        return 1 if stale or stale_recheck else 0
+        if never_run:
+            print(
+                "differs from the run and is not counted as stale, because no test of it is "
+                f"run on a mutant: {'; '.join(never_run)}"
+            )
+        not_fresh = freshness_problems()
+        bad_origin = origin_problems()
+        for path, why, ok in (
+            (FRESHNESS, not_fresh, "is what this tree gives"),
+            (ORIGIN, bad_origin, "names the committed report by its hash"),
+        ):
+            if why:
+                print(f"{path.relative_to(ROOT)}: {'; '.join(why)}", file=sys.stderr)
+            elif path.exists():
+                print(f"{path.relative_to(ROOT)} {ok}")
+        return 1 if stale or stale_recheck or not_fresh or bad_origin else 0
 
+    if args.freshness:
+        FRESHNESS.write_text(
+            json.dumps(freshness(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        print(f"{FRESHNESS.relative_to(ROOT)}: {freshness()['state']}")
+        return 0
     if args.summarise:
         _write(json.loads(REPORT.read_text(encoding="utf-8")))
         return 0
@@ -706,6 +851,11 @@ def main() -> int:
     }
     _write(report)
     print(f"{report['n_mutants']} mutants, {report['n_survived']} survived: {report['survivors']}")
+    if ORIGIN.exists():
+        # The file describes a report that was copied in; this run wrote its own.
+        ORIGIN.unlink()
+        print(f"deleted {ORIGIN.relative_to(ROOT)}: it described the report this run replaced")
+    FRESHNESS.write_text(json.dumps(freshness(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return 0
 
 

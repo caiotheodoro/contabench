@@ -1,0 +1,30 @@
+{
+  "what": "which tree data/manifests/statute_mutants_report.json is a report of, and how the hashed files of the tree this file is committed with differ from it",
+  "written_by": "scripts/statute_mutants.py --freshness; no mutant planted, no test run",
+  "holds_for": "the tree this file is committed with. scripts/statute_mutants.py --check exits 1 when it is not what the tree gives; make validate does not run that check",
+  "report_sha256": "4c90cab2aa58bf01d694a3fcb21cb3e810745f26ee9c012fac615c823d317a76",
+  "run_on": {
+    "commit": "21ce3d14e60b5e60b2d529826eebd690cefdba5e",
+    "tracked_files_changed": []
+  },
+  "pytest_processes_at_a_time": 3,
+  "survivors": [
+    "M15"
+  ],
+  "killed_only_by_regeneration_gate": [],
+  "state": "current_but_for_files_never_run_on_a_mutant",
+  "differ_and_make_the_report_stale": [],
+  "differ_and_are_never_run_on_a_mutant": [
+    "tests/test_statute_mutants_report.py changed"
+  ],
+  "never_run_on_a_mutant": {
+    "tests/test_statute_mutants_report.py": "every test of the file was deselected in the control and on every mutant, so no row and no control failure can name one; the file still has to parse, since pytest collects it"
+  },
+  "not_compared": "scripts, data files and documents that tests read are not hashed; a change there can move a row and --check does not see it",
+  "report_origin": {
+    "file": "data/manifests/statute_mutants_report_origin.json",
+    "names_this_report": true,
+    "written_by": "scripts/statute_mutants.py, full run, in a scratch clone of the wave-4 verifier session (its report is WAVE4_VERIFIER_REPORT.md, which is not in the tree)",
+    "copied_byte_for_byte": true
+  }
+}

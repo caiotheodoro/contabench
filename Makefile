@@ -267,12 +267,15 @@ wave2-plan-check: ## Fail if the committed wave-2 plan is not what the tree prod
 wave2-dry-run: ## Walk the staged plan with a scripted policy (POLICY=oracle|stale_law|stale_unless_dated|wording_artefact) on mock model records; writes /tmp/contabench_wave2_dry_run. Not a result.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m contabench.rehearsal dry-run --config data/rehearsal/wave2_config.mock.json --policy $(or $(POLICY),oracle) --out-dir /tmp/contabench_wave2_dry_run
 
-.PHONY: statute-mutants statute-mutants-check statute-mutants-regeneration-only adversarial-audit
-statute-mutants: ## Plant each statutory mutant in a copy of the tree and record which tests fail on behaviour (over an hour on a shared machine, one pytest process at a time, resumes if stopped; never runs the test that builds test_frozen; not part of validate).
+.PHONY: statute-mutants statute-mutants-check statute-mutants-freshness statute-mutants-regeneration-only adversarial-audit
+statute-mutants: ## Plant each statutory mutant in a copy of the tree and record which tests fail on behaviour (over an hour on a shared machine, one pytest process at a time, resumes if stopped; never runs the test that builds test_frozen; not part of validate). Rewrites the freshness file and deletes the origin file of an imported report.
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py
 
-statute-mutants-check: ## Is the committed mutation report of this tree? Compares the mutant list and every tracked file under src/contabench and tests with the hashes the run recorded, and names what changed; scripts, data and documents are not compared. No test run. Exits 1 on a stale report; not part of validate, because a new run takes over an hour.
+statute-mutants-check: ## Is the committed mutation report of this tree? Compares the mutant list and every tracked file under src/contabench and tests with the hashes the run recorded, and names what changed; a change to a test file the run left out as a whole is named and not counted as stale (D103); scripts, data and documents are not compared. Also holds the freshness file to the tree and the origin file to the report. No test run. Exits 1 on a stale report or a freshness file that is not what the tree gives; not part of validate, because a new run takes over an hour.
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py --check
+
+statute-mutants-freshness: ## Write data/manifests/statute_mutants_freshness.json: the commit the report names and which hashed files of this tree differ from it. No mutant planted, no test run (seconds). Run it after a change under src/contabench or tests; not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py --freshness
 
 statute-mutants-regeneration-only: ## Plant again the mutants the report lists as killed only by a regeneration gate and record the tests that state a rule; engine test files only, gates deselected (minutes, one pytest process at a time; not a new mutation run; not part of validate). Writes data/manifests/statute_mutants_regeneration_only.json.
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py --regeneration-only
