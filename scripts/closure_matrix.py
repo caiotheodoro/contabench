@@ -9,7 +9,9 @@ hand-written list of gates; one more gate is added per item of `scripts/freeze_t
                            docs/CLOSURE_SIGNOFF_PACKETS.md
     status                 the matrix with the hash-dependent probes evaluated on this clone
     preflight ACTION       why tag, leak_probe, freeze_generation or confirmatory_run would be
-                           refused today; exits 2 when refused; performs nothing either way
+                           refused today, per owner, with the step that moves each reason;
+                           exits 2 when refused; performs nothing either way. `--owner NAME`
+                           keeps one owner's reasons; `--json` prints the same as JSON
     controls [--write]     dry-run refusal controls on scripted inputs, in memory
 
 A decision gate is signed by a line of its own in a dated `DECISIONS.md` entry:
@@ -29,6 +31,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +73,9 @@ ACTION_STAGES = {
     "freeze_generation": ("before_tag",),
     "confirmatory_run": ("before_tag", "before_run"),
 }
+STAGE_ORDER = {"before_tag": 0, "before_run": 1, "before_paper": 2, "not_blocking": 3}
+REASON_CLASSES = ("staged", "dependency", "unstaged", "authorization", "not_ingested")
+_ENTRY_ID = re.compile(r"D\d{3}")
 _HEADING = re.compile(r"^## \d{4}-\d{2}-\d{2} — (D\d{3}):", re.MULTILINE)
 _SIGN_LINE = re.compile(rf"{SIGN}: (D[0-9]{{3}}) ([a-z0-9:-]+)=([a-z0-9_]+)")
 _WITHDRAW_ANY = re.compile(rf"{WITHDRAW}: \S+ ([a-z0-9:-]+)")
@@ -216,9 +222,52 @@ def spec_problems(spec: dict[str, Any], root: Path = ROOT) -> list[str]:
         f"ISSUES.md issue {n} has no gate and is not listed as closed"
         for n in sorted(set(issue_numbers) - covered)
     ]
+    problems += _ingestion_problems(spec, known, _read(root, "DECISIONS.md"))
     if not problems and layers(gates) is None:
         problems.append("the dependencies form a cycle")
     return problems
+
+
+def _ingestion_problems(spec: dict[str, Any], known: set[str], decisions: str) -> list[str]:
+    """Every verifier finding and every entry of the ingested range names its gates, or says why none."""
+    problems = []
+    findings = spec["verifier_findings"]["findings"]
+    seen = [f["id"] for f in findings]
+    problems += [
+        f"finding {i} appears twice" for i in sorted({i for i in seen if seen.count(i) > 1})
+    ]
+    for f in findings:
+        problems += [f"finding {f['id']}: unknown gate {g}" for g in f["gates"] if g not in known]
+        if not f["gates"] and not f.get("no_gate_because"):
+            problems.append(f"finding {f['id']}: neither a gate nor a reason there is none")
+    ing = spec["decisions_ingested"]
+    heads = set(_HEADING.findall(decisions))
+    first, last = int(ing["from"][1:]), int(ing["through"][1:])
+    for n in range(first, last + 1):
+        ident = f"D{n:03d}"
+        row = ing["entries"].get(ident)
+        if ident not in heads:
+            problems.append(f"decisions_ingested: DECISIONS.md has no entry {ident}")
+        if row is None:
+            problems.append(f"decisions_ingested: entry {ident} is in the range and not listed")
+            continue
+        problems += [f"entry {ident}: unknown gate {g}" for g in row["gates"] if g not in known]
+        if not row["gates"] and not row.get("nothing_open_because"):
+            problems.append(f"entry {ident}: neither a gate nor a reason nothing is open")
+    problems += [
+        f"decisions_ingested: {i} is listed and outside {ing['from']} to {ing['through']}"
+        for i in ing["entries"]
+        if not _ENTRY_ID.fullmatch(i) or not first <= int(i[1:]) <= last
+    ]
+    return problems
+
+
+def entries_not_ingested(spec: dict[str, Any], decisions: str) -> list[str]:
+    """Entries of DECISIONS.md after the ingested range that the spec does not name as its own."""
+    ing = spec["decisions_ingested"]
+    own = set(ing.get("own_entries", []))
+    last = int(ing["through"][1:])
+    return sorted({i for i in _HEADING.findall(decisions) if int(i[1:]) > last and i not in own})
 
 
 def layers(gates: list[dict[str, Any]]) -> dict[str, int] | None:
@@ -353,11 +402,29 @@ def _pointer(doc: Any, pointer: str) -> Any:
 def probe(p: dict[str, Any], root: Path, text: str, live: bool) -> tuple[bool | None, str]:
     """(passes, what was read). None: the probe is evaluated on a clone only and was not run."""
     kind = p["type"]
-    if kind == "all":
+    if kind in ("all", "any"):
         parts = [probe(x, root, text, live) for x in p["of"]]
         if any(ok is None for ok, _ in parts):
             return None, "; ".join(d for _, d in parts)
-        return all(ok for ok, _ in parts), "; ".join(d for _, d in parts)
+        fold = all if kind == "all" else any
+        return fold(ok for ok, _ in parts), "; ".join(d for _, d in parts)
+    if kind == "text":
+        path = root / p["path"]
+        found = path.exists() and p["quote"] in path.read_text(encoding="utf-8")
+        shown = f"{p['path']} {'has' if found else 'does not have'} {p['quote']!r}"
+        return found == p.get("present", True), shown
+    if kind == "json_any":
+        path = root / p["path"]
+        if not path.exists():
+            return False, f"{p['path']} is not in the tree"
+        try:
+            rows = _pointer(json.loads(path.read_text(encoding="utf-8")), p["pointer"])
+            n = sum(str(r[p["key"]]).startswith(p["prefix"]) for r in rows)
+        except (KeyError, IndexError, ValueError, TypeError):
+            return False, f"{p['path']} has no {p['pointer']} with {p['key']}"
+        return n > 0, (
+            f"{n} rows of {p['path']} {p['pointer']} have {p['key']} starting {p['prefix']}"
+        )
     if kind == "freeze_item":
         import freeze_tools
 
@@ -376,6 +443,10 @@ def probe(p: dict[str, Any], root: Path, text: str, live: bool) -> tuple[bool | 
         shown = f"{p['path']} {p['pointer']} = {json.dumps(value)[:60]}"
         if p["op"] == "eq":
             return value == p["value"] and type(value) is type(p["value"]), shown
+        if p["op"] == "empty":
+            return isinstance(value, (list, dict)) and not value, (
+                f"{p['path']} {p['pointer']} has {len(value) if isinstance(value, (list, dict)) else '?'} entries"
+            )
         if p["op"] == "nonempty":
             return isinstance(value, (list, dict)) and bool(value), (
                 f"{p['path']} {p['pointer']} has {len(value)} entries"
@@ -412,7 +483,34 @@ def probe(p: dict[str, Any], root: Path, text: str, live: bool) -> tuple[bool | 
             env={"PYTHONPATH": "src", "PATH": "/usr/bin:/bin"},
         )
         return proc.returncode == 0, f"{' '.join(p['argv'])} exited {proc.returncode}"
+    if kind == "pytest_in_export":
+        return _pytest_in_export(p["tests"], root)
     raise ClosureError(f"unknown probe type {kind}")
+
+
+def _pytest_in_export(tests: list[str], root: Path) -> tuple[bool, str]:
+    """Run the named tests in a `git archive` export of HEAD: a copy of the tree without .git.
+
+    Reads the committed tree, not uncommitted changes. Writes only under a temporary directory.
+    """
+    with tempfile.TemporaryDirectory(prefix="closure-export-") as tmp:
+        archive = subprocess.run(
+            ["git", "archive", "--format=tar", "HEAD"], cwd=root, capture_output=True, check=False
+        )
+        if archive.returncode != 0:
+            return False, "git archive HEAD failed, so no export was made"
+        subprocess.run(["tar", "-x", "-C", tmp], input=archive.stdout, check=False)
+        proc = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *tests],
+            cwd=tmp,
+            capture_output=True,
+            text=True,
+            check=False,
+            env={"PYTHONPATH": "src", "PATH": "/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1"},
+        )
+    return proc.returncode == 0, (
+        f"{len(tests)} named tests in an export of HEAD without .git: pytest exited {proc.returncode}"
+    )
 
 
 # --- the matrix ------------------------------------------------------------------------------
@@ -470,11 +568,37 @@ def evaluate(
         if r["effective_stage"] == "before_tag":
             tag_needs |= {r["id"]} | upstream(r["id"], set())
     tag_needs.discard("action:tag")
+    dependants: dict[str, set[str]] = {r["id"]: set() for r in rows}
+    for r in rows:
+        for d in upstream(r["id"], set()):
+            dependants[d].add(r["id"])
+    for r in rows:
+        own = r["effective_stage"]
+        staged = [by_id[x] for x in dependants[r["id"]] if by_id[x]["effective_stage"] in STAGE_ORDER
+                  and by_id[x]["effective_stage"] != "not_blocking"]  # fmt: skip
+        inherited = min((x["effective_stage"] for x in staged), key=STAGE_ORDER.get, default=None)
+        r["inherited_stage"] = inherited
+        r["inherited_from"] = sorted(x["id"] for x in staged if x["effective_stage"] == inherited)
+        if own == "unstaged":
+            # An unstaged gate already refuses the tag; inheritance names why and never loosens.
+            binding = "before_tag" if inherited == "before_tag" else "unstaged"
+        elif inherited is not None and STAGE_ORDER[inherited] < STAGE_ORDER[own]:
+            binding = inherited
+        else:
+            binding = own
+        r["binding_stage"] = binding
+        r["stage_source"] = "own" if binding == own else "inherited"
     for r in rows:
         r["open_dependencies"] = sorted(d for d in r["depends_on"] if d not in done)
         r["blocks"] = sorted(x["id"] for x in rows if r["id"] in x["depends_on"])
         r["needed_before_tag"] = r["id"] in tag_needs
         r["workable_now"] = r["state"] == "open" and not r["open_dependencies"]
+    for r in rows:
+        r["next_step"] = next_step(r) if r["state"] == "open" else None
+    overridden = sorted(
+        r["id"] for r in rows
+        if (r["signature"] or {}).get("staging") and r["binding_stage"] != r["effective_stage"]
+    )  # fmt: skip
     open_rows = [r for r in rows if r["state"] == "open"]
     order = [
         {"layer": n, "gates": sorted(r["id"] for r in open_rows if r["layer"] == n)}
@@ -488,9 +612,10 @@ def evaluate(
             for v in values
         }  # fmt: skip
 
-    actions = {a: refusals(a, rows, decisions_text, root, live) for a in ACTIONS}
+    pending = entries_not_ingested(spec, decisions_text) if live else None
+    actions = {a: refusals(a, rows, decisions_text, root, live, pending) for a in ACTIONS}
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "what": (
             "every gate between this tree and the tag, the probe of test_frozen, the freeze "
             "generation, the confirmatory run and the paper; its state read from committed "
@@ -511,9 +636,23 @@ def evaluate(
             "unstaged": "no committed text says the gate must precede the tag; the tag "
             "preflight refuses on it until it is closed, signed, waived or staged by a line. "
             "That is a rule of this tool and not of the registration",
+            "binding_stage": "the earlier of a gate's own stage and the earliest stage of any gate "
+            "that waits on it, directly or through others. An unstaged gate becomes before_tag "
+            "by inheritance and is otherwise left unstaged, so inheritance never lets an action "
+            "through that the own stage refused. A staging line on a gate that an earlier gate "
+            "waits on does not move it and is listed under staging_lines_overridden",
+            "entries_not_ingested": "entries of DECISIONS.md after decisions_ingested.through "
+            "that the spec does not name as its own are read by status and preflight on the "
+            "clone and refuse the tag; the committed file does not list them, so an entry "
+            "added elsewhere does not make it stale",
         },
         "n_gates": len(rows),
         "by_stage": count("effective_stage", (*STAGES, "unstaged", "not_blocking")),
+        "by_binding_stage": count("binding_stage", (*STAGES, "unstaged", "not_blocking")),
+        "staging_lines_overridden": overridden,
+        "verifier_findings": spec["verifier_findings"],
+        "decisions_ingested": spec["decisions_ingested"],
+        "entries_not_ingested": pending,
         "by_owner": count("owner", OWNERS),
         "by_kind": count("kind", KINDS),
         "n_open_needed_before_tag": sum(r["needed_before_tag"] for r in open_rows),
@@ -527,44 +666,152 @@ def evaluate(
     }
 
 
+def describe_probe(p: dict[str, Any]) -> str:
+    kind = p["type"]
+    if kind in ("all", "any"):
+        return (" and " if kind == "all" else " or ").join(describe_probe(x) for x in p["of"])
+    if kind == "freeze_item":
+        return f"freeze item {p['id']} of make freeze-check passes"
+    if kind == "json":
+        want = {"eq": f"equals {json.dumps(p.get('value'))}", "nonempty": "is not empty",
+                "empty": "is empty", "not_null": "is not null"}[p["op"]]  # fmt: skip
+        return f"{p['path']} {p['pointer']} {want}"
+    if kind == "json_any":
+        return f"a row of {p['path']} {p['pointer']} has {p['key']} starting {p['prefix']}"
+    if kind == "text":
+        return f"{p['path']} {'has' if p.get('present', True) else 'no longer has'} {p['quote']!r}"
+    if kind == "glob_nonempty":
+        return f"a file matches {p['glob']}"
+    if kind == "standing_grant":
+        return f"DECISIONS.md carries a standing authorization line for {p['purpose']}"
+    if kind == "git_tag":
+        return f"the tag {TAG} exists"
+    if kind == "command_live":
+        return f"python {' '.join(p['argv'])} exits 0 on the clone"
+    if kind == "pytest_in_export":
+        return "these tests pass in a git archive export of HEAD: " + ", ".join(p["tests"])
+    raise ClosureError(f"unknown probe type {kind}")
+
+
+def next_step(r: dict[str, Any]) -> str:
+    """One sentence an owner can act on. It recommends no option and performs nothing."""
+    owner = r["owner"].replace("_", " ")
+    run = f" Run: {', '.join(r['commands'])}." if r.get("commands") else ""
+    read = f" Read {r['packet']}." if r.get("packet") else ""
+    if r["open_dependencies"]:
+        first = ", ".join(r["open_dependencies"][:4])
+        more = len(r["open_dependencies"]) - 4
+        return f"wait: {len(r['open_dependencies'])} open gates come first ({first}" + (
+            f", and {more} more)." if more > 0 else ")."
+        )
+    if r["options"]:
+        opts = "|".join(o["id"] for o in r["options"])
+        return (
+            f"{owner}: in a dated DECISIONS.md entry, alone between blank lines, write "
+            f"{SIGN}: <entry id> {r['id']}=<{opts}>.{read}"
+        )
+    if r["probe"] is not None:
+        return f"{owner}: closes when {describe_probe(r['probe'])}.{run}{read}"
+    return (
+        f"{owner}: no program checks it. Supply: {'; '.join(r['evidence_missing'])}. It leaves "
+        f"the matrix by a probe added in a decision entry or by the operator's line "
+        f"{SIGN}: <entry id> {r['id']}=<{'|'.join((*STAGING, WAIVE))}>.{run}{read}"
+    )
+
+
 def refusals(
-    action: str, rows: list[dict[str, Any]], text: str, root: Path, live: bool
+    action: str,
+    rows: list[dict[str, Any]],
+    text: str,
+    root: Path,
+    live: bool,
+    pending: list[str] | None = None,
 ) -> dict[str, Any]:
     """Reasons an action is refused. An empty list authorizes nothing: it performs nothing."""
     by_id = {r["id"]: r for r in rows}
-    reasons: list[dict[str, str]] = []
+    reasons: list[dict[str, Any]] = []
 
-    def add(gid: str, why: str) -> None:
+    def add(gid: str, why: str, cls: str, via: str | None = None) -> None:
         if all(x["gate"] != gid for x in reasons):
-            reasons.append({"gate": gid, "why": why})
+            r = by_id[gid]
+            reasons.append(
+                {"gate": gid, "why": why, "class": cls, "owner": r["owner"], "kind": r["kind"],
+                 "via": via, "workable_now": r["workable_now"],
+                 "waits_on": r["open_dependencies"], "next_step": r["next_step"]}
+            )  # fmt: skip
 
-    def need(gid: str) -> None:
+    def need(gid: str, via: str | None) -> None:
         r = by_id[gid]
         for d in r["depends_on"]:
-            need(d)
+            need(d, via or gid)
         if r["state"] == "open":
-            add(gid, f"open ({r['owner']}): {r['title']}")
+            if via is None:
+                add(gid, f"open ({r['owner']}): {r['title']}", "staged")
+            else:
+                add(gid, f"open ({r['owner']}), and {via} waits on it: {r['title']}",
+                    "dependency", via)  # fmt: skip
 
     if action == "leak_probe":
         for d in by_id["freeze:leak-evidence-current"]["depends_on"]:
-            need(d)
+            need(d, "freeze:leak-evidence-current")
     else:
+        staged = [r for r in rows if r["effective_stage"] in ACTION_STAGES[action]]
+        for r in staged:
+            if not (r["id"] == "action:tag" and action == "tag"):
+                need(r["id"], None)
         for r in rows:
-            if r["id"] == "action:tag" and action == "tag":
-                continue
-            if r["effective_stage"] in ACTION_STAGES[action]:
-                need(r["id"])
-            elif r["effective_stage"] == "unstaged" and r["state"] == "open":
-                add(r["id"], f"unstaged and open ({r['owner']}): {r['title']}")
+            if r["binding_stage"] == "unstaged" and r["state"] == "open":
+                add(r["id"], f"unstaged and open ({r['owner']}): {r['title']}", "unstaged")
+    if action == "tag" and pending:
+        reasons.append(
+            {"gate": "decisions:not-ingested", "class": "not_ingested", "owner": "session",
+             "kind": "engineering", "via": None, "workable_now": True, "waits_on": [],
+             "why": f"{len(pending)} entries of DECISIONS.md are after the range the closure "
+             f"spec accounts for: {', '.join(pending)}",
+             "next_step": f"session: name in {SPEC_REL} decisions_ingested the gates that carry "
+             "what each entry left open, or say nothing is open, in a dated entry; then make "
+             "closure-matrix closure-controls."}
+        )  # fmt: skip
     if action != "tag":
         from contabench.audit import leak_protocol as lp
 
         if not any(p == action for _e, p in lp.read_decisions(text).standing):
             reasons.append(
-                {"gate": f"authorization:{action}",
-                 "why": f"no standing authorization line for {action} in DECISIONS.md"}
+                {"gate": f"authorization:{action}", "class": "authorization", "owner": "operator",
+                 "kind": "decision", "via": None, "workable_now": False, "waits_on": [],
+                 "why": f"no standing authorization line for {action} in DECISIONS.md",
+                 "next_step": "operator: the authorization line is written last, after every "
+                 "other reason of this list is gone; docs/LEAK_PROBE_OPERATOR_PACKET.md and "
+                 "docs/FREEZE.md give its form. Nothing in this tool writes it."}
             )  # fmt: skip
-    return {"refused": bool(reasons), "n_reasons": len(reasons), "reasons": reasons}
+    by_class = {c: sum(r["class"] == c for r in reasons) for c in REASON_CLASSES}
+    by_owner = {o: sum(r["owner"] == o for r in reasons) for o in OWNERS}
+    return {"refused": bool(reasons), "n_reasons": len(reasons), "by_class": by_class,
+            "by_owner": by_owner, "n_workable_now": sum(r["workable_now"] for r in reasons),
+            "reasons": reasons}  # fmt: skip
+
+
+def preflight_lines(action: str, result: dict[str, Any], owner: str | None = None) -> list[str]:
+    """The preflight as text: per owner, what can be worked now first, each with its step."""
+    head = f"closure-preflight: {action}:"
+    out = []
+    shown = [r for r in result["reasons"] if owner is None or r["owner"] == owner]
+    for who in OWNERS:
+        mine = [r for r in shown if r["owner"] == who]
+        if not mine:
+            continue
+        now = sum(r["workable_now"] for r in mine)
+        out.append(f"{head} owner {who} ({OWNER_MEANS[who]}): {len(mine)} reasons, "
+                   f"{now} workable now")  # fmt: skip
+        for r in sorted(mine, key=lambda x: (not x["workable_now"], x["class"], x["gate"])):
+            out.append(f"{head} refused: {r['gate']}: {r['why']}")
+            out.append(f"{head}     [{r['class']}] next: {r['next_step']}")
+    counts = ", ".join(f"{n} {c}" for c, n in result["by_class"].items() if n)
+    out.append(f"{head} reasons by class: {counts or 'none'}; workable now: "
+               f"{result['n_workable_now']} of {result['n_reasons']}")  # fmt: skip
+    if owner is not None:
+        out.append(f"{head} shown for owner {owner}: {len(shown)} of {result['n_reasons']}")
+    return out
 
 
 def render(payload: dict[str, Any]) -> str:
@@ -589,12 +836,24 @@ def matrix_block(m: dict[str, Any]) -> str:
     ]
     out += [f"| {s.replace('_', ' ')} | {c['open']} | {c['closed']} | {c['signed']} | {c['waived']} |"
             for s, c in m["by_stage"].items()]  # fmt: skip
+    out += [
+        "",
+        "With inheritance: a gate that an earlier gate waits on binds at that gate's stage.",
+        "",
+        "| Binding stage | open | closed | signed | waived |",
+        "|---|---|---|---|---|",
+    ]
+    out += [f"| {s.replace('_', ' ')} | {c['open']} | {c['closed']} | {c['signed']} | {c['waived']} |"
+            for s, c in m["by_binding_stage"].items()]  # fmt: skip
     out += ["", "| Owner | open | closed | signed | waived |", "|---|---|---|---|---|"]
     out += [f"| {s.replace('_', ' ')} | {c['open']} | {c['closed']} | {c['signed']} | {c['waived']} |"
             for s, c in m["by_owner"].items()]  # fmt: skip
     out += ["", "### What each action is refused on today", ""]
     for action, r in m["actions"].items():
-        out.append(f"- `{action}`: refused on {r['n_reasons']} reasons.")
+        classes = ", ".join(f"{n} {c.replace('_', ' ')}" for c, n in r["by_class"].items() if n)
+        owners = ", ".join(f"{n} {o.replace('_', ' ')}" for o, n in r["by_owner"].items() if n)
+        out.append(f"- `{action}`: refused on {r['n_reasons']} reasons ({classes}); by owner: "
+                   f"{owners}; workable now: {r['n_workable_now']}.")  # fmt: skip
     out += ["", "### Order the dependencies allow, open gates only", ""]
     for layer in m["order_of_open_gates"]:
         out.append(f"{layer['layer']}. " + ", ".join(f"`{g}`" for g in layer["gates"]))
@@ -610,11 +869,58 @@ def matrix_block(m: dict[str, Any]) -> str:
         missing = "; ".join(g["evidence_missing"]) if g["state"] == "open" else "none"
         out.append(
             f"| `{g['id']}` | {g['issue'] if g['issue'] is not None else ''} | {g['kind']} "
-            f"| {g['owner'].replace('_', ' ')} | {g['effective_stage'].replace('_', ' ')} "
+            f"| {g['owner'].replace('_', ' ')} | {_stage_cell(g)} "
             f"| {g['state']} | {'yes' if g['needed_before_tag'] else 'no'} | {_cell(waits)} "
             f"| {_cell(missing)} |"
         )
+    out += [
+        "",
+        "### Closed gates, and what each probe does not check",
+        "",
+        "| Gate | Issue | What the probe read | Not checked by the probe |",
+        "|---|---|---|---|",
+    ]
+    for g in sorted(m["gates"], key=lambda r: r["id"]):
+        if g["state"] == "closed":
+            out.append(f"| `{g['id']}` | {g['issue'] if g['issue'] is not None else ''} "
+                       f"| {_cell(g['observed'])} "
+                       f"| {_cell(g.get('not_checked_by_the_probe') or 'nothing stated')} |")  # fmt: skip
+    vf = m["verifier_findings"]
+    out += [
+        "",
+        f"### Findings of the {vf['report']['name']} and the gates that carry them",
+        "",
+        f"The report is not in the tree; its SHA-256 is `{vf['report']['sha256']}` and it read "
+        f"commit `{vf['report']['head'][:7]}`. The wording below is this file's, not the report's.",
+        "",
+        "| Finding | What | Gates | Open among them |",
+        "|---|---|---|---|",
+    ]
+    state = {g["id"]: g["state"] for g in m["gates"]}
+    for f in vf["findings"]:
+        gates = ", ".join(f"`{g}`" for g in f["gates"]) or f"none: {f['no_gate_because']}"
+        n_open = sum(state[g] == "open" for g in f["gates"])
+        out.append(
+            f"| {f['id']} | {_cell(f['what'])} | {_cell(gates)} | {n_open} of {len(f['gates'])} |"
+        )
+    ing = m["decisions_ingested"]
+    out += [
+        "",
+        f"### Entries {ing['from']} to {ing['through']} and the gates that carry what each left open",
+        "",
+        "| Entry | Gates | Open among them |",
+        "|---|---|---|",
+    ]
+    for ident, row in ing["entries"].items():
+        gates = ", ".join(f"`{g}`" for g in row["gates"]) or f"none: {row['nothing_open_because']}"
+        n_open = sum(state[g] == "open" for g in row["gates"])
+        out.append(f"| {ident} | {_cell(gates)} | {n_open} of {len(row['gates'])} |")
     return "\n".join(out) + "\n"
+
+
+def _stage_cell(g: dict[str, Any]) -> str:
+    stage = g["binding_stage"].replace("_", " ")
+    return stage if g["stage_source"] == "own" else f"{stage} (inherited)"
 
 
 def packets_block(m: dict[str, Any]) -> str:
@@ -638,6 +944,18 @@ def packets_block(m: dict[str, Any]) -> str:
                    "; no committed text sets one, so the tag preflight refuses on it until "
                    "it is closed, signed, waived or staged.")
             )  # fmt: skip
+            if g["stage_source"] == "inherited":
+                out.append(
+                    f"- **Binds {g['binding_stage'].replace('_', ' ')} by inheritance:** "
+                    + ", ".join(f"`{d}`" for d in g["inherited_from"][:6])
+                    + (
+                        f" and {len(g['inherited_from']) - 6} more"
+                        if len(g["inherited_from"]) > 6
+                        else ""
+                    )
+                    + " wait on it, directly or through other gates."
+                )
+            out.append(f"- **Next step:** {g['next_step']}")
             waits = ", ".join(f"`{d}`" for d in g["open_dependencies"]) or "nothing"
             unblocks = ", ".join(f"`{d}`" for d in g["blocks"]) or "nothing"
             out.append(f"- **Waits on:** {waits}. **Unblocks:** {unblocks}.")
@@ -697,7 +1015,7 @@ def controls(root: Path = ROOT) -> dict[str, Any]:
     """Each control scripts a way a gate could be closed, or an action let through, wrongly."""
     spec = load_spec(root)
     base = _read(root, "DECISIONS.md")
-    gid, opt = "issue-25-amount-type", "string_only"
+    gid, opt = "issue-27-fields-contract", "fix_types"
     line = f"{SIGN}: D901 {gid}={opt}"
     rows: list[dict[str, Any]] = []
 
@@ -730,7 +1048,7 @@ def controls(root: Path = ROOT) -> dict[str, Any]:
     expect("unknown_gate", "a line for a gate that does not exist is listed as ignored",
            len(read_signatures(_signed_text(base, [f"Text.\n\n{SIGN}: D901 no-such-gate=x\n\nMore."]),
                                all_gates(spec, root))["ignored"]), 1)  # fmt: skip
-    two = [f"Text.\n\n{line}\n\nMore.", f"Text.\n\n{SIGN}: D902 {gid}=any_json_number\n\nMore."]
+    two = [f"Text.\n\n{line}\n\nMore.", f"Text.\n\n{SIGN}: D902 {gid}=declare_present\n\nMore."]
     expect("two_options_for_one_gate", "two entries that sign different options sign nothing",
            state(two), "open")  # fmt: skip
     twice = _signed_text(base, [f"Text.\n\n{line}\n\nMore."]) + _ENTRY.format(n=1, body="Again.")
@@ -784,6 +1102,108 @@ def controls(root: Path = ROOT) -> dict[str, Any]:
            [m["actions"]["tag"]["refused"],
             ev in [r["gate"] for r in m["actions"]["confirmatory_run"]["reasons"]]], [False, True])  # fmt: skip
 
+    # Inheritance: a staging line on a gate that a before-tag gate waits on does not move it.
+    dep = "review-adjudicator"
+    line_nb = f"Text.\n\n{SIGN}: D901 {dep}=not_blocking\n\nMore."
+    m = evaluate(spec, _signed_text(base, [line_nb]), root)
+    row = next(g for g in m["gates"] if g["id"] == dep)
+    expect("staging_line_does_not_outrank_a_dependant",
+           "a gate signed not_blocking that a before-tag gate waits on still binds before the tag, "
+           "is listed as overridden and is still a reason the tag is refused",
+           [row["effective_stage"], row["binding_stage"], dep in m["staging_lines_overridden"],
+            dep in [r["gate"] for r in m["actions"]["tag"]["reasons"]]],
+           ["not_blocking", "before_tag", True, True])  # fmt: skip
+    free = "issue-12-history"
+    m = evaluate(
+        spec, _signed_text(base, [f"Text.\n\n{SIGN}: D901 {free}=not_blocking\n\nMore."]), root
+    )
+    expect("positive_staging_line_moves_a_gate_nothing_waits_on",
+           "a gate nothing waits on, signed not_blocking, stops being a reason the tag is refused",
+           free in [r["gate"] for r in m["actions"]["tag"]["reasons"]], False)  # fmt: skip
+    m = evaluate(spec, base, root)
+    expect("inheritance_never_loosens",
+           "no gate binds later than its own stage, and an unstaged gate binds before the tag or stays unstaged",
+           [g["id"] for g in m["gates"]
+            if (g["effective_stage"] == "unstaged" and g["binding_stage"] not in ("unstaged", "before_tag"))
+            or (g["effective_stage"] != "unstaged"
+                and STAGE_ORDER[g["binding_stage"]] > STAGE_ORDER[g["effective_stage"]])], [])  # fmt: skip
+    expect("every_reason_names_its_next_step",
+           "every reason of every action carries a class, an owner and a next step",
+           [a for a, r in m["actions"].items() for x in r["reasons"]
+            if x["class"] not in REASON_CLASSES or x["owner"] not in OWNERS or not x["next_step"]], [])  # fmt: skip
+    state_now = {g["id"]: g["state"] for g in m["gates"]}
+    probed = {g["id"] for g in spec["gates"] if g.get("probe")}
+    expect("no_verifier_finding_leaves_but_by_a_probe",
+           "a finding of the verifier report with no open gate has every gate closed by a probe on "
+           "committed files: the mapping, a signature or a waiver closes none (D134; on the lane "
+           "every finding was open, and D121 and D122 have since recorded the two hosted runs)",
+           [f["id"] for f in spec["verifier_findings"]["findings"]
+            if not any(state_now[g] == "open" for g in f["gates"])
+            and not all(state_now[g] == "closed" and g in probed for g in f["gates"])], [])  # fmt: skip
+    tag_reasons = {r["gate"] for r in m["actions"]["tag"]["reasons"]}
+    expect("every_open_gate_the_tag_needs_is_a_reason",
+           "every open gate that binds before the tag or is unstaged is a reason the tag is refused",
+           [g["id"] for g in m["gates"]
+            if g["state"] == "open" and g["id"] != "action:tag"
+            and g["binding_stage"] in ("before_tag", "unstaged") and g["id"] not in tag_reasons], [])  # fmt: skip
+    expect("a_dependency_binds_with_its_dependant",
+           "every gate a before-tag gate waits on binds before the tag",
+           [d for g in m["gates"] if g["binding_stage"] == "before_tag" for d in g["depends_on"]
+            if next(x for x in m["gates"] if x["id"] == d)["binding_stage"] != "before_tag"], [])  # fmt: skip
+    hand = {g["id"] for g in spec["gates"]}
+    expect("every_closed_hand_written_gate_says_what_is_unchecked",
+           "a closed gate of the spec states what its probe does not check",
+           [g["id"] for g in m["gates"]
+            if g["state"] == "closed" and g["id"] in hand and not g.get("not_checked_by_the_probe")],
+           [])  # fmt: skip
+    expect("a_decision_gate_step_carries_the_line_and_every_option",
+           "the next step of a decision gate that waits on nothing has the signing line and each option",
+           [g["id"] for g in m["gates"]
+            if g["state"] == "open" and g["options"] and not g["open_dependencies"]
+            and not (f"{SIGN}: <entry id> {g['id']}=" in g["next_step"]
+                     and all(o["id"] in g["next_step"] for o in g["options"]))], [])  # fmt: skip
+    probe_result = m["actions"]["leak_probe"]
+    lines = preflight_lines("leak_probe", probe_result, "reviewers")
+    expect("preflight_owner_filter_shows_one_owner",
+           "with an owner given the preflight text names that owner's reasons and no other owner's",
+           [any("owner reviewers" in x for x in lines), any("owner operator" in x for x in lines),
+            sum(": refused: " in x for x in lines), sum("] next: " in x for x in lines)],
+           [True, False, probe_result["by_owner"]["reviewers"],
+            probe_result["by_owner"]["reviewers"]])  # fmt: skip
+    expect("reason_counts_add_up",
+           "for every action the reasons by class and by owner each sum to the number of reasons",
+           [a for a, r in m["actions"].items()
+            if not sum(r["by_class"].values()) == sum(r["by_owner"].values()) == r["n_reasons"]],
+           [])  # fmt: skip
+    for sig_gate in ("issue-25-amount-type", "issue-25-t1real-envelope"):
+        expect(f"closure_line_does_not_sign_{sig_gate}",
+               "a gate that has its own signature record (D113) is not signed by a closure line",
+               state([f"Text.\n\n{SIGN}: D901 {sig_gate}=decided\n\nMore."], sig_gate), "open")  # fmt: skip
+    expect("committed_entries_all_ingested_or_own",
+           "the committed DECISIONS.md has no entry after the ingested range that the spec does not name",
+           entries_not_ingested(spec, base), [])  # fmt: skip
+    later = _signed_text(base, ["An entry written after the range."])
+    live_tag = refusals("tag", m["gates"], later, root, True, entries_not_ingested(spec, later))
+    expect("entry_after_the_range_refuses_the_tag",
+           "an entry after the ingested range that the spec does not name is a reason the tag is refused",
+           [r["why"] for r in live_tag["reasons"] if r["gate"] == "decisions:not-ingested"],
+           ["1 entries of DECISIONS.md are after the range the closure spec accounts for: D901"])  # fmt: skip
+    for name, p, want in (
+        ("probe_empty_refuses_a_list_with_rows",
+         {"type": "json", "path": MATRIX_REL, "pointer": "/gates", "op": "empty"}, False),
+        ("probe_json_any_refuses_a_prefix_no_row_has",
+         {"type": "json_any", "path": MATRIX_REL, "pointer": "/gates", "key": "id", "prefix": "no-such"}, False),
+        ("positive_probe_json_any_finds_a_row",
+         {"type": "json_any", "path": MATRIX_REL, "pointer": "/gates", "key": "id", "prefix": "action:"}, True),
+        ("probe_text_refuses_a_sentence_the_file_lacks",
+         {"type": "text", "path": "ISSUES.md", "quote": "a sentence ISSUES.md does not contain"}, False),
+        ("probe_any_of_two_failures_fails",
+         {"type": "any", "of": [{"type": "glob_nonempty", "glob": "no/such/*"},
+                                {"type": "text", "path": "no/such", "quote": "x"}]}, False),
+    ):  # fmt: skip
+        expect(name, "a probe of this kind gives this answer on committed files",
+               probe(p, root, base, False)[0], want)  # fmt: skip
+
     def broken(change: Any) -> bool:
         bad = copy.deepcopy(spec)
         change(bad)
@@ -808,6 +1228,21 @@ def controls(root: Path = ROOT) -> dict[str, Any]:
     def drop_freeze_item(s: dict[str, Any]) -> None:
         del s["freeze_overrides"]["seed-decision"]
 
+    def finding_without_gate(s: dict[str, Any]) -> None:
+        s["verifier_findings"]["findings"][0]["gates"] = []
+
+    def finding_unknown_gate(s: dict[str, Any]) -> None:
+        s["verifier_findings"]["findings"][0]["gates"].append("no-such-gate")
+
+    def entry_left_out(s: dict[str, Any]) -> None:
+        del s["decisions_ingested"]["entries"]["D110"]
+
+    def entry_without_gate(s: dict[str, Any]) -> None:
+        s["decisions_ingested"]["entries"]["D110"] = {"gates": []}
+
+    def range_past_the_file(s: dict[str, Any]) -> None:
+        s["decisions_ingested"]["through"] = "D998"
+
     def no_evidence(s: dict[str, Any]) -> None:
         g = next(x for x in s["gates"] if x["probe"] is None)
         g["evidence_missing"] = []
@@ -818,6 +1253,11 @@ def controls(root: Path = ROOT) -> dict[str, Any]:
         ("spec_stage_without_basis", staged_without_basis),
         ("spec_freeze_item_left_out", drop_freeze_item),
         ("spec_gate_without_missing_evidence", no_evidence),
+        ("spec_finding_without_a_gate_or_a_reason", finding_without_gate),
+        ("spec_finding_with_an_unknown_gate", finding_unknown_gate),
+        ("spec_entry_of_the_range_left_out", entry_left_out),
+        ("spec_entry_without_a_gate_or_a_reason", entry_without_gate),
+        ("spec_range_past_the_last_entry", range_past_the_file),
     ):  # fmt: skip
         expect(name, "a spec changed this way is refused", broken(change), True)
     expect("spec_as_committed", "the committed spec has no problem", spec_problems(spec, root), [])
@@ -862,7 +1302,10 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("build", "controls"):
         sub.add_parser(name).add_argument("--write", action="store_true")
     sub.add_parser("status")
-    sub.add_parser("preflight").add_argument("action", choices=ACTIONS)
+    pre = sub.add_parser("preflight")
+    pre.add_argument("action", choices=ACTIONS)
+    pre.add_argument("--owner", choices=OWNERS, default=None)
+    pre.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
         if args.cmd == "build":
@@ -881,12 +1324,20 @@ def main(argv: list[str] | None = None) -> int:
             for g in m["gates"]:
                 if g["volatile"]:
                     print(f"closure-status: live: {g['id']}: {g['state']} ({g['observed']})")
-            for stage, c in m["by_stage"].items():
+            for stage, c in m["by_binding_stage"].items():
                 print(f"closure-status: {stage}: " + ", ".join(f"{n} {s}" for s, n in c.items()))
+            pending = m["entries_not_ingested"]
+            print("closure-status: entries of DECISIONS.md not ingested by the spec: "
+                  + (", ".join(pending) if pending else "none"))  # fmt: skip
             return 0
         result = m["actions"][args.action]
-        for r in result["reasons"]:
-            print(f"closure-preflight: {args.action}: refused: {r['gate']}: {r['why']}")
+        if args.json:
+            shown = [r for r in result["reasons"] if args.owner in (None, r["owner"])]
+            print(render({"action": args.action, "performs": "nothing", "authorizes": "nothing",
+                          **result, "owner_filter": args.owner, "reasons": shown}), end="")  # fmt: skip
+            return 2 if result["refused"] else 0
+        for line in preflight_lines(args.action, result, args.owner):
+            print(line)
         print(f"closure-preflight: {args.action}: "
               + (f"refused on {result['n_reasons']} reasons" if result["refused"] else
                  "no reason found by this tool")

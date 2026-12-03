@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0.0",
   "what": "dry-run refusal controls of scripts/closure_matrix.py on scripted DECISIONS.md text and scripted specs, in memory. No file of the tree is changed, no model is called, no test_frozen item is built, no tag is created. A control named positive shows the others are not vacuous",
-  "decision": "DECISIONS.md D117",
+  "decision": "DECISIONS.md D117, D132",
   "does_not_show": "that a real signature or authorization is right, that a Markdown reader renders a line as this reader assumes in a context not listed, or anything about the split",
-  "n_controls": 37,
-  "n_held": 37,
+  "n_controls": 62,
+  "n_held": 62,
   "all_held": true,
   "controls": [
     {
@@ -239,6 +239,170 @@
       "held": true
     },
     {
+      "control": "staging_line_does_not_outrank_a_dependant",
+      "what": "a gate signed not_blocking that a before-tag gate waits on still binds before the tag, is listed as overridden and is still a reason the tag is refused",
+      "expected": [
+        "not_blocking",
+        "before_tag",
+        true,
+        true
+      ],
+      "observed": [
+        "not_blocking",
+        "before_tag",
+        true,
+        true
+      ],
+      "held": true
+    },
+    {
+      "control": "positive_staging_line_moves_a_gate_nothing_waits_on",
+      "what": "a gate nothing waits on, signed not_blocking, stops being a reason the tag is refused",
+      "expected": false,
+      "observed": false,
+      "held": true
+    },
+    {
+      "control": "inheritance_never_loosens",
+      "what": "no gate binds later than its own stage, and an unstaged gate binds before the tag or stays unstaged",
+      "expected": [],
+      "observed": [],
+      "held": true
+    },
+    {
+      "control": "every_reason_names_its_next_step",
+      "what": "every reason of every action carries a class, an owner and a next step",
+      "expected": [],
+      "observed": [],
+      "held": true
+    },
+    {
+      "control": "no_verifier_finding_leaves_but_by_a_probe",
+      "what": "a finding of the verifier report with no open gate has every gate closed by a probe on committed files: the mapping, a signature or a waiver closes none (D134; on the lane every finding was open, and D121 and D122 have since recorded the two hosted runs)",
+      "expected": [],
+      "observed": [],
+      "held": true
+    },
+    {
+      "control": "every_open_gate_the_tag_needs_is_a_reason",
+      "what": "every open gate that binds before the tag or is unstaged is a reason the tag is refused",
+      "expected": [],
+      "observed": [],
+      "held": true
+    },
+    {
+      "control": "a_dependency_binds_with_its_dependant",
+      "what": "every gate a before-tag gate waits on binds before the tag",
+      "expected": [],
+      "observed": [],
+      "held": true
+    },
+    {
+      "control": "every_closed_hand_written_gate_says_what_is_unchecked",
+      "what": "a closed gate of the spec states what its probe does not check",
+      "expected": [],
+      "observed": [],
+      "held": true
+    },
+    {
+      "control": "a_decision_gate_step_carries_the_line_and_every_option",
+      "what": "the next step of a decision gate that waits on nothing has the signing line and each option",
+      "expected": [],
+      "observed": [],
+      "held": true
+    },
+    {
+      "control": "preflight_owner_filter_shows_one_owner",
+      "what": "with an owner given the preflight text names that owner's reasons and no other owner's",
+      "expected": [
+        true,
+        false,
+        2,
+        2
+      ],
+      "observed": [
+        true,
+        false,
+        2,
+        2
+      ],
+      "held": true
+    },
+    {
+      "control": "reason_counts_add_up",
+      "what": "for every action the reasons by class and by owner each sum to the number of reasons",
+      "expected": [],
+      "observed": [],
+      "held": true
+    },
+    {
+      "control": "closure_line_does_not_sign_issue-25-amount-type",
+      "what": "a gate that has its own signature record (D113) is not signed by a closure line",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "closure_line_does_not_sign_issue-25-t1real-envelope",
+      "what": "a gate that has its own signature record (D113) is not signed by a closure line",
+      "expected": "open",
+      "observed": "open",
+      "held": true
+    },
+    {
+      "control": "committed_entries_all_ingested_or_own",
+      "what": "the committed DECISIONS.md has no entry after the ingested range that the spec does not name",
+      "expected": [],
+      "observed": [],
+      "held": true
+    },
+    {
+      "control": "entry_after_the_range_refuses_the_tag",
+      "what": "an entry after the ingested range that the spec does not name is a reason the tag is refused",
+      "expected": [
+        "1 entries of DECISIONS.md are after the range the closure spec accounts for: D901"
+      ],
+      "observed": [
+        "1 entries of DECISIONS.md are after the range the closure spec accounts for: D901"
+      ],
+      "held": true
+    },
+    {
+      "control": "probe_empty_refuses_a_list_with_rows",
+      "what": "a probe of this kind gives this answer on committed files",
+      "expected": false,
+      "observed": false,
+      "held": true
+    },
+    {
+      "control": "probe_json_any_refuses_a_prefix_no_row_has",
+      "what": "a probe of this kind gives this answer on committed files",
+      "expected": false,
+      "observed": false,
+      "held": true
+    },
+    {
+      "control": "positive_probe_json_any_finds_a_row",
+      "what": "a probe of this kind gives this answer on committed files",
+      "expected": true,
+      "observed": true,
+      "held": true
+    },
+    {
+      "control": "probe_text_refuses_a_sentence_the_file_lacks",
+      "what": "a probe of this kind gives this answer on committed files",
+      "expected": false,
+      "observed": false,
+      "held": true
+    },
+    {
+      "control": "probe_any_of_two_failures_fails",
+      "what": "a probe of this kind gives this answer on committed files",
+      "expected": false,
+      "observed": false,
+      "held": true
+    },
+    {
       "control": "spec_cycle",
       "what": "a spec changed this way is refused",
       "expected": true,
@@ -282,6 +446,41 @@
     },
     {
       "control": "spec_gate_without_missing_evidence",
+      "what": "a spec changed this way is refused",
+      "expected": true,
+      "observed": true,
+      "held": true
+    },
+    {
+      "control": "spec_finding_without_a_gate_or_a_reason",
+      "what": "a spec changed this way is refused",
+      "expected": true,
+      "observed": true,
+      "held": true
+    },
+    {
+      "control": "spec_finding_with_an_unknown_gate",
+      "what": "a spec changed this way is refused",
+      "expected": true,
+      "observed": true,
+      "held": true
+    },
+    {
+      "control": "spec_entry_of_the_range_left_out",
+      "what": "a spec changed this way is refused",
+      "expected": true,
+      "observed": true,
+      "held": true
+    },
+    {
+      "control": "spec_entry_without_a_gate_or_a_reason",
+      "what": "a spec changed this way is refused",
+      "expected": true,
+      "observed": true,
+      "held": true
+    },
+    {
+      "control": "spec_range_past_the_last_entry",
       "what": "a spec changed this way is refused",
       "expected": true,
       "observed": true,
