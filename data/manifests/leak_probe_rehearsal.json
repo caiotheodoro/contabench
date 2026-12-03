@@ -6,9 +6,9 @@
   "model_calls": 0,
   "inputs": {
     "files": {
-      "scripts/leak_probe_rehearsal.py": "bca647ac74b5a0587c1dc5dad7768d312ac9887d28679a4dbbfb9d2053540448",
+      "scripts/leak_probe_rehearsal.py": "b7134a2c0185db483b8b3ca81055934a1b93256ab0d706450c61ef68244b590d",
       "scripts/freeze_tools.py": "8c93afe6924e050ac89204777a31ddb1878cc990730b578bf01284e34fb2045c",
-      "src/contabench/frozen.py": "2f28de2c5fe85c97a63bfbd02eb3593c97929b2e4acf60543a03d492240610c0",
+      "src/contabench/frozen.py": "1de0d5159fb38c94cf999725c13b1e9ed4390d83c97e2b5b0f73a9bfe5a29dad",
       "src/contabench/audit/leak_protocol.py": "302bb98182ba47ae166e7f51679ec69921ab717549e09fa217484c832838ebfb",
       "src/contabench/audit/contamination.py": "f18250d2d36472e5c2a5249aeb49f6306782c0eb1a00d05ecc102a2bb1ca22a5"
     },
@@ -215,6 +215,62 @@
       "outcome": "refused",
       "outcome_under_the_d058_reading": "granted",
       "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 5: inside a fenced block or a block quote)",
+      "held": true
+    },
+    {
+      "case": "HTML comment over several lines",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 6: inside an HTML comment opened on line 5)",
+      "held": true
+    },
+    {
+      "case": "indented line",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 5: indented)",
+      "held": true
+    },
+    {
+      "case": "bare line straight under a list item",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 4: continues the text above it: it follows neither a blank line, nor its entry's heading, nor (as a list item) an unbroken run of list items)",
+      "held": true
+    },
+    {
+      "case": "line continued by the line below",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 4: the line below continues it)",
+      "held": true
+    },
+    {
+      "case": "bold label that is not the label",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 4: a bold label other than `**Access:**` and one space)",
+      "held": true
+    },
+    {
+      "case": "collapsed HTML element",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 7: inside the HTML element <details> opened on line 5 and not closed)",
+      "held": true
+    },
+    {
+      "case": "entry that exists only inside a fence of another",
+      "expected": "refused",
+      "outcome": "refused",
+      "outcome_under_the_d058_reading": "granted",
+      "refusal": "entry D900 does not carry the line `AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe` on a line of its own; test_frozen is not built (marker lines read and not counted: line 10: inside a fenced block)",
       "held": true
     },
     {
