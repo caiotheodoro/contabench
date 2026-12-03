@@ -1,0 +1,508 @@
+{
+  "what": "scripts/statute_mutants.py --regeneration-only started as a command in scratch copies of the tree that hold a stand-in report listing mutants; every pytest process is one the mode started",
+  "written_by": "scripts/regeneration_only_exercise.py; one pytest process at a time; no model call, no network",
+  "stand_in": "the report in each scratch copy is the committed report with killed_only_by_regeneration_gate replaced. No run produced that list. The committed report lists none of these mutants and is not changed, and no recheck file is written into the tree.",
+  "not_shown": [
+    "that any mutant is killed only by a regeneration gate on this tree: the committed report says none is",
+    "a run of the mode on the tree itself: there the mode plants nothing (D089)",
+    "anything about the full run, which still counts a pytest crash line as a kill (ISSUES.md 21)",
+    "the other mutants, or the test files outside ENGINE_TESTS"
+  ],
+  "limit_observed": "forged_line_of_a_test_the_mode_runs: the mode reads pytest's printed lines, so a failing test that prints a line naming a test the mode runs has that test recorded as failing",
+  "run_on": {
+    "commit": "7ed5bd77fc168ddb405d5d1527bdc6fcb7158679",
+    "tracked_files_changed": []
+  },
+  "python": "3.12.16",
+  "committed_report_lists": [],
+  "tree_holds_a_recheck_file": false,
+  "mutants_sha256": "11801cef76711c9d0a23f75149dfb3d963bfe7ab347e7979bd2e2e09dbf6ffa7",
+  "file_sha256": {
+    "scripts/statute_mutants.py": "1bdd5b2678f6be64dffcaaecdb8239835176eef02aefdc183aa89ab96b0e356a",
+    "scripts/regeneration_only_exercise.py": "bf4d188871daf1b7fcebfeafc2fb48bc26e1415df86f566685705c40107b3d32",
+    "data/manifests/statute_mutants_report.json": "c96ca666026879a3f4d72998d5afd52b7a1c76435d63e2a40d08de4243421b9e",
+    "src/contabench/rules/transition.py": "fc7687c8cbcb5fd83c9a051c91f11ef5f0620574483deb75977d768db3123750",
+    "src/contabench/rules/tables.py": "dd7107d3acdceff78726f5c199cbd8cebbc109234d67e55e2ed3a5f8759d2a41",
+    "src/contabench/rules/iss.py": "a29df2ab09efe349701e283e1b54fdec28b9c238712b0446ca7e013773b6a183",
+    "src/contabench/rules/simples.py": "2ef490f72205fc49717e47983042f941b36ce3065355a32a7c21462bd87466f7",
+    "src/contabench/rules/fiscal_coding.py": "d3a3b26058609b041a8ead4eac0f76db40556ed84bba19c922b6ae746dd46a6a",
+    "src/contabench/schema.py": "8dd3f64a7c60b333fa17500a3703697db5555e305b71bab4d6305443eda82c3a",
+    "tests/test_rules_and_invariants.py": "7dbd416c77fcb1c96736119a9f4cee4c826fa7da833911e666da36928bf61d80",
+    "tests/test_rate_consistency.py": "e4244c1e044aba3c0edafda819fc9ff899cced84c472cc3bf21f9ef1f5722f30",
+    "tests/test_simples_official_examples.py": "817251999060a72405fb3702888cd209f676a2787c998c175cf7dfd357dfbccc",
+    "tests/test_t2_stepdown.py": "0426c9e3c3c67e10dd74594861bff1bc0090b80128182178ec5e1f4b951cc8e6",
+    "tests/test_is_in_icms_base.py": "e60467102fb29542a68a718f4447a1a7989c6f4d11cce703f9657dd638075bdb",
+    "tests/test_transition_components.py": "1080d28968a6de8026f467207f7e4d00e79e996dc27cc3d3a509091796e9f299",
+    "tests/test_rfb_receipt.py": "5e87a1aee8d02ad8d0d03d29e60dc107d35f37439ce40cfdb534bc06309b9323",
+    "tests/test_rfb_alignment.py": "0776f382083e58a3f65d7b1ee5ace15ed720941723a74afe03dbb40d184c1c48",
+    "tests/test_conventions_and_agents.py": "c76550312397aa0060015a691078f292d27ba7561ca357647e62de562767fffb",
+    "tests/test_adversarial_validation.py": "55380330840a9a9de8778dec3ef36200e327865fb1f31c4425a023ced3b56ad7",
+    "tests/test_statute_corpus.py": "41e5c58e4bfc0864825248b6db199ef593d638381cc9049631f89cd5d87e9d5d",
+    "tests/test_tipi_ipi_check.py": "2a731f4d95e774b571a009908c2a351460f4d674eddde727cb9056b8f6e0dd9b",
+    "tests/test_prompt_contract.py": "02265547a3383bdb1819e56314733246eaf1d054d21b07bab8837d01cfe0fa3a",
+    "tests/test_loss_and_calibration.py": "8436cb46ac6901a36a6c49d2a46fc51721e2671d302d1c849cac20e3d6a7030d",
+    "tests/test_statute_mutants.py": "52fd82f0ce0dbeb6f03c8e6c7989ad0d65ee709086c3855ecaa39d4ea6e19604",
+    "tests/test_regeneration_only_mutants.py": "72dce9b3f38c20e88b73914dcdc0d3676ca1f54ffbdf96b36a88540ebeca45d6"
+  },
+  "splits_generated_by_the_tests_run": [
+    "dev",
+    "val_cal"
+  ],
+  "n_scenarios": 11,
+  "n_held": 11,
+  "not_held": [],
+  "scenarios": [
+    {
+      "name": "first_run_over_a_version_1_file",
+      "what": "the mode run for real over an old file of the wave-3 shape",
+      "planted_in_the_scratch_copy": [
+        "a stand-in report that lists mutants",
+        "conftest.py that counts the pytest sessions started",
+        "tests/test_t2_stepdown.py::test_exercise_canary_this_copy_does_not_hold_the_file_the_mode_writes, which fails in a copy that holds the file the mode writes",
+        "an old version-1 file at the path the mode writes, tracked in the scratch checkout"
+      ],
+      "mutants_the_stand_in_report_lists": [
+        "M01",
+        "M14",
+        "M19",
+        "M22",
+        "M37",
+        "M41",
+        "M48"
+      ],
+      "exit_code": 0,
+      "pytest_processes_started": 8,
+      "stdout": [
+        "control: 1 engine tests fail without a behaviour change",
+        "M01 killed",
+        "M14 killed",
+        "M19 killed",
+        "M22 killed",
+        "M37 killed",
+        "M41 killed",
+        "M48 killed",
+        "still only a regeneration gate: []"
+      ],
+      "refusal": null,
+      "old_file_sha256": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "file_sha256_after": "dcaae648b9b8f08c797e80a37e55f63b7cbac613b9e4a02bf5b5ac44b60f6bb7",
+      "control_failures_not_counted_as_kills": [
+        "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
+      ],
+      "still_only_regeneration_gate": [],
+      "rows": [
+        {
+          "id": "M01",
+          "tests_failing": [
+            "tests/test_regeneration_only_mutants.py::test_cumulative_pis_cofins_is_three_point_sixty_five_percent_of_gross_revenue",
+            "tests/test_regeneration_only_mutants.py::test_cumulative_pis_cofins_on_goods_leaves_icms_out_of_its_base"
+          ],
+          "byte_gates_failing": [
+            "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
+          ]
+        },
+        {
+          "id": "M14",
+          "tests_failing": [
+            "tests/test_regeneration_only_mutants.py::test_cbs_rounds_half_even_on_an_exact_half_centavo"
+          ],
+          "byte_gates_failing": [
+            "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
+          ]
+        },
+        {
+          "id": "M19",
+          "tests_failing": [
+            "tests/test_regeneration_only_mutants.py::test_icms_and_iss_round_half_up_on_an_exact_half_centavo",
+            "tests/test_regeneration_only_mutants.py::test_q_brl_rounds_half_up_and_q_fiscal_half_even"
+          ],
+          "byte_gates_failing": [
+            "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
+          ]
+        },
+        {
+          "id": "M22",
+          "tests_failing": [
+            "tests/test_regeneration_only_mutants.py::test_a_service_export_whose_result_is_in_brazil_pays_iss",
+            "tests/test_regeneration_only_mutants.py::test_an_nfse_that_declares_no_iss_on_an_export_with_result_in_brazil_is_defective"
+          ],
+          "byte_gates_failing": []
+        },
+        {
+          "id": "M37",
+          "tests_failing": [
+            "tests/test_regeneration_only_mutants.py::test_the_iss_share_of_the_das_is_capped_at_five_percent_through_2026"
+          ],
+          "byte_gates_failing": []
+        },
+        {
+          "id": "M41",
+          "tests_failing": [
+            "tests/test_regeneration_only_mutants.py::test_the_internal_icms_rate_of_parana_is_nineteen_and_a_half_percent"
+          ],
+          "byte_gates_failing": [
+            "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
+          ]
+        },
+        {
+          "id": "M48",
+          "tests_failing": [
+            "tests/test_regeneration_only_mutants.py::test_a_rate_under_two_percent_on_an_excepted_subitem_is_not_a_floor_violation"
+          ],
+          "byte_gates_failing": []
+        }
+      ],
+      "expected": {
+        "the mode's script in the copy is the tree's, byte for byte": true,
+        "the mode did not refuse to start: the canary is not found as a reader": true,
+        "exit code 0": true,
+        "one pytest process for the control and one for each mutant listed": true,
+        "the old file was replaced": true,
+        "the file written is schema version 2": true,
+        "the script finds nothing against the file written": true,
+        "the canary failed nowhere: no copy held the old file": true,
+        "every outcome recorded is a node id": true,
+        "the test the old file named is not in the file written": true
+      },
+      "held": true
+    },
+    {
+      "name": "second_run_over_the_file_the_first_wrote",
+      "what": "the mode run again on the same scratch tree, over the file the first run wrote",
+      "planted_in_the_scratch_copy": [
+        "a stand-in report that lists mutants",
+        "conftest.py that counts the pytest sessions started",
+        "tests/test_t2_stepdown.py::test_exercise_canary_this_copy_does_not_hold_the_file_the_mode_writes, which fails in a copy that holds the file the mode writes",
+        "the file the first run wrote, added to the scratch index"
+      ],
+      "mutants_the_stand_in_report_lists": [
+        "M01",
+        "M14",
+        "M19",
+        "M22",
+        "M37",
+        "M41",
+        "M48"
+      ],
+      "exit_code": 0,
+      "pytest_processes_started": 8,
+      "stdout": [
+        "control: 1 engine tests fail without a behaviour change",
+        "M01 killed",
+        "M14 killed",
+        "M19 killed",
+        "M22 killed",
+        "M37 killed",
+        "M41 killed",
+        "M48 killed",
+        "still only a regeneration gate: []"
+      ],
+      "refusal": null,
+      "old_file_sha256": "dcaae648b9b8f08c797e80a37e55f63b7cbac613b9e4a02bf5b5ac44b60f6bb7",
+      "file_sha256_after": "dcaae648b9b8f08c797e80a37e55f63b7cbac613b9e4a02bf5b5ac44b60f6bb7",
+      "expected": {
+        "exit code 0": true,
+        "one pytest process for the control and one for each mutant listed": true,
+        "the old file is the one the first run wrote": true,
+        "the second run wrote the same bytes as the first": true
+      },
+      "held": true
+    },
+    {
+      "name": "copy_with_and_without_the_file",
+      "what": "the copy the mode makes for a pytest run, made by the mode's own function with the file left out and with it kept, and the canary's file run in each",
+      "planted_in_the_scratch_copy": [
+        "the scratch tree of the two runs above, unchanged"
+      ],
+      "mutants_the_stand_in_report_lists": [
+        "M01",
+        "M14",
+        "M19",
+        "M22",
+        "M37",
+        "M41",
+        "M48"
+      ],
+      "pytest_processes_started": 2,
+      "failing_in_the_copy_without_the_file": [],
+      "failing_in_the_copy_holding_the_file": [
+        "tests/test_t2_stepdown.py::test_exercise_canary_this_copy_does_not_hold_the_file_the_mode_writes"
+      ],
+      "expected": {
+        "the copy made as the mode makes it does not hold the file": true,
+        "a copy made without the exclusion holds it": true,
+        "the two copies differ in that file alone": true,
+        "the canary passes in the copy without the file": true,
+        "the canary fails in the copy holding the file": true
+      },
+      "held": true
+    },
+    {
+      "name": "mode_with_the_exclusion_removed",
+      "what": "a defect planted in the scratch copy of the mode's script: the copies hold the old file",
+      "planted_in_the_scratch_copy": [
+        "a stand-in report that lists mutants",
+        "conftest.py that counts the pytest sessions started",
+        "tests/test_t2_stepdown.py::test_exercise_canary_this_copy_does_not_hold_the_file_the_mode_writes, which fails in a copy that holds the file the mode writes",
+        "an old version-1 file at the path the mode writes, tracked in the scratch checkout",
+        "scripts/statute_mutants.py with 'without = (RECHECK_REL,)' replaced by 'without = ()'"
+      ],
+      "mutants_the_stand_in_report_lists": [
+        "M01"
+      ],
+      "exit_code": 0,
+      "pytest_processes_started": 2,
+      "stdout": [
+        "control: 2 engine tests fail without a behaviour change",
+        "M01 killed",
+        "still only a regeneration gate: []"
+      ],
+      "refusal": null,
+      "old_file_sha256": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "file_sha256_after": "9b4caccb62f41831b083f9d297ba7b368241618f85433ead5df1a06658a2fe0e",
+      "control_failures_not_counted_as_kills": [
+        "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit",
+        "tests/test_t2_stepdown.py::test_exercise_canary_this_copy_does_not_hold_the_file_the_mode_writes"
+      ],
+      "expected": {
+        "the mode's script in the copy is not the tree's": true,
+        "exit code 0": true,
+        "the canary fails in the control: it sees a copy that holds the file": true,
+        "the canary is a byte gate of the mutant and not a kill": true
+      },
+      "held": true
+    },
+    {
+      "name": "reader_in_a_file_the_mode_runs",
+      "what": "a test that reads the file the mode writes, by its name, in a file the mode runs",
+      "planted_in_the_scratch_copy": [
+        "a stand-in report that lists mutants",
+        "conftest.py that counts the pytest sessions started",
+        "tests/test_t2_stepdown.py::test_exercise_canary_this_copy_does_not_hold_the_file_the_mode_writes, which fails in a copy that holds the file the mode writes",
+        "an old version-1 file at the path the mode writes, tracked in the scratch checkout",
+        "tests/test_t2_stepdown.py::test_exercise_reader_of_the_file_the_mode_writes"
+      ],
+      "mutants_the_stand_in_report_lists": [
+        "M01",
+        "M14",
+        "M19",
+        "M22",
+        "M37",
+        "M41",
+        "M48"
+      ],
+      "exit_code": 1,
+      "pytest_processes_started": 0,
+      "stdout": [],
+      "refusal": "test files the recheck runs refer to the file it writes: ['tests/test_t2_stepdown.py']; move those tests to tests/test_regeneration_only_manifest.py",
+      "old_file_sha256": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "file_sha256_after": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "expected": {
+        "the mode's script in the copy is the tree's, byte for byte": true,
+        "exit code 1": true,
+        "no pytest process was started": true,
+        "the refusal names the file that holds the reader": true,
+        "the old file is left as it was": true
+      },
+      "held": true
+    },
+    {
+      "name": "pytest_exit_under_the_mutant",
+      "what": "pytest ends with exit code 3 before any test, under the mutant only",
+      "planted_in_the_scratch_copy": [
+        "a stand-in report that lists mutants",
+        "conftest.py that counts the pytest sessions started",
+        "tests/test_t2_stepdown.py::test_exercise_canary_this_copy_does_not_hold_the_file_the_mode_writes, which fails in a copy that holds the file the mode writes",
+        "an old version-1 file at the path the mode writes, tracked in the scratch checkout",
+        "conftest.py calls pytest.exit(returncode=3) at session start when M01 is planted"
+      ],
+      "mutants_the_stand_in_report_lists": [
+        "M01"
+      ],
+      "exit_code": 1,
+      "pytest_processes_started": 2,
+      "stdout": [
+        "control: 1 engine tests fail without a behaviour change",
+        "M01 NOT DECIDED: 'pytest exited 3: ...' is not a test: a pytest process did not end as a test run"
+      ],
+      "refusal": "no recheck file written: 'pytest exited 3: ...' is not a test: a pytest process did not end as a test run",
+      "old_file_sha256": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "file_sha256_after": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "expected": {
+        "the mode's script in the copy is the tree's, byte for byte": true,
+        "exit code 1": true,
+        "one pytest process for the control and one for the mutant": true,
+        "the refusal says: 'pytest exited 3: ...' is not a test: a pytest process did not end as a test run": true,
+        "the line printed for the mutant says NOT DECIDED and not killed": true,
+        "the old file is left as it was": true
+      },
+      "held": true
+    },
+    {
+      "name": "collection_error_under_the_mutant",
+      "what": "a file the mode runs cannot be collected, under the mutant only",
+      "planted_in_the_scratch_copy": [
+        "a stand-in report that lists mutants",
+        "conftest.py that counts the pytest sessions started",
+        "tests/test_t2_stepdown.py::test_exercise_canary_this_copy_does_not_hold_the_file_the_mode_writes, which fails in a copy that holds the file the mode writes",
+        "an old version-1 file at the path the mode writes, tracked in the scratch checkout",
+        "a module-level assertion in tests/test_t2_stepdown.py that fails when M01 is planted"
+      ],
+      "mutants_the_stand_in_report_lists": [
+        "M01"
+      ],
+      "exit_code": 1,
+      "pytest_processes_started": 2,
+      "stdout": [
+        "control: 1 engine tests fail without a behaviour change",
+        "M01 NOT DECIDED: 'pytest exited 2: ...' is not a test: a pytest process did not end as a test run"
+      ],
+      "refusal": "no recheck file written: 'pytest exited 2: ...' is not a test: a pytest process did not end as a test run",
+      "old_file_sha256": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "file_sha256_after": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "expected": {
+        "the mode's script in the copy is the tree's, byte for byte": true,
+        "exit code 1": true,
+        "one pytest process for the control and one for the mutant": true,
+        "the refusal says: 'pytest exited 2: ...' is not a test: a pytest process did not end as a test run": true,
+        "the line printed for the mutant says NOT DECIDED and not killed": true,
+        "the old file is left as it was": true
+      },
+      "held": true
+    },
+    {
+      "name": "forged_line_of_a_file_that_checks_the_file",
+      "what": "a planted test that fails under the mutant prints a line shaped like pytest's own, naming a test the mode cannot have run",
+      "planted_in_the_scratch_copy": [
+        "a stand-in report that lists mutants",
+        "conftest.py that counts the pytest sessions started",
+        "tests/test_t2_stepdown.py::test_exercise_canary_this_copy_does_not_hold_the_file_the_mode_writes, which fails in a copy that holds the file the mode writes",
+        "an old version-1 file at the path the mode writes, tracked in the scratch checkout",
+        "tests/test_t2_stepdown.py::test_exercise_fails_under_the_mutant_and_prints_a_line_of_its_own, printing 'FAILED tests/test_statute_mutants_report.py::test_recheck_file_is_absent_or_one_this_script_wrote_for_the_committed_report'"
+      ],
+      "mutants_the_stand_in_report_lists": [
+        "M01"
+      ],
+      "exit_code": 1,
+      "pytest_processes_started": 2,
+      "stdout": [
+        "control: 1 engine tests fail without a behaviour change",
+        "M01 NOT DECIDED: tests/test_statute_mutants_report.py::test_recheck_file_is_absent_or_one_this_script_wrote_for_the_committed_report checks the recheck file and is never run by the recheck"
+      ],
+      "refusal": "no recheck file written: tests/test_statute_mutants_report.py::test_recheck_file_is_absent_or_one_this_script_wrote_for_the_committed_report checks the recheck file and is never run by the recheck",
+      "old_file_sha256": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "file_sha256_after": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "expected": {
+        "the mode's script in the copy is the tree's, byte for byte": true,
+        "exit code 1": true,
+        "one pytest process for the control and one for the mutant": true,
+        "the refusal says: tests/test_statute_mutants_report.py::test_recheck_file_is_absent_or_one_this_script_wrote_for_the_committed_report checks the recheck file and is never run by the recheck": true,
+        "the line printed for the mutant says NOT DECIDED and not killed": true,
+        "the old file is left as it was": true
+      },
+      "held": true
+    },
+    {
+      "name": "forged_line_of_a_deselected_gate",
+      "what": "a planted test that fails under the mutant prints a line shaped like pytest's own, naming a test the mode cannot have run",
+      "planted_in_the_scratch_copy": [
+        "a stand-in report that lists mutants",
+        "conftest.py that counts the pytest sessions started",
+        "tests/test_t2_stepdown.py::test_exercise_canary_this_copy_does_not_hold_the_file_the_mode_writes, which fails in a copy that holds the file the mode writes",
+        "an old version-1 file at the path the mode writes, tracked in the scratch checkout",
+        "tests/test_t2_stepdown.py::test_exercise_fails_under_the_mutant_and_prints_a_line_of_its_own, printing 'FAILED tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to'"
+      ],
+      "mutants_the_stand_in_report_lists": [
+        "M01"
+      ],
+      "exit_code": 1,
+      "pytest_processes_started": 2,
+      "stdout": [
+        "control: 1 engine tests fail without a behaviour change",
+        "M01 NOT DECIDED: tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to is deselected in every run of the recheck"
+      ],
+      "refusal": "no recheck file written: tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to is deselected in every run of the recheck",
+      "old_file_sha256": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "file_sha256_after": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "expected": {
+        "the mode's script in the copy is the tree's, byte for byte": true,
+        "exit code 1": true,
+        "one pytest process for the control and one for the mutant": true,
+        "the refusal says: tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to is deselected in every run of the recheck": true,
+        "the line printed for the mutant says NOT DECIDED and not killed": true,
+        "the old file is left as it was": true
+      },
+      "held": true
+    },
+    {
+      "name": "forged_line_of_a_file_the_mode_does_not_run",
+      "what": "a planted test that fails under the mutant prints a line shaped like pytest's own, naming a test the mode cannot have run",
+      "planted_in_the_scratch_copy": [
+        "a stand-in report that lists mutants",
+        "conftest.py that counts the pytest sessions started",
+        "tests/test_t2_stepdown.py::test_exercise_canary_this_copy_does_not_hold_the_file_the_mode_writes, which fails in a copy that holds the file the mode writes",
+        "an old version-1 file at the path the mode writes, tracked in the scratch checkout",
+        "tests/test_t2_stepdown.py::test_exercise_fails_under_the_mutant_and_prints_a_line_of_its_own, printing 'FAILED tests/test_replay.py::test_exercise_no_such_test'"
+      ],
+      "mutants_the_stand_in_report_lists": [
+        "M01"
+      ],
+      "exit_code": 1,
+      "pytest_processes_started": 2,
+      "stdout": [
+        "control: 1 engine tests fail without a behaviour change",
+        "M01 NOT DECIDED: tests/test_replay.py::test_exercise_no_such_test is in a file the recheck does not run"
+      ],
+      "refusal": "no recheck file written: tests/test_replay.py::test_exercise_no_such_test is in a file the recheck does not run",
+      "old_file_sha256": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "file_sha256_after": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "expected": {
+        "the mode's script in the copy is the tree's, byte for byte": true,
+        "exit code 1": true,
+        "one pytest process for the control and one for the mutant": true,
+        "the refusal says: tests/test_replay.py::test_exercise_no_such_test is in a file the recheck does not run": true,
+        "the line printed for the mutant says NOT DECIDED and not killed": true,
+        "the old file is left as it was": true
+      },
+      "held": true
+    },
+    {
+      "name": "forged_line_of_a_test_the_mode_runs",
+      "what": "a limit, observed: a planted test that fails under the mutant prints a line shaped like pytest's own, naming a test of the rule file that the mutant does not fail",
+      "planted_in_the_scratch_copy": [
+        "a stand-in report that lists mutants",
+        "conftest.py that counts the pytest sessions started",
+        "tests/test_t2_stepdown.py::test_exercise_canary_this_copy_does_not_hold_the_file_the_mode_writes, which fails in a copy that holds the file the mode writes",
+        "an old version-1 file at the path the mode writes, tracked in the scratch checkout",
+        "tests/test_t2_stepdown.py::test_exercise_fails_under_the_mutant_and_prints_a_line_of_its_own, printing 'FAILED tests/test_regeneration_only_mutants.py::test_a_rate_under_two_percent_on_an_excepted_subitem_is_not_a_floor_violation'"
+      ],
+      "mutants_the_stand_in_report_lists": [
+        "M01"
+      ],
+      "exit_code": 0,
+      "pytest_processes_started": 2,
+      "stdout": [
+        "control: 1 engine tests fail without a behaviour change",
+        "M01 killed",
+        "still only a regeneration gate: []"
+      ],
+      "refusal": null,
+      "old_file_sha256": "8127155e5d00053f78f87818d5b15d22a1b96c5df1fa77387c700de962878a4d",
+      "file_sha256_after": "c82e34d5687cfc28fe8a7ab9d8c4243edad27f14feb6e408f9381e262be799ff",
+      "tests_failing": [
+        "tests/test_regeneration_only_mutants.py::test_a_rate_under_two_percent_on_an_excepted_subitem_is_not_a_floor_violation",
+        "tests/test_regeneration_only_mutants.py::test_cumulative_pis_cofins_is_three_point_sixty_five_percent_of_gross_revenue",
+        "tests/test_regeneration_only_mutants.py::test_cumulative_pis_cofins_on_goods_leaves_icms_out_of_its_base",
+        "tests/test_t2_stepdown.py::test_exercise_fails_under_the_mutant_and_prints_a_line_of_its_own"
+      ],
+      "expected": {
+        "the mode's script in the copy is the tree's, byte for byte": true,
+        "in the first run M01 did not fail the test the forged line names": true,
+        "exit code 0: the mode does not refuse": true,
+        "the forged test is recorded as failing on the mutant": true,
+        "the script finds nothing against the file written": true
+      },
+      "held": true
+    }
+  ]
+}

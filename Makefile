@@ -297,7 +297,7 @@ wave2-plan-check: ## Fail if the committed wave-2 plan is not what the tree prod
 wave2-dry-run: ## Walk the staged plan with a scripted policy (POLICY=oracle|stale_law|stale_unless_dated|wording_artefact) on mock model records; writes /tmp/contabench_wave2_dry_run. Not a result.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m contabench.rehearsal dry-run --config data/rehearsal/wave2_config.mock.json --policy $(or $(POLICY),oracle) --out-dir /tmp/contabench_wave2_dry_run
 
-.PHONY: statute-mutants statute-mutants-check statute-mutants-freshness statute-mutants-regeneration-only adversarial-audit
+.PHONY: statute-mutants statute-mutants-check statute-mutants-freshness statute-mutants-regeneration-only regeneration-only-exercise regeneration-only-exercise-check adversarial-audit
 statute-mutants: ## Plant each statutory mutant in a copy of the tree and record which tests fail on behaviour (over an hour on a shared machine, one pytest process at a time, resumes if stopped; never runs the test that builds test_frozen; not part of validate). Rewrites the freshness file and deletes the origin file of an imported report.
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py
 
@@ -309,6 +309,12 @@ statute-mutants-freshness: ## Write data/manifests/statute_mutants_freshness.jso
 
 statute-mutants-regeneration-only: ## Plant again the mutants the report lists as killed only by a regeneration gate and record the tests that state a rule; engine test files only, gates deselected (minutes, one pytest process at a time; not a new mutation run; not part of validate). Writes data/manifests/statute_mutants_regeneration_only.json. The copies it runs in do not hold that file and the tests that check it are not run (D106).
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py --regeneration-only
+
+regeneration-only-exercise: ## Start the regeneration-only mode as a command in scratch copies of the tree that hold a stand-in report listing mutants, with an old recheck file, a reader, a pytest exit, a collection error and forged outcome lines planted there; writes data/manifests/regeneration_only_exercise.json (minutes, one pytest process at a time; dev and val_cal only; the committed report is not changed and no recheck file is put in the tree; not part of validate; D124).
+	PYTHONPATH=src $(PYTHON) scripts/regeneration_only_exercise.py
+
+regeneration-only-exercise-check: ## Is the committed exercise record of the two scripts, the mutated files, the report and the test files the mode runs as they are now? Names what changed; no run. Not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/regeneration_only_exercise.py --check
 
 adversarial-audit: ## Recount the findings of docs/ADVERSARIAL_AUDIT.md on dev and val_cal; writes data/manifests/adversarial_statute_audit.json. No model call.
 	PYTHONPATH=src $(PYTHON) scripts/adversarial_statute_audit.py > /dev/null

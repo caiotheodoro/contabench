@@ -357,3 +357,192 @@ def test_recheck_file_is_absent_or_one_this_script_wrote_for_the_committed_repor
         assert recheck["report_sha256"] == hashlib.sha256(REPORT.read_bytes()).hexdigest(), (
             "the recheck is of another report: rerun `make statute-mutants-regeneration-only`"
         )
+
+
+# --- the recheck mode run for real in scratch copies (D124) -------------------------------------
+#
+# These tests are here and not in `tests/test_regeneration_only_manifest.py` because that file
+# is run on mutants in stage 2 of a full run and is hashed into the report: a test added there
+# makes the committed report stale, and a run takes over an hour. This file is never run on a
+# mutant (D105). None of the tests below starts a pytest process or needs a git checkout.
+
+
+def _exercise():
+    spec = importlib.util.spec_from_file_location(
+        "regeneration_only_exercise", ROOT / "scripts/regeneration_only_exercise.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_line_printed_for_a_mutant_says_killed_only_for_an_outcome_the_recheck_can_have() -> (
+    None
+):
+    # Until D124 the mode printed `killed` for any line that was not a control failure, a
+    # pytest crash line included, and refused the file only at the end of the run.
+    script = _script()
+    gate = "tests/test_rfb_receipt.py::test_receipt_is_for_the_current_engine_and_pinned_rfb_commit"
+    rule = RULE_TESTS + "test_cbs_rounds_half_even_on_an_exact_half_centavo"
+    progress = script.regeneration_only_progress
+    assert progress([gate], [gate, rule]) == "killed"
+    assert progress([gate], [gate]) == "STILL ONLY A REGENERATION GATE"
+    assert progress([], []) == "STILL ONLY A REGENERATION GATE"
+    for impossible in (
+        "pytest exited 3: no tests ran",
+        "tests/test_t2_stepdown.py",
+        f"{THIS_FILE}::test_recheck_file_is_absent_or_one_this_script_wrote_for_the_committed_report",
+        script.REGENERATION_GATES[0],
+        script.RECHECK_TEST,
+        "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact",
+    ):
+        for control, failed in (([gate], [gate, impossible]), ([gate, impossible], [gate, rule])):
+            line = progress(control, failed)
+            assert line.startswith("NOT DECIDED: "), impossible
+            assert "killed" not in line
+            # The file is refused for the same outcome, so the line and the exit code agree.
+            assert script._outcome_problem(
+                impossible,
+                script.ENGINE_TESTS,
+                (*script.TESTS_NOT_RUN, *script.REGENERATION_GATES),
+            ) == line.removeprefix("NOT DECIDED: ")
+
+
+def test_what_the_exercise_plants_is_what_it_says_it_plants() -> None:
+    script, exercise = _script(), _exercise()
+    by_id = {m[0]: m for m in script.MUTANTS}
+    assert set(exercise.SEVEN) <= set(ONCE_ONLY_A_REGENERATION_GATE)
+    assert exercise.ONE == ("M01",) and exercise.ONE[0] in exercise.SEVEN
+    assert exercise.HOST_TEST_FILE in script.ENGINE_TESTS
+    assert exercise.HOST_TEST_FILE != script.RULE_TEST_FILE
+
+    # The stand-in is the committed report with one list replaced and a note; it is labelled.
+    committed = json.loads(REPORT.read_text(encoding="utf-8"))
+    stand_in = json.loads(exercise.stand_in_report(exercise.SEVEN).decode("utf-8"))
+    assert stand_in.pop("stand_in").endswith("No run produced this list.")
+    assert stand_in.pop("killed_only_by_regeneration_gate") == list(exercise.SEVEN)
+    assert committed.pop("killed_only_by_regeneration_gate") == []
+    assert stand_in == committed
+
+    # The old file is of the wave-3 shape: no version key, the retired check as a kill.
+    old = json.loads(exercise.version_1_file(script).decode("utf-8"))
+    assert "schema_version" not in old
+    assert old["rows"][0]["tests_failing"] == [script.RECHECK_TEST]
+
+    # The canary is not found as a reader (D106, limit 4), so the mode starts with it; the
+    # planted reader is found. Each is appended to a file the mode runs.
+    host = (ROOT / exercise.HOST_TEST_FILE).read_text(encoding="utf-8")
+    assert not script._code_refers_to_recheck(host + exercise.CANARY_SOURCE)
+    assert script._code_refers_to_recheck(host + exercise.CANARY_SOURCE + exercise.READER_SOURCE)
+    assert f"def {exercise.CANARY}()" in exercise.CANARY_SOURCE
+    assert script.RECHECK_FILE_STEM not in exercise.CANARY_SOURCE
+    assert script.RECHECK_FILE_STEM not in exercise.CONFTEST_SOURCE
+
+    # The crash, the collection error and the forged lines hang on the constant M01 changes.
+    name, value = exercise.M01_HOLDS.removeprefix("transition.").split(" == ")
+    assert by_id["M01"][4] == f"{name} = {value}"
+    for source in (exercise.CONFTEST_CRASH_SOURCE, exercise.FORGER_SOURCE):
+        assert exercise.M01_HOLDS in source
+    assert name in exercise.COLLECTION_ERROR_SOURCE
+
+    # The defect planted in one scenario removes the exclusion at the one place it is made.
+    mode = (ROOT / exercise.MODE_SCRIPT).read_text(encoding="utf-8")
+    assert mode.count(exercise.EXCLUSION) == 1
+
+    # The forged lines name what they are said to name.
+    files_run, not_run = script.ENGINE_TESTS, (*script.TESTS_NOT_RUN, *script.REGENERATION_GATES)
+    assert exercise.FORGED_CHECK_FILE.split("::")[0] in script.RECHECK_CHECK_FILES
+    assert exercise.FORGED_FILE_NOT_RUN.split("::")[0] not in script.ENGINE_TESTS
+    for forged in (exercise.FORGED_CHECK_FILE, exercise.FORGED_FILE_NOT_RUN):
+        assert script._outcome_problem(forged, files_run, not_run)
+    rel, _, test = exercise.FORGED_TEST_THE_MODE_RUNS.partition("::")
+    assert rel == script.RULE_TEST_FILE and test in script._test_names(ROOT, rel)
+    assert script._outcome_problem(exercise.FORGED_TEST_THE_MODE_RUNS, files_run, not_run) == ""
+
+    # The quoted tail of pytest's output is cut from what is recorded; the exit code stays.
+    cut = exercise._without_quoted_output
+    assert cut("x: 'pytest exited 3: !!! in 0.12s' is not a test: y") == (
+        "x: 'pytest exited 3: ...' is not a test: y"
+    )
+    assert cut("x: \"pytest exited 2:  Decimal('1')\\n==\" is not a test") == (
+        "x: 'pytest exited 2: ...' is not a test"
+    )
+    assert cut("M01 killed") == "M01 killed"
+
+
+def test_the_committed_exercise_record_is_of_this_mutant_list_and_every_scenario_held() -> None:
+    # `data/manifests/regeneration_only_exercise.json` is what `make regeneration-only-exercise`
+    # observed in scratch copies. Whether it is of the files as they are now is not tested:
+    # `make regeneration-only-exercise-check` says so, as for the report above.
+    script, exercise = _script(), _exercise()
+    record = json.loads(exercise.OUT.read_text(encoding="utf-8"))
+    assert record["mutants_sha256"] == script.mutants_sha256(), (
+        "rerun `make regeneration-only-exercise`"
+    )
+    assert record["run_on"]["tracked_files_changed"] == []
+    # It is a stand-in and says so; the tree it ran beside listed no mutant and held no file.
+    assert "No run produced that list" in record["stand_in"]
+    assert record["committed_report_lists"] == []
+    assert record["tree_holds_a_recheck_file"] is False
+    assert record["splits_generated_by_the_tests_run"] == ["dev", "val_cal"]
+    assert {exercise.MODE_SCRIPT, exercise.THIS_SCRIPT, *script.MUTATED_FILES} <= set(
+        record["file_sha256"]
+    )
+
+    scenarios = {s["name"]: s for s in record["scenarios"]}
+    assert list(scenarios) == list(exercise.SCENARIOS)
+    assert record["n_scenarios"] == record["n_held"] == len(exercise.SCENARIOS)
+    assert record["not_held"] == []
+    for s in scenarios.values():
+        assert s["expected"] and all(v is True for v in s["expected"].values()), s["name"]
+        assert s["held"] is True
+        assert s["planted_in_the_scratch_copy"]
+
+    first, second, copies, removed, reader, *refused, limit = scenarios.values()
+    # Two real runs on one tree, over two different old files, wrote the same bytes.
+    assert first["mutants_the_stand_in_report_lists"] == list(exercise.SEVEN)
+    assert first["exit_code"] == second["exit_code"] == 0
+    assert first["pytest_processes_started"] == second["pytest_processes_started"] == 8
+    assert first["old_file_sha256"] != first["file_sha256_after"]
+    assert second["old_file_sha256"] == first["file_sha256_after"] == second["file_sha256_after"]
+    # Every mutant listed failed a test of the rule file that is still a test of this tree,
+    # and nothing recorded is the canary, a crash line or a test the mode does not run.
+    assert [r["id"] for r in first["rows"]] == list(exercise.SEVEN)
+    assert first["still_only_regeneration_gate"] == []
+    rule_tests = script._test_names(ROOT, script.RULE_TEST_FILE)
+    not_run = (*script.TESTS_NOT_RUN, *script.REGENERATION_GATES)
+    control = first["control_failures_not_counted_as_kills"]
+    for row in first["rows"]:
+        assert any(t.startswith(RULE_TESTS) for t in row["tests_failing"]), row["id"]
+        assert not set(row["tests_failing"]) & set(control)
+        assert set(row["byte_gates_failing"]) <= set(control)
+        for test in (*row["tests_failing"], *row["byte_gates_failing"], *control):
+            assert test != exercise.CANARY_ID
+            assert script._outcome_problem(test, script.ENGINE_TESTS, not_run) == ""
+            if test.startswith(RULE_TESTS):
+                assert test.removeprefix(RULE_TESTS) in rule_tests
+
+    # The canary can fail: it does in a copy that holds the file, made by hand or by the mode
+    # with the exclusion removed, and there it is a control failure and not a kill.
+    assert copies["failing_in_the_copy_without_the_file"] == []
+    assert copies["failing_in_the_copy_holding_the_file"] == [exercise.CANARY_ID]
+    assert exercise.CANARY_ID in removed["control_failures_not_counted_as_kills"]
+
+    # A reader is refused before any pytest process; a crash, a collection error and a forged
+    # line of a test the mode cannot have run are refused after the runs. Nothing is written.
+    assert reader["exit_code"] == 1 and reader["pytest_processes_started"] == 0
+    assert reader["file_sha256_after"] == reader["old_file_sha256"] is not None
+    assert len(refused) == 5
+    for s in refused:
+        assert s["exit_code"] == 1 and s["pytest_processes_started"] == 2, s["name"]
+        assert s["file_sha256_after"] == s["old_file_sha256"] is not None
+        assert s["refusal"].startswith("no recheck file written: ")
+        assert not any(line.startswith("M01 killed") for line in s["stdout"])
+    assert [s["refusal"].count("'pytest exited") for s in refused] == [1, 1, 0, 0, 0]
+
+    # The limit is recorded as observed, not as a refusal.
+    assert limit["name"] in record["limit_observed"]
+    assert limit["exit_code"] == 0
+    assert exercise.FORGED_TEST_THE_MODE_RUNS in limit["tests_failing"]
+    m01 = next(r for r in first["rows"] if r["id"] == "M01")
+    assert exercise.FORGED_TEST_THE_MODE_RUNS not in m01["tests_failing"]
