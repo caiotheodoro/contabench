@@ -95,11 +95,11 @@ named-defects-resummarise: ## Recompute the totals of data/manifests/named_defec
 	PYTHONPATH=src $(PYTHON) scripts/named_defects.py --resummarise
 
 .PHONY: named-defects-record named-defects-check
-named-defects-record: ## After a full named-defects run is committed as the report: write data/manifests/named_defects_run.json, the commit the rows are of and the blob ids of its source and test files (COMMIT=, WORKERS=, EXIT=, PYVER=, optional NOTES=file.json). Runs no test; never edits the report.
-	PYTHONPATH=src $(PYTHON) scripts/named_defects_run.py record --commit $(COMMIT) --workers $(WORKERS) --exit-code $(EXIT) --python $(PYVER) $(if $(NOTES),--notes $(NOTES),)
+named-defects-record: ## After a full named-defects run: write the record of the commit its rows are of, the exit code and what it meant, the gate lists of the run and of the file, and the blob ids compared (COMMIT=, WORKERS=, EXIT= 0 or 3, PYVER=; optional LOG=, NOTES=; for an archived run REPORT= and OUT=, and DEPARTURE='text'). Refuses rows that are not a full run and a code the rows do not give (exit 4). Runs no test; never edits the report (D112, D123).
+	PYTHONPATH=src $(PYTHON) scripts/named_defects_run.py record --commit $(COMMIT) --workers $(WORKERS) --exit-code $(EXIT) --python $(PYVER) $(if $(REPORT),--report $(REPORT),) $(if $(OUT),--out $(OUT),) $(if $(LOG),--log $(LOG),) $(if $(DEPARTURE),--departure '$(DEPARTURE)',) $(if $(NOTES),--notes $(NOTES),)
 
-named-defects-check: ## Is the named-defect report of this tree? Compares the recorded blob ids of src/contabench, tests and scripts/named_defects.py with the tree and names what differs; scripts, data and documents are not compared. No test run. Exits 1 on a difference or when no run is recorded; not part of validate.
-	PYTHONPATH=src $(PYTHON) scripts/named_defects_run.py check
+named-defects-check: ## Is the named-defect report of this tree (RECORD= for an archived run)? The script exits 0 current, 1 the tree is not the tree of the run, 2 no record, 3 the tree of the run and the lists not held, 4 the record is not what its inputs give; make prints 2 for any of them and the line `exit N:` names the code. Compares blob ids of src/contabench, tests and scripts/named_defects.py; scripts, data and documents are not compared. No test run; not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/named_defects_run.py check $(if $(RECORD),--record $(RECORD),)
 
 .PHONY: components-manifest
 components-manifest: ## T6/T7 component identities and gold hashes on dev and val_cal; writes data/manifests/transition_components.json.
