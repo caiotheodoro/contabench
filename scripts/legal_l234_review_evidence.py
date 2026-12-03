@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Findings L2, L3 and L4 of the legal audit, one level below their packets (DECISIONS.md D139).
+"""Findings L2, L3 and L4 of the legal audit, one level below their packets (DECISIONS.md D151).
 
 D128 put L2 and L3 to the operator as decision packages and D129 put L4 to a reviewer. This
 script adds four things and decides none of the three findings:
@@ -49,7 +49,7 @@ PAIRS = ROOT / "data" / "manifests" / "selective_pair_decision_packages.json"
 L4 = ROOT / "data" / "manifests" / "l4_credit_evidence.json"
 CORPUS = ROOT / "data" / "statutes" / "corpus.json"
 ARCHIVE = ROOT / "data" / "planalto_archive"
-DECISION = "DECISIONS.md D139"
+DECISION = "DECISIONS.md D151"
 SPLITS = ("dev", "val_cal")  # `test_frozen` is never built here (DECISIONS.md D058)
 # Files whose change invalidates the RFB receipt (AGENTS.md rule 11).
 RECEIPT_FILES = (
@@ -1406,7 +1406,7 @@ def render(m: dict[str, Any]) -> str:
         "`data/manifests/legal_l234_review_evidence.json`, this file,",
         "`docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md`, `scripts/legal_l234_prototype_tests.py` with",
         "its test, manifest and document, the four `Makefile` targets, the row in `AGENTS.md`,",
-        "the line under issue 32 and D139. Nothing else reads them.",
+        "the line under issue 32 and D151. Nothing else reads them.",
         "",
     ]
     return "\n".join(out)

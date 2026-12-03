@@ -426,14 +426,14 @@ frozen-guard-controls-check: ## Rerun those controls and fail if one does not ho
 	PYTHONPATH=src $(PYTHON) scripts/frozen_guard_controls.py --check
 
 .PHONY: legal-l234-evidence legal-l234-evidence-check
-legal-l234-evidence: ## Findings L2, L3 and L4 of issue 32 one level below their packets: acts and articles the quoted wording points at and the tree does not hold, each source-editing policy as a patch under data/legal_prototypes/ applied and reversed in a scratch copy with every moved dev and val_cal item, questions for a tax professional in Portuguese, and the policies each answer leaves standing; writes data/manifests/legal_l234_review_evidence.json, docs/LEGAL_L234_REVIEW_EVIDENCE.md and docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md (DECISIONS.md D139). Edits no source file, decides nothing; no model call, no network, no test_frozen item (about half a minute; make test checks it is current).
+legal-l234-evidence: ## Findings L2, L3 and L4 of issue 32 one level below their packets: acts and articles the quoted wording points at and the tree does not hold, each source-editing policy as a patch under data/legal_prototypes/ applied and reversed in a scratch copy with every moved dev and val_cal item, questions for a tax professional in Portuguese, and the policies each answer leaves standing; writes data/manifests/legal_l234_review_evidence.json, docs/LEGAL_L234_REVIEW_EVIDENCE.md and docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md (DECISIONS.md D151). Edits no source file, decides nothing; no model call, no network, no test_frozen item (about half a minute; make test checks it is current).
 	PYTHONPATH=src $(PYTHON) scripts/legal_l234_review_evidence.py
 
 legal-l234-evidence-check: ## Fail if the committed L2/L3/L4 evidence manifest or its two documents are not what the tree produces. Writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/legal_l234_review_evidence.py --check
 
 .PHONY: legal-l234-prototype-tests legal-l234-prototype-tests-check
-legal-l234-prototype-tests: ## Run a fixed list of test files against each patch under data/legal_prototypes/ in a scratch copy of the tracked files, and once with no patch; record the tests that fail with the patch and pass without in data/manifests/legal_l234_prototype_tests.json and docs/LEGAL_L234_PROTOTYPE_TESTS.md (DECISIONS.md D139). Not the full suite; one pytest process at a time; edits no source file, decides nothing (minutes per patch on a loaded machine; not a step of validate).
+legal-l234-prototype-tests: ## Run a fixed list of test files against each patch under data/legal_prototypes/ in a scratch copy of the tracked files, and once with no patch; record the tests that fail with the patch and pass without in data/manifests/legal_l234_prototype_tests.json and docs/LEGAL_L234_PROTOTYPE_TESTS.md (DECISIONS.md D151). Not the full suite; one pytest process at a time; edits no source file, decides nothing (minutes per patch on a loaded machine; not a step of validate).
 	PYTHONPATH=src $(PYTHON) scripts/legal_l234_prototype_tests.py
 
 legal-l234-prototype-tests-check: ## Fail if a patch is not the one the recorded run was made on or the document is not what the manifest gives; print whether src/ or a listed test file moved since (stale, exit 0). Runs no test and writes nothing.

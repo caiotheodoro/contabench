@@ -1,6 +1,6 @@
-"""Which committed tests each L2/L3/L4 prototype patch breaks (DECISIONS.md D139).
+"""Which committed tests each L2/L3/L4 prototype patch breaks (DECISIONS.md D151).
 
-The evidence script of D139 compares a patch with the packets and never runs a test. This
+The evidence script of D151 compares a patch with the packets and never runs a test. This
 script copies the tracked files of the tree to a scratch directory, once per patch under
 `data/legal_prototypes/` and once with no patch, runs a fixed list of test files there in one
 pytest process, and records the tests that fail with the patch and pass without it. The patch
@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PATCHES = ROOT / "data" / "legal_prototypes"
 OUT = ROOT / "data" / "manifests" / "legal_l234_prototype_tests.json"
 DOC = ROOT / "docs" / "LEGAL_L234_PROTOTYPE_TESTS.md"
-DECISION = "DECISIONS.md D139"
+DECISION = "DECISIONS.md D151"
 
 # The files that call the engine or the generators on the facts the three findings are about,
 # or hold the wording and citations a patch would have to keep. The full suite is not run:

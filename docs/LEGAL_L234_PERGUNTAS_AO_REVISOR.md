@@ -2,7 +2,7 @@
 
 Gerado por `scripts/legal_l234_review_evidence.py` (`make legal-l234-evidence`) a partir de
 `data/manifests/legal_l234_review_evidence.json`; não editar à mão. Registro:
-`DECISIONS.md D139`, `ISSUES.md` item 32.
+`DECISIONS.md D151`, `ISSUES.md` item 32.
 
 Este documento não afirma o que a lei determina. As perguntas foram redigidas por um
 engenheiro e ainda não foram lidas por um profissional. Os trechos citados são as linhas
