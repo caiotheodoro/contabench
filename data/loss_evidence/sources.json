@@ -1,0 +1,89 @@
+{
+ "what": "What scripts/loss_profile_derivation.py fetch received: three Planalto pages and one series of the Banco Central do Brasil, each requested twice. A page is committed without its F5 element (the bytes hashed as `page`), compressed as xz; the raw fetch is not kept. The series is committed as returned. These files are evidence for docs/LOSS_PROFILES.md only: they are not part of data/statutes/corpus.json and nothing under src/contabench reads them.",
+ "fetched_utc": "2026-12-03T04:40:18Z",
+ "python": "3.12.16",
+ "pages": {
+  "l9430": {
+   "name": "Lei 9.430/1996",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l9430.htm",
+   "path": "data/loss_evidence/planalto/l9430.htm.xz",
+   "xz": {
+    "sha256": "1828e69ea1ee4e6b0493942944f88228ae6e3d1ac26fecd756a276ca87881eb8",
+    "bytes": 58148
+   },
+   "page": {
+    "sha256": "be4effddb98ba76f79e7bcf7b26a1be868f7361ab55a50d37fb357bd72759b48",
+    "bytes": 563499
+   },
+   "text_in_force": {
+    "sha256": "fd979f0d74c94d8be41e57b306ec12bf24520030cd925cecfbec5fd70445365f",
+    "bytes": 108017,
+    "lines": 646
+   },
+   "f5_blocks_removed": 1,
+   "raw_sha256_of_each_fetch": [
+    "4d047f7f7a27e8fad123a7124860a57c5a27cc04653b5509f848893e476946e2",
+    "139e742590e373eb5fc7e46ca4229b93f8607e4c162c869441f9245623b626f4"
+   ],
+   "fetches_equal_without_the_token": true
+  },
+  "l9250": {
+   "name": "Lei 9.250/1995",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l9250.htm",
+   "path": "data/loss_evidence/planalto/l9250.htm.xz",
+   "xz": {
+    "sha256": "f4a7e11d1ec3b83f601dc3feb6b99aad185c4e6fd5e2bffadc8263b8e52ead61",
+    "bytes": 27112
+   },
+   "page": {
+    "sha256": "e10ff5bdb4d7b86cd34db8c7a926982d01f16ed79e9807ed1ce21fcd21e747fc",
+    "bytes": 267558
+   },
+   "text_in_force": {
+    "sha256": "2a5edd89fc0a7e8bd16e7ff44c05a97ad3d1a6611f97defa20c08ba0b7c047af",
+    "bytes": 65970,
+    "lines": 384
+   },
+   "f5_blocks_removed": 1,
+   "raw_sha256_of_each_fetch": [
+    "850c8e7c7912d931bebc15252ef42f3da74bb8c86f2832ecaed8a2d8d20ef89f",
+    "dcfbdaeffbc95ec60dffdb24023942def93189a05dfe238a667c4279e912133a"
+   ],
+   "fetches_equal_without_the_token": true
+  },
+  "ctn": {
+   "name": "Lei 5.172/1966 (CTN)",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l5172compilado.htm",
+   "path": "data/loss_evidence/planalto/ctn.htm.xz",
+   "xz": {
+    "sha256": "4e8498330015c08e0bc46f7b649c599371c642bba2d021596194be1ad3b605d2",
+    "bytes": 41676
+   },
+   "page": {
+    "sha256": "383dd7e1b8a2e03e2ae1ad3e8169743a08c2c382ee405be397f01588c4c469eb",
+    "bytes": 288351
+   },
+   "text_in_force": {
+    "sha256": "53f69e2abd78f24d391cb288bb08f63abbcb09dc10e9e4a4e966ed0caa38a482",
+    "bytes": 146932,
+    "lines": 1058
+   },
+   "f5_blocks_removed": 1,
+   "raw_sha256_of_each_fetch": [
+    "9d4e37bbb1730b8193a3a90a109acfcc0b22cd3ed968d2099a621a082bb0c870",
+    "c867f0a32864fbf487de4ba23fbf49422f5d8455364e8efa0757bfe3218eb509"
+   ],
+   "fetches_equal_without_the_token": true
+  }
+ },
+ "series": {
+  "name": "Banco Central do Brasil, SGS series 4390 (Selic accumulated in the month, % per month)",
+  "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.4390/dados?formato=json",
+  "path": "data/loss_evidence/bcb_sgs_4390.json",
+  "file": {
+   "sha256": "1fe2cfdc718dd734300e8d81de32101c22712cfdaf31d744118122da7bfbbb9c",
+   "bytes": 18025
+  },
+  "fetches_equal": true
+ }
+}
