@@ -1,0 +1,532 @@
+{
+ "schema_version": 1,
+ "what": "Which committed records are a stand-in, a planting record, a scripted control, an offline check or a live recheck, the facts in each that make it so, and what each is not evidence of. Rebuilt from committed files; no run is repeated, no model is called, nothing is fetched and no test_frozen item is built. Not a result, and no label here makes a record more than it was.",
+ "written_by": "scripts/evidence_provenance.py",
+ "decision": "DECISIONS.md D153",
+ "production_evidence_means": "an observation the named command made on the tracked tree and its committed input, with nothing planted and nothing standing in for an input",
+ "classes": {
+  "stand_in_exercise": "a real command started on an input no run produced, in copies of the tree; it shows how the command behaves and nothing about the committed input",
+  "planting_record": "defects planted one at a time in a copy of the tree and the tests that failed; evidence about tests, none about the gold or about a reviewer",
+  "scripted_control": "a reader or gate run in memory on text or files written for the control; it shows what the code refuses or admits and nothing that a person wrote, signed or answered",
+  "offline_check": "a comparison of committed files with each other; what it would compare with a file that git ignores is not compared in a clean checkout",
+  "live_recheck": "public sources fetched on one machine and compared with recorded hashes; a record of the moments in its log and of no other"
+ },
+ "n_records": 6,
+ "n_records_that_are_production_evidence": 0,
+ "records": {
+  "regeneration_only_exercise": {
+   "class": "stand_in_exercise",
+   "labelled_files": [
+    "data/manifests/regeneration_only_exercise.json"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": "data/manifests/statute_mutants_regeneration_only.json",
+    "command": "make statute-mutants-regeneration-only",
+    "in_the_tree": false,
+    "can_exist_when": "a full run's report lists a mutant under killed_only_by_regeneration_gate"
+   },
+   "facts": {
+    "the_record_says_its_report_is_a_stand_in": true,
+    "scenarios": 11,
+    "scenarios_held": 11,
+    "scenarios_not_held": [],
+    "limit_the_record_states": "forged_line_of_a_test_the_mode_runs: the mode reads pytest's printed lines, so a failing test that prints a line naming a test the mode runs has that test recorded as failing",
+    "run_on_commit": "96b794b141978f564fd95b680b59ccfbad6f4652",
+    "mutants_the_committed_report_lists_as_killed_only_by_a_regeneration_gate": [],
+    "the_committed_report_carries_a_stand_in_key": false,
+    "the_tree_holds_a_recheck_file": false
+   },
+   "not_evidence_of": [
+    "a recheck of the committed mutation report",
+    "which mutant is killed only by a regeneration gate today",
+    "that a mutant of the committed report is killed by a test that states a rule"
+   ],
+   "problems": []
+  },
+  "review_kind_plantings": {
+   "class": "planting_record",
+   "labelled_files": [
+    "data/manifests/review_kind_plantings.json",
+    "data/manifests/review_kind_plantings_repeat.json"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": "data/review/*.json",
+    "command": "make review-import, on response files two outside reviewers wrote",
+    "in_the_tree": false,
+    "can_exist_when": "two reviewers have answered (ISSUES.md issue 1)"
+   },
+   "facts": {
+    "plantings": 25,
+    "files_a_planting_changes": [
+     "src/contabench/validators/review_score.py",
+     "src/contabench/validators/review_workflow.py"
+    ],
+    "files_the_record_binds_by_hash": [
+     "tests/test_review_hardening.py",
+     "tests/test_review_negative_controls.py",
+     "tests/test_review_pack.py",
+     "tests/test_review_reviewer_kind.py"
+    ],
+    "a_planted_file_is_bound_by_hash": false,
+    "the_record_names_a_commit": false,
+    "the_record_names_an_interpreter": false,
+    "the_record_is_of_these_plantings_and_test_files": true,
+    "reviewer_response_files_in_the_tree": 0,
+    "repeat": {
+     "run_on_commit": "90add42f8bb1427583ba8f443f02519f8b42d21d",
+     "python": "3.12.16",
+     "every_row_is_the_committed_record's": true,
+     "rows_that_differ": [],
+     "the_repeat_is_of_the_committed_record": true,
+     "the_planted_files_are_as_the_repeat_ran_them": true,
+     "the_test_files_are_as_the_repeat_ran_them": true
+    }
+   },
+   "not_evidence_of": [
+    "a professional review, or anything about the gold",
+    "that a response file was written by the person it names",
+    "that a defect not on the list of plantings is caught"
+   ],
+   "problems": []
+  },
+  "review_gate_scripted_cases": {
+   "class": "scripted_control",
+   "labelled_files": [
+    "data/manifests/review_evidence_gaps.json"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": "data/review/*.json",
+    "command": "make review-import, then make review-score",
+    "in_the_tree": false,
+    "can_exist_when": "two reviewers have answered (ISSUES.md issue 1)"
+   },
+   "facts": {
+    "evidence_status_of_the_record": "no_review_scripted_cases_only",
+    "review_stage": "designed_not_run",
+    "responses": 0,
+    "scripted_cases": 5,
+    "scripted_cases_in_which_the_gate_passed": [
+     "no_blind_answer_at_all_then_everything_cleared_with_the_gold_in_view"
+    ]
+   },
+   "not_evidence_of": [
+    "a review: every case is a file written for the control, with the gold copied in",
+    "that a gate that passes had a blind answer behind it (DECISIONS.md D125)"
+   ],
+   "problems": []
+  },
+  "planalto_offline_check": {
+   "class": "offline_check",
+   "labelled_files": [
+    "data/manifests/planalto_live_log.json",
+    "data/manifests/planalto_live_recheck.json",
+    "data/manifests/planalto_tipi_live_recheck.json"
+   ],
+   "labelled_commands": [
+    "make planalto-hash-check"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": null,
+    "command": "make planalto-hash-check-cached (refuses unless every page is on disk), or make planalto-hashes-live and make planalto-tipi-hashes-live (network)",
+    "in_the_tree": false,
+    "can_exist_when": "the raw pages are fetched again; a raw fetch is never committed (D097)"
+   },
+   "facts": {
+    "sets": {
+     "corpus": {
+      "manifest": "data/manifests/planalto_source_hashes.json",
+      "pages": 11,
+      "raw_cache": "data/statutes/raw/",
+      "raw_cache_is_ignored_by_git": true,
+      "cached_pages_a_clean_checkout_compares": 0,
+      "live_runs_logged": 2,
+      "live_runs_complete": 2,
+      "days_with_a_complete_live_run": [
+       "2026-12-03"
+      ],
+      "pages_whose_text_in_force_differed_in_a_complete_run": 0,
+      "receipt": "data/manifests/planalto_live_recheck.json",
+      "receipt_is_of_the_day": "2026-12-03"
+     },
+     "tipi": {
+      "manifest": "data/manifests/planalto_tipi_source_hashes.json",
+      "pages": 3,
+      "raw_cache": "data/tipi/raw/",
+      "raw_cache_is_ignored_by_git": true,
+      "cached_pages_a_clean_checkout_compares": 0,
+      "live_runs_logged": 2,
+      "live_runs_complete": 2,
+      "days_with_a_complete_live_run": [
+       "2026-12-03"
+      ],
+      "pages_whose_text_in_force_differed_in_a_complete_run": 0,
+      "receipt": "data/manifests/planalto_tipi_live_recheck.json",
+      "receipt_is_of_the_day": "2026-12-03"
+     }
+    },
+    "pages_in_the_committed_archive": 14,
+    "what_the_offline_target_compares_in_a_clean_checkout": "the two manifests with corpus.json and tipi_rates.json, and the archived pages with the manifests; no fetched page"
+   },
+   "not_evidence_of": [
+    "that a page as the site serves it today has the committed text",
+    "a comparison with a raw fetch, in a checkout that holds no raw cache"
+   ],
+   "problems": []
+  },
+  "source_archive_live_recheck": {
+   "class": "live_recheck",
+   "labelled_files": [
+    "data/manifests/source_archive_live_recheck.json",
+    "data/manifests/source_archive_live_log.json"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": null,
+    "command": "make source-archive-live, on another machine or another day (network)",
+    "in_the_tree": false,
+    "can_exist_when": "a run is made by someone else, or the log records where a run was made; no row of the log names a machine"
+   },
+   "facts": {
+    "runs_logged": 2,
+    "runs_complete": 2,
+    "moments_of_the_complete_runs": [
+     "2026-12-03T04:35:26Z",
+     "2026-12-03T18:47:34Z"
+    ],
+    "days_with_a_complete_run": [
+     "2026-12-03"
+    ],
+    "sources_per_complete_run": [
+     15
+    ],
+    "sources_differing_in_a_complete_run": [
+     0,
+     0
+    ],
+    "a_row_names_the_machine": false,
+    "the_receipt_is_the_last_complete_run": true
+   },
+   "not_evidence_of": [
+    "that a source equals its recorded hash at any moment not in the log",
+    "an independent repetition: every run is by this project and names no machine",
+    "that the text extracted from a PDF or Word file is the file's text; the live comparison is of the fetched bytes"
+   ],
+   "problems": []
+  },
+  "closure_controls": {
+   "class": "scripted_control",
+   "labelled_files": [
+    "data/manifests/closure_controls.json"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": "DECISIONS.md",
+    "command": "make closure-status, after the operator writes a signing line",
+    "in_the_tree": false,
+    "can_exist_when": "the operator signs a gate in a dated entry; nothing here writes one"
+   },
+   "facts": {
+    "controls": 73,
+    "controls_held": 73,
+    "what_the_record_says_it_does_not_show": "that a real signature or authorization is right, that a Markdown reader renders a line as this reader assumes in a context not listed, or anything about the split",
+    "standing_signatures_in_the_committed_matrix": 0,
+    "gates_of_the_committed_matrix_by_state": {
+     "closed": 14,
+     "open": 79
+    }
+   },
+   "not_evidence_of": [
+    "that a gate is signed, closed or waived: a control that expects signed reads a line written for the control",
+    "that a real signing line would be read as the operator meant it"
+   ],
+   "problems": []
+  }
+ },
+ "claims": {
+  "regeneration_only_recheck_of_the_committed_report_exists": {
+   "holds": false,
+   "if_not_because": "no file data/manifests/statute_mutants_regeneration_only.json that is of the committed report"
+  },
+  "professional_review_response_exists": {
+   "holds": false,
+   "if_not_because": "no file matches data/review/*.json"
+  },
+  "review_kind_plantings_repeated_with_the_same_rows": {
+   "holds": true,
+   "if_not_because": null
+  },
+  "review_kind_repeat_is_of_the_planted_files_as_they_are": {
+   "holds": true,
+   "if_not_because": null
+  },
+  "planalto_pages_compared_with_a_raw_cache_in_a_clean_checkout": {
+   "holds": false,
+   "if_not_because": "the raw caches are ignored by git, so a clean checkout compares no cached page"
+  },
+  "planalto_live_recheck_complete_on_two_days": {
+   "holds": false,
+   "if_not_because": "a set has complete live runs on fewer than two days"
+  },
+  "source_archive_live_recheck_complete_twice": {
+   "holds": true,
+   "if_not_because": null
+  },
+  "source_archive_live_recheck_complete_on_two_days": {
+   "holds": false,
+   "if_not_because": "the complete runs of the log are of fewer than two days"
+  },
+  "source_archive_live_recheck_independent": {
+   "holds": false,
+   "if_not_because": "no row of the log names a machine, so two runs cannot be told from one place"
+  },
+  "closure_gate_signed_by_the_operator": {
+   "holds": false,
+   "if_not_because": "the committed matrix holds no standing signature"
+  }
+ },
+ "closure_gates_whose_probe_reads_a_labelled_file": [
+  {
+   "gate": "verifier-reviewer-rule-behaviour-tests",
+   "kind": "engineering",
+   "owner": "session",
+   "reads": "data/manifests/review_kind_plantings.json",
+   "record": "review_kind_plantings",
+   "allowed_because": "the gate asks which tests fail on the plantings, which is what the record holds; it asks nothing about a review"
+  }
+ ],
+ "paper_files_that_name_a_labelled_file": [],
+ "not_labelled_here": {
+  "what": "records under data/manifests whose own first-level text says planted, scripted, rehearsed, synthetic, simulated, scratch, stand-in, in memory or one run, and that this file has not read. A list and not a label: nothing here says what they are or holds a reader to what they say of themselves",
+  "markers": [
+   "stand-in",
+   "scratch",
+   "dry-run",
+   "dry run",
+   "rehears",
+   "scripted",
+   "in memory",
+   "planted",
+   "synthetic",
+   "simulat",
+   "one run"
+  ],
+  "files": [
+   {
+    "path": "data/manifests/arm_harness.json",
+    "markers": [
+     "scripted"
+    ]
+   },
+   {
+    "path": "data/manifests/claims_gate_mutation.json",
+    "markers": [
+     "planted"
+    ]
+   },
+   {
+    "path": "data/manifests/confirmatory_planted_effects.json",
+    "markers": [
+     "planted"
+    ]
+   },
+   {
+    "path": "data/manifests/frozen_guard_controls.json",
+    "markers": [
+     "planted"
+    ]
+   },
+   {
+    "path": "data/manifests/gb_renewal_design.json",
+    "markers": [
+     "planted"
+    ]
+   },
+   {
+    "path": "data/manifests/generated_file_trace.json",
+    "markers": [
+     "scratch",
+     "one run"
+    ]
+   },
+   {
+    "path": "data/manifests/generated_staleness_controls.json",
+    "markers": [
+     "scripted",
+     "planted"
+    ]
+   },
+   {
+    "path": "data/manifests/generated_staleness_history.json",
+    "markers": [
+     "scratch",
+     "one run"
+    ]
+   },
+   {
+    "path": "data/manifests/h4_sensitivity_matrix.json",
+    "markers": [
+     "scripted",
+     "planted"
+    ]
+   },
+   {
+    "path": "data/manifests/h4_signoff_packet.json",
+    "markers": [
+     "scripted",
+     "planted"
+    ]
+   },
+   {
+    "path": "data/manifests/h4_signoff_rehearsal.json",
+    "markers": [
+     "scratch",
+     "rehears",
+     "planted"
+    ]
+   },
+   {
+    "path": "data/manifests/leak_probe_rehearsal.json",
+    "markers": [
+     "stand-in",
+     "rehears"
+    ]
+   },
+   {
+    "path": "data/manifests/loss_profile_decision_deepening.json",
+    "markers": [
+     "scripted"
+    ]
+   },
+   {
+    "path": "data/manifests/loss_profile_sensitivity.json",
+    "markers": [
+     "scripted"
+    ]
+   },
+   {
+    "path": "data/manifests/named_defects_gate_check.json",
+    "markers": [
+     "planted"
+    ]
+   },
+   {
+    "path": "data/manifests/number_channel_redesign.json",
+    "markers": [
+     "in memory"
+    ]
+   },
+   {
+    "path": "data/manifests/number_only_positioning.json",
+    "markers": [
+     "rehears"
+    ]
+   },
+   {
+    "path": "data/manifests/planalto_text_hash_interpreters.json",
+    "markers": [
+     "one run"
+    ]
+   },
+   {
+    "path": "data/manifests/prompt_frame_shadow.json",
+    "markers": [
+     "in memory"
+    ]
+   },
+   {
+    "path": "data/manifests/recollection_inventory.json",
+    "markers": [
+     "one run"
+    ]
+   },
+   {
+    "path": "data/manifests/recollection_plan.json",
+    "markers": [
+     "rehears",
+     "scripted"
+    ]
+   },
+   {
+    "path": "data/manifests/review_blind_minimum.json",
+    "markers": [
+     "scripted",
+     "in memory"
+    ]
+   },
+   {
+    "path": "data/manifests/review_dry_run.json",
+    "markers": [
+     "scripted"
+    ]
+   },
+   {
+    "path": "data/manifests/selective_planted_effects.json",
+    "markers": [
+     "planted"
+    ]
+   },
+   {
+    "path": "data/manifests/statute_mutants_freshness.json",
+    "markers": [
+     "planted"
+    ]
+   },
+   {
+    "path": "data/manifests/statute_mutants_report.json",
+    "markers": [
+     "planted"
+    ]
+   },
+   {
+    "path": "data/manifests/statute_mutants_report_origin.json",
+    "markers": [
+     "scratch"
+    ]
+   },
+   {
+    "path": "data/manifests/strict_json_decision_evidence.json",
+    "markers": [
+     "rehears",
+     "in memory"
+    ]
+   },
+   {
+    "path": "data/manifests/strict_json_migration_rehearsal.json",
+    "markers": [
+     "rehears"
+    ]
+   },
+   {
+    "path": "data/manifests/strict_json_migration_rehearsal_run.json",
+    "markers": [
+     "rehears"
+    ]
+   },
+   {
+    "path": "data/manifests/strict_json_rehearsal_dry_run.json",
+    "markers": [
+     "rehears",
+     "planted"
+    ]
+   },
+   {
+    "path": "data/manifests/strict_json_signoff.json",
+    "markers": [
+     "rehears"
+    ]
+   },
+   {
+    "path": "data/manifests/wave2_synthetic_rehearsal.json",
+    "markers": [
+     "planted",
+     "synthetic"
+    ]
+   }
+  ]
+ },
+ "problems": []
+}

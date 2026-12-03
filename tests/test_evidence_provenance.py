@@ -1,0 +1,417 @@
+"""Evidence provenance (DECISIONS.md D153): the labels of the stand-in exercise, the planting
+record, the scripted controls, the offline Planalto check and the live rechecks are what the
+tree gives, and the readings a label rules out are refused.
+
+No test here starts a pytest process, fetches anything or builds a `test_frozen` item. The
+refusals are shown on copies of the committed files under `tmp_path`.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load(name: str):
+    spec = importlib.util.spec_from_file_location(f"{name}_under_test", ROOT / f"scripts/{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+EP = _load("evidence_provenance")
+HASHES = _load("planalto_source_hashes")
+MANIFEST = json.loads((ROOT / EP.OUT_REL).read_text(encoding="utf-8"))
+
+COPIED = (
+    ".gitignore",
+    "scripts/review_kind_plantings.py",
+    "src/contabench/validators/review_score.py",
+    "src/contabench/validators/review_workflow.py",
+    "tests/test_review_pack.py",
+    "tests/test_review_hardening.py",
+    "tests/test_review_negative_controls.py",
+    "tests/test_review_reviewer_kind.py",
+    EP.SPEC_REL,
+    *EP.PAPER_FILES,
+)
+
+
+@pytest.fixture
+def tree(tmp_path: Path) -> Path:
+    """The files the build reads, copied; nothing in the tree is changed by a test."""
+    for rel in COPIED:
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / rel, tmp_path / rel)
+    (tmp_path / "data/manifests").mkdir(parents=True, exist_ok=True)
+    for path in (ROOT / "data/manifests").glob("*.json"):
+        shutil.copy2(path, tmp_path / "data/manifests" / path.name)
+    return tmp_path
+
+
+def _edit(tree: Path, rel: str, change) -> None:
+    data = json.loads((tree / rel).read_text(encoding="utf-8"))
+    change(data)
+    (tree / rel).write_text(json.dumps(data), encoding="utf-8")
+
+
+def _problems(tree: Path) -> str:
+    return "\n".join(EP.build(tree)["problems"])
+
+
+# --- the committed files ------------------------------------------------------------------
+
+
+def test_the_committed_manifest_and_block_are_what_the_tree_gives() -> None:
+    assert EP.differences() == []
+    assert MANIFEST == EP.build()
+
+
+def test_the_copy_the_refusal_tests_use_builds_what_the_tree_builds(tree: Path) -> None:
+    assert EP.build(tree) == EP.build()
+
+
+def test_no_labelled_record_is_production_evidence_and_each_says_what_it_is_not() -> None:
+    assert MANIFEST["n_records"] == len(MANIFEST["records"]) == len(EP.RECORDS)
+    assert MANIFEST["n_records_that_are_production_evidence"] == 0
+    assert MANIFEST["problems"] == []
+    for name, record in MANIFEST["records"].items():
+        assert record["class"] in EP.CLASSES, name
+        assert record["production_evidence"] is False, name
+        assert record["not_evidence_of"], name
+        assert record["production_counterpart"]["command"], name
+        for rel in record["labelled_files"]:
+            assert (ROOT / rel).is_file(), rel
+
+
+def test_the_facts_are_read_from_the_labelled_files_and_not_typed() -> None:
+    exercise = json.loads((ROOT / EP.EXERCISE_REL).read_text(encoding="utf-8"))
+    report = json.loads((ROOT / EP.REPORT_REL).read_text(encoding="utf-8"))
+    regen = MANIFEST["records"]["regeneration_only_exercise"]["facts"]
+    assert regen["scenarios"] == exercise["n_scenarios"]
+    assert regen["scenarios_held"] == exercise["n_held"]
+    assert (
+        regen["mutants_the_committed_report_lists_as_killed_only_by_a_regeneration_gate"]
+        == report["killed_only_by_regeneration_gate"]
+    )
+    assert regen["the_tree_holds_a_recheck_file"] is (ROOT / EP.RECHECK_REL).exists()
+    plantings = json.loads((ROOT / EP.PLANTINGS_REL).read_text(encoding="utf-8"))
+    kind = MANIFEST["records"]["review_kind_plantings"]["facts"]
+    assert kind["plantings"] == plantings["n_plantings"]
+    assert kind["reviewer_response_files_in_the_tree"] == len(list(ROOT.glob(EP.REVIEW_GLOB)))
+    log = json.loads((ROOT / EP.SOURCE_LOG_REL).read_text(encoding="utf-8"))
+    source = MANIFEST["records"]["source_archive_live_recheck"]["facts"]
+    assert source["runs_logged"] == len(log["runs"])
+    assert source["runs_complete"] == sum(run["complete"] for run in log["runs"])
+    controls = json.loads((ROOT / EP.CONTROLS_REL).read_text(encoding="utf-8"))
+    closure = MANIFEST["records"]["closure_controls"]["facts"]
+    assert closure["controls"] == controls["n_controls"]
+    assert closure["controls_held"] == controls["n_held"]
+
+
+def test_the_committed_mutation_report_is_not_the_report_of_a_scratch_copy() -> None:
+    report = json.loads((ROOT / EP.REPORT_REL).read_text(encoding="utf-8"))
+    assert "stand_in" not in report
+    exercise = _load("regeneration_only_exercise")
+    assert "stand_in" in json.loads(exercise.stand_in_report(("M01",)))
+
+
+def test_the_planting_record_binds_no_planted_file_and_the_label_says_so() -> None:
+    kind = MANIFEST["records"]["review_kind_plantings"]["facts"]
+    assert kind["a_planted_file_is_bound_by_hash"] is False
+    assert kind["the_record_names_a_commit"] is False
+    assert set(kind["files_a_planting_changes"]).isdisjoint(kind["files_the_record_binds_by_hash"])
+
+
+def test_every_claim_that_holds_has_no_reason_and_every_other_has_one() -> None:
+    for name, claim in MANIFEST["claims"].items():
+        assert (claim["if_not_because"] is None) is claim["holds"], name
+    never = (
+        "regeneration_only_recheck_of_the_committed_report_exists",
+        "professional_review_response_exists",
+        "planalto_pages_compared_with_a_raw_cache_in_a_clean_checkout",
+        "source_archive_live_recheck_independent",
+        "closure_gate_signed_by_the_operator",
+    )
+    for name in never:
+        assert MANIFEST["claims"][name]["holds"] is False, name
+
+
+# --- refusals -----------------------------------------------------------------------------
+
+
+def test_a_stand_in_report_at_the_real_path_is_refused(tree: Path) -> None:
+    exercise = _load("regeneration_only_exercise")
+    (tree / EP.REPORT_REL).write_bytes(exercise.stand_in_report(exercise.SEVEN))
+    assert "carries the key stand_in" in _problems(tree)
+    assert EP.differences(tree)
+
+
+def test_a_recheck_file_beside_a_report_that_lists_no_mutant_is_refused(tree: Path) -> None:
+    (tree / EP.RECHECK_REL).write_text(json.dumps({"rows": [{"id": "M01"}]}), encoding="utf-8")
+    assert "the committed report lists no mutant" in _problems(tree)
+    code, _ = EP.require_claim("regeneration_only_recheck_of_the_committed_report_exists", tree)
+    assert code == 2
+
+
+def test_a_recheck_file_that_names_other_mutants_than_the_report_is_refused(tree: Path) -> None:
+    _edit(tree, EP.REPORT_REL, lambda d: d.update(killed_only_by_regeneration_gate=["M01"]))
+    (tree / EP.RECHECK_REL).write_text(json.dumps({"rows": [{"id": "M14"}]}), encoding="utf-8")
+    assert "does not name the mutants the committed report lists" in _problems(tree)
+    (tree / EP.RECHECK_REL).write_text(json.dumps({"rows": [{"id": "M01"}]}), encoding="utf-8")
+    assert _problems(tree) == ""
+    # A recheck that is of the report is still not what the exercise record is.
+    code, line = EP.require_production(EP.EXERCISE_REL, tree)
+    assert code == 2 and "stand_in_exercise" in line
+
+
+def test_an_exercise_record_that_stops_saying_stand_in_is_refused(tree: Path) -> None:
+    _edit(tree, EP.EXERCISE_REL, lambda d: d.pop("stand_in"))
+    assert "no longer says its report is a stand-in" in _problems(tree)
+
+
+@pytest.mark.parametrize(
+    "rel",
+    [EP.EXERCISE_REL, EP.GAPS_REL, EP.CONTROLS_REL, EP.SOURCE_LIVE_REL, EP.PLANTINGS_REL],
+)
+def test_a_closure_gate_that_would_close_on_a_labelled_file_is_refused(
+    tree: Path, rel: str
+) -> None:
+    def add(spec: dict) -> None:
+        spec["gates"].append(
+            {
+                "id": "planted-gate",
+                "kind": "evidence",
+                "owner": "reviewers",
+                "probe": {"type": "all", "of": [{"type": "json", "path": rel, "op": "nonempty"}]},
+            }
+        )
+
+    _edit(tree, EP.SPEC_REL, add)
+    built = EP.build(tree)
+    assert f"closure gate planted-gate would close on {rel}" in "\n".join(built["problems"])
+    row = next(
+        r
+        for r in built["closure_gates_whose_probe_reads_a_labelled_file"]
+        if r["gate"] == "planted-gate"
+    )
+    assert row["allowed_because"] is None
+
+
+def test_the_one_gate_allowed_is_the_one_the_tree_has_and_it_asks_nothing_of_a_review() -> None:
+    rows = MANIFEST["closure_gates_whose_probe_reads_a_labelled_file"]
+    assert [(r["gate"], r["reads"]) for r in rows] == [
+        (gate, path) for path, gates in EP.GATES_ALLOWED.items() for gate in gates
+    ]
+    for row in rows:
+        assert row["allowed_because"] and row["kind"] == "engineering"
+        assert row["owner"] == "session"
+
+
+@pytest.mark.parametrize("paper", EP.PAPER_FILES)
+def test_a_paper_file_that_names_a_labelled_file_is_refused(tree: Path, paper: str) -> None:
+    _edit(tree, paper, lambda d: d.update(planted={"artifact": EP.EXERCISE_REL}))
+    assert f"{paper} names {EP.EXERCISE_REL}" in _problems(tree)
+
+
+def test_require_production_refuses_a_labelled_file_and_a_file_it_does_not_label() -> None:
+    for record in MANIFEST["records"].values():
+        for rel in record["labelled_files"]:
+            code, line = EP.require_production(rel)
+            assert code == 2 and line.startswith("REFUSED") and record["class"] in line
+    code, line = EP.require_production("data/manifests/rfb_diff_fuzz_receipt.json")
+    assert code == 3 and "not a statement that it is production evidence" in line
+    code, _ = EP.require_production(EP.OUT_REL)
+    assert code == 3
+
+
+def test_require_gives_each_claim_its_committed_value_and_refuses_one_not_stated() -> None:
+    for name, claim in MANIFEST["claims"].items():
+        code, line = EP.require_claim(name)
+        assert code == (0 if claim["holds"] else 2), name
+        assert line.startswith("REFUSED") is not claim["holds"]
+    code, line = EP.require_claim("everything_is_fine")
+    assert code == 3 and line.startswith("REFUSED")
+
+
+def test_a_second_complete_live_run_is_counted_and_is_still_not_independent(tree: Path) -> None:
+    def add(log: dict) -> None:
+        log["runs"].append(dict(log["runs"][-1], checked_at_utc="2099-01-01T00:00:00Z"))
+
+    _edit(tree, EP.SOURCE_LOG_REL, add)
+    _edit(tree, EP.SOURCE_LIVE_REL, lambda d: d.update(checked_at_utc="2099-01-01T00:00:00Z"))
+    built = EP.build(tree)
+    assert built["problems"] == []
+    facts = built["records"]["source_archive_live_recheck"]["facts"]
+    committed = MANIFEST["records"]["source_archive_live_recheck"]["facts"]
+    assert facts["runs_complete"] == committed["runs_complete"] + 1
+    assert built["claims"]["source_archive_live_recheck_complete_twice"]["holds"] is True
+    assert built["claims"]["source_archive_live_recheck_independent"]["holds"] is False
+    assert built["records"]["source_archive_live_recheck"]["production_evidence"] is False
+
+
+def test_a_receipt_that_is_not_the_last_complete_run_of_its_log_is_refused(tree: Path) -> None:
+    _edit(tree, EP.SOURCE_LIVE_REL, lambda d: d.update(checked_at_utc="2099-01-01T00:00:00Z"))
+    assert "is not the last complete run" in _problems(tree)
+
+
+def test_an_incomplete_live_run_is_logged_and_not_counted_as_a_repeat(tree: Path) -> None:
+    def add(log: dict) -> None:
+        log["runs"].append(dict(log["runs"][-1], checked_at_utc="2099-01-01T00:00:00Z"))
+        log["runs"][-1]["complete"] = False
+
+    _edit(tree, EP.SOURCE_LOG_REL, add)
+    built = EP.build(tree)
+    facts = built["records"]["source_archive_live_recheck"]["facts"]
+    committed = MANIFEST["records"]["source_archive_live_recheck"]["facts"]
+    assert facts["runs_logged"] == committed["runs_logged"] + 1
+    assert facts["runs_complete"] == committed["runs_complete"]
+    assert built["problems"] == []
+
+
+def test_a_new_record_that_calls_itself_a_stand_in_is_listed_as_not_labelled(tree: Path) -> None:
+    (tree / "data/manifests/new_thing.json").write_text(
+        json.dumps({"what": "a rehearsal in scratch copies"}), encoding="utf-8"
+    )
+    files = EP.build(tree)["not_labelled_here"]["files"]
+    assert {"path": "data/manifests/new_thing.json", "markers": ["scratch", "rehears"]} in files
+    assert EP.differences(tree), "the committed manifest no longer lists every such record"
+    labelled = {p for r in MANIFEST["records"].values() for p in r["labelled_files"]}
+    assert labelled.isdisjoint(row["path"] for row in MANIFEST["not_labelled_here"]["files"])
+
+
+# --- the repeat of the reviewer-kind plantings ---------------------------------------------
+
+
+def _again(record: dict) -> dict:
+    return json.loads(json.dumps(record))
+
+
+def test_a_repeat_with_the_same_rows_says_so_and_one_with_a_moved_row_names_it(tree: Path) -> None:
+    committed = json.loads((ROOT / EP.PLANTINGS_REL).read_text(encoding="utf-8"))
+    git = {"commit": "0" * 40, "tracked_files_changed": []}
+    sha = EP._sha(tree / EP.PLANTINGS_REL)
+    same = EP.repeat_record(committed, _again(committed), tree, git, sha)
+    assert same["every_row_is_the_committed_record's"] is True and same["rows_that_differ"] == []
+    assert sorted(same["source_file_sha256"]) == sorted({r["file"] for r in committed["plantings"]})
+    (tree / EP.REPEAT_REL).write_text(EP.render(same), encoding="utf-8")
+    built = EP.build(tree)
+    assert built["problems"] == []
+    assert built["claims"]["review_kind_plantings_repeated_with_the_same_rows"]["holds"] is True
+    assert built["claims"]["review_kind_repeat_is_of_the_planted_files_as_they_are"]["holds"]
+    assert built["records"]["review_kind_plantings"]["production_evidence"] is False
+    assert built["claims"]["professional_review_response_exists"]["holds"] is False
+
+    moved = _again(committed)
+    moved["plantings"][0]["reviewer_kind_tests_fail"] = False
+    moved["plantings"][0]["reviewer_kind_tests_failing"] = []
+    other = EP.repeat_record(committed, moved, tree, git, sha)
+    assert other["every_row_is_the_committed_record's"] is False
+    assert other["rows_that_differ"] == [committed["plantings"][0]["id"]]
+    (tree / EP.REPEAT_REL).write_text(EP.render(other), encoding="utf-8")
+    assert "did not give the committed rows" in _problems(tree)
+
+
+def test_a_repeat_goes_stale_in_the_claims_when_a_planted_file_or_the_record_moves(
+    tree: Path,
+) -> None:
+    committed = json.loads((ROOT / EP.PLANTINGS_REL).read_text(encoding="utf-8"))
+    git = {"commit": "0" * 40, "tracked_files_changed": []}
+    same = EP.repeat_record(
+        committed, _again(committed), tree, git, EP._sha(tree / EP.PLANTINGS_REL)
+    )
+    (tree / EP.REPEAT_REL).write_text(EP.render(same), encoding="utf-8")
+    source = tree / "src/contabench/validators/review_score.py"
+    source.write_text(source.read_text(encoding="utf-8") + "\n# moved\n", encoding="utf-8")
+    claims = EP.build(tree)["claims"]
+    assert claims["review_kind_repeat_is_of_the_planted_files_as_they_are"]["holds"] is False
+    assert claims["review_kind_plantings_repeated_with_the_same_rows"]["holds"] is True
+    _edit(tree, EP.PLANTINGS_REL, lambda d: d.update(n_plantings=d["n_plantings"]))
+    claims = EP.build(tree)["claims"]
+    assert claims["review_kind_plantings_repeated_with_the_same_rows"]["holds"] is False
+
+
+def test_the_committed_repeat_if_any_is_of_the_committed_record() -> None:
+    path = ROOT / EP.REPEAT_REL
+    if not path.exists():
+        assert MANIFEST["records"]["review_kind_plantings"]["facts"]["repeat"] is None
+        return
+    repeat = json.loads(path.read_text(encoding="utf-8"))
+    committed = json.loads((ROOT / EP.PLANTINGS_REL).read_text(encoding="utf-8"))
+    assert repeat["committed_record_sha256"] == EP._sha(ROOT / EP.PLANTINGS_REL)
+    assert repeat["n_plantings"] == committed["n_plantings"]
+    assert repeat["plantings_are_the_committed_record's"] is True
+    assert repeat["every_row_is_the_committed_record's"] is (repeat["rows_that_differ"] == [])
+    assert "no reviewer has answered" in repeat["what"]
+
+
+# --- the offline Planalto check -----------------------------------------------------------
+
+
+@pytest.mark.parametrize(("cached", "kind"), [(0, "none"), (2, "partial"), (5, "all")])
+def test_the_offline_check_says_in_words_what_it_compared(cached: int, kind: str) -> None:
+    report = HASHES.check_report("corpus", 5, cached, [])
+    assert report["cache_evidence"] == kind
+    assert report["what_that_covers"] == HASHES.CACHE_EVIDENCE[kind]
+    assert report["cached_pages_compared"] == cached and report["pages_in_the_manifest"] == 5
+
+
+@pytest.mark.parametrize("set_name", ["corpus", "tipi"])
+def test_require_cache_refuses_a_check_that_compared_no_fetched_page(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    set_name: str,
+) -> None:
+    argv = ["planalto_source_hashes.py", "--check", "--set", set_name, "--raw", str(tmp_path)]
+    monkeypatch.setattr(sys, "argv", argv)
+    with pytest.raises(SystemExit) as plain:
+        HASHES.main()
+    assert plain.value.code == 0
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["cache_evidence"] == "none" and printed["cached_pages_compared"] == 0
+    assert "says nothing about a fetched page" in printed["what_that_covers"]
+    monkeypatch.setattr(sys, "argv", [*argv, "--require-cache"])
+    with pytest.raises(SystemExit) as required:
+        HASHES.main()
+    assert required.value.code == 4
+    assert "REFUSED" in capsys.readouterr().err
+
+
+def test_the_label_of_the_offline_check_follows_the_ignore_file(tree: Path) -> None:
+    sets = MANIFEST["records"]["planalto_offline_check"]["facts"]["sets"]
+    for name, row in sets.items():
+        assert row["raw_cache_is_ignored_by_git"] is True, name
+        assert row["cached_pages_a_clean_checkout_compares"] == 0
+    ignore = tree / ".gitignore"
+    ignore.write_text(
+        ignore.read_text(encoding="utf-8").replace("data/tipi/raw/\n", ""), encoding="utf-8"
+    )
+    assert "data/tipi/raw/ is no longer ignored by git" in _problems(tree)
+
+
+# --- where it is said ---------------------------------------------------------------------
+
+
+def test_the_targets_and_the_entry_exist() -> None:
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    for target in (
+        "evidence-provenance:",
+        "evidence-provenance-check:",
+        "evidence-provenance-status:",
+        "review-kind-plantings-repeat:",
+        "planalto-hash-check-cached:",
+    ):
+        assert f"\n{target} ## " in makefile, target
+    decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
+    assert "scripts/evidence_provenance.py" in decisions
+    doc = (ROOT / EP.DOC_REL).read_text(encoding="utf-8")
+    assert doc.count(EP.BEGIN) == 1 and doc.count(EP.END) == 1
