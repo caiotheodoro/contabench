@@ -3,7 +3,7 @@
 `DECISIONS.md` D077 closed four residuals of issue 25 in code and left two readings to the
 operator. `ISSUES.md` issue 25 closes only when each is kept or changed in a decision entry,
 before `prereg-v1`. This packet states each choice, the policies it could take, and what each
-policy moves in the tree as it is. It decides neither (`DECISIONS.md` D088).
+policy moves in the tree as it is. It decides neither (`DECISIONS.md` D096).
 
 Every figure below the generated marker comes from
 `data/manifests/strict_json_decision_packages.json`, which

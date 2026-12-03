@@ -1,4 +1,4 @@
-"""The two strict-parsing choices D077 left open, pinned as they are and measured (D088).
+"""The two strict-parsing choices D077 left open, pinned as they are and measured (D096).
 
 No model call, no `test_frozen` item. The tests of the tree's behaviour fail when a parser is
 changed, which is the point: a change is the operator's choice and comes with a decision entry

@@ -1,4 +1,4 @@
-"""Two strict-parsing choices left to the operator, measured and not made (DECISIONS.md D088).
+"""Two strict-parsing choices left to the operator, measured and not made (DECISIONS.md D096).
 
 Offline; calls no model, builds no `test_frozen` item, changes no parser. `--write` writes
 `data/manifests/strict_json_decision_packages.json` and the generated block of
@@ -57,7 +57,7 @@ OUT = ROOT / "data" / "manifests" / "strict_json_decision_packages.json"
 DOC = ROOT / "docs" / "STRICT_JSON_OPERATOR_PACKET.md"
 BEGIN = "<!-- BEGIN GENERATED: strict-json-packages -->"
 END = "<!-- END GENERATED: strict-json-packages -->"
-DECISION = "DECISIONS.md D088"
+DECISION = "DECISIONS.md D096"
 
 T1_REAL_DIR = ROOT / "results" / "t1_real"
 PILOT_DIR = ROOT / "data" / "withdrawn" / "pilot_d043" / "llm_runs"
