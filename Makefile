@@ -429,6 +429,13 @@ loss-profile-derivation-check: ## The committed derivation manifest and document
 loss-profile-evidence-fetch: ## Fetch again the three Planalto pages and the BCB SELIC series the derivation reads (network; each source twice); rewrites data/loss_evidence. Not part of validate. Run loss-profile-derivation after it.
 	$(PYTHON) scripts/loss_profile_derivation.py fetch
 
+.PHONY: loss-profile-sensitivity loss-profile-sensitivity-check
+loss-profile-sensitivity: ## What each of the six open loss-profile choices moves (ISSUES.md issue 31, D119): prices floor, number-only and scripted answers on dev and val_cal under every level the derivation manifest holds; writes data/manifests/loss_profile_sensitivity.json and docs/LOSS_PROFILE_DECISION_PACKET.md. About a minute. No model call, no test_frozen, no profile changed. Run after loss-profile-derivation.
+	PYTHONPATH=src $(PYTHON) scripts/loss_profile_sensitivity.py build
+
+loss-profile-sensitivity-check: ## The committed sensitivity manifest and decision packet are what this tree gives (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/loss_profile_sensitivity.py check
+
 .PHONY: strict-json-rehearsal strict-json-rehearsal-check strict-json-status strict-json-signoff-check strict-json-signoff-template
 strict-json-rehearsal: ## Walk the migration each rehearsed strict-parsing policy needs on temporary copies of the tree, and its reversal; writes data/manifests/strict_json_migration_rehearsal.json and the block of docs/STRICT_JSON_MIGRATION.md. Changes no parser of the tree; no model call; no test_frozen (tens of minutes on a shared machine, one process; not part of validate; DECISIONS.md D113).
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py rehearse --write
