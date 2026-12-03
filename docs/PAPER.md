@@ -5,7 +5,7 @@ in. It prints what the committed artifacts support today, the deterministic floo
 of what is not claimed. It reports no model result: the pilot is withdrawn (`DECISIONS.md`
 D043) and `prereg-v1` is not tagged. Which paper is written, the temporal one or the fallback
 of `docs/PAPER_OUTLINE_FALLBACK.md`, is the operator's decision and is not made here.
-`DECISIONS.md` D084 records this infrastructure and D088 its second pass; `ISSUES.md` issue 30 lists what is left open.
+`DECISIONS.md` D084 records this infrastructure and D100 its second pass; `ISSUES.md` issue 30 lists what is left open.
 
 ## How a number reaches the page
 
@@ -40,7 +40,7 @@ without a stated null text, or a pointer that does not resolve stops the build.
 | A missing negative | the status block absent or after the first section; a floor table, the table of open claims or the provenance table not included; a required claim cited by no hand-written source |
 | Untraceable content | a figure, a number-formatting macro, an input from outside `paper/`, a reference without a label, a citation outside the registry, a retired term |
 
-Added by `DECISIONS.md` D088, all inside the same check:
+Added by `DECISIONS.md` D100, all inside the same check:
 
 | Failure | Check |
 |---|---|
@@ -91,7 +91,7 @@ Passing the submission gate is necessary and not sufficient: it does not read th
   from their paragraphs and underfull lines are not read.
 - That a claim is the right support for the argument step that names it, or that the claims
   listed under `/submission/choices` are the ones each paper needs. Both lists are hand-made
-  (D088) and are the operator's to correct.
+  (D100) and are the operator's to correct.
 - That an entry named in `/submission/decision` makes the choice. The gate checks the entry
   exists; `tests/test_paper.py` holds the committed choice to null until the test is changed.
 - A run or model of the withdrawn pilot named by a paraphrase. The check matches the
