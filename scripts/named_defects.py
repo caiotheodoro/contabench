@@ -12,7 +12,7 @@ A full run also plants a neutral edit (one comment line) in each file a defect t
 that fails on a comment did not notice a wrong result; it is a byte-change gate, and a defect
 only such tests report is counted as a change. The lists of gates below are kept by hand, so the
 neutral rows are what holds them to the tree: the run exits 3 when a test fails on a neutral
-edit and is not listed, or is listed and does not fail (DECISIONS.md D088,
+edit and is not listed, or is listed and does not fail (DECISIONS.md D090,
 docs/NAMED_DEFECTS_RERUN.md). `--gate-check` runs the listed gates alone on each neutral edit.
 
 `tests/test_adversarial_validation.py::test_named_defects_still_apply` checks that every anchor
@@ -137,7 +137,7 @@ def failed_test_names(pytest_stdout: str) -> list[str]:
     """Test functions pytest reported as FAILED or ERROR, each once, without the parameter id.
 
     A parameter id can hold spaces and brackets, so the name is cut at the first `[`. Rows
-    written before D088 cut only an id that ended the token, and name one test once per failing
+    written before D090 cut only an id that ended the token, and name one test once per failing
     parameter set; `names_of_tests` reads those rows the same way.
     """
     found = re.findall(r"^(?:FAILED|ERROR) (\S+)", pytest_stdout, flags=re.MULTILINE)
@@ -155,7 +155,7 @@ def names_of_tests(listed: list[str]) -> set[str]:
 # rendered replay receipt both carry `engine_sha256`. The replay test also fails when a result
 # file no longer rebuilds, and a row cannot tell the two reasons apart, so a defect it alone
 # reports is counted as a change only.
-# The last three were added in D088. They came with wave 3 (the leak-probe protocol and its
+# The last three were added in D090. They came with wave 3 (the leak-probe protocol and its
 # rehearsal check the fingerprint in `gold_hashes.json` before they do anything else; the
 # recollection plan carries `engine_sha256`), failed under every defect of a full run on
 # `d929806` and were not listed, so that run's total counted every defect as caught besides
@@ -174,7 +174,7 @@ BYTE_CHANGE_GATES: tuple[str, ...] = (
 # fails on any edit to it and on no edit to the other defect files. The rehearsal manifest
 # hashes `audit/contamination.py` and its test compares the hashes before it reads an
 # expectation; under a defect in that file the row cannot tell a moved hash from an expectation
-# that no longer holds, so, as with the replay test, it is counted as a change only (D088).
+# that no longer holds, so, as with the replay test, it is counted as a change only (D090).
 FILE_BYTE_CHANGE_GATES: dict[str, tuple[str, ...]] = {
     LEAK: (
         "tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held",

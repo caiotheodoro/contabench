@@ -1,8 +1,8 @@
 # Named defects: the gate lists and the full rerun
 
-`scripts/named_defects.py` plants one textual defect at a time in a copy of the tree and records which tests fail. This file says how a failing test is classified, what is known about the four defects no rule-stating test of the prior suite catches, and how to make the full run that `ISSUES.md` 25 still waits for. `DECISIONS.md` D088 is the entry.
+`scripts/named_defects.py` plants one textual defect at a time in a copy of the tree and records which tests fail. This file says how a failing test is classified, what is known about the four defects no rule-stating test of the prior suite catches, and how to make the full run that `ISSUES.md` 25 still waits for. `DECISIONS.md` D090 is the entry.
 
-No full run was made for D088. `data/manifests/named_defects_report.json` still holds the rows of `7cb6cfd` and, for S12, of `4148cf8`; D088 recomputed its totals and ran no test for them.
+No full run was made for D090. `data/manifests/named_defects_report.json` still holds the rows of `7cb6cfd` and, for S12, of `4148cf8`; D090 recomputed its totals and ran no test for them.
 
 ## How a failing test is classified
 
@@ -42,13 +42,13 @@ Each fails a test of `tests/test_adversarial_validation.py` in both sets of rows
 | G02 | the generator ignores the seed argument (`generators/suite.py`) | the gates of `BYTE_CHANGE_GATES` | `test_the_seed_changes_the_items` |
 | L02 | the leak probe passes on decision-tuple overlap (`audit/contamination.py`) | those gates and the gate of its file | `test_leak_probe_finds_a_planted_copy` |
 
-**L02 and the rehearsal.** `tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held` fails under L02, and it also reads expectations about the probe. Whether it would catch L02 with its manifest rebuilt was tried once for D088, on scratch copies outside the tree: a comment line in `audit/contamination.py` on one, L02 on the other, then `gold-hashes --write` and `scripts/leak_probe_rehearsal.py --write` on each. Both rehearsals held every expectation, and the two rebuilt manifests differed only in the SHA-256 of `contamination.py`. So the rehearsal does not read the field L02 changes, and its test fails under L02 for the moved hash alone. The copies were deleted; the trial is not a committed artifact and is repeated by the commands above.
+**L02 and the rehearsal.** `tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held` fails under L02, and it also reads expectations about the probe. Whether it would catch L02 with its manifest rebuilt was tried once for D090, on scratch copies outside the tree: a comment line in `audit/contamination.py` on one, L02 on the other, then `gold-hashes --write` and `scripts/leak_probe_rehearsal.py --write` on each. Both rehearsals held every expectation, and the two rebuilt manifests differed only in the SHA-256 of `contamination.py`. So the rehearsal does not read the field L02 changes, and its test fails under L02 for the moved hash alone. The copies were deleted; the trial is not a committed artifact and is repeated by the commands above.
 
 **Not decided here.** Whether a defect caught only by `tests/test_adversarial_validation.py` and by gates is caught well enough is the owner's question. The split between the prior suite and that file dates from D057 and both run in `make validate`. No test was added for them, and none was moved between the two sets.
 
 ## The full rerun
 
-Not run for D088. It runs the whole suite once per row, so it belongs on a machine with nothing else on it.
+Not run for D090. It runs the whole suite once per row, so it belongs on a machine with nothing else on it.
 
 **Before.**
 

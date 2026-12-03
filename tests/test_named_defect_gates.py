@@ -1,6 +1,6 @@
 """The named-defect report counts a defect as caught only by a test that states a rule.
 
-DECISIONS.md D088. `scripts/named_defects.py` keeps by hand the list of tests that fail on any
+DECISIONS.md D090. `scripts/named_defects.py` keeps by hand the list of tests that fail on any
 edit to a fingerprinted file. Wave 3 added three such tests and the list was not extended; a
 full run on `d929806` then reported every defect as caught besides the gates. These tests hold
 the accounting to the rows of that run, which are committed as they were written
@@ -40,7 +40,7 @@ REPORT = json.loads(nd.REPORT.read_text(encoding="utf-8"))
 GATE_CHECK = json.loads(nd.GATE_CHECK.read_text(encoding="utf-8"))
 
 GATES_BEFORE_D088 = nd.BYTE_CHANGE_GATES[:4]
-ADDED_IN_D088 = nd.BYTE_CHANGE_GATES[4:]
+ADDED_IN_D090 = nd.BYTE_CHANGE_GATES[4:]
 
 
 def _caught_besides(rows: list[dict], gates_of) -> list[str]:  # noqa: ANN001
@@ -80,9 +80,9 @@ def test_the_d929806_run_is_the_file_the_verifier_wrote_and_is_not_the_report() 
 
 
 def test_the_three_wave3_tests_fail_under_every_defect_of_that_run() -> None:
-    assert len(ADDED_IN_D088) == 3
+    assert len(ADDED_IN_D090) == 3
     for row in RUN["defects"]:
-        assert set(ADDED_IN_D088) <= nd.names_of_tests(row["prior_suite_failing_tests"]), row["id"]
+        assert set(ADDED_IN_D090) <= nd.names_of_tests(row["prior_suite_failing_tests"]), row["id"]
     # No other unlisted test fails under all of them.
     everywhere = set.intersection(
         *(nd.names_of_tests(r["prior_suite_failing_tests"]) for r in RUN["defects"])
@@ -177,7 +177,7 @@ def test_failing_parameter_sets_are_one_test_and_a_parametrized_gate_is_still_a_
         "tests/test_c.py::test_r PASSED\n"
     )
     assert nd.failed_test_names(out) == ["tests/test_a.py::test_p", "tests/test_b.py::test_q"]
-    # Rows written before D088 keep the opening of a parameter id that held a space.
+    # Rows written before D090 keep the opening of a parameter id that held a space.
     gate = nd.BYTE_CHANGE_GATES[0]
     old_style = _row("X", nd.LOSS, [gate, gate, f'{gate}[{{"p":'])
     assert not nd.prior_suite_fails_on_behaviour(old_style)
@@ -248,7 +248,7 @@ def test_a_missing_neutral_row_or_a_failing_adversarial_test_does_not_hold() -> 
 def test_rows_older_than_a_listed_gate_are_flagged() -> None:
     old = [_row("A", nd.LOSS, list(GATES_BEFORE_D088))]
     assert nd.summarise(old)["listed_gates_missing_from_a_row_of_their_file"] == sorted(
-        ADDED_IN_D088
+        ADDED_IN_D090
     )
 
 
@@ -403,7 +403,7 @@ def test_the_report_says_whether_its_rows_hold_the_gate_list() -> None:
     """Until a full run with neutral rows is committed the report says it is unchecked.
 
     A report that claims the list is held must carry a neutral row for every defect file and
-    no row older than a listed gate; one that does not claim it is the state D088 leaves.
+    no row older than a listed gate; one that does not claim it is the state D090 leaves.
     """
     assert REPORT == nd.summarise(REPORT["defects"], REPORT["neutral_controls"])
     stale = REPORT["listed_gates_missing_from_a_row_of_their_file"]

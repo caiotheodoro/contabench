@@ -52,7 +52,7 @@ uv run contabench baselines --split dev --seed 42
 | Public data sources, hashes, and downloads still pending | `DATA_SOURCES.md` |
 | Hosted CI runs observed, per commit, with their logs | `data/manifests/ci_receipt.json`, `scripts/ci_receipt.py` |
 | Paper scaffold, its value specification and its gate | `paper/`, `data/paper/paper_values.json`, `scripts/paper.py`, `docs/PAPER.md` |
-| Named defects: gate lists, the neutral-edit check and the full-rerun protocol (D088) | `scripts/named_defects.py`, `docs/NAMED_DEFECTS_RERUN.md`, `tests/test_named_defect_gates.py` |
+| Named defects: gate lists, the neutral-edit check and the full-rerun protocol (D090) | `scripts/named_defects.py`, `docs/NAMED_DEFECTS_RERUN.md`, `tests/test_named_defect_gates.py` |
 | Decisions and their reversal clauses | `DECISIONS.md` |
 | Candidate prompt frames compared with the tree's, no prompt changed (D082) | `docs/PROMPT_FRAME_SHADOW.md`, `scripts/prompt_frame_shadow.py` |
 | Open issues and what closes each | `ISSUES.md` |
