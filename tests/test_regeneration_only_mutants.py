@@ -1,11 +1,13 @@
 """Rules behind the nine statute mutants that only a regeneration gate used to catch.
 
-`data/manifests/statute_mutants_report.json` lists M01, M14, M19, M22, M36, M37, M38, M41 and
-M48 under `killed_only_by_regeneration_gate`: each failed a test that compares a committed
-manifest with a regeneration and no test that states the rule (`ISSUES.md` 21). Each test below
-states one of those rules on a case built so that the mutant gives another answer.
-`data/manifests/statute_mutants_regeneration_only.json` records which of them fail when each
-mutant is planted (`scripts/statute_mutants.py --regeneration-only`).
+The mutation run of D063 listed M01, M14, M19, M22, M36, M37, M38, M41 and M48 under
+`killed_only_by_regeneration_gate` (the run of D073 listed seven of them): each failed a test
+that compares a committed manifest with a regeneration and no test that states the rule
+(`ISSUES.md` 21). Each test below states one of those rules on a case built so that the mutant
+gives another answer. Which tests fail on each mutant is in the rows of the report of a full
+run (`tests/test_statute_mutants_report.py`). A recheck file,
+`data/manifests/statute_mutants_regeneration_only.json`, exists only while the committed report
+lists such a mutant (`scripts/statute_mutants.py --regeneration-only`).
 
 The tests state what the engine does. A comment names the provision the engine cites for the
 case, or says that no source for the figure is in the tree. None is a comparison with a source
@@ -14,6 +16,7 @@ outside the tree, and none stands in for the professional review (`ISSUES.md` 1)
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 from datetime import date
@@ -337,15 +340,25 @@ def test_a_rate_under_two_percent_on_an_excepted_subitem_is_not_a_floor_violatio
 
 
 def test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant() -> None:
-    # File hashes are not compared here: `scripts/statute_mutants.py --check` reports a recheck
-    # made on other files, as it does for the report.
+    # Not run on a mutant: it reads two files a run writes (`REPORT_TESTS` in the script).
+    # Hashes of test files are not compared here: `scripts/statute_mutants.py --check` reports
+    # a recheck made on other files, as it does for the report.
     script = _script()
     report = json.loads(script.REPORT.read_text(encoding="utf-8"))
+    listed = report["killed_only_by_regeneration_gate"]
+    if not listed:
+        # A full run supersedes the recheck (D074's reversal clause): a file left here would be
+        # a recheck of a report that is no longer in the tree.
+        assert not RECHECK.exists(), "delete the recheck file: the report lists no mutant for it"
+        return
     recheck = json.loads(RECHECK.read_text(encoding="utf-8"))
     assert recheck["mutants_sha256"] == script.mutants_sha256(), (
         "rerun `make statute-mutants-regeneration-only`"
     )
-    assert [r["id"] for r in recheck["rows"]] == report["killed_only_by_regeneration_gate"]
+    assert recheck["report_sha256"] == hashlib.sha256(script.REPORT.read_bytes()).hexdigest(), (
+        "the recheck is of another report: rerun `make statute-mutants-regeneration-only`"
+    )
+    assert [r["id"] for r in recheck["rows"]] == listed
     assert set(script.REGENERATION_GATES) <= set(recheck["tests_not_run"])
     assert set(script.TESTS_NOT_RUN) <= set(recheck["tests_not_run"])
     assert recheck["splits_generated_by_the_tests_run"] == ["dev", "val_cal"]

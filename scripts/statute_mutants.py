@@ -23,10 +23,13 @@ The full run starts one pytest process at a time (`--jobs` raises that) and is n
 content of the tracked files, so a run that is stopped resumes where it was as long as no
 tracked file changed; `--fresh` ignores the journal.
 
-Two tests are never run on a mutant and so can never count as a kill: the anchor test, which
-fails on every mutant by construction, and the Guard G-b test, which generates `test_frozen`
-items. The report names both under `tests_not_run`. A mutant that only that G-b test would
-catch is reported as a survivor.
+Some tests are never run on a mutant and so can never count as a kill: the anchor test, which
+fails on every mutant by construction; the Guard G-b test that generated `test_frozen` items
+until D058 (the tree no longer has a test of that name; it stays deselected in case one returns);
+and the tests that read the report or the recheck file (`REPORT_TESTS`), which say what a run
+found and nothing about the engine. Run on a copy, those would judge the committed file of the
+run before, and a run made while that file was behind would record them as control failures.
+The report names all of them under `tests_not_run`.
 
 A second kind of test is not found by the control: one that compares a committed manifest with
 what the tree regenerates (`REGENERATION_GATES`). It fails on any change of generated output
@@ -49,11 +52,21 @@ again, runs the engine-facing files with a control of its own, and writes what n
 engine-facing files with the regeneration gates deselected, so a failure it records is a test
 that states a rule. It writes `data/manifests/statute_mutants_regeneration_only.json` and leaves
 the report alone. It is not a new run: the other mutants are not planted, the files outside
-`ENGINE_TESTS` are not run, and it does not make a stale report current.
+`ENGINE_TESTS` are not run, and it does not make a stale report current. When the report lists
+no such mutant it plants nothing, starts no pytest process and writes nothing. The file names
+the report it read by hash and is stale once that report is replaced; beside a report that lists
+no such mutant it is a leftover of an earlier report and `--check` says to delete it (D074's
+reversal clause).
 
-The report is evidence about the files whose hashes it records. `--check` exits 1 when those
-files or the mutant list have changed since; `tests/test_statute_mutants.py` fails only when
-the mutant list has.
+The report is evidence about the files whose hashes it records: the mutated files, and since
+D089 every tracked file under `src/contabench/` and `tests/` (`suite_file_sha256`), because a
+row is a list of tests that failed and a test added, changed or removed after the run is not in
+it. `--check` exits 1 when the mutant list or any of those files has changed since, and names
+what changed; a report that records no suite hashes cannot be shown current and is reported
+stale. What is still not compared: the scripts, data files and documents some tests read. A
+change there can move a row too, and `--check` says so every time it calls a report current.
+`tests/test_statute_mutants_report.py` fails only when the mutant list has changed: a gate on
+the suite hashes would fail on every commit that adds a test, and the run takes over an hour.
 
 No model is called and no network is used.
 """
@@ -165,11 +178,31 @@ MUTANTS: tuple[tuple[str, str, str, str, str, str], ...] = (
 )
 
 ANCHOR_TEST = "tests/test_statute_mutants.py::test_every_mutant_anchor_occurs_exactly_once"
-# Builds `test_frozen` items. A mutation run stays on dev and val_cal, so it is not run.
+# Built `test_frozen` items until D058 replaced it with a test that builds none. It is no
+# longer a test of the tree; the name stays deselected so that a run stays on dev and val_cal
+# if a test of that name returns.
 FROZEN_TEST = (
     "tests/test_determinism_and_leakage.py::test_guard_gb_zero_overlap_and_minhash_below_half"
 )
-TESTS_NOT_RUN = (ANCHOR_TEST, FROZEN_TEST)
+# Read the report or the recheck file a run writes. On a copy they would judge the file of the
+# run before; they state nothing about the engine. The first entry is a whole file.
+RECHECK_TEST = (
+    "tests/test_regeneration_only_mutants.py::"
+    "test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant"
+)
+REPORT_TESTS = ("tests/test_statute_mutants_report.py", RECHECK_TEST)
+TESTS_NOT_RUN = (ANCHOR_TEST, FROZEN_TEST, *REPORT_TESTS)
+TESTS_NOT_RUN_WHY = {
+    ANCHOR_TEST: "fails on every mutant by construction",
+    FROZEN_TEST: "generated test_frozen items until D058; not a test of this tree, deselected by name",
+    **dict.fromkeys(REPORT_TESTS, "reads the report or the recheck file a run writes"),
+}
+# Every tracked file under these is hashed into the report; a change makes it stale.
+SUITE_DIRS = ("src/contabench", "tests")
+NOT_COMPARED = (
+    "scripts, data files and documents that tests read are not hashed; a change there can move "
+    "a row and --check does not see it"
+)
 PYTEST_TIMEOUT_S = 3600
 # Compare a committed file with what the tree regenerates; fail on any change of generated output.
 # The first two are in the engine-facing files and decide which mutants go to stage 2. The rest
@@ -213,11 +246,45 @@ def anchors_apply(root: Path = ROOT) -> list[str]:
     return bad
 
 
-def _tracked_files() -> list[str]:
+def _tracked_files(root: Path = ROOT) -> list[str]:
     out = subprocess.run(
-        ["git", "ls-files"], cwd=ROOT, check=True, capture_output=True, text=True
+        ["git", "ls-files"], cwd=root, check=True, capture_output=True, text=True
     ).stdout
-    return [line for line in out.splitlines() if line and (ROOT / line).is_file()]
+    return [line for line in out.splitlines() if line and (root / line).is_file()]
+
+
+def suite_files(root: Path = ROOT) -> list[str]:
+    """The files a row depends on that are hashed: tracked files under `SUITE_DIRS`.
+
+    Outside a git checkout (a copy made for a mutant, a test's directory) every file under
+    those directories counts, bytecode caches excepted.
+    """
+    if (root / ".git").exists():
+        rels = _tracked_files(root)
+    else:
+        rels = [
+            path.relative_to(root).as_posix()
+            for top in SUITE_DIRS
+            for path in (root / top).rglob("*")
+            if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
+        ]
+    return sorted(r for r in rels if r.startswith(tuple(top + "/" for top in SUITE_DIRS)))
+
+
+def suite_file_sha256(root: Path = ROOT) -> dict[str, str]:
+    return {rel: hashlib.sha256((root / rel).read_bytes()).hexdigest() for rel in suite_files(root)}
+
+
+def _git_state() -> dict[str, object]:
+    """The commit the run was made on, and the tracked files that differed from it."""
+
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", *args], cwd=ROOT, check=True, capture_output=True, text=True
+        ).stdout
+
+    changed = [line[3:] for line in git("status", "--porcelain", "--untracked-files=no").splitlines()]
+    return {"commit": git("rev-parse", "HEAD").strip(), "tracked_files_changed": sorted(changed)}
 
 
 def _copy_tree(dest: Path) -> None:
@@ -279,6 +346,10 @@ def _run(
         return _pytest(tree, targets, skip)
 
 
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def mutated_file_sha256(root: Path = ROOT) -> dict[str, str]:
     return {rel: hashlib.sha256((root / rel).read_bytes()).hexdigest() for rel in MUTATED_FILES}
 
@@ -294,6 +365,16 @@ def report_staleness(root: Path = ROOT) -> list[str]:
         why.append("the mutant list changed")
     recorded = report.get("mutated_file_sha256", {})
     why += [f"{rel} changed" for rel, sha in mutated_file_sha256(root).items() if recorded.get(rel) != sha]
+    suite = report.get("suite_file_sha256")
+    if not suite:
+        # Hashes of six files say nothing about which tests existed when the rows were made.
+        why.append("the report records no hash of the source and test files it was run on")
+        return why
+    now = suite_file_sha256(root)
+    mutated = set(MUTATED_FILES)
+    why += [f"{rel} changed" for rel in sorted(set(suite) & set(now) - mutated) if suite[rel] != now[rel]]
+    why += [f"{rel} was added" for rel in sorted(set(now) - set(suite))]
+    why += [f"{rel} was removed" for rel in sorted(set(suite) - set(now))]
     return why
 
 
@@ -369,16 +450,25 @@ def _recheck() -> int:
 def regeneration_only_staleness(root: Path = ROOT) -> list[str]:
     """Why the committed regeneration-only recheck is not evidence about this tree."""
     path = root / REGENERATION_ONLY.relative_to(ROOT)
+    report = root / REPORT.relative_to(ROOT)
+    listed = None
+    if report.exists():
+        listed = json.loads(report.read_text(encoding="utf-8")).get("killed_only_by_regeneration_gate")
     if not path.exists():
-        return ["no recheck file"]
+        # A report that lists no such mutant leaves nothing to recheck.
+        return [] if listed == [] else ["no recheck file"]
+    if listed == []:
+        return ["the report lists no regeneration-only mutant: the file is of an earlier report, delete it"]
     recheck = json.loads(path.read_text(encoding="utf-8"))
     why = []
     if recheck.get("mutants_sha256") != mutants_sha256():
         why.append("the mutant list changed")
+    if not report.exists() or recheck.get("report_sha256") != _sha256(report):
+        why.append("the report it rechecks was replaced")
     recorded = {**recheck.get("mutated_file_sha256", {}), **recheck.get("test_file_sha256", {})}
     for rel, sha in recorded.items():
         now = root / rel
-        if not now.exists() or hashlib.sha256(now.read_bytes()).hexdigest() != sha:
+        if not now.exists() or _sha256(now) != sha:
             why.append(f"{rel} changed")
     return why
 
@@ -390,10 +480,16 @@ def _regeneration_only() -> int:
         print("the mutant list changed since the report; its ids name other mutants", file=sys.stderr)
         return 1
     by_id = {m[0]: m for m in MUTANTS}
+    listed = report["killed_only_by_regeneration_gate"]
+    if not listed:
+        # Nothing to plant and nothing a control could be compared with: no pytest process, and
+        # no file. A recheck file left in the tree is of an earlier report (D074, D089).
+        print("the report lists no regeneration-only mutant; nothing planted, nothing written")
+        return 0
     control = _run(None, ENGINE_TESTS, REGENERATION_GATES)
     print(f"control: {len(control)} engine tests fail without a behaviour change", flush=True)
     rows = []
-    for mid in report["killed_only_by_regeneration_gate"]:
+    for mid in listed:
         _mid, rel, kind, what, _anchor, _repl = by_id[mid]
         failed = _run(by_id[mid], ENGINE_TESTS, REGENERATION_GATES)
         behaviour = [t for t in failed if t not in control]
@@ -418,7 +514,8 @@ def _regeneration_only() -> int:
             "the other mutants are not planted and the files outside test_files are not run; "
             "data/manifests/statute_mutants_report.json is unchanged and its staleness is its own"
         ),
-        "report_sha256": hashlib.sha256(REPORT.read_bytes()).hexdigest(),
+        "report_sha256": _sha256(REPORT),
+        "mutants_the_report_lists": listed,
         "mutants_sha256": mutants_sha256(),
         "mutated_file_sha256": mutated_file_sha256(),
         "test_file_sha256": {
@@ -427,8 +524,7 @@ def _regeneration_only() -> int:
             if (ROOT / rel).exists()
         },
         "tests_not_run": {
-            ANCHOR_TEST: "fails on every mutant by construction",
-            FROZEN_TEST: "generates test_frozen items",
+            **TESTS_NOT_RUN_WHY,
             **dict.fromkeys(REGENERATION_GATES, "regeneration gate: states no rule"),
         },
         "splits_generated_by_the_tests_run": ["dev", "val_cal"],
@@ -506,11 +602,23 @@ def main() -> int:
         print(f"{len(MUTANTS)} mutants, every anchor occurs exactly once")
         stale = report_staleness()
         stale_recheck = regeneration_only_staleness()
-        for path, why in ((REPORT, stale), (REGENERATION_ONLY, stale_recheck)):
-            if why:
-                print(f"{path.relative_to(ROOT)} is stale: {'; '.join(why)}", file=sys.stderr)
+        current = (
+            "is of the current mutant list and of every tracked file under "
+            + " and ".join(SUITE_DIRS)
+            + f" as it is now. Not compared: {NOT_COMPARED}"
+        )
+        current_recheck = "is of the committed report, the current mutant list and the files it hashed"
+        for path, why, ok in (
+            (REPORT, stale, current),
+            (REGENERATION_ONLY, stale_recheck, current_recheck),
+        ):
+            if not path.exists() and not why:
+                print(f"{path.relative_to(ROOT)}: absent, and the report lists no mutant to recheck")
+            elif why:
+                shown = "; ".join(why[:12]) + (f"; and {len(why) - 12} more" if len(why) > 12 else "")
+                print(f"{path.relative_to(ROOT)} is stale: {shown}", file=sys.stderr)
             else:
-                print(f"{path.relative_to(ROOT)} was made from the current mutant list and files")
+                print(f"{path.relative_to(ROOT)} {ok}")
         return 1 if stale or stale_recheck else 0
 
     if args.summarise:
@@ -530,6 +638,8 @@ def main() -> int:
                 print(mutant[0], mutant[3], json.dumps(_run(mutant, ENGINE_TESTS)), flush=True)
         return 0
 
+    started_on = _git_state()
+    suite_at_start = suite_file_sha256()
     journal = Path(tempfile.gettempdir()) / f"statute_mutants_{_tree_key()[:16]}.jsonl"
     if args.fresh and journal.exists():
         journal.unlink()
@@ -574,16 +684,22 @@ def main() -> int:
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         rows = list(pool.map(one, MUTANTS))
 
+    if suite_file_sha256() != suite_at_start or _git_state() != started_on:
+        # The copies were made at different times from a tree that moved: not one run.
+        print("a tracked file changed during the run; no report written", file=sys.stderr)
+        return 1
+
     report = {
         "what": "one statutory error planted at a time; which tests fail on behaviour",
         "mutants_sha256": mutants_sha256(),
         "mutated_file_sha256": mutated_file_sha256(),
+        "suite_file_sha256": suite_at_start,
+        "not_compared_by_check": NOT_COMPARED,
+        "run_on": started_on,
         "splits_generated_by_the_tests_run": ["dev", "val_cal"],
-        "tests_not_run": {
-            ANCHOR_TEST: "fails on every mutant by construction",
-            FROZEN_TEST: "generates test_frozen items",
-        },
+        "tests_not_run": dict(TESTS_NOT_RUN_WHY),
         "python": platform.python_version(),
+        "pytest_processes_at_a_time": args.jobs,
         "control_failures_not_counted_as_kills": byte_gates,
         "full_suite_run_on": "every mutant that failed no engine test file on behaviour, or only a regeneration gate",
         "rows": rows,
