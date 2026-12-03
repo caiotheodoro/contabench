@@ -1,4 +1,4 @@
-"""Guards on `test_frozen` beyond `generate_full_split` (DECISIONS.md D088).
+"""Guards on `test_frozen` beyond `generate_full_split` (DECISIONS.md D095).
 
 No test here builds an item of `test_frozen`. Every call that names the split is a refusal, and
 the generators are called for it only with a random generator that raises on its first draw.

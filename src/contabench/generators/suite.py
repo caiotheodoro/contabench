@@ -1259,7 +1259,7 @@ def generate_full_split(
 
     `test_frozen` is refused, at any seed and any size, unless `frozen_access` was issued by
     `contabench.frozen.authorize` (DECISIONS.md D058). The check comes before the first draw.
-    Every family generator it calls makes the same check on its own (DECISIONS.md D088), and
+    Every family generator it calls makes the same check on its own (DECISIONS.md D095), and
     `contabench.audit.frozen_guards` fails `make validate` if one of them stops.
     """
     require_frozen_access(split, frozen_access)

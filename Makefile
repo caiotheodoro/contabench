@@ -299,7 +299,7 @@ leak-probe-rehearsal-check: ## Rerun that rehearsal and fail if the manifest or 
 	PYTHONPATH=src $(PYTHON) scripts/leak_probe_rehearsal.py --check
 
 .PHONY: frozen-guard-controls frozen-guard-controls-check
-frozen-guard-controls: ## Negative controls of the guards on test_frozen: refusals by every generator, defects planted in text, authorization lines that grant nothing; writes data/manifests/frozen_guard_controls.json. Never builds test_frozen (DECISIONS.md D088).
+frozen-guard-controls: ## Negative controls of the guards on test_frozen: refusals by every generator, defects planted in text, authorization lines that grant nothing; writes data/manifests/frozen_guard_controls.json. Never builds test_frozen (DECISIONS.md D095).
 	PYTHONPATH=src $(PYTHON) scripts/frozen_guard_controls.py --write
 
 frozen-guard-controls-check: ## Rerun those controls and fail if one does not hold or the manifest differs (also a test). Writes nothing.

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "decision": "DECISIONS.md D088",
+  "decision": "DECISIONS.md D095",
   "what": "negative controls of the guards on test_frozen: refusals by the generators, defects planted in text, authorization lines that grant nothing, and what makes evidence usable. Not a measurement of test_frozen and not evidence for Guard G-b",
   "test_frozen_built": false,
   "says_about_test_frozen": "nothing",
@@ -32,7 +32,7 @@
     "src/contabench/frozen.py": "defines authorize, require, require_build and probe_session",
     "src/contabench/generators/suite.py": "generate_full_split passes the access it was given to the family generators",
     "src/contabench/harness/summaries.py": "run_summary passes a confirmatory_run access to generate_full_split",
-    "scripts/frozen_guard_controls.py": "the negative controls of D088: accesses issued from scripted files, every one refused",
+    "scripts/frozen_guard_controls.py": "the negative controls of D095: accesses issued from scripted files, every one refused",
     "scripts/leak_probe_rehearsal.py": "the rehearsal: accesses issued from scripted files in a temporary copy, handed to a stand-in that builds no item of the split"
   },
   "controls": [

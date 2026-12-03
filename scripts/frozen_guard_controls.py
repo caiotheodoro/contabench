@@ -1,4 +1,4 @@
-"""Negative controls of the guards on `test_frozen` (DECISIONS.md D088). Builds no item of it.
+"""Negative controls of the guards on `test_frozen` (DECISIONS.md D095). Builds no item of it.
 
 Issue 22 left three things open that this script exercises without an access:
 
@@ -699,7 +699,7 @@ def build() -> dict[str, Any]:
         ]
     return {
         "schema_version": "1.0.0",
-        "decision": "DECISIONS.md D088",
+        "decision": "DECISIONS.md D095",
         "what": (
             "negative controls of the guards on test_frozen: refusals by the generators, "
             "defects planted in text, authorization lines that grant nothing, and what makes "

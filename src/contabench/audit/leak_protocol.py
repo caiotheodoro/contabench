@@ -20,7 +20,7 @@ in order (`preflight_problems`); one entry authorizes one probe; a probe whose a
 was withdrawn afterwards keeps its record and its evidence reads `revoked`; and the ledger of a
 tree must extend the ledger of every earlier tree (`ledger_extends`).
 
-Since DECISIONS.md D088: the check and the preflight also read the generators' source for a
+Since DECISIONS.md D095: the check and the preflight also read the generators' source for a
 function that would build the split without asking (`audit.frozen_guards`); the build happens
 inside a `frozen.probe_session`, outside which an access for `leak_probe` builds nothing; and
 the check says why the evidence is not usable (`freshness`), naming what moved. No reason for
@@ -85,7 +85,7 @@ LEDGER_HEADER_KEYS: tuple[str, ...] = (
     "before_protocol",
 )
 BINDING_KEYS = frozenset({"engine_sha256", "probe_sources", "reference_items"})
-# Why evidence is not usable at the freeze (DECISIONS.md D088), in the order reported. Each is
+# Why evidence is not usable at the freeze (DECISIONS.md D095), in the order reported. Each is
 # sufficient by itself; none is milder than another.
 FRESHNESS_REASONS: dict[str, str] = {
     "authorization_withdrawn": "the entry that authorized the measurement was withdrawn",

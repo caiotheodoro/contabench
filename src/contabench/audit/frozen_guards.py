@@ -1,4 +1,4 @@
-"""Static audit of the guards on `test_frozen` (DECISIONS.md D088). Reads source, runs none.
+"""Static audit of the guards on `test_frozen` (DECISIONS.md D095). Reads source, runs none.
 
 `generate_full_split` has refused the confirmatory split since D058. The family generators it
 calls did not: each took `split="test_frozen"` and drew. This module reads
@@ -87,7 +87,7 @@ ACCESS_SITES: dict[str, str] = {
         "stand-in that builds no item of the split"
     ),
     "scripts/frozen_guard_controls.py": (
-        "the negative controls of D088: accesses issued from scripted files, every one refused"
+        "the negative controls of D095: accesses issued from scripted files, every one refused"
     ),
 }
 SCANNED_TOPS: tuple[str, ...] = ("src/contabench", "scripts")

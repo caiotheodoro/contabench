@@ -212,7 +212,7 @@ _ALLOWED_LITERAL_CALLS = {
 }
 
 
-# The one script that hands an access to a generator: the negative controls of D088, where
+# The one script that hands an access to a generator: the negative controls of D095, where
 # every access is issued from a scripted file and every call is a refusal
 # (`tests/test_generator_guards.py` holds its manifest to that).
 _REFUSAL_CONTROLS = "scripts/frozen_guard_controls.py"
