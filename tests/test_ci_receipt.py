@@ -1,8 +1,8 @@
-"""The CI receipt (DECISIONS.md D062, D088): `data/manifests/ci_receipt.json` and its evidence.
+"""The CI receipt (DECISIONS.md D062, D091): `data/manifests/ci_receipt.json` and its evidence.
 
 Everything here is offline. The receipt is rebuilt from the committed evidence and compared byte
 for byte, each way a run can fail to be green is planted in a copy, and the prose that closes
-issue 16 is held to the receipt. From D088 an observation may be not green, so the tests also
+issue 16 is held to the receipt. From D091 an observation may be not green, so the tests also
 plant each way the receipt could say more than its evidence: a ledger that disagrees with a
 stored run, a sentence about a run that the record contradicts, a commit passed off as observed
 because its parent was. No test calls the GitHub API, a model, or builds a split.
@@ -24,7 +24,7 @@ from history import missing_history
 
 ROOT = Path(__file__).resolve().parents[1]
 WAVE1_HEAD = "f0e8fd4440b5dd47927a08315e06465fb64a9b18"
-# The commit of D086: hosted CI failed on it (D087). Recorded as an observation from D088.
+# The commit of D086: hosted CI failed on it (D087). Recorded as an observation from D091.
 RED_HEAD = "1c7a66dad4015b0e71352b87115941a2df26ab1f"
 RED_RUN = 46973804236
 # The commit of D087, which repaired it and was observed green.
@@ -158,7 +158,7 @@ def test_the_red_commit_is_observed_as_it_failed_and_its_repair_is_observed_gree
     assert repair["green_on_every_matrix_interpreter"] is True
     assert all(j["failure"] is None for j in repair["jobs"])
     # Which observation is the latest is not asserted: the next recording commit changes it,
-    # and a recording commit must not be able to fail this file (D089).
+    # and a recording commit must not be able to fail this file (D092).
     latest = RECEIPT["coverage"]["observations"]["latest_green"]["commit"]
     assert OBSERVATIONS[latest]["green_on_every_matrix_interpreter"] is True
 
@@ -423,7 +423,7 @@ def test_issue_16_names_the_receipt_the_table_and_every_run_that_is_not_green() 
     prose, and the commit that did it (D086) broke a gate that hashes prose. Every observation
     is now a row of the generated table, which the issue names; a run that is not green must
     still be in the issue's own words, and so must the first observation. A green observation
-    added later requires no sentence (D089: the first version of this test asked for the
+    added later requires no sentence (D092: the first version of this test asked for the
     latest green one by name, and the first recording commit failed on it)."""
     section = _issue_16()
     assert ci.RECEIPT in section
@@ -460,7 +460,7 @@ def test_interpreter_versions_in_issue_16_are_the_receipt_s() -> None:
 
 
 # ---------------------------------------------------------------------------------------------
-# D088: observations, ledger rows and prose are three things; the head is a fourth
+# D091: observations, ledger rows and prose are three things; the head is a fourth
 # ---------------------------------------------------------------------------------------------
 
 
@@ -615,7 +615,7 @@ def test_deleting_the_red_evidence_does_not_make_the_failure_go_away(tmp_path: P
     root = _copy(tmp_path)
     shutil.rmtree(root / ci.EVIDENCE / RED_HEAD)
     receipt = ci.build_receipt(root)
-    # Not asserted to be all green: another failed run may be recorded (D089).
+    # Not asserted to be all green: another failed run may be recorded (D092).
     before, after = RECEIPT["coverage"]["observations"], receipt["coverage"]["observations"]
     assert after["n_not_green"] == before["n_not_green"] - 1
     assert RED_HEAD not in {r["commit"] for r in after["not_green"]}
@@ -689,7 +689,7 @@ def test_committed_prose_claim_of_d087_agrees_with_the_observation() -> None:
     assert claim["state"] == "recorded_as_observation"
     assert claim["recorded"] == {"head_sha": RED_HEAD, "conclusion": "failure"}
     # How many claims have no record yet is not fixed here: a claim is written before the
-    # recording commit that stores its run (D089).
+    # recording commit that stores its run (D092).
     unrecorded = [c["run_id"] for c in claims["claims"] if c["state"] == "not_recorded"]
     assert RECEIPT["coverage"]["prose_only"]["run_ids"] == unrecorded
     assert RECEIPT["coverage"]["prose_only"]["n"] == claims["n_not_recorded"] == len(unrecorded)
@@ -782,7 +782,7 @@ _RUN_ID = re.compile(r"(?<![\w/.-])4\d{10}(?![\w-])")
 
 def test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim() -> None:
     """A run named in a decision, an issue or the README with nothing in the tree behind it is
-    what D087 was until D088. It must at least be a row of `prose_claims.json`, where the
+    what D087 was until D091. It must at least be a row of `prose_claims.json`, where the
     receipt counts it as said and not seen."""
     known = {o["run"]["id"] for o in RECEIPT["observations"]}
     known |= {r["id"] for r in json.loads((ROOT / ci.LEDGER).read_text(encoding="utf-8"))["runs"]}
@@ -1154,7 +1154,7 @@ def test_issue_16_and_the_protocol_say_what_a_recording_commit_is() -> None:
 
 
 def test_no_assertion_here_names_the_latest_observation() -> None:
-    """D089. A test that fixes which observation is the latest, or asks prose to name it, is
+    """D092. A test that fixes which observation is the latest, or asks prose to name it, is
     failed by the next recording commit, which changes recording paths only. This is a guard
     on the two forms that went wrong, not a proof that no test depends on the newest row."""
     source = Path(__file__).read_text(encoding="utf-8")

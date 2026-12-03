@@ -17,7 +17,7 @@ failures included. `build` reads only those files and writes `data/manifests/ci_
     python scripts/ci_receipt.py head-check             # the same, as a gate before a tag
 
 A receipt is about the commits it names and no other, and what it says of them falls in three
-classes that are kept apart (DECISIONS.md D088):
+classes that are kept apart (DECISIONS.md D091):
 
 - an observation: the job records and logs of one run are in the tree and every check is made on
   them. An observation may be not green; a run that failed is recorded like one that passed.
