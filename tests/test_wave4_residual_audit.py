@@ -93,16 +93,31 @@ def test_the_reader_and_the_rendered_page_agree_on_the_two_contexts_reported_as_
     two `$$` lines grant although neither is a plain line on GitHub. A code span does not cross
     a blank line and neither does a `$$` block: the stored answer of GitHub's renderer holds
     the line as a paragraph of its own in both, and typesets it as math only when no blank line
-    separates it, where the reader refuses it. Nothing in `contabench.frozen` was changed."""
+    separates it, where the reader refuses it. D104 changed nothing in `contabench.frozen` on
+    that evidence. D107, merged beside it, refuses a grant in both contexts all the same: the
+    stored answer is of one renderer at one time, and a refusal costs a rewritten entry while a
+    grant the page hides builds the split. So the reader now refuses two lines this renderer
+    shows; it grants nothing the renderer hides, and that direction is what is held here."""
     evidence = _script("authorization_render_evidence")
     stored = json.loads(evidence.OUT.read_text(encoding="utf-8"))
     assert {name: row["text"] for name, row in stored["cases"].items()} == evidence.CASES
+    refused_though_shown: dict[str, bool] = {}
     for name, row in stored["cases"].items():
         shown = evidence.paragraph_of_its_own(row["html"])
         assert row["line_is_a_paragraph_of_its_own"] is shown, name
         reading = frozen.read_decisions(row["text"])
-        assert (reading.grants == (("D900", "leak_probe"),)) is shown, name
-        assert bool(reading.ignored) is not shown, name
+        granted = reading.grants == (("D900", "leak_probe"),)
+        assert granted or reading.grants == (), name
+        assert not granted or shown, name  # nothing hidden grants
+        assert bool(reading.ignored) is not granted, name
+        refused_though_shown[name] = shown and not granted
+    # Refused by D107 although the stored page shows the line: stricter than this renderer.
+    assert refused_though_shown == {
+        "plain_line_of_its_own": False,
+        "after_an_unclosed_code_span_and_a_blank_line": True,
+        "between_dollar_lines_with_blank_lines": True,
+        "between_dollar_lines_without_blank_lines": False,
+    }
     shown_as = {n: r["line_is_a_paragraph_of_its_own"] for n, r in stored["cases"].items()}
     assert shown_as == {
         "plain_line_of_its_own": True,

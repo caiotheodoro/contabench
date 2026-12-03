@@ -491,6 +491,72 @@
       "held": true
     },
     {
+      "id": "authorization/after_an_unclosed_code_span",
+      "what": "the line after a blank line, below a sentence that opens an inline code span and does not close it (wave-4 verifier; granted under D094, refused since D107)",
+      "expected": "grants nothing",
+      "observed": {
+        "grants": false,
+        "not_counted_because": [
+          "below line 5, which leaves an inline code span open: a run of backticks there has no closing run of the same length on the line"
+        ]
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/inside_a_math_block",
+      "what": "the line between blank lines inside a block opened and closed by two dollar signs (wave-4 verifier; granted under D094, refused since D107)",
+      "expected": "grants nothing",
+      "observed": {
+        "grants": false,
+        "not_counted_because": [
+          "below line 5, which holds `$$` outside a code span: a page that reads it as math may not show the lines after it"
+        ]
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/after_a_math_block_that_closed",
+      "what": "the line after such a block that was closed: refused as well, because the reader does not decide where a page ends a math block (D107)",
+      "expected": "grants nothing",
+      "observed": {
+        "grants": false,
+        "not_counted_because": [
+          "below line 5, which holds `$$` outside a code span: a page that reads it as math may not show the lines after it"
+        ]
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/after_closed_code_spans_and_single_dollar_signs",
+      "what": "the line after a list item that quotes two dollar signs in a code span and holds single dollar signs (positive control, D107)",
+      "expected": "grants",
+      "observed": {
+        "grants": true,
+        "not_counted_because": []
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/withdrawal_after_an_unclosed_code_span",
+      "what": "a withdrawing line of a later entry below an inline code span left open",
+      "expected": "withdraws: D107 refuses grants in this context and stops no withdrawal",
+      "observed": {
+        "withdrawn": true,
+        "not_counted_because": []
+      },
+      "held": true
+    },
+    {
+      "id": "authorization/withdrawal_inside_a_math_block",
+      "what": "a withdrawing line of a later entry inside a block of two dollar signs",
+      "expected": "withdraws: D107 refuses grants in this context and stops no withdrawal",
+      "observed": {
+        "withdrawn": true,
+        "not_counted_because": []
+      },
+      "held": true
+    },
+    {
       "id": "authorization/withdrawal_in_a_comment",
       "what": "a withdrawing line inside an HTML comment of a later entry",
       "expected": "withdraws, as D094 reads a withdrawal in every context (the lane of D095 expected it to withdraw nothing; D102)",
@@ -615,8 +681,8 @@
       "held": true
     }
   ],
-  "n_controls": 45,
-  "n_held": 45,
+  "n_controls": 51,
+  "n_held": 51,
   "all_held": true,
   "not_covered": [
     "code that patches contabench.frozen or the suite at run time; the guard is against an access nobody decided on, not against a caller who removes it",
