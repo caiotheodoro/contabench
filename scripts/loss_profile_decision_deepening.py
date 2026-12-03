@@ -1,4 +1,4 @@
-"""The loss-profile decision evidence of D127, read further (DECISIONS.md D139).
+"""The loss-profile decision evidence of D127, read further (DECISIONS.md D149).
 
 `scripts/loss_profile_sensitivity.py` (D127) prices the six open choices of `ISSUES.md` issue
 31 one at a time. This script keeps its arms, its levels and its arithmetic and asks five
@@ -1286,7 +1286,7 @@ def build() -> dict[str, Any]:
                 "the fee and the arm that abstains, every reading of H5's sentence named "
                 "here, the dependence of the intervals on the draws, and what adopting or "
                 "rolling back each level would change. Written by "
-                "scripts/loss_profile_decision_deepening.py build (DECISIONS.md D139). It "
+                "scripts/loss_profile_decision_deepening.py build (DECISIONS.md D149). It "
                 "decides no choice, recommends no level and changes no profile. No figure is "
                 "about a model and none is on test_frozen."
             ),
@@ -1368,7 +1368,7 @@ def document(m: Mapping[str, Any]) -> str:
         "`data/manifests/loss_profile_decision_deepening.json`; do not edit by hand. "
         "`tests/test_loss_profile_decision_deepening.py` fails when it is stale. It goes with "
         "`docs/LOSS_PROFILE_DECISION_PACKET.md` (D127) and uses its arms, its levels and its "
-        "arithmetic (`ISSUES.md` issue 31, `DECISIONS.md` D139).\n"
+        "arithmetic (`ISSUES.md` issue 31, `DECISIONS.md` D149).\n"
     )
     w(
         "**It decides nothing, recommends no level and changes no profile.** The answers are "

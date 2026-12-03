@@ -1,4 +1,4 @@
-"""The loss-profile decision evidence read further (DECISIONS.md D139, ISSUES.md issue 31).
+"""The loss-profile decision evidence read further (DECISIONS.md D149, ISSUES.md issue 31).
 
 It keeps the arms, levels and arithmetic of D127 and decides nothing. These tests hold the
 committed manifest and document to the tree, the bootstrap to the scorer's, the reversal list

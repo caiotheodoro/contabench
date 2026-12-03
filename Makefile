@@ -464,7 +464,7 @@ loss-profile-sensitivity-check: ## The committed sensitivity manifest and decisi
 	PYTHONPATH=src $(PYTHON) scripts/loss_profile_sensitivity.py check
 
 .PHONY: loss-profile-deepening loss-profile-deepening-check
-loss-profile-deepening: ## The decision evidence of D127 read further (ISSUES.md issue 31, D139): choices taken together, the fee and the arm that abstains, every reading of H5 named there, the intervals under other draws, and what adopting or taking back each level changes; writes data/manifests/loss_profile_decision_deepening.json and docs/LOSS_PROFILE_DECISION_DEEPENING.md. About a minute. No model call, no test_frozen, no profile changed, nothing decided. Run after loss-profile-sensitivity.
+loss-profile-deepening: ## The decision evidence of D127 read further (ISSUES.md issue 31, D149): choices taken together, the fee and the arm that abstains, every reading of H5 named there, the intervals under other draws, and what adopting or taking back each level changes; writes data/manifests/loss_profile_decision_deepening.json and docs/LOSS_PROFILE_DECISION_DEEPENING.md. About a minute. No model call, no test_frozen, no profile changed, nothing decided. Run after loss-profile-sensitivity.
 	PYTHONPATH=src $(PYTHON) scripts/loss_profile_decision_deepening.py build
 
 loss-profile-deepening-check: ## The committed deepening manifest and document are what this tree gives (also a test). Writes nothing.
