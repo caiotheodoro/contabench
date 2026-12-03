@@ -323,6 +323,10 @@ ci-head-status: ## Where HEAD stands against the observed commits (docs/CI_RECEI
 ci-head-check: ## Gate before a tag or a run: HEAD is observed green, or differs from one green observed commit only in the receipt's own files. Not part of validate.
 	$(PYTHON) scripts/ci_receipt.py head-check
 
+.PHONY: authorization-render-evidence
+authorization-render-evidence: ## Ask GitHub's Markdown endpoint how it renders an authorization line in four contexts; writes data/manifests/authorization_render_evidence.json (read-only `gh api`; network; not part of validate). Grants nothing, reads no entry.
+	$(PYTHON) scripts/authorization_render_evidence.py --write
+
 .PHONY: wave2-synthetic wave2-synthetic-check
 wave2-synthetic: ## Planted synthetic answers through the audit, scorer, decision function, wording, abstention and control readings and the call estimator; writes data/manifests/wave2_synthetic_rehearsal.json (minutes; not part of validate). No model call.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) -m contabench.rehearsal.synthetic --config data/rehearsal/wave2_config.mock.json --usage-dir data/withdrawn/pilot_d043/llm_runs --out data/manifests/wave2_synthetic_rehearsal.json

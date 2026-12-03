@@ -1,0 +1,27 @@
+{
+ "what": "What POST /markdown (mode gfm) of api.github.com returned for each text. Evidence of the renderer at fetched_at; not rebuilt offline.",
+ "built_by": "scripts/authorization_render_evidence.py --write",
+ "fetched_at": "2026-12-03T04:38:52Z",
+ "cases": {
+  "plain_line_of_its_own": {
+   "text": "## 2026-12-09 — D900: An Entry Written for a Test\n\nAUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe\n",
+   "html": "<h2>2026-12-09 — D900: An Entry Written for a Test</h2>\n<p>AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe</p>",
+   "line_is_a_paragraph_of_its_own": true
+  },
+  "after_an_unclosed_code_span_and_a_blank_line": {
+   "text": "## 2026-12-09 — D900: An Entry Written for a Test\n\ntext `open\n\nAUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe\n\nclose` text\n",
+   "html": "<h2>2026-12-09 — D900: An Entry Written for a Test</h2>\n<p>text `open</p>\n<p>AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe</p>\n<p>close` text</p>",
+   "line_is_a_paragraph_of_its_own": true
+  },
+  "between_dollar_lines_with_blank_lines": {
+   "text": "## 2026-12-09 — D900: An Entry Written for a Test\n\n$$\n\nAUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe\n\n$$\n",
+   "html": "<h2>2026-12-09 — D900: An Entry Written for a Test</h2>\n<p>$$</p>\n<p>AUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe</p>\n<p>$$</p>",
+   "line_is_a_paragraph_of_its_own": true
+  },
+  "between_dollar_lines_without_blank_lines": {
+   "text": "## 2026-12-09 — D900: An Entry Written for a Test\n\n$$\nAUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe\n$$\n",
+   "html": "<h2>2026-12-09 — D900: An Entry Written for a Test</h2>\n<p><math-renderer class=\"js-display-math\" style=\"display: block\" data-run-id=\"8a38e3159f38fa80977127be02a2afb3\">$$\nAUTHORIZES-TEST-FROZEN-ACCESS: D900 leak_probe\n$$</math-renderer></p>",
+   "line_is_a_paragraph_of_its_own": false
+  }
+ }
+}
