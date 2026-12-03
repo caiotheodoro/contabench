@@ -89,7 +89,7 @@ What each is not evidence of:
 | `review_kind_repeat_is_of_the_planted_files_as_they_are` | no | no repeat, or a planted file, a test file or the record changed after it |
 | `planalto_pages_compared_with_a_raw_cache_in_a_clean_checkout` | no | the raw caches are ignored by git, so a clean checkout compares no cached page |
 | `planalto_live_recheck_complete_on_two_days` | no | a set has complete live runs on fewer than two days |
-| `source_archive_live_recheck_complete_twice` | no | fewer than two complete runs are in the log |
+| `source_archive_live_recheck_complete_twice` | yes |  |
 | `source_archive_live_recheck_complete_on_two_days` | no | the complete runs of the log are of fewer than two days |
 | `source_archive_live_recheck_independent` | no | no row of the log names a machine, so two runs cannot be told from one place |
 | `closure_gate_signed_by_the_operator` | no | the committed matrix holds no standing signature |

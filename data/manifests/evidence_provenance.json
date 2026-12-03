@@ -182,10 +182,11 @@
     "can_exist_when": "a run is made by someone else, or the log records where a run was made; no row of the log names a machine"
    },
    "facts": {
-    "runs_logged": 1,
-    "runs_complete": 1,
+    "runs_logged": 2,
+    "runs_complete": 2,
     "moments_of_the_complete_runs": [
-     "2026-12-03T04:35:26Z"
+     "2026-12-03T04:35:26Z",
+     "2026-12-03T18:47:34Z"
     ],
     "days_with_a_complete_run": [
      "2026-12-03"
@@ -194,6 +195,7 @@
      15
     ],
     "sources_differing_in_a_complete_run": [
+     0,
      0
     ],
     "a_row_names_the_machine": false,
@@ -261,8 +263,8 @@
    "if_not_because": "a set has complete live runs on fewer than two days"
   },
   "source_archive_live_recheck_complete_twice": {
-   "holds": false,
-   "if_not_because": "fewer than two complete runs are in the log"
+   "holds": true,
+   "if_not_because": null
   },
   "source_archive_live_recheck_complete_on_two_days": {
    "holds": false,
