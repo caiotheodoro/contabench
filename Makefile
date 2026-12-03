@@ -404,3 +404,19 @@ loss-profile-derivation-check: ## The committed derivation manifest and document
 
 loss-profile-evidence-fetch: ## Fetch again the three Planalto pages and the BCB SELIC series the derivation reads (network; each source twice); rewrites data/loss_evidence. Not part of validate. Run loss-profile-derivation after it.
 	$(PYTHON) scripts/loss_profile_derivation.py fetch
+
+.PHONY: strict-json-rehearsal strict-json-rehearsal-check strict-json-status strict-json-signoff-check strict-json-signoff-template
+strict-json-rehearsal: ## Walk the migration each rehearsed strict-parsing policy needs on temporary copies of the tree, and its reversal; writes data/manifests/strict_json_migration_rehearsal.json and the block of docs/STRICT_JSON_MIGRATION.md. Changes no parser of the tree; no model call; no test_frozen (tens of minutes on a shared machine, one process; not part of validate; DECISIONS.md D113).
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py rehearse --write
+
+strict-json-rehearsal-check: ## Is the committed rehearsal of this tree? Compares the files it depends on and the document block; reruns nothing (make test does the same).
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py check
+
+strict-json-status: ## Which strict-parsing policy each parser of this tree implements, by its source and by what it reads on the packet's probes.
+	PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py status
+
+strict-json-signoff-check: ## Fail if data/manifests/strict_json_signoff.json is not held by the parsers, the packet, the rehearsal and a signing line in DECISIONS.md. Passes on the unsigned record while the parsers are the tree's. Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py signoff-check
+
+strict-json-signoff-template: ## Print the record and the DECISIONS.md line a signature would be: make strict-json-signoff-template ARGS="--amount-type string_only --t1-real-envelope one_object_bare_or_fenced". Writes nothing and signs nothing.
+	PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py signoff-template $(ARGS)
