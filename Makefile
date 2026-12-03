@@ -364,3 +364,13 @@ prompt-frame-shadow: ## Compare candidate prompt frames with the tree's on dev a
 
 prompt-frame-shadow-check: ## The committed shadow comparison is what this tree gives, and the rewrite still equals the unmerged lane's hashes. Writes nothing; about a minute; not part of validate.
 	PYTHONPATH=src $(PYTHON) scripts/prompt_frame_shadow.py build --check
+
+.PHONY: loss-profile-derivation loss-profile-derivation-check loss-profile-evidence-fetch
+loss-profile-derivation: ## What each coefficient of the loss profiles rests on (ISSUES.md issue 31): writes data/manifests/loss_profile_derivation.json and docs/LOSS_PROFILES.md from data/loss_evidence. No network, no model call, changes no profile.
+	PYTHONPATH=src $(PYTHON) scripts/loss_profile_derivation.py build
+
+loss-profile-derivation-check: ## The committed derivation manifest and document are what this tree gives, and the archived pages and series are the ones the fetch record names (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/loss_profile_derivation.py check
+
+loss-profile-evidence-fetch: ## Fetch again the three Planalto pages and the BCB SELIC series the derivation reads (network; each source twice); rewrites data/loss_evidence. Not part of validate. Run loss-profile-derivation after it.
+	$(PYTHON) scripts/loss_profile_derivation.py fetch
