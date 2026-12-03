@@ -54,6 +54,13 @@ OBSERVATIONS_DOC = "docs/CI_OBSERVATIONS.md"
 # What a commit may change and still be a recording commit: the evidence, and the two files
 # `build` writes from it. A path is matched whole, or as a prefix when it ends in a slash.
 RECORDING_PATHS = (f"{EVIDENCE}/", RECEIPT, OBSERVATIONS_DOC)
+# DECISIONS.md D139. Files outside the recording paths that print a digest of the receipt, so
+# that a recording moves them: the paper's provenance table lists every file a generated part
+# is read from with the first characters of its SHA-256, and the receipt is one of them. They
+# are not recording paths. A change to one of them is told apart from any other change only
+# by `receipt_digest_only`, which reads both trees.
+RECEIPT_DIGEST_HOLDERS = ("paper/generated/tab-provenance.tex",)
+DIGEST_LENGTH = 12
 REPOSITORY = "caiotheodoro/contabench"
 WORKFLOW_PATH = ".github/workflows/validate.yml"
 SCHEMA_VERSION = "2.0.0"
@@ -914,6 +921,12 @@ HEAD_STATES = {
         "No observation of the commit. The one observed commit it descends from most "
         "recently is green, and only recording paths differ between the two trees."
     ),
+    "recording_and_derived_since_green": (
+        "No observation of the commit. The one observed commit it descends from most "
+        "recently is green, and outside the recording paths the two trees differ only in the "
+        "digest of the receipt a listed file prints, which is the digest of the receipt this "
+        "commit holds. Not accepted by default."
+    ),
     "content_since_green": (
         "No observation of the commit. Every observed commit it descends from most recently "
         "is green, and files outside the recording paths differ, or there is more than one."
@@ -930,6 +943,91 @@ HEAD_STATES_ACCEPTED = ("observed_green", "recording_only_since_green")
 
 def is_recording_path(path: str) -> bool:
     return any(path.startswith(p) if p.endswith("/") else path == p for p in RECORDING_PATHS)
+
+
+def _blob(root: Path, sha: str, rel: str) -> bytes | None:
+    """The bytes of `rel` in the tree of `sha`, or None when that tree has no such file."""
+    held = subprocess.run(
+        ["git", "show", f"{sha}:{rel}"], cwd=root, capture_output=True, check=False
+    )
+    return held.stdout if held.returncode == 0 else None
+
+
+def _names_the_receipt(line: str) -> bool:
+    """The line names the receipt's path, read through the TeX the provenance table writes."""
+    plain = line.replace("\\allowbreak{}", "").replace("\\_", "_")
+    return RECEIPT in plain
+
+
+def receipt_digest_only(root: Path, base: str, sha: str, rel: str) -> dict[str, Any]:
+    """Whether `rel` at `sha` is `rel` at `base` with one thing moved: the receipt's digest.
+
+    Holds when both trees have the file and a receipt, the two files have the same number of
+    lines and differ in one, that line names the receipt, and it is the line of `base` with
+    the digest of the receipt of `base` replaced by the digest of the receipt of `sha`. Read
+    from git objects; nothing is rendered, so it is a comparison of bytes and not a rebuild:
+    it says the file moved as a recording moves it, given that it was current at `base`.
+    """
+
+    def no(why: str) -> dict[str, Any]:
+        return {"path": rel, "only_the_receipt_digest_moved": False, "why_not": why}
+
+    old_file, new_file = _blob(root, base, rel), _blob(root, sha, rel)
+    if old_file is None or new_file is None:
+        return no("the file is in one of the two trees only")
+    old_receipt, new_receipt = _blob(root, base, RECEIPT), _blob(root, sha, RECEIPT)
+    if old_receipt is None or new_receipt is None:
+        return no("one of the two trees holds no receipt")
+    old_digest = sha256_bytes(old_receipt)[:DIGEST_LENGTH]
+    new_digest = sha256_bytes(new_receipt)[:DIGEST_LENGTH]
+    if old_digest == new_digest:
+        return no("the receipt did not move, so nothing printed from it did")
+    old_lines, new_lines = old_file.split(b"\n"), new_file.split(b"\n")
+    if len(old_lines) != len(new_lines):
+        return no("a line was added or removed")
+    differing = [n for n, (a, b) in enumerate(zip(old_lines, new_lines, strict=True)) if a != b]
+    if len(differing) != 1:
+        return no(f"{len(differing)} lines differ, not one")
+    try:
+        was, now = (lines[differing[0]].decode("utf-8") for lines in (old_lines, new_lines))
+    except UnicodeDecodeError:
+        return no("the line that differs is not text")
+    if not _names_the_receipt(was) or not _names_the_receipt(now):
+        return no("the line that differs does not name the receipt")
+    if was.count(old_digest) != 1:
+        return no("the line did not print the digest of the earlier receipt once")
+    if was.replace(old_digest, new_digest) != now:
+        return no("the line differs in more than the digest, or prints another digest")
+    return {"path": rel, "only_the_receipt_digest_moved": True, "why_not": None}
+
+
+def receipt_digest_printed(root: Path, sha: str) -> list[dict[str, Any]]:
+    """For each listed file in the tree of `sha`: is the digest it prints this tree's receipt's?
+
+    A commit that changed the receipt and left a listed file as it was holds the digest of an
+    earlier receipt there, and the gate that rebuilds that file fails on it (D138).
+    """
+    receipt = _blob(root, sha, RECEIPT)
+    out = []
+    for rel in RECEIPT_DIGEST_HOLDERS:
+        held = _blob(root, sha, rel)
+        if held is None or receipt is None:
+            continue
+        digest = sha256_bytes(receipt)[:DIGEST_LENGTH]
+        lines = [
+            ln
+            for ln in held.decode("utf-8", errors="replace").split("\n")
+            if _names_the_receipt(ln)
+        ]
+        out.append(
+            {
+                "path": rel,
+                "lines_naming_the_receipt": len(lines),
+                "prints_the_digest_of_this_commits_receipt": bool(lines)
+                and all(digest in ln for ln in lines),
+            }
+        )
+    return out
 
 
 def _is_ancestor(root: Path, older: str, newer: str) -> bool:
@@ -1006,6 +1104,12 @@ def head_status(root: Path, receipt: dict[str, Any], rev: str = "HEAD") -> dict[
         ]
         outside = sorted(p for p in changed if not is_recording_path(p))
         commits = _git(root, "rev-list", f"{base}..{sha}").split()
+        # D139. A file that prints the receipt's digest is still outside the recording paths.
+        # Each one that changed is read in both trees; the others are content whatever they are.
+        holders = [
+            receipt_digest_only(root, base, sha, p) for p in outside if p in RECEIPT_DIGEST_HOLDERS
+        ]
+        explained = {h["path"] for h in holders if h["only_the_receipt_digest_moved"]}
         since = {
             "observed_commit": base,
             "n_commits_since": len(commits),
@@ -1013,6 +1117,8 @@ def head_status(root: Path, receipt: dict[str, Any], rev: str = "HEAD") -> dict[
             "n_paths_changed_outside_recording_paths": len(outside),
             "paths_changed_outside_recording_paths": outside[:50],
             "paths_list_is_complete": len(outside) <= 50,
+            "receipt_digest_holders_changed": holders,
+            "n_paths_changed_that_are_neither": len([p for p in outside if p not in explained]),
         }
     if sha in by_commit:
         own = by_commit[sha]["green_on_every_matrix_interpreter"]
@@ -1023,6 +1129,8 @@ def head_status(root: Path, receipt: dict[str, Any], rev: str = "HEAD") -> dict[
         state = "last_observed_ancestor_not_green"
     elif since is not None and since["n_paths_changed_outside_recording_paths"] == 0:
         state = "recording_only_since_green"
+    elif since is not None and since["n_paths_changed_that_are_neither"] == 0:
+        state = "recording_and_derived_since_green"
     else:
         state = "content_since_green"
     holds_this_receipt = _committed_receipt(root, sha) == dump(receipt).encode("utf-8")
@@ -1044,6 +1152,10 @@ def head_status(root: Path, receipt: dict[str, Any], rev: str = "HEAD") -> dict[
         "has_an_observation_in_this_receipt": sha in by_commit,
         "most_recent_observed_ancestors": [{**_brief(by_commit[c])} for c in frontier],
         "since_the_observed_ancestor": since,
+        # Whether the files that print the receipt's digest print this commit's. False on a
+        # commit that recorded a run and rebuilt nothing: its state can be the strongest one
+        # and the gate that rebuilds the file still fails on it (D138, D139).
+        "receipt_digest_printed_in_this_commit": receipt_digest_printed(root, sha),
         "not_green_observed_ancestors_answered_by_a_later_green_one": sorted(answered),
         "not_an_observation": (
             None
