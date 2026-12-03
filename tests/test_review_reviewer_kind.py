@@ -8,6 +8,12 @@ is all the scorer can read: it cannot tell who wrote a file (`docs/REVIEW_PROTOC
 The cases the three older review test files left out: a file that attests and does not declare
 `professional`; one such file beside a professional's; a kind or an attestation of another
 JSON type; and a file of the workflow handed in where another is read.
+
+Since D103 it also reads the gate one layer down. The parser admits two kinds and a JSON
+boolean, so a gate that took a kind by its first letters, or any truthy attestation, could not
+be told from the gate of the tree on any file; only the byte anchors of the planting record
+noticed. Three groups of tests state those rules: a third kind registered for the test, a
+parsed attestation changed after the parse, and one professional file scored alone.
 """
 
 from __future__ import annotations
@@ -357,6 +363,158 @@ def test_the_dry_run_record_cannot_be_taken_for_a_review_report(pack, population
     assert record["evidence_status"] not in statuses
 
 
+# --- the rule one layer down: what the gate does with a value the parser let through --------
+#
+# The parser admits two kinds and a JSON boolean, so on a file it admits a gate that reads
+# `startswith("professional")`, or any truthy attestation, answers as the gate of the tree
+# does. The tests below take the parser's refusal away on purpose (a third kind registered, a
+# parsed file changed after the parse) and read the gate alone. They are controls of the
+# scorer and of the import, not cases a reviewer's file can reach in this tree (D103).
+
+LOOKALIKE_KINDS = (
+    "professional_in_training",
+    "professional2",
+    "professionals",
+    "professional ",
+    "professional/scripted_test_fixture",
+    "unprofessional",
+    "semi_professional",
+    "Professional",
+    "PROFESSIONAL",
+)
+# Not JSON `true`, and each one true to `if value:`. `1` and `1.0` also equal `True`.
+TRUTHY_NOT_TRUE = (1, 1.0, "true", "True", "sim", "false", [True], {"value": True}, 2)
+FALSY_NOT_FALSE = (0, "", None, [], {})
+
+
+def _closed_on_the_reviewer_check_alone(out) -> None:
+    checks = out["gate"]["checks"]
+    assert checks[REVIEWER_CHECK] is False
+    assert out["gate"]["passed"] is False
+    assert out["evidence_status"] == "not_a_professional_review"
+    # the answers copy the gold: no other check closes the gate, so this one did
+    assert all(held for name, held in checks.items() if name != REVIEWER_CHECK)
+
+
+@pytest.mark.parametrize("kind", LOOKALIKE_KINDS, ids=repr)
+def test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional(
+    pack, population, clean, monkeypatch, kind
+) -> None:
+    """Were a third kind ever registered, the gate and the import still want the one word."""
+    data = _labelled(clean, "A", kind, True)
+    # as the tree is, the parser refuses it and nothing reaches the gate
+    with pytest.raises(rs.ReviewInputError, match="reviewer_kind"):
+        rs.parse_response(_text(data), pack)
+    monkeypatch.setattr(rs, "REVIEWER_KINDS", (*KINDS, kind))
+    assert rs.parse_response(_text(data), pack)["reviewer"]["reviewer_kind"] == kind
+    # the scorer: beside a professional's file, and on both files
+    mixed = _report(pack, population, data, clean["B"])
+    _closed_on_the_reviewer_check_alone(mixed)
+    assert mixed["reviewers"]["A"]["reviewer_kind"] == kind
+    both = _report(pack, population, data, _labelled(clean, "B", kind, True))
+    _closed_on_the_reviewer_check_alone(both)
+    # the import: the file is well formed under the widened parser and refused for its kind
+    parsed, problems = rw.import_problems(_text(data).encode(), pack)
+    assert parsed is not None
+    assert problems == [
+        "reviewer_kind is not 'professional': a scripted file is never taken into the tree"
+    ]
+    # the control of the control: under the same widened parser the word itself still opens
+    assert _report(pack, population, clean["A"], clean["B"])["gate"]["passed"] is True
+    assert rw.import_problems(_text(clean["A"]).encode(), pack)[1] == []
+
+
+def _parse_then_set_attestation(monkeypatch, slot, value) -> None:
+    """The parser of the tree, with one slot's attestation replaced after it has parsed."""
+    real = rs.parse_response
+
+    def parse(text, pack, source="response"):
+        parsed = real(text, pack, source)
+        if parsed["reviewer"]["slot"] == slot:
+            parsed["reviewer"]["attests_blind_and_independent"] = value
+        return parsed
+
+    monkeypatch.setattr(rs, "parse_response", parse)
+
+
+@pytest.mark.parametrize("value", TRUTHY_NOT_TRUE, ids=repr)
+def test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate(
+    pack, population, clean, monkeypatch, value
+) -> None:
+    """Only JSON `true` attests. A value that is merely truthy, or equal to `True`, does not."""
+    assert value and value is not True
+    # as the tree is, the parser refuses the value written in a file
+    with pytest.raises(rs.ReviewInputError, match="attests_blind_and_independent"):
+        rs.parse_response(_text(_labelled(clean, "A", "professional", value)), pack)
+    assert _report(pack, population, clean["A"], clean["B"])["gate"]["passed"] is True
+    for slot in ("A", "B"):
+        with monkeypatch.context() as patch:
+            _parse_then_set_attestation(patch, slot, value)
+            out = _report(pack, population, clean["A"], clean["B"])
+        _closed_on_the_reviewer_check_alone(out)
+        # the report prints the value as it was, not a boolean made of it
+        printed = out["reviewers"][slot]["attests_blind_and_independent"]
+        assert printed == value and type(printed) is type(value)
+
+
+@pytest.mark.parametrize("value", FALSY_NOT_FALSE, ids=repr)
+def test_an_attestation_that_is_falsy_and_not_false_does_not_open_the_gate(
+    pack, population, clean, monkeypatch, value
+) -> None:
+    _parse_then_set_attestation(monkeypatch, "A", value)
+    _closed_on_the_reviewer_check_alone(_report(pack, population, clean["A"], clean["B"]))
+
+
+# --- fewer files than the minimum ------------------------------------------------------------
+
+
+@pytest.mark.parametrize("slot", ("A", "B"))
+def test_one_professional_file_alone_is_not_a_professional_review(
+    pack, population, clean, slot
+) -> None:
+    """One attesting professional is every file there is, and is still fewer than the minimum.
+
+    The scorer takes a single file (a report can be read while the second reviewer is at
+    work); it must not call the result a professional review, clear an item, or count a
+    resolution that never happened.
+    """
+    assert rp.MIN_PROFESSIONAL_REVIEWERS > 1
+    out = rs.build_report(pack, population, {f"{slot}.json": _text(clean[slot])}, None, DECISIONS)
+    assert list(out["reviewers"]) == [slot] and out["reviewer_pairs"] == {}
+    assert out["reviewers"][slot]["reviewer_kind"] == "professional"
+    assert out["reviewers"][slot]["attests_blind_and_independent"] is True
+    assert out["evidence_status"] == "not_a_professional_review"
+    checks = out["gate"]["checks"]
+    assert out["gate"]["passed"] is False
+    assert checks[REVIEWER_CHECK] is False
+    assert checks["every_item_examined_blind_by_the_required_reviewers"] is False
+    assert checks["pooled_upper_bound_below_registered_value"] is False
+    # the file copies the gold and no item is cleared by it: every item of both parts is an
+    # error for the one reason, before and after a resolution that does not exist
+    n_random = pack.manifest["sample"]["n_random"]
+    pooled = out["random_part"]["pooled"]
+    assert pooled["n"] == pooled["errors"] == n_random
+    assert pooled["outcomes"] == {"fewer_blind_reviews_than_required": n_random}
+    before = out["random_part"]["pooled_before_resolution"]
+    assert before["n"] == before["errors"] == n_random
+    assert before["items_cleared_by_resolution"] == 0
+    assert out["open_items"] == []  # nothing differs from the gold; the count is what is short
+    assert (
+        out["gate"]["not_gated"]["errors_in_the_coverage_part"]
+        == len(pack.manifest["reviewers"][slot]["order"]) - n_random
+    )
+
+
+def test_no_file_is_refused_and_two_professionals_are_the_fewest_that_open(
+    pack, population, clean
+) -> None:
+    with pytest.raises(rs.ReviewInputError, match="no response file"):
+        rs.build_report(pack, population, {}, None, DECISIONS)
+    two = _report(pack, population, clean["A"], clean["B"])
+    assert two["evidence_status"] == "professional_review" and two["gate"]["passed"] is True
+    assert len(two["reviewers"]) == rp.MIN_PROFESSIONAL_REVIEWERS == len(rp.REVIEWER_SLOTS)
+
+
 # --- the record of the plantings and the documents -----------------------------------------
 
 
@@ -383,6 +541,23 @@ def test_planting_record_is_of_these_plantings_and_these_test_files() -> None:
     assert record["declared_equivalent_and_caught"] == []
     for pid in neither:
         assert rows[pid]["declared_equivalent_because"]
+    # D103: the three plantings of the wave-4 verifier fail a test that states their rule. The
+    # runs of the record deselect this test, so none of these rows is the anchors failing.
+    assert plantings.rule_test_problems(record) == []
+    assert record["behind_the_parser"] == list(plantings.BEHIND_THE_PARSER)
+    assert set(record["verifier_wave4_plantings"]) == set(plantings.VERIFIER_WAVE4)
+    for pid, name in plantings.VERIFIER_WAVE4.items():
+        assert callable(globals()[name]), name
+        assert rows[pid]["older_review_tests_fail"] is False
+        block = record["verifier_wave4_plantings"][pid]
+        assert block["rule_test"] == name and block["failing_tests_of_that_name"] >= 1
+        assert block["failing_tests_of_that_name"] == sum(
+            t.split("::")[-1].split("[")[0] == name
+            for t in rows[pid]["reviewer_kind_tests_failing"]
+        )
+    for pid in plantings.BEHIND_THE_PARSER:
+        assert rows[pid]["reviewer_kind_tests_fail"] is True, pid
+        assert rows[pid]["declared_equivalent_because"] is None, pid
     for row in rows.values():
         assert row["reviewer_kind_tests_fail"] is bool(row["reviewer_kind_tests_failing"])
         assert row["older_review_tests_fail"] is bool(row["older_review_tests_failing"])
@@ -402,6 +577,10 @@ def test_contract_protocol_issue_and_makefile_name_the_rule_this_file_checks() -
     assert "data/manifests/review_kind_plantings.json" in protocol
     assert "is believed" in protocol  # the limit stays stated: a label is not an identity
     assert "review_kind_plantings.json" in issues
+    # D103: the documents say what the tests behind the parser are, and what they are not
+    assert "no reviewer's file can reach them in this tree" in protocol
+    assert "`behind_the_parser`" in protocol and "`behind_the_parser`" in issues
+    assert "the scorer writes a report for one response file" in issues
     assert "No reviewer is engaged and no answer exists" in issues
     for target in ("review-kind-plantings", "review-kind-plantings-check"):
         assert f"\n{target}:" in makefile

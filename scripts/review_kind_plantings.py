@@ -5,6 +5,11 @@ and no test of the three review test files failed (DECISIONS.md D088). This scri
 defect and its neighbours, one at a time, in a temporary copy of the tree, and runs two groups
 of tests on each copy: the three older review test files, and `tests/test_review_reviewer_kind.py`.
 
+The wave-4 verifier planted three more (a kind taken by `startswith`, a truthy attestation, the
+minimum dropped from the status) and only the test of this script's record failed on them, by
+the anchors. They are K15, K19 and K21 here, with neighbours, and the record names the test
+that states the rule each one breaks (DECISIONS.md D103).
+
 It calls no model, reads no reviewer answer (none exists) and builds no `test_frozen` item. One
 pytest process runs at a time. It is not part of `make validate`; the record it writes is held
 by a test to the plantings listed here and to the bytes of the test files it ran.
@@ -45,6 +50,8 @@ _STATUS_LINE = "if len(professional) == len(slots) and len(slots) >= MIN_PROFESS
 _KIND_PARSE = 'if reviewer["reviewer_kind"] not in REVIEWER_KINDS:'
 _ATTEST_PARSE = 'if not isinstance(reviewer["attests_blind_and_independent"], bool):'
 _IMPORT_KIND = 'if parsed["reviewer"]["reviewer_kind"] != "professional":'
+_GATE_KIND = 'if reviewers[slot]["reviewer_kind"] == "professional"\n'
+_GATE_ATTEST = '["attests_blind_and_independent"] is True\n    ]'
 
 # (id, file, what the planting does, text replaced, replacement, equivalent_because or None)
 PLANTINGS: tuple[tuple[str, str, str, str, str, str | None], ...] = (
@@ -140,11 +147,12 @@ PLANTINGS: tuple[tuple[str, str, str, str, str, str | None], ...] = (
     (
         "K12",
         SCORE,
-        "the gate compares the attestation with == instead of is",
-        '["attests_blind_and_independent"] is True\n    ]',
+        "the gate compares the attestation with == instead of is (1 equals True); declared "
+        "equivalent in D088, since the parser admits only a JSON boolean, and caught since "
+        "D103 by a test that changes the parsed attestation",
+        _GATE_ATTEST,
         '["attests_blind_and_independent"] == True\n    ]',
-        "the parser admits only a JSON boolean, and for a boolean == True and is True agree; "
-        "with K11 planted as well the two differ, and K11 is caught",
+        None,
     ),
     (
         "K13",
@@ -163,7 +171,110 @@ PLANTINGS: tuple[tuple[str, str, str, str, str, str | None], ...] = (
         '["attests_blind_and_independent"]:',
         None,
     ),
+    # K15 to K25 (D103). K15, K19 and K21 are the three plantings of the wave-4 verifier that
+    # only the test of this script's record caught, by the anchors. The others are neighbours.
+    (
+        "K15",
+        SCORE,
+        "the wave-4 verifier's planting: the gate takes a kind that starts with 'professional'",
+        _GATE_KIND,
+        'if reviewers[slot]["reviewer_kind"].startswith("professional")\n',
+        None,
+    ),
+    (
+        "K16",
+        SCORE,
+        "the gate takes a kind that contains 'professional'",
+        _GATE_KIND,
+        'if "professional" in reviewers[slot]["reviewer_kind"]\n',
+        None,
+    ),
+    (
+        "K17",
+        SCORE,
+        "the gate compares the kind after trimming and case folding (a repair)",
+        _GATE_KIND,
+        'if reviewers[slot]["reviewer_kind"].strip().casefold() == "professional"\n',
+        None,
+    ),
+    (
+        "K18",
+        WORKFLOW,
+        "the import takes a kind that starts with 'professional'",
+        _IMPORT_KIND,
+        'if not str(parsed["reviewer"]["reviewer_kind"]).startswith("professional"):',
+        None,
+    ),
+    (
+        "K19",
+        SCORE,
+        "the wave-4 verifier's planting: the gate takes any truthy attestation",
+        _GATE_ATTEST,
+        '["attests_blind_and_independent"]\n    ]',
+        None,
+    ),
+    (
+        "K20",
+        SCORE,
+        "the gate takes any attestation that is not false",
+        _GATE_ATTEST,
+        '["attests_blind_and_independent"] is not False\n    ]',
+        None,
+    ),
+    (
+        "K21",
+        SCORE,
+        "the wave-4 verifier's planting: the minimum is dropped from the status, so one "
+        "attesting professional file scored alone is called a professional_review",
+        _STATUS_LINE,
+        "if len(professional) == len(slots)",
+        None,
+    ),
+    (
+        "K22",
+        SCORE,
+        "an item one reviewer examined blind is not an error for the count",
+        '    if row["blind_reviews"] < MIN_PROFESSIONAL_REVIEWERS:',
+        '    if row["blind_reviews"] < 1:',
+        None,
+    ),
+    (
+        "K23",
+        SCORE,
+        "the check of blind examination holds when one reviewer examined each item",
+        'row["blind_reviews"] >= MIN_PROFESSIONAL_REVIEWERS for row in rows',
+        'row["blind_reviews"] >= 1 for row in rows',
+        None,
+    ),
+    (
+        "K24",
+        SCORE,
+        "the count before resolution leaves out an item one reviewer examined blind",
+        'row["state"] == "open" or row["blind_reviews"] < MIN_PROFESSIONAL_REVIEWERS',
+        'row["state"] == "open" or row["blind_reviews"] < 1',
+        None,
+    ),
+    (
+        "K25",
+        WORKFLOW,
+        "the status takes one response file as the required reviewers",
+        "if len(responses) < MIN_PROFESSIONAL_REVIEWERS:",
+        "if len(responses) < 1:",
+        None,
+    ),
 )
+
+# Plantings in the gate or the import that change no output on a file the parser admits: it
+# admits two kinds and a JSON boolean. The tests that catch them register a third kind, or
+# change a parsed file after the parse, and read the gate alone. Each must be caught by
+# `NEW_TESTS`; none of them shows a defect a reviewer's file could have reached.
+BEHIND_THE_PARSER = ("K12", "K15", "K16", "K17", "K18", "K19", "K20")
+# The three the wave-4 verifier planted, and the test that states the rule each breaks.
+VERIFIER_WAVE4 = {
+    "K15": "test_a_registered_kind_that_only_resembles_the_word_is_not_a_professional",
+    "K19": "test_an_attestation_that_is_truthy_and_not_true_does_not_open_the_gate",
+    "K21": "test_one_professional_file_alone_is_not_a_professional_review",
+}
 
 
 def _sha(path: Path) -> str:
@@ -171,7 +282,8 @@ def _sha(path: Path) -> str:
 
 
 def plantings_sha256() -> str:
-    return hashlib.sha256(json.dumps(PLANTINGS).encode("utf-8")).hexdigest()
+    held = [PLANTINGS, BEHIND_THE_PARSER, sorted(VERIFIER_WAVE4.items())]
+    return hashlib.sha256(json.dumps(held).encode("utf-8")).hexdigest()
 
 
 def test_file_sha256(root: Path = ROOT) -> dict[str, str]:
@@ -199,6 +311,25 @@ def stale_reasons(record: dict, root: Path = ROOT) -> list[str]:
         f"{rel} changed" for rel, sha in test_file_sha256(root).items() if recorded.get(rel) != sha
     ]
     return why
+
+
+def rule_test_problems(record: dict) -> list[str]:
+    """A planting the record does not show caught by a test of `NEW_TESTS` that states its rule.
+
+    The test of the record is deselected in every planted run, so a row here is never the
+    anchors or the hashes failing.
+    """
+    rows = {row["id"]: row for row in record.get("plantings", [])}
+    problems = [
+        f"{pid}: changes nothing the parser admits and no test of {NEW_TESTS} fails on it"
+        for pid in BEHIND_THE_PARSER
+        if not rows.get(pid, {}).get("reviewer_kind_tests_fail")
+    ]
+    for pid, name in VERIFIER_WAVE4.items():
+        failing = rows.get(pid, {}).get("reviewer_kind_tests_failing", [])
+        if not any(t.split("::")[-1].split("[")[0] == name for t in failing):
+            problems.append(f"{pid}: {name} does not fail on it")
+    return problems
 
 
 def _copy_tree(dest: Path) -> None:
@@ -312,7 +443,24 @@ def build() -> dict:
             "Only the four review test files were run on each copy, not the suite.",
             "A file that declares professional and attests is believed; no test can tell who "
             "wrote it (docs/REVIEW_PROTOCOL.md).",
+            "The plantings under behind_the_parser change no output on a file the parser "
+            "admits. They are caught by tests that register a third kind or change a parsed "
+            "file after the parse; that a test fails on them says the gate states its own "
+            "rule, not that a file could have reached the defect.",
         ],
+        "behind_the_parser": list(BEHIND_THE_PARSER),
+        "verifier_wave4_plantings": {
+            pid: {
+                "rule_test": name,
+                "failing_tests_of_that_name": sum(
+                    t.split("::")[-1].split("[")[0] == name
+                    for r in rows
+                    if r["id"] == pid
+                    for t in r["reviewer_kind_tests_failing"]
+                ),
+            }
+            for pid, name in VERIFIER_WAVE4.items()
+        },
         "plantings_sha256": plantings_sha256(),
         "test_file_sha256": test_file_sha256(),
         "older_review_tests": list(OLDER_TESTS),
@@ -350,6 +498,7 @@ def main() -> int:
         why = stale_reasons(record)
         if record["caught_by_neither_and_not_declared_equivalent"]:
             why.append("a planting is caught by no test and is not declared equivalent")
+        why += rule_test_problems(record)
         if why:
             print("\n".join(why), file=sys.stderr)
             return 1
@@ -365,7 +514,10 @@ def main() -> int:
         f"{len(record['caught_by_older_review_tests'])}, reviewer-kind tests "
         f"{len(record['caught_by_reviewer_kind_tests'])}, neither {record['caught_by_neither']}"
     )
-    return 1 if record["caught_by_neither_and_not_declared_equivalent"] else 0
+    problems = rule_test_problems(record)
+    if problems:
+        print("\n".join(problems), file=sys.stderr)
+    return 1 if record["caught_by_neither_and_not_declared_equivalent"] or problems else 0
 
 
 if __name__ == "__main__":
