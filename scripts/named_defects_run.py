@@ -3,7 +3,7 @@ whether this tree is still that tree.
 
 `scripts/named_defects.py` writes `data/manifests/named_defects_report.json` and records
 nothing about the tree it ran on. This script keeps that in a record beside the file and never
-edits the file (DECISIONS.md D112; the rules below are D119, docs/NAMED_DEFECTS_RERUN.md
+edits the file (DECISIONS.md D112; the rules below are D123, docs/NAMED_DEFECTS_RERUN.md
 "The run record").
 
     PYTHONPATH=src python scripts/named_defects_run.py record --commit SHA --workers 2 \

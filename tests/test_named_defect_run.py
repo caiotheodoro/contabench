@@ -1,7 +1,7 @@
 """The record of the commit a named-defect run is of, what its exit code meant, and what the
 check can say of a tree.
 
-DECISIONS.md D112 and D119. `scripts/named_defects_run.py record` writes a record beside a
+DECISIONS.md D112 and D123. `scripts/named_defects_run.py record` writes a record beside a
 file of rows: `data/manifests/named_defects_run.json` for the tree's report, another path for
 an archived run. Section 1 holds the rules of a record on rows written here. Section 2 holds
 the states of a tree against a record, on synthetic blob ids and in a scratch repository.
@@ -665,13 +665,13 @@ def test_the_21ce3d1_run_exited_3_for_one_unlisted_test_of_one_file() -> None:
     assert record["rows"]["defect_ids"] == [d[0] for d in nd.DEFECTS]
     # As written the count is not supportable, on the run commit or anywhere.
     assert record["count_besides_gates_supported_on_the_run_commit"] is False
-    assert record["gate_lists_of_the_run"] == LISTS  # D119 changed no list
+    assert record["gate_lists_of_the_run"] == LISTS  # D123 changed no list
 
 
 def test_listing_the_test_that_run_found_would_not_hold_its_rows_either() -> None:
     """It failed on the comment and under neither defect of the file, so it is not a test that
     fails on any edit. Unlisted, the neutral row contradicts the lists; listed, the defect rows
-    do. D119 leaves the lists as they were and the count of that run unsupported."""
+    do. D123 leaves the lists as they were and the count of that run unsupported."""
     rows = {r["id"]: r for r in ROWS_21CE3D1["defects"]}
     in_suite = [i for i, r in rows.items() if r["file"] == nd.SUITE]
     assert len(in_suite) > 1
