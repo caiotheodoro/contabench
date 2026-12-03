@@ -31,11 +31,16 @@ takes the rows as a full run with that exit code. Then it copies the report and 
 for byte as an archived run, writes the record, and writes the comparison below. An archived
 run is evidence about its commit and is never the tree's count.
 
+The report is held to the script of the commit told, loaded from its blob (D140): a tree
+that takes a run up after its own gate lists changed still takes it, and the totals this
+tree's script would write from the same rows are not the run's.
+
 `compare` reads an archived run against the gate lists of this tree, against the rows of the
 tree's report and of the other archived runs, and against `named_defects_gate_check.json`. It
 says, for every test that failed on a comment and is not listed, whether it also failed under
 every defect of that file (a gate) or under none or some (a test that fails on the comment
-alone, which no list holds). It runs no test and compares no blob id with the tree: whether
+alone, which no list holds), and whether it failed under exactly the defects that move a line
+of the file. Where the tree's script has a list of line-shift gates, that list is read too. It runs no test and compares no blob id with the tree: whether
 the tree is still the tree of the run is `make named-defects-check RECORD=`. A comparison
 reads every file of rows in the tree, so taking a run up or adopting one writes them all again.
 
@@ -58,6 +63,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,6 +71,7 @@ MANIFESTS = "data/manifests"
 SCHEMA = "named_defects_harvest_comparison/1"
 REPORT_REL = f"{MANIFESTS}/named_defects_report.json"
 GATE_CHECK_REL = f"{MANIFESTS}/named_defects_gate_check.json"
+LINE_SHIFT_KEY = "line_shift_gates"
 RECORD_SUFFIX = "_run.record.json"
 COMPARISON_SUFFIX = "_run.comparison.json"
 WROTE_LINE = f"wrote {REPORT_REL}"
@@ -132,11 +139,51 @@ def _utc(stamp: float) -> str:
     return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def script_of_commit(commit: str, root: Path = ROOT):  # noqa: ANN201
+    """`scripts/named_defects.py` as the commit has it, loaded from its blob.
+
+    A run is held to the script that made it. The script of the tree that takes the run up may
+    list other gates, or lists of another kind, and would then write other totals from the
+    same rows. Loading defines the lists and the functions; nothing of the script is run.
+    """
+    source = _git(root, "show", f"{commit}:scripts/named_defects.py")
+    with tempfile.TemporaryDirectory(prefix="cb-harvest-script-") as tmp:
+        path = Path(tmp) / "scripts" / "named_defects.py"
+        path.parent.mkdir()
+        path.write_text(source, encoding="utf-8")
+        return _load(f"_harvest_named_defects_of_{commit[:12]}", path)
+
+
 def tree_lists(nd) -> dict:  # noqa: ANN001
-    return {
+    """The gate lists of a loaded script, in the form a record keeps them. A script that has a
+    list of line-shift gates gives it under the key the record uses; one without gives none."""
+    lists = {
         "byte_change_gates": list(nd.BYTE_CHANGE_GATES),
         "file_byte_change_gates": {rel: list(v) for rel, v in nd.FILE_BYTE_CHANGE_GATES.items()},
     }
+    if hasattr(nd, "LINE_SHIFT_GATES"):
+        lists[LINE_SHIFT_KEY] = {rel: list(v) for rel, v in nd.LINE_SHIFT_GATES.items()}
+    return lists
+
+
+def not_counted_for(lists: dict, rel: str, ndr) -> list[str]:  # noqa: ANN001
+    """Every listed gate of a file, of whichever kinds the lists hold."""
+    return [*ndr.gates_for(lists, rel), *lists.get(LINE_SHIFT_KEY, {}).get(rel, [])]
+
+
+def defects_that_move_a_line(nd) -> list[str]:  # noqa: ANN001
+    """Ids of the defects of a loaded script whose replacement has another number of lines
+    than its anchor: the lines below it move, as they do under the comment a full run adds."""
+    return [d[0] for d in nd.DEFECTS if d[3].count("\n") != d[4].count("\n")]
+
+
+def counted(report: dict, lists: dict, files: list[str], nd, ndr) -> dict:  # noqa: ANN001
+    """The rows counted with `lists` by the record script of the tree. Where the lists hold
+    line-shift gates the record script is told which defects move a line; a record script
+    that knows no such list is not handed one."""
+    if LINE_SHIFT_KEY in lists:
+        return ndr.counted(report, lists, files, defects_that_move_a_line(nd))
+    return ndr.counted(report, lists, files)
 
 
 # --- the process list --------------------------------------------------------------------------
@@ -220,6 +267,12 @@ def copies_being_run(runs: list[dict], listed: list[dict], clone: Path, nd) -> l
                 "suite": "adversarial" if nd.NEW_TESTS in p["cmd"] else "prior",
             }
     return sorted(seen.values(), key=lambda c: c["position_in_the_order_of_the_script"] or 0)
+
+
+def rows_of_a_full_run(nd) -> int:  # noqa: ANN001
+    """How many copies a full run makes: the unmodified one, a comment per defect file, and
+    one per defect. Each of the last two kinds is one row of the report."""
+    return 1 + len(nd.DEFECT_FILES) + len(nd.DEFECTS)
 
 
 # --- the log -----------------------------------------------------------------------------------
@@ -321,9 +374,18 @@ def interpreter_of(clone: Path) -> str | None:
     return proc.stdout.strip() or None
 
 
+def script_of_clone(clone: Path, root: Path = ROOT):  # noqa: ANN201
+    """The script of the clone's HEAD, read from the clone's own objects; the tree's script
+    when the clone cannot give it. Used to name the row a planted copy is."""
+    try:
+        return script_of_commit(_git(clone, "rev-parse", "HEAD").strip(), clone), "the clone's HEAD"
+    except (subprocess.CalledProcessError, OSError, SyntaxError):
+        return modules(root)[0], "this tree, the clone's HEAD could not give one"
+
+
 def gather(clone: Path, log: Path, pid: int | None, root: Path = ROOT) -> dict:
     """Everything `status` prints and `harvest` decides on, read once."""
-    nd, _ndr = modules(root)
+    nd, script_from = script_of_clone(clone, root)
     listed = processes()
     runs = runs_in(clone, listed)
     told_pid = None
@@ -338,6 +400,8 @@ def gather(clone: Path, log: Path, pid: int | None, root: Path = ROOT) -> dict:
         "pid_told": pid,
         "pid_told_is_alive": None if pid is None or listed is None else told_pid is not None,
         "copies_being_run": copies_being_run(runs or [], listed or [], clone, nd),
+        "rows_named_by_the_script_of": script_from,
+        "copies_a_full_run_makes": rows_of_a_full_run(nd),
         "git": clone_facts(clone),
         "interpreter": interpreter_of(clone),
         "report_mtime": _utc(report_path.stat().st_mtime) if report_path.is_file() else None,
@@ -414,8 +478,9 @@ def refusals(
     if nd.render(report).encode("utf-8") != report_bytes:
         out.append("the report is not the bytes the script writes for its content")
     if nd.render(nd.summarise(report.get("defects", []), report.get("neutral_controls"))).encode("utf-8") != report_bytes and not out:  # fmt: skip
-        # Only said of an unpatched script with the lists of the run, which the blob ids above
-        # hold: the totals of the file are then what its own rows give.
+        # `nd` is the script of the run commit, and the blob ids above hold the clone's script
+        # to it: the totals of the file are then what its own rows give. Said only when
+        # nothing else is wrong, since any other difference would also show here.
         out.append("the report is not what the script of the commit writes from these rows")
     if facts["report_mtime"] and facts["log_mtime"] and facts["report_mtime"] > facts["log_mtime"]:
         out.append("the report was written after the log ended: something wrote it after the run")
@@ -425,16 +490,23 @@ def refusals(
 # --- the comparison ----------------------------------------------------------------------------
 
 
-def unlisted_tests(report: dict, lists: dict, ndr) -> dict:  # noqa: ANN001
-    """Each test that failed on a comment and is not on `lists`, with what the rows say of it."""
+def unlisted_tests(report: dict, lists: dict, ndr, moving: list[str] | None = None) -> dict:  # noqa: ANN001
+    """Each test that failed on a comment and is not on `lists`, with what the rows say of it.
+
+    `moving` names the defects that move a line of their file. The comment of a full run is a
+    line added at the end, so a test that fails on it and under exactly the defects that move a
+    line is what a test of a line number would do; the rows cannot say more than that.
+    """
     neutral = {row["file"]: ndr.names_of_tests(row["prior_suite_failing_tests"]) for row in report.get("neutral_controls", [])}  # fmt: skip
     by_file: dict[str, list[dict]] = {}
     for row in report["defects"]:
         by_file.setdefault(row["file"], []).append(row)
     out: dict[str, dict] = {}
+    moving = set(moving or [])
     for rel, failed in neutral.items():
-        for test in sorted(failed - set(ndr.gates_for(lists, rel))):
+        for test in sorted(failed - set(not_counted_for(lists, rel, ndr))):
             under = [r["id"] for r in by_file.get(rel, []) if test in ndr.names_of_tests(r["prior_suite_failing_tests"])]  # fmt: skip
+            movers = [r["id"] for r in by_file.get(rel, []) if r["id"] in moving]
             every_defect = len(under) == len(by_file.get(rel, [])) and bool(under)
             elsewhere = sorted(f for f, tests in neutral.items() if f != rel and test in tests)
             everywhere = every_defect and len(elsewhere) == len(neutral) - 1
@@ -449,6 +521,9 @@ def unlisted_tests(report: dict, lists: dict, ndr) -> dict:  # noqa: ANN001
                 "kind": kind,
                 "fails_under_defects_of_the_file": under,
                 "defects_of_the_file": len(by_file.get(rel, [])),
+                "defects_of_the_file_that_move_a_line": movers,
+                "fails_under_exactly_the_defects_that_move_a_line": bool(movers)
+                and sorted(under) == sorted(movers),
                 "fails_on_the_comment_in_other_files": elsewhere,
             }
     return out
@@ -475,7 +550,7 @@ def rows_against(report: dict, other: dict, lists: dict, ndr) -> dict:  # noqa: 
         if row["id"] not in theirs:
             out[row["id"]] = {"not_in_the_other_file": True}
             continue
-        gates = set(ndr.gates_for(lists, row["file"]))
+        gates = set(not_counted_for(lists, row["file"], ndr))
         mine = ndr.names_of_tests(row["prior_suite_failing_tests"]) - gates
         them = ndr.names_of_tests(theirs[row["id"]]["prior_suite_failing_tests"]) - gates
         new_mine = ndr.names_of_tests(row["new_failing_tests"])
@@ -509,8 +584,8 @@ def comparison(record: dict, root: Path = ROOT) -> dict:
     files = record["defect_files"]
     now = tree_lists(nd)
     observed = lists_the_neutral_rows_give(report, ndr)
-    with_now = ndr.counted(report, now, files)
-    with_observed = ndr.counted(report, observed, files)
+    with_now = counted(report, now, files, nd, ndr)
+    with_observed = counted(report, observed, files, nd, ndr)
     why_not = []
     if not with_now["gate_list_held_by_neutral_edits"]:
         why_not.append("the lists of this tree are not what failed on the neutral edits of the run")
@@ -571,7 +646,7 @@ def comparison(record: dict, root: Path = ROOT) -> dict:
         "with_the_lists_of_the_run": record["with_the_lists_of_the_run"],
         "with_the_lists_of_this_tree": with_now,
         "kinds": KINDS,
-        "failed_on_a_comment_and_not_listed_in_this_tree": unlisted_tests(report, now, ndr),
+        "failed_on_a_comment_and_not_listed_in_this_tree": unlisted_tests(report, now, ndr, defects_that_move_a_line(nd)),
         "lists_that_are_exactly_what_failed_on_the_comments": observed,
         "with_those_lists": with_observed,
         "caught_only_by_gates": {
@@ -631,9 +706,11 @@ def status(args: argparse.Namespace) -> int:
 
 
 def harvest(args: argparse.Namespace, root: Path = ROOT) -> int:
-    nd, ndr = modules(root)
+    _nd, ndr = modules(root)
     clone, log = Path(args.clone).resolve(), Path(args.log).resolve()
     commit = _git(root, "rev-parse", "--verify", f"{args.commit}^{{commit}}").strip()
+    # The report is held to the script that wrote it, which is the commit's, not this tree's.
+    nd = script_of_commit(commit, root)
     facts = gather(clone, log, args.pid, root)
     report_path = clone / REPORT_REL
     report_bytes = report_path.read_bytes() if report_path.is_file() else None

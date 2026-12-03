@@ -52,6 +52,18 @@ ONE_FILE_GATE = "tests/test_one_file.py::test_hash_of_the_runner"
 COMMENT_ONLY = "tests/test_odd.py::test_fails_on_a_trailing_comment"
 
 
+def _listed(rel: str) -> list[str]:
+    """Every gate this tree lists for a file, of whichever kinds its script has."""
+    return ndh.not_counted_for(LISTS, rel, ndr)
+
+
+MOVING = ndh.defects_that_move_a_line(nd)
+
+
+def _counted(report: dict, lists: dict) -> dict:
+    return ndh.counted(report, lists, list(nd.DEFECT_FILES), nd, ndr)
+
+
 def _row(ident: str, rel: str, what: str, prior: list[str], new: bool) -> dict:
     return {
         "id": ident,
@@ -69,11 +81,11 @@ def _full_run(on_comment: dict[str, list[str]] | None = None, on_defects: dict[s
     fails the gates, `on_defects` of its file and, S05 apart, a test that states a rule."""
     on_comment, on_defects = on_comment or {}, on_defects or {}
     neutral = [
-        _row(nd.neutral_id(rel), rel, "a comment line is added", [*nd.gates_for(rel), *on_comment.get(rel, [])], False)
+        _row(nd.neutral_id(rel), rel, "a comment line is added", [*_listed(rel), *on_comment.get(rel, [])], False)
         for rel in nd.DEFECT_FILES
     ]  # fmt: skip
     rows = [
-        _row(d[0], d[1], d[2], [*nd.gates_for(d[1]), *on_defects.get(d[1], []), *([] if d[0] == "S05" else [RULE])], True)
+        _row(d[0], d[1], d[2], [*_listed(d[1]), *on_defects.get(d[1], []), *([] if d[0] == "S05" else [RULE])], True)
         for d in nd.DEFECTS
     ]  # fmt: skip
     return nd.summarise(rows, neutral)
@@ -150,7 +162,7 @@ def test_an_unlisted_test_is_a_gate_only_if_it_also_fails_under_every_defect_of_
         on_comment={**everywhere, nd.RUNNER: [NEW_GATE, ONE_FILE_GATE], nd.SUITE: [NEW_GATE, COMMENT_ONLY]},
         on_defects={**everywhere, nd.RUNNER: [NEW_GATE, ONE_FILE_GATE]},
     )  # fmt: skip
-    found = ndh.unlisted_tests(report, LISTS, ndr)
+    found = ndh.unlisted_tests(report, LISTS, ndr, MOVING)
     assert {rel: sorted(tests) for rel, tests in found.items()} == {
         **{rel: [NEW_GATE] for rel in nd.DEFECT_FILES},
         nd.RUNNER: sorted([NEW_GATE, ONE_FILE_GATE]),
@@ -168,25 +180,77 @@ def test_an_unlisted_test_is_a_gate_only_if_it_also_fails_under_every_defect_of_
     assert NEW_GATE in observed["byte_change_gates"]
     assert observed["file_byte_change_gates"][nd.RUNNER] == [ONE_FILE_GATE]
     assert COMMENT_ONLY in observed["file_byte_change_gates"][nd.SUITE]
-    counted = ndr.counted(report, observed, list(nd.DEFECT_FILES))
+    counted = _counted(report, observed)
     assert counted["gate_list_held_by_neutral_edits"] is True
     assert counted["listed_gates_missing_from_a_row_of_their_file"] == [COMMENT_ONLY]
     # With the unlisted gates listed, S05 is again caught by gates alone; unlisted, it is not.
     assert counted["caught_by_prior_suite_only_by_byte_change_gates"] == ["S05"]
-    assert ndr.counted(report, LISTS, list(nd.DEFECT_FILES))["caught_by_prior_suite_only_by_byte_change_gates"] == []  # fmt: skip
+    assert _counted(report, LISTS)["caught_by_prior_suite_only_by_byte_change_gates"] == []
+
+
+def test_a_test_that_fails_where_lines_move_is_told_from_one_that_fails_on_the_comment_alone() -> (
+    None
+):
+    # The comment of a full run is a line added at the end of the file. A test that holds a
+    # line number fails on it and under the defects that move a line, and under no other.
+    by_file: dict[str, list[str]] = {}
+    for d in nd.DEFECTS:
+        by_file.setdefault(d[1], []).append(d[0])
+    rel, ids = next((rel, ids) for rel, ids in by_file.items() if len(ids) > 1)
+    report = _full_run(on_comment={rel: [COMMENT_ONLY]})
+    for row in report["defects"]:
+        if row["id"] == ids[0]:
+            row["prior_suite_failing_tests"] = sorted(
+                [*row["prior_suite_failing_tests"], COMMENT_ONLY]
+            )
+    told = ndh.unlisted_tests(report, LISTS, ndr, [ids[0]])[rel][COMMENT_ONLY]
+    assert told["kind"] == "fails_on_the_comment_alone"
+    assert told["defects_of_the_file_that_move_a_line"] == [ids[0]]
+    assert told["fails_under_exactly_the_defects_that_move_a_line"] is True
+    # Told that another defect moves a line, or that none does, the rows do not say so.
+    for moving in ([ids[1]], ids[:2], [], None):
+        other = ndh.unlisted_tests(report, LISTS, ndr, moving)[rel][COMMENT_ONLY]
+        assert other["fails_under_exactly_the_defects_that_move_a_line"] is False
+    # Which defects move a line is read from the anchors of the script, not typed.
+    assert MOVING == [d[0] for d in nd.DEFECTS if d[3].count("\n") != d[4].count("\n")]
+    assert set(MOVING) <= {d[0] for d in nd.DEFECTS}
+
+
+def test_the_lists_of_a_script_are_read_with_whichever_kinds_it_has() -> None:
+    class Two:
+        BYTE_CHANGE_GATES = ("t::a",)
+        FILE_BYTE_CHANGE_GATES = {"f.py": ("t::b",)}
+
+    class Three(Two):
+        LINE_SHIFT_GATES = {"f.py": ("t::c",), "g.py": ("t::d",)}
+
+    two, three = ndh.tree_lists(Two), ndh.tree_lists(Three)
+    assert two == {"byte_change_gates": ["t::a"], "file_byte_change_gates": {"f.py": ["t::b"]}}
+    assert three == {**two, ndh.LINE_SHIFT_KEY: {"f.py": ["t::c"], "g.py": ["t::d"]}}
+    assert ndh.not_counted_for(two, "f.py", ndr) == ["t::a", "t::b"]
+    assert ndh.not_counted_for(three, "f.py", ndr) == ["t::a", "t::b", "t::c"]
+    assert ndh.not_counted_for(three, "g.py", ndr) == ["t::a", "t::d"]
+    assert ndh.not_counted_for(three, "h.py", ndr) == ["t::a"]
+    # This tree's lists are the tree's script's, and the record script reads the same text.
+    source = (ROOT / "scripts/named_defects.py").read_text(encoding="utf-8")
+    assert ndr.script_facts(source)["gate_lists"] == LISTS
 
 
 def test_the_test_the_21ce3d1_run_found_fails_on_the_comment_alone() -> None:
-    found = ndh.unlisted_tests(ROWS_21CE3D1, LISTS, ndr)
-    if FOUND_ON_21CE3D1 in nd.gates_for(nd.SUITE):
+    found = ndh.unlisted_tests(ROWS_21CE3D1, LISTS, ndr, MOVING)
+    if FOUND_ON_21CE3D1 in _listed(nd.SUITE):
+        # A tree that lists it, as a gate of either kind, has nothing unlisted on that run.
         assert found == {}
         return
+    in_suite = [d[0] for d in nd.DEFECTS if d[1] == nd.SUITE]
     assert found == {
         nd.SUITE: {
             FOUND_ON_21CE3D1: {
                 "kind": "fails_on_the_comment_alone",
                 "fails_under_defects_of_the_file": [],
                 "defects_of_the_file": 2,
+                "defects_of_the_file_that_move_a_line": [i for i in in_suite if i in MOVING],
+                "fails_under_exactly_the_defects_that_move_a_line": False,
                 "fails_on_the_comment_in_other_files": [],
             }
         }
@@ -359,6 +423,76 @@ def test_an_exit_3_is_taken_up_as_what_it_is(tmp_path: Path, monkeypatch, capsys
     assert mod.compare(argparse.Namespace(record=rel, check=True), home) == 1
     assert mod.compare(argparse.Namespace(record=rel, check=False), home) == 0
     assert mod.check(argparse.Namespace(), home) == 0
+
+
+def test_a_run_is_held_to_the_script_of_its_commit_when_this_tree_lists_other_gates(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:  # noqa: ANN001
+    mod, home, clone, log = _scratch(tmp_path, monkeypatch)
+    run_commit = _git_in(home, "rev-parse", "HEAD").strip()
+    good_report = (clone / ndh.REPORT_REL).read_bytes()
+    # After the run commit this tree lists one more gate, as a lane that corrects the lists
+    # does. The rows of the run were written by the script of the run commit.
+    script = home / "scripts/named_defects.py"
+    text = script.read_text(encoding="utf-8")
+    opening = "BYTE_CHANGE_GATES: tuple[str, ...] = (\n"
+    assert text.count(opening) == 1
+    script.write_text(text.replace(opening, opening + f'    "{NEW_GATE}",\n'), encoding="utf-8")
+    _git_in(home, "commit", "-q", "-am", "a gate listed after the run")
+    later, _later_ndr = mod.modules(home)
+    assert NEW_GATE in later.BYTE_CHANGE_GATES and NEW_GATE not in nd.BYTE_CHANGE_GATES
+    of_commit = mod.script_of_commit(run_commit, home)
+    assert tuple(of_commit.BYTE_CHANGE_GATES) == tuple(nd.BYTE_CHANGE_GATES)
+    assert of_commit.render(of_commit.summarise([], [])) == nd.render(nd.summarise([], []))
+    # What this tree's script would write from the same rows is not what the run wrote.
+    rows = json.loads(good_report.decode("utf-8"))
+    by_this_tree = later.render(later.summarise(rows["defects"], rows["neutral_controls"]))
+    assert by_this_tree.encode("utf-8") != good_report
+
+    # The run is taken up: its file is what the script of its commit writes from its rows.
+    assert mod.harvest(_args(clone, log, commit=run_commit), home) == 0
+    capsys.readouterr()
+    record_path = home / f"data/manifests/named_defects_{run_commit[:7]}_verifier_run.record.json"
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    assert record["exit_code"] == 0 and record["run_on"]["commit"] == run_commit
+    assert record["count_besides_gates_supported_on_the_run_commit"] is True
+    assert NEW_GATE not in record["gate_lists_of_the_run"]["byte_change_gates"]
+    # The comparison is with the lists this tree has now, and says the run does not hold them.
+    comparison = json.loads(mod.comparison_path(record_path).read_text(encoding="utf-8"))
+    assert NEW_GATE in comparison["gate_lists_of_this_tree"]["byte_change_gates"]
+    assert comparison["gate_lists_changed_since_the_run"] != mod.modules(home)[1].list_changes(
+        record["gate_lists_of_the_run"], record["gate_lists_of_the_run"]
+    )
+    assert comparison["count_besides_gates_supported_on_the_run_commit_with_the_lists_of_this_tree"] is False  # fmt: skip
+    assert comparison["with_the_lists_of_this_tree"]["listed_gates_missing_from_a_row_of_their_file"] == [NEW_GATE]  # fmt: skip
+    assert mod.held(home) == {str(record_path.relative_to(home)): []}
+    for path in (home / "data/manifests").glob("*_verifier_run*"):
+        path.unlink()
+
+    # A file with the totals this tree's script would write is not the file of that run, and
+    # neither is the log that would go with it.
+    (clone / ndh.REPORT_REL).write_text(by_this_tree, encoding="utf-8")
+    log.write_text(_log_of(json.loads(by_this_tree)), encoding="utf-8")
+    err = _refused(mod, home, capsys, _args(clone, log, commit=run_commit))
+    assert "not what the script of the commit writes from these rows" in err or "rc=" in err
+    (clone / ndh.REPORT_REL).write_bytes(good_report)
+    err = _refused(mod, home, capsys, _args(clone, log, commit=run_commit))
+    assert "the log says" in err or "count line" in err or "printed are not the report's" in err
+
+    # Told the later commit, the clone is not that commit.
+    assert "not the commit told" in _refused(mod, home, capsys, _args(clone, log, commit="HEAD"))
+
+
+def test_what_is_seen_of_a_run_names_the_script_its_rows_are_read_with(
+    tmp_path: Path, monkeypatch
+) -> None:  # noqa: ANN001
+    mod, home, clone, log = _scratch(tmp_path, monkeypatch)
+    facts = mod.gather(clone, log, None, home)
+    assert facts["rows_named_by_the_script_of"] == "the clone's HEAD"
+    assert facts["copies_a_full_run_makes"] == 1 + len(nd.DEFECT_FILES) + len(nd.DEFECTS)
+    assert facts["ended"] is True and facts["copies_being_run"] == []
+    # Reading a clone leaves it as it was.
+    assert _git_in(clone, "status", "--porcelain").splitlines() == [f" M {ndh.REPORT_REL}", "?? .venv"]  # fmt: skip
 
 
 def _refused(mod, home: Path, capsys, args: argparse.Namespace) -> str:  # noqa: ANN001
@@ -555,7 +689,7 @@ def test_every_committed_comparison_is_what_its_run_and_this_trees_lists_give() 
 def test_the_comparison_of_the_21ce3d1_run_says_what_d123_found() -> None:
     comparison = json.loads(ndh.comparison_path(RECORD_21CE3D1).read_text(encoding="utf-8"))
     assert comparison["run_commit"].startswith("21ce3d1") and comparison["run_exit_code"] == 3
-    assert comparison["failed_on_a_comment_and_not_listed_in_this_tree"] == ndh.unlisted_tests(ROWS_21CE3D1, LISTS, ndr)  # fmt: skip
+    assert comparison["failed_on_a_comment_and_not_listed_in_this_tree"] == ndh.unlisted_tests(ROWS_21CE3D1, LISTS, ndr, MOVING)  # fmt: skip
     # Listed or not, the defects caught in the prior suite by gates alone are the same.
     only = comparison["caught_only_by_gates"]
     assert only["with_the_lists_of_this_tree"] == only["with_the_lists_that_are_what_failed_on_the_comments"]  # fmt: skip
