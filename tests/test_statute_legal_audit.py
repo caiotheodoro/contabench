@@ -56,3 +56,21 @@ def test_unreachable_engine_branches_stay_out_of_generated_items() -> None:
         counts = engine["generated_items"][split]
         assert counts["items_zfm_ipi_with_selective_category"] == 0
         assert counts["items_export_with_selective_category"] == 0
+
+
+def test_l5_wordings_are_narrowed_and_the_open_references_are_counted() -> None:
+    reg = json.loads(MANIFEST.read_text("utf-8"))["registry_against_excerpts"]
+    assert reg["EC132_ADCT128_STEPDOWN_2029_2032"]["summary_names_ibs"] is False
+    assert reg["EC132_2033_FULL_DUAL_VAT"]["citation_names_a_law_without_an_article"] is False
+    assert reg["EC132_2033_FULL_DUAL_VAT"]["summary_names_ibs_or_cbs"] is False
+    assert reg["LC214_REDUCED_RATES_ANNEXES"]["citation_names_an_annex"] is False
+    assert reg["LC214_REDUCED_RATES_ANNEXES"]["cited_and_not_in_corpus"] == []
+    cover = reg["citation_coverage"]
+    assert cover["rules_read"] == len(cover["per_rule"])
+    # Open after D119 (issue 32): none of them is a rule of the T6/T7 transition context.
+    assert sorted(cover["rules_citing_text_no_excerpt_of_their_context_holds"]) == [
+        "CGSN196_ANEXOS_2027",
+        "EC87_2015_DIFAL",
+        "LC123_ART13A_SUBLIMITE_3600K",
+        "LC123_ART18_PROP_RBT12",
+    ]

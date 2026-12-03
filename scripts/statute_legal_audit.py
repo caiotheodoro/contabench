@@ -4,7 +4,9 @@
 Reads the committed corpus, the committed Planalto archive, the rule registry and the engine,
 generates `dev` and `val_cal` only, and writes data/manifests/statute_legal_audit.json. It never
 generates `test_frozen`, calls no model and uses no network. Nothing here changes an excerpt, a
-rule or a gold value: each block is a count, with the text it was compared with.
+rule or a gold value: each block is a count, with the text it was compared with. The registry
+wordings of finding L5 were narrowed by a later entry (DECISIONS.md D119); the block
+`registry_against_excerpts` reads the registry as it is and every citation against its excerpts.
 
     statute_legal_audit.py            write the manifest
     statute_legal_audit.py --check    rebuild and compare; exit 1 on a difference
@@ -22,6 +24,7 @@ from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from citation_coverage import coverage_of_registry  # noqa: E402
 from statute_text import text_in_force  # noqa: E402
 
 from contabench.generators.suite import generate_full_split  # noqa: E402
@@ -182,37 +185,67 @@ def engine_against_text(corpus: dict) -> dict:
 
 
 def registry_against_excerpts(corpus: dict) -> dict:
-    """Registry wording that goes beyond the excerpt printed under the rule."""
+    """Registry wording against the excerpt printed under the rule (finding L5).
+
+    The three wordings D116 recorded are read again here, so the block says what they are now;
+    `citation_coverage` reads every citation of the registry against the locators of its
+    excerpts (scripts/citation_coverage.py says what that does and does not check).
+    """
     adct128 = "\n".join(e["text"] for e in corpus["excerpts"]["EC132_ADCT128_STEPDOWN_2029_2032"])
+    adct129 = "\n".join(e["text"] for e in corpus["excerpts"]["EC132_2033_FULL_DUAL_VAT"])
     r128 = DEFAULT_REGISTRY.get("EC132_ADCT128_STEPDOWN_2029_2032")
     r2033 = DEFAULT_REGISTRY.get("EC132_2033_FULL_DUAL_VAT")
     red = DEFAULT_REGISTRY.get("LC214_REDUCED_RATES_ANNEXES")
-    annexes = {
-        m.group(1)
-        for e in corpus["family_extras"].get("T1_ncm_rgi", [])
-        if (m := re.search(r"Anexo ([IVX]+)$", e["locator"]))
-    }
-    roman = "I II III IV V VI VII VIII IX X XI XII XIII XIV XV".split()
+    cover = coverage_of_registry(DEFAULT_REGISTRY.all_rules(), corpus, FAMILY_RULES)
+    families_with_annexes = sorted(
+        fam
+        for fam, extras in corpus["family_extras"].items()
+        if any("Anexo" in e["locator"] for e in extras)
+    )
     return {
         "EC132_ADCT128_STEPDOWN_2029_2032": {
             "summary": r128.summary,
-            "summary_names_an_ibs_ramp": "IBS ramps" in r128.summary,
+            "summary_names_ibs": "IBS" in r128.summary,
             "excerpt_names_ibs_or_art_156A": "156-A" in adct128 or "IBS" in adct128,
-            "note": "The IBS factor is a declared convention (CONTRACTS.md §3); the summary "
-            "of the rule words it as part of what ADCT art. 128 says.",
+            "note": "The 2029-2032 IBS factor is a declared convention (CONTRACTS.md §3) and "
+            "no excerpt states it; the summary of this rule is held to what ADCT art. 128 says.",
         },
         "EC132_2033_FULL_DUAL_VAT": {
             "citation": r2033.citation,
             "citation_names_a_law_without_an_article": bool(
-                re.search(r"LC 214/2025\s*$", r2033.citation)
+                cover["EC132_2033_FULL_DUAL_VAT"]["uncovered"]
             ),
+            "summary": r2033.summary,
+            "summary_names_ibs_or_cbs": "IBS" in r2033.summary or "CBS" in r2033.summary,
+            "excerpt_names_ibs_or_cbs": "IBS" in adct129 or "CBS" in adct129,
+            "note": "Still open: in a T6 or T7 item dated 2033 or later the step that carries "
+            "this citation outputs the CBS and IBS amounts, and the excerpt states the "
+            "extinction of ICMS and ISS only. The step is in rules/transition.py.",
         },
         "LC214_REDUCED_RATES_ANNEXES": {
             "citation": red.citation,
-            "annexes_I_to_XV_not_in_corpus": [r for r in roman if r not in annexes],
+            "citation_names_an_annex": "Anexo" in red.citation,
             "articles_in_corpus": [
                 e["locator"] for e in corpus["excerpts"]["LC214_REDUCED_RATES_ANNEXES"]
             ],
+            "cited_and_not_in_corpus": cover["LC214_REDUCED_RATES_ANNEXES"]["uncovered"],
+            "families_whose_context_prints_annexes": families_with_annexes,
+            "families_whose_context_prints_the_rule": sorted(
+                fam for fam, rules in FAMILY_RULES.items() if "LC214_REDUCED_RATES_ANNEXES" in rules
+            ),
+        },
+        "citation_coverage": {
+            "rules_read": len(cover),
+            "rules_citing_text_no_excerpt_of_their_context_holds": {
+                rid: row["uncovered"] for rid, row in cover.items() if row["uncovered"]
+            },
+            "rules_citing_text_only_another_rule_of_the_context_holds": {
+                rid: row["in_context_only"] for rid, row in cover.items() if row["in_context_only"]
+            },
+            "citation_parts_not_read": {
+                rid: row["not_read"] for rid, row in cover.items() if row["not_read"]
+            },
+            "per_rule": cover,
         },
     }
 
