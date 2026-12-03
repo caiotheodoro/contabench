@@ -1,20 +1,35 @@
 {
- "what": "One run of scripts/planalto_source_hashes.py --live: every Planalto page fetched again and compared with data/manifests/planalto_source_hashes.json. A record of that day; a later run can differ because a compiled page changes when the law is amended.",
- "checked_on": "2026-12-02",
- "python": "3.10.12",
+ "what": "One run of scripts/planalto_source_hashes.py --live: every Planalto page fetched again and compared with data/manifests/planalto_source_hashes.json. A record of that day; a later run can differ because a compiled page changes when the law is amended. A fetch that got no response is a row with `fetched: false` and no hash.",
+ "checked_on": "2026-12-03",
+ "started_utc": "2026-12-03T00:41:29Z",
+ "finished_utc": "2026-12-03T00:42:26Z",
+ "python": "3.12.16",
+ "user_agent": "Mozilla/5.0 (research client)",
  "fetches_per_source": 2,
+ "attempts_per_fetch": 3,
+ "timeout_seconds": 60.0,
  "n_sources": 11,
+ "fetches_completed": 22,
+ "fetches_failed": 0,
+ "requests_failed": 0,
+ "sources_with_a_failed_fetch": 0,
+ "complete": true,
  "sources_where_every_fetch_has_the_committed_raw_sha256": 0,
  "sources_where_every_fetch_has_the_manifest_token_stripped_sha256": 11,
  "sources_where_every_fetch_has_the_manifest_text_in_force_sha256": 11,
  "sources_whose_fetches_all_differ_in_raw_sha256": 11,
+ "sources_with_a_completed_fetch_that_differs_in_text_in_force": 0,
  "sources": {
   "lc214": {
    "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
    "fetches": [
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
-     "raw_sha256": "919ef4517656d42ce4cfaa6379d66d91f88828cd8112ee73fdf8c9d683c80045",
+     "http_status": 200,
+     "last_modified": "Tue, 24 Nov 2026 16:40:07 GMT",
+     "raw_sha256": "655299e8953877cc874626abc00d8a22a51832d2d9ca1fda1cc0fe7a9c35a1a3",
      "raw_bytes": 5403923,
      "f5_blocks": 1,
      "token_stripped_sha256": "63ab295a401de723fe336083b979f703264e0f3df5cd4b5a451a417077814ed5",
@@ -24,8 +39,12 @@
      "text_in_force_equals_manifest": true
     },
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
-     "raw_sha256": "e01871a509330c295df4cbb1cfc442f8d0116f4be4f77d650081436aef0828d9",
+     "http_status": 200,
+     "last_modified": "Tue, 24 Nov 2026 16:40:07 GMT",
+     "raw_sha256": "dd8d604bf5d9fb03cd4fc83b80735a49d38ea8eb0dcf37a06ee12b5a9a3e971f",
      "raw_bytes": 5403923,
      "f5_blocks": 1,
      "token_stripped_sha256": "63ab295a401de723fe336083b979f703264e0f3df5cd4b5a451a417077814ed5",
@@ -35,6 +54,7 @@
      "text_in_force_equals_manifest": true
     }
    ],
+   "fetches_completed": 2,
    "distinct_raw_sha256": 2,
    "distinct_token_stripped_sha256": 1,
    "distinct_text_in_force_sha256": 1
@@ -43,8 +63,12 @@
    "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm",
    "fetches": [
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm",
-     "raw_sha256": "9227fdf9451ae94c0122e7a4d125caf14ae98a662b219a00dedd901e77e3a575",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:10:11 GMT",
+     "raw_sha256": "1f891185550e24fa7f3c96de0862b2a4ffdf5b4d93c1e73f937a749b8baa7e64",
      "raw_bytes": 104392,
      "f5_blocks": 1,
      "token_stripped_sha256": "02d0d679274e72abd6427b4724b0b75c5579f97b12e5dd3bffe59560de1e235e",
@@ -54,8 +78,12 @@
      "text_in_force_equals_manifest": true
     },
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm",
-     "raw_sha256": "09b3f539f45ab9bad04932c14e4cf5a6b22b94321f0c4224959eb812c8e0ba89",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:10:11 GMT",
+     "raw_sha256": "7bbb57050b4f0b34c7413a4e90ff21ea850fd1a36b5e1edce22dbb082276eeef",
      "raw_bytes": 104392,
      "f5_blocks": 1,
      "token_stripped_sha256": "02d0d679274e72abd6427b4724b0b75c5579f97b12e5dd3bffe59560de1e235e",
@@ -65,6 +93,7 @@
      "text_in_force_equals_manifest": true
     }
    ],
+   "fetches_completed": 2,
    "distinct_raw_sha256": 2,
    "distinct_token_stripped_sha256": 1,
    "distinct_text_in_force_sha256": 1
@@ -73,8 +102,12 @@
    "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
    "fetches": [
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
-     "raw_sha256": "0f3d287089567b68f3b09feeef87d72ba0bcf247b7364d62f8d68b6a484808e4",
+     "http_status": 200,
+     "last_modified": "Thu, 22 Oct 2026 13:16:55 GMT",
+     "raw_sha256": "dac61670eb485fb7effc64ea341b9a8c17bbece3504f258b41860ad9886d234c",
      "raw_bytes": 1644422,
      "f5_blocks": 1,
      "token_stripped_sha256": "3c49467485e7ff072dab7a3947f6c958f5efe1682f0860f1560d9eee42749cec",
@@ -84,8 +117,12 @@
      "text_in_force_equals_manifest": true
     },
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
-     "raw_sha256": "bb18c0e4b32b8daf565c5e6f9d71b00c33d3d6ebe88ead07b86057a9de2f7fb0",
+     "http_status": 200,
+     "last_modified": "Thu, 22 Oct 2026 13:16:55 GMT",
+     "raw_sha256": "ee0309ab5a4cb1bee0d0c79de2bc9b20627f9905b08bb189ae32238bbcc6282e",
      "raw_bytes": 1644422,
      "f5_blocks": 1,
      "token_stripped_sha256": "3c49467485e7ff072dab7a3947f6c958f5efe1682f0860f1560d9eee42749cec",
@@ -95,6 +132,7 @@
      "text_in_force_equals_manifest": true
     }
    ],
+   "fetches_completed": 2,
    "distinct_raw_sha256": 2,
    "distinct_token_stripped_sha256": 1,
    "distinct_text_in_force_sha256": 1
@@ -103,8 +141,12 @@
    "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm",
    "fetches": [
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm",
-     "raw_sha256": "96ff62ea0bfdc5828e256ae97f7f2812be0a660e3705a42ebabebd912276ffef",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:10:14 GMT",
+     "raw_sha256": "d7ac773e2f1111b8603c032e231db3f4dba83bdf80e69f814a7d5a26648f158c",
      "raw_bytes": 270282,
      "f5_blocks": 1,
      "token_stripped_sha256": "92c7c89454a3686a67050d494e79ce98cde8f6cb6c481c4c124ac89295c97c07",
@@ -114,8 +156,12 @@
      "text_in_force_equals_manifest": true
     },
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm",
-     "raw_sha256": "d0a5c56adb6fc384460d7c587238dc919c8a62f23ac4402791eaf2f36b6c5475",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:10:14 GMT",
+     "raw_sha256": "d67dd7698ddf7956882213f85d71a3b23d7dd29c0a38fce38f275a1e32856056",
      "raw_bytes": 270282,
      "f5_blocks": 1,
      "token_stripped_sha256": "92c7c89454a3686a67050d494e79ce98cde8f6cb6c481c4c124ac89295c97c07",
@@ -125,6 +171,7 @@
      "text_in_force_equals_manifest": true
     }
    ],
+   "fetches_completed": 2,
    "distinct_raw_sha256": 2,
    "distinct_token_stripped_sha256": 1,
    "distinct_text_in_force_sha256": 1
@@ -133,8 +180,12 @@
    "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm",
    "fetches": [
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm",
-     "raw_sha256": "9e236c35ea1ea5f4f747928fdb9bcbda055f6c230f4c3a14c6fa817fef01b871",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:17:23 GMT",
+     "raw_sha256": "fbe83234b9de4a0e812a9306d42459a094c3fdee1c803d4f1fbe406f65ce3ac1",
      "raw_bytes": 510399,
      "f5_blocks": 1,
      "token_stripped_sha256": "25714a77f8bf52731668cd1cf49442ec24f7a60e6a88664c247216e0178e1f8f",
@@ -144,8 +195,12 @@
      "text_in_force_equals_manifest": true
     },
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm",
-     "raw_sha256": "9ed1419d9b468c7aa57ae3457f62bdb7a5dac75b7d70a6883d4191632e75292e",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:17:23 GMT",
+     "raw_sha256": "a0d66aaa1f44b49e0e2f8e24a3d7f23744d3f23d4b0e524d695d487d5cab958f",
      "raw_bytes": 510399,
      "f5_blocks": 1,
      "token_stripped_sha256": "25714a77f8bf52731668cd1cf49442ec24f7a60e6a88664c247216e0178e1f8f",
@@ -155,6 +210,7 @@
      "text_in_force_equals_manifest": true
     }
    ],
+   "fetches_completed": 2,
    "distinct_raw_sha256": 2,
    "distinct_token_stripped_sha256": 1,
    "distinct_text_in_force_sha256": 1
@@ -163,10 +219,14 @@
    "url": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm",
    "fetches": [
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm",
-     "raw_sha256": "4c9920152f91be79059cfe5b0bfc71dcc3a0ea8a73b7b01b7bf5c4231228d6eb",
-     "raw_bytes": 236601,
-     "f5_blocks": 0,
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:10:08 GMT",
+     "raw_sha256": "b1526ca721f8f28808dd1432238da49168a09e7a993c48d9ef40688b4c132ee9",
+     "raw_bytes": 238160,
+     "f5_blocks": 1,
      "token_stripped_sha256": "4c9920152f91be79059cfe5b0bfc71dcc3a0ea8a73b7b01b7bf5c4231228d6eb",
      "text_in_force_sha256": "68714afea631875255a09314a1c111b952c67b1d39b2e1de427708215c5345c8",
      "raw_equals_committed": false,
@@ -174,8 +234,12 @@
      "text_in_force_equals_manifest": true
     },
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm",
-     "raw_sha256": "0db1667d96d0024288e234fd9da3a400085e4e4924ebc01367fbc6f9c0fc0ea7",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:10:08 GMT",
+     "raw_sha256": "ef69974b27d3b0d0a814e833651e8fc23389f3bbcb2573ab8f19a469b3d224bd",
      "raw_bytes": 238160,
      "f5_blocks": 1,
      "token_stripped_sha256": "4c9920152f91be79059cfe5b0bfc71dcc3a0ea8a73b7b01b7bf5c4231228d6eb",
@@ -185,6 +249,7 @@
      "text_in_force_equals_manifest": true
     }
    ],
+   "fetches_completed": 2,
    "distinct_raw_sha256": 2,
    "distinct_token_stripped_sha256": 1,
    "distinct_text_in_force_sha256": 1
@@ -193,8 +258,12 @@
    "url": "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm",
    "fetches": [
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm",
-     "raw_sha256": "010985019dc17c3d1375fb248339850b64cc5dd6298a9c4c7c1e58edfb1f481b",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:10:11 GMT",
+     "raw_sha256": "72bd6427349c71c1e920365ff6cac0e3041f86f5edf91e735164c0e0a2afb25f",
      "raw_bytes": 533449,
      "f5_blocks": 1,
      "token_stripped_sha256": "f89ed8a3ea6284b384e64755c8eae7881d3f4da2a862e5e7fe8e6189b7218b89",
@@ -204,8 +273,12 @@
      "text_in_force_equals_manifest": true
     },
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm",
-     "raw_sha256": "42947b0ba5ba193a76fde6f81699631e4d7b9138ddf5a92b3395f6946bff383e",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:10:11 GMT",
+     "raw_sha256": "b98d8493382a0874c47a532c26a03936d70c1cf45ba789297b1f6c21acc8ae99",
      "raw_bytes": 533449,
      "f5_blocks": 1,
      "token_stripped_sha256": "f89ed8a3ea6284b384e64755c8eae7881d3f4da2a862e5e7fe8e6189b7218b89",
@@ -215,6 +288,7 @@
      "text_in_force_equals_manifest": true
     }
    ],
+   "fetches_completed": 2,
    "distinct_raw_sha256": 2,
    "distinct_token_stripped_sha256": 1,
    "distinct_text_in_force_sha256": 1
@@ -223,8 +297,12 @@
    "url": "https://www.planalto.gov.br/ccivil_03/leis/l9718.htm",
    "fetches": [
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/l9718.htm",
-     "raw_sha256": "46d369063e8f0245c4a5c6ff74547338f458a02d701e1ca9c9bbb916f4636635",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:00:54 GMT",
+     "raw_sha256": "fbfa58ecb893e29482d8a623cdd0b36541aacf92ad5d02ed13f340fa7c617869",
      "raw_bytes": 196422,
      "f5_blocks": 1,
      "token_stripped_sha256": "bf1dc537023ea4f91f454fd3357f8d645d06429e8762a7bf01463cc84b0448b8",
@@ -234,8 +312,12 @@
      "text_in_force_equals_manifest": true
     },
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/l9718.htm",
-     "raw_sha256": "0f2020d093516bcf94978e0117c0df994b60a7b8faa27cb0d5de847f0f37d174",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:00:54 GMT",
+     "raw_sha256": "e7923c2d8a6165bf188b173ffe0e91d59e940ce68a3530d39a706277fc838ce7",
      "raw_bytes": 196422,
      "f5_blocks": 1,
      "token_stripped_sha256": "bf1dc537023ea4f91f454fd3357f8d645d06429e8762a7bf01463cc84b0448b8",
@@ -245,6 +327,7 @@
      "text_in_force_equals_manifest": true
     }
    ],
+   "fetches_completed": 2,
    "distinct_raw_sha256": 2,
    "distinct_token_stripped_sha256": 1,
    "distinct_text_in_force_sha256": 1
@@ -253,8 +336,12 @@
    "url": "https://www.planalto.gov.br/ccivil_03/leis/l9715.htm",
    "fetches": [
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/l9715.htm",
-     "raw_sha256": "66ea511b575feca5232712b2ba1bddbb3290658a50101a0b25e571008c3bb641",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:00:54 GMT",
+     "raw_sha256": "c45f07fae7535048fe842da4ffd22f5add14ed6ed60984881b71e4556c8dfa79",
      "raw_bytes": 22739,
      "f5_blocks": 1,
      "token_stripped_sha256": "46ca0699bc13e67b5a16586d040f822c54ca0e02f57a2c6ca38ff2b4343cf452",
@@ -264,10 +351,14 @@
      "text_in_force_equals_manifest": true
     },
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/leis/l9715.htm",
-     "raw_sha256": "46ca0699bc13e67b5a16586d040f822c54ca0e02f57a2c6ca38ff2b4343cf452",
-     "raw_bytes": 21180,
-     "f5_blocks": 0,
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:00:54 GMT",
+     "raw_sha256": "df48488436a12fa03f65e35508dbdaa76219a2733312e9468dc0b788fb948eaa",
+     "raw_bytes": 22739,
+     "f5_blocks": 1,
      "token_stripped_sha256": "46ca0699bc13e67b5a16586d040f822c54ca0e02f57a2c6ca38ff2b4343cf452",
      "text_in_force_sha256": "79f3d93c78103f840b0cbcb8a47f348ba91937098339f6d04bd3a5583dd38eb2",
      "raw_equals_committed": false,
@@ -275,6 +366,7 @@
      "text_in_force_equals_manifest": true
     }
    ],
+   "fetches_completed": 2,
    "distinct_raw_sha256": 2,
    "distinct_token_stripped_sha256": 1,
    "distinct_text_in_force_sha256": 1
@@ -283,8 +375,12 @@
    "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm",
    "fetches": [
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm",
-     "raw_sha256": "ab9621c2e7514ca18a706dc65b605092a9257dcf33ec385ff21ae9c0499f8725",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:32:50 GMT",
+     "raw_sha256": "23240a44b6db0ea459658b16347e26854a7df5cc4a286f82c615d0d07e38675b",
      "raw_bytes": 638654,
      "f5_blocks": 1,
      "token_stripped_sha256": "faa7a1f53be3214427fd3410d3e6e179d25c855bc973de24e457d4870e1b06bb",
@@ -294,8 +390,12 @@
      "text_in_force_equals_manifest": true
     },
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm",
-     "raw_sha256": "bd467e63ee5b32e2e66174e96c9aa2ada90b6221362a74daf57dd99bcaf7d0fb",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:32:50 GMT",
+     "raw_sha256": "3a178b6c884cbbc3e14e006c3418faffbb981e69e7436725ed91571f6436f4fc",
      "raw_bytes": 638654,
      "f5_blocks": 1,
      "token_stripped_sha256": "faa7a1f53be3214427fd3410d3e6e179d25c855bc973de24e457d4870e1b06bb",
@@ -305,6 +405,7 @@
      "text_in_force_equals_manifest": true
     }
    ],
+   "fetches_completed": 2,
    "distinct_raw_sha256": 2,
    "distinct_token_stripped_sha256": 1,
    "distinct_text_in_force_sha256": 1
@@ -313,8 +414,12 @@
    "url": "https://www.planalto.gov.br/ccivil_03/_Ato2011-2014/2012/Congresso/RSF-13-2012.htm",
    "fetches": [
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/congresso/rsf-13-2012.htm",
-     "raw_sha256": "8954f027fea5a51359afe0f01fa54c36c63f4429d1dc511628ade3ab379536f1",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:32:00 GMT",
+     "raw_sha256": "e7b74a250cfe5f73c5530f4d6493a30c477c56983345a6dc7d02763dc85d9e2f",
      "raw_bytes": 8158,
      "f5_blocks": 1,
      "token_stripped_sha256": "795e733e2db548e09d08378e0e28491e93e3bba0e542a8f0052f59f5c7cc6235",
@@ -324,8 +429,12 @@
      "text_in_force_equals_manifest": true
     },
     {
+     "fetched": true,
+     "failed_attempts": [],
      "final_url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/congresso/rsf-13-2012.htm",
-     "raw_sha256": "7134429e75b5536bf64868d92436c6beb21be052727c63f7da3e5232575d515e",
+     "http_status": 200,
+     "last_modified": "Thu, 23 Apr 2026 23:32:00 GMT",
+     "raw_sha256": "2c4f8e4dfdbf7ddf1312f3502b45f6c1430dd7d7d7d02417f250ea8271d9da2c",
      "raw_bytes": 8158,
      "f5_blocks": 1,
      "token_stripped_sha256": "795e733e2db548e09d08378e0e28491e93e3bba0e542a8f0052f59f5c7cc6235",
@@ -335,6 +444,7 @@
      "text_in_force_equals_manifest": true
     }
    ],
+   "fetches_completed": 2,
    "distinct_raw_sha256": 2,
    "distinct_token_stripped_sha256": 1,
    "distinct_text_in_force_sha256": 1

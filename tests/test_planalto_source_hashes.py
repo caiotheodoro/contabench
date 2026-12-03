@@ -228,6 +228,14 @@ def test_live_receipt_is_consistent_and_agrees_with_the_manifest(
     receipt: dict, manifest: dict
 ) -> None:
     """The committed record of one day's refetch: no raw hash repeats, both normalised ones do."""
+    assert receipt["complete"] is True, "an incomplete run goes to the log, not to the receipt"
+    assert receipt["fetches_failed"] == receipt["sources_with_a_failed_fetch"] == 0
+    assert receipt["fetches_completed"] == receipt["n_sources"] * receipt["fetches_per_source"]
+    assert receipt["requests_failed"] == sum(
+        len(f["failed_attempts"]) for got in receipt["sources"].values() for f in got["fetches"]
+    )
+    assert all(f["fetched"] for got in receipt["sources"].values() for f in got["fetches"])
+    assert receipt["sources_with_a_completed_fetch_that_differs_in_text_in_force"] == 0
     assert list(receipt["sources"]) == list(manifest["sources"])
     assert receipt["n_sources"] == manifest["n_sources"]
     n = receipt["fetches_per_source"]
@@ -266,6 +274,162 @@ def test_live_receipt_is_consistent_and_agrees_with_the_manifest(
     # stopped serving the token): rebuild the corpus and the manifest, do not edit the receipt.
     assert every["raw"] == 0 and all_differ == receipt["n_sources"]
     assert every["token_stripped"] == every["text_in_force"] == receipt["n_sources"]
+
+
+# --- A live run on a day the site does not answer (D097) --------------------------------------
+
+
+def _one_page_manifest(tmp_path: Path, keys: list[str]) -> Path:
+    """A manifest of synthetic pages, one per key, each with the hashes of `_page(_token(40))`."""
+    page = _page(_token(40))
+    sources = {}
+    for key in keys:
+        recorded = {"name": key, "url": HASHES.HOST + f"ccivil_03/leis/{key}.htm"}
+        recorded |= {"sha256": hashlib.sha256(page).hexdigest(), "bytes": len(page)}
+        recorded |= {"fetched_on": "2026-01-01"}
+        sources[key] = HASHES.entry(recorded, TEXT.page_hashes(page), None)
+    path = tmp_path / "manifest.json"
+    path.write_text(HASHES.render({"n_sources": len(sources), "sources": sources}), "utf-8")
+    return path
+
+
+def _site(plan: dict):
+    """A fetcher whose answers per URL suffix are popped from `plan`: bytes, or an exception."""
+    from urllib.error import HTTPError, URLError
+
+    seed = iter(range(100, 10_000))
+
+    def fetcher(url: str, timeout: float) -> dict:
+        key = url.rsplit("/", 1)[1].removesuffix(".htm")
+        answer = plan[key].pop(0) if len(plan[key]) > 1 else plan[key][0]
+        if answer == "down":
+            raise URLError(OSError(101, "Network is unreachable"))
+        if answer == "503":
+            raise HTTPError(url, 503, "Service Unavailable", None, None)
+        if answer == "slow":
+            raise TimeoutError("timed out")
+        body = BODY if answer == "ok" else BODY.replace("4%", "5%")
+        return {
+            "raw": _page(_token(next(seed)), body),
+            "final_url": url.lower(),
+            "http_status": 200,
+            "last_modified": None,
+        }
+
+    return fetcher
+
+
+def test_live_records_a_failed_request_as_a_failure_and_gives_it_no_hash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(HASHES, "ROOT", tmp_path)
+    manifest = _one_page_manifest(tmp_path, ["up", "flaky", "down", "refused"])
+    plan = {"up": ["ok"], "flaky": ["slow", "ok"], "down": ["down"], "refused": ["503"]}
+    slept = []
+    report = HASHES.live(
+        2, manifest, attempts=3, pause=7.0, timeout=1.0, fetcher=_site(plan), sleep=slept.append
+    )
+    assert report["complete"] is False
+    assert report["fetches_completed"] == 4 and report["fetches_failed"] == 4
+    assert report["sources_with_a_failed_fetch"] == 2
+    assert report["requests_failed"] == 1 + 3 * 2 + 3 * 2
+    assert slept == [7.0] * (1 + 2 * 2 + 2 * 2), "a pause after each failure but the last"
+    # A page that answered after one failed request is a fetch like any other, failure kept.
+    flaky = report["sources"]["flaky"]["fetches"]
+    assert [f["fetched"] for f in flaky] == [True, True]
+    assert flaky[0]["failed_attempts"] == [
+        {"error_type": "TimeoutError", "http_status": None, "error": "timed out"}
+    ]
+    assert flaky[1]["failed_attempts"] == [] and flaky[0]["text_in_force_equals_manifest"]
+    # A page that never answered has the failures and nothing that looks like a reading of it.
+    for key, kind, status in (("down", "URLError", None), ("refused", "HTTPError", 503)):
+        row = report["sources"][key]
+        assert row["fetches_completed"] == 0 and row["distinct_raw_sha256"] == 0
+        for fetch in row["fetches"]:
+            assert set(fetch) == {"fetched", "failed_attempts"} and fetch["fetched"] is False
+            assert len(fetch["failed_attempts"]) == 3
+            assert {a["error_type"] for a in fetch["failed_attempts"]} == {kind}
+            assert {a["http_status"] for a in fetch["failed_attempts"]} == {status}
+        assert "sha256" not in json.dumps(row["fetches"])
+    assert "unreachable" in report["sources"]["down"]["fetches"][0]["failed_attempts"][0]["error"]
+    # An unread page is not counted as agreeing, and not as differing.
+    assert report["sources_where_every_fetch_has_the_manifest_text_in_force_sha256"] == 2
+    assert report["sources_where_every_fetch_has_the_manifest_token_stripped_sha256"] == 2
+    assert report["sources_whose_fetches_all_differ_in_raw_sha256"] == 2
+    assert report["sources_with_a_completed_fetch_that_differs_in_text_in_force"] == 0
+
+
+def test_live_tells_a_changed_page_from_an_unreachable_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(HASHES, "ROOT", tmp_path)
+    manifest = _one_page_manifest(tmp_path, ["same", "amended"])
+    plan = {"same": ["ok"], "amended": ["changed"]}
+    report = HASHES.live(2, manifest, fetcher=_site(plan), sleep=lambda _: None)
+    assert report["complete"] is True and report["requests_failed"] == 0
+    assert report["sources_where_every_fetch_has_the_manifest_text_in_force_sha256"] == 1
+    assert report["sources_with_a_completed_fetch_that_differs_in_text_in_force"] == 1
+
+
+@pytest.mark.parametrize(
+    ("plan", "code", "receipt_written"),
+    [
+        ({"a": ["ok"], "b": ["ok"]}, 0, True),
+        ({"a": ["ok"], "b": ["down"]}, 3, False),
+        ({"a": ["changed"], "b": ["ok"]}, 1, True),
+        ({"a": ["changed"], "b": ["down"]}, 1, False),
+    ],
+    ids=["all-answered", "one-unreachable", "one-changed", "changed-and-unreachable"],
+)
+def test_an_incomplete_live_run_is_logged_and_leaves_the_receipt_of_a_complete_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, plan: dict, code: int, receipt_written: bool
+) -> None:
+    monkeypatch.setattr(HASHES, "ROOT", tmp_path)
+    monkeypatch.setattr(HASHES, "MANIFEST", _one_page_manifest(tmp_path, ["a", "b"]))
+    monkeypatch.setattr(HASHES, "fetch", _site(plan))
+    receipt, log = tmp_path / "receipt.json", tmp_path / "log.json"
+    receipt.write_text('{"earlier": "complete run"}\n', encoding="utf-8")
+    argv = ["x", "--live", "--receipt", str(receipt), "--log", str(log)]
+    monkeypatch.setattr(sys, "argv", [*argv, "--attempts", "2", "--pause", "0"])
+    with pytest.raises(SystemExit) as stop:
+        HASHES.main()
+    assert stop.value.code == code
+    kept = json.loads(receipt.read_text("utf-8")) == {"earlier": "complete run"}
+    assert kept is not receipt_written
+    logged = json.loads(log.read_text("utf-8"))
+    assert logged["what"] == HASHES.LOG_WHAT
+    assert logged["n_runs"] == 1 and logged["n_runs_incomplete"] == (0 if receipt_written else 1)
+    (run,) = logged["runs"]
+    assert run["set"] == "corpus" and run["receipt_written"] is receipt_written
+    assert run["complete"] is receipt_written
+    if receipt_written:
+        assert run["failed_requests"] == {}
+    else:
+        assert list(run["failed_requests"]) == ["b"] and len(run["failed_requests"]["b"]) == 4
+    # A second run is appended; the first row is not rewritten.
+    monkeypatch.setattr(HASHES, "fetch", _site({"a": ["ok"], "b": ["ok"]}))
+    with pytest.raises(SystemExit):
+        HASHES.main()
+    again = json.loads(log.read_text("utf-8"))
+    assert again["n_runs"] == 2 and again["runs"][0] == run
+
+
+def test_the_committed_log_is_consistent_and_holds_the_run_of_each_receipt() -> None:
+    log = json.loads((ROOT / "data/manifests/planalto_live_log.json").read_text("utf-8"))
+    assert log["what"] == HASHES.LOG_WHAT
+    assert log["n_runs"] == len(log["runs"])
+    assert log["n_runs_incomplete"] == sum(not run["complete"] for run in log["runs"])
+    starts = [run["started_utc"] for run in log["runs"]]
+    assert starts == sorted(starts), "appended in order, never reordered"
+    for run in log["runs"]:
+        assert run["receipt_written"] is run["complete"]
+        assert run["complete"] is (run["fetches_failed"] == 0)
+        assert bool(run["failed_requests"]) is (run["requests_failed"] > 0)
+        assert run["requests_failed"] == sum(len(v) for v in run["failed_requests"].values())
+    for set_name, receipt in (("corpus", RECEIPT), ("tipi", TIPI_RECEIPT)):
+        rows = [r for r in log["runs"] if r["set"] == set_name and r["receipt_written"]]
+        assert rows, f"no complete run of {set_name} in the log"
+        assert rows[-1] == HASHES.log_row(receipt, set_name, True), "the receipt is the last one"
 
 
 def test_builder_keeps_the_recorded_fetch_when_only_the_token_differs() -> None:

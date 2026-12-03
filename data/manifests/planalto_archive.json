@@ -1,0 +1,212 @@
+{
+ "what": "Index of data/planalto_archive: every Planalto HTML page of data/manifests/planalto_source_hashes.json and data/manifests/planalto_tipi_source_hashes.json, as fetched but without the F5 element and its per-request token, compressed as xz. Written by scripts/planalto_archive.py --write. An archived page is the bytes its manifest pins as `token_stripped`; it is not the raw fetch and does not have its raw SHA-256.",
+ "definitions": {
+  "path": "The committed file, relative to the repository root: the page compressed as xz.",
+  "xz": "SHA-256 and size of the committed file. Pins the file; not rebuilt, because xz output is not promised to be the same under every liblzma.",
+  "page": "SHA-256 and size of what the file decompresses to. Equal to the `token_stripped` row of the page in its manifest: the fetch without the F5 element and nothing else.",
+  "cached_bytes_were": "`recorded_fetch` when the cached page the archive was written from had the raw SHA-256 that corpus.json or tipi_rates.json records; `later_fetch` when it was another fetch with the same token-stripped hash.",
+  "f5_blocks_removed": "Number of F5 elements removed from the cached page."
+ },
+ "n_pages": 14,
+ "n_pages_written_from_the_recorded_fetch": 14,
+ "page_bytes": 13058305,
+ "xz_bytes": 616080,
+ "pages": {
+  "corpus/lc214": {
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
+   "path": "data/planalto_archive/corpus/lc214.htm.xz",
+   "xz": {
+    "sha256": "c51335310b352f59e8ff67f9f77d4dd0ce6cc8612e9b54b5c3381eabd08deaac",
+    "bytes": 216952
+   },
+   "page": {
+    "sha256": "63ab295a401de723fe336083b979f703264e0f3df5cd4b5a451a417077814ed5",
+    "bytes": 5402364
+   },
+   "cached_bytes_were": "recorded_fetch",
+   "f5_blocks_removed": 1
+  },
+  "corpus/lc116": {
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm",
+   "path": "data/planalto_archive/corpus/lc116.htm.xz",
+   "xz": {
+    "sha256": "ac33e7127c65642faa173b307cdfc9879eb8b27e3f1d7bab4551db2201f681ef",
+    "bytes": 16384
+   },
+   "page": {
+    "sha256": "02d0d679274e72abd6427b4724b0b75c5579f97b12e5dd3bffe59560de1e235e",
+    "bytes": 102833
+   },
+   "cached_bytes_were": "recorded_fetch",
+   "f5_blocks_removed": 1
+  },
+  "corpus/lc123": {
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
+   "path": "data/planalto_archive/corpus/lc123.htm.xz",
+   "xz": {
+    "sha256": "57c04143aa05fe5584d9cefd8ca6dba86e7fc4b03a15033b44866047fa540a31",
+    "bytes": 102552
+   },
+   "page": {
+    "sha256": "3c49467485e7ff072dab7a3947f6c958f5efe1682f0860f1560d9eee42749cec",
+    "bytes": 1642863
+   },
+   "cached_bytes_were": "recorded_fetch",
+   "f5_blocks_removed": 1
+  },
+  "corpus/lc87": {
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm",
+   "path": "data/planalto_archive/corpus/lc87.htm.xz",
+   "xz": {
+    "sha256": "cbc6ba84d6b59d4584f9db36a753f19661e37064d163cee3273ac2f2ddf2f729",
+    "bytes": 29040
+   },
+   "page": {
+    "sha256": "92c7c89454a3686a67050d494e79ce98cde8f6cb6c481c4c124ac89295c97c07",
+    "bytes": 268723
+   },
+   "cached_bytes_were": "recorded_fetch",
+   "f5_blocks_removed": 1
+  },
+  "corpus/ec132": {
+   "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm",
+   "path": "data/planalto_archive/corpus/ec132.htm.xz",
+   "xz": {
+    "sha256": "93df061628e6765b1ab83633fdae0f1133a6ecfc9f05b66593f95c531da2a262",
+    "bytes": 27988
+   },
+   "page": {
+    "sha256": "25714a77f8bf52731668cd1cf49442ec24f7a60e6a88664c247216e0178e1f8f",
+    "bytes": 508840
+   },
+   "cached_bytes_were": "recorded_fetch",
+   "f5_blocks_removed": 1
+  },
+  "corpus/l10637": {
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm",
+   "path": "data/planalto_archive/corpus/l10637.htm.xz",
+   "xz": {
+    "sha256": "a4ec57171fa43b0b225e6e8cb7d0676c32d0ad6d183c1ced08816d03d20f4380",
+    "bytes": 32372
+   },
+   "page": {
+    "sha256": "4c9920152f91be79059cfe5b0bfc71dcc3a0ea8a73b7b01b7bf5c4231228d6eb",
+    "bytes": 236601
+   },
+   "cached_bytes_were": "recorded_fetch",
+   "f5_blocks_removed": 1
+  },
+  "corpus/l10833": {
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm",
+   "path": "data/planalto_archive/corpus/l10833.htm.xz",
+   "xz": {
+    "sha256": "c3022ee271fe7bb25e94d2d3c525536e4d02d02e59d441e39f56d27777a2502e",
+    "bytes": 62252
+   },
+   "page": {
+    "sha256": "f89ed8a3ea6284b384e64755c8eae7881d3f4da2a862e5e7fe8e6189b7218b89",
+    "bytes": 531890
+   },
+   "cached_bytes_were": "recorded_fetch",
+   "f5_blocks_removed": 1
+  },
+  "corpus/l9718": {
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l9718.htm",
+   "path": "data/planalto_archive/corpus/l9718.htm.xz",
+   "xz": {
+    "sha256": "13e126b1cf958ed7ff93fb5f925392ae0230392bda01cacbd59a6a9756002514",
+    "bytes": 20568
+   },
+   "page": {
+    "sha256": "bf1dc537023ea4f91f454fd3357f8d645d06429e8762a7bf01463cc84b0448b8",
+    "bytes": 194863
+   },
+   "cached_bytes_were": "recorded_fetch",
+   "f5_blocks_removed": 1
+  },
+  "corpus/l9715": {
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l9715.htm",
+   "path": "data/planalto_archive/corpus/l9715.htm.xz",
+   "xz": {
+    "sha256": "aa43550c9ba1b7370fdefbd4437afa4936cf7c6b306b6480b9f2da0d267bdc88",
+    "bytes": 4992
+   },
+   "page": {
+    "sha256": "46ca0699bc13e67b5a16586d040f822c54ca0e02f57a2c6ca38ff2b4343cf452",
+    "bytes": 21180
+   },
+   "cached_bytes_were": "recorded_fetch",
+   "f5_blocks_removed": 1
+  },
+  "corpus/l13097": {
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm",
+   "path": "data/planalto_archive/corpus/l13097.htm.xz",
+   "xz": {
+    "sha256": "efc6e9e0e1bb60c3d408622b7baface1a30817e3faf027306453514e32145dd3",
+    "bytes": 40876
+   },
+   "page": {
+    "sha256": "faa7a1f53be3214427fd3410d3e6e179d25c855bc973de24e457d4870e1b06bb",
+    "bytes": 637095
+   },
+   "cached_bytes_were": "recorded_fetch",
+   "f5_blocks_removed": 1
+  },
+  "corpus/rsf13": {
+   "url": "https://www.planalto.gov.br/ccivil_03/_Ato2011-2014/2012/Congresso/RSF-13-2012.htm",
+   "path": "data/planalto_archive/corpus/rsf13.htm.xz",
+   "xz": {
+    "sha256": "4d235cf59217680220376960f60b673e45efee50c63c5a24fb1499dd5313f2f0",
+    "bytes": 2164
+   },
+   "page": {
+    "sha256": "795e733e2db548e09d08378e0e28491e93e3bba0e542a8f0052f59f5c7cc6235",
+    "bytes": 6599
+   },
+   "cached_bytes_were": "recorded_fetch",
+   "f5_blocks_removed": 1
+  },
+  "tipi/decreto_12549_2025": {
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/D12549.htm",
+   "path": "data/planalto_archive/tipi/D12549.htm.xz",
+   "xz": {
+    "sha256": "abd00df6bc67a21383911b5bd45caa9153fb24816c292402c333fb89f124f55e",
+    "bytes": 11540
+   },
+   "page": {
+    "sha256": "bba7d35b5dba0dee226c9b1737fc61f2be97ee4124ce83c54e658e3c893bf269",
+    "bytes": 207334
+   },
+   "cached_bytes_were": "recorded_fetch",
+   "f5_blocks_removed": 1
+  },
+  "tipi/decreto_12665_2025": {
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/D12665.htm",
+   "path": "data/planalto_archive/tipi/D12665.htm.xz",
+   "xz": {
+    "sha256": "45dc78112227b7cd574b262fc357556d75d8fb25c271d7f6aa2a20a6f0a19b68",
+    "bytes": 2128
+   },
+   "page": {
+    "sha256": "056d475e8bfbacd788f80121f5965f27521de73b672a88e067f37a5c32314318",
+    "bytes": 15920
+   },
+   "cached_bytes_were": "recorded_fetch",
+   "f5_blocks_removed": 1
+  },
+  "tipi/lei_12546_2011": {
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12546.htm",
+   "path": "data/planalto_archive/tipi/l12546.htm.xz",
+   "xz": {
+    "sha256": "cf01e7e2819b3bedd68c4c19122c18bab209fee133c8daa53a9fa436390e46a5",
+    "bytes": 46272
+   },
+   "page": {
+    "sha256": "9df699e94281b0bb61f351018a9fc0348f5365cc6e5a438c29520f81391b5dac",
+    "bytes": 3281200
+   },
+   "cached_bytes_were": "recorded_fetch",
+   "f5_blocks_removed": 1
+  }
+ }
+}
