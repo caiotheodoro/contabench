@@ -37,7 +37,7 @@ read a marker line in an HTML comment or indented as code as granting and withdr
 that rule was not merged, because D094's reading above refuses those grants and more, and keeps
 the withdrawal (DECISIONS.md D102).
 
-Since DECISIONS.md D103 two more contexts refuse a grant, and again none stops a withdrawal.
+Since DECISIONS.md D107 two more contexts refuse a grant, and again none stops a withdrawal.
 A line that leaves an inline code span open (a run of backticks with no closing run of the same
 length on that line, with a backslash before a backtick read every way) and a line that holds
 two dollar signs in a row outside a code span each refuse every grant below them in the file:
@@ -143,7 +143,7 @@ class DecisionsReading:
     stray_headings: tuple[str, ...]
     # First line that may be a fence and is not one this reader follows; no later line grants.
     fence_unread_from: int | None = None
-    # First line that leaves an inline code span open or shows `$$`; no later line grants (D103).
+    # First line that leaves an inline code span open or shows `$$`; no later line grants (D107).
     inline_unread_from: int | None = None
 
     @property
@@ -179,7 +179,7 @@ class _PageLine:
     fence_unread_from: int | None  # a line at or above this one that may be a fence
     prev: str  # "open" (start, blank line, heading), "bullets" (unbroken list items) or "no"
     heading: bool  # a heading of its own on the page
-    # Why inline text opened on a line above may still run here ("" when nothing may), D103.
+    # Why inline text opened on a line above may still run here ("" when nothing may), D107.
     inline_unread: str = ""
 
 
@@ -258,7 +258,7 @@ def _backticks_left_open(body: str) -> bool:
     outside a code span, as CommonMark does; and taken as an escape inside one too. Open in any
     reading is open. A run CommonMark would print as text because nothing closes it counts as
     open: a page that lets a code span cross a blank line closes it somewhere below
-    (DECISIONS.md D103)."""
+    (DECISIONS.md D107)."""
     for escapes in ("nowhere", "outside a span", "everywhere"):
         open_run: int | None = None
         i = 0

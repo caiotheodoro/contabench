@@ -52,7 +52,7 @@ Each is open. Nothing in the tree takes one of them.
    starting at the first column, with no label or the label `**Access:**`, and leave the
    line below it blank or start another list item there. An indented line, another label, an
    HTML comment, an HTML element left open above it, a fenced block, or a bare line straight
-   under a sentence grants nothing, and the refusal says which. Since D103 a grant is also
+   under a sentence grants nothing, and the refusal says which. Since D107 a grant is also
    refused when any line above it in the file, outside a fenced block, leaves a backtick
    unclosed on that line or holds two dollar signs in a row outside a code span; the refusal
    names that line, and rewriting it restores the grant. Commit the entry.

@@ -13,7 +13,7 @@ Issue 22 left three things open that this script exercises without an access:
    imported, never run) and the audit must name each one. A copy of the tree with a planted
    defect must be refused by the probe's preflight and fail the check of `make validate`.
 3. **What grants, and what evidence is usable.** Authorization lines in an HTML comment or
-   indented as code grant nothing, and since D103 neither does one below an inline code span
+   indented as code grant nothing, and since D107 neither does one below an inline code span
    left open or below two dollar signs in a row, where a withdrawal still withdraws; `leak_protocol.freshness` is run on scripted records to
    show that only current, authorized, passed evidence is usable at the freeze.
 
@@ -540,32 +540,32 @@ AUTHORIZATION_TEXTS: list[tuple[str, str, str, bool]] = [
         _H + f"    - `{_G}`\n",
         False,
     ),
-    # Since D103: the two contexts the wave-4 verifier found still granting under D094.
+    # Since D107: the two contexts the wave-4 verifier found still granting under D094.
     (
         "after_an_unclosed_code_span",
         "the line after a blank line, below a sentence that opens an inline code span and "
-        "does not close it (wave-4 verifier; granted under D094, refused since D103)",
+        "does not close it (wave-4 verifier; granted under D094, refused since D107)",
         _H + f"\nThe line is `not\n\n{_G}\n",
         False,
     ),
     (
         "inside_a_math_block",
         "the line between blank lines inside a block opened and closed by two dollar signs "
-        "(wave-4 verifier; granted under D094, refused since D103)",
+        "(wave-4 verifier; granted under D094, refused since D107)",
         _H + f"\n$$\n\n{_G}\n\n$$\n",
         False,
     ),
     (
         "after_a_math_block_that_closed",
         "the line after such a block that was closed: refused as well, because the reader "
-        "does not decide where a page ends a math block (D103)",
+        "does not decide where a page ends a math block (D107)",
         _H + f"\n$$\nx\n$$\n\n- `{_G}`\n",
         False,
     ),
     (
         "after_closed_code_spans_and_single_dollar_signs",
         "the line after a list item that quotes two dollar signs in a code span and holds "
-        "single dollar signs (positive control, D103)",
+        "single dollar signs (positive control, D107)",
         _H + f"- A `$$` block; R$ 0.05 and $x$.\n- `{_G}`\n",
         True,
     ),
@@ -606,7 +606,7 @@ def authorization_controls() -> list[dict[str, Any]]:
             control(
                 f"authorization/{ident}",
                 what,
-                "withdraws: D103 refuses grants in this context and stops no withdrawal",
+                "withdraws: D107 refuses grants in this context and stops no withdrawal",
                 {
                     "withdrawn": ("D900", "leak_probe") in reading.revocations,
                     "not_counted_because": [why for _, _, why in reading.ignored],

@@ -258,7 +258,7 @@ def _auth_cases() -> list[dict[str, Any]]:
             f"{e901}\n```\n{e900}\n{g}\n\n```\n",
             False,
         ),
-        # Refused since D103; each of these granted under D094.
+        # Refused since D107; each of these granted under D094.
         case(
             "inline code span left open above, across a blank line",
             f"{e900}\nThe line is `not\n\n{g}\n",

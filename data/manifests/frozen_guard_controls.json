@@ -492,7 +492,7 @@
     },
     {
       "id": "authorization/after_an_unclosed_code_span",
-      "what": "the line after a blank line, below a sentence that opens an inline code span and does not close it (wave-4 verifier; granted under D094, refused since D103)",
+      "what": "the line after a blank line, below a sentence that opens an inline code span and does not close it (wave-4 verifier; granted under D094, refused since D107)",
       "expected": "grants nothing",
       "observed": {
         "grants": false,
@@ -504,7 +504,7 @@
     },
     {
       "id": "authorization/inside_a_math_block",
-      "what": "the line between blank lines inside a block opened and closed by two dollar signs (wave-4 verifier; granted under D094, refused since D103)",
+      "what": "the line between blank lines inside a block opened and closed by two dollar signs (wave-4 verifier; granted under D094, refused since D107)",
       "expected": "grants nothing",
       "observed": {
         "grants": false,
@@ -516,7 +516,7 @@
     },
     {
       "id": "authorization/after_a_math_block_that_closed",
-      "what": "the line after such a block that was closed: refused as well, because the reader does not decide where a page ends a math block (D103)",
+      "what": "the line after such a block that was closed: refused as well, because the reader does not decide where a page ends a math block (D107)",
       "expected": "grants nothing",
       "observed": {
         "grants": false,
@@ -528,7 +528,7 @@
     },
     {
       "id": "authorization/after_closed_code_spans_and_single_dollar_signs",
-      "what": "the line after a list item that quotes two dollar signs in a code span and holds single dollar signs (positive control, D103)",
+      "what": "the line after a list item that quotes two dollar signs in a code span and holds single dollar signs (positive control, D107)",
       "expected": "grants",
       "observed": {
         "grants": true,
@@ -539,7 +539,7 @@
     {
       "id": "authorization/withdrawal_after_an_unclosed_code_span",
       "what": "a withdrawing line of a later entry below an inline code span left open",
-      "expected": "withdraws: D103 refuses grants in this context and stops no withdrawal",
+      "expected": "withdraws: D107 refuses grants in this context and stops no withdrawal",
       "observed": {
         "withdrawn": true,
         "not_counted_because": []
@@ -549,7 +549,7 @@
     {
       "id": "authorization/withdrawal_inside_a_math_block",
       "what": "a withdrawing line of a later entry inside a block of two dollar signs",
-      "expected": "withdraws: D103 refuses grants in this context and stops no withdrawal",
+      "expected": "withdraws: D107 refuses grants in this context and stops no withdrawal",
       "observed": {
         "withdrawn": true,
         "not_counted_because": []

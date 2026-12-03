@@ -1,9 +1,9 @@
-"""An open code span or a `$$` above a grant refuses it (DECISIONS.md D103).
+"""An open code span or a `$$` above a grant refuses it (DECISIONS.md D107).
 
 The wave-4 verifier found two contexts in which the reader of D094 still granted: a marker line
 after an inline code span left open across a blank line, and a marker line inside a `$$` math
 block. Both are reproduced here against the reading of D094, which is the reader of this tree
-with the two predicates of D103 switched off. The oracles below are written apart from
+with the two predicates of D107 switched off. The oracles below are written apart from
 `src/contabench/frozen.py` and say when a page that lets a code span or a math block run past
 a blank line would not show a line as a line of its own. No entry is written to the real
 `DECISIONS.md`, no item of `test_frozen` is built, and no model is called.
@@ -45,7 +45,7 @@ E900, E901, G, R, GRANT = D094.E900, D094.E901, D094.G, D094.R, D094.GRANT
 
 @contextmanager
 def d094_reading() -> Iterator[None]:
-    """The reader as it stood before D103: the same code with the two new predicates off."""
+    """The reader as it stood before D107: the same code with the two new predicates off."""
     saved = frozen._backticks_left_open, frozen._math_delimiter_shown
     frozen._backticks_left_open = lambda body: False  # type: ignore[assignment]
     frozen._math_delimiter_shown = lambda body, *, literal: False  # type: ignore[assignment]
@@ -443,7 +443,7 @@ def test_on_generated_files_a_grant_is_shown_alone_by_the_renderer_and_by_both_o
     for text in _generated(20000, seed=103):
         before, now = D094._same_but_grants(text)  # only grants differ from D076's reading
         under_d094 = _grants_under_d094(text)
-        assert now <= under_d094 <= before  # D103 only refuses, and only grants
+        assert now <= under_d094 <= before  # D107 only refuses, and only grants
         granted += bool(now)
         if under_d094 - now:
             lost_to_d103 += 1
