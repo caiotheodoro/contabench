@@ -265,3 +265,14 @@ Still refused or open:
 - **Header of the contract.** `CONTRACTS.md` opens with "(v1.0.0)" and "Frozen specification"; `AGENTS.md` and the pre-registration draft say nothing is frozen until the tag. Not edited here.
 - **Why it is left:** a profile value is registered in the draft (H4, H5 name them); changing one or its citation is the operator's, and a derivation needs the SELIC period and the audit probability stated with a source.
 - **Closes when:** an entry before the tag gives each coefficient's arithmetic and source or calls the profile a convention in `CONTRACTS.md` §4, with the citation strings and the `0.60` made to agree with it; the zero-base branch raises or the freeze generation records that no item reaches it; and the contract's first lines say what the tag will freeze.
+
+## 32. Legal and source audit of the transition excerpts and rules: five findings, none corrected (D103) (not filed on GitHub)
+
+- **L1, excerpt quality:** the note "Vigência encerrada" of struck wording is printed alone above wording in force in the `STF_TEMA69_ICMS_EX_PIS_COFINS` excerpt, on the line above the ICMS exclusion itself; revoked provisions are kept as notes without their number. T6 and T7 statute contexts carry it.
+- **L2, engine, no generated item:** IPI and the Imposto Seletivo are both charged from 2033 on a `is_zfm_protected_ipi` good with a selective category; ADCT art. 126, III, "b" is in the corpus.
+- **L3, engine, no generated item:** an export in the `mineral_extraction` category pays no Imposto Seletivo; art. 153 § 6º, VII of the Constitution is in the archived EC 132 page and not in the corpus.
+- **L4, T6 gold:** through 2026 `is_personal_consumption` zeroes the legacy credit and no proof step cites a rule; the counts per split are in the manifest.
+- **L5, registry wording:** one summary and two citations are wider than their excerpts.
+- **Details and counts:** `docs/STATUTE_LEGAL_AUDIT.md`, `data/manifests/statute_legal_audit.json` (`make statute-legal-audit-check`, `tests/test_statute_legal_audit.py`).
+- **Closes when:** the builder drops a note whose wording is struck and the corpus, the Planalto manifests and the archive index are rebuilt from the raw caches (L1); the engine refuses or prices the two pairs with a cited text, or a decision entry says they stay out of scope (L2, L3); the pre-2027 credit denial has a cited source or goes to the professional review with the item ids (L4, issue 1); the owner narrows the three registry wordings in a change that regenerates the gold hashes anyway (L5).
+
