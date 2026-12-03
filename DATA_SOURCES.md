@@ -41,16 +41,16 @@ Clean-room attestation (Home Rule 7): **100% public and synthetic data only.** Z
 
 | Key | Act | Path under `planalto.gov.br/ccivil_03/` | Fetched | Raw SHA-256 (first 16, not reproducible) | Token-stripped SHA-256 (first 16) | Text-in-force SHA-256 (first 16) |
 |---|---|---|---|---|---|---|
-| `lc214` | LC 214/2025 | `leis/lcp/lcp214.htm` | 2026-12-01 | `e1d5bd9f099c646e` | `63ab295a401de723` | `9c31d272db76ef36` |
-| `lc116` | LC 116/2003 | `leis/lcp/lcp116.htm` | 2026-12-01 | `7ec5777c2d8d8e12` | `02d0d679274e72ab` | `e0c647a32c0f87f8` |
-| `lc123` | LC 123/2006 | `leis/lcp/lcp123.htm` | 2026-12-01 | `a25b932c3146a8d5` | `3c49467485e7ff07` | `28e7116a4fdb8579` |
-| `lc87` | LC 87/1996 | `leis/lcp/lcp87.htm` | 2026-12-01 | `43b301d50caa2c3b` | `92c7c89454a3686a` | `e1e1a10b8b0fd28d` |
+| `lc214` | LC 214/2025 | `leis/lcp/lcp214.htm` | 2026-12-01 | `e1d5bd9f099c646e` | `63ab295a401de723` | `97f08e2243c43ca6` |
+| `lc116` | LC 116/2003 | `leis/lcp/lcp116.htm` | 2026-12-01 | `7ec5777c2d8d8e12` | `02d0d679274e72ab` | `62a54591b1e12c01` |
+| `lc123` | LC 123/2006 | `leis/lcp/lcp123.htm` | 2026-12-01 | `a25b932c3146a8d5` | `3c49467485e7ff07` | `de7589be43284763` |
+| `lc87` | LC 87/1996 | `leis/lcp/lcp87.htm` | 2026-12-01 | `43b301d50caa2c3b` | `92c7c89454a3686a` | `5af3e1bd423c0144` |
 | `ec132` | EC 132/2023 | `constituicao/emendas/emc/emc132.htm` | 2026-12-01 | `95102c370e9b5694` | `25714a77f8bf5273` | `a9a89235975e0311` |
-| `l10637` | Lei 10.637/2002 | `leis/2002/l10637.htm` | 2026-12-01 | `1665f3545896c295` | `4c9920152f91be79` | `68714afea6318752` |
-| `l10833` | Lei 10.833/2003 | `leis/2003/l10.833.htm` | 2026-12-01 | `915283dd7f64a588` | `f89ed8a3ea6284b3` | `535c56b06ce429ac` |
-| `l9718` | Lei 9.718/1998 | `leis/l9718.htm` | 2026-12-01 | `583977bd9426f57a` | `bf1dc537023ea4f9` | `1ee074411ebadb68` |
-| `l9715` | Lei 9.715/1998 | `leis/l9715.htm` | 2026-12-01 | `5c41cbd9eb59d729` | `46ca0699bc13e67b` | `79f3d93c78103f84` |
-| `l13097` | Lei 13.097/2015 | `_ato2015-2018/2015/lei/l13097.htm` | 2026-12-02 | `e1e47c4c21217967` | `faa7a1f53be32144` | `990e51cc68dfe663` |
+| `l10637` | Lei 10.637/2002 | `leis/2002/l10637.htm` | 2026-12-01 | `1665f3545896c295` | `4c9920152f91be79` | `85a656fa3db2dbdb` |
+| `l10833` | Lei 10.833/2003 | `leis/2003/l10.833.htm` | 2026-12-01 | `915283dd7f64a588` | `f89ed8a3ea6284b3` | `9e197de30a5ab2be` |
+| `l9718` | Lei 9.718/1998 | `leis/l9718.htm` | 2026-12-01 | `583977bd9426f57a` | `bf1dc537023ea4f9` | `523413a3579ea616` |
+| `l9715` | Lei 9.715/1998 | `leis/l9715.htm` | 2026-12-01 | `5c41cbd9eb59d729` | `46ca0699bc13e67b` | `28597f981b36bc2e` |
+| `l13097` | Lei 13.097/2015 | `_ato2015-2018/2015/lei/l13097.htm` | 2026-12-02 | `e1e47c4c21217967` | `faa7a1f53be32144` | `624224b4afaca5d2` |
 | `rsf13` | Resolução do Senado Federal 13/2012 | `_Ato2011-2014/2012/Congresso/RSF-13-2012.htm` | 2026-12-01 | `3c66c484bdb870c8` | `795e733e2db548e0` | `b14a6c1e8be0fe46` |
 
 **The Planalto pages of `scripts/verify_ipi_tipi.py` (S19 to S21, D080).** That script reads three Planalto HTML pages through the same `text_in_force` and records the raw SHA-256 and size of each fetch in the `sources` block of `data/tipi/tipi_rates.json`. Those raw hashes have the same defect and stay where they are: `tipi_rates.json` is read by the package and is not changed. `data/manifests/planalto_tipi_source_hashes.json` (`make planalto-tipi-hashes`) copies each raw record and adds the token-stripped and text hashes, computed from the cached bytes whose raw hash `tipi_rates.json` records; `--write --set tipi` refuses any other bytes. `tipi_rates.json` records no fetch date, so this table has none; the date in rows S19 to S21 above is the date written there by hand. `make planalto-hash-check` compares this manifest with `tipi_rates.json`, and with `data/tipi/raw` when it is on disk. `make planalto-tipi-hashes-live` fetches each page again and writes `data/manifests/planalto_tipi_live_recheck.json`, a record of one day with the same fields as the receipt of the corpus pages. The table is printed by `scripts/planalto_source_hashes.py --table --set tipi` and held to the manifest by `tests/test_planalto_source_hashes.py`, which also holds the raw prefix and URL of rows S19 to S21 to it.
@@ -59,7 +59,7 @@ Clean-room attestation (Home Rule 7): **100% public and synthetic data only.** Z
 |---|---|---|---|---|
 | `decreto_12549_2025` | `_ato2023-2026/2025/decreto/D12549.htm` | `ff5a35a0209fb95a` | `bba7d35b5dba0dee` | `28c8651c15dbb632` |
 | `decreto_12665_2025` | `_ato2023-2026/2025/decreto/D12665.htm` | `af7907813d652238` | `056d475e8bfbacd7` | `f471780d6800d3bc` |
-| `lei_12546_2011` | `_ato2011-2014/2011/lei/l12546.htm` | `38935124438236a2` | `9df699e94281b0bb` | `d1203a4f1c263c76` |
+| `lei_12546_2011` | `_ato2011-2014/2011/lei/l12546.htm` | `38935124438236a2` | `9df699e94281b0bb` | `12daf67491fd1a83` |
 
 **The pages themselves are committed without the token (D097).** `data/planalto_archive/` holds every page of both tables as the bytes its manifest pins as `token_stripped`: the fetch with the `<script id="f5_cspm">` element removed whole and nothing else changed, compressed as xz. `data/manifests/planalto_archive.json` (`make planalto-archive`, from the two raw caches) records for each file its own SHA-256 and the SHA-256 and size of what it decompresses to, and whether the cached bytes it was written from were the fetch whose raw hash is committed. An archived page is not the raw fetch: the raw SHA-256 of a row above cannot be recomputed from it, and no file in the archive carries a token (`tests/test_planalto_archive.py`). `make planalto-archive-check`, which `make planalto-hash-check` also runs, needs no network and no cache: it hashes each archived page against its manifest, cuts every excerpt of `data/statutes/corpus.json` whose source is one of these pages again with `scripts/build_statute_corpus.py::excerpt` and compares it with the committed excerpt, and reads again every field `scripts/verify_ipi_tipi.py` wrote into the three `sources` rows of `data/tipi/tipi_rates.json`. It prints how many excerpts it rebuilt and how many it did not; the ones it does not rebuild come from the PDF, Word and SIJUT sources of the table of documents, which are not archived, and the `codes` rows of `tipi_rates.json` also depend on the TIPI spreadsheet, which is not archived either. The xz files are not rebuilt by the check, because xz output is not promised to be identical under every liblzma; the committed file and its decompressed bytes are what is pinned. What is archived is the page as Planalto serves it, markup included; the licence column above speaks of the official acts.
 

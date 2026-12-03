@@ -13,6 +13,12 @@ leave the token out, and it can fetch the pages again and compare.
                                            and append the run to the log; a run in which a
                                            fetch got no response is logged, exits 3 and leaves
                                            the receipt of the last complete run as it was
+    planalto_source_hashes.py --retext-from-archive
+                                           after a change to scripts/statute_text.py: compute
+                                           `text_in_force` of every row again from the page in
+                                           data/planalto_archive and change no other field; it
+                                           refuses a page that is not the row's `token_stripped`
+                                           bytes (no cache, no network)
     planalto_source_hashes.py --table      print the table DATA_SOURCES.md carries
     planalto_source_hashes.py --interpreters PY [PY ...]
                                            hash the cached pages of both sets under each
@@ -31,7 +37,9 @@ a file it reads, so the engine fingerprint does not depend on these files.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import lzma
 import platform
 import subprocess
 import sys
@@ -196,6 +204,32 @@ def build(raw_dir: Path) -> dict:
         ),
         "sources": sources,
     }
+
+
+def retext_from_archive(manifest: dict, set_name: str) -> dict:
+    """The manifest with `text_in_force` of each row computed again from its archived page.
+
+    The archived page is the fetch without the F5 element. The element is a script after the
+    document and gives no text, so the text of the archived page is the text of the fetch. The
+    page is used only when its SHA-256 and size are the row's `token_stripped`; every other
+    field of the manifest stays as it is.
+    """
+    rows = {}
+    for key, row in manifest["sources"].items():
+        name = f"{key}.htm" if set_name == "corpus" else row["cached_as"]
+        path = ROOT / "data" / "planalto_archive" / set_name / f"{name}.xz"
+        if not path.exists():
+            raise SystemExit(f"{path.relative_to(ROOT)}: not archived")
+        page = lzma.decompress(path.read_bytes(), format=lzma.FORMAT_XZ)
+        if {"sha256": hashlib.sha256(page).hexdigest(), "bytes": len(page)} != row[
+            "token_stripped"
+        ]:
+            raise SystemExit(f"{key}: the archived page is not the row's token_stripped bytes")
+        hashes = page_hashes(page)
+        if hashes["f5"]["blocks"]:
+            raise SystemExit(f"{key}: the archived page carries an F5 element")
+        rows[key] = {**row, "text_in_force": hashes["text_in_force"]}
+    return {**manifest, "sources": rows}
 
 
 def tipi_sources() -> dict:
@@ -638,6 +672,11 @@ def main() -> None:
     mode.add_argument("--live", action="store_true", help="Fetch again, compare, write a receipt.")
     mode.add_argument("--table", action="store_true", help="Print the DATA_SOURCES.md table.")
     mode.add_argument(
+        "--retext-from-archive",
+        action="store_true",
+        help="Recompute text_in_force of every row from data/planalto_archive; nothing else.",
+    )
+    mode.add_argument(
         "--interpreters",
         nargs="+",
         metavar="PYTHON",
@@ -671,6 +710,12 @@ def main() -> None:
         built = build_tipi(raw_dir) if tipi else build(raw_dir)
         manifest_path.write_text(render(built), encoding="utf-8")
         print(f"wrote {manifest_path.relative_to(ROOT)}")
+    elif args.retext_from_archive:
+        before = json.loads(manifest_path.read_text("utf-8"))
+        after = retext_from_archive(before, args.set)
+        manifest_path.write_text(render(after), encoding="utf-8")
+        moved = [k for k in after["sources"] if after["sources"][k] != before["sources"][k]]
+        print(json.dumps({"set": args.set, "rows": len(after["sources"]), "moved": moved}))
     elif args.table:
         manifest = json.loads(manifest_path.read_text("utf-8"))
         print(tipi_table(manifest) if tipi else table(manifest), end="")

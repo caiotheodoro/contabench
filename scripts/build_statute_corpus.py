@@ -15,7 +15,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import html
+import importlib.util
 import json
+import lzma
 import re
 import subprocess
 import sys
@@ -24,7 +26,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from statute_text import articles, page_hashes, planalto_text  # noqa: E402
+from statute_text import articles, page_hashes, planalto_text, text_in_force  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "statutes" / "raw"
@@ -400,8 +402,12 @@ def fetch_document(key: str, refresh: bool) -> tuple[bytes, str]:
         text = sijut_text(path.read_bytes())
     else:
         text = planalto_text(path)
+    return path.read_bytes(), normalise_lines(text)
+
+
+def normalise_lines(text: str) -> str:
     lines = [re.sub(r"\s+", " ", ln).strip() for ln in text.replace("\x0c", "\n").split("\n")]
-    return path.read_bytes(), "\n".join(ln for ln in lines if ln)
+    return "\n".join(ln for ln in lines if ln)
 
 
 def sijut_text(raw: bytes) -> str:
@@ -584,9 +590,58 @@ def source_record(
     }
 
 
+def _sibling(name: str):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(f"{name}.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def archived_texts() -> tuple[dict[str, str], dict[str, str]]:
+    """(statute texts, document texts) read from the two committed archives.
+
+    A Planalto page is taken only when its bytes are the ones the archive index records, which
+    are the bytes the manifest pins as `token_stripped`. The text hash of the manifest is not
+    compared here: it is what a parser change moves.
+    """
+    index = json.loads((ROOT / "data/manifests/planalto_archive.json").read_text("utf-8"))["pages"]
+
+    def page(key: str) -> bytes:
+        row = index[f"corpus/{key}"]
+        data = lzma.decompress((ROOT / row["path"]).read_bytes(), format=lzma.FORMAT_XZ)
+        got = {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+        if got != row["page"] or got != pinned_sources()[key]["token_stripped"]:
+            raise SystemExit(f"{key}: the archived page is not the one its index and manifest pin")
+        return data
+
+    texts = {key: text_in_force(page(key)) for key in SOURCES}
+    archive = _sibling("source_archive")
+    contents, problems = archive.read_archive()
+    if problems:
+        raise SystemExit("data/source_archive: " + "; ".join(problems))
+    doc_texts = archive.document_texts(contents)
+    for key, (_, _, kind) in DOCUMENTS.items():
+        if kind == "htm":
+            doc_texts[key] = normalise_lines(text_in_force(page(key)))
+    missing = [key for key in DOCUMENTS if key not in doc_texts]
+    if missing:
+        raise SystemExit(f"not archived: {missing}")
+    return texts, doc_texts
+
+
+def pinned_sources() -> dict:
+    return json.loads(PINNED.read_text("utf-8"))["sources"] if PINNED.exists() else {}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--refresh", action="store_true", help="Fetch the pages again.")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--refresh", action="store_true", help="Fetch the pages again.")
+    mode.add_argument(
+        "--from-archive",
+        action="store_true",
+        help="Build from data/planalto_archive and data/source_archive; no fetch, no cache.",
+    )
     ap.add_argument("--out", type=Path, default=CORPUS)
     args = ap.parse_args()
 
@@ -595,15 +650,22 @@ def main() -> None:
     # so a build to another path is comparable with the committed one.
     before = args.out if args.out.exists() else CORPUS
     previous = json.loads(before.read_text("utf-8"))["sources"] if before.exists() else {}
-    pinned = json.loads(PINNED.read_text("utf-8"))["sources"] if PINNED.exists() else {}
-    for key, (name, url) in SOURCES.items():
-        raw = fetch(key, args.refresh)
-        sources[key] = source_record(key, name, url, raw, previous, pinned)
-        texts[key] = planalto_text(RAW / f"{key}.htm")
-    doc_texts = {}
-    for key, (name, url, _kind) in DOCUMENTS.items():
-        raw, doc_texts[key] = fetch_document(key, args.refresh)
-        sources[key] = source_record(key, name, url, raw, previous, pinned)
+    pinned = pinned_sources()
+    if args.from_archive:
+        expected = [*SOURCES, *DOCUMENTS]
+        if list(previous) != expected:
+            raise SystemExit(f"sources of {before}: {list(previous)}, expected {expected}")
+        sources = previous
+        texts, doc_texts = archived_texts()
+    else:
+        for key, (name, url) in SOURCES.items():
+            raw = fetch(key, args.refresh)
+            sources[key] = source_record(key, name, url, raw, previous, pinned)
+            texts[key] = planalto_text(RAW / f"{key}.htm")
+        doc_texts = {}
+        for key, (name, url, _kind) in DOCUMENTS.items():
+            raw, doc_texts[key] = fetch_document(key, args.refresh)
+            sources[key] = source_record(key, name, url, raw, previous, pinned)
     excerpts = {rule: [excerpt(texts, *loc) for loc in locs] for rule, locs in LOCATORS.items()}
     for rule, locs in DOC_LOCATORS.items():
         # A rule may have statute excerpts already; the documents follow them.
