@@ -510,3 +510,13 @@ closure-controls: ## Dry-run refusal controls of the closure matrix on scripted 
 
 closure-controls-check: ## The committed refusal controls are what this tree gives and all held (also a test). Writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/closure_matrix.py controls
+
+.PHONY: gb-renewal-design gb-renewal-design-check gb-renewal-record-check
+gb-renewal-design: ## Renewal design of the Guard G-b evidence (ISSUES.md issue 22): what moved since the evidence commit, whose decision content a seed draws, the gated counts on stand-ins, instrument and record controls; writes data/manifests/gb_renewal_design.json and the block in docs/GB_RENEWAL_PROTOCOL.md. Builds dev and val_cal only, never test_frozen or its seed; no probe, no model call. Needs the evidence commit in the clone.
+	PYTHONPATH=src $(PYTHON) scripts/gb_renewal_design.py --write
+
+gb-renewal-design-check: ## The committed renewal design and its document block are what this tree gives (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/gb_renewal_design.py --check
+
+gb-renewal-record-check: ## data/manifests/gb_renewal_record.json against DECISIONS.md, the engine, the design manifest and the ledger. Passes on the undecided record; grants nothing. Not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/gb_renewal_design.py --record-check
