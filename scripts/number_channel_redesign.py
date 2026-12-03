@@ -1100,7 +1100,7 @@ def _in_order(mapping: dict[str, Any], order: Sequence[str]) -> dict[str, Any]:
 
 def _ordered(m: dict[str, Any]) -> dict[str, Any]:
     """The manifest with variants and places in the order of this script, not of the JSON file."""
-    m = json.loads(json.dumps(m))
+    m = json.loads(render_manifest(m))  # as the committed file reads, whatever built it
     m["parameters"]["variants"] = _in_order(m["parameters"]["variants"], VARIANTS)
     m["parameters"]["carriers"] = _in_order(m["parameters"]["carriers"], CARRIERS)
     m["variants"] = _in_order(m["variants"], VARIANTS)
