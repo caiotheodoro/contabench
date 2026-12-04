@@ -550,7 +550,7 @@ def test_the_committed_exercise_record_is_of_this_mutant_list_and_every_scenario
     assert exercise.FORGED_TEST_THE_MODE_RUNS not in m01["tests_failing"]
 
 
-# ------------------------------------------------ what a report is still evidence of (D160)
+# ------------------------------------------------ what a report is still evidence of (D166)
 #
 # `scripts/statute_report_adoption.py` reads the files that differ from the run and classifies
 # the committed report without running it. The tests below plant each kind of difference on

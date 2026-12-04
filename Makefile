@@ -341,7 +341,7 @@ statute-mutants-regeneration-only: ## Plant again the mutants the report lists a
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py --regeneration-only
 
 .PHONY: statute-report-adoption statute-report-adoption-check statute-report-adoption-status
-statute-report-adoption: ## What the committed statute-mutant report is still evidence of on this tree, read from the files that differ from the run (syntax trees, added and changed tests, readers of a moved helper) and not from a hash; also reads every report the branch carried against the run that replaced it. Writes data/manifests/statute_report_adoption.json and statute_report_adoption_history.json (seconds; no mutant planted, no test run; decides nothing, D160). Run it after make statute-mutants-freshness.
+statute-report-adoption: ## What the committed statute-mutant report is still evidence of on this tree, read from the files that differ from the run (syntax trees, added and changed tests, readers of a moved helper) and not from a hash; also reads every report the branch carried against the run that replaced it. Writes data/manifests/statute_report_adoption.json and statute_report_adoption_history.json (seconds; no mutant planted, no test run; decides nothing, D166). Run it after make statute-mutants-freshness.
 	PYTHONPATH=src $(PYTHON) scripts/statute_report_adoption.py
 
 statute-report-adoption-check: ## The two adoption records are what this tree gives, and no file that states the report's state (the freshness file, the origin file) is a stale typed claim. Exit 1 on either, 3 when the clone lacks the commit of a run. REQUIRE=<class> also exits 2 below that class; which class is enough is the owner's (issue 21), so validate does not run this. Writes nothing.
