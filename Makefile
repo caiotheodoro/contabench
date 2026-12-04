@@ -476,6 +476,13 @@ legal-l234-prototype-tests: ## Run a fixed list of test files against each patch
 legal-l234-prototype-tests-check: ## Fail if a patch is not the one the recorded run was made on or the document is not what the manifest gives; print whether src/ or a listed test file moved since (stale, exit 0). Runs no test and writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/legal_l234_prototype_tests.py --check
 
+.PHONY: m15-offset-cap m15-offset-cap-check
+m15-offset-cap: ## Statutory basis of the 2026 offset cap (mutant M15), where it binds, and the options and questions left open (D160); writes data/manifests/m15_offset_cap.json and docs/M15_OFFSET_CAP_PACKET.md. Seconds; dev and val_cal in memory, no test_frozen item.
+	PYTHONPATH=src $(PYTHON) scripts/m15_offset_cap.py
+
+m15-offset-cap-check: ## The committed M15 manifest and packet are what this tree gives (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/m15_offset_cap.py --check
+
 .PHONY: selective-pair-packages selective-pair-packages-check
 selective-pair-packages: ## Findings L2 and L3 of issue 32 (IPI with Imposto Seletivo on a Zona Franca good; an exported extraction) under every policy, with the archived wording, the reach in source and on dev and val_cal; writes data/manifests/selective_pair_decision_packages.json and the block in docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md (DECISIONS.md D128). Changes no engine file; no model call; no test_frozen (seconds; make test checks it is current).
 	PYTHONPATH=src $(PYTHON) scripts/selective_pair_decision_packages.py --write

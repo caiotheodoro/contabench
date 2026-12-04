@@ -144,9 +144,7 @@ def test_the_2026_offset_never_exceeds_the_pis_cofins_due_where_the_cap_binds() 
         assert paid > due >= 0
         assert Decimal(out["pis_cofins_compensation_2026_brl"]) == due
         # What the offset cannot absorb is still paid in the item (art. 348, II is outside it).
-        assert Decimal(out["net_cash_payable_brl"]) == (
-            Decimal(out["legacy_tax_brl"]) + paid - due
-        )
+        assert Decimal(out["net_cash_payable_brl"]) == (Decimal(out["legacy_tax_brl"]) + paid - due)
         assert transition_component_violations(out, date(2026, 6, 15), facts) == []
 
 
