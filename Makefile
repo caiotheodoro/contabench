@@ -536,7 +536,7 @@ strict-json-evidence-check: ## Fail if the committed decision evidence or its do
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_decision_evidence.py
 
 .PHONY: strict-json-unwalked-pair-design strict-json-unwalked-pair-design-check
-strict-json-unwalked-pair-design: ## A protocol for the strict-parsing pairs no scenario walks: the scenario each would add, what it is predicted to move, the runs (two interpreters, a second environment, a second machine) and conditions that would pass or reject its evidence, restoration routes and rollback; writes data/manifests/strict_json_unwalked_pair_design.json and the block in docs/STRICT_JSON_UNWALKED_PAIR_PROTOCOL.md. Runs nothing, edits no bound file, chooses no policy; no model call; no test_frozen (seconds; make test checks it is current; DECISIONS.md D160).
+strict-json-unwalked-pair-design: ## A protocol for the strict-parsing pairs no scenario walks: the scenario each would add, what it is predicted to move, the runs (two interpreters, a second environment, a second machine) and conditions that would pass or reject its evidence, restoration routes and rollback; writes data/manifests/strict_json_unwalked_pair_design.json and the block in docs/STRICT_JSON_UNWALKED_PAIR_PROTOCOL.md. Runs nothing, edits no bound file, chooses no policy; no model call; no test_frozen (seconds; make test checks it is current; DECISIONS.md D169).
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_unwalked_pair_design.py --write
 
 strict-json-unwalked-pair-design-check: ## Fail if the committed unwalked-pair design or its document block are not what the tree produces. Writes nothing.

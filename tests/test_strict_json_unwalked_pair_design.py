@@ -1,4 +1,4 @@
-"""The unwalked-pair design of D160 is what the tree produces, holds no digest, and decides nothing."""
+"""The unwalked-pair design of D169 is what the tree produces, holds no digest, and decides nothing."""
 
 from __future__ import annotations
 

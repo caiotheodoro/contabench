@@ -13,7 +13,7 @@ This document is the protocol a next rehearsal would follow. It covers the scena
 unwalked pair adds, the runs and controls that would let its evidence pass or reject it, and
 how a walk is restored and rolled back. It chooses no policy. It runs no rehearsal. It edits no
 bound file of the rehearsal, so the rehearsal of D137 is still of this tree (`DECISIONS.md`
-D160).
+D169).
 
 Every figure is below the generated marker. It comes from
 `data/manifests/strict_json_unwalked_pair_design.json`, which

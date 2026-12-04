@@ -1,7 +1,7 @@
 """A protocol for the strict-parsing pairs no scenario walks, laid down before any is walked.
 
 Offline; calls no model, builds no `test_frozen` item, changes no parser, edits no bound file of
-the rehearsal, walks no migration and signs nothing (DECISIONS.md D160). `--write` writes
+the rehearsal, walks no migration and signs nothing (DECISIONS.md D169). `--write` writes
 `data/manifests/strict_json_unwalked_pair_design.json` and the generated block of
 `docs/STRICT_JSON_UNWALKED_PAIR_PROTOCOL.md`; without it both are compared byte for byte and
 nothing is written (`tests/test_strict_json_unwalked_pair_design.py`).
@@ -38,7 +38,7 @@ OUT = ROOT / "data" / "manifests" / "strict_json_unwalked_pair_design.json"
 DOC = ROOT / "docs" / "STRICT_JSON_UNWALKED_PAIR_PROTOCOL.md"
 BEGIN = "<!-- BEGIN GENERATED: strict-json-unwalked-pair-design -->"
 END = "<!-- END GENERATED: strict-json-unwalked-pair-design -->"
-DECISION = "DECISIONS.md D160"
+DECISION = "DECISIONS.md D169"
 CONSEQUENCES_REL = "data/manifests/strict_json_policy_consequences.json"
 EVIDENCE_REL = "data/manifests/strict_json_decision_evidence.json"
 MAP_REL = "data/staleness/generated_file_map.json"
