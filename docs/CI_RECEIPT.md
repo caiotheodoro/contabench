@@ -82,6 +82,8 @@ What a tag or a held-out run should require is the operator's to decide, and no 
 
 **A run started on another branch (D144).** A branch pushed with an observed commit as its head starts a new run of that commit, and the workflow cancels it when the branch is pushed again. The next fetch of any commit rewrites the ledger, the observed run is no longer the latest listed run of its commit, and `make ci-receipt-check` fails until that commit is fetched again, which replaces a stored green run with a cancelled one. This happened to `5986e38` while D144 was written; the fetch that showed it was not committed. Whether such a run displaces the one recorded is part of what the reattempt rule has to say. Until then: push a new branch only with a commit of its own on it.
 
+**The next step at the head (D160).** `docs/CI_HEAD_NEXT_STEP.md` names the kinds of a later run of an observed commit and three candidate rules for whether it displaces the stored one, with what each costs; `scripts/ci_run_displacement.py` reads them from a ledger, committed or not, and applies none but the rule in force. It also states that `make ci-head-check` reads no ledger check. Nothing there is decided.
+
 ## What this does not establish
 
 - That a commit with the state `recording_and_derived_since_green` passes `make validate`. The reader compares two versions of one file; it runs no gate, and it takes the earlier version to have been current because the earlier commit was observed green.
