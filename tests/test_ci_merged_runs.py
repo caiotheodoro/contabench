@@ -103,7 +103,9 @@ def test_the_failed_runs_of_wave_6_are_observations_answered_by_a_green_descenda
         for run in ledger["runs"]
         if run["head_sha"] in merged and run["conclusion"] not in ("success", None)
     }
-    assert not_success == FAILED_IN_WAVE6_HISTORY | CANCELLED_IN_WAVE6_HISTORY
+    # D160: the wave-6 head itself has a second, cancelled run on another branch, listed after
+    # its observed green one and justified; it is held in tests/test_ci_ledger_freshness.py.
+    assert not_success - {WAVE6_HEAD} == FAILED_IN_WAVE6_HISTORY | CANCELLED_IN_WAVE6_HISTORY
     with_failed_job = {
         run["head_sha"]
         for run in ledger["runs"]

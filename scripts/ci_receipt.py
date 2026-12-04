@@ -520,6 +520,30 @@ _LEDGER_RUN_FIELDS = (
 )
 
 
+def concluded_nothing_on_another_branch(
+    later: dict[str, Any], observed: dict[str, Any], runs: list[dict[str, Any]]
+) -> bool:
+    """DECISIONS.md D160. A run of an observed commit, listed after the observed run, that
+    concluded nothing about the commit: it was made on another branch than the observed run,
+    it concluded `cancelled`, every job of it concluded `cancelled` with no failed test read
+    from its log, and the ledger lists a later run on its branch (the push that superseded it).
+    The same condition as the kind `cancelled_before_any_job_failed` of
+    `scripts/ci_merged_runs.py` (D143), with the branch added. A run with a job that failed, or
+    a cancelled run on the observed run's own branch, is not of this kind."""
+    jobs = later.get("jobs") or []
+    return (
+        later.get("head_branch") != observed.get("head_branch")
+        and later.get("conclusion") == "cancelled"
+        and bool(jobs)
+        and all(j.get("conclusion") == "cancelled" and not j.get("failed_tests") for j in jobs)
+        and any(
+            r.get("head_branch") == later.get("head_branch")
+            and (r["created_at"], r["id"]) > (later["created_at"], later["id"])
+            for r in runs
+        )
+    )
+
+
 def ledger_row_of(observation: dict[str, Any], runs: list[dict[str, Any]]) -> dict[str, Any]:
     """The ledger's row for an observed run, compared with what the run's own record says."""
     run = observation["run"]
@@ -535,6 +559,11 @@ def ledger_row_of(observation: dict[str, Any], runs: list[dict[str, Any]]) -> di
         if listed_jobs != sorted((j["name"], j["conclusion"]) for j in observation["jobs"]):
             disagree.append("jobs")
     latest = max(of_commit, key=lambda r: (r["created_at"], r["id"])) if of_commit else None
+    later = [
+        r
+        for r in of_commit
+        if row is not None and (r["created_at"], r["id"]) > (row["created_at"], row["id"])
+    ]
     out = {
         "n_rows_with_this_run_id": len(rows),
         "n_rows_of_this_commit": len(of_commit),
@@ -542,6 +571,11 @@ def ledger_row_of(observation: dict[str, Any], runs: list[dict[str, Any]]) -> di
         "is_the_latest_listed_run_of_this_commit": row is not None
         and latest is not None
         and latest["id"] == row["id"],
+        # DECISIONS.md D160. A later run of the commit that concluded nothing on another branch
+        # (see `concluded_nothing_on_another_branch`) does not displace the observed run; any
+        # other later run does. Named in `other_listed_runs_of_this_commit` either way.
+        "every_later_listed_run_of_this_commit_concluded_nothing_on_another_branch": row is not None
+        and all(concluded_nothing_on_another_branch(r, row, runs) for r in later),
     }
     # DECISIONS.md D103. Another run of the same commit is a ledger row and not an observation,
     # but a commit shown green whose other run failed is not simply green. Named only when
@@ -555,6 +589,15 @@ def ledger_row_of(observation: dict[str, Any], runs: list[dict[str, Any]]) -> di
                 "conclusion": r["conclusion"],
                 "created_before_the_observed_run": (r["created_at"], r["id"])
                 < (run["created_at"] or "", run["id"]),
+                **(
+                    {}
+                    if row is None or (r["created_at"], r["id"]) < (row["created_at"], row["id"])
+                    else {
+                        "concluded_nothing_on_another_branch": concluded_nothing_on_another_branch(
+                            r, row, runs
+                        )
+                    }
+                ),
             }
             for r in sorted(others, key=lambda r: (r["created_at"], r["id"]))
         ]
@@ -577,8 +620,10 @@ def ledger_checks(ledger: dict[str, Any], observations: list[dict[str, Any]]) ->
         "every_listed_row_agrees_with_the_observed_run": all(
             r["n_rows_with_this_run_id"] == 1 and r["fields_that_disagree"] == [] for r in rows
         ),
-        "every_observed_run_is_the_latest_listed_run_of_its_commit": all(
-            r["is_the_latest_listed_run_of_this_commit"] for r in rows
+        "every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something": all(
+            r["is_the_latest_listed_run_of_this_commit"]
+            or r["every_later_listed_run_of_this_commit_concluded_nothing_on_another_branch"]
+            for r in rows
         ),
         "fetched_no_earlier_than_every_observed_run_ended": fetched is not None
         and all(e is not None and fetched >= e for e in ended),
@@ -797,6 +842,11 @@ def verdict_cell(observation: dict[str, Any]) -> str:
             f"run `{other['run_id']}` of the same commit, created "
             f"{'before' if other['created_before_the_observed_run'] else 'after'} this one, "
             f"is listed as {other['conclusion'] or 'not concluded'}"
+            + (
+                ", every job cancelled with no failed test, on another branch, superseded there"
+                if other.get("concluded_nothing_on_another_branch")
+                else ""
+            )
         )
     return cell if not notes else f"{cell} ({'; '.join(notes)})"
 

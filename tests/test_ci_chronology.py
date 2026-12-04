@@ -514,7 +514,7 @@ def test_a_later_failed_run_of_a_commit_observed_green_fails_the_ledger_and_is_n
     run_id = _add_run_of_wave1(root, earlier=False, conclusion="failure")
     receipt = ci.build_receipt(root)
     assert base._ledger_failures(receipt) == {
-        "every_observed_run_is_the_latest_listed_run_of_its_commit"
+        "every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something"
     }
     obs = base._observation(receipt, WAVE1_HEAD)
     (other,) = obs["ledger_row"]["other_listed_runs_of_this_commit"]
