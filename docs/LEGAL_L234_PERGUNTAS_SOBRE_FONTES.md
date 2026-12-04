@@ -2,7 +2,7 @@
 
 Gerado por `scripts/legal_source_acquisition.py` (`make legal-source-acquisition`) a partir de
 `data/legal_archive/acquisition_plan.json`; não editar à mão. Registro:
-`DECISIONS.md D160`, `ISSUES.md` item 32.
+`DECISIONS.md D170`, `ISSUES.md` item 32.
 
 Este documento não afirma o que a lei determina. As perguntas foram redigidas por um
 engenheiro e ainda não foram lidas por um profissional. Elas tratam de quais textos

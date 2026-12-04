@@ -1,5 +1,5 @@
 """Acts and veto messages the L2/L3/L4 wording points at, and the record a fetched page carries
-(DECISIONS.md D160).
+(DECISIONS.md D170).
 
 The plan and its two documents are rebuilt and compared. The other tests pin what the lane may
 not do: fetch, decide, take an address the archived pages do not give, or let a record stand

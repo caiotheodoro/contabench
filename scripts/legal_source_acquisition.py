@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Acts and veto messages the L2/L3/L4 wording points at: where to get them, and what a
-committed copy must carry (DECISIONS.md D160).
+committed copy must carry (DECISIONS.md D170).
 
 D151 counted the acts the quoted wording names with no archived page and found no veto message
 archived. This script does not fetch one. It does three things and decides no finding:
@@ -23,7 +23,7 @@ archived. This script does not fetch one. It does three things and decides no fi
     legal_source_acquisition.py ingest TARGET URL FILE --fetched-utc T [--decision D0NN]
                                              record a page already on disk (offline)
     legal_source_acquisition.py fetch TARGET [URL] [--decision D0NN]
-                                             one request, then ingest (network; not run in D160)
+                                             one request, then ingest (network; not run in D170)
 
 No model is called and no `test_frozen` item is built; `src/contabench` is not imported.
 """
@@ -57,7 +57,7 @@ PAGES_REL = "data/legal_archive/pages"
 PLAN = ROOT / "data" / "legal_archive" / "acquisition_plan.json"
 DOC = ROOT / "docs" / "LEGAL_L234_SOURCE_ACQUISITION_PLAN.md"
 DOC_PT = ROOT / "docs" / "LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
-DECISION = "DECISIONS.md D160"
+DECISION = "DECISIONS.md D170"
 HOST = "www.planalto.gov.br"
 SCHEMA_VERSION = 1
 FORM = "token_stripped_html"
@@ -811,7 +811,7 @@ def empty_ledger() -> dict[str, Any]:
     return {
         "schema_version": SCHEMA_VERSION,
         "what": "Provenance records of pages fetched as evidence for findings L2, L3 and L4 "
-        "(DECISIONS.md D160). Written by scripts/legal_source_acquisition.py ingest or fetch, "
+        "(DECISIONS.md D170). Written by scripts/legal_source_acquisition.py ingest or fetch, "
         "read by its --check; never edited by hand. Empty: no page has been fetched.",
         "records": [],
     }
