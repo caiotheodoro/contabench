@@ -1,0 +1,876 @@
+{
+  "schema": "contabench.integration_chain.v1",
+  "what": "One reading of a first-parent chain, base first. Each commit was checked out in a scratch clone and read with its own Makefile: `make test` stopped after collection, `make lint`, and each named test file run alone. A commit that does not collect or fails a named test file is in history as it is; this record is what says so, and `scripts/integration_gate.py skip-list` prints those commits for `git bisect skip`. Collection says the suite can start, not that it passes: no commit here was run through `make validate` by this reading.",
+  "name": "wave7-integrated",
+  "base": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+  "head": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+  "commits": 22,
+  "read_with": {
+    "python": "Python 3.12.16",
+    "pytest": "pytest 9.2.0",
+    "ruff": "ruff 0.17.6",
+    "collect": "make test PYTEST='<pytest> --collect-only -p no:cacheprovider'",
+    "lint": "make lint RUFF=<ruff>",
+    "probe": "make test PYTEST='<pytest> -p no:cacheprovider -rfE <file>'"
+  },
+  "probes": [
+    "tests/test_generated_staleness.py",
+    "tests/test_decision_scope.py"
+  ],
+  "rows": [
+    {
+      "commit": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+      "tree": "e7de05e119ff668f8d5c39fdaf267cd5298601b3",
+      "subject": "D138: hosted run 47145293775 of 222641c recorded green on both interpreters and the red run 47110328672 of b49374f recorded as an observation; the provenance table and the strict-parsing consequences manifest rebuilt because they hash the receipt, so this commit is not recording-only",
+      "parents": [
+        "222641ceed47e0d7b85b2633e754fc0793f21937"
+      ],
+      "merge": false,
+      "collect": {
+        "state": "collects",
+        "collected": 2672,
+        "error_files": [],
+        "error_lines": []
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "absent",
+          "failed": []
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "absent",
+          "failed": []
+        }
+      ],
+      "testable": true
+    },
+    {
+      "commit": "4e85da4c63ae1258acc3f20111c05c0a4f4457cc",
+      "tree": "d55553c86a178c778643e6d3bfd00d7331233ec3",
+      "subject": "Merge contabench-wave7/statute-mutant-5986e38-report-adoption (D139): the wave-6 verifier's full statute-mutant run of 5986e38 adopted byte for byte",
+      "parents": [
+        "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+        "f83ece9ffb21f669c7ffadc05a99457377f71f8d"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collects",
+        "collected": 2672,
+        "error_files": [],
+        "error_lines": []
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "absent",
+          "failed": []
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "absent",
+          "failed": []
+        }
+      ],
+      "testable": true
+    },
+    {
+      "commit": "d8272caba32da127beb73f4560647bf0d2bb78a6",
+      "tree": "22417bdfe1daef33de195508ac7b68eadaf2d68c",
+      "subject": "Merge contabench-wave7/named-defect-gate-list-specificity-repair (renumbered D140)",
+      "parents": [
+        "4e85da4c63ae1258acc3f20111c05c0a4f4457cc",
+        "85e101a7a0f215498c2dde5c72d937bc3737ff56"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collects",
+        "collected": 2679,
+        "error_files": [],
+        "error_lines": []
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "absent",
+          "failed": []
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "absent",
+          "failed": []
+        }
+      ],
+      "testable": true
+    },
+    {
+      "commit": "7143228c1c2582e0f0b1871046645cdbe7c81286",
+      "tree": "7e5f7c52ce6515c346ae69c824e815d17c732b0c",
+      "subject": "Merge contabench-wave7/named-defect-5986e38-harvest-adoption (renumbered D141, D142); the 21ce3d1 comparison and the followers rebuilt on the merged tree",
+      "parents": [
+        "d8272caba32da127beb73f4560647bf0d2bb78a6",
+        "6b41f7172d792f1b913b2ecbb43bedb8b5708df3"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collects",
+        "collected": 2697,
+        "error_files": [],
+        "error_lines": []
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "absent",
+          "failed": []
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "absent",
+          "failed": []
+        }
+      ],
+      "testable": true
+    },
+    {
+      "commit": "940c0499e3241d1d38218eb67a796febba620024",
+      "tree": "8865342fdbf2eae3295dcf8cc0f42faa63296fc2",
+      "subject": "Merge contabench-wave7/wave6-red-lane-run-observations (renumbered D143); followers rebuilt on the merged tree",
+      "parents": [
+        "7143228c1c2582e0f0b1871046645cdbe7c81286",
+        "dbdaa3f1ca861eab45dadd1a116c06f2655bbcd3"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collects",
+        "collected": 2720,
+        "error_files": [],
+        "error_lines": []
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "absent",
+          "failed": []
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "absent",
+          "failed": []
+        }
+      ],
+      "testable": true
+    },
+    {
+      "commit": "6d17ce6e97cb7995ded52bde4be62044089a7bc5",
+      "tree": "09a98ea95661ac3780894b8548743a35d4f7688e",
+      "subject": "Merge contabench-wave7/ci-head-recursive-recording-design (renumbered D144); the receipt rebuilt offline from both lanes' stored runs with the later ledger, issue 16 heading names both entries, followers rebuilt",
+      "parents": [
+        "940c0499e3241d1d38218eb67a796febba620024",
+        "aee6cf89eaed7029c727cfb4cdcf9acbd8a94c26"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collects",
+        "collected": 2743,
+        "error_files": [],
+        "error_lines": []
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "absent",
+          "failed": []
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "absent",
+          "failed": []
+        }
+      ],
+      "testable": true
+    },
+    {
+      "commit": "e87d2a98230b113c80927e7b09525b03de502d3b",
+      "tree": "e95e278aaaeb64485c61aa4e5ee9efcd865a7538",
+      "subject": "Merge contabench-wave7/signing-reader-nbsp-crlf-harmonization (renumbered D145); followers rebuilt",
+      "parents": [
+        "6d17ce6e97cb7995ded52bde4be62044089a7bc5",
+        "c5fc0a36356b6d754b8d1c1eef5e97362a6b43d2"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collects",
+        "collected": 2939,
+        "error_files": [],
+        "error_lines": []
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "absent",
+          "failed": []
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "absent",
+          "failed": []
+        }
+      ],
+      "testable": true
+    },
+    {
+      "commit": "40d0440494202fe3284d73fcf6703867bb260472",
+      "tree": "34b6022bebccfe2b232bdcab2915093100305e41",
+      "subject": "Merge contabench-wave7/decision-entry-reading-hazard-index (renumbered D146); D145 moves from own_entries into the ingested range of the closure spec; index and followers rebuilt",
+      "parents": [
+        "e87d2a98230b113c80927e7b09525b03de502d3b",
+        "ccd4a81aa74d753d7d26f868ee72321656795830"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collection_fails",
+        "collected": 2939,
+        "error_files": [
+          "tests/test_decision_scope.py"
+        ],
+        "error_lines": [
+          "E   ModuleNotFoundError: No module named 'tests'"
+        ]
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "absent",
+          "failed": []
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_decision_scope.py"
+          ]
+        }
+      ],
+      "testable": false
+    },
+    {
+      "commit": "48d1c09144151f26d6577ae2637318f6975c0903",
+      "tree": "bba16a19ad0b95e21ed8ee4bda7d37f014f0696d",
+      "subject": "Merge contabench-wave7/integration-stale-generated-file-harness (renumbered D147); the closure spec ingests the entry; the hand-kept map does not yet name the check targets of the sibling lanes, so tests/test_generated_staleness.py fails on this commit until the integration commit",
+      "parents": [
+        "40d0440494202fe3284d73fcf6703867bb260472",
+        "cce67623b69870310ca948221b64454c509dfa82"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collection_fails",
+        "collected": 2950,
+        "error_files": [
+          "tests/test_decision_scope.py"
+        ],
+        "error_lines": [
+          "E   ModuleNotFoundError: No module named 'tests'"
+        ]
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_generated_staleness.py::test_a_generator_added_without_a_map_entry_is_refused",
+            "tests/test_generated_staleness.py::test_the_map_covers_every_check_target_and_every_file_under_a_generated_directory"
+          ]
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_decision_scope.py"
+          ]
+        }
+      ],
+      "testable": false
+    },
+    {
+      "commit": "b6f160d0b5a74e4ff41b0cf0176759e2f13f7598",
+      "tree": "7dd75963be265a668069f4a64852d3b3ae02e5e6",
+      "subject": "Merge contabench-wave7/professional-review-blind-minimum-packet (renumbered D148); followers rebuilt",
+      "parents": [
+        "48d1c09144151f26d6577ae2637318f6975c0903",
+        "f2f8c94b7072fe7fc22e323eea7a1c2ecf025ea4"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collection_fails",
+        "collected": 2988,
+        "error_files": [
+          "tests/test_decision_scope.py"
+        ],
+        "error_lines": [
+          "E   ModuleNotFoundError: No module named 'tests'"
+        ]
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_generated_staleness.py::test_a_generator_added_without_a_map_entry_is_refused",
+            "tests/test_generated_staleness.py::test_the_map_covers_every_check_target_and_every_file_under_a_generated_directory"
+          ]
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_decision_scope.py"
+          ]
+        }
+      ],
+      "testable": false
+    },
+    {
+      "commit": "af422512218f98726cd5256b141fab7451062c53",
+      "tree": "8658353ef98832cb36a97b0854c652a067c71b28",
+      "subject": "Merge contabench-wave7/loss-coefficient-decision-deepening (renumbered D149); the closure spec ingests the entry under issue-31-loss-profiles; followers rebuilt",
+      "parents": [
+        "b6f160d0b5a74e4ff41b0cf0176759e2f13f7598",
+        "d9311e74ca8c05f370db698b4eda28e36ff6f4d2"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collection_fails",
+        "collected": 2996,
+        "error_files": [
+          "tests/test_decision_scope.py"
+        ],
+        "error_lines": [
+          "E   ModuleNotFoundError: No module named 'tests'"
+        ]
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_generated_staleness.py::test_a_generator_added_without_a_map_entry_is_refused",
+            "tests/test_generated_staleness.py::test_the_map_covers_every_check_target_and_every_file_under_a_generated_directory"
+          ]
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_decision_scope.py"
+          ]
+        }
+      ],
+      "testable": false
+    },
+    {
+      "commit": "d69fbd98c475a7f49aef39946b223cfea2019145",
+      "tree": "7b47b37d7ed753665a070e97eec67db04bac6d25",
+      "subject": "Merge contabench-wave7/strict-parsing-operator-decision-packet (renumbered D150); evidence manifest and followers rebuilt",
+      "parents": [
+        "af422512218f98726cd5256b141fab7451062c53",
+        "61f1a50891bd56d73681589dc7791659caee629c"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collection_fails",
+        "collected": 3004,
+        "error_files": [
+          "tests/test_decision_scope.py"
+        ],
+        "error_lines": [
+          "E   ModuleNotFoundError: No module named 'tests'"
+        ]
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_generated_staleness.py::test_a_generator_added_without_a_map_entry_is_refused",
+            "tests/test_generated_staleness.py::test_the_map_covers_every_check_target_and_every_file_under_a_generated_directory"
+          ]
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_decision_scope.py"
+          ]
+        }
+      ],
+      "testable": false
+    },
+    {
+      "commit": "60a70df0b6529e4e3cb693d84ecd0e7d702715cb",
+      "tree": "52de3c66113bd217cb3c2a983f84d67b731b7c2b",
+      "subject": "Merge contabench-wave7/legal-l234-review-evidence-deepening (renumbered D151); evidence and followers rebuilt; no patch applied, every legal question stays open",
+      "parents": [
+        "d69fbd98c475a7f49aef39946b223cfea2019145",
+        "a79ec8be48ff70bebed50a62bc31e321edc9cb05"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collection_fails",
+        "collected": 3020,
+        "error_files": [
+          "tests/test_decision_scope.py"
+        ],
+        "error_lines": [
+          "E   ModuleNotFoundError: No module named 'tests'"
+        ]
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_generated_staleness.py::test_a_generator_added_without_a_map_entry_is_refused",
+            "tests/test_generated_staleness.py::test_the_map_covers_every_check_target_and_every_file_under_a_generated_directory"
+          ]
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_decision_scope.py"
+          ]
+        }
+      ],
+      "testable": false
+    },
+    {
+      "commit": "73ff51b250b7ff7e079ba96fe591ebb3b84c7b54",
+      "tree": "84b462a0d65a05f3cfb82627af8859053a79513b",
+      "subject": "Merge contabench-wave7/gb-measurement-staleness-renewal-design (renumbered D152); design and followers rebuilt; the renewal record stays not_decided",
+      "parents": [
+        "60a70df0b6529e4e3cb693d84ecd0e7d702715cb",
+        "4d598e12b0de05a73207bdad5d3171f9af3a3366"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collection_fails",
+        "collected": 3031,
+        "error_files": [
+          "tests/test_decision_scope.py"
+        ],
+        "error_lines": [
+          "E   ModuleNotFoundError: No module named 'tests'"
+        ]
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_generated_staleness.py::test_a_generator_added_without_a_map_entry_is_refused",
+            "tests/test_generated_staleness.py::test_the_map_covers_every_check_target_and_every_file_under_a_generated_directory"
+          ]
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_decision_scope.py"
+          ]
+        }
+      ],
+      "testable": false
+    },
+    {
+      "commit": "f11534e9e3e48c27184d833277a953656790e45b",
+      "tree": "a0f5a8eb5a41c3a5661e64d577233ac30d7dfd7e",
+      "subject": "Merge contabench-wave7/evidence-standin-single-run-hardening (renumbered D153); the closure spec ingests the entry in range; labels and followers rebuilt",
+      "parents": [
+        "73ff51b250b7ff7e079ba96fe591ebb3b84c7b54",
+        "28e8bf648f246a875e517f0660d9bd41ae2629fa"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collection_fails",
+        "collected": 3066,
+        "error_files": [
+          "tests/test_decision_scope.py"
+        ],
+        "error_lines": [
+          "E   ModuleNotFoundError: No module named 'tests'"
+        ]
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_generated_staleness.py::test_a_generator_added_without_a_map_entry_is_refused",
+            "tests/test_generated_staleness.py::test_the_map_covers_every_check_target_and_every_file_under_a_generated_directory"
+          ]
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_decision_scope.py"
+          ]
+        }
+      ],
+      "testable": false
+    },
+    {
+      "commit": "094dc87e15d879a07791b60ccebf90abae2c10aa",
+      "tree": "a844c74bc01a9be8f91546daefb87ad6d16e5675",
+      "subject": "Merge contabench-wave7/adversarial-wave6-verifier-integration-audit (renumbered D154); followers rebuilt",
+      "parents": [
+        "f11534e9e3e48c27184d833277a953656790e45b",
+        "ddb8add5ecd626d5157a4886dc41c46565c483ea"
+      ],
+      "merge": true,
+      "collect": {
+        "state": "collection_fails",
+        "collected": 3077,
+        "error_files": [
+          "tests/test_decision_scope.py"
+        ],
+        "error_lines": [
+          "E   ModuleNotFoundError: No module named 'tests'"
+        ]
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_generated_staleness.py::test_a_generator_added_without_a_map_entry_is_refused",
+            "tests/test_generated_staleness.py::test_the_map_covers_every_check_target_and_every_file_under_a_generated_directory"
+          ]
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_decision_scope.py"
+          ]
+        }
+      ],
+      "testable": false
+    },
+    {
+      "commit": "e59cee43bbc30958cc9cdb553a050dc10ea8227d",
+      "tree": "19924d9745921c03363ecc855d1ca5ac3462ddac",
+      "subject": "D155: wave-7 integration entry; the closure spec ingests it; the generated-file map names the sibling lanes' targets; followers rebuilt",
+      "parents": [
+        "094dc87e15d879a07791b60ccebf90abae2c10aa"
+      ],
+      "merge": false,
+      "collect": {
+        "state": "collects",
+        "collected": 3102,
+        "error_files": [],
+        "error_lines": []
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "passes",
+          "failed": []
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "passes",
+          "failed": []
+        }
+      ],
+      "testable": true
+    },
+    {
+      "commit": "4fa165ce8ae1bbc99036135a0db154fc0dd67762",
+      "tree": "c679048f5dae07d110c25bd5b4e3824f61ef694d",
+      "subject": "D156: the wave-6 verifier's named-defect run on 5986e38 ended with exit code 3 and is archived with its record and comparison; the tree's report is unchanged; followers rebuilt",
+      "parents": [
+        "e59cee43bbc30958cc9cdb553a050dc10ea8227d"
+      ],
+      "merge": false,
+      "collect": {
+        "state": "collects",
+        "collected": 3102,
+        "error_files": [],
+        "error_lines": []
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "passes",
+          "failed": []
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "passes",
+          "failed": []
+        }
+      ],
+      "testable": true
+    },
+    {
+      "commit": "8a4259b2f7c832a9d4cd818dbd1fc31defa83c18",
+      "tree": "6bc1edeafe9c752f5d5472b0ec4db613f3c4fafe",
+      "subject": "Loss-profile deepening manifest and document rebuilt: they list the files under data/manifests, and D156 added four; make validate failed on 4fa165c for this one test",
+      "parents": [
+        "4fa165ce8ae1bbc99036135a0db154fc0dd67762"
+      ],
+      "merge": false,
+      "collect": {
+        "state": "collects",
+        "collected": 3102,
+        "error_files": [],
+        "error_lines": []
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "passes",
+          "failed": []
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "passes",
+          "failed": []
+        }
+      ],
+      "testable": true
+    },
+    {
+      "commit": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+      "tree": "0597e048ec3f88ccde52380e6bf772e6f8f062dd",
+      "subject": "D157: the hosted run of 8a4259b failed on two tests of the entry-scope index whose fixture started a merge with no git identity; fixture repaired, the run is a typed claim; a full statute-mutant run of 8a4259b replaces the adopted report and is behind by the repaired test file; followers rebuilt",
+      "parents": [
+        "8a4259b2f7c832a9d4cd818dbd1fc31defa83c18"
+      ],
+      "merge": false,
+      "collect": {
+        "state": "collects",
+        "collected": 3102,
+        "error_files": [],
+        "error_lines": []
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "fails",
+          "failed": [
+            "tests/test_generated_staleness.py::test_a_generator_added_without_a_map_entry_is_refused",
+            "tests/test_generated_staleness.py::test_the_map_covers_every_check_target_and_every_file_under_a_generated_directory"
+          ]
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "passes",
+          "failed": []
+        }
+      ],
+      "testable": false
+    },
+    {
+      "commit": "ffc66244056cf470ba1011d9996c5dd34693532b",
+      "tree": "1eec0da6710c20e42bfb717e8969eddd073a4a86",
+      "subject": "D158: the hosted run of 07abffb failed on two tests of the generated-file map, which still named the origin file the mutant run of D157 deleted; the row is removed, the run is a typed claim; a full statute-mutant run of 07abffb is the tree's report and the freshness file says current; followers rebuilt",
+      "parents": [
+        "07abffb05f4445c0184d53c495fb2fc2ed32fb90"
+      ],
+      "merge": false,
+      "collect": {
+        "state": "collects",
+        "collected": 3102,
+        "error_files": [],
+        "error_lines": []
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "passes",
+          "failed": []
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "passes",
+          "failed": []
+        }
+      ],
+      "testable": true
+    },
+    {
+      "commit": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+      "tree": "54456507207d8d615eccd307c35f9d09f7304d2a",
+      "subject": "D159: the hosted run of ffc6624 concluded success on both interpreters and is a typed claim, not an observation; the regeneration-only exercise is repeated over the report of D158; the two records of the generated-file audit are read again with the map of D155; what each wave-6 verifier finding came to; followers rebuilt",
+      "parents": [
+        "ffc66244056cf470ba1011d9996c5dd34693532b"
+      ],
+      "merge": false,
+      "collect": {
+        "state": "collects",
+        "collected": 3102,
+        "error_files": [],
+        "error_lines": []
+      },
+      "lint": {
+        "state": "passes"
+      },
+      "probes": [
+        {
+          "path": "tests/test_generated_staleness.py",
+          "state": "passes",
+          "failed": []
+        },
+        {
+          "path": "tests/test_decision_scope.py",
+          "state": "passes",
+          "failed": []
+        }
+      ],
+      "testable": true
+    }
+  ],
+  "summary": {
+    "commits": 22,
+    "merges": 15,
+    "not_collecting": [
+      "40d0440494202fe3284d73fcf6703867bb260472",
+      "48d1c09144151f26d6577ae2637318f6975c0903",
+      "b6f160d0b5a74e4ff41b0cf0176759e2f13f7598",
+      "af422512218f98726cd5256b141fab7451062c53",
+      "d69fbd98c475a7f49aef39946b223cfea2019145",
+      "60a70df0b6529e4e3cb693d84ecd0e7d702715cb",
+      "73ff51b250b7ff7e079ba96fe591ebb3b84c7b54",
+      "f11534e9e3e48c27184d833277a953656790e45b",
+      "094dc87e15d879a07791b60ccebf90abae2c10aa"
+    ],
+    "merges_not_collecting": 9,
+    "lint_failing": [],
+    "probes": [
+      {
+        "path": "tests/test_generated_staleness.py",
+        "commits_failing": 9,
+        "failing": [
+          "48d1c09144151f26d6577ae2637318f6975c0903",
+          "b6f160d0b5a74e4ff41b0cf0176759e2f13f7598",
+          "af422512218f98726cd5256b141fab7451062c53",
+          "d69fbd98c475a7f49aef39946b223cfea2019145",
+          "60a70df0b6529e4e3cb693d84ecd0e7d702715cb",
+          "73ff51b250b7ff7e079ba96fe591ebb3b84c7b54",
+          "f11534e9e3e48c27184d833277a953656790e45b",
+          "094dc87e15d879a07791b60ccebf90abae2c10aa",
+          "07abffb05f4445c0184d53c495fb2fc2ed32fb90"
+        ]
+      },
+      {
+        "path": "tests/test_decision_scope.py",
+        "commits_failing": 9,
+        "failing": [
+          "40d0440494202fe3284d73fcf6703867bb260472",
+          "48d1c09144151f26d6577ae2637318f6975c0903",
+          "b6f160d0b5a74e4ff41b0cf0176759e2f13f7598",
+          "af422512218f98726cd5256b141fab7451062c53",
+          "d69fbd98c475a7f49aef39946b223cfea2019145",
+          "60a70df0b6529e4e3cb693d84ecd0e7d702715cb",
+          "73ff51b250b7ff7e079ba96fe591ebb3b84c7b54",
+          "f11534e9e3e48c27184d833277a953656790e45b",
+          "094dc87e15d879a07791b60ccebf90abae2c10aa"
+        ]
+      }
+    ],
+    "not_testable": [
+      "40d0440494202fe3284d73fcf6703867bb260472",
+      "48d1c09144151f26d6577ae2637318f6975c0903",
+      "b6f160d0b5a74e4ff41b0cf0176759e2f13f7598",
+      "af422512218f98726cd5256b141fab7451062c53",
+      "d69fbd98c475a7f49aef39946b223cfea2019145",
+      "60a70df0b6529e4e3cb693d84ecd0e7d702715cb",
+      "73ff51b250b7ff7e079ba96fe591ebb3b84c7b54",
+      "f11534e9e3e48c27184d833277a953656790e45b",
+      "094dc87e15d879a07791b60ccebf90abae2c10aa",
+      "07abffb05f4445c0184d53c495fb2fc2ed32fb90"
+    ],
+    "not_testable_runs": [
+      {
+        "first": "40d0440494202fe3284d73fcf6703867bb260472",
+        "last": "094dc87e15d879a07791b60ccebf90abae2c10aa",
+        "commits": 9,
+        "testable_again_at": "e59cee43bbc30958cc9cdb553a050dc10ea8227d"
+      },
+      {
+        "first": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+        "last": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+        "commits": 1,
+        "testable_again_at": "ffc66244056cf470ba1011d9996c5dd34693532b"
+      }
+    ],
+    "head_testable": true
+  }
+}

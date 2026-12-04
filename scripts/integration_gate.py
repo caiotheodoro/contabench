@@ -1,0 +1,1453 @@
+#!/usr/bin/env python3
+"""The order of an integration: what a commit of the chain gives before the next is made, what
+was run on a head before it is pushed, and a record of the commits that are in history failing.
+
+The wave-7 integration merged fifteen lanes one by one. Its merges from D146 to D154 fail
+`make test` before a single test runs (one test file does not import), those from D147 to D154
+fail the test of the generated-file map, and the head `07abffb` was pushed without a run of
+`make validate` and failed in hosted CI (DECISIONS.md D155, D158; wave-7 verifier W7-2). The
+commits are pushed and stay as they are. This script does not rewrite one. It does four things.
+
+1. It reads a commit the way `make test` starts: in a scratch clone outside the tree, with the
+   `test` recipe of that commit and `--collect-only`. `collects` or `collection_fails`, with
+   the files that did not import. `lanes` does it for lane tips before they are merged, `step`
+   for one commit after a merge (with lint, named test files and the generated-file audit of
+   `scripts/generated_staleness.py`), `chain` for a first-parent chain, as a record.
+2. The record of a chain names every commit that does not collect or fails a named test file.
+   `skip-list` prints them for `git bisect skip`, and `bisect-run` is a wrapper for
+   `git bisect run` that answers 125 (cannot be tested) at such a commit.
+3. `record-validate` runs `make validate` on a clean tree and writes a receipt outside the tree:
+   commit, tree, exit code, whether the tree was clean before and after. A commit cannot hold a
+   receipt of itself; `adopt-receipts` copies the receipts of ancestors into the tree later.
+4. `pre-push` is a git hook (`install-hook`). A push that updates a ref matching
+   `data/integration/push_gate.json` is refused unless a receipt with exit code 0 is of the
+   commit pushed. Lane branches are not gated.
+
+    integration_gate.py collect [--commit C]
+    integration_gate.py lanes REF [REF ...]
+    integration_gate.py step [--commit C] [--probe FILE ...] [--no-staleness]
+    integration_gate.py chain --base A [--head B] --name NAME [--probe FILE ...] [--write]
+    integration_gate.py chain-check
+    integration_gate.py chain-report
+    integration_gate.py skip-list
+    integration_gate.py bisect-run -- COMMAND ...
+    integration_gate.py record-validate [--scratch]
+    integration_gate.py receipt-status [--commit C]
+    integration_gate.py adopt-receipts
+    integration_gate.py pre-push REMOTE URL        (stdin: the lines git gives a pre-push hook)
+    integration_gate.py install-hook | hook-status
+    integration_gate.py controls [--write]
+
+Limits, stated once: a hook is local, is not cloned, and `git push --no-verify` goes past it; a
+receipt is a file a person can write by hand; collection says a commit can start its tests, not
+that they pass. Standard library only: the hook runs with any `python3`.
+
+No model call, no network, no `test_frozen` item.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import fnmatch
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT_REL = "scripts/integration_gate.py"
+GATE_REL = "data/integration/push_gate.json"
+CHAIN_DIR_REL = "data/integration/chains"
+RECEIPT_DIR_REL = "data/integration/validate_receipts"
+CONTROLS_REL = "data/integration/controls.json"
+DOC_REL = "docs/INTEGRATION_ORDER.md"
+BEGIN = "<!-- BEGIN GENERATED: integration_gate {name} -->"
+END = "<!-- END GENERATED: integration_gate {name} -->"
+CHAIN_SCHEMA = "contabench.integration_chain.v1"
+RECEIPT_SCHEMA = "contabench.validate_receipt.v1"
+RECEIPTS_ENV = "CONTABENCH_VALIDATE_RECEIPTS"
+ZERO = "0" * 40
+TAIL_LINES = 12
+DEFAULT_TIMEOUT = 1800
+BISECT_CANNOT_TEST = 125
+
+HOOK_TEXT = """#!/bin/sh
+# contabench push gate, written by `scripts/integration_gate.py install-hook`.
+# Refuses a push of a gated ref whose commit has no local receipt of the exit condition.
+top=$(git rev-parse --show-toplevel) || exit 1
+if [ ! -f "$top/scripts/integration_gate.py" ]; then
+    echo "push gate: the tree checked out has no scripts/integration_gate.py; nothing is gated" >&2
+    exit 0
+fi
+exec python3 "$top/scripts/integration_gate.py" pre-push "$@"
+"""
+
+
+# ---------------------------------------------------------------- small helpers
+
+
+def _git_env() -> dict:
+    # a hook is started with GIT_DIR and friends set; every call here names its repository
+    return {
+        k: v
+        for k, v in os.environ.items()
+        if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX")
+    }
+
+
+def _git(repo: Path, *args: str, check: bool = True) -> str:
+    out = subprocess.run(
+        ["git", "-C", str(repo), *args],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=_git_env(),
+    )
+    if check and out.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)}: {out.stderr.strip()}")
+    return out.stdout
+
+
+def render_json(doc) -> str:
+    return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
+
+
+def _now() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _tool(given: str | None, name: str, python: str | None = None) -> str:
+    """An absolute path to a tool: the one given, the one beside the interpreter, the tree's
+    `.venv`, or the one on PATH. A relative path with a slash is taken from the tree."""
+    if given:
+        if os.sep in given:
+            return os.path.abspath(os.path.join(ROOT, given))
+        return shutil.which(given) or given
+    if python:
+        beside = Path(python).parent / name
+        if beside.exists():
+            return str(beside)
+    local = ROOT / ".venv" / "bin" / name
+    if local.exists():
+        return str(local)
+    return shutil.which(name) or name
+
+
+class Tools:
+    def __init__(self, python: str | None, pytest: str | None, ruff: str | None) -> None:
+        self.python = _tool(python, "python3") if python else sys.executable
+        self.pytest = _tool(pytest, "pytest", self.python)
+        self.ruff = _tool(ruff, "ruff", self.python)
+
+    def versions(self) -> dict:
+        def first_line(cmd: list[str]) -> str:
+            try:
+                out = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            except OSError as exc:
+                return f"not runnable: {exc.__class__.__name__}"
+            return (out.stdout + out.stderr).strip().splitlines()[0] if out.stdout or out.stderr else ""
+
+        return {
+            "python": first_line([self.python, "-V"]),
+            "pytest": first_line([self.pytest, "--version"]),
+            "ruff": first_line([self.ruff, "--version"]),
+        }
+
+
+# ---------------------------------------------------------------- a commit in a scratch clone
+
+
+class Scratch:
+    """A clone outside the tree, checked out at one commit at a time."""
+
+    def __init__(self, repo: Path) -> None:
+        self.repo = repo
+        self.base = Path(tempfile.mkdtemp(prefix="cb_integration_")).resolve()
+        self.tree = self.base / "tree"
+        subprocess.run(
+            ["git", "clone", "-q", "--shared", "--no-checkout", str(repo), str(self.tree)],
+            check=True,
+            env=_git_env(),
+        )
+
+    def checkout(self, commit: str) -> None:
+        _git(self.tree, "checkout", "-q", "-f", "--detach", commit)
+        _git(self.tree, "clean", "-q", "-fdx")
+
+    def has(self, rel: str) -> bool:
+        return (self.tree / rel).exists()
+
+    def make(self, target: str, variables: dict[str, str], timeout: int) -> tuple[int, str]:
+        env = {
+            k: v
+            for k, v in _git_env().items()
+            if not k.startswith(("CONTABENCH_", "OPENCODE_", "PYTEST_"))
+        }
+        env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0", LC_ALL="C.UTF-8")
+        for name in ("PYTHONPATH", "MAKEFLAGS", "MFLAGS", "MAKELEVEL"):
+            env.pop(name, None)
+        cmd = ["make", "-s", "--no-print-directory", target]
+        cmd += [f"{k}={v}" for k, v in variables.items()]
+        try:
+            done = subprocess.run(
+                cmd,
+                cwd=self.tree,
+                env=env,
+                capture_output=True,
+                text=True,
+                errors="replace",
+                timeout=timeout,
+                check=False,
+            )
+            rc, text = done.returncode, done.stdout + done.stderr
+        except subprocess.TimeoutExpired:
+            rc, text = 124, f"timed out after {timeout} s\n"
+        text = text.replace(str(self.tree), "<scratch>").replace(str(self.base), "<scratch-base>")
+        return rc, text
+
+    def close(self) -> None:
+        shutil.rmtree(self.base, ignore_errors=True)
+
+
+def _has_target(scratch: Scratch, target: str) -> bool:
+    mk = scratch.tree / "Makefile"
+    if not mk.exists():
+        return False
+    return re.search(rf"^{re.escape(target)}:(?!=)", mk.read_text("utf-8", "replace"), re.M) is not None
+
+
+def read_collect(scratch: Scratch, tools: Tools, timeout: int) -> dict:
+    """`make test` of the commit checked out, stopped after collection."""
+    if not _has_target(scratch, "test"):
+        return {"state": "no_test_target", "collected": None, "error_files": [], "error_lines": []}
+    rc, text = scratch.make(
+        "test", {"PYTEST": f"{tools.pytest} --collect-only -p no:cacheprovider"}, timeout
+    )
+    lines = text.splitlines()
+    error_files = sorted({m.group(1) for ln in lines if (m := re.match(r"^ERROR (\S+)", ln))})
+    error_lines: list[str] = []
+    for ln in lines:
+        if ln.startswith("E  ") and ln.strip() not in error_lines:
+            error_lines.append(ln.strip())
+    collected = None
+    for ln in lines:
+        m = re.search(r"\b(\d+) tests? collected\b", ln) or re.search(r"\bcollected (\d+) items?\b", ln)
+        if m:
+            collected = int(m.group(1))
+    if collected is None:
+        per_file = [int(m.group(1)) for ln in lines if (m := re.match(r"^\S+\.py: (\d+)$", ln))]
+        collected = sum(per_file) if per_file else None
+    row = {
+        "state": "collects" if rc == 0 else "collection_fails",
+        "collected": collected,
+        "error_files": error_files,
+        "error_lines": error_lines[:6],
+    }
+    if rc != 0 and not error_files:
+        row["tail"] = lines[-TAIL_LINES:]
+    return row
+
+
+def read_lint(scratch: Scratch, tools: Tools, timeout: int) -> dict:
+    if not _has_target(scratch, "lint"):
+        return {"state": "no_lint_target"}
+    rc, text = scratch.make("lint", {"RUFF": tools.ruff}, timeout)
+    row = {"state": "passes" if rc == 0 else "fails"}
+    if rc != 0:
+        row["tail"] = text.splitlines()[-TAIL_LINES:]
+    return row
+
+
+def read_probe(scratch: Scratch, tools: Tools, rel: str, timeout: int) -> dict:
+    """One named test file of the commit, run through the commit's `test` recipe."""
+    if not scratch.has(rel):
+        return {"path": rel, "state": "absent", "failed": []}
+    rc, text = scratch.make(
+        "test", {"PYTEST": f"{tools.pytest} -p no:cacheprovider -rfE {rel}"}, timeout
+    )
+    failed = sorted(
+        {m.group(1) for ln in text.splitlines() if (m := re.match(r"^(?:FAILED|ERROR) (\S+)", ln))}
+    )
+    row = {"path": rel, "state": "passes" if rc == 0 else "fails", "failed": failed}
+    if rc != 0 and not failed:
+        row["tail"] = text.splitlines()[-TAIL_LINES:]
+    return row
+
+
+def read_commit(scratch: Scratch, tools: Tools, repo: Path, commit: str, probes: list[str],
+                timeout: int) -> dict:
+    sha = _git(repo, "rev-parse", f"{commit}^{{commit}}").strip()
+    parents = _git(repo, "rev-list", "--parents", "-n", "1", sha).split()[1:]
+    scratch.checkout(sha)
+    row = {
+        "commit": sha,
+        "tree": _git(repo, "rev-parse", f"{sha}^{{tree}}").strip(),
+        "subject": _git(repo, "log", "-1", "--format=%s", sha).rstrip("\n"),
+        "parents": parents,
+        "merge": len(parents) > 1,
+        "collect": read_collect(scratch, tools, timeout),
+        "lint": read_lint(scratch, tools, timeout),
+        "probes": [read_probe(scratch, tools, rel, timeout) for rel in probes],
+    }
+    row["testable"] = row_testable(row)
+    return row
+
+
+def row_testable(row: dict) -> bool:
+    """Can a bisection run this commit's tests and believe a failure is the defect looked for?
+    Not when the suite does not start, and not when a named test file fails there."""
+    return row["collect"]["state"] == "collects" and all(
+        p["state"] != "fails" for p in row["probes"]
+    )
+
+
+def row_problems(row: dict) -> list[str]:
+    out = []
+    if row["collect"]["state"] != "collects":
+        out.append("collect: " + row["collect"]["state"])
+    if row["lint"]["state"] == "fails":
+        out.append("lint: fails")
+    out += [f"{p['path']}: fails" for p in row["probes"] if p["state"] == "fails"]
+    return out
+
+
+# ---------------------------------------------------------------- a first-parent chain
+
+
+def chain(repo: Path, base: str, head: str, name: str, probes: list[str], tools: Tools,
+          timeout: int, log=None) -> dict:
+    base_sha = _git(repo, "rev-parse", f"{base}^{{commit}}").strip()
+    head_sha = _git(repo, "rev-parse", f"{head}^{{commit}}").strip()
+    shas = _git(repo, "rev-list", "--first-parent", "--reverse", f"{base_sha}..{head_sha}").split()
+    scratch = Scratch(repo)
+    rows = []
+    try:
+        for sha in [base_sha, *shas]:
+            row = read_commit(scratch, tools, repo, sha, probes, timeout)
+            if log:
+                log(f"{sha[:12]} {'; '.join(row_problems(row)) or 'collects'}")
+            rows.append(row)
+    finally:
+        scratch.close()
+    doc = {
+        "schema": CHAIN_SCHEMA,
+        "what": (
+            "One reading of a first-parent chain, base first. Each commit was checked out in a "
+            "scratch clone and read with its own Makefile: `make test` stopped after collection, "
+            "`make lint`, and each named test file run alone. A commit that does not collect or "
+            "fails a named test file is in history as it is; this record is what says so, and "
+            "`scripts/integration_gate.py skip-list` prints those commits for `git bisect skip`. "
+            "Collection says the suite can start, not that it passes: no commit here was run "
+            "through `make validate` by this reading."
+        ),
+        "name": name,
+        "base": base_sha,
+        "head": head_sha,
+        "commits": len(rows),
+        "read_with": {
+            **tools.versions(),
+            "collect": "make test PYTEST='<pytest> --collect-only -p no:cacheprovider'",
+            "lint": "make lint RUFF=<ruff>",
+            "probe": "make test PYTEST='<pytest> -p no:cacheprovider -rfE <file>'",
+        },
+        "probes": list(probes),
+        "rows": rows,
+    }
+    doc["summary"] = chain_summary(doc)
+    return doc
+
+
+def chain_summary(doc: dict) -> dict:
+    rows = doc["rows"]
+    not_collecting = [r["commit"] for r in rows if r["collect"]["state"] != "collects"]
+    not_testable = [r["commit"] for r in rows if not r["testable"]]
+    probes = []
+    for rel in doc["probes"]:
+        failing = [
+            r["commit"] for r in rows for p in r["probes"] if p["path"] == rel and p["state"] == "fails"
+        ]
+        probes.append({"path": rel, "commits_failing": len(failing), "failing": failing})
+    runs = []
+    start = None
+    for i, r in enumerate(rows):
+        if not r["testable"] and start is None:
+            start = i
+        if r["testable"] and start is not None:
+            runs.append({"first": rows[start]["commit"], "last": rows[i - 1]["commit"],
+                         "commits": i - start, "testable_again_at": r["commit"]})
+            start = None
+    if start is not None:
+        runs.append({"first": rows[start]["commit"], "last": rows[-1]["commit"],
+                     "commits": len(rows) - start, "testable_again_at": None})
+    return {
+        "commits": len(rows),
+        "merges": len([r for r in rows if r["merge"]]),
+        "not_collecting": not_collecting,
+        "merges_not_collecting": len([r for r in rows if r["merge"] and r["commit"] in not_collecting]),
+        "lint_failing": [r["commit"] for r in rows if r["lint"]["state"] == "fails"],
+        "probes": probes,
+        "not_testable": not_testable,
+        "not_testable_runs": runs,
+        "head_testable": bool(rows) and rows[-1]["testable"],
+    }
+
+
+def chain_paths(repo: Path) -> list[Path]:
+    d = repo / CHAIN_DIR_REL
+    return sorted(d.glob("*.json")) if d.is_dir() else []
+
+
+def load_chains(repo: Path) -> list[dict]:
+    return [json.loads(p.read_text(encoding="utf-8")) for p in chain_paths(repo)]
+
+
+def skip_list(repo: Path) -> list[str]:
+    seen: list[str] = []
+    for doc in load_chains(repo):
+        for r in doc["rows"]:
+            if not r["testable"] and r["commit"] not in seen:
+                seen.append(r["commit"])
+    return seen
+
+
+def has_history(repo: Path, sha: str) -> bool:
+    out = subprocess.run(
+        ["git", "-C", str(repo), "cat-file", "-e", f"{sha}^{{commit}}"],
+        capture_output=True, check=False, env=_git_env(),
+    )
+    return out.returncode == 0
+
+
+def chain_record_problems(repo: Path, doc: dict, rel: str) -> tuple[list[str], bool]:
+    """The record against itself and against the history it names. Reruns nothing. The second
+    value says whether the history was there to compare."""
+    problems = []
+    if doc.get("schema") != CHAIN_SCHEMA:
+        problems.append(f"{rel}: schema is not {CHAIN_SCHEMA}")
+        return problems, False
+    rows = doc["rows"]
+    if doc["commits"] != len(rows):
+        problems.append(f"{rel}: counts {doc['commits']} commits and lists {len(rows)}")
+    if rows and (rows[0]["commit"] != doc["base"] or rows[-1]["commit"] != doc["head"]):
+        problems.append(f"{rel}: the rows do not run from base to head")
+    for r in rows:
+        if r["testable"] != row_testable(r):
+            problems.append(f"{rel}: {r['commit'][:12]} testable is not what its states give")
+        if [p["path"] for p in r["probes"]] != doc["probes"]:
+            problems.append(f"{rel}: {r['commit'][:12]} does not hold every probe")
+        if r["merge"] != (len(r["parents"]) > 1):
+            problems.append(f"{rel}: {r['commit'][:12]} merge flag is not what its parents give")
+    for a, b in zip(rows, rows[1:], strict=False):
+        if not b["parents"] or b["parents"][0] != a["commit"]:
+            problems.append(f"{rel}: {b['commit'][:12]} is not a first-parent child of the row before")
+    if doc["summary"] != chain_summary(doc):
+        problems.append(f"{rel}: the summary is not what the rows give")
+    with_history = bool(rows) and all(has_history(repo, r["commit"]) for r in rows)
+    if with_history:
+        for r in rows:
+            sha = r["commit"]
+            parents = _git(repo, "rev-list", "--parents", "-n", "1", sha).split()[1:]
+            if parents != r["parents"]:
+                problems.append(f"{rel}: {sha[:12]} parents are not those of the commit")
+            if _git(repo, "rev-parse", f"{sha}^{{tree}}").strip() != r["tree"]:
+                problems.append(f"{rel}: {sha[:12]} tree is not that of the commit")
+            if _git(repo, "log", "-1", "--format=%s", sha).rstrip("\n") != r["subject"]:
+                problems.append(f"{rel}: {sha[:12]} subject is not that of the commit")
+        chain_shas = _git(
+            repo, "rev-list", "--first-parent", "--reverse", f"{doc['base']}..{doc['head']}"
+        ).split()
+        if [doc["base"], *chain_shas] != [r["commit"] for r in rows]:
+            problems.append(f"{rel}: the rows are not the first-parent chain from base to head")
+    return problems, with_history
+
+
+# ---------------------------------------------------------------- the document
+
+
+def _short(sha: str | None) -> str:
+    return f"`{sha[:7]}`" if sha else "none"
+
+
+def chain_block(doc: dict) -> str:
+    s = doc["summary"]
+    lines = [
+        f"Chain `{doc['name']}`: {_short(doc['base'])} to {_short(doc['head'])}, "
+        f"{s['commits']} commits with the base, {s['merges']} of them merges. "
+        f"Read with {doc['read_with']['python']}, {doc['read_with']['pytest']}.",
+        "",
+        f"- do not collect: {len(s['not_collecting'])} commits, {s['merges_not_collecting']} of them merges",
+    ]
+    for p in s["probes"]:
+        lines.append(f"- fail `{p['path']}`: {p['commits_failing']} commits")
+    lines.append(f"- fail lint: {len(s['lint_failing'])} commits")
+    lines.append(
+        f"- cannot be tested in a bisection (do not collect, or fail a named file): "
+        f"{len(s['not_testable'])} commits"
+    )
+    for run in s["not_testable_runs"]:
+        lines.append(
+            f"  - {_short(run['first'])} to {_short(run['last'])} (commits: {run['commits']}); "
+            f"testable again at {_short(run['testable_again_at'])}"
+        )
+    lines.append(f"- the head is testable: {'yes' if s['head_testable'] else 'no'}")
+    lines += ["", "| commit | merge | collection | lint | named files | subject |", "|---|---|---|---|---|---|"]
+    for r in doc["rows"]:
+        c = r["collect"]
+        if c["state"] == "collects":
+            col = f"collects ({c['collected']})"
+        else:
+            col = c["state"] + (": " + ", ".join(f"`{f}`" for f in c["error_files"]) if c["error_files"] else "")
+        named = "; ".join(
+            f"`{Path(p['path']).name}` {p['state']}" + (f" ({len(p['failed'])})" if p["failed"] else "")
+            for p in r["probes"]
+        )
+        subject = r["subject"] if len(r["subject"]) <= 90 else r["subject"][:87] + "..."
+        subject = subject.replace("|", "\\|")
+        lines.append(
+            f"| `{r['commit'][:7]}` | {'yes' if r['merge'] else 'no'} | {col} | {r['lint']['state']} "
+            f"| {named or 'none'} | {subject} |"
+        )
+    causes: dict[str, list[str]] = {}
+    for r in doc["rows"]:
+        for ln in r["collect"]["error_lines"]:
+            causes.setdefault(ln, []).append(r["commit"][:7])
+    if causes:
+        lines += ["", "What the collection errors say, and at how many commits:", ""]
+        for ln, shas in causes.items():
+            lines.append(f"- `{ln}`: {len(shas)} ({shas[0]} to {shas[-1]})")
+    failed: dict[str, list[str]] = {}
+    for r in doc["rows"]:
+        for p in r["probes"]:
+            for node in p["failed"]:
+                failed.setdefault(node, []).append(r["commit"][:7])
+    if failed:
+        lines += ["", "Tests of the named files that fail, and at how many commits:", ""]
+        for node, shas in failed.items():
+            lines.append(f"- `{node}`: {len(shas)} ({shas[0]} to {shas[-1]})")
+    return "\n".join(lines)
+
+
+def chains_block(repo: Path) -> str:
+    docs = load_chains(repo)
+    if not docs:
+        return "No chain record is in the tree."
+    return "\n\n".join(chain_block(d) for d in docs)
+
+
+def receipts_block(repo: Path) -> str:
+    d = repo / RECEIPT_DIR_REL
+    paths = sorted(d.glob("*.json")) if d.is_dir() else []
+    if not paths:
+        return (
+            "No receipt of `make validate` is in the tree. No run made before this harness left "
+            "one, and a commit cannot hold a receipt of itself."
+        )
+    lines = ["| commit | exit code | clean before | clean after | mode | ended |", "|---|---|---|---|---|---|"]
+    for p in paths:
+        r = json.loads(p.read_text(encoding="utf-8"))
+        lines.append(
+            f"| `{r['commit'][:7]}` | {r['rc']} | {'yes' if r['clean_before'] else 'no'} | "
+            f"{'yes' if r['clean_after'] else 'no'} | {r['mode']} | {r['ended_utc']} |"
+        )
+    return "\n".join(lines)
+
+
+def replace_block(text: str, name: str, body: str) -> str:
+    begin, end = BEGIN.format(name=name), END.format(name=name)
+    if begin not in text or end not in text:
+        raise RuntimeError(f"{DOC_REL}: no block {name}")
+    head, rest = text.split(begin, 1)
+    _, tail = rest.split(end, 1)
+    return f"{head}{begin}\n{body}\n{end}{tail}"
+
+
+def doc_with_blocks(repo: Path) -> str:
+    text = (repo / DOC_REL).read_text(encoding="utf-8")
+    text = replace_block(text, "chains", chains_block(repo))
+    return replace_block(text, "receipts", receipts_block(repo))
+
+
+# ---------------------------------------------------------------- hosted runs beside a chain
+
+
+def hosted_rows(repo: Path, doc: dict) -> list[dict]:
+    """What the tree holds of a hosted run of each commit, read now and stored nowhere: a file
+    that kept it would go stale at the next fetch of the ledger (DECISIONS.md D138)."""
+    ev = repo / "data/manifests/ci_evidence"
+    ledger, claims = {}, {}
+    if (ev / "runs_ledger.json").exists():
+        for run in json.loads((ev / "runs_ledger.json").read_text("utf-8"))["runs"]:
+            ledger.setdefault(run["head_sha"], []).append(run)
+    if (ev / "prose_claims.json").exists():
+        for c in json.loads((ev / "prose_claims.json").read_text("utf-8"))["claims"]:
+            claims.setdefault(c["head_sha"], []).append(c)
+    out = []
+    for r in doc["rows"]:
+        sha = r["commit"]
+        runs = [
+            {
+                "run_id": run["id"],
+                "conclusion": run["conclusion"],
+                "kind": "observation" if (ev / sha).is_dir() else "ledger_row",
+            }
+            for run in ledger.get(sha, [])
+        ]
+        seen = {x["run_id"] for x in runs}
+        runs += [
+            {"run_id": c["run_id"], "conclusion": c["claimed_conclusion"],
+             "kind": "typed_claim", "claimed_in": c["claimed_in"]}
+            for c in claims.get(sha, []) if c["run_id"] not in seen
+        ]
+        receipt = repo / RECEIPT_DIR_REL / f"{sha}.json"
+        out.append({
+            "commit": sha,
+            "testable": r["testable"],
+            "hosted_runs": runs,
+            "validate_receipt_in_tree": receipt.exists(),
+        })
+    return out
+
+
+# ---------------------------------------------------------------- receipts of the exit condition
+
+
+def receipts_dir(repo: Path) -> Path:
+    given = os.environ.get(RECEIPTS_ENV)
+    if given:
+        return Path(given)
+    common = _git(repo, "rev-parse", "--git-common-dir").strip()
+    return (repo / common).resolve() / "contabench" / "validate_receipts"
+
+
+def gate_config(repo: Path) -> dict:
+    return json.loads((repo / GATE_REL).read_text(encoding="utf-8"))
+
+
+def _porcelain(repo: Path) -> str:
+    return _git(repo, "status", "--porcelain", "--untracked-files=all")
+
+
+def record_validate(repo: Path, tools: Tools | None, scratch_mode: bool, out_dir: Path) -> dict:
+    """Run the exit condition on HEAD and write the receipt. In place: the tree must be clean,
+    and whether it is clean afterwards is recorded. In a scratch clone: the commit is read, not
+    the working tree."""
+    command = gate_config(repo)["required_command"]
+    sha = _git(repo, "rev-parse", "HEAD").strip()
+    tree = _git(repo, "rev-parse", "HEAD^{tree}").strip()
+    clean_before = _porcelain(repo) == ""
+    if not scratch_mode and not clean_before:
+        raise RuntimeError(
+            "the working tree is not the commit (git status --porcelain is not empty); commit or "
+            "set aside the changes, or use --scratch to read the commit alone"
+        )
+    out_dir.mkdir(parents=True, exist_ok=True)
+    log_path = out_dir / f"{sha}.log"
+    argv = command.split()
+    scratch = None
+    cwd = repo
+    env = dict(_git_env())
+    if scratch_mode:
+        assert tools is not None
+        scratch = Scratch(repo)
+        scratch.checkout(sha)
+        cwd = scratch.tree
+        argv += [f"PYTHON={tools.python}", f"PYTEST={tools.pytest}", f"RUFF={tools.ruff}"]
+        clean_before = True
+    started = _now()
+    try:
+        with open(log_path, "w", encoding="utf-8") as log:
+            proc = subprocess.Popen(
+                argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                text=True, errors="replace",
+            )
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                sys.stdout.write(line)
+                sys.stdout.flush()
+                log.write(line)
+            rc = proc.wait()
+        if scratch is not None:
+            clean_after = _porcelain(scratch.tree) == ""
+            head_after = _git(scratch.tree, "rev-parse", "HEAD").strip()
+        else:
+            clean_after = _porcelain(repo) == ""
+            head_after = _git(repo, "rev-parse", "HEAD").strip()
+    finally:
+        if scratch is not None:
+            scratch.close()
+    tail = log_path.read_text(encoding="utf-8", errors="replace").splitlines()[-TAIL_LINES:]
+    tail = [ln.replace(str(cwd), "<tree>") for ln in tail]
+    receipt = {
+        "schema": RECEIPT_SCHEMA,
+        "what": (
+            "One local run of the exit condition on one commit, written by "
+            "scripts/integration_gate.py record-validate. Not a hosted run and not an "
+            "observation of one; one machine, one interpreter."
+        ),
+        "commit": sha,
+        "tree": tree,
+        "command": command,
+        "rc": rc,
+        "mode": "scratch_clone" if scratch_mode else "in_place",
+        "clean_before": clean_before,
+        "clean_after": clean_after and head_after == sha,
+        "python": (tools or Tools(None, None, None)).versions()["python"] if scratch_mode else _make_python(repo),
+        "started_utc": started,
+        "ended_utc": _now(),
+        "tail": tail,
+    }
+    (out_dir / f"{sha}.json").write_text(render_json(receipt), encoding="utf-8")
+    return receipt
+
+
+def _make_python(repo: Path) -> str:
+    """The interpreter the Makefile of the tree would pick, by its own rule."""
+    local = repo / ".venv" / "bin" / "python"
+    py = str(local) if local.exists() else (shutil.which("python3") or "python3")
+    try:
+        out = subprocess.run([py, "-V"], capture_output=True, text=True, check=False)
+        return (out.stdout + out.stderr).strip()
+    except OSError:
+        return "not runnable"
+
+
+def receipt_refusal(repo: Path, sha: str, out_dir: Path, command: str) -> str | None:
+    """Why the receipt of this commit does not let it be pushed; None when it does."""
+    path = out_dir / f"{sha}.json"
+    if not path.exists():
+        return "no receipt of this commit"
+    try:
+        r = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "the receipt is not readable"
+    if not isinstance(r, dict) or r.get("schema") != RECEIPT_SCHEMA:
+        return "the receipt is not a validate receipt"
+    if r.get("commit") != sha:
+        return "the receipt names another commit"
+    if r.get("tree") != _git(repo, "rev-parse", f"{sha}^{{tree}}").strip():
+        return "the receipt names another tree"
+    if r.get("command") != command:
+        return f"the receipt is of `{r.get('command')}`, not `{command}`"
+    if r.get("rc") != 0:
+        return f"the run ended with exit code {r.get('rc')}"
+    if r.get("clean_before") is not True:
+        return "the tree was not clean when the run started"
+    if r.get("clean_after") is not True:
+        return "the run left the tree changed"
+    return None
+
+
+def pre_push(repo: Path, lines: list[str], out_dir: Path) -> tuple[int, list[str]]:
+    """The decision of the hook for the refs git is about to update."""
+    cfg = gate_config(repo)
+    messages = []
+    refused = False
+    for line in lines:
+        parts = line.split()
+        if len(parts) != 4:
+            continue
+        _local_ref, local_sha, remote_ref, _remote_sha = parts
+        pattern = next(
+            (g["pattern"] for g in cfg["gated_refs"] if fnmatch.fnmatchcase(remote_ref, g["pattern"])),
+            None,
+        )
+        if pattern is None:
+            messages.append(f"push gate: {remote_ref} is not gated")
+            continue
+        if local_sha == ZERO:
+            messages.append(f"push gate: {remote_ref} is deleted, not updated; nothing to hold")
+            continue
+        sha = _git(repo, "rev-parse", f"{local_sha}^{{commit}}").strip()
+        why = receipt_refusal(repo, sha, out_dir, cfg["required_command"])
+        if why is None:
+            messages.append(f"push gate: {remote_ref} at {sha[:12]}: `{cfg['required_command']}` passed on it")
+        else:
+            refused = True
+            messages.append(
+                f"push gate: REFUSED {remote_ref} at {sha[:12]} (gated by {pattern}): {why}. "
+                f"Check that commit out and run `make validate-receipt`."
+            )
+    return (1 if refused else 0), messages
+
+
+def hook_path(repo: Path) -> Path:
+    out = _git(repo, "rev-parse", "--git-path", "hooks/pre-push").strip()
+    return (repo / out).resolve()
+
+
+def hook_state(repo: Path) -> str:
+    path = hook_path(repo)
+    if not path.exists():
+        return "not_installed"
+    if path.read_text(encoding="utf-8", errors="replace") != HOOK_TEXT:
+        return "another_hook"
+    return "installed" if os.access(path, os.X_OK) else "not_executable"
+
+
+def install_hook(repo: Path) -> str:
+    state = hook_state(repo)
+    if state == "another_hook":
+        raise RuntimeError(
+            f"{hook_path(repo)} exists and is not this hook; it is left as it is. Call "
+            f"`python3 scripts/integration_gate.py pre-push \"$@\"` from it by hand."
+        )
+    path = hook_path(repo)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(HOOK_TEXT, encoding="utf-8")
+    path.chmod(0o755)
+    return state
+
+
+def adopt_receipts(repo: Path, out_dir: Path) -> list[str]:
+    """Copy into the tree the receipts of commits that are ancestors of HEAD (never of HEAD)."""
+    head = _git(repo, "rev-parse", "HEAD").strip()
+    adopted = []
+    if not out_dir.is_dir():
+        return adopted
+    dest = repo / RECEIPT_DIR_REL
+    for path in sorted(out_dir.glob("*.json")):
+        sha = path.stem
+        if sha == head or not has_history(repo, sha):
+            continue
+        anc = subprocess.run(
+            ["git", "-C", str(repo), "merge-base", "--is-ancestor", sha, head],
+            check=False, env=_git_env(),
+        )
+        if anc.returncode != 0:
+            continue
+        cfg = gate_config(repo)
+        r = json.loads(path.read_text(encoding="utf-8"))
+        if r.get("schema") != RECEIPT_SCHEMA or r.get("commit") != sha or r.get("command") != cfg["required_command"]:
+            continue
+        dest.mkdir(parents=True, exist_ok=True)
+        text = render_json(r)
+        if not (dest / path.name).exists() or (dest / path.name).read_text("utf-8") != text:
+            (dest / path.name).write_text(text, encoding="utf-8")
+            adopted.append(sha)
+    return adopted
+
+
+def receipt_tree_problems(repo: Path) -> list[str]:
+    problems = []
+    d = repo / RECEIPT_DIR_REL
+    for path in sorted(d.glob("*.json")) if d.is_dir() else []:
+        rel = f"{RECEIPT_DIR_REL}/{path.name}"
+        r = json.loads(path.read_text(encoding="utf-8"))
+        if r.get("schema") != RECEIPT_SCHEMA or r.get("commit") != path.stem:
+            problems.append(f"{rel}: not a receipt of the commit it is named for")
+            continue
+        if has_history(repo, path.stem):
+            if _git(repo, "rev-parse", f"{path.stem}^{{tree}}").strip() != r.get("tree"):
+                problems.append(f"{rel}: the tree is not that of the commit")
+            if _git(repo, "rev-parse", "HEAD").strip() == path.stem:
+                problems.append(f"{rel}: a commit cannot hold a receipt of itself")
+    return problems
+
+
+# ---------------------------------------------------------------- planted cases
+
+
+class Toy:
+    """A scripted repository under a temporary directory: a Makefile with `test`, `lint` and
+    `validate`, a copy of this script and of the gate file, lanes and merges."""
+
+    ENV = {
+        "GIT_AUTHOR_NAME": "toy", "GIT_AUTHOR_EMAIL": "toy@example.invalid",
+        "GIT_COMMITTER_NAME": "toy", "GIT_COMMITTER_EMAIL": "toy@example.invalid",
+        "GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z", "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z",
+        "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull,
+    }
+    MAKEFILE = (
+        "PYTEST ?= pytest\nRUFF ?= true\n"
+        "test:\n\tPYTHONPATH=src $(PYTEST) -q\n"
+        "lint:\n\t$(RUFF) --version > /dev/null\n"
+        "validate:\n\tsh validate.sh\n"
+    )
+
+    def __init__(self) -> None:
+        self.base = Path(tempfile.mkdtemp(prefix="cb_integration_toy_")).resolve()
+        self.repo = self.base / "repo"
+        self.remote = self.base / "remote.git"
+        self.receipts = self.base / "receipts"
+        self.repo.mkdir()
+        self.env = {**_git_env(), **self.ENV}
+        self.env.pop(RECEIPTS_ENV, None)
+        self.git("init", "-q", "-b", "main")
+        self.run(["git", "init", "-q", "--bare", str(self.remote)], cwd=self.base)
+        self.git("remote", "add", "origin", str(self.remote))
+        self.write("Makefile", self.MAKEFILE)
+        self.write("validate.sh", "exit 0\n")
+        self.write("pyproject.toml", '[tool.pytest.ini_options]\ntestpaths = ["tests"]\n')
+        self.write("tests/test_a.py", "def test_a():\n    assert True\n")
+        self.write("value.txt", "good\n")
+        self.write(".gitignore", "__pycache__/\n.pytest_cache/\n")
+        self.write(SCRIPT_REL, (ROOT / SCRIPT_REL).read_text(encoding="utf-8"))
+        self.write(GATE_REL, (ROOT / GATE_REL).read_text(encoding="utf-8"))
+        self.commit("base")
+
+    def run(self, argv: list[str], cwd: Path | None = None, stdin: str | None = None,
+            extra_env: dict | None = None) -> subprocess.CompletedProcess:
+        env = {**self.env, RECEIPTS_ENV: str(self.receipts), **(extra_env or {})}
+        return subprocess.run(
+            argv, cwd=cwd or self.repo, env=env, input=stdin, capture_output=True, text=True,
+            check=False,
+        )
+
+    def git(self, *args: str) -> str:
+        out = self.run(["git", *args])
+        if out.returncode != 0:
+            raise RuntimeError(f"toy git {' '.join(args)}: {out.stderr.strip()}")
+        return out.stdout.strip()
+
+    def write(self, rel: str, text: str) -> None:
+        path = self.repo / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def commit(self, message: str) -> str:
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+        return self.git("rev-parse", "HEAD")
+
+    def gate(self, *args: str, stdin: str | None = None) -> subprocess.CompletedProcess:
+        return self.run([sys.executable, str(self.repo / SCRIPT_REL), *args], stdin=stdin)
+
+    def close(self) -> None:
+        shutil.rmtree(self.base, ignore_errors=True)
+
+
+def controls() -> dict:
+    """Planted cases. Each row says what was planted, what was expected and whether it held."""
+    rows: list[dict] = []
+
+    def case(name: str, expected, got) -> None:
+        rows.append({"name": name, "expected": expected, "got": got, "held": expected == got})
+
+    toy = Toy()
+    try:
+        base = toy.git("rev-parse", "HEAD")
+        # two lanes; the second adds a test file that does not import
+        toy.git("checkout", "-q", "-b", "lane-one")
+        toy.write("tests/test_one.py", "def test_one():\n    assert True\n")
+        toy.commit("lane one")
+        toy.git("checkout", "-q", "-b", "lane-two", base)
+        toy.write("tests/test_two.py", "import module_that_is_nowhere\n\n\ndef test_two():\n    assert True\n")
+        toy.commit("lane two")
+        toy.git("checkout", "-q", "main")
+        toy.git("merge", "-q", "--no-ff", "-m", "merge lane one", "lane-one")
+        toy.git("merge", "-q", "--no-ff", "-m", "merge lane two", "lane-two")
+        bad_merge = toy.git("rev-parse", "HEAD")
+        # a defect is planted while the suite cannot start, and the import is repaired after it
+        toy.write("value.txt", "bad\n")
+        planted = toy.commit("the planted defect")
+        toy.write("tests/test_two.py", "def test_two():\n    assert True\n")
+        repaired = toy.commit("repair the import")
+        toy.write("tests/test_value.py", "def test_value():\n    assert open('value.txt').read() == 'good\\n'\n")
+        head = toy.commit("a test of the value, which fails")
+
+        tools = Tools(None, None, None)
+        done = toy.gate("lanes", "lane-one", "lane-two")
+        case("a lane tip that does not collect is named before it is merged",
+             {"rc": 2, "named": ["lane-two"]},
+             {"rc": done.returncode,
+              "named": [ln.split()[1] for ln in done.stdout.splitlines() if ln.startswith("collection_fails")]})
+
+        doc = chain(toy.repo, base, head, "toy", ["tests/test_value.py"], tools, 600)
+        short = {base: "base", bad_merge: "merge_two", planted: "planted", repaired: "repaired", head: "head"}
+        case("the chain names the merge that does not collect and the commit that repairs it",
+             ["merge_two", "planted"],
+             [short.get(s, "other") for s in doc["summary"]["not_collecting"]])
+        case("the collection error names the file",
+             ["tests/test_two.py"],
+             next(r for r in doc["rows"] if r["commit"] == bad_merge)["collect"]["error_files"])
+        case("a named test file that is absent is absent, and fails where it fails",
+             ["absent", "absent", "absent", "absent", "absent", "fails"],
+             [r["probes"][0]["state"] for r in doc["rows"]])
+        case("a head that fails a named file is not testable",
+             False, doc["summary"]["head_testable"])
+        problems, with_history = chain_record_problems(toy.repo, doc, "toy")
+        case("the record of the chain holds against the history", {"problems": [], "history": True},
+             {"problems": problems, "history": with_history})
+        forged = json.loads(json.dumps(doc))
+        forged["rows"][2]["collect"]["state"] = "collects"
+        problems, _ = chain_record_problems(toy.repo, forged, "toy")
+        case("a row edited by hand to collect is refused", True, bool(problems))
+        dropped = json.loads(json.dumps(doc))
+        del dropped["rows"][2]
+        dropped["commits"] -= 1
+        dropped["summary"] = chain_summary(dropped)
+        problems, _ = chain_record_problems(toy.repo, dropped, "toy")
+        case("a record with a commit of the chain left out is refused", True, bool(problems))
+
+        # bisection: the record is in the tree, and git bisect run skips what cannot be tested
+        doc_no_probe = chain(toy.repo, base, repaired, "toy", [], tools, 600)
+        toy.write(f"{CHAIN_DIR_REL}/toy.json", render_json(doc_no_probe))
+        toy.write("check_value.sh", "grep -q good value.txt\n")
+        tip = toy.commit("record of the chain")
+        done = toy.gate("skip-list")
+        case("skip-list prints the commits that do not collect",
+             ["merge_two", "planted"], [short.get(s, "other") for s in done.stdout.split()])
+        # the wrapper, the check and the record are read from outside the tree: the commits
+        # being bisected do not hold the record
+        shutil.copy(ROOT / SCRIPT_REL, toy.base / "gate.py")
+        shutil.copy(toy.repo / "check_value.sh", toy.base / "check_value.sh")
+        (toy.base / "chains").mkdir()
+        shutil.copy(toy.repo / CHAIN_DIR_REL / "toy.json", toy.base / "chains" / "toy.json")
+        toy.git("bisect", "start", tip, base)
+        done = toy.run(["git", "bisect", "run", sys.executable, str(toy.base / "gate.py"),
+                        "bisect-run", "--chains", str(toy.base / "chains"), "--",
+                        "sh", str(toy.base / "check_value.sh")])
+        out = done.stdout
+        toy.git("bisect", "reset")
+        case("git bisect run with the wrapper skips the commits that cannot be tested and says "
+             "the defect is among them and the first testable bad commit",
+             {"only_skipped_left": True, "planted_named": True, "repair_named": True},
+             {"only_skipped_left": "only 'skip'ped commits left to test" in out.lower()
+              or "only skipped commits left to test" in out.lower(),
+              "planted_named": planted in out, "repair_named": repaired in out})
+
+        # the push gate
+        gated = "refs/heads/contabench-wave9-integrated"
+
+        def push_line(sha: str, ref: str = gated) -> str:
+            return f"refs/heads/main {sha} {ref} {ZERO}\n"
+
+        def decide(sha: str, ref: str = gated) -> int:
+            return toy.gate("pre-push", "origin", str(toy.remote), stdin=push_line(sha, ref)).returncode
+
+        case("a gated ref with no receipt is refused", 1, decide(tip))
+        case("a lane branch is not gated", 0, decide(tip, "refs/heads/contabench-wave9/some-lane"))
+        case("a tag is gated", 1, decide(tip, "refs/tags/prereg-v1"))
+        done = toy.gate("pre-push", "origin", str(toy.remote),
+                        stdin=f"(delete) {ZERO} {gated} {tip}\n")
+        case("deleting a gated ref is not a push of a commit", 0, done.returncode)
+
+        toy.write("untracked.txt", "x\n")
+        done = toy.gate("record-validate")
+        case("record-validate refuses a tree that is not the commit, and writes no receipt",
+             {"rc": 2, "receipt": False},
+             {"rc": done.returncode, "receipt": (toy.receipts / f"{tip}.json").exists()})
+        (toy.repo / "untracked.txt").unlink()
+
+        done = toy.gate("record-validate")
+        case("record-validate on a clean tree writes a receipt with exit code 0",
+             {"rc": 0, "receipt_rc": 0},
+             {"rc": done.returncode,
+              "receipt_rc": json.loads((toy.receipts / f"{tip}.json").read_text())["rc"]
+              if (toy.receipts / f"{tip}.json").exists() else None})
+        case("the gated ref is let through once the receipt is of the commit pushed", 0, decide(tip))
+
+        receipt_path = toy.receipts / f"{tip}.json"
+        good = receipt_path.read_text(encoding="utf-8")
+        for name, edit in (
+            ("a receipt of another command is refused", {"command": "make lint"}),
+            ("a receipt that names another tree is refused", {"tree": "0" * 40}),
+            ("a receipt whose run left the tree changed is refused", {"clean_after": False}),
+            ("a receipt with a non-zero exit code is refused", {"rc": 2}),
+            ("a receipt of another schema is refused", {"schema": "something.else"}),
+        ):
+            receipt_path.write_text(render_json({**json.loads(good), **edit}), encoding="utf-8")
+            case(name, 1, decide(tip))
+        receipt_path.write_text(good, encoding="utf-8")
+
+        toy.write("notes.txt", "one more commit\n")
+        child = toy.commit("a commit after the validated one")
+        case("the receipt of the parent does not let the child through", 1, decide(child))
+
+        toy.write("validate.sh", "exit 3\n")
+        failing = toy.commit("validate fails here")
+        done = toy.gate("record-validate")
+        case("a failing run is recorded with the exit code of make (2 when a recipe fails) and "
+             "the push is refused",
+             {"rc": 1, "receipt_rc": 2, "push": 1},
+             {"rc": done.returncode,
+              "receipt_rc": json.loads((toy.receipts / f"{failing}.json").read_text())["rc"],
+              "push": decide(failing)})
+
+        toy.write("validate.sh", "echo changed >> value.txt\nexit 0\n")
+        dirtying = toy.commit("validate passes and changes a tracked file")
+        done = toy.gate("record-validate")
+        case("a run that passes and leaves the tree changed is refused",
+             {"rc": 1, "clean_after": False, "push": 1},
+             {"rc": done.returncode,
+              "clean_after": json.loads((toy.receipts / f"{dirtying}.json").read_text())["clean_after"],
+              "push": decide(dirtying)})
+        toy.git("checkout", "-q", "--", "value.txt")
+
+        toy.write("validate.sh", "exit 0\n")
+        final = toy.commit("validate passes again")
+        done = toy.gate("record-validate", "--scratch")
+        case("record-validate --scratch reads the commit in a clone and writes its receipt",
+             {"rc": 0, "mode": "scratch_clone", "push": 0},
+             {"rc": done.returncode,
+              "mode": json.loads((toy.receipts / f"{final}.json").read_text())["mode"]
+              if (toy.receipts / f"{final}.json").exists() else None,
+              "push": decide(final)})
+
+        # the hook, through git itself
+        case("the hook is not installed in a new clone", "not_installed", hook_state(toy.repo))
+        toy.gate("install-hook")
+        case("install-hook writes it", "installed", hook_state(toy.repo))
+        toy.write("notes.txt", "a head nobody validated\n")
+        unvalidated = toy.commit("a head nobody validated")
+        done = toy.run(["git", "push", "-q", "origin", f"main:{gated}"])
+        remote_has = toy.run(["git", "--git-dir", str(toy.remote), "rev-parse", "--verify", "-q", gated])
+        case("git push of an unvalidated head to a gated ref is refused by the hook",
+             {"pushed": False, "refused_in_message": True},
+             {"pushed": done.returncode == 0 and remote_has.returncode == 0,
+              "refused_in_message": "REFUSED" in done.stderr})
+        done = toy.run(["git", "push", "-q", "origin", "main:refs/heads/contabench-wave9/some-lane"])
+        case("git push of the same head to a lane branch goes through", 0, done.returncode)
+        toy.gate("record-validate")
+        done = toy.run(["git", "push", "-q", "origin", f"main:{gated}"])
+        remote_at = toy.run(["git", "--git-dir", str(toy.remote), "rev-parse", "--verify", "-q", gated])
+        case("git push goes through once the head has its receipt",
+             {"rc": 0, "remote_is_head": True},
+             {"rc": done.returncode, "remote_is_head": remote_at.stdout.strip() == unvalidated})
+        done = toy.run(["git", "push", "-q", "--no-verify", "origin", f"{child}:{gated}", "--force"])
+        case("git push --no-verify goes past the hook (a limit, kept in view)", 0, done.returncode)
+
+        adopted = adopt_receipts(toy.repo, toy.receipts)
+        case("adopt-receipts copies the receipts of ancestors and not that of HEAD",
+             {"head_adopted": False, "ancestor_adopted": True},
+             {"head_adopted": unvalidated in adopted, "ancestor_adopted": tip in adopted})
+        case("the receipts in the tree hold against the history", [], receipt_tree_problems(toy.repo))
+
+        hook_path(toy.repo).write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        done = toy.gate("install-hook")
+        case("install-hook leaves another hook as it is",
+             {"rc": 2, "state": "another_hook"},
+             {"rc": done.returncode, "state": hook_state(toy.repo)})
+    finally:
+        toy.close()
+    return {
+        "schema": "contabench.integration_gate_controls.v1",
+        "what": (
+            "Planted cases on a scripted repository under a temporary directory, with a copy of "
+            "scripts/integration_gate.py and data/integration/push_gate.json. Not a reading of "
+            "this repository: no commit of it is read and no check of it is run."
+        ),
+        "cases": len(rows),
+        "held": len([r for r in rows if r["held"]]),
+        "rows": rows,
+    }
+
+
+# ---------------------------------------------------------------- commands
+
+
+def _log(msg: str) -> None:
+    print(msg, file=sys.stderr, flush=True)
+
+
+def _tools(args) -> Tools:
+    return Tools(args.python, args.pytest, args.ruff)
+
+
+def _print_row(label: str, row: dict) -> None:
+    print(f"{row['collect']['state']:<17} {label}")
+    for f in row["collect"]["error_files"]:
+        print(f"      does not import: {f}")
+    for ln in row["collect"]["error_lines"]:
+        print(f"      | {ln}")
+    for ln in row["collect"].get("tail", []):
+        print(f"      | {ln}")
+    if row["lint"]["state"] == "fails":
+        print("      lint fails")
+        for ln in row["lint"].get("tail", []):
+            print(f"      | {ln}")
+    for p in row["probes"]:
+        if p["state"] == "fails":
+            print(f"      {p['path']} fails: {', '.join(p['failed']) or 'see tail'}")
+
+
+def cmd_collect(args) -> int:
+    scratch = Scratch(ROOT)
+    try:
+        row = read_commit(scratch, _tools(args), ROOT, args.commit, [], args.timeout)
+    finally:
+        scratch.close()
+    _print_row(row["commit"][:12], row)
+    return 0 if not row_problems(row) else 2
+
+
+def cmd_lanes(args) -> int:
+    scratch = Scratch(ROOT)
+    bad = 0
+    try:
+        for ref in args.refs:
+            row = read_commit(scratch, _tools(args), ROOT, ref, [], args.timeout)
+            _print_row(f"{ref} ({row['commit'][:12]})", row)
+            bad += bool(row_problems(row))
+    finally:
+        scratch.close()
+    print(f"{bad} of {len(args.refs)} lane tips do not collect or fail lint; repair on the lane "
+          f"or in the merge, before the merge is followed by another")
+    return 2 if bad else 0
+
+
+def cmd_step(args) -> int:
+    scratch = Scratch(ROOT)
+    try:
+        row = read_commit(scratch, _tools(args), ROOT, args.commit, args.probe or [], args.timeout)
+    finally:
+        scratch.close()
+    _print_row(row["commit"][:12], row)
+    problems = row_problems(row)
+    if not args.no_staleness and (ROOT / "scripts/generated_staleness.py").exists():
+        since = row["parents"][0] if row["parents"] else None
+        cmd = [sys.executable if not args.python else _tools(args).python,
+               str(ROOT / "scripts/generated_staleness.py"), "audit", "--commit", row["commit"]]
+        if since:
+            cmd += ["--since", since]
+        done = subprocess.run(cmd, cwd=ROOT, check=False)
+        if done.returncode != 0:
+            problems.append("generated-file audit: fails")
+    for p in problems:
+        print(f"step: {p}")
+    print(
+        f"{row['commit'][:12]}: "
+        + ("nothing fails; the next merge can be made" if not problems else
+           "repair this commit before the next merge (it is not pushed: amend it or add a commit), "
+           "or go on and let the chain record say it failed")
+    )
+    return 2 if problems else 0
+
+
+def cmd_chain(args) -> int:
+    doc = chain(ROOT, args.base, args.head, args.name, args.probe or [], _tools(args),
+                args.timeout, _log)
+    if args.write:
+        path = ROOT / CHAIN_DIR_REL / f"{args.name}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(render_json(doc), encoding="utf-8")
+        (ROOT / DOC_REL).write_text(doc_with_blocks(ROOT), encoding="utf-8")
+    else:
+        print(render_json(doc), end="")
+    s = doc["summary"]
+    _log(f"{s['commits']} commits, {len(s['not_testable'])} cannot be tested")
+    return 0
+
+
+def tree_problems(repo: Path) -> tuple[list[str], list[str]]:
+    problems, notes = [], []
+    for path in chain_paths(repo):
+        rel = f"{CHAIN_DIR_REL}/{path.name}"
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if doc.get("name") != path.stem:
+            problems.append(f"{rel}: the name is not that of the file")
+        if path.read_text(encoding="utf-8") != render_json(doc):
+            problems.append(f"{rel}: not in the form the script writes")
+        found, with_history = chain_record_problems(repo, doc, rel)
+        problems += found
+        if not with_history:
+            notes.append(f"{rel}: its commits are not in this clone; compared with itself only")
+    problems += receipt_tree_problems(repo)
+    if (repo / DOC_REL).read_text(encoding="utf-8") != doc_with_blocks(repo):
+        problems.append(f"{DOC_REL}: its generated blocks are not what the records give")
+    return problems, notes
+
+
+def cmd_chain_check(args) -> int:
+    problems, notes = tree_problems(ROOT)
+    for n in notes:
+        print(n)
+    for p in problems:
+        print(p)
+    if not problems:
+        print("the chain records are of the history they name, the receipts in the tree are of "
+              "their commits and the document blocks are what they give; nothing was run again")
+    return 1 if problems else 0
+
+
+def cmd_chain_report(args) -> int:
+    for doc in load_chains(ROOT):
+        print(f"chain {doc['name']}: {doc['base'][:12]}..{doc['head'][:12]}")
+        for h in hosted_rows(ROOT, doc):
+            runs = ", ".join(f"{r['run_id']} {r['conclusion']} ({r['kind']})" for r in h["hosted_runs"])
+            print(
+                f"  {h['commit'][:12]} {'testable    ' if h['testable'] else 'not testable'} "
+                f"receipt: {'in tree' if h['validate_receipt_in_tree'] else 'none'}; "
+                f"hosted: {runs or 'none in the tree'}"
+            )
+    return 0
+
+
+def _skip_from(chains_dir: str | None) -> list[str]:
+    if not chains_dir:
+        return skip_list(ROOT)
+    seen = []
+    for p in sorted(Path(chains_dir).glob("*.json")):
+        for r in json.loads(p.read_text(encoding="utf-8"))["rows"]:
+            if not r["testable"] and r["commit"] not in seen:
+                seen.append(r["commit"])
+    return seen
+
+
+def cmd_skip_list(args) -> int:
+    for sha in _skip_from(args.chains):
+        print(sha)
+    return 0
+
+
+def cmd_bisect_run(args) -> int:
+    command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    if not command:
+        _log("bisect-run needs a command after --")
+        return 2
+    cwd = Path.cwd()
+    head = _git(cwd, "rev-parse", "HEAD").strip()
+    if head in _skip_from(args.chains):
+        _log(f"bisect-run: {head[:12]} is recorded as not testable; skipped")
+        return BISECT_CANNOT_TEST
+    rc = subprocess.run(command, cwd=cwd, check=False).returncode
+    # 125 is git's word for skip, and above 127 aborts the bisection; a check keeps to 0 and 1
+    return rc if rc in (0, BISECT_CANNOT_TEST) else 1
+
+
+def cmd_record_validate(args) -> int:
+    try:
+        receipt = record_validate(ROOT, _tools(args) if args.scratch else None, args.scratch,
+                                  receipts_dir(ROOT))
+    except RuntimeError as exc:
+        _log(f"record-validate: {exc}")
+        return 2
+    ok = receipt_refusal(ROOT, receipt["commit"], receipts_dir(ROOT), receipt["command"]) is None
+    _log(
+        f"receipt of {receipt['commit'][:12]}: `{receipt['command']}` exit code {receipt['rc']}, "
+        f"tree clean after: {'yes' if receipt['clean_after'] else 'no'} "
+        f"({receipts_dir(ROOT) / (receipt['commit'] + '.json')})"
+    )
+    return 0 if ok else 1
+
+
+def cmd_receipt_status(args) -> int:
+    sha = _git(ROOT, "rev-parse", f"{args.commit}^{{commit}}").strip()
+    why = receipt_refusal(ROOT, sha, receipts_dir(ROOT), gate_config(ROOT)["required_command"])
+    if why is None:
+        print(f"{sha[:12]}: a receipt of `{gate_config(ROOT)['required_command']}` with exit code 0 is of this commit")
+        return 0
+    print(f"{sha[:12]}: {why}")
+    return 1
+
+
+def cmd_adopt_receipts(args) -> int:
+    adopted = adopt_receipts(ROOT, receipts_dir(ROOT))
+    for sha in adopted:
+        print(f"adopted {RECEIPT_DIR_REL}/{sha}.json")
+    (ROOT / DOC_REL).write_text(doc_with_blocks(ROOT), encoding="utf-8")
+    print(f"{len(adopted)} receipts copied into the tree; the receipt of HEAD is never copied")
+    return 0
+
+
+def cmd_pre_push(args) -> int:
+    lines = sys.stdin.read().splitlines()
+    try:
+        rc, messages = pre_push(ROOT, lines, receipts_dir(ROOT))
+    except (RuntimeError, OSError, ValueError, KeyError) as exc:
+        _log(f"push gate: could not decide ({exc}); refused")
+        return 1
+    for m in messages:
+        _log(m)
+    return rc
+
+
+def cmd_install_hook(args) -> int:
+    try:
+        before = install_hook(ROOT)
+    except RuntimeError as exc:
+        _log(f"install-hook: {exc}")
+        return 2
+    print(f"{hook_path(ROOT)}: installed (was {before})")
+    return 0
+
+
+def cmd_hook_status(args) -> int:
+    state = hook_state(ROOT)
+    print(f"{hook_path(ROOT)}: {state}")
+    for g in gate_config(ROOT)["gated_refs"]:
+        print(f"  gated: {g['pattern']}")
+    return 0 if state == "installed" else 1
+
+
+def cmd_controls(args) -> int:
+    doc = controls()
+    text = render_json(doc)
+    path = ROOT / CONTROLS_REL
+    for r in doc["rows"]:
+        if not r["held"]:
+            print(f"NOT HELD: {r['name']}: expected {r['expected']}, got {r['got']}")
+    if args.write:
+        path.write_text(text, encoding="utf-8")
+        print(f"{CONTROLS_REL}: {doc['held']} of {doc['cases']} planted cases held")
+        return 0 if doc["held"] == doc["cases"] else 2
+    if not path.exists() or path.read_text(encoding="utf-8") != text:
+        print(f"{CONTROLS_REL} is not what the script gives; make integration-gate-controls")
+        return 1
+    print(f"{CONTROLS_REL}: {doc['held']} of {doc['cases']} planted cases held, and the record is current")
+    return 0 if doc["held"] == doc["cases"] else 2
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--python", default=None)
+    ap.add_argument("--pytest", default=None)
+    ap.add_argument("--ruff", default=None)
+    ap.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("collect")
+    p.add_argument("--commit", default="HEAD")
+    p.set_defaults(fn=cmd_collect)
+    p = sub.add_parser("lanes")
+    p.add_argument("refs", nargs="+")
+    p.set_defaults(fn=cmd_lanes)
+    p = sub.add_parser("step")
+    p.add_argument("--commit", default="HEAD")
+    p.add_argument("--probe", nargs="*")
+    p.add_argument("--no-staleness", action="store_true")
+    p.set_defaults(fn=cmd_step)
+    p = sub.add_parser("chain")
+    p.add_argument("--base", required=True)
+    p.add_argument("--head", default="HEAD")
+    p.add_argument("--name", required=True)
+    p.add_argument("--probe", nargs="*")
+    p.add_argument("--write", action="store_true")
+    p.set_defaults(fn=cmd_chain)
+    sub.add_parser("chain-check").set_defaults(fn=cmd_chain_check)
+    sub.add_parser("chain-report").set_defaults(fn=cmd_chain_report)
+    p = sub.add_parser("skip-list")
+    p.add_argument("--chains", default=None)
+    p.set_defaults(fn=cmd_skip_list)
+    p = sub.add_parser("bisect-run")
+    p.add_argument("--chains", default=None)
+    p.add_argument("command", nargs=argparse.REMAINDER)
+    p.set_defaults(fn=cmd_bisect_run)
+    p = sub.add_parser("record-validate")
+    p.add_argument("--scratch", action="store_true")
+    p.set_defaults(fn=cmd_record_validate)
+    p = sub.add_parser("receipt-status")
+    p.add_argument("--commit", default="HEAD")
+    p.set_defaults(fn=cmd_receipt_status)
+    sub.add_parser("adopt-receipts").set_defaults(fn=cmd_adopt_receipts)
+    p = sub.add_parser("pre-push")
+    p.add_argument("remote", nargs="?")
+    p.add_argument("url", nargs="?")
+    p.set_defaults(fn=cmd_pre_push)
+    sub.add_parser("install-hook").set_defaults(fn=cmd_install_hook)
+    sub.add_parser("hook-status").set_defaults(fn=cmd_hook_status)
+    p = sub.add_parser("controls")
+    p.add_argument("--write", action="store_true")
+    p.set_defaults(fn=cmd_controls)
+
+    args = ap.parse_args(argv)
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

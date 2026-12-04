@@ -624,3 +624,46 @@ gb-renewal-design-check: ## The committed renewal design and its document block 
 
 gb-renewal-record-check: ## data/manifests/gb_renewal_record.json against DECISIONS.md, the engine, the design manifest and the ledger. Passes on the undecided record; grants nothing. Not part of validate.
 	PYTHONPATH=src $(PYTHON) scripts/gb_renewal_design.py --record-check
+
+.PHONY: integration-lanes integration-step integration-chain integration-chain-check integration-chain-report integration-skip-list validate-receipt validate-receipt-status integration-adopt-receipts push-gate-install push-gate-status integration-gate-controls integration-gate-controls-check
+INTEGRATION_GATE = $(PYTHON) scripts/integration_gate.py --pytest $(PYTEST) --ruff $(RUFF)
+integration-lanes: ## Before merging: does each lane tip in REFS="a b ..." collect its tests and pass lint, read in a scratch clone with the tip's own Makefile? Exits 2 naming the tips that do not (DECISIONS.md D160). Writes nothing.
+	@if [ -z "$(REFS)" ]; then echo "integration-lanes needs REFS=\"<lane ref> ...\"" >&2; exit 2; fi
+	$(INTEGRATION_GATE) lanes $(REFS)
+
+integration-step: ## After each merge and before the next: COMMIT (default HEAD) read in a scratch clone: collection, lint, the test files in PROBE="tests/x.py ...", and the generated-file audit since the first parent (merge-staleness-check). Exits 2 naming what fails. Reads the commit, not the working tree; writes nothing (D160).
+	$(INTEGRATION_GATE) step --commit $(or $(COMMIT),HEAD) $(if $(PROBE),--probe $(PROBE),)
+
+integration-chain: ## Read the first-parent chain BASE..HEAD (or HEAD=...) commit by commit, collection, lint and PROBE files, and write data/integration/chains/NAME.json and its block of docs/INTEGRATION_ORDER.md. Rewrites no commit; minutes per commit; not part of validate (D160).
+	@if [ -z "$(BASE)" ] || [ -z "$(NAME)" ]; then echo "integration-chain needs BASE=<commit> NAME=<record name>" >&2; exit 2; fi
+	$(INTEGRATION_GATE) chain --base $(BASE) --head $(or $(HEAD),HEAD) --name $(NAME) $(if $(PROBE),--probe $(PROBE),) --write
+
+integration-chain-check: ## The committed chain records against themselves and the history they name, the receipts in the tree against their commits, and the document blocks against both. Reruns nothing (also a test; seconds).
+	$(INTEGRATION_GATE) chain-check
+
+integration-chain-report: ## Beside each recorded commit: testable or not, a validate receipt in the tree, and what the ledger and the typed claims hold of its hosted runs, read now and stored nowhere. Writes nothing.
+	$(INTEGRATION_GATE) chain-report
+
+integration-skip-list: ## The commits the chain records name as not testable, one per line, for git bisect skip.
+	@$(INTEGRATION_GATE) skip-list
+
+validate-receipt: ## Run make validate on HEAD of a clean tree (SCRATCH=1: on the commit in a scratch clone) and write its receipt outside the tree; the push gate reads it. Exit 1 when validate failed or left the tree changed, 2 when the tree is not the commit (D160).
+	$(INTEGRATION_GATE) record-validate $(if $(SCRATCH),--scratch,)
+
+validate-receipt-status: ## Would the push gate let COMMIT (default HEAD) through? Reads the local receipt; runs nothing.
+	$(INTEGRATION_GATE) receipt-status --commit $(or $(COMMIT),HEAD)
+
+integration-adopt-receipts: ## Copy the local validate receipts of ancestors of HEAD (never of HEAD) into data/integration/validate_receipts/ and rebuild the document block.
+	$(INTEGRATION_GATE) adopt-receipts
+
+push-gate-install: ## Install the pre-push hook of this clone: a push to a ref named in data/integration/push_gate.json is refused without a validate receipt of the commit pushed. Local only; git push --no-verify goes past it. Leaves another hook as it is.
+	$(INTEGRATION_GATE) install-hook
+
+push-gate-status: ## Is the hook installed in this clone, and which refs are gated?
+	$(INTEGRATION_GATE) hook-status
+
+integration-gate-controls: ## Planted cases on a scripted repository (a lane that does not collect, a merge chain with a defect inside it, git bisect run, receipts and the hook through git push); writes data/integration/controls.json (seconds).
+	$(INTEGRATION_GATE) controls --write
+
+integration-gate-controls-check: ## The committed planted cases are what this tree gives and all held (also a test). Writes nothing.
+	$(INTEGRATION_GATE) controls
