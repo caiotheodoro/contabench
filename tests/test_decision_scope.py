@@ -155,7 +155,7 @@ def test_a_quoted_fingerprint_is_a_hazard_only_when_neither_the_base_nor_the_nex
 # --------------------------------------------------------------------------- a built history
 
 
-def _git(repo: Path, *args: str) -> str:
+def _git(repo: Path, *args: str, check: bool = True) -> str:
     env = {
         "GIT_AUTHOR_NAME": "t",
         "GIT_AUTHOR_EMAIL": "t@example.invalid",
@@ -173,7 +173,7 @@ def _git(repo: Path, *args: str) -> str:
         capture_output=True,
         text=True,
         env=env,
-        check=True,
+        check=check,
     )
     return done.stdout.strip()
 
@@ -240,11 +240,11 @@ def history(tmp_path):
     _git(repo, "checkout", "-q", "line")
     _git(repo, "merge", "-q", "--no-ff", "-m", "Merge contabench-wave9/quiet (D002)", "wave/quiet")
     # The second merge conflicts in both files, as lanes do; resolved as the union.
-    subprocess.run(
-        ["git", "-C", str(repo), "merge", "-q", "--no-ff", "--no-commit", "wave/mover"],
-        capture_output=True,
-        check=False,
-    )
+    # It is started with the identity of every other command here: on a machine with no
+    # git identity (a hosted runner) a merge started without one stops before it begins,
+    # and the commit below is then an ordinary commit with one parent (D157).
+    _git(repo, "merge", "-q", "--no-ff", "--no-commit", "wave/mover", check=False)
+    assert (repo / ".git" / "MERGE_HEAD").exists(), "the second merge did not begin"
     _write(repo, head + d1 + d2 + d3, _manifest(E_MERGED, "g6-moved"))
     _git(repo, "add", "-A")
     _git(repo, "commit", "-q", "-m", "Merge contabench-wave9/mover (D003)")

@@ -2,44 +2,24 @@
   "what": "which tree data/manifests/statute_mutants_report.json is a report of, and how the hashed files of the tree this file is committed with differ from it",
   "written_by": "scripts/statute_mutants.py --freshness; no mutant planted, no test run",
   "holds_for": "the tree this file is committed with. scripts/statute_mutants.py --check exits 1 when it is not what the tree gives; make validate does not run that check",
-  "report_sha256": "9dc85c7e8cc9c545a944d439aa3b768351248d8220db1be5816a812d951a4f4f",
+  "report_sha256": "5bfbf490823c5bb5352401aa89ec2cf3ea369c6483ab0504ee4191c64ce059ba",
   "run_on": {
-    "commit": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+    "commit": "8a4259b2f7c832a9d4cd818dbd1fc31defa83c18",
     "tracked_files_changed": []
   },
-  "pytest_processes_at_a_time": 2,
+  "pytest_processes_at_a_time": 3,
   "survivors": [
     "M15"
   ],
   "killed_only_by_regeneration_gate": [],
   "state": "behind",
   "differ_and_make_the_report_stale": [
-    "tests/test_named_defect_gates.py changed",
-    "tests/test_named_defect_run.py changed",
-    "tests/test_ci_merged_runs.py was added",
-    "tests/test_ci_recording_derived.py was added",
-    "tests/test_decision_scope.py was added",
-    "tests/test_evidence_provenance.py was added",
-    "tests/test_gb_renewal_design.py was added",
-    "tests/test_generated_staleness.py was added",
-    "tests/test_legal_l234_prototype_tests.py was added",
-    "tests/test_legal_l234_review_evidence.py was added",
-    "tests/test_loss_profile_decision_deepening.py was added",
-    "tests/test_named_defect_harvest.py was added",
-    "tests/test_review_blind_minimum.py was added",
-    "tests/test_signing_reader_contexts.py was added",
-    "tests/test_strict_json_decision_evidence.py was added",
-    "tests/test_wave6_integration_audit.py was added"
+    "tests/test_decision_scope.py changed"
   ],
   "differ_and_are_never_run_on_a_mutant": [],
   "never_run_on_a_mutant": {
     "tests/test_statute_mutants_report.py": "every test of the file was deselected in the control and on every mutant, so no row and no control failure can name one; the file still has to parse, since pytest collects it"
   },
   "not_compared": "scripts, data files and documents that tests read are not hashed; a change there can move a row and --check does not see it",
-  "report_origin": {
-    "file": "data/manifests/statute_mutants_report_origin.json",
-    "names_this_report": true,
-    "written_by": "scripts/statute_mutants.py, full run, in a scratch clone of the wave-6 verifier session (its report is a file of that session and is not in the tree)",
-    "copied_byte_for_byte": true
-  }
+  "report_origin": null
 }
