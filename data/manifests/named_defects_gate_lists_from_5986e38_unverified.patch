@@ -1,0 +1,70 @@
+diff --git a/scripts/named_defects.py b/scripts/named_defects.py
+index ffeef7a..ddddd08 100644
+--- a/scripts/named_defects.py
++++ b/scripts/named_defects.py
+@@ -206,6 +206,50 @@ BYTE_CHANGE_GATES: tuple[str, ...] = (
+     "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
+     "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
+     "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces",
++    # From the neutral rows of the archived run of `5986e38` (D164): failed on the comment in
++    # each of the five files and under every defect row of that run.
++    "tests/test_strict_json_policy_consequences.py::test_manifest_and_document_are_what_the_tree_produces",
++)
++
++# The tests of the paper gate that failed on the comment in `eval/loss.py` and in
++# `generators/suite.py`, and under every defect row of those files, in the archived run of
++# `5986e38` (D164). The evidence matrix of the paper carries the digest of each file a claim
++# rests on, so the whole gate reports a stale table and every test that asks it to pass fails.
++# The rows are not of this tree: the list is what that run's neutral rows named, and a full
++# run of this tree is what holds it or changes it.
++PAPER_GATE_TESTS: tuple[str, ...] = (
++    "tests/test_paper.py::test_a_changed_artifact_or_an_edited_generated_value_is_stale",
++    "tests/test_paper.py::test_a_file_the_gate_does_not_read_and_a_second_values_file_fail",
++    "tests/test_paper.py::test_a_value_does_not_survive_the_pilot_being_withdrawn_or_a_null",
++    "tests/test_paper.py::test_a_withdrawn_run_or_model_named_in_the_paper_fails",
++    "tests/test_paper.py::test_an_argument_step_stands_only_by_the_register",
++    "tests/test_paper.py::test_an_ungated_paper_source_fails",
++    "tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails",
++    "tests/test_paper.py::test_every_file_read_is_in_the_artifact_table_with_a_stated_kind",
++    "tests/test_paper.py::test_it_compiles_and_an_undefined_value_or_reference_stops_the_compiler",
++    "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail",
++    "tests/test_paper.py::test_planted_specification_fails",
++    "tests/test_paper.py::test_planted_text_fails",
++    "tests/test_paper.py::test_scaffold_passes_as_committed_and_its_artifacts_are_tracked",
++    "tests/test_paper.py::test_status_after_a_section_and_an_uncited_negative_claim_fail",
++    "tests/test_paper.py::test_submission_is_refused_while_the_pilot_is_withdrawn_and_the_tag_is_absent",
++    "tests/test_paper.py::test_the_choice_of_paper_is_recorded_only_with_its_decision_entry",
++    "tests/test_paper.py::test_the_gate_table_is_the_submission_conditions_and_goes_stale_with_them",
++    "tests/test_paper.py::test_the_scaffold_gate_reads_no_submission_condition",
++    "tests/test_paper.py::test_untracked_artifact_held_out_result_and_typed_caption_fail",
++    "tests/test_paper.py::test_withdrawn_runs_model_summaries_and_nested_held_out_results_are_refused",
++    "tests/test_paper_choice.py::test_a_choice_the_log_makes_and_the_specification_does_not_carry_fails",
++    "tests/test_paper_choice.py::test_a_key_of_the_specification_written_twice_is_refused",
++    "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused",
++    "tests/test_paper_choice.py::test_a_missing_decision_log_makes_no_choice",
++    "tests/test_paper_choice.py::test_a_new_choice_is_a_new_entry_after_the_old_one_is_withdrawn",
++    "tests/test_paper_choice.py::test_a_refused_line_is_named_with_its_line_number_and_reason",
++    "tests/test_paper_choice.py::test_a_second_entry_that_records_a_choice_contradicts_the_first",
++    "tests/test_paper_choice.py::test_a_withdrawn_choice_is_not_restored_by_writing_the_line_again",
++    "tests/test_paper_choice.py::test_the_gate_passes_with_an_entry_that_makes_the_choice_and_only_then",
++    "tests/test_paper_choice.py::test_the_gate_refuses_an_existing_entry_that_does_not_make_the_choice",
++    "tests/test_paper_roadmap.py::test_every_claim_is_a_row_of_the_evidence_matrix_with_the_digest_of_each_file",
++    "tests/test_paper_roadmap.py::test_the_whole_gate_reports_a_roadmap_problem_and_passes_when_it_is_undone",
+ )
+ 
+ # Gates of one file: a committed manifest that records the SHA-256 of that file, so its test
+@@ -217,6 +261,14 @@ FILE_BYTE_CHANGE_GATES: dict[str, tuple[str, ...]] = {
+     LEAK: (
+         "tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held",
+     ),
++    LOSS: PAPER_GATE_TESTS,
++    SUITE: PAPER_GATE_TESTS,
++    # The strict-JSON manifests hash `harness/api_runner.py` (D140 "known to be unlisted";
++    # the neutral row and the five defect rows of the archived run of `5986e38`, D164).
++    RUNNER: (
++        "tests/test_strict_json_migration.py::test_the_committed_dry_run_is_of_this_tree_and_every_planted_defect_was_noticed",
++        "tests/test_strict_json_migration.py::test_the_rehearsal_is_of_this_tree_and_the_document_block_is_its_rendering",
++    ),
+ }
+ 
+ 

@@ -2,11 +2,13 @@
 
 No test here builds an item of `test_frozen` or uses its seed under another split's name. The
 design manifest is rebuilt once and compared whole; the comparison with the evidence commit
-is recomputed where that commit is in the clone.
+is recomputed where that commit is in the clone; in a tree without it (a named-defect copy has
+no `.git`) the rebuild is held to the committed design with the one flag that says so.
 """
 
 from __future__ import annotations
 
+import copy
 import json
 import sys
 from pathlib import Path
@@ -32,8 +34,26 @@ def rebuilt() -> dict:
     return design.build(COMMITTED)
 
 
+def _as_a_tree_without_the_commit_gives_it(committed: dict) -> str:
+    """The committed design as a rebuild gives it where the evidence commit cannot be read.
+
+    A shallow clone, a `git archive` export and the copies `scripts/named_defects.py` and
+    `scripts/statute_mutants.py` make have no such commit. The script carries the committed
+    comparison there and says it did not recompute it (`staleness`), so one flag differs and
+    nothing else may (D120, D164).
+    """
+    stated = copy.deepcopy(committed)
+    stated["staleness"]["at_the_evidence_commit"]["recomputed_in_this_run"] = False
+    return design.render(stated)
+
+
 def test_the_committed_design_is_what_the_tree_gives(rebuilt: dict) -> None:
-    assert design.render(rebuilt) == COMMITTED_TEXT, "run make gb-renewal-design"
+    expected = COMMITTED_TEXT
+    if not rebuilt["staleness"]["at_the_evidence_commit"]["recomputed_in_this_run"]:
+        # The next test skips here, and fails in CI, where full history is checked out.
+        expected = _as_a_tree_without_the_commit_gives_it(COMMITTED)
+        assert expected != COMMITTED_TEXT
+    assert design.render(rebuilt) == expected, "run make gb-renewal-design"
     doc = (ROOT / design.DOC_REL).read_text(encoding="utf-8")
     assert design.spliced(doc, design.document_block(rebuilt)) == doc
     assert design.expectation_problems(rebuilt) == []

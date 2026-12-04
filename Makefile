@@ -131,6 +131,13 @@ named-defects-harvest-compare: ## Write again the comparison of an archived run 
 named-defects-adopt: ## Make an archived run the tree's report and write data/manifests/named_defects_run.json (RECORD=; DRY=1 writes nothing). Refuses a run that departed from its commit, rows whose defect files or script logic are not this tree's, and a tree that already has a record. Changes no gate list; `make named-defects-check` then says what the tree is against the run (D141).
 	PYTHONPATH=src $(PYTHON) scripts/named_defects_harvest.py adopt --record $(RECORD) $(if $(DRY),--dry-run,)
 
+.PHONY: named-defects-logged named-defects-journal
+named-defects-logged: ## The full named-defects run with a journal: the same script, with one line written and synced to JOURNAL= (outside the working tree, or under .git) as each copy starts and as its row returns, so a stopped run leaves its rows. RESUME=1 takes the rows a stopped run journalled for the same script bytes, commit and interpreter and never the unmodified copy; a report made that way is a departure from a single run and is said to be one. The whole suite once per row; not part of validate (docs/NAMED_DEFECTS_RERUN.md).
+	PYTHONPATH=src $(PYTHON) scripts/named_defects_logged_run.py --script scripts/named_defects.py --journal $(JOURNAL) --workers $(or $(WORKERS),4) $(if $(RESUME),--resume,)
+
+named-defects-journal: ## What a journal holds (JOURNAL=): which copies have a row, which started and have none, whether the run ended and with what code. With REPORT= every row of the journal is compared with the row of the report; with LAUNCHER= the file is held to the bytes the journal's header names. Runs no test.
+	PYTHONPATH=src $(PYTHON) scripts/named_defects_logged_run.py check --journal $(JOURNAL) $(if $(REPORT),--report $(REPORT),) $(if $(LAUNCHER),--launcher $(LAUNCHER),)
+
 .PHONY: components-manifest
 components-manifest: ## T6/T7 component identities and gold hashes on dev and val_cal; writes data/manifests/transition_components.json.
 	PYTHONPATH=src $(PYTHON) -m contabench.validators.transition_components --out data/manifests/transition_components.json > /dev/null

@@ -12,6 +12,11 @@ These tests make the two kinds of copy from this working tree and run that file 
 the harness's own runner. They are skipped in a copy, where there is no working tree to copy
 from and the file under test runs directly; so none of them can fail on a planted defect or on
 a comment, and none is a byte-change gate. No model call, no `test_frozen` item.
+
+The second such test was found by the baseline of the full run on `756faac` (D164):
+`tests/test_gb_renewal_design.py` compared a rebuild that cannot read the evidence commit with
+the committed design, which was built where it can. The test now holds such a rebuild to the
+committed design with the one flag that says so, and is run here in both copies.
 """
 
 from __future__ import annotations
@@ -46,6 +51,13 @@ RULE_NOW = """    marker = root.parent / SCRATCH_MARKER
 RULE_OF_THE_WAVE_5_HEAD = """    return not (root / ".git").exists()
 """
 SCRIPT = "scripts/strict_json_migration.py"
+
+# The renewal design of the Guard G-b evidence compares itself with a commit (D152, D164).
+DESIGN_TESTS = "tests/test_gb_renewal_design.py"
+DESIGN_OF_THIS_TREE = "test_the_committed_design_is_what_the_tree_gives"
+DESIGN_ALLOWANCE = (
+    '    if not rebuilt["staleness"]["at_the_evidence_commit"]["recomputed_in_this_run"]:\n'
+)
 
 
 def _harness():  # noqa: ANN202
@@ -108,6 +120,29 @@ def test_the_copy_has_no_git_and_the_files_of_the_tree(copy: Path) -> None:
     for rel in (PARSER_TESTS, "scripts/strict_json_migration.py", "scripts/named_defects.py"):
         assert (copy / rel).read_bytes() == (ROOT / rel).read_bytes(), rel
     assert not list(copy.rglob("__pycache__"))
+
+
+def test_the_renewal_design_test_passes_in_the_copy_and_as_it_was_on_756faac_fails_there(
+    copy: Path,
+) -> None:
+    """The baseline of the full run on `756faac` returned 1 on this one test (D164).
+
+    The copy cannot read the evidence commit, so the rebuild says the comparison was not
+    recomputed, and the test compared it with the committed design, which says it was. Run
+    before the parser tests, which end by making the copy a working tree.
+    """
+    ok, failed = nd._pytest(copy, [f"{DESIGN_TESTS}::{DESIGN_OF_THIS_TREE}"])
+    assert ok and failed == [], failed
+    # Negative control: the comparison as the test made it on `756faac`, with the committed
+    # text whatever the rebuild says of itself, fails in the copy and is named.
+    path = copy / DESIGN_TESTS
+    text = path.read_text(encoding="utf-8")
+    assert text.count(DESIGN_ALLOWANCE) == 1
+    path.write_text(text.replace(DESIGN_ALLOWANCE, "    if False:\n"), encoding="utf-8")
+    ok, failed = nd._pytest(copy, [f"{DESIGN_TESTS}::{DESIGN_OF_THIS_TREE}"])
+    assert not ok
+    assert failed == [f"{DESIGN_TESTS}::{DESIGN_OF_THIS_TREE}"]
+    path.write_text(text, encoding="utf-8")
 
 
 def test_the_parser_tests_pass_in_the_copy_and_the_earlier_rule_fails_them_there(
