@@ -4,8 +4,8 @@ Section 1 runs the launcher on a stand-in for `scripts/named_defects.py` in a sc
 a script with the same names (`DEFECT_FILES`, `DEFECTS`, `neutral_id`, `_run_one`, `main`) whose
 copies take no time. It shows that the journal holds every row the script's own report holds,
 that the report is the bytes the script writes without the launcher, what a stopped run leaves,
-and what `--resume` takes from an earlier journal. Section 2 holds the committed journal of the
-run on `756faac` to the archived report of that run.
+and what `--resume` takes from an earlier journal. Section 2 holds the committed journal and log of
+the run on `756faac`, which ended at its unmodified copy with exit code 1 (D160), to each other.
 
 No test here starts `scripts/named_defects.py`, reads a file a defect is planted in, or compares
 the tree with a run commit, so none fails on a comment line in a defect file.
@@ -247,3 +247,48 @@ def test_a_line_cut_short_by_a_stop_is_left_out(tmp_path):  # noqa: ANN001
     journal.write_text('{"event": "start", "id": "S01"}\n{"event": "row", "id": "S01", "resu', encoding="utf-8")  # fmt: skip
     assert lr.read_journal(journal) == [{"event": "start", "id": "S01"}]
     assert lr.read_journal(tmp_path / "absent.jsonl") == []
+
+
+# --- Section 2: the run on `756faac` ended at the unmodified copy (D160) ------------------------
+
+BASELINE_JOURNAL = MANIFESTS / "named_defects_756faac_baseline_exit1.journal.jsonl"
+BASELINE_LOG = MANIFESTS / "named_defects_756faac_baseline_exit1.log"
+RUN_COMMIT = "756faac4811a7f50c4f8a530f607fba6e2d7526e"
+FAILED_IN_THE_COPY = (
+    "tests/test_gb_renewal_design.py::test_the_committed_design_is_what_the_tree_gives"
+)
+
+
+def test_the_archived_journal_of_756faac_is_a_run_that_ended_at_its_unmodified_copy() -> None:
+    entries = lr.read_journal(BASELINE_JOURNAL)
+    headers = [e for e in entries if e["event"] == "header"]
+    assert len(headers) == 1
+    header = headers[0]
+    assert header["clone_head"] == RUN_COMMIT
+    assert header["clone_status"] == [] and header["resume"] is False
+    state = lr.journal_state(entries, header["copies_of_a_full_run"])
+    # One copy ran, the unmodified one, and no other was started: the script returns before it.
+    assert state["copies_with_a_row"] == ["unmodified"]
+    assert state["copies_started_without_a_row"] == []
+    assert state["copies_not_started"] == header["copies_of_a_full_run"][1:]
+    assert state["end"]["rc"] == 1
+    row = lr.rows_of(entries)["unmodified"]
+    assert row["prior_suite_failing_tests"] == [FAILED_IN_THE_COPY]
+    assert row["new_tests_fail"] is False and row["new_failing_tests"] == []
+    # No report can be held to it, and the check says why.
+    problems = lr.journal_against_report(
+        entries, {"neutral_controls": [], "defects": []}, header["copies_of_a_full_run"]
+    )
+    assert any("the unmodified copy failed in the journal" in p for p in problems)
+
+
+def test_the_archived_log_of_756faac_says_what_its_journal_says() -> None:
+    lines = BASELINE_LOG.read_text(encoding="utf-8").splitlines()
+    entries = lr.read_journal(BASELINE_JOURNAL)
+    assert [ln for ln in lines if ln.startswith("rc=")] == ["rc=1"]
+    said = [ln for ln in lines if ln.startswith("unmodified tree does not pass")]
+    assert len(said) == 1 and FAILED_IN_THE_COPY in said[0]
+    assert not any(ln.startswith("wrote ") for ln in lines)
+    # The shell's `git status --short` after the run printed nothing: the last line is the end.
+    assert lines[-1].startswith("end=")
+    assert lines[0] == "start=" + entries[1]["at"] and lines[-1] == "end=" + entries[-1]["at"]
