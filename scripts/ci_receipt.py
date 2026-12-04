@@ -523,7 +523,7 @@ _LEDGER_RUN_FIELDS = (
 def concluded_nothing_on_another_branch(
     later: dict[str, Any], observed: dict[str, Any], runs: list[dict[str, Any]]
 ) -> bool:
-    """DECISIONS.md D160. A run of an observed commit, listed after the observed run, that
+    """DECISIONS.md D161. A run of an observed commit, listed after the observed run, that
     concluded nothing about the commit: it was made on another branch than the observed run,
     it concluded `cancelled`, every job of it concluded `cancelled` with no failed test read
     from its log, and the ledger lists a later run on its branch (the push that superseded it).
@@ -571,7 +571,7 @@ def ledger_row_of(observation: dict[str, Any], runs: list[dict[str, Any]]) -> di
         "is_the_latest_listed_run_of_this_commit": row is not None
         and latest is not None
         and latest["id"] == row["id"],
-        # DECISIONS.md D160. A later run of the commit that concluded nothing on another branch
+        # DECISIONS.md D161. A later run of the commit that concluded nothing on another branch
         # (see `concluded_nothing_on_another_branch`) does not displace the observed run; any
         # other later run does. Named in `other_listed_runs_of_this_commit` either way.
         "every_later_listed_run_of_this_commit_concluded_nothing_on_another_branch": row is not None

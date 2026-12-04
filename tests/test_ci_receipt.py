@@ -499,7 +499,7 @@ def test_committed_table_is_what_the_receipt_renders_and_marks_the_red_run() -> 
     assert doc == ci.render_observations_doc(RECEIPT), "run `make ci-receipt`"
     for sha, obs in OBSERVATIONS.items():
         (row,) = [ln for ln in doc.splitlines() if ln.startswith(f"| `{sha}`")]
-        # D160: a green verdict may carry a note of another listed run of the commit.
+        # D161: a green verdict may carry a note of another listed run of the commit.
         assert ("| green |" in row or "| green (" in row) is obs[
             "green_on_every_matrix_interpreter"
         ]

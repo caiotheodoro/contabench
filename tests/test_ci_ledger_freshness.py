@@ -1,4 +1,4 @@
-"""The run ledger is not older than the history it is read against (DECISIONS.md D160).
+"""The run ledger is not older than the history it is read against (DECISIONS.md D161).
 
 D143 made every run of a merged commit that did not pass an observation or a checked reason,
 and wave 7 merged red lane runs made after the ledger's last fetch: the rule passed on a stale
@@ -162,7 +162,7 @@ def test_the_cancelled_run_on_another_branch_is_justified_and_named_beside_the_v
     assert "on another branch" in ci.verdict_cell(obs)
     rows = _json(mr.JUSTIFICATIONS)["justifications"]
     (row,) = [r for r in rows if r["run_id"] == CANCELLED_ON_ANOTHER_BRANCH]
-    assert row["kind"] == "cancelled_before_any_job_failed" and "D160" in row["stated_in"]
+    assert row["kind"] == "cancelled_before_any_job_failed" and "D161" in row["stated_in"]
 
 
 def _run(run_id, branch, conclusion, created, jobs):
