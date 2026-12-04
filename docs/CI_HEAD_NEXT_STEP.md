@@ -1,6 +1,6 @@
 # The head of the CI chain: the next step, and what it may not claim
 
-`DECISIONS.md` D160, `ISSUES.md` 16. This file states the operator's choices at the head of the recording chain and what may be committed meanwhile. Nothing in this file is decided: `scripts/ci_receipt.py` and its defaults are as D103, D122 and D144 left them. It carries no count; counts are in `docs/CI_OBSERVATIONS.md` and in what `scripts/ci_run_displacement.py report` prints.
+`DECISIONS.md` D163, `ISSUES.md` 16. This file states the operator's choices at the head of the recording chain and what may be committed meanwhile. Nothing in this file is decided: `scripts/ci_receipt.py` and its defaults are as D103, D122 and D144 left them. It carries no count; counts are in `docs/CI_OBSERVATIONS.md` and in what `scripts/ci_run_displacement.py report` prints.
 
 ## Where the head stands
 
@@ -31,7 +31,7 @@ Candidate rules. `latest_listed_run` is the rule in force; the other two are not
 | `latest_run_that_was_not_cancelled_whole` | a later run of any kind but `cancelled_before_any_job_failed` | the stored run stands on a ledger row whose logs are not stored; a job cancelled inside `make test` before pytest printed a name reads as the whole-cancelled kind. `fetch` would have to choose a run by its jobs, not its date |
 | `latest_run_on_the_observed_branch` | a later run started by the branch of the stored run | a later failure of the same commit on another branch would not displace a green run, though the tree is the same and the failure is about it |
 
-On the stash's ledger (`report --ledger` on the file the stash holds), the cancelled run of `5986e38` is of the kind `cancelled_before_any_job_failed` and is from another branch: it displaces the observation under `latest_listed_run` and under neither other rule. That reading is a run of the script on an uncommitted file, made while D160 was written, and is not evidence in the tree.
+On the stash's ledger (`report --ledger` on the file the stash holds), the cancelled run of `5986e38` is of the kind `cancelled_before_any_job_failed` and is from another branch: it displaces the observation under `latest_listed_run` and under neither other rule. That reading is a run of the script on an uncommitted file, made while D163 was written, and is not evidence in the tree.
 
 Options for the operator, none chosen:
 

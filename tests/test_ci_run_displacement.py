@@ -1,4 +1,4 @@
-"""A later run of an observed commit, and what the head states do not read (DECISIONS.md D160).
+"""A later run of an observed commit, and what the head states do not read (DECISIONS.md D163).
 
 D144 left two things open at the head of the chain: whether a run that was cancelled whole
 displaces a stored green run of the same commit, and whether `recording_and_derived_since_green`
@@ -440,10 +440,10 @@ def test_issue_16_and_the_protocol_point_at_the_packet_and_leave_the_questions_o
     section = base._issue_16()
     protocol = (ROOT / "docs/CI_RECEIPT.md").read_text(encoding="utf-8")
     for text in (section, protocol):
-        assert "D160" in text
+        assert "D163" in text
         assert f"`{PACKET}`" in text
         assert "scripts/ci_run_displacement.py" in text
     assert "tests/test_ci_run_displacement.py" in section
     decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
-    (heading,) = [ln for ln in decisions.splitlines() if ln.startswith("## ") and "D160:" in ln]
+    (heading,) = [ln for ln in decisions.splitlines() if ln.startswith("## ") and "D163:" in ln]
     assert "Nothing Is Chosen" in heading

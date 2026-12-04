@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A later run of a commit that is already an observation: what kind it is, and what each
-candidate rule would say of it (DECISIONS.md D160; ISSUES.md issue 16).
+candidate rule would say of it (DECISIONS.md D163; ISSUES.md issue 16).
 
 The rule in force is in `scripts/ci_receipt.py` and is not changed here: `fetch` stores the
 latest run GitHub lists for a commit, whatever it concluded, and `make ci-receipt-check` fails
