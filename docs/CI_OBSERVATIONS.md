@@ -106,6 +106,14 @@ Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_c
 | `47008717096` | `4a70e81eb6fefd5935f0dfccbc0b166ed41e1677` | failure | DECISIONS.md D092 | `recorded_as_observation` | no |
 | `47108317480` | `2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232` | cancelled | DECISIONS.md D136 | `ledger_row_only` | no |
 | `47110328672` | `b49374f1eb180fc448d5b31dc7d1046c5a8ae835` | failure | DECISIONS.md D136 | `recorded_as_observation` | no |
+| `47177790121` | `c1d64faece86800c09298cf85c1a493d4ce79fdb` | failure | DECISIONS.md D162 | `recorded_as_observation` | no |
+| `47183427616` | `5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a` | cancelled | DECISIONS.md D162 | `ledger_row_only` | no |
+| `47185382921` | `345f9a90582bd33462b420668fb6c1b564ab1c1f` | cancelled | DECISIONS.md D162 | `recorded_as_observation` | no |
+| `47186435351` | `c8cab1763af17bfad079631e37db2e6e1cee6f3d` | failure | DECISIONS.md D162 | `recorded_as_observation` | no |
+| `47186924574` | `8d933c6924f26678be13d4ed8bfb89166f957a89` | failure | DECISIONS.md D162 | `recorded_as_observation` | no |
+| `47187007993` | `48e45c7d7a2c64d14de464c60627530a8098e0e3` | failure | DECISIONS.md D162 | `recorded_as_observation` | no |
+| `47189251423` | `58d79dd2380614c523de617b447247a90eb0f15e` | failure | DECISIONS.md D162 | `recorded_as_observation` | no |
+| `47201800380` | `ffcdbbc0bedc75e124210564e4c07d24f2fd4e88` | failure | DECISIONS.md D162 | `recorded_as_observation` | no |
 | `47243062249` | `8a4259b2f7c832a9d4cd818dbd1fc31defa83c18` | failure | DECISIONS.md D157 | `recorded_as_observation` | no |
 | `47256785379` | `07abffb05f4445c0184d53c495fb2fc2ed32fb90` | failure | DECISIONS.md D158 | `recorded_as_observation` | no |
 | `47272772920` | `ffc66244056cf470ba1011d9996c5dd34693532b` | success | DECISIONS.md D159 | `recorded_as_observation` | no |

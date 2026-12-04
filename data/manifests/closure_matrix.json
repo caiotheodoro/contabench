@@ -181,7 +181,7 @@
   },
   "decisions_ingested": {
     "from": "D103",
-    "through": "D161",
+    "through": "D162",
     "own_entries": [],
     "entries": {
       "D103": {
@@ -522,6 +522,14 @@
       "D161": {
         "gates": [
           "verifier-ci-head-recorded"
+        ]
+      },
+      "D162": {
+        "gates": [
+          "issue-16-reattempt-rule",
+          "verifier-ci-head-recorded",
+          "verifier-statute-report-fresh",
+          "issue-25-named-defects-full-run"
         ]
       }
     }

@@ -22,7 +22,11 @@ another commit or conclusion than the ledger, or whose condition does not hold.
 
 Offline; reads git. It fetches nothing, writes nothing, and no state it gives is an
 observation: a justified run has no stored log, and what its row says of it is the ledger's.
-A run created after the ledger's `fetched_at` is not listed and is not seen here.
+A run created after the ledger's `fetched_at` is not listed and is not seen here. Since D162 the
+runs of merged commits that a typed claim (`ci_evidence/prose_claims.json`) says did not pass,
+and that the ledger does not list, are printed under `claimed_outside_ledger`: they are not
+rows, the check does not fail on them, and a claim is never evidence (D091). They are what a
+refetch of the ledger would bring in as rows to observe or justify.
 """
 
 from __future__ import annotations
@@ -39,6 +43,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LEDGER = "data/manifests/ci_evidence/runs_ledger.json"
 RECEIPT = "data/manifests/ci_receipt.json"
 JUSTIFICATIONS = "data/manifests/ci_merged_run_justifications.json"
+PROSE_CLAIMS = "data/manifests/ci_evidence/prose_claims.json"
 DECISIONS = "DECISIONS.md"
 
 # The closed list of reasons. Adding one is a change to this file and a decision entry.
@@ -135,6 +140,7 @@ def coverage(
     merged: set[str],
     merged_into: Any,
     decisions: set[str],
+    claims: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Pure but for `merged_into(sha)`, which gives the ancestors of a commit."""
     observations = receipt["observations"]
@@ -195,7 +201,29 @@ def coverage(
         state: sum(r["state"] == state for r in rows)
         for state in ("observed", "justified", "neither")
     }
-    return {"rows": rows, "counts": counts, "problems": problems}
+    outside = sorted(
+        (
+            {
+                "run_id": c["run_id"],
+                "head_sha": c["head_sha"],
+                "claimed_conclusion": c["claimed_conclusion"],
+                "claimed_in": c["claimed_in"],
+            }
+            for c in (claims or {}).get("claims", [])
+            if c.get("head_sha") in merged
+            and c.get("claimed_conclusion") not in ("success", None)
+            and c.get("run_id") not in listed
+            and c.get("run_id") not in observed_runs
+        ),
+        key=lambda c: c["run_id"],
+    )
+    return {
+        "rows": rows,
+        "counts": counts,
+        "problems": problems,
+        "ledger_fetched_at": ledger.get("fetched_at"),
+        "claimed_outside_ledger": outside,
+    }
 
 
 def read(root: Path, rev: str = "HEAD") -> dict[str, Any]:
@@ -217,6 +245,7 @@ def read(root: Path, rev: str = "HEAD") -> dict[str, Any]:
         merged_into(rev),
         merged_into,
         decisions,
+        _load(root, PROSE_CLAIMS),
     )
 
 
@@ -239,8 +268,19 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"ci-merged-runs: {len(result['rows'])} runs in the history of {args.rev} did not "
         f"conclude success: {counts['observed']} observed, {counts['justified']} justified, "
-        f"{counts['neither']} neither"
+        f"{counts['neither']} neither; the ledger was fetched at {result['ledger_fetched_at']} "
+        "and a run created after it is not seen"
     )
+    outside = result["claimed_outside_ledger"]
+    if outside:
+        print(
+            f"ci-merged-runs: {len(outside)} runs of merged commits are claimed in prose not to "
+            "have passed and are not in the ledger; they are claims, not rows, and fail nothing "
+            "here (D162): "
+            + ", ".join(
+                f"{c['run_id']} {c['head_sha'][:7]} {c['claimed_conclusion']}" for c in outside
+            )
+        )
     for problem in result["problems"]:
         print(f"ci-merged-runs: {problem}", file=sys.stderr)
     return 1 if result["problems"] else 0
