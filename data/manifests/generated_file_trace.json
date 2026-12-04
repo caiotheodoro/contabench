@@ -1,12 +1,12 @@
 {
  "schema": "contabench.generated_file_trace.v1",
  "what_this_is": "Each check of the map run once on one commit in a scratch clone with every Python process traced, then once more per output with one byte of that output changed. `undeclared_reads` are tracked files a check opened that no input pattern of its entry covers. `noticed: false` is an output the check does not hold; for an entry the map marks `run_record` (the file records a run the check cannot repeat, and the check compares the hashes it names) that is listed apart. One run, one interpreter; a file read by a process that is not Python is not seen.",
- "commit": "58d79dd2380614c523de617b447247a90eb0f15e",
+ "commit": "ffc66244056cf470ba1011d9996c5dd34693532b",
  "map": {
   "path": "data/staleness/generated_file_map.json",
-  "sha256": "25f8b31295bd28ed8de75039e078a0f0624e7d0fc60b428f36d9aa68fe48bd52"
+  "sha256": "9f275a8bf24a32baf2b562ec8a0fbf582248f08d7675e9a5d916ad55d767b78b"
  },
- "entries": 36,
+ "entries": 43,
  "entries_not_run_because_long": [
   "number-channel-redesign",
   "number-only-positioning",
@@ -16,16 +16,15 @@
   "leak-probe-rehearsal",
   "prompt-frame-shadow"
  ],
- "check_runs": 94,
- "entries_current": 27,
+ "check_runs": 116,
+ "entries_current": 35,
  "entries_failing": [
-  "statute-mutants-report",
-  "closure-controls"
+  "regeneration-only-exercise"
  ],
  "entries_with_undeclared_reads": [],
  "entries_that_wrote_in_the_tree": [],
- "outputs_altered": 65,
- "outputs_altered_and_noticed": 52,
+ "outputs_altered": 80,
+ "outputs_altered_and_noticed": 65,
  "outputs_altered_and_not_noticed": [
   "h4-signoff-packet: docs/H4_SIGNOFF_PACKET.md",
   "planalto-hashes: data/manifests/planalto_source_hashes.json",
@@ -36,11 +35,13 @@
   "strict-json-packages: docs/STRICT_JSON_OPERATOR_PACKET.md",
   "strict-json-consequences: docs/STRICT_JSON_POLICY_CONSEQUENCES.md",
   "closure-matrix: docs/CLOSURE_MATRIX.md",
-  "closure-matrix: docs/CLOSURE_SIGNOFF_PACKETS.md"
+  "closure-matrix: docs/CLOSURE_SIGNOFF_PACKETS.md",
+  "evidence-provenance: docs/EVIDENCE_PROVENANCE.md",
+  "gb-renewal-design: docs/GB_RENEWAL_PROTOCOL.md",
+  "strict-json-evidence: docs/STRICT_JSON_DECISION_EVIDENCE.md"
  ],
  "run_record_outputs_altered_and_not_noticed": [
   "review-kind-plantings: data/manifests/review_kind_plantings.json",
-  "regeneration-only-exercise: data/manifests/regeneration_only_exercise.json",
   "strict-json-rehearsal: docs/STRICT_JSON_MIGRATION.md"
  ],
  "rows": [
@@ -53,7 +54,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 63,
-   "seconds_at_this_run": 10.2,
+   "seconds_at_this_run": 4.8,
    "output_altered": [
     {
      "output": "data/manifests/review_pack/COVERAGE.md",
@@ -102,7 +103,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 58,
-   "seconds_at_this_run": 59.4,
+   "seconds_at_this_run": 33.9,
    "output_altered": [
     {
      "output": "data/manifests/review_dry_run.json",
@@ -121,7 +122,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 8,
-   "seconds_at_this_run": 0.1,
+   "seconds_at_this_run": 0.0,
    "output_altered": [
     {
      "output": "data/manifests/review_kind_plantings.json",
@@ -140,7 +141,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 44,
-   "seconds_at_this_run": 3.4,
+   "seconds_at_this_run": 3.1,
    "output_altered": [
     {
      "output": "data/manifests/review_evidence_gaps.json",
@@ -165,7 +166,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 59,
-   "seconds_at_this_run": 15.0,
+   "seconds_at_this_run": 8.3,
    "output_altered": [
     {
      "output": "results/number_only_floor.json",
@@ -196,7 +197,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 81,
-   "seconds_at_this_run": 1.1,
+   "seconds_at_this_run": 0.7,
    "output_altered": [
     {
      "output": "data/manifests/gold_hashes.json",
@@ -215,7 +216,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 37,
-   "seconds_at_this_run": 3.2,
+   "seconds_at_this_run": 1.5,
    "output_altered": [
     {
      "output": "data/manifests/h4_sensitivity_matrix.json",
@@ -234,7 +235,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 45,
-   "seconds_at_this_run": 37.3,
+   "seconds_at_this_run": 22.7,
    "output_altered": [
     {
      "output": "data/manifests/h4_signoff_packet.json",
@@ -272,8 +273,8 @@
    "git_calls": [
     "ls-files"
    ],
-   "tracked_files_read": 138,
-   "seconds_at_this_run": 4.7,
+   "tracked_files_read": 155,
+   "seconds_at_this_run": 3.2,
    "output_altered": [
     {
      "output": "paper/generated/references.tex",
@@ -412,7 +413,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 60,
-   "seconds_at_this_run": 1.1,
+   "seconds_at_this_run": 4.1,
    "output_altered": [
     {
      "output": "data/manifests/wave2_rehearsal_plan.json",
@@ -425,43 +426,39 @@
   {
    "id": "statute-mutants-report",
    "check": "statute-mutants-check",
-   "state": "fails",
-   "rc": 2,
+   "state": "current",
+   "rc": 0,
    "undeclared_reads": [],
    "wrote_in_tree": [],
    "git_calls": [
     "ls-files"
    ],
-   "tracked_files_read": 180,
-   "tail": [
-    "51 mutants, every anchor occurs exactly once",
-    "data/manifests/statute_mutants_regeneration_only.json: absent, and the report lists no mutant to recheck",
-    "differs from the run and is not counted as stale, because no test of it is run on a mutant: tests/test_statute_mutants_report.py changed",
-    "data/manifests/statute_mutants_report.json is stale: src/contabench/rules/registry.py changed; tests/test_named_defect_run.py changed; tests/test_paper.py changed; tests/test_paper_choice.py changed; tests/test_pilot_disclosure.py changed; tests/test_pilot_withdrawal.py changed; tests/test_prompt_frame_shadow.py changed; tests/test_statute_legal_audit.py changed; tests/test_strict_json_migration.py changed; tests/test_ci_recording_order.py was added; tests/test_citation_coverage.py was added; tests/test_generated_staleness.py was added; and 9 more",
-    "data/manifests/statute_mutants_freshness.json: it is not what this tree gives: run with --freshness",
-    "make: *** [Makefile:312: statute-mutants-check] Error 1"
-   ],
-   "seconds_at_this_run": 0.5,
-   "output_altered": []
+   "tracked_files_read": 193,
+   "seconds_at_this_run": 1.2,
+   "output_altered": [
+    {
+     "output": "data/manifests/statute_mutants_report.json",
+     "byte_altered_at": 98,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
   },
   {
    "id": "regeneration-only-exercise",
    "check": "regeneration-only-exercise-check",
-   "state": "current",
-   "rc": 0,
+   "state": "fails",
+   "rc": 2,
    "undeclared_reads": [],
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 26,
-   "seconds_at_this_run": 0.2,
-   "output_altered": [
-    {
-     "output": "data/manifests/regeneration_only_exercise.json",
-     "byte_altered_at": 781,
-     "rc": 0,
-     "noticed": false
-    }
-   ]
+   "tail": [
+    "stale: data/manifests/statute_mutants_report.json changed",
+    "make: *** [Makefile:347: regeneration-only-exercise-check] Error 1"
+   ],
+   "seconds_at_this_run": 0.1,
+   "output_altered": []
   },
   {
    "id": "statute-legal-audit",
@@ -472,7 +469,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 38,
-   "seconds_at_this_run": 3.7,
+   "seconds_at_this_run": 8.8,
    "output_altered": [
     {
      "output": "data/manifests/statute_legal_audit.json",
@@ -491,7 +488,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 38,
-   "seconds_at_this_run": 3.0,
+   "seconds_at_this_run": 4.5,
    "output_altered": [
     {
      "output": "data/manifests/l4_credit_evidence.json",
@@ -516,7 +513,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 35,
-   "seconds_at_this_run": 6.2,
+   "seconds_at_this_run": 11.3,
    "output_altered": [
     {
      "output": "data/manifests/planalto_source_hashes.json",
@@ -541,7 +538,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 34,
-   "seconds_at_this_run": 6.6,
+   "seconds_at_this_run": 8.6,
    "output_altered": [
     {
      "output": "data/manifests/planalto_archive.json",
@@ -560,7 +557,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 53,
-   "seconds_at_this_run": 11.5,
+   "seconds_at_this_run": 18.2,
    "output_altered": [
     {
      "output": "data/manifests/source_archive.json",
@@ -580,8 +577,8 @@
    "git_calls": [
     "merge-base --is-ancestor"
    ],
-   "tracked_files_read": 125,
-   "seconds_at_this_run": 0.9,
+   "tracked_files_read": 155,
+   "seconds_at_this_run": 0.7,
    "output_altered": [
     {
      "output": "data/manifests/ci_receipt.json",
@@ -617,8 +614,8 @@
    "undeclared_reads": [],
    "wrote_in_tree": [],
    "git_calls": [],
-   "tracked_files_read": 146,
-   "seconds_at_this_run": 20.0,
+   "tracked_files_read": 156,
+   "seconds_at_this_run": 11.7,
    "output_altered": [
     {
      "output": "data/manifests/frozen_guard_controls.json",
@@ -637,7 +634,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 84,
-   "seconds_at_this_run": 5.7,
+   "seconds_at_this_run": 2.1,
    "output_altered": [
     {
      "output": "data/manifests/selective_pair_decision_packages.json",
@@ -662,7 +659,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 64,
-   "seconds_at_this_run": 16.0,
+   "seconds_at_this_run": 8.9,
    "output_altered": [
     {
      "output": "data/manifests/strict_json_decision_packages.json",
@@ -692,8 +689,8 @@
    "undeclared_reads": [],
    "wrote_in_tree": [],
    "git_calls": [],
-   "tracked_files_read": 115,
-   "seconds_at_this_run": 0.6,
+   "tracked_files_read": 132,
+   "seconds_at_this_run": 0.4,
    "output_altered": [
     {
      "output": "data/manifests/loss_profile_derivation.json",
@@ -718,7 +715,7 @@
    "wrote_in_tree": [],
    "git_calls": [],
    "tracked_files_read": 43,
-   "seconds_at_this_run": 35.7,
+   "seconds_at_this_run": 20.4,
    "output_altered": [
     {
      "output": "data/manifests/loss_profile_sensitivity.json",
@@ -742,8 +739,8 @@
    "undeclared_reads": [],
    "wrote_in_tree": [],
    "git_calls": [],
-   "tracked_files_read": 260,
-   "seconds_at_this_run": 1.9,
+   "tracked_files_read": 286,
+   "seconds_at_this_run": 1.1,
    "output_altered": [
     {
      "output": "data/manifests/strict_json_policy_consequences.json",
@@ -769,8 +766,8 @@
    "git_calls": [
     "ls-files -z"
    ],
-   "tracked_files_read": 632,
-   "seconds_at_this_run": 23.6,
+   "tracked_files_read": 719,
+   "seconds_at_this_run": 12.8,
    "output_altered": [
     {
      "output": "data/manifests/strict_json_rehearsal_dry_run.json",
@@ -813,8 +810,8 @@
    "undeclared_reads": [],
    "wrote_in_tree": [],
    "git_calls": [],
-   "tracked_files_read": 117,
-   "seconds_at_this_run": 5.2,
+   "tracked_files_read": 116,
+   "seconds_at_this_run": 4.4,
    "output_altered": [
     {
      "output": "data/manifests/closure_matrix.json",
@@ -839,19 +836,21 @@
   {
    "id": "closure-controls",
    "check": "closure-controls-check",
-   "state": "fails",
-   "rc": 2,
+   "state": "current",
+   "rc": 0,
    "undeclared_reads": [],
    "wrote_in_tree": [],
    "git_calls": [],
-   "tracked_files_read": 116,
-   "tail": [
-    "closure-controls: 60 of 62 held",
-    "closure: data/manifests/closure_controls.json is stale; run with --write",
-    "make: *** [Makefile:512: closure-controls-check] Error 1"
-   ],
-   "seconds_at_this_run": 62.5,
-   "output_altered": []
+   "tracked_files_read": 115,
+   "seconds_at_this_run": 78.9,
+   "output_altered": [
+    {
+     "output": "data/manifests/closure_controls.json",
+     "byte_altered_at": 23,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
   },
   {
    "id": "generated-staleness-controls",
@@ -861,33 +860,222 @@
    "undeclared_reads": [],
    "wrote_in_tree": [],
    "git_calls": [
-    "-C /tmp/cb_staleness_15suv9x5/tree",
-    "-C /tmp/cb_staleness_7ceny275/tree",
-    "-C /tmp/cb_staleness_7tvyjqo8/tree",
-    "-C /tmp/cb_staleness_9w0pgwj5/tree",
-    "-C /tmp/cb_staleness_e52i37wc/tree",
-    "-C /tmp/cb_staleness_q70c3qq5/tree",
-    "-C /tmp/cb_staleness_rczb7u6p/tree",
-    "-C /tmp/cb_staleness_slt3sfrw/tree",
-    "-C /tmp/cb_staleness_toy_0ub1bkx9",
-    "-C /tmp/cb_staleness_toy_12k3y90_",
-    "-C /tmp/cb_staleness_toy_6szh8on8",
-    "-C /tmp/cb_staleness_toy_a42nzahl",
-    "-C /tmp/cb_staleness_toy_g6koabmz",
-    "-C /tmp/cb_staleness_toy_r4vlqqbk",
-    "-C /tmp/cb_staleness_toy_xmeizoy2",
-    "-C /tmp/cb_staleness_toy_ys5px0l9",
-    "-C /tmp/cb_staleness_w1a9zov4/tree",
+    "-C /tmp/cb_staleness__lk55flr/tree",
+    "-C /tmp/cb_staleness_bg5wj9oc/tree",
+    "-C /tmp/cb_staleness_g_m_mujq/tree",
+    "-C /tmp/cb_staleness_hcvhs8jv/tree",
+    "-C /tmp/cb_staleness_mh947ape/tree",
+    "-C /tmp/cb_staleness_nuj5c091/tree",
+    "-C /tmp/cb_staleness_toy_2hgpfm1y",
+    "-C /tmp/cb_staleness_toy_7_l3hmuc",
+    "-C /tmp/cb_staleness_toy_913hzp9l",
+    "-C /tmp/cb_staleness_toy__49ui6up",
+    "-C /tmp/cb_staleness_toy_o0z1lq6y",
+    "-C /tmp/cb_staleness_toy_v3n6td8o",
+    "-C /tmp/cb_staleness_toy_xop0z2jp",
+    "-C /tmp/cb_staleness_toy_yp0yqihc",
+    "-C /tmp/cb_staleness_uoteev58/tree",
+    "-C /tmp/cb_staleness_wynb3t4u/tree",
+    "-C /tmp/cb_staleness_yh8t0q3g/tree",
     "clone -q"
    ],
    "tracked_files_read": 2,
-   "seconds_at_this_run": 3.2,
+   "seconds_at_this_run": 2.1,
    "output_altered": [
     {
      "output": "data/manifests/generated_staleness_controls.json",
      "byte_altered_at": 55,
      "rc": 2,
      "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "decision-scope",
+   "check": "decision-scope-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [
+    "-C /tmp/cb_staleness_dqfow_w2/tree"
+   ],
+   "tracked_files_read": 4,
+   "seconds_at_this_run": 2.6,
+   "output_altered": [
+    {
+     "output": "data/manifests/decision_scope.json",
+     "byte_altered_at": 37,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/DECISION_SCOPE.md",
+     "byte_altered_at": 363,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "evidence-provenance",
+   "check": "evidence-provenance-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 113,
+   "seconds_at_this_run": 0.1,
+   "output_altered": [
+    {
+     "output": "data/manifests/evidence_provenance.json",
+     "byte_altered_at": 21,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/EVIDENCE_PROVENANCE.md",
+     "byte_altered_at": 418,
+     "rc": 0,
+     "noticed": false
+    }
+   ]
+  },
+  {
+   "id": "gb-renewal-design",
+   "check": "gb-renewal-design-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [
+    "archive --format=tar",
+    "cat-file -e"
+   ],
+   "tracked_files_read": 87,
+   "seconds_at_this_run": 18.9,
+   "output_altered": [
+    {
+     "output": "data/manifests/gb_renewal_design.json",
+     "byte_altered_at": 22,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/GB_RENEWAL_PROTOCOL.md",
+     "byte_altered_at": 50,
+     "rc": 0,
+     "noticed": false
+    }
+   ]
+  },
+  {
+   "id": "legal-l234-evidence",
+   "check": "legal-l234-evidence-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [
+    "apply -R",
+    "apply /tmp/cb_staleness_dqfow_w2/tree/data/legal_prototypes/L2_ipi_only.patch",
+    "apply /tmp/cb_staleness_dqfow_w2/tree/data/legal_prototypes/L2_is_only.patch",
+    "apply /tmp/cb_staleness_dqfow_w2/tree/data/legal_prototypes/L2_refuse_pair.patch",
+    "apply /tmp/cb_staleness_dqfow_w2/tree/data/legal_prototypes/L3_charge_on_sale_value.patch",
+    "apply /tmp/cb_staleness_dqfow_w2/tree/data/legal_prototypes/L3_refuse_pair.patch",
+    "apply /tmp/cb_staleness_dqfow_w2/tree/data/legal_prototypes/L4_C_engine_reads_flag_from_2027.patch",
+    "apply /tmp/cb_staleness_dqfow_w2/tree/data/legal_prototypes/L4_D_generator_keeps_flag_false_through_2026.patch"
+   ],
+   "tracked_files_read": 91,
+   "seconds_at_this_run": 7.3,
+   "output_altered": [
+    {
+     "output": "data/manifests/legal_l234_review_evidence.json",
+     "byte_altered_at": 84,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/LEGAL_L234_REVIEW_EVIDENCE.md",
+     "byte_altered_at": 12,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "loss-profile-deepening",
+   "check": "loss-profile-deepening-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 445,
+   "seconds_at_this_run": 36.1,
+   "output_altered": [
+    {
+     "output": "data/manifests/loss_profile_decision_deepening.json",
+     "byte_altered_at": 38,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/LOSS_PROFILE_DECISION_DEEPENING.md",
+     "byte_altered_at": 324,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "review-blind-minimum",
+   "check": "review-blind-minimum-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 44,
+   "seconds_at_this_run": 8.8,
+   "output_altered": [
+    {
+     "output": "data/manifests/review_blind_minimum.json",
+     "byte_altered_at": 581,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/REVIEW_BLIND_MINIMUM_PACKET.md",
+     "byte_altered_at": 383,
+     "rc": 2,
+     "noticed": true
+    }
+   ]
+  },
+  {
+   "id": "strict-json-evidence",
+   "check": "strict-json-evidence-check",
+   "state": "current",
+   "rc": 0,
+   "undeclared_reads": [],
+   "wrote_in_tree": [],
+   "git_calls": [],
+   "tracked_files_read": 300,
+   "seconds_at_this_run": 32.8,
+   "output_altered": [
+    {
+     "output": "data/manifests/strict_json_decision_evidence.json",
+     "byte_altered_at": 22,
+     "rc": 2,
+     "noticed": true
+    },
+    {
+     "output": "docs/STRICT_JSON_DECISION_EVIDENCE.md",
+     "byte_altered_at": 100,
+     "rc": 0,
+     "noticed": false
     }
    ]
   }

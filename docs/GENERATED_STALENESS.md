@@ -73,46 +73,40 @@ offers; nothing enforces it on a branch, and `make validate` does not run it.
 ## Wave 6, as read
 
 <!-- BEGIN GENERATED: generated_staleness history -->
-Read on the first-parent chain `4bd99c1` to `5986e38`: 22 commits, 15 of them merges, 36 entries (7 of them marked long in the map and not run), 277 check runs, 291 states taken from a run at another commit. Merge commits on which at least one check fails: 15.
+Read on the first-parent chain `5986e38` to `ffc6624`: 21 commits, 15 of them merges, 43 entries (7 of them marked long in the map and not run), 323 check runs, 351 states taken from a run at another commit. Merge commits on which at least one check fails: 14.
 
 | commit | merge | checks failing | first failing here |
 |---|---|---|---|
-| `4bd99c1` | no | 1 | - |
-| `96b17e3` | yes | 2 | statute-mutants-report |
-| `238a94e` | yes | 2 | - |
-| `5570109` | yes | 2 | - |
-| `60e18a4` | yes | 2 | - |
-| `bfb453c` | yes | 2 | - |
-| `703a5a1` | yes | 2 | - |
-| `4eba1bd` | yes | 2 | - |
-| `6db2cf6` | yes | 2 | - |
-| `8eca247` | yes | 2 | - |
-| `3f53760` | yes | 2 | - |
-| `732a780` | yes | 2 | - |
-| `aa4ddab` | yes | 6 | review-evidence-gaps, paper-generated, loss-profile-sensitivity, strict-json-consequences |
-| `80f54eb` | yes | 8 | gold-hashes, closure-matrix |
-| `530e6ec` | yes | 7 | - |
-| `b4dbeae` | yes | 8 | closure-controls |
-| `2cff9a7` | no | 2 | - |
-| `b49374f` | no | 2 | - |
-| `73ee23e` | no | 3 | paper-generated, strict-json-consequences |
-| `054b546` | no | 2 | strict-json-rehearsal |
-| `222641c` | no | 1 | - |
 | `5986e38` | no | 1 | - |
+| `4e85da4` | yes | 0 | - |
+| `d8272ca` | yes | 1 | statute-mutants-report |
+| `7143228` | yes | 1 | - |
+| `940c049` | yes | 1 | - |
+| `6d17ce6` | yes | 1 | - |
+| `e87d2a9` | yes | 1 | - |
+| `40d0440` | yes | 2 | decision-scope |
+| `48d1c09` | yes | 2 | - |
+| `b6f160d` | yes | 2 | - |
+| `af42251` | yes | 2 | - |
+| `d69fbd9` | yes | 2 | - |
+| `60a70df` | yes | 2 | - |
+| `73ff51b` | yes | 2 | - |
+| `f11534e` | yes | 2 | - |
+| `094dc87` | yes | 2 | - |
+| `e59cee4` | no | 1 | - |
+| `4fa165c` | no | 2 | loss-profile-deepening |
+| `8a4259b` | no | 1 | - |
+| `07abffb` | no | 2 | regeneration-only-exercise |
+| `ffc6624` | no | 1 | - |
 
 | entry | first failing commit | merge | how | repaired at | at head |
 |---|---|---|---|---|---|
-| `review-evidence-gaps` | `aa4ddab` | yes | the lane has no such file or check | `2cff9a7` | current |
-| `gold-hashes` | `80f54eb` | yes | both parents current the merge is not | `2cff9a7` | current |
-| `paper-generated` | `aa4ddab` | yes | the merged lane tip already fails | `2cff9a7` | current |
-| `statute-mutants-report` | `96b17e3` | yes | the merged lane tip already fails | - | fails |
-| `loss-profile-sensitivity` | `aa4ddab` | yes | the lane has no such file or check | `2cff9a7` | current |
-| `strict-json-consequences` | `aa4ddab` | yes | the lane has no such file or check | `2cff9a7` | current |
-| `strict-json-rehearsal` | `4bd99c1` | no | fails at base | `73ee23e` | current |
-| `closure-matrix` | `80f54eb` | yes | both parents current the merge is not | `530e6ec` | current |
-| `closure-controls` | `b4dbeae` | yes | both parents current the merge is not | `2cff9a7` | current |
+| `statute-mutants-report` | `5986e38` | no | fails at base | `4e85da4` | current |
+| `regeneration-only-exercise` | `07abffb` | no | went stale | - | fails |
+| `decision-scope` | `40d0440` | yes | both parents current the merge is not | `e59cee4` | current |
+| `loss-profile-deepening` | `4fa165c` | no | went stale | `8a4259b` | current |
 
-Entries with no failing commit on the chain: 23.
+Entries with no failing commit on the chain: 33.
 
 No run opened a tracked file its entry does not name.
 <!-- END GENERATED: generated_staleness history -->
@@ -123,7 +117,7 @@ commit, the events, the lines the failing check printed and the files that moved
 ## The map against one commit
 
 <!-- BEGIN GENERATED: generated_staleness trace -->
-Read on `58d79dd`: 36 entries, 7 marked long and not run, 27 current, 2 failing (`statute-mutants-report`, `closure-controls`). Outputs altered by one byte: 65; noticed by the check: 52.
+Read on `ffc6624`: 43 entries, 7 marked long and not run, 35 current, 1 failing (`regeneration-only-exercise`). Outputs altered by one byte: 80; noticed by the check: 65.
 
 Not noticed:
 - `h4-signoff-packet: docs/H4_SIGNOFF_PACKET.md`
@@ -136,10 +130,12 @@ Not noticed:
 - `strict-json-consequences: docs/STRICT_JSON_POLICY_CONSEQUENCES.md`
 - `closure-matrix: docs/CLOSURE_MATRIX.md`
 - `closure-matrix: docs/CLOSURE_SIGNOFF_PACKETS.md`
+- `evidence-provenance: docs/EVIDENCE_PROVENANCE.md`
+- `gb-renewal-design: docs/GB_RENEWAL_PROTOCOL.md`
+- `strict-json-evidence: docs/STRICT_JSON_DECISION_EVIDENCE.md`
 
 Not noticed, in a record of a run the check cannot repeat:
 - `review-kind-plantings: data/manifests/review_kind_plantings.json`
-- `regeneration-only-exercise: data/manifests/regeneration_only_exercise.json`
 - `strict-json-rehearsal: docs/STRICT_JSON_MIGRATION.md`
 
 No check opened a tracked file its entry does not name.
