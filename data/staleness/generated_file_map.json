@@ -852,6 +852,28 @@
    ]
   },
   {
+   "id": "legal-source-acquisition",
+   "check": "legal-source-acquisition-check",
+   "build": "legal-source-acquisition",
+   "outputs": [
+    "data/legal_archive/acquisition_plan.json",
+    "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md",
+    "docs/LEGAL_L234_SOURCE_ACQUISITION_PLAN.md"
+   ],
+   "inputs": [
+    "DECISIONS.md",
+    "data/legal_archive/**",
+    "data/manifests/l4_credit_evidence.json",
+    "data/manifests/legal_l234_review_evidence.json",
+    "data/manifests/planalto_archive.json",
+    "data/manifests/selective_pair_decision_packages.json",
+    "data/planalto_archive/**",
+    "scripts/legal_source_acquisition.py",
+    "scripts/planalto_source_hashes.py",
+    "scripts/statute_text.py"
+   ]
+  },
+  {
    "id": "loss-profile-deepening",
    "check": "loss-profile-deepening-check",
    "build": "loss-profile-deepening",

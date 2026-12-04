@@ -469,6 +469,13 @@ legal-l234-evidence: ## Findings L2, L3 and L4 of issue 32 one level below their
 legal-l234-evidence-check: ## Fail if the committed L2/L3/L4 evidence manifest or its two documents are not what the tree produces. Writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/legal_l234_review_evidence.py --check
 
+.PHONY: legal-source-acquisition legal-source-acquisition-check
+legal-source-acquisition: ## The acts and veto messages the L2/L3/L4 wording points at and the tree does not hold: the address each archived Planalto page links for it (none requested), the fetch order, the provenance record a fetched page must carry with planted refusals, and questions in Portuguese about the sources; writes data/legal_archive/acquisition_plan.json, docs/LEGAL_L234_SOURCE_ACQUISITION_PLAN.md and docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md (DECISIONS.md D160). Fetches nothing, decides nothing; no model call, no test_frozen item.
+	PYTHONPATH=src $(PYTHON) scripts/legal_source_acquisition.py
+
+legal-source-acquisition-check: ## Fail if the acquisition plan or its two documents are not what the tree produces, if a planted record is not refused, or if a record of data/legal_archive/acquisition_ledger.json does not pin its page (DECISIONS.md D160). Writes nothing, fetches nothing.
+	PYTHONPATH=src $(PYTHON) scripts/legal_source_acquisition.py --check
+
 .PHONY: legal-l234-prototype-tests legal-l234-prototype-tests-check
 legal-l234-prototype-tests: ## Run a fixed list of test files against each patch under data/legal_prototypes/ in a scratch copy of the tracked files, and once with no patch; record the tests that fail with the patch and pass without in data/manifests/legal_l234_prototype_tests.json and docs/LEGAL_L234_PROTOTYPE_TESTS.md (DECISIONS.md D151). Not the full suite; one pytest process at a time; edits no source file, decides nothing (minutes per patch on a loaded machine; not a step of validate).
 	PYTHONPATH=src $(PYTHON) scripts/legal_l234_prototype_tests.py
