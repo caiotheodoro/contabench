@@ -1,0 +1,332 @@
+{
+  "schema": "contabench.integration_gate_controls.v1",
+  "what": "Planted cases on a scripted repository under a temporary directory, with a copy of scripts/integration_gate.py and data/integration/push_gate.json. Not a reading of this repository: no commit of it is read and no check of it is run.",
+  "cases": 35,
+  "held": 35,
+  "rows": [
+    {
+      "name": "a lane tip that does not collect is named before it is merged",
+      "expected": {
+        "rc": 2,
+        "named": [
+          "lane-two"
+        ]
+      },
+      "got": {
+        "rc": 2,
+        "named": [
+          "lane-two"
+        ]
+      },
+      "held": true
+    },
+    {
+      "name": "the chain names the merge that does not collect and the commit that repairs it",
+      "expected": [
+        "merge_two",
+        "planted"
+      ],
+      "got": [
+        "merge_two",
+        "planted"
+      ],
+      "held": true
+    },
+    {
+      "name": "the collection error names the file",
+      "expected": [
+        "tests/test_two.py"
+      ],
+      "got": [
+        "tests/test_two.py"
+      ],
+      "held": true
+    },
+    {
+      "name": "a named test file that is absent is absent, and fails where it fails",
+      "expected": [
+        "absent",
+        "absent",
+        "absent",
+        "absent",
+        "absent",
+        "fails"
+      ],
+      "got": [
+        "absent",
+        "absent",
+        "absent",
+        "absent",
+        "absent",
+        "fails"
+      ],
+      "held": true
+    },
+    {
+      "name": "a head that fails a named file is not testable",
+      "expected": false,
+      "got": false,
+      "held": true
+    },
+    {
+      "name": "the record of the chain holds against the history",
+      "expected": {
+        "problems": [],
+        "history": true
+      },
+      "got": {
+        "problems": [],
+        "history": true
+      },
+      "held": true
+    },
+    {
+      "name": "a row edited by hand to collect is refused",
+      "expected": true,
+      "got": true,
+      "held": true
+    },
+    {
+      "name": "a record with a commit of the chain left out is refused",
+      "expected": true,
+      "got": true,
+      "held": true
+    },
+    {
+      "name": "skip-list prints the commits that do not collect",
+      "expected": [
+        "merge_two",
+        "planted"
+      ],
+      "got": [
+        "merge_two",
+        "planted"
+      ],
+      "held": true
+    },
+    {
+      "name": "git bisect run with the wrapper skips the commits that cannot be tested and says the defect is among them and the first testable bad commit",
+      "expected": {
+        "only_skipped_left": true,
+        "planted_named": true,
+        "repair_named": true
+      },
+      "got": {
+        "only_skipped_left": true,
+        "planted_named": true,
+        "repair_named": true
+      },
+      "held": true
+    },
+    {
+      "name": "a gated ref with no receipt is refused",
+      "expected": 1,
+      "got": 1,
+      "held": true
+    },
+    {
+      "name": "a lane branch is not gated",
+      "expected": 0,
+      "got": 0,
+      "held": true
+    },
+    {
+      "name": "a tag is gated",
+      "expected": 1,
+      "got": 1,
+      "held": true
+    },
+    {
+      "name": "deleting a gated ref is not a push of a commit",
+      "expected": 0,
+      "got": 0,
+      "held": true
+    },
+    {
+      "name": "record-validate refuses a tree that is not the commit, and writes no receipt",
+      "expected": {
+        "rc": 2,
+        "receipt": false
+      },
+      "got": {
+        "rc": 2,
+        "receipt": false
+      },
+      "held": true
+    },
+    {
+      "name": "record-validate on a clean tree writes a receipt with exit code 0",
+      "expected": {
+        "rc": 0,
+        "receipt_rc": 0
+      },
+      "got": {
+        "rc": 0,
+        "receipt_rc": 0
+      },
+      "held": true
+    },
+    {
+      "name": "the gated ref is let through once the receipt is of the commit pushed",
+      "expected": 0,
+      "got": 0,
+      "held": true
+    },
+    {
+      "name": "a receipt of another command is refused",
+      "expected": 1,
+      "got": 1,
+      "held": true
+    },
+    {
+      "name": "a receipt that names another tree is refused",
+      "expected": 1,
+      "got": 1,
+      "held": true
+    },
+    {
+      "name": "a receipt whose run left the tree changed is refused",
+      "expected": 1,
+      "got": 1,
+      "held": true
+    },
+    {
+      "name": "a receipt with a non-zero exit code is refused",
+      "expected": 1,
+      "got": 1,
+      "held": true
+    },
+    {
+      "name": "a receipt of another schema is refused",
+      "expected": 1,
+      "got": 1,
+      "held": true
+    },
+    {
+      "name": "the receipt of the parent does not let the child through",
+      "expected": 1,
+      "got": 1,
+      "held": true
+    },
+    {
+      "name": "a failing run is recorded with the exit code of make (2 when a recipe fails) and the push is refused",
+      "expected": {
+        "rc": 1,
+        "receipt_rc": 2,
+        "push": 1
+      },
+      "got": {
+        "rc": 1,
+        "receipt_rc": 2,
+        "push": 1
+      },
+      "held": true
+    },
+    {
+      "name": "a run that passes and leaves the tree changed is refused",
+      "expected": {
+        "rc": 1,
+        "clean_after": false,
+        "push": 1
+      },
+      "got": {
+        "rc": 1,
+        "clean_after": false,
+        "push": 1
+      },
+      "held": true
+    },
+    {
+      "name": "record-validate --scratch reads the commit in a clone and writes its receipt",
+      "expected": {
+        "rc": 0,
+        "mode": "scratch_clone",
+        "push": 0
+      },
+      "got": {
+        "rc": 0,
+        "mode": "scratch_clone",
+        "push": 0
+      },
+      "held": true
+    },
+    {
+      "name": "the hook is not installed in a new clone",
+      "expected": "not_installed",
+      "got": "not_installed",
+      "held": true
+    },
+    {
+      "name": "install-hook writes it",
+      "expected": "installed",
+      "got": "installed",
+      "held": true
+    },
+    {
+      "name": "git push of an unvalidated head to a gated ref is refused by the hook",
+      "expected": {
+        "pushed": false,
+        "refused_in_message": true
+      },
+      "got": {
+        "pushed": false,
+        "refused_in_message": true
+      },
+      "held": true
+    },
+    {
+      "name": "git push of the same head to a lane branch goes through",
+      "expected": 0,
+      "got": 0,
+      "held": true
+    },
+    {
+      "name": "git push goes through once the head has its receipt",
+      "expected": {
+        "rc": 0,
+        "remote_is_head": true
+      },
+      "got": {
+        "rc": 0,
+        "remote_is_head": true
+      },
+      "held": true
+    },
+    {
+      "name": "git push --no-verify goes past the hook (a limit, kept in view)",
+      "expected": 0,
+      "got": 0,
+      "held": true
+    },
+    {
+      "name": "adopt-receipts copies the receipts of ancestors and not that of HEAD",
+      "expected": {
+        "head_adopted": false,
+        "ancestor_adopted": true
+      },
+      "got": {
+        "head_adopted": false,
+        "ancestor_adopted": true
+      },
+      "held": true
+    },
+    {
+      "name": "the receipts in the tree hold against the history",
+      "expected": [],
+      "got": [],
+      "held": true
+    },
+    {
+      "name": "install-hook leaves another hook as it is",
+      "expected": {
+        "rc": 2,
+        "state": "another_hook"
+      },
+      "got": {
+        "rc": 2,
+        "state": "another_hook"
+      },
+      "held": true
+    }
+  ]
+}

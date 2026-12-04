@@ -886,6 +886,33 @@
    "inputs": [
     "**"
    ]
+  },
+  {
+   "id": "integration-gate-controls",
+   "check": "integration-gate-controls-check",
+   "build": "integration-gate-controls",
+   "outputs": [
+    "data/integration/controls.json"
+   ],
+   "inputs": [
+    "data/integration/push_gate.json",
+    "scripts/integration_gate.py"
+   ]
+  },
+  {
+   "id": "integration-chain",
+   "check": "integration-chain-check",
+   "build": "integration-chain",
+   "outputs": [
+    "data/integration/chains/wave7-integrated.json",
+    "docs/INTEGRATION_ORDER.md"
+   ],
+   "inputs": [
+    "data/integration/**",
+    "docs/INTEGRATION_ORDER.md",
+    "scripts/integration_gate.py"
+   ],
+   "reads_history": true
   }
  ],
  "checks_not_mapped": [

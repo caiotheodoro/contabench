@@ -1,0 +1,19 @@
+{
+  "schema": "contabench.push_gate.v1",
+  "what": "Which refs the pre-push hook of scripts/integration_gate.py holds to a local run of the exit condition. Kept by hand. A push that updates a ref matching a pattern is refused unless a receipt of `required_command`, made on the commit pushed, on its tree, from a clean tree and leaving it clean, with exit code 0, is among the local receipts. Every other ref is pushed as before: lane branches are not gated. The hook is local and installed by hand (make push-gate-install); git push --no-verify goes past it and leaves no record.",
+  "required_command": "make validate",
+  "gated_refs": [
+    {
+      "pattern": "refs/heads/contabench-wave*-integrated",
+      "reason": "an integration branch: its pushed head is what the hosted run and the next wave read"
+    },
+    {
+      "pattern": "refs/heads/main",
+      "reason": "the default branch"
+    },
+    {
+      "pattern": "refs/tags/*",
+      "reason": "a tag names a commit for good; no tag exists yet and the first one freezes the pre-registration"
+    }
+  ]
+}
