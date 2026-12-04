@@ -1,0 +1,1663 @@
+{
+ "what": "Hand-kept rows of the operator decision register (DECISIONS.md D160). Every row has decision null: no row is decided. scripts/operator_decisions.py holds each row to the tree.",
+ "issues_in_scope": [
+  16,
+  21,
+  22,
+  25,
+  31,
+  32
+ ],
+ "entries_in_scope": [
+  "D148",
+  "D149",
+  "D150",
+  "D151",
+  "D152"
+ ],
+ "question_lists": [
+  {
+   "id": "review-questions",
+   "artifact": "data/manifests/review_blind_minimum.json",
+   "pointer": "/questions",
+   "take": "field:id"
+  },
+  {
+   "id": "loss-choices",
+   "artifact": "data/manifests/loss_profile_sensitivity.json",
+   "pointer": "/choices",
+   "take": "keys"
+  },
+  {
+   "id": "strict-choices",
+   "artifact": "data/manifests/strict_json_signoff.json",
+   "pointer": "/choices",
+   "take": "keys"
+  },
+  {
+   "id": "gb-choices",
+   "artifact": "data/manifests/gb_renewal_record.json",
+   "pointer": "/choices",
+   "take": "keys"
+  },
+  {
+   "id": "legal-findings",
+   "artifact": "data/manifests/legal_l234_review_evidence.json",
+   "pointer": "/findings"
+  }
+ ],
+ "decided_together": [
+  {
+   "rows": [
+    "loss-risk-adjusted-c-under",
+    "loss-selic-interest",
+    "loss-self-correction-charge",
+    "loss-c-over-friction",
+    "loss-principal",
+    "loss-h5-lists-risk-adjusted"
+   ],
+   "basis": {
+    "path": "ISSUES.md",
+    "quote": "an entry before the tag answers (1) to (6)"
+   }
+  }
+ ],
+ "rows": [
+  {
+   "id": "review-q1",
+   "group": "Professional review rules (D148, issue 1)",
+   "issue": 1,
+   "entries": [
+    "D148"
+   ],
+   "question": "Must each reviewer answer a smallest share of the items blind?",
+   "owner": "operator",
+   "question_list": "review-questions",
+   "question_key": "Q1",
+   "options": {
+    "artifact": "data/manifests/review_blind_minimum.json",
+    "pointer": "/questions/0/options"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/review_blind_minimum.json",
+     "pointer": "/decided",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/review_blind_minimum.json",
+     "pointer": "/review_status/stage",
+     "open_value": "designed_not_run"
+    }
+   ],
+   "closure_gates": [],
+   "no_gate_because": "D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one",
+   "consequences": [
+    {
+     "what": "the rows of CONTRACTS.md section 10 the question names",
+     "path": "data/manifests/review_blind_minimum.json",
+     "pointer": "/questions/0/contract_rows"
+    },
+    {
+     "what": "registering a rule is an edit to the scorer before any answer, which moves the engine fingerprint (D148 limit 2)",
+     "path": "src/contabench/validators/review_score.py"
+    }
+   ],
+   "recorded_by": "decision_entry",
+   "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "review-q2",
+   "group": "Professional review rules (D148, issue 1)",
+   "issue": 1,
+   "entries": [
+    "D148"
+   ],
+   "question": "How many items may owe their clearance to the unblinded resolution?",
+   "owner": "operator",
+   "question_list": "review-questions",
+   "question_key": "Q2",
+   "options": {
+    "artifact": "data/manifests/review_blind_minimum.json",
+    "pointer": "/questions/1/options"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/review_blind_minimum.json",
+     "pointer": "/decided",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/review_blind_minimum.json",
+     "pointer": "/review_status/stage",
+     "open_value": "designed_not_run"
+    }
+   ],
+   "closure_gates": [],
+   "no_gate_because": "D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one",
+   "consequences": [
+    {
+     "what": "the rows of CONTRACTS.md section 10 the question names",
+     "path": "data/manifests/review_blind_minimum.json",
+     "pointer": "/questions/1/contract_rows"
+    },
+    {
+     "what": "registering a rule is an edit to the scorer before any answer, which moves the engine fingerprint (D148 limit 2)",
+     "path": "src/contabench/validators/review_score.py"
+    }
+   ],
+   "recorded_by": "decision_entry",
+   "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "review-q3",
+   "group": "Professional review rules (D148, issue 1)",
+   "issue": 1,
+   "entries": [
+    "D148"
+   ],
+   "question": "May an item be cleared when no blind answer agreed with the gold on it?",
+   "owner": "operator",
+   "question_list": "review-questions",
+   "question_key": "Q3",
+   "options": {
+    "artifact": "data/manifests/review_blind_minimum.json",
+    "pointer": "/questions/2/options"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/review_blind_minimum.json",
+     "pointer": "/decided",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/review_blind_minimum.json",
+     "pointer": "/review_status/stage",
+     "open_value": "designed_not_run"
+    }
+   ],
+   "closure_gates": [],
+   "no_gate_because": "D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one",
+   "consequences": [
+    {
+     "what": "the rows of CONTRACTS.md section 10 the question names",
+     "path": "data/manifests/review_blind_minimum.json",
+     "pointer": "/questions/2/contract_rows"
+    },
+    {
+     "what": "registering a rule is an edit to the scorer before any answer, which moves the engine fingerprint (D148 limit 2)",
+     "path": "src/contabench/validators/review_score.py"
+    }
+   ],
+   "recorded_by": "decision_entry",
+   "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "review-q4",
+   "group": "Professional review rules (D148, issue 1)",
+   "issue": 1,
+   "entries": [
+    "D148"
+   ],
+   "question": "Who adjudicates?",
+   "owner": "operator",
+   "question_list": "review-questions",
+   "question_key": "Q4",
+   "options": {
+    "artifact": "data/manifests/review_blind_minimum.json",
+    "pointer": "/questions/3/options"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/review_blind_minimum.json",
+     "pointer": "/decided",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/review_blind_minimum.json",
+     "pointer": "/review_status/stage",
+     "open_value": "designed_not_run"
+    }
+   ],
+   "closure_gates": [
+    "review-adjudicator"
+   ],
+   "consequences": [
+    {
+     "what": "the rows of CONTRACTS.md section 10 the question names",
+     "path": "data/manifests/review_blind_minimum.json",
+     "pointer": "/questions/3/contract_rows"
+    },
+    {
+     "what": "registering a rule is an edit to the scorer before any answer, which moves the engine fingerprint (D148 limit 2)",
+     "path": "src/contabench/validators/review_score.py"
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "review-q5",
+   "group": "Professional review rules (D148, issue 1)",
+   "issue": 1,
+   "entries": [
+    "D148"
+   ],
+   "question": "What must a decision entry a verdict cites show?",
+   "owner": "operator",
+   "question_list": "review-questions",
+   "question_key": "Q5",
+   "options": {
+    "artifact": "data/manifests/review_blind_minimum.json",
+    "pointer": "/questions/4/options"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/review_blind_minimum.json",
+     "pointer": "/decided",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/review_blind_minimum.json",
+     "pointer": "/review_status/stage",
+     "open_value": "designed_not_run"
+    }
+   ],
+   "closure_gates": [],
+   "no_gate_because": "D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one",
+   "consequences": [
+    {
+     "what": "the rows of CONTRACTS.md section 10 the question names",
+     "path": "data/manifests/review_blind_minimum.json",
+     "pointer": "/questions/4/contract_rows"
+    },
+    {
+     "what": "registering a rule is an edit to the scorer before any answer, which moves the engine fingerprint (D148 limit 2)",
+     "path": "src/contabench/validators/review_score.py"
+    }
+   ],
+   "recorded_by": "decision_entry",
+   "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "review-q6",
+   "group": "Professional review rules (D148, issue 1)",
+   "issue": 1,
+   "entries": [
+    "D148"
+   ],
+   "question": "Should `evidence_status` say how much of a passing report rests on the unblinded step?",
+   "owner": "operator",
+   "question_list": "review-questions",
+   "question_key": "Q6",
+   "options": {
+    "artifact": "data/manifests/review_blind_minimum.json",
+    "pointer": "/questions/5/options"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/review_blind_minimum.json",
+     "pointer": "/decided",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/review_blind_minimum.json",
+     "pointer": "/review_status/stage",
+     "open_value": "designed_not_run"
+    }
+   ],
+   "closure_gates": [],
+   "no_gate_because": "D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one",
+   "consequences": [
+    {
+     "what": "the rows of CONTRACTS.md section 10 the question names",
+     "path": "data/manifests/review_blind_minimum.json",
+     "pointer": "/questions/5/contract_rows"
+    },
+    {
+     "what": "registering a rule is an edit to the scorer before any answer, which moves the engine fingerprint (D148 limit 2)",
+     "path": "src/contabench/validators/review_score.py"
+    }
+   ],
+   "recorded_by": "decision_entry",
+   "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "loss-risk-adjusted-c-under",
+   "group": "Loss-profile coefficients (D149, issue 31)",
+   "issue": 31,
+   "entries": [
+    "D149"
+   ],
+   "question": "risk_adjusted c_under: the registered value or the product its citation names",
+   "owner": "operator",
+   "question_list": "loss-choices",
+   "question_key": "risk_adjusted_c_under",
+   "options": {
+    "artifact": "data/manifests/loss_profile_sensitivity.json",
+    "pointer": "/choices/risk_adjusted_c_under/levels",
+    "take": "field:level"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/loss_profile_sensitivity.json",
+     "pointer": "/registered_scenario/risk_adjusted_c_under",
+     "open_value": "registered"
+    },
+    {
+     "artifact": "data/manifests/loss_profile_decision_deepening.json",
+     "pointer": "/decides",
+     "open_value": []
+    },
+    {
+     "path": "ISSUES.md",
+     "quote": "- **Open, each the operator's, each with what it moves in the document:**"
+    }
+   ],
+   "closure_gates": [
+    "issue-31-loss-profiles"
+   ],
+   "consequences": [
+    {
+     "what": "the files, lines and figures adopting a level touches, and what taking it back means",
+     "path": "data/manifests/loss_profile_decision_deepening.json",
+     "pointer": "/adoption"
+    },
+    {
+     "what": "the citation strings and coefficients of the profiles",
+     "path": "src/contabench/eval/loss.py"
+    },
+    {
+     "what": "the profile table of the contract",
+     "path": "CONTRACTS.md",
+     "quote": "## 4."
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": "docs/LOSS_PROFILE_DECISION_DEEPENING.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "loss-selic-interest",
+   "group": "Loss-profile coefficients (D149, issue 31)",
+   "issue": 31,
+   "entries": [
+    "D149"
+   ],
+   "question": "The interest inside audit_strict_selic: the registered round figure or a window of the archived series",
+   "owner": "operator",
+   "question_list": "loss-choices",
+   "question_key": "selic_interest",
+   "options": {
+    "artifact": "data/manifests/loss_profile_sensitivity.json",
+    "pointer": "/choices/selic_interest/levels",
+    "take": "field:level"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/loss_profile_sensitivity.json",
+     "pointer": "/registered_scenario/selic_interest",
+     "open_value": "registered"
+    },
+    {
+     "artifact": "data/manifests/loss_profile_decision_deepening.json",
+     "pointer": "/decides",
+     "open_value": []
+    },
+    {
+     "path": "ISSUES.md",
+     "quote": "- **Open, each the operator's, each with what it moves in the document:**"
+    }
+   ],
+   "closure_gates": [
+    "issue-31-loss-profiles"
+   ],
+   "consequences": [
+    {
+     "what": "the files, lines and figures adopting a level touches, and what taking it back means",
+     "path": "data/manifests/loss_profile_decision_deepening.json",
+     "pointer": "/adoption"
+    },
+    {
+     "what": "the citation strings and coefficients of the profiles",
+     "path": "src/contabench/eval/loss.py"
+    },
+    {
+     "what": "the profile table of the contract",
+     "path": "CONTRACTS.md",
+     "quote": "## 4."
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": "docs/LOSS_PROFILE_DECISION_DEEPENING.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "loss-self-correction-charge",
+   "group": "Loss-profile coefficients (D149, issue 31)",
+   "issue": 31,
+   "entries": [
+    "D149"
+   ],
+   "question": "What self_correction charges on an underpayment: the late-payment fine, the interest, or both",
+   "owner": "operator",
+   "question_list": "loss-choices",
+   "question_key": "self_correction_charge",
+   "options": {
+    "artifact": "data/manifests/loss_profile_sensitivity.json",
+    "pointer": "/choices/self_correction_charge/levels",
+    "take": "field:level"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/loss_profile_sensitivity.json",
+     "pointer": "/registered_scenario/self_correction_charge",
+     "open_value": "late_fine_only"
+    },
+    {
+     "artifact": "data/manifests/loss_profile_decision_deepening.json",
+     "pointer": "/decides",
+     "open_value": []
+    },
+    {
+     "path": "ISSUES.md",
+     "quote": "- **Open, each the operator's, each with what it moves in the document:**"
+    }
+   ],
+   "closure_gates": [
+    "issue-31-loss-profiles"
+   ],
+   "consequences": [
+    {
+     "what": "the files, lines and figures adopting a level touches, and what taking it back means",
+     "path": "data/manifests/loss_profile_decision_deepening.json",
+     "pointer": "/adoption"
+    },
+    {
+     "what": "the citation strings and coefficients of the profiles",
+     "path": "src/contabench/eval/loss.py"
+    },
+    {
+     "what": "the profile table of the contract",
+     "path": "CONTRACTS.md",
+     "quote": "## 4."
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": "docs/LOSS_PROFILE_DECISION_DEEPENING.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "loss-c-over-friction",
+   "group": "Loss-profile coefficients (D149, issue 31)",
+   "issue": 31,
+   "entries": [
+    "D149"
+   ],
+   "question": "The c_over of self_correction and risk_adjusted: the unsourced friction or the case in which the refund is never used",
+   "owner": "operator",
+   "question_list": "loss-choices",
+   "question_key": "c_over_friction",
+   "options": {
+    "artifact": "data/manifests/loss_profile_sensitivity.json",
+    "pointer": "/choices/c_over_friction/levels",
+    "take": "field:level"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/loss_profile_sensitivity.json",
+     "pointer": "/registered_scenario/c_over_friction",
+     "open_value": "registered"
+    },
+    {
+     "artifact": "data/manifests/loss_profile_decision_deepening.json",
+     "pointer": "/decides",
+     "open_value": []
+    },
+    {
+     "path": "ISSUES.md",
+     "quote": "- **Open, each the operator's, each with what it moves in the document:**"
+    }
+   ],
+   "closure_gates": [
+    "issue-31-loss-profiles"
+   ],
+   "consequences": [
+    {
+     "what": "the files, lines and figures adopting a level touches, and what taking it back means",
+     "path": "data/manifests/loss_profile_decision_deepening.json",
+     "pointer": "/adoption"
+    },
+    {
+     "what": "the citation strings and coefficients of the profiles",
+     "path": "src/contabench/eval/loss.py"
+    },
+    {
+     "what": "the profile table of the contract",
+     "path": "CONTRACTS.md",
+     "quote": "## 4."
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": "docs/LOSS_PROFILE_DECISION_DEEPENING.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "loss-principal",
+   "group": "Loss-profile coefficients (D149, issue 31)",
+   "issue": 31,
+   "entries": [
+    "D149"
+   ],
+   "question": "Whether the tax itself is counted inside c_under",
+   "owner": "operator",
+   "question_list": "loss-choices",
+   "question_key": "principal",
+   "options": {
+    "artifact": "data/manifests/loss_profile_sensitivity.json",
+    "pointer": "/choices/principal/levels",
+    "take": "field:level"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/loss_profile_sensitivity.json",
+     "pointer": "/registered_scenario/principal",
+     "open_value": "counted"
+    },
+    {
+     "artifact": "data/manifests/loss_profile_decision_deepening.json",
+     "pointer": "/decides",
+     "open_value": []
+    },
+    {
+     "path": "ISSUES.md",
+     "quote": "- **Open, each the operator's, each with what it moves in the document:**"
+    }
+   ],
+   "closure_gates": [
+    "issue-31-loss-profiles"
+   ],
+   "consequences": [
+    {
+     "what": "the files, lines and figures adopting a level touches, and what taking it back means",
+     "path": "data/manifests/loss_profile_decision_deepening.json",
+     "pointer": "/adoption"
+    },
+    {
+     "what": "the citation strings and coefficients of the profiles",
+     "path": "src/contabench/eval/loss.py"
+    },
+    {
+     "what": "the profile table of the contract",
+     "path": "CONTRACTS.md",
+     "quote": "## 4."
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": "docs/LOSS_PROFILE_DECISION_DEEPENING.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "loss-h5-lists-risk-adjusted",
+   "group": "Loss-profile coefficients (D149, issue 31)",
+   "issue": 31,
+   "entries": [
+    "D149"
+   ],
+   "question": "Whether H5 lists the asymmetry of risk_adjusted",
+   "owner": "operator",
+   "question_list": "loss-choices",
+   "question_key": "h5_lists_risk_adjusted",
+   "options": {
+    "artifact": "data/manifests/loss_profile_sensitivity.json",
+    "pointer": "/choices/h5_lists_risk_adjusted/levels",
+    "take": "field:level"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/loss_profile_sensitivity.json",
+     "pointer": "/registered_scenario/h5_lists_risk_adjusted",
+     "open_value": "left_out"
+    },
+    {
+     "artifact": "data/manifests/loss_profile_decision_deepening.json",
+     "pointer": "/decides",
+     "open_value": []
+    },
+    {
+     "path": "ISSUES.md",
+     "quote": "- **Open, each the operator's, each with what it moves in the document:**"
+    }
+   ],
+   "closure_gates": [
+    "issue-31-loss-profiles"
+   ],
+   "consequences": [
+    {
+     "what": "the files, lines and figures adopting a level touches, and what taking it back means",
+     "path": "data/manifests/loss_profile_decision_deepening.json",
+     "pointer": "/adoption"
+    },
+    {
+     "what": "the citation strings and coefficients of the profiles",
+     "path": "src/contabench/eval/loss.py"
+    },
+    {
+     "what": "the profile table of the contract",
+     "path": "CONTRACTS.md",
+     "quote": "## 4."
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": "docs/LOSS_PROFILE_DECISION_DEEPENING.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "loss-h5-wording",
+   "group": "Loss-profile coefficients (D149, issue 31)",
+   "issue": 31,
+   "entries": [
+    "D149"
+   ],
+   "question": "The wording of H5: the sign of tau, weak or strict monotonicity, which arms, the fee, the interval that makes a reversal significant",
+   "owner": "operator",
+   "options": {
+    "artifact": "data/manifests/loss_profile_decision_deepening.json",
+    "pointer": "/significance_readings",
+    "take": "keys"
+   },
+   "null_states": [
+    {
+     "path": "ISSUES.md",
+     "quote": "It also lists three questions about the wording of H5"
+    },
+    {
+     "artifact": "data/manifests/loss_profile_decision_deepening.json",
+     "pointer": "/recommends",
+     "open_value": []
+    }
+   ],
+   "closure_gates": [
+    "issue-31-loss-profiles"
+   ],
+   "consequences": [
+    {
+     "what": "the hypothesis text of the draft",
+     "path": "PRE-REGISTRATION.md"
+    },
+    {
+     "what": "the readings of H5 counted",
+     "path": "data/manifests/loss_profile_decision_deepening.json",
+     "pointer": "/significance_readings"
+    }
+   ],
+   "recorded_by": "decision_entry",
+   "packet": "docs/LOSS_PROFILE_DECISION_DEEPENING.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "strict-amount-type",
+   "group": "Strict parsing (D150, issue 25)",
+   "issue": 25,
+   "entries": [
+    "D150"
+   ],
+   "question": "may primary_tax_brl be a JSON number, and if it may, may the number carry an exponent",
+   "owner": "operator",
+   "question_list": "strict-choices",
+   "question_key": "amount_type",
+   "options": {
+    "artifact": "data/manifests/strict_json_decision_packages.json",
+    "pointer": "/amount_type/policies",
+    "take": "keys"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/strict_json_signoff.json",
+     "pointer": "/choices/amount_type",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/strict_json_signoff.json",
+     "pointer": "/status",
+     "open_value": "unsigned"
+    }
+   ],
+   "closure_gates": [
+    "issue-25-amount-type"
+   ],
+   "consequences": [
+    {
+     "what": "what the walk of each pair moved against the prediction",
+     "path": "data/manifests/strict_json_decision_evidence.json",
+     "pointer": "/prediction_against_walk"
+    },
+    {
+     "what": "the files holding a hash a parser change moves",
+     "path": "data/manifests/strict_json_policy_consequences.json"
+    },
+    {
+     "what": "a pair no scenario walked needs a scenario and a new rehearsal before it can be signed",
+     "path": "ISSUES.md",
+     "quote": "a scenario and a new rehearsal before an unwalked pair can be signed"
+    }
+   ],
+   "recorded_by": "strict_json_signoff",
+   "packet": "docs/STRICT_JSON_OPERATOR_PACKET.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "strict-t1-real-envelope",
+   "group": "Strict parsing (D150, issue 25)",
+   "issue": 25,
+   "entries": [
+    "D150"
+   ],
+   "question": "does T1-Real keep reading an object with text around it, or take the envelope of the arms' parser",
+   "owner": "operator",
+   "question_list": "strict-choices",
+   "question_key": "t1_real_envelope",
+   "options": {
+    "artifact": "data/manifests/strict_json_decision_packages.json",
+    "pointer": "/t1_real_envelope/policies",
+    "take": "keys"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/strict_json_signoff.json",
+     "pointer": "/choices/t1_real_envelope",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/strict_json_signoff.json",
+     "pointer": "/status",
+     "open_value": "unsigned"
+    }
+   ],
+   "closure_gates": [
+    "issue-25-t1real-envelope"
+   ],
+   "consequences": [
+    {
+     "what": "what the walk of each pair moved against the prediction",
+     "path": "data/manifests/strict_json_decision_evidence.json",
+     "pointer": "/prediction_against_walk"
+    },
+    {
+     "what": "the files holding a hash a parser change moves",
+     "path": "data/manifests/strict_json_policy_consequences.json"
+    },
+    {
+     "what": "a pair no scenario walked needs a scenario and a new rehearsal before it can be signed",
+     "path": "ISSUES.md",
+     "quote": "a scenario and a new rehearsal before an unwalked pair can be signed"
+    }
+   ],
+   "recorded_by": "strict_json_signoff",
+   "packet": "docs/STRICT_JSON_OPERATOR_PACKET.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "strict-flagged-token-rule",
+   "group": "Strict parsing (D150, issue 25)",
+   "issue": 25,
+   "entries": [
+    "D150"
+   ],
+   "question": "What a flagged token report does to a run",
+   "owner": "operator",
+   "options": {
+    "gate": "issue-25-flagged-token-rule"
+   },
+   "null_states": [
+    {
+     "path": "ISSUES.md",
+     "quote": "a rule states what a flagged token report does to a run"
+    }
+   ],
+   "closure_gates": [
+    "issue-25-flagged-token-rule"
+   ],
+   "consequences": [
+    {
+     "what": "the closing condition of issue 25",
+     "path": "ISSUES.md",
+     "quote": "`--strict` provenance is required for every model run under `results/llm_runs`"
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": null,
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "defects-adversarial-only-catch",
+   "group": "Strict parsing (D150, issue 25)",
+   "issue": 25,
+   "entries": [
+    "D150"
+   ],
+   "question": "Whether a defect caught as a wrong result only by the adversarial tests is caught well enough",
+   "owner": "operator",
+   "options": {
+    "gate": "issue-25-adversarial-only-catch"
+   },
+   "null_states": [
+    {
+     "path": "ISSUES.md",
+     "quote": "what to do with a test that fails on the neutral edit alone"
+    }
+   ],
+   "closure_gates": [
+    "issue-25-adversarial-only-catch"
+   ],
+   "consequences": [
+    {
+     "what": "the closing condition of issue 25",
+     "path": "ISSUES.md",
+     "quote": "`--strict` provenance is required for every model run under `results/llm_runs`"
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": null,
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "gb-accesses-before-d058",
+   "group": "Guard G-b renewal (D152, issue 22)",
+   "issue": 22,
+   "entries": [
+    "D152"
+   ],
+   "question": "The choice `accesses_before_d058` of the G-b renewal record",
+   "owner": "operator",
+   "question_list": "gb-choices",
+   "question_key": "accesses_before_d058",
+   "options": {
+    "artifact": "data/manifests/gb_renewal_design.json",
+    "pointer": "/decision_record/schema/choices/accesses_before_d058"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/gb_renewal_record.json",
+     "pointer": "/choices/accesses_before_d058",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/gb_renewal_record.json",
+     "pointer": "/status",
+     "open_value": "not_decided"
+    }
+   ],
+   "closure_gates": [
+    "issue-22-prior-accesses"
+   ],
+   "consequences": [
+    {
+     "what": "the record the probe is bound to; it grants nothing",
+     "path": "data/manifests/gb_renewal_record.json"
+    },
+    {
+     "what": "the scripted records the record check must refuse",
+     "path": "data/manifests/gb_renewal_design.json",
+     "pointer": "/decision_record/controls"
+    }
+   ],
+   "recorded_by": "gb_renewal_record",
+   "packet": "docs/GB_RENEWAL_PROTOCOL.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "gb-seed",
+   "group": "Guard G-b renewal (D152, issue 22)",
+   "issue": 22,
+   "entries": [
+    "D152"
+   ],
+   "question": "The choice `seed` of the G-b renewal record",
+   "owner": "operator",
+   "question_list": "gb-choices",
+   "question_key": "seed",
+   "options": {
+    "artifact": "data/manifests/gb_renewal_design.json",
+    "pointer": "/decision_record/schema/choices/seed"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/gb_renewal_record.json",
+     "pointer": "/choices/seed",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/gb_renewal_record.json",
+     "pointer": "/status",
+     "open_value": "not_decided"
+    }
+   ],
+   "closure_gates": [
+    "freeze:seed-decision"
+   ],
+   "consequences": [
+    {
+     "what": "the record the probe is bound to; it grants nothing",
+     "path": "data/manifests/gb_renewal_record.json"
+    },
+    {
+     "what": "the scripted records the record check must refuse",
+     "path": "data/manifests/gb_renewal_design.json",
+     "pointer": "/decision_record/controls"
+    }
+   ],
+   "recorded_by": "gb_renewal_record",
+   "packet": "docs/GB_RENEWAL_PROTOCOL.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "gb-generator-changes-before-the-tag",
+   "group": "Guard G-b renewal (D152, issue 22)",
+   "issue": 22,
+   "entries": [
+    "D152"
+   ],
+   "question": "The choice `generator_changes_before_the_tag` of the G-b renewal record",
+   "owner": "operator",
+   "question_list": "gb-choices",
+   "question_key": "generator_changes_before_the_tag",
+   "options": {
+    "artifact": "data/manifests/gb_renewal_design.json",
+    "pointer": "/decision_record/schema/choices/generator_changes_before_the_tag"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/gb_renewal_record.json",
+     "pointer": "/choices/generator_changes_before_the_tag",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/gb_renewal_record.json",
+     "pointer": "/status",
+     "open_value": "not_decided"
+    }
+   ],
+   "closure_gates": [],
+   "no_gate_because": "the choice is a field of the renewal record (D152) and has no gate of its own in the closure spec",
+   "consequences": [
+    {
+     "what": "the record the probe is bound to; it grants nothing",
+     "path": "data/manifests/gb_renewal_record.json"
+    },
+    {
+     "what": "the scripted records the record check must refuse",
+     "path": "data/manifests/gb_renewal_design.json",
+     "pointer": "/decision_record/controls"
+    }
+   ],
+   "recorded_by": "gb_renewal_record",
+   "packet": "docs/GB_RENEWAL_PROTOCOL.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "gb-if-the-probe-fails",
+   "group": "Guard G-b renewal (D152, issue 22)",
+   "issue": 22,
+   "entries": [
+    "D152"
+   ],
+   "question": "The choice `if_the_probe_fails` of the G-b renewal record",
+   "owner": "operator",
+   "question_list": "gb-choices",
+   "question_key": "if_the_probe_fails",
+   "options": {
+    "artifact": "data/manifests/gb_renewal_design.json",
+    "pointer": "/decision_record/schema/choices/if_the_probe_fails"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/gb_renewal_record.json",
+     "pointer": "/choices/if_the_probe_fails",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/gb_renewal_record.json",
+     "pointer": "/status",
+     "open_value": "not_decided"
+    }
+   ],
+   "closure_gates": [
+    "issue-22-failed-probe-rule"
+   ],
+   "consequences": [
+    {
+     "what": "the record the probe is bound to; it grants nothing",
+     "path": "data/manifests/gb_renewal_record.json"
+    },
+    {
+     "what": "the scripted records the record check must refuse",
+     "path": "data/manifests/gb_renewal_design.json",
+     "pointer": "/decision_record/controls"
+    }
+   ],
+   "recorded_by": "gb_renewal_record",
+   "packet": "docs/GB_RENEWAL_PROTOCOL.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "gb-one-entry-one-probe",
+   "group": "Guard G-b renewal (D152, issue 22)",
+   "issue": 22,
+   "entries": [
+    "D152"
+   ],
+   "question": "The choice `one_entry_one_probe` of the G-b renewal record",
+   "owner": "operator",
+   "question_list": "gb-choices",
+   "question_key": "one_entry_one_probe",
+   "options": {
+    "artifact": "data/manifests/gb_renewal_design.json",
+    "pointer": "/decision_record/schema/choices/one_entry_one_probe"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/gb_renewal_record.json",
+     "pointer": "/choices/one_entry_one_probe",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/gb_renewal_record.json",
+     "pointer": "/status",
+     "open_value": "not_decided"
+    }
+   ],
+   "closure_gates": [],
+   "no_gate_because": "the choice is a field of the renewal record (D152) and has no gate of its own in the closure spec",
+   "consequences": [
+    {
+     "what": "the record the probe is bound to; it grants nothing",
+     "path": "data/manifests/gb_renewal_record.json"
+    },
+    {
+     "what": "the scripted records the record check must refuse",
+     "path": "data/manifests/gb_renewal_design.json",
+     "pointer": "/decision_record/controls"
+    }
+   ],
+   "recorded_by": "gb_renewal_record",
+   "packet": "docs/GB_RENEWAL_PROTOCOL.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "gb-commit-and-clean-tree-in-the-record",
+   "group": "Guard G-b renewal (D152, issue 22)",
+   "issue": 22,
+   "entries": [
+    "D152"
+   ],
+   "question": "The choice `commit_and_clean_tree_in_the_record` of the G-b renewal record",
+   "owner": "operator",
+   "question_list": "gb-choices",
+   "question_key": "commit_and_clean_tree_in_the_record",
+   "options": {
+    "artifact": "data/manifests/gb_renewal_design.json",
+    "pointer": "/decision_record/schema/choices/commit_and_clean_tree_in_the_record"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/gb_renewal_record.json",
+     "pointer": "/choices/commit_and_clean_tree_in_the_record",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/gb_renewal_record.json",
+     "pointer": "/status",
+     "open_value": "not_decided"
+    }
+   ],
+   "closure_gates": [],
+   "no_gate_because": "the choice is a field of the renewal record (D152) and has no gate of its own in the closure spec",
+   "consequences": [
+    {
+     "what": "the record the probe is bound to; it grants nothing",
+     "path": "data/manifests/gb_renewal_record.json"
+    },
+    {
+     "what": "the scripted records the record check must refuse",
+     "path": "data/manifests/gb_renewal_design.json",
+     "pointer": "/decision_record/controls"
+    }
+   ],
+   "recorded_by": "gb_renewal_record",
+   "packet": "docs/GB_RENEWAL_PROTOCOL.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "gb-grant-label-rules",
+   "group": "Guard G-b renewal (D152, issue 22)",
+   "issue": 22,
+   "entries": [
+    "D152"
+   ],
+   "question": "Whether the label and placement rules of a grant are the wanted ones, and whether a hidden withdrawal keeps withdrawing",
+   "owner": "operator",
+   "options": {
+    "gate": "issue-22-grant-label-rules"
+   },
+   "null_states": [
+    {
+     "path": "ISSUES.md",
+     "quote": "Left to the operator: whether the label `**Access:**` and the placement rules are the wanted ones"
+    }
+   ],
+   "closure_gates": [
+    "issue-22-grant-label-rules"
+   ],
+   "consequences": [
+    {
+     "what": "the reader of the authorization line",
+     "path": "src/contabench/frozen.py"
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": "docs/LEAK_PROBE_OPERATOR_PACKET.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "gb-frozen-seed-call",
+   "group": "Guard G-b renewal (D152, issue 22)",
+   "issue": 22,
+   "entries": [
+    "D152"
+   ],
+   "question": "Whether a public generator run at the seed of test_frozen is an access under D058, and whether generate_full_split should refuse it",
+   "owner": "operator",
+   "options": {
+    "path": "DECISIONS.md",
+    "quotes": [
+     "If the operator rules on the frozen-seed call, the refusal belongs in `generators/suite.py` under its own entry"
+    ]
+   },
+   "null_states": [
+    {
+     "path": "DECISIONS.md",
+     "quote": "whether a public generator run at the seed of `test_frozen` is an access under D058 and whether `generate_full_split` should refuse it (it does not;"
+    }
+   ],
+   "closure_gates": [],
+   "no_gate_because": "D152 names the question and the closure spec has no gate for it; issue-22-other-frozen-paths is an engineering gate of the session",
+   "consequences": [
+    {
+     "what": "a refusal there moves the engine fingerprint (make manifests)",
+     "path": "src/contabench/generators/suite.py"
+    }
+   ],
+   "recorded_by": "decision_entry",
+   "packet": "docs/GB_RENEWAL_PROTOCOL.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "gb-probe-authorization",
+   "group": "Guard G-b renewal (D152, issue 22)",
+   "issue": 22,
+   "entries": [
+    "D152"
+   ],
+   "question": "When one probe of test_frozen is authorized, on the final engine",
+   "owner": "operator",
+   "options": {
+    "path": "docs/LEAK_PROBE_OPERATOR_PACKET.md",
+    "quotes": [
+     "AUTHORIZES-TEST-FROZEN-ACCESS"
+    ]
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/leak_probe_access.json",
+     "pointer": "/accesses/0/authorized_by",
+     "open_value": null
+    },
+    {
+     "artifact": "data/manifests/leak_probe_access.json",
+     "pointer": "/accesses/1",
+     "absent": true
+    },
+    {
+     "artifact": "data/manifests/gb_renewal_record.json",
+     "pointer": "/measured",
+     "open_value": null
+    }
+   ],
+   "closure_gates": [
+    "issue-22-probe-authorization"
+   ],
+   "consequences": [
+    {
+     "what": "the access ledger the probe appends to",
+     "path": "data/manifests/leak_probe_access.json"
+    },
+    {
+     "what": "the record the probe fills",
+     "path": "data/manifests/gb_renewal_record.json",
+     "pointer": "/measured"
+    }
+   ],
+   "recorded_by": "authorization_line",
+   "packet": "docs/LEAK_PROBE_OPERATOR_PACKET.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "ci-tag-commit-rule",
+   "group": "Hosted CI and the tag (issue 16)",
+   "issue": 16,
+   "entries": [
+    "D144"
+   ],
+   "question": "Whether the tag goes on the content commit that was observed or on the recording commit after it",
+   "owner": "operator",
+   "options": {
+    "gate": "issue-16-tag-commit-rule"
+   },
+   "null_states": [
+    {
+     "path": "docs/CI_RECEIPT.md",
+     "quote": "What a tag or a held-out run should require is the operator's to decide, and no entry decides it"
+    }
+   ],
+   "closure_gates": [
+    "issue-16-tag-commit-rule"
+   ],
+   "consequences": [
+    {
+     "what": "the states the head gate accepts by default",
+     "path": "scripts/ci_receipt.py",
+     "quote": "HEAD_STATES_ACCEPTED = (\"observed_green\", \"recording_only_since_green\")"
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": "docs/CI_RECEIPT.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "ci-ci-head-check-rule",
+   "group": "Hosted CI and the tag (issue 16)",
+   "issue": 16,
+   "entries": [
+    "D144"
+   ],
+   "question": "Whether recording_only_since_green is accepted by make ci-head-check, and whether that check is a condition of the tag",
+   "owner": "operator",
+   "options": {
+    "gate": "issue-16-ci-head-check-rule"
+   },
+   "null_states": [
+    {
+     "path": "docs/CI_RECEIPT.md",
+     "quote": "What a tag or a held-out run should require is the operator's to decide, and no entry decides it"
+    }
+   ],
+   "closure_gates": [
+    "issue-16-ci-head-check-rule"
+   ],
+   "consequences": [
+    {
+     "what": "the states the head gate accepts by default",
+     "path": "scripts/ci_receipt.py",
+     "quote": "HEAD_STATES_ACCEPTED = (\"observed_green\", \"recording_only_since_green\")"
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": "docs/CI_RECEIPT.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "ci-reattempt-rule",
+   "group": "Hosted CI and the tag (issue 16)",
+   "issue": 16,
+   "entries": [
+    "D144"
+   ],
+   "question": "Whether a green attempt after a red attempt of the same commit counts as green for a tag",
+   "owner": "operator",
+   "options": {
+    "gate": "issue-16-reattempt-rule"
+   },
+   "null_states": [
+    {
+     "path": "docs/CI_RECEIPT.md",
+     "quote": "What a tag or a held-out run should require is the operator's to decide, and no entry decides it"
+    }
+   ],
+   "closure_gates": [
+    "issue-16-reattempt-rule"
+   ],
+   "consequences": [
+    {
+     "what": "the states the head gate accepts by default",
+     "path": "scripts/ci_receipt.py",
+     "quote": "HEAD_STATES_ACCEPTED = (\"observed_green\", \"recording_only_since_green\")"
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": "docs/CI_RECEIPT.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "ci-recording-and-derived-state",
+   "group": "Hosted CI and the tag (issue 16)",
+   "issue": 16,
+   "entries": [
+    "D144"
+   ],
+   "question": "Whether recording_and_derived_since_green becomes an accepted state of make ci-head-check",
+   "owner": "operator",
+   "options": {
+    "path": "docs/CI_RECEIPT.md",
+    "quotes": [
+     "| Leave the gate as it is |",
+     "| Accept the third state by default |",
+     "| Stop printing the receipt's digest |",
+     "| Make the table a recording path |",
+     "| Keep the receipt out of the consequences search |"
+    ]
+   },
+   "null_states": [
+    {
+     "path": "docs/CI_RECEIPT.md",
+     "quote": "whether `recording_and_derived_since_green` should become one (D144)"
+    },
+    {
+     "path": "scripts/ci_receipt.py",
+     "quote": "HEAD_STATES_ACCEPTED = (\"observed_green\", \"recording_only_since_green\")"
+    }
+   ],
+   "closure_gates": [],
+   "no_gate_because": "the closure gate issue-16-ci-head-check-rule names recording_only_since_green only; D144 asks this of a third state, and the register adds no gate",
+   "consequences": [
+    {
+     "what": "the table of options and their costs",
+     "path": "docs/CI_RECEIPT.md",
+     "quote": "**The recording commit and the files that follow the receipt (D138, D144).**"
+    }
+   ],
+   "recorded_by": "decision_entry",
+   "packet": "docs/CI_RECEIPT.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "mutants-report-policy",
+   "group": "Statute-mutant report (issue 21)",
+   "issue": 21,
+   "entries": [
+    "D139"
+   ],
+   "question": "What keeps the mutation report from falling behind the suite",
+   "owner": "owner",
+   "options": {
+    "gate": "issue-21-mutant-report-policy"
+   },
+   "null_states": [
+    {
+     "path": "ISSUES.md",
+     "quote": "**Open:** issue-21-mutant-report-policy, as before."
+    }
+   ],
+   "closure_gates": [
+    "issue-21-mutant-report-policy"
+   ],
+   "consequences": [
+    {
+     "what": "the freshness file, which make validate does not check",
+     "path": "data/manifests/statute_mutants_freshness.json",
+     "pointer": "/state"
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": null,
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "legal-l2",
+   "group": "Legal findings (D151, issue 32)",
+   "issue": 32,
+   "entries": [
+    "D151"
+   ],
+   "question": "Which policy the engine takes for finding L2",
+   "owner": "operator",
+   "needs_input_from": [
+    "professional"
+   ],
+   "question_list": "legal-findings",
+   "question_key": "L2",
+   "options": {
+    "artifact": "data/manifests/selective_pair_decision_packages.json",
+    "pointer": "/options/L2",
+    "take": "keys"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/legal_l234_review_evidence.json",
+     "pointer": "/questions/an_answer_is_in_the_tree",
+     "open_value": false
+    },
+    {
+     "artifact": "data/manifests/selective_pair_decision_packages.json",
+     "pointer": "/decides_nothing",
+     "open_value": true
+    }
+   ],
+   "closure_gates": [
+    "issue-32-legal-scope"
+   ],
+   "consequences": [
+    {
+     "what": "what each policy needs (engine edits move the RFB receipt and the fingerprint)",
+     "path": "data/manifests/selective_pair_decision_packages.json",
+     "pointer": "/options/L2"
+    },
+    {
+     "what": "the prototyped patches and the items they move",
+     "path": "data/manifests/legal_l234_review_evidence.json",
+     "pointer": "/prototypes/prototypes"
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": "docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md",
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "legal-l3",
+   "group": "Legal findings (D151, issue 32)",
+   "issue": 32,
+   "entries": [
+    "D151"
+   ],
+   "question": "Which policy the engine takes for finding L3",
+   "owner": "operator",
+   "needs_input_from": [
+    "professional"
+   ],
+   "question_list": "legal-findings",
+   "question_key": "L3",
+   "options": {
+    "artifact": "data/manifests/selective_pair_decision_packages.json",
+    "pointer": "/options/L3",
+    "take": "keys"
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/legal_l234_review_evidence.json",
+     "pointer": "/questions/an_answer_is_in_the_tree",
+     "open_value": false
+    },
+    {
+     "artifact": "data/manifests/selective_pair_decision_packages.json",
+     "pointer": "/decides_nothing",
+     "open_value": true
+    }
+   ],
+   "closure_gates": [
+    "issue-32-legal-scope"
+   ],
+   "consequences": [
+    {
+     "what": "what each policy needs (engine edits move the RFB receipt and the fingerprint)",
+     "path": "data/manifests/selective_pair_decision_packages.json",
+     "pointer": "/options/L3"
+    },
+    {
+     "what": "the prototyped patches and the items they move",
+     "path": "data/manifests/legal_l234_review_evidence.json",
+     "pointer": "/prototypes/prototypes"
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": "docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md",
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "legal-l4",
+   "group": "Legal findings (D151, issue 32)",
+   "issue": 32,
+   "entries": [
+    "D151"
+   ],
+   "question": "Which option finding L4 takes: the pre-2027 personal-consumption credit denial",
+   "owner": "operator",
+   "needs_input_from": [
+    "professional"
+   ],
+   "question_list": "legal-findings",
+   "question_key": "L4",
+   "options": {
+    "path": "docs/L4_REVIEW_PACKET.md",
+    "quotes": [
+     "- **A. Declare it.**",
+     "- **B. Cite the legacy texts.**",
+     "- **C. Drop the effect before 2027.**",
+     "- **D. Keep the flag false through 2026 in the generator"
+    ]
+   },
+   "null_states": [
+    {
+     "artifact": "data/manifests/l4_credit_evidence.json",
+     "pointer": "/correction_made",
+     "open_value": false
+    },
+    {
+     "artifact": "data/manifests/legal_l234_review_evidence.json",
+     "pointer": "/questions/an_answer_is_in_the_tree",
+     "open_value": false
+    }
+   ],
+   "closure_gates": [
+    "issue-32-l4-personal-consumption-credit"
+   ],
+   "consequences": [
+    {
+     "what": "the dev and val_cal items whose gold an option moves",
+     "path": "data/manifests/l4_credit_evidence.json",
+     "pointer": "/affected_items"
+    }
+   ],
+   "recorded_by": "closure_signing_line",
+   "packet": "docs/L4_REVIEW_PACKET.md",
+   "decision": null,
+   "decided_by": null
+  }
+ ],
+ "prose_waivers": [
+  {
+   "path": "DECISIONS.md",
+   "sentence": "- **Decision:** The operator chose (e) of D042.",
+   "reason": "a decision the operator did take, recorded in D043 (the pilot withdrawal); it is outside the issues in scope and no row of the register is about it"
+  },
+  {
+   "path": "ISSUES.md",
+   "sentence": "The operator chose D042's choice (e):",
+   "reason": "the same decision of D043, quoted under issue 14; outside the scope of the register"
+  },
+  {
+   "path": "DECISIONS.md",
+   "sentence": "that the operator signed is a matter of the commit and of review.",
+   "reason": "the end of a sentence split by the reader at a colon; it says what would show a signature, not that one exists"
+  },
+  {
+   "path": "docs/CLOSURE_SIGNOFF_PACKETS.md",
+   "sentence": "- **Question or task:** The operator signed the reading of H4:",
+   "reason": "the title of the freeze item h4-reading-signed, a condition to be met; data/manifests/h4_signoff.json is unsigned (issue 18, outside the scope)"
+  },
+  {
+   "path": "docs/FREEZE.md",
+   "sentence": "| `h4-reading-signed` | before tag | The operator signed the reading of H4:",
+   "reason": "the same freeze item title in the table of docs/FREEZE.md; the record is unsigned"
+  }
+ ]
+}
