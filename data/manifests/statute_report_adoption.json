@@ -1,0 +1,161 @@
+{
+ "schema": "contabench.statute_report_adoption.v1",
+ "what": "what data/manifests/statute_mutants_report.json is still evidence of on the tree this file is committed with, read from the files that differ from the run",
+ "written_by": "scripts/statute_report_adoption.py; no mutant planted, no test run",
+ "holds_for": "the tree this file is committed with; make statute-report-adoption-check exits 1 when it is not what the tree gives, and make validate does not run that check",
+ "decides_nothing": "which class is enough is the owner's (closure gate issue-21-mutant-report-policy, open); no class is accepted or refused by this file",
+ "report": {
+  "path": "data/manifests/statute_mutants_report.json",
+  "sha256": "2730e0f7ce4dda4c04f95d8b4ece20f18cd6fbf9b1e8ebd348192b8ac5f20ca5",
+  "run_on": {
+   "commit": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+   "tracked_files_changed": []
+  },
+  "n_mutants": 51,
+  "survivors": [
+   "M15"
+  ]
+ },
+ "bytes_of_the_run": {
+  "read_from_commit": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+  "commit_is_in_this_clone": true
+ },
+ "hash_state": "current_but_for_files_never_run_on_a_mutant",
+ "classes_strongest_first": [
+  {
+   "class": "identical",
+   "means": "every hashed file is the bytes the run was made on"
+  },
+  {
+   "class": "identical_but_for_files_never_run",
+   "means": "the only files that differ are test files the run left out as a whole (D105)"
+  },
+  {
+   "class": "equivalent",
+   "means": "every other file that differs has the syntax tree the run had, and every mutant of a mutated file gives the same syntax tree planted in either: no row is expected to move"
+  },
+  {
+   "class": "kills_supported",
+   "means": "no engine or shared test file moved in behaviour; every killed row names a test of a file that did not move and reads no file that moved; survivors are not reverified when a test file was added or changed"
+  },
+  {
+   "class": "partly_supported",
+   "means": "as kills_supported, but the rows listed under kills_not_supported name no test that still stands"
+  },
+  {
+   "class": "not_supported",
+   "means": "a difference that can move any row, or the bytes of the run are not at hand"
+  }
+ ],
+ "evidence_class": "identical_but_for_files_never_run",
+ "not_supported_because": [],
+ "files_that_differ": [
+  {
+   "path": "tests/test_statute_mutants_report.py",
+   "how": "changed",
+   "role": "test_module",
+   "effect": "none",
+   "why": "no test of the file is run on a mutant (D105)"
+  }
+ ],
+ "test_files_reading_a_file_that_moved": {},
+ "rows": {
+  "kills_supported": [
+   "M01",
+   "M02",
+   "M03",
+   "M04",
+   "M05",
+   "M06",
+   "M07",
+   "M08",
+   "M09",
+   "M10",
+   "M11",
+   "M12",
+   "M13",
+   "M14",
+   "M16",
+   "M17",
+   "M18",
+   "M19",
+   "M20",
+   "M21",
+   "M22",
+   "M23",
+   "M24",
+   "M25",
+   "M26",
+   "M27",
+   "M28",
+   "M29",
+   "M30",
+   "M31",
+   "M32",
+   "M33",
+   "M34",
+   "M35",
+   "M36",
+   "M37",
+   "M38",
+   "M39",
+   "M40",
+   "M41",
+   "M42",
+   "M43",
+   "M44",
+   "M45",
+   "M46",
+   "M47",
+   "M48",
+   "M49",
+   "M50",
+   "M51"
+  ],
+  "kills_standing_only_on_a_regeneration_gate": [],
+  "kills_not_supported": [],
+  "survivors_holding": [
+   "M15"
+  ],
+  "survivors_not_reverified": []
+ },
+ "tests_a_killed_row_no_longer_rests_on": {},
+ "typed_claims": [
+  {
+   "file": "data/manifests/statute_mutants_freshness.json",
+   "claims": "current_but_for_files_never_run_on_a_mutant",
+   "tree_gives": "current_but_for_files_never_run_on_a_mutant",
+   "stale": false,
+   "rebuilt_by": "make statute-mutants-freshness"
+  }
+ ],
+ "policy_options_none_in_force": [
+  {
+   "require": "identical",
+   "means": "only the bytes of the run count (the rule of D089 and D105, as today)",
+   "owes": "every merge that adds a test owes a full run before the report is quoted",
+   "met_on_this_tree": false
+  },
+  {
+   "require": "equivalent",
+   "means": "a difference of comments and layout also counts",
+   "owes": "nothing is owed for a formatting change; a test added still owes a full run",
+   "met_on_this_tree": true
+  },
+  {
+   "require": "kills_supported",
+   "means": "kills count while a named test stands; survivors are quoted as not reverified",
+   "owes": "a full run is owed before a tag or a paper quotes the survivors, and whenever a row loses its last test or an engine file moves",
+   "met_on_this_tree": true
+  }
+ ],
+ "limits": [
+  "a reading of files: no mutant was planted and no test was run for this record",
+  "scripts, data files and documents that tests read are not compared; a change there can move a row or put a test on the control list, and this record does not see it",
+  "a test that reads another test file is found by an import of its module name or by its file name in a string; a test that lists a directory is not found",
+  "a file the run left out as a whole (D105) is not followed to the files that name it",
+  "an equal syntax tree does not cover a test that reads source lines, line numbers or comments; such a test is a byte gate of the run's control when the file is a mutated one, and is not covered when it is another file",
+  "a kill that stands rests on the tests the row names; the control list of a new run can be longer than the report's, and a named test that entered it would no longer count",
+  "an added test file is taken to change no existing test; a file that pytest cannot collect is refused, a plugin or fixture that reaches other files from a test module is not"
+ ]
+}
