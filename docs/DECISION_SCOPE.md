@@ -213,4 +213,4 @@ Engine fingerprints are the first twelve hex digits of `engine.sha256`. "Moved" 
 | D157 | the line | | | | | | | |  |
 | D158 | the line | | | | | | | |  |
 | D159 | the line | | | | | | | |  |
-| D160 | lane `merge-bisectability-validation-order-hardening` | `756faac` | `e39bd35` | `ce7d97d` | none yet | `1b14cc1394c9`, `1b14cc1394c9`, none | none | not read |  |
+| D160 | lane `merge-bisectability-validation-order-hardening` | `756faac` | `e39bd35` | `96ba797` | none yet | `1b14cc1394c9`, `1b14cc1394c9`, none | none | not read |  |
