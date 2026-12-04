@@ -21,9 +21,11 @@ from more than one process and says so in the journal (`reused` lines); it is a 
 the commit's own run and is told as one when the run is recorded.
 
 `check` holds a finished journal to the report the script wrote: one row a copy, in the order of
-the script, equal to the report's rows field for field.
+the script, equal to the report's rows field for field. With `--launcher` it also holds the
+launcher bytes named in the journal's last header to a file kept beside it. Without `--report`
+it prints which copies have a row and exits 1 while the journal has no end line.
 
-    python scripts/named_defects_logged_run.py check --journal J --report R [--script S]
+    python scripts/named_defects_logged_run.py check --journal J [--report R] [--launcher L]
 
 No model is called, no `test_frozen` item is built, and nothing but the journal is written here.
 """
@@ -59,7 +61,6 @@ def load_script(script: Path):  # noqa: ANN201
     """The script as a module, from its file, with `__file__` its own path."""
     spec = importlib.util.spec_from_file_location("named_defects", script)
     module = importlib.util.module_from_spec(spec)
-    sys.modules["named_defects"] = module
     spec.loader.exec_module(module)
     return module
 
@@ -116,7 +117,9 @@ def journal_state(entries: list[dict], ids: list[str]) -> dict:
     return {
         "copies_of_a_full_run": len(ids),
         "copies_with_a_row": [i for i in ids if i in rows],
-        "copies_started_without_a_row": sorted({i for i in started if i not in rows}, key=ids.index),
+        "copies_started_without_a_row": sorted(
+            {i for i in started if i not in rows}, key=ids.index
+        ),
         "copies_not_started": [i for i in ids if i not in rows and i not in started],
         "headers": sum(1 for e in entries if e.get("event") == "header"),
         "reused_rows": [e["id"] for e in entries if e.get("event") == "reused"],
@@ -132,10 +135,14 @@ def journal_against_report(entries: list[dict], report: dict, ids: list[str]) ->
     if baseline is None:
         problems.append("the journal has no row of the unmodified copy")
     elif baseline["prior_suite_fails"] or baseline["new_tests_fail"]:
-        problems.append("the unmodified copy failed in the journal; the script writes no report then")
+        problems.append(
+            "the unmodified copy failed in the journal; the script writes no report then"
+        )
     listed = [*report.get("neutral_controls", []), *report.get("defects", [])]
     if [r["id"] for r in listed] != ids[1:]:
-        problems.append("the report's rows are not the copies of a full run of the script, in order")
+        problems.append(
+            "the report's rows are not the copies of a full run of the script, in order"
+        )
     for row in listed:
         seen = rows.get(row["id"])
         if seen is None:
@@ -215,7 +222,14 @@ def run(args: argparse.Namespace) -> int:
         write({"event": "start", "id": key})
         began = time.monotonic()
         result = run_one(defect)
-        write({"event": "row", "id": key, "seconds": round(time.monotonic() - began), "result": result})
+        write(
+            {
+                "event": "row",
+                "id": key,
+                "seconds": round(time.monotonic() - began),
+                "result": result,
+            }
+        )
         return result
 
     nd._run_one = recorded  # noqa: SLF001
@@ -244,6 +258,8 @@ def check(args: argparse.Namespace) -> int:
         return 0 if state["end"] else 1
     report = json.loads(Path(args.report).read_text(encoding="utf-8"))
     problems = journal_against_report(entries, report, ids)
+    if args.launcher and _sha256(Path(args.launcher)) != headers[-1].get("launcher_sha256"):
+        problems.append("the launcher file is not the bytes the journal's last header names")
     for problem in problems:
         print(problem, file=sys.stderr)
     print("the journal's rows are the report's" if not problems else f"{len(problems)} problems")
@@ -257,6 +273,7 @@ def main() -> int:
     chk.add_argument("--journal", required=True)
     chk.add_argument("--report")
     chk.add_argument("--script")
+    chk.add_argument("--launcher")
     parser.add_argument("--script")
     parser.add_argument("--journal")
     parser.add_argument("--workers", type=int, default=3)
