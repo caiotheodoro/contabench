@@ -1,0 +1,1147 @@
+{
+  "what_this_is": "The path from a kit sent to a reviewer to a report that may be called production evidence: the packet by hash, what a returned file is held to, the links that bind it, the operator's intake line, every reason the path refuses, the tree read today, and negative controls on scripted files in temporary repositories. No reviewer has answered, nothing here is registered, and nothing here is evidence about the gold.",
+  "evidence_status": "no_review_scripted_controls_only",
+  "decided": null,
+  "registered": false,
+  "written_by": "scripts/review_production_path.py",
+  "pack_items_sha256": "7979b3150dabbe3552db1e2eab0d80da84d688ee044a1bc065cb6d03984ebc00",
+  "packet": {
+    "pack_items_sha256": "7979b3150dabbe3552db1e2eab0d80da84d688ee044a1bc065cb6d03984ebc00",
+    "instructions_sha256": "326503c4d7cfa6dee8d5c82020e7c62f52066faba6f17a694302a0c7b60bee14",
+    "archive_format": "zip, entries stored, sorted by name, dated 1980-01-01",
+    "slots": {
+      "A": {
+        "send_this_file_and_nothing_else": "kit_revisor_A.zip",
+        "archive_sha256": "2ab765ceb6fa7f80df597312daf769861095b604146874c3753cf84246a2e51a",
+        "archive_bytes": 892056,
+        "files_in_the_archive": {
+          "INSTRUCOES_REVISOR.md": "326503c4d7cfa6dee8d5c82020e7c62f52066faba6f17a694302a0c7b60bee14",
+          "SHA256SUMS": "dba32d3c0f963a779b530fd49042ae7e4e3d9b204a153c6435a74ab2ffe8bc9f",
+          "caderno.md": "5f9ec6ec97b957fedd09b5b71a2a6428fcfa47b33c9ba6a4139ca750cd50fbe2",
+          "kit_manifest.json": "a22947072296cdfe64b0903743a7b94daaa305366561dcbbeb5ee74c85039e27",
+          "respostas.json": "4d8ccbb462ea10d75a4b9d578bba035a4af585f7da924f74a418aa3f9e6bca8f"
+        },
+        "response_template_sha256": "4d8ccbb462ea10d75a4b9d578bba035a4af585f7da924f74a418aa3f9e6bca8f",
+        "order_sha256": "4b62331e70259be10a071cb375238967b419b47d231635b97aac022fcae5b638",
+        "build": "make review-kit REVIEWER=A OUT=<new directory>",
+        "verify": "make review-kit-verify REVIEWER=A KIT=<the archive>"
+      },
+      "B": {
+        "send_this_file_and_nothing_else": "kit_revisor_B.zip",
+        "archive_sha256": "32ad45ecb6627d967d0fe9e3f47576d75264e74b22d48d2ec7dbf9599c0ed620",
+        "archive_bytes": 892056,
+        "files_in_the_archive": {
+          "INSTRUCOES_REVISOR.md": "326503c4d7cfa6dee8d5c82020e7c62f52066faba6f17a694302a0c7b60bee14",
+          "SHA256SUMS": "ea78592b8fb66adbbaa31b07bdda0d0843af7781159ab2c574e3052a2c05f1f6",
+          "caderno.md": "7f0637bd32aa3d5b87b105cc06fba485f2cc8dca134fc035de47ac73b996d5ca",
+          "kit_manifest.json": "1a1775ec62dccca092c6095cdbe422e924e0f1f6ea5b355f1c24ed82fd69ba23",
+          "respostas.json": "f8df5072c7126e633c9e8aad61e5193e287d93c66114c8d4e0fa167d8430fda3"
+        },
+        "response_template_sha256": "f8df5072c7126e633c9e8aad61e5193e287d93c66114c8d4e0fa167d8430fda3",
+        "order_sha256": "d644f7bbb3e30d2bf91ea81c8691a4d38143149c2c1975989ea2b02a51194ca0",
+        "build": "make review-kit REVIEWER=B OUT=<new directory>",
+        "verify": "make review-kit-verify REVIEWER=B KIT=<the archive>"
+      }
+    },
+    "never_sent": {
+      "data/manifests/review_pack/key.jsonl": "69ca49b9bb27cf453cd94864362e20c71afed07090e16d858b24b10dfb1446ae",
+      "data/manifests/review_pack/manifest.json": "holds the key's hashes and both orders",
+      "data/manifests/review_pack/COVERAGE.md": "62502bf571b416429f75e1351f2518cd3312a1db58b85c8580dc9dba36e1e173",
+      "data/manifests/review_pack/randomization_audit.json": "names key labels",
+      "data/manifests/review_pack/kits.json": "the other reviewer's checksums",
+      "the repository, its address, or any other file of it": ""
+    }
+  },
+  "response_schema": {
+    "parser": "contabench.validators.review_score.parse_response (strict; repairs nothing)",
+    "schema_version": "1.0.0",
+    "top_level_keys": [
+      "conventions",
+      "items",
+      "pack_items_sha256",
+      "reviewer",
+      "schema_version"
+    ],
+    "reviewer_keys": [
+      "attests_blind_and_independent",
+      "credential_kind",
+      "date_completed",
+      "pseudonym",
+      "reviewer_kind",
+      "slot"
+    ],
+    "item_keys": [
+      "answers",
+      "legal_basis_pt",
+      "notes_pt",
+      "objection",
+      "review_id",
+      "status"
+    ],
+    "items_per_response": 236,
+    "convention_questions": [
+      "CONV_CBS_IBS_OUT_OF_ICMS_ISS_BASE",
+      "CONV_IBS_RATE_2029_2032"
+    ],
+    "the_file_names_its_pack": "pack_items_sha256, compared with the committed items.jsonl",
+    "the_file_does_not_name": "the kit archive it was filled from, the commit the kit was built on, or its own hash; the intake line carries those three"
+  },
+  "binding_chain": [
+    {
+      "link": "kit archive -> pack",
+      "held_by": "data/manifests/review_pack/kits.json, rebuilt by make review-pack-check",
+      "status": "registered (CONTRACTS.md section 10, Orders and kits)"
+    },
+    {
+      "link": "response -> pack and kit order",
+      "held_by": "pack_items_sha256 in the file and the item order of the slot's kit, read by review-import and again by the scorer",
+      "status": "registered (section 10, Import)"
+    },
+    {
+      "link": "response bytes -> receipt",
+      "held_by": "data/review/import_receipt.json, rebuilt from the response files by review-status",
+      "status": "registered (section 10, Import)"
+    },
+    {
+      "link": "response bytes -> resolution",
+      "held_by": "response_sha256 in the adjudication worksheet, compared by the scorer",
+      "status": "registered (section 10, Resolution)"
+    },
+    {
+      "link": "responses and resolution -> report",
+      "held_by": "this script rebuilds the report and compares bytes; make review-score writes it",
+      "status": "not registered; read by this script only"
+    },
+    {
+      "link": "response bytes -> the commit that added them, never touched since",
+      "held_by": "git history, read by this script",
+      "status": "not registered; read by this script only"
+    },
+    {
+      "link": "responses -> report and resolution, in that order of commits",
+      "held_by": "git history, read by this script",
+      "status": "not registered; read by this script only"
+    },
+    {
+      "link": "response bytes -> kit archive sent -> commit the kit was built on",
+      "held_by": "the operator's intake line in DECISIONS.md, read by this script",
+      "status": "not registered; read by this script only"
+    },
+    {
+      "link": "response -> a person engaged as a professional",
+      "held_by": "the operator's words in the entry that carries the line, and a record outside the repository",
+      "status": "checked by nothing in the tree"
+    }
+  ],
+  "intake_line": {
+    "form": "REVIEW-INTAKE: D<nnn> slot=<A|B> kit=<sha256 of the kit archive> sent_from=<full commit id> response=<sha256 of the response file>",
+    "withdrawal_form": "REVIEW-INTAKE-WITHDRAWN: D<nnn> slot=<A|B>",
+    "printed_by": "make review-intake-line SLOT= SENT_FROM= DECISION=",
+    "stands_only": [
+      "as a whole line at column 0, in the fixed form, lower-case hexadecimal",
+      "between two empty lines",
+      "in the one entry whose heading carries the id the line names",
+      "on a line the page reader does not call fenced, hidden or unread",
+      "in a file with no carriage return",
+      "alone for its slot among the lines below the last withdrawal"
+    ],
+    "withdrawn_by": "any line that starts with the withdrawal marker, in any context, letter case or white space; it withdraws the lines above it for the slot it names, and for every slot when it names none"
+  },
+  "refusals": {
+    "kits_not_this_trees": {
+      "class": "evidence",
+      "means": "the committed kit checksums are not the ones this tree builds",
+      "moved_by": "make review-pack, and send no kit before it is committed"
+    },
+    "no_response": {
+      "class": "evidence",
+      "means": "no reviewer's file is under data/review/responses",
+      "moved_by": "two reviewers answer; make review-import RESPONSE=<file> for each"
+    },
+    "responses_fewer_than_minimum": {
+      "class": "evidence",
+      "means": "fewer response files than the registered minimum of reviewers",
+      "moved_by": "the missing reviewer answers; make review-import"
+    },
+    "review_status_problem": {
+      "class": "evidence",
+      "means": "make review-status lists a problem (a file that no longer imports, a receipt that is not what the files give, a file that is not the review's)",
+      "moved_by": "the problem printed; a response is never edited"
+    },
+    "review_not_reported": {
+      "class": "evidence",
+      "means": "the review is not at the stage `reported`",
+      "moved_by": "the next step of docs/REVIEW_PROTOCOL.md"
+    },
+    "report_cannot_be_rebuilt": {
+      "class": "evidence",
+      "means": "the scorer refuses the committed responses or the resolution",
+      "moved_by": "the problem the scorer prints"
+    },
+    "report_not_what_the_files_give": {
+      "class": "evidence",
+      "means": "data/review/report.json is not, byte for byte, what the scorer builds from the committed responses, the resolution and DECISIONS.md",
+      "moved_by": "make review-score with OUT=data/review/report.json; a report is never edited"
+    },
+    "report_not_a_professional_review": {
+      "class": "evidence",
+      "means": "the rebuilt report's evidence_status is not professional_review",
+      "moved_by": "nothing in this script; the report says which check did not hold"
+    },
+    "no_git_history": {
+      "class": "history",
+      "means": "the tree is not a git work tree, so nothing shows when a file entered it",
+      "moved_by": "run in a clone with history"
+    },
+    "file_not_committed": {
+      "class": "history",
+      "means": "a file of the review is untracked or differs from the committed one",
+      "moved_by": "commit data/review/ after each step, before the next"
+    },
+    "response_changed_after_added": {
+      "class": "history",
+      "means": "the newest commit that touches a response file does not add it: the bytes were changed after they were taken in",
+      "moved_by": "nothing; an answer in the tree is fixed, and a changed one is a new round"
+    },
+    "response_added_more_than_once": {
+      "class": "history",
+      "means": "a response path was added more often than once per round",
+      "moved_by": "archive the round (review-archive-round) before a response enters again"
+    },
+    "gold_shown_before_answers_fixed": {
+      "class": "history",
+      "means": "the resolution or the report entered the tree in a commit that is not after the commits that added every response",
+      "moved_by": "nothing in this round; the order is what makes the answers blind"
+    },
+    "intake_line_missing": {
+      "class": "binding",
+      "means": "no intake line stands for the slot in DECISIONS.md",
+      "moved_by": "the operator writes the line `intake-line` prints, in a dated entry"
+    },
+    "intake_line_ambiguous": {
+      "class": "binding",
+      "means": "more than one intake line stands for the slot",
+      "moved_by": "the operator withdraws the earlier line"
+    },
+    "intake_line_names_other_response": {
+      "class": "binding",
+      "means": "the line's response hash is not the committed file's",
+      "moved_by": "the operator withdraws the line and writes the one `intake-line` prints"
+    },
+    "intake_line_names_other_kit": {
+      "class": "binding",
+      "means": "the line's kit hash is not the archive this tree builds for the slot",
+      "moved_by": "if the pack changed after the kit was sent, the round is stale and is repeated"
+    },
+    "sent_from_commit_unknown": {
+      "class": "binding",
+      "means": "the commit the line says the kit was built from is not in this repository",
+      "moved_by": "fetch the history, or correct the line"
+    },
+    "sent_from_not_in_history": {
+      "class": "binding",
+      "means": "that commit is not an ancestor of the commit that added the response",
+      "moved_by": "correct the line; a kit is sent before its answer comes back"
+    },
+    "kit_at_sent_from_differs": {
+      "class": "binding",
+      "means": "the kit checksums committed at that commit do not give the kit hash of the line",
+      "moved_by": "correct the line, or repeat the round with the kit of the current pack"
+    },
+    "operator_decision_open": {
+      "class": "operator",
+      "means": "a decision the tree's documents ask of the operator before any reviewer answers has no recorded answer",
+      "moved_by": "a dated DECISIONS.md entry by the operator; `leave as registered` is an answer"
+    }
+  },
+  "operator_decisions_open": [
+    {
+      "id": "review-adjudicator",
+      "question": "Who adjudicates when the two reviewers do not agree after seeing the gold",
+      "read_from": "data/closure/closure_spec.json",
+      "packet": "docs/REVIEW_PROTOCOL.md"
+    },
+    {
+      "id": "review-t7-bound",
+      "question": "Whether a bound is registered for T7 alone",
+      "read_from": "data/closure/closure_spec.json",
+      "packet": "docs/REVIEW_PROTOCOL.md"
+    },
+    {
+      "id": "review-not-gated-report-rule",
+      "question": "Whether a report that passes with a gold fix owed or a split counted under gate.not_gated may be called passed",
+      "read_from": "data/closure/closure_spec.json",
+      "packet": "docs/REVIEW_PROTOCOL.md"
+    },
+    {
+      "id": "review-minimum-files-rule",
+      "question": "Whether the review scorer refuses fewer response files than the minimum instead of writing a report marked not_a_professional_review",
+      "read_from": "data/closure/closure_spec.json",
+      "packet": "docs/REVIEW_PROTOCOL.md"
+    },
+    {
+      "id": "blind-minimum-Q1",
+      "question": "Must each reviewer answer a smallest share of the items blind?",
+      "read_from": "data/manifests/review_blind_minimum.json",
+      "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+    },
+    {
+      "id": "blind-minimum-Q2",
+      "question": "How many items may owe their clearance to the unblinded resolution?",
+      "read_from": "data/manifests/review_blind_minimum.json",
+      "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+    },
+    {
+      "id": "blind-minimum-Q3",
+      "question": "May an item be cleared when no blind answer agreed with the gold on it?",
+      "read_from": "data/manifests/review_blind_minimum.json",
+      "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+    },
+    {
+      "id": "blind-minimum-Q4",
+      "question": "Who adjudicates?",
+      "read_from": "data/manifests/review_blind_minimum.json",
+      "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+    },
+    {
+      "id": "blind-minimum-Q5",
+      "question": "What must a decision entry a verdict cites show?",
+      "read_from": "data/manifests/review_blind_minimum.json",
+      "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+    },
+    {
+      "id": "blind-minimum-Q6",
+      "question": "Should `evidence_status` say how much of a passing report rests on the unblinded step?",
+      "read_from": "data/manifests/review_blind_minimum.json",
+      "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+    }
+  ],
+  "operator_checklist": [
+    {
+      "step": "1. Answer the open questions",
+      "who": "operator",
+      "do": "Answer each question listed under `Operator decisions open` in a dated DECISIONS.md entry, before a kit is sent. `Leave as registered` is an answer. An answer that changes a rule changes CONTRACTS.md section 10 and the scorer in the same commit.",
+      "command": "make closure-preflight ACTION=tag OWNER=operator",
+      "refused_until": "operator_decision_open"
+    },
+    {
+      "step": "2. Fix the pack",
+      "who": "operator",
+      "do": "On the commit to send from, with a clean work tree: the pack and its kits are the tree's. Note the full commit id; it is the `sent_from` of both lines.",
+      "command": "make review-pack-check && git rev-parse HEAD",
+      "refused_until": "kits_not_this_trees"
+    },
+    {
+      "step": "3. Build and send each kit",
+      "who": "operator",
+      "do": "Build each archive, compare its SHA-256 with the packet table below, and send the archive and nothing else to one reviewer. Keep who the reviewer is, their registration and the engagement outside the repository.",
+      "command": "make review-kit REVIEWER=A OUT=<new dir>; make review-kit-verify REVIEWER=A KIT=<archive>; the same for B",
+      "refused_until": ""
+    },
+    {
+      "step": "4. Take in each returned file",
+      "who": "operator",
+      "do": "Run the format check, return the file to the reviewer if it lists a problem (never edit it), take it in, and commit data/review/ before anything else is done.",
+      "command": "contabench review-check <file>; make review-import RESPONSE=<file>; git commit",
+      "refused_until": "no_response, responses_fewer_than_minimum, review_status_problem, file_not_committed"
+    },
+    {
+      "step": "5. State where each file came from",
+      "who": "operator",
+      "do": "Write a dated DECISIONS.md entry that says, in the operator's own words, that each response is the file returned by a professional engaged for that slot and how that is recorded outside the repository. Put each printed line in it as a paragraph of its own. The line is a statement by the operator; no session writes one.",
+      "command": "make review-intake-line SLOT=A SENT_FROM=<commit of step 2> DECISION=<the entry's id>; the same for B",
+      "refused_until": "intake_line_missing, intake_line_ambiguous, intake_line_names_other_response, intake_line_names_other_kit, sent_from_commit_unknown, sent_from_not_in_history, kit_at_sent_from_differs"
+    },
+    {
+      "step": "6. Resolve and report",
+      "who": "operator and reviewers",
+      "do": "Only now write the worksheet, which shows the gold. Resolve the open items under the rule answered in step 1, each in a decision entry, write the report and commit.",
+      "command": "make review-score RESPONSES=\"data/review/responses/A.json data/review/responses/B.json\" TEMPLATE=data/review/adjudication.json, then with ADJUDICATION= and OUT=data/review/report.json",
+      "refused_until": "gold_shown_before_answers_fixed, review_not_reported, report_cannot_be_rebuilt, report_not_what_the_files_give, report_not_a_professional_review"
+    },
+    {
+      "step": "7. Read the verdict",
+      "who": "operator",
+      "do": "The command exits 0 only when no reason is left. It prints the registered gate beside the verdict; a closed gate is published as closed.",
+      "command": "make review-production-status",
+      "refused_until": ""
+    }
+  ],
+  "tree_today": {
+    "verdict": "refused",
+    "stage": "designed_not_run",
+    "reasons": [
+      {
+        "code": "no_response",
+        "class": "evidence",
+        "detail": "data/review/responses holds no file"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "review-adjudicator"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "review-t7-bound"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "review-not-gated-report-rule"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "review-minimum-files-rule"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "blind-minimum-Q1"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "blind-minimum-Q2"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "blind-minimum-Q3"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "blind-minimum-Q4"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "blind-minimum-Q5"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "blind-minimum-Q6"
+      }
+    ],
+    "reasons_by_class": {
+      "evidence": 1,
+      "history": 0,
+      "binding": 0,
+      "operator": 10
+    },
+    "slots": {},
+    "intake_lines_refused": [],
+    "intake_withdrawals": [],
+    "registered_gate": null,
+    "says": "Not production evidence of a professional review."
+  },
+  "controls": [
+    {
+      "control": "one_response_only",
+      "planted": "one scripted file taken in, with its line",
+      "expected_reasons": [
+        "responses_fewer_than_minimum",
+        "review_not_reported"
+      ],
+      "observed_reasons": [
+        "responses_fewer_than_minimum",
+        "review_not_reported"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "no_intake_line",
+      "planted": "both files and the report, no line in any entry",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "fixture_file_put_in_place_by_hand",
+      "planted": "a file that declares scripted_test_fixture written over response A and committed",
+      "expected_reasons": [
+        "intake_line_names_other_response",
+        "report_not_a_professional_review",
+        "report_not_what_the_files_give",
+        "response_changed_after_added",
+        "review_status_problem"
+      ],
+      "observed_reasons": [
+        "intake_line_names_other_response",
+        "report_not_a_professional_review",
+        "report_not_what_the_files_give",
+        "response_changed_after_added",
+        "review_status_problem"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "response_edited_with_receipt_line_and_report",
+      "planted": "response A changed in a later commit; receipt, intake line and report rewritten to match",
+      "expected_reasons": [
+        "response_changed_after_added"
+      ],
+      "observed_reasons": [
+        "response_changed_after_added"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "response_removed_and_added_again",
+      "planted": "response A removed in one commit and another file added at its path in the next, everything else rewritten to match",
+      "expected_reasons": [
+        "gold_shown_before_answers_fixed",
+        "response_added_more_than_once"
+      ],
+      "observed_reasons": [
+        "gold_shown_before_answers_fixed",
+        "response_added_more_than_once"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "response_not_committed",
+      "planted": "response B, the line and the report on disk and not committed",
+      "expected_reasons": [
+        "file_not_committed"
+      ],
+      "observed_reasons": [
+        "file_not_committed"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_names_another_response",
+      "planted": "slot A's line with a response hash of zeros",
+      "expected_reasons": [
+        "intake_line_names_other_response"
+      ],
+      "observed_reasons": [
+        "intake_line_names_other_response"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_names_another_kit",
+      "planted": "slot A's line with a kit hash of zeros",
+      "expected_reasons": [
+        "intake_line_names_other_kit",
+        "kit_at_sent_from_differs"
+      ],
+      "observed_reasons": [
+        "intake_line_names_other_kit",
+        "kit_at_sent_from_differs"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_names_the_other_slots_kit",
+      "planted": "slot A's line with slot B's kit hash",
+      "expected_reasons": [
+        "intake_line_names_other_kit",
+        "kit_at_sent_from_differs"
+      ],
+      "observed_reasons": [
+        "intake_line_names_other_kit",
+        "kit_at_sent_from_differs"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "sent_from_unknown_commit",
+      "planted": "slot A's line with a commit of zeros",
+      "expected_reasons": [
+        "sent_from_commit_unknown"
+      ],
+      "observed_reasons": [
+        "sent_from_commit_unknown"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "sent_from_after_the_response",
+      "planted": "slot A's line names a commit made after response A was added",
+      "expected_reasons": [
+        "sent_from_not_in_history"
+      ],
+      "observed_reasons": [
+        "sent_from_not_in_history"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "kit_differs_at_the_commit_named",
+      "planted": "slot A's line names an earlier commit whose kit checksums were another pack's",
+      "expected_reasons": [
+        "kit_at_sent_from_differs"
+      ],
+      "observed_reasons": [
+        "kit_at_sent_from_differs"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "kit_checksums_changed_after_the_review",
+      "planted": "the committed kit checksums changed after the report",
+      "expected_reasons": [
+        "kits_not_this_trees"
+      ],
+      "observed_reasons": [
+        "kits_not_this_trees"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "report_in_the_commit_of_a_response",
+      "planted": "response B and a report enter in one commit",
+      "expected_reasons": [
+        "gold_shown_before_answers_fixed"
+      ],
+      "observed_reasons": [
+        "gold_shown_before_answers_fixed"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "report_edited_by_hand",
+      "planted": "one space added to the committed report",
+      "expected_reasons": [
+        "report_not_what_the_files_give"
+      ],
+      "observed_reasons": [
+        "report_not_what_the_files_give"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "no_report",
+      "planted": "both files and both lines, no report",
+      "expected_reasons": [
+        "review_not_reported"
+      ],
+      "observed_reasons": [
+        "review_not_reported"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "exported_without_git",
+      "planted": "the complete scripted tree with .git removed",
+      "expected_reasons": [
+        "no_git_history"
+      ],
+      "observed_reasons": [
+        "no_git_history"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "file_that_is_not_the_reviews",
+      "planted": "a further JSON file under data/review",
+      "expected_reasons": [
+        "review_status_problem"
+      ],
+      "observed_reasons": [
+        "review_status_problem"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_withdrawn",
+      "planted": "a later entry withdraws slot A's line",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_withdrawn_across_nbsp",
+      "planted": "the withdrawal written with no-break spaces",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_withdrawn_in_a_list_item",
+      "planted": "the withdrawal as a list item in lower case",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_withdrawn_naming_no_slot",
+      "planted": "a withdrawal that names no slot withdraws both",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "two_lines_for_one_slot",
+      "planted": "a second standing line for slot A in a later entry",
+      "expected_reasons": [
+        "intake_line_ambiguous"
+      ],
+      "observed_reasons": [
+        "intake_line_ambiguous"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "decision_log_with_crlf",
+      "planted": "the decision log saved with CRLF line ends",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "entry_id_heads_two_entries",
+      "planted": "a second entry under the id that carries the lines",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_in_a_code_fence",
+      "planted": "slot A's line inside a ``` fence",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_in_a_tilde_fence",
+      "planted": "slot A's line inside a ~~~ fence",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_in_an_html_comment",
+      "planted": "slot A's line inside an HTML comment",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_in_a_details_element",
+      "planted": "slot A's line inside <details>",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_indented_four_spaces",
+      "planted": "slot A's line indented by four spaces",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_in_a_blockquote",
+      "planted": "slot A's line after `> `",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_as_a_list_item",
+      "planted": "slot A's line after `- `",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_in_backticks",
+      "planted": "slot A's line wrapped in backticks",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_after_a_label",
+      "planted": "slot A's line after a bold label",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_no_blank_line_above",
+      "planted": "slot A's line directly under a paragraph",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_no_blank_line_below",
+      "planted": "slot A's line directly above a paragraph",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_setext_underline",
+      "planted": "slot A's line underlined as a heading",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_nbsp_for_a_space",
+      "planted": "slot A's line a no-break space for a space",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_trailing_space",
+      "planted": "slot A's line a space after the line",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_trailing_nbsp",
+      "planted": "slot A's line a no-break space after the line",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_leading_bom",
+      "planted": "slot A's line a byte-order mark before the line",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_zero_width_space",
+      "planted": "slot A's line a zero-width space before the line",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_nbsp_line_above",
+      "planted": "slot A's line a no-break space on the line above",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_line_separator_inside",
+      "planted": "slot A's line U+2028 inside the line",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_lower_case_marker",
+      "planted": "slot A's line the marker in lower case",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_upper_case_hash",
+      "planted": "slot A's line the response hash in upper case",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_short_commit",
+      "planted": "slot A's line the commit shortened to 12 characters",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_names_another_entry",
+      "planted": "slot A's line naming D900 inside D901",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_below_an_open_code_span",
+      "planted": "slot A's line below a line that leaves a backtick open",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    },
+    {
+      "control": "line_below_an_unread_fence",
+      "planted": "slot A's line below a fence-like line the reader does not read",
+      "expected_reasons": [
+        "intake_line_missing"
+      ],
+      "observed_reasons": [
+        "intake_line_missing"
+      ],
+      "verdict": "refused",
+      "held": true
+    }
+  ],
+  "n_controls": 50,
+  "n_held": 50,
+  "all_held": true,
+  "refusals_no_control_reaches": [
+    "report_cannot_be_rebuilt"
+  ],
+  "limits_demonstrated": [
+    {
+      "limit": "scripted_files_with_the_operator_decisions_taken_as_answered",
+      "what": "Two scripted files that copy the gold and declare `professional`, taken in by review-import, one commit each, an entry with both lines the tool prints, the report. The list of open operator decisions is passed empty, which is not the state of the tree.",
+      "observed": {
+        "verdict": "production_path_complete",
+        "reasons": [],
+        "registered_gate": {
+          "passed": true,
+          "evidence_status": "professional_review"
+        }
+      },
+      "means": "The path does not tell a scripted file from a person's. With every decision answered, what stands between scripted files and the verdict is the operator's line and nothing a program checks."
+    },
+    {
+      "limit": "the_same_scripted_files_with_the_decisions_as_they_are",
+      "what": "The same tree, read with the operator decisions open in the tree today.",
+      "observed": {
+        "verdict": "refused",
+        "reasons": [
+          "operator_decision_open"
+        ],
+        "registered_gate": {
+          "passed": true,
+          "evidence_status": "professional_review"
+        }
+      },
+      "means": "Today the only reasons that refuse the scripted pair are operator decisions that have no recorded answer."
+    },
+    {
+      "limit": "no_blind_answer_on_an_item_then_cleared",
+      "what": "File A marks one item cannot_determine; the resolution clears it with both positions gold_right, citing a scripted entry.",
+      "observed": {
+        "verdict": "production_path_complete",
+        "reasons": [],
+        "registered_gate": {
+          "passed": true,
+          "evidence_status": "professional_review"
+        }
+      },
+      "means": "The path adds no rule on blind agreement (D125, D148): what the registered gate passes, the path calls complete."
+    },
+    {
+      "limit": "a_closed_registered_gate_is_still_complete",
+      "what": "The same open item, with reviewer A's own position gold_wrong, so the item counts as an error and the registered gate closes.",
+      "observed": {
+        "verdict": "production_path_complete",
+        "reasons": [],
+        "registered_gate": {
+          "passed": false,
+          "evidence_status": "professional_review"
+        }
+      },
+      "means": "Completeness is about where the evidence came from. A failed gate is reported as a failed gate and is not refused as evidence."
+    },
+    {
+      "limit": "both_responses_in_one_commit",
+      "what": "Both scripted files taken in and committed together.",
+      "observed": {
+        "verdict": "production_path_complete",
+        "reasons": [],
+        "registered_gate": {
+          "passed": true,
+          "evidence_status": "professional_review"
+        }
+      },
+      "means": "The path asks that the report come after the responses, not that each response have a commit of its own."
+    }
+  ],
+  "limits": [
+    "Nothing here is registered. CONTRACTS.md section 10, the scorer and the import are as they were, and no closure gate reads this script. Whether the path becomes a rule of section 10 or a gate is the operator's.",
+    "The path cannot tell a scripted file from a person's. `limits_demonstrated` shows two scripted files reaching the verdict once the operator decisions are taken as answered. The intake line is a statement; nothing checks that it is true or who wrote it.",
+    "Git history can be rewritten. A response replaced by amending or rebasing the commit that added it leaves nothing for this script to read; a pushed branch and the hosted run of each commit are what fix it, and neither is read here.",
+    "A shallow clone that does not hold the commit a line names refuses with sent_from_commit_unknown; that is a refusal of the clone, not of the review.",
+    "The commit a line names is shown to hold the kit checksums of the line. That the archive was sent from that commit, or sent at all, is the operator's statement.",
+    "The path adds no rule on blind agreement, adjudicators or cited entries. The candidate rules of DECISIONS.md D148 are not applied, and a review with no blind answer that the registered gate passes is complete here once its files are bound.",
+    "The open operator decisions are read from the closure specification (decision gates of issue 1) and from the `decided` field of the blind-minimum record. That field is typed in scripts/review_blind_minimum.py; an operator answer to its six questions needs a change there, in the entry that answers them.",
+    "Asking for those decisions before the verdict is this script's reading of docs/REVIEW_PROTOCOL.md, ISSUES.md issue 1 and docs/REVIEW_BLIND_MINIMUM_PACKET.md, which say the answers come before any reviewer answers. It is not a registered rule.",
+    "The page reader is the one of the authorization line (src/contabench/frozen.py), called through private functions. It may call a visible line hidden and not the reverse, as far as its own tests show; the intake reader adds the conditions listed in the record.",
+    "Every control ran once per build, in temporary repositories made with the git on the machine. The record holds outcomes and no commit id."
+  ]
+}

@@ -81,6 +81,19 @@ review-blind-minimum: ## Candidate rules for a smallest blind agreement, the adj
 review-blind-minimum-check: ## The committed record and operator packet are what this tree gives (also a test).
 	PYTHONPATH=src $(PYTHON) scripts/review_blind_minimum.py --check
 
+.PHONY: review-production-path review-production-path-check review-production-status review-intake-line
+review-production-path: ## The production-evidence path of the professional review: the packet by hash, what binds a returned file to it, the operator's intake line, every refusal, the operator checklist, and negative controls on scripted files in temporary git repositories; writes data/manifests/review_production_path.json and docs/REVIEW_PRODUCTION_PATH.md (DECISIONS.md D160). Registers nothing; not a review; no model call (under a minute).
+	PYTHONPATH=src $(PYTHON) scripts/review_production_path.py
+
+review-production-path-check: ## The committed record and document are what this tree gives (also a test).
+	PYTHONPATH=src $(PYTHON) scripts/review_production_path.py --check
+
+review-production-status: ## Whether the review under data/review may be called production evidence, with every reason it may not; exits 2 when refused. Performs nothing.
+	PYTHONPATH=src $(PYTHON) scripts/review_production_path.py status
+
+review-intake-line: ## Print the operator's intake line for a committed response: make review-intake-line SLOT=A SENT_FROM=<commit> DECISION=D<nnn>. Writes nothing; the line is the operator's statement.
+	PYTHONPATH=src $(PYTHON) scripts/review_production_path.py intake-line --slot $(SLOT) --sent-from $(SENT_FROM) --decision $(DECISION)
+
 .PHONY: review-score
 review-score: ## Score committed reviewer answers: make review-score RESPONSES="a.json b.json" [ADJUDICATION=f] [TEMPLATE=f] [OUT=f]
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-score $(RESPONSES) $(if $(ADJUDICATION),--adjudication $(ADJUDICATION)) $(if $(TEMPLATE),--template-out $(TEMPLATE)) $(if $(OUT),--out $(OUT))
