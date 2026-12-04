@@ -82,7 +82,7 @@ review-blind-minimum-check: ## The committed record and operator packet are what
 	PYTHONPATH=src $(PYTHON) scripts/review_blind_minimum.py --check
 
 .PHONY: review-production-path review-production-path-check review-production-status review-intake-line
-review-production-path: ## The production-evidence path of the professional review: the packet by hash, what binds a returned file to it, the operator's intake line, every refusal, the operator checklist, and negative controls on scripted files in temporary git repositories; writes data/manifests/review_production_path.json and docs/REVIEW_PRODUCTION_PATH.md (DECISIONS.md D160). Registers nothing; not a review; no model call (under a minute).
+review-production-path: ## The production-evidence path of the professional review: the packet by hash, what binds a returned file to it, the operator's intake line, every refusal, the operator checklist, and negative controls on scripted files in temporary git repositories; writes data/manifests/review_production_path.json and docs/REVIEW_PRODUCTION_PATH.md (DECISIONS.md D168). Registers nothing; not a review; no model call (under a minute).
 	PYTHONPATH=src $(PYTHON) scripts/review_production_path.py
 
 review-production-path-check: ## The committed record and document are what this tree gives (also a test).
