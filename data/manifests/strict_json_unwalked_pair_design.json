@@ -1,0 +1,857 @@
+{
+ "schema_version": 1,
+ "decision": "DECISIONS.md D160",
+ "what_this_is": "a protocol for the next strict-parsing rehearsal: the scenario each unwalked pair would add, what it is predicted to move, the runs and controls that would decide whether its evidence lets the gate accept a signature, restoration and rollback. It chooses no policy and runs nothing",
+ "no_model_call": true,
+ "no_test_frozen_item": true,
+ "no_parser_changed": true,
+ "no_bound_file_changed": true,
+ "no_signature_written": true,
+ "chooses_no_policy": true,
+ "tree_policies": {
+  "amount_type": "number_any",
+  "t1_real_envelope": "first_to_last_brace"
+ },
+ "rests_on": {
+  "rehearsal_manifest": "data/manifests/strict_json_migration_rehearsal.json",
+  "bound_files_that_differ_from_the_tree": [],
+  "run_record_problems": [],
+  "commit_the_run_copied": "054b546ddaae9be2e946ad04030e4cdb2c7ea76f",
+  "n_runs": 1,
+  "interpreters_of_the_runs": [
+   "3.12.16"
+  ],
+  "n_machines_of_the_runs": 1,
+  "interpreters_of_the_hosted_workflow": [
+   "3.12",
+   "3.15"
+  ],
+  "hosted_interpreters_no_rehearsal_ran_under": [
+   "3.15"
+  ],
+  "signoff_status": "unsigned",
+  "signatures_in_force_in_decisions_md": []
+ },
+ "n_pairs": 12,
+ "n_pairs_walked": 5,
+ "n_pairs_unwalked": 6,
+ "pairs": [
+  {
+   "pair": "number_any + first_to_last_brace",
+   "policies": {
+    "amount_type": "number_any",
+    "t1_real_envelope": "first_to_last_brace"
+   },
+   "state": "the_tree",
+   "walked_as": null,
+   "predicted": {
+    "parser_files_edited": [],
+    "engine_fingerprint_moves": false,
+    "rfb_receipt_fingerprint_moves": false,
+    "t1_real_rows_whose_stored_reading_moves": 0,
+    "t1_real_summary_values_changed": 0,
+    "readme_rows_changed": 0,
+    "pilot_rows_read_differently": 0,
+    "n_files_holding_a_hash_that_moves": 0
+   }
+  },
+  {
+   "pair": "number_any + object_first_then_text",
+   "policies": {
+    "amount_type": "number_any",
+    "t1_real_envelope": "object_first_then_text"
+   },
+   "state": "walked",
+   "walked_as": "envelope_object_first_then_text",
+   "predicted": {
+    "parser_files_edited": [
+     "src/contabench/eval/t1_real.py"
+    ],
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "t1_real_rows_whose_stored_reading_moves": 0,
+    "t1_real_summary_values_changed": 0,
+    "readme_rows_changed": 0,
+    "pilot_rows_read_differently": 0,
+    "n_files_holding_a_hash_that_moves": 14
+   }
+  },
+  {
+   "pair": "number_any + one_object_bare_or_fenced",
+   "policies": {
+    "amount_type": "number_any",
+    "t1_real_envelope": "one_object_bare_or_fenced"
+   },
+   "state": "walked",
+   "walked_as": "envelope_one_object_bare_or_fenced",
+   "predicted": {
+    "parser_files_edited": [
+     "src/contabench/eval/t1_real.py"
+    ],
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "t1_real_rows_whose_stored_reading_moves": 31,
+    "t1_real_summary_values_changed": 39,
+    "readme_rows_changed": 3,
+    "pilot_rows_read_differently": 0,
+    "n_files_holding_a_hash_that_moves": 17
+   }
+  },
+  {
+   "pair": "number_any + one_bare_object",
+   "policies": {
+    "amount_type": "number_any",
+    "t1_real_envelope": "one_bare_object"
+   },
+   "state": "unwalked",
+   "walked_as": null,
+   "predicted": {
+    "parser_files_edited": [
+     "src/contabench/eval/t1_real.py"
+    ],
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "t1_real_rows_whose_stored_reading_moves": 82,
+    "t1_real_summary_values_changed": 39,
+    "readme_rows_changed": 3,
+    "pilot_rows_read_differently": 0,
+    "n_files_holding_a_hash_that_moves": 17
+   },
+   "proposed_scenario": {
+    "name": "envelope_one_bare_object",
+    "policies": {
+     "t1_real_envelope": "one_bare_object"
+    },
+    "name_is_new": true,
+    "single_walks_it_composes": [
+     {
+      "axis": "t1_real_envelope",
+      "single_walk": null,
+      "is_this_pair": true
+     }
+    ],
+    "composes_only_walked_single_walks": false
+   },
+   "walked_neighbours_one_axis_away": [
+    "envelope_object_first_then_text",
+    "envelope_one_object_bare_or_fenced"
+   ],
+   "evidence_state": "not_run",
+   "conditions": {
+    "scenario_held": null,
+    "restored_by_the_walk": null,
+    "restored_from_history": null,
+    "restored_through_a_neighbour": null,
+    "runs_agree": null,
+    "no_unexplained_move": null,
+    "predicted_rows_walked": null,
+    "stale_after_named": null,
+    "no_timeout_no_redo": null
+   }
+  },
+  {
+   "pair": "number_plain + first_to_last_brace",
+   "policies": {
+    "amount_type": "number_plain",
+    "t1_real_envelope": "first_to_last_brace"
+   },
+   "state": "walked",
+   "walked_as": "amount_number_plain",
+   "predicted": {
+    "parser_files_edited": [
+     "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py"
+    ],
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "t1_real_rows_whose_stored_reading_moves": 0,
+    "t1_real_summary_values_changed": 0,
+    "readme_rows_changed": 0,
+    "pilot_rows_read_differently": 0,
+    "n_files_holding_a_hash_that_moves": 14
+   }
+  },
+  {
+   "pair": "number_plain + object_first_then_text",
+   "policies": {
+    "amount_type": "number_plain",
+    "t1_real_envelope": "object_first_then_text"
+   },
+   "state": "unwalked",
+   "walked_as": null,
+   "predicted": {
+    "parser_files_edited": [
+     "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+     "src/contabench/eval/t1_real.py"
+    ],
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "t1_real_rows_whose_stored_reading_moves": 0,
+    "t1_real_summary_values_changed": 0,
+    "readme_rows_changed": 0,
+    "pilot_rows_read_differently": 0,
+    "n_files_holding_a_hash_that_moves": 14
+   },
+   "proposed_scenario": {
+    "name": "number_plain_and_object_first_then_text",
+    "policies": {
+     "amount_type": "number_plain",
+     "t1_real_envelope": "object_first_then_text"
+    },
+    "name_is_new": true,
+    "single_walks_it_composes": [
+     {
+      "axis": "amount_type",
+      "single_walk": "amount_number_plain",
+      "is_this_pair": false
+     },
+     {
+      "axis": "t1_real_envelope",
+      "single_walk": "envelope_object_first_then_text",
+      "is_this_pair": false
+     }
+    ],
+    "composes_only_walked_single_walks": true
+   },
+   "walked_neighbours_one_axis_away": [
+    "amount_number_plain",
+    "envelope_object_first_then_text"
+   ],
+   "evidence_state": "not_run",
+   "conditions": {
+    "scenario_held": null,
+    "restored_by_the_walk": null,
+    "restored_from_history": null,
+    "restored_through_a_neighbour": null,
+    "runs_agree": null,
+    "no_unexplained_move": null,
+    "predicted_rows_walked": null,
+    "stale_after_named": null,
+    "no_timeout_no_redo": null
+   }
+  },
+  {
+   "pair": "number_plain + one_object_bare_or_fenced",
+   "policies": {
+    "amount_type": "number_plain",
+    "t1_real_envelope": "one_object_bare_or_fenced"
+   },
+   "state": "unwalked",
+   "walked_as": null,
+   "predicted": {
+    "parser_files_edited": [
+     "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+     "src/contabench/eval/t1_real.py"
+    ],
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "t1_real_rows_whose_stored_reading_moves": 31,
+    "t1_real_summary_values_changed": 39,
+    "readme_rows_changed": 3,
+    "pilot_rows_read_differently": 0,
+    "n_files_holding_a_hash_that_moves": 17
+   },
+   "proposed_scenario": {
+    "name": "number_plain_and_one_object_bare_or_fenced",
+    "policies": {
+     "amount_type": "number_plain",
+     "t1_real_envelope": "one_object_bare_or_fenced"
+    },
+    "name_is_new": true,
+    "single_walks_it_composes": [
+     {
+      "axis": "amount_type",
+      "single_walk": "amount_number_plain",
+      "is_this_pair": false
+     },
+     {
+      "axis": "t1_real_envelope",
+      "single_walk": "envelope_one_object_bare_or_fenced",
+      "is_this_pair": false
+     }
+    ],
+    "composes_only_walked_single_walks": true
+   },
+   "walked_neighbours_one_axis_away": [
+    "amount_number_plain",
+    "envelope_one_object_bare_or_fenced",
+    "string_only_and_one_object_bare_or_fenced"
+   ],
+   "evidence_state": "not_run",
+   "conditions": {
+    "scenario_held": null,
+    "restored_by_the_walk": null,
+    "restored_from_history": null,
+    "restored_through_a_neighbour": null,
+    "runs_agree": null,
+    "no_unexplained_move": null,
+    "predicted_rows_walked": null,
+    "stale_after_named": null,
+    "no_timeout_no_redo": null
+   }
+  },
+  {
+   "pair": "number_plain + one_bare_object",
+   "policies": {
+    "amount_type": "number_plain",
+    "t1_real_envelope": "one_bare_object"
+   },
+   "state": "unwalked",
+   "walked_as": null,
+   "predicted": {
+    "parser_files_edited": [
+     "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+     "src/contabench/eval/t1_real.py"
+    ],
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "t1_real_rows_whose_stored_reading_moves": 82,
+    "t1_real_summary_values_changed": 39,
+    "readme_rows_changed": 3,
+    "pilot_rows_read_differently": 0,
+    "n_files_holding_a_hash_that_moves": 17
+   },
+   "proposed_scenario": {
+    "name": "number_plain_and_one_bare_object",
+    "policies": {
+     "amount_type": "number_plain",
+     "t1_real_envelope": "one_bare_object"
+    },
+    "name_is_new": true,
+    "single_walks_it_composes": [
+     {
+      "axis": "amount_type",
+      "single_walk": "amount_number_plain",
+      "is_this_pair": false
+     },
+     {
+      "axis": "t1_real_envelope",
+      "single_walk": null,
+      "is_this_pair": false
+     }
+    ],
+    "composes_only_walked_single_walks": false
+   },
+   "walked_neighbours_one_axis_away": [
+    "amount_number_plain"
+   ],
+   "evidence_state": "not_run",
+   "conditions": {
+    "scenario_held": null,
+    "restored_by_the_walk": null,
+    "restored_from_history": null,
+    "restored_through_a_neighbour": null,
+    "runs_agree": null,
+    "no_unexplained_move": null,
+    "predicted_rows_walked": null,
+    "stale_after_named": null,
+    "no_timeout_no_redo": null
+   }
+  },
+  {
+   "pair": "string_only + first_to_last_brace",
+   "policies": {
+    "amount_type": "string_only",
+    "t1_real_envelope": "first_to_last_brace"
+   },
+   "state": "walked",
+   "walked_as": "amount_string_only",
+   "predicted": {
+    "parser_files_edited": [
+     "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py"
+    ],
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "t1_real_rows_whose_stored_reading_moves": 0,
+    "t1_real_summary_values_changed": 0,
+    "readme_rows_changed": 0,
+    "pilot_rows_read_differently": 0,
+    "n_files_holding_a_hash_that_moves": 14
+   }
+  },
+  {
+   "pair": "string_only + object_first_then_text",
+   "policies": {
+    "amount_type": "string_only",
+    "t1_real_envelope": "object_first_then_text"
+   },
+   "state": "unwalked",
+   "walked_as": null,
+   "predicted": {
+    "parser_files_edited": [
+     "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+     "src/contabench/eval/t1_real.py"
+    ],
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "t1_real_rows_whose_stored_reading_moves": 0,
+    "t1_real_summary_values_changed": 0,
+    "readme_rows_changed": 0,
+    "pilot_rows_read_differently": 0,
+    "n_files_holding_a_hash_that_moves": 14
+   },
+   "proposed_scenario": {
+    "name": "string_only_and_object_first_then_text",
+    "policies": {
+     "amount_type": "string_only",
+     "t1_real_envelope": "object_first_then_text"
+    },
+    "name_is_new": true,
+    "single_walks_it_composes": [
+     {
+      "axis": "amount_type",
+      "single_walk": "amount_string_only",
+      "is_this_pair": false
+     },
+     {
+      "axis": "t1_real_envelope",
+      "single_walk": "envelope_object_first_then_text",
+      "is_this_pair": false
+     }
+    ],
+    "composes_only_walked_single_walks": true
+   },
+   "walked_neighbours_one_axis_away": [
+    "amount_string_only",
+    "envelope_object_first_then_text",
+    "string_only_and_one_object_bare_or_fenced"
+   ],
+   "evidence_state": "not_run",
+   "conditions": {
+    "scenario_held": null,
+    "restored_by_the_walk": null,
+    "restored_from_history": null,
+    "restored_through_a_neighbour": null,
+    "runs_agree": null,
+    "no_unexplained_move": null,
+    "predicted_rows_walked": null,
+    "stale_after_named": null,
+    "no_timeout_no_redo": null
+   }
+  },
+  {
+   "pair": "string_only + one_object_bare_or_fenced",
+   "policies": {
+    "amount_type": "string_only",
+    "t1_real_envelope": "one_object_bare_or_fenced"
+   },
+   "state": "walked",
+   "walked_as": "string_only_and_one_object_bare_or_fenced",
+   "predicted": {
+    "parser_files_edited": [
+     "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+     "src/contabench/eval/t1_real.py"
+    ],
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "t1_real_rows_whose_stored_reading_moves": 31,
+    "t1_real_summary_values_changed": 39,
+    "readme_rows_changed": 3,
+    "pilot_rows_read_differently": 0,
+    "n_files_holding_a_hash_that_moves": 17
+   }
+  },
+  {
+   "pair": "string_only + one_bare_object",
+   "policies": {
+    "amount_type": "string_only",
+    "t1_real_envelope": "one_bare_object"
+   },
+   "state": "unwalked",
+   "walked_as": null,
+   "predicted": {
+    "parser_files_edited": [
+     "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+     "src/contabench/eval/t1_real.py"
+    ],
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "t1_real_rows_whose_stored_reading_moves": 82,
+    "t1_real_summary_values_changed": 39,
+    "readme_rows_changed": 3,
+    "pilot_rows_read_differently": 0,
+    "n_files_holding_a_hash_that_moves": 17
+   },
+   "proposed_scenario": {
+    "name": "string_only_and_one_bare_object",
+    "policies": {
+     "amount_type": "string_only",
+     "t1_real_envelope": "one_bare_object"
+    },
+    "name_is_new": true,
+    "single_walks_it_composes": [
+     {
+      "axis": "amount_type",
+      "single_walk": "amount_string_only",
+      "is_this_pair": false
+     },
+     {
+      "axis": "t1_real_envelope",
+      "single_walk": null,
+      "is_this_pair": false
+     }
+    ],
+    "composes_only_walked_single_walks": false
+   },
+   "walked_neighbours_one_axis_away": [
+    "amount_string_only",
+    "string_only_and_one_object_bare_or_fenced"
+   ],
+   "evidence_state": "not_run",
+   "conditions": {
+    "scenario_held": null,
+    "restored_by_the_walk": null,
+    "restored_from_history": null,
+    "restored_through_a_neighbour": null,
+    "runs_agree": null,
+    "no_unexplained_move": null,
+    "predicted_rows_walked": null,
+    "stale_after_named": null,
+    "no_timeout_no_redo": null
+   }
+  }
+ ],
+ "hash_search_omission": {
+  "what": "files a walk moved that the hash search of D126 does not list, leaving out the roots themselves (the parser files, the T1-Real files and the README, which the consequences manifest predicts as rows, not as hashes); and whether the generated-file map of D147 names each as an output of an entry whose inputs include a root",
+  "roots": [
+   "README.md",
+   "results/t1_real/opencode-go_deepseek-v4.1-flash_dev_s0_n60.jsonl",
+   "results/t1_real/opencode-go_deepseek-v4.1-flash_dev_s0_n60_summary.json",
+   "results/t1_real/opencode-go_glm-5.3-flash_dev_s0_n60.jsonl",
+   "results/t1_real/opencode-go_glm-5.3-flash_dev_s0_n60_summary.json",
+   "results/t1_real/opencode-go_qwen3.8-flash_dev_s0_n60.jsonl",
+   "results/t1_real/opencode-go_qwen3.8-flash_dev_s0_n60_summary.json",
+   "src/contabench/eval/t1_real.py",
+   "src/contabench/harness/api_runner.py"
+  ],
+  "map_entries_reading_a_root": [
+   "closure-controls",
+   "closure-matrix",
+   "decision-scope",
+   "evidence-provenance",
+   "frozen-guard-controls",
+   "gb-renewal-design",
+   "gold-hashes",
+   "h4-sensitivity",
+   "h4-signoff-packet",
+   "h4-signoff-rehearsal",
+   "l4-credit-evidence",
+   "leak-probe-rehearsal",
+   "legal-l234-evidence",
+   "loss-profile-deepening",
+   "loss-profile-derivation",
+   "loss-profile-sensitivity",
+   "number-channel-redesign",
+   "number-only-floor",
+   "number-only-positioning",
+   "paper-generated",
+   "planalto-archive",
+   "planalto-hashes",
+   "prompt-frame-shadow",
+   "recollection-plan",
+   "regeneration-only-exercise",
+   "review-blind-minimum",
+   "review-dry-run",
+   "review-evidence-gaps",
+   "review-kind-plantings",
+   "review-pack",
+   "selective-pair-packages",
+   "source-archive",
+   "statute-legal-audit",
+   "statute-mutants-report",
+   "strict-json-consequences",
+   "strict-json-evidence",
+   "strict-json-packages",
+   "strict-json-rehearsal",
+   "strict-json-rehearsal-dry-run",
+   "strict-json-unwalked-pair-design",
+   "wave2-plan",
+   "wave2-synthetic"
+  ],
+  "n_map_entries_reading_a_root": 42,
+  "n_outputs_of_those_entries": 93,
+  "per_scenario": [
+   {
+    "scenario": "amount_number_plain",
+    "moved_and_not_found_by_the_hash_search": [
+     "paper/generated/tab-evidence-matrix.tex"
+    ],
+    "of_them_outputs_of_a_map_entry_that_reads_a_root": [
+     "paper/generated/tab-evidence-matrix.tex"
+    ]
+   },
+   {
+    "scenario": "amount_string_only",
+    "moved_and_not_found_by_the_hash_search": [
+     "paper/generated/tab-evidence-matrix.tex"
+    ],
+    "of_them_outputs_of_a_map_entry_that_reads_a_root": [
+     "paper/generated/tab-evidence-matrix.tex"
+    ]
+   },
+   {
+    "scenario": "envelope_object_first_then_text",
+    "moved_and_not_found_by_the_hash_search": [
+     "paper/generated/tab-evidence-matrix.tex"
+    ],
+    "of_them_outputs_of_a_map_entry_that_reads_a_root": [
+     "paper/generated/tab-evidence-matrix.tex"
+    ]
+   },
+   {
+    "scenario": "envelope_one_object_bare_or_fenced",
+    "moved_and_not_found_by_the_hash_search": [
+     "paper/generated/tab-evidence-matrix.tex"
+    ],
+    "of_them_outputs_of_a_map_entry_that_reads_a_root": [
+     "paper/generated/tab-evidence-matrix.tex"
+    ]
+   },
+   {
+    "scenario": "string_only_and_one_object_bare_or_fenced",
+    "moved_and_not_found_by_the_hash_search": [
+     "paper/generated/tab-evidence-matrix.tex"
+    ],
+    "of_them_outputs_of_a_map_entry_that_reads_a_root": [
+     "paper/generated/tab-evidence-matrix.tex"
+    ]
+   }
+  ],
+  "omitted_files": [
+   "paper/generated/tab-evidence-matrix.tex"
+  ],
+  "every_omitted_file_is_an_output_of_such_an_entry": true,
+  "outputs_of_those_entries_no_walk_moved": [
+   "data/manifests/closure_controls.json",
+   "data/manifests/closure_matrix.json",
+   "data/manifests/decision_scope.json",
+   "data/manifests/evidence_provenance.json",
+   "data/manifests/frozen_guard_controls.json",
+   "data/manifests/gb_renewal_design.json",
+   "data/manifests/h4_sensitivity_matrix.json",
+   "data/manifests/h4_signoff_packet.json",
+   "data/manifests/h4_signoff_rehearsal.json",
+   "data/manifests/l4_credit_evidence.json",
+   "data/manifests/leak_probe_rehearsal.json",
+   "data/manifests/legal_l234_review_evidence.json",
+   "data/manifests/loss_profile_decision_deepening.json",
+   "data/manifests/loss_profile_derivation.json",
+   "data/manifests/loss_profile_sensitivity.json",
+   "data/manifests/number_channel_redesign.json",
+   "data/manifests/number_only_positioning.json",
+   "data/manifests/planalto_archive.json",
+   "data/manifests/planalto_source_hashes.json",
+   "data/manifests/planalto_tipi_source_hashes.json",
+   "data/manifests/prompt_frame_shadow.json",
+   "data/manifests/regeneration_only_exercise.json",
+   "data/manifests/review_blind_minimum.json",
+   "data/manifests/review_dry_run.json",
+   "data/manifests/review_evidence_gaps.json",
+   "data/manifests/review_kind_plantings.json",
+   "data/manifests/review_pack/COVERAGE.md",
+   "data/manifests/review_pack/items.jsonl",
+   "data/manifests/review_pack/key.jsonl",
+   "data/manifests/review_pack/kits.json",
+   "data/manifests/review_pack/manifest.json",
+   "data/manifests/review_pack/randomization_audit.json",
+   "data/manifests/selective_pair_decision_packages.json",
+   "data/manifests/source_archive.json",
+   "data/manifests/statute_legal_audit.json",
+   "data/manifests/statute_mutants_report.json",
+   "data/manifests/strict_json_decision_evidence.json",
+   "data/manifests/strict_json_decision_packages.json",
+   "data/manifests/strict_json_migration_rehearsal.json",
+   "data/manifests/strict_json_policy_consequences.json",
+   "data/manifests/strict_json_rehearsal_dry_run.json",
+   "data/manifests/strict_json_unwalked_pair_design.json",
+   "data/manifests/wave2_rehearsal_plan.json",
+   "data/manifests/wave2_synthetic_rehearsal.json",
+   "docs/CLOSURE_MATRIX.md",
+   "docs/CLOSURE_SIGNOFF_PACKETS.md",
+   "docs/DECISION_SCOPE.md",
+   "docs/EVIDENCE_PROVENANCE.md",
+   "docs/GB_RENEWAL_PROTOCOL.md",
+   "docs/H4_SIGNOFF_PACKET.md",
+   "docs/H4_SIGNOFF_REHEARSAL.md",
+   "docs/L4_REVIEW_PACKET.md",
+   "docs/LEAK_PROBE_OPERATOR_PACKET.md",
+   "docs/LEGAL_L234_REVIEW_EVIDENCE.md",
+   "docs/LOSS_PROFILES.md",
+   "docs/LOSS_PROFILE_DECISION_DEEPENING.md",
+   "docs/LOSS_PROFILE_DECISION_PACKET.md",
+   "docs/NUMBER_CHANNEL_REDESIGN.md",
+   "docs/NUMBER_ONLY_POSITIONING.md",
+   "docs/PROMPT_FRAME_SHADOW.md",
+   "docs/RECOLLECTION.md",
+   "docs/REVIEW_BLIND_MINIMUM_PACKET.md",
+   "docs/REVIEW_EVIDENCE_GAPS.md",
+   "docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md",
+   "docs/STRICT_JSON_DECISION_EVIDENCE.md",
+   "docs/STRICT_JSON_MIGRATION.md",
+   "docs/STRICT_JSON_OPERATOR_PACKET.md",
+   "docs/STRICT_JSON_POLICY_CONSEQUENCES.md",
+   "docs/STRICT_JSON_UNWALKED_PAIR_PROTOCOL.md",
+   "paper/generated/references.tex",
+   "paper/generated/status.tex",
+   "paper/generated/tab-argument.tex",
+   "paper/generated/tab-closure-open.tex",
+   "paper/generated/tab-floors-selective.tex",
+   "paper/generated/tab-floors-temporal.tex",
+   "paper/generated/tab-floors.tex",
+   "paper/generated/tab-freeze-open.tex",
+   "paper/generated/tab-gates.tex",
+   "paper/generated/tab-missing-experiments.tex",
+   "paper/generated/tab-negative-results.tex",
+   "paper/generated/tab-number-channel-dev.tex",
+   "paper/generated/tab-number-channel-valcal.tex",
+   "paper/generated/tab-open-claims.tex",
+   "paper/generated/tab-operator-open.tex",
+   "paper/generated/tab-reproducibility.tex",
+   "paper/generated/tab-retired-claims.tex",
+   "paper/generated/tab-scope.tex",
+   "paper/generated/values.tex",
+   "results/number_only_floor.json"
+  ],
+  "reading": "the map catches the omission because the paper entry reads the whole tree; it therefore also predicts every output of every entry that reads the whole tree, and most of those no walk moved. The widened list is an upper bound, not a prediction; a next rehearsal compares a walk with both lists"
+ },
+ "cost": {
+  "what": "seconds from the one committed run record, on a machine shared with other work; an order of size, not a promise",
+  "seconds_untouched_copy": 173.0,
+  "seconds_mean_scenario_without_the_slow_step": 334.8,
+  "seconds_scenario_with_the_slow_step": 826.5,
+  "n_scenarios_now": 5,
+  "n_scenarios_to_add": 6,
+  "seconds_one_run_slow_step_in_one_scenario": 4347.5,
+  "seconds_one_run_slow_step_in_every_scenario_that_moves_the_engine": 9264.5
+ },
+ "runs": [
+  {
+   "run": "R1",
+   "where": "machine A, a clean clone of the pushed commit, no untracked file",
+   "interpreter": "the first interpreter of the hosted workflow",
+   "environment": "LC_ALL=C.UTF-8, TZ=UTC, PYTHONHASHSEED=0",
+   "why": "the reference run"
+  },
+  {
+   "run": "R2",
+   "where": "machine A, a second clean clone",
+   "interpreter": "the second interpreter of the hosted workflow",
+   "environment": "LC_ALL=C.UTF-8, TZ=UTC, PYTHONHASHSEED=0",
+   "why": "the interpreter: the run key includes the interpreter version and the copies run under the interpreter that ran the script"
+  },
+  {
+   "run": "R3",
+   "where": "machine A, a third clean clone",
+   "interpreter": "as R1",
+   "environment": "LC_ALL=C, TZ=America/Sao_Paulo, PYTHONHASHSEED=random",
+   "why": "the environment: `_child_env` passes the caller's locale, time zone and hash seed to every child, and none of the three is fixed by the script today"
+  },
+  {
+   "run": "R4",
+   "where": "machine B, not the machine of R1, a clean clone fetched from the remote",
+   "interpreter": "as R1",
+   "environment": "as R1",
+   "why": "the machine: the copy is built from `git ls-files --others --exclude-standard` as well as tracked files, so an untracked file on one machine is in its copies"
+  }
+ ],
+ "conditions": [
+  {
+   "condition": "scenario_held",
+   "what": "every step and every reversal step returned zero and the edited parser read the corpus as the packet's policy (`_scenario_held`)"
+  },
+  {
+   "condition": "restored_by_the_walk",
+   "what": "the reversal walk gave the first copy back byte for byte, no file added or removed"
+  },
+  {
+   "condition": "restored_from_history",
+   "what": "a copy restored by checking out the pushed commit, not by walking back, has the same bytes as the copy the walk restored"
+  },
+  {
+   "condition": "restored_through_a_neighbour",
+   "what": "from the pair to a walked pair one axis away, then to the tree's pair, gives the first copy back byte for byte"
+  },
+  {
+   "condition": "runs_agree",
+   "what": "the manifests of R1 to R4 are byte-identical; a run record and a progress log differ by design and are kept for each run"
+  },
+  {
+   "condition": "no_unexplained_move",
+   "what": "every file the walk moved is a root, is predicted by the hash search, or is an output of a map entry that reads a root; a file outside all three rejects the evidence until the search or the map names it"
+  },
+  {
+   "condition": "predicted_rows_walked",
+   "what": "the T1-Real rows, summary values and README rows the consequences manifest predicts are the ones the copy ended with"
+  },
+  {
+   "condition": "stale_after_named",
+   "what": "every file predicted stale and not moved is named with the target that rebuilds it, and the signing commit runs those targets or says which it leaves"
+  },
+  {
+   "condition": "no_timeout_no_redo",
+   "what": "no child stopped at the time limit and no stage was redone; a redo of a stage spoiled by the machine is allowed only with its log, and a step that failed on its merits is a finding and the evidence is rejected"
+  }
+ ],
+ "outcomes": {
+  "not_run": "no run of the protocol; the gate refuses a signature of the pair (today)",
+  "evidence_rejected": "a condition failed in some run; the gate keeps refusing the pair, the runs are kept, and nothing is said of the policy",
+  "signable_evidence": "every condition held in every run; the gate may accept a signature the operator writes. It is not a recommendation"
+ },
+ "restoration_routes": [
+  "tree -> pair -> tree, by the reversal walk (as D137)",
+  "tree -> pair, then the pushed commit checked out, compared with the walked copy",
+  "tree -> pair -> a walked pair one axis away -> tree"
+ ],
+ "rollback": [
+  "the operator writes, in a new dated entry, `WITHDRAWS-STRICT-JSON: <signing entry>` on a line of its own and the signing line of the pair walked back to (the tree's pair or another walked pair)",
+  "`scripts/strict_json_migration.py apply --decision <new entry>` writes the parsers and walks the steps the forward walk walked, the slow step included where the forward walk had it",
+  "`data/manifests/strict_json_signoff.json` names the new entry and its date; it does not return to the unsigned record",
+  "every file predicted stale and not moved is rebuilt by its own target, or named as left stale in the entry, as after the forward walk",
+  "the rollback is the rehearsal's reversal on the real tree: it is accepted when the condition `restored_by_the_walk` held for the pair, and when it did not the pair was never signable",
+  "a hosted run of the rollback commit is recorded like any head (issue 16)"
+ ],
+ "migration_of_the_harness": [
+  "adding a scenario edits `scripts/strict_json_migration.py`, a bound file of the rehearsal: from that commit `make strict-json-rehearsal-check` and the tests that read the rehearsal fail until a new rehearsal is committed",
+  "the edit, the runs and their outputs therefore land in one commit, or the edit lands on a lane whose head is red until the runs are committed; the decision entry says which",
+  "`make strict-json-evidence`, `make strict-json-consequences` and this design follow the new rehearsal; their checks name what is stale",
+  "the dry run (`make strict-json-rehearsal-dry-run-check`) is extended to plant a scenario of each new pair before any long run starts",
+  "each run's record and log are kept under a name of the run (R1 to R4); today the script writes one record and one log and a second `--write` replaces them, so this needs a change of the script as well",
+  "no parser of this tree changes: a rehearsal walks copies, and the tree keeps number_any and first_to_last_brace until a signature"
+ ],
+ "operator_questions": [
+  {
+   "question": "walk all unwalked pairs, or only those the operator wants to be able to sign",
+   "decided": null
+  },
+  {
+   "question": "walk the slow step (the recollection plan) in every scenario that moves the engine fingerprint, or in one scenario as today",
+   "decided": null
+  },
+  {
+   "question": "what counts as a second machine, and whether a hosted runner may be one",
+   "decided": null
+  },
+  {
+   "question": "whether R3's environment controls are fixed in `_child_env` (a change of a bound file) or only set by the caller",
+   "decided": null
+  },
+  {
+   "question": "whether the hash search of D126 is widened, the map is consulted beside it, or both are kept and compared as here",
+   "decided": null
+  },
+  {
+   "question": "whether the two looseness findings of D150 and the reader residuals of the wave-7 verifier (CRLF, a line under a heading, NBSP withdrawal) are repaired in the same change, since that change makes the rehearsal of D137 one of another tree in any case",
+   "decided": null
+  },
+  {
+   "question": "whether a rejected pair may be walked again after a repair, and under which entry",
+   "decided": null
+  }
+ ],
+ "not_done": [
+  "no rehearsal run, no scenario added, no bound file of the rehearsal edited",
+  "no signature, no choice, no ranking of pairs",
+  "no run on a second machine or a second interpreter",
+  "the conditions are a design; none has been checked for an unwalked pair, and every unwalked pair is `not_run`",
+  "no model call, no `test_frozen` item, no withdrawn row scored"
+ ]
+}
