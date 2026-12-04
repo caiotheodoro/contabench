@@ -1,4 +1,4 @@
-"""The M15 decision packet (DECISIONS.md D160) is what this tree gives, and says what it claims."""
+"""The M15 decision packet (DECISIONS.md D165) is what this tree gives, and says what it claims."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def test_only_option_o1_is_applied_and_each_prototype_is_the_committed_patch() -
         if "patch" in o:
             assert hashlib.sha256((ROOT / o["patch"]).read_bytes()).hexdigest() == o["patch_sha256"]
             # A prototype is not in the tree: the engine does not carry its marker.
-            marker = f"Prototype {o['id']} (DECISIONS.md D160, not applied)"
+            marker = f"Prototype {o['id']} (DECISIONS.md D165, not applied)"
             assert marker not in (ROOT / "src/contabench/rules/transition.py").read_text("utf-8")
 
 

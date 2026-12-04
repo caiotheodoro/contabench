@@ -6,7 +6,7 @@ index dae909b..cdb0be9 100644
      red_pct = Decimal(str(facts.get("lc214_reduction_pct", "0.00")))
      is_cat = str(facts.get("selective_tax_category", "none"))
      acc_met = bool(facts.get("accessory_obligations_met", True))
-+    # Prototype O2 (DECISIONS.md D160, not applied): refuse facts outside the domain the
++    # Prototype O2 (DECISIONS.md D165, not applied): refuse facts outside the domain the
 +    # generators draw, where the por dentro gross-up and the 2026 offset cap stop meaning anything.
 +    if not (Decimal("0") <= legacy_sub_rate < Decimal("1")):
 +        raise ValueError(f"legacy_icms_or_iss_rate {legacy_sub_rate} is outside [0, 1)")

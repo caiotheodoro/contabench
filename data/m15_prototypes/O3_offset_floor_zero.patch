@@ -7,7 +7,7 @@ index dae909b..92ecef4 100644
          cbs_cash = Decimal("0.00") if acc_met else cbs_hl
          ibs_cash = Decimal("0.00") if acc_met else ibs_hl
 -        compensation_2026 = min(cbs_cash + ibs_cash, pis_cofins_brl)
-+        # Prototype O3 (DECISIONS.md D160, not applied): an offset is never negative.
++        # Prototype O3 (DECISIONS.md D165, not applied): an offset is never negative.
 +        compensation_2026 = max(Decimal("0.00"), min(cbs_cash + ibs_cash, pis_cofins_brl))
          steps.append(
              ProofStep(

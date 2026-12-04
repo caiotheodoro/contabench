@@ -5,7 +5,7 @@
 that file are in `tests/test_statute_mutants_report.py` and are not run on a mutant. The mutants that
 survived the whole suite, in that run or in the interrupted one before it (DECISIONS D056), were
 test gaps and are closed below. M15 cannot change the answer of any generated item, and the reason
-is asserted; since D160 a test also states its rule on an input the engine accepts where the cap
+is asserted; since D165 a test also states its rule on an input the engine accepts where the cap
 binds (`docs/M15_OFFSET_CAP_PACKET.md`). The tests below state what the engine does; none compares it with a source
 that is not already in the tree.
 """
@@ -123,7 +123,7 @@ def test_the_2026_offset_cap_cannot_bind_so_m15_is_not_a_test_gap() -> None:
 
 
 def test_the_2026_offset_never_exceeds_the_pis_cofins_due_where_the_cap_binds() -> None:
-    # M15 (D160). LC 214 art. 348, I offsets the CBS + IBS paid in 2026 against the PIS/COFINS
+    # M15 (D165). LC 214 art. 348, I offsets the CBS + IBS paid in 2026 against the PIS/COFINS
     # due in the same period; II sends what the PIS/COFINS due cannot absorb to another federal
     # tax or to a refund on request, neither of which an item models. So the offset is at most
     # the PIS/COFINS due. Inside the domain the generators draw the cap cannot bind (the test

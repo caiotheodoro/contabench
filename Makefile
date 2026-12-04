@@ -477,7 +477,7 @@ legal-l234-prototype-tests-check: ## Fail if a patch is not the one the recorded
 	PYTHONPATH=src $(PYTHON) scripts/legal_l234_prototype_tests.py --check
 
 .PHONY: m15-offset-cap m15-offset-cap-check
-m15-offset-cap: ## Statutory basis of the 2026 offset cap (mutant M15), where it binds, and the options and questions left open (D160); writes data/manifests/m15_offset_cap.json and docs/M15_OFFSET_CAP_PACKET.md. Seconds; dev and val_cal in memory, no test_frozen item.
+m15-offset-cap: ## Statutory basis of the 2026 offset cap (mutant M15), where it binds, and the options and questions left open (D165); writes data/manifests/m15_offset_cap.json and docs/M15_OFFSET_CAP_PACKET.md. Seconds; dev and val_cal in memory, no test_frozen item.
 	PYTHONPATH=src $(PYTHON) scripts/m15_offset_cap.py
 
 m15-offset-cap-check: ## The committed M15 manifest and packet are what this tree gives (also a test). Writes nothing.

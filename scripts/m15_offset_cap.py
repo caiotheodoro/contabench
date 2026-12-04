@@ -1,5 +1,5 @@
 """Statute-mutant M15 (the 2026 offset cap): the statutory basis, where the cap can bind, and the
-options put to the operator and a tax professional (DECISIONS.md D160).
+options put to the operator and a tax professional (DECISIONS.md D165).
 
 `build` writes `data/manifests/m15_offset_cap.json` and `docs/M15_OFFSET_CAP_PACKET.md`;
 `--check` rebuilds both in memory and compares bytes. Every statute line is cut from
@@ -91,7 +91,7 @@ OPTIONS = (
         "moves_gold": False,
         "moves_engine_fingerprint": False,
         "invalidates_rfb_receipt": False,
-        "m15_after": "killed at stage 1 by the test named under kill_test (spot check of D160)",
+        "m15_after": "killed at stage 1 by the test named under kill_test (spot check of D165)",
         "rollback": "delete the test and restore the report test's fixed expectation of M15",
     },
     {
@@ -221,7 +221,7 @@ def build() -> dict[str, Any]:
             }
         )
     return {
-        "decision": "DECISIONS.md D160",
+        "decision": "DECISIONS.md D165",
         "mutant": "M15",
         "decides_nothing": True,
         "builds_no_test_frozen_item": True,
@@ -349,7 +349,7 @@ def render(m: dict[str, Any]) -> str:
         "- No professional has read the questions; none of the readings above is checked against "
         "a source outside the corpus.",
         "- The gold and fingerprint columns of O2 and O3 come from one scratch application each "
-        "(D160), not from this script.",
+        "(D165), not from this script.",
         "- The committed statute-mutant report is of an earlier tree and still lists M15 as a "
         "survivor; only a full run (`make statute-mutants`) replaces it.",
         "",

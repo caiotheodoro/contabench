@@ -57,7 +57,7 @@ M15_RULE_TEST = "test_the_2026_offset_never_exceeds_the_pis_cofins_due_where_the
 
 
 def report_predates_the_m15_test(report: dict) -> bool:
-    """True when the run's copy of the file that states M15's rule (D160) is not this tree's.
+    """True when the run's copy of the file that states M15's rule (D165) is not this tree's.
 
     The test exists in this tree; a run whose hash of the file equals this tree's ran it, and on
     such a run M15 is not a survivor.
@@ -84,9 +84,9 @@ def test_report_is_of_this_mutant_list_and_every_survivor_is_closed_or_explained
     assert set(report["tests_not_run"]) == set(script.TESTS_NOT_RUN)
     assert report["splits_generated_by_the_tests_run"] == ["dev", "val_cal"]
     # M15 cannot change the answer of a generated item; a test of tests/test_statute_mutants.py
-    # asserts why. Since D160 another test there states its rule where the cap binds, so a run
+    # asserts why. Since D165 another test there states its rule where the cap binds, so a run
     # of a tree that holds that test does not list M15. A report that lists it is of a tree
-    # whose copy of that file is not the one here (D160).
+    # whose copy of that file is not the one here (D165).
     explained = ["M15"] if report_predates_the_m15_test(report) else []
     recheck = report.get("recheck_of_survivors")
     if recheck is None:
