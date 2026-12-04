@@ -52,6 +52,27 @@ def _script():
     return module
 
 
+M15_RULE_FILE = "tests/test_statute_mutants.py"
+M15_RULE_TEST = "test_the_2026_offset_never_exceeds_the_pis_cofins_due_where_the_cap_binds"
+
+
+def report_predates_the_m15_test(report: dict) -> bool:
+    """True when the run's copy of the file that states M15's rule (D160) is not this tree's.
+
+    The test exists in this tree; a run whose hash of the file equals this tree's ran it, and on
+    such a run M15 is not a survivor.
+    """
+    here = hashlib.sha256((ROOT / M15_RULE_FILE).read_bytes()).hexdigest()
+    return report["suite_file_sha256"].get(M15_RULE_FILE) != here
+
+
+def test_the_m15_rule_test_is_in_the_tree_and_the_report_lists_m15_only_if_it_predates_it() -> None:
+    assert f"def {M15_RULE_TEST}(" in (ROOT / M15_RULE_FILE).read_text(encoding="utf-8")
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    if "M15" in report["survivors"]:
+        assert report_predates_the_m15_test(report)
+
+
 def test_report_is_of_this_mutant_list_and_every_survivor_is_closed_or_explained() -> None:
     script = _script()
     report = json.loads(REPORT.read_text(encoding="utf-8"))
@@ -62,9 +83,11 @@ def test_report_is_of_this_mutant_list_and_every_survivor_is_closed_or_explained
     ]
     assert set(report["tests_not_run"]) == set(script.TESTS_NOT_RUN)
     assert report["splits_generated_by_the_tests_run"] == ["dev", "val_cal"]
-    # M15 cannot change an answer; the test below asserts why. It is the one survivor that is
-    # explained and not closed.
-    explained = ["M15"]
+    # M15 cannot change the answer of a generated item; a test of tests/test_statute_mutants.py
+    # asserts why. Since D160 another test there states its rule where the cap binds, so a run
+    # of a tree that holds that test does not list M15. A report that lists it is of a tree
+    # whose copy of that file is not the one here (D160).
+    explained = ["M15"] if report_predates_the_m15_test(report) else []
     recheck = report.get("recheck_of_survivors")
     if recheck is None:
         # The run was made on a tree that already holds the closing tests of this file.
@@ -308,7 +331,8 @@ def test_committed_freshness_and_origin_files_name_the_committed_report() -> Non
     record = json.loads(FRESHNESS.read_text(encoding="utf-8"))
     assert record["report_sha256"] == report_sha, "run `make statute-mutants-freshness`"
     assert record["run_on"] == report["run_on"]
-    assert record["survivors"] == report["survivors"] == ["M15"]
+    assert record["survivors"] == report["survivors"]
+    assert report["survivors"] == (["M15"] if report_predates_the_m15_test(report) else [])
     assert record["killed_only_by_regeneration_gate"] == []
     assert record["not_compared"] == script.NOT_COMPARED
     assert set(record) == set(script.freshness())

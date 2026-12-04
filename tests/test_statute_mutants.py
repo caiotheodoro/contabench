@@ -4,8 +4,9 @@
 `data/manifests/statute_mutants_report.json` is its run over all of them; the tests that read
 that file are in `tests/test_statute_mutants_report.py` and are not run on a mutant. The mutants that
 survived the whole suite, in that run or in the interrupted one before it (DECISIONS D056), were
-test gaps and are closed below, except M15: it cannot change any answer and the reason is
-asserted instead. The tests below state what the engine does; none compares it with a source
+test gaps and are closed below. M15 cannot change the answer of any generated item, and the reason
+is asserted; since D160 a test also states its rule on an input the engine accepts where the cap
+binds (`docs/M15_OFFSET_CAP_PACKET.md`). The tests below state what the engine does; none compares it with a source
 that is not already in the tree.
 """
 
@@ -29,6 +30,7 @@ from contabench.rules.transition import (
     TEST_CBS_2026,
     TEST_IBS_UF_2026,
     evaluate_transition,
+    transition_component_violations,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -118,6 +120,34 @@ def test_the_2026_offset_cap_cannot_bind_so_m15_is_not_a_test_gap() -> None:
             assert paid > 0
             assert Decimal(out["pis_cofins_compensation_2026_brl"]) == paid
             assert paid < Decimal(out["legacy_pis_cofins_brl"])
+
+
+def test_the_2026_offset_never_exceeds_the_pis_cofins_due_where_the_cap_binds() -> None:
+    # M15 (D160). LC 214 art. 348, I offsets the CBS + IBS paid in 2026 against the PIS/COFINS
+    # due in the same period; II sends what the PIS/COFINS due cannot absorb to another federal
+    # tax or to a refund on request, neither of which an item models. So the offset is at most
+    # the PIS/COFINS due. Inside the domain the generators draw the cap cannot bind (the test
+    # above); it binds at an ICMS rate of 100%, where the PIS/COFINS base after STF Tema 69 is
+    # zero. No generated item has that rate. The engine accepts it, and the Arm 3 bridge runs the
+    # engine on model-extracted facts that no domain check bounds.
+    for regime in ("lucro_real", "lucro_presumido"):
+        facts = {
+            "operation_kind": "goods",
+            "net_price_ex_tax_brl": "1234.56",
+            "regime": regime,
+            "legacy_icms_or_iss_rate": "1.00",
+            "accessory_obligations_met": False,
+        }
+        out, _ = evaluate_transition(facts, date(2026, 6, 15))
+        paid = Decimal(out["cbs_cash_brl"]) + Decimal(out["ibs_cash_brl"])
+        due = Decimal(out["legacy_pis_cofins_brl"])
+        assert paid > due >= 0
+        assert Decimal(out["pis_cofins_compensation_2026_brl"]) == due
+        # What the offset cannot absorb is still paid in the item (art. 348, II is outside it).
+        assert Decimal(out["net_cash_payable_brl"]) == (
+            Decimal(out["legacy_tax_brl"]) + paid - due
+        )
+        assert transition_component_violations(out, date(2026, 6, 15), facts) == []
 
 
 def test_rbt12_exactly_on_a_band_limit_stays_in_the_lower_band() -> None:
