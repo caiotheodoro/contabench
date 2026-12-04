@@ -1,7 +1,7 @@
 """The operator decision register: every question the tree leaves to the operator across
 D148 to D152 and issues 16, 21, 22, 25, 31 and 32, in one file, each with the committed state
 that says it is undecided, what it waits on, what an answer touches, and how an answer is
-recorded (DECISIONS.md D160).
+recorded (DECISIONS.md D171).
 
 Reads committed files only. Calls no model, fetches nothing, builds no `test_frozen` item,
 signs nothing and decides nothing: the hand-kept specification
@@ -49,7 +49,7 @@ DECISIONS_REL = "DECISIONS.md"
 ISSUES_REL = "ISSUES.md"
 BEGIN = "<!-- BEGIN GENERATED: operator-decision-register -->"
 END = "<!-- END GENERATED: operator-decision-register -->"
-ENTRY = "D160"
+ENTRY = "D171"
 OWNERS = ("operator", "owner")
 INPUTS = ("professional", "reviewers", "outside_party")
 RECORDED_BY = {

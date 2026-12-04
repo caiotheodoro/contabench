@@ -1,7 +1,7 @@
 # Operator decision register
 
 Every question the tree leaves to the operator across D148 to D152 and issues 16, 21, 22, 25,
-31 and 32, in one place (`DECISIONS.md` D160). Each row is a question, not an answer: its
+31 and 32, in one place (`DECISIONS.md` D171). Each row is a question, not an answer: its
 `decision` is `null`, the committed state that says so is named, and the check refuses the
 tree when a row and the tree disagree. Nothing here decides, signs, recommends or authorizes
 anything.
@@ -16,7 +16,7 @@ anything.
 answer in the way the row names (a signing line of the closure matrix, the strict-parsing
 signoff, the G-b renewal record, the authorization line, or an entry in words), and, in the
 same change, sets the row's `decision` and `decided_by` to that entry. The check refuses a row
-set decided with no entry, with an entry the file does not have, with an entry not after D160,
+set decided with no entry, with an entry the file does not have, with an entry not after D171,
 while nothing it names moved, or while a row it comes after is undecided; and a row left
 undecided once a record it names has moved or a signing line stands on its gate. A session
 never sets a row decided on its own.

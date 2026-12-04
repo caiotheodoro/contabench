@@ -626,7 +626,7 @@ gb-renewal-record-check: ## data/manifests/gb_renewal_record.json against DECISI
 	PYTHONPATH=src $(PYTHON) scripts/gb_renewal_design.py --record-check
 
 .PHONY: operator-decisions operator-decisions-check operator-decisions-status
-operator-decisions: ## Rewrite data/manifests/operator_decision_register.json and the generated block of docs/OPERATOR_DECISION_REGISTER.md from data/operator/decision_register.json (DECISIONS.md D160). Reads committed files; decides nothing.
+operator-decisions: ## Rewrite data/manifests/operator_decision_register.json and the generated block of docs/OPERATOR_DECISION_REGISTER.md from data/operator/decision_register.json (DECISIONS.md D171). Reads committed files; decides nothing.
 	PYTHONPATH=src $(PYTHON) scripts/operator_decisions.py build --write
 
 operator-decisions-check: ## The operator decision register is what this tree gives and nothing is refused: no row decided without an entry and a moved state, no row undecided once its record moved, no listed question without a row, no sentence saying the operator decided (also a test). Writes nothing.

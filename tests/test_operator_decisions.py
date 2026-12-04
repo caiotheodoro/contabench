@@ -1,4 +1,4 @@
-"""The operator decision register of D160 is what the tree gives, decides nothing, and refuses
+"""The operator decision register of D171 is what the tree gives, decides nothing, and refuses
 each scripted case it has to refuse."""
 
 from __future__ import annotations
