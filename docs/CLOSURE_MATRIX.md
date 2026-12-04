@@ -219,7 +219,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
 | N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 0 of 1 |
 
-### Entries D103 to D160 and the gates that carry what each left open
+### Entries D103 to D161 and the gates that carry what each left open
 
 | Entry | Gates | Open among them |
 |---|---|---|
@@ -281,4 +281,5 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | D158 | `verifier-ci-head-recorded`, `verifier-statute-report-fresh`, `issue-21-mutant-report-policy` | 3 of 3 |
 | D159 | `verifier-ci-head-recorded`, `verifier-statute-report-fresh`, `issue-21-mutant-report-policy` | 3 of 3 |
 | D160 | none: the entry adds a harness for the order of an integration, a local push hook and a record of the wave-7 commits that cannot be tested; it closes, signs, waives and stages nothing, rewrites no commit and adds nothing to make validate. Whether the hook is installed and whether a hosted job reads the records is left to the operator and is no gate of this spec | 0 of 0 |
+| D161 | `verifier-ci-head-recorded` | 1 of 1 |
 <!-- END GENERATED: closure-matrix -->

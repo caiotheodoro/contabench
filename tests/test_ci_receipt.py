@@ -499,7 +499,10 @@ def test_committed_table_is_what_the_receipt_renders_and_marks_the_red_run() -> 
     assert doc == ci.render_observations_doc(RECEIPT), "run `make ci-receipt`"
     for sha, obs in OBSERVATIONS.items():
         (row,) = [ln for ln in doc.splitlines() if ln.startswith(f"| `{sha}`")]
-        assert ("| green |" in row) is obs["green_on_every_matrix_interpreter"]
+        # D161: a green verdict may carry a note of another listed run of the commit.
+        assert ("| green |" in row or "| green (" in row) is obs[
+            "green_on_every_matrix_interpreter"
+        ]
         assert ("**not green**" in row) is not obs["green_on_every_matrix_interpreter"]
         assert f"`{obs['run']['id']}`" in row
 
@@ -534,7 +537,7 @@ def test_the_ledger_of_the_previous_receipt_would_not_pass_now(tmp_path: Path) -
     assert _ledger_failures(receipt) == {
         "every_observed_run_is_listed_once",
         "every_listed_row_agrees_with_the_observed_run",
-        "every_observed_run_is_the_latest_listed_run_of_its_commit",
+        "every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something",
         "fetched_no_earlier_than_every_observed_run_ended",
     }
     assert receipt["ledger"]["consistent_with_the_observations"] is False
@@ -581,7 +584,7 @@ def test_a_later_run_of_an_observed_commit_in_the_ledger_is_not_ignored(tmp_path
     _write_ledger(root, ledger)
     receipt = ci.build_receipt(root)
     assert _ledger_failures(receipt) == {
-        "every_observed_run_is_the_latest_listed_run_of_its_commit"
+        "every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something"
     }
     assert _observation(receipt, WAVE1_HEAD)["ledger_row"]["n_rows_of_this_commit"] == 2
     (listed,) = [r for r in receipt["ledger"]["runs_not_success"] if r["run_id"] == again["id"]]
