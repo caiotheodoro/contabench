@@ -22,7 +22,7 @@ another commit or conclusion than the ledger, or whose condition does not hold.
 
 Offline; reads git. It fetches nothing, writes nothing, and no state it gives is an
 observation: a justified run has no stored log, and what its row says of it is the ledger's.
-A run created after the ledger's `fetched_at` is not listed and is not seen here. Since D160 the
+A run created after the ledger's `fetched_at` is not listed and is not seen here. Since D162 the
 runs of merged commits that a typed claim (`ci_evidence/prose_claims.json`) says did not pass,
 and that the ledger does not list, are printed under `claimed_outside_ledger`: they are not
 rows, the check does not fail on them, and a claim is never evidence (D091). They are what a
@@ -276,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"ci-merged-runs: {len(outside)} runs of merged commits are claimed in prose not to "
             "have passed and are not in the ledger; they are claims, not rows, and fail nothing "
-            "here (D160): "
+            "here (D162): "
             + ", ".join(
                 f"{c['run_id']} {c['head_sha'][:7]} {c['claimed_conclusion']}" for c in outside
             )
