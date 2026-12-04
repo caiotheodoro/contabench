@@ -1,7 +1,7 @@
-"""The four signing readers on hostile text, held by name (DECISIONS.md D160).
+"""The four signing readers on hostile text, held by name (DECISIONS.md D167).
 
 The manifest and its document block are what the script gives on this tree, and each finding of
-D160 is asserted directly on the readers, so a repair of a reader fails the named test and the
+D167 is asserted directly on the readers, so a repair of a reader fails the named test and the
 entry that makes the repair rewrites it. No line is written to any committed file.
 """
 
@@ -59,7 +59,7 @@ def test_carriage_returns_differ_in_memory_and_not_at_the_file(report) -> None:
 
 
 def test_known_hazard_an_empty_list_marker_below_lets_three_readers_stand(report) -> None:
-    """Not repaired by D160 (`frozen._BULLET_LINE`, `h4_signoff._BULLET`). When repaired, this
+    """Not repaired by D167 (`frozen._BULLET_LINE`, `h4_signoff._BULLET`). When repaired, this
     test fails and is rewritten as a refusal."""
     hazards = set(report["hazards"]["signing_stands_where_the_page_shows_no_line"])
     contexts = ("dash_and_space_below", "dash_and_two_spaces_below", "star_and_space_below")

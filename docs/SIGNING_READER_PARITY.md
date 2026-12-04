@@ -1,4 +1,4 @@
-# Signing readers on hostile text: in memory, at the file, on a page (D160)
+# Signing readers on hostile text: in memory, at the file, on a page (D167)
 
 Four readers decide whether a line of `DECISIONS.md` signs, grants or withdraws: the
 authorization reader of `test_frozen` (`src/contabench/frozen.py`), the strict-parsing reader
@@ -89,7 +89,7 @@ written into a file can differ; one interpreter (CPython 3.12), one machine.
 
 <!-- BEGIN GENERATED: signing-reader-parity -->
 
-Written by `scripts/signing_reader_parity.py --write` (DECISIONS.md D160). Page: markdown-it-py 4.3.0 commonmark preset; not GitHub's renderer.
+Written by `scripts/signing_reader_parity.py --write` (DECISIONS.md D167). Page: markdown-it-py 4.3.0 commonmark preset; not GitHub's renderer.
 
 ### Contexts (in memory / at the file / page)
 

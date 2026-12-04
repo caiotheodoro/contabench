@@ -1,4 +1,4 @@
-"""The four signing readers of `DECISIONS.md` on hostile text, at the file and on a page (D160).
+"""The four signing readers of `DECISIONS.md` on hostile text, at the file and on a page (D167).
 
 Offline; calls no model, builds no `test_frozen` item, writes no signing, withdrawing or
 authorization line to any file, and changes no reader. `--write` writes
@@ -59,7 +59,7 @@ OUT_REL = "data/signing_readers/reader_parity.json"
 DOC_REL = "docs/SIGNING_READER_PARITY.md"
 BEGIN = "<!-- BEGIN GENERATED: signing-reader-parity -->"
 END = "<!-- END GENERATED: signing-reader-parity -->"
-DECISION = "DECISIONS.md D160"
+DECISION = "DECISIONS.md D167"
 READERS = ("authorization", "strict_parsing", "h4", "closure")
 READER_FILES = {
     "authorization": "src/contabench/frozen.py",

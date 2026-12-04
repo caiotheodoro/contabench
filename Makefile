@@ -536,7 +536,7 @@ strict-json-evidence-check: ## Fail if the committed decision evidence or its do
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_decision_evidence.py
 
 .PHONY: signing-reader-parity signing-reader-parity-check
-signing-reader-parity: ## The four signing readers of DECISIONS.md (authorization, strict-parsing, H4, closure) on hostile text in memory, at the file and on one CommonMark page; withdrawals across gaps; candidate repairs applied in memory only; the committed files each reader edit would move. Writes data/signing_readers/reader_parity.json and the block in docs/SIGNING_READER_PARITY.md. Changes no reader, signs and authorizes nothing; no model call; no test_frozen (seconds; make test checks it is current; DECISIONS.md D160).
+signing-reader-parity: ## The four signing readers of DECISIONS.md (authorization, strict-parsing, H4, closure) on hostile text in memory, at the file and on one CommonMark page; withdrawals across gaps; candidate repairs applied in memory only; the committed files each reader edit would move. Writes data/signing_readers/reader_parity.json and the block in docs/SIGNING_READER_PARITY.md. Changes no reader, signs and authorizes nothing; no model call; no test_frozen (seconds; make test checks it is current; DECISIONS.md D167).
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/signing_reader_parity.py --write
 
 signing-reader-parity-check: ## Fail if the committed reader-parity manifest or its document block are not what the tree produces. Writes nothing.
