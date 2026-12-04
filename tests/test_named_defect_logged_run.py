@@ -5,7 +5,7 @@ a script with the same names (`DEFECT_FILES`, `DEFECTS`, `neutral_id`, `_run_one
 copies take no time. It shows that the journal holds every row the script's own report holds,
 that the report is the bytes the script writes without the launcher, what a stopped run leaves,
 and what `--resume` takes from an earlier journal. Section 2 holds the committed journal and log of
-the run on `756faac`, which ended at its unmodified copy with exit code 1 (D160), to each other.
+the run on `756faac`, which ended at its unmodified copy with exit code 1 (D164), to each other.
 
 No test here starts `scripts/named_defects.py`, reads a file a defect is planted in, or compares
 the tree with a run commit, so none fails on a comment line in a defect file.
@@ -249,7 +249,7 @@ def test_a_line_cut_short_by_a_stop_is_left_out(tmp_path):  # noqa: ANN001
     assert lr.read_journal(tmp_path / "absent.jsonl") == []
 
 
-# --- Section 2: the run on `756faac` ended at the unmodified copy (D160) ------------------------
+# --- Section 2: the run on `756faac` ended at the unmodified copy (D164) ------------------------
 
 BASELINE_JOURNAL = MANIFESTS / "named_defects_756faac_baseline_exit1.journal.jsonl"
 BASELINE_LOG = MANIFESTS / "named_defects_756faac_baseline_exit1.log"

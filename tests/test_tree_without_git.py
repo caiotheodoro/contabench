@@ -13,7 +13,7 @@ the harness's own runner. They are skipped in a copy, where there is no working 
 from and the file under test runs directly; so none of them can fail on a planted defect or on
 a comment, and none is a byte-change gate. No model call, no `test_frozen` item.
 
-The second such test was found by the baseline of the full run on `756faac` (D160):
+The second such test was found by the baseline of the full run on `756faac` (D164):
 `tests/test_gb_renewal_design.py` compared a rebuild that cannot read the evidence commit with
 the committed design, which was built where it can. The test now holds such a rebuild to the
 committed design with the one flag that says so, and is run here in both copies.
@@ -52,7 +52,7 @@ RULE_OF_THE_WAVE_5_HEAD = """    return not (root / ".git").exists()
 """
 SCRIPT = "scripts/strict_json_migration.py"
 
-# The renewal design of the Guard G-b evidence compares itself with a commit (D152, D160).
+# The renewal design of the Guard G-b evidence compares itself with a commit (D152, D164).
 DESIGN_TESTS = "tests/test_gb_renewal_design.py"
 DESIGN_OF_THIS_TREE = "test_the_committed_design_is_what_the_tree_gives"
 DESIGN_ALLOWANCE = (
@@ -125,7 +125,7 @@ def test_the_copy_has_no_git_and_the_files_of_the_tree(copy: Path) -> None:
 def test_the_renewal_design_test_passes_in_the_copy_and_as_it_was_on_756faac_fails_there(
     copy: Path,
 ) -> None:
-    """The baseline of the full run on `756faac` returned 1 on this one test (D160).
+    """The baseline of the full run on `756faac` returned 1 on this one test (D164).
 
     The copy cannot read the evidence commit, so the rebuild says the comparison was not
     recomputed, and the test compared it with the committed design, which says it was. Run

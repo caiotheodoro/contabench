@@ -40,7 +40,7 @@ def _as_a_tree_without_the_commit_gives_it(committed: dict) -> str:
     A shallow clone, a `git archive` export and the copies `scripts/named_defects.py` and
     `scripts/statute_mutants.py` make have no such commit. The script carries the committed
     comparison there and says it did not recompute it (`staleness`), so one flag differs and
-    nothing else may (D120, D160).
+    nothing else may (D120, D164).
     """
     stated = copy.deepcopy(committed)
     stated["staleness"]["at_the_evidence_commit"]["recomputed_in_this_run"] = False

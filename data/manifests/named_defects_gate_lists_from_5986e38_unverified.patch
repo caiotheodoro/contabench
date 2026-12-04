@@ -6,14 +6,14 @@ index ffeef7a..ddddd08 100644
      "tests/test_leak_probe_protocol.py::test_authorized_probe_appends_one_record_and_binds_the_evidence",
      "tests/test_leak_probe_rehearsal.py::test_preflight_on_the_committed_tree_builds_no_test_item",
      "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces",
-+    # From the neutral rows of the archived run of `5986e38` (D160): failed on the comment in
++    # From the neutral rows of the archived run of `5986e38` (D164): failed on the comment in
 +    # each of the five files and under every defect row of that run.
 +    "tests/test_strict_json_policy_consequences.py::test_manifest_and_document_are_what_the_tree_produces",
 +)
 +
 +# The tests of the paper gate that failed on the comment in `eval/loss.py` and in
 +# `generators/suite.py`, and under every defect row of those files, in the archived run of
-+# `5986e38` (D160). The evidence matrix of the paper carries the digest of each file a claim
++# `5986e38` (D164). The evidence matrix of the paper carries the digest of each file a claim
 +# rests on, so the whole gate reports a stale table and every test that asks it to pass fails.
 +# The rows are not of this tree: the list is what that run's neutral rows named, and a full
 +# run of this tree is what holds it or changes it.
@@ -60,7 +60,7 @@ index ffeef7a..ddddd08 100644
 +    LOSS: PAPER_GATE_TESTS,
 +    SUITE: PAPER_GATE_TESTS,
 +    # The strict-JSON manifests hash `harness/api_runner.py` (D140 "known to be unlisted";
-+    # the neutral row and the five defect rows of the archived run of `5986e38`, D160).
++    # the neutral row and the five defect rows of the archived run of `5986e38`, D164).
 +    RUNNER: (
 +        "tests/test_strict_json_migration.py::test_the_committed_dry_run_is_of_this_tree_and_every_planted_defect_was_noticed",
 +        "tests/test_strict_json_migration.py::test_the_rehearsal_is_of_this_tree_and_the_document_block_is_its_rendering",
