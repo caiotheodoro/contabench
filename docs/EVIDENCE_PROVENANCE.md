@@ -130,6 +130,7 @@ Records that carry a marker word and are not labelled here (a list only):
 - `data/manifests/selective_planted_effects.json`: planted
 - `data/manifests/statute_mutants_freshness.json`: planted
 - `data/manifests/statute_mutants_report.json`: planted
+- `data/manifests/statute_report_adoption.json`: planted
 - `data/manifests/strict_json_decision_evidence.json`: rehears, in memory
 - `data/manifests/strict_json_migration_rehearsal.json`: rehears
 - `data/manifests/strict_json_migration_rehearsal_run.json`: rehears

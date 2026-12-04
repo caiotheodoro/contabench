@@ -181,7 +181,7 @@
   },
   "decisions_ingested": {
     "from": "D103",
-    "through": "D159",
+    "through": "D160",
     "own_entries": [],
     "entries": {
       "D103": {
@@ -511,6 +511,12 @@
       "D159": {
         "gates": [
           "verifier-ci-head-recorded",
+          "verifier-statute-report-fresh",
+          "issue-21-mutant-report-policy"
+        ]
+      },
+      "D160": {
+        "gates": [
           "verifier-statute-report-fresh",
           "issue-21-mutant-report-policy"
         ]
@@ -5470,7 +5476,8 @@
         "D089",
         "D105",
         "D118",
-        "D139"
+        "D139",
+        "D160"
       ],
       "evidence_missing": [
         "a full make statute-mutants run on the tree to be tagged, committed; make statute-mutants-check exiting zero"
@@ -5535,7 +5542,8 @@
       ],
       "packet": null,
       "sources": [
-        "D089"
+        "D089",
+        "D160"
       ],
       "evidence_missing": [
         "a dated entry: how far behind a report may be, or a run cheap enough to gate"
