@@ -2,9 +2,9 @@
   "what": "which tree data/manifests/statute_mutants_report.json is a report of, and how the hashed files of the tree this file is committed with differ from it",
   "written_by": "scripts/statute_mutants.py --freshness; no mutant planted, no test run",
   "holds_for": "the tree this file is committed with. scripts/statute_mutants.py --check exits 1 when it is not what the tree gives; make validate does not run that check",
-  "report_sha256": "5bfbf490823c5bb5352401aa89ec2cf3ea369c6483ab0504ee4191c64ce059ba",
+  "report_sha256": "2730e0f7ce4dda4c04f95d8b4ece20f18cd6fbf9b1e8ebd348192b8ac5f20ca5",
   "run_on": {
-    "commit": "8a4259b2f7c832a9d4cd818dbd1fc31defa83c18",
+    "commit": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
     "tracked_files_changed": []
   },
   "pytest_processes_at_a_time": 3,
@@ -12,10 +12,8 @@
     "M15"
   ],
   "killed_only_by_regeneration_gate": [],
-  "state": "behind",
-  "differ_and_make_the_report_stale": [
-    "tests/test_decision_scope.py changed"
-  ],
+  "state": "current",
+  "differ_and_make_the_report_stale": [],
   "differ_and_are_never_run_on_a_mutant": [],
   "never_run_on_a_mutant": {
     "tests/test_statute_mutants_report.py": "every test of the file was deselected in the control and on every mutant, so no row and no control failure can name one; the file still has to parse, since pytest collects it"
