@@ -15,20 +15,28 @@ history stays as it is, and the record below says which of its commits cannot be
    reads the commit just made (not the working tree): collection, lint, the named test files,
    and the generated-file audit of D147 (`scripts/generated_staleness.py audit --since` the first
    parent). Exit 2 names what fails. Nothing is pushed yet, so the commit can still be amended;
-   a commit that is left failing is a commit the chain record will name.
+   a commit that is left failing is a commit the chain record will name. Then run
+   `make validate-receipt SCRATCH=1` at the merge head. The receipt is the exact-head evidence
+   the merge-chain rule reads; a non-zero receipt is a recorded failure, never a pass.
 3. **Before a gated ref is pushed:** `make validate-receipt` on a clean checkout of the head runs
    `make validate` and writes a receipt outside the tree (under the git directory, or
    `$CONTABENCH_VALIDATE_RECEIPTS`). With the hook installed (`make push-gate-install`), a push
    that updates a ref named in `data/integration/push_gate.json` is refused unless a receipt of
    that commit, of its tree, with exit code 0, from a clean tree left clean, is there. A receipt
    of the parent does not let the child through: a commit made after the run (a recording
-   commit, a rebuilt follower) needs its own run. Lane branches are not gated.
+   commit, a rebuilt follower) needs its own run. For an integration branch the hook also reads
+   the first-parent merge chain after the base named in `data/integration/push_gate.json` and
+   refuses a merge with no faithful validation receipt at all, whether the receipt is local to the pushing clone or committed in the descendant being pushed. This second rule is only against
+   unvalidated merges: it does not call a recorded failing merge green. Lane branches are not gated.
 4. **After the push:** `make integration-chain BASE=<base> NAME=<name>` reads the first-parent
    chain and writes `data/integration/chains/<name>.json` and the block below. A commit that does
    not collect, or fails a named test file, is a row of the record, not a sentence in a merge
    message. `make integration-chain-check` holds the record to the history it names.
    `make integration-adopt-receipts` copies the local receipts of ancestors into the tree; a
-   commit never holds a receipt of itself.
+   commit never holds a receipt of itself. Then
+   `make integration-merge-validation BASE=<base> HEAD=<head> NAME=<name>` derives
+   the merge-head validation record from the committed receipts and chain records;
+   it reruns nothing.
 
 ## Bisecting across the commits that cannot be tested
 
@@ -50,7 +58,11 @@ record says how long each run is.
 - A receipt is a file a person can write by hand. The tree checks that a receipt it holds names
   its commit's tree; it cannot check that the run took place.
 - Collection says the suite can start at a commit, not that it passes. A chain record runs
-  `make validate` on no commit; the named files are the ones the integrator chose.
+  `make validate` on no commit; the named files are the ones the integrator chose. A
+  merge-validation record is the joining layer: it says which merge heads have an exact green
+  receipt, which have a recorded failing receipt, which are collection failures under a chain
+  record, and which have no usable receipt. It does not turn focused tests or a run of a nearby
+  follower commit into validation of the merge head.
 - Hosted runs beside the chain (`make integration-chain-report`) are read from the ledger and the
   typed claims at the time of reading and are stored nowhere: a stored copy would go stale at the
   next fetch (D138).
@@ -107,8 +119,32 @@ Tests of the named files that fail, and at how many commits:
 - `tests/test_generated_staleness.py::test_the_map_covers_every_check_target_and_every_file_under_a_generated_directory`: 9 (48d1c09 to 07abffb)
 <!-- END GENERATED: integration_gate chains -->
 
+## Merge heads validated, failed, or not validated
+
+<!-- BEGIN GENERATED: integration_gate merge-validations -->
+Merge-validation record `wave8-integrated`: `756faac` to `98fff1a`. Strongly bisectable under this record: no.
+
+| merge | state | collection | receipt rc | subject |
+|---|---|---|---|---|
+| `96ba797` | not_validated | not_recorded | none | Merge contabench-wave8/merge-bisectability-validation-order-hardening (keeps D160); fol... |
+| `7ffb31e` | not_validated | not_recorded | none | Merge contabench-wave8/red-lane-run-ledger-refetch-observations (renumbered D161); foll... |
+| `5c0252d` | not_validated | not_recorded | none | Merge contabench-wave8/adversarial-wave7-verifier-integration-audit (renumbered D162); ... |
+| `2d364b2` | not_validated | not_recorded | none | Merge contabench-wave8/ci-head-recursive-recording-next-step (renumbered D163); its rea... |
+| `8099311` | not_validated | not_recorded | none | Merge contabench-wave8/full-named-defect-run-756faac (renumbered D164); the run of 756f... |
+| `3ecb10a` | not_validated | not_recorded | none | Merge contabench-wave8/statute-mutant-m15-kill-or-legal-decision-package (renumbered D1... |
+| `c022f32` | not_validated | not_recorded | none | Merge contabench-wave8/statute-report-freshness-policy-automation (renumbered D166); fo... |
+| `c1c44f0` | not_validated | not_recorded | none | Merge contabench-wave8/signing-reader-residual-harmonization-design (renumbered D167); ... |
+| `1aed1aa` | not_validated | not_recorded | none | Merge contabench-wave8/professional-review-production-evidence-path (renumbered D168); ... |
+| `c0dcfa2` | not_validated | not_recorded | none | Merge contabench-wave8/strict-json-unwalked-pair-rehearsal-design (renumbered D169); a ... |
+| `47457cd` | not_validated | not_recorded | none | Merge contabench-wave8/legal-l234-archive-and-professional-packet (renumbered D170); no... |
+| `227ffcc` | not_validated | not_recorded | none | Merge contabench-wave8/operator-decision-consolidation-packet (renumbered D171); follow... |
+<!-- END GENERATED: integration_gate merge-validations -->
+
 ## Receipts of the exit condition in the tree
 
 <!-- BEGIN GENERATED: integration_gate receipts -->
-No receipt of `make validate` is in the tree. No run made before this harness left one, and a commit cannot hold a receipt of itself.
+| commit | exit code | clean before | clean after | mode | ended |
+|---|---|---|---|---|---|
+| `5d918c3` | 2 | yes | yes | scratch_clone | 2026-12-05T19:23:41Z |
+| `98fff1a` | 0 | yes | yes | scratch_clone | 2026-12-05T20:14:52Z |
 <!-- END GENERATED: integration_gate receipts -->

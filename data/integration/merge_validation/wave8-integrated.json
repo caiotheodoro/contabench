@@ -1,0 +1,225 @@
+{
+  "schema": "contabench.merge_validation.v1",
+  "what": "The first-parent merge heads of one integration chain and the validation evidence committed for them. `validated` is a green validate receipt of the exact merge commit and tree. `collection_failure` is a committed chain record whose collection state is not `collects`; it is distinct from a validation run that was never made and from one that ran and failed. `not_validated` means no usable receipt is in the tree, not that nobody ran anything outside it. This record is derived; it reruns no check. Strong bisectability is claimed only when every merge head is validated.",
+  "name": "wave8-integrated",
+  "base": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+  "head": "98fff1a9e2720afa936178eb85386b2e40c16b3e",
+  "required_command": "make validate",
+  "rows": [
+    {
+      "commit": "96ba7979111beb1f9c15942877cba8ce592c7c9c",
+      "tree": "72dd209f4951696d05c711dc08771430559a6cec",
+      "parents": [
+        "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+        "e39bd3501a1d58db1b140660cf1a93a17009b802"
+      ],
+      "subject": "Merge contabench-wave8/merge-bisectability-validation-order-hardening (keeps D160); followers rebuilt on the merged tree",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "7ffb31eb31220dc7d898cab1d73d694822a22ebf",
+      "tree": "e12735872f8973a65e113584d49dbbc1e4ba89f2",
+      "parents": [
+        "75f69992be83081b8d2ecacbce63721408f3aa5c",
+        "ec1b1e3b91730ef768aa9a3f98a166994171d8dd"
+      ],
+      "subject": "Merge contabench-wave8/red-lane-run-ledger-refetch-observations (renumbered D161); followers rebuilt on the merged tree; tests/test_ci_ledger_freshness.py fails on this commit and on every merge after it until the ledger is fetched again after the last merge, as the lane's test intends",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "5c0252d534035b527ad8c3d1b6e246ee95debb21",
+      "tree": "a3089855768d473b8610ceeb37b56cd26ceb7fae",
+      "parents": [
+        "7611854cc5cd9ba31e83ffc616222b0689b85eff",
+        "7092cde76a8d1462b410d6cbfdfa77321724e3c6"
+      ],
+      "subject": "Merge contabench-wave8/adversarial-wave7-verifier-integration-audit (renumbered D162); the receipt and its document rebuilt offline over the ledger of D161, where the eight runs D162 claims are rows and observations; followers rebuilt",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "2d364b29c6ffd3ee167c9f94b63075b0c058e315",
+      "tree": "e87a125e6af456cef74c29326d86e7908fbca17b",
+      "parents": [
+        "1d5d156f9ec19a617cb09dc493982246e77f24b9",
+        "b361df09061ed6f74b489d1387f7c6c8502ce0a5"
+      ],
+      "subject": "Merge contabench-wave8/ci-head-recursive-recording-next-step (renumbered D163); its reader and packet set beside D161: the rule in force is named latest_listed_run_that_concluded_something and the rule of D103 and D122 is kept as the one before it (D172); followers rebuilt on the merged tree",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "8099311cfbac195d508c6a748e767a0b3a830f0e",
+      "tree": "2282f8f9e2ff1ae3275a8d530f571013244a1140",
+      "parents": [
+        "2028cfe4c51215d3f79c2dfef2cf7e5ff02e3117",
+        "1193fdb064854eed8c6754f0de0f82538e1ccb7e"
+      ],
+      "subject": "Merge contabench-wave8/full-named-defect-run-756faac (renumbered D164); the run of 756faac ended at its unmodified copy and gives no row; followers rebuilt on the merged tree",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "3ecb10a60c9c35f7ac3cd1cbdf163bf0c186d8bf",
+      "tree": "0ada1e899d3276369bc49f2fc07b8987b1fc7762",
+      "parents": [
+        "f8d85ebb6cea691334f0e76e6ed3073d0d067157",
+        "fef59d1e08d75ac73e1d2fe278f27457115eff0e"
+      ],
+      "subject": "Merge contabench-wave8/statute-mutant-m15-kill-or-legal-decision-package (renumbered D165); no engine change, the two prototypes stay unapplied; followers rebuilt on the merged tree",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "c022f324508814f338bbfc8e912a24699c237c51",
+      "tree": "fcb49ba0e1c4dcd95abb6786c8cbbf61e1037b48",
+      "parents": [
+        "2cbf02b99248b70f48b9097a8f70f90e8efe38d4",
+        "4d49d4139819a4dbc6cb57e4fd4bfdb4f579fbac"
+      ],
+      "subject": "Merge contabench-wave8/statute-report-freshness-policy-automation (renumbered D166); followers rebuilt on the merged tree",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "c1c44f04b56ec2f0622d730cb8e38d75202a86d9",
+      "tree": "7a41b0e32fcde173f31b30a79177ea3dd47e360e",
+      "parents": [
+        "654037e5b1ea8372a337661030b0f58918bddc2f",
+        "a66dfba4104a51fa7a688932269dba454f74148c"
+      ],
+      "subject": "Merge contabench-wave8/signing-reader-residual-harmonization-design (renumbered D167); followers rebuilt on the merged tree",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "1aed1aaa1662a9595e747452bed0d10709ab881f",
+      "tree": "aa064bf670c009cac46ab5e41a05225978dc2bca",
+      "parents": [
+        "f378374224f002d880edeccf2dcdc606922e4ada",
+        "990dcfe95cbbe342fa66559ad587c3058f4e2c75"
+      ],
+      "subject": "Merge contabench-wave8/professional-review-production-evidence-path (renumbered D168); nothing registered; followers rebuilt on the merged tree",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "c0dcfa28b5ede559a4048048574b9742086bbf90",
+      "tree": "58fc2c5dfe5ae607c249bc57b05c2ed50844107d",
+      "parents": [
+        "33f4bd656a082f89ab2d6e910e959d1f1f2a1127",
+        "0fe94376bce7e5954da0965906a2d201fcf96f8f"
+      ],
+      "subject": "Merge contabench-wave8/strict-json-unwalked-pair-rehearsal-design (renumbered D169); a design, nothing run; followers rebuilt on the merged tree",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "47457cde9ba04e08f0a84829f69ec06a80aaebca",
+      "tree": "17136b4c2a977895cb350cc505a02023c53f45cf",
+      "parents": [
+        "d7aec675d699051ff8ce7ea78cf50f379dbe6215",
+        "72f225348b5ef4c34e5020794038f9ec4ec09a99"
+      ],
+      "subject": "Merge contabench-wave8/legal-l234-archive-and-professional-packet (renumbered D170); nothing fetched, every legal question stays open; followers rebuilt on the merged tree",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "227ffcc2337470ba4a2d8f11eda9a8df39d4ee2b",
+      "tree": "72fb9b32f1ef1efe2a2f2102d36cb72b17974e05",
+      "parents": [
+        "0251e57eb2792244d428004258eaf30a48d37e1d",
+        "c5f576fa7e7345514827380f3ce033232e77c45c"
+      ],
+      "subject": "Merge contabench-wave8/operator-decision-consolidation-packet (renumbered D171); followers rebuilt on the merged tree",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    }
+  ],
+  "summary": {
+    "merge_heads": 12,
+    "states": {
+      "not_validated": 12
+    },
+    "validated": 0,
+    "collection_failures": 0,
+    "validation_failed": 0,
+    "not_validated": 12,
+    "strongly_bisectable": false
+  }
+}

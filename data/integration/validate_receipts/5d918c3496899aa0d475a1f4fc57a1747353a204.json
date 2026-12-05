@@ -1,0 +1,28 @@
+{
+  "schema": "contabench.validate_receipt.v1",
+  "what": "One local run of the exit condition on one commit, written by scripts/integration_gate.py record-validate. Not a hosted run and not an observation of one; one machine, one interpreter.",
+  "commit": "5d918c3496899aa0d475a1f4fc57a1747353a204",
+  "tree": "75077b0112e1fb8998ba4461df497c3158519002",
+  "command": "make validate",
+  "rc": 2,
+  "mode": "scratch_clone",
+  "clean_before": true,
+  "clean_after": true,
+  "python": "Python 3.12.16",
+  "started_utc": "2026-12-05T18:39:44Z",
+  "ended_utc": "2026-12-05T19:23:41Z",
+  "tail": [
+    "E         - _moves\": 15",
+    "E         ?           ^",
+    "E         + _moves\": 16",
+    "E         ?           ^...",
+    "E         ",
+    "E         ...Full output truncated, use '-vv' to show",
+    "",
+    "tests/test_strict_json_unwalked_pair_design.py:28: AssertionError",
+    "=========================== short test summary info ============================",
+    "FAILED tests/test_strict_json_unwalked_pair_design.py::test_committed_manifest_and_document_block_are_what_the_tree_produces",
+    "make[2]: *** [Makefile:19: test] Error 1",
+    "make[1]: *** [Makefile:251: validate] Error 2"
+  ]
+}
