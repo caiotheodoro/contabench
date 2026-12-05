@@ -249,6 +249,136 @@ def coverage(
     }
 
 
+def conversion_plan(
+    ledger: dict[str, Any],
+    receipt: dict[str, Any],
+    justifications: dict[str, Any],
+    merged: set[str],
+    merged_into: Any,
+    claims: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """What converting each temporary row takes, without fetching or writing anything.
+
+    The plan names exact run ids because a typed claim is of one run, not of whichever run
+    of the commit happens to be latest when the conversion is read. It never treats the
+    temporary row, the prose claim or a green descendant as a log of the red run.
+    """
+    observations = receipt["observations"]
+    observed_runs = {o["run"]["id"]: o for o in observations}
+    listed = {r["id"]: r for r in ledger["runs"]}
+    rows: list[dict[str, Any]] = []
+    for given in justifications.get("justifications", []):
+        if given.get("kind") != "disclosed_until_first_green_descendant":
+            continue
+        run_id = given.get("run_id")
+        run = listed.get(run_id)
+        row: dict[str, Any] = {
+            "run_id": run_id,
+            "head_sha": given.get("head_sha"),
+            "conclusion": given.get("conclusion"),
+        }
+        if run is None:
+            row.update(
+                state="not_in_ledger",
+                action="refetch the ledger before converting; never type a ledger row",
+                fetch_command=None,
+            )
+        elif (run["head_sha"], run["conclusion"]) != (
+            given.get("head_sha"),
+            given.get("conclusion"),
+        ):
+            row.update(
+                state="row_disagrees_with_ledger",
+                action="correct the row only to the ledger's exact commit and conclusion",
+                fetch_command=None,
+            )
+        elif run["head_sha"] not in merged:
+            row.update(
+                state="outside_merged_history",
+                action="remove the temporary row; it is not covering a run of this history",
+                fetch_command=None,
+            )
+        else:
+            green_descendant = next(
+                (
+                    obs
+                    for obs in observations
+                    if obs["green_on_every_matrix_interpreter"]
+                    and run["head_sha"] in merged_into(obs["commit"])
+                ),
+                None,
+            )
+            if green_descendant is None:
+                row.update(
+                    state="waiting_for_a_green_observed_descendant",
+                    action=(
+                        "no conversion is possible yet; the temporary row remains recording-order "
+                        "debt and is not evidence"
+                    ),
+                    fetch_command=None,
+                )
+            elif run_id in observed_runs:
+                row.update(
+                    state="expired_and_observed",
+                    action=(
+                        "remove the temporary row; the exact run is now an observation answered "
+                        f"by green observed descendant {green_descendant['commit']}"
+                    ),
+                    fetch_command=None,
+                )
+            elif (
+                _kind_holds(
+                    "cancelled_before_any_job_failed",
+                    run,
+                    ledger["runs"],
+                    observations,
+                    merged_into,
+                    claims,
+                )
+                is None
+            ):
+                row.update(
+                    state="expired_and_permanent_kind_available",
+                    action=(
+                        "replace the temporary kind with cancelled_before_any_job_failed; no "
+                        "observation is needed for a run that decided nothing"
+                    ),
+                    fetch_command=None,
+                )
+            else:
+                row.update(
+                    state="expired_and_observation_missing",
+                    action=(
+                        "fetch exactly this run as an observation, then remove the temporary row; "
+                        "the green descendant answers the red observation but is not its log"
+                    ),
+                    fetch_command=(
+                        "python scripts/ci_receipt.py fetch "
+                        f"--sha {run['head_sha']} --run-id {run_id} --no-ledger"
+                    ),
+                )
+        rows.append(row)
+    rows.sort(key=lambda r: (r["run_id"] is None, r["run_id"] or 0))
+    missing = [r for r in rows if r["state"] == "expired_and_observation_missing"]
+    return {
+        "temporary_rows": rows,
+        "n_temporary_rows": len(rows),
+        "n_expired_and_observation_missing": len(missing),
+        "ledger_refetch_guidance": (
+            "Fetch exact runs with --no-ledger while converting, then make the last network "
+            "fetch without --no-ledger so runs_ledger.json is refreshed after every converted "
+            "run has ended. If the red-run evidence is restored from an earlier commit rather "
+            "than fetched again, that final fetch is of the green descendant's exact run. Never "
+            "edit the ledger by hand, and never treat the refreshed ledger as a log."
+        ),
+        "self_observation_guard": (
+            "The evidence is committed by a descendant of the commit it names. Do not amend or "
+            "rewrite history so that a commit appears to hold its own observation; "
+            "ci_receipt.py head-status refuses that impossible state."
+        ),
+    }
+
+
 def read(root: Path, rev: str = "HEAD") -> dict[str, Any]:
     cache: dict[str, set[str]] = {}
 
@@ -261,21 +391,30 @@ def read(root: Path, rev: str = "HEAD") -> dict[str, Any]:
         decisions = decision_ids((root / DECISIONS).read_text(encoding="utf-8"))
     except OSError as exc:
         raise CoverageError(f"{DECISIONS}: {exc}") from exc
-    return coverage(
-        _load(root, LEDGER),
-        _load(root, RECEIPT),
-        _load(root, JUSTIFICATIONS),
-        merged_into(rev),
+    ledger = _load(root, LEDGER)
+    receipt = _load(root, RECEIPT)
+    given = _load(root, JUSTIFICATIONS)
+    claims = _load(root, PROSE_CLAIMS)
+    ancestors_of_rev = merged_into(rev)
+    result = coverage(
+        ledger,
+        receipt,
+        given,
+        ancestors_of_rev,
         merged_into,
         decisions,
-        _load(root, PROSE_CLAIMS),
+        claims,
     )
+    result["conversion_plan"] = conversion_plan(
+        ledger, receipt, given, ancestors_of_rev, merged_into, claims
+    )
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("report", "check"):
+    for name in ("report", "check", "conversion-plan"):
         p = sub.add_parser(name)
         p.add_argument("--rev", default="HEAD")
     args = parser.parse_args(argv)
@@ -286,6 +425,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if args.command == "report":
         print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
+    if args.command == "conversion-plan":
+        print(json.dumps(result["conversion_plan"], indent=2, ensure_ascii=False))
         return 0
     counts = result["counts"]
     print(

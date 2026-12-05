@@ -445,8 +445,8 @@ planalto-text-interpreters: ## Hash the cached pages of both manifests under eac
 ci-receipt: ## Rebuild data/manifests/ci_receipt.json and docs/CI_OBSERVATIONS.md from the committed CI evidence (offline; make test checks both are current).
 	$(PYTHON) scripts/ci_receipt.py build
 
-ci-receipt-fetch: ## Record the GitHub Actions run of one pushed commit, green or not: make ci-receipt-fetch SHA=<commit>. Read-only `gh api`; needs network. Not part of validate.
-	$(PYTHON) scripts/ci_receipt.py fetch --sha $(SHA)
+ci-receipt-fetch: ## Record the GitHub Actions run of one pushed commit, green or not: make ci-receipt-fetch SHA=<commit> [RUN_ID=<run>] [NO_LEDGER=1]. Read-only `gh api`; needs network. Not part of validate.
+	$(PYTHON) scripts/ci_receipt.py fetch --sha $(SHA) $(if $(RUN_ID),--run-id $(RUN_ID),) $(if $(NO_LEDGER),--no-ledger,)
 
 ci-receipt-check: ## The committed CI receipt and table are what the evidence gives, the ledger agrees with the stored runs, no typed claim is contradicted, and every run observed not green has a green observed descendant (offline; reads git).
 	$(PYTHON) scripts/ci_receipt.py check

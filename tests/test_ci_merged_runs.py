@@ -153,6 +153,9 @@ def test_issue_16_and_the_entry_name_each_commit_and_do_not_call_the_history_gre
     assert "scripts/ci_merged_runs.py" in section and "D143" in section
     protocol = (ROOT / "docs/CI_RECEIPT.md").read_text(encoding="utf-8")
     assert "make ci-merged-runs-check" in protocol
+    assert "conversion-plan" in protocol
+    assert "--run-id" in protocol and "--no-ledger" in protocol
+    assert "Never amend or rewrite history" in protocol
     for kind in mr.KINDS:
         assert f"`{kind}`" in protocol
 
@@ -457,3 +460,122 @@ def test_the_committed_file_uses_no_permanent_kind_for_a_failed_run_after_the_fi
         else:
             assert row["kind"] == "disclosed_until_first_green_descendant"
             assert (row["run_id"], row["head_sha"], row["conclusion"]) in claims
+
+
+def test_the_conversion_plan_names_the_exact_fetch_and_the_expiry_step() -> None:
+    """The conversion path is staged: before a green observed descendant there is nothing to
+    do; after it, an unrecorded failure is fetched by exact run id; once that exact observation
+    is present the temporary row is removed. The guidance separates evidence from the ledger."""
+    ledger, receipt, given, history = copy.deepcopy(_fixture())
+    receipt["observations"] = receipt["observations"][:1]
+    given["justifications"].append(
+        {
+            "run_id": 4,
+            "head_sha": "d",
+            "conclusion": "failure",
+            "kind": "disclosed_until_first_green_descendant",
+            "stated_in": "D001",
+        }
+    )
+    claims = {"claims": [{"run_id": 4, "head_sha": "d", "claimed_conclusion": "failure"}]}
+
+    def plan():
+        return mr.conversion_plan(ledger, receipt, given, history["d"], history.__getitem__, claims)
+
+    (row,) = [r for r in plan()["temporary_rows"] if r["run_id"] == 4]
+    assert row["state"] == "waiting_for_a_green_observed_descendant"
+    assert row["fetch_command"] is None
+
+    receipt["observations"].append(
+        {
+            "commit": "e",
+            "green_on_every_matrix_interpreter": True,
+            "run": {"id": 5, "created_at": "2026-01-05T00:00:00Z"},
+        }
+    )
+    history["e"] = {"a", "b", "c", "d", "e"}
+    result = plan()
+    (row,) = [r for r in result["temporary_rows"] if r["run_id"] == 4]
+    assert row["state"] == "expired_and_observation_missing"
+    assert row["fetch_command"] == (
+        "python scripts/ci_receipt.py fetch --sha d --run-id 4 --no-ledger"
+    )
+    assert "--no-ledger" in result["ledger_refetch_guidance"]
+    assert "without --no-ledger" in result["ledger_refetch_guidance"]
+    assert "descendant" in result["self_observation_guard"]
+
+    receipt["observations"].append(
+        {
+            "commit": "d",
+            "green_on_every_matrix_interpreter": False,
+            "run": {"id": 4, "created_at": "2026-01-04T00:00:00Z"},
+        }
+    )
+    (row,) = [r for r in plan()["temporary_rows"] if r["run_id"] == 4]
+    assert row["state"] == "expired_and_observed"
+    assert "remove the temporary row" in row["action"]
+
+
+def test_the_conversion_plan_can_convert_a_whole_cancellation_to_a_permanent_kind() -> None:
+    ledger, receipt, given, history = copy.deepcopy(_fixture())
+    given["justifications"][1]["kind"] = "disclosed_until_first_green_descendant"
+    claims = {"claims": [{"run_id": 3, "head_sha": "c", "claimed_conclusion": "cancelled"}]}
+    receipt["observations"].append(
+        {
+            "commit": "e",
+            "green_on_every_matrix_interpreter": True,
+            "run": {"id": 5, "created_at": "2026-01-05T00:00:00Z"},
+        }
+    )
+    history["e"] = {"a", "b", "c", "d", "e"}
+    result = mr.conversion_plan(ledger, receipt, given, history["d"], history.__getitem__, claims)
+    (row,) = [r for r in result["temporary_rows"] if r["run_id"] == 3]
+    assert row["state"] == "expired_and_permanent_kind_available"
+    assert row["fetch_command"] is None
+
+
+def test_the_wave8_typed_claims_are_converted_on_this_descendant() -> None:
+    """W8-N3 by name: the eight rows that were temporary under D173 are now exact
+    observations answered by the green observation of the wave-8 integration head; the two
+    whole cancellations are permanent rows; no temporary row remains."""
+    green_head = "98fff1a9e2720afa936178eb85386b2e40c16b3e"
+    _needs_history(green_head)
+    receipt = _json(mr.RECEIPT)
+    observations = {o["run"]["id"]: o for o in receipt["observations"]}
+    assert green_head in {o["commit"] for o in receipt["observations"]}
+    head = next(o for o in receipt["observations"] if o["commit"] == green_head)
+    assert head["run"]["id"] == 47565956269
+    assert head["green_on_every_matrix_interpreter"] is True
+
+    claims = {
+        c["run_id"]: c
+        for c in _json(mr.PROSE_CLAIMS)["claims"]
+        if c["claimed_in"] == "DECISIONS.md D173"
+    }
+    expected_observed = {
+        47322374943,
+        47322377605,
+        47322388942,
+        47322409736,
+        47322411866,
+        47322440483,
+        47322472509,
+        47328197940,
+    }
+    expected_permanent = {47318901135, 47322406022}
+    assert set(claims) == expected_observed | expected_permanent
+    for run_id in expected_observed:
+        claim = claims[run_id]
+        assert run_id in observations
+        obs = observations[run_id]
+        assert obs["commit"] == claim["head_sha"]
+        assert obs["run"]["conclusion"] == claim["claimed_conclusion"]
+        assert obs["green_on_every_matrix_interpreter"] is False
+        assert _git("merge-base", "--is-ancestor", obs["commit"], green_head).returncode == 0
+
+    rows = _json(mr.JUSTIFICATIONS)["justifications"]
+    assert not [r for r in rows if r["kind"] == "disclosed_until_first_green_descendant"]
+    permanent = {r["run_id"]: r for r in rows if r["run_id"] in expected_permanent}
+    assert set(permanent) == expected_permanent
+    assert {r["kind"] for r in permanent.values()} == {"cancelled_before_any_job_failed"}
+    assert not expected_permanent & set(observations)
