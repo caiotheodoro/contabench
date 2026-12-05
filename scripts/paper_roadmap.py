@@ -42,7 +42,7 @@ TABLES = (
     "tab-reproducibility",
     "tab-scope",
 )
-NEGATIVE_KINDS = ("withdrawn", "negative", "survivor", "not run", "uncorrected", "not derived")
+NEGATIVE_KINDS = ("withdrawn", "negative", "survivor", "superseded", "not run", "uncorrected", "not derived")
 EXPERIMENT_NEEDS = (
     "model calls",
     "the held-out split",

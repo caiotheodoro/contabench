@@ -7,9 +7,10 @@ Four things, each read from committed files or from the engine and none from a t
    `CONTRACTS.md` with the engine's own constant; the test beside it that charges the rate takes
    the factor from the function the mutant changes. The rate is charged here from the factor as
    `CONTRACTS.md` prints it.
-2. The failed hosted runs of merged commits that are ledger rows and not observations are not
-   four commits of wave 6: read over the whole history they are the commits listed below, and
-   one run listed as `cancelled` had a failed job. The tests of D104 and D121 read one wave each.
+2. The failed hosted runs of merged commits that are ledger rows and neither observations nor
+   justified in the closed justification file are not four commits of wave 6: read over the
+   whole history they are the commits listed below, and one run listed as `cancelled` had a
+   failed job. The tests of D104 and D121 read one wave each.
 3. D138 says two generated files "each hold a hash of" the CI receipt. One does. The other
    lists the receipt because the receipt holds the engine fingerprint.
 4. Rows of the committed mutant report that rest on a single test are named by the report, not
@@ -42,6 +43,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WAVE6_HEAD = "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a"
 RECEIPT = ROOT / "data/manifests/ci_receipt.json"
 LEDGER = ROOT / "data/manifests/ci_evidence/runs_ledger.json"
+JUSTIFICATIONS = ROOT / "data/manifests/ci_merged_run_justifications.json"
 
 # Every commit of the history of `5986e38` whose hosted run did not conclude `success` and
 # which the receipt of `5986e38` does not hold as an observation. A commit leaves this set by
@@ -156,8 +158,12 @@ def _not_success_and_not_observed() -> tuple[set[str], dict[str, list[dict]]]:
 def test_no_commit_joins_the_failed_runs_of_this_history_that_are_ledger_rows_only() -> None:
     """One test per wave (D104, D121) let the pattern return a wave later each time. This one
     reads the whole history: a merged commit whose run did not conclude `success` is an
-    observation or is one of the commits listed above, and the list can only shrink."""
+    observation, is justified in the closed justification file, or is one of the commits listed
+    above, and the list can only shrink. A justification is not evidence: it is the closed-form
+    reason a run with no usable log is not one, and a failed job is not covered by one."""
     ledger_only, _ = _not_success_and_not_observed()
+    justified = {row["head_sha"] for row in _json(JUSTIFICATIONS)["justifications"]}
+    ledger_only -= justified
     assert ledger_only <= LEDGER_ONLY_NOT_SUCCESS, sorted(ledger_only - LEDGER_ONLY_NOT_SUCCESS)
 
 

@@ -31,6 +31,18 @@ STRICT = "data/manifests/strict_json_signoff.json"
 MUTANTS = "data/manifests/statute_mutants_report.json"
 
 
+def _survivors_against_the_row(doc: dict) -> None:
+    """Make the planted statute report contradict the mutant-survivor row as the row stands.
+
+    The row can name the old survivor (a non-empty list) or its supersession by a full report
+    with no survivor (an empty list). The control is the contradiction, not one typed direction,
+    so adopting a later full report does not require another change to this file.
+    """
+    row = next(r for r in SPEC["negative_results"] if r["id"] == "mutant-survivor")
+    state = row.get("state", {})
+    doc["survivors"] = ["M15"] if state.get("equals") == [] else []
+
+
 @pytest.fixture
 def box(tmp_path: Path) -> Path:
     """The files the gate reads, in a folder where they can be changed."""
@@ -346,7 +358,7 @@ def test_a_scope_row_cannot_print_a_null(box: Path) -> None:
     [
         (paper.WITHDRAWAL, lambda d: d.update(status="reinstated"), "pilot-withdrawn"),
         (paper.FREEZE, lambda d: d.update(ready_to_tag=True), "not-ready-to-tag"),
-        (MUTANTS, lambda d: d.update(survivors=[]), "mutant-survivor"),
+        (MUTANTS, _survivors_against_the_row, "mutant-survivor"),
         (
             MUTANTS,
             lambda d: d.update(control_failures_not_counted_as_kills=[]),

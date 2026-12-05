@@ -58,6 +58,12 @@ KINDS = {
         "observation is green, and its commit descends from the run's commit. The receipt "
         "protocol did not exist when the run was made."
     ),
+    "disclosed_until_first_green_descendant": (
+        "The run is already disclosed in `prose_claims.json` and no green observed descendant "
+        "of its commit is in the receipt. The row is temporary recording-order debt, never "
+        "evidence: it stops holding as soon as such a descendant exists, when the run must be "
+        "observed or covered by another kind."
+    ),
 }
 _ENTRY_ID = re.compile(r"\bD\d{3}\b")
 
@@ -100,6 +106,7 @@ def _kind_holds(
     ledger_runs: list[dict[str, Any]],
     observations: list[dict[str, Any]],
     merged_into: Any,
+    claims: dict[str, Any] | None = None,
 ) -> str | None:
     """None when the condition of `kind` holds for `run`, else what does not."""
     if kind == "cancelled_before_any_job_failed":
@@ -129,6 +136,22 @@ def _kind_holds(
             first["commit"]
         ):
             return "the earliest observed commit does not descend from the run's commit"
+        return None
+    if kind == "disclosed_until_first_green_descendant":
+        claimed = [
+            c
+            for c in (claims or {}).get("claims", [])
+            if c.get("run_id") == run["id"]
+            and c.get("head_sha") == run["head_sha"]
+            and c.get("claimed_conclusion") == run["conclusion"]
+        ]
+        if not claimed:
+            return "the run is not disclosed in prose_claims.json"
+        for obs in observations:
+            if obs["green_on_every_matrix_interpreter"] and run["head_sha"] in merged_into(
+                obs["commit"]
+            ):
+                return "a green observed descendant exists; the run must be observed"
         return None
     return f"{kind!r} is not a kind this script knows"
 
@@ -175,7 +198,7 @@ def coverage(
             )
         else:
             why_not = _kind_holds(
-                str(given.get("kind")), run, ledger["runs"], observations, merged_into
+                str(given.get("kind")), run, ledger["runs"], observations, merged_into, claims
             )
             stated = _ENTRY_ID.findall(str(given.get("stated_in", "")))
             if (given.get("head_sha"), given.get("conclusion")) != (

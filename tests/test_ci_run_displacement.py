@@ -241,6 +241,8 @@ def test_the_push_that_cancelled_a_run_is_reported_and_not_required() -> None:
 LATEST = "every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something"
 D144_COMMIT = "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a"
 D144_CANCELLED_RUN = 47183427616
+W7_GREEN_COMMIT = "756faac4811a7f50c4f8a530f607fba6e2d7526e"
+W7_CANCELLED_RUN = 47322406022
 
 
 def _cancel_whole(root: Path, run_id: int, branch: str) -> None:
@@ -257,10 +259,17 @@ def test_the_committed_ledger_lists_the_run_of_d144_and_the_rule_in_force_spares
     the observation under the rule before D161 and under no other; the receipt's check and
     this reader's default agree that the observation stands."""
     result = disp.read(base._ledger(ROOT), base.RECEIPT)
-    (row,) = result["observations_with_a_later_listed_run"]
-    assert row["commit"] == D144_COMMIT and row["observed_green"] is True
-    (later,) = row["later_listed_runs"]
-    assert (later["run_id"], later["kind"]) == (D144_CANCELLED_RUN, WHOLE)
+    rows = result["observations_with_a_later_listed_run"]
+    assert {r["commit"] for r in rows} == {D144_COMMIT, W7_GREEN_COMMIT}
+    by_commit = {r["commit"]: r for r in rows}
+    for commit, cancelled in (
+        (D144_COMMIT, D144_CANCELLED_RUN),
+        (W7_GREEN_COMMIT, W7_CANCELLED_RUN),
+    ):
+        row = by_commit[commit]
+        assert row["observed_green"] is True
+        (later,) = row["later_listed_runs"]
+        assert (later["run_id"], later["kind"]) == (cancelled, WHOLE)
     assert later["started_by_the_observed_branch"] is False
     assert later["a_later_run_on_its_branch_is_listed"] is True
     assert row["displaced_under"] == {
@@ -289,7 +298,7 @@ def test_a_run_cancelled_whole_on_another_branch_fails_the_receipt_as_the_rule_i
     assert base._ledger_failures(receipt) == {LATEST}
     rows = disp.read(base._ledger(root), receipt)["observations_with_a_later_listed_run"]
     # The committed ledger's own row of D144 is the other one, and it is spared.
-    assert {r["commit"] for r in rows} == {base.WAVE1_HEAD, D144_COMMIT}
+    assert {r["commit"] for r in rows} == {base.WAVE1_HEAD, D144_COMMIT, W7_GREEN_COMMIT}
     (row,) = [r for r in rows if r["commit"] == base.WAVE1_HEAD]
     assert row["observed_green"] is True
     (later,) = row["later_listed_runs"]
@@ -367,8 +376,8 @@ def test_check_exits_by_the_rule_named_and_a_rule_not_in_force_says_so(
     report = json.loads(capsys.readouterr().out)
     assert report["rule_in_force"] == disp.IN_FORCE
     assert set(report["rules"]) == EVERY
-    # Under the rule before D161 the committed ledger's row of D144 is displaced as well.
-    assert report["n_displaced_under"] == {disp.IN_FORCE: 1, OLD: 2, NOT_WHOLE: 0, SAME_BRANCH: 0}
+    # Under the rule before D161 the committed ledger's rows of D144 and wave 7 are displaced as well.
+    assert report["n_displaced_under"] == {disp.IN_FORCE: 1, OLD: 3, NOT_WHOLE: 0, SAME_BRANCH: 0}
 
 
 # ---------------------------------------------------------------------------------------------

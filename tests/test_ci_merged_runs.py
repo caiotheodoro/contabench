@@ -84,10 +84,20 @@ def test_every_run_in_the_history_of_head_that_did_not_pass_is_observed_or_justi
     assert {row["state"] for row in result["rows"]} <= {"observed", "justified"}
     # A run in which a job failed, later than the first observation, has no kind to be
     # justified by: it can only be an observation.
+    claims = {
+        (c["run_id"], c["head_sha"], c["claimed_conclusion"])
+        for c in _json(mr.PROSE_CLAIMS)["claims"]
+    }
     for row in result["rows"]:
         if row["state"] == "justified":
             assert row["kind"] in mr.KINDS
-            assert row["conclusion"] == "cancelled" or row["kind"] == "before_the_first_observation"
+            if row["kind"] == "disclosed_until_first_green_descendant":
+                assert (row["run_id"], row["head_sha"], row["conclusion"]) in claims
+            else:
+                assert (
+                    row["conclusion"] == "cancelled"
+                    or row["kind"] == "before_the_first_observation"
+                )
 
 
 def test_the_failed_runs_of_wave_6_are_observations_answered_by_a_green_descendant() -> None:
@@ -357,6 +367,42 @@ def test_each_way_of_meeting_the_rule_without_it_being_true_is_a_problem(plant) 
     assert _cover(ledger, receipt, given, history)["problems"], plant.__name__
 
 
+def test_a_disclosed_failure_is_only_a_temporary_row_until_a_green_descendant() -> None:
+    """The bridge is recording-order debt: it holds before the green descendant exists and
+    expires exactly when that observation is present."""
+    ledger, receipt, given, history = copy.deepcopy(_fixture())
+    receipt["observations"] = receipt["observations"][:1]
+    given["justifications"].append(
+        {
+            "run_id": 4,
+            "head_sha": "d",
+            "conclusion": "failure",
+            "kind": "disclosed_until_first_green_descendant",
+            "stated_in": "D001",
+        }
+    )
+    claims = {"claims": [{"run_id": 4, "head_sha": "d", "claimed_conclusion": "failure"}]}
+    args = (ledger, receipt, given, history["d"], history.__getitem__, {"D001"})
+    result = mr.coverage(*args, claims=claims)
+    assert result["problems"] == []
+    assert (4, "justified") in [(r["run_id"], r["state"]) for r in result["rows"]]
+
+    receipt["observations"].append(
+        {
+            "commit": "e",
+            "green_on_every_matrix_interpreter": True,
+            "run": {"id": 5, "created_at": "2026-01-05T00:00:00Z"},
+        }
+    )
+    history["e"] = {"a", "b", "c", "d", "e"}
+    result = mr.coverage(*args, claims=claims)
+    assert any("green observed descendant exists" in p for p in result["problems"])
+
+    claims["claims"] = []
+    result = mr.coverage(*args, claims=claims)
+    assert any("not disclosed in prose_claims.json" in p for p in result["problems"])
+
+
 def test_a_run_that_has_not_concluded_and_a_commit_that_is_not_merged_are_not_rows() -> None:
     ledger, receipt, given, history = _fixture()
     ledger["runs"].append(
@@ -384,15 +430,20 @@ def test_a_run_that_has_not_concluded_and_a_commit_that_is_not_merged_are_not_ro
     assert {r["run_id"] for r in result["rows"]} == {1, 3, 4}
 
 
-def test_the_committed_file_justifies_no_run_with_a_failed_job_after_the_first_observation() -> (
+def test_the_committed_file_uses_no_permanent_kind_for_a_failed_run_after_the_first_observation() -> (
     None
 ):
     """Read without git: of the committed rows, a `before_the_first_observation` row is of a
-    run created before the earliest observed run, and every other row is of a run in which
-    every job was cancelled. So no failure the receipt protocol could have recorded is
-    explained away by a row."""
+    run created before the earliest observed run; a whole-cancelled row is of a run in which
+    every job was cancelled; and the only rows that may name a failure are temporary rows whose
+    same run, commit and conclusion are already disclosed as prose claims. Their expiry once a
+    green descendant exists is planted in memory above and enforced by the script."""
     ledger = {run["id"]: run for run in _json(mr.LEDGER)["runs"]}
     receipt = _json(mr.RECEIPT)
+    claims = {
+        (c["run_id"], c["head_sha"], c["claimed_conclusion"])
+        for c in _json(mr.PROSE_CLAIMS)["claims"]
+    }
     first = min(o["run"]["created_at"] for o in receipt["observations"])
     rows = _json(mr.JUSTIFICATIONS)["justifications"]
     assert rows
@@ -400,7 +451,9 @@ def test_the_committed_file_justifies_no_run_with_a_failed_job_after_the_first_o
         run = ledger[row["run_id"]]
         if row["kind"] == "before_the_first_observation":
             assert run["created_at"] < first
-        else:
-            assert row["kind"] == "cancelled_before_any_job_failed"
+        elif row["kind"] == "cancelled_before_any_job_failed":
             assert {job["conclusion"] for job in run["jobs"]} == {"cancelled"}
             assert not any(job["failed_tests"] for job in run["jobs"])
+        else:
+            assert row["kind"] == "disclosed_until_first_green_descendant"
+            assert (row["run_id"], row["head_sha"], row["conclusion"]) in claims
