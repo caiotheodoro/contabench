@@ -606,6 +606,13 @@ strict-json-unwalked-pair-design: ## A protocol for the strict-parsing pairs no 
 strict-json-unwalked-pair-design-check: ## Fail if the committed unwalked-pair design or its document block are not what the tree produces. Writes nothing.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_unwalked_pair_design.py
 
+.PHONY: strict-json-unwalked-pair-readiness strict-json-unwalked-pair-readiness-check
+strict-json-unwalked-pair-readiness: ## The executable-readiness package for the strict-parsing pairs no scenario walks: exact command blocks, durable logs, machine/interpreter controls, pair-selection matrix, predicted consequences and the operator signature checklist; writes data/manifests/strict_json_unwalked_pair_execution_readiness.json and the block in docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md. Runs no rehearsal, edits no bound file, selects no pair and signs nothing; no model call; no test_frozen (seconds; make test checks it is current; DECISIONS.md D180).
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_unwalked_pair_execution_readiness.py --write
+
+strict-json-unwalked-pair-readiness-check: ## Fail if the committed unwalked-pair readiness package or its document block are not what the tree produces. Writes nothing.
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_unwalked_pair_execution_readiness.py
+
 .PHONY: strict-json-rehearsal strict-json-rehearsal-check strict-json-rehearsal-dry-run strict-json-rehearsal-dry-run-check strict-json-status strict-json-signoff-check strict-json-signoff-template
 strict-json-rehearsal: ## Walk the migration each rehearsed strict-parsing policy needs on temporary copies of the tree, and its reversal; writes data/manifests/strict_json_migration_rehearsal.json, the block of docs/STRICT_JSON_MIGRATION.md, and the record and progress log of the run. Six stages, one child process at a time; a finished stage is kept outside the tree and the same command continues after it if stopped (ARGS="--work-dir DIR", "--only STAGE", "--redo STAGE", "--step-timeout SECONDS"). Changes no parser of the tree; no model call; no test_frozen (tens of minutes on a shared machine; not part of validate; DECISIONS.md D113, D119).
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py rehearse --write $(ARGS)
