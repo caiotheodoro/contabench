@@ -261,7 +261,7 @@ def build() -> dict[str, Any]:
         )
     return {
         "decision": "DECISIONS.md D165",
-        "prose_correction": "DECISIONS.md D175",
+        "prose_correction": "DECISIONS.md D176",
         "mutant": "M15",
         "decides_nothing": True,
         "builds_no_test_frozen_item": True,
