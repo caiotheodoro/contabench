@@ -1,4 +1,197 @@
 {
+  "schema_version": "1.1.0",
+  "what": "Every open gate between this tree and the tag prereg-v1, the probe of test_frozen, the freeze generation, the confirmatory run and the paper. Hand-written; scripts/closure_matrix.py reads it, adds one gate per item of scripts/freeze_tools.py, and holds it to ISSUES.md. It decides nothing.",
+  "decision": "DECISIONS.md D117, D132",
+  "closed_issues": [
+    {
+      "issue": 3,
+      "basis": {
+        "path": "ISSUES.md",
+        "quote": "**Closed in the tree by D055.**"
+      },
+      "residue": "the GitHub issue is not closed"
+    }
+  ],
+  "issues_carried_by_freeze_items": {
+    "11": [
+      "freeze:prereg-not-a-draft",
+      "freeze:frozen-split-hashed",
+      "freeze:replay-admits-frozen-split",
+      "freeze:outside-reproduction",
+      "freeze:seed-decision"
+    ]
+  },
+  "freeze_overrides": {
+    "lockfile-and-ci": {
+      "owner": "session"
+    },
+    "replay-receipt": {
+      "owner": "session"
+    },
+    "rfb-receipt": {
+      "owner": "session"
+    },
+    "temporal-endpoint-ignores-date-blind-policies": {
+      "owner": "session",
+      "evidence_missing": [
+        "claim C-ENDPOINT-DIRECTIONAL supported in data/claims/claims.json"
+      ]
+    },
+    "interval-coverage": {
+      "owner": "operator",
+      "evidence_missing": [
+        "every planted coverage cell of data/manifests/confirmatory_planted_effects.json inside the bounds, or a dated entry that changes the interval or the bounds"
+      ]
+    },
+    "model-arm-summary-on-current-gold": {
+      "owner": "operator",
+      "issue": 14,
+      "depends_on": [
+        "issue-14-pilot-path"
+      ],
+      "evidence_missing": [
+        "a val_cal model-arm summary under results/llm_runs that make replay rebuilds"
+      ]
+    },
+    "rehearsal-decision": {
+      "owner": "operator",
+      "issue": 20,
+      "depends_on": [
+        "issue-20-rehearsal-config",
+        "freeze:model-arm-summary-on-current-gold"
+      ],
+      "evidence_missing": [
+        "the rehearsal summaries of at least two frontier models",
+        "the dated entry in the wording fixed in advance"
+      ]
+    },
+    "gold-review-bound": {
+      "owner": "reviewers",
+      "issue": 1,
+      "depends_on": [
+        "review-reviewers-engaged",
+        "review-adjudicator",
+        "review-not-gated-report-rule"
+      ],
+      "evidence_missing": [
+        "the adjudication file and the report of make review-score under data/review/",
+        "claim C-GOLD-REVIEW supported"
+      ]
+    },
+    "prereg-not-a-draft": {
+      "owner": "operator",
+      "issue": 11,
+      "depends_on": [
+        "freeze:h4-reading-signed",
+        "freeze:prereg-one-claim-both-outcomes",
+        "freeze:seed-decision",
+        "issue-23-component-reading",
+        "issue-25-amount-type",
+        "issue-26-number-channel",
+        "issue-27-fields-contract",
+        "issue-31-loss-profiles"
+      ],
+      "evidence_missing": [
+        "PRE-REGISTRATION.md without the word draft, in the commit to be tagged"
+      ]
+    },
+    "h4-reading-signed": {
+      "owner": "operator",
+      "issue": 18,
+      "packet": "docs/H4_SIGNOFF_PACKET.md",
+      "evidence_missing": [
+        "a signing line for the H4 reading in a dated entry and a record that make h4-signoff-check passes",
+        "the operator's SSH signature of the record under the enrolled key, and a disposition of the control (D109)"
+      ],
+      "depends_on": [
+        "issue-18-h4-operator-key"
+      ]
+    },
+    "prereg-one-claim-both-outcomes": {
+      "owner": "operator",
+      "depends_on": [
+        "issue-19-frame"
+      ],
+      "evidence_missing": [
+        "a dated entry in which an outside reader confirms no hypothesis is true by construction"
+      ]
+    },
+    "seed-decision": {
+      "owner": "operator",
+      "issue": 22,
+      "evidence_missing": [
+        "a dated entry: the published seed is kept, or a private one is committed"
+      ]
+    },
+    "seed-commitment": {
+      "owner": "operator",
+      "depends_on": [
+        "freeze:seed-decision"
+      ],
+      "evidence_missing": [
+        "data/manifests/frozen_seed_commitment.json, if the seed is private"
+      ]
+    },
+    "no-frozen-answer-in-tree": {
+      "owner": "session"
+    },
+    "claims-gate-catches-planted-numbers": {
+      "owner": "session"
+    },
+    "leak-evidence-current": {
+      "owner": "operator",
+      "issue": 22,
+      "volatile": true,
+      "depends_on": [
+        "issue-22-probe-authorization"
+      ],
+      "after_every_engine_gate": true,
+      "packet": "docs/LEAK_PROBE_OPERATOR_PACKET.md",
+      "evidence_missing": [
+        "a record of an authorized probe in data/manifests/leak_probe_access.json, made on the engine to be tagged, with no engine change after it"
+      ]
+    },
+    "frozen-split-hashed": {
+      "owner": "operator",
+      "issue": 11,
+      "depends_on": [
+        "action:tag"
+      ],
+      "evidence_missing": [
+        "an entry that authorizes freeze_generation",
+        "hashes of the split in data/manifests/gold_hashes.json, keyed if the seed is private"
+      ]
+    },
+    "replay-admits-frozen-split": {
+      "owner": "session",
+      "issue": 11,
+      "depends_on": [
+        "action:tag"
+      ],
+      "evidence_missing": [
+        "test_frozen among REPLAYABLE_SPLITS of src/contabench/audit/replay.py"
+      ]
+    },
+    "outside-reproduction": {
+      "owner": "outside_party",
+      "issue": 11,
+      "depends_on": [
+        "freeze:frozen-split-hashed",
+        "freeze:replay-admits-frozen-split"
+      ],
+      "packet": "docs/OUTSIDE_RESCORE.md",
+      "evidence_missing": [
+        "a report under data/reproductions/ that passed and is not a rehearsal"
+      ]
+    },
+    "paper-sources-gated": {
+      "owner": "session"
+    }
+  },
+  "after_every_engine_gate": [
+    "issue-25-named-defects-full-run",
+    "verifier-statute-report-fresh"
+  ],
   "gates": [
     {
       "id": "review-reviewers-engaged",
@@ -2316,15 +2509,14 @@
       ]
     }
   ],
-  "decision": "DECISIONS.md D117, D132",
   "verifier_findings": {
     "report": {
-      "in_tree": false,
       "name": "wave-5 verifier report",
-      "head": "4bd99c13986844de93c5f55ecf54e6214fbd3313",
       "file": "WAVE5_VERIFIER_REPORT.md",
-      "verdict": "ready as an integration base; not ready for the tag, the probe, the confirmatory run or a paper",
-      "sha256": "c5050e568a6d4136ef6f234681150fb5cd3fd3e2c1181502981078aa9ab56d1c"
+      "in_tree": false,
+      "sha256": "c5050e568a6d4136ef6f234681150fb5cd3fd3e2c1181502981078aa9ab56d1c",
+      "head": "4bd99c13986844de93c5f55ecf54e6214fbd3313",
+      "verdict": "ready as an integration base; not ready for the tag, the probe, the confirmatory run or a paper"
     },
     "findings": [
       {
@@ -2418,50 +2610,78 @@
       }
     ]
   },
-  "issues_carried_by_freeze_items": {
-    "11": [
-      "freeze:prereg-not-a-draft",
-      "freeze:frozen-split-hashed",
-      "freeze:replay-admits-frozen-split",
-      "freeze:outside-reproduction",
-      "freeze:seed-decision"
-    ]
-  },
-  "after_every_engine_gate": [
-    "issue-25-named-defects-full-run",
-    "verifier-statute-report-fresh"
-  ],
   "decisions_ingested": {
-    "own_entries": [
-      "D180",
-      "D185"
-    ],
     "from": "D103",
+    "through": "D186",
+    "own_entries": [],
     "entries": {
-      "D124": {
+      "D103": {
         "gates": [
+          "issue-16-reattempt-rule",
+          "verifier-ci-head-recorded"
+        ]
+      },
+      "D104": {
+        "gates": [
+          "verifier5-n3-red-lane-head-observed",
+          "issue-24-struck-ordinal-sign"
+        ]
+      },
+      "D105": {
+        "gates": [
+          "verifier-statute-report-fresh",
+          "issue-21-mutant-report-policy"
+        ]
+      },
+      "D106": {
+        "gates": [
+          "verifier-regeneration-only-selfreference",
           "verifier5-n8-regeneration-only-real-run"
         ]
       },
-      "D152": {
+      "D107": {
         "gates": [
-          "issue-22-prior-accesses",
-          "issue-22-failed-probe-rule",
-          "issue-22-other-frozen-paths",
-          "issue-22-probe-authorization"
+          "verifier-auth-context-residuals",
+          "issue-22-grant-label-rules"
         ]
       },
-      "D181": {
-        "gates": [],
-        "nothing_open_because": "the H4 reader repair is applied and the strict-parsing and authorization repairs remain unapplied prototypes; no closure gate is signed, waived, staged or closed, and the strict-parsing rehearsal, strict-parsing choices, H4 signature and engine-moving authorization repair remain open"
-      },
-      "D179": {
+      "D108": {
         "gates": [
-          "review-reviewers-engaged",
-          "review-adjudicator",
-          "review-t7-bound",
-          "review-not-gated-report-rule",
+          "issue-30-paper-choice"
+        ]
+      },
+      "D109": {
+        "gates": [
+          "freeze:h4-reading-signed",
+          "issue-18-h4-operator-key"
+        ]
+      },
+      "D110": {
+        "gates": [
+          "issue-31-loss-profiles",
+          "issue-31-zero-base",
+          "issue-31-contract-header",
+          "verifier5-n4-zero-base-on-frozen"
+        ]
+      },
+      "D111": {
+        "gates": [
+          "verifier-reviewer-rule-behaviour-tests",
           "review-minimum-files-rule"
+        ]
+      },
+      "D112": {
+        "gates": [
+          "issue-25-named-defects-full-run",
+          "verifier5-n1-suite-in-export",
+          "verifier5-n2-gate-lists-known-gap"
+        ]
+      },
+      "D113": {
+        "gates": [
+          "issue-25-strict-json-rehearsal",
+          "issue-25-amount-type",
+          "issue-25-t1real-envelope"
         ]
       },
       "D114": {
@@ -2472,136 +2692,10 @@
           "issue-24-tipi-fetch-date"
         ]
       },
-      "D184": {
-        "gates": [],
-        "nothing_open_because": "the execution agenda consolidates open owner and operator questions and decides none; every register row and closure decision gate it lists remains open, and no closure gate is signed, waived or staged"
-      },
-      "D156": {
+      "D115": {
         "gates": [
-          "issue-25-named-defects-full-run"
-        ]
-      },
-      "D135": {
-        "gates": [
-          "issue-25-strict-json-rehearsal"
-        ]
-      },
-      "D143": {
-        "gates": [
-          "verifier5-n3-red-lane-head-observed"
-        ]
-      },
-      "D172": {
-        "gates": [],
-        "nothing_open_because": "the integration entry records what the wave merged and what evidence was fetched; it closes no gate because the named-defect matrix, the final statute-mutant run, the head CI observation and every operator, legal, source, professional-review, signing, strict-parsing and paper question it names remain open"
-      },
-      "D127": {
-        "gates": [
-          "issue-31-loss-profiles"
-        ]
-      },
-      "D139": {
-        "gates": [
-          "verifier-statute-report-fresh",
-          "issue-21-mutant-report-policy"
-        ]
-      },
-      "D164": {
-        "gates": [
-          "issue-25-named-defects-full-run",
-          "verifier5-n2-gate-lists-known-gap"
-        ]
-      },
-      "D134": {
-        "gates": [
-          "issue-25-named-defects-full-run",
-          "issue-25-strict-json-rehearsal",
-          "verifier-ci-head-recorded"
-        ]
-      },
-      "D163": {
-        "gates": [
-          "issue-16-reattempt-rule",
-          "verifier-ci-head-recorded"
-        ]
-      },
-      "D159": {
-        "gates": [
-          "verifier-ci-head-recorded",
-          "verifier-statute-report-fresh",
-          "issue-21-mutant-report-policy"
-        ]
-      },
-      "D125": {
-        "gates": [
-          "review-minimum-files-rule"
-        ]
-      },
-      "D137": {
-        "gates": [
-          "issue-25-strict-json-rehearsal",
-          "issue-25-named-defects-full-run",
-          "verifier-ci-head-recorded"
-        ]
-      },
-      "D147": {
-        "gates": [],
-        "nothing_open_because": "the entry adds a hand-kept map of generated files, an audit of which check fails at which commit and planted controls; none of it is a step of validate, and it closes, signs, waives and stages nothing. The lane left the entry out of this spec and it is ingested at integration (D155)"
-      },
-      "D168": {
-        "gates": [
-          "review-reviewers-engaged",
-          "review-adjudicator"
-        ]
-      },
-      "D113": {
-        "gates": [
-          "issue-25-strict-json-rehearsal",
-          "issue-25-amount-type",
-          "issue-25-t1real-envelope"
-        ]
-      },
-      "D157": {
-        "gates": [
-          "verifier-ci-head-recorded",
-          "verifier-statute-report-fresh",
-          "issue-21-mutant-report-policy"
-        ]
-      },
-      "D182": {
-        "gates": [
-          "issue-32-legal-scope",
-          "issue-32-l4-personal-consumption-credit"
-        ]
-      },
-      "D162": {
-        "gates": [
-          "issue-16-reattempt-rule",
-          "verifier-ci-head-recorded",
-          "verifier-statute-report-fresh",
-          "issue-25-named-defects-full-run"
-        ]
-      },
-      "D136": {
-        "gates": [
-          "issue-25-named-defects-full-run",
-          "verifier-ci-head-recorded"
-        ]
-      },
-      "D109": {
-        "gates": [
-          "freeze:h4-reading-signed",
-          "issue-18-h4-operator-key"
-        ]
-      },
-      "D175": {
-        "gates": [],
-        "nothing_open_because": "the entry converts temporary typed CI claims into committed observations or permanent cancellation rows and tests the exact-run conversion path; it decides no permanent recording, reattempt, tag, legal, professional-review, signing, strict-parsing, loss-profile, H4 or paper question, and the descendant commit remains unobserved"
-      },
-      "D123": {
-        "gates": [
-          "issue-25-named-defects-full-run",
-          "verifier5-n2-gate-lists-known-gap"
+          "issue-26-number-channel",
+          "issue-26-floor-registration"
         ]
       },
       "D116": {
@@ -2612,29 +2706,54 @@
           "issue-32-l5-registry-wording"
         ]
       },
-      "D132": {
+      "D117": {
         "gates": [],
-        "nothing_open_because": "the entry updates this matrix for the wave-5 verifier report and closes by probe only what committed files show; it signs, waives and stages nothing, and its owners, order and staging are the lane's reading and the operator's to change"
+        "nothing_open_because": "the entry adds this matrix and closes, signs, waives and stages nothing; its staging rule, dependencies and owners are the lane's reading and the operator's to change, as docs/CLOSURE_MATRIX.md says"
       },
-      "D149": {
+      "D118": {
         "gates": [
-          "issue-31-loss-profiles"
+          "verifier5-n10-wave5-head-run-recorded",
+          "issue-25-named-defects-full-run",
+          "issue-25-strict-json-rehearsal"
         ]
       },
-      "D108": {
+      "D119": {
         "gates": [
-          "issue-30-paper-choice"
+          "issue-25-strict-json-rehearsal"
         ]
       },
-      "D151": {
+      "D120": {
         "gates": [
-          "issue-32-legal-scope",
-          "issue-32-l4-personal-consumption-credit"
+          "verifier5-n1-suite-in-export",
+          "issue-25-named-defects-full-run"
         ]
       },
-      "D111": {
+      "D121": {
         "gates": [
-          "verifier-reviewer-rule-behaviour-tests",
+          "verifier5-n3-red-lane-head-observed",
+          "issue-25-amount-type",
+          "issue-25-t1real-envelope"
+        ]
+      },
+      "D122": {
+        "gates": [
+          "verifier5-n10-wave5-head-run-recorded",
+          "verifier-ci-head-recorded"
+        ]
+      },
+      "D123": {
+        "gates": [
+          "issue-25-named-defects-full-run",
+          "verifier5-n2-gate-lists-known-gap"
+        ]
+      },
+      "D124": {
+        "gates": [
+          "verifier5-n8-regeneration-only-real-run"
+        ]
+      },
+      "D125": {
+        "gates": [
           "review-minimum-files-rule"
         ]
       },
@@ -2644,65 +2763,9 @@
           "issue-25-t1real-envelope"
         ]
       },
-      "D112": {
+      "D127": {
         "gates": [
-          "issue-25-named-defects-full-run",
-          "verifier5-n1-suite-in-export",
-          "verifier5-n2-gate-lists-known-gap"
-        ]
-      },
-      "D119": {
-        "gates": [
-          "issue-25-strict-json-rehearsal"
-        ]
-      },
-      "D118": {
-        "gates": [
-          "verifier5-n10-wave5-head-run-recorded",
-          "issue-25-named-defects-full-run",
-          "issue-25-strict-json-rehearsal"
-        ]
-      },
-      "D154": {
-        "gates": [
-          "verifier-ci-head-recorded",
-          "verifier-statute-report-fresh"
-        ]
-      },
-      "D174": {
-        "gates": [],
-        "nothing_open_because": "the final-head statute-mutant run is recorded and adopted as file evidence, but it decides no policy: the named-defect matrix, hosted-head CI recording, mutant-report policy and every operator, legal, source, professional-review, signing, strict-parsing, loss-profile and paper question remain open"
-      },
-      "D103": {
-        "gates": [
-          "issue-16-reattempt-rule",
-          "verifier-ci-head-recorded"
-        ]
-      },
-      "D148": {
-        "gates": [
-          "review-adjudicator"
-        ]
-      },
-      "D160": {
-        "gates": [],
-        "nothing_open_because": "the entry adds a harness for the order of an integration, a local push hook and a record of the wave-7 commits that cannot be tested; it closes, signs, waives and stages nothing, rewrites no commit and adds nothing to make validate. Whether the hook is installed and whether a hosted job reads the records is left to the operator and is no gate of this spec"
-      },
-      "D155": {
-        "gates": [
-          "issue-25-named-defects-full-run",
-          "verifier-statute-report-fresh",
-          "verifier-ci-head-recorded"
-        ]
-      },
-      "D171": {
-        "gates": [],
-        "nothing_open_because": "the operator-decision register records open questions and decides none; every row it lists remains undecided and no closure gate is signed, waived or staged"
-      },
-      "D140": {
-        "gates": [
-          "issue-25-named-defects-full-run",
-          "verifier5-n2-gate-lists-known-gap"
+          "issue-31-loss-profiles"
         ]
       },
       "D128": {
@@ -2710,9 +2773,75 @@
           "issue-32-legal-scope"
         ]
       },
-      "D161": {
+      "D129": {
+        "gates": [
+          "issue-32-l4-personal-consumption-credit"
+        ]
+      },
+      "D130": {
+        "gates": [
+          "issue-32-l1-struck-notes"
+        ]
+      },
+      "D131": {
+        "gates": [
+          "issue-32-l5-registry-wording"
+        ]
+      },
+      "D132": {
+        "gates": [],
+        "nothing_open_because": "the entry updates this matrix for the wave-5 verifier report and closes by probe only what committed files show; it signs, waives and stages nothing, and its owners, order and staging are the lane's reading and the operator's to change"
+      },
+      "D133": {
+        "gates": [
+          "issue-30-paper-choice"
+        ]
+      },
+      "D134": {
+        "gates": [
+          "issue-25-named-defects-full-run",
+          "issue-25-strict-json-rehearsal",
+          "verifier-ci-head-recorded"
+        ]
+      },
+      "D135": {
+        "gates": [
+          "issue-25-strict-json-rehearsal"
+        ]
+      },
+      "D136": {
+        "gates": [
+          "issue-25-named-defects-full-run",
+          "verifier-ci-head-recorded"
+        ]
+      },
+      "D137": {
+        "gates": [
+          "issue-25-strict-json-rehearsal",
+          "issue-25-named-defects-full-run",
+          "verifier-ci-head-recorded"
+        ]
+      },
+      "D138": {
         "gates": [
           "verifier-ci-head-recorded"
+        ]
+      },
+      "D139": {
+        "gates": [
+          "verifier-statute-report-fresh",
+          "issue-21-mutant-report-policy"
+        ]
+      },
+      "D140": {
+        "gates": [
+          "issue-25-named-defects-full-run",
+          "verifier5-n2-gate-lists-known-gap"
+        ]
+      },
+      "D141": {
+        "gates": [
+          "issue-25-named-defects-full-run"
         ]
       },
       "D142": {
@@ -2720,15 +2849,9 @@
           "issue-25-named-defects-full-run"
         ]
       },
-      "D133": {
+      "D143": {
         "gates": [
-          "issue-30-paper-choice"
-        ]
-      },
-      "D122": {
-        "gates": [
-          "verifier5-n10-wave5-head-run-recorded",
-          "verifier-ci-head-recorded"
+          "verifier5-n3-red-lane-head-observed"
         ]
       },
       "D144": {
@@ -2737,15 +2860,119 @@
           "verifier-ci-head-recorded"
         ]
       },
-      "D131": {
+      "D145": {
+        "gates": [],
+        "nothing_open_because": "the entry narrows this matrix's own signing reader and adds refusal controls; it closes, signs, waives and stages nothing. It was listed under own_entries on its lane, where it lay after the ingested range; at integration it is inside the range (D155). The two withdrawal gaps it names in readers it did not change are in ISSUES.md issue 11"
+      },
+      "D146": {
+        "gates": [],
+        "nothing_open_because": "the entry adds a generated index of which tree each entry was written on and a check that no entry changed after it arrived; it edits no entry, moves no hash, and signs, waives and stages nothing"
+      },
+      "D147": {
+        "gates": [],
+        "nothing_open_because": "the entry adds a hand-kept map of generated files, an audit of which check fails at which commit and planted controls; none of it is a step of validate, and it closes, signs, waives and stages nothing. The lane left the entry out of this spec and it is ingested at integration (D155)"
+      },
+      "D148": {
         "gates": [
-          "issue-32-l5-registry-wording"
+          "review-adjudicator"
         ]
       },
-      "D115": {
+      "D149": {
         "gates": [
-          "issue-26-number-channel",
-          "issue-26-floor-registration"
+          "issue-31-loss-profiles"
+        ]
+      },
+      "D150": {
+        "gates": [
+          "issue-25-amount-type",
+          "issue-25-t1real-envelope",
+          "issue-25-strict-json-rehearsal"
+        ]
+      },
+      "D151": {
+        "gates": [
+          "issue-32-legal-scope",
+          "issue-32-l4-personal-consumption-credit"
+        ]
+      },
+      "D152": {
+        "gates": [
+          "issue-22-prior-accesses",
+          "issue-22-failed-probe-rule",
+          "issue-22-other-frozen-paths",
+          "issue-22-probe-authorization"
+        ]
+      },
+      "D153": {
+        "gates": [],
+        "nothing_open_because": "the entry labels committed records from their own facts and refuses the labelled ones as production evidence; it closes, signs, waives and stages nothing, and a labelled record supports nothing more than before. It was listed under own_entries on its lane; at integration it is inside the ingested range (D155)"
+      },
+      "D154": {
+        "gates": [
+          "verifier-ci-head-recorded",
+          "verifier-statute-report-fresh"
+        ]
+      },
+      "D155": {
+        "gates": [
+          "issue-25-named-defects-full-run",
+          "verifier-statute-report-fresh",
+          "verifier-ci-head-recorded"
+        ]
+      },
+      "D156": {
+        "gates": [
+          "issue-25-named-defects-full-run"
+        ]
+      },
+      "D157": {
+        "gates": [
+          "verifier-ci-head-recorded",
+          "verifier-statute-report-fresh",
+          "issue-21-mutant-report-policy"
+        ]
+      },
+      "D158": {
+        "gates": [
+          "verifier-ci-head-recorded",
+          "verifier-statute-report-fresh",
+          "issue-21-mutant-report-policy"
+        ]
+      },
+      "D159": {
+        "gates": [
+          "verifier-ci-head-recorded",
+          "verifier-statute-report-fresh",
+          "issue-21-mutant-report-policy"
+        ]
+      },
+      "D160": {
+        "gates": [],
+        "nothing_open_because": "the entry adds a harness for the order of an integration, a local push hook and a record of the wave-7 commits that cannot be tested; it closes, signs, waives and stages nothing, rewrites no commit and adds nothing to make validate. Whether the hook is installed and whether a hosted job reads the records is left to the operator and is no gate of this spec"
+      },
+      "D161": {
+        "gates": [
+          "verifier-ci-head-recorded"
+        ]
+      },
+      "D162": {
+        "gates": [
+          "issue-16-reattempt-rule",
+          "verifier-ci-head-recorded",
+          "verifier-statute-report-fresh",
+          "issue-25-named-defects-full-run"
+        ]
+      },
+      "D163": {
+        "gates": [
+          "issue-16-reattempt-rule",
+          "verifier-ci-head-recorded"
+        ]
+      },
+      "D164": {
+        "gates": [
+          "issue-25-named-defects-full-run",
+          "verifier5-n2-gate-lists-known-gap"
         ]
       },
       "D165": {
@@ -2760,308 +2987,98 @@
           "issue-21-mutant-report-policy"
         ]
       },
-      "D170": {
-        "gates": [
-          "issue-32-legal-scope",
-          "issue-32-l4-personal-consumption-credit"
-        ]
-      },
-      "D153": {
+      "D167": {
         "gates": [],
-        "nothing_open_because": "the entry labels committed records from their own facts and refuses the labelled ones as production evidence; it closes, signs, waives and stages nothing, and a labelled record supports nothing more than before. It was listed under own_entries on its lane; at integration it is inside the ingested range (D155)"
+        "nothing_open_because": "the entry reads the four signing readers on scripted text in memory, at the file and on one CommonMark page and tries candidate repairs in memory only; it changes no reader and closes, signs, waives and stages nothing. The repairs it proposes and the hazards it names are in ISSUES.md issue 11"
+      },
+      "D168": {
+        "gates": [
+          "review-reviewers-engaged",
+          "review-adjudicator"
+        ]
       },
       "D169": {
         "gates": [
           "issue-25-strict-json-rehearsal"
         ]
       },
-      "D145": {
-        "gates": [],
-        "nothing_open_because": "the entry narrows this matrix's own signing reader and adds refusal controls; it closes, signs, waives and stages nothing. It was listed under own_entries on its lane, where it lay after the ingested range; at integration it is inside the range (D155). The two withdrawal gaps it names in readers it did not change are in ISSUES.md issue 11"
-      },
-      "D129": {
+      "D170": {
         "gates": [
+          "issue-32-legal-scope",
           "issue-32-l4-personal-consumption-credit"
         ]
       },
-      "D104": {
+      "D171": {
+        "gates": [],
+        "nothing_open_because": "the operator-decision register records open questions and decides none; every row it lists remains undecided and no closure gate is signed, waived or staged"
+      },
+      "D172": {
+        "gates": [],
+        "nothing_open_because": "the integration entry records what the wave merged and what evidence was fetched; it closes no gate because the named-defect matrix, the final statute-mutant run, the head CI observation and every operator, legal, source, professional-review, signing, strict-parsing and paper question it names remain open"
+      },
+      "D173": {
+        "gates": [],
+        "nothing_open_because": "the CI recording order is corrected, but the final statute-mutant run, the first green integration-head observation, the wave-8 lane-run observations, the named-defect full matrix and every operator question remain open"
+      },
+      "D174": {
+        "gates": [],
+        "nothing_open_because": "the final-head statute-mutant run is recorded and adopted as file evidence, but it decides no policy: the named-defect matrix, hosted-head CI recording, mutant-report policy and every operator, legal, source, professional-review, signing, strict-parsing, loss-profile and paper question remain open"
+      },
+      "D175": {
+        "gates": [],
+        "nothing_open_because": "the entry converts temporary typed CI claims into committed observations or permanent cancellation rows and tests the exact-run conversion path; it decides no permanent recording, reattempt, tag, legal, professional-review, signing, strict-parsing, loss-profile, H4 or paper question, and the descendant commit remains unobserved"
+      },
+      "D176": {
+        "gates": [],
+        "nothing_open_because": "the stale M15 prose correction changes no evidence byte and closes no gate; the professional M15 questions, mutant-report adoption policy, named-defect matrix and every other operator, legal, review, signing, strict-parsing and paper question remain open"
+      },
+      "D177": {
+        "gates": [],
+        "nothing_open_because": "the precise mutant provenance schema closes no gate and decides no adoption policy; the supported claim remains limited to planted mutant rows, while the named-defect matrix, full final-head evidence, CI recording and every operator question remain open"
+      },
+      "D178": {
+        "gates": [],
+        "nothing_open_because": "the entry records merge-validation debt and prevents future unvalidated integration pushes in a local hook, but it closes no gate: whether failing merges may be published and whether the hook becomes a project gate remain open, with every operator, legal, review, signing, strict-parsing, CI-recording and named-defect question"
+      },
+      "D179": {
         "gates": [
-          "verifier5-n3-red-lane-head-observed",
-          "issue-24-struck-ordinal-sign"
+          "review-reviewers-engaged",
+          "review-adjudicator",
+          "review-t7-bound",
+          "review-not-gated-report-rule",
+          "review-minimum-files-rule"
+        ]
+      },
+      "D180": {
+        "gates": [],
+        "nothing_open_because": "the strict-pair execution-readiness package selects no pair, runs no rehearsal and signs nothing; every strict-parsing pair and policy question remains open and no closure gate is closed, signed, waived or staged"
+      },
+      "D181": {
+        "gates": [],
+        "nothing_open_because": "the H4 reader repair is applied and the strict-parsing and authorization repairs remain unapplied prototypes; no closure gate is signed, waived, staged or closed, and the strict-parsing rehearsal, strict-parsing choices, H4 signature and engine-moving authorization repair remain open"
+      },
+      "D182": {
+        "gates": [
+          "issue-32-legal-scope",
+          "issue-32-l4-personal-consumption-credit"
         ]
       },
       "D183": {
         "gates": [],
         "nothing_open_because": "the segmented validation runner is supplementary local evidence only: it does not replace make validate, is not accepted by the push gate, does not close the absent full local pytest evidence by itself, and decides no operator, legal, professional-review, signing, strict-parsing, loss-profile, paper or CI-recording question"
       },
-      "D167": {
+      "D184": {
         "gates": [],
-        "nothing_open_because": "the entry reads the four signing readers on scripted text in memory, at the file and on one CommonMark page and tries candidate repairs in memory only; it changes no reader and closes, signs, waives and stages nothing. The repairs it proposes and the hazards it names are in ISSUES.md issue 11"
+        "nothing_open_because": "the execution agenda consolidates open owner and operator questions and decides none; every register row and closure decision gate it lists remains open, and no closure gate is signed, waived or staged"
       },
-      "D121": {
-        "gates": [
-          "verifier5-n3-red-lane-head-observed",
-          "issue-25-amount-type",
-          "issue-25-t1real-envelope"
-        ]
-      },
-      "D146": {
+      "D185": {
         "gates": [],
-        "nothing_open_because": "the entry adds a generated index of which tree each entry was written on and a check that no entry changed after it arrived; it edits no entry, moves no hash, and signs, waives and stages nothing"
+        "nothing_open_because": "the hostile audit records CI evidence and corrects provenance prose but closes no gate; the named-defect matrix, first-parent chain record, strict-parsing rehearsal, signing hazards, professional review, legal acquisition and every operator question remain open"
       },
-      "D117": {
+      "D186": {
         "gates": [],
-        "nothing_open_because": "the entry adds this matrix and closes, signs, waives and stages nothing; its staging rule, dependencies and owners are the lane's reading and the operator's to change, as docs/CLOSURE_MATRIX.md says"
-      },
-      "D178": {
-        "gates": [],
-        "nothing_open_because": "the entry records merge-validation debt and prevents future unvalidated integration pushes in a local hook, but it closes no gate: whether failing merges may be published and whether the hook becomes a project gate remain open, with every operator, legal, review, signing, strict-parsing, CI-recording and named-defect question"
-      },
-      "D158": {
-        "gates": [
-          "verifier-ci-head-recorded",
-          "verifier-statute-report-fresh",
-          "issue-21-mutant-report-policy"
-        ]
-      },
-      "D150": {
-        "gates": [
-          "issue-25-amount-type",
-          "issue-25-t1real-envelope",
-          "issue-25-strict-json-rehearsal"
-        ]
-      },
-      "D130": {
-        "gates": [
-          "issue-32-l1-struck-notes"
-        ]
-      },
-      "D107": {
-        "gates": [
-          "verifier-auth-context-residuals",
-          "issue-22-grant-label-rules"
-        ]
-      },
-      "D120": {
-        "gates": [
-          "verifier5-n1-suite-in-export",
-          "issue-25-named-defects-full-run"
-        ]
-      },
-      "D138": {
-        "gates": [
-          "verifier-ci-head-recorded"
-        ]
-      },
-      "D110": {
-        "gates": [
-          "issue-31-loss-profiles",
-          "issue-31-zero-base",
-          "issue-31-contract-header",
-          "verifier5-n4-zero-base-on-frozen"
-        ]
-      },
-      "D173": {
-        "gates": [],
-        "nothing_open_because": "the CI recording order is corrected, but the final statute-mutant run, the first green integration-head observation, the wave-8 lane-run observations, the named-defect full matrix and every operator question remain open"
-      },
-      "D105": {
-        "gates": [
-          "verifier-statute-report-fresh",
-          "issue-21-mutant-report-policy"
-        ]
-      },
-      "D141": {
-        "gates": [
-          "issue-25-named-defects-full-run"
-        ]
-      },
-      "D106": {
-        "gates": [
-          "verifier-regeneration-only-selfreference",
-          "verifier5-n8-regeneration-only-real-run"
-        ]
+        "nothing_open_because": "the wave-9 integration accepts repair and evidence-packet lanes but closes no gate; validation debt, statute-mutant freshness, the named-defect matrix and every legal, review, strict-parsing, signing, CI-recording, mutant-policy and owner/operator question remain open"
       }
-    },
-    "through": "D174"
-  },
-  "schema_version": "1.1.0",
-  "closed_issues": [
-    {
-      "issue": 3,
-      "basis": {
-        "path": "ISSUES.md",
-        "quote": "**Closed in the tree by D055.**"
-      },
-      "residue": "the GitHub issue is not closed"
-    }
-  ],
-  "what": "Every open gate between this tree and the tag prereg-v1, the probe of test_frozen, the freeze generation, the confirmatory run and the paper. Hand-written; scripts/closure_matrix.py reads it, adds one gate per item of scripts/freeze_tools.py, and holds it to ISSUES.md. It decides nothing.",
-  "freeze_overrides": {
-    "rehearsal-decision": {
-      "owner": "operator",
-      "issue": 20,
-      "depends_on": [
-        "issue-20-rehearsal-config",
-        "freeze:model-arm-summary-on-current-gold"
-      ],
-      "evidence_missing": [
-        "the rehearsal summaries of at least two frontier models",
-        "the dated entry in the wording fixed in advance"
-      ]
-    },
-    "prereg-one-claim-both-outcomes": {
-      "owner": "operator",
-      "depends_on": [
-        "issue-19-frame"
-      ],
-      "evidence_missing": [
-        "a dated entry in which an outside reader confirms no hypothesis is true by construction"
-      ]
-    },
-    "lockfile-and-ci": {
-      "owner": "session"
-    },
-    "seed-commitment": {
-      "owner": "operator",
-      "depends_on": [
-        "freeze:seed-decision"
-      ],
-      "evidence_missing": [
-        "data/manifests/frozen_seed_commitment.json, if the seed is private"
-      ]
-    },
-    "no-frozen-answer-in-tree": {
-      "owner": "session"
-    },
-    "model-arm-summary-on-current-gold": {
-      "owner": "operator",
-      "issue": 14,
-      "depends_on": [
-        "issue-14-pilot-path"
-      ],
-      "evidence_missing": [
-        "a val_cal model-arm summary under results/llm_runs that make replay rebuilds"
-      ]
-    },
-    "gold-review-bound": {
-      "owner": "reviewers",
-      "issue": 1,
-      "depends_on": [
-        "review-reviewers-engaged",
-        "review-adjudicator",
-        "review-not-gated-report-rule"
-      ],
-      "evidence_missing": [
-        "the adjudication file and the report of make review-score under data/review/",
-        "claim C-GOLD-REVIEW supported"
-      ]
-    },
-    "prereg-not-a-draft": {
-      "owner": "operator",
-      "issue": 11,
-      "depends_on": [
-        "freeze:h4-reading-signed",
-        "freeze:prereg-one-claim-both-outcomes",
-        "freeze:seed-decision",
-        "issue-23-component-reading",
-        "issue-25-amount-type",
-        "issue-26-number-channel",
-        "issue-27-fields-contract",
-        "issue-31-loss-profiles"
-      ],
-      "evidence_missing": [
-        "PRE-REGISTRATION.md without the word draft, in the commit to be tagged"
-      ]
-    },
-    "frozen-split-hashed": {
-      "owner": "operator",
-      "issue": 11,
-      "depends_on": [
-        "action:tag"
-      ],
-      "evidence_missing": [
-        "an entry that authorizes freeze_generation",
-        "hashes of the split in data/manifests/gold_hashes.json, keyed if the seed is private"
-      ]
-    },
-    "rfb-receipt": {
-      "owner": "session"
-    },
-    "temporal-endpoint-ignores-date-blind-policies": {
-      "owner": "session",
-      "evidence_missing": [
-        "claim C-ENDPOINT-DIRECTIONAL supported in data/claims/claims.json"
-      ]
-    },
-    "replay-admits-frozen-split": {
-      "owner": "session",
-      "issue": 11,
-      "depends_on": [
-        "action:tag"
-      ],
-      "evidence_missing": [
-        "test_frozen among REPLAYABLE_SPLITS of src/contabench/audit/replay.py"
-      ]
-    },
-    "seed-decision": {
-      "owner": "operator",
-      "issue": 22,
-      "evidence_missing": [
-        "a dated entry: the published seed is kept, or a private one is committed"
-      ]
-    },
-    "leak-evidence-current": {
-      "packet": "docs/LEAK_PROBE_OPERATOR_PACKET.md",
-      "after_every_engine_gate": true,
-      "depends_on": [
-        "issue-22-probe-authorization"
-      ],
-      "evidence_missing": [
-        "a record of an authorized probe in data/manifests/leak_probe_access.json, made on the engine to be tagged, with no engine change after it"
-      ],
-      "issue": 22,
-      "volatile": true,
-      "owner": "operator"
-    },
-    "h4-reading-signed": {
-      "packet": "docs/H4_SIGNOFF_PACKET.md",
-      "depends_on": [
-        "issue-18-h4-operator-key"
-      ],
-      "evidence_missing": [
-        "a signing line for the H4 reading in a dated entry and a record that make h4-signoff-check passes",
-        "the operator's SSH signature of the record under the enrolled key, and a disposition of the control (D109)"
-      ],
-      "issue": 18,
-      "owner": "operator"
-    },
-    "claims-gate-catches-planted-numbers": {
-      "owner": "session"
-    },
-    "paper-sources-gated": {
-      "owner": "session"
-    },
-    "outside-reproduction": {
-      "packet": "docs/OUTSIDE_RESCORE.md",
-      "depends_on": [
-        "freeze:frozen-split-hashed",
-        "freeze:replay-admits-frozen-split"
-      ],
-      "evidence_missing": [
-        "a report under data/reproductions/ that passed and is not a rehearsal"
-      ],
-      "issue": 11,
-      "owner": "outside_party"
-    },
-    "replay-receipt": {
-      "owner": "session"
-    },
-    "interval-coverage": {
-      "owner": "operator",
-      "evidence_missing": [
-        "every planted coverage cell of data/manifests/confirmatory_planted_effects.json inside the bounds, or a dated entry that changes the interval or the bounds"
-      ]
     }
   }
 }

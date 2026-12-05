@@ -1019,7 +1019,7 @@ def test_committed_mutant_row_carries_machine_checked_adoption_provenance() -> N
     adoption = json.loads(ADOPTION_RECORD.read_text(encoding="utf-8"))
     prov = row.get("provenance")
     assert spec["schema_version"] == "1.1.0"
-    assert prov and prov["schema"] == roadmap.PROVENANCE_SCHEMA
+    assert prov and prov["schema"] == roadmap.PROVENANCE_SCHEMA_KILLS_SUPPORTED
     assert prov["kind"] == roadmap.PROVENANCE_KIND
     assert prov["artifact"] == ADOPTION_RECORD.relative_to(ROOT).as_posix()
     assert prov["evidence_class_equals"] == adoption["evidence_class"]
@@ -1030,6 +1030,7 @@ def test_committed_mutant_row_carries_machine_checked_adoption_provenance() -> N
     assert "Provenance: the run was clean on commit" in note
     assert adoption["report"]["run_on"]["commit"][:7] in note
     assert "not a fresh run of this tree" in note
+    assert "byte identity does not hold" in note
     assert "planted mutant rows" in note
     assert "wave-8 integration head" not in row["what"]
     assert not roadmap.BLURRED_PROVENANCE_TEXT.search(row["what"])
@@ -1079,7 +1080,7 @@ def test_the_roadmap_provenance_schema_refuses_blurring_edits(tmp_path: Path) ->
     cases = [
         (lambda p: p.pop("provenance"), "a superseded row carries provenance"),
         (
-            lambda p: p["provenance"].update(evidence_class_equals="kills_supported"),
+            lambda p: p["provenance"].update(schema=roadmap.PROVENANCE_SCHEMA),
             "a weaker adoption is not byte identity",
         ),
         (
@@ -1143,22 +1144,7 @@ def test_the_adoption_record_cannot_drift_from_the_provenance_schema(tmp_path: P
             "the run was not clean",
         ),
         (lambda a: a.update(evidence_class="identical"), "the adoption class is"),
-        (
-            lambda a: a["files_that_differ"].append(
-                {"path": "tests/test_a.py", "effect": "every_row", "why": "changed"}
-            ),
-            "not only files the report says",
-        ),
-        (
-            lambda a: a["files_that_differ"].append(
-                {
-                    "path": "tests/test_paper_roadmap.py",
-                    "effect": "none",
-                    "why": "no test of the file is run on a mutant (D105)",
-                }
-            ),
-            "not only files the report says",
-        ),
+        (lambda a: a.update(files_that_differ=[]), "defeat byte identity"),
     ]
     for mutate, needle in cases:
         _edit_json_at(box, rel, mutate)

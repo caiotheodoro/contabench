@@ -138,6 +138,7 @@ Records that carry a marker word and are not labelled here (a list only):
 - `data/manifests/strict_json_rehearsal_dry_run.json`: rehears, planted
 - `data/manifests/strict_json_signoff.json`: rehears
 - `data/manifests/strict_json_unwalked_pair_design.json`: rehears
+- `data/manifests/strict_json_unwalked_pair_execution_readiness.json`: rehears
 - `data/manifests/wave2_synthetic_rehearsal.json`: planted, synthetic
 
 Problems:

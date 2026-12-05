@@ -57,6 +57,7 @@ NEGATIVE_KINDS = (
 # classes alone may be rendered as byte identity, and anything weaker must use another schema
 # rather than respell those words.
 PROVENANCE_SCHEMA = "contabench.paper_negative_provenance.v1"
+PROVENANCE_SCHEMA_KILLS_SUPPORTED = "contabench.paper_negative_provenance_kills_supported.v1"
 PROVENANCE_KIND = "adopted_statute_mutant_run"
 PROVENANCE_KEYS = {
     "schema",
@@ -96,6 +97,7 @@ PROVENANCE_DIFFERING = {
     "identical": "no_differing_hashed_files",
     "identical_but_for_files_never_run": "only_files_never_run",
 }
+PROVENANCE_DIFFERING_KILLS_SUPPORTED = {"kills_supported": "not_byte_identity"}
 PROVENANCE_CLAIM_LIMIT = "planted_mutant_rows_only"
 PROVENANCE_RELATION = "ancestor_not_head"
 NEVER_RUN_EFFECT = "none"
@@ -281,8 +283,12 @@ def _provenance_problems(
             f"{where}: provenance pointers are fixed by the schema; wrong: "
             f"{', '.join(wrong_pointers)}"
         )
-    if prov["schema"] != PROVENANCE_SCHEMA:
-        found.append(f"{where}: provenance schema is {PROVENANCE_SCHEMA}")
+    if prov["schema"] not in {PROVENANCE_SCHEMA, PROVENANCE_SCHEMA_KILLS_SUPPORTED}:
+        found.append(
+            f"{where}: provenance schema is {PROVENANCE_SCHEMA} or "
+            f"{PROVENANCE_SCHEMA_KILLS_SUPPORTED}"
+        )
+    kills_supported_schema = prov["schema"] == PROVENANCE_SCHEMA_KILLS_SUPPORTED
     if prov["kind"] != PROVENANCE_KIND:
         found.append(f"{where}: provenance kind is {PROVENANCE_KIND}")
     if prov["claim_limit"] != PROVENANCE_CLAIM_LIMIT:
@@ -294,15 +300,24 @@ def _provenance_problems(
             f"{where}: an adopted run names its commit as {PROVENANCE_RELATION}; it is never "
             "respelled as a run of this tree"
         )
-    if prov["evidence_class_equals"] not in PROVENANCE_DIFFERING:
+    allowed_differing = (
+        PROVENANCE_DIFFERING_KILLS_SUPPORTED if kills_supported_schema else PROVENANCE_DIFFERING
+    )
+    if prov["evidence_class_equals"] not in allowed_differing:
+        if kills_supported_schema:
+            found.append(
+                f"{where}: evidence_class_equals is kills_supported under the weaker schema; "
+                "byte identity is never claimed"
+            )
+        else:
+            found.append(
+                f"{where}: evidence_class_equals is one of "
+                f"{', '.join(PROVENANCE_DIFFERING)}; a weaker adoption is not byte identity"
+            )
+    elif prov["differing_files"] != allowed_differing[prov["evidence_class_equals"]]:
         found.append(
-            f"{where}: evidence_class_equals is one of "
-            f"{', '.join(PROVENANCE_DIFFERING)}; a weaker adoption is not byte identity"
-        )
-    elif prov["differing_files"] != PROVENANCE_DIFFERING[prov["evidence_class_equals"]]:
-        found.append(
-            f"{where}: differing_files does not match evidence_class_equals; byte identity "
-            "and its exception cannot be blurred"
+            f"{where}: differing_files does not match evidence_class_equals; byte identity, "
+            "its exception and its absence cannot be blurred"
         )
     bad = _artifact(P, root, where, prov.get("artifact"), tracked)
     if bad:
@@ -343,6 +358,12 @@ def _provenance_problems(
             found.append(
                 f"{where}: hashed suite files differ; 'identical' cannot be read as bytes "
                 "of an unchanged suite"
+            )
+    elif prov["differing_files"] == "not_byte_identity":
+        if not isinstance(files, list) or not files:
+            found.append(
+                f"{where}: the weaker schema requires the differing hashed files that defeat "
+                "byte identity"
             )
     elif prov["differing_files"] == "only_files_never_run":
         if not isinstance(files, list) or not files:
@@ -398,6 +419,11 @@ def _provenance_note(P: Any, root: Path, row: dict[str, Any]) -> str:
                 "as a whole: "
             )
             + paths
+        )
+    elif cls == "kills_supported":
+        byte_text = P.tex_text(
+            "byte identity does not hold; the record supports every killed row whose named "
+            "behaviour test still stands and does not reverify survivors on this tree"
         )
     else:
         byte_text = P.tex_text("the byte-identity class required by this row does not hold")
