@@ -1392,15 +1392,25 @@ def run_record(run: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def fetch(root: Path, sha: str, *, with_ledger: bool = True) -> None:
+def fetch(root: Path, sha: str, *, with_ledger: bool = True, run_id: int | None = None) -> None:
     sha = _git(root, "rev-parse", "--verify", f"{sha}^{{commit}}").strip()
     listed = json.loads(_gh(f"repos/{REPOSITORY}/actions/runs?head_sha={sha}&per_page=100"))
     runs = [r for r in listed.get("workflow_runs", []) if r.get("path") == WORKFLOW_PATH]
     if not runs:
         raise EvidenceError(f"no run of {WORKFLOW_PATH} for {sha}: nothing to record")
-    run_id = max(runs, key=lambda r: (r["created_at"], r["id"]))["id"]
+    if run_id is None:
+        run_id = max(runs, key=lambda r: (r["created_at"], r["id"]))["id"]
+    elif run_id not in {r["id"] for r in runs}:
+        raise EvidenceError(
+            f"run {run_id} is not a run of {WORKFLOW_PATH} at {sha}: nothing to record"
+        )
     run_raw = _gh(f"repos/{REPOSITORY}/actions/runs/{run_id}")
     run = json.loads(run_raw)
+    if run.get("head_sha") != sha or run.get("path") != WORKFLOW_PATH:
+        raise EvidenceError(
+            f"the record of run {run_id} is of {run.get('head_sha')} and "
+            f"{run.get('path')}, not {sha} and {WORKFLOW_PATH}: nothing written"
+        )
     if run.get("status") != "completed":
         raise EvidenceError(f"run {run_id} of {sha} is {run.get('status')}: not recorded yet")
     jobs_raw = _gh(f"repos/{REPOSITORY}/actions/runs/{run_id}/jobs?filter=all&per_page=100")
@@ -1445,6 +1455,11 @@ def main(argv: list[str] | None = None) -> int:
     f = sub.add_parser("fetch", help="record the run of one commit (network, GET only)")
     f.add_argument("--sha", required=True)
     f.add_argument("--no-ledger", action="store_true", help="leave runs_ledger.json as it is")
+    f.add_argument(
+        "--run-id",
+        type=int,
+        help="record exactly this run of the commit (still refused if the ledger lists a later one)",
+    )
     sub.add_parser("build", help="write the receipt from the committed evidence (offline)")
     sub.add_parser("check", help="the committed receipt is what the evidence gives (offline)")
     for name, text in (
@@ -1463,7 +1478,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "fetch":
-            fetch(ROOT, args.sha, with_ledger=not args.no_ledger)
+            fetch(ROOT, args.sha, with_ledger=not args.no_ledger, run_id=args.run_id)
         receipt = build_receipt(ROOT)
         text = dump(receipt)
         doc = render_observations_doc(receipt)

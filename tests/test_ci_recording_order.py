@@ -637,3 +637,33 @@ def test_the_head_of_this_tree_is_not_said_to_be_observed_by_the_prose() -> None
     status = ci.head_status(ROOT, RECEIPT)
     if status["commit_holds_the_receipt_read"]:
         assert status["has_an_observation_in_this_receipt"] is False
+
+
+def test_fetch_can_record_the_exact_run_a_typed_claim_names(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A conversion is of the claimed run id, not of whichever run of the commit is latest.
+    The exact form is still a fetch of one completed run of the named commit."""
+    sha = _pushed(repo)
+    first = _run(7, sha, "2026-01-02T00:00:00Z", conclusion="failure")
+    later = _run(9, sha, "2026-01-03T00:00:00Z")
+    api = Api([first, later], {7: [_job(71, first, conclusion="failure")], 9: [_job(91, later)]})
+    monkeypatch.setattr(ci, "_gh", api)
+    ci.fetch(repo, sha, with_ledger=False, run_id=7)
+    stored = _stored_run(repo, sha)
+    assert stored["id"] == 7 and stored["conclusion"] == "failure"
+    assert (repo / ci.EVIDENCE / sha / "job_71.log").is_file()
+    assert not (repo / ci.EVIDENCE / sha / "job_91.log").exists()
+
+
+def test_fetch_refuses_a_run_id_of_another_commit_or_workflow_and_writes_nothing(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sha = _pushed(repo)
+    run = _run(7, sha, "2026-01-02T00:00:00Z")
+    other = _run(8, "0" * 40, "2026-01-02T00:00:00Z")
+    monkeypatch.setattr(ci, "_gh", Api([run, other], {7: [_job(71, run)], 8: [_job(81, other)]}))
+    before = _tree_files(repo)
+    with pytest.raises(ci.EvidenceError, match="not a run of"):
+        ci.fetch(repo, sha, with_ledger=False, run_id=8)
+    assert _tree_files(repo) == before
