@@ -1,0 +1,181 @@
+{
+  "arm3_reaches_the_engine_with_unbounded_facts": true,
+  "arm3_where": "src/contabench/harness/api_runner.py invoke_neuro_symbolic_rule_api",
+  "builds_no_test_frozen_item": true,
+  "calls_no_model": true,
+  "committed_model_rows_with_such_facts": "none: the pilot is withdrawn (D043)",
+  "decides_nothing": true,
+  "decision": "DECISIONS.md D165",
+  "domain_test": "tests/test_statute_mutants.py::test_the_2026_offset_cap_cannot_bind_so_m15_is_not_a_test_gap",
+  "generated": {
+    "calls_in_2026": 134,
+    "calls_in_2026_that_pay_cbs_ibs": 6,
+    "calls_in_2026_where_the_cap_binds": 0,
+    "evaluate_transition_calls": 948,
+    "splits": [
+      "dev",
+      "val_cal"
+    ]
+  },
+  "kill_test": "tests/test_statute_mutants.py::test_the_2026_offset_never_exceeds_the_pis_cofins_due_where_the_cap_binds",
+  "mutant": "M15",
+  "options": [
+    {
+      "applied": true,
+      "id": "O1",
+      "invalidates_rfb_receipt": false,
+      "m15_after": "killed at stage 1 by the test named under kill_test (spot check of D165)",
+      "moves_engine_fingerprint": false,
+      "moves_gold": false,
+      "rollback": "delete the test and restore the report test's fixed expectation of M15",
+      "touches": [
+        "tests/test_statute_mutants.py",
+        "tests/test_statute_mutants_report.py"
+      ],
+      "what": "keep the engine; one test states the cap where it binds (ICMS rate of 100%)"
+    },
+    {
+      "applied": false,
+      "id": "O2",
+      "invalidates_rfb_receipt": true,
+      "m15_after": "the cap binds on no accepted input again, so the O1 test raises and has to go; M15 becomes an equivalent mutant (or the cap is dead code)",
+      "moves_engine_fingerprint": true,
+      "moves_gold": false,
+      "patch": "data/m15_prototypes/O2_domain_guard.patch",
+      "patch_sha256": "9b06f13453b0999833441ecfda84eded161f4010dfde177855bfc1d378d42729",
+      "rollback": "git apply -R data/m15_prototypes/O2_domain_guard.patch",
+      "touches": [
+        "src/contabench/rules/transition.py",
+        "tests/test_statute_mutants.py"
+      ],
+      "what": "the engine refuses an ICMS/ISS rate outside [0, 1), a reduction outside [0, 1] and a negative price"
+    },
+    {
+      "applied": false,
+      "id": "O3",
+      "invalidates_rfb_receipt": true,
+      "m15_after": "the M15 anchor of scripts/statute_mutants.py no longer occurs and has to be rewritten with the patch; the O1 test still holds",
+      "moves_engine_fingerprint": true,
+      "moves_gold": false,
+      "patch": "data/m15_prototypes/O3_offset_floor_zero.patch",
+      "patch_sha256": "fe46ff080ab31e23594301432c7be8933f5b8adc76a27d70fbf81228b7f60f81",
+      "rollback": "git apply -R data/m15_prototypes/O3_offset_floor_zero.patch",
+      "touches": [
+        "src/contabench/rules/transition.py",
+        "tests/test_statute_mutants.py"
+      ],
+      "what": "the 2026 offset is floored at zero"
+    }
+  ],
+  "out_of_domain": [
+    {
+      "cap_binds": true,
+      "cbs_ibs_paid_brl": "10.00",
+      "facts_changed": {
+        "legacy_icms_or_iss_rate": "1.00"
+      },
+      "input": "ICMS rate of 100%",
+      "m15_changes_the_answer": true,
+      "m15_net_cash_payable_brl": "1000.00",
+      "m15_offset_brl": "10.00",
+      "net_cash_payable_brl": "1010.00",
+      "offset_brl": "0.00",
+      "offset_negative": false,
+      "pis_cofins_due_brl": "0.00"
+    },
+    {
+      "cap_binds": true,
+      "cbs_ibs_paid_brl": "10.00",
+      "facts_changed": {
+        "legacy_icms_or_iss_rate": "18"
+      },
+      "input": "ICMS rate typed as a percentage (18 for 18%)",
+      "m15_changes_the_answer": true,
+      "m15_net_cash_payable_brl": "17379.50",
+      "m15_offset_brl": "10.00",
+      "net_cash_payable_brl": "18010.00",
+      "offset_brl": "-620.50",
+      "offset_negative": true,
+      "pis_cofins_due_brl": "-620.50"
+    },
+    {
+      "cap_binds": true,
+      "cbs_ibs_paid_brl": "40.00",
+      "facts_changed": {
+        "lc214_reduction_pct": "-3.00"
+      },
+      "input": "reduction fraction below zero",
+      "m15_changes_the_answer": true,
+      "m15_net_cash_payable_brl": "265.71",
+      "m15_offset_brl": "40.00",
+      "net_cash_payable_brl": "267.83",
+      "offset_brl": "37.88",
+      "offset_negative": false,
+      "pis_cofins_due_brl": "37.88"
+    },
+    {
+      "cap_binds": true,
+      "cbs_ibs_paid_brl": "-10.00",
+      "facts_changed": {
+        "net_price_ex_tax_brl": "-1000.00"
+      },
+      "input": "negative net price",
+      "m15_changes_the_answer": true,
+      "m15_net_cash_payable_brl": "0.00",
+      "m15_offset_brl": "-10.00",
+      "net_cash_payable_brl": "0.00",
+      "offset_brl": "-37.88",
+      "offset_negative": true,
+      "pis_cofins_due_brl": "-37.88"
+    }
+  ],
+  "questions": [
+    {
+      "engine_today": "the engine caps at the PIS/COFINS computed on the item, before any credit",
+      "id": "Q1",
+      "pt_br": "O \"valor devido\" de PIS/COFINS do art. 348, I, da LC 214/2025 é o débito bruto do período ou o valor após o desconto dos créditos do regime não cumulativo?"
+    },
+    {
+      "engine_today": "every item is one document, and the cap is applied per document",
+      "id": "Q2",
+      "pt_br": "A compensação do art. 348, I, é apurada por período (\"no mesmo período de apuração\") e por contribuinte; é aceitável, como convenção de um benchmark de um único documento, tratar o PIS/COFINS do documento como o devido no período?"
+    },
+    {
+      "engine_today": "the remainder stays in net_cash_payable_brl; the option is not exercised in the item",
+      "id": "Q3",
+      "pt_br": "O saldo do art. 348, II (\"poderá ser\" compensado com outro tributo federal ou ressarcido em até 60 dias) deve ficar no valor a recolher do documento, ou ser abatido como se a opção já tivesse sido exercida?"
+    },
+    {
+      "engine_today": "the engine never offsets more than paid; it gives a negative offset when the PIS/COFINS due is itself negative (option O3)",
+      "id": "Q4",
+      "pt_br": "Há leitura em que a compensação de 2026 possa ser negativa, ou superior ao recolhido?"
+    }
+  ],
+  "rounding_grid": {
+    "combinations": 48000,
+    "combinations_where_the_cap_binds": 0,
+    "prices_brl": "0.01 to 20.00 by 0.01"
+  },
+  "statute": [
+    {
+      "lines": [
+        "§ 1º O montante recolhido na forma do caput será compensado com o valor devido das contribuições previstas no art. 195, I, \"b\", e IV, e da contribuição para o Programa de Integração Social a que se refere o art. 239, ambos da Constituição Federal.",
+        "§ 2º Caso o contribuinte não possua débitos suficientes para efetuar a compensação de que trata o § 1º, o valor recolhido poderá ser compensado com qualquer outro tributo federal ou ser ressarcido em até 60 (sessenta) dias, mediante requerimento."
+      ],
+      "locator": "ADCT, art. 125 (redação da EC 132/2023)",
+      "sha256": "915528fc8928e813f4bcfbcb0d3565f319d2feb258209981d35e677eff4086df"
+    },
+    {
+      "lines": [
+        "I - o montante recolhido do IBS e da CBS será compensado com o valor devido, no mesmo período de apuração, das contribuições previstas no art. 195, inciso I, alínea “b”, e inciso IV, e da contribuição para o PIS a que se refere o art. 239, ambos da Constituição Federal;",
+        "II - caso o contribuinte não possua débitos suficientes para efetuar a compensação de que trata o inciso I, o valor recolhido poderá ser:",
+        "a) compensado com qualquer outro tributo federal, nos termos da legislação; ou",
+        "b) ressarcido em até 60 (sessenta) dias, mediante requerimento;"
+      ],
+      "locator": "LC 214/2025, art. 348",
+      "sha256": "ccaa435190867cb0d9a81ade1291f4a6500a0a2823f49d88cb1ba781f1f21584"
+    }
+  ],
+  "statute_rule": "LC214_ART348_2026_TEST_WAIVER",
+  "why_it_cannot_bind_inside_the_domain": "for goods the PIS/COFINS base after STF Tema 69 is V/(1-pc), whatever the ICMS rate below 100%; for services it is V/(1-iss-pc); CBS + IBS in 2026 is at most 1% of V. The lowest PIS/COFINS rate in the engine is above 1%, so the due exceeds the paid for every price, rate in [0, 1) and reduction in [0, 1]"
+}

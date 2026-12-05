@@ -18,13 +18,17 @@
     "tests/test_ci_merged_runs.py changed",
     "tests/test_ci_receipt.py changed",
     "tests/test_gb_renewal_design.py changed",
+    "tests/test_statute_mutants.py changed",
     "tests/test_tree_without_git.py changed",
     "tests/test_ci_ledger_freshness.py was added",
     "tests/test_ci_run_displacement.py was added",
     "tests/test_integration_gate.py was added",
+    "tests/test_m15_offset_cap.py was added",
     "tests/test_named_defect_logged_run.py was added"
   ],
-  "differ_and_are_never_run_on_a_mutant": [],
+  "differ_and_are_never_run_on_a_mutant": [
+    "tests/test_statute_mutants_report.py changed"
+  ],
   "never_run_on_a_mutant": {
     "tests/test_statute_mutants_report.py": "every test of the file was deselected in the control and on every mutant, so no row and no control failure can name one; the file still has to parse, since pytest collects it"
   },

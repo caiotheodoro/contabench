@@ -1,0 +1,42 @@
+diff --git a/src/contabench/rules/transition.py b/src/contabench/rules/transition.py
+index dae909b..cdb0be9 100644
+--- a/src/contabench/rules/transition.py
++++ b/src/contabench/rules/transition.py
+@@ -130,6 +130,14 @@ def evaluate_transition(
+     red_pct = Decimal(str(facts.get("lc214_reduction_pct", "0.00")))
+     is_cat = str(facts.get("selective_tax_category", "none"))
+     acc_met = bool(facts.get("accessory_obligations_met", True))
++    # Prototype O2 (DECISIONS.md D165, not applied): refuse facts outside the domain the
++    # generators draw, where the por dentro gross-up and the 2026 offset cap stop meaning anything.
++    if not (Decimal("0") <= legacy_sub_rate < Decimal("1")):
++        raise ValueError(f"legacy_icms_or_iss_rate {legacy_sub_rate} is outside [0, 1)")
++    if not (Decimal("0") <= red_pct <= Decimal("1")):
++        raise ValueError(f"lc214_reduction_pct {red_pct} is outside [0, 1]")
++    if v_net < 0:
++        raise ValueError(f"net_price_ex_tax_brl {v_net} is negative")
+ 
+     # Direct exports are immune/zero-rated across all dates (important null-flip invariant!)
+     if is_export:
+diff --git a/tests/test_statute_mutants.py b/tests/test_statute_mutants.py
+index 6f882e3..a5c656a 100644
+--- a/tests/test_statute_mutants.py
++++ b/tests/test_statute_mutants.py
+@@ -150,6 +150,18 @@ def test_the_2026_offset_never_exceeds_the_pis_cofins_due_where_the_cap_binds()
+         assert transition_component_violations(out, date(2026, 6, 15), facts) == []
+ 
+ 
++def test_prototype_o2_refuses_facts_outside_the_generated_domain() -> None:
++    import pytest
++
++    for bad in ({"legacy_icms_or_iss_rate": "1.00"}, {"legacy_icms_or_iss_rate": "18"},
++                {"lc214_reduction_pct": "-3.00"}, {"net_price_ex_tax_brl": "-1000.00"}):
++        facts = {"operation_kind": "goods", "net_price_ex_tax_brl": "1000.00",
++                 "regime": "lucro_real", "legacy_icms_or_iss_rate": "0.18",
++                 "accessory_obligations_met": False, **bad}
++        with pytest.raises(ValueError):
++            evaluate_transition(facts, date(2026, 6, 15))
++
++
+ def test_rbt12_exactly_on_a_band_limit_stays_in_the_lower_band() -> None:
+     # M31. The first Anexo I band runs up to its limit, the limit included.
+     limit = SIMPLES_TABLES["I"][0].upper_rbt12

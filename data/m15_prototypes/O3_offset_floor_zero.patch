@@ -1,0 +1,35 @@
+diff --git a/src/contabench/rules/transition.py b/src/contabench/rules/transition.py
+index dae909b..92ecef4 100644
+--- a/src/contabench/rules/transition.py
++++ b/src/contabench/rules/transition.py
+@@ -327,7 +327,8 @@ def evaluate_transition(
+         # paid is offset against PIS/COFINS due in the same period (art. 348, I; ADCT art. 125 § 1º).
+         cbs_cash = Decimal("0.00") if acc_met else cbs_hl
+         ibs_cash = Decimal("0.00") if acc_met else ibs_hl
+-        compensation_2026 = min(cbs_cash + ibs_cash, pis_cofins_brl)
++        # Prototype O3 (DECISIONS.md D165, not applied): an offset is never negative.
++        compensation_2026 = max(Decimal("0.00"), min(cbs_cash + ibs_cash, pis_cofins_brl))
+         steps.append(
+             ProofStep(
+                 rule_id="LC214_ART348_2026_TEST_WAIVER",
+diff --git a/tests/test_statute_mutants.py b/tests/test_statute_mutants.py
+index 6f882e3..c82aa57 100644
+--- a/tests/test_statute_mutants.py
++++ b/tests/test_statute_mutants.py
+@@ -150,6 +150,16 @@ def test_the_2026_offset_never_exceeds_the_pis_cofins_due_where_the_cap_binds()
+         assert transition_component_violations(out, date(2026, 6, 15), facts) == []
+ 
+ 
++def test_prototype_o3_the_2026_offset_is_never_negative() -> None:
++    # An ICMS rate typed as a percentage (18 for 18%) makes the PIS/COFINS due negative.
++    facts = {"operation_kind": "goods", "net_price_ex_tax_brl": "1000.00",
++             "regime": "lucro_presumido", "legacy_icms_or_iss_rate": "18",
++             "accessory_obligations_met": False}
++    out, _ = evaluate_transition(facts, date(2026, 6, 15))
++    assert Decimal(out["legacy_pis_cofins_brl"]) < 0
++    assert Decimal(out["pis_cofins_compensation_2026_brl"]) == 0
++
++
+ def test_rbt12_exactly_on_a_band_limit_stays_in_the_lower_band() -> None:
+     # M31. The first Anexo I band runs up to its limit, the limit included.
+     limit = SIMPLES_TABLES["I"][0].upper_rbt12
