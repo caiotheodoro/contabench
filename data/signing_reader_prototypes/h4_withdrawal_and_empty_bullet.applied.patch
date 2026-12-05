@@ -1,0 +1,20 @@
+diff --git a/scripts/h4_signoff.py b/scripts/h4_signoff.py
+index cbdd6a1..f1fb955 100644
+--- a/scripts/h4_signoff.py
++++ b/scripts/h4_signoff.py
+@@ -928,8 +928,13 @@ _OWN_LINE = re.compile(
+     r"(?P<indent>[ \t]*)(?P<bullet>[-*][ \t]+)?(?P<label>\*\*[^*\n]{1,60}\*\*[ \t]+)?(?P<tick>`?)"
+     rf"{SIGN_MARKER}: (?P<sid>\S+)(?P<pairs>(?: {_PAIR})+)(?P=tick)[ \t]*"
+ )
+-_WITHDRAWAL = re.compile(rf"{WITHDRAW_MARKER}: (?P<wid>D[0-9]{{3}})(?![0-9A-Za-z_])")
+-_BULLET = re.compile(r"[-*] ")
++# A withdrawal is wider than a signature: any white space other than a newline separates the
++# marker and the entry id, so a signature does not stand because a withdrawal used two spaces,
++# a tab or a wider Unicode space (DECISIONS.md D175).
++_WITHDRAWAL = re.compile(rf"{WITHDRAW_MARKER}:[^\S\n]+(?P<wid>D[0-9]{{3}})(?![0-9A-Za-z_])")
++# A marker with no text after it is not a list item for the line above: `- ` alone can make a
++# setext heading or continue a paragraph on the rendered page (DECISIONS.md D175).
++_BULLET = re.compile(r"[-*][ \t]+\S")
+ _CODE_SPAN = re.compile(r"`[^`\n]+`")
+ 
+ 

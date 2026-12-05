@@ -1,0 +1,11 @@
+--- a/src/contabench/frozen.py
++++ b/src/contabench/frozen.py
+@@ -89,7 +89,7 @@
+ _FENCE_LIKE = re.compile(r"(?:[ \t>*+\-]|[0-9]{1,9}[.)]|\[\^[^\]\n]*\]:)*(?:```|~~~)")
+ # A line that may open an HTML block, which runs to the next blank line.
+ _HTML_LINE = re.compile(r"(?:[ \t>*+\-]|[0-9]{1,9}[.)]|\[\^[^\]\n]*\]:)*<")
+-_BULLET_LINE = re.compile(r"[-*] ")
++_BULLET_LINE = re.compile(r"[-*][ \t]+\S")
+ _CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")
+ # Openers and closers of what a page does not show as text of its own.
+ _HTML_TOKEN = re.compile(

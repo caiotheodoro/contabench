@@ -1,0 +1,27 @@
+--- a/src/contabench/frozen.py
++++ b/src/contabench/frozen.py
+@@ -73,7 +73,14 @@
+ # The groups name the parts; what the pattern matches is what D076's matched.
+ _OWN_LINE = re.compile(
+     r"(?P<indent>[ \t]*)(?P<bullet>[-*][ \t]+)?(?P<label>\*\*[^*\n]{1,60}\*\*[ \t]+)?"
+-    rf"(?P<tick>`?)(?P<marker>{MARKER}|{REVOKE_MARKER}): (?P<id>\S+) (?P<purpose>\S+)(?P=tick)"
++    rf"(?P<tick>`?)(?P<marker>{MARKER}): (?P<id>\S+) (?P<purpose>\S+)(?P=tick)"
++    r"[ \t]*"
++)
++# A revocation has a pattern of its own so that widening it cannot widen a grant. It is the
++# same line shape, with any white space other than a newline between its three parts.
++_REVOKE_LINE = re.compile(
++    r"(?P<indent>[ \t]*)(?P<bullet>[-*][ \t]+)?(?P<label>\*\*[^*\n]{1,60}\*\*[ \t]+)?"
++    rf"(?P<tick>`?)(?P<marker>{REVOKE_MARKER}):[^\S\n]+(?P<id>\S+)[^\S\n]+(?P<purpose>\S+)(?P=tick)"
+     r"[ \t]*"
+ )
+ _FENCE = re.compile(r"[ \t]*(```|~~~)")
+@@ -430,7 +437,7 @@
+                         stray.append(ident)
+                 if MARKER not in line and REVOKE_MARKER not in line:
+                     continue
+-                match = _OWN_LINE.fullmatch(line)
++                match = _OWN_LINE.fullmatch(line) or _REVOKE_LINE.fullmatch(line)
+                 if fenced or line.lstrip().startswith(">"):
+                     ignored.append((ident, lineno, "inside a fenced block or a block quote"))
+                 elif match is None:

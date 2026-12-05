@@ -21,9 +21,12 @@ A decision gate is signed by a line of its own in a dated `DECISIONS.md` entry:
 and a signature is withdrawn by `WITHDRAWS-CLOSURE-SIGNOFF: <entry id> <gate id>` anywhere in
 the file. An entry signs only when it is plain: no fence, no HTML, no `$$`, no unclosed code
 span, and the line at column 0 between blank lines. A blank line holds spaces and tabs and
-nothing else, and the line and both its neighbours end with a newline alone (D145): a line of
-no-break spaces is a line of text, and a carriage return is refused. Nothing in this file
-writes such a line.
+nothing else. In the reader's string input the line and both its neighbours must end with a
+newline alone (D145): a line of no-break spaces is a line of text, and a carriage return is
+refused. `DECISIONS.md` is read with `Path.read_text`, whose universal-newline decoding turns
+CRLF and a lone CR into `\\n` before this reader sees them; the carriage-return refusal is
+therefore a string-level rule, not evidence that a converted checkout is detected. Nothing in
+this file writes such a line.
 """
 
 from __future__ import annotations

@@ -1,0 +1,8 @@
+diff --git a/scripts/strict_json_migration.py b/scripts/strict_json_migration.py
+--- a/scripts/strict_json_migration.py
++++ b/scripts/strict_json_migration.py
+@@ -615,3 +615,3 @@
+ # The withdrawing marker followed by an entry id, wherever on a line it stands (D121).
+-_WITHDRAWS_ANYWHERE = re.compile(rf"{WITHDRAW_MARKER}:?[ \t]*`?(D\d{{3}})")
++_WITHDRAWS_ANYWHERE = re.compile(rf"{WITHDRAW_MARKER}:?[^\S\n]*`?(D\d{{3}})")
+ 

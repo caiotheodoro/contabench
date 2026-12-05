@@ -1,0 +1,12 @@
+diff --git a/scripts/strict_json_migration.py b/scripts/strict_json_migration.py
+--- a/scripts/strict_json_migration.py
++++ b/scripts/strict_json_migration.py
+@@ -612,3 +612,7 @@
+ _SIGN_LINE = re.compile(
+-    rf"{SIGN_MARKER}: (D\d{{3}}) amount_type=([a-z_]+) t1_real_envelope=([a-z_]+)"
++    rf"{SIGN_MARKER}: (D\d{{3}}) "
++    + " ".join(
++        f"{axis}=({'|'.join(map(re.escape, REGIONS[axis][1]))})"
++        for axis in AXES
++    )
+ )

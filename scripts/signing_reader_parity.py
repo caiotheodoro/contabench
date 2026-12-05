@@ -59,7 +59,7 @@ OUT_REL = "data/signing_readers/reader_parity.json"
 DOC_REL = "docs/SIGNING_READER_PARITY.md"
 BEGIN = "<!-- BEGIN GENERATED: signing-reader-parity -->"
 END = "<!-- END GENERATED: signing-reader-parity -->"
-DECISION = "DECISIONS.md D167"
+DECISION = "DECISIONS.md D167, D175"
 READERS = ("authorization", "strict_parsing", "h4", "closure")
 READER_FILES = {
     "authorization": "src/contabench/frozen.py",
@@ -238,17 +238,69 @@ def _patched(module: Any, name: str, value: Any) -> Iterator[None]:
         setattr(module, name, old)
 
 
+_BASE_READ_DECISIONS = frozen.read_decisions
+_AUTHORIZATION_REVOCATION_GAPS = re.compile(
+    rf"{frozen.REVOKE_MARKER}:(?P<first>[^\S\n]+)(?P<id>\S+)(?P<second>[^\S\n]+)(?P<purpose>\S+)"
+)
+
+
+def _read_decisions_with_wider_revocations(text: str) -> frozen.DecisionsReading:
+    """Prototype of an authorization revocation pattern of its own.
+
+    A revocation line is canonicalized to the two ASCII spaces D076 reads before the committed
+    reader sees it. Granting lines are not touched, so the prototype cannot widen a grant.
+    """
+    lines = []
+    for line in text.split("\n"):
+        lines.append(
+            _AUTHORIZATION_REVOCATION_GAPS.sub(
+                lambda m: f"{frozen.REVOKE_MARKER}: {m['id']} {m['purpose']}",
+                line,
+            )
+        )
+    return _BASE_READ_DECISIONS("\n".join(lines))
+
+
 CANDIDATES: dict[str, dict[str, Any]] = {
     "bullet_needs_text": {
         "what": (
             "a list item below a signing line is an item only when text follows its marker: "
-            "`contabench.frozen._BULLET_LINE` and `h4_signoff._BULLET` become `[-*][ \\t]+\\S`"
+            "`contabench.frozen._BULLET_LINE` becomes `[-*][ \\t]+\\S`"
         ),
-        "files": ["src/contabench/frozen.py", "scripts/h4_signoff.py"],
+        "files": ["src/contabench/frozen.py"],
         "direction": "narrows signing and granting",
         "patches": [
             (frozen, "_BULLET_LINE", re.compile(r"[-*][ \t]+\S")),
-            (h4, "_BULLET", re.compile(r"[-*][ \t]+\S")),
+        ],
+        "smallest_file_edit": "one regex assignment in src/contabench/frozen.py",
+        "rollback": "restore that one regex; because no grant is committed, no historical grant changes state",
+        "owed_before_application": [
+            "make manifests",
+            "the leak-probe rehearsal",
+            "a statute-mutant run or an adoption under its own rule",
+            "the same entry as the authorization revocation repair",
+        ],
+    },
+    "authorization_withdrawal_any_white_space": {
+        "what": (
+            "the authorization withdrawal reads any white space other than a newline between "
+            "the marker, the entry id and the purpose; the grant pattern is unchanged"
+        ),
+        "files": ["src/contabench/frozen.py"],
+        "direction": "widens withdrawing only",
+        "patches": [
+            (frozen, "read_decisions", _read_decisions_with_wider_revocations),
+        ],
+        "smallest_file_edit": (
+            "split frozen._OWN_LINE into a grant pattern and a revocation pattern, or normalize "
+            "only the revocation gaps before the D076 line reading"
+        ),
+        "rollback": "restore the shared D076 line pattern; no committed withdrawal is rewritten or deleted",
+        "owed_before_application": [
+            "make manifests",
+            "the leak-probe rehearsal",
+            "a statute-mutant run or an adoption under its own rule",
+            "the same entry as the authorization bullet repair",
         ],
     },
     "strict_withdrawal_any_white_space": {
@@ -261,17 +313,11 @@ CANDIDATES: dict[str, dict[str, Any]] = {
         "patches": [
             (mg, "_WITHDRAWS_ANYWHERE", re.compile(rf"{mg.WITHDRAW_MARKER}:?[^\S\n]*`?(D\d{{3}})")),
         ],
-    },
-    "h4_withdrawal_any_white_space": {
-        "what": "the H4 withdrawal reads any white space of its line: `_WITHDRAWAL` gap `[^\\S\\n]+`",
-        "files": ["scripts/h4_signoff.py"],
-        "direction": "widens withdrawing only",
-        "patches": [
-            (
-                h4,
-                "_WITHDRAWAL",
-                re.compile(rf"{h4.WITHDRAW_MARKER}:[^\S\n]+(?P<wid>D[0-9]{{3}})(?![0-9A-Za-z_])"),
-            ),
+        "smallest_file_edit": "one regex assignment in scripts/strict_json_migration.py",
+        "rollback": "restore that one regex; the strict-parsing record is unsigned, so no standing signature changes state",
+        "owed_before_application": [
+            "the strict-json rehearsal of the edited harness",
+            "the strict-parsing packet policy decision remains unsigned",
         ],
     },
     "strict_line_names_a_packet_policy": {
@@ -294,7 +340,36 @@ CANDIDATES: dict[str, dict[str, Any]] = {
                 ),
             )
         ],
+        "smallest_file_edit": (
+            "one regex assignment in scripts/strict_json_migration.py, built from the packet "
+            "policies already in REGIONS"
+        ),
+        "rollback": "restore the permissive regex; the strict-parsing record is unsigned, so no standing signature changes state",
+        "owed_before_application": [
+            "the strict-json rehearsal of the edited harness",
+            "the strict-parsing packet policy decision remains unsigned",
+        ],
     },
+}
+
+APPLIED_REPAIRS: dict[str, dict[str, Any]] = {
+    "h4_withdrawal_and_empty_bullet": {
+        "applied_in": "DECISIONS.md D175",
+        "what": (
+            "the H4 withdrawal accepts any white space other than a newline between the marker "
+            "and the entry id, and the H4 reader treats a list marker as an item only when text "
+            "follows it"
+        ),
+        "files": ["scripts/h4_signoff.py"],
+        "direction": "widens withdrawing and narrows signing in the H4 reader only",
+        "smallest_file_edit": "two regex assignments and their comments in scripts/h4_signoff.py",
+        "rollback": "restore the two regex assignments; no H4 signature is committed, so no standing signature changes state",
+        "exact_hash_and_fingerprint_consequence": (
+            "the SHA-256 of scripts/h4_signoff.py moves; no committed file holds that digest, "
+            "the file is outside the engine fingerprint and the RFB receipt files, and no gold, "
+            "replay or leak-probe hash is owed"
+        ),
+    }
 }
 
 
@@ -334,6 +409,9 @@ def candidates(before: dict[str, list[str]], unknown_before: bool) -> dict[str, 
             "what": spec["what"],
             "files": spec["files"],
             "direction": spec["direction"],
+            "smallest_file_edit": spec["smallest_file_edit"],
+            "rollback": spec["rollback"],
+            "owed_before_application": spec["owed_before_application"],
             "hazards_closed": {k: sorted(set(before[k]) - set(after[k])) for k in after},
             "hazards_opened": newly,
             "unknown_policy_line_in_force_after": unknown["the_reader_puts_it_in_force"],
@@ -447,14 +525,18 @@ def build() -> dict[str, Any]:
     unknown = unknown_policy()
     committed = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
     edits = {name: holders(spec["files"]) for name, spec in CANDIDATES.items()}
+    applied = {
+        name: {**spec, "what_the_edit_moved": holders(spec["files"])}
+        for name, spec in APPLIED_REPAIRS.items()
+    }
     return {
         "schema_version": 1,
         "decision": DECISION,
         "what": (
             "the four signing readers of DECISIONS.md on hostile text in memory, at the file and "
             "on one CommonMark page; withdrawals across gaps; candidate repairs applied in memory "
-            "only; what editing each reader file moves. Decides nothing, signs nothing, changes "
-            "no reader"
+            "only; what editing each reader file moves; the H4 repair applied by D175. Decides "
+            "nothing, signs nothing, authorizes nothing"
         ),
         "no_model_call": True,
         "no_test_frozen_item": True,
@@ -469,6 +551,7 @@ def build() -> dict[str, Any]:
         "withdrawals_at_the_file": withdrawals,
         "hazards": hazards,
         "unknown_policy_strict_reader": unknown,
+        "repairs_applied": applied,
         "candidate_repairs_in_memory": candidates(hazards, unknown["the_reader_puts_it_in_force"]),
         "what_an_edit_moves": edits,
     }
@@ -526,6 +609,21 @@ def render_block(report: dict[str, Any]) -> str:
         "",
         f"- the reader puts it in force: {u['the_reader_puts_it_in_force']}",
         f"- the gate on the unsigned record refuses: {u['the_gate_on_the_unsigned_record_refuses']}",
+        "",
+        "### Repair applied by D175",
+        "",
+        "| Repair | Files | Direction | Files holding a moved hash | Engine fingerprint | RFB receipt files |",
+        "|---|---|---|---|---|---|",
+    ]
+    for name, c in report["repairs_applied"].items():
+        moved = c["what_the_edit_moved"]
+        out.append(
+            f"| `{name}` | {', '.join(f'`{f}`' for f in c['files'])} | {c['direction']} | "
+            f"{', '.join(f'`{f}`' for f in moved['files_holding_a_moved_hash']) or 'none'} | "
+            f"{', '.join(f'`{f}`' for f in moved['in_the_engine_fingerprint']) or 'none'} | "
+            f"{', '.join(f'`{f}`' for f in moved['in_the_rfb_receipt_files']) or 'none'} |"
+        )
+    out += [
         "",
         "### Candidate repairs, applied in memory only",
         "",

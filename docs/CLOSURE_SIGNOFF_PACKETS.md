@@ -21,9 +21,13 @@ lifts it and is reported as waived. An entry that signs is plain text: a fenced 
 math block or an unclosed code span anywhere in it makes every signing line in it sign nothing,
 and so does an id that heads two entries. A blank line holds spaces and tabs and nothing else:
 a line of no-break spaces (U+00A0), a line separator or a form feed is a line of text, and the
-line between such lines signs nothing. The file is read with newline line ends: a signing line
-that ends with a carriage return, or stands beside a line that does, signs nothing, and
-`make closure-status` names the reason (`DECISIONS.md` D145).
+line between such lines signs nothing. In the reader's string input, a signing line that ends
+with a carriage return, or stands beside a line that does, signs nothing and the reason names
+the carriage return (`DECISIONS.md` D145). The file itself is read with
+`Path.read_text(encoding="utf-8")`, whose universal-newline decoding turns CRLF and a lone CR
+into `\n` before the reader sees them. `make closure-status` therefore does not detect a
+checkout whose line ends were converted; the carriage-return refusal is a string-level rule,
+not file evidence (corrected by D175).
 `WITHDRAWS-CLOSURE-SIGNOFF: <entry id> <gate id>`
 anywhere in the file withdraws every earlier signature of that gate, whatever white space
 separates its three parts on the line. A gate with a probe is not

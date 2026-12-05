@@ -58,22 +58,32 @@ def test_carriage_returns_differ_in_memory_and_not_at_the_file(report) -> None:
     assert not any(cell["in_memory"] for cell in rows["lone_cr_file"].values())
 
 
-def test_known_hazard_an_empty_list_marker_below_lets_three_readers_stand(report) -> None:
-    """Not repaired by D167 (`frozen._BULLET_LINE`, `h4_signoff._BULLET`). When repaired, this
-    test fails and is rewritten as a refusal."""
+def test_known_hazard_an_empty_list_marker_below_lets_two_readers_stand(report) -> None:
+    """The H4 side was repaired in D175. The authorization reader's shared bullet pattern is
+    still unrepaired, and the strict-parsing reader uses that page; when repaired, this test
+    fails and is rewritten as a refusal."""
     hazards = set(report["hazards"]["signing_stands_where_the_page_shows_no_line"])
-    contexts = ("dash_and_space_below", "dash_and_two_spaces_below", "star_and_space_below")
-    expected = {f"{c}:{r}" for c in contexts for r in ("authorization", "strict_parsing", "h4")}
-    assert expected <= hazards
-    assert not any(h.endswith(":closure") for h in hazards)
+    contexts = (
+        "dash_and_space_below",
+        "dash_and_two_spaces_below",
+        "star_and_space_below",
+        "dash_space_crlf_below",
+    )
+    expected = {f"{c}:{r}" for c in contexts for r in ("authorization", "strict_parsing")}
+    assert hazards == expected
 
 
 def test_known_limit_withdrawals_that_fail_across_a_visible_gap(report) -> None:
     w = report["withdrawals_at_the_file"]
     assert all(w[g]["closure"] for g in ("space", "two_spaces", "tab", "nbsp", "em_space"))
+    assert all(w[g]["h4"] for g in ("space", "two_spaces", "tab", "nbsp", "em_space"))
+    assert not w["none"]["h4"] and not w["zero_width_space"]["h4"]
     assert w["tab"]["strict_parsing"] and not w["nbsp"]["strict_parsing"]
-    for reader in ("authorization", "h4"):
-        assert w["space"][reader] and not w["two_spaces"][reader] and not w["tab"][reader]
+    assert (
+        w["space"]["authorization"]
+        and not w["two_spaces"]["authorization"]
+        and not w["tab"]["authorization"]
+    )
 
 
 def test_each_candidate_closes_its_hazards_and_opens_none(report) -> None:
@@ -84,6 +94,16 @@ def test_each_candidate_closes_its_hazards_and_opens_none(report) -> None:
     key = "signing_stands_where_the_page_shows_no_line"
     closed = cands["bullet_needs_text"]["hazards_closed"][key]
     assert sorted(report["hazards"][key]) == sorted(closed)
+    withdrawal_key = "withdrawal_fails_across_a_visible_gap"
+    assert cands["authorization_withdrawal_any_white_space"]["hazards_closed"][withdrawal_key] == [
+        "em_space:authorization",
+        "narrow_nbsp:authorization",
+        "nbsp:authorization",
+        "tab:authorization",
+        "two_spaces:authorization",
+    ]
+    assert "grant" not in cands["authorization_withdrawal_any_white_space"]["direction"]
+    assert cands["authorization_withdrawal_any_white_space"]["rollback"]
     assert report["unknown_policy_strict_reader"]["the_reader_puts_it_in_force"]
     assert report["unknown_policy_strict_reader"]["the_gate_on_the_unsigned_record_refuses"]
     assert not cands["strict_line_names_a_packet_policy"]["unknown_policy_line_in_force_after"]
@@ -91,13 +111,17 @@ def test_each_candidate_closes_its_hazards_and_opens_none(report) -> None:
 
 def test_what_each_edit_moves(report) -> None:
     moves = report["what_an_edit_moves"]
-    assert moves["h4_withdrawal_any_white_space"]["files_holding_a_moved_hash"] == {}
+    applied = report["repairs_applied"]["h4_withdrawal_and_empty_bullet"]["what_the_edit_moved"]
+    assert applied["files_holding_a_moved_hash"] == {}
+    assert applied["in_the_engine_fingerprint"] == []
+    assert applied["in_the_rfb_receipt_files"] == []
     strict = moves["strict_withdrawal_any_white_space"]["files_holding_a_moved_hash"]
     assert "data/manifests/strict_json_migration_rehearsal.json" in strict
-    bullet = moves["bullet_needs_text"]
-    assert bullet["in_the_engine_fingerprint"] == ["src/contabench/frozen.py"]
-    assert bullet["in_the_rfb_receipt_files"] == []
-    assert "data/manifests/gold_hashes.json" in bullet["files_holding_a_moved_hash"]
+    for name in ("bullet_needs_text", "authorization_withdrawal_any_white_space"):
+        moved = moves[name]
+        assert moved["in_the_engine_fingerprint"] == ["src/contabench/frozen.py"]
+        assert moved["in_the_rfb_receipt_files"] == []
+        assert "data/manifests/gold_hashes.json" in moved["files_holding_a_moved_hash"]
 
 
 def test_the_committed_decisions_sign_nothing_in_any_reader(report) -> None:
