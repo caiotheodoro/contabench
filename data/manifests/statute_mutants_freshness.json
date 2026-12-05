@@ -2,40 +2,17 @@
   "what": "which tree data/manifests/statute_mutants_report.json is a report of, and how the hashed files of the tree this file is committed with differ from it",
   "written_by": "scripts/statute_mutants.py --freshness; no mutant planted, no test run",
   "holds_for": "the tree this file is committed with. scripts/statute_mutants.py --check exits 1 when it is not what the tree gives; make validate does not run that check",
-  "report_sha256": "2730e0f7ce4dda4c04f95d8b4ece20f18cd6fbf9b1e8ebd348192b8ac5f20ca5",
+  "report_sha256": "1201859dfe9aedf9e14cdc4f8105f91f8f127634b71ebc8100027721f8559d7f",
   "run_on": {
-    "commit": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+    "commit": "f4a4fb8f9a5c6db3368025fccc7a14702b92be57",
     "tracked_files_changed": []
   },
   "pytest_processes_at_a_time": 3,
-  "survivors": [
-    "M15"
-  ],
+  "survivors": [],
   "killed_only_by_regeneration_gate": [],
-  "state": "behind",
-  "differ_and_make_the_report_stale": [
-    "tests/test_ci_chronology.py changed",
-    "tests/test_ci_merged_runs.py changed",
-    "tests/test_ci_receipt.py changed",
-    "tests/test_gb_renewal_design.py changed",
-    "tests/test_paper_roadmap.py changed",
-    "tests/test_statute_mutants.py changed",
-    "tests/test_tree_without_git.py changed",
-    "tests/test_wave6_integration_audit.py changed",
-    "tests/test_ci_ledger_freshness.py was added",
-    "tests/test_ci_run_displacement.py was added",
-    "tests/test_integration_gate.py was added",
-    "tests/test_legal_source_acquisition.py was added",
-    "tests/test_m15_offset_cap.py was added",
-    "tests/test_named_defect_logged_run.py was added",
-    "tests/test_operator_decisions.py was added",
-    "tests/test_review_production_path.py was added",
-    "tests/test_signing_reader_parity.py was added",
-    "tests/test_strict_json_unwalked_pair_design.py was added"
-  ],
-  "differ_and_are_never_run_on_a_mutant": [
-    "tests/test_statute_mutants_report.py changed"
-  ],
+  "state": "current",
+  "differ_and_make_the_report_stale": [],
+  "differ_and_are_never_run_on_a_mutant": [],
   "never_run_on_a_mutant": {
     "tests/test_statute_mutants_report.py": "every test of the file was deselected in the control and on every mutant, so no row and no control failure can name one; the file still has to parse, since pytest collects it"
   },
