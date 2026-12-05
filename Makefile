@@ -347,6 +347,16 @@ statute-mutants-freshness: ## Write data/manifests/statute_mutants_freshness.jso
 statute-mutants-regeneration-only: ## Plant again the mutants the report lists as killed only by a regeneration gate and record the tests that state a rule; engine test files only, gates deselected (minutes, one pytest process at a time; not a new mutation run; not part of validate). Writes data/manifests/statute_mutants_regeneration_only.json. The copies it runs in do not hold that file and the tests that check it are not run (D106).
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutants.py --regeneration-only
 
+.PHONY: statute-report-adoption statute-report-adoption-check statute-report-adoption-status
+statute-report-adoption: ## What the committed statute-mutant report is still evidence of on this tree, read from the files that differ from the run (syntax trees, added and changed tests, readers of a moved helper) and not from a hash; also reads every report the branch carried against the run that replaced it. Writes data/manifests/statute_report_adoption.json and statute_report_adoption_history.json (seconds; no mutant planted, no test run; decides nothing, D166). Run it after make statute-mutants-freshness.
+	PYTHONPATH=src $(PYTHON) scripts/statute_report_adoption.py
+
+statute-report-adoption-check: ## The two adoption records are what this tree gives, and no file that states the report's state (the freshness file, the origin file) is a stale typed claim. Exit 1 on either, 3 when the clone lacks the commit of a run. REQUIRE=<class> also exits 2 below that class; which class is enough is the owner's (issue 21), so validate does not run this. Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/statute_report_adoption.py --check $(if $(REQUIRE),--require $(REQUIRE),)
+
+statute-report-adoption-status: ## One line: the class of the committed report on this tree, beside its state by hash. Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/statute_report_adoption.py --status
+
 regeneration-only-exercise: ## Start the regeneration-only mode as a command in scratch copies of the tree that hold a stand-in report listing mutants, with an old recheck file, a reader, a pytest exit, a collection error and forged outcome lines planted there; writes data/manifests/regeneration_only_exercise.json (minutes, one pytest process at a time; dev and val_cal only; the committed report is not changed and no recheck file is put in the tree; not part of validate; D124).
 	PYTHONPATH=src $(PYTHON) scripts/regeneration_only_exercise.py
 

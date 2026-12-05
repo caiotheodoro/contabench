@@ -33,6 +33,8 @@ import re
 import shutil
 from pathlib import Path
 
+from history import missing_history
+
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "data/manifests/statute_mutants_report.json"
 FRESHNESS = ROOT / "data/manifests/statute_mutants_freshness.json"
@@ -570,3 +572,306 @@ def test_the_committed_exercise_record_is_of_this_mutant_list_and_every_scenario
     assert exercise.FORGED_TEST_THE_MODE_RUNS in limit["tests_failing"]
     m01 = next(r for r in first["rows"] if r["id"] == "M01")
     assert exercise.FORGED_TEST_THE_MODE_RUNS not in m01["tests_failing"]
+
+
+# ------------------------------------------------ what a report is still evidence of (D166)
+#
+# `scripts/statute_report_adoption.py` reads the files that differ from the run and classifies
+# the committed report without running it. The tests below plant each kind of difference on
+# trees held in memory, so that a weaker class is shown to be refused where it must be. They
+# are in this file because no test of it is run on a mutant (D105): a test elsewhere would put
+# the report behind by its own addition. None of them compares the committed record with the
+# tree as it is, for the reason the docstring gives; they hold the record to the report it
+# names and to differences the tree has.
+
+ADOPTION_RECORD = ROOT / "data/manifests/statute_report_adoption.json"
+ADOPTION_HISTORY = ROOT / "data/manifests/statute_report_adoption_history.json"
+ENGINE = "src/contabench/rules/fake.py"
+ENGINE_SRC = b'RATE = "0.10"\n\n\ndef rate():\n    return RATE\n'
+HELPER = "tests/helper_rows.py"
+HELPER_SRC = b"ROWS = 3\n"
+TEST_A = b"def test_rate():\n    assert 1\n"
+TEST_B = b"import helper_rows\n\n\ndef test_rows():\n    assert helper_rows.ROWS\n"
+FAKE_MUTANTS = (("X1", ENGINE, "rate", "rate up", 'RATE = "0.10"', 'RATE = "0.11"'),)
+
+
+def _adoption():
+    spec = importlib.util.spec_from_file_location(
+        "statute_report_adoption", ROOT / "scripts/statute_report_adoption.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _planted(files: dict[str, bytes]):
+    """A run on `files`: X1 killed by both tests, X2 killed by test_a alone, X3 surviving."""
+    ad = _adoption()
+    old = ad.MemoryTree(files)
+    report = {
+        "mutants_sha256": "list",
+        "mutated_file_sha256": {ENGINE: hashlib.sha256(files[ENGINE]).hexdigest()},
+        "suite_file_sha256": old.hashes(),
+        "tests_not_run": {THIS_FILE: "reads the report"},
+        "rows": [
+            {
+                "id": "X1",
+                "killed_by_behaviour_test": True,
+                "behaviour_tests_failing": [
+                    "tests/test_a.py::test_rate",
+                    "tests/test_b.py::test_rows",
+                ],
+            },
+            {
+                "id": "X2",
+                "killed_by_behaviour_test": True,
+                "behaviour_tests_failing": ["tests/test_a.py::test_rate"],
+            },
+            {"id": "X3", "killed_by_behaviour_test": False, "behaviour_tests_failing": []},
+        ],
+    }
+    return ad, report, old
+
+
+def _base() -> dict[str, bytes]:
+    return {
+        ENGINE: ENGINE_SRC,
+        HELPER: HELPER_SRC,
+        "tests/test_a.py": TEST_A,
+        "tests/test_b.py": TEST_B,
+        THIS_FILE: b"def test_report():\n    assert 1\n",
+    }
+
+
+def _classify(new: dict[str, bytes], *, old_at_hand: bool = True, **kw):
+    ad, report, old = _planted(_base())
+    kw.setdefault("mutants_sha256", "list")
+    return ad.classify(
+        report,
+        old if old_at_hand else None,
+        ad.MemoryTree(new),
+        mutants=FAKE_MUTANTS,
+        never_run_files=(THIS_FILE,),
+        regeneration_gates=(),
+        **kw,
+    )
+
+
+def test_the_same_bytes_are_identical_and_a_file_never_run_is_named_and_exempt() -> None:
+    got = _classify(_base())
+    assert got["evidence_class"] == "identical"
+    assert got["rows"]["kills_supported"] == ["X1", "X2"]
+    assert got["rows"]["survivors_holding"] == ["X3"]
+    got = _classify({**_base(), THIS_FILE: b"def test_report():\n    assert 2\n"})
+    assert got["evidence_class"] == "identical_but_for_files_never_run"
+    assert got["files_that_differ"][0]["effect"] == "none"
+    # The exemption needs the run to have left the file out, as in D105.
+    ad, report, old = _planted(_base())
+    report["tests_not_run"] = {}
+    got = ad.classify(
+        report,
+        old,
+        ad.MemoryTree({**_base(), THIS_FILE: b"def test_report():\n    assert 2\n"}),
+        mutants=FAKE_MUTANTS,
+        mutants_sha256="list",
+        never_run_files=(THIS_FILE,),
+        regeneration_gates=(),
+    )
+    assert got["evidence_class"] == "kills_supported"
+    assert got["rows"]["survivors_not_reverified"] == ["X3"]
+
+
+def test_a_change_of_comments_is_equivalent_and_a_change_of_code_is_not() -> None:
+    commented = {
+        **_base(),
+        ENGINE: b'# a comment\nRATE = "0.10"  # why\n\n\ndef rate():\n    return RATE\n',
+        "tests/test_a.py": b"def test_rate():\n    # reworded\n    assert 1\n",
+    }
+    got = _classify(commented)
+    assert got["evidence_class"] == "equivalent"
+    assert {f["syntax_tree"] for f in got["files_that_differ"]} == {"same"}
+    assert got["rows"]["survivors_holding"] == ["X3"]
+    # Negative control: one character of the engine's code. The hash would say "behind" here
+    # too; a reading by syntax alone must not call it equivalent.
+    code = {**_base(), ENGINE: ENGINE_SRC.replace(b"return RATE", b"return RATE * 1")}
+    got = _classify(code)
+    assert got["evidence_class"] == "not_supported"
+    assert got["not_supported_because"] == [f"{ENGINE} changed"]
+    assert got["rows"]["kills_not_supported"] == ["X1", "X2"]
+    assert got["rows"]["survivors_not_reverified"] == ["X3"]
+
+
+def test_a_comment_inside_a_mutant_anchor_is_not_equivalent() -> None:
+    # Same syntax tree, but the anchor of X1 no longer occurs: the mutant cannot be planted
+    # in the new file as it was in the run's.
+    moved = {**_base(), ENGINE: ENGINE_SRC.replace(b'RATE = "0.10"', b'RATE = ("0.10")')}
+    ad = _adoption()
+    assert ad.same_syntax_tree(ENGINE_SRC, moved[ENGINE])
+    got = _classify(moved)
+    assert got["evidence_class"] == "not_supported"
+    assert "anchor of X1" in got["files_that_differ"][0]["syntax_tree"]
+
+
+def test_without_the_bytes_of_the_run_no_change_is_read_as_a_comment() -> None:
+    commented = {**_base(), ENGINE: b"# a comment\n" + ENGINE_SRC}
+    got = _classify(commented, old_at_hand=False)
+    assert got["evidence_class"] == "not_supported"
+    assert got["files_that_differ"][0]["bytes_of_the_run"] == "not at hand"
+    # Bytes whose hash is not the one the report recorded are not the run's.
+    ad, report, _old = _planted(_base())
+    forged = ad.MemoryTree({**_base(), ENGINE: b"# a comment\n" + ENGINE_SRC})
+    got = ad.classify(
+        report,
+        forged,
+        ad.MemoryTree(commented),
+        mutants=FAKE_MUTANTS,
+        mutants_sha256="list",
+        never_run_files=(THIS_FILE,),
+        regeneration_gates=(),
+    )
+    assert got["evidence_class"] == "not_supported"
+
+
+def test_an_added_test_keeps_the_kills_and_leaves_the_survivor_unverified() -> None:
+    got = _classify({**_base(), "tests/test_new.py": b"def test_new():\n    assert 1\n"})
+    assert got["evidence_class"] == "kills_supported"
+    assert got["rows"]["kills_supported"] == ["X1", "X2"]
+    assert got["rows"]["survivors_holding"] == []
+    assert got["rows"]["survivors_not_reverified"] == ["X3"]
+    # A conftest or a data file under tests/ can reach every test: nothing stands.
+    for shared in ("tests/conftest.py", "tests/fixtures/rows.json"):
+        got = _classify({**_base(), shared: b"X = 1\n"})
+        assert got["evidence_class"] == "not_supported", shared
+    # A file pytest cannot collect stops every run.
+    got = _classify({**_base(), "tests/test_new.py": b"def test_new(:\n"})
+    assert got["evidence_class"] == "not_supported"
+
+
+def test_a_changed_test_takes_its_tests_out_of_every_row_and_a_row_can_lose_its_last() -> None:
+    got = _classify({**_base(), "tests/test_a.py": TEST_A.replace(b"assert 1", b"assert 2")})
+    assert got["evidence_class"] == "partly_supported"
+    assert got["rows"]["kills_supported"] == ["X1"]
+    assert got["rows"]["kills_not_supported"] == ["X2"]
+    assert got["tests_a_killed_row_no_longer_rests_on"] == {
+        "X1": ["tests/test_a.py::test_rate"],
+        "X2": ["tests/test_a.py::test_rate"],
+    }
+    # Removed altogether: the same.
+    removed = {k: v for k, v in _base().items() if k != "tests/test_a.py"}
+    assert _classify(removed)["rows"]["kills_not_supported"] == ["X2"]
+
+
+def test_a_changed_helper_takes_down_the_tests_that_import_it() -> None:
+    got = _classify({**_base(), HELPER: b"ROWS = 0\n"})
+    assert got["test_files_reading_a_file_that_moved"] == {
+        "tests/test_b.py": f"imports helper_rows ({HELPER})"
+    }
+    assert got["rows"]["kills_supported"] == ["X1", "X2"]
+    assert got["standing_tests"]["X1"] == ["tests/test_a.py::test_rate"]
+    # A helper named only in a string is found too.
+    by_name = {**_base(), "tests/test_b.py": b'def test_rows():\n    assert "helper_rows.py"\n'}
+    ad, report, _old = _planted(by_name)
+    got = ad.classify(
+        report,
+        ad.MemoryTree(by_name),
+        ad.MemoryTree({**by_name, HELPER: b"ROWS = 0\n"}),
+        mutants=FAKE_MUTANTS,
+        mutants_sha256="list",
+        never_run_files=(THIS_FILE,),
+        regeneration_gates=(),
+    )
+    assert "tests/test_b.py" in got["test_files_reading_a_file_that_moved"]
+
+
+def test_a_kill_standing_only_on_a_regeneration_gate_is_named_and_a_new_mutant_list_refused() -> (
+    None
+):
+    got = _classify(
+        {**_base(), "tests/test_b.py": TEST_B + b"\nX = 1\n"},
+    )
+    assert got["rows"]["kills_supported"] == ["X1", "X2"]
+    ad, report, old = _planted(_base())
+    changed = ad.MemoryTree({**_base(), "tests/test_b.py": TEST_B + b"\nX = 1\n"})
+    got = ad.classify(
+        report,
+        old,
+        changed,
+        mutants=FAKE_MUTANTS,
+        mutants_sha256="list",
+        never_run_files=(THIS_FILE,),
+        regeneration_gates=("tests/test_a.py::test_rate",),
+    )
+    assert got["rows"]["kills_standing_only_on_a_regeneration_gate"] == ["X1", "X2"]
+    assert _classify(_base(), mutants_sha256="another list")["evidence_class"] == "not_supported"
+    assert ad.classify(None, None, changed)["evidence_class"] == "not_supported"
+    assert ad.at_least("identical", "kills_supported")
+    assert not ad.at_least("partly_supported", "kills_supported")
+
+
+def test_a_typed_freshness_claim_is_set_against_what_the_tree_gives(tmp_path: Path) -> None:
+    script, ad = _script(), _adoption()
+    _small_tree(tmp_path, script)
+    sm_fresh = tmp_path / FRESHNESS.relative_to(ROOT)
+    sm_fresh.write_text(json.dumps(script.freshness(tmp_path)), encoding="utf-8")
+    claims = ad.typed_claims(tmp_path)
+    assert [(c["claims"], c["tree_gives"], c["stale"]) for c in claims] == [
+        ("current", "current", False)
+    ]
+    # The claim is typed into a file and a later change of a test is not seen by it.
+    (tmp_path / "tests/test_a.py").write_text(FAILING, encoding="utf-8")
+    claims = ad.typed_claims(tmp_path)
+    assert [(c["claims"], c["tree_gives"], c["stale"]) for c in claims] == [
+        ("current", "behind", True)
+    ]
+
+
+def test_committed_adoption_record_names_the_committed_report_and_decides_nothing() -> None:
+    # Not a comparison with the tree (see above): `make statute-report-adoption-check` is.
+    ad, script = _adoption(), _script()
+    record = json.loads(ADOPTION_RECORD.read_text(encoding="utf-8"))
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    assert record["schema"] == ad.SCHEMA
+    assert record["report"]["sha256"] == hashlib.sha256(REPORT.read_bytes()).hexdigest(), (
+        "run `make statute-report-adoption`"
+    )
+    assert record["report"]["run_on"] == report["run_on"]
+    assert record["evidence_class"] in ad.CLASSES
+    assert [c["class"] for c in record["classes_strongest_first"]] == list(ad.CLASSES)
+    assert ad.GATE in record["decides_nothing"]
+    assert not any(
+        "in_force" in o and o["in_force"] for o in record["policy_options_none_in_force"]
+    )
+    assert record["limits"] == ad.LIMITS
+    # Every file it lists still differs from the run, and the rows are the report's.
+    stale, never_run = script.report_differences()
+    now = {line.rsplit(" ", 1)[0] for line in stale + never_run if " " in line}
+    now |= {line.rsplit(" ", 2)[0] for line in stale + never_run}
+    for row in record["files_that_differ"]:
+        assert row["path"] in now, "run `make statute-report-adoption`"
+    listed = sorted(i for ids in record["rows"].values() for i in ids)
+    assert listed == sorted(r["id"] for r in report["rows"])
+    if not record["files_that_differ"]:
+        assert record["evidence_class"] == "identical"
+
+
+def test_committed_adoption_history_is_what_the_branch_gives_and_nothing_was_refuted() -> None:
+    ad = _adoption()
+    if not (ROOT / ".git").exists():
+        missing_history("no git history in this copy")
+    record = json.loads(ADOPTION_HISTORY.read_text(encoding="utf-8"))
+    assert record["schema"] == ad.HISTORY_SCHEMA
+    try:
+        runs = ad.carried_reports(ROOT)
+    except Exception as exc:  # noqa: BLE001 - a clone without the commits
+        missing_history(f"the commits of the reports are not in this clone: {exc}")
+    if not all(ad.CommitTree(ROOT, r["report"]["run_on"]["commit"]).available() for r in runs):
+        missing_history("a run commit of a committed report is not in this clone")
+    assert ADOPTION_HISTORY.read_text(encoding="utf-8") == ad.render(ad.history(ROOT)), (
+        "run `make statute-report-adoption`"
+    )
+    # What the classification said of each replaced report, the run that replaced it bore
+    # out: no kill said to stand survived it, and every test said to stand failed again or was
+    # not listed by a row that stopped earlier. Not a proof of the rule (see `what_it_is_not`).
+    assert record["summary"]["refuted"] == []
+    assert record["summary"]["tests_said_to_stand_and_on_a_later_control_list"] == 0
+    assert record["summary"]["tests_said_to_stand_and_not_listed_by_the_later_run"] == 0

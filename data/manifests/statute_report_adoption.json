@@ -1,0 +1,362 @@
+{
+ "schema": "contabench.statute_report_adoption.v1",
+ "what": "what data/manifests/statute_mutants_report.json is still evidence of on the tree this file is committed with, read from the files that differ from the run",
+ "written_by": "scripts/statute_report_adoption.py; no mutant planted, no test run",
+ "holds_for": "the tree this file is committed with; make statute-report-adoption-check exits 1 when it is not what the tree gives, and make validate does not run that check",
+ "decides_nothing": "which class is enough is the owner's (closure gate issue-21-mutant-report-policy, open); no class is accepted or refused by this file",
+ "report": {
+  "path": "data/manifests/statute_mutants_report.json",
+  "sha256": "2730e0f7ce4dda4c04f95d8b4ece20f18cd6fbf9b1e8ebd348192b8ac5f20ca5",
+  "run_on": {
+   "commit": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+   "tracked_files_changed": []
+  },
+  "n_mutants": 51,
+  "survivors": [
+   "M15"
+  ]
+ },
+ "bytes_of_the_run": {
+  "read_from_commit": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+  "commit_is_in_this_clone": true
+ },
+ "hash_state": "behind",
+ "classes_strongest_first": [
+  {
+   "class": "identical",
+   "means": "every hashed file is the bytes the run was made on"
+  },
+  {
+   "class": "identical_but_for_files_never_run",
+   "means": "the only files that differ are test files the run left out as a whole (D105)"
+  },
+  {
+   "class": "equivalent",
+   "means": "every other file that differs has the syntax tree the run had, and every mutant of a mutated file gives the same syntax tree planted in either: no row is expected to move"
+  },
+  {
+   "class": "kills_supported",
+   "means": "no engine or shared test file moved in behaviour; every killed row names a test of a file that did not move and reads no file that moved; survivors are not reverified when a test file was added or changed"
+  },
+  {
+   "class": "partly_supported",
+   "means": "as kills_supported, but the rows listed under kills_not_supported name no test that still stands"
+  },
+  {
+   "class": "not_supported",
+   "means": "a difference that can move any row, or the bytes of the run are not at hand"
+  }
+ ],
+ "evidence_class": "partly_supported",
+ "not_supported_because": [],
+ "files_that_differ": [
+  {
+   "path": "tests/test_ci_chronology.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
+  {
+   "path": "tests/test_ci_ledger_freshness.py",
+   "how": "added",
+   "role": "test_module",
+   "effect": "survivors",
+   "why": "its tests were run on no mutant"
+  },
+  {
+   "path": "tests/test_ci_merged_runs.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
+  {
+   "path": "tests/test_ci_receipt.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
+  {
+   "path": "tests/test_ci_run_displacement.py",
+   "how": "added",
+   "role": "test_module",
+   "effect": "survivors",
+   "why": "its tests were run on no mutant"
+  },
+  {
+   "path": "tests/test_gb_renewal_design.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
+  {
+   "path": "tests/test_integration_gate.py",
+   "how": "added",
+   "role": "test_module",
+   "effect": "survivors",
+   "why": "its tests were run on no mutant"
+  },
+  {
+   "path": "tests/test_m15_offset_cap.py",
+   "how": "added",
+   "role": "test_module",
+   "effect": "survivors",
+   "why": "its tests were run on no mutant"
+  },
+  {
+   "path": "tests/test_named_defect_logged_run.py",
+   "how": "added",
+   "role": "test_module",
+   "effect": "survivors",
+   "why": "its tests were run on no mutant"
+  },
+  {
+   "path": "tests/test_statute_mutants.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
+  {
+   "path": "tests/test_statute_mutants_report.py",
+   "how": "changed",
+   "role": "test_module",
+   "effect": "none",
+   "why": "no test of the file is run on a mutant (D105)"
+  },
+  {
+   "path": "tests/test_tree_without_git.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  }
+ ],
+ "test_files_reading_a_file_that_moved": {
+  "tests/test_ci_recording_derived.py": "imports test_ci_chronology (tests/test_ci_chronology.py)",
+  "tests/test_ci_recording_order.py": "imports test_ci_chronology (tests/test_ci_chronology.py)",
+  "tests/test_regeneration_only_manifest.py": "names test_statute_mutants.py in a string (tests/test_statute_mutants.py)",
+  "tests/test_regeneration_only_mutants.py": "names test_regeneration_only_manifest.py in a string (tests/test_regeneration_only_manifest.py)"
+ },
+ "rows": {
+  "kills_supported": [
+   "M02",
+   "M03",
+   "M04",
+   "M05",
+   "M06",
+   "M07",
+   "M08",
+   "M09",
+   "M10",
+   "M11",
+   "M12",
+   "M16",
+   "M17",
+   "M18",
+   "M21",
+   "M23",
+   "M24",
+   "M25",
+   "M26",
+   "M27",
+   "M28",
+   "M29",
+   "M30",
+   "M33",
+   "M34",
+   "M39",
+   "M42",
+   "M44",
+   "M45",
+   "M46"
+  ],
+  "kills_standing_only_on_a_regeneration_gate": [
+   "M01",
+   "M14",
+   "M19",
+   "M22",
+   "M36",
+   "M37",
+   "M38",
+   "M41",
+   "M48"
+  ],
+  "kills_not_supported": [
+   "M13",
+   "M20",
+   "M31",
+   "M32",
+   "M35",
+   "M40",
+   "M43",
+   "M47",
+   "M49",
+   "M50",
+   "M51"
+  ],
+  "survivors_holding": [],
+  "survivors_not_reverified": [
+   "M15"
+  ]
+ },
+ "tests_a_killed_row_no_longer_rests_on": {
+  "M01": [
+   "tests/test_regeneration_only_mutants.py::test_cumulative_pis_cofins_is_three_point_sixty_five_percent_of_gross_revenue",
+   "tests/test_regeneration_only_mutants.py::test_cumulative_pis_cofins_on_goods_leaves_icms_out_of_its_base",
+   "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to"
+  ],
+  "M02": [
+   "tests/test_regeneration_only_mutants.py::test_cbs_rounds_half_even_on_an_exact_half_centavo",
+   "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to"
+  ],
+  "M09": [
+   "tests/test_regeneration_only_mutants.py::test_icms_and_iss_round_half_up_on_an_exact_half_centavo",
+   "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to"
+  ],
+  "M10": [
+   "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to"
+  ],
+  "M11": [
+   "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to"
+  ],
+  "M12": [
+   "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to"
+  ],
+  "M13": [
+   "tests/test_statute_mutants.py::test_imposto_seletivo_rounds_half_even_on_an_exact_half_centavo"
+  ],
+  "M14": [
+   "tests/test_regeneration_only_mutants.py::test_cbs_rounds_half_even_on_an_exact_half_centavo"
+  ],
+  "M16": [
+   "tests/test_regeneration_only_mutants.py::test_cumulative_pis_cofins_on_goods_leaves_icms_out_of_its_base"
+  ],
+  "M17": [
+   "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to"
+  ],
+  "M18": [
+   "tests/test_regeneration_only_mutants.py::test_cbs_rounds_half_even_on_an_exact_half_centavo",
+   "tests/test_regeneration_only_mutants.py::test_q_brl_rounds_half_up_and_q_fiscal_half_even",
+   "tests/test_statute_mutants.py::test_imposto_seletivo_rounds_half_even_on_an_exact_half_centavo"
+  ],
+  "M19": [
+   "tests/test_regeneration_only_mutants.py::test_icms_and_iss_round_half_up_on_an_exact_half_centavo",
+   "tests/test_regeneration_only_mutants.py::test_q_brl_rounds_half_up_and_q_fiscal_half_even"
+  ],
+  "M20": [
+   "tests/test_statute_mutants.py::test_iss_below_the_floor_is_raised_to_two_percent"
+  ],
+  "M22": [
+   "tests/test_regeneration_only_mutants.py::test_a_service_export_whose_result_is_in_brazil_pays_iss",
+   "tests/test_regeneration_only_mutants.py::test_an_nfse_that_declares_no_iss_on_an_export_with_result_in_brazil_is_defective",
+   "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to"
+  ],
+  "M24": [
+   "tests/test_regeneration_only_mutants.py::test_a_rate_under_two_percent_on_an_excepted_subitem_is_not_a_floor_violation",
+   "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to"
+  ],
+  "M31": [
+   "tests/test_regeneration_only_mutants.py::test_the_iss_share_of_the_das_is_capped_at_five_percent_through_2026",
+   "tests/test_statute_mutants.py::test_rbt12_exactly_on_a_band_limit_stays_in_the_lower_band"
+  ],
+  "M32": [
+   "tests/test_statute_mutants.py::test_rbt12_exactly_at_the_sublimit_does_not_exceed_it"
+  ],
+  "M35": [
+   "tests/test_statute_mutants.py::test_export_revenue_of_anexo_ii_drops_the_ipi_share"
+  ],
+  "M36": [
+   "tests/test_regeneration_only_mutants.py::test_revenue_under_icms_substitution_drops_the_icms_share_of_the_das"
+  ],
+  "M37": [
+   "tests/test_regeneration_only_mutants.py::test_the_iss_share_of_the_das_is_capped_at_five_percent_through_2026"
+  ],
+  "M38": [
+   "tests/test_regeneration_only_mutants.py::test_interstate_icms_from_the_south_and_southeast_to_the_other_regions_is_seven_percent",
+   "tests/test_statute_mutants.py::test_espirito_santo_is_a_seven_percent_destination_and_a_twelve_percent_origin"
+  ],
+  "M39": [
+   "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to"
+  ],
+  "M40": [
+   "tests/test_regeneration_only_mutants.py::test_interstate_icms_from_the_south_and_southeast_to_the_other_regions_is_seven_percent",
+   "tests/test_statute_mutants.py::test_espirito_santo_is_a_seven_percent_destination_and_a_twelve_percent_origin"
+  ],
+  "M41": [
+   "tests/test_regeneration_only_mutants.py::test_the_internal_icms_rate_of_parana_is_nineteen_and_a_half_percent"
+  ],
+  "M43": [
+   "tests/test_statute_mutants.py::test_cst_ibs_cbs_is_coded_from_2026_and_not_before"
+  ],
+  "M47": [
+   "tests/test_statute_mutants.py::test_below_floor_code_ends_with_2028"
+  ],
+  "M48": [
+   "tests/test_regeneration_only_mutants.py::test_a_rate_under_two_percent_on_an_excepted_subitem_is_not_a_floor_violation",
+   "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to"
+  ],
+  "M49": [
+   "tests/test_statute_mutants.py::test_missing_ibs_cbs_group_is_priced_at_the_reference_cbs_rate"
+  ],
+  "M50": [
+   "tests/test_statute_mutants.py::test_a_rate_above_five_percent_gets_the_ceiling_code"
+  ],
+  "M51": [
+   "tests/test_statute_mutants.py::test_a_wrong_cst_ibs_cbs_on_the_nfse_is_a_defect"
+  ]
+ },
+ "typed_claims": [
+  {
+   "file": "data/manifests/statute_mutants_freshness.json",
+   "claims": "behind",
+   "tree_gives": "behind",
+   "stale": false,
+   "rebuilt_by": "make statute-mutants-freshness"
+  }
+ ],
+ "policy_options_none_in_force": [
+  {
+   "require": "identical",
+   "means": "only the bytes of the run count (the rule of D089 and D105, as today)",
+   "owes": "every merge that adds a test owes a full run before the report is quoted",
+   "met_on_this_tree": false
+  },
+  {
+   "require": "equivalent",
+   "means": "a difference of comments and layout also counts",
+   "owes": "nothing is owed for a formatting change; a test added still owes a full run",
+   "met_on_this_tree": false
+  },
+  {
+   "require": "kills_supported",
+   "means": "kills count while a named test stands; survivors are quoted as not reverified",
+   "owes": "a full run is owed before a tag or a paper quotes the survivors, and whenever a row loses its last test or an engine file moves",
+   "met_on_this_tree": false
+  }
+ ],
+ "limits": [
+  "a reading of files: no mutant was planted and no test was run for this record",
+  "scripts, data files and documents that tests read are not compared; a change there can move a row or put a test on the control list, and this record does not see it",
+  "a test that reads another test file is found by an import of its module name or by its file name in a string; a test that lists a directory is not found",
+  "a file the run left out as a whole (D105) is not followed to the files that name it",
+  "an equal syntax tree does not cover a test that reads source lines, line numbers or comments; such a test is a byte gate of the run's control when the file is a mutated one, and is not covered when it is another file",
+  "a kill that stands rests on the tests the row names; the control list of a new run can be longer than the report's, and a named test that entered it would no longer count",
+  "an added test file is taken to change no existing test; a file that pytest cannot collect is refused, a plugin or fixture that reaches other files from a test module is not"
+ ]
+}

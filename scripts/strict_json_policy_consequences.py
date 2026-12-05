@@ -429,6 +429,10 @@ WRITTEN_BY = {
         "a full run deletes it"
     ),
     "data/manifests/regeneration_only_exercise.json": "make regeneration-only-exercise (about ten minutes)",
+    "data/manifests/statute_report_adoption.json": "make statute-report-adoption",
+    "data/manifests/statute_report_adoption_history.json": (
+        "make statute-report-adoption; it names the trees of past runs"
+    ),
     "data/manifests/strict_json_rehearsal_dry_run.json": "make strict-json-rehearsal-dry-run",
     "data/manifests/strict_json_migration_rehearsal.json": "make strict-json-rehearsal (one long process)",
     "data/manifests/strict_json_migration_rehearsal_run.json": "make strict-json-rehearsal (one long process)",
