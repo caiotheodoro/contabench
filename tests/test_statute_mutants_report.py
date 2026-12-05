@@ -22,6 +22,9 @@ small trees of its own, and holds `data/manifests/statute_mutants_freshness.json
 `data/manifests/statute_mutants_report_origin.json` to the report they name. Those tests do not
 compare the freshness file with the tree either, for the reason above: they fail when it names
 another report or lists a file that does not differ, and not when a later commit adds one.
+The paper-roadmap provenance tests are here for the same reason: they are tests about the
+adoption record, not tests run on a mutant, and adding them must not turn a byte-identical
+report into a weaker one without naming the never-run exception.
 """
 
 from __future__ import annotations
@@ -31,6 +34,8 @@ import importlib.util
 import json
 import re
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 from history import missing_history
@@ -875,3 +880,207 @@ def test_committed_adoption_history_is_what_the_branch_gives_and_nothing_was_ref
     assert record["summary"]["refuted"] == []
     assert record["summary"]["tests_said_to_stand_and_on_a_later_control_list"] == 0
     assert record["summary"]["tests_said_to_stand_and_not_listed_by_the_later_run"] == 0
+
+
+# ------------------------------------------------ roadmap provenance of an adopted run (W8-N2)
+
+
+def _paper_modules():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import paper_roadmap  # noqa: PLC0415
+
+    import paper  # noqa: PLC0415
+
+    return paper, paper_roadmap
+
+
+def _roadmap_row(spec: dict, ident: str = "mutant-survivor") -> dict:
+    return next(r for r in spec["negative_results"] if r["id"] == ident)
+
+
+def _edit_json_at(root: Path, rel: str, change) -> None:
+    path = root / rel
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    change(doc)
+    path.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _roadmap_box(tmp_path: Path):
+    """The files the paper roadmap gate reads, copied where hostile edits are safe."""
+    paper, roadmap = _paper_modules()
+    claims = json.loads((ROOT / paper.CLAIMS).read_text(encoding="utf-8"))
+    files = {paper.SPEC, paper.CLAIMS, paper.REGISTRY, paper.WITHDRAWAL, paper.FREEZE}
+    files |= {paper.OUTLINE, paper.DECISIONS}
+    files |= {ev["artifact"] for c in claims["claims"] for ev in c.get("evidence", [])}
+    files |= set(roadmap.inputs(ROOT))
+    for rel in sorted(files):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / rel, tmp_path / rel)
+    shutil.copytree(ROOT / paper.PAPER, tmp_path / paper.PAPER)
+    return paper, roadmap, tmp_path
+
+
+def _roadmap_fails(paper, roadmap, root: Path, needle: str) -> bool:
+    return any(needle in p for p in roadmap.problems(paper, root, None))
+
+
+def test_committed_mutant_row_carries_machine_checked_adoption_provenance() -> None:
+    paper, roadmap = _paper_modules()
+    spec = json.loads((ROOT / roadmap.ROADMAP).read_text(encoding="utf-8"))
+    row = _roadmap_row(spec)
+    adoption = json.loads(ADOPTION_RECORD.read_text(encoding="utf-8"))
+    prov = row.get("provenance")
+    assert spec["schema_version"] == "1.1.0"
+    assert prov and prov["schema"] == roadmap.PROVENANCE_SCHEMA
+    assert prov["kind"] == roadmap.PROVENANCE_KIND
+    assert prov["artifact"] == ADOPTION_RECORD.relative_to(ROOT).as_posix()
+    assert prov["evidence_class_equals"] == adoption["evidence_class"]
+    assert roadmap._provenance_problems(paper, ROOT, "committed mutant row", row, None) == []
+    relation = roadmap.git_commit_relation(ROOT, adoption["report"]["run_on"]["commit"])
+    assert relation == "ancestor_not_head"
+    note = roadmap._provenance_note(paper, ROOT, row)
+    assert "Provenance: the run was clean on commit" in note
+    assert adoption["report"]["run_on"]["commit"][:7] in note
+    assert "not a fresh run of this tree" in note
+    assert "planted mutant rows" in note
+    assert "wave-8 integration head" not in row["what"]
+    assert not roadmap.BLURRED_PROVENANCE_TEXT.search(row["what"])
+
+
+def test_git_commit_relation_distinguishes_ancestor_head_missing_and_malformed(
+    tmp_path: Path,
+) -> None:
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            ["git", *args], cwd=tmp_path, check=True, capture_output=True, text=True
+        )
+
+    _paper, roadmap = _paper_modules()
+    git("init", "-q")
+    git(
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "commit",
+        "--allow-empty",
+        "-qm",
+        "first",
+    )
+    first = git("rev-parse", "HEAD").stdout.strip()
+    git(
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "commit",
+        "--allow-empty",
+        "-qm",
+        "second",
+    )
+    second = git("rev-parse", "HEAD").stdout.strip()
+    assert roadmap.git_commit_relation(tmp_path, first) == "ancestor_not_head"
+    assert roadmap.git_commit_relation(tmp_path, second) == "head"
+    assert roadmap.git_commit_relation(tmp_path, "0" * 40) == "not_in_clone"
+    assert roadmap.git_commit_relation(tmp_path, "not-a-commit") == "malformed"
+
+
+def test_the_roadmap_provenance_schema_refuses_blurring_edits(tmp_path: Path) -> None:
+    paper, roadmap, box = _roadmap_box(tmp_path)
+    original = (ROOT / roadmap.ROADMAP).read_bytes()
+    cases = [
+        (lambda p: p.pop("provenance"), "a superseded row carries provenance"),
+        (
+            lambda p: p["provenance"].update(evidence_class_equals="kills_supported"),
+            "a weaker adoption is not byte identity",
+        ),
+        (
+            lambda p: p["provenance"].update(differing_files="no_differing_hashed_files"),
+            "differing_files does not match evidence_class_equals",
+        ),
+        (
+            lambda p: p["provenance"].update(claim_limit="all_statutory_defects"),
+            "no wider claim is rendered",
+        ),
+        (
+            lambda p: p["provenance"].update(run_commit_relation_to_head="head"),
+            "never respelled as a run of this tree",
+        ),
+        (
+            lambda p: p["provenance"].update(extra_key=True),
+            "provenance keys are exactly the schema",
+        ),
+        (
+            lambda p: p["provenance"].update(schema="other.schema"),
+            "provenance schema is",
+        ),
+        (
+            lambda p: p.update(provenance="adopted"),
+            "provenance is an object",
+        ),
+        (
+            lambda p: p["provenance"].update(run_commit_pointer="/report/run_on"),
+            "provenance pointers are fixed by the schema",
+        ),
+        (
+            lambda p: p.update(
+                what="A full statute-mutant run of the wave-8 integration head kills every error."
+            ),
+            "asserts the place of the run or byte identity",
+        ),
+        (
+            lambda p: p.update(what="The report is byte-identical here."),
+            "asserts the place of the run or byte identity",
+        ),
+    ]
+    for mutate, needle in cases:
+        _edit_json_at(box, roadmap.ROADMAP, lambda d, m=mutate: m(_roadmap_row(d)))
+        assert _roadmap_fails(paper, roadmap, box, needle), needle
+        (box / roadmap.ROADMAP).write_bytes(original)
+
+
+def test_the_adoption_record_cannot_drift_from_the_provenance_schema(tmp_path: Path) -> None:
+    paper, roadmap, box = _roadmap_box(tmp_path)
+    rel = ADOPTION_RECORD.relative_to(ROOT).as_posix()
+    original = (ROOT / rel).read_bytes()
+    cases = [
+        (lambda a: a["report"].update(path="data/manifests/other.json"), "not the report artifact"),
+        (lambda a: a["report"].update(sha256="0" * 64), "same report bytes are required"),
+        (
+            lambda a: a["bytes_of_the_run"].update(commit_is_in_this_clone=False),
+            "not recorded as in this clone",
+        ),
+        (
+            lambda a: a["report"]["run_on"].update(tracked_files_changed=["tests/x.py"]),
+            "the run was not clean",
+        ),
+        (lambda a: a.update(evidence_class="identical"), "the adoption class is"),
+        (
+            lambda a: a["files_that_differ"].append(
+                {"path": "tests/test_a.py", "effect": "every_row", "why": "changed"}
+            ),
+            "not only files the report says",
+        ),
+        (
+            lambda a: a["files_that_differ"].append(
+                {
+                    "path": "tests/test_paper_roadmap.py",
+                    "effect": "none",
+                    "why": "no test of the file is run on a mutant (D105)",
+                }
+            ),
+            "not only files the report says",
+        ),
+    ]
+    for mutate, needle in cases:
+        _edit_json_at(box, rel, mutate)
+        assert _roadmap_fails(paper, roadmap, box, needle), needle
+        (box / rel).write_bytes(original)
+
+
+def test_the_provenance_gate_uses_the_git_relation_when_git_can_answer(
+    tmp_path: Path, monkeypatch
+) -> None:
+    paper, roadmap, box = _roadmap_box(tmp_path)
+    monkeypatch.setattr(roadmap, "git_commit_relation", lambda _root, _commit: "head")
+    assert _roadmap_fails(paper, roadmap, box, "the run commit is head here")
