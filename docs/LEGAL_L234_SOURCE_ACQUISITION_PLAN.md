@@ -133,7 +133,7 @@ Records planted in a scratch directory with synthetic pages; nothing is written 
 
 - A well-formed record of `act:l10485` stands: yes; F5 elements removed: 1; second-hop targets the plan then adds: `veto_message:l10485:vep-000-00`.
 - A veto message that names no article of a vetoed line stands as a record: yes.
-- Refusals planted: 31; held: 31.
+- Refusals planted: 35; held: 35.
 
 | planted | expected refusal | held |
 |---|---|---|
@@ -165,6 +165,10 @@ Records planted in a scratch directory with synthetic pages; nothing is written 
 | `ledger_with_an_unknown_field` | `unknown_key` | yes |
 | `repeated_json_key` | `duplicate_json_key` | yes |
 | `float_where_a_count_is` | `non_integer_number` | yes |
+| `address_with_userinfo` | `address_not_https_planalto` | yes |
+| `address_with_a_fragment` | `address_not_https_planalto` | yes |
+| `same_day_second_record` | `same_day_record_is_not_a_second_day_recheck` | yes |
+| `out_of_order_second_record` | `records_of_a_target_out_of_fetch_order` | yes |
 | `page_of_another_act` (at ingest) | refused, no file and no record left | yes |
 | `address_the_plan_does_not_derive` (at ingest) | refused, no file and no record left | yes |
 | `status_other_than_200` (at ingest) | refused, no file and no record left | yes |

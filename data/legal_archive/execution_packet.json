@@ -1,0 +1,622 @@
+{
+  "what": "Offline acquisition/import execution packet for the acts and veto-message targets of the L2/L3/L4 legal-source plan. It is generated from committed inputs and neither fetches nor imports anything.",
+  "decision": "DECISIONS.md D182",
+  "extends": "DECISIONS.md D170",
+  "issue": 32,
+  "generated_by": "scripts/legal_source_acquisition.py",
+  "network_used_to_write_it": false,
+  "writes_or_chooses_no_law": true,
+  "public_verifiable_sources_only": {
+    "host": "www.planalto.gov.br",
+    "scheme": "https",
+    "no_userinfo_query_fragment_or_port": true,
+    "address_must_be": [
+      "a candidate address derived from a committed archived page",
+      "or an address written in the dated DECISIONS.md entry the record cites"
+    ]
+  },
+  "operator_or_owner_choice_made": false,
+  "ledger": {
+    "path": "data/legal_archive/acquisition_ledger.json",
+    "schema_version": 2,
+    "shape": {
+      "ledger_keys": [
+        "schema_version",
+        "what",
+        "records"
+      ],
+      "record_keys": [
+        "target",
+        "locator",
+        "fetch",
+        "raw",
+        "f5_blocks_removed",
+        "content",
+        "form",
+        "path",
+        "xz",
+        "identity"
+      ],
+      "locator_keys": [
+        "url",
+        "origin",
+        "decision"
+      ],
+      "fetch_keys": [
+        "fetched_utc",
+        "final_url",
+        "http_status",
+        "last_modified",
+        "user_agent",
+        "failed_attempts"
+      ],
+      "hash_keys": [
+        "sha256",
+        "bytes"
+      ]
+    },
+    "hash_meaning": {
+      "raw": "SHA-256 and byte count of the response body exactly as received; the raw body is never committed",
+      "content": "SHA-256 and byte count of the token-stripped HTML inside the committed xz file",
+      "xz": "SHA-256 and byte count of the committed compressed file"
+    },
+    "strict_reading": [
+      "no repeated JSON key",
+      "no float or NaN",
+      "no unknown field",
+      "no HTTP status other than 200",
+      "no raw F5 element in the committed page",
+      "no file without a record and no record whose file does not hash to its row",
+      "no second successful record of a target on the same UTC calendar day",
+      "no record of a target appended out of fetch-time order",
+      "an act page is refused when the first act its wording names is not the target act"
+    ]
+  },
+  "offline_import_scaffold": {
+    "inbox_directory_outside_the_tree": "/tmp/contabench-legal-inbox",
+    "inbox_files_are_raw_inputs_and_are_never_committed": true,
+    "inspect_before_ingest": true,
+    "inspect_writes_nothing": true,
+    "ingest_refuses_and_leaves_nothing_when_preview_has_a_problem": true,
+    "commands": {
+      "inspect": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect TARGET URL FILE --final-url URL --fetched-utc YYYY-MM-DDTHH:MM:SSZ [--decision D0NN]",
+      "ingest": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest TARGET URL FILE --final-url URL --fetched-utc YYYY-MM-DDTHH:MM:SSZ [--decision D0NN]",
+      "check": "make legal-source-acquisition-check"
+    },
+    "optional_provenance_flags": [
+      "--http-status N",
+      "--last-modified HEADER",
+      "--user-agent UA",
+      "--failed-attempts N"
+    ],
+    "offline_provenance_limit": "the timestamp and final address are explicit operator statements; offline bytes cannot prove them"
+  },
+  "exact_first_pass_plan": [
+    {
+      "sequence": 1,
+      "target": "act:l10485",
+      "kind": "act",
+      "act": "Lei nº 10.485",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm",
+      "professional_question_ids": [
+        "A-l10485-1",
+        "A-l10485-2"
+      ],
+      "source_of_url": "link_in_an_archived_page",
+      "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l10485",
+      "offline_file": "/tmp/contabench-legal-inbox/act_l10485.first.htm",
+      "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l10485 https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm /tmp/contabench-legal-inbox/act_l10485.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l10485 https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm /tmp/contabench-legal-inbox/act_l10485.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_file": "/tmp/contabench-legal-inbox/act_l10485.second.htm",
+      "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l10485 https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm /tmp/contabench-legal-inbox/act_l10485.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l10485 https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm /tmp/contabench-legal-inbox/act_l10485.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "record_path_pattern": "data/legal_archive/pages/act_l10485.<fetched-utc digits>.htm.xz"
+    },
+    {
+      "sequence": 2,
+      "target": "act:l8248",
+      "kind": "act",
+      "act": "Lei nº 8.248",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/L8248.htm",
+      "professional_question_ids": [
+        "A-l8248-1",
+        "A-l8248-2"
+      ],
+      "source_of_url": "link_in_an_archived_page",
+      "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l8248",
+      "offline_file": "/tmp/contabench-legal-inbox/act_l8248.first.htm",
+      "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l8248 https://www.planalto.gov.br/ccivil_03/leis/L8248.htm /tmp/contabench-legal-inbox/act_l8248.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/L8248.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l8248 https://www.planalto.gov.br/ccivil_03/leis/L8248.htm /tmp/contabench-legal-inbox/act_l8248.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/L8248.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_file": "/tmp/contabench-legal-inbox/act_l8248.second.htm",
+      "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l8248 https://www.planalto.gov.br/ccivil_03/leis/L8248.htm /tmp/contabench-legal-inbox/act_l8248.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/L8248.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l8248 https://www.planalto.gov.br/ccivil_03/leis/L8248.htm /tmp/contabench-legal-inbox/act_l8248.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/L8248.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "record_path_pattern": "data/legal_archive/pages/act_l8248.<fetched-utc digits>.htm.xz"
+    },
+    {
+      "sequence": 3,
+      "target": "act:l10865",
+      "kind": "act",
+      "act": "Lei nº 10.865",
+      "url": "https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm",
+      "professional_question_ids": [
+        "A-l10865-1",
+        "A-l10865-2",
+        "A-l10865-3"
+      ],
+      "source_of_url": "link_in_an_archived_page",
+      "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l10865",
+      "offline_file": "/tmp/contabench-legal-inbox/act_l10865.first.htm",
+      "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l10865 https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm /tmp/contabench-legal-inbox/act_l10865.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l10865 https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm /tmp/contabench-legal-inbox/act_l10865.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_file": "/tmp/contabench-legal-inbox/act_l10865.second.htm",
+      "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l10865 https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm /tmp/contabench-legal-inbox/act_l10865.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l10865 https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm /tmp/contabench-legal-inbox/act_l10865.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "record_path_pattern": "data/legal_archive/pages/act_l10865.<fetched-utc digits>.htm.xz"
+    },
+    {
+      "sequence": 4,
+      "target": "act:lc227",
+      "kind": "act",
+      "act": "Lei Complementar nº 227",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm",
+      "professional_question_ids": [
+        "A-lc227-1",
+        "A-lc227-2",
+        "A-lc227-3"
+      ],
+      "source_of_url": "link_in_an_archived_page",
+      "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:lc227",
+      "offline_file": "/tmp/contabench-legal-inbox/act_lc227.first.htm",
+      "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:lc227 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm /tmp/contabench-legal-inbox/act_lc227.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:lc227 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm /tmp/contabench-legal-inbox/act_lc227.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_file": "/tmp/contabench-legal-inbox/act_lc227.second.htm",
+      "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:lc227 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm /tmp/contabench-legal-inbox/act_lc227.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:lc227 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm /tmp/contabench-legal-inbox/act_lc227.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "record_path_pattern": "data/legal_archive/pages/act_lc227.<fetched-utc digits>.htm.xz"
+    },
+    {
+      "sequence": 5,
+      "target": "act:mpv497",
+      "kind": "act",
+      "act": "Medida Provisória nº 497",
+      "url": "https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm",
+      "professional_question_ids": [
+        "A-mpv497-1",
+        "A-mpv497-2",
+        "A-mpv497-3",
+        "A-mpv497-4"
+      ],
+      "source_of_url": "link_in_an_archived_page",
+      "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:mpv497",
+      "offline_file": "/tmp/contabench-legal-inbox/act_mpv497.first.htm",
+      "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:mpv497 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm /tmp/contabench-legal-inbox/act_mpv497.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:mpv497 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm /tmp/contabench-legal-inbox/act_mpv497.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_file": "/tmp/contabench-legal-inbox/act_mpv497.second.htm",
+      "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:mpv497 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm /tmp/contabench-legal-inbox/act_mpv497.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:mpv497 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm /tmp/contabench-legal-inbox/act_mpv497.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "record_path_pattern": "data/legal_archive/pages/act_mpv497.<fetched-utc digits>.htm.xz"
+    },
+    {
+      "sequence": 6,
+      "target": "act:l11727",
+      "kind": "act",
+      "act": "Lei nº 11.727",
+      "url": "https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm",
+      "professional_question_ids": [
+        "A-l11727-1",
+        "A-l11727-2",
+        "A-l11727-3"
+      ],
+      "source_of_url": "link_in_an_archived_page",
+      "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l11727",
+      "offline_file": "/tmp/contabench-legal-inbox/act_l11727.first.htm",
+      "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l11727 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm /tmp/contabench-legal-inbox/act_l11727.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l11727 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm /tmp/contabench-legal-inbox/act_l11727.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_file": "/tmp/contabench-legal-inbox/act_l11727.second.htm",
+      "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l11727 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm /tmp/contabench-legal-inbox/act_l11727.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l11727 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm /tmp/contabench-legal-inbox/act_l11727.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "record_path_pattern": "data/legal_archive/pages/act_l11727.<fetched-utc digits>.htm.xz"
+    },
+    {
+      "sequence": 7,
+      "target": "act:lc171",
+      "kind": "act",
+      "act": "Lei Complementar nº 171",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm",
+      "professional_question_ids": [
+        "A-lc171-1",
+        "A-lc171-2",
+        "A-lc171-3"
+      ],
+      "source_of_url": "link_in_an_archived_page",
+      "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:lc171",
+      "offline_file": "/tmp/contabench-legal-inbox/act_lc171.first.htm",
+      "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:lc171 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm /tmp/contabench-legal-inbox/act_lc171.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:lc171 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm /tmp/contabench-legal-inbox/act_lc171.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_file": "/tmp/contabench-legal-inbox/act_lc171.second.htm",
+      "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:lc171 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm /tmp/contabench-legal-inbox/act_lc171.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:lc171 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm /tmp/contabench-legal-inbox/act_lc171.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "record_path_pattern": "data/legal_archive/pages/act_lc171.<fetched-utc digits>.htm.xz"
+    },
+    {
+      "sequence": 8,
+      "target": "veto_message:lc214:vep-88-25",
+      "kind": "veto_message",
+      "act": null,
+      "url": "https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm",
+      "professional_question_ids": [
+        "V-1-1",
+        "V-1-2",
+        "V-1-3",
+        "V-2-1",
+        "V-2-2",
+        "V-2-3"
+      ],
+      "source_of_url": "link_in_an_archived_page",
+      "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch veto_message:lc214:vep-88-25",
+      "offline_file": "/tmp/contabench-legal-inbox/veto_message_lc214_vep-88-25.first.htm",
+      "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect veto_message:lc214:vep-88-25 https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm /tmp/contabench-legal-inbox/veto_message_lc214_vep-88-25.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest veto_message:lc214:vep-88-25 https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm /tmp/contabench-legal-inbox/veto_message_lc214_vep-88-25.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_file": "/tmp/contabench-legal-inbox/veto_message_lc214_vep-88-25.second.htm",
+      "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect veto_message:lc214:vep-88-25 https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm /tmp/contabench-legal-inbox/veto_message_lc214_vep-88-25.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest veto_message:lc214:vep-88-25 https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm /tmp/contabench-legal-inbox/veto_message_lc214_vep-88-25.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+      "record_path_pattern": "data/legal_archive/pages/veto_message_lc214_vep-88-25.<fetched-utc digits>.htm.xz",
+      "linked_from_page": "data/planalto_archive/corpus/lc214.htm.xz",
+      "why_after_the_acts": "the act pages can disclose second-hop veto-message targets when the plan is rebuilt"
+    }
+  ],
+  "second_day_recheck_protocol": {
+    "unit": "one target",
+    "first_pass": "acquire the target once and let the ledger record stand",
+    "second_pass": "acquire the same target again on a later UTC calendar day, using the same locator unless a dated decision entry supersedes it",
+    "same_day_second_success": "refused as same_day_record_is_not_a_second_day_recheck",
+    "comparison_hash": "content.sha256 of the token-stripped HTML, never the raw hash",
+    "raw_hash_not_compared_because": "Planalto pages can carry a per-request F5 element",
+    "if_hashes_match": "the recheck is complete and both records stay",
+    "if_hashes_differ": "the page moved between the two days; both records stay, and neither the packet nor the ledger decides which wording answers a legal question",
+    "rows": [
+      {
+        "target": "act:l10485",
+        "records": 0,
+        "first_fetch_utc": null,
+        "first_content_sha256": null,
+        "second_fetch_utc": null,
+        "second_content_sha256": null,
+        "comparison": "no_record",
+        "state": "first_pass_not_acquired",
+        "extra_records_after_the_recheck": 0
+      },
+      {
+        "target": "act:l8248",
+        "records": 0,
+        "first_fetch_utc": null,
+        "first_content_sha256": null,
+        "second_fetch_utc": null,
+        "second_content_sha256": null,
+        "comparison": "no_record",
+        "state": "first_pass_not_acquired",
+        "extra_records_after_the_recheck": 0
+      },
+      {
+        "target": "act:l10865",
+        "records": 0,
+        "first_fetch_utc": null,
+        "first_content_sha256": null,
+        "second_fetch_utc": null,
+        "second_content_sha256": null,
+        "comparison": "no_record",
+        "state": "first_pass_not_acquired",
+        "extra_records_after_the_recheck": 0
+      },
+      {
+        "target": "act:lc227",
+        "records": 0,
+        "first_fetch_utc": null,
+        "first_content_sha256": null,
+        "second_fetch_utc": null,
+        "second_content_sha256": null,
+        "comparison": "no_record",
+        "state": "first_pass_not_acquired",
+        "extra_records_after_the_recheck": 0
+      },
+      {
+        "target": "act:mpv497",
+        "records": 0,
+        "first_fetch_utc": null,
+        "first_content_sha256": null,
+        "second_fetch_utc": null,
+        "second_content_sha256": null,
+        "comparison": "no_record",
+        "state": "first_pass_not_acquired",
+        "extra_records_after_the_recheck": 0
+      },
+      {
+        "target": "act:l11727",
+        "records": 0,
+        "first_fetch_utc": null,
+        "first_content_sha256": null,
+        "second_fetch_utc": null,
+        "second_content_sha256": null,
+        "comparison": "no_record",
+        "state": "first_pass_not_acquired",
+        "extra_records_after_the_recheck": 0
+      },
+      {
+        "target": "act:lc171",
+        "records": 0,
+        "first_fetch_utc": null,
+        "first_content_sha256": null,
+        "second_fetch_utc": null,
+        "second_content_sha256": null,
+        "comparison": "no_record",
+        "state": "first_pass_not_acquired",
+        "extra_records_after_the_recheck": 0
+      },
+      {
+        "target": "veto_message:lc214:vep-88-25",
+        "records": 0,
+        "first_fetch_utc": null,
+        "first_content_sha256": null,
+        "second_fetch_utc": null,
+        "second_content_sha256": null,
+        "comparison": "no_record",
+        "state": "first_pass_not_acquired",
+        "extra_records_after_the_recheck": 0
+      }
+    ]
+  },
+  "unanswered_source_refusals": [
+    {
+      "target": "delegated:01",
+      "kind": "delegated_act",
+      "line": "VI - terá suas alíquotas fixadas em lei ordinária, podendo ser específicas, por unidade de medida adotada, ou ad valorem;",
+      "about": "L2, L3",
+      "professional_question_ids": [
+        "R-01-1",
+        "R-01-2"
+      ],
+      "refusal_without_an_answer": {
+        "fetch_without_url": "target_has_no_candidate_address",
+        "fetch_with_an_unapproved_url": "address_not_a_candidate_of_the_plan",
+        "offline_ingest_without_a_decision_entry": "address_not_a_candidate_of_the_plan"
+      },
+      "admission_after_an_answer": "a dated DECISIONS.md entry names the act and its public Planalto address; the record then uses locator.origin decision_entry and cites that entry",
+      "not_a_permission_to_type_a_citation": true
+    },
+    {
+      "target": "delegated:02",
+      "kind": "delegated_act",
+      "line": "a) terá suas alíquotas reduzidas a zero, exceto em relação aos produtos que tenham industrialização incentivada na Zona Franca de Manaus, conforme critérios estabelecidos em lei complementar; e",
+      "about": "L2",
+      "professional_question_ids": [
+        "R-02-1",
+        "R-02-2"
+      ],
+      "refusal_without_an_answer": {
+        "fetch_without_url": "target_has_no_candidate_address",
+        "fetch_with_an_unapproved_url": "address_not_a_candidate_of_the_plan",
+        "offline_ingest_without_a_decision_entry": "address_not_a_candidate_of_the_plan"
+      },
+      "admission_after_an_answer": "a dated DECISIONS.md entry names the act and its public Planalto address; the record then uses locator.origin decision_entry and cites that entry",
+      "not_a_permission_to_type_a_citation": true
+    },
+    {
+      "target": "delegated:03",
+      "kind": "delegated_act",
+      "line": "§ 2º Ato do chefe do Poder Executivo da União definirá a metodologia para o cálculo do valor de referência mencionado no inciso III do caput deste artigo com base, entre outros, em cotações, índices ou preços vigentes na data do fato gerador, em bolsas de mercadorias e futuros, em agências de pesquisa ou em agências governamentais.",
+      "about": "L3",
+      "professional_question_ids": [
+        "R-03-1",
+        "R-03-2"
+      ],
+      "refusal_without_an_answer": {
+        "fetch_without_url": "target_has_no_candidate_address",
+        "fetch_with_an_unapproved_url": "address_not_a_candidate_of_the_plan",
+        "offline_ingest_without_a_decision_entry": "address_not_a_candidate_of_the_plan"
+      },
+      "admission_after_an_answer": "a dated DECISIONS.md entry names the act and its public Planalto address; the record then uses locator.origin decision_entry and cites that entry",
+      "not_a_permission_to_type_a_citation": true
+    },
+    {
+      "target": "delegated:04",
+      "kind": "delegated_act",
+      "line": "Art. 422. Observado o disposto nos arts. 419 e 420, as alíquotas do Imposto Seletivo aplicáveis nas operações com os bens e os serviços referidos no Anexo XVII são aquelas previstas em lei ordinária.",
+      "about": "L3",
+      "professional_question_ids": [
+        "R-04-1",
+        "R-04-2"
+      ],
+      "refusal_without_an_answer": {
+        "fetch_without_url": "target_has_no_candidate_address",
+        "fetch_with_an_unapproved_url": "address_not_a_candidate_of_the_plan",
+        "offline_ingest_without_a_decision_entry": "address_not_a_candidate_of_the_plan"
+      },
+      "admission_after_an_answer": "a dated DECISIONS.md entry names the act and its public Planalto address; the record then uses locator.origin decision_entry and cites that entry",
+      "not_a_permission_to_type_a_citation": true
+    },
+    {
+      "target": "delegated:05",
+      "kind": "delegated_act",
+      "line": "§ 3º Lei ordinária poderá estabelecer alíquotas específicas para os demais produtos fumígenos não referidos no inciso I do § 1º, as quais serão aplicadas cumulativamente com as alíquotas ad valorem.",
+      "about": "L3",
+      "professional_question_ids": [
+        "R-05-1",
+        "R-05-2"
+      ],
+      "refusal_without_an_answer": {
+        "fetch_without_url": "target_has_no_candidate_address",
+        "fetch_with_an_unapproved_url": "address_not_a_candidate_of_the_plan",
+        "offline_ingest_without_a_decision_entry": "address_not_a_candidate_of_the_plan"
+      },
+      "admission_after_an_answer": "a dated DECISIONS.md entry names the act and its public Planalto address; the record then uses locator.origin decision_entry and cites that entry",
+      "not_a_permission_to_type_a_citation": true
+    },
+    {
+      "target": "delegated:06",
+      "kind": "delegated_act",
+      "line": "§ 7º As alíquotas aplicáveis a bebidas alcoólicas poderão ser estabelecidas de modo a diferenciar as operações realizadas pelos pequenos produtores, definidos em lei ordinária.",
+      "about": "L3",
+      "professional_question_ids": [
+        "R-06-1",
+        "R-06-2"
+      ],
+      "refusal_without_an_answer": {
+        "fetch_without_url": "target_has_no_candidate_address",
+        "fetch_with_an_unapproved_url": "address_not_a_candidate_of_the_plan",
+        "offline_ingest_without_a_decision_entry": "address_not_a_candidate_of_the_plan"
+      },
+      "admission_after_an_answer": "a dated DECISIONS.md entry names the act and its public Planalto address; the record then uses locator.origin decision_entry and cites that entry",
+      "not_a_permission_to_type_a_citation": true
+    },
+    {
+      "target": "delegated:07",
+      "kind": "delegated_act",
+      "line": "§ 2º A redução a zero das alíquotas a que se refere o caput deste artigo não alcança os produtos enquadrados como bem de tecnologia da informação e comunicação, conforme regulamentação do art. 16-A da Lei nº 8.248, de 23 de outubro de 1991.",
+      "about": "L2",
+      "professional_question_ids": [
+        "R-07-1",
+        "R-07-2"
+      ],
+      "refusal_without_an_answer": {
+        "fetch_without_url": "target_has_no_candidate_address",
+        "fetch_with_an_unapproved_url": "address_not_a_candidate_of_the_plan",
+        "offline_ingest_without_a_decision_entry": "address_not_a_candidate_of_the_plan"
+      },
+      "admission_after_an_answer": "a dated DECISIONS.md entry names the act and its public Planalto address; the record then uses locator.origin decision_entry and cites that entry",
+      "not_a_permission_to_type_a_citation": true
+    },
+    {
+      "target": "delegated:08",
+      "kind": "delegated_act",
+      "line": "§ 3º O Poder Executivo da União divulgará a lista dos produtos cuja alíquota de IPI tenha sido reduzida a zero nos termos deste artigo e do art. 126, inciso III, alínea “a”, do ADCT.",
+      "about": "L2",
+      "professional_question_ids": [
+        "R-08-1",
+        "R-08-2"
+      ],
+      "refusal_without_an_answer": {
+        "fetch_without_url": "target_has_no_candidate_address",
+        "fetch_with_an_unapproved_url": "address_not_a_candidate_of_the_plan",
+        "offline_ingest_without_a_decision_entry": "address_not_a_candidate_of_the_plan"
+      },
+      "admission_after_an_answer": "a dated DECISIONS.md entry names the act and its public Planalto address; the record then uses locator.origin decision_entry and cites that entry",
+      "not_a_permission_to_type_a_citation": true
+    },
+    {
+      "target": "delegated:09",
+      "kind": "delegated_act",
+      "line": "VIII - será não cumulativo, compensando-se o imposto devido pelo contribuinte com o montante cobrado sobre todas as operações nas quais seja adquirente de bem material ou imaterial, inclusive direito, ou de serviço, excetuadas exclusivamente as consideradas de uso ou consumo pessoal especificadas em lei complementar e as hipóteses previstas nesta Constituição;",
+      "about": "L4",
+      "professional_question_ids": [
+        "R-09-1",
+        "R-09-2"
+      ],
+      "refusal_without_an_answer": {
+        "fetch_without_url": "target_has_no_candidate_address",
+        "fetch_with_an_unapproved_url": "address_not_a_candidate_of_the_plan",
+        "offline_ingest_without_a_decision_entry": "address_not_a_candidate_of_the_plan"
+      },
+      "admission_after_an_answer": "a dated DECISIONS.md entry names the act and its public Planalto address; the record then uses locator.origin decision_entry and cites that entry",
+      "not_a_permission_to_type_a_citation": true
+    }
+  ],
+  "professional_questions": {
+    "language": "pt-BR",
+    "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md",
+    "question_ids_by_target": {
+      "act:l10485": [
+        "A-l10485-1",
+        "A-l10485-2"
+      ],
+      "act:l10865": [
+        "A-l10865-1",
+        "A-l10865-2",
+        "A-l10865-3"
+      ],
+      "act:l11727": [
+        "A-l11727-1",
+        "A-l11727-2",
+        "A-l11727-3"
+      ],
+      "act:l8248": [
+        "A-l8248-1",
+        "A-l8248-2"
+      ],
+      "act:lc171": [
+        "A-lc171-1",
+        "A-lc171-2",
+        "A-lc171-3"
+      ],
+      "act:lc227": [
+        "A-lc227-1",
+        "A-lc227-2",
+        "A-lc227-3"
+      ],
+      "act:mpv497": [
+        "A-mpv497-1",
+        "A-mpv497-2",
+        "A-mpv497-3",
+        "A-mpv497-4"
+      ],
+      "veto_message:lc214:vep-88-25": [
+        "V-1-1",
+        "V-1-2",
+        "V-1-3",
+        "V-2-1",
+        "V-2-2",
+        "V-2-3"
+      ],
+      "delegated:01": [
+        "R-01-1",
+        "R-01-2"
+      ],
+      "delegated:02": [
+        "R-02-1",
+        "R-02-2"
+      ],
+      "delegated:03": [
+        "R-03-1",
+        "R-03-2"
+      ],
+      "delegated:04": [
+        "R-04-1",
+        "R-04-2"
+      ],
+      "delegated:05": [
+        "R-05-1",
+        "R-05-2"
+      ],
+      "delegated:06": [
+        "R-06-1",
+        "R-06-2"
+      ],
+      "delegated:07": [
+        "R-07-1",
+        "R-07-2"
+      ],
+      "delegated:08": [
+        "R-08-1",
+        "R-08-2"
+      ],
+      "delegated:09": [
+        "R-09-1",
+        "R-09-2"
+      ]
+    },
+    "asked_of_anyone": false,
+    "an_answer_is_in_the_tree": false
+  },
+  "counts": {
+    "exact_first_pass_targets": 8,
+    "acts_in_exact_first_pass": 7,
+    "veto_messages_in_exact_first_pass": 1,
+    "unanswered_source_refusals": 9,
+    "second_day_rechecks_complete": 0
+  },
+  "known_limits": [
+    "The packet is scaffolding, not evidence: the ledger remains the only acquisition record.",
+    "An inspect run validates bytes and provenance shape; it cannot prove when or how the operator obtained the bytes.",
+    "A Planalto compiled page may not be the legally sufficient source; that is exactly what the Portuguese questions ask.",
+    "A second-hop veto-message target appears only after the act page that links it is in the ledger and the plan is rebuilt."
+  ]
+}

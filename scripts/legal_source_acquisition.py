@@ -20,10 +20,12 @@ archived. This script does not fetch one. It does three things and decides no fi
 
     legal_source_acquisition.py              write the plan and the two documents
     legal_source_acquisition.py --check      rebuild and compare, validate the ledger; exit 1
+    legal_source_acquisition.py inspect TARGET URL FILE --fetched-utc T [--decision D0NN]
+                                             validate a page already on disk; write nothing
     legal_source_acquisition.py ingest TARGET URL FILE --fetched-utc T [--decision D0NN]
                                              record a page already on disk (offline)
     legal_source_acquisition.py fetch TARGET [URL] [--decision D0NN]
-                                             one request, then ingest (network; not run in D170)
+                                             one request, then ingest (network; not run here)
 
 No model is called and no `test_frozen` item is built; `src/contabench` is not imported.
 """
@@ -55,12 +57,16 @@ DECISIONS = ROOT / "DECISIONS.md"
 LEDGER_REL = "data/legal_archive/acquisition_ledger.json"
 PAGES_REL = "data/legal_archive/pages"
 PLAN = ROOT / "data" / "legal_archive" / "acquisition_plan.json"
+EXEC_PACKET = ROOT / "data" / "legal_archive" / "execution_packet.json"
 DOC = ROOT / "docs" / "LEGAL_L234_SOURCE_ACQUISITION_PLAN.md"
+EXEC_DOC = ROOT / "docs" / "LEGAL_SOURCE_EXECUTION_PACKET.md"
 DOC_PT = ROOT / "docs" / "LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
 DECISION = "DECISIONS.md D170"
+EXEC_DECISION = "DECISIONS.md D182"
 HOST = "www.planalto.gov.br"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 FORM = "token_stripped_html"
+INBOX_DIR = "/tmp/contabench-legal-inbox"
 
 # The same pattern and prefixes scripts/legal_l234_review_evidence.py names acts with, so that
 # a key here is a key of its manifest. Not imported: that module builds the splits on import
@@ -494,6 +500,13 @@ SCHEMA = {
     ],
     "no_field_holds": "a summary, a conclusion or a reviewer's answer; an unknown field refuses "
     "the ledger",
+    "second_day_recheck": {
+        "rule": "a target may have a second successful record only on a later UTC calendar day; records of a target are append-only in fetch-time order",
+        "same_day_refusal": "same_day_record_is_not_a_second_day_recheck",
+        "out_of_order_refusal": "records_of_a_target_out_of_fetch_order",
+        "comparison": "content.sha256 of the token-stripped HTML; the raw hash is not compared",
+        "different_content": "both records stay; the ledger does not choose a wording",
+    },
 }
 
 
@@ -552,16 +565,42 @@ def _hash_row(obj: Any, where: str) -> list[str]:
 
 
 def _planalto(url: Any) -> bool:
+    """A public Planalto page address, with no credentials, fragment, query or port.
+
+    The host is the one the statute corpus already archives. Rejecting the other parts keeps
+    the ledger from pretending that a credentialed, fragment-local or otherwise altered
+    address is the public source it names.
+    """
     if not isinstance(url, str):
         return False
     parts = urlsplit(url)
-    return parts.scheme == "https" and parts.hostname == HOST and not parts.query
+    try:
+        port = parts.port
+    except ValueError:
+        return False
+    return (
+        parts.scheme == "https"
+        and parts.hostname == HOST
+        and parts.username is None
+        and parts.password is None
+        and port is None
+        and not parts.query
+        and not parts.fragment
+    )
 
 
 def validate_record(
-    rec: Any, plan_targets: dict[str, Any], root: Path, entries: dict[str, str]
+    rec: Any,
+    plan_targets: dict[str, Any],
+    root: Path,
+    entries: dict[str, str],
+    packed_override: bytes | None = None,
 ) -> list[str]:
-    """Every reason one record is refused. An empty list is a record that stands."""
+    """Every reason one record is refused. An empty list is a record that stands.
+
+    `packed_override` is the would-be committed xz bytes of a previewed record. It lets the
+    offline inspector run exactly the same hash and identity checks without writing the file.
+    """
     problems = _shape(rec, RECORD_KEYS, "record")
     if problems:
         return problems
@@ -625,9 +664,12 @@ def validate_record(
         problems.append("path_not_of_the_record")
         return problems
     file = root / rec["path"]
-    if not file.is_file():
-        return ["file_missing"]
-    packed = file.read_bytes()
+    if packed_override is None:
+        if not file.is_file():
+            return ["file_missing"]
+        packed = file.read_bytes()
+    else:
+        packed = packed_override
     if digest(packed) != rec["xz"]:
         problems.append("xz_hash_mismatch")
     try:
@@ -656,7 +698,12 @@ def read_ledger(root: Path) -> dict[str, Any]:
     return strict_json((root / LEDGER_REL).read_text("utf-8"))
 
 
-def validate_ledger(ledger: Any, plan_targets: dict[str, Any], root: Path) -> list[str]:
+def validate_ledger(
+    ledger: Any,
+    plan_targets: dict[str, Any],
+    root: Path,
+    packed_overrides: dict[str, bytes] | None = None,
+) -> list[str]:
     """Every reason the ledger is refused, each with the record it is about."""
     problems = _shape(ledger, LEDGER_KEYS, "ledger")
     if problems:
@@ -665,14 +712,28 @@ def validate_ledger(ledger: Any, plan_targets: dict[str, Any], root: Path) -> li
         return ["wrong_type: ledger.schema_version or ledger.records"]
     entries = _decision_entries(root)
     seen: set[tuple[str, str]] = set()
+    seen_days: set[tuple[str, str]] = set()
+    last_fetch: dict[str, str] = {}
     named: set[str] = set()
+    overrides = packed_overrides or {}
     for n, rec in enumerate(ledger["records"]):
-        mine = validate_record(rec, plan_targets, root, entries)
+        override = None
+        if isinstance(rec, dict) and isinstance(rec.get("path"), str):
+            override = overrides.get(rec["path"])
+        mine = validate_record(rec, plan_targets, root, entries, packed_override=override)
         if not mine:
             key = (rec["target"], rec["fetch"]["fetched_utc"])
             if key in seen:
                 mine.append("duplicate_record")
             seen.add(key)
+            day = (rec["target"], rec["fetch"]["fetched_utc"][:10])
+            if day in seen_days:
+                mine.append("same_day_record_is_not_a_second_day_recheck")
+            seen_days.add(day)
+            previous = last_fetch.get(rec["target"])
+            if previous is not None and rec["fetch"]["fetched_utc"] < previous:
+                mine.append("records_of_a_target_out_of_fetch_order")
+            last_fetch[rec["target"]] = rec["fetch"]["fetched_utc"]
         if isinstance(rec, dict) and isinstance(rec.get("path"), str):
             named.add(rec["path"])
         problems += [f"record {n}: {p}" for p in mine]
@@ -685,7 +746,7 @@ def validate_ledger(ledger: Any, plan_targets: dict[str, Any], root: Path) -> li
     return problems
 
 
-def ingest(
+def prepare_record(
     root: Path,
     target: str,
     url: str,
@@ -698,8 +759,8 @@ def ingest(
     user_agent: str = "none: read from a file on disk",
     failed_attempts: int = 0,
     decision: str | None = None,
-) -> dict[str, Any]:
-    """Write the page without its F5 element and add its record, or raise and write nothing."""
+) -> tuple[dict[str, Any], bytes, dict[str, Any], dict[str, Any]]:
+    """The record, its xz bytes, the ledger it would join and the targets known before it."""
     ledger = read_ledger(root)
     plan_targets = targets(root, ledger)["targets"]
     spec = plan_targets.get(target)
@@ -730,16 +791,107 @@ def ingest(
         "xz": digest(packed),
         "identity": identity_of(target, spec, content),
     }
+    return rec, packed, ledger, plan_targets
+
+
+def preview_ingest(
+    root: Path,
+    target: str,
+    url: str,
+    raw: bytes,
+    *,
+    fetched_utc: str,
+    final_url: str | None = None,
+    http_status: int = 200,
+    last_modified: str | None = None,
+    user_agent: str = "none: read from a file on disk",
+    failed_attempts: int = 0,
+    decision: str | None = None,
+) -> dict[str, Any]:
+    """Run the ingest checks against bytes on disk and write nothing.
+
+    This is the offline intake scaffold: the operator can place a public page under the
+    uncommitted inbox and learn exactly whether the ledger reader would accept it before any
+    file under `data/legal_archive/pages/` is created. The timestamp is still the operator's
+    statement of when the page was fetched; the scaffold cannot verify that statement offline.
+    """
+    rec, packed, ledger, plan_targets = prepare_record(
+        root,
+        target,
+        url,
+        raw,
+        fetched_utc=fetched_utc,
+        final_url=final_url,
+        http_status=http_status,
+        last_modified=last_modified,
+        user_agent=user_agent,
+        failed_attempts=failed_attempts,
+        decision=decision,
+    )
+    candidate = {**ledger, "records": [*ledger["records"], rec]}
+    problems = validate_ledger(
+        candidate, plan_targets, root, packed_overrides={rec["path"]: packed}
+    )
+    if (root / rec["path"]).exists():
+        problems.append("file_already_exists")
+    return {
+        "target": target,
+        "url": url,
+        "writes_nothing": True,
+        "would_write": rec["path"],
+        "record": rec,
+        "problems": problems,
+        "accepted": not problems,
+    }
+
+
+def ingest(
+    root: Path,
+    target: str,
+    url: str,
+    raw: bytes,
+    *,
+    fetched_utc: str,
+    final_url: str | None = None,
+    http_status: int = 200,
+    last_modified: str | None = None,
+    user_agent: str = "none: read from a file on disk",
+    failed_attempts: int = 0,
+    decision: str | None = None,
+) -> dict[str, Any]:
+    """Write the page without its F5 element and add its record, or raise and write nothing."""
+    rec, packed, ledger, _plan_targets = prepare_record(
+        root,
+        target,
+        url,
+        raw,
+        fetched_utc=fetched_utc,
+        final_url=final_url,
+        http_status=http_status,
+        last_modified=last_modified,
+        user_agent=user_agent,
+        failed_attempts=failed_attempts,
+        decision=decision,
+    )
+    preview = preview_ingest(
+        root,
+        target,
+        url,
+        raw,
+        fetched_utc=fetched_utc,
+        final_url=final_url,
+        http_status=http_status,
+        last_modified=last_modified,
+        user_agent=user_agent,
+        failed_attempts=failed_attempts,
+        decision=decision,
+    )
+    if preview["problems"]:
+        raise Refused("; ".join(preview["problems"]))
     file = root / rec["path"]
-    if file.exists():
-        raise Refused("duplicate_record")
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_bytes(packed)
     candidate = {**ledger, "records": [*ledger["records"], rec]}
-    problems = validate_ledger(candidate, plan_targets, root)
-    if problems:
-        file.unlink()
-        raise Refused("; ".join(problems))
     (root / LEDGER_REL).write_text(_serialized(candidate), "utf-8")
     return rec
 
@@ -754,11 +906,24 @@ def fetch_and_ingest(
     if spec is None:
         raise Refused(f"unknown_target: {target}")
     if url is None:
+        if not spec["candidate_addresses"]:
+            raise Refused("target_has_no_candidate_address")
         if len(spec["candidate_addresses"]) != 1:
-            raise Refused("the target has no single candidate address; name one")
+            raise Refused("target_has_more_than_one_candidate_address; name one")
         url = spec["candidate_addresses"][0]
     if not _planalto(url):
         raise Refused("address_not_https_planalto: locator.url")
+    if decision is None:
+        if url not in spec["candidate_addresses"]:
+            raise Refused("address_not_a_candidate_of_the_plan")
+    else:
+        if url in spec["candidate_addresses"]:
+            raise Refused("decision_given_for_a_linked_address")
+        entry = _decision_entries(root).get(decision)
+        if entry is None:
+            raise Refused("decision_entry_not_found")
+        if url not in entry:
+            raise Refused("decision_entry_does_not_hold_the_address")
     got, failed = live.fetch_with_retries(url, 3, 5.0, 60.0, fetcher=fetcher, sleep=lambda _s: None)
     if got is None:
         raise Refused(f"no response after {len(failed)} requests: {failed[-1]}")
@@ -811,8 +976,9 @@ def empty_ledger() -> dict[str, Any]:
     return {
         "schema_version": SCHEMA_VERSION,
         "what": "Provenance records of pages fetched as evidence for findings L2, L3 and L4 "
-        "(DECISIONS.md D170). Written by scripts/legal_source_acquisition.py ingest or fetch, "
-        "read by its --check; never edited by hand. Empty: no page has been fetched.",
+        "(DECISIONS.md D170; schema tightened under D182). Written by "
+        "scripts/legal_source_acquisition.py ingest or fetch, read by its inspect or --check; "
+        "a record inside it is never edited by hand; the empty schema file is committed before any fetch. Empty: no page has been fetched.",
         "records": [],
     }
 
@@ -1057,6 +1223,127 @@ def controls() -> dict[str, Any]:
             .replace('"failed_attempts": 0', '"failed_attempts": 0.0', 1)
         ),
     )
+    refused_by_reader(
+        "address_with_userinfo",
+        "address_not_https_planalto",
+        set_(
+            ("locator", "url"),
+            act_spec["candidate_addresses"][0].replace("https://", "https://user@"),
+        ),
+    )
+    refused_by_reader(
+        "address_with_a_fragment",
+        "address_not_https_planalto",
+        set_(("locator", "url"), act_spec["candidate_addresses"][0] + "#top"),
+    )
+
+    def same_day_second_record(root: Path) -> None:
+        ledger = read_ledger(root)
+        first = ledger["records"][0]
+        second = json.loads(json.dumps(first))
+        second["fetch"]["fetched_utc"] = "2000-01-01T01:00:00Z"
+        second["path"] = record_path(first["target"], second["fetch"]["fetched_utc"])
+        (root / second["path"]).write_bytes((root / first["path"]).read_bytes())
+        ledger["records"].append(second)
+        (root / LEDGER_REL).write_text(_serialized(ledger), "utf-8")
+
+    refused_by_reader(
+        "same_day_second_record",
+        "same_day_record_is_not_a_second_day_recheck",
+        same_day_second_record,
+    )
+
+    def out_of_order_second_record(root: Path) -> None:
+        ledger = read_ledger(root)
+        first = ledger["records"][0]
+        second = json.loads(json.dumps(first))
+        second["fetch"]["fetched_utc"] = "1999-12-31T00:00:00Z"
+        second["path"] = record_path(first["target"], second["fetch"]["fetched_utc"])
+        (root / second["path"]).write_bytes((root / first["path"]).read_bytes())
+        ledger["records"].append(second)
+        (root / LEDGER_REL).write_text(_serialized(ledger), "utf-8")
+
+    refused_by_reader(
+        "out_of_order_second_record",
+        "records_of_a_target_out_of_fetch_order",
+        out_of_order_second_record,
+    )
+
+    # The offline inspector runs the same checks and leaves neither page nor record.
+    with tempfile.TemporaryDirectory() as tmp:
+        root = _scratch_root(Path(tmp))
+        preview = preview_ingest(
+            root, act_target, act_spec["candidate_addresses"][0], good_page, fetched_utc=when
+        )
+        files = (
+            sorted(p.name for p in (root / PAGES_REL).glob("*"))
+            if (root / PAGES_REL).is_dir()
+            else []
+        )
+        out["offline_inspect_control"] = {
+            "accepted": preview["accepted"],
+            "problems": preview["problems"],
+            "would_write": preview["would_write"],
+            "files_left": files,
+            "records_left": len(read_ledger(root)["records"]),
+        }
+
+    # A delegated line has no source until a person names one in a decision entry. Neither the
+    # network path nor offline ingest may invent one; both refuse before a byte is written.
+    with tempfile.TemporaryDirectory() as tmp:
+        root = _scratch_root(Path(tmp))
+        delegated_target = next(
+            k
+            for k, v in targets(root, read_ledger(root))["targets"].items()
+            if v["kind"] == "delegated_act"
+        )
+        calls = []
+
+        def fetcher(url: str, timeout: float) -> dict[str, Any]:
+            calls.append(url)
+            return {"raw": good_page, "final_url": url, "http_status": 200, "last_modified": None}
+
+        try:
+            fetch_and_ingest(root, delegated_target, None, None, fetcher=fetcher)
+            fetch_refused = ""
+        except Refused as exc:
+            fetch_refused = str(exc)
+        try:
+            fetch_and_ingest(
+                root,
+                delegated_target,
+                f"https://{HOST}/ccivil_03/controle/outro.htm",
+                None,
+                fetcher=fetcher,
+            )
+            explicit_fetch_refused = ""
+        except Refused as exc:
+            explicit_fetch_refused = str(exc)
+        try:
+            ingest(
+                root,
+                delegated_target,
+                f"https://{HOST}/ccivil_03/controle/outro.htm",
+                good_page,
+                fetched_utc=when,
+            )
+            ingest_refused = ""
+        except Refused as exc:
+            ingest_refused = str(exc)
+        files = (
+            sorted(p.name for p in (root / PAGES_REL).glob("*"))
+            if (root / PAGES_REL).is_dir()
+            else []
+        )
+        out["unanswered_source_refusal_control"] = {
+            "target": delegated_target,
+            "fetch_refused_with": fetch_refused,
+            "explicit_url_fetch_refused_with": explicit_fetch_refused,
+            "ingest_refused_with": ingest_refused,
+            "network_requests": calls,
+            "files_left": files,
+            "records_left": len(read_ledger(root)["records"]),
+        }
 
     # Ingest itself refuses and leaves nothing behind.
     ingest_rows: dict[str, Any] = {}
@@ -1558,6 +1845,267 @@ def questions(tgt: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# ---- the execution packet -----------------------------------------------------------------------
+
+
+def _question_ids(q: dict[str, Any]) -> dict[str, list[str]]:
+    """Question ids by target, without repeating the Portuguese text in the packet."""
+    out: dict[str, list[str]] = {}
+    for block in q["acts"]:
+        out.setdefault(block["target"], []).extend(item["id"] for item in block["questions"])
+    for block in q["vetoed_lines"]:
+        out.setdefault(block["target"], []).extend(item["id"] for item in block["questions"])
+    for block in q["delegated"]:
+        out.setdefault(block["target"], []).extend(item["id"] for item in block["questions"])
+    return {k: sorted(set(v)) for k, v in out.items()}
+
+
+def recheck_rows(ledger: dict[str, Any], order: list[str]) -> list[dict[str, Any]]:
+    """The second-day state of each acquirable target, computed only from ledger records."""
+    rows = []
+    for target in order:
+        recs = sorted(
+            (r for r in ledger["records"] if r.get("target") == target),
+            key=lambda r: r["fetch"]["fetched_utc"],
+        )
+        row: dict[str, Any] = {
+            "target": target,
+            "records": len(recs),
+            "first_fetch_utc": recs[0]["fetch"]["fetched_utc"] if recs else None,
+            "first_content_sha256": recs[0]["content"]["sha256"] if recs else None,
+            "second_fetch_utc": None,
+            "second_content_sha256": None,
+            "comparison": "no_record",
+            "state": "first_pass_not_acquired",
+            "extra_records_after_the_recheck": 0,
+        }
+        if recs:
+            row["comparison"] = "recheck_not_acquired"
+            row["state"] = "second_day_recheck_owed"
+        if len(recs) > 1:
+            first, second = recs[0], recs[1]
+            row.update(
+                second_fetch_utc=second["fetch"]["fetched_utc"],
+                second_content_sha256=second["content"]["sha256"],
+                extra_records_after_the_recheck=max(len(recs) - 2, 0),
+            )
+            same = first["content"]["sha256"] == second["content"]["sha256"]
+            row["comparison"] = (
+                "same_token_stripped_content_sha256"
+                if same
+                else "different_token_stripped_content_sha256"
+            )
+            row["state"] = (
+                "second_day_recheck_complete_content_unchanged"
+                if same
+                else "second_day_recheck_complete_content_changed"
+            )
+        rows.append(row)
+    return rows
+
+
+def _inbox_file(target: str, pass_name: str) -> str:
+    return f"{INBOX_DIR}/{target.replace(':', '_')}.{pass_name}.htm"
+
+
+def execution_packet(m: dict[str, Any]) -> dict[str, Any]:
+    """The operator-facing execution scaffold, derived from the acquisition plan.
+
+    It writes no choice of its own: S2 of the plan still belongs to the owner or to a lane the
+    owner gives it to. Every command shown here is either a preview or a public-page acquisition
+    command; neither was run for this packet.
+    """
+    ledger = read_ledger(ROOT)
+    tgt = m["targets"]
+    order = m["acquisition_order"]
+    qids = _question_ids(m["questions"])
+    base = "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py"
+    first_pass = []
+    for sequence, target in enumerate(order, 1):
+        spec = tgt[target]
+        url = spec["candidate_addresses"][0] if len(spec["candidate_addresses"]) == 1 else None
+        inbox = _inbox_file(target, "first")
+        recheck_inbox = _inbox_file(target, "second")
+        row: dict[str, Any] = {
+            "sequence": sequence,
+            "target": target,
+            "kind": spec["kind"],
+            "act": spec.get("act"),
+            "url": url,
+            "professional_question_ids": qids.get(target, []),
+            "source_of_url": "link_in_an_archived_page" if url else None,
+            "fetch_command": f"{base} fetch {target}" if url else None,
+            "offline_file": inbox,
+            "offline_inspect_command": (
+                f"{base} inspect {target} {url} {inbox} --final-url {url} --fetched-utc YYYY-MM-DDTHH:MM:SSZ"
+                if url
+                else None
+            ),
+            "offline_ingest_command": (
+                f"{base} ingest {target} {url} {inbox} --final-url {url} --fetched-utc YYYY-MM-DDTHH:MM:SSZ"
+                if url
+                else None
+            ),
+            "recheck_offline_file": recheck_inbox,
+            "recheck_offline_inspect_command": (
+                f"{base} inspect {target} {url} {recheck_inbox} --final-url {url} --fetched-utc YYYY-MM-DDTHH:MM:SSZ"
+                if url
+                else None
+            ),
+            "recheck_offline_ingest_command": (
+                f"{base} ingest {target} {url} {recheck_inbox} --final-url {url} --fetched-utc YYYY-MM-DDTHH:MM:SSZ"
+                if url
+                else None
+            ),
+            "record_path_pattern": f"{PAGES_REL}/{target.replace(':', '_')}."
+            "<fetched-utc digits>.htm.xz",
+        }
+        if spec["kind"] == "veto_message":
+            row["linked_from_page"] = spec["linked_from_page"]
+            row["why_after_the_acts"] = (
+                "the act pages can disclose second-hop veto-message targets when the plan is rebuilt"
+            )
+        first_pass.append(row)
+
+    unanswered = []
+    for target, spec in tgt.items():
+        if spec["kind"] != "delegated_act" and spec["candidate_addresses"]:
+            continue
+        unanswered.append(
+            {
+                "target": target,
+                "kind": spec["kind"],
+                "line": spec.get("line"),
+                "about": spec.get("about"),
+                "professional_question_ids": qids.get(target, []),
+                "refusal_without_an_answer": {
+                    "fetch_without_url": "target_has_no_candidate_address",
+                    "fetch_with_an_unapproved_url": "address_not_a_candidate_of_the_plan",
+                    "offline_ingest_without_a_decision_entry": "address_not_a_candidate_of_the_plan",
+                },
+                "admission_after_an_answer": (
+                    "a dated DECISIONS.md entry names the act and its public Planalto address; "
+                    "the record then uses locator.origin decision_entry and cites that entry"
+                ),
+                "not_a_permission_to_type_a_citation": True,
+            }
+        )
+
+    rows = recheck_rows(ledger, order) if not m["ledger_problems"] else []
+    return {
+        "what": "Offline acquisition/import execution packet for the acts and veto-message "
+        "targets of the L2/L3/L4 legal-source plan. It is generated from committed inputs and "
+        "neither fetches nor imports anything.",
+        "decision": EXEC_DECISION,
+        "extends": DECISION,
+        "issue": 32,
+        "generated_by": "scripts/legal_source_acquisition.py",
+        "network_used_to_write_it": False,
+        "writes_or_chooses_no_law": True,
+        "public_verifiable_sources_only": {
+            "host": HOST,
+            "scheme": "https",
+            "no_userinfo_query_fragment_or_port": True,
+            "address_must_be": [
+                "a candidate address derived from a committed archived page",
+                "or an address written in the dated DECISIONS.md entry the record cites",
+            ],
+        },
+        "operator_or_owner_choice_made": False,
+        "ledger": {
+            "path": LEDGER_REL,
+            "schema_version": SCHEMA_VERSION,
+            "shape": {
+                "ledger_keys": list(LEDGER_KEYS),
+                "record_keys": list(RECORD_KEYS),
+                "locator_keys": list(LOCATOR_KEYS),
+                "fetch_keys": list(FETCH_KEYS),
+                "hash_keys": list(HASH_KEYS),
+            },
+            "hash_meaning": {
+                "raw": "SHA-256 and byte count of the response body exactly as received; the raw body is never committed",
+                "content": "SHA-256 and byte count of the token-stripped HTML inside the committed xz file",
+                "xz": "SHA-256 and byte count of the committed compressed file",
+            },
+            "strict_reading": [
+                "no repeated JSON key",
+                "no float or NaN",
+                "no unknown field",
+                "no HTTP status other than 200",
+                "no raw F5 element in the committed page",
+                "no file without a record and no record whose file does not hash to its row",
+                "no second successful record of a target on the same UTC calendar day",
+                "no record of a target appended out of fetch-time order",
+                "an act page is refused when the first act its wording names is not the target act",
+            ],
+        },
+        "offline_import_scaffold": {
+            "inbox_directory_outside_the_tree": INBOX_DIR,
+            "inbox_files_are_raw_inputs_and_are_never_committed": True,
+            "inspect_before_ingest": True,
+            "inspect_writes_nothing": True,
+            "ingest_refuses_and_leaves_nothing_when_preview_has_a_problem": True,
+            "commands": {
+                "inspect": f"{base} inspect TARGET URL FILE --final-url URL --fetched-utc YYYY-MM-DDTHH:MM:SSZ [--decision D0NN]",
+                "ingest": f"{base} ingest TARGET URL FILE --final-url URL --fetched-utc YYYY-MM-DDTHH:MM:SSZ [--decision D0NN]",
+                "check": "make legal-source-acquisition-check",
+            },
+            "optional_provenance_flags": [
+                "--http-status N",
+                "--last-modified HEADER",
+                "--user-agent UA",
+                "--failed-attempts N",
+            ],
+            "offline_provenance_limit": (
+                "the timestamp and final address are explicit operator statements; offline bytes cannot prove them"
+            ),
+        },
+        "exact_first_pass_plan": first_pass,
+        "second_day_recheck_protocol": {
+            "unit": "one target",
+            "first_pass": "acquire the target once and let the ledger record stand",
+            "second_pass": (
+                "acquire the same target again on a later UTC calendar day, using the same "
+                "locator unless a dated decision entry supersedes it"
+            ),
+            "same_day_second_success": "refused as same_day_record_is_not_a_second_day_recheck",
+            "comparison_hash": "content.sha256 of the token-stripped HTML, never the raw hash",
+            "raw_hash_not_compared_because": "Planalto pages can carry a per-request F5 element",
+            "if_hashes_match": "the recheck is complete and both records stay",
+            "if_hashes_differ": (
+                "the page moved between the two days; both records stay, and neither the packet "
+                "nor the ledger decides which wording answers a legal question"
+            ),
+            "rows": rows,
+        },
+        "unanswered_source_refusals": unanswered,
+        "professional_questions": {
+            "language": "pt-BR",
+            "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md",
+            "question_ids_by_target": qids,
+            "asked_of_anyone": m["questions"]["asked_of_anyone"],
+            "an_answer_is_in_the_tree": m["questions"]["an_answer_is_in_the_tree"],
+        },
+        "counts": {
+            "exact_first_pass_targets": len(first_pass),
+            "acts_in_exact_first_pass": sum(r["kind"] == "act" for r in first_pass),
+            "veto_messages_in_exact_first_pass": sum(
+                r["kind"] == "veto_message" for r in first_pass
+            ),
+            "unanswered_source_refusals": len(unanswered),
+            "second_day_rechecks_complete": sum(
+                r["state"].startswith("second_day_recheck_complete") for r in rows
+            ),
+        },
+        "known_limits": [
+            "The packet is scaffolding, not evidence: the ledger remains the only acquisition record.",
+            "An inspect run validates bytes and provenance shape; it cannot prove when or how the operator obtained the bytes.",
+            "A Planalto compiled page may not be the legally sufficient source; that is exactly what the Portuguese questions ask.",
+            "A second-hop veto-message target appears only after the act page that links it is in the ledger and the plan is rebuilt.",
+        ],
+    }
+
+
 # ---- rendering ----------------------------------------------------------------------------------
 
 
@@ -1810,6 +2358,176 @@ def render(m: dict[str, Any]) -> str:
     return "\n".join(L) + "\n"
 
 
+def render_execution(p: dict[str, Any]) -> str:
+    """The execution packet as a document; every row comes from `execution_packet.json`."""
+    c = p["counts"]
+    L = [
+        "# Legal-source acquisition execution packet",
+        "",
+        "Generated by `scripts/legal_source_acquisition.py` (`make legal-source-acquisition`) from",
+        "`data/legal_archive/execution_packet.json`; do not edit by hand. Recorded by",
+        f"`{p['decision']}` under `ISSUES.md` issue {p['issue']}. It extends the acquisition plan",
+        f"of {p['extends']} and does not replace it.",
+        "",
+        "**Nothing here was fetched, imported, answered or decided.** The packet is an offline",
+        "scaffold for a later operator acting under step S2 of the acquisition plan. The ledger",
+        "remains the only acquisition record. No command in this document was run to write it,",
+        "no model was called, no `test_frozen` item was built, and no citation or wording of law",
+        "was invented.",
+        "",
+        "## 1. Public-source boundary",
+        "",
+        f"Only `https` pages on `{p['public_verifiable_sources_only']['host']}` can enter the",
+        "ledger. The address must be a candidate derived from a committed archived page, or an",
+        "address written in the dated decision entry the record cites. Userinfo, a query, a",
+        "fragment and a port are refused. A browser-rendered or saved-as-HTML file, a copied",
+        "citation, a private repository and a page on any other host are not inputs of this",
+        "scaffold; only response bytes obtained from the public host can be inspected.",
+        "",
+        "## 2. Exact first-pass plan",
+        "",
+        f"Executable targets now in the plan: {c['exact_first_pass_targets']} "
+        f"(act rows: {c['acts_in_exact_first_pass']}; veto-message rows: "
+        f"{c['veto_messages_in_exact_first_pass']}). Run one acquisition",
+        "at a time, in this order, only after the decision entry required by step S2 says who",
+        "fetches which targets and on which day. `inspect` is for a raw response already saved",
+        "outside the tree; `fetch` makes one public request path through the existing retried",
+        "fetcher and then ingests the response.",
+        "",
+    ]
+    L += _table(
+        ["seq", "target", "kind", "url", "network command", "offline inspect command", "questions"],
+        [
+            [
+                row["sequence"],
+                f"`{row['target']}`",
+                row["kind"],
+                f"`{row['url']}`" if row["url"] else "—",
+                f"`{row['fetch_command']}`" if row["fetch_command"] else "—",
+                f"`{row['offline_inspect_command']}`" if row["offline_inspect_command"] else "—",
+                ", ".join(f"`{q}`" for q in row["professional_question_ids"]) or "—",
+            ]
+            for row in p["exact_first_pass_plan"]
+        ],
+    )
+    L += [
+        "",
+        "The corresponding offline ingest command is the inspect command with `ingest` in place",
+        "of `inspect`. The raw file belongs under the temporary inbox named in the JSON manifest,",
+        "outside the repository, and is never committed. The record path is derived from the",
+        "target and the UTC fetch timestamp; it is never typed by hand.",
+        "",
+        "## 3. Offline import scaffold",
+        "",
+        "1. Save the public response body exactly as received under the temporary inbox.",
+        "2. Run the target's `inspect` command. It strips only the F5 element in memory, computes",
+        "   the raw/content/xz hashes, checks target identity, locator provenance, timestamp,",
+        "   duplicates and the second-day rule, prints the would-be record as JSON, and writes nothing.",
+        "3. Only if the preview has no problem, run the same command with `ingest`. A refusal",
+        "   leaves neither a page nor a ledger record.",
+        "4. Run `make legal-source-acquisition`, inspect the diff, then run",
+        "   `make legal-source-acquisition-check`.",
+        "",
+        "The timestamp and final address in an offline import are explicit operator statements.",
+        "The scaffold cannot verify them offline; it can only make the record explicit,",
+        "reproducible and hash-pinned.",
+        "",
+        "## 4. Hash and ledger schema",
+        "",
+        f"Ledger: `{p['ledger']['path']}`, schema version {p['ledger']['schema_version']}.",
+        "",
+    ]
+    L += _table(
+        ["part", "keys or meaning"],
+        [
+            ["ledger", ", ".join(f"`{k}`" for k in p["ledger"]["shape"]["ledger_keys"])],
+            ["record", ", ".join(f"`{k}`" for k in p["ledger"]["shape"]["record_keys"])],
+            ["locator", ", ".join(f"`{k}`" for k in p["ledger"]["shape"]["locator_keys"])],
+            ["fetch", ", ".join(f"`{k}`" for k in p["ledger"]["shape"]["fetch_keys"])],
+            ["hash row", ", ".join(f"`{k}`" for k in p["ledger"]["shape"]["hash_keys"])],
+            ["`raw`", p["ledger"]["hash_meaning"]["raw"]],
+            ["`content`", p["ledger"]["hash_meaning"]["content"]],
+            ["`xz`", p["ledger"]["hash_meaning"]["xz"]],
+        ],
+    )
+    L += [
+        "",
+        "Strict-reading refusals include:",
+        "",
+    ]
+    L += [f"- {item}." for item in p["ledger"]["strict_reading"]]
+    proto = p["second_day_recheck_protocol"]
+    L += [
+        "",
+        "## 5. Second-day recheck protocol",
+        "",
+        "For each target, acquire once, then acquire the same target again on a later UTC",
+        "calendar day. A second successful record on the same UTC day is refused as",
+        f"`{proto['same_day_second_success'].rsplit(' as ', 1)[-1]}`. Compare only",
+        f"`{proto['comparison_hash']}`; the raw hash is not compared because",
+        f"{proto['raw_hash_not_compared_because']}. If the content hashes differ, both records",
+        "stay and the movement is evidence of amendment or re-editing, not a choice of wording.",
+        "The exact recheck inspect and ingest commands are the `recheck_offline_*` fields of each",
+        "target row in the JSON packet; they use the same public URL and the `.second` inbox file.",
+        "",
+    ]
+    L += _table(
+        ["target", "records", "first fetch", "second fetch", "comparison", "state"],
+        [
+            [
+                f"`{r['target']}`",
+                r["records"],
+                r["first_fetch_utc"] or "—",
+                r["second_fetch_utc"] or "—",
+                r["comparison"],
+                r["state"],
+            ]
+            for r in proto["rows"]
+        ]
+        or [["—", 0, "—", "—", "ledger refused", "ledger refused"]],
+    )
+    L += [
+        "",
+        f"Completed second-day rechecks: {c['second_day_rechecks_complete']}.",
+        "",
+        "## 6. Unanswered-source refusals",
+        "",
+        f"Targets or delegated lines with no acquirable address: {c['unanswered_source_refusals']}.",
+        "They are not fetchable and offline ingest refuses them until a professional answer or",
+        "owner decision names the act and its public address in a dated decision entry. The entry",
+        "is evidence of provenance, not a licence to type a citation into the corpus.",
+        "",
+    ]
+    L += _table(
+        ["target", "kind", "fetch refusal", "offline ingest refusal", "questions"],
+        [
+            [
+                f"`{r['target']}`",
+                r["kind"],
+                f"`{r['refusal_without_an_answer']['fetch_without_url']}`",
+                f"`{r['refusal_without_an_answer']['offline_ingest_without_a_decision_entry']}`",
+                ", ".join(f"`{q}`" for q in r["professional_question_ids"]) or "—",
+            ]
+            for r in p["unanswered_source_refusals"]
+        ],
+    )
+    q = p["professional_questions"]
+    L += [
+        "",
+        "## 7. Portuguese professional questions",
+        "",
+        f"The questions are in `{q['document']}`. Asked of anyone: {_yn(q['asked_of_anyone'])};",
+        f"an answer is in the tree: {_yn(q['an_answer_is_in_the_tree'])}. The packet repeats no",
+        "question text; it carries only the ids above so the operator can put the exact sheet to",
+        "the professional beside the D151 questions.",
+        "",
+        "## 8. Known limits",
+        "",
+    ]
+    L += [f"- {item}" for item in p["known_limits"]]
+    return "\n".join(L).rstrip("\n") + "\n"
+
+
 def _pt_question(item: dict[str, Any]) -> list[str]:
     L = [f"### {item['id']}", "", item["text"], ""]
     return L
@@ -1916,7 +2634,14 @@ def check() -> list[str]:
     except Refused as exc:
         return [f"ledger refused: {exc}"]
     problems = [f"ledger: {p}" for p in m["ledger_problems"]]
-    for path, want in ((PLAN, _serialized(m)), (DOC, render(m)), (DOC_PT, render_pt(m))):
+    packet = execution_packet(m)
+    for path, want in (
+        (PLAN, _serialized(m)),
+        (EXEC_PACKET, _serialized(packet)),
+        (DOC, render(m)),
+        (EXEC_DOC, render_execution(packet)),
+        (DOC_PT, render_pt(m)),
+    ):
         if not path.exists() or path.read_text("utf-8") != want:
             problems.append(f"{path.relative_to(ROOT)} is not what the tree produces")
     ctl = m["controls"]
@@ -1929,18 +2654,50 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true")
     sub = ap.add_subparsers(dest="cmd")
+    p_inspec = sub.add_parser("inspect", help="validate a page already on disk; write nothing")
+    p_inspec.add_argument("target")
+    p_inspec.add_argument("url")
+    p_inspec.add_argument("file", type=Path)
+    p_inspec.add_argument("--fetched-utc", required=True)
+    p_inspec.add_argument("--decision")
+    p_inspec.add_argument("--final-url", required=True)
+    p_inspec.add_argument("--http-status", type=int, default=200)
+    p_inspec.add_argument("--last-modified")
+    p_inspec.add_argument("--user-agent", default="none: read from a file on disk")
+    p_inspec.add_argument("--failed-attempts", type=int, default=0)
     p_in = sub.add_parser("ingest", help="record a page already on disk; no network")
     p_in.add_argument("target")
     p_in.add_argument("url")
     p_in.add_argument("file", type=Path)
     p_in.add_argument("--fetched-utc", required=True)
     p_in.add_argument("--decision")
+    p_in.add_argument("--final-url", required=True)
+    p_in.add_argument("--http-status", type=int, default=200)
+    p_in.add_argument("--last-modified")
+    p_in.add_argument("--user-agent", default="none: read from a file on disk")
+    p_in.add_argument("--failed-attempts", type=int, default=0)
     p_f = sub.add_parser("fetch", help="one request to planalto.gov.br, then ingest")
     p_f.add_argument("target")
     p_f.add_argument("url", nargs="?")
     p_f.add_argument("--decision")
     args = ap.parse_args()
     try:
+        if args.cmd == "inspect":
+            preview = preview_ingest(
+                ROOT,
+                args.target,
+                args.url,
+                args.file.read_bytes(),
+                fetched_utc=args.fetched_utc,
+                final_url=args.final_url,
+                http_status=args.http_status,
+                last_modified=args.last_modified,
+                user_agent=args.user_agent,
+                failed_attempts=args.failed_attempts,
+                decision=args.decision,
+            )
+            print(_serialized(preview), end="")
+            return 0 if preview["accepted"] else 2
         if args.cmd == "ingest":
             rec = ingest(
                 ROOT,
@@ -1948,6 +2705,11 @@ def main() -> int:
                 args.url,
                 args.file.read_bytes(),
                 fetched_utc=args.fetched_utc,
+                final_url=args.final_url,
+                http_status=args.http_status,
+                last_modified=args.last_modified,
+                user_agent=args.user_agent,
+                failed_attempts=args.failed_attempts,
                 decision=args.decision,
             )
             print(f"recorded {rec['path']}; run make legal-source-acquisition")
@@ -1972,10 +2734,16 @@ def main() -> int:
             )
         return 1 if problems else 0
     m = build()
+    packet = execution_packet(m)
     PLAN.write_text(_serialized(m), "utf-8")
+    EXEC_PACKET.write_text(_serialized(packet), "utf-8")
     DOC.write_text(render(m), "utf-8")
+    EXEC_DOC.write_text(render_execution(packet), "utf-8")
     DOC_PT.write_text(render_pt(m), "utf-8")
-    print(f"wrote {PLAN.relative_to(ROOT)}, {DOC.relative_to(ROOT)}, {DOC_PT.relative_to(ROOT)}")
+    print(
+        f"wrote {PLAN.relative_to(ROOT)}, {EXEC_PACKET.relative_to(ROOT)}, "
+        f"{DOC.relative_to(ROOT)}, {EXEC_DOC.relative_to(ROOT)}, {DOC_PT.relative_to(ROOT)}"
+    )
     return 0
 
 

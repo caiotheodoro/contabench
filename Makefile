@@ -513,10 +513,10 @@ legal-l234-evidence-check: ## Fail if the committed L2/L3/L4 evidence manifest o
 	PYTHONPATH=src $(PYTHON) scripts/legal_l234_review_evidence.py --check
 
 .PHONY: legal-source-acquisition legal-source-acquisition-check
-legal-source-acquisition: ## The acts and veto messages the L2/L3/L4 wording points at and the tree does not hold: the address each archived Planalto page links for it (none requested), the fetch order, the provenance record a fetched page must carry with planted refusals, and questions in Portuguese about the sources; writes data/legal_archive/acquisition_plan.json, docs/LEGAL_L234_SOURCE_ACQUISITION_PLAN.md and docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md (DECISIONS.md D170). Fetches nothing, decides nothing; no model call, no test_frozen item.
+legal-source-acquisition: ## The acts and veto messages the L2/L3/L4 wording points at and the tree does not hold: the address each archived Planalto page links for it (none requested), the fetch order, the offline execution packet, the provenance record a fetched page must carry with planted refusals, and questions in Portuguese about the sources; writes data/legal_archive/acquisition_plan.json, data/legal_archive/execution_packet.json, docs/LEGAL_L234_SOURCE_ACQUISITION_PLAN.md, docs/LEGAL_SOURCE_EXECUTION_PACKET.md and docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md (DECISIONS.md D170, D182). Fetches nothing, decides nothing; no model call, no test_frozen item.
 	PYTHONPATH=src $(PYTHON) scripts/legal_source_acquisition.py
 
-legal-source-acquisition-check: ## Fail if the acquisition plan or its two documents are not what the tree produces, if a planted record is not refused, or if a record of data/legal_archive/acquisition_ledger.json does not pin its page (DECISIONS.md D170). Writes nothing, fetches nothing.
+legal-source-acquisition-check: ## Fail if the acquisition plan, execution packet or their documents are not what the tree produces, if a planted record is not refused, or if a record of data/legal_archive/acquisition_ledger.json does not pin its page (DECISIONS.md D170, D182). Writes nothing, fetches nothing.
 	PYTHONPATH=src $(PYTHON) scripts/legal_source_acquisition.py --check
 
 .PHONY: legal-l234-prototype-tests legal-l234-prototype-tests-check

@@ -667,7 +667,7 @@
     }
   ],
   "schema": {
-    "schema_version": 1,
+    "schema_version": 2,
     "ledger": "data/legal_archive/acquisition_ledger.json",
     "ledger_keys": [
       "schema_version",
@@ -708,7 +708,14 @@
       "a source of the corpus: no excerpt is cut from it and the engine reads none of it",
       "an answer to a question of docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
     ],
-    "no_field_holds": "a summary, a conclusion or a reviewer's answer; an unknown field refuses the ledger"
+    "no_field_holds": "a summary, a conclusion or a reviewer's answer; an unknown field refuses the ledger",
+    "second_day_recheck": {
+      "rule": "a target may have a second successful record only on a later UTC calendar day; records of a target are append-only in fetch-time order",
+      "same_day_refusal": "same_day_record_is_not_a_second_day_recheck",
+      "out_of_order_refusal": "records_of_a_target_out_of_fetch_order",
+      "comparison": "content.sha256 of the token-stripped HTML; the raw hash is not compared",
+      "different_content": "both records stay; the ledger does not choose a wording"
+    }
   },
   "identity_rule_on_committed_pages": {
     "pages": {
@@ -873,6 +880,22 @@
           "454": false
         }
       }
+    },
+    "offline_inspect_control": {
+      "accepted": true,
+      "problems": [],
+      "would_write": "data/legal_archive/pages/act_l10485.20000101T000000Z.htm.xz",
+      "files_left": [],
+      "records_left": 0
+    },
+    "unanswered_source_refusal_control": {
+      "target": "delegated:01",
+      "fetch_refused_with": "target_has_no_candidate_address",
+      "explicit_url_fetch_refused_with": "address_not_a_candidate_of_the_plan",
+      "ingest_refused_with": "record 0: address_not_a_candidate_of_the_plan",
+      "network_requests": [],
+      "files_left": [],
+      "records_left": 0
     },
     "refused_by_the_reader": {
       "unknown_field": {
@@ -1049,7 +1072,8 @@
       "same_record_twice": {
         "expected": "duplicate_record",
         "refused_with": [
-          "duplicate_record"
+          "duplicate_record",
+          "same_day_record_is_not_a_second_day_recheck"
         ],
         "held": true
       },
@@ -1080,6 +1104,36 @@
           "non_integer_number"
         ],
         "held": true
+      },
+      "address_with_userinfo": {
+        "expected": "address_not_https_planalto",
+        "refused_with": [
+          "address_not_a_candidate_of_the_plan",
+          "address_not_https_planalto"
+        ],
+        "held": true
+      },
+      "address_with_a_fragment": {
+        "expected": "address_not_https_planalto",
+        "refused_with": [
+          "address_not_a_candidate_of_the_plan",
+          "address_not_https_planalto"
+        ],
+        "held": true
+      },
+      "same_day_second_record": {
+        "expected": "same_day_record_is_not_a_second_day_recheck",
+        "refused_with": [
+          "same_day_record_is_not_a_second_day_recheck"
+        ],
+        "held": true
+      },
+      "out_of_order_second_record": {
+        "expected": "records_of_a_target_out_of_fetch_order",
+        "refused_with": [
+          "records_of_a_target_out_of_fetch_order"
+        ],
+        "held": true
       }
     },
     "refused_at_ingest": {
@@ -1099,8 +1153,8 @@
         "records_left": 0
       }
     },
-    "n_refusals_planted": 31,
-    "n_refusals_held": 31
+    "n_refusals_planted": 35,
+    "n_refusals_held": 35
   },
   "questions": {
     "language": "pt-BR",
