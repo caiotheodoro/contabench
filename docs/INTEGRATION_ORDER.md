@@ -138,6 +138,22 @@ Merge-validation record `wave8-integrated`: `756faac` to `98fff1a`. Strongly bis
 | `c0dcfa2` | not_validated | not_recorded | none | Merge contabench-wave8/strict-json-unwalked-pair-rehearsal-design (renumbered D169); a ... |
 | `47457cd` | not_validated | not_recorded | none | Merge contabench-wave8/legal-l234-archive-and-professional-packet (renumbered D170); no... |
 | `227ffcc` | not_validated | not_recorded | none | Merge contabench-wave8/operator-decision-consolidation-packet (renumbered D171); follow... |
+
+Merge-validation record `wave9-integrated`: `98fff1a` to `5d14dc3`. Strongly bisectable under this record: no.
+
+| merge | state | collection | receipt rc | subject |
+|---|---|---|---|---|
+| `702467a` | not_validated | not_recorded | none | Merge wave-9 lane: typed CI claims conversion (D175) |
+| `8105137` | not_validated | not_recorded | none | Merge wave-9 lane: stale M15 prose repair (D176) |
+| `383a442` | not_validated | not_recorded | none | Merge wave-9 lane: mutant adoption ancestry precision (D177) |
+| `06b89bd` | not_validated | not_recorded | none | Merge wave-9 lane: merge-chain validation policy (D178) |
+| `dd8686d` | not_validated | not_recorded | none | Merge wave-9 lane: professional-review operator path (D179) |
+| `7be874f` | not_validated | not_recorded | none | Merge wave-9 lane: strict-pair execution readiness (D180) |
+| `c6ac567` | not_validated | not_recorded | none | Merge wave-9 lane: signing-reader hazard repair package (D181) |
+| `c2374a6` | not_validated | not_recorded | none | Merge wave-9 lane: legal-source acquisition execution packet (D182) |
+| `7903925` | not_validated | not_recorded | none | Merge wave-9 lane: segmented validation receipt (D183) |
+| `4b385f6` | not_validated | not_recorded | none | Merge wave-9 lane: operator decision execution agenda (D184) |
+| `527a899` | not_validated | not_recorded | none | Merge wave-9 lane: adversarial wave-8 verifier audit (D185) |
 <!-- END GENERATED: integration_gate merge-validations -->
 
 ## Receipts of the exit condition in the tree

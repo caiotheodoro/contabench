@@ -1,0 +1,208 @@
+{
+  "schema": "contabench.merge_validation.v1",
+  "what": "The first-parent merge heads of one integration chain and the validation evidence committed for them. `validated` is a green validate receipt of the exact merge commit and tree. `collection_failure` is a committed chain record whose collection state is not `collects`; it is distinct from a validation run that was never made and from one that ran and failed. `not_validated` means no usable receipt is in the tree, not that nobody ran anything outside it. This record is derived; it reruns no check. Strong bisectability is claimed only when every merge head is validated.",
+  "name": "wave9-integrated",
+  "base": "98fff1a9e2720afa936178eb85386b2e40c16b3e",
+  "head": "5d14dc307e2e5c2682575c7f617bccaf3cccec58",
+  "required_command": "make validate",
+  "rows": [
+    {
+      "commit": "702467a3da77df33a5f12faa2d6174a81d08df7b",
+      "tree": "f1df5a6857b333f644512a9765d44f6f8bd378f4",
+      "parents": [
+        "98fff1a9e2720afa936178eb85386b2e40c16b3e",
+        "8eafa1513690a5cbe921e34a3e43e3bd499193f9"
+      ],
+      "subject": "Merge wave-9 lane: typed CI claims conversion (D175)",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "810513756134b28dba88b113e54634bdb12598ce",
+      "tree": "a74e9ceccab412c2e00d30f13e8af0e6f27b1028",
+      "parents": [
+        "702467a3da77df33a5f12faa2d6174a81d08df7b",
+        "1082074068d5853ce3ab3eb7537387054a7810f4"
+      ],
+      "subject": "Merge wave-9 lane: stale M15 prose repair (D176)",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "383a442183d09ab5bc2091cd787814e3678c5f59",
+      "tree": "2aff7894264067ddcd987b3723ee6c01e31277a1",
+      "parents": [
+        "810513756134b28dba88b113e54634bdb12598ce",
+        "a36611bd1b13c6f1533d76c9af3a45b0fab57aca"
+      ],
+      "subject": "Merge wave-9 lane: mutant adoption ancestry precision (D177)",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "06b89bd0ad944d212b05bdcbf0a91440902e8244",
+      "tree": "38e8380db4975fd60b515c1296761784e3550841",
+      "parents": [
+        "383a442183d09ab5bc2091cd787814e3678c5f59",
+        "298c6f82e0fd997335facd54d8c902ded44ecc8d"
+      ],
+      "subject": "Merge wave-9 lane: merge-chain validation policy (D178)",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "dd8686d32506018ead89aec77868c9c534281b87",
+      "tree": "cfa533b690e8aad1e4e46874e0df320e97c317b2",
+      "parents": [
+        "06b89bd0ad944d212b05bdcbf0a91440902e8244",
+        "cdc54c4f6e1916cfa0835fd75031cefa602abaac"
+      ],
+      "subject": "Merge wave-9 lane: professional-review operator path (D179)",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "7be874ff3779912ef0b6f1ea24faeb33f92e1b75",
+      "tree": "f60691330a86c3c7abbd490a2c3eb23b820e353a",
+      "parents": [
+        "dd8686d32506018ead89aec77868c9c534281b87",
+        "75a4a4ad1a1c257b8a71fc227ad97d81986a04b9"
+      ],
+      "subject": "Merge wave-9 lane: strict-pair execution readiness (D180)",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "c6ac5678e385b927aa439a6124722fc222df1f72",
+      "tree": "8033c4d4d706564b32c053c719e329b4978563cc",
+      "parents": [
+        "7be874ff3779912ef0b6f1ea24faeb33f92e1b75",
+        "b68a972e2e4c7e57565273ab10d992ef380ad658"
+      ],
+      "subject": "Merge wave-9 lane: signing-reader hazard repair package (D181)",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "c2374a6e8f8395dee82c8d44a64bb65807ba818e",
+      "tree": "adb25f1c8e4149145ea0b376cbb9359ad5c85467",
+      "parents": [
+        "c6ac5678e385b927aa439a6124722fc222df1f72",
+        "ad8d9b19efc9d37adff9823fe53c2a68cd78f05a"
+      ],
+      "subject": "Merge wave-9 lane: legal-source acquisition execution packet (D182)",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "7903925cd73de313da3f9d5ac5cd7eb2922e0d32",
+      "tree": "5d3d9e8df2e739ace766ec253c9d9c8c6b4e8844",
+      "parents": [
+        "c2374a6e8f8395dee82c8d44a64bb65807ba818e",
+        "74125b6d4ddd019fb8ed283e88ebc6e06ab7dc13"
+      ],
+      "subject": "Merge wave-9 lane: segmented validation receipt (D183)",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be",
+      "tree": "3b7c998f6535e3d21f3e846d7e751916af04a733",
+      "parents": [
+        "7903925cd73de313da3f9d5ac5cd7eb2922e0d32",
+        "0334915113d8f68bd4b713a0c56fb12c3760e210"
+      ],
+      "subject": "Merge wave-9 lane: operator decision execution agenda (D184)",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    },
+    {
+      "commit": "527a8990e856154bbdb9d73b44f1c194c3632369",
+      "tree": "7dbb5f88732366404b56e7b69f65cdb5a6c75a93",
+      "parents": [
+        "4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be",
+        "4f6d1a25d2777056c3953fb0c58b87c370b970fd"
+      ],
+      "subject": "Merge wave-9 lane: adversarial wave-8 verifier audit (D185)",
+      "collection": "not_recorded",
+      "receipt": {
+        "kind": "absent",
+        "receipt": null,
+        "rc": null,
+        "detail": "no receipt in the tree"
+      },
+      "state": "not_validated"
+    }
+  ],
+  "summary": {
+    "merge_heads": 11,
+    "states": {
+      "not_validated": 11
+    },
+    "validated": 0,
+    "collection_failures": 0,
+    "validation_failed": 0,
+    "not_validated": 11,
+    "strongly_bisectable": false
+  }
+}
