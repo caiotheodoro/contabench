@@ -967,6 +967,18 @@
    ]
   },
   {
+   "id": "review-operator-packet",
+   "check": "review-operator-packet-check",
+   "build": "review-operator-packet",
+   "outputs": [
+    "data/manifests/review_operator_packet.json",
+    "docs/REVIEW_OPERATOR_PACKET.md"
+   ],
+   "inputs": [
+    "**"
+   ]
+  },
+  {
    "id": "strict-json-unwalked-pair-design",
    "check": "strict-json-unwalked-pair-design-check",
    "build": "strict-json-unwalked-pair-design",
@@ -1096,6 +1108,10 @@
   {
    "target": "named-defects-harvest-check",
    "reason": "added at the wave-7 integration (D155) without a traced run: holds each archived named-defect run to its file, its log and the gate lists; the archive is a run record no check repeats"
+  },
+  {
+   "target": "review-check",
+   "reason": "operator action added by D175: format-checks one returned reviewer file named at invocation; compares no generated file and refuses without RESPONSE"
   }
  ],
  "outputs_not_mapped": [
