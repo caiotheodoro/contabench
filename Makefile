@@ -725,7 +725,7 @@ integration-gate-controls: ## Planted cases on a scripted repository (a lane tha
 
 .PHONY: segmented-validate segmented-validate-resume segmented-validate-status segmented-validate-audit
 SEGMENT_SIZE ?= 25
-segmented-validate: ## Supplementary resumable validation evidence on HEAD in a scratch clone: every validate step, with pytest split into resumable segments. Writes outside the tree; never a substitute for make validate or a push-gate receipt (D175; not part of validate).
+segmented-validate: ## Supplementary resumable validation evidence on HEAD in a scratch clone: every validate step, with pytest split into resumable segments. Writes outside the tree; never a substitute for make validate or a push-gate receipt (D183; not part of validate).
 	$(PYTHON) scripts/segmented_validate.py --python $(PYTHON) --pytest $(PYTEST) --ruff $(RUFF) run --scratch --segment-size $(SEGMENT_SIZE)
 
 segmented-validate-resume: ## Resume one segmented validation run: make segmented-validate-resume RUN_DIR=/path/to/run. Writes only inside that run directory; not part of validate.
