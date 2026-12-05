@@ -29,6 +29,9 @@ OUT = ROOT / "data" / "manifests" / "m15_offset_cap.json"
 DOC = ROOT / "docs" / "M15_OFFSET_CAP_PACKET.md"
 CORPUS = ROOT / "data" / "statutes" / "corpus.json"
 PROTOTYPES = ROOT / "data" / "m15_prototypes"
+MUTANT_REPORT = ROOT / "data" / "manifests" / "statute_mutants_report.json"
+MUTANT_FRESHNESS = ROOT / "data" / "manifests" / "statute_mutants_freshness.json"
+MUTANT_ADOPTION = ROOT / "data" / "manifests" / "statute_report_adoption.json"
 RULE = "LC214_ART348_2026_TEST_WAIVER"
 KILL_TEST = (
     "tests/test_statute_mutants.py::"
@@ -142,6 +145,42 @@ def _statute() -> list[dict[str, str]]:
     return out
 
 
+def _mutant_report_evidence() -> dict[str, Any]:
+    """Read the committed mutant evidence without turning one state into the other.
+
+    The report bytes are the measurement. The freshness and adoption records answer the
+    separate question of how those bytes stand on the tree that commits them. Older reports
+    are not read here; the packet's prose calls them superseded only when the committed
+    report itself no longer lists M15.
+    """
+    report = json.loads(MUTANT_REPORT.read_text("utf-8"))
+    freshness = json.loads(MUTANT_FRESHNESS.read_text("utf-8"))
+    adoption = json.loads(MUTANT_ADOPTION.read_text("utf-8"))
+    row = next((r for r in report["rows"] if r["id"] == "M15"), {})
+    return {
+        "report_path": str(MUTANT_REPORT.relative_to(ROOT)),
+        "freshness_path": str(MUTANT_FRESHNESS.relative_to(ROOT)),
+        "adoption_path": str(MUTANT_ADOPTION.relative_to(ROOT)),
+        "run_on": report["run_on"],
+        "n_mutants": report["n_mutants"],
+        "n_killed_by_behaviour_test": report["n_killed_by_behaviour_test"],
+        "n_survived": report["n_survived"],
+        "survivors": report["survivors"],
+        "n_control_failures_not_counted_as_kills": len(
+            report["control_failures_not_counted_as_kills"]
+        ),
+        "m15_row": {
+            "killed_by_behaviour_test": row.get("killed_by_behaviour_test"),
+            "decided_at": row.get("decided_at"),
+            "behaviour_tests_failing": row.get("behaviour_tests_failing", []),
+        },
+        "freshness_state": freshness.get("state"),
+        "freshness_scope_limit": freshness.get("not_compared"),
+        "adoption_evidence_class": adoption.get("evidence_class"),
+        "adoption_hash_state": adoption.get("hash_state"),
+    }
+
+
 def _generated_calls() -> list[tuple[dict[str, Any], date, Any]]:
     from contabench.generators import suite
 
@@ -222,6 +261,7 @@ def build() -> dict[str, Any]:
         )
     return {
         "decision": "DECISIONS.md D165",
+        "prose_correction": "DECISIONS.md D176",
         "mutant": "M15",
         "decides_nothing": True,
         "builds_no_test_frozen_item": True,
@@ -230,6 +270,7 @@ def build() -> dict[str, Any]:
         "statute": _statute(),
         "kill_test": KILL_TEST,
         "domain_test": DOMAIN_TEST,
+        "statute_mutant_report": _mutant_report_evidence(),
         "generated": {
             "splits": ["dev", "val_cal"],
             "evaluate_transition_calls": len(calls),
@@ -265,14 +306,69 @@ def build() -> dict[str, Any]:
     }
 
 
+def _inline_codes(values: list[str]) -> str:
+    return ", ".join(f"`{value}`" for value in values)
+
+
+def mutant_report_status_lines(evidence: dict[str, Any]) -> list[str]:
+    """Render the committed report's own state, with no hardcoded survivor direction."""
+    survivors = evidence["survivors"]
+    survivor_text = "empty" if not survivors else _inline_codes(survivors)
+    row = evidence["m15_row"]
+    killing_tests = row["behaviour_tests_failing"]
+    lines = [
+        f"- `{evidence['report_path']}` is a full run of `{evidence['run_on']['commit']}`. "
+        f"Of its {evidence['n_mutants']} rows, "
+        f"{evidence['n_killed_by_behaviour_test']} are killed by behaviour tests; "
+        f"the survivor list is {survivor_text}. "
+        f"{evidence['n_control_failures_not_counted_as_kills']} control failures are "
+        "named separately and are not counted as kills.",
+    ]
+    if "M15" in survivors:
+        lines += [
+            "- This committed report itself lists M15 as a survivor. It is one of the older "
+            "survivor reports until a full run replaces it; do not describe it as the "
+            "all-killed report.",
+        ]
+    elif not survivors and row["killed_by_behaviour_test"] is True:
+        lines += [
+            "- M15 is not a survivor: its row is killed by behaviour test "
+            f"{_inline_codes(killing_tests)}.",
+            "- Earlier reports that listed M15 as a survivor are superseded by these report "
+            "bytes. Their dated accounts remain in `ISSUES.md` and "
+            "`docs/ADVERSARIAL_AUDIT.md` as history, not as descriptions of the committed "
+            "report.",
+        ]
+    else:
+        lines += [
+            "- The survivor list and the M15 row do not match either rehearsed state "
+            f"(M15 row killed_by_behaviour_test: {row['killed_by_behaviour_test']}); read "
+            "the report itself before quoting it.",
+        ]
+    lines += [
+        f"- `{evidence['freshness_path']}` reads state `{evidence['freshness_state']}`; "
+        f"`{evidence['adoption_path']}` reads hash state `{evidence['adoption_hash_state']}` "
+        f"and evidence class `{evidence['adoption_evidence_class']}`. Those records say how "
+        "the report bytes stand on this tree; which adoption class is enough for a tag or "
+        "paper remains the owner's open policy.",
+        f"- Scope limit printed by the freshness record: {evidence['freshness_scope_limit']}.",
+    ]
+    return lines
+
+
 def render(m: dict[str, Any]) -> str:
     g, r = m["generated"], m["rounding_grid"]
     out = [
         "# M15: the 2026 offset cap, its statutory basis, and what is left to decide",
         "",
         "Generated by `scripts/m15_offset_cap.py` (`make m15-offset-cap`) from",
-        f"`data/manifests/m15_offset_cap.json`; do not edit by hand. Recorded by `{m['decision']}`.",
+        f"`data/manifests/m15_offset_cap.json`; do not edit by hand. Recorded by `{m['decision']}`; "
+        f"report-status prose corrected under `{m['prose_correction']}`.",
         "**Nothing here is decided by this file, and no prototype patch is applied.**",
+        "",
+        "## What the committed mutant report says",
+        "",
+        *mutant_report_status_lines(m["statute_mutant_report"]),
         "",
         "## The statute, as the corpus holds it",
         "",
@@ -321,6 +417,10 @@ def render(m: dict[str, Any]) -> str:
         "",
         "## Options",
         "",
+        "The options below are the decision package of D165. O1 is the only applied one. "
+        "Their rollback lines describe undoing that option's engine or test change, not "
+        "erasing later report evidence such as the committed report read above.",
+        "",
     ]
     for o in m["options"]:
         out += [
@@ -350,8 +450,8 @@ def render(m: dict[str, Any]) -> str:
         "a source outside the corpus.",
         "- The gold and fingerprint columns of O2 and O3 come from one scratch application each "
         "(D165), not from this script.",
-        "- The committed statute-mutant report is of an earlier tree and still lists M15 as a "
-        "survivor; only a full run (`make statute-mutants`) replaces it.",
+        "- The report-status section is a read of committed artifacts, not a new mutant run; "
+        "it does not close the owner's adoption-policy question or any professional question.",
         "",
     ]
     return "\n".join(out)

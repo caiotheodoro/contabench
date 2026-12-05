@@ -75,6 +75,94 @@ def test_the_m15_rule_test_is_in_the_tree_and_the_report_lists_m15_only_if_it_pr
         assert report_predates_the_m15_test(report)
 
 
+def _m15_packet_script():
+    spec = importlib.util.spec_from_file_location(
+        "m15_offset_cap", ROOT / "scripts/m15_offset_cap.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_committed_report_is_the_all_killed_report_and_m15_kill_is_behavioural() -> None:
+    """Pin the state the repaired prose quotes; a later survivor is a finding, not prose debt."""
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    assert report["survivors"] == []
+    assert report["n_survived"] == 0
+    assert report["n_killed_by_behaviour_test"] == report["n_mutants"]
+    row = next(r for r in report["rows"] if r["id"] == "M15")
+    assert row["killed_by_behaviour_test"] is True
+    assert f"{M15_RULE_FILE}::{M15_RULE_TEST}" in row["behaviour_tests_failing"]
+    assert not set(row["behaviour_tests_failing"]) & set(
+        report["control_failures_not_counted_as_kills"]
+    )
+
+
+def test_m15_manifest_report_status_is_read_from_the_committed_artifacts() -> None:
+    manifest = json.loads((ROOT / "data/manifests/m15_offset_cap.json").read_text(encoding="utf-8"))
+    evidence = manifest["statute_mutant_report"]
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    freshness = json.loads(FRESHNESS.read_text(encoding="utf-8"))
+    adoption = json.loads(
+        (ROOT / "data/manifests/statute_report_adoption.json").read_text(encoding="utf-8")
+    )
+    row = next(r for r in report["rows"] if r["id"] == "M15")
+    assert evidence["run_on"] == report["run_on"]
+    assert evidence["survivors"] == report["survivors"]
+    assert evidence["n_mutants"] == report["n_mutants"]
+    assert evidence["n_killed_by_behaviour_test"] == report["n_killed_by_behaviour_test"]
+    assert evidence["n_control_failures_not_counted_as_kills"] == len(
+        report["control_failures_not_counted_as_kills"]
+    )
+    assert evidence["m15_row"]["killed_by_behaviour_test"] == row["killed_by_behaviour_test"]
+    assert evidence["m15_row"]["behaviour_tests_failing"] == row["behaviour_tests_failing"]
+    assert evidence["freshness_state"] == freshness["state"]
+    assert evidence["adoption_hash_state"] == adoption["hash_state"]
+    assert evidence["adoption_evidence_class"] == adoption["evidence_class"]
+
+
+def test_m15_prose_distinguishes_superseded_survivor_reports_from_the_committed_report() -> None:
+    issues = (ROOT / "ISSUES.md").read_text(encoding="utf-8")
+    audit = (ROOT / "docs/ADVERSARIAL_AUDIT.md").read_text(encoding="utf-8")
+    packet = (ROOT / "docs/M15_OFFSET_CAP_PACKET.md").read_text(encoding="utf-8")
+    script_text = (ROOT / "scripts/m15_offset_cap.py").read_text(encoding="utf-8")
+    for text in (issues, packet, script_text):
+        assert "the committed report still lists it until a full run" not in text
+        assert "still lists M15 as a survivor; only a full run" not in text
+        assert "The committed statute-mutant report is of an earlier tree" not in text
+    assert "older bullets are retained as history" in issues
+    assert "older survivor reports are superseded history" in issues
+    assert "mutation-run notes below are dated history" in audit
+    assert "Earlier reports that listed M15 as a survivor are superseded" in packet
+    # The kill of the planted mutant closes none of the legal or professional questions.
+    assert "four questions for a tax professional are open" in issues
+    assert "No professional has read the questions" in packet
+    for qid in ("Q1", "Q2", "Q3", "Q4"):
+        assert f"**{qid}.**" in packet
+
+
+def test_m15_packet_rendering_follows_a_planted_old_survivor_report() -> None:
+    script = _m15_packet_script()
+    manifest = json.loads((ROOT / "data/manifests/m15_offset_cap.json").read_text(encoding="utf-8"))
+
+    old = json.loads(json.dumps(manifest))
+    evidence = old["statute_mutant_report"]
+    evidence["survivors"] = ["M15"]
+    evidence["n_survived"] = 1
+    evidence["n_killed_by_behaviour_test"] = evidence["n_mutants"] - 1
+    evidence["m15_row"]["killed_by_behaviour_test"] = False
+    evidence["m15_row"]["behaviour_tests_failing"] = []
+    rendered_old = script.render(old)
+    assert "This committed report itself lists M15 as a survivor" in rendered_old
+    assert "do not describe it as the all-killed report" in rendered_old
+    assert "Earlier reports that listed M15 as a survivor are superseded" not in rendered_old
+
+    inconsistent = json.loads(json.dumps(manifest))
+    inconsistent["statute_mutant_report"]["m15_row"]["killed_by_behaviour_test"] = False
+    rendered_inconsistent = script.render(inconsistent)
+    assert "read the report itself before quoting it" in rendered_inconsistent
+
+
 def test_report_is_of_this_mutant_list_and_every_survivor_is_closed_or_explained() -> None:
     script = _script()
     report = json.loads(REPORT.read_text(encoding="utf-8"))
