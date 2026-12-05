@@ -1,4 +1,4 @@
-"""Execution agenda for the owner/operator decision register (DECISIONS.md D175).
+"""Execution agenda for the owner/operator decision register (DECISIONS.md D184).
 
 This consolidates the register of D171 with the closure matrix and the committed evidence
 packets. It is a reading of committed artifacts, not a decision procedure: no row is decided
@@ -34,7 +34,7 @@ STRICT_SIGNOFF_REL = "data/manifests/strict_json_signoff.json"
 STRICT_EVIDENCE_REL = "data/manifests/strict_json_decision_evidence.json"
 LEGAL_PLAN_REL = "data/legal_archive/acquisition_plan.json"
 REGISTER_OUT_REL = "data/manifests/operator_decision_register.json"
-ENTRY = "D175"
+ENTRY = "D184"
 BEGIN = "<!-- BEGIN GENERATED: operator-decision-agenda -->"
 END = "<!-- END GENERATED: operator-decision-agenda -->"
 ROLES = ("operator", "owner")

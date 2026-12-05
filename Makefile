@@ -737,7 +737,7 @@ operator-decisions-status: ## One line per row of the operator decision register
 	PYTHONPATH=src $(PYTHON) scripts/operator_decisions.py status
 
 .PHONY: operator-decision-agenda operator-decision-agenda-check operator-decision-agenda-status
-operator-decision-agenda: ## Rewrite data/manifests/operator_decision_agenda.json and the generated block of docs/OPERATOR_DECISION_AGENDA.md from the committed register, closure matrix and evidence packets (DECISIONS.md D175). Reads committed files; decides nothing.
+operator-decision-agenda: ## Rewrite data/manifests/operator_decision_agenda.json and the generated block of docs/OPERATOR_DECISION_AGENDA.md from the committed register, closure matrix and evidence packets (DECISIONS.md D184). Reads committed files; decides nothing.
 	PYTHONPATH=src $(PYTHON) scripts/operator_decision_agenda.py build --write
 
 operator-decision-agenda-check: ## The owner/operator execution agenda is what this tree gives: dependencies, minimum decision subsets, exact evidence, no-decision consequences and prose-detection state; nothing decided (also a test). Writes nothing.
