@@ -219,7 +219,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
 | N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 0 of 1 |
 
-### Entries D103 to D179 and the gates that carry what each left open
+### Entries D103 to D181 and the gates that carry what each left open
 
 | Entry | Gates | Open among them |
 |---|---|---|
@@ -295,5 +295,5 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | D172 | none: the integration entry records what the wave merged and what evidence was fetched; it closes no gate because the named-defect matrix, the final statute-mutant run, the head CI observation and every operator, legal, source, professional-review, signing, strict-parsing and paper question it names remain open | 0 of 0 |
 | D173 | none: the CI recording order is corrected, but the final statute-mutant run, the first green integration-head observation, the wave-8 lane-run observations, the named-defect full matrix and every operator question remain open | 0 of 0 |
 | D174 | none: the final-head statute-mutant run is recorded and adopted as file evidence, but it decides no policy: the named-defect matrix, hosted-head CI recording, mutant-report policy and every operator, legal, source, professional-review, signing, strict-parsing, loss-profile and paper question remain open | 0 of 0 |
-| D179 | `review-reviewers-engaged`, `review-adjudicator`, `review-t7-bound`, `review-not-gated-report-rule`, `review-minimum-files-rule` | 5 of 5 |
+| D181 | none: the H4 reader repair is applied and the strict-parsing and authorization repairs remain unapplied prototypes; no closure gate is signed, waived, staged or closed, and the strict-parsing rehearsal, strict-parsing choices, H4 signature and engine-moving authorization repair remain open | 0 of 0 |
 <!-- END GENERATED: closure-matrix -->

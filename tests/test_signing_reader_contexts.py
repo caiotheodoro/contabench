@@ -3,10 +3,12 @@
 The wave-6 verifier found the two readers apart on two contexts (finding N5 of its report):
 `scripts/closure_matrix.py` tested the neighbouring lines with `str.strip()`, which removes a
 no-break space, so a line between two lines of U+00A0 signed there and not in
-`scripts/strict_json_migration.py`; and the strict-parsing reader read a CRLF file where the
+`scripts/strict_json_migration.py`; and the strict-parsing reader read a CRLF string where the
 closure reader refused it. DECISIONS.md D145 makes the closure reader the intersection: a
 closure line stands only where the strict-parsing reader lets its own line stand in the same
-place. One difference is left and held here by name: the strict-parsing reader reads CRLF.
+place. One string-level difference is left and held here by name: the strict-parsing reader
+reads CRLF. D167 and D181 are explicit that this is not a file-level difference, because every
+reader reaches `DECISIONS.md` through universal-newline decoding.
 
 Every text here is scripted in memory. No signing line is written to any file, and the
 committed `DECISIONS.md` is asserted to carry none.
@@ -112,9 +114,10 @@ def test_a_neighbouring_line_of_white_space_that_is_not_a_space_or_a_tab_is_not_
 def test_crlf_is_the_one_context_the_two_readers_read_apart_and_the_closure_reader_says_why(
     readers,
 ) -> None:
-    """The strict-parsing reader reads CRLF as the authorization reader does (D094); its file is
-    bound by the rehearsal manifest and was not changed. The closure reader refuses, and no
-    longer for a reason that names the form of the line."""
+    """On strings the strict-parsing reader reads CRLF as the authorization reader does (D094);
+    its file is bound by the rehearsal manifest and was not changed. The closure reader refuses,
+    and no longer for a reason that names the form of the line. At a real file both see `\n`,
+    because `Path.read_text` has already normalized CRLF and lone CR."""
     *_, read = readers
     plain = f"{HEAD}\nText.\n\n{{L}}\n\nMore.\n"
     for text in (plain.replace("\n", "\r\n"), f"{HEAD}\nText.\n\n{{L}}\r\n\nMore.\n"):
@@ -332,10 +335,11 @@ def test_known_limit_the_strict_reader_does_not_withdraw_across_a_no_break_space
     assert crlf["in_force"] == {} and crlf["withdrawn"] == ["D901"]
 
 
-def test_the_h4_reader_on_the_same_white_space_as_it_is_and_unchanged() -> None:
-    """`scripts/h4_signoff.py` was read on the contexts of the finding and not changed (D145).
-    It refuses the neighbours as the strict-parsing reader does and reads CRLF as it does; its
-    withdrawal withdraws across one ASCII space and no other gap, and lists the line."""
+def test_the_h4_reader_on_the_same_white_space_after_d175() -> None:
+    """`scripts/h4_signoff.py` refuses the neighbours as the strict-parsing reader does and,
+    on a string, reads CRLF as it does. Since D181 its withdrawal withdraws across any
+    white space other than a newline; the no-gap and zero-width forms still withdraw nothing
+    and are listed."""
     h4 = _script("h4_signoff")
     choice = dict.fromkeys(h4.h4s.AXIS_NAMES, "made_up")
     line = h4.signing_line(choice, h4.DISPOSITIONS[0], "D901")
@@ -349,7 +353,15 @@ def test_the_h4_reader_on_the_same_white_space_as_it_is_and_unchanged() -> None:
         ):
             reading = h4.read_signatures(text)
             assert reading["signed"] == [] and len(reading["ignored"]) == 1, _name(char)
-    for gap, withdraws in ((" ", True), ("\t", False), ("\u00a0", False)):
+    for gap, withdraws in (
+        (" ", True),
+        ("  ", True),
+        ("\t", True),
+        ("\u00a0", True),
+        ("\u2003", True),
+        ("", False),
+        ("\u200b", False),
+    ):
         reading = h4.read_signatures(plain + f"\n{h4.WITHDRAW_MARKER}:{gap}D901\n")
         assert (reading["standing"] == []) is withdraws, _name(gap)
         assert bool(reading["ignored"]) is not withdraws

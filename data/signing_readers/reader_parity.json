@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "decision": "DECISIONS.md D167",
-  "what": "the four signing readers of DECISIONS.md on hostile text in memory, at the file and on one CommonMark page; withdrawals across gaps; candidate repairs applied in memory only; what editing each reader file moves. Decides nothing, signs nothing, changes no reader",
+  "decision": "DECISIONS.md D167, D181",
+  "what": "the four signing readers of DECISIONS.md on hostile text in memory, at the file and on one CommonMark page; withdrawals across gaps; candidate repairs applied in memory only; what editing each reader file moves; the H4 repair applied by D181. Decides nothing, signs nothing, authorizes nothing",
   "no_model_call": true,
   "no_test_frozen_item": true,
   "no_line_written_to_any_file": true,
@@ -367,10 +367,10 @@
         "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
       },
       "h4": {
-        "in_memory": true,
-        "at_the_file": true,
+        "in_memory": false,
+        "at_the_file": false,
         "page": false,
-        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+        "at_the_file_against_the_page": "agrees_with_the_page"
       },
       "closure": {
         "in_memory": false,
@@ -393,10 +393,10 @@
         "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
       },
       "h4": {
-        "in_memory": true,
-        "at_the_file": true,
+        "in_memory": false,
+        "at_the_file": false,
         "page": false,
-        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+        "at_the_file_against_the_page": "agrees_with_the_page"
       },
       "closure": {
         "in_memory": false,
@@ -419,10 +419,10 @@
         "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
       },
       "h4": {
-        "in_memory": true,
-        "at_the_file": true,
+        "in_memory": false,
+        "at_the_file": false,
         "page": false,
-        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+        "at_the_file_against_the_page": "agrees_with_the_page"
       },
       "closure": {
         "in_memory": false,
@@ -445,10 +445,10 @@
         "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
       },
       "h4": {
-        "in_memory": true,
-        "at_the_file": true,
+        "in_memory": false,
+        "at_the_file": false,
         "page": false,
-        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+        "at_the_file_against_the_page": "agrees_with_the_page"
       },
       "closure": {
         "in_memory": false,
@@ -598,13 +598,13 @@
     "two_spaces": {
       "authorization": false,
       "strict_parsing": true,
-      "h4": false,
+      "h4": true,
       "closure": true
     },
     "tab": {
       "authorization": false,
       "strict_parsing": true,
-      "h4": false,
+      "h4": true,
       "closure": true
     },
     "none": {
@@ -616,31 +616,31 @@
     "nbsp": {
       "authorization": false,
       "strict_parsing": false,
-      "h4": false,
+      "h4": true,
       "closure": true
     },
     "em_space": {
       "authorization": false,
       "strict_parsing": false,
-      "h4": false,
+      "h4": true,
       "closure": true
     },
     "narrow_nbsp": {
       "authorization": false,
       "strict_parsing": false,
-      "h4": false,
+      "h4": true,
       "closure": true
     },
     "form_feed": {
       "authorization": false,
       "strict_parsing": false,
-      "h4": false,
+      "h4": true,
       "closure": true
     },
     "line_separator": {
       "authorization": false,
       "strict_parsing": false,
-      "h4": false,
+      "h4": true,
       "closure": true
     },
     "zero_width_space": {
@@ -653,32 +653,23 @@
   "hazards": {
     "signing_stands_where_the_page_shows_no_line": [
       "dash_and_space_below:authorization",
-      "dash_and_space_below:h4",
       "dash_and_space_below:strict_parsing",
       "dash_and_two_spaces_below:authorization",
-      "dash_and_two_spaces_below:h4",
       "dash_and_two_spaces_below:strict_parsing",
       "dash_space_crlf_below:authorization",
-      "dash_space_crlf_below:h4",
       "dash_space_crlf_below:strict_parsing",
       "star_and_space_below:authorization",
-      "star_and_space_below:h4",
       "star_and_space_below:strict_parsing"
     ],
     "withdrawal_fails_across_a_visible_gap": [
       "em_space:authorization",
-      "em_space:h4",
       "em_space:strict_parsing",
       "narrow_nbsp:authorization",
-      "narrow_nbsp:h4",
       "narrow_nbsp:strict_parsing",
       "nbsp:authorization",
-      "nbsp:h4",
       "nbsp:strict_parsing",
       "tab:authorization",
-      "tab:h4",
-      "two_spaces:authorization",
-      "two_spaces:h4"
+      "two_spaces:authorization"
     ]
   },
   "unknown_policy_strict_reader": {
@@ -688,30 +679,84 @@
       "DECISIONS.md signs ['D901'] and the record is unsigned"
     ]
   },
-  "candidate_repairs_in_memory": {
-    "bullet_needs_text": {
-      "what": "a list item below a signing line is an item only when text follows its marker: `contabench.frozen._BULLET_LINE` and `h4_signoff._BULLET` become `[-*][ \\t]+\\S`",
+  "repairs_applied": {
+    "h4_withdrawal_and_empty_bullet": {
+      "applied_in": "DECISIONS.md D181",
+      "what": "the H4 withdrawal accepts any white space other than a newline between the marker and the entry id, and the H4 reader treats a list marker as an item only when text follows it",
       "files": [
-        "src/contabench/frozen.py",
         "scripts/h4_signoff.py"
       ],
+      "direction": "widens withdrawing and narrows signing in the H4 reader only",
+      "smallest_file_edit": "two regex assignments and their comments in scripts/h4_signoff.py",
+      "rollback": "restore the two regex assignments; no H4 signature is committed, so no standing signature changes state",
+      "exact_hash_and_fingerprint_consequence": "the SHA-256 of scripts/h4_signoff.py moves; no committed file holds that digest, the file is outside the engine fingerprint and the RFB receipt files, and no gold, replay or leak-probe hash is owed",
+      "what_the_edit_moved": {
+        "in_the_engine_fingerprint": [],
+        "in_the_rfb_receipt_files": [],
+        "files_holding_a_moved_hash": {},
+        "bound_by_name": []
+      }
+    }
+  },
+  "candidate_repairs_in_memory": {
+    "bullet_needs_text": {
+      "what": "a list item below a signing line is an item only when text follows its marker: `contabench.frozen._BULLET_LINE` becomes `[-*][ \\t]+\\S`",
+      "files": [
+        "src/contabench/frozen.py"
+      ],
       "direction": "narrows signing and granting",
+      "smallest_file_edit": "one regex assignment in src/contabench/frozen.py",
+      "rollback": "restore that one regex; because no grant is committed, no historical grant changes state",
+      "owed_before_application": [
+        "make manifests",
+        "the leak-probe rehearsal",
+        "a statute-mutant run or an adoption under its own rule",
+        "the same entry as the authorization revocation repair"
+      ],
       "hazards_closed": {
         "signing_stands_where_the_page_shows_no_line": [
           "dash_and_space_below:authorization",
-          "dash_and_space_below:h4",
           "dash_and_space_below:strict_parsing",
           "dash_and_two_spaces_below:authorization",
-          "dash_and_two_spaces_below:h4",
           "dash_and_two_spaces_below:strict_parsing",
           "dash_space_crlf_below:authorization",
-          "dash_space_crlf_below:h4",
           "dash_space_crlf_below:strict_parsing",
           "star_and_space_below:authorization",
-          "star_and_space_below:h4",
           "star_and_space_below:strict_parsing"
         ],
         "withdrawal_fails_across_a_visible_gap": []
+      },
+      "hazards_opened": {
+        "signing_stands_where_the_page_shows_no_line": [],
+        "withdrawal_fails_across_a_visible_gap": []
+      },
+      "unknown_policy_line_in_force_after": true,
+      "unknown_policy_line_in_force_before": true,
+      "plain_context_still_stands_in_every_reader": true
+    },
+    "authorization_withdrawal_any_white_space": {
+      "what": "the authorization withdrawal reads any white space other than a newline between the marker, the entry id and the purpose; the grant pattern is unchanged",
+      "files": [
+        "src/contabench/frozen.py"
+      ],
+      "direction": "widens withdrawing only",
+      "smallest_file_edit": "split frozen._OWN_LINE into a grant pattern and a revocation pattern, or normalize only the revocation gaps before the D076 line reading",
+      "rollback": "restore the shared D076 line pattern; no committed withdrawal is rewritten or deleted",
+      "owed_before_application": [
+        "make manifests",
+        "the leak-probe rehearsal",
+        "a statute-mutant run or an adoption under its own rule",
+        "the same entry as the authorization bullet repair"
+      ],
+      "hazards_closed": {
+        "signing_stands_where_the_page_shows_no_line": [],
+        "withdrawal_fails_across_a_visible_gap": [
+          "em_space:authorization",
+          "narrow_nbsp:authorization",
+          "nbsp:authorization",
+          "tab:authorization",
+          "two_spaces:authorization"
+        ]
       },
       "hazards_opened": {
         "signing_stands_where_the_page_shows_no_line": [],
@@ -727,6 +772,12 @@
         "scripts/strict_json_migration.py"
       ],
       "direction": "widens withdrawing only",
+      "smallest_file_edit": "one regex assignment in scripts/strict_json_migration.py",
+      "rollback": "restore that one regex; the strict-parsing record is unsigned, so no standing signature changes state",
+      "owed_before_application": [
+        "the strict-json rehearsal of the edited harness",
+        "the strict-parsing packet policy decision remains unsigned"
+      ],
       "hazards_closed": {
         "signing_stands_where_the_page_shows_no_line": [],
         "withdrawal_fails_across_a_visible_gap": [
@@ -743,36 +794,18 @@
       "unknown_policy_line_in_force_before": true,
       "plain_context_still_stands_in_every_reader": true
     },
-    "h4_withdrawal_any_white_space": {
-      "what": "the H4 withdrawal reads any white space of its line: `_WITHDRAWAL` gap `[^\\S\\n]+`",
-      "files": [
-        "scripts/h4_signoff.py"
-      ],
-      "direction": "widens withdrawing only",
-      "hazards_closed": {
-        "signing_stands_where_the_page_shows_no_line": [],
-        "withdrawal_fails_across_a_visible_gap": [
-          "em_space:h4",
-          "narrow_nbsp:h4",
-          "nbsp:h4",
-          "tab:h4",
-          "two_spaces:h4"
-        ]
-      },
-      "hazards_opened": {
-        "signing_stands_where_the_page_shows_no_line": [],
-        "withdrawal_fails_across_a_visible_gap": []
-      },
-      "unknown_policy_line_in_force_after": true,
-      "unknown_policy_line_in_force_before": true,
-      "plain_context_still_stands_in_every_reader": true
-    },
     "strict_line_names_a_packet_policy": {
       "what": "the strict-parsing signing line names a policy of the packet or signs nothing: `_SIGN_LINE` lists the policies of `REGIONS`",
       "files": [
         "scripts/strict_json_migration.py"
       ],
       "direction": "narrows signing",
+      "smallest_file_edit": "one regex assignment in scripts/strict_json_migration.py, built from the packet policies already in REGIONS",
+      "rollback": "restore the permissive regex; the strict-parsing record is unsigned, so no standing signature changes state",
+      "owed_before_application": [
+        "the strict-json rehearsal of the edited harness",
+        "the strict-parsing packet policy decision remains unsigned"
+      ],
       "hazards_closed": {
         "signing_stands_where_the_page_shows_no_line": [],
         "withdrawal_fails_across_a_visible_gap": []
@@ -788,6 +821,157 @@
   },
   "what_an_edit_moves": {
     "bullet_needs_text": {
+      "in_the_engine_fingerprint": [
+        "src/contabench/frozen.py"
+      ],
+      "in_the_rfb_receipt_files": [],
+      "files_holding_a_moved_hash": {
+        "data/manifests/ci_evidence/222641ceed47e0d7b85b2633e754fc0793f21937/job_144391577633.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/222641ceed47e0d7b85b2633e754fc0793f21937/job_144391578054.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435094804.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435095067.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941662793.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941663172.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/b49374f1eb180fc448d5b31dc7d1046c5a8ae835/job_144267244370.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839134875.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839135106.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_receipt.json": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/decision_scope.json": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/gold_hashes.json": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint",
+            "src/contabench/frozen.py"
+          ]
+        },
+        "data/manifests/leak_probe_rehearsal.json": {
+          "level": 1,
+          "through": [
+            "src/contabench/frozen.py"
+          ]
+        },
+        "data/manifests/pilot_pending_amendments.json": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/recollection_plan.json": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/replay_receipt.json": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/statute_mutants_freshness.json": {
+          "level": 2,
+          "through": [
+            "data/manifests/statute_mutants_report.json"
+          ]
+        },
+        "data/manifests/statute_mutants_report.json": {
+          "level": 1,
+          "through": [
+            "src/contabench/frozen.py"
+          ]
+        },
+        "data/manifests/statute_report_adoption.json": {
+          "level": 2,
+          "through": [
+            "data/manifests/statute_mutants_report.json"
+          ]
+        },
+        "data/manifests/statute_report_adoption_history.json": {
+          "level": 2,
+          "through": [
+            "data/manifests/statute_mutants_report.json"
+          ]
+        },
+        "docs/DECISION_SCOPE.md": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "paper/generated/tab-provenance.tex": {
+          "level": 2,
+          "through": [
+            "data/manifests/ci_receipt.json",
+            "data/manifests/gold_hashes.json",
+            "data/manifests/pilot_pending_amendments.json",
+            "data/manifests/statute_mutants_report.json"
+          ]
+        },
+        "tests/test_ci_recording_derived.py": {
+          "level": 2,
+          "through": [
+            "data/manifests/gold_hashes.json"
+          ]
+        }
+      },
+      "bound_by_name": []
+    },
+    "authorization_withdrawal_any_white_space": {
       "in_the_engine_fingerprint": [
         "src/contabench/frozen.py"
       ],
@@ -971,12 +1155,6 @@
         "scripts/strict_json_migration.py BOUND_FILES (the rehearsal manifest)",
         "scripts/strict_json_migration.py DRY_BOUND_FILES (the dry run)"
       ]
-    },
-    "h4_withdrawal_any_white_space": {
-      "in_the_engine_fingerprint": [],
-      "in_the_rfb_receipt_files": [],
-      "files_holding_a_moved_hash": {},
-      "bound_by_name": []
     },
     "strict_line_names_a_packet_policy": {
       "in_the_engine_fingerprint": [],
