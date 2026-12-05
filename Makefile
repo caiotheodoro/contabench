@@ -750,6 +750,23 @@ push-gate-status: ## Is the hook installed in this clone, and which refs are gat
 integration-gate-controls: ## Planted cases on a scripted repository (a lane that does not collect, a merge chain with a defect inside it, git bisect run, receipts and the hook through git push); writes data/integration/controls.json (seconds).
 	$(INTEGRATION_GATE) controls --write
 
+.PHONY: segmented-validate segmented-validate-resume segmented-validate-status segmented-validate-audit
+SEGMENT_SIZE ?= 25
+segmented-validate: ## Supplementary resumable validation evidence on HEAD in a scratch clone: every validate step, with pytest split into resumable segments. Writes outside the tree; never a substitute for make validate or a push-gate receipt (D183; not part of validate).
+	$(PYTHON) scripts/segmented_validate.py --python $(PYTHON) --pytest $(PYTEST) --ruff $(RUFF) run --scratch --segment-size $(SEGMENT_SIZE)
+
+segmented-validate-resume: ## Resume one segmented validation run: make segmented-validate-resume RUN_DIR=/path/to/run. Writes only inside that run directory; not part of validate.
+	@if [ -z "$(RUN_DIR)" ]; then echo "segmented-validate-resume needs RUN_DIR=<run directory printed by segmented-validate>" >&2; exit 2; fi
+	$(PYTHON) scripts/segmented_validate.py --python $(PYTHON) --pytest $(PYTEST) --ruff $(RUFF) resume $(RUN_DIR)
+
+segmented-validate-status: ## Print the honest state of one segmented validation run: make segmented-validate-status RUN_DIR=/path/to/run. Exits non-zero unless its limited proof_of_no_failure is true.
+	@if [ -z "$(RUN_DIR)" ]; then echo "segmented-validate-status needs RUN_DIR=<run directory>" >&2; exit 2; fi
+	$(PYTHON) scripts/segmented_validate.py status $(RUN_DIR)
+
+segmented-validate-audit: ## Check the durable files of one segmented validation run against each other without rerunning anything: make segmented-validate-audit RUN_DIR=/path/to/run. Not part of validate.
+	@if [ -z "$(RUN_DIR)" ]; then echo "segmented-validate-audit needs RUN_DIR=<run directory>" >&2; exit 2; fi
+	$(PYTHON) scripts/segmented_validate.py check $(RUN_DIR)
+
 integration-gate-controls-check: ## The committed planted cases are what this tree gives and all held (also a test). Writes nothing.
 	$(INTEGRATION_GATE) controls
 
