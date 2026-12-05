@@ -114,16 +114,20 @@ nothing that names the held-out split. A `null_text` of the value specification 
 a dash or a zero is refused, so a null is printed in words.
 
 A negative row of kind `superseded` cannot leave the provenance of the replacement evidence to
-its sentence. Today the one schema is `adopted_statute_mutant_run`: a versioned schema, exact keys and fixed pointers,
+its sentence. The kind of the schema is `adopted_statute_mutant_run`: a versioned schema, exact keys and fixed pointers,
 no ignored key or redirected pointer;
 the adoption artifact must name the same report path and bytes the row reads; the run must be
-recorded as clean and its commit as present; the adoption class is limited to the byte-identity
+recorded as clean and its commit as present. The strong schema is limited to the byte-identity
 classes, with `identical` requiring an empty differing-file list and
 `identical_but_for_files_never_run` requiring that every differing hashed file be one the mutant
 run left out as a whole. Where git can answer, the run commit must be an ancestor of the head commit of the checkout
 and not that head commit. Hand-written text that asserts the place of the run or byte
 identity is refused; the table generates those facts and the narrow scope of support from the
-adoption record instead.
+adoption record instead. When integration has made that strong reading false, a separate
+kills-supported schema may be used: it never claims byte identity, requires the differing files
+that defeat it, and renders that killed rows are supported only through tests still standing
+while survivors are not reverified on this tree. It does not widen the supported claim beyond
+the planted rows of the original run.
 
 An operator record that changes is not a failure to repair by editing the row. The row's
 `decided_by` names the dated entry in which the operator decides; the choice of paper reads it
