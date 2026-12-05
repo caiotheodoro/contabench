@@ -330,10 +330,10 @@ Files of the tree that name each profile (the tests among them are the ones to r
 
 | Profile | Tests | Source | Scripts | Other |
 |---|---:|---:|---:|---:|
-| `audit_strict` | 17 | 6 | 9 | 34 |
-| `audit_strict_selic` | 3 | 1 | 2 | 12 |
-| `self_correction` | 2 | 2 | 2 | 14 |
-| `risk_adjusted` | 5 | 1 | 3 | 13 |
+| `audit_strict` | 17 | 6 | 9 | 36 |
+| `audit_strict_selic` | 3 | 1 | 2 | 14 |
+| `self_correction` | 2 | 2 | 2 | 16 |
+| `risk_adjusted` | 5 | 1 | 3 | 15 |
 | `symmetric_l1` | 5 | 3 | 2 | 14 |
 
 After a level that changes a typed value, in this order:

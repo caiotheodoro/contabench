@@ -725,3 +725,13 @@ integration-gate-controls: ## Planted cases on a scripted repository (a lane tha
 
 integration-gate-controls-check: ## The committed planted cases are what this tree gives and all held (also a test). Writes nothing.
 	$(INTEGRATION_GATE) controls
+
+.PHONY: operator-decisions operator-decisions-check operator-decisions-status
+operator-decisions: ## Rewrite data/manifests/operator_decision_register.json and the generated block of docs/OPERATOR_DECISION_REGISTER.md from data/operator/decision_register.json (DECISIONS.md D171). Reads committed files; decides nothing.
+	PYTHONPATH=src $(PYTHON) scripts/operator_decisions.py build --write
+
+operator-decisions-check: ## The operator decision register is what this tree gives and nothing is refused: no row decided without an entry and a moved state, no row undecided once its record moved, no listed question without a row, no sentence saying the operator decided (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/operator_decisions.py build
+
+operator-decisions-status: ## One line per row of the operator decision register and per refusal; exit 2 on a refusal. Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/operator_decisions.py status

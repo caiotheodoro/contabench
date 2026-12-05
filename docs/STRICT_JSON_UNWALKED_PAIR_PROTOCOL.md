@@ -90,7 +90,7 @@ Rehearsal of commit `054b546`: 1 run, 1 machine, interpreter `3.12.16`. Hosted w
 
 ### 3. The hash-search omission
 
-Files a walk moved that the hash search does not list (roots left out): `paper/generated/tab-evidence-matrix.tex`. Each is an output of a map entry that reads a root: yes. Map entries reading a root: 46, with 101 outputs, of which 97 no walk moved. The map catches the omission because the paper entry reads the whole tree; it therefore also predicts every output of every entry that reads the whole tree, and most of those no walk moved. The widened list is an upper bound, not a prediction; a next rehearsal compares a walk with both lists.
+Files a walk moved that the hash search does not list (roots left out): `paper/generated/tab-evidence-matrix.tex`. Each is an output of a map entry that reads a root: yes. Map entries reading a root: 47, with 103 outputs, of which 99 no walk moved. The map catches the omission because the paper entry reads the whole tree; it therefore also predicts every output of every entry that reads the whole tree, and most of those no walk moved. The widened list is an upper bound, not a prediction; a next rehearsal compares a walk with both lists.
 
 ### 4. Cost, from the one run record
 
