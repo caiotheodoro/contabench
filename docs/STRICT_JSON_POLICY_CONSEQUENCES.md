@@ -253,17 +253,17 @@ The twelve pairs a signature could name:
 | Amount | Envelope | Parser files edited | Engine fingerprint moves | T1-Real rows moved | Summary values | README rows | Pilot rows read differently | Files holding a hash that moves |
 |---|---|---|---|---|---|---|---|---|
 | `number_any` | `first_to_last_brace` | 0 | no | 0 | 0 | 0 | 0 | 0 |
-| `number_any` | `object_first_then_text` | 1 | yes | 0 | 0 | 0 | 0 | 14 |
-| `number_any` | `one_object_bare_or_fenced` | 1 | yes | 31 | 39 | 3 | 0 | 17 |
-| `number_any` | `one_bare_object` | 1 | yes | 82 | 39 | 3 | 0 | 17 |
-| `number_plain` | `first_to_last_brace` | 1 | yes | 0 | 0 | 0 | 0 | 14 |
-| `number_plain` | `object_first_then_text` | 2 | yes | 0 | 0 | 0 | 0 | 14 |
-| `number_plain` | `one_object_bare_or_fenced` | 2 | yes | 31 | 39 | 3 | 0 | 17 |
-| `number_plain` | `one_bare_object` | 2 | yes | 82 | 39 | 3 | 0 | 17 |
-| `string_only` | `first_to_last_brace` | 1 | yes | 0 | 0 | 0 | 0 | 14 |
-| `string_only` | `object_first_then_text` | 2 | yes | 0 | 0 | 0 | 0 | 14 |
-| `string_only` | `one_object_bare_or_fenced` | 2 | yes | 31 | 39 | 3 | 0 | 17 |
-| `string_only` | `one_bare_object` | 2 | yes | 82 | 39 | 3 | 0 | 17 |
+| `number_any` | `object_first_then_text` | 1 | yes | 0 | 0 | 0 | 0 | 15 |
+| `number_any` | `one_object_bare_or_fenced` | 1 | yes | 31 | 39 | 3 | 0 | 18 |
+| `number_any` | `one_bare_object` | 1 | yes | 82 | 39 | 3 | 0 | 18 |
+| `number_plain` | `first_to_last_brace` | 1 | yes | 0 | 0 | 0 | 0 | 15 |
+| `number_plain` | `object_first_then_text` | 2 | yes | 0 | 0 | 0 | 0 | 15 |
+| `number_plain` | `one_object_bare_or_fenced` | 2 | yes | 31 | 39 | 3 | 0 | 18 |
+| `number_plain` | `one_bare_object` | 2 | yes | 82 | 39 | 3 | 0 | 18 |
+| `string_only` | `first_to_last_brace` | 1 | yes | 0 | 0 | 0 | 0 | 15 |
+| `string_only` | `object_first_then_text` | 2 | yes | 0 | 0 | 0 | 0 | 15 |
+| `string_only` | `one_object_bare_or_fenced` | 2 | yes | 31 | 39 | 3 | 0 | 18 |
+| `string_only` | `one_bare_object` | 2 | yes | 82 | 39 | 3 | 0 | 18 |
 
 ### 3. Reversal
 
@@ -299,6 +299,7 @@ Files that hold a hash a parser change moves (searched: `*.md`, `*.json`, `data/
 | `data/manifests/statute_mutants_freshness.json` | `amount_parser_file`, `envelope_parser_file` | the hash of a file that holds it | make statute-mutants-freshness |
 | `data/manifests/statute_mutants_report.json` | `amount_parser_file`, `envelope_parser_file` | the hash itself | make statute-mutants (over an hour) |
 | `data/manifests/statute_report_adoption.json` | `amount_parser_file`, `envelope_parser_file` | the hash of a file that holds it | make statute-report-adoption |
+| `data/manifests/statute_report_adoption_history.json` | `amount_parser_file`, `envelope_parser_file` | the hash of a file that holds it | make statute-report-adoption; it names the trees of past runs |
 | `data/manifests/strict_json_decision_packages.json` | `t1_real_rows`, `t1_real_summaries` | the hash itself | make strict-json-packages |
 | `data/manifests/strict_json_migration_rehearsal.json` | `amount_parser_file`, `envelope_parser_file`, `t1_real_rows`, `t1_real_summaries` | the hash itself | make strict-json-rehearsal (one long process) |
 | `data/manifests/strict_json_migration_rehearsal_run.json` | `amount_parser_file`, `envelope_parser_file`, `t1_real_rows`, `t1_real_summaries` | the hash of a file that holds it | make strict-json-rehearsal (one long process) |
