@@ -1,4 +1,4 @@
-"""The executable operator/reviewer packet for the professional review (DECISIONS.md D175).
+"""The executable operator/reviewer packet for the professional review (DECISIONS.md D179).
 
 The packet is a runbook generated from committed artifacts. These tests hold it to a fresh run
 and state the safety properties directly: no answer or intake line is fabricated, the exact

@@ -101,7 +101,7 @@ review-intake-line: ## Print the operator's intake line for a committed response
 	PYTHONPATH=src $(PYTHON) scripts/review_production_path.py intake-line --slot $(SLOT) --sent-from $(SENT_FROM) --decision $(DECISION)
 
 .PHONY: review-operator-packet review-operator-packet-check
-review-operator-packet: ## The executable operator/reviewer packet for the production review path: exact file set and hashes, runbook commands, intake-line construction, blind-minimum controls, refusal classes and rollback; writes data/manifests/review_operator_packet.json and docs/REVIEW_OPERATOR_PACKET.md (DECISIONS.md D175). Registers nothing; not a review; no model call (seconds).
+review-operator-packet: ## The executable operator/reviewer packet for the production review path: exact file set and hashes, runbook commands, intake-line construction, blind-minimum controls, refusal classes and rollback; writes data/manifests/review_operator_packet.json and docs/REVIEW_OPERATOR_PACKET.md (DECISIONS.md D179). Registers nothing; not a review; no model call (seconds).
 	PYTHONPATH=src $(PYTHON) scripts/review_operator_packet.py
 
 review-operator-packet-check: ## The committed operator/reviewer packet is what this tree gives (also a test). Writes nothing.
