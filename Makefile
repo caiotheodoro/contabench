@@ -44,15 +44,21 @@ review-pack-check: ## The committed review pack is what this tree builds and not
 review-kit: ## Write one reviewer's files, checksums and zip: make review-kit REVIEWER=A OUT=/tmp/kit_A
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-kit --reviewer $(REVIEWER) --out $(OUT)
 
-.PHONY: review-kit-verify review-import review-status review-dry-run review-dry-run-check
+.PHONY: review-kit-verify review-check review-import review-status review-archive-round review-dry-run review-dry-run-check
 review-kit-verify: ## Compare a kit directory, or the kit archive as bytes, with this tree's kit: make review-kit-verify REVIEWER=A KIT=/tmp/kit_A (or KIT=/tmp/kit_revisor_A.zip)
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-kit-verify --reviewer $(REVIEWER) --kit $(KIT)
+
+review-check: ## Check one returned response file as review-import will, without reading gold or importing it: make review-check RESPONSE=path.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-check $(RESPONSE)
 
 review-import: ## Take a returned respostas.json into data/review unchanged: make review-import RESPONSE=path. Reads no gold; never overwrites.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-import $(RESPONSE)
 
 review-status: ## Which step of docs/REVIEW_PROTOCOL.md the review is at, from the files under data/review.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-status
+
+review-archive-round: ## Archive a complete review round before a gold fix: make review-archive-round TREE_COMMIT=<full commit whose tree rebuilds the report>.
+	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-archive-round --tree-commit $(TREE_COMMIT)
 
 review-dry-run: ## Negative controls of the review workflow on scripted files; writes data/manifests/review_dry_run.json. Not a review.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run review-dry-run
@@ -93,6 +99,13 @@ review-production-status: ## Whether the review under data/review may be called 
 
 review-intake-line: ## Print the operator's intake line for a committed response: make review-intake-line SLOT=A SENT_FROM=<commit> DECISION=D<nnn>. Writes nothing; the line is the operator's statement.
 	PYTHONPATH=src $(PYTHON) scripts/review_production_path.py intake-line --slot $(SLOT) --sent-from $(SENT_FROM) --decision $(DECISION)
+
+.PHONY: review-operator-packet review-operator-packet-check
+review-operator-packet: ## The executable operator/reviewer packet for the production review path: exact file set and hashes, runbook commands, intake-line construction, blind-minimum controls, refusal classes and rollback; writes data/manifests/review_operator_packet.json and docs/REVIEW_OPERATOR_PACKET.md (DECISIONS.md D179). Registers nothing; not a review; no model call (seconds).
+	PYTHONPATH=src $(PYTHON) scripts/review_operator_packet.py
+
+review-operator-packet-check: ## The committed operator/reviewer packet is what this tree gives (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/review_operator_packet.py --check
 
 .PHONY: review-score
 review-score: ## Score committed reviewer answers: make review-score RESPONSES="a.json b.json" [ADJUDICATION=f] [TEMPLATE=f] [OUT=f]

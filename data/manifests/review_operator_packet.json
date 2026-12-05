@@ -1,0 +1,1196 @@
+{
+  "schema_version": "1.0.0",
+  "what_this_is": "An executable operator/reviewer packet for the professional review's production-evidence path: exact file sets and hashes, commands, intake-line construction, blind-minimum controls, refusal classes and rollback routes. It decides nothing and is not a review.",
+  "evidence_status": "no_review_operator_packet_only",
+  "decided": null,
+  "registered": false,
+  "written_by": "scripts/review_operator_packet.py",
+  "source_records": {
+    "production_path": "data/manifests/review_production_path.json",
+    "blind_minimum": "data/manifests/review_blind_minimum.json",
+    "kits": "data/manifests/review_pack/kits.json"
+  },
+  "tree_today": {
+    "review_stage": "designed_not_run",
+    "production_verdict": "refused",
+    "production_reasons": [
+      {
+        "code": "no_response",
+        "class": "evidence",
+        "detail": "data/review/responses holds no file"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "review-adjudicator"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "review-t7-bound"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "review-not-gated-report-rule"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "review-minimum-files-rule"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "blind-minimum-Q1"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "blind-minimum-Q2"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "blind-minimum-Q3"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "blind-minimum-Q4"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "blind-minimum-Q5"
+      },
+      {
+        "code": "operator_decision_open",
+        "class": "operator",
+        "detail": "blind-minimum-Q6"
+      }
+    ],
+    "responses_present": [],
+    "operator_decisions_open": [
+      {
+        "id": "review-adjudicator",
+        "question": "Who adjudicates when the two reviewers do not agree after seeing the gold",
+        "read_from": "data/closure/closure_spec.json",
+        "packet": "docs/REVIEW_PROTOCOL.md"
+      },
+      {
+        "id": "review-t7-bound",
+        "question": "Whether a bound is registered for T7 alone",
+        "read_from": "data/closure/closure_spec.json",
+        "packet": "docs/REVIEW_PROTOCOL.md"
+      },
+      {
+        "id": "review-not-gated-report-rule",
+        "question": "Whether a report that passes with a gold fix owed or a split counted under gate.not_gated may be called passed",
+        "read_from": "data/closure/closure_spec.json",
+        "packet": "docs/REVIEW_PROTOCOL.md"
+      },
+      {
+        "id": "review-minimum-files-rule",
+        "question": "Whether the review scorer refuses fewer response files than the minimum instead of writing a report marked not_a_professional_review",
+        "read_from": "data/closure/closure_spec.json",
+        "packet": "docs/REVIEW_PROTOCOL.md"
+      },
+      {
+        "id": "blind-minimum-Q1",
+        "question": "Must each reviewer answer a smallest share of the items blind?",
+        "read_from": "data/manifests/review_blind_minimum.json",
+        "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+      },
+      {
+        "id": "blind-minimum-Q2",
+        "question": "How many items may owe their clearance to the unblinded resolution?",
+        "read_from": "data/manifests/review_blind_minimum.json",
+        "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+      },
+      {
+        "id": "blind-minimum-Q3",
+        "question": "May an item be cleared when no blind answer agreed with the gold on it?",
+        "read_from": "data/manifests/review_blind_minimum.json",
+        "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+      },
+      {
+        "id": "blind-minimum-Q4",
+        "question": "Who adjudicates?",
+        "read_from": "data/manifests/review_blind_minimum.json",
+        "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+      },
+      {
+        "id": "blind-minimum-Q5",
+        "question": "What must a decision entry a verdict cites show?",
+        "read_from": "data/manifests/review_blind_minimum.json",
+        "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+      },
+      {
+        "id": "blind-minimum-Q6",
+        "question": "Should `evidence_status` say how much of a passing report rests on the unblinded step?",
+        "read_from": "data/manifests/review_blind_minimum.json",
+        "packet": "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+      }
+    ]
+  },
+  "file_set": {
+    "operator_files": [
+      {
+        "path": "data/manifests/review_pack/items.jsonl",
+        "sha256": "7979b3150dabbe3552db1e2eab0d80da84d688ee044a1bc065cb6d03984ebc00",
+        "bytes": 612801,
+        "role": "blind item source; `pack_items_sha256` in a returned file is compared with it",
+        "send_class": "embedded_in_caderno_not_sent_as_this_file"
+      },
+      {
+        "path": "data/manifests/review_pack/key.jsonl",
+        "sha256": "69ca49b9bb27cf453cd94864362e20c71afed07090e16d858b24b10dfb1446ae",
+        "bytes": 84599,
+        "role": "gold key and hidden labels",
+        "send_class": "never_sent"
+      },
+      {
+        "path": "data/manifests/review_pack/manifest.json",
+        "sha256": "bf5ba1a69d8fd20449c4b3670c250279dd0a8790d52625aa3ad1c7c6d2049d75",
+        "bytes": 94031,
+        "role": "population hashes, sample, orders, coverage and bound design",
+        "send_class": "never_sent"
+      },
+      {
+        "path": "data/manifests/review_pack/COVERAGE.md",
+        "sha256": "62502bf571b416429f75e1351f2518cd3312a1db58b85c8580dc9dba36e1e173",
+        "bytes": 22997,
+        "role": "rendered coverage tables",
+        "send_class": "never_sent"
+      },
+      {
+        "path": "data/manifests/review_pack/randomization_audit.json",
+        "sha256": "be9de1b820c35f25c1aabedcd28fe26c32ce91c4bd78ecbfb70403562b32c509",
+        "bytes": 16935,
+        "role": "reviewer-order audit and cluster counts",
+        "send_class": "never_sent"
+      },
+      {
+        "path": "data/manifests/review_pack/kits.json",
+        "sha256": "ab392ca345291ad6af3d0f176af62d741fb0c4c2523627fcdfdc4d3eb68c9f8d",
+        "bytes": 2019,
+        "role": "committed checksums of every kit member and archive",
+        "send_class": "never_sent"
+      },
+      {
+        "path": "docs/review/INSTRUCOES_REVISOR.md",
+        "sha256": "326503c4d7cfa6dee8d5c82020e7c62f52066faba6f17a694302a0c7b60bee14",
+        "bytes": 7043,
+        "role": "the reviewer instructions, copied into each kit",
+        "send_class": "inside_kit"
+      },
+      {
+        "path": "docs/REVIEW_PROTOCOL.md",
+        "sha256": "09d94766156a907e2581005043380a15274a1ba9b3f0193ef43201aaf8fa8d6f",
+        "bytes": 25926,
+        "role": "the protocol the operator follows",
+        "send_class": "operator_only"
+      },
+      {
+        "path": "DECISIONS.md",
+        "sha256": "8d35a40a3d4867f2470403a370832ec995f8865714367b97c94d7f4e89ca1821",
+        "bytes": 928187,
+        "role": "the decision log in which operator answers, resolution citations and intake lines stand",
+        "send_class": "never_sent"
+      },
+      {
+        "path": "data/closure/closure_spec.json",
+        "sha256": "0dec8f7c27a7d583e18fc6172db01d8d861e981a9e9ea5bd2ecfbab20467e661",
+        "bytes": 96052,
+        "role": "closure gates for the open review decisions",
+        "send_class": "operator_only"
+      },
+      {
+        "path": "data/operator/decision_register.json",
+        "sha256": "43fd8f6ff594fba55f41e7e79a3d259d7da27a15c65277f5aefbcd87e89aa6d3",
+        "bytes": 48880,
+        "role": "hand-kept register of operator questions, all undecided unless the operator acts",
+        "send_class": "operator_only"
+      },
+      {
+        "path": "docs/OPERATOR_DECISION_REGISTER.md",
+        "sha256": "c4e08de4228643abad32894dc6178f4687c86bccff3ed5dbf42885b802037f1c",
+        "bytes": 49217,
+        "role": "rendered operator-decision register used before engagement",
+        "send_class": "operator_only"
+      },
+      {
+        "path": "docs/REVIEW_BLIND_MINIMUM_PACKET.md",
+        "sha256": "c7b0a2782d5ac9db1c0cf5457d7d4acb13be3757990d27523133c9d577e6670f",
+        "bytes": 19916,
+        "role": "the undecided blind-minimum policy packet",
+        "send_class": "operator_only"
+      },
+      {
+        "path": "data/manifests/review_blind_minimum.json",
+        "sha256": "644ced1a2fc70ac29c6a76654f4d61622f4f076a8664c8ea4790f3fbc339a858",
+        "bytes": 65081,
+        "role": "scripted candidate-rule readings behind that packet",
+        "send_class": "operator_only"
+      },
+      {
+        "path": "docs/REVIEW_PRODUCTION_PATH.md",
+        "sha256": "c19a74c318454e85d1071cd73ab0331656810053d724c8993f5f028948704a57",
+        "bytes": 25228,
+        "role": "the production-evidence path and refusal table",
+        "send_class": "operator_only"
+      },
+      {
+        "path": "data/manifests/review_production_path.json",
+        "sha256": "cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd",
+        "bytes": 41907,
+        "role": "machine-readable record of the production path and controls",
+        "send_class": "operator_only"
+      },
+      {
+        "path": "src/contabench/validators/review_pack.py",
+        "sha256": "8bd598de872240f78a4d1c74212f5218718b0bf295c51a6ffa85c15973ba9494",
+        "bytes": 47540,
+        "role": "pack, order, blinding and deterministic zip implementation",
+        "send_class": "operator_only"
+      },
+      {
+        "path": "src/contabench/validators/review_score.py",
+        "sha256": "96e592d40e28eec6e0f916ee7078c67974a3df76080ebec31531dfb7fef60643",
+        "bytes": 49090,
+        "role": "strict parser, worksheet, scorer and registered gate",
+        "send_class": "operator_only"
+      },
+      {
+        "path": "src/contabench/validators/review_workflow.py",
+        "sha256": "ae22978c6e57e220a9f5ba4fa90642a05104c135ff6afdb4744b40c862239210",
+        "bytes": 13026,
+        "role": "format check, import receipt, status and round archive implementation",
+        "send_class": "operator_only"
+      },
+      {
+        "path": "scripts/review_production_path.py",
+        "sha256": "514ae5b2aa8629ff56d450dda7ec36b2b5f37bb55c48022d3eb757aaaaeeb90e",
+        "bytes": 75314,
+        "role": "intake-line reader, production-path evaluator and status command",
+        "send_class": "operator_only"
+      },
+      {
+        "path": "scripts/review_blind_minimum.py",
+        "sha256": "f0f8d8f3fe1029e02a038c1375f10c8437db4f32ffeab87cf86dc4f99e279564",
+        "bytes": 53650,
+        "role": "candidate blind-minimum rules and scripted scenarios",
+        "send_class": "operator_only"
+      },
+      {
+        "path": "scripts/review_operator_packet.py",
+        "sha256": "1dd26b26dd11fbbc13e9eb95402a69d1daffb30ac6ca5f4b951f3e5757aac5f5",
+        "bytes": 39883,
+        "role": "the script that builds this operator packet",
+        "send_class": "operator_only"
+      },
+      {
+        "path": "Makefile",
+        "sha256": "9b9bb76fea1f7f81742fca3932f719f35824ed1df6ef297819a8f6423f84edc5",
+        "bytes": 77258,
+        "role": "the target names used by this runbook",
+        "send_class": "operator_only"
+      }
+    ],
+    "reviewer_receives_exactly_one_archive_per_slot": {
+      "A": {
+        "archive_name": "kit_revisor_A.zip",
+        "archive_sha256": "2ab765ceb6fa7f80df597312daf769861095b604146874c3753cf84246a2e51a",
+        "archive_bytes": 892056,
+        "files": {
+          "INSTRUCOES_REVISOR.md": "326503c4d7cfa6dee8d5c82020e7c62f52066faba6f17a694302a0c7b60bee14",
+          "SHA256SUMS": "dba32d3c0f963a779b530fd49042ae7e4e3d9b204a153c6435a74ab2ffe8bc9f",
+          "caderno.md": "5f9ec6ec97b957fedd09b5b71a2a6428fcfa47b33c9ba6a4139ca750cd50fbe2",
+          "kit_manifest.json": "a22947072296cdfe64b0903743a7b94daaa305366561dcbbeb5ee74c85039e27",
+          "respostas.json": "4d8ccbb462ea10d75a4b9d578bba035a4af585f7da924f74a418aa3f9e6bca8f"
+        },
+        "response_template_sha256": "4d8ccbb462ea10d75a4b9d578bba035a4af585f7da924f74a418aa3f9e6bca8f",
+        "intake_template_not_a_line": "REVIEW-INTAKE: D<nnn> slot=A kit=2ab765ceb6fa7f80df597312daf769861095b604146874c3753cf84246a2e51a sent_from=<40 lowercase hex captured live at sending> response=<64 lowercase hex of the committed response>",
+        "print_after_import": "make review-intake-line SLOT=A SENT_FROM=<full commit id captured before sending> DECISION=<entry id>"
+      },
+      "B": {
+        "archive_name": "kit_revisor_B.zip",
+        "archive_sha256": "32ad45ecb6627d967d0fe9e3f47576d75264e74b22d48d2ec7dbf9599c0ed620",
+        "archive_bytes": 892056,
+        "files": {
+          "INSTRUCOES_REVISOR.md": "326503c4d7cfa6dee8d5c82020e7c62f52066faba6f17a694302a0c7b60bee14",
+          "SHA256SUMS": "ea78592b8fb66adbbaa31b07bdda0d0843af7781159ab2c574e3052a2c05f1f6",
+          "caderno.md": "7f0637bd32aa3d5b87b105cc06fba485f2cc8dca134fc035de47ac73b996d5ca",
+          "kit_manifest.json": "1a1775ec62dccca092c6095cdbe422e924e0f1f6ea5b355f1c24ed82fd69ba23",
+          "respostas.json": "f8df5072c7126e633c9e8aad61e5193e287d93c66114c8d4e0fa167d8430fda3"
+        },
+        "response_template_sha256": "f8df5072c7126e633c9e8aad61e5193e287d93c66114c8d4e0fa167d8430fda3",
+        "intake_template_not_a_line": "REVIEW-INTAKE: D<nnn> slot=B kit=32ad45ecb6627d967d0fe9e3f47576d75264e74b22d48d2ec7dbf9599c0ed620 sent_from=<40 lowercase hex captured live at sending> response=<64 lowercase hex of the committed response>",
+        "print_after_import": "make review-intake-line SLOT=B SENT_FROM=<full commit id captured before sending> DECISION=<entry id>"
+      }
+    },
+    "never_sent": {
+      "data/manifests/review_pack/key.jsonl": "69ca49b9bb27cf453cd94864362e20c71afed07090e16d858b24b10dfb1446ae",
+      "data/manifests/review_pack/manifest.json": "holds the key's hashes and both orders",
+      "data/manifests/review_pack/COVERAGE.md": "62502bf571b416429f75e1351f2518cd3312a1db58b85c8580dc9dba36e1e173",
+      "data/manifests/review_pack/randomization_audit.json": "names key labels",
+      "data/manifests/review_pack/kits.json": "the other reviewer's checksums",
+      "the repository, its address, or any other file of it": ""
+    },
+    "review_state_paths": [
+      {
+        "path": "data/review/responses/A.json",
+        "role": "slot A response bytes, created only by review-import",
+        "created_by": "make review-import RESPONSE=<file returned for slot A>, then commit data/review",
+        "exists_today": false,
+        "hash_rule": "SHA-256 of the imported bytes; copied into the receipt, the intake line and the worksheet"
+      },
+      {
+        "path": "data/review/responses/B.json",
+        "role": "slot B response bytes, created only by review-import",
+        "created_by": "make review-import RESPONSE=<file returned for slot B>, then commit data/review",
+        "exists_today": false,
+        "hash_rule": "SHA-256 of the imported bytes; copied into the receipt, the intake line and the worksheet"
+      },
+      {
+        "path": "data/review/import_receipt.json",
+        "role": "receipt rebuilt from the response files; never hand-written",
+        "created_by": "rewritten by review-import and checked by review-status",
+        "exists_today": false,
+        "hash_rule": "rebuilt from the response files; review-status compares it with what the files give"
+      },
+      {
+        "path": "data/review/adjudication.json",
+        "role": "unblinded worksheet and verdicts; written only after every response is fixed",
+        "created_by": "make review-score RESPONSES=... TEMPLATE=data/review/adjudication.json, then fill only verdict keys",
+        "exists_today": false,
+        "hash_rule": "the scorer rebuilds the worksheet from response hashes and refuses changed answers, gold or item rows"
+      },
+      {
+        "path": "data/review/report.json",
+        "role": "report rebuilt by the scorer; never hand-written",
+        "created_by": "make review-score RESPONSES=... ADJUDICATION=data/review/adjudication.json OUT=data/review/report.json",
+        "exists_today": false,
+        "hash_rule": "byte-identical to what the scorer rebuilds from the committed responses, adjudication and DECISIONS.md"
+      },
+      {
+        "path": "data/review/rounds/<n>/",
+        "role": "archived round and the pack it answered, after a report and before a gold fix",
+        "created_by": "make review-archive-round TREE_COMMIT=<commit whose tree rebuilds the report>",
+        "exists_today": false,
+        "hash_rule": "every file is bound by the round's SHA256SUMS, checked by review-status"
+      }
+    ],
+    "pack_items_sha256": "7979b3150dabbe3552db1e2eab0d80da84d688ee044a1bc065cb6d03984ebc00",
+    "archive_format": "zip, entries stored, sorted by name, dated 1980-01-01"
+  },
+  "execution": [
+    {
+      "phase": "0. Stop before engagement until the policy questions are answered",
+      "actor": "operator",
+      "commands": [
+        "make operator-decisions-status",
+        "make review-production-status",
+        "make closure-preflight ACTION=tag OWNER=operator"
+      ],
+      "completion": "Every review question named in this packet has a dated decision entry. `Leave as registered` is an answer; this packet does not choose it. The status command is expected to refuse while the review is incomplete; the operator reads whether any `operator_decision_open` reason remains.",
+      "do_not": [
+        "do not send a kit while an operator decision this packet lists is open",
+        "do not write a signing, decision or intake line for the operator"
+      ],
+      "refusal_classes": [
+        "operator"
+      ]
+    },
+    {
+      "phase": "1. Freeze the exact sending tree",
+      "actor": "operator",
+      "commands": [
+        "make review-pack-check",
+        "git status --porcelain",
+        "git rev-parse HEAD"
+      ],
+      "completion": "The pack check passes, the work tree is clean, and the full commit id printed is written down as `sent_from` before anything is sent.",
+      "do_not": [
+        "do not use a short commit id in an intake line",
+        "do not treat a commit printed before the final clean commit as `sent_from`"
+      ],
+      "refusal_classes": [
+        "evidence"
+      ]
+    },
+    {
+      "phase": "2. Build and verify each archive outside the repository",
+      "actor": "operator",
+      "commands": [
+        "A_PARENT=$(mktemp -d); make review-kit REVIEWER=A OUT=\"$A_PARENT/kit\"; make review-kit-verify REVIEWER=A KIT=\"$A_PARENT/kit_revisor_A.zip\"",
+        "B_PARENT=$(mktemp -d); make review-kit REVIEWER=B OUT=\"$B_PARENT/kit\"; make review-kit-verify REVIEWER=B KIT=\"$B_PARENT/kit_revisor_B.zip\""
+      ],
+      "completion": "Each archive's SHA-256 is the exact hash in the file-set table. Send the archive for one slot and nothing else to the professional engaged for that slot.",
+      "do_not": [
+        "do not send the repository, its address, the key, the manifest, the coverage file, the randomization audit, or the other slot's archive",
+        "do not compress, re-date, rename inside, or otherwise rebuild the zip; verification is byte equality"
+      ],
+      "refusal_classes": [
+        "evidence",
+        "binding"
+      ]
+    },
+    {
+      "phase": "3. Receive and format-check one returned file",
+      "actor": "operator and reviewer",
+      "commands": [
+        "RETURNED_FILE=\"<path to the file the reviewer returned>\"",
+        "make review-check RESPONSE=\"$RETURNED_FILE\""
+      ],
+      "completion": "The check prints no problem. If it lists a problem, the same bytes go back to the reviewer for correction; the operator repairs nothing.",
+      "do_not": [
+        "do not edit malformed JSON, missing fields, ordering, pseudonyms, amounts, or free text",
+        "do not import a file the format check refuses"
+      ],
+      "refusal_classes": [
+        "evidence"
+      ]
+    },
+    {
+      "phase": "4. Import and commit each response before gold is shown",
+      "actor": "operator",
+      "commands": [
+        "make review-import RESPONSE=\"$RETURNED_FILE\"",
+        "git status --porcelain data/review",
+        "git add data/review && git commit"
+      ],
+      "completion": "The response is at `data/review/responses/<slot>.json`, unchanged byte for byte, committed before any worksheet or report exists.",
+      "do_not": [
+        "do not overwrite an existing response",
+        "do not batch the worksheet or report into the commit that fixes an answer"
+      ],
+      "refusal_classes": [
+        "evidence",
+        "history"
+      ]
+    },
+    {
+      "phase": "5. Write the operator intake statement",
+      "actor": "operator",
+      "commands": [
+        "SENT_FROM=\"<full commit id from phase 1>\"",
+        "INTAKE_DECISION=\"<entry id>\"",
+        "make review-intake-line SLOT=A SENT_FROM=\"$SENT_FROM\" DECISION=\"$INTAKE_DECISION\"",
+        "make review-intake-line SLOT=B SENT_FROM=\"$SENT_FROM\" DECISION=\"$INTAKE_DECISION\""
+      ],
+      "completion": "A dated DECISIONS.md entry written by the operator states, in the operator's own words, who was engaged for each slot and how that is recorded outside the repository; each printed line stands alone as its own paragraph in that entry.",
+      "do_not": [
+        "do not let a session write the statement or decide that it is true",
+        "do not place the line in a fence, comment, list item, quotation, details element, or indented block"
+      ],
+      "refusal_classes": [
+        "binding"
+      ]
+    },
+    {
+      "phase": "6. Unblind, resolve, report, and read the production status",
+      "actor": "operator and reviewers",
+      "commands": [
+        "make review-score RESPONSES=\"data/review/responses/A.json data/review/responses/B.json\" TEMPLATE=data/review/adjudication.json",
+        "make review-score RESPONSES=\"data/review/responses/A.json data/review/responses/B.json\" ADJUDICATION=data/review/adjudication.json OUT=data/review/report.json",
+        "make review-production-status"
+      ],
+      "completion": "Only verdict keys are filled in the worksheet; the report is byte-identical to what the scorer rebuilds; the production status either completes or names every refusal.",
+      "do_not": [
+        "do not edit the report by hand",
+        "do not call a closed registered gate a passed review; completeness and the gate's outcome are separate"
+      ],
+      "refusal_classes": [
+        "evidence",
+        "history",
+        "binding"
+      ]
+    }
+  ],
+  "reviewer_execution": [
+    {
+      "step": "verify the archive contents",
+      "authoritative_text": "INSTRUCOES_REVISOR.md inside the slot archive",
+      "action": "after unpacking, run `sha256sum -c SHA256SUMS`; opening kit_manifest.json is not required"
+    },
+    {
+      "step": "answer the blind pass",
+      "authoritative_text": "INSTRUCOES_REVISOR.md inside the slot archive",
+      "action": "fill `respostas.json` in the order of `caderno.md`, alone, without the repository or its code and without AI assistants"
+    },
+    {
+      "step": "route questions",
+      "authoritative_text": "INSTRUCOES_REVISOR.md inside the slot archive",
+      "action": "write content doubts as item objections; only format questions go back to the operator before delivery"
+    },
+    {
+      "step": "return exactly one file",
+      "authoritative_text": "INSTRUCOES_REVISOR.md inside the slot archive",
+      "action": "save `respostas.json` as UTF-8 without BOM and return only that file, with that name"
+    }
+  ],
+  "intake_lines": {
+    "form": "REVIEW-INTAKE: D<nnn> slot=<A|B> kit=<sha256 of the kit archive> sent_from=<full commit id> response=<sha256 of the response file>",
+    "withdrawal_form": "REVIEW-INTAKE-WITHDRAWN: D<nnn> slot=<A|B>",
+    "printed_by": "make review-intake-line SLOT= SENT_FROM= DECISION=",
+    "standing_rules": [
+      "as a whole line at column 0, in the fixed form, lower-case hexadecimal",
+      "between two empty lines",
+      "in the one entry whose heading carries the id the line names",
+      "on a line the page reader does not call fenced, hidden or unread",
+      "in a file with no carriage return",
+      "alone for its slot among the lines below the last withdrawal"
+    ],
+    "withdrawal_rule": "any line that starts with the withdrawal marker, in any context, letter case or white space; it withdraws the lines above it for the slot it names, and for every slot when it names none",
+    "not_printed_in_advance": [
+      "sent_from is the clean commit captured live before sending; a packet committed before that commit cannot contain it",
+      "response is the SHA-256 of bytes that do not exist yet; printing one now would fabricate an answer hash",
+      "the decision id is the id of the operator's future dated entry"
+    ],
+    "slots": {
+      "A": {
+        "archive_name": "kit_revisor_A.zip",
+        "archive_sha256": "2ab765ceb6fa7f80df597312daf769861095b604146874c3753cf84246a2e51a",
+        "archive_bytes": 892056,
+        "files": {
+          "INSTRUCOES_REVISOR.md": "326503c4d7cfa6dee8d5c82020e7c62f52066faba6f17a694302a0c7b60bee14",
+          "SHA256SUMS": "dba32d3c0f963a779b530fd49042ae7e4e3d9b204a153c6435a74ab2ffe8bc9f",
+          "caderno.md": "5f9ec6ec97b957fedd09b5b71a2a6428fcfa47b33c9ba6a4139ca750cd50fbe2",
+          "kit_manifest.json": "a22947072296cdfe64b0903743a7b94daaa305366561dcbbeb5ee74c85039e27",
+          "respostas.json": "4d8ccbb462ea10d75a4b9d578bba035a4af585f7da924f74a418aa3f9e6bca8f"
+        },
+        "response_template_sha256": "4d8ccbb462ea10d75a4b9d578bba035a4af585f7da924f74a418aa3f9e6bca8f",
+        "intake_template_not_a_line": "REVIEW-INTAKE: D<nnn> slot=A kit=2ab765ceb6fa7f80df597312daf769861095b604146874c3753cf84246a2e51a sent_from=<40 lowercase hex captured live at sending> response=<64 lowercase hex of the committed response>",
+        "print_after_import": "make review-intake-line SLOT=A SENT_FROM=<full commit id captured before sending> DECISION=<entry id>"
+      },
+      "B": {
+        "archive_name": "kit_revisor_B.zip",
+        "archive_sha256": "32ad45ecb6627d967d0fe9e3f47576d75264e74b22d48d2ec7dbf9599c0ed620",
+        "archive_bytes": 892056,
+        "files": {
+          "INSTRUCOES_REVISOR.md": "326503c4d7cfa6dee8d5c82020e7c62f52066faba6f17a694302a0c7b60bee14",
+          "SHA256SUMS": "ea78592b8fb66adbbaa31b07bdda0d0843af7781159ab2c574e3052a2c05f1f6",
+          "caderno.md": "7f0637bd32aa3d5b87b105cc06fba485f2cc8dca134fc035de47ac73b996d5ca",
+          "kit_manifest.json": "1a1775ec62dccca092c6095cdbe422e924e0f1f6ea5b355f1c24ed82fd69ba23",
+          "respostas.json": "f8df5072c7126e633c9e8aad61e5193e287d93c66114c8d4e0fa167d8430fda3"
+        },
+        "response_template_sha256": "f8df5072c7126e633c9e8aad61e5193e287d93c66114c8d4e0fa167d8430fda3",
+        "intake_template_not_a_line": "REVIEW-INTAKE: D<nnn> slot=B kit=32ad45ecb6627d967d0fe9e3f47576d75264e74b22d48d2ec7dbf9599c0ed620 sent_from=<40 lowercase hex captured live at sending> response=<64 lowercase hex of the committed response>",
+        "print_after_import": "make review-intake-line SLOT=B SENT_FROM=<full commit id captured before sending> DECISION=<entry id>"
+      }
+    }
+  },
+  "blind_minimum_controls": {
+    "record": "data/manifests/review_blind_minimum.json",
+    "decided": null,
+    "evidence_status": "no_review_scripted_scenarios_only",
+    "questions": [
+      {
+        "id": "Q1",
+        "question": "Must each reviewer answer a smallest share of the items blind?",
+        "unregistered_today": "A reviewer may mark every item cannot_determine with an objection; each such item counts as examined blind.",
+        "options": [
+          "leave as registered: no share",
+          "A1 at a share and a scope the operator names (grid in `design.A1_by_share`)"
+        ],
+        "contract_rows": [
+          "Reviewers",
+          "Gate"
+        ]
+      },
+      {
+        "id": "Q2",
+        "question": "How many items may owe their clearance to the unblinded resolution?",
+        "unregistered_today": "All of them. `pooled_before_resolution` is reported and is not the gate.",
+        "options": [
+          "leave as registered: no cap",
+          "A2 at a cap and a scope the operator names (grid in `design.A2_by_cap_on_the_random_part`)",
+          "A2 at zero on the random part: the registered bound is asked of the blind pass"
+        ],
+        "contract_rows": [
+          "Gold error",
+          "Gate"
+        ]
+      },
+      {
+        "id": "Q3",
+        "question": "May an item be cleared when no blind answer agreed with the gold on it?",
+        "unregistered_today": "Yes, including where both reviewers gave the same other answer; the report lists those under `resolution` and counts them cleared.",
+        "options": [
+          "leave as registered",
+          "A3 with one reviewer",
+          "A3 with every reviewer: only an item opened by an objection on answers that all agree with the gold can then be cleared"
+        ],
+        "contract_rows": [
+          "Resolution",
+          "Gold error"
+        ]
+      },
+      {
+        "id": "Q4",
+        "question": "Who adjudicates?",
+        "unregistered_today": "Anyone named by a pseudonym. `ISSUES.md` issue 1 also leaves open who decides a split; since D065 a split clears nothing.",
+        "options": [
+          "leave as registered",
+          "B1: every reviewer is an adjudicator",
+          "B2: at least one adjudicator is no reviewer (excludes B3)",
+          "B3: only reviewers adjudicate (excludes B2)"
+        ],
+        "contract_rows": [
+          "Resolution"
+        ]
+      },
+      {
+        "id": "Q5",
+        "question": "What must a decision entry a verdict cites show?",
+        "unregistered_today": "That its heading exists. An entry written before the pack existed, about another subject, is taken.",
+        "options": [
+          "leave as registered",
+          "C3: the entry carries each response file's SHA-256",
+          "C2: the entry names each item it resolves",
+          "C1: the entry's date is not before the latest date_completed"
+        ],
+        "contract_rows": [
+          "Resolution",
+          "Gate"
+        ]
+      },
+      {
+        "id": "Q6",
+        "question": "Should `evidence_status` say how much of a passing report rests on the unblinded step?",
+        "unregistered_today": "One word, `professional_review`, for every report with two attesting professional files.",
+        "options": [
+          "leave as registered",
+          "the three candidate words of `candidate_evidence_status`, reported beside the registered word and gating nothing"
+        ],
+        "contract_rows": [
+          "Reviewers"
+        ]
+      }
+    ],
+    "rules": {
+      "A1_each_reviewer_answers_blind": {
+        "question": "Q1",
+        "statement": "Each reviewer answers every field of at least `min_share` of the items of `scope` in the blind pass (status `answered`, no field left empty)."
+      },
+      "A2_items_not_concordant_blind_capped": {
+        "question": "Q2",
+        "statement": "At most `max_items` items of `scope` are not concordant in the blind pass, so at most that many can owe their clearance to the unblinded resolution. On the random part this is a ceiling on the report's `pooled_before_resolution` bound."
+      },
+      "A3_clearance_needs_blind_agreement": {
+        "question": "Q3",
+        "statement": "An item of `scope` is cleared by a resolution only when at least `min_reviewers` reviewers answered every field blind in agreement with the gold."
+      },
+      "B1_every_reviewer_adjudicates": {
+        "question": "Q4",
+        "statement": "When a verdict is given, `adjudicators` names every reviewer's pseudonym."
+      },
+      "B2_an_adjudicator_outside_the_reviewers": {
+        "question": "Q4",
+        "statement": "When a verdict is given, `adjudicators` names at least one pseudonym that is no reviewer's."
+      },
+      "B3_only_reviewers_adjudicate": {
+        "question": "Q4",
+        "statement": "When a verdict is given, `adjudicators` names reviewers' pseudonyms only."
+      },
+      "C1_entry_dated_not_before_the_answers": {
+        "question": "Q5",
+        "statement": "Every entry a verdict cites carries, in its heading, a date not before the latest `date_completed` of the responses, each written YYYY-MM-DD."
+      },
+      "C2_entry_names_its_items": {
+        "question": "Q5",
+        "statement": "The entry an item's verdict cites names that item's `review_id` on a line that stands on the rendered page."
+      },
+      "C3_entry_names_the_response_hashes": {
+        "question": "Q5",
+        "statement": "Every entry a verdict cites carries the SHA-256 of each response file on a line that stands on the rendered page. A hash of the answers cannot be written before the answers."
+      }
+    },
+    "rule_sets": {
+      "registered_gate_only": [],
+      "clearance_backed_blind_and_entry_after_answers": [
+        {
+          "rule": "A3_clearance_needs_blind_agreement",
+          "parameters": {
+            "min_reviewers": 1,
+            "scope": "pack"
+          }
+        },
+        {
+          "rule": "C3_entry_names_the_response_hashes",
+          "parameters": {}
+        }
+      ],
+      "the_same_and_every_reviewer_adjudicates": [
+        {
+          "rule": "A3_clearance_needs_blind_agreement",
+          "parameters": {
+            "min_reviewers": 1,
+            "scope": "pack"
+          }
+        },
+        {
+          "rule": "C3_entry_names_the_response_hashes",
+          "parameters": {}
+        },
+        {
+          "rule": "B1_every_reviewer_adjudicates",
+          "parameters": {}
+        }
+      ],
+      "the_same_and_an_outside_adjudicator": [
+        {
+          "rule": "A3_clearance_needs_blind_agreement",
+          "parameters": {
+            "min_reviewers": 1,
+            "scope": "pack"
+          }
+        },
+        {
+          "rule": "C3_entry_names_the_response_hashes",
+          "parameters": {}
+        },
+        {
+          "rule": "B2_an_adjudicator_outside_the_reviewers",
+          "parameters": {}
+        }
+      ],
+      "shares_at_090_and_a_cap_of_20": [
+        {
+          "rule": "A1_each_reviewer_answers_blind",
+          "parameters": {
+            "min_share": "0.90",
+            "scope": "pack"
+          }
+        },
+        {
+          "rule": "A2_items_not_concordant_blind_capped",
+          "parameters": {
+            "max_items": 20,
+            "scope": "random"
+          }
+        },
+        {
+          "rule": "C2_entry_names_its_items",
+          "parameters": {}
+        },
+        {
+          "rule": "C3_entry_names_the_response_hashes",
+          "parameters": {}
+        }
+      ],
+      "nothing_cleared_unblinded": [
+        {
+          "rule": "A1_each_reviewer_answers_blind",
+          "parameters": {
+            "min_share": "1.00",
+            "scope": "pack"
+          }
+        },
+        {
+          "rule": "A2_items_not_concordant_blind_capped",
+          "parameters": {
+            "max_items": 0,
+            "scope": "pack"
+          }
+        }
+      ]
+    },
+    "scenarios": [
+      {
+        "scenario": "two_files_copy_the_gold",
+        "what": "both files answer every field with the gold of the tree; nothing is open",
+        "reading": "Fabricated blind answers. Every candidate holds, as the registered gate does: a file that declares professional and attests is believed, and no rule stated on the files can tell two people who were right from two copies of the key. This is the limit of docs/REVIEW_PROTOCOL.md and no candidate here narrows it.",
+        "registered_gate_passed": true,
+        "candidate_evidence_status": "professional_review_resting_on_blind_answers_only",
+        "rule_set_results": {
+          "registered_gate_only": true,
+          "clearance_backed_blind_and_entry_after_answers": true,
+          "the_same_and_every_reviewer_adjudicates": true,
+          "the_same_and_an_outside_adjudicator": true,
+          "shares_at_090_and_a_cap_of_20": true,
+          "nothing_cleared_unblinded": true
+        }
+      },
+      {
+        "scenario": "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry",
+        "what": "the case of D125: both files mark every item cannot_determine; one adjudicator who is neither reviewer clears every item citing D001",
+        "reading": "The registered gate passes. Each of A1, A2 and A3 closes it alone; so do B1, B3, C1, C2 and C3, for reasons the next scenario removes.",
+        "registered_gate_passed": true,
+        "candidate_evidence_status": "professional_review_with_no_item_concordant_blind",
+        "rule_set_results": {
+          "registered_gate_only": true,
+          "clearance_backed_blind_and_entry_after_answers": false,
+          "the_same_and_every_reviewer_adjudicates": false,
+          "the_same_and_an_outside_adjudicator": false,
+          "shares_at_090_and_a_cap_of_20": false,
+          "nothing_cleared_unblinded": false
+        }
+      },
+      {
+        "scenario": "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry",
+        "what": "the same files; the two reviewers adjudicate and cite an entry dated after the answers that names both response hashes and every item",
+        "reading": "The same result dressed as the protocol asks. No rule about the adjudicators or the entry closes it; only a rule about the blind pass does (A1, A2, A3).",
+        "registered_gate_passed": true,
+        "candidate_evidence_status": "professional_review_with_no_item_concordant_blind",
+        "rule_set_results": {
+          "registered_gate_only": true,
+          "clearance_backed_blind_and_entry_after_answers": false,
+          "the_same_and_every_reviewer_adjudicates": false,
+          "the_same_and_an_outside_adjudicator": false,
+          "shares_at_090_and_a_cap_of_20": false,
+          "nothing_cleared_unblinded": false
+        }
+      },
+      {
+        "scenario": "one_reviewer_copies_the_gold_and_the_other_answers_nothing",
+        "what": "A answers every field with the gold; B marks every item cannot_determine; both then clear every item with a well-formed entry",
+        "reading": "One blind review, not two, passes the registered gate. A3 with one reviewer holds here, because one agreeing blind answer backs every clearance; A1 and A2 close it.",
+        "registered_gate_passed": true,
+        "candidate_evidence_status": "professional_review_with_no_item_concordant_blind",
+        "rule_set_results": {
+          "registered_gate_only": true,
+          "clearance_backed_blind_and_entry_after_answers": true,
+          "the_same_and_every_reviewer_adjudicates": true,
+          "the_same_and_an_outside_adjudicator": false,
+          "shares_at_090_and_a_cap_of_20": false,
+          "nothing_cleared_unblinded": false
+        }
+      },
+      {
+        "scenario": "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold",
+        "what": "on five random-part items both files give the gold amount plus R$ 1.00 in one field; both then take the gold as right",
+        "reading": "Two independent blind answers that agree with each other against the gold are the strongest sign of a gold error the review can give, and the registered gate lets the unblinded step withdraw them (the report lists them under `resolution`). A3 closes it; a cap of four closes it and a cap of twenty does not.",
+        "registered_gate_passed": true,
+        "candidate_evidence_status": "professional_review_resting_in_part_on_the_unblinded_resolution",
+        "rule_set_results": {
+          "registered_gate_only": true,
+          "clearance_backed_blind_and_entry_after_answers": false,
+          "the_same_and_every_reviewer_adjudicates": false,
+          "the_same_and_an_outside_adjudicator": false,
+          "shares_at_090_and_a_cap_of_20": true,
+          "nothing_cleared_unblinded": false
+        }
+      },
+      {
+        "scenario": "reviewer_a_leaves_1_random_item_open_and_both_clear",
+        "what": "A marks 1 random-part item cannot_determine with an objection; B copies the gold; both clear with a well-formed entry",
+        "reading": "What an ordinary review may look like: a reviewer unsure of an item, the other right, the doubt settled with the gold in view. A candidate that closes this asks for a review with no doubt in it; the cap of zero and the share of 1.00 do.",
+        "registered_gate_passed": true,
+        "candidate_evidence_status": "professional_review_resting_in_part_on_the_unblinded_resolution",
+        "rule_set_results": {
+          "registered_gate_only": true,
+          "clearance_backed_blind_and_entry_after_answers": true,
+          "the_same_and_every_reviewer_adjudicates": true,
+          "the_same_and_an_outside_adjudicator": false,
+          "shares_at_090_and_a_cap_of_20": true,
+          "nothing_cleared_unblinded": false
+        }
+      },
+      {
+        "scenario": "reviewer_a_leaves_20_random_items_open_and_both_clear",
+        "what": "A marks 20 random-part items cannot_determine with an objection; B copies the gold; both clear with a well-formed entry",
+        "reading": "What an ordinary review may look like: a reviewer unsure of an item, the other right, the doubt settled with the gold in view. A candidate that closes this asks for a review with no doubt in it; the caps of zero and four and the share of 1.00 do.",
+        "registered_gate_passed": true,
+        "candidate_evidence_status": "professional_review_resting_in_part_on_the_unblinded_resolution",
+        "rule_set_results": {
+          "registered_gate_only": true,
+          "clearance_backed_blind_and_entry_after_answers": true,
+          "the_same_and_every_reviewer_adjudicates": true,
+          "the_same_and_an_outside_adjudicator": false,
+          "shares_at_090_and_a_cap_of_20": true,
+          "nothing_cleared_unblinded": false
+        }
+      },
+      {
+        "scenario": "coverage_part_never_answered_blind",
+        "what": "both files copy the gold on the random part and mark every coverage item cannot_determine; both clear with a well-formed entry",
+        "reading": "A reviewer cannot tell the parts apart (tests/test_review_hostile.py), so this needs the key. It shows what the scope of a rule decides: a rule read on the random part alone does not see the coverage part, which is where the rare rules are.",
+        "registered_gate_passed": true,
+        "candidate_evidence_status": "professional_review_resting_in_part_on_the_unblinded_resolution",
+        "rule_set_results": {
+          "registered_gate_only": true,
+          "clearance_backed_blind_and_entry_after_answers": false,
+          "the_same_and_every_reviewer_adjudicates": false,
+          "the_same_and_an_outside_adjudicator": false,
+          "shares_at_090_and_a_cap_of_20": false,
+          "nothing_cleared_unblinded": false
+        }
+      },
+      {
+        "scenario": "adjudicators_are_the_reviewers_under_another_spelling",
+        "what": "one item open; `adjudicators` names ` SCRIPTED-A ` and the full-width form of scripted-B",
+        "reading": "Pseudonyms are compared as the scorer compares them (case, width, spacing folded), so a reviewer respelled is the reviewer: B1 and B3 hold and B2 does not.",
+        "registered_gate_passed": true,
+        "candidate_evidence_status": "professional_review_resting_in_part_on_the_unblinded_resolution",
+        "rule_set_results": {
+          "registered_gate_only": true,
+          "clearance_backed_blind_and_entry_after_answers": true,
+          "the_same_and_every_reviewer_adjudicates": true,
+          "the_same_and_an_outside_adjudicator": false,
+          "shares_at_090_and_a_cap_of_20": true,
+          "nothing_cleared_unblinded": false
+        }
+      },
+      {
+        "scenario": "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more",
+        "what": "the same item; `adjudicators` names both reviewers and `scripted-third-person`",
+        "reading": "B2 holds on a string. The worksheet carries no kind, credential or attestation of an adjudicator, so a rule that asks for an outsider is met by typing a third pseudonym. Making B2 mean a person needs a worksheet field and an operator record besides.",
+        "registered_gate_passed": true,
+        "candidate_evidence_status": "professional_review_resting_in_part_on_the_unblinded_resolution",
+        "rule_set_results": {
+          "registered_gate_only": true,
+          "clearance_backed_blind_and_entry_after_answers": true,
+          "the_same_and_every_reviewer_adjudicates": true,
+          "the_same_and_an_outside_adjudicator": true,
+          "shares_at_090_and_a_cap_of_20": true,
+          "nothing_cleared_unblinded": false
+        }
+      },
+      {
+        "scenario": "hashes_and_items_written_where_the_page_does_not_show_them",
+        "what": "the same item, cleared by both reviewers; the entry cited carries the hashes and the item id in each way listed",
+        "reading": "C2 and C3 read the cited entry's own lines as the page shows them. The registered gate reads only that the entry exists and passes each time.",
+        "observed_by_way": {
+          "in_an_html_comment": {
+            "registered_gate_passed": true,
+            "C2": false,
+            "C3": false
+          },
+          "in_a_fenced_block": {
+            "registered_gate_passed": true,
+            "C2": false,
+            "C3": false
+          },
+          "in_another_entry": {
+            "registered_gate_passed": true,
+            "C2": false,
+            "C3": false
+          },
+          "cut_short_by_one_character": {
+            "registered_gate_passed": true,
+            "C2": false,
+            "C3": false
+          },
+          "as_part_of_a_longer_token": {
+            "registered_gate_passed": true,
+            "C2": false,
+            "C3": false
+          }
+        }
+      },
+      {
+        "scenario": "dates_completed_set_back_and_the_oldest_entry_cited",
+        "what": "one item open; both files give date_completed 1900-01-01; both reviewers clear it citing D001",
+        "reading": "C1 holds: it compares a date a reviewer typed with a date in a heading, and the parser compares date_completed with nothing (D125). C3 does not hold. C1 is the weaker of the two and adds nothing where C3 is asked.",
+        "registered_gate_passed": true,
+        "candidate_evidence_status": "professional_review_resting_in_part_on_the_unblinded_resolution",
+        "rule_set_results": {
+          "registered_gate_only": true,
+          "clearance_backed_blind_and_entry_after_answers": false,
+          "the_same_and_every_reviewer_adjudicates": false,
+          "the_same_and_an_outside_adjudicator": false,
+          "shares_at_090_and_a_cap_of_20": false,
+          "nothing_cleared_unblinded": false
+        }
+      }
+    ],
+    "limits": [
+      "Every scenario is a scripted file that copies the gold of the tree. None says anything about the gold or about what a professional would answer.",
+      "No candidate tells two files that copy the gold from two reviewers who were right. Who a reviewer is stays with the operator's record outside the repository.",
+      "An adjudicator is a pseudonym in a list. B2 is met by a third string; the worksheet has no field that says what an adjudicator is.",
+      "C1 reads a date a reviewer typed. The parser takes that date in three forms and compares it with nothing (D125); C1 refuses the two forms that are not YYYY-MM-DD.",
+      "C3 shows an entry was written after the response files existed. It does not show the entry reasons about the items; C2 shows the ids are printed and no more.",
+      "The rules are functions in a script beside the scorer. Registering one means a change to validators/review_score.py and to CONTRACTS.md section 10, made before any answer; the engine fingerprint then moves and `make manifests` is owed.",
+      "The page reader used for C2 and C3 is the one of the authorization line (src/contabench/frozen.py), called through a private function; it may call a visible line hidden and not the reverse, as far as its own tests show.",
+      "The thresholds are grid points. Nothing in the tree says which share or cap is right, and no review has happened from which one could be estimated."
+    ]
+  },
+  "refusal_classes": {
+    "evidence": {
+      "meaning": "a review file is absent, stale, malformed, not reproducible, or not professional-review evidence",
+      "operator_response": "fix the workflow input or rebuild the derived file; never edit reviewer bytes or report bytes by hand",
+      "codes": [
+        "kits_not_this_trees",
+        "no_response",
+        "responses_fewer_than_minimum",
+        "review_status_problem",
+        "review_not_reported",
+        "report_cannot_be_rebuilt",
+        "report_not_what_the_files_give",
+        "report_not_a_professional_review"
+      ]
+    },
+    "history": {
+      "meaning": "git does not show that answers were fixed before gold was shown, or shows later alteration",
+      "operator_response": "stop when the order is broken; a commit order cannot be repaired by editing files",
+      "codes": [
+        "no_git_history",
+        "file_not_committed",
+        "response_changed_after_added",
+        "response_added_more_than_once",
+        "gold_shown_before_answers_fixed"
+      ]
+    },
+    "binding": {
+      "meaning": "the operator intake line does not bind the committed response bytes to the exact kit archive and sending commit",
+      "operator_response": "withdraw and rewrite the operator statement; never edit the old line in place",
+      "codes": [
+        "intake_line_missing",
+        "intake_line_ambiguous",
+        "intake_line_names_other_response",
+        "intake_line_names_other_kit",
+        "sent_from_commit_unknown",
+        "sent_from_not_in_history",
+        "kit_at_sent_from_differs"
+      ]
+    },
+    "operator": {
+      "meaning": "a question the tree puts before review evidence has no recorded operator answer",
+      "operator_response": "only the operator answers it in the form its packet requires; `leave as registered` is an answer",
+      "codes": [
+        "operator_decision_open"
+      ]
+    }
+  },
+  "rollback": [
+    {
+      "situation": "an operator decision is still open or a kit has not been sent",
+      "implemented_route": "stop before engagement; no review round exists and there is nothing to roll back",
+      "exact_steps": [
+        "Do not send any archive.",
+        "Record the answer only in the way the open question itself requires; this packet does not choose it."
+      ],
+      "commands": [],
+      "status": "implemented_as_refusal"
+    },
+    {
+      "situation": "a kit directory or archive was built locally but not sent",
+      "implemented_route": "the scratch output is outside the repository and is not evidence; discard it or leave it outside the tree",
+      "exact_steps": [
+        "Do not commit scratch kit output.",
+        "Rebuild from the clean sending commit when needed and verify the archive hash again."
+      ],
+      "commands": [
+        "make review-kit-verify REVIEWER=A KIT=<archive>; the same for B"
+      ],
+      "status": "implemented_as_rebuild"
+    },
+    {
+      "situation": "the wrong file, an extra file, or the other slot's archive was sent",
+      "implemented_route": "none registered",
+      "exact_steps": [
+        "Stop the round; do not import a response produced after the disclosure.",
+        "Record the disclosure outside the response file.",
+        "Whether any restart is possible is not decided by this packet or by the registered gate."
+      ],
+      "commands": [],
+      "status": "hard_stop_no_registered_rollback"
+    },
+    {
+      "situation": "a returned file fails the format check before import",
+      "implemented_route": "return the same file and the printed problem list to the reviewer; no tree state has changed",
+      "exact_steps": [
+        "Do not repair the bytes.",
+        "Run the format check again only on the file the reviewer returns."
+      ],
+      "commands": [
+        "make review-check RESPONSE=\"$RETURNED_FILE\""
+      ],
+      "status": "implemented_as_rejection_before_import"
+    },
+    {
+      "situation": "the wrong bytes were imported or a response was changed after import",
+      "implemented_route": "none for an incomplete round",
+      "exact_steps": [
+        "Do not overwrite, repair, or quietly delete the response.",
+        "Do not write a worksheet or report over the disputed bytes.",
+        "The production path reads later modification as `response_changed_after_added`; whether an incomplete round may be archived or abandoned is an operator question the tree does not answer."
+      ],
+      "commands": [
+        "make review-production-status"
+      ],
+      "status": "hard_stop_no_registered_rollback"
+    },
+    {
+      "situation": "an intake line names the wrong response, kit, entry or sending commit, or two lines stand for one slot",
+      "implemented_route": "withdraw the earlier line in a later dated entry, then write the correct line as its own paragraph",
+      "exact_steps": [
+        "Do not edit the old entry or the old line.",
+        "Write a withdrawal line naming the slot, or naming no slot to withdraw both.",
+        "Print the replacement from the committed response bytes and write it in the entry whose id it names."
+      ],
+      "commands": [
+        "make review-intake-line SLOT=<A|B> SENT_FROM=<full commit id> DECISION=<entry id>"
+      ],
+      "status": "implemented_not_registered"
+    },
+    {
+      "situation": "the report differs from the files, or the scorer cannot rebuild it",
+      "implemented_route": "rebuild the report from the committed responses and adjudication; never repair report bytes by hand",
+      "exact_steps": [
+        "Resolve the scorer's printed input problem if it is in the adjudication.",
+        "Write the report with the scorer and commit the result."
+      ],
+      "commands": [
+        "make review-score RESPONSES=\"data/review/responses/A.json data/review/responses/B.json\" ADJUDICATION=data/review/adjudication.json OUT=data/review/report.json"
+      ],
+      "status": "implemented_not_registered"
+    },
+    {
+      "situation": "the report owes a gold fix and the pack will become stale",
+      "implemented_route": "archive the complete round before the gold fix, in its own commit",
+      "exact_steps": [
+        "Commit the report first and record that commit id.",
+        "Archive the round with the commit whose tree rebuilds the report.",
+        "Commit the archive before changing gold or rebuilding the pack.",
+        "Never rescore the archived round against corrected gold; report it beside any later round."
+      ],
+      "commands": [
+        "git rev-parse HEAD",
+        "make review-archive-round TREE_COMMIT=\"<full commit id whose tree rebuilds the report>\""
+      ],
+      "status": "implemented_in_protocol"
+    },
+    {
+      "situation": "the pack changed after a kit was sent but before the round completed",
+      "implemented_route": "none that preserves the round",
+      "exact_steps": [
+        "Do not import a response to the stale kit as evidence of the current pack.",
+        "If no response entered the tree, restart from the current pack and record a new sending commit.",
+        "If response bytes entered the tree, the incomplete-round gap above applies; the tree implements archive only for a round with answers and a report."
+      ],
+      "commands": [
+        "make review-production-status"
+      ],
+      "status": "hard_stop_no_registered_rollback"
+    },
+    {
+      "situation": "git history was rewritten after response or report bytes entered it",
+      "implemented_route": "none",
+      "exact_steps": [
+        "Treat the production-evidence chain as broken.",
+        "Hosted history outside the repository may evidence what happened, but this packet and the production-path reader do not read it."
+      ],
+      "commands": [],
+      "status": "hard_stop_limit_of_evidence"
+    }
+  ],
+  "hard_stops": [
+    "any disclosure of key material or another slot's archive to a reviewer",
+    "any response bytes changed after import",
+    "gold shown before every response is fixed",
+    "a stale pack or kit mismatch after bytes entered the tree",
+    "rewritten git history"
+  ],
+  "limits": [
+    "The packet is executable runbook evidence about the workflow, not professional evidence about the gold.",
+    "No command can show who a reviewer is or that the reviewer worked blind and independently; the operator's external record and statement carry that claim.",
+    "The exact sending commit and response hashes cannot exist before the operator performs the path; their absence here is intentional.",
+    "Rollback is asymmetric: format failures before import are reversible, while several post-import failures are hard stops because the tree implements no incomplete-round archive.",
+    "The blind-minimum scenarios are scripted controls. They compare candidate rules; they do not choose one.",
+    "Nothing here changes CONTRACTS.md, the scorer, the review pack, or the registered gate."
+  ]
+}
