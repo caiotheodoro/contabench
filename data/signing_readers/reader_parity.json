@@ -1,0 +1,1022 @@
+{
+  "schema_version": 1,
+  "decision": "DECISIONS.md D167",
+  "what": "the four signing readers of DECISIONS.md on hostile text in memory, at the file and on one CommonMark page; withdrawals across gaps; candidate repairs applied in memory only; what editing each reader file moves. Decides nothing, signs nothing, changes no reader",
+  "no_model_call": true,
+  "no_test_frozen_item": true,
+  "no_line_written_to_any_file": true,
+  "page_reader": "markdown-it-py 4.3.0 commonmark preset; not GitHub's renderer",
+  "reader_files": {
+    "authorization": "src/contabench/frozen.py",
+    "strict_parsing": "scripts/strict_json_migration.py",
+    "h4": "scripts/h4_signoff.py",
+    "closure": "scripts/closure_matrix.py"
+  },
+  "how_each_reader_file_reads_files": {
+    "authorization": {
+      "n_read_text_calls": 1,
+      "read_bytes_or_open_calls": []
+    },
+    "strict_parsing": {
+      "n_read_text_calls": 30,
+      "read_bytes_or_open_calls": [
+        "(copy / rel).read_bytes()",
+        "(copy / rel).read_bytes()",
+        "(root / rel).read_bytes()",
+        "doc.read_bytes()",
+        "path.read_bytes()",
+        "region.read_bytes()",
+        "self.path.open('a', encoding='utf-8')",
+        "victim.read_bytes()"
+      ]
+    },
+    "h4": {
+      "n_read_text_calls": 1,
+      "read_bytes_or_open_calls": []
+    },
+    "closure": {
+      "n_read_text_calls": 4,
+      "read_bytes_or_open_calls": []
+    }
+  },
+  "committed_decisions_signs_nothing_in_any_reader": true,
+  "contexts": {
+    "plain": {
+      "authorization": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "strict_parsing": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "h4": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "closure": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    },
+    "crlf_file": {
+      "authorization": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "strict_parsing": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "h4": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    },
+    "lone_cr_file": {
+      "authorization": {
+        "in_memory": false,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "strict_parsing": {
+        "in_memory": false,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "h4": {
+        "in_memory": false,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    },
+    "cr_on_the_line_only": {
+      "authorization": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "strict_parsing": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "h4": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    },
+    "lone_cr_neighbours": {
+      "authorization": {
+        "in_memory": false,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "strict_parsing": {
+        "in_memory": false,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "h4": {
+        "in_memory": false,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    },
+    "lone_cr_joins_the_line_above": {
+      "authorization": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "strict_parsing": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "h4": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    },
+    "directly_under_its_heading": {
+      "authorization": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "strict_parsing": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "h4": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      }
+    },
+    "next_heading_directly_below": {
+      "authorization": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "strict_parsing": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "h4": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      }
+    },
+    "list_item_directly_below": {
+      "authorization": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "strict_parsing": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "h4": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": true,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      }
+    },
+    "nbsp_line_above": {
+      "authorization": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "strict_parsing": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "h4": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    },
+    "setext_dash_below": {
+      "authorization": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "strict_parsing": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "h4": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    },
+    "setext_equals_below": {
+      "authorization": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "strict_parsing": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "h4": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    },
+    "dash_and_space_below": {
+      "authorization": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": false,
+        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+      },
+      "strict_parsing": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": false,
+        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+      },
+      "h4": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": false,
+        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    },
+    "dash_and_two_spaces_below": {
+      "authorization": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": false,
+        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+      },
+      "strict_parsing": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": false,
+        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+      },
+      "h4": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": false,
+        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    },
+    "star_and_space_below": {
+      "authorization": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": false,
+        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+      },
+      "strict_parsing": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": false,
+        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+      },
+      "h4": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": false,
+        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    },
+    "dash_space_crlf_below": {
+      "authorization": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": false,
+        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+      },
+      "strict_parsing": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": false,
+        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+      },
+      "h4": {
+        "in_memory": true,
+        "at_the_file": true,
+        "page": false,
+        "at_the_file_against_the_page": "stands_where_the_page_shows_no_line_of_its_own"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    },
+    "thematic_break_below": {
+      "authorization": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      },
+      "strict_parsing": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      },
+      "h4": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      }
+    },
+    "fence_directly_below": {
+      "authorization": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      },
+      "strict_parsing": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      },
+      "h4": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      }
+    },
+    "block_quote_directly_below": {
+      "authorization": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      },
+      "strict_parsing": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      },
+      "h4": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": true,
+        "at_the_file_against_the_page": "refuses_a_line_the_page_shows"
+      }
+    },
+    "html_comment_around": {
+      "authorization": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "strict_parsing": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "h4": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    },
+    "backtick_fence_around": {
+      "authorization": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "strict_parsing": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "h4": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      },
+      "closure": {
+        "in_memory": false,
+        "at_the_file": false,
+        "page": false,
+        "at_the_file_against_the_page": "agrees_with_the_page"
+      }
+    }
+  },
+  "withdrawals_at_the_file": {
+    "space": {
+      "authorization": true,
+      "strict_parsing": true,
+      "h4": true,
+      "closure": true
+    },
+    "two_spaces": {
+      "authorization": false,
+      "strict_parsing": true,
+      "h4": false,
+      "closure": true
+    },
+    "tab": {
+      "authorization": false,
+      "strict_parsing": true,
+      "h4": false,
+      "closure": true
+    },
+    "none": {
+      "authorization": false,
+      "strict_parsing": true,
+      "h4": false,
+      "closure": false
+    },
+    "nbsp": {
+      "authorization": false,
+      "strict_parsing": false,
+      "h4": false,
+      "closure": true
+    },
+    "em_space": {
+      "authorization": false,
+      "strict_parsing": false,
+      "h4": false,
+      "closure": true
+    },
+    "narrow_nbsp": {
+      "authorization": false,
+      "strict_parsing": false,
+      "h4": false,
+      "closure": true
+    },
+    "form_feed": {
+      "authorization": false,
+      "strict_parsing": false,
+      "h4": false,
+      "closure": true
+    },
+    "line_separator": {
+      "authorization": false,
+      "strict_parsing": false,
+      "h4": false,
+      "closure": true
+    },
+    "zero_width_space": {
+      "authorization": false,
+      "strict_parsing": false,
+      "h4": false,
+      "closure": false
+    }
+  },
+  "hazards": {
+    "signing_stands_where_the_page_shows_no_line": [
+      "dash_and_space_below:authorization",
+      "dash_and_space_below:h4",
+      "dash_and_space_below:strict_parsing",
+      "dash_and_two_spaces_below:authorization",
+      "dash_and_two_spaces_below:h4",
+      "dash_and_two_spaces_below:strict_parsing",
+      "dash_space_crlf_below:authorization",
+      "dash_space_crlf_below:h4",
+      "dash_space_crlf_below:strict_parsing",
+      "star_and_space_below:authorization",
+      "star_and_space_below:h4",
+      "star_and_space_below:strict_parsing"
+    ],
+    "withdrawal_fails_across_a_visible_gap": [
+      "em_space:authorization",
+      "em_space:h4",
+      "em_space:strict_parsing",
+      "narrow_nbsp:authorization",
+      "narrow_nbsp:h4",
+      "narrow_nbsp:strict_parsing",
+      "nbsp:authorization",
+      "nbsp:h4",
+      "nbsp:strict_parsing",
+      "tab:authorization",
+      "tab:h4",
+      "two_spaces:authorization",
+      "two_spaces:h4"
+    ]
+  },
+  "unknown_policy_strict_reader": {
+    "the_reader_puts_it_in_force": true,
+    "the_gate_on_the_unsigned_record_refuses": true,
+    "gate_reasons": [
+      "DECISIONS.md signs ['D901'] and the record is unsigned"
+    ]
+  },
+  "candidate_repairs_in_memory": {
+    "bullet_needs_text": {
+      "what": "a list item below a signing line is an item only when text follows its marker: `contabench.frozen._BULLET_LINE` and `h4_signoff._BULLET` become `[-*][ \\t]+\\S`",
+      "files": [
+        "src/contabench/frozen.py",
+        "scripts/h4_signoff.py"
+      ],
+      "direction": "narrows signing and granting",
+      "hazards_closed": {
+        "signing_stands_where_the_page_shows_no_line": [
+          "dash_and_space_below:authorization",
+          "dash_and_space_below:h4",
+          "dash_and_space_below:strict_parsing",
+          "dash_and_two_spaces_below:authorization",
+          "dash_and_two_spaces_below:h4",
+          "dash_and_two_spaces_below:strict_parsing",
+          "dash_space_crlf_below:authorization",
+          "dash_space_crlf_below:h4",
+          "dash_space_crlf_below:strict_parsing",
+          "star_and_space_below:authorization",
+          "star_and_space_below:h4",
+          "star_and_space_below:strict_parsing"
+        ],
+        "withdrawal_fails_across_a_visible_gap": []
+      },
+      "hazards_opened": {
+        "signing_stands_where_the_page_shows_no_line": [],
+        "withdrawal_fails_across_a_visible_gap": []
+      },
+      "unknown_policy_line_in_force_after": true,
+      "unknown_policy_line_in_force_before": true,
+      "plain_context_still_stands_in_every_reader": true
+    },
+    "strict_withdrawal_any_white_space": {
+      "what": "the strict-parsing withdrawal reads any white space of its line between the marker and the entry id: `_WITHDRAWS_ANYWHERE` gap `[^\\S\\n]*`",
+      "files": [
+        "scripts/strict_json_migration.py"
+      ],
+      "direction": "widens withdrawing only",
+      "hazards_closed": {
+        "signing_stands_where_the_page_shows_no_line": [],
+        "withdrawal_fails_across_a_visible_gap": [
+          "em_space:strict_parsing",
+          "narrow_nbsp:strict_parsing",
+          "nbsp:strict_parsing"
+        ]
+      },
+      "hazards_opened": {
+        "signing_stands_where_the_page_shows_no_line": [],
+        "withdrawal_fails_across_a_visible_gap": []
+      },
+      "unknown_policy_line_in_force_after": true,
+      "unknown_policy_line_in_force_before": true,
+      "plain_context_still_stands_in_every_reader": true
+    },
+    "h4_withdrawal_any_white_space": {
+      "what": "the H4 withdrawal reads any white space of its line: `_WITHDRAWAL` gap `[^\\S\\n]+`",
+      "files": [
+        "scripts/h4_signoff.py"
+      ],
+      "direction": "widens withdrawing only",
+      "hazards_closed": {
+        "signing_stands_where_the_page_shows_no_line": [],
+        "withdrawal_fails_across_a_visible_gap": [
+          "em_space:h4",
+          "narrow_nbsp:h4",
+          "nbsp:h4",
+          "tab:h4",
+          "two_spaces:h4"
+        ]
+      },
+      "hazards_opened": {
+        "signing_stands_where_the_page_shows_no_line": [],
+        "withdrawal_fails_across_a_visible_gap": []
+      },
+      "unknown_policy_line_in_force_after": true,
+      "unknown_policy_line_in_force_before": true,
+      "plain_context_still_stands_in_every_reader": true
+    },
+    "strict_line_names_a_packet_policy": {
+      "what": "the strict-parsing signing line names a policy of the packet or signs nothing: `_SIGN_LINE` lists the policies of `REGIONS`",
+      "files": [
+        "scripts/strict_json_migration.py"
+      ],
+      "direction": "narrows signing",
+      "hazards_closed": {
+        "signing_stands_where_the_page_shows_no_line": [],
+        "withdrawal_fails_across_a_visible_gap": []
+      },
+      "hazards_opened": {
+        "signing_stands_where_the_page_shows_no_line": [],
+        "withdrawal_fails_across_a_visible_gap": []
+      },
+      "unknown_policy_line_in_force_after": false,
+      "unknown_policy_line_in_force_before": true,
+      "plain_context_still_stands_in_every_reader": true
+    }
+  },
+  "what_an_edit_moves": {
+    "bullet_needs_text": {
+      "in_the_engine_fingerprint": [
+        "src/contabench/frozen.py"
+      ],
+      "in_the_rfb_receipt_files": [],
+      "files_holding_a_moved_hash": {
+        "data/manifests/ci_evidence/222641ceed47e0d7b85b2633e754fc0793f21937/job_144391577633.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/222641ceed47e0d7b85b2633e754fc0793f21937/job_144391578054.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435094804.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435095067.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941662793.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941663172.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/b49374f1eb180fc448d5b31dc7d1046c5a8ae835/job_144267244370.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839134875.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839135106.log": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/ci_receipt.json": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/decision_scope.json": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/gold_hashes.json": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint",
+            "src/contabench/frozen.py"
+          ]
+        },
+        "data/manifests/leak_probe_rehearsal.json": {
+          "level": 1,
+          "through": [
+            "src/contabench/frozen.py"
+          ]
+        },
+        "data/manifests/pilot_pending_amendments.json": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/recollection_plan.json": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/regeneration_only_exercise.json": {
+          "level": 2,
+          "through": [
+            "data/manifests/statute_mutants_report.json"
+          ]
+        },
+        "data/manifests/replay_receipt.json": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "data/manifests/statute_mutants_freshness.json": {
+          "level": 2,
+          "through": [
+            "data/manifests/statute_mutants_report.json"
+          ]
+        },
+        "data/manifests/statute_mutants_report.json": {
+          "level": 1,
+          "through": [
+            "src/contabench/frozen.py"
+          ]
+        },
+        "data/manifests/statute_report_adoption.json": {
+          "level": 2,
+          "through": [
+            "data/manifests/statute_mutants_report.json"
+          ]
+        },
+        "data/manifests/statute_report_adoption_history.json": {
+          "level": 2,
+          "through": [
+            "data/manifests/statute_mutants_report.json"
+          ]
+        },
+        "docs/DECISION_SCOPE.md": {
+          "level": 1,
+          "through": [
+            "engine_fingerprint"
+          ]
+        },
+        "paper/generated/tab-provenance.tex": {
+          "level": 2,
+          "through": [
+            "data/manifests/ci_receipt.json",
+            "data/manifests/gold_hashes.json",
+            "data/manifests/pilot_pending_amendments.json",
+            "data/manifests/statute_mutants_report.json"
+          ]
+        },
+        "tests/test_ci_recording_derived.py": {
+          "level": 2,
+          "through": [
+            "data/manifests/gold_hashes.json"
+          ]
+        }
+      },
+      "bound_by_name": []
+    },
+    "strict_withdrawal_any_white_space": {
+      "in_the_engine_fingerprint": [],
+      "in_the_rfb_receipt_files": [],
+      "files_holding_a_moved_hash": {
+        "data/manifests/strict_json_migration_rehearsal.json": {
+          "level": 1,
+          "through": [
+            "scripts/strict_json_migration.py"
+          ]
+        },
+        "data/manifests/strict_json_migration_rehearsal_progress.jsonl": {
+          "level": 2,
+          "through": [
+            "data/manifests/strict_json_migration_rehearsal.json"
+          ]
+        },
+        "data/manifests/strict_json_migration_rehearsal_run.json": {
+          "level": 2,
+          "through": [
+            "data/manifests/strict_json_migration_rehearsal.json"
+          ]
+        },
+        "data/manifests/strict_json_rehearsal_dry_run.json": {
+          "level": 1,
+          "through": [
+            "scripts/strict_json_migration.py"
+          ]
+        }
+      },
+      "bound_by_name": [
+        "scripts/strict_json_migration.py BOUND_FILES (the rehearsal manifest)",
+        "scripts/strict_json_migration.py DRY_BOUND_FILES (the dry run)"
+      ]
+    },
+    "h4_withdrawal_any_white_space": {
+      "in_the_engine_fingerprint": [],
+      "in_the_rfb_receipt_files": [],
+      "files_holding_a_moved_hash": {},
+      "bound_by_name": []
+    },
+    "strict_line_names_a_packet_policy": {
+      "in_the_engine_fingerprint": [],
+      "in_the_rfb_receipt_files": [],
+      "files_holding_a_moved_hash": {
+        "data/manifests/strict_json_migration_rehearsal.json": {
+          "level": 1,
+          "through": [
+            "scripts/strict_json_migration.py"
+          ]
+        },
+        "data/manifests/strict_json_migration_rehearsal_progress.jsonl": {
+          "level": 2,
+          "through": [
+            "data/manifests/strict_json_migration_rehearsal.json"
+          ]
+        },
+        "data/manifests/strict_json_migration_rehearsal_run.json": {
+          "level": 2,
+          "through": [
+            "data/manifests/strict_json_migration_rehearsal.json"
+          ]
+        },
+        "data/manifests/strict_json_rehearsal_dry_run.json": {
+          "level": 1,
+          "through": [
+            "scripts/strict_json_migration.py"
+          ]
+        }
+      },
+      "bound_by_name": [
+        "scripts/strict_json_migration.py BOUND_FILES (the rehearsal manifest)",
+        "scripts/strict_json_migration.py DRY_BOUND_FILES (the dry run)"
+      ]
+    }
+  }
+}
