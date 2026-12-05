@@ -2,7 +2,7 @@
 
 Base: `98fff1a9e2720afa936178eb85386b2e40c16b3e` (`98fff1a`). Verifier report read:
 `/home/ubuntu/repos/hillclimb-notes/contabench-w8/verifier.md`, dated 2026-12-05. Recorded in
-`DECISIONS.md` D175. This is a point-in-time audit of that integration head and report, not a
+`DECISIONS.md` D185. This is a point-in-time audit of that integration head and report, not a
 release verdict and not a decision of any operator question.
 
 No model was called, no `test_frozen` item was built, no leak probe was run, no legal source was
@@ -111,7 +111,7 @@ test-only audit addition would move the adopted report away from the strongest `
 and create the very evidence debt being audited. The findings are therefore recorded as prose and
 decision-entry state, not as a new test gate.
 
-## Corrections implemented in D175
+## Corrections implemented in D185
 
 - committed exact-head CI evidence for `98fff1a` and rebuilt the CI receipt/table;
 - restored the eight wave-8 lane-head evidence directories from D172 and removed the expired
