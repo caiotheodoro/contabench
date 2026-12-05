@@ -696,7 +696,7 @@ integration-chain: ## Read the first-parent chain BASE..HEAD (or HEAD=...) commi
 	@if [ -z "$(BASE)" ] || [ -z "$(NAME)" ]; then echo "integration-chain needs BASE=<commit> NAME=<record name>" >&2; exit 2; fi
 	$(INTEGRATION_GATE) chain --base $(BASE) --head $(or $(HEAD),HEAD) --name $(NAME) $(if $(PROBE),--probe $(PROBE),) --write
 
-integration-merge-validation: ## Derive the first-parent merge heads of BASE..HEAD (or HEAD=...) and their committed validate receipts and collection records into data/integration/merge_validation/NAME.json and the document block. Reruns nothing (D175).
+integration-merge-validation: ## Derive the first-parent merge heads of BASE..HEAD (or HEAD=...) and their committed validate receipts and collection records into data/integration/merge_validation/NAME.json and the document block. Reruns nothing (D178).
 	@if [ -z "$(BASE)" ] || [ -z "$(NAME)" ]; then echo "integration-merge-validation needs BASE=<commit> NAME=<record name>" >&2; exit 2; fi
 	$(INTEGRATION_GATE) merge-validation --base $(BASE) --head $(or $(HEAD),HEAD) --name $(NAME) --write
 
