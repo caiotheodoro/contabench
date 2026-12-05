@@ -59,7 +59,7 @@ def test_carriage_returns_differ_in_memory_and_not_at_the_file(report) -> None:
 
 
 def test_known_hazard_an_empty_list_marker_below_lets_two_readers_stand(report) -> None:
-    """The H4 side was repaired in D175. The authorization reader's shared bullet pattern is
+    """The H4 side was repaired in D181. The authorization reader's shared bullet pattern is
     still unrepaired, and the strict-parsing reader uses that page; when repaired, this test
     fails and is rewritten as a refusal."""
     hazards = set(report["hazards"]["signing_stands_where_the_page_shows_no_line"])

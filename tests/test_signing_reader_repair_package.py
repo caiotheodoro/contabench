@@ -1,4 +1,4 @@
-"""Concrete patch form of the signing-reader repair package (DECISIONS.md D175).
+"""Concrete patch form of the signing-reader repair package (DECISIONS.md D181).
 
 The behavioural evidence is in `test_signing_reader_parity.py`, whose candidates are applied to
 loaded readers in memory. These tests hold the smallest file edits as patches: each unapplied

@@ -1,4 +1,4 @@
-# Signing readers on hostile text: in memory, at the file, on a page (D167, D175)
+# Signing readers on hostile text: in memory, at the file, on a page (D167, D181)
 
 Four readers decide whether a line of `DECISIONS.md` signs, grants or withdraws: the
 authorization reader of `test_frozen` (`src/contabench/frozen.py`), the strict-parsing reader
@@ -6,7 +6,7 @@ authorization reader of `test_frozen` (`src/contabench/frozen.py`), the strict-p
 reader (`scripts/closure_matrix.py`). This page is written by `scripts/signing_reader_parity.py`
 (`make signing-reader-parity`; `make signing-reader-parity-check` writes nothing). It decides
 nothing, signs nothing and authorizes nothing. No signing line is written to any file but the
-two outputs; every signing line below exists in memory or in a temporary file. D175 changed the
+two outputs; every signing line below exists in memory or in a temporary file. D181 changed the
 H4 reader only; the script's remaining repairs are memory-only candidates and concrete patches
 under `data/signing_reader_prototypes/`, none applied to the authorization or strict-parsing
 reader.
@@ -54,7 +54,7 @@ disagreement, a reader refusing a line the page shows, costs a rewritten entry a
   refuses one step later (on the unsigned record because a signature is in force). It fails
   closed, as D150 said, and it also blocks a valid signature until withdrawn.
 
-## The repair package (D175)
+## The repair package (D181)
 
 The rule of D121 is kept: narrow signing, widen withdrawing. The only repair applied in the tree
 is the H4 repair. Its exact edit is two regex assignments in `scripts/h4_signoff.py`; its exact
@@ -101,7 +101,7 @@ applies each to a scratch copy, reverses it and compares the bytes. None is appl
    run or an adoption under its own rule.
 3. **No closure-reader repair is proposed.** It is already the narrowest signing reader and the
    widest withdrawing one on the scripted gaps. Its CRLF refusal remains a property of strings;
-   the carriage-return documentation corrected by D175 says that explicitly rather than claiming
+   the carriage-return documentation corrected by D181 says that explicitly rather than claiming
    that `make closure-status` sees a CRLF file after `read_text` has normalized it.
 
 ## Known limits
@@ -116,7 +116,7 @@ one machine.
 
 <!-- BEGIN GENERATED: signing-reader-parity -->
 
-Written by `scripts/signing_reader_parity.py --write` (DECISIONS.md D167, D175). Page: markdown-it-py 4.3.0 commonmark preset; not GitHub's renderer.
+Written by `scripts/signing_reader_parity.py --write` (DECISIONS.md D167, D181). Page: markdown-it-py 4.3.0 commonmark preset; not GitHub's renderer.
 
 ### Contexts (in memory / at the file / page)
 
@@ -164,7 +164,7 @@ Written by `scripts/signing_reader_parity.py --write` (DECISIONS.md D167, D175).
 - the reader puts it in force: True
 - the gate on the unsigned record refuses: True
 
-### Repair applied by D175
+### Repair applied by D181
 
 | Repair | Files | Direction | Files holding a moved hash | Engine fingerprint | RFB receipt files |
 |---|---|---|---|---|---|

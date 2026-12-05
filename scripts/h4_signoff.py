@@ -930,10 +930,10 @@ _OWN_LINE = re.compile(
 )
 # A withdrawal is wider than a signature: any white space other than a newline separates the
 # marker and the entry id, so a signature does not stand because a withdrawal used two spaces,
-# a tab or a wider Unicode space (DECISIONS.md D175).
+# a tab or a wider Unicode space (DECISIONS.md D181).
 _WITHDRAWAL = re.compile(rf"{WITHDRAW_MARKER}:[^\S\n]+(?P<wid>D[0-9]{{3}})(?![0-9A-Za-z_])")
 # A marker with no text after it is not a list item for the line above: `- ` alone can make a
-# setext heading or continue a paragraph on the rendered page (DECISIONS.md D175).
+# setext heading or continue a paragraph on the rendered page (DECISIONS.md D181).
 _BULLET = re.compile(r"[-*][ \t]+\S")
 _CODE_SPAN = re.compile(r"`[^`\n]+`")
 

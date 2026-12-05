@@ -27,7 +27,7 @@ the carriage return (`DECISIONS.md` D145). The file itself is read with
 `Path.read_text(encoding="utf-8")`, whose universal-newline decoding turns CRLF and a lone CR
 into `\n` before the reader sees them. `make closure-status` therefore does not detect a
 checkout whose line ends were converted; the carriage-return refusal is a string-level rule,
-not file evidence (corrected by D175).
+not file evidence (corrected by D181).
 `WITHDRAWS-CLOSURE-SIGNOFF: <entry id> <gate id>`
 anywhere in the file withdraws every earlier signature of that gate, whatever white space
 separates its three parts on the line. A gate with a probe is not

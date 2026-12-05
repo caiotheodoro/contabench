@@ -7,7 +7,7 @@ no-break space, so a line between two lines of U+00A0 signed there and not in
 closure reader refused it. DECISIONS.md D145 makes the closure reader the intersection: a
 closure line stands only where the strict-parsing reader lets its own line stand in the same
 place. One string-level difference is left and held here by name: the strict-parsing reader
-reads CRLF. D167 and D175 are explicit that this is not a file-level difference, because every
+reads CRLF. D167 and D181 are explicit that this is not a file-level difference, because every
 reader reaches `DECISIONS.md` through universal-newline decoding.
 
 Every text here is scripted in memory. No signing line is written to any file, and the
@@ -337,7 +337,7 @@ def test_known_limit_the_strict_reader_does_not_withdraw_across_a_no_break_space
 
 def test_the_h4_reader_on_the_same_white_space_after_d175() -> None:
     """`scripts/h4_signoff.py` refuses the neighbours as the strict-parsing reader does and,
-    on a string, reads CRLF as it does. Since D175 its withdrawal withdraws across any
+    on a string, reads CRLF as it does. Since D181 its withdrawal withdraws across any
     white space other than a newline; the no-gap and zero-width forms still withdraw nothing
     and are listed."""
     h4 = _script("h4_signoff")

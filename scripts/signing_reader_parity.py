@@ -59,7 +59,7 @@ OUT_REL = "data/signing_readers/reader_parity.json"
 DOC_REL = "docs/SIGNING_READER_PARITY.md"
 BEGIN = "<!-- BEGIN GENERATED: signing-reader-parity -->"
 END = "<!-- END GENERATED: signing-reader-parity -->"
-DECISION = "DECISIONS.md D167, D175"
+DECISION = "DECISIONS.md D167, D181"
 READERS = ("authorization", "strict_parsing", "h4", "closure")
 READER_FILES = {
     "authorization": "src/contabench/frozen.py",
@@ -354,7 +354,7 @@ CANDIDATES: dict[str, dict[str, Any]] = {
 
 APPLIED_REPAIRS: dict[str, dict[str, Any]] = {
     "h4_withdrawal_and_empty_bullet": {
-        "applied_in": "DECISIONS.md D175",
+        "applied_in": "DECISIONS.md D181",
         "what": (
             "the H4 withdrawal accepts any white space other than a newline between the marker "
             "and the entry id, and the H4 reader treats a list marker as an item only when text "
@@ -535,7 +535,7 @@ def build() -> dict[str, Any]:
         "what": (
             "the four signing readers of DECISIONS.md on hostile text in memory, at the file and "
             "on one CommonMark page; withdrawals across gaps; candidate repairs applied in memory "
-            "only; what editing each reader file moves; the H4 repair applied by D175. Decides "
+            "only; what editing each reader file moves; the H4 repair applied by D181. Decides "
             "nothing, signs nothing, authorizes nothing"
         ),
         "no_model_call": True,
@@ -610,7 +610,7 @@ def render_block(report: dict[str, Any]) -> str:
         f"- the reader puts it in force: {u['the_reader_puts_it_in_force']}",
         f"- the gate on the unsigned record refuses: {u['the_gate_on_the_unsigned_record_refuses']}",
         "",
-        "### Repair applied by D175",
+        "### Repair applied by D181",
         "",
         "| Repair | Files | Direction | Files holding a moved hash | Engine fingerprint | RFB receipt files |",
         "|---|---|---|---|---|---|",
