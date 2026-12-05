@@ -1,5 +1,5 @@
 {
- "schema_version": "1.0.0",
+ "schema_version": "1.1.0",
  "what": "the roadmap tables of the paper scaffold: operator records, negative results, missing experiments, reproduction commands and scope. Hand-written and free of numbers; scripts/paper_roadmap.py reads the state of every row from the committed file the row names. It decides nothing.",
  "decision": "DECISIONS.md D133",
  "operator_records": [
@@ -81,14 +81,30 @@
   {
    "id": "mutant-survivor",
    "kind": "superseded",
-   "what": "The earlier survivor row is superseded by a full statute-mutant run of the wave-8 integration head: every planted statutory error was killed by a behaviour test, so the report names no survivor.",
+   "what": "The earlier survivor row is superseded by the committed statute-mutant report: every planted statutory error was killed by a behaviour test, so the report names no survivor.",
    "artifact": "data/manifests/statute_mutants_report.json",
    "pointer": "/survivors",
    "state": {
     "equals": []
    },
    "decision": "D174",
-   "issue": 21
+   "issue": 21,
+   "provenance": {
+    "schema": "contabench.paper_negative_provenance.v1",
+    "kind": "adopted_statute_mutant_run",
+    "artifact": "data/manifests/statute_report_adoption.json",
+    "report_path_pointer": "/report/path",
+    "report_sha256_pointer": "/report/sha256",
+    "run_commit_pointer": "/report/run_on/commit",
+    "run_in_clone_pointer": "/bytes_of_the_run/commit_is_in_this_clone",
+    "tracked_files_changed_pointer": "/report/run_on/tracked_files_changed",
+    "evidence_class_pointer": "/evidence_class",
+    "evidence_class_equals": "identical_but_for_files_never_run",
+    "differing_files_pointer": "/files_that_differ",
+    "differing_files": "only_files_never_run",
+    "run_commit_relation_to_head": "ancestor_not_head",
+    "claim_limit": "planted_mutant_rows_only"
+   }
   },
   {
    "id": "named-defect-gate-lists",
