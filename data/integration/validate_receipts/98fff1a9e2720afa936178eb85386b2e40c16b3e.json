@@ -1,0 +1,28 @@
+{
+  "schema": "contabench.validate_receipt.v1",
+  "what": "One local run of the exit condition on one commit, written by scripts/integration_gate.py record-validate. Not a hosted run and not an observation of one; one machine, one interpreter.",
+  "commit": "98fff1a9e2720afa936178eb85386b2e40c16b3e",
+  "tree": "904ac102a5739161b4233fcf50e68690f1f59c6e",
+  "command": "make validate",
+  "rc": 0,
+  "mode": "scratch_clone",
+  "clean_before": true,
+  "clean_after": true,
+  "python": "Python 3.12.16",
+  "started_utc": "2026-12-05T19:30:19Z",
+  "ended_utc": "2026-12-05T20:14:52Z",
+  "tail": [
+    "review-pack: the committed pack is what this tree builds",
+    "replay: 6 of 6 artifacts reproduced byte for byte, 0 answers requested from a model",
+    "{",
+    "  \"mode\": \"offline_invariants\",",
+    "  \"n_vectors\": 1000,",
+    "  \"seed\": 11,",
+    "  \"discrepancies\": 0,",
+    "  \"sample_failures\": [],",
+    "  \"passed\": true",
+    "}",
+    "privacy-gate: clean",
+    "check-no-tbd: clean"
+  ]
+}

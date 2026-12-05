@@ -927,6 +927,20 @@
    "reads_history": true
   },
   {
+   "id": "integration-merge-validation",
+   "check": "integration-merge-validation-check",
+   "build": "integration-merge-validation",
+   "outputs": [
+    "data/integration/merge_validation/wave8-integrated.json"
+   ],
+   "inputs": [
+    "data/integration/**",
+    "docs/INTEGRATION_ORDER.md",
+    "scripts/integration_gate.py"
+   ],
+   "reads_history": true
+  },
+  {
    "id": "m15-offset-cap",
    "check": "m15-offset-cap-check",
    "build": "m15-offset-cap",
