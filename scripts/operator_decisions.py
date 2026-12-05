@@ -20,8 +20,8 @@ What is refused:
     of its gates, or the sentence it rests on is gone;
   - a choice of a committed record, a question of a packet or an operator decision gate of
     the closure matrix under the issues in scope that no row names;
-  - a sentence of the tracked prose that says the operator decided, signed, chose, approved
-    or authorized something and is not on the hand-kept list of such sentences with a reason.
+  - a sentence of the tracked prose that says the operator or owner decided, signed,
+    chose, approved or authorized something and is not on the hand-kept list of such sentences with a reason.
 
 The prose reader is a list of patterns, not a reader of meaning. What it misses is listed in
 the manifest under `limits`.
@@ -71,19 +71,21 @@ _HEADING = re.compile(r"^## \d{4}-\d{2}-\d{2} — (D\d{3}):", re.MULTILINE)
 _ISSUE = re.compile(r"^## (\d+)\. ", re.MULTILINE)
 _SENTENCE = re.compile(r"(?<=[.;:!?])\s+")
 
-# A sentence that says a decision of the operator exists. Each pattern needs the operator as
-# the one who acted; a passive with no agent ("X was decided") is not read (see limits).
+# A sentence that says a decision of the operator or owner exists. Each pattern needs the
+# operator or owner as the one who acted; a passive with no agent ("X was decided") is not
+# read (see limits).
 _VERBS = (
     "decided|chose|chosen|signed|adopted|ruled|answered|approved|accepted|authorized|"
     "authorised|granted|picked|selected|settled|confirmed|waived|registered|enrolled"
 )
+_ROLE = r"(?:operator|owner)"
 PROSE_PATTERNS = (
-    rf"\bthe operator (?:has |have |had )?(?:now |since |already )?(?:{_VERBS})\b",
-    rf"\b(?:is|was|are|were|been|stands?) (?:now |already )?(?:{_VERBS}) by the operator\b",
-    r"\bthe operator'?s (?:decision|choice|signature|ruling|answer|sign-?off|approval|"
+    rf"\bthe {_ROLE} (?:has |have |had )?(?:now |since |already )?(?:{_VERBS})\b",
+    rf"\b(?:is|was|are|were|been|stands?) (?:now |already )?(?:{_VERBS}) by the {_ROLE}\b",
+    rf"\bthe {_ROLE}'?s (?:decision|choice|signature|ruling|answer|sign-?off|approval|"
     r"authorization|grant) (?:is|was|stands|has been|have been|in D\d{3}|of D\d{3})\b",
-    r"\bsigned off by the operator\b",
-    r"\boperator-(?:decided|signed|approved|chosen|authorized)\b",
+    rf"\bsigned off by the {_ROLE}\b",
+    rf"\b{_ROLE}-(?:decided|signed|approved|chosen|authorized)\b",
     r"\bo operador (?:já )?(?:decidiu|assinou|escolheu|autorizou|aprovou|adotou)\b",
 )
 # Words that make the sentence a statement about a decision not made, or not yet made.
@@ -537,7 +539,7 @@ def prose_problems(spec: dict[str, Any], tree: Tree) -> list[str]:
     for f in flags:
         if (f["path"], f["sentence"]) not in waived:
             out.append(
-                f"{f['path']}:{f['line']}: the sentence says the operator decided something, and every row of the register is undecided or the sentence is not on the list: {f['sentence'][:160]!r}"
+                f"{f['path']}:{f['line']}: the sentence says the operator or owner decided something, and every row of the register is undecided or the sentence is not on the list: {f['sentence'][:160]!r}"
             )
     seen = {(f["path"], f["sentence"]) for f in flags}
     out += [
@@ -667,10 +669,11 @@ def controls(spec: dict[str, Any], tree: Tree) -> list[dict[str, Any]]:
         ("two rows wait on each other", edited(cycle), tree, "form a cycle"),
         ("a row with no consequence named", edited(lambda s: row_of(s, pointed["id"]).__setitem__("consequences", [])), tree, "no consequence is named"),
         ("a row with no state that says undecided", edited(lambda s: row_of(s, pointed["id"]).__setitem__("null_states", [])), tree, "no committed state says it is undecided"),
-        ("prose: the operator decided", spec, planted("The operator decided the type of an amount in D901."), "says the operator decided something"),
-        ("prose: signed by the operator", spec, planted("The loss profiles were signed by the operator.", "docs/LOSS_PROFILES.md"), "says the operator decided something"),
-        ("prose: the operator's decision is", spec, planted("The operator's decision is recorded in D901.", "ISSUES.md"), "says the operator decided something"),
-        ("prose: in Portuguese", spec, planted("O operador decidiu a política do par.", "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md"), "says the operator decided something"),
+        ("prose: the operator decided", spec, planted("The operator decided the type of an amount in D901."), "says the operator or owner decided something"),
+        ("prose: the owner decided", spec, planted("The owner decided the mutation-report policy in D901."), "says the operator or owner decided something"),
+        ("prose: signed by the operator", spec, planted("The loss profiles were signed by the operator.", "docs/LOSS_PROFILES.md"), "says the operator or owner decided something"),
+        ("prose: the operator's decision is", spec, planted("The operator's decision is recorded in D901.", "ISSUES.md"), "says the operator or owner decided something"),
+        ("prose: in Portuguese", spec, planted("O operador decidiu a política do par.", "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md"), "says the operator or owner decided something"),
         ("prose: a sentence that says nothing is decided", spec, planted("The operator has not decided the type of an amount, and no entry signs it."), None),
         ("prose: a waiver whose sentence is gone", edited(lambda s: s["prose_waivers"].append({"path": "README.md", "sentence": "The operator approved a thing nobody wrote.", "reason": "scripted"})), tree, "no longer holds the sentence"),
     ]  # fmt: skip
@@ -728,6 +731,7 @@ def evaluate(spec: dict[str, Any], tree: Tree) -> dict[str, Any]:
         rows.append({
             "id": row["id"], "group": row["group"], "issue": row["issue"],
             "entries": row["entries"], "question": row["question"], "owner": row["owner"],
+            "question_list": row.get("question_list"), "question_key": row.get("question_key"),
             "needs_input_from": row.get("needs_input_from", []),
             "decision": row["decision"], "decided_by": row.get("decided_by"),
             "options": options, "options_read_from": row["options"],

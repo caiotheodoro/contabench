@@ -22,8 +22,9 @@ undecided once a record it names has moved or a signing line stands on its gate.
 never sets a row decided on its own.
 
 **What prose may not say.** A sentence of a tracked Markdown or paper file that says the
-operator decided, signed, chose, approved or authorized something fails the check unless it
-is listed under `prose_waivers` with a reason. The list is empty.
+operator or owner decided, signed, chose, approved or authorized something fails the check
+unless it is listed under `prose_waivers` with a reason. The entries of that list are in the
+generated block below, each with its reason.
 
 <!-- BEGIN GENERATED: operator-decision-register -->
 **34 questions, 34 undecided, 0 decided.** Nothing is refused on this tree.
@@ -458,7 +459,7 @@ Read from the closure matrix and not detailed here; `docs/CLOSURE_SIGNOFF_PACKET
 
 ### Refusals tried on scripted trees
 
-23 of 23 behaved as expected.
+24 of 24 behaved as expected.
 
 | Scripted case | Has to be refused | Refused | As expected |
 |---|---|---|---|
@@ -478,6 +479,7 @@ Read from the closure matrix and not detailed here; `docs/CLOSURE_SIGNOFF_PACKET
 | a row with no consequence named | yes | yes | yes |
 | a row with no state that says undecided | yes | yes | yes |
 | prose: the operator decided | yes | yes | yes |
+| prose: the owner decided | yes | yes | yes |
 | prose: signed by the operator | yes | yes | yes |
 | prose: the operator's decision is | yes | yes | yes |
 | prose: in Portuguese | yes | yes | yes |

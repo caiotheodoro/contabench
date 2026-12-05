@@ -78,6 +78,8 @@ def test_every_row_has_a_null_state_a_consequence_and_a_way_of_recording(built):
     [
         ("The operator decided the amount type.", True),
         ("The operator has signed the strict-parsing record.", True),
+        ("The owner decided the mutation-report policy.", True),
+        ("The mutation-report policy was chosen by the owner.", True),
         ("The loss profiles were chosen by the operator.", True),
         ("O operador decidiu a política.", True),
         ("The operator has not decided the amount type.", False),
