@@ -91,4 +91,4 @@ mutated engine. Every value is in BRL.
 
 - No professional has read the questions; none of the readings above is checked against a source outside the corpus.
 - The gold and fingerprint columns of O2 and O3 come from one scratch application each (D165), not from this script.
-- The committed statute-mutant report is of an earlier tree and still lists M15 as a survivor; only a full run (`make statute-mutants`) replaces it.
+- The committed statute-mutant report is a full run of `f4a4fb8` and does not list M15 as a survivor. The adoption record reads `identical` with hash state `current`: that adoption is a hash comparison of tracked files under `src/contabench` and `tests`, not a new run and not a comparison of scripts, data files or documents that tests read. Only a full run of the later tree itself is direct evidence of that tree.

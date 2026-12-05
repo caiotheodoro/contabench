@@ -142,6 +142,22 @@ def _statute() -> list[dict[str, str]]:
     return out
 
 
+def _mutant_report_state() -> dict[str, Any]:
+    """The committed mutant report and adoption record, so the limit below moves with them."""
+    report_path = ROOT / "data" / "manifests" / "statute_mutants_report.json"
+    adoption_path = ROOT / "data" / "manifests" / "statute_report_adoption.json"
+    report = json.loads(report_path.read_text("utf-8")) if report_path.exists() else {}
+    adoption = json.loads(adoption_path.read_text("utf-8")) if adoption_path.exists() else {}
+    survivors = report.get("survivors")
+    return {
+        "run_on_commit": ((report.get("run_on") or {}).get("commit")),
+        "survivors": survivors,
+        "m15_listed_as_a_survivor": bool(survivors and "M15" in survivors),
+        "adoption_evidence_class": adoption.get("evidence_class"),
+        "adoption_hash_state": adoption.get("hash_state"),
+    }
+
+
 def _generated_calls() -> list[tuple[dict[str, Any], date, Any]]:
     from contabench.generators import suite
 
@@ -262,7 +278,27 @@ def build() -> dict[str, Any]:
             for o in OPTIONS
         ],
         "questions": [{"id": q, "pt_br": text, "engine_today": now} for q, text, now in QUESTIONS],
+        "statute_mutant_report": _mutant_report_state(),
     }
+
+
+def _report_limit(m: dict[str, Any]) -> str:
+    state = m["statute_mutant_report"]
+    commit = state["run_on_commit"]
+    short = f"`{commit[:7]}`" if commit else "no commit the report names"
+    survivor = (
+        "lists M15 as a survivor"
+        if state["m15_listed_as_a_survivor"]
+        else "does not list M15 as a survivor"
+    )
+    return (
+        f"The committed statute-mutant report is a full run of {short} and {survivor}. "
+        f"The adoption record reads `{state['adoption_evidence_class']}` with hash state "
+        f"`{state['adoption_hash_state']}`: that adoption is a hash comparison of tracked "
+        "files under `src/contabench` and `tests`, not a new run and not a comparison of "
+        "scripts, data files or documents that tests read. Only a full run of the later "
+        "tree itself is direct evidence of that tree."
+    )
 
 
 def render(m: dict[str, Any]) -> str:
@@ -350,8 +386,7 @@ def render(m: dict[str, Any]) -> str:
         "a source outside the corpus.",
         "- The gold and fingerprint columns of O2 and O3 come from one scratch application each "
         "(D165), not from this script.",
-        "- The committed statute-mutant report is of an earlier tree and still lists M15 as a "
-        "survivor; only a full run (`make statute-mutants`) replaces it.",
+        f"- {_report_limit(m)}",
         "",
     ]
     return "\n".join(out)
