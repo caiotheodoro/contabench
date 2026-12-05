@@ -1,0 +1,699 @@
+{
+ "schema_version": 1,
+ "decision": "DECISIONS.md D175",
+ "what_this_is": "the executable-readiness package for rehearsing strict-parsing pairs no scenario walks: exact commands, durable logs, machine/interpreter controls, pair-selection matrix, predicted consequences and the operator signature checklist. It executes no rehearsal and decides no pair",
+ "readiness_state": "blocked",
+ "ready_to_execute": false,
+ "no_model_call": true,
+ "no_test_frozen_item": true,
+ "no_parser_changed": true,
+ "no_bound_file_changed": true,
+ "no_signature_written": true,
+ "chooses_no_policy": true,
+ "selects_no_pair": true,
+ "source_protocol": "data/manifests/strict_json_unwalked_pair_design.json",
+ "runtime_helper": "scripts/strict_json_unwalked_pair_run_control.py",
+ "blockers": [
+  {
+   "blocker": "operator pair selection is undecided",
+   "evidence": "every pair row has selection.state undecided and selection.selected null"
+  },
+  {
+   "blocker": "the committed rehearsal harness lacks the proposed scenarios",
+   "evidence": [
+    "envelope_one_bare_object",
+    "number_plain_and_object_first_then_text",
+    "number_plain_and_one_bare_object",
+    "number_plain_and_one_object_bare_or_fenced",
+    "string_only_and_object_first_then_text",
+    "string_only_and_one_bare_object"
+   ]
+  },
+  {
+   "blocker": "the strict-parsing signoff record is unsigned",
+   "evidence": "unsigned"
+  },
+  {
+   "blocker": "the second machine and the status of a hosted runner are not settled",
+   "evidence": "D169 operator question; no machine is named here"
+  },
+  {
+   "blocker": "the harness keeps no per-run output name and finished copies are removed",
+   "evidence": "this package archives outputs externally, but restoration routes through preserved copies remain a harness-change requirement"
+  },
+  {
+   "blocker": "no run of the four-run matrix exists",
+   "evidence": "every pair remains not_run in the design manifest"
+  }
+ ],
+ "durable_log_layout": {
+  "root": "$HOME/contabench-durable/strict-json-unwalked-pair/$STRICT_JSON_COMMIT",
+  "work_root": "work/R1..R4 (outside the repository; copies and checkpoints)",
+  "log_root": "logs/R1..R4 plus matrix-level comparison and collection files",
+  "per_run_files": [
+   "context.json",
+   "preflight.json",
+   "preflight.console.log",
+   "dry-run.console.log",
+   "rehearse.console.log",
+   "rehearse.exit-code",
+   "archive.console.log",
+   "archive-record.json",
+   "tree-artifacts/"
+  ],
+  "matrix_files": [
+   "execution-context.txt",
+   "evidence-assessment.json",
+   "collect.console.log",
+   "restored-from-history.compare.json"
+  ],
+  "retention_rule": "a log or artifact is never overwritten to make a failed run disappear; archive-run refuses an existing per-run archive"
+ },
+ "machine_interpreter_controls": [
+  {
+   "run": "R1",
+   "where": "machine A, a clean clone of the pushed commit, no untracked file",
+   "interpreter": "the first interpreter of the hosted workflow",
+   "interpreter_version_used_by_commands": "3.12",
+   "environment": {
+    "LC_ALL": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONHASHSEED": "0"
+   },
+   "why": "the reference run",
+   "secret_environment_names_unset": [
+    "OPENCODE_API_KEY",
+    "CONTABENCH_API_KEY",
+    "CONTABENCH_API_BASE_URL"
+   ]
+  },
+  {
+   "run": "R2",
+   "where": "machine A, a second clean clone",
+   "interpreter": "the second interpreter of the hosted workflow",
+   "interpreter_version_used_by_commands": "3.15",
+   "environment": {
+    "LC_ALL": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONHASHSEED": "0"
+   },
+   "why": "the interpreter: the run key includes the interpreter version and the copies run under the interpreter that ran the script",
+   "secret_environment_names_unset": [
+    "OPENCODE_API_KEY",
+    "CONTABENCH_API_KEY",
+    "CONTABENCH_API_BASE_URL"
+   ]
+  },
+  {
+   "run": "R3",
+   "where": "machine A, a third clean clone",
+   "interpreter": "as R1",
+   "interpreter_version_used_by_commands": "3.12",
+   "environment": {
+    "LC_ALL": "C",
+    "TZ": "America/Sao_Paulo",
+    "PYTHONHASHSEED": "random"
+   },
+   "why": "the environment: `_child_env` passes the caller's locale, time zone and hash seed to every child, and none of the three is fixed by the script today",
+   "secret_environment_names_unset": [
+    "OPENCODE_API_KEY",
+    "CONTABENCH_API_KEY",
+    "CONTABENCH_API_BASE_URL"
+   ]
+  },
+  {
+   "run": "R4",
+   "where": "machine B, not the machine of R1, a clean clone fetched from the remote",
+   "interpreter": "as R1",
+   "interpreter_version_used_by_commands": "3.12",
+   "environment": {
+    "LC_ALL": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONHASHSEED": "0"
+   },
+   "why": "the machine: the copy is built from `git ls-files --others --exclude-standard` as well as tracked files, so an untracked file on one machine is in its copies",
+   "secret_environment_names_unset": [
+    "OPENCODE_API_KEY",
+    "CONTABENCH_API_KEY",
+    "CONTABENCH_API_BASE_URL"
+   ]
+  }
+ ],
+ "commands": [
+  {
+   "id": "setup-durable-roots",
+   "phase": "setup",
+   "shell": "bash",
+   "command": "set -euo pipefail\nexport STRICT_JSON_COMMIT=\"$(git rev-parse HEAD)\"\nexport STRICT_JSON_LOG_ROOT=\"$HOME/contabench-durable/strict-json-unwalked-pair/$STRICT_JSON_COMMIT/logs\"\nexport STRICT_JSON_WORK_ROOT=\"$HOME/contabench-durable/strict-json-unwalked-pair/$STRICT_JSON_COMMIT/work\"\nmkdir -p \"$STRICT_JSON_LOG_ROOT\" \"$STRICT_JSON_WORK_ROOT\"\nprintf 'commit=%s\\nlog_root=%s\\nwork_root=%s\\n' \"$STRICT_JSON_COMMIT\" \"$STRICT_JSON_LOG_ROOT\" \"$STRICT_JSON_WORK_ROOT\" | tee \"$STRICT_JSON_LOG_ROOT/execution-context.txt\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/execution-context.txt"
+   ],
+   "blocked_today": false
+  },
+  {
+   "id": "R1-install",
+   "run": "R1",
+   "phase": "install",
+   "shell": "bash",
+   "command": "# R1: install the locked environment under the interpreter of the matrix row\nmkdir -p \"$STRICT_JSON_LOG_ROOT/R1\"\nUV_PYTHON=3.12 uv sync --locked --extra dev 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R1/uv-sync.console.log\"\n.venv/bin/python -VV 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R1/python-version.txt\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R1/"
+   ],
+   "blocked_today": false
+  },
+  {
+   "id": "R1-context-and-preflight",
+   "run": "R1",
+   "phase": "context-and-preflight",
+   "shell": "bash",
+   "command": "# R1: durable machine/interpreter context and preflight (starts no rehearsal)\nmkdir -p \"$STRICT_JSON_LOG_ROOT/R1\"\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src .venv/bin/python scripts/strict_json_unwalked_pair_run_control.py context --out \"$STRICT_JSON_LOG_ROOT/R1/context.json\"\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL LC_ALL=C.UTF-8 TZ=UTC PYTHONHASHSEED=0 PYTHONPATH=src .venv/bin/python scripts/strict_json_unwalked_pair_run_control.py preflight --run R1 --work-dir \"$STRICT_JSON_WORK_ROOT/R1\" --log-dir \"$STRICT_JSON_LOG_ROOT/R1\" --out \"$STRICT_JSON_LOG_ROOT/R1/preflight.json\" 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R1/preflight.console.log\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R1/"
+   ],
+   "blocked_today": false
+  },
+  {
+   "id": "R1-dry-run",
+   "run": "R1",
+   "phase": "dry-run",
+   "shell": "bash",
+   "command": "# R1: the harness dry run, after the harness change and before a long run\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL LC_ALL=C.UTF-8 TZ=UTC PYTHONHASHSEED=0 PYTHONPATH=src .venv/bin/python scripts/strict_json_migration.py dry-run 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R1/dry-run.console.log\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R1/"
+   ],
+   "blocked_today": true
+  },
+  {
+   "id": "R1-rehearsal",
+   "run": "R1",
+   "phase": "rehearsal",
+   "shell": "bash",
+   "command": "# R1: blocked until the harness carries the selected unwalked-pair scenarios\n# Do not run this block under `set -e`; the exit code is evidence and is recorded.\nset +e\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL LC_ALL=C.UTF-8 TZ=UTC PYTHONHASHSEED=0 PYTHONPATH=src .venv/bin/python scripts/strict_json_migration.py rehearse --write --work-dir \"$STRICT_JSON_WORK_ROOT/R1\" 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R1/rehearse.console.log\"\nrc=\"${PIPESTATUS[0]}\"\nprintf '%s\\n' \"$rc\" | tee \"$STRICT_JSON_LOG_ROOT/R1/rehearse.exit-code\"\nset -e",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R1/"
+   ],
+   "blocked_today": true
+  },
+  {
+   "id": "R1-archive",
+   "run": "R1",
+   "phase": "archive",
+   "shell": "bash",
+   "command": "# R1: move the four overwritten tree outputs into the durable per-run archive\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src .venv/bin/python scripts/strict_json_unwalked_pair_run_control.py archive-run --run R1 --log-root \"$STRICT_JSON_LOG_ROOT\" 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R1/archive.console.log\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R1/"
+   ],
+   "blocked_today": true
+  },
+  {
+   "id": "R2-install",
+   "run": "R2",
+   "phase": "install",
+   "shell": "bash",
+   "command": "# R2: install the locked environment under the interpreter of the matrix row\nmkdir -p \"$STRICT_JSON_LOG_ROOT/R2\"\nUV_PYTHON=3.15 uv sync --locked --extra dev 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R2/uv-sync.console.log\"\n.venv/bin/python -VV 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R2/python-version.txt\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R2/"
+   ],
+   "blocked_today": false
+  },
+  {
+   "id": "R2-context-and-preflight",
+   "run": "R2",
+   "phase": "context-and-preflight",
+   "shell": "bash",
+   "command": "# R2: durable machine/interpreter context and preflight (starts no rehearsal)\nmkdir -p \"$STRICT_JSON_LOG_ROOT/R2\"\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src .venv/bin/python scripts/strict_json_unwalked_pair_run_control.py context --out \"$STRICT_JSON_LOG_ROOT/R2/context.json\"\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL LC_ALL=C.UTF-8 TZ=UTC PYTHONHASHSEED=0 PYTHONPATH=src .venv/bin/python scripts/strict_json_unwalked_pair_run_control.py preflight --run R2 --work-dir \"$STRICT_JSON_WORK_ROOT/R2\" --log-dir \"$STRICT_JSON_LOG_ROOT/R2\" --out \"$STRICT_JSON_LOG_ROOT/R2/preflight.json\" 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R2/preflight.console.log\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R2/"
+   ],
+   "blocked_today": false
+  },
+  {
+   "id": "R2-dry-run",
+   "run": "R2",
+   "phase": "dry-run",
+   "shell": "bash",
+   "command": "# R2: the harness dry run, after the harness change and before a long run\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL LC_ALL=C.UTF-8 TZ=UTC PYTHONHASHSEED=0 PYTHONPATH=src .venv/bin/python scripts/strict_json_migration.py dry-run 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R2/dry-run.console.log\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R2/"
+   ],
+   "blocked_today": true
+  },
+  {
+   "id": "R2-rehearsal",
+   "run": "R2",
+   "phase": "rehearsal",
+   "shell": "bash",
+   "command": "# R2: blocked until the harness carries the selected unwalked-pair scenarios\n# Do not run this block under `set -e`; the exit code is evidence and is recorded.\nset +e\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL LC_ALL=C.UTF-8 TZ=UTC PYTHONHASHSEED=0 PYTHONPATH=src .venv/bin/python scripts/strict_json_migration.py rehearse --write --work-dir \"$STRICT_JSON_WORK_ROOT/R2\" 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R2/rehearse.console.log\"\nrc=\"${PIPESTATUS[0]}\"\nprintf '%s\\n' \"$rc\" | tee \"$STRICT_JSON_LOG_ROOT/R2/rehearse.exit-code\"\nset -e",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R2/"
+   ],
+   "blocked_today": true
+  },
+  {
+   "id": "R2-archive",
+   "run": "R2",
+   "phase": "archive",
+   "shell": "bash",
+   "command": "# R2: move the four overwritten tree outputs into the durable per-run archive\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src .venv/bin/python scripts/strict_json_unwalked_pair_run_control.py archive-run --run R2 --log-root \"$STRICT_JSON_LOG_ROOT\" 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R2/archive.console.log\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R2/"
+   ],
+   "blocked_today": true
+  },
+  {
+   "id": "R3-install",
+   "run": "R3",
+   "phase": "install",
+   "shell": "bash",
+   "command": "# R3: install the locked environment under the interpreter of the matrix row\nmkdir -p \"$STRICT_JSON_LOG_ROOT/R3\"\nUV_PYTHON=3.12 uv sync --locked --extra dev 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R3/uv-sync.console.log\"\n.venv/bin/python -VV 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R3/python-version.txt\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R3/"
+   ],
+   "blocked_today": false
+  },
+  {
+   "id": "R3-context-and-preflight",
+   "run": "R3",
+   "phase": "context-and-preflight",
+   "shell": "bash",
+   "command": "# R3: durable machine/interpreter context and preflight (starts no rehearsal)\nmkdir -p \"$STRICT_JSON_LOG_ROOT/R3\"\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src .venv/bin/python scripts/strict_json_unwalked_pair_run_control.py context --out \"$STRICT_JSON_LOG_ROOT/R3/context.json\"\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL LC_ALL=C TZ=America/Sao_Paulo PYTHONHASHSEED=random PYTHONPATH=src .venv/bin/python scripts/strict_json_unwalked_pair_run_control.py preflight --run R3 --work-dir \"$STRICT_JSON_WORK_ROOT/R3\" --log-dir \"$STRICT_JSON_LOG_ROOT/R3\" --out \"$STRICT_JSON_LOG_ROOT/R3/preflight.json\" 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R3/preflight.console.log\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R3/"
+   ],
+   "blocked_today": false
+  },
+  {
+   "id": "R3-dry-run",
+   "run": "R3",
+   "phase": "dry-run",
+   "shell": "bash",
+   "command": "# R3: the harness dry run, after the harness change and before a long run\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL LC_ALL=C TZ=America/Sao_Paulo PYTHONHASHSEED=random PYTHONPATH=src .venv/bin/python scripts/strict_json_migration.py dry-run 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R3/dry-run.console.log\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R3/"
+   ],
+   "blocked_today": true
+  },
+  {
+   "id": "R3-rehearsal",
+   "run": "R3",
+   "phase": "rehearsal",
+   "shell": "bash",
+   "command": "# R3: blocked until the harness carries the selected unwalked-pair scenarios\n# Do not run this block under `set -e`; the exit code is evidence and is recorded.\nset +e\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL LC_ALL=C TZ=America/Sao_Paulo PYTHONHASHSEED=random PYTHONPATH=src .venv/bin/python scripts/strict_json_migration.py rehearse --write --work-dir \"$STRICT_JSON_WORK_ROOT/R3\" 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R3/rehearse.console.log\"\nrc=\"${PIPESTATUS[0]}\"\nprintf '%s\\n' \"$rc\" | tee \"$STRICT_JSON_LOG_ROOT/R3/rehearse.exit-code\"\nset -e",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R3/"
+   ],
+   "blocked_today": true
+  },
+  {
+   "id": "R3-archive",
+   "run": "R3",
+   "phase": "archive",
+   "shell": "bash",
+   "command": "# R3: move the four overwritten tree outputs into the durable per-run archive\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src .venv/bin/python scripts/strict_json_unwalked_pair_run_control.py archive-run --run R3 --log-root \"$STRICT_JSON_LOG_ROOT\" 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R3/archive.console.log\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R3/"
+   ],
+   "blocked_today": true
+  },
+  {
+   "id": "R4-install",
+   "run": "R4",
+   "phase": "install",
+   "shell": "bash",
+   "command": "# R4: install the locked environment under the interpreter of the matrix row\nmkdir -p \"$STRICT_JSON_LOG_ROOT/R4\"\nUV_PYTHON=3.12 uv sync --locked --extra dev 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R4/uv-sync.console.log\"\n.venv/bin/python -VV 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R4/python-version.txt\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R4/"
+   ],
+   "blocked_today": false
+  },
+  {
+   "id": "R4-context-and-preflight",
+   "run": "R4",
+   "phase": "context-and-preflight",
+   "shell": "bash",
+   "command": "# R4: durable machine/interpreter context and preflight (starts no rehearsal)\nmkdir -p \"$STRICT_JSON_LOG_ROOT/R4\"\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src .venv/bin/python scripts/strict_json_unwalked_pair_run_control.py context --out \"$STRICT_JSON_LOG_ROOT/R4/context.json\"\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL LC_ALL=C.UTF-8 TZ=UTC PYTHONHASHSEED=0 PYTHONPATH=src .venv/bin/python scripts/strict_json_unwalked_pair_run_control.py preflight --run R4 --work-dir \"$STRICT_JSON_WORK_ROOT/R4\" --log-dir \"$STRICT_JSON_LOG_ROOT/R4\" --out \"$STRICT_JSON_LOG_ROOT/R4/preflight.json\" 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R4/preflight.console.log\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R4/"
+   ],
+   "blocked_today": false
+  },
+  {
+   "id": "R4-dry-run",
+   "run": "R4",
+   "phase": "dry-run",
+   "shell": "bash",
+   "command": "# R4: the harness dry run, after the harness change and before a long run\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL LC_ALL=C.UTF-8 TZ=UTC PYTHONHASHSEED=0 PYTHONPATH=src .venv/bin/python scripts/strict_json_migration.py dry-run 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R4/dry-run.console.log\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R4/"
+   ],
+   "blocked_today": true
+  },
+  {
+   "id": "R4-rehearsal",
+   "run": "R4",
+   "phase": "rehearsal",
+   "shell": "bash",
+   "command": "# R4: blocked until the harness carries the selected unwalked-pair scenarios\n# Do not run this block under `set -e`; the exit code is evidence and is recorded.\nset +e\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL LC_ALL=C.UTF-8 TZ=UTC PYTHONHASHSEED=0 PYTHONPATH=src .venv/bin/python scripts/strict_json_migration.py rehearse --write --work-dir \"$STRICT_JSON_WORK_ROOT/R4\" 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R4/rehearse.console.log\"\nrc=\"${PIPESTATUS[0]}\"\nprintf '%s\\n' \"$rc\" | tee \"$STRICT_JSON_LOG_ROOT/R4/rehearse.exit-code\"\nset -e",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R4/"
+   ],
+   "blocked_today": true
+  },
+  {
+   "id": "R4-archive",
+   "run": "R4",
+   "phase": "archive",
+   "shell": "bash",
+   "command": "# R4: move the four overwritten tree outputs into the durable per-run archive\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src .venv/bin/python scripts/strict_json_unwalked_pair_run_control.py archive-run --run R4 --log-root \"$STRICT_JSON_LOG_ROOT\" 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/R4/archive.console.log\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/R4/"
+   ],
+   "blocked_today": true
+  },
+  {
+   "id": "collect-evidence",
+   "phase": "assessment",
+   "shell": "bash",
+   "command": "# after R1 to R4: collect the archived runs; this writes an assessment, not a signature\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src .venv/bin/python scripts/strict_json_unwalked_pair_run_control.py collect --log-root \"$STRICT_JSON_LOG_ROOT\" --out \"$STRICT_JSON_LOG_ROOT/evidence-assessment.json\" 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/collect.console.log\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/evidence-assessment.json"
+   ],
+   "blocked_today": true
+  },
+  {
+   "id": "restoration-byte-comparison",
+   "phase": "restoration-control",
+   "shell": "bash",
+   "command": "# restoration controls, when the harness or operator has produced the two trees to compare\nexport STRICT_JSON_RESTORED_COPY=\"<path-to-the-copy-restored-by-the-walk>\"\nexport STRICT_JSON_HISTORY_COPY=\"<path-to-a-clean-checkout-of-the-pushed-commit>\"\nenv -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src .venv/bin/python scripts/strict_json_unwalked_pair_run_control.py compare-trees --left \"$STRICT_JSON_RESTORED_COPY\" --right \"$STRICT_JSON_HISTORY_COPY\" --out \"$STRICT_JSON_LOG_ROOT/restored-from-history.compare.json\" 2>&1 | tee \"$STRICT_JSON_LOG_ROOT/restored-from-history.console.log\"",
+   "writes": [
+    "$STRICT_JSON_LOG_ROOT/restored-from-history.compare.json"
+   ],
+   "blocked_today": true
+  }
+ ],
+ "pair_selection_matrix": [
+  {
+   "pair": "number_any + one_bare_object",
+   "policies": {
+    "amount_type": "number_any",
+    "t1_real_envelope": "one_bare_object"
+   },
+   "selection": {
+    "state": "undecided",
+    "selected": null,
+    "decided_by": null,
+    "recording_entry": null,
+    "note": "walking a pair is evidence production, not adoption of either policy"
+   },
+   "scenario": {
+    "name": "envelope_one_bare_object",
+    "policies": {
+     "t1_real_envelope": "one_bare_object"
+    },
+    "present_in_committed_harness": false,
+    "composes_only_walked_single_walks": false,
+    "walked_neighbours_one_axis_away": [
+     "envelope_object_first_then_text",
+     "envelope_one_object_bare_or_fenced"
+    ]
+   },
+   "predicted_consequences": {
+    "t1_real_rows_whose_stored_reading_moves": 82,
+    "t1_real_summary_values_changed": 39,
+    "readme_rows_changed": 3,
+    "pilot_rows_read_differently": 0,
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "n_files_holding_a_hash_that_moves": 18
+   },
+   "evidence_state_today": "not_run",
+   "execution_readiness": "blocked"
+  },
+  {
+   "pair": "number_plain + object_first_then_text",
+   "policies": {
+    "amount_type": "number_plain",
+    "t1_real_envelope": "object_first_then_text"
+   },
+   "selection": {
+    "state": "undecided",
+    "selected": null,
+    "decided_by": null,
+    "recording_entry": null,
+    "note": "walking a pair is evidence production, not adoption of either policy"
+   },
+   "scenario": {
+    "name": "number_plain_and_object_first_then_text",
+    "policies": {
+     "amount_type": "number_plain",
+     "t1_real_envelope": "object_first_then_text"
+    },
+    "present_in_committed_harness": false,
+    "composes_only_walked_single_walks": true,
+    "walked_neighbours_one_axis_away": [
+     "amount_number_plain",
+     "envelope_object_first_then_text"
+    ]
+   },
+   "predicted_consequences": {
+    "t1_real_rows_whose_stored_reading_moves": 0,
+    "t1_real_summary_values_changed": 0,
+    "readme_rows_changed": 0,
+    "pilot_rows_read_differently": 0,
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "n_files_holding_a_hash_that_moves": 15
+   },
+   "evidence_state_today": "not_run",
+   "execution_readiness": "blocked"
+  },
+  {
+   "pair": "number_plain + one_object_bare_or_fenced",
+   "policies": {
+    "amount_type": "number_plain",
+    "t1_real_envelope": "one_object_bare_or_fenced"
+   },
+   "selection": {
+    "state": "undecided",
+    "selected": null,
+    "decided_by": null,
+    "recording_entry": null,
+    "note": "walking a pair is evidence production, not adoption of either policy"
+   },
+   "scenario": {
+    "name": "number_plain_and_one_object_bare_or_fenced",
+    "policies": {
+     "amount_type": "number_plain",
+     "t1_real_envelope": "one_object_bare_or_fenced"
+    },
+    "present_in_committed_harness": false,
+    "composes_only_walked_single_walks": true,
+    "walked_neighbours_one_axis_away": [
+     "amount_number_plain",
+     "envelope_one_object_bare_or_fenced",
+     "string_only_and_one_object_bare_or_fenced"
+    ]
+   },
+   "predicted_consequences": {
+    "t1_real_rows_whose_stored_reading_moves": 31,
+    "t1_real_summary_values_changed": 39,
+    "readme_rows_changed": 3,
+    "pilot_rows_read_differently": 0,
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "n_files_holding_a_hash_that_moves": 18
+   },
+   "evidence_state_today": "not_run",
+   "execution_readiness": "blocked"
+  },
+  {
+   "pair": "number_plain + one_bare_object",
+   "policies": {
+    "amount_type": "number_plain",
+    "t1_real_envelope": "one_bare_object"
+   },
+   "selection": {
+    "state": "undecided",
+    "selected": null,
+    "decided_by": null,
+    "recording_entry": null,
+    "note": "walking a pair is evidence production, not adoption of either policy"
+   },
+   "scenario": {
+    "name": "number_plain_and_one_bare_object",
+    "policies": {
+     "amount_type": "number_plain",
+     "t1_real_envelope": "one_bare_object"
+    },
+    "present_in_committed_harness": false,
+    "composes_only_walked_single_walks": false,
+    "walked_neighbours_one_axis_away": [
+     "amount_number_plain"
+    ]
+   },
+   "predicted_consequences": {
+    "t1_real_rows_whose_stored_reading_moves": 82,
+    "t1_real_summary_values_changed": 39,
+    "readme_rows_changed": 3,
+    "pilot_rows_read_differently": 0,
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "n_files_holding_a_hash_that_moves": 18
+   },
+   "evidence_state_today": "not_run",
+   "execution_readiness": "blocked"
+  },
+  {
+   "pair": "string_only + object_first_then_text",
+   "policies": {
+    "amount_type": "string_only",
+    "t1_real_envelope": "object_first_then_text"
+   },
+   "selection": {
+    "state": "undecided",
+    "selected": null,
+    "decided_by": null,
+    "recording_entry": null,
+    "note": "walking a pair is evidence production, not adoption of either policy"
+   },
+   "scenario": {
+    "name": "string_only_and_object_first_then_text",
+    "policies": {
+     "amount_type": "string_only",
+     "t1_real_envelope": "object_first_then_text"
+    },
+    "present_in_committed_harness": false,
+    "composes_only_walked_single_walks": true,
+    "walked_neighbours_one_axis_away": [
+     "amount_string_only",
+     "envelope_object_first_then_text",
+     "string_only_and_one_object_bare_or_fenced"
+    ]
+   },
+   "predicted_consequences": {
+    "t1_real_rows_whose_stored_reading_moves": 0,
+    "t1_real_summary_values_changed": 0,
+    "readme_rows_changed": 0,
+    "pilot_rows_read_differently": 0,
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "n_files_holding_a_hash_that_moves": 15
+   },
+   "evidence_state_today": "not_run",
+   "execution_readiness": "blocked"
+  },
+  {
+   "pair": "string_only + one_bare_object",
+   "policies": {
+    "amount_type": "string_only",
+    "t1_real_envelope": "one_bare_object"
+   },
+   "selection": {
+    "state": "undecided",
+    "selected": null,
+    "decided_by": null,
+    "recording_entry": null,
+    "note": "walking a pair is evidence production, not adoption of either policy"
+   },
+   "scenario": {
+    "name": "string_only_and_one_bare_object",
+    "policies": {
+     "amount_type": "string_only",
+     "t1_real_envelope": "one_bare_object"
+    },
+    "present_in_committed_harness": false,
+    "composes_only_walked_single_walks": false,
+    "walked_neighbours_one_axis_away": [
+     "amount_string_only",
+     "string_only_and_one_object_bare_or_fenced"
+    ]
+   },
+   "predicted_consequences": {
+    "t1_real_rows_whose_stored_reading_moves": 82,
+    "t1_real_summary_values_changed": 39,
+    "readme_rows_changed": 3,
+    "pilot_rows_read_differently": 0,
+    "engine_fingerprint_moves": true,
+    "rfb_receipt_fingerprint_moves": false,
+    "n_files_holding_a_hash_that_moves": 18
+   },
+   "evidence_state_today": "not_run",
+   "execution_readiness": "blocked"
+  }
+ ],
+ "evidence_rules": {
+  "not_run": "missing, incomplete or unauthorized execution evidence; the signature gate keeps refusing",
+  "evidence_rejected": "any protocol condition fails in any run; the failed logs are durable evidence and the pair remains unsignable",
+  "signable_evidence": "every protocol condition holds in R1 to R4 and the unevaluated restoration/staleness controls are supplied; this still is not a policy recommendation",
+  "collector_limit": "strict_json_unwalked_pair_run_control.py collect never marks a pair signable from archived harness facts alone; it reports which harness facts are complete and names the conditions still unevaluated, and those must be resolved before a signature"
+ },
+ "operator_signature_checklist": [
+  {
+   "item": "pair selection recorded",
+   "what_must_be_true": "a dated operator entry says which unwalked pairs the rehearsal is for; this package selects none",
+   "checked": false,
+   "checked_by": null
+  },
+  {
+   "item": "harness migration recorded",
+   "what_must_be_true": "the same or a later dated entry says how scripts/strict_json_migration.py gained those scenarios and how run artifacts are kept; the old rehearsal is then stale until replaced",
+   "checked": false,
+   "checked_by": null
+  },
+  {
+   "item": "preflight green",
+   "what_must_be_true": "R1 to R4 each have context.json and preflight.json with ready true",
+   "checked": false,
+   "checked_by": null
+  },
+  {
+   "item": "dry run green",
+   "what_must_be_true": "each run's dry-run console log is durable and the planted defects were noticed",
+   "checked": false,
+   "checked_by": null
+  },
+  {
+   "item": "one rehearsal matrix",
+   "what_must_be_true": "R1 to R4 each ran the same selected scenario set once; no rerun is used to make a failure disappear",
+   "checked": false,
+   "checked_by": null
+  },
+  {
+   "item": "durable archive complete",
+   "what_must_be_true": "each archive-record.json names the manifest, run record, progress log and document bytes of its run",
+   "checked": false,
+   "checked_by": null
+  },
+  {
+   "item": "evidence assessment read",
+   "what_must_be_true": "evidence-assessment.json and the unevaluated conditions are resolved; a pair with any failed condition is evidence_rejected",
+   "checked": false,
+   "checked_by": null
+  },
+  {
+   "item": "consequences reread",
+   "what_must_be_true": "the operator reads the pair's rows in strict_json_policy_consequences.json and the unwalked-pair matrix before writing any signature",
+   "checked": false,
+   "checked_by": null
+  },
+  {
+   "item": "template only then entry",
+   "what_must_be_true": "make strict-json-signoff-template prints the record and line for the chosen pair; the operator, not this package, writes a dated DECISIONS.md entry and the signing line",
+   "checked": false,
+   "checked_by": null
+  },
+  {
+   "item": "post-signature migration",
+   "what_must_be_true": "scripts/strict_json_migration.py apply --decision <entry> walks the real tree only after the signature exists; generated followers, rollback wording and hosted CI recording are handled in that entry",
+   "checked": false,
+   "checked_by": null
+  }
+ ],
+ "not_done": [
+  "no scenario added to the bound harness",
+  "no rehearsal, dry run, migration walk or parser edit executed by this package",
+  "no second machine or second interpreter used",
+  "no pair selected, no policy chosen, no signature written",
+  "restoration through history and through a neighbour remain controls to execute, not evidence"
+ ]
+}
