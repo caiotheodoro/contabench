@@ -62,7 +62,7 @@ DOC = ROOT / "docs" / "LEGAL_L234_SOURCE_ACQUISITION_PLAN.md"
 EXEC_DOC = ROOT / "docs" / "LEGAL_SOURCE_EXECUTION_PACKET.md"
 DOC_PT = ROOT / "docs" / "LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
 DECISION = "DECISIONS.md D170"
-EXEC_DECISION = "DECISIONS.md D175"
+EXEC_DECISION = "DECISIONS.md D182"
 HOST = "www.planalto.gov.br"
 SCHEMA_VERSION = 2
 FORM = "token_stripped_html"
@@ -976,7 +976,7 @@ def empty_ledger() -> dict[str, Any]:
     return {
         "schema_version": SCHEMA_VERSION,
         "what": "Provenance records of pages fetched as evidence for findings L2, L3 and L4 "
-        "(DECISIONS.md D170; schema tightened under D175). Written by "
+        "(DECISIONS.md D170; schema tightened under D182). Written by "
         "scripts/legal_source_acquisition.py ingest or fetch, read by its inspect or --check; "
         "a record inside it is never edited by hand; the empty schema file is committed before any fetch. Empty: no page has been fetched.",
         "records": [],
