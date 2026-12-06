@@ -500,6 +500,684 @@ def _jsonable(params: Mapping[str, Any]) -> dict[str, Any]:
     return {k: str(v) if isinstance(v, Decimal) else v for k, v in params.items()}
 
 
+# --- the owner/professional decision packet ----------------------------------------------------
+#
+# The scenario machinery above prices what candidate rules do. The object built here puts the
+# decision problem itself in one machine-readable place: who may decide, what a professional
+# would have to be told or do, what has to be proved before a rule can govern evidence, and
+# what rollback can still mean after each irreversible step. It is deliberately not a policy
+# recommendation. In this repository the deciding human role is named `operator`; `owner` in
+# this packet is the lane-facing synonym, not a second authority.
+
+CORE_ZERO_BLIND_SCENARIO = "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry"
+CLEAN_COPY_SCENARIO = "two_files_copy_the_gold"
+
+PARAMETER_SCHEMAS: dict[str, dict[str, Any]] = {
+    "A1_each_reviewer_answers_blind": {
+        "min_share": {
+            "type": "Decimal",
+            "encoding": "base-10 string",
+            "domain": "0 < min_share <= 1",
+            "refuses": ["binary float", "NaN", "zero", "a value above one"],
+        },
+        "scope": {"type": "string", "domain": list(SCOPES)},
+    },
+    "A2_items_not_concordant_blind_capped": {
+        "max_items": {
+            "type": "integer",
+            "domain": "zero or more",
+            "refuses": ["boolean", "float", "negative count"],
+        },
+        "scope": {"type": "string", "domain": list(SCOPES)},
+    },
+    "A3_clearance_needs_blind_agreement": {
+        "min_reviewers": {
+            "type": "integer",
+            "domain": "1 through the number of response files scored",
+        },
+        "scope": {"type": "string", "domain": list(SCOPES)},
+    },
+    "B1_every_reviewer_adjudicates": {},
+    "B2_an_adjudicator_outside_the_reviewers": {},
+    "B3_only_reviewers_adjudicate": {},
+    "C1_entry_dated_not_before_the_answers": {},
+    "C2_entry_names_its_items": {},
+    "C3_entry_names_the_response_hashes": {},
+}
+
+PROFESSIONAL_CONSEQUENCES_BY_QUESTION: dict[str, dict[str, Any]] = {
+    "Q1": {
+        "changes_blind_pass_instructions": True,
+        "professional_visible_effect": (
+            "The instructions would have to state, before engagement, the share, scope and "
+            "count of items each reviewer is required to answer in full blind, and how an "
+            "unanswered or cannot_determine item is counted. A reviewer cannot be held to a "
+            "minimum first disclosed after the kit is sent."
+        ),
+        "resolution_effect": (
+            "No resolution step can manufacture missing blind answers; an item outside the "
+            "minimum remains a failure of the evidence rule even if later cleared."
+        ),
+    },
+    "Q2": {
+        "changes_blind_pass_instructions": False,
+        "professional_visible_effect": (
+            "The blind-pass task is unchanged, but the resolution instructions would have to "
+            "say that at most the registered number of non-concordant blind items may be "
+            "cleared for a passing report; a gold_right verdict does not override the cap."
+        ),
+        "resolution_effect": (
+            "The cap binds the evidentiary value of clearance with gold in view and makes "
+            "the pre-resolution bound a required part of the proof."
+        ),
+    },
+    "Q3": {
+        "changes_blind_pass_instructions": False,
+        "professional_visible_effect": (
+            "The blind-pass task is unchanged, but adjudicators would have to be told that "
+            "they may not count an item as cleared unless the required number of blind "
+            "answers already agreed with the gold on every reviewed field."
+        ),
+        "resolution_effect": (
+            "A unanimous unblinded acceptance of the gold can no longer withdraw blind "
+            "evidence that no blind answer supported the gold."
+        ),
+    },
+    "Q4": {
+        "changes_blind_pass_instructions": False,
+        "professional_visible_effect": (
+            "The resolution invitation would have to state whether reviewers are the only "
+            "adjudicators, must all adjudicate, or whether an outside adjudicator is "
+            "required. The current worksheet proves only pseudonym strings, not a person's "
+            "independence or credential."
+        ),
+        "resolution_effect": (
+            "The adjudicator composition becomes a scored fact of the resolution file rather "
+            "than an unexamined list."
+        ),
+    },
+    "Q5": {
+        "changes_blind_pass_instructions": False,
+        "professional_visible_effect": (
+            "Reviewers would still supply rationale and legal basis; the owner/operator "
+            "would carry the added duty to write a decision entry whose visible page lines "
+            "satisfy the exact citation rule. Professionals should not be asked to copy "
+            "response hashes they cannot verify against the repository."
+        ),
+        "resolution_effect": (
+            "A verdict whose entry is too old, does not name the item, or does not name "
+            "every required response hash would not satisfy the proof obligation."
+        ),
+    },
+    "Q6": {
+        "changes_blind_pass_instructions": False,
+        "professional_visible_effect": (
+            "None. The professional task and resolution are unchanged; only the evidence "
+            "label printed beside the registered status would become more specific."
+        ),
+        "resolution_effect": (
+            "None. The candidate status words gate nothing and cannot repair or aggravate "
+            "the registered result."
+        ),
+    },
+}
+
+RULE_PROFESSIONAL_EFFECT: dict[str, str] = {
+    "A1_each_reviewer_answers_blind": (
+        "Each professional must answer every field of at least the adopted share of the "
+        "adopted scope in the blind pass; cannot_determine and partially answered items do "
+        "not count toward that minimum."
+    ),
+    "A2_items_not_concordant_blind_capped": (
+        "The blind task is unchanged, but no more than the adopted cap of items in the "
+        "adopted scope may be non-concordant blind for a passing report, however the "
+        "unblinded resolution later decides them."
+    ),
+    "A3_clearance_needs_blind_agreement": (
+        "In resolution, a professional may still reach gold_right, but the report may count "
+        "the item as cleared only when the adopted number of blind answers already agreed "
+        "with the gold on every reviewed field."
+    ),
+    "B1_every_reviewer_adjudicates": (
+        "Every professional reviewer must be named among the adjudicators whenever a verdict "
+        "is given; a verdict given without one reviewer does not meet the rule."
+    ),
+    "B2_an_adjudicator_outside_the_reviewers": (
+        "At least one adjudicator pseudonym outside the reviewer pseudonyms must be named "
+        "whenever a verdict is given; the current worksheet proves only the string, not that "
+        "the outside adjudicator is a different or qualified person."
+    ),
+    "B3_only_reviewers_adjudicate": (
+        "Only the professionals who reviewed may adjudicate; a verdict naming an outside "
+        "pseudonym does not meet the rule."
+    ),
+    "C1_entry_dated_not_before_the_answers": (
+        "The professional's completion date becomes part of a proof comparison: the cited "
+        "entry's heading date must not be before the latest strictly formatted completion date."
+    ),
+    "C2_entry_names_its_items": (
+        "The professional's verdict must be connected to an entry that visibly names the "
+        "item id it resolves; a general entry or a hidden mention is insufficient."
+    ),
+    "C3_entry_names_the_response_hashes": (
+        "The professional need not copy hashes, but the owner/operator-written entry cited "
+        "for a verdict must visibly carry every response-file hash; this proves ordering, "
+        "not substantive review of the answers."
+    ),
+}
+
+REPORT_PROOF_OBLIGATIONS_BY_QUESTION: dict[str, list[dict[str, str]]] = {
+    "Q1": [
+        {
+            "id": "a1_per_reviewer_counts",
+            "proof": (
+                "For the adopted scope, the report must print, for each response hash and "
+                "reviewer slot, the exact count of items answered in full in the blind pass, "
+                "the required count derived in exact arithmetic, and the items below the "
+                "minimum."
+            ),
+            "machine_evidence": "immutable response files plus the scorer comparison; never a post-resolution edit",
+        },
+        {
+            "id": "a1_instruction_hash",
+            "proof": (
+                "The sent-kit record must bind the instruction file that disclosed the "
+                "adopted share, scope and counting rule before the blind pass began."
+            ),
+            "machine_evidence": "review pack kits.json and the operator's sent_from/intake record",
+        },
+    ],
+    "Q2": [
+        {
+            "id": "a2_cap_count",
+            "proof": (
+                "The report must print the adopted scope and cap, the exact count of items "
+                "not concordant blind, and which of those items were later cleared."
+            ),
+            "machine_evidence": "the scorer's blind comparison, computed before any verdict is read",
+        },
+        {
+            "id": "a2_pre_resolution_bound",
+            "proof": (
+                "For a random-part cap, the report must print pooled_before_resolution and "
+                "compare it with the cap implied by the adopted rule beside the registered "
+                "post-resolution bound."
+            ),
+            "machine_evidence": "validators/error_bound.py exact arithmetic",
+        },
+    ],
+    "Q3": [
+        {
+            "id": "a3_clearance_backing",
+            "proof": (
+                "Every item counted as cleared by resolution must list how many immutable "
+                "blind answers agreed with the gold on every reviewed field; fewer than the "
+                "adopted minimum means the item is not cleared."
+            ),
+            "machine_evidence": "the scorer's per-item reviewer field comparison against response hashes",
+        }
+    ],
+    "Q4": [
+        {
+            "id": "b_adjudicator_composition",
+            "proof": (
+                "The report must compare normalized adjudicator pseudonyms with the "
+                "normalized reviewer pseudonyms and print which composition rule was "
+                "checked."
+            ),
+            "machine_evidence": "the adjudication file and response files",
+        },
+        {
+            "id": "b_outsider_limit",
+            "proof": (
+                "If an outside adjudicator is required, pseudonym mismatch alone is not "
+                "proof that another person adjudicated; the packet's demonstrated limit "
+                "must be printed unless a new operator record and worksheet field are "
+                "registered."
+            ),
+            "machine_evidence": "review_blind_minimum scenarios plus any separately registered operator record",
+        },
+    ],
+    "Q5": [
+        {
+            "id": "c_entry_visible_content",
+            "proof": (
+                "The report must resolve each decision_ref only through the entry's own "
+                "heading and must test the adopted date, item-id or response-hash requirement "
+                "on lines visible under the page reader."
+            ),
+            "machine_evidence": "DECISIONS.md, response SHA-256 values, review_id values and frozen._page",
+        },
+        {
+            "id": "c_hash_ordering_limit",
+            "proof": (
+                "If C3 is adopted, the report may say the entry could not have been written "
+                "before the response bytes existed; it must not say the entry substantively "
+                "reasons about those bytes."
+            ),
+            "machine_evidence": "the visible hash lines only; no semantic inference",
+        },
+    ],
+    "Q6": [
+        {
+            "id": "q6_status_word_readonly",
+            "proof": (
+                "The report must print the registered evidence_status unchanged and the "
+                "finer status beside it, with an explicit field saying the finer word gates "
+                "nothing."
+            ),
+            "machine_evidence": "the same blind and resolution counts already computed by the scorer",
+        }
+    ],
+}
+
+ADOPTION_PROOF_OBLIGATIONS: list[dict[str, str]] = [
+    {
+        "id": "decision_before_reliance",
+        "when": "before any kit is sent and before any reviewer answer exists",
+        "obligation": (
+            "A dated DECISIONS.md entry written by the owner/operator must name the "
+            "question, the option, every parameter and scope, and a reversal clause. "
+            "'Leave as registered' is itself an answer and must be equally explicit."
+        ),
+        "proof_artifact": "DECISIONS.md",
+    },
+    {
+        "id": "contract_rows_changed_together",
+        "when": "in the same registered change as any answer other than leave-as-registered",
+        "obligation": (
+            "Every CONTRACTS.md section-10 row named for the question must be edited "
+            "together with the scorer or report implementation; a rule only in prose or "
+            "only in code is not registered."
+        ),
+        "proof_artifact": "CONTRACTS.md section 10 and src/contabench/validators/review_score.py",
+    },
+    {
+        "id": "implementation_controls",
+        "when": "before the rule is used",
+        "obligation": (
+            "The implementation must be type-strict, deterministic and covered by hostile "
+            "and ordinary scripted controls, including the zero-blind well-formed-resolution "
+            "scenario and at least one scenario an adopted strict rule legitimately closes."
+        ),
+        "proof_artifact": "tests and regenerated scripted-control manifests",
+    },
+    {
+        "id": "instructions_before_kit",
+        "when": "before a kit governed by the rule is sent",
+        "obligation": (
+            "Every professional-visible consequence must be present in the exact instruction "
+            "or resolution text whose hash the kit or resolution record binds. A threshold "
+            "or adjudication constraint first disclosed after blind work cannot govern that "
+            "work."
+        ),
+        "proof_artifact": "docs/review/INSTRUCOES_REVISOR.md or the resolution instructions, through the committed hashes",
+    },
+    {
+        "id": "generated_followers",
+        "when": "after implementation and before reliance",
+        "obligation": (
+            "The review pack or kits must be regenerated if their inputs moved; "
+            "review_dry_run, review_blind_minimum, production-path, operator-packet, "
+            "operator-decision, runbook and staleness followers must be rebuilt by their "
+            "owning scripts; a src/ scorer change owes make manifests because the engine "
+            "fingerprint moves."
+        ),
+        "proof_artifact": "the owning generated manifests and tests, not a hand-copied hash",
+    },
+    {
+        "id": "no_retroactive_governance",
+        "when": "always",
+        "obligation": (
+            "A rule adopted after a response was fixed cannot decide whether that response "
+            "satisfies a blind minimum it was not governed by. It can govern only future "
+            "collection or be explicitly labelled exploratory beside preserved evidence."
+        ),
+        "proof_artifact": "git history of data/review and the decision entry ordering",
+    },
+]
+
+ROLLBACK_PHASES: list[dict[str, Any]] = [
+    {
+        "phase": "before_kit_sent",
+        "evidence_state": "no professional reliance and no response bytes",
+        "rollback_available": "clean policy reversal",
+        "required_actions": [
+            "write the reversal in a dated decision entry",
+            "restore the prior contract and scorer text or state that leave-as-registered is reaffirmed",
+            "regenerate every generated follower and prove no kit carrying the reversed rule was sent",
+        ],
+        "cannot_do": ["erase the adoption or reversal entries"],
+    },
+    {
+        "phase": "after_kit_sent_before_response_import",
+        "evidence_state": "professional reliance on sent instructions may exist; no immutable response bytes in the repository",
+        "rollback_available": "bounded policy reversal, not silent substitution",
+        "required_actions": [
+            "record the sent kit hash and the exact instruction version it carried",
+            "record whether the sent kit is withdrawn, replaced or left governed by the rule it disclosed",
+            "treat any answer already in progress as outside the repository until lawfully imported; this packet decides nothing about requesting replacement work",
+        ],
+        "cannot_do": [
+            "pretend a kit carrying one rule was sent carrying another",
+            "reuse the old kit hash for revised instructions",
+        ],
+    },
+    {
+        "phase": "after_response_import_before_gold_shown",
+        "evidence_state": "blind answers are fixed bytes but blindness has not yet been ended by the worksheet",
+        "rollback_available": "no retroactive evidentiary upgrade or downgrade",
+        "required_actions": [
+            "preserve response bytes unchanged",
+            "either keep the rule under which the answers were collected for that round or stop that round under a disclosed owner/operator decision",
+            "do not write the worksheet or show gold while the round's governing rule is unsettled",
+        ],
+        "cannot_do": [
+            "edit an answer to satisfy a new minimum",
+            "apply a new minimum as if the professional had been told it",
+        ],
+    },
+    {
+        "phase": "after_gold_shown_before_report",
+        "evidence_state": "the blind pass is irreversibly over for that round",
+        "rollback_available": "no restoration of blindness",
+        "required_actions": [
+            "preserve the fixed responses, worksheet and decision-entry order",
+            "label every resolution outcome under the rule in force for that round",
+            "confine any reversed rule to future rounds unless the abandoned round is excluded as evidence",
+        ],
+        "cannot_do": [
+            "recreate blind disagreement after the gold was shown",
+            "rewrite reviewer positions or adjudicator names",
+        ],
+    },
+    {
+        "phase": "after_report_committed",
+        "evidence_state": "the report and its inputs are committed history",
+        "rollback_available": "correction and prospective reversal only",
+        "required_actions": [
+            "preserve the report, responses, adjudication and citations",
+            "write any reversal as a later dated entry that labels the old report exactly",
+            "regenerate current followers without claiming the old evidence became something else",
+        ],
+        "cannot_do": [
+            "delete or recolor evidence already committed",
+            "backfill a validation, professional answer or rule satisfaction proof that did not exist",
+        ],
+    },
+]
+
+RULE_IMPLEMENTATION_SURFACES: dict[str, dict[str, Any]] = {
+    "A1_each_reviewer_answers_blind": {
+        "primary": ["src/contabench/validators/review_score.py", "CONTRACTS.md section 10"],
+        "professional_text": ["docs/review/INSTRUCOES_REVISOR.md"],
+        "report_fields_needed": [
+            "per-reviewer blind full-answer counts by scope",
+            "required count and unmet item ids",
+        ],
+    },
+    "A2_items_not_concordant_blind_capped": {
+        "primary": ["src/contabench/validators/review_score.py", "CONTRACTS.md section 10"],
+        "professional_text": ["resolution instructions"],
+        "report_fields_needed": [
+            "items not concordant blind by scope",
+            "pre-resolution bound beside post-resolution bound",
+        ],
+    },
+    "A3_clearance_needs_blind_agreement": {
+        "primary": ["src/contabench/validators/review_score.py", "CONTRACTS.md section 10"],
+        "professional_text": ["resolution instructions"],
+        "report_fields_needed": [
+            "agreeing blind answer count backing every resolution-cleared item",
+        ],
+    },
+    "B1_every_reviewer_adjudicates": {
+        "primary": ["src/contabench/validators/review_score.py", "CONTRACTS.md section 10"],
+        "professional_text": ["resolution instructions"],
+        "report_fields_needed": ["normalized adjudicator/reviewer composition"],
+    },
+    "B2_an_adjudicator_outside_the_reviewers": {
+        "primary": ["src/contabench/validators/review_score.py", "CONTRACTS.md section 10"],
+        "professional_text": ["resolution instructions", "a separately registered outsider-identity record if the rule is meant to prove a person"],
+        "report_fields_needed": [
+            "normalized adjudicator/reviewer composition",
+            "the pseudonym-only limitation or the registered stronger record",
+        ],
+    },
+    "B3_only_reviewers_adjudicate": {
+        "primary": ["src/contabench/validators/review_score.py", "CONTRACTS.md section 10"],
+        "professional_text": ["resolution instructions"],
+        "report_fields_needed": ["normalized adjudicator/reviewer composition"],
+    },
+    "C1_entry_dated_not_before_the_answers": {
+        "primary": ["src/contabench/validators/review_score.py", "CONTRACTS.md section 10"],
+        "professional_text": [],
+        "report_fields_needed": ["date_completed parsing form", "cited-entry heading date"],
+    },
+    "C2_entry_names_its_items": {
+        "primary": ["src/contabench/validators/review_score.py", "CONTRACTS.md section 10"],
+        "professional_text": [],
+        "report_fields_needed": ["review_id visibility in the cited entry"],
+    },
+    "C3_entry_names_the_response_hashes": {
+        "primary": ["src/contabench/validators/review_score.py", "CONTRACTS.md section 10"],
+        "professional_text": [],
+        "report_fields_needed": ["response SHA-256 visibility in the cited entry"],
+    },
+}
+
+
+def decision_packet(
+    questions: Sequence[dict[str, Any]], scenario_rows: Sequence[dict[str, Any]]
+) -> dict[str, Any]:
+    """The exact owner/professional decision packet, derived from the same scripted evidence.
+
+    This function adds no scenario and no policy. It names decision authority, implementation
+    surfaces, proof obligations and rollback states; every closure consequence it prints is
+    copied from a scripted outcome already computed by the scorer and candidate rule."""
+    tabled = [s for s in scenario_rows if "candidate_rules" in s]
+    by_name = {s["scenario"]: s for s in tabled}
+    core = by_name[CORE_ZERO_BLIND_SCENARIO]
+    clean = by_name[CLEAN_COPY_SCENARIO]
+
+    variants_by_rule: dict[str, list[dict[str, Any]]] = {name: [] for name in RULES}
+    for label, rule_name, params in SINGLE_RULES:
+        variants_by_rule[rule_name].append(
+            {
+                "label": label,
+                "parameters": _jsonable(params),
+                "outcome_in_zero_blind_well_formed_resolution": (
+                    "closes" if not core["candidate_rules"][label] else "holds"
+                ),
+                "constrains_zero_blind_clearance": rule_name.startswith("A"),
+                "scenario_outcomes": {
+                    s["scenario"]: ("holds" if s["candidate_rules"][label] else "closes")
+                    for s in tabled
+                },
+            }
+        )
+
+    questions_by_id = {q["id"]: q for q in questions}
+    candidate_rules = {}
+    for rule_name, rule in RULES.items():
+        qid = rule["question"]
+        question = questions_by_id[qid]
+        variants = variants_by_rule[rule_name]
+        candidate_rules[rule_name] = {
+            "question": qid,
+            "statement": rule["statement"],
+            "parameter_schema": PARAMETER_SCHEMAS[rule_name],
+            "implementation_surfaces": RULE_IMPLEMENTATION_SURFACES[rule_name],
+            "professional_consequences": PROFESSIONAL_CONSEQUENCES_BY_QUESTION[qid],
+            "professional_effect_of_this_rule": RULE_PROFESSIONAL_EFFECT[rule_name],
+            "scripted_variants": variants,
+            "closes_zero_blind_well_formed_resolution_at_any_printed_variant": any(
+                v["outcome_in_zero_blind_well_formed_resolution"] == "closes" for v in variants
+            ),
+            "constrains_zero_blind_clearance": rule_name.startswith("A"),
+            "clean_copy_control": {
+                v["label"]: (
+                    "holds"
+                    if clean["candidate_rules"][v["label"]]
+                    else "closes_two_correct_reviews_defect"
+                )
+                for v in variants
+            },
+            "proof_obligations": REPORT_PROOF_OBLIGATIONS_BY_QUESTION[qid],
+            "rollback": {
+                "common_phases": "owner_professional_decision_packet.rollback_phases",
+                "before_adoption": "nothing is registered, so there is nothing to roll back",
+                "adoption_surface_to_reverse": {
+                    "contract_rows": question["contract_rows"],
+                    "implementation_files": RULE_IMPLEMENTATION_SURFACES[rule_name]["primary"],
+                    "professional_text_surfaces": RULE_IMPLEMENTATION_SURFACES[rule_name][
+                        "professional_text"
+                    ],
+                    "generated_follower_rebuild_targets": [
+                        "make review-pack when instruction bytes move",
+                        "make review-dry-run controls",
+                        "make review-blind-minimum",
+                        "make review-production-path",
+                        "make review-operator-packet",
+                        "make operator-execution-runbook",
+                        "make manifests when src/contabench moves",
+                    ],
+                },
+                "after_registration_before_reliance": (
+                    "reverse the dated registration, every adoption surface named here and the "
+                    "professional-visible text together, then regenerate the pack/kit and "
+                    "follower artifacts that the change moved"
+                ),
+                "after_reliance_or_evidence": (
+                    "the common phase table governs; a reversal cannot manufacture missing "
+                    "blind work, restore ended blindness, or rewrite committed evidence"
+                ),
+            },
+        }
+
+    units = []
+    for question in questions:
+        qid = question["id"]
+        rules = [n for n, r in RULES.items() if r["question"] == qid]
+        units.append(
+            {
+                "id": qid,
+                "question": question["question"],
+                "decision_owner": "operator",
+                "owner_means": (
+                    "the human project operator named by this repository's decision register; "
+                    "not the professional reviewer and not an AI session"
+                ),
+                "professional_role": (
+                    "supplies blind answers, objections, positions, rationale and legal basis "
+                    "under the protocol; does not decide the gate policy"
+                ),
+                "unregistered_today": question["unregistered_today"],
+                "options": question["options"],
+                "candidate_rules": rules,
+                "candidate_reporting_option": (
+                    {
+                        "kind": "non_gating_evidence_status_wording",
+                        "words": [
+                            "professional_review_with_no_item_concordant_blind",
+                            "professional_review_resting_in_part_on_the_unblinded_resolution",
+                            "professional_review_resting_on_blind_answers_only",
+                        ],
+                        "gates_nothing": True,
+                    }
+                    if qid == "Q6"
+                    else None
+                ),
+                "contract_rows_if_changed": question["contract_rows"],
+                "professional_consequences": PROFESSIONAL_CONSEQUENCES_BY_QUESTION[qid],
+                "adoption_proof_obligations": ADOPTION_PROOF_OBLIGATIONS,
+                "report_proof_obligations": REPORT_PROOF_OBLIGATIONS_BY_QUESTION[qid],
+                "decision_deadline": (
+                    "before a kit governed by the answer is sent; for any rule about the "
+                    "meaning of blind evidence, before the corresponding blind answers are collected"
+                ),
+                "current_decision": None,
+            }
+        )
+
+    return {
+        "schema": "contabench.review_minimum_blind_decision_packet.v1",
+        "status": "undecided_no_professional_answer_exists",
+        "decision": None,
+        "evidence_class": "scripted_negative_controls_not_professional_evidence",
+        "terminology": {
+            "owner": "synonym for the repository's operator role in this packet",
+            "professional": "a reviewer declared professional under CONTRACTS.md section 10",
+            "not_decision_makers": ["the professional reviewer", "an AI session", "the scorer"],
+        },
+        "professional_text_surfaces": {
+            "committed_inside_kit": {
+                "path": "docs/review/INSTRUCOES_REVISOR.md",
+                "hash_binding": "data/manifests/review_pack/kits.json",
+                "use_today": "the only committed professional-facing instruction text; it includes a short description of the later resolution step",
+            },
+            "separate_resolution_cover_text": {
+                "exists_in_the_repository": False,
+                "consequence": (
+                    "if an adopted rule relies on resolution instructions beyond the kit text, "
+                    "that text must be created, bound and disclosed before the resolution it governs; "
+                    "this packet does not choose its form"
+                ),
+            },
+        },
+        "registered_weakness": {
+            "statement": (
+                "The registered gate can pass when zero items of the pack are concordant in "
+                "the blind pass and every item is cleared only after the gold is visible."
+            ),
+            "exact_scripted_demonstration": CORE_ZERO_BLIND_SCENARIO,
+            "registered_gate_passed_in_demonstration": core["registered"]["gate_passed"],
+            "random_items_not_concordant_blind": core["readings"]["random"]["not_concordant_blind"],
+            "random_items": core["readings"]["random"]["items"],
+            "pack_items_not_concordant_blind": core["readings"]["pack"]["not_concordant_blind"],
+            "pack_items": core["readings"]["pack"]["items"],
+            "pack_items_cleared_by_resolution": core["readings"]["pack"]["cleared_by_resolution"],
+            "well_formed_resolution_features": [
+                "both reviewers adjudicate",
+                "the cited entry is dated after the answers",
+                "the cited entry names every response hash",
+                "the cited entry names every item",
+            ],
+            "not_professional_evidence": True,
+        },
+        "decision_units": units,
+        "candidate_rules": candidate_rules,
+        "rule_set_consequences": {
+            name: {
+                "members": [
+                    {"rule": rule_name, "parameters": _jsonable(params)}
+                    for rule_name, params in RULE_SETS[name]
+                ],
+                "passes_clean_copy_control": clean["gate_with_rule_set"][name],
+                "closes_zero_blind_well_formed_resolution": not core["gate_with_rule_set"][name],
+                "includes_zero_blind_constraint": any(
+                    rule_name.startswith("A") for rule_name, _params in RULE_SETS[name]
+                ),
+            }
+            for name in RULE_SETS
+        },
+        "adoption_proof_obligations": ADOPTION_PROOF_OBLIGATIONS,
+        "rollback_phases": ROLLBACK_PHASES,
+        "irreversible_events": [
+            "sending a kit creates professional reliance on the instruction bytes sent",
+            "importing a response fixes its bytes before gold is shown",
+            "writing the worksheet or otherwise showing gold ends blindness for that round",
+            "committing a report makes correction prospective rather than erasure",
+        ],
+        "explicit_non_decisions": [
+            "no share, cap, backing count, adjudicator composition, citation rule or status-word rule is selected",
+            "no professional is asked or instructed by this packet",
+            "no reviewer answer, adjudication, report, signature or intake line is written",
+            "the registered CONTRACTS.md section-10 gate and scorer remain unchanged",
+        ],
+    }
+
+
 def shadow(f: dict[str, Any]) -> dict[str, Any]:
     """The scorer's verdict and, beside it, every candidate. `registered` is the scorer's own."""
     gate = f["report"]["gate"]
@@ -999,6 +1677,8 @@ def build() -> dict[str, Any]:
     if problems:
         raise SystemExit("the committed pack is not this tree's:\n" + "\n".join(problems))
     status = rw.review_status(rw.REVIEW_DIR, pack)
+    design_ = design(pack)
+    scenario_rows = scenarios(pack, population)
     return {
         "what_this_is": (
             "Candidate rules for a smallest blind agreement, for who adjudicates and for what "
@@ -1030,8 +1710,9 @@ def build() -> dict[str, Any]:
             for label, name, params in SINGLE_RULES
         },
         "questions": QUESTIONS,
-        "design": design(pack),
-        "scenarios": scenarios(pack, population),
+        "design": design_,
+        "scenarios": scenario_rows,
+        "owner_professional_decision_packet": decision_packet(QUESTIONS, scenario_rows),
         "limits": [
             "Every scenario is a scripted file that copies the gold of the tree. None says "
             "anything about the gold or about what a professional would answer.",
@@ -1063,6 +1744,8 @@ def _mark(value: bool) -> str:
 def render_doc(record: dict[str, Any]) -> str:
     design_ = record["design"]
     reg = design_["registered"]
+    packet = record["owner_professional_decision_packet"]
+    weakness = packet["registered_weakness"]
     tabled = [s for s in record["scenarios"] if "registered" in s]
     lines = [
         "# Professional review: a smallest blind agreement, adjudicators and cited entries — "
@@ -1084,6 +1767,37 @@ def render_doc(record: dict[str, Any]) -> str:
         f"{reg['random_items_the_resolution_may_clear']} of {reg['random_part_items']}; pack "
         f"items: {reg['pack_items_the_resolution_may_clear']} of {reg['pack_items']}.",
         f"- Rule on who adjudicates: none. Rule on a cited entry: {reg['rule_on_a_cited_entry']}.",
+        "",
+        "## Owner/professional decision packet",
+        "",
+        "The exact machine-readable decision packet is `owner_professional_decision_packet` in "
+        "`data/manifests/review_blind_minimum.json`. Its schema is "
+        f"`{packet['schema']}` and its decision field is null. In this repository the deciding "
+        "human role is the operator; `owner` in the packet is only the lane-facing synonym. A "
+        "professional supplies blind answers, objections, positions, rationale and legal basis; "
+        "the professional, the scorer and an AI session do not decide the gate policy.",
+        "",
+        f"The demonstrated weakness is `{weakness['exact_scripted_demonstration']}`: the "
+        f"registered gate passes with {weakness['random_items_not_concordant_blind']} of "
+        f"{weakness['random_items']} random items not concordant blind and "
+        f"{weakness['pack_items_cleared_by_resolution']} of {weakness['pack_items']} pack "
+        "items cleared by resolution, even when the resolution is well formed. That is a "
+        "scripted control, not professional evidence.",
+        "",
+        "| rollback phase | evidence state | rollback available |",
+        "|---|---|---|",
+        *[
+            f"| `{row['phase']}` | {row['evidence_state']} | {row['rollback_available']} |"
+            for row in packet["rollback_phases"]
+        ],
+        "",
+        "Adoption proof obligations are machine-readable in the JSON. In short, an answer "
+        "other than leave-as-registered must be dated before professional reliance, must move "
+        "the named contract rows and implementation together, must disclose any professional-"
+        "visible rule in the exact instruction bytes before the kit is sent, must regenerate "
+        "the moved followers, and can never retroactively govern blind work already collected. "
+        "Rollback after gold is shown cannot restore blindness; rollback after a report is "
+        "committed is correction and prospective reversal only, never erasure.",
         "",
         "## The questions",
         "",

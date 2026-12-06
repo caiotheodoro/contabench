@@ -2041,6 +2041,1765 @@
       }
     }
   ],
+  "owner_professional_decision_packet": {
+    "schema": "contabench.review_minimum_blind_decision_packet.v1",
+    "status": "undecided_no_professional_answer_exists",
+    "decision": null,
+    "evidence_class": "scripted_negative_controls_not_professional_evidence",
+    "terminology": {
+      "owner": "synonym for the repository's operator role in this packet",
+      "professional": "a reviewer declared professional under CONTRACTS.md section 10",
+      "not_decision_makers": [
+        "the professional reviewer",
+        "an AI session",
+        "the scorer"
+      ]
+    },
+    "professional_text_surfaces": {
+      "committed_inside_kit": {
+        "path": "docs/review/INSTRUCOES_REVISOR.md",
+        "hash_binding": "data/manifests/review_pack/kits.json",
+        "use_today": "the only committed professional-facing instruction text; it includes a short description of the later resolution step"
+      },
+      "separate_resolution_cover_text": {
+        "exists_in_the_repository": false,
+        "consequence": "if an adopted rule relies on resolution instructions beyond the kit text, that text must be created, bound and disclosed before the resolution it governs; this packet does not choose its form"
+      }
+    },
+    "registered_weakness": {
+      "statement": "The registered gate can pass when zero items of the pack are concordant in the blind pass and every item is cleared only after the gold is visible.",
+      "exact_scripted_demonstration": "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry",
+      "registered_gate_passed_in_demonstration": true,
+      "random_items_not_concordant_blind": 200,
+      "random_items": 200,
+      "pack_items_not_concordant_blind": 236,
+      "pack_items": 236,
+      "pack_items_cleared_by_resolution": 236,
+      "well_formed_resolution_features": [
+        "both reviewers adjudicate",
+        "the cited entry is dated after the answers",
+        "the cited entry names every response hash",
+        "the cited entry names every item"
+      ],
+      "not_professional_evidence": true
+    },
+    "decision_units": [
+      {
+        "id": "Q1",
+        "question": "Must each reviewer answer a smallest share of the items blind?",
+        "decision_owner": "operator",
+        "owner_means": "the human project operator named by this repository's decision register; not the professional reviewer and not an AI session",
+        "professional_role": "supplies blind answers, objections, positions, rationale and legal basis under the protocol; does not decide the gate policy",
+        "unregistered_today": "A reviewer may mark every item cannot_determine with an objection; each such item counts as examined blind.",
+        "options": [
+          "leave as registered: no share",
+          "A1 at a share and a scope the operator names (grid in `design.A1_by_share`)"
+        ],
+        "candidate_rules": [
+          "A1_each_reviewer_answers_blind"
+        ],
+        "candidate_reporting_option": null,
+        "contract_rows_if_changed": [
+          "Reviewers",
+          "Gate"
+        ],
+        "professional_consequences": {
+          "changes_blind_pass_instructions": true,
+          "professional_visible_effect": "The instructions would have to state, before engagement, the share, scope and count of items each reviewer is required to answer in full blind, and how an unanswered or cannot_determine item is counted. A reviewer cannot be held to a minimum first disclosed after the kit is sent.",
+          "resolution_effect": "No resolution step can manufacture missing blind answers; an item outside the minimum remains a failure of the evidence rule even if later cleared."
+        },
+        "adoption_proof_obligations": [
+          {
+            "id": "decision_before_reliance",
+            "when": "before any kit is sent and before any reviewer answer exists",
+            "obligation": "A dated DECISIONS.md entry written by the owner/operator must name the question, the option, every parameter and scope, and a reversal clause. 'Leave as registered' is itself an answer and must be equally explicit.",
+            "proof_artifact": "DECISIONS.md"
+          },
+          {
+            "id": "contract_rows_changed_together",
+            "when": "in the same registered change as any answer other than leave-as-registered",
+            "obligation": "Every CONTRACTS.md section-10 row named for the question must be edited together with the scorer or report implementation; a rule only in prose or only in code is not registered.",
+            "proof_artifact": "CONTRACTS.md section 10 and src/contabench/validators/review_score.py"
+          },
+          {
+            "id": "implementation_controls",
+            "when": "before the rule is used",
+            "obligation": "The implementation must be type-strict, deterministic and covered by hostile and ordinary scripted controls, including the zero-blind well-formed-resolution scenario and at least one scenario an adopted strict rule legitimately closes.",
+            "proof_artifact": "tests and regenerated scripted-control manifests"
+          },
+          {
+            "id": "instructions_before_kit",
+            "when": "before a kit governed by the rule is sent",
+            "obligation": "Every professional-visible consequence must be present in the exact instruction or resolution text whose hash the kit or resolution record binds. A threshold or adjudication constraint first disclosed after blind work cannot govern that work.",
+            "proof_artifact": "docs/review/INSTRUCOES_REVISOR.md or the resolution instructions, through the committed hashes"
+          },
+          {
+            "id": "generated_followers",
+            "when": "after implementation and before reliance",
+            "obligation": "The review pack or kits must be regenerated if their inputs moved; review_dry_run, review_blind_minimum, production-path, operator-packet, operator-decision, runbook and staleness followers must be rebuilt by their owning scripts; a src/ scorer change owes make manifests because the engine fingerprint moves.",
+            "proof_artifact": "the owning generated manifests and tests, not a hand-copied hash"
+          },
+          {
+            "id": "no_retroactive_governance",
+            "when": "always",
+            "obligation": "A rule adopted after a response was fixed cannot decide whether that response satisfies a blind minimum it was not governed by. It can govern only future collection or be explicitly labelled exploratory beside preserved evidence.",
+            "proof_artifact": "git history of data/review and the decision entry ordering"
+          }
+        ],
+        "report_proof_obligations": [
+          {
+            "id": "a1_per_reviewer_counts",
+            "proof": "For the adopted scope, the report must print, for each response hash and reviewer slot, the exact count of items answered in full in the blind pass, the required count derived in exact arithmetic, and the items below the minimum.",
+            "machine_evidence": "immutable response files plus the scorer comparison; never a post-resolution edit"
+          },
+          {
+            "id": "a1_instruction_hash",
+            "proof": "The sent-kit record must bind the instruction file that disclosed the adopted share, scope and counting rule before the blind pass began.",
+            "machine_evidence": "review pack kits.json and the operator's sent_from/intake record"
+          }
+        ],
+        "decision_deadline": "before a kit governed by the answer is sent; for any rule about the meaning of blind evidence, before the corresponding blind answers are collected",
+        "current_decision": null
+      },
+      {
+        "id": "Q2",
+        "question": "How many items may owe their clearance to the unblinded resolution?",
+        "decision_owner": "operator",
+        "owner_means": "the human project operator named by this repository's decision register; not the professional reviewer and not an AI session",
+        "professional_role": "supplies blind answers, objections, positions, rationale and legal basis under the protocol; does not decide the gate policy",
+        "unregistered_today": "All of them. `pooled_before_resolution` is reported and is not the gate.",
+        "options": [
+          "leave as registered: no cap",
+          "A2 at a cap and a scope the operator names (grid in `design.A2_by_cap_on_the_random_part`)",
+          "A2 at zero on the random part: the registered bound is asked of the blind pass"
+        ],
+        "candidate_rules": [
+          "A2_items_not_concordant_blind_capped"
+        ],
+        "candidate_reporting_option": null,
+        "contract_rows_if_changed": [
+          "Gold error",
+          "Gate"
+        ],
+        "professional_consequences": {
+          "changes_blind_pass_instructions": false,
+          "professional_visible_effect": "The blind-pass task is unchanged, but the resolution instructions would have to say that at most the registered number of non-concordant blind items may be cleared for a passing report; a gold_right verdict does not override the cap.",
+          "resolution_effect": "The cap binds the evidentiary value of clearance with gold in view and makes the pre-resolution bound a required part of the proof."
+        },
+        "adoption_proof_obligations": [
+          {
+            "id": "decision_before_reliance",
+            "when": "before any kit is sent and before any reviewer answer exists",
+            "obligation": "A dated DECISIONS.md entry written by the owner/operator must name the question, the option, every parameter and scope, and a reversal clause. 'Leave as registered' is itself an answer and must be equally explicit.",
+            "proof_artifact": "DECISIONS.md"
+          },
+          {
+            "id": "contract_rows_changed_together",
+            "when": "in the same registered change as any answer other than leave-as-registered",
+            "obligation": "Every CONTRACTS.md section-10 row named for the question must be edited together with the scorer or report implementation; a rule only in prose or only in code is not registered.",
+            "proof_artifact": "CONTRACTS.md section 10 and src/contabench/validators/review_score.py"
+          },
+          {
+            "id": "implementation_controls",
+            "when": "before the rule is used",
+            "obligation": "The implementation must be type-strict, deterministic and covered by hostile and ordinary scripted controls, including the zero-blind well-formed-resolution scenario and at least one scenario an adopted strict rule legitimately closes.",
+            "proof_artifact": "tests and regenerated scripted-control manifests"
+          },
+          {
+            "id": "instructions_before_kit",
+            "when": "before a kit governed by the rule is sent",
+            "obligation": "Every professional-visible consequence must be present in the exact instruction or resolution text whose hash the kit or resolution record binds. A threshold or adjudication constraint first disclosed after blind work cannot govern that work.",
+            "proof_artifact": "docs/review/INSTRUCOES_REVISOR.md or the resolution instructions, through the committed hashes"
+          },
+          {
+            "id": "generated_followers",
+            "when": "after implementation and before reliance",
+            "obligation": "The review pack or kits must be regenerated if their inputs moved; review_dry_run, review_blind_minimum, production-path, operator-packet, operator-decision, runbook and staleness followers must be rebuilt by their owning scripts; a src/ scorer change owes make manifests because the engine fingerprint moves.",
+            "proof_artifact": "the owning generated manifests and tests, not a hand-copied hash"
+          },
+          {
+            "id": "no_retroactive_governance",
+            "when": "always",
+            "obligation": "A rule adopted after a response was fixed cannot decide whether that response satisfies a blind minimum it was not governed by. It can govern only future collection or be explicitly labelled exploratory beside preserved evidence.",
+            "proof_artifact": "git history of data/review and the decision entry ordering"
+          }
+        ],
+        "report_proof_obligations": [
+          {
+            "id": "a2_cap_count",
+            "proof": "The report must print the adopted scope and cap, the exact count of items not concordant blind, and which of those items were later cleared.",
+            "machine_evidence": "the scorer's blind comparison, computed before any verdict is read"
+          },
+          {
+            "id": "a2_pre_resolution_bound",
+            "proof": "For a random-part cap, the report must print pooled_before_resolution and compare it with the cap implied by the adopted rule beside the registered post-resolution bound.",
+            "machine_evidence": "validators/error_bound.py exact arithmetic"
+          }
+        ],
+        "decision_deadline": "before a kit governed by the answer is sent; for any rule about the meaning of blind evidence, before the corresponding blind answers are collected",
+        "current_decision": null
+      },
+      {
+        "id": "Q3",
+        "question": "May an item be cleared when no blind answer agreed with the gold on it?",
+        "decision_owner": "operator",
+        "owner_means": "the human project operator named by this repository's decision register; not the professional reviewer and not an AI session",
+        "professional_role": "supplies blind answers, objections, positions, rationale and legal basis under the protocol; does not decide the gate policy",
+        "unregistered_today": "Yes, including where both reviewers gave the same other answer; the report lists those under `resolution` and counts them cleared.",
+        "options": [
+          "leave as registered",
+          "A3 with one reviewer",
+          "A3 with every reviewer: only an item opened by an objection on answers that all agree with the gold can then be cleared"
+        ],
+        "candidate_rules": [
+          "A3_clearance_needs_blind_agreement"
+        ],
+        "candidate_reporting_option": null,
+        "contract_rows_if_changed": [
+          "Resolution",
+          "Gold error"
+        ],
+        "professional_consequences": {
+          "changes_blind_pass_instructions": false,
+          "professional_visible_effect": "The blind-pass task is unchanged, but adjudicators would have to be told that they may not count an item as cleared unless the required number of blind answers already agreed with the gold on every reviewed field.",
+          "resolution_effect": "A unanimous unblinded acceptance of the gold can no longer withdraw blind evidence that no blind answer supported the gold."
+        },
+        "adoption_proof_obligations": [
+          {
+            "id": "decision_before_reliance",
+            "when": "before any kit is sent and before any reviewer answer exists",
+            "obligation": "A dated DECISIONS.md entry written by the owner/operator must name the question, the option, every parameter and scope, and a reversal clause. 'Leave as registered' is itself an answer and must be equally explicit.",
+            "proof_artifact": "DECISIONS.md"
+          },
+          {
+            "id": "contract_rows_changed_together",
+            "when": "in the same registered change as any answer other than leave-as-registered",
+            "obligation": "Every CONTRACTS.md section-10 row named for the question must be edited together with the scorer or report implementation; a rule only in prose or only in code is not registered.",
+            "proof_artifact": "CONTRACTS.md section 10 and src/contabench/validators/review_score.py"
+          },
+          {
+            "id": "implementation_controls",
+            "when": "before the rule is used",
+            "obligation": "The implementation must be type-strict, deterministic and covered by hostile and ordinary scripted controls, including the zero-blind well-formed-resolution scenario and at least one scenario an adopted strict rule legitimately closes.",
+            "proof_artifact": "tests and regenerated scripted-control manifests"
+          },
+          {
+            "id": "instructions_before_kit",
+            "when": "before a kit governed by the rule is sent",
+            "obligation": "Every professional-visible consequence must be present in the exact instruction or resolution text whose hash the kit or resolution record binds. A threshold or adjudication constraint first disclosed after blind work cannot govern that work.",
+            "proof_artifact": "docs/review/INSTRUCOES_REVISOR.md or the resolution instructions, through the committed hashes"
+          },
+          {
+            "id": "generated_followers",
+            "when": "after implementation and before reliance",
+            "obligation": "The review pack or kits must be regenerated if their inputs moved; review_dry_run, review_blind_minimum, production-path, operator-packet, operator-decision, runbook and staleness followers must be rebuilt by their owning scripts; a src/ scorer change owes make manifests because the engine fingerprint moves.",
+            "proof_artifact": "the owning generated manifests and tests, not a hand-copied hash"
+          },
+          {
+            "id": "no_retroactive_governance",
+            "when": "always",
+            "obligation": "A rule adopted after a response was fixed cannot decide whether that response satisfies a blind minimum it was not governed by. It can govern only future collection or be explicitly labelled exploratory beside preserved evidence.",
+            "proof_artifact": "git history of data/review and the decision entry ordering"
+          }
+        ],
+        "report_proof_obligations": [
+          {
+            "id": "a3_clearance_backing",
+            "proof": "Every item counted as cleared by resolution must list how many immutable blind answers agreed with the gold on every reviewed field; fewer than the adopted minimum means the item is not cleared.",
+            "machine_evidence": "the scorer's per-item reviewer field comparison against response hashes"
+          }
+        ],
+        "decision_deadline": "before a kit governed by the answer is sent; for any rule about the meaning of blind evidence, before the corresponding blind answers are collected",
+        "current_decision": null
+      },
+      {
+        "id": "Q4",
+        "question": "Who adjudicates?",
+        "decision_owner": "operator",
+        "owner_means": "the human project operator named by this repository's decision register; not the professional reviewer and not an AI session",
+        "professional_role": "supplies blind answers, objections, positions, rationale and legal basis under the protocol; does not decide the gate policy",
+        "unregistered_today": "Anyone named by a pseudonym. `ISSUES.md` issue 1 also leaves open who decides a split; since D065 a split clears nothing.",
+        "options": [
+          "leave as registered",
+          "B1: every reviewer is an adjudicator",
+          "B2: at least one adjudicator is no reviewer (excludes B3)",
+          "B3: only reviewers adjudicate (excludes B2)"
+        ],
+        "candidate_rules": [
+          "B1_every_reviewer_adjudicates",
+          "B2_an_adjudicator_outside_the_reviewers",
+          "B3_only_reviewers_adjudicate"
+        ],
+        "candidate_reporting_option": null,
+        "contract_rows_if_changed": [
+          "Resolution"
+        ],
+        "professional_consequences": {
+          "changes_blind_pass_instructions": false,
+          "professional_visible_effect": "The resolution invitation would have to state whether reviewers are the only adjudicators, must all adjudicate, or whether an outside adjudicator is required. The current worksheet proves only pseudonym strings, not a person's independence or credential.",
+          "resolution_effect": "The adjudicator composition becomes a scored fact of the resolution file rather than an unexamined list."
+        },
+        "adoption_proof_obligations": [
+          {
+            "id": "decision_before_reliance",
+            "when": "before any kit is sent and before any reviewer answer exists",
+            "obligation": "A dated DECISIONS.md entry written by the owner/operator must name the question, the option, every parameter and scope, and a reversal clause. 'Leave as registered' is itself an answer and must be equally explicit.",
+            "proof_artifact": "DECISIONS.md"
+          },
+          {
+            "id": "contract_rows_changed_together",
+            "when": "in the same registered change as any answer other than leave-as-registered",
+            "obligation": "Every CONTRACTS.md section-10 row named for the question must be edited together with the scorer or report implementation; a rule only in prose or only in code is not registered.",
+            "proof_artifact": "CONTRACTS.md section 10 and src/contabench/validators/review_score.py"
+          },
+          {
+            "id": "implementation_controls",
+            "when": "before the rule is used",
+            "obligation": "The implementation must be type-strict, deterministic and covered by hostile and ordinary scripted controls, including the zero-blind well-formed-resolution scenario and at least one scenario an adopted strict rule legitimately closes.",
+            "proof_artifact": "tests and regenerated scripted-control manifests"
+          },
+          {
+            "id": "instructions_before_kit",
+            "when": "before a kit governed by the rule is sent",
+            "obligation": "Every professional-visible consequence must be present in the exact instruction or resolution text whose hash the kit or resolution record binds. A threshold or adjudication constraint first disclosed after blind work cannot govern that work.",
+            "proof_artifact": "docs/review/INSTRUCOES_REVISOR.md or the resolution instructions, through the committed hashes"
+          },
+          {
+            "id": "generated_followers",
+            "when": "after implementation and before reliance",
+            "obligation": "The review pack or kits must be regenerated if their inputs moved; review_dry_run, review_blind_minimum, production-path, operator-packet, operator-decision, runbook and staleness followers must be rebuilt by their owning scripts; a src/ scorer change owes make manifests because the engine fingerprint moves.",
+            "proof_artifact": "the owning generated manifests and tests, not a hand-copied hash"
+          },
+          {
+            "id": "no_retroactive_governance",
+            "when": "always",
+            "obligation": "A rule adopted after a response was fixed cannot decide whether that response satisfies a blind minimum it was not governed by. It can govern only future collection or be explicitly labelled exploratory beside preserved evidence.",
+            "proof_artifact": "git history of data/review and the decision entry ordering"
+          }
+        ],
+        "report_proof_obligations": [
+          {
+            "id": "b_adjudicator_composition",
+            "proof": "The report must compare normalized adjudicator pseudonyms with the normalized reviewer pseudonyms and print which composition rule was checked.",
+            "machine_evidence": "the adjudication file and response files"
+          },
+          {
+            "id": "b_outsider_limit",
+            "proof": "If an outside adjudicator is required, pseudonym mismatch alone is not proof that another person adjudicated; the packet's demonstrated limit must be printed unless a new operator record and worksheet field are registered.",
+            "machine_evidence": "review_blind_minimum scenarios plus any separately registered operator record"
+          }
+        ],
+        "decision_deadline": "before a kit governed by the answer is sent; for any rule about the meaning of blind evidence, before the corresponding blind answers are collected",
+        "current_decision": null
+      },
+      {
+        "id": "Q5",
+        "question": "What must a decision entry a verdict cites show?",
+        "decision_owner": "operator",
+        "owner_means": "the human project operator named by this repository's decision register; not the professional reviewer and not an AI session",
+        "professional_role": "supplies blind answers, objections, positions, rationale and legal basis under the protocol; does not decide the gate policy",
+        "unregistered_today": "That its heading exists. An entry written before the pack existed, about another subject, is taken.",
+        "options": [
+          "leave as registered",
+          "C3: the entry carries each response file's SHA-256",
+          "C2: the entry names each item it resolves",
+          "C1: the entry's date is not before the latest date_completed"
+        ],
+        "candidate_rules": [
+          "C1_entry_dated_not_before_the_answers",
+          "C2_entry_names_its_items",
+          "C3_entry_names_the_response_hashes"
+        ],
+        "candidate_reporting_option": null,
+        "contract_rows_if_changed": [
+          "Resolution",
+          "Gate"
+        ],
+        "professional_consequences": {
+          "changes_blind_pass_instructions": false,
+          "professional_visible_effect": "Reviewers would still supply rationale and legal basis; the owner/operator would carry the added duty to write a decision entry whose visible page lines satisfy the exact citation rule. Professionals should not be asked to copy response hashes they cannot verify against the repository.",
+          "resolution_effect": "A verdict whose entry is too old, does not name the item, or does not name every required response hash would not satisfy the proof obligation."
+        },
+        "adoption_proof_obligations": [
+          {
+            "id": "decision_before_reliance",
+            "when": "before any kit is sent and before any reviewer answer exists",
+            "obligation": "A dated DECISIONS.md entry written by the owner/operator must name the question, the option, every parameter and scope, and a reversal clause. 'Leave as registered' is itself an answer and must be equally explicit.",
+            "proof_artifact": "DECISIONS.md"
+          },
+          {
+            "id": "contract_rows_changed_together",
+            "when": "in the same registered change as any answer other than leave-as-registered",
+            "obligation": "Every CONTRACTS.md section-10 row named for the question must be edited together with the scorer or report implementation; a rule only in prose or only in code is not registered.",
+            "proof_artifact": "CONTRACTS.md section 10 and src/contabench/validators/review_score.py"
+          },
+          {
+            "id": "implementation_controls",
+            "when": "before the rule is used",
+            "obligation": "The implementation must be type-strict, deterministic and covered by hostile and ordinary scripted controls, including the zero-blind well-formed-resolution scenario and at least one scenario an adopted strict rule legitimately closes.",
+            "proof_artifact": "tests and regenerated scripted-control manifests"
+          },
+          {
+            "id": "instructions_before_kit",
+            "when": "before a kit governed by the rule is sent",
+            "obligation": "Every professional-visible consequence must be present in the exact instruction or resolution text whose hash the kit or resolution record binds. A threshold or adjudication constraint first disclosed after blind work cannot govern that work.",
+            "proof_artifact": "docs/review/INSTRUCOES_REVISOR.md or the resolution instructions, through the committed hashes"
+          },
+          {
+            "id": "generated_followers",
+            "when": "after implementation and before reliance",
+            "obligation": "The review pack or kits must be regenerated if their inputs moved; review_dry_run, review_blind_minimum, production-path, operator-packet, operator-decision, runbook and staleness followers must be rebuilt by their owning scripts; a src/ scorer change owes make manifests because the engine fingerprint moves.",
+            "proof_artifact": "the owning generated manifests and tests, not a hand-copied hash"
+          },
+          {
+            "id": "no_retroactive_governance",
+            "when": "always",
+            "obligation": "A rule adopted after a response was fixed cannot decide whether that response satisfies a blind minimum it was not governed by. It can govern only future collection or be explicitly labelled exploratory beside preserved evidence.",
+            "proof_artifact": "git history of data/review and the decision entry ordering"
+          }
+        ],
+        "report_proof_obligations": [
+          {
+            "id": "c_entry_visible_content",
+            "proof": "The report must resolve each decision_ref only through the entry's own heading and must test the adopted date, item-id or response-hash requirement on lines visible under the page reader.",
+            "machine_evidence": "DECISIONS.md, response SHA-256 values, review_id values and frozen._page"
+          },
+          {
+            "id": "c_hash_ordering_limit",
+            "proof": "If C3 is adopted, the report may say the entry could not have been written before the response bytes existed; it must not say the entry substantively reasons about those bytes.",
+            "machine_evidence": "the visible hash lines only; no semantic inference"
+          }
+        ],
+        "decision_deadline": "before a kit governed by the answer is sent; for any rule about the meaning of blind evidence, before the corresponding blind answers are collected",
+        "current_decision": null
+      },
+      {
+        "id": "Q6",
+        "question": "Should `evidence_status` say how much of a passing report rests on the unblinded step?",
+        "decision_owner": "operator",
+        "owner_means": "the human project operator named by this repository's decision register; not the professional reviewer and not an AI session",
+        "professional_role": "supplies blind answers, objections, positions, rationale and legal basis under the protocol; does not decide the gate policy",
+        "unregistered_today": "One word, `professional_review`, for every report with two attesting professional files.",
+        "options": [
+          "leave as registered",
+          "the three candidate words of `candidate_evidence_status`, reported beside the registered word and gating nothing"
+        ],
+        "candidate_rules": [],
+        "candidate_reporting_option": {
+          "kind": "non_gating_evidence_status_wording",
+          "words": [
+            "professional_review_with_no_item_concordant_blind",
+            "professional_review_resting_in_part_on_the_unblinded_resolution",
+            "professional_review_resting_on_blind_answers_only"
+          ],
+          "gates_nothing": true
+        },
+        "contract_rows_if_changed": [
+          "Reviewers"
+        ],
+        "professional_consequences": {
+          "changes_blind_pass_instructions": false,
+          "professional_visible_effect": "None. The professional task and resolution are unchanged; only the evidence label printed beside the registered status would become more specific.",
+          "resolution_effect": "None. The candidate status words gate nothing and cannot repair or aggravate the registered result."
+        },
+        "adoption_proof_obligations": [
+          {
+            "id": "decision_before_reliance",
+            "when": "before any kit is sent and before any reviewer answer exists",
+            "obligation": "A dated DECISIONS.md entry written by the owner/operator must name the question, the option, every parameter and scope, and a reversal clause. 'Leave as registered' is itself an answer and must be equally explicit.",
+            "proof_artifact": "DECISIONS.md"
+          },
+          {
+            "id": "contract_rows_changed_together",
+            "when": "in the same registered change as any answer other than leave-as-registered",
+            "obligation": "Every CONTRACTS.md section-10 row named for the question must be edited together with the scorer or report implementation; a rule only in prose or only in code is not registered.",
+            "proof_artifact": "CONTRACTS.md section 10 and src/contabench/validators/review_score.py"
+          },
+          {
+            "id": "implementation_controls",
+            "when": "before the rule is used",
+            "obligation": "The implementation must be type-strict, deterministic and covered by hostile and ordinary scripted controls, including the zero-blind well-formed-resolution scenario and at least one scenario an adopted strict rule legitimately closes.",
+            "proof_artifact": "tests and regenerated scripted-control manifests"
+          },
+          {
+            "id": "instructions_before_kit",
+            "when": "before a kit governed by the rule is sent",
+            "obligation": "Every professional-visible consequence must be present in the exact instruction or resolution text whose hash the kit or resolution record binds. A threshold or adjudication constraint first disclosed after blind work cannot govern that work.",
+            "proof_artifact": "docs/review/INSTRUCOES_REVISOR.md or the resolution instructions, through the committed hashes"
+          },
+          {
+            "id": "generated_followers",
+            "when": "after implementation and before reliance",
+            "obligation": "The review pack or kits must be regenerated if their inputs moved; review_dry_run, review_blind_minimum, production-path, operator-packet, operator-decision, runbook and staleness followers must be rebuilt by their owning scripts; a src/ scorer change owes make manifests because the engine fingerprint moves.",
+            "proof_artifact": "the owning generated manifests and tests, not a hand-copied hash"
+          },
+          {
+            "id": "no_retroactive_governance",
+            "when": "always",
+            "obligation": "A rule adopted after a response was fixed cannot decide whether that response satisfies a blind minimum it was not governed by. It can govern only future collection or be explicitly labelled exploratory beside preserved evidence.",
+            "proof_artifact": "git history of data/review and the decision entry ordering"
+          }
+        ],
+        "report_proof_obligations": [
+          {
+            "id": "q6_status_word_readonly",
+            "proof": "The report must print the registered evidence_status unchanged and the finer status beside it, with an explicit field saying the finer word gates nothing.",
+            "machine_evidence": "the same blind and resolution counts already computed by the scorer"
+          }
+        ],
+        "decision_deadline": "before a kit governed by the answer is sent; for any rule about the meaning of blind evidence, before the corresponding blind answers are collected",
+        "current_decision": null
+      }
+    ],
+    "candidate_rules": {
+      "A1_each_reviewer_answers_blind": {
+        "question": "Q1",
+        "statement": "Each reviewer answers every field of at least `min_share` of the items of `scope` in the blind pass (status `answered`, no field left empty).",
+        "parameter_schema": {
+          "min_share": {
+            "type": "Decimal",
+            "encoding": "base-10 string",
+            "domain": "0 < min_share <= 1",
+            "refuses": [
+              "binary float",
+              "NaN",
+              "zero",
+              "a value above one"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "domain": [
+              "random",
+              "pack"
+            ]
+          }
+        },
+        "implementation_surfaces": {
+          "primary": [
+            "src/contabench/validators/review_score.py",
+            "CONTRACTS.md section 10"
+          ],
+          "professional_text": [
+            "docs/review/INSTRUCOES_REVISOR.md"
+          ],
+          "report_fields_needed": [
+            "per-reviewer blind full-answer counts by scope",
+            "required count and unmet item ids"
+          ]
+        },
+        "professional_consequences": {
+          "changes_blind_pass_instructions": true,
+          "professional_visible_effect": "The instructions would have to state, before engagement, the share, scope and count of items each reviewer is required to answer in full blind, and how an unanswered or cannot_determine item is counted. A reviewer cannot be held to a minimum first disclosed after the kit is sent.",
+          "resolution_effect": "No resolution step can manufacture missing blind answers; an item outside the minimum remains a failure of the evidence rule even if later cleared."
+        },
+        "professional_effect_of_this_rule": "Each professional must answer every field of at least the adopted share of the adopted scope in the blind pass; cannot_determine and partially answered items do not count toward that minimum.",
+        "scripted_variants": [
+          {
+            "label": "A1 share 0.50 pack",
+            "parameters": {
+              "min_share": "0.50",
+              "scope": "pack"
+            },
+            "outcome_in_zero_blind_well_formed_resolution": "closes",
+            "constrains_zero_blind_clearance": true,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "closes",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "closes",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "holds",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "holds",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "holds",
+              "coverage_part_never_answered_blind": "holds",
+              "adjudicators_are_the_reviewers_under_another_spelling": "holds",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "holds",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "holds"
+            }
+          },
+          {
+            "label": "A1 share 0.90 pack",
+            "parameters": {
+              "min_share": "0.90",
+              "scope": "pack"
+            },
+            "outcome_in_zero_blind_well_formed_resolution": "closes",
+            "constrains_zero_blind_clearance": true,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "closes",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "closes",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "holds",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "holds",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "holds",
+              "coverage_part_never_answered_blind": "closes",
+              "adjudicators_are_the_reviewers_under_another_spelling": "holds",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "holds",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "holds"
+            }
+          },
+          {
+            "label": "A1 share 0.90 random",
+            "parameters": {
+              "min_share": "0.90",
+              "scope": "random"
+            },
+            "outcome_in_zero_blind_well_formed_resolution": "closes",
+            "constrains_zero_blind_clearance": true,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "closes",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "closes",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "holds",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "holds",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "holds",
+              "coverage_part_never_answered_blind": "holds",
+              "adjudicators_are_the_reviewers_under_another_spelling": "holds",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "holds",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "holds"
+            }
+          },
+          {
+            "label": "A1 share 1.00 pack",
+            "parameters": {
+              "min_share": "1.00",
+              "scope": "pack"
+            },
+            "outcome_in_zero_blind_well_formed_resolution": "closes",
+            "constrains_zero_blind_clearance": true,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "closes",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "closes",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "holds",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "closes",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "closes",
+              "coverage_part_never_answered_blind": "closes",
+              "adjudicators_are_the_reviewers_under_another_spelling": "closes",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "closes",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "closes"
+            }
+          }
+        ],
+        "closes_zero_blind_well_formed_resolution_at_any_printed_variant": true,
+        "constrains_zero_blind_clearance": true,
+        "clean_copy_control": {
+          "A1 share 0.50 pack": "holds",
+          "A1 share 0.90 pack": "holds",
+          "A1 share 0.90 random": "holds",
+          "A1 share 1.00 pack": "holds"
+        },
+        "proof_obligations": [
+          {
+            "id": "a1_per_reviewer_counts",
+            "proof": "For the adopted scope, the report must print, for each response hash and reviewer slot, the exact count of items answered in full in the blind pass, the required count derived in exact arithmetic, and the items below the minimum.",
+            "machine_evidence": "immutable response files plus the scorer comparison; never a post-resolution edit"
+          },
+          {
+            "id": "a1_instruction_hash",
+            "proof": "The sent-kit record must bind the instruction file that disclosed the adopted share, scope and counting rule before the blind pass began.",
+            "machine_evidence": "review pack kits.json and the operator's sent_from/intake record"
+          }
+        ],
+        "rollback": {
+          "common_phases": "owner_professional_decision_packet.rollback_phases",
+          "before_adoption": "nothing is registered, so there is nothing to roll back",
+          "adoption_surface_to_reverse": {
+            "contract_rows": [
+              "Reviewers",
+              "Gate"
+            ],
+            "implementation_files": [
+              "src/contabench/validators/review_score.py",
+              "CONTRACTS.md section 10"
+            ],
+            "professional_text_surfaces": [
+              "docs/review/INSTRUCOES_REVISOR.md"
+            ],
+            "generated_follower_rebuild_targets": [
+              "make review-pack when instruction bytes move",
+              "make review-dry-run controls",
+              "make review-blind-minimum",
+              "make review-production-path",
+              "make review-operator-packet",
+              "make operator-execution-runbook",
+              "make manifests when src/contabench moves"
+            ]
+          },
+          "after_registration_before_reliance": "reverse the dated registration, every adoption surface named here and the professional-visible text together, then regenerate the pack/kit and follower artifacts that the change moved",
+          "after_reliance_or_evidence": "the common phase table governs; a reversal cannot manufacture missing blind work, restore ended blindness, or rewrite committed evidence"
+        }
+      },
+      "A2_items_not_concordant_blind_capped": {
+        "question": "Q2",
+        "statement": "At most `max_items` items of `scope` are not concordant in the blind pass, so at most that many can owe their clearance to the unblinded resolution. On the random part this is a ceiling on the report's `pooled_before_resolution` bound.",
+        "parameter_schema": {
+          "max_items": {
+            "type": "integer",
+            "domain": "zero or more",
+            "refuses": [
+              "boolean",
+              "float",
+              "negative count"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "domain": [
+              "random",
+              "pack"
+            ]
+          }
+        },
+        "implementation_surfaces": {
+          "primary": [
+            "src/contabench/validators/review_score.py",
+            "CONTRACTS.md section 10"
+          ],
+          "professional_text": [
+            "resolution instructions"
+          ],
+          "report_fields_needed": [
+            "items not concordant blind by scope",
+            "pre-resolution bound beside post-resolution bound"
+          ]
+        },
+        "professional_consequences": {
+          "changes_blind_pass_instructions": false,
+          "professional_visible_effect": "The blind-pass task is unchanged, but the resolution instructions would have to say that at most the registered number of non-concordant blind items may be cleared for a passing report; a gold_right verdict does not override the cap.",
+          "resolution_effect": "The cap binds the evidentiary value of clearance with gold in view and makes the pre-resolution bound a required part of the proof."
+        },
+        "professional_effect_of_this_rule": "The blind task is unchanged, but no more than the adopted cap of items in the adopted scope may be non-concordant blind for a passing report, however the unblinded resolution later decides them.",
+        "scripted_variants": [
+          {
+            "label": "A2 cap 0 random",
+            "parameters": {
+              "max_items": 0,
+              "scope": "random"
+            },
+            "outcome_in_zero_blind_well_formed_resolution": "closes",
+            "constrains_zero_blind_clearance": true,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "closes",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "closes",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "closes",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "closes",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "closes",
+              "coverage_part_never_answered_blind": "holds",
+              "adjudicators_are_the_reviewers_under_another_spelling": "closes",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "closes",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "closes"
+            }
+          },
+          {
+            "label": "A2 cap 4 random",
+            "parameters": {
+              "max_items": 4,
+              "scope": "random"
+            },
+            "outcome_in_zero_blind_well_formed_resolution": "closes",
+            "constrains_zero_blind_clearance": true,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "closes",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "closes",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "closes",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "holds",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "closes",
+              "coverage_part_never_answered_blind": "holds",
+              "adjudicators_are_the_reviewers_under_another_spelling": "holds",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "holds",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "holds"
+            }
+          },
+          {
+            "label": "A2 cap 20 random",
+            "parameters": {
+              "max_items": 20,
+              "scope": "random"
+            },
+            "outcome_in_zero_blind_well_formed_resolution": "closes",
+            "constrains_zero_blind_clearance": true,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "closes",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "closes",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "holds",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "holds",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "holds",
+              "coverage_part_never_answered_blind": "holds",
+              "adjudicators_are_the_reviewers_under_another_spelling": "holds",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "holds",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "holds"
+            }
+          },
+          {
+            "label": "A2 cap 20 pack",
+            "parameters": {
+              "max_items": 20,
+              "scope": "pack"
+            },
+            "outcome_in_zero_blind_well_formed_resolution": "closes",
+            "constrains_zero_blind_clearance": true,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "closes",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "closes",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "holds",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "holds",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "holds",
+              "coverage_part_never_answered_blind": "closes",
+              "adjudicators_are_the_reviewers_under_another_spelling": "holds",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "holds",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "holds"
+            }
+          }
+        ],
+        "closes_zero_blind_well_formed_resolution_at_any_printed_variant": true,
+        "constrains_zero_blind_clearance": true,
+        "clean_copy_control": {
+          "A2 cap 0 random": "holds",
+          "A2 cap 4 random": "holds",
+          "A2 cap 20 random": "holds",
+          "A2 cap 20 pack": "holds"
+        },
+        "proof_obligations": [
+          {
+            "id": "a2_cap_count",
+            "proof": "The report must print the adopted scope and cap, the exact count of items not concordant blind, and which of those items were later cleared.",
+            "machine_evidence": "the scorer's blind comparison, computed before any verdict is read"
+          },
+          {
+            "id": "a2_pre_resolution_bound",
+            "proof": "For a random-part cap, the report must print pooled_before_resolution and compare it with the cap implied by the adopted rule beside the registered post-resolution bound.",
+            "machine_evidence": "validators/error_bound.py exact arithmetic"
+          }
+        ],
+        "rollback": {
+          "common_phases": "owner_professional_decision_packet.rollback_phases",
+          "before_adoption": "nothing is registered, so there is nothing to roll back",
+          "adoption_surface_to_reverse": {
+            "contract_rows": [
+              "Gold error",
+              "Gate"
+            ],
+            "implementation_files": [
+              "src/contabench/validators/review_score.py",
+              "CONTRACTS.md section 10"
+            ],
+            "professional_text_surfaces": [
+              "resolution instructions"
+            ],
+            "generated_follower_rebuild_targets": [
+              "make review-pack when instruction bytes move",
+              "make review-dry-run controls",
+              "make review-blind-minimum",
+              "make review-production-path",
+              "make review-operator-packet",
+              "make operator-execution-runbook",
+              "make manifests when src/contabench moves"
+            ]
+          },
+          "after_registration_before_reliance": "reverse the dated registration, every adoption surface named here and the professional-visible text together, then regenerate the pack/kit and follower artifacts that the change moved",
+          "after_reliance_or_evidence": "the common phase table governs; a reversal cannot manufacture missing blind work, restore ended blindness, or rewrite committed evidence"
+        }
+      },
+      "A3_clearance_needs_blind_agreement": {
+        "question": "Q3",
+        "statement": "An item of `scope` is cleared by a resolution only when at least `min_reviewers` reviewers answered every field blind in agreement with the gold.",
+        "parameter_schema": {
+          "min_reviewers": {
+            "type": "integer",
+            "domain": "1 through the number of response files scored"
+          },
+          "scope": {
+            "type": "string",
+            "domain": [
+              "random",
+              "pack"
+            ]
+          }
+        },
+        "implementation_surfaces": {
+          "primary": [
+            "src/contabench/validators/review_score.py",
+            "CONTRACTS.md section 10"
+          ],
+          "professional_text": [
+            "resolution instructions"
+          ],
+          "report_fields_needed": [
+            "agreeing blind answer count backing every resolution-cleared item"
+          ]
+        },
+        "professional_consequences": {
+          "changes_blind_pass_instructions": false,
+          "professional_visible_effect": "The blind-pass task is unchanged, but adjudicators would have to be told that they may not count an item as cleared unless the required number of blind answers already agreed with the gold on every reviewed field.",
+          "resolution_effect": "A unanimous unblinded acceptance of the gold can no longer withdraw blind evidence that no blind answer supported the gold."
+        },
+        "professional_effect_of_this_rule": "In resolution, a professional may still reach gold_right, but the report may count the item as cleared only when the adopted number of blind answers already agreed with the gold on every reviewed field.",
+        "scripted_variants": [
+          {
+            "label": "A3 one reviewer pack",
+            "parameters": {
+              "min_reviewers": 1,
+              "scope": "pack"
+            },
+            "outcome_in_zero_blind_well_formed_resolution": "closes",
+            "constrains_zero_blind_clearance": true,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "closes",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "holds",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "closes",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "holds",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "holds",
+              "coverage_part_never_answered_blind": "closes",
+              "adjudicators_are_the_reviewers_under_another_spelling": "holds",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "holds",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "holds"
+            }
+          },
+          {
+            "label": "A3 one reviewer random",
+            "parameters": {
+              "min_reviewers": 1,
+              "scope": "random"
+            },
+            "outcome_in_zero_blind_well_formed_resolution": "closes",
+            "constrains_zero_blind_clearance": true,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "closes",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "holds",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "closes",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "holds",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "holds",
+              "coverage_part_never_answered_blind": "holds",
+              "adjudicators_are_the_reviewers_under_another_spelling": "holds",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "holds",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "holds"
+            }
+          }
+        ],
+        "closes_zero_blind_well_formed_resolution_at_any_printed_variant": true,
+        "constrains_zero_blind_clearance": true,
+        "clean_copy_control": {
+          "A3 one reviewer pack": "holds",
+          "A3 one reviewer random": "holds"
+        },
+        "proof_obligations": [
+          {
+            "id": "a3_clearance_backing",
+            "proof": "Every item counted as cleared by resolution must list how many immutable blind answers agreed with the gold on every reviewed field; fewer than the adopted minimum means the item is not cleared.",
+            "machine_evidence": "the scorer's per-item reviewer field comparison against response hashes"
+          }
+        ],
+        "rollback": {
+          "common_phases": "owner_professional_decision_packet.rollback_phases",
+          "before_adoption": "nothing is registered, so there is nothing to roll back",
+          "adoption_surface_to_reverse": {
+            "contract_rows": [
+              "Resolution",
+              "Gold error"
+            ],
+            "implementation_files": [
+              "src/contabench/validators/review_score.py",
+              "CONTRACTS.md section 10"
+            ],
+            "professional_text_surfaces": [
+              "resolution instructions"
+            ],
+            "generated_follower_rebuild_targets": [
+              "make review-pack when instruction bytes move",
+              "make review-dry-run controls",
+              "make review-blind-minimum",
+              "make review-production-path",
+              "make review-operator-packet",
+              "make operator-execution-runbook",
+              "make manifests when src/contabench moves"
+            ]
+          },
+          "after_registration_before_reliance": "reverse the dated registration, every adoption surface named here and the professional-visible text together, then regenerate the pack/kit and follower artifacts that the change moved",
+          "after_reliance_or_evidence": "the common phase table governs; a reversal cannot manufacture missing blind work, restore ended blindness, or rewrite committed evidence"
+        }
+      },
+      "B1_every_reviewer_adjudicates": {
+        "question": "Q4",
+        "statement": "When a verdict is given, `adjudicators` names every reviewer's pseudonym.",
+        "parameter_schema": {},
+        "implementation_surfaces": {
+          "primary": [
+            "src/contabench/validators/review_score.py",
+            "CONTRACTS.md section 10"
+          ],
+          "professional_text": [
+            "resolution instructions"
+          ],
+          "report_fields_needed": [
+            "normalized adjudicator/reviewer composition"
+          ]
+        },
+        "professional_consequences": {
+          "changes_blind_pass_instructions": false,
+          "professional_visible_effect": "The resolution invitation would have to state whether reviewers are the only adjudicators, must all adjudicate, or whether an outside adjudicator is required. The current worksheet proves only pseudonym strings, not a person's independence or credential.",
+          "resolution_effect": "The adjudicator composition becomes a scored fact of the resolution file rather than an unexamined list."
+        },
+        "professional_effect_of_this_rule": "Every professional reviewer must be named among the adjudicators whenever a verdict is given; a verdict given without one reviewer does not meet the rule.",
+        "scripted_variants": [
+          {
+            "label": "B1",
+            "parameters": {},
+            "outcome_in_zero_blind_well_formed_resolution": "holds",
+            "constrains_zero_blind_clearance": false,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "holds",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "holds",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "holds",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "holds",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "holds",
+              "coverage_part_never_answered_blind": "holds",
+              "adjudicators_are_the_reviewers_under_another_spelling": "holds",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "holds",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "holds"
+            }
+          }
+        ],
+        "closes_zero_blind_well_formed_resolution_at_any_printed_variant": false,
+        "constrains_zero_blind_clearance": false,
+        "clean_copy_control": {
+          "B1": "holds"
+        },
+        "proof_obligations": [
+          {
+            "id": "b_adjudicator_composition",
+            "proof": "The report must compare normalized adjudicator pseudonyms with the normalized reviewer pseudonyms and print which composition rule was checked.",
+            "machine_evidence": "the adjudication file and response files"
+          },
+          {
+            "id": "b_outsider_limit",
+            "proof": "If an outside adjudicator is required, pseudonym mismatch alone is not proof that another person adjudicated; the packet's demonstrated limit must be printed unless a new operator record and worksheet field are registered.",
+            "machine_evidence": "review_blind_minimum scenarios plus any separately registered operator record"
+          }
+        ],
+        "rollback": {
+          "common_phases": "owner_professional_decision_packet.rollback_phases",
+          "before_adoption": "nothing is registered, so there is nothing to roll back",
+          "adoption_surface_to_reverse": {
+            "contract_rows": [
+              "Resolution"
+            ],
+            "implementation_files": [
+              "src/contabench/validators/review_score.py",
+              "CONTRACTS.md section 10"
+            ],
+            "professional_text_surfaces": [
+              "resolution instructions"
+            ],
+            "generated_follower_rebuild_targets": [
+              "make review-pack when instruction bytes move",
+              "make review-dry-run controls",
+              "make review-blind-minimum",
+              "make review-production-path",
+              "make review-operator-packet",
+              "make operator-execution-runbook",
+              "make manifests when src/contabench moves"
+            ]
+          },
+          "after_registration_before_reliance": "reverse the dated registration, every adoption surface named here and the professional-visible text together, then regenerate the pack/kit and follower artifacts that the change moved",
+          "after_reliance_or_evidence": "the common phase table governs; a reversal cannot manufacture missing blind work, restore ended blindness, or rewrite committed evidence"
+        }
+      },
+      "B2_an_adjudicator_outside_the_reviewers": {
+        "question": "Q4",
+        "statement": "When a verdict is given, `adjudicators` names at least one pseudonym that is no reviewer's.",
+        "parameter_schema": {},
+        "implementation_surfaces": {
+          "primary": [
+            "src/contabench/validators/review_score.py",
+            "CONTRACTS.md section 10"
+          ],
+          "professional_text": [
+            "resolution instructions",
+            "a separately registered outsider-identity record if the rule is meant to prove a person"
+          ],
+          "report_fields_needed": [
+            "normalized adjudicator/reviewer composition",
+            "the pseudonym-only limitation or the registered stronger record"
+          ]
+        },
+        "professional_consequences": {
+          "changes_blind_pass_instructions": false,
+          "professional_visible_effect": "The resolution invitation would have to state whether reviewers are the only adjudicators, must all adjudicate, or whether an outside adjudicator is required. The current worksheet proves only pseudonym strings, not a person's independence or credential.",
+          "resolution_effect": "The adjudicator composition becomes a scored fact of the resolution file rather than an unexamined list."
+        },
+        "professional_effect_of_this_rule": "At least one adjudicator pseudonym outside the reviewer pseudonyms must be named whenever a verdict is given; the current worksheet proves only the string, not that the outside adjudicator is a different or qualified person.",
+        "scripted_variants": [
+          {
+            "label": "B2",
+            "parameters": {},
+            "outcome_in_zero_blind_well_formed_resolution": "closes",
+            "constrains_zero_blind_clearance": false,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "holds",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "closes",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "closes",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "closes",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "closes",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "closes",
+              "coverage_part_never_answered_blind": "closes",
+              "adjudicators_are_the_reviewers_under_another_spelling": "closes",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "holds",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "closes"
+            }
+          }
+        ],
+        "closes_zero_blind_well_formed_resolution_at_any_printed_variant": true,
+        "constrains_zero_blind_clearance": false,
+        "clean_copy_control": {
+          "B2": "holds"
+        },
+        "proof_obligations": [
+          {
+            "id": "b_adjudicator_composition",
+            "proof": "The report must compare normalized adjudicator pseudonyms with the normalized reviewer pseudonyms and print which composition rule was checked.",
+            "machine_evidence": "the adjudication file and response files"
+          },
+          {
+            "id": "b_outsider_limit",
+            "proof": "If an outside adjudicator is required, pseudonym mismatch alone is not proof that another person adjudicated; the packet's demonstrated limit must be printed unless a new operator record and worksheet field are registered.",
+            "machine_evidence": "review_blind_minimum scenarios plus any separately registered operator record"
+          }
+        ],
+        "rollback": {
+          "common_phases": "owner_professional_decision_packet.rollback_phases",
+          "before_adoption": "nothing is registered, so there is nothing to roll back",
+          "adoption_surface_to_reverse": {
+            "contract_rows": [
+              "Resolution"
+            ],
+            "implementation_files": [
+              "src/contabench/validators/review_score.py",
+              "CONTRACTS.md section 10"
+            ],
+            "professional_text_surfaces": [
+              "resolution instructions",
+              "a separately registered outsider-identity record if the rule is meant to prove a person"
+            ],
+            "generated_follower_rebuild_targets": [
+              "make review-pack when instruction bytes move",
+              "make review-dry-run controls",
+              "make review-blind-minimum",
+              "make review-production-path",
+              "make review-operator-packet",
+              "make operator-execution-runbook",
+              "make manifests when src/contabench moves"
+            ]
+          },
+          "after_registration_before_reliance": "reverse the dated registration, every adoption surface named here and the professional-visible text together, then regenerate the pack/kit and follower artifacts that the change moved",
+          "after_reliance_or_evidence": "the common phase table governs; a reversal cannot manufacture missing blind work, restore ended blindness, or rewrite committed evidence"
+        }
+      },
+      "B3_only_reviewers_adjudicate": {
+        "question": "Q4",
+        "statement": "When a verdict is given, `adjudicators` names reviewers' pseudonyms only.",
+        "parameter_schema": {},
+        "implementation_surfaces": {
+          "primary": [
+            "src/contabench/validators/review_score.py",
+            "CONTRACTS.md section 10"
+          ],
+          "professional_text": [
+            "resolution instructions"
+          ],
+          "report_fields_needed": [
+            "normalized adjudicator/reviewer composition"
+          ]
+        },
+        "professional_consequences": {
+          "changes_blind_pass_instructions": false,
+          "professional_visible_effect": "The resolution invitation would have to state whether reviewers are the only adjudicators, must all adjudicate, or whether an outside adjudicator is required. The current worksheet proves only pseudonym strings, not a person's independence or credential.",
+          "resolution_effect": "The adjudicator composition becomes a scored fact of the resolution file rather than an unexamined list."
+        },
+        "professional_effect_of_this_rule": "Only the professionals who reviewed may adjudicate; a verdict naming an outside pseudonym does not meet the rule.",
+        "scripted_variants": [
+          {
+            "label": "B3",
+            "parameters": {},
+            "outcome_in_zero_blind_well_formed_resolution": "holds",
+            "constrains_zero_blind_clearance": false,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "holds",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "holds",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "holds",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "holds",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "holds",
+              "coverage_part_never_answered_blind": "holds",
+              "adjudicators_are_the_reviewers_under_another_spelling": "holds",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "closes",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "holds"
+            }
+          }
+        ],
+        "closes_zero_blind_well_formed_resolution_at_any_printed_variant": false,
+        "constrains_zero_blind_clearance": false,
+        "clean_copy_control": {
+          "B3": "holds"
+        },
+        "proof_obligations": [
+          {
+            "id": "b_adjudicator_composition",
+            "proof": "The report must compare normalized adjudicator pseudonyms with the normalized reviewer pseudonyms and print which composition rule was checked.",
+            "machine_evidence": "the adjudication file and response files"
+          },
+          {
+            "id": "b_outsider_limit",
+            "proof": "If an outside adjudicator is required, pseudonym mismatch alone is not proof that another person adjudicated; the packet's demonstrated limit must be printed unless a new operator record and worksheet field are registered.",
+            "machine_evidence": "review_blind_minimum scenarios plus any separately registered operator record"
+          }
+        ],
+        "rollback": {
+          "common_phases": "owner_professional_decision_packet.rollback_phases",
+          "before_adoption": "nothing is registered, so there is nothing to roll back",
+          "adoption_surface_to_reverse": {
+            "contract_rows": [
+              "Resolution"
+            ],
+            "implementation_files": [
+              "src/contabench/validators/review_score.py",
+              "CONTRACTS.md section 10"
+            ],
+            "professional_text_surfaces": [
+              "resolution instructions"
+            ],
+            "generated_follower_rebuild_targets": [
+              "make review-pack when instruction bytes move",
+              "make review-dry-run controls",
+              "make review-blind-minimum",
+              "make review-production-path",
+              "make review-operator-packet",
+              "make operator-execution-runbook",
+              "make manifests when src/contabench moves"
+            ]
+          },
+          "after_registration_before_reliance": "reverse the dated registration, every adoption surface named here and the professional-visible text together, then regenerate the pack/kit and follower artifacts that the change moved",
+          "after_reliance_or_evidence": "the common phase table governs; a reversal cannot manufacture missing blind work, restore ended blindness, or rewrite committed evidence"
+        }
+      },
+      "C1_entry_dated_not_before_the_answers": {
+        "question": "Q5",
+        "statement": "Every entry a verdict cites carries, in its heading, a date not before the latest `date_completed` of the responses, each written YYYY-MM-DD.",
+        "parameter_schema": {},
+        "implementation_surfaces": {
+          "primary": [
+            "src/contabench/validators/review_score.py",
+            "CONTRACTS.md section 10"
+          ],
+          "professional_text": [],
+          "report_fields_needed": [
+            "date_completed parsing form",
+            "cited-entry heading date"
+          ]
+        },
+        "professional_consequences": {
+          "changes_blind_pass_instructions": false,
+          "professional_visible_effect": "Reviewers would still supply rationale and legal basis; the owner/operator would carry the added duty to write a decision entry whose visible page lines satisfy the exact citation rule. Professionals should not be asked to copy response hashes they cannot verify against the repository.",
+          "resolution_effect": "A verdict whose entry is too old, does not name the item, or does not name every required response hash would not satisfy the proof obligation."
+        },
+        "professional_effect_of_this_rule": "The professional's completion date becomes part of a proof comparison: the cited entry's heading date must not be before the latest strictly formatted completion date.",
+        "scripted_variants": [
+          {
+            "label": "C1",
+            "parameters": {},
+            "outcome_in_zero_blind_well_formed_resolution": "holds",
+            "constrains_zero_blind_clearance": false,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "holds",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "holds",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "holds",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "holds",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "holds",
+              "coverage_part_never_answered_blind": "holds",
+              "adjudicators_are_the_reviewers_under_another_spelling": "holds",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "holds",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "holds"
+            }
+          }
+        ],
+        "closes_zero_blind_well_formed_resolution_at_any_printed_variant": false,
+        "constrains_zero_blind_clearance": false,
+        "clean_copy_control": {
+          "C1": "holds"
+        },
+        "proof_obligations": [
+          {
+            "id": "c_entry_visible_content",
+            "proof": "The report must resolve each decision_ref only through the entry's own heading and must test the adopted date, item-id or response-hash requirement on lines visible under the page reader.",
+            "machine_evidence": "DECISIONS.md, response SHA-256 values, review_id values and frozen._page"
+          },
+          {
+            "id": "c_hash_ordering_limit",
+            "proof": "If C3 is adopted, the report may say the entry could not have been written before the response bytes existed; it must not say the entry substantively reasons about those bytes.",
+            "machine_evidence": "the visible hash lines only; no semantic inference"
+          }
+        ],
+        "rollback": {
+          "common_phases": "owner_professional_decision_packet.rollback_phases",
+          "before_adoption": "nothing is registered, so there is nothing to roll back",
+          "adoption_surface_to_reverse": {
+            "contract_rows": [
+              "Resolution",
+              "Gate"
+            ],
+            "implementation_files": [
+              "src/contabench/validators/review_score.py",
+              "CONTRACTS.md section 10"
+            ],
+            "professional_text_surfaces": [],
+            "generated_follower_rebuild_targets": [
+              "make review-pack when instruction bytes move",
+              "make review-dry-run controls",
+              "make review-blind-minimum",
+              "make review-production-path",
+              "make review-operator-packet",
+              "make operator-execution-runbook",
+              "make manifests when src/contabench moves"
+            ]
+          },
+          "after_registration_before_reliance": "reverse the dated registration, every adoption surface named here and the professional-visible text together, then regenerate the pack/kit and follower artifacts that the change moved",
+          "after_reliance_or_evidence": "the common phase table governs; a reversal cannot manufacture missing blind work, restore ended blindness, or rewrite committed evidence"
+        }
+      },
+      "C2_entry_names_its_items": {
+        "question": "Q5",
+        "statement": "The entry an item's verdict cites names that item's `review_id` on a line that stands on the rendered page.",
+        "parameter_schema": {},
+        "implementation_surfaces": {
+          "primary": [
+            "src/contabench/validators/review_score.py",
+            "CONTRACTS.md section 10"
+          ],
+          "professional_text": [],
+          "report_fields_needed": [
+            "review_id visibility in the cited entry"
+          ]
+        },
+        "professional_consequences": {
+          "changes_blind_pass_instructions": false,
+          "professional_visible_effect": "Reviewers would still supply rationale and legal basis; the owner/operator would carry the added duty to write a decision entry whose visible page lines satisfy the exact citation rule. Professionals should not be asked to copy response hashes they cannot verify against the repository.",
+          "resolution_effect": "A verdict whose entry is too old, does not name the item, or does not name every required response hash would not satisfy the proof obligation."
+        },
+        "professional_effect_of_this_rule": "The professional's verdict must be connected to an entry that visibly names the item id it resolves; a general entry or a hidden mention is insufficient.",
+        "scripted_variants": [
+          {
+            "label": "C2",
+            "parameters": {},
+            "outcome_in_zero_blind_well_formed_resolution": "holds",
+            "constrains_zero_blind_clearance": false,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "holds",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "holds",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "holds",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "holds",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "holds",
+              "coverage_part_never_answered_blind": "holds",
+              "adjudicators_are_the_reviewers_under_another_spelling": "holds",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "holds",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "closes"
+            }
+          }
+        ],
+        "closes_zero_blind_well_formed_resolution_at_any_printed_variant": false,
+        "constrains_zero_blind_clearance": false,
+        "clean_copy_control": {
+          "C2": "holds"
+        },
+        "proof_obligations": [
+          {
+            "id": "c_entry_visible_content",
+            "proof": "The report must resolve each decision_ref only through the entry's own heading and must test the adopted date, item-id or response-hash requirement on lines visible under the page reader.",
+            "machine_evidence": "DECISIONS.md, response SHA-256 values, review_id values and frozen._page"
+          },
+          {
+            "id": "c_hash_ordering_limit",
+            "proof": "If C3 is adopted, the report may say the entry could not have been written before the response bytes existed; it must not say the entry substantively reasons about those bytes.",
+            "machine_evidence": "the visible hash lines only; no semantic inference"
+          }
+        ],
+        "rollback": {
+          "common_phases": "owner_professional_decision_packet.rollback_phases",
+          "before_adoption": "nothing is registered, so there is nothing to roll back",
+          "adoption_surface_to_reverse": {
+            "contract_rows": [
+              "Resolution",
+              "Gate"
+            ],
+            "implementation_files": [
+              "src/contabench/validators/review_score.py",
+              "CONTRACTS.md section 10"
+            ],
+            "professional_text_surfaces": [],
+            "generated_follower_rebuild_targets": [
+              "make review-pack when instruction bytes move",
+              "make review-dry-run controls",
+              "make review-blind-minimum",
+              "make review-production-path",
+              "make review-operator-packet",
+              "make operator-execution-runbook",
+              "make manifests when src/contabench moves"
+            ]
+          },
+          "after_registration_before_reliance": "reverse the dated registration, every adoption surface named here and the professional-visible text together, then regenerate the pack/kit and follower artifacts that the change moved",
+          "after_reliance_or_evidence": "the common phase table governs; a reversal cannot manufacture missing blind work, restore ended blindness, or rewrite committed evidence"
+        }
+      },
+      "C3_entry_names_the_response_hashes": {
+        "question": "Q5",
+        "statement": "Every entry a verdict cites carries the SHA-256 of each response file on a line that stands on the rendered page. A hash of the answers cannot be written before the answers.",
+        "parameter_schema": {},
+        "implementation_surfaces": {
+          "primary": [
+            "src/contabench/validators/review_score.py",
+            "CONTRACTS.md section 10"
+          ],
+          "professional_text": [],
+          "report_fields_needed": [
+            "response SHA-256 visibility in the cited entry"
+          ]
+        },
+        "professional_consequences": {
+          "changes_blind_pass_instructions": false,
+          "professional_visible_effect": "Reviewers would still supply rationale and legal basis; the owner/operator would carry the added duty to write a decision entry whose visible page lines satisfy the exact citation rule. Professionals should not be asked to copy response hashes they cannot verify against the repository.",
+          "resolution_effect": "A verdict whose entry is too old, does not name the item, or does not name every required response hash would not satisfy the proof obligation."
+        },
+        "professional_effect_of_this_rule": "The professional need not copy hashes, but the owner/operator-written entry cited for a verdict must visibly carry every response-file hash; this proves ordering, not substantive review of the answers.",
+        "scripted_variants": [
+          {
+            "label": "C3",
+            "parameters": {},
+            "outcome_in_zero_blind_well_formed_resolution": "holds",
+            "constrains_zero_blind_clearance": false,
+            "scenario_outcomes": {
+              "two_files_copy_the_gold": "holds",
+              "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry": "closes",
+              "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry": "holds",
+              "one_reviewer_copies_the_gold_and_the_other_answers_nothing": "holds",
+              "both_give_the_same_other_amount_on_five_random_items_then_accept_the_gold": "holds",
+              "reviewer_a_leaves_1_random_item_open_and_both_clear": "holds",
+              "reviewer_a_leaves_20_random_items_open_and_both_clear": "holds",
+              "coverage_part_never_answered_blind": "holds",
+              "adjudicators_are_the_reviewers_under_another_spelling": "holds",
+              "an_outside_adjudicator_is_a_new_pseudonym_and_nothing_more": "holds",
+              "dates_completed_set_back_and_the_oldest_entry_cited": "closes"
+            }
+          }
+        ],
+        "closes_zero_blind_well_formed_resolution_at_any_printed_variant": false,
+        "constrains_zero_blind_clearance": false,
+        "clean_copy_control": {
+          "C3": "holds"
+        },
+        "proof_obligations": [
+          {
+            "id": "c_entry_visible_content",
+            "proof": "The report must resolve each decision_ref only through the entry's own heading and must test the adopted date, item-id or response-hash requirement on lines visible under the page reader.",
+            "machine_evidence": "DECISIONS.md, response SHA-256 values, review_id values and frozen._page"
+          },
+          {
+            "id": "c_hash_ordering_limit",
+            "proof": "If C3 is adopted, the report may say the entry could not have been written before the response bytes existed; it must not say the entry substantively reasons about those bytes.",
+            "machine_evidence": "the visible hash lines only; no semantic inference"
+          }
+        ],
+        "rollback": {
+          "common_phases": "owner_professional_decision_packet.rollback_phases",
+          "before_adoption": "nothing is registered, so there is nothing to roll back",
+          "adoption_surface_to_reverse": {
+            "contract_rows": [
+              "Resolution",
+              "Gate"
+            ],
+            "implementation_files": [
+              "src/contabench/validators/review_score.py",
+              "CONTRACTS.md section 10"
+            ],
+            "professional_text_surfaces": [],
+            "generated_follower_rebuild_targets": [
+              "make review-pack when instruction bytes move",
+              "make review-dry-run controls",
+              "make review-blind-minimum",
+              "make review-production-path",
+              "make review-operator-packet",
+              "make operator-execution-runbook",
+              "make manifests when src/contabench moves"
+            ]
+          },
+          "after_registration_before_reliance": "reverse the dated registration, every adoption surface named here and the professional-visible text together, then regenerate the pack/kit and follower artifacts that the change moved",
+          "after_reliance_or_evidence": "the common phase table governs; a reversal cannot manufacture missing blind work, restore ended blindness, or rewrite committed evidence"
+        }
+      }
+    },
+    "rule_set_consequences": {
+      "registered_gate_only": {
+        "members": [],
+        "passes_clean_copy_control": true,
+        "closes_zero_blind_well_formed_resolution": false,
+        "includes_zero_blind_constraint": false
+      },
+      "clearance_backed_blind_and_entry_after_answers": {
+        "members": [
+          {
+            "rule": "A3_clearance_needs_blind_agreement",
+            "parameters": {
+              "min_reviewers": 1,
+              "scope": "pack"
+            }
+          },
+          {
+            "rule": "C3_entry_names_the_response_hashes",
+            "parameters": {}
+          }
+        ],
+        "passes_clean_copy_control": true,
+        "closes_zero_blind_well_formed_resolution": true,
+        "includes_zero_blind_constraint": true
+      },
+      "the_same_and_every_reviewer_adjudicates": {
+        "members": [
+          {
+            "rule": "A3_clearance_needs_blind_agreement",
+            "parameters": {
+              "min_reviewers": 1,
+              "scope": "pack"
+            }
+          },
+          {
+            "rule": "C3_entry_names_the_response_hashes",
+            "parameters": {}
+          },
+          {
+            "rule": "B1_every_reviewer_adjudicates",
+            "parameters": {}
+          }
+        ],
+        "passes_clean_copy_control": true,
+        "closes_zero_blind_well_formed_resolution": true,
+        "includes_zero_blind_constraint": true
+      },
+      "the_same_and_an_outside_adjudicator": {
+        "members": [
+          {
+            "rule": "A3_clearance_needs_blind_agreement",
+            "parameters": {
+              "min_reviewers": 1,
+              "scope": "pack"
+            }
+          },
+          {
+            "rule": "C3_entry_names_the_response_hashes",
+            "parameters": {}
+          },
+          {
+            "rule": "B2_an_adjudicator_outside_the_reviewers",
+            "parameters": {}
+          }
+        ],
+        "passes_clean_copy_control": true,
+        "closes_zero_blind_well_formed_resolution": true,
+        "includes_zero_blind_constraint": true
+      },
+      "shares_at_090_and_a_cap_of_20": {
+        "members": [
+          {
+            "rule": "A1_each_reviewer_answers_blind",
+            "parameters": {
+              "min_share": "0.90",
+              "scope": "pack"
+            }
+          },
+          {
+            "rule": "A2_items_not_concordant_blind_capped",
+            "parameters": {
+              "max_items": 20,
+              "scope": "random"
+            }
+          },
+          {
+            "rule": "C2_entry_names_its_items",
+            "parameters": {}
+          },
+          {
+            "rule": "C3_entry_names_the_response_hashes",
+            "parameters": {}
+          }
+        ],
+        "passes_clean_copy_control": true,
+        "closes_zero_blind_well_formed_resolution": true,
+        "includes_zero_blind_constraint": true
+      },
+      "nothing_cleared_unblinded": {
+        "members": [
+          {
+            "rule": "A1_each_reviewer_answers_blind",
+            "parameters": {
+              "min_share": "1.00",
+              "scope": "pack"
+            }
+          },
+          {
+            "rule": "A2_items_not_concordant_blind_capped",
+            "parameters": {
+              "max_items": 0,
+              "scope": "pack"
+            }
+          }
+        ],
+        "passes_clean_copy_control": true,
+        "closes_zero_blind_well_formed_resolution": true,
+        "includes_zero_blind_constraint": true
+      }
+    },
+    "adoption_proof_obligations": [
+      {
+        "id": "decision_before_reliance",
+        "when": "before any kit is sent and before any reviewer answer exists",
+        "obligation": "A dated DECISIONS.md entry written by the owner/operator must name the question, the option, every parameter and scope, and a reversal clause. 'Leave as registered' is itself an answer and must be equally explicit.",
+        "proof_artifact": "DECISIONS.md"
+      },
+      {
+        "id": "contract_rows_changed_together",
+        "when": "in the same registered change as any answer other than leave-as-registered",
+        "obligation": "Every CONTRACTS.md section-10 row named for the question must be edited together with the scorer or report implementation; a rule only in prose or only in code is not registered.",
+        "proof_artifact": "CONTRACTS.md section 10 and src/contabench/validators/review_score.py"
+      },
+      {
+        "id": "implementation_controls",
+        "when": "before the rule is used",
+        "obligation": "The implementation must be type-strict, deterministic and covered by hostile and ordinary scripted controls, including the zero-blind well-formed-resolution scenario and at least one scenario an adopted strict rule legitimately closes.",
+        "proof_artifact": "tests and regenerated scripted-control manifests"
+      },
+      {
+        "id": "instructions_before_kit",
+        "when": "before a kit governed by the rule is sent",
+        "obligation": "Every professional-visible consequence must be present in the exact instruction or resolution text whose hash the kit or resolution record binds. A threshold or adjudication constraint first disclosed after blind work cannot govern that work.",
+        "proof_artifact": "docs/review/INSTRUCOES_REVISOR.md or the resolution instructions, through the committed hashes"
+      },
+      {
+        "id": "generated_followers",
+        "when": "after implementation and before reliance",
+        "obligation": "The review pack or kits must be regenerated if their inputs moved; review_dry_run, review_blind_minimum, production-path, operator-packet, operator-decision, runbook and staleness followers must be rebuilt by their owning scripts; a src/ scorer change owes make manifests because the engine fingerprint moves.",
+        "proof_artifact": "the owning generated manifests and tests, not a hand-copied hash"
+      },
+      {
+        "id": "no_retroactive_governance",
+        "when": "always",
+        "obligation": "A rule adopted after a response was fixed cannot decide whether that response satisfies a blind minimum it was not governed by. It can govern only future collection or be explicitly labelled exploratory beside preserved evidence.",
+        "proof_artifact": "git history of data/review and the decision entry ordering"
+      }
+    ],
+    "rollback_phases": [
+      {
+        "phase": "before_kit_sent",
+        "evidence_state": "no professional reliance and no response bytes",
+        "rollback_available": "clean policy reversal",
+        "required_actions": [
+          "write the reversal in a dated decision entry",
+          "restore the prior contract and scorer text or state that leave-as-registered is reaffirmed",
+          "regenerate every generated follower and prove no kit carrying the reversed rule was sent"
+        ],
+        "cannot_do": [
+          "erase the adoption or reversal entries"
+        ]
+      },
+      {
+        "phase": "after_kit_sent_before_response_import",
+        "evidence_state": "professional reliance on sent instructions may exist; no immutable response bytes in the repository",
+        "rollback_available": "bounded policy reversal, not silent substitution",
+        "required_actions": [
+          "record the sent kit hash and the exact instruction version it carried",
+          "record whether the sent kit is withdrawn, replaced or left governed by the rule it disclosed",
+          "treat any answer already in progress as outside the repository until lawfully imported; this packet decides nothing about requesting replacement work"
+        ],
+        "cannot_do": [
+          "pretend a kit carrying one rule was sent carrying another",
+          "reuse the old kit hash for revised instructions"
+        ]
+      },
+      {
+        "phase": "after_response_import_before_gold_shown",
+        "evidence_state": "blind answers are fixed bytes but blindness has not yet been ended by the worksheet",
+        "rollback_available": "no retroactive evidentiary upgrade or downgrade",
+        "required_actions": [
+          "preserve response bytes unchanged",
+          "either keep the rule under which the answers were collected for that round or stop that round under a disclosed owner/operator decision",
+          "do not write the worksheet or show gold while the round's governing rule is unsettled"
+        ],
+        "cannot_do": [
+          "edit an answer to satisfy a new minimum",
+          "apply a new minimum as if the professional had been told it"
+        ]
+      },
+      {
+        "phase": "after_gold_shown_before_report",
+        "evidence_state": "the blind pass is irreversibly over for that round",
+        "rollback_available": "no restoration of blindness",
+        "required_actions": [
+          "preserve the fixed responses, worksheet and decision-entry order",
+          "label every resolution outcome under the rule in force for that round",
+          "confine any reversed rule to future rounds unless the abandoned round is excluded as evidence"
+        ],
+        "cannot_do": [
+          "recreate blind disagreement after the gold was shown",
+          "rewrite reviewer positions or adjudicator names"
+        ]
+      },
+      {
+        "phase": "after_report_committed",
+        "evidence_state": "the report and its inputs are committed history",
+        "rollback_available": "correction and prospective reversal only",
+        "required_actions": [
+          "preserve the report, responses, adjudication and citations",
+          "write any reversal as a later dated entry that labels the old report exactly",
+          "regenerate current followers without claiming the old evidence became something else"
+        ],
+        "cannot_do": [
+          "delete or recolor evidence already committed",
+          "backfill a validation, professional answer or rule satisfaction proof that did not exist"
+        ]
+      }
+    ],
+    "irreversible_events": [
+      "sending a kit creates professional reliance on the instruction bytes sent",
+      "importing a response fixes its bytes before gold is shown",
+      "writing the worksheet or otherwise showing gold ends blindness for that round",
+      "committing a report makes correction prospective rather than erasure"
+    ],
+    "explicit_non_decisions": [
+      "no share, cap, backing count, adjudicator composition, citation rule or status-word rule is selected",
+      "no professional is asked or instructed by this packet",
+      "no reviewer answer, adjudication, report, signature or intake line is written",
+      "the registered CONTRACTS.md section-10 gate and scorer remain unchanged"
+    ]
+  },
   "limits": [
     "Every scenario is a scripted file that copies the gold of the tree. None says anything about the gold or about what a professional would answer.",
     "No candidate tells two files that copy the gold from two reviewers who were right. Who a reviewer is stays with the operator's record outside the repository.",

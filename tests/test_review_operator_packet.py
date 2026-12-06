@@ -78,6 +78,21 @@ def test_intake_templates_are_not_valid_lines_and_fabricate_no_response_hash() -
 
 def test_blind_minimum_controls_are_read_not_rewritten() -> None:
     controls = RECORD["blind_minimum_controls"]
+    packet = BLIND["owner_professional_decision_packet"]
+    assert controls["decision_packet"] == {
+        "json_pointer": "/owner_professional_decision_packet",
+        "schema": packet["schema"],
+        "status": packet["status"],
+        "decision": None,
+        "contains": [
+            "candidate_rules",
+            "rule_set_consequences",
+            "professional_consequences",
+            "adoption_proof_obligations",
+            "report_proof_obligations",
+            "rollback_phases",
+        ],
+    }
     assert controls["questions"] == BLIND["questions"]
     assert controls["rules"] == BLIND["rules"]
     assert [row["scenario"] for row in controls["scenarios"]] == [
