@@ -307,3 +307,76 @@ def test_an_unsupported_validate_recipe_is_refused_instead_of_reinterpreted(tmp_
     )
     with pytest.raises(sv.SegmentedError, match="simple sequence"):
         sv.validate_plan(repo)
+
+
+@needs_git
+def test_step_timeout_is_incomplete_resumable_evidence_not_a_test_failure(tmp_path: Path) -> None:
+    toy = ToyRepo(tmp_path, count=1)
+    toy.write("tests/test_slow.py", "import time\n\n\ndef test_slow():\n    time.sleep(2)\n")
+    toy.commit("add a slow test")
+    receipt, run_dir = start(
+        toy,
+        tmp_path / "run",
+        segment_size=1,
+        max_segments=None,
+        echo=False,
+        timeout_seconds=1,
+    )
+
+    assert receipt["state"] == "incomplete"
+    assert receipt["proof_of_no_failure"] is False
+    assert "timeout" in receipt["incomplete_reason"]
+    assert receipt.get("failed_steps") != ["test"]
+    running_or_pending = [
+        segment_state(run_dir, i)["state"] for i in range(receipt["segmentation"]["segments_total"])
+    ]
+    assert "failed" not in running_or_pending
+    interrupted_attempts = [
+        attempt
+        for i in range(receipt["segmentation"]["segments_total"])
+        for attempt in segment_state(run_dir, i)["attempts"]
+        if attempt["state"] == "interrupted"
+    ]
+    assert interrupted_attempts
+    assert any("timeout after 1 seconds" in a["interruption"] for a in interrupted_attempts)
+
+    resumed = sv.resume_run(run_dir, tools(), None, False)
+    assert resumed["state"] == "passed"
+    assert resumed["proof_of_no_failure"] is True
+    # The timed-out segment was retried, the interrupted attempt remains recorded, and no
+    # passing segment was replayed merely to finish the run.
+    attempts = [len(segment_state(run_dir, i)["attempts"]) for i in range(2)]
+    assert attempts[0] == 2
+    assert attempts[1] == 1
+
+
+@needs_git
+def test_harvest_marks_a_dead_running_attempt_interrupted_without_rerunning(tmp_path: Path) -> None:
+    toy = ToyRepo(tmp_path, count=3)
+    partial, run_dir = start(toy, tmp_path / "run", segment_size=1, max_segments=1, echo=False)
+    assert partial["state"] == "incomplete"
+
+    receipt = sv.load_receipt(run_dir)
+    receipt["state"] = "running"
+    receipt["incomplete_reason"] = None
+    sv.save_receipt(run_dir, receipt)
+    nodes = json.loads((run_dir / "collection.json").read_text(encoding="utf-8"))["nodeids"]
+    second = sv.load_segment_state(run_dir, 1, [nodes[1]])
+    second["state"] = "running"
+    second["attempts"] = [{"attempt": 1, "state": "running", "started_utc": "2026-01-01T00:00:00Z"}]
+    sv.write_segment_state(run_dir, 1, second)
+
+    harvested, changed = sv.harvest_interrupted_run(run_dir)
+    assert changed is True
+    assert harvested["state"] == "incomplete"
+    assert harvested["proof_of_no_failure"] is False
+    assert harvested["harvested_interruption"]["signal"] is None
+    assert harvested["harvested_interruption"]["validation_failure"] is False
+    state = segment_state(run_dir, 1)
+    assert state["state"] == "pending"
+    assert state["attempts"][0]["state"] == "interrupted"
+    assert "exact signal" in state["attempts"][0]["interruption"]
+
+    resumed = sv.resume_run(run_dir, tools(), None, False)
+    assert resumed["state"] == "passed"
+    assert [len(segment_state(run_dir, i)["attempts"]) for i in range(3)] == [1, 2, 1]

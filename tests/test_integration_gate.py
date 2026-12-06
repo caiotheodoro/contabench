@@ -150,3 +150,33 @@ def test_the_gate_names_integration_branches_main_and_tags_and_not_lanes() -> No
 def test_the_hook_text_calls_the_script_of_the_tree_checked_out() -> None:
     assert 'scripts/integration_gate.py" pre-push "$@"' in ig.HOOK_TEXT
     assert ig.HOOK_TEXT.startswith("#!/bin/sh\n")
+
+
+def test_validate_progress_harvest_preserves_later_completion_and_marks_only_dead_running(
+    tmp_path: Path,
+) -> None:
+    sha = "1" * 40
+    out_dir = tmp_path / "receipts"
+    doc = ig.initial_validate_progress(tmp_path, sha, "2" * 40, "make validate")
+    doc["attempts"] = [
+        {"attempt": 1, "state": "interrupted", "pid": 99999999, "pid_start_time": "1"},
+        {"attempt": 2, "state": "finished", "rc": 0},
+    ]
+    doc["state"] = "completed"
+    ig.write_json_atomic(ig.validate_progress_path(out_dir, sha), doc)
+
+    harvested, changed, state = ig.harvest_validate_progress(tmp_path, out_dir, sha)
+    assert state == "completed"
+    assert changed is False
+    assert harvested["state"] == "completed"
+
+    doc["attempts"].append(
+        {"attempt": 3, "state": "running", "pid": 99999999, "pid_start_time": "1"}
+    )
+    doc["state"] = "running"
+    ig.write_json_atomic(ig.validate_progress_path(out_dir, sha), doc)
+    harvested, changed, state = ig.harvest_validate_progress(tmp_path, out_dir, sha)
+    assert state == "interrupted"
+    assert changed is True
+    assert harvested["attempts"][-1]["interruption"]["kind"] == "unobserved_interruption"
+    assert harvested["attempts"][1]["state"] == "finished"

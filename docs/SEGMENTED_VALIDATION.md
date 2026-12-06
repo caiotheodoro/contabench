@@ -18,7 +18,15 @@ segment or non-test step found marked `running` by a later resume is first recor
 interrupted attempt; only then is it run again.
 
 `make segmented-validate-status RUN_DIR=<directory>` prints the state without rerunning
-anything. A partial run exits non-zero and says that it is partial.
+anything. A partial run exits non-zero and says that it is partial. If the receipt still says
+`running` but the lock does not evidence a live runner, status says so instead of laundering the
+state into either a failure or a pass.
+`make segmented-validate-harvest RUN_DIR=<directory>` is the no-rerun harvesting step for that
+case: it marks dead running step/segment attempts as interrupted with the signal explicitly
+unknown, preserves them in the attempt history, and leaves the run incomplete. Harvesting starts
+no validation process. A later resume then retries only the unfinished work under the usual
+rules. `STEP_TIMEOUT=seconds` on the start or resume target is an explicit per-step/segment
+runner bound; reaching it is recorded as timeout/incomplete evidence, never as a failed test.
 `make segmented-validate-audit RUN_DIR=<directory>` checks the receipt, collection, segment
 states, report rows and step logs against one another without rerunning anything; it catches
 corruption and simple forgery, not a determined editor of every file.
@@ -69,7 +77,9 @@ scratch mode so the recorded commit can be checked out exactly.
 - `segments/NNNNNN.attempt<N>.jsonl` — passive per-test report rows;
 - `segments/NNNNNN.state.json` — attempts, exit codes, coverage analysis and terminal state;
 - `steps/<step>.attempt<N>.log` — output of one attempt of each non-test validation step;
-- `runner.lock` — present only while a runner is active or was unable to remove it.
+- `runner.lock` — present only while a runner is active or was unable to remove it. A stale or
+  absent lock beside a receipt still marked `running` is not evidence of failure; it is the
+  condition `harvest` records as an unobserved interruption.
 
 The default location is outside the tracked tree under the repository common directory, in
 `contabench/segmented_validate_runs/<commit>/`. `CONTABENCH_SEGMENTED_VALIDATE_RUNS` changes the

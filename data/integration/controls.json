@@ -1,8 +1,8 @@
 {
   "schema": "contabench.integration_gate_controls.v1",
   "what": "Planted cases on a scripted repository under a temporary directory, with a copy of scripts/integration_gate.py and data/integration/push_gate.json. Not a reading of this repository: no commit of it is read and no check of it is run.",
-  "cases": 43,
-  "held": 43,
+  "cases": 47,
+  "held": 47,
   "rows": [
     {
       "name": "a lane tip that does not collect is named before it is merged",
@@ -187,12 +187,12 @@
     {
       "name": "the exact-merge receipts name the merge commits, not the checkout's HEAD",
       "expected": [
-        "b3ceb5bb67d8c5caf3b3f3ecdf3cc178b0def643",
-        "19068f295f70b564a08eca06fdfbe3871df90412"
+        "1e30471f0ed255a6f96f3f2039da9a393f427276",
+        "eea4bf3556621d25d2031048a350c916a61bfefe"
       ],
       "got": [
-        "b3ceb5bb67d8c5caf3b3f3ecdf3cc178b0def643",
-        "19068f295f70b564a08eca06fdfbe3871df90412"
+        "1e30471f0ed255a6f96f3f2039da9a393f427276",
+        "eea4bf3556621d25d2031048a350c916a61bfefe"
       ],
       "held": true
     },
@@ -289,6 +289,64 @@
         "rc": 0,
         "mode": "scratch_clone",
         "push": 0
+      },
+      "held": true
+    },
+    {
+      "name": "an explicit validate timeout is incomplete evidence, never a failure receipt",
+      "expected": {
+        "rc": 124,
+        "receipt": false,
+        "state": "timeout",
+        "attempt_state": "timeout"
+      },
+      "got": {
+        "rc": 124,
+        "receipt": false,
+        "state": "timeout",
+        "attempt_state": "timeout"
+      },
+      "held": true
+    },
+    {
+      "name": "receipt-status distinguishes the timeout from failure and absence of evidence",
+      "expected": {
+        "rc": 1,
+        "says_timeout": true
+      },
+      "got": {
+        "rc": 1,
+        "says_timeout": true
+      },
+      "held": true
+    },
+    {
+      "name": "harvesting a timeout writes no receipt and reruns nothing",
+      "expected": {
+        "rc": 0,
+        "receipt": false,
+        "says_timeout": true
+      },
+      "got": {
+        "rc": 0,
+        "receipt": false,
+        "says_timeout": true
+      },
+      "held": true
+    },
+    {
+      "name": "a dead running attempt is harvested as an unobserved interruption, not a failure",
+      "expected": {
+        "rc": 0,
+        "state": "interrupted",
+        "kind": "unobserved_interruption",
+        "receipt": false
+      },
+      "got": {
+        "rc": 0,
+        "state": "interrupted",
+        "kind": "unobserved_interruption",
+        "receipt": false
       },
       "held": true
     },
