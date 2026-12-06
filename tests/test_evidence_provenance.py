@@ -37,6 +37,7 @@ COPIED = (
     "scripts/review_kind_plantings.py",
     "scripts/named_defects_logged_run.py",
     EP.NAMED_INCOMPLETE_REL,
+    EP.REVIEWER_LEDGER_REL,
     "src/contabench/validators/review_score.py",
     "src/contabench/validators/review_workflow.py",
     "tests/test_review_pack.py",
@@ -127,6 +128,14 @@ def test_the_facts_are_read_from_the_labelled_files_and_not_typed() -> None:
     assert named["headers"] == sum(row.get("event") == "header" for row in journal_rows)
     assert named["end_event"] is None
     assert named["run_adoption_record_in_the_tree"] is (ROOT / EP.NAMED_RUN_RECORD_REL).exists()
+    intake_record = json.loads((ROOT / EP.REVIEWER_INTAKE_REL).read_text(encoding="utf-8"))
+    intake = MANIFEST["records"]["reviewer_answer_intake"]["facts"]
+    assert intake["questions"] == intake_record["index"]["n_questions"]
+    assert intake["controls"] == intake_record["controls"]["n_controls"]
+    assert intake["controls_held"] == intake_record["controls"]["expectations_held"]
+    assert intake["answers_in_the_consequence_engine"] == intake_record["consequences"]["n_answers"]
+    ledger = json.loads((ROOT / EP.REVIEWER_LEDGER_REL).read_text(encoding="utf-8"))
+    assert intake["answer_ledger_records"] == len(ledger["records"])
 
 
 def test_the_committed_mutation_report_is_not_the_report_of_a_scratch_copy() -> None:
@@ -164,12 +173,50 @@ def test_the_incomplete_journal_label_refuses_an_end_row(tree: Path) -> None:
     assert "incomplete-journal label is stale" in _problems(tree)
 
 
+def test_the_reviewer_answer_intake_is_labelled_scripted_control_not_an_answer() -> None:
+    record = MANIFEST["records"]["reviewer_answer_intake"]
+    facts = record["facts"]
+    assert record["class"] == "scripted_control"
+    assert record["labelled_files"] == [EP.REVIEWER_INTAKE_REL]
+    assert record["production_evidence"] is False
+    assert facts["the_artifact_says_no_answer_is_in_the_tree"] is True
+    assert facts["the_artifact_says_no_professional_was_asked"] is True
+    assert facts["answer_ledger_records"] == 0
+    assert facts["every_control_answer_is_planted_and_synthetic"] is True
+    assert facts["controls"] == facts["controls_held"]
+    assert facts["the_artifact_says_it_is_not_part_of_the_blind_review_pack"] is True
+    code, line = EP.require_production(EP.REVIEWER_INTAKE_REL)
+    assert code == 2 and "scripted_control" in line
+    assert "no professional" in line or "none was" in line
+    code, line = EP.require_claim("tax_professional_answer_recorded")
+    assert code == 2 and "no professional has been asked" in line
+
+
+def test_the_reviewer_answer_intake_label_goes_stale_when_an_answer_or_a_live_control_appears(
+    tree: Path,
+) -> None:
+    def answer(ledger: dict) -> None:
+        ledger["records"].append({"question": "L2-1", "alternative": "a"})
+        ledger["what"] = ledger["what"].replace("Empty:", "Answers:")
+
+    _edit(tree, EP.REVIEWER_LEDGER_REL, answer)
+    assert "the label is stale" in _problems(tree)
+
+    def control(intake: dict) -> None:
+        intake["controls"]["expectations_held"] -= 1
+
+    tree2 = tree
+    _edit(tree2, EP.REVIEWER_INTAKE_REL, control)
+    assert "no longer planted and synthetic" in _problems(tree2)
+
+
 def test_every_claim_that_holds_has_no_reason_and_every_other_has_one() -> None:
     for name, claim in MANIFEST["claims"].items():
         assert (claim["if_not_because"] is None) is claim["holds"], name
     never = (
         "regeneration_only_recheck_of_the_committed_report_exists",
         "professional_review_response_exists",
+        "tax_professional_answer_recorded",
         "planalto_pages_compared_with_a_raw_cache_in_a_clean_checkout",
         "source_archive_live_recheck_independent",
         "closure_gate_signed_by_the_operator",
@@ -221,6 +268,7 @@ def test_an_exercise_record_that_stops_saying_stand_in_is_refused(tree: Path) ->
         EP.SOURCE_LIVE_REL,
         EP.PLANTINGS_REL,
         EP.NAMED_INCOMPLETE_REL,
+        EP.REVIEWER_INTAKE_REL,
     ],
 )
 def test_a_closure_gate_that_would_close_on_a_labelled_file_is_refused(
