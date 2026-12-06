@@ -74,8 +74,8 @@ def test_the_execution_self_check_passes_without_calling_head_green() -> None:
     _needs_history()
     result = ce.self_check(ROOT)
     assert result["passed"] is True, result["problems"]
-    assert result["n_base_temporary_rows"] == 47
-    assert result["n_red_fetch_rows"] == 47
+    assert result["n_base_temporary_rows"] == 49
+    assert result["n_red_fetch_rows"] == 49
     assert result["uses_synthetic_green_run_id"] == 99999999999
     assert "synthetic descendant" in result["what"]
 
@@ -89,9 +89,9 @@ def test_the_execution_plan_names_every_exact_row_and_preserves_cancellation() -
         synthetic_green_ancestors=ce.merged_runs.ancestors(ROOT, "HEAD"),
     )
     assert plan["green_candidate"]["not_green_by_this_plan"] is True
-    assert plan["base_conversion_rows"]["n_rows"] == 47
-    assert plan["base_conversion_rows"]["n_exact_fetch_required"] == 47
-    assert plan["n_red_fetch_rows"] == 47
+    assert plan["base_conversion_rows"]["n_rows"] == 49
+    assert plan["base_conversion_rows"]["n_exact_fetch_required"] == 49
+    assert plan["n_red_fetch_rows"] == 49
     command = plan["execution_command"]
     assert command is not None
     for run_id in (
@@ -111,6 +111,8 @@ def test_the_execution_plan_names_every_exact_row_and_preserves_cancellation() -
         47691602468,
         47692152008,
         47700441223,
+        47706642379,
+        47711141770,
     ):
         assert f":{run_id}" in command
     assert ":47684270508" not in command
