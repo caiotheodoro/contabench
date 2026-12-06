@@ -129,3 +129,88 @@ def test_execution_order_reaches_status_only_after_import_and_intake() -> None:
     assert "make review-import" in joined
     assert "make review-intake-line" in joined
     assert "make review-production-status" in joined
+
+
+def _generated_output_owners() -> dict[str, str]:
+    gmap = json.loads((ROOT / "data/staleness/generated_file_map.json").read_text(encoding="utf-8"))
+    return {output: entry["id"] for entry in gmap["entries"] for output in entry["outputs"]}
+
+
+def test_fixed_point_order_is_the_makefile_target_and_covers_exactly_the_generated_inputs() -> None:
+    fixed = RECORD["regeneration_fixed_point"]
+    assert fixed["build_order"] == rop.REGENERATION_ORDER
+    assert fixed["direct_generated_inputs"] == rop.DIRECT_GENERATED_INPUTS
+
+    lines = (ROOT / "Makefile").read_text(encoding="utf-8").splitlines()
+    start = lines.index(
+        "review-operator-packet-fixedpoint: ## Rebuild the direct generated inputs of the professional-review operator packet in dependency order, then the packet itself. Reads and rewrites committed generated files only; no review evidence, model call or test_frozen item (under a minute)."
+    )
+    recipe = []
+    for line in lines[start + 1 :]:
+        if not line.startswith("\t"):
+            break
+        recipe.append(line.strip())
+    assert recipe == [
+        *(f"$(MAKE) {target}" for target in rop.REGENERATION_ORDER),
+        "$(MAKE) review-operator-packet-check",
+    ]
+
+    packet_inputs = {path for path, _role, _send in rop.OPERATOR_FILES} | {
+        rop.PRODUCTION_REL,
+        rop.BLIND_REL,
+        rop.KITS_REL,
+    }
+    owners = _generated_output_owners()
+    generated_inputs = {path: owners[path] for path in sorted(packet_inputs) if path in owners}
+    declared = {
+        path: owner for owner, paths in rop.DIRECT_GENERATED_INPUTS.items() for path in paths
+    }
+    assert generated_inputs == declared
+    assert rop.REGENERATION_ORDER[-1] == "review-operator-packet"
+    for owner in dict.fromkeys(generated_inputs.values()):
+        assert rop.REGENERATION_ORDER.index(owner) < rop.REGENERATION_ORDER.index(
+            "review-operator-packet"
+        )
+
+
+def test_fixed_point_has_no_self_reference_or_upstream_feedback() -> None:
+    packet_inputs = {path for path, _role, _send in rop.OPERATOR_FILES} | {
+        rop.PRODUCTION_REL,
+        rop.BLIND_REL,
+        rop.KITS_REL,
+    }
+    assert rop.OUT_REL not in packet_inputs
+    assert rop.DOC_REL not in packet_inputs
+    for rel in rop.UPSTREAM_GENERATOR_SCRIPTS:
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert rop.OUT_REL not in text
+        assert rop.DOC_REL not in text
+    owners = _generated_output_owners()
+    assert "DECISIONS.md" not in owners
+
+
+def test_the_staleness_map_names_the_packets_scoped_inputs_instead_of_the_whole_tree() -> None:
+    gmap = json.loads((ROOT / "data/staleness/generated_file_map.json").read_text(encoding="utf-8"))
+    entry = next(row for row in gmap["entries"] if row["id"] == "review-operator-packet")
+    assert "**" not in entry["inputs"]
+    direct = {path for path, _role, _send in rop.OPERATOR_FILES} | {
+        rop.PRODUCTION_REL,
+        rop.BLIND_REL,
+        rop.KITS_REL,
+        "scripts/review_operator_packet.py",
+        "scripts/review_production_path.py",
+        "scripts/review_blind_minimum.py",
+        "scripts/review_evidence_gaps.py",
+    }
+    import fnmatch
+
+    def covered(path: str) -> bool:
+        return any(
+            pattern.endswith("/**")
+            and path.startswith(pattern[:-2])
+            or fnmatch.fnmatchcase(path, pattern)
+            for pattern in entry["inputs"]
+        )
+
+    missing = sorted(path for path in direct if not covered(path))
+    assert missing == []

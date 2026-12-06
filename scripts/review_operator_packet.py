@@ -182,6 +182,52 @@ OPERATOR_FILES = [
 ]
 
 
+# The packet binds the bytes of generated files, so rebuilding it before those files are
+# rebuilt would only bind stale bytes. This order is deliberately small and explicit: the
+# generated inputs whose bytes the packet itself prints, then the packet. Inputs of those
+# generators outside this set are constants of the pass, not silently claimed fresh; that
+# boundary is printed in the artifact. The order is not a claim about the whole repository's
+# generated-file graph, and it does not run a downstream follower.
+REGENERATION_ORDER = [
+    "review-pack",
+    "review-blind-minimum",
+    "operator-decisions",
+    "review-production-path",
+    "review-operator-packet",
+]
+
+DIRECT_GENERATED_INPUTS = {
+    "review-pack": [
+        "data/manifests/review_pack/items.jsonl",
+        "data/manifests/review_pack/key.jsonl",
+        "data/manifests/review_pack/manifest.json",
+        "data/manifests/review_pack/COVERAGE.md",
+        "data/manifests/review_pack/randomization_audit.json",
+        "data/manifests/review_pack/kits.json",
+    ],
+    "review-blind-minimum": [
+        "data/manifests/review_blind_minimum.json",
+        "docs/REVIEW_BLIND_MINIMUM_PACKET.md",
+    ],
+    "operator-decisions": [
+        "docs/OPERATOR_DECISION_REGISTER.md",
+    ],
+    "review-production-path": [
+        "data/manifests/review_production_path.json",
+        "docs/REVIEW_PRODUCTION_PATH.md",
+    ],
+}
+
+# The upstream generators never read the packet. This list is test-held; it is what makes a
+# single ordered pass a fixed point rather than a hope that iteration will terminate.
+UPSTREAM_GENERATOR_SCRIPTS = [
+    "scripts/review_blind_minimum.py",
+    "scripts/review_production_path.py",
+    "scripts/operator_decisions.py",
+    "scripts/closure_matrix.py",
+]
+
+
 REVIEWER_EXECUTION = [
     {
         "step": "verify the archive contents",
@@ -581,6 +627,28 @@ def build() -> dict[str, Any]:
             "blind_minimum": BLIND_REL,
             "kits": KITS_REL,
         },
+        "regeneration_fixed_point": {
+            "build_order": REGENERATION_ORDER,
+            "direct_generated_inputs": DIRECT_GENERATED_INPUTS,
+            "upstream_generator_scripts_read_no_packet_output": UPSTREAM_GENERATOR_SCRIPTS,
+            "decision_log_rule": (
+                "DECISIONS.md is hand-written and is not the output of a build in this order. "
+                "An edit can make the committed packet stale exactly once; one regeneration "
+                "after the edit is a fixed point because neither packet output is an input of "
+                "the packet's build or of an upstream generator in this order."
+            ),
+            "scope": (
+                "the exact bytes this packet binds and the direct generated files that carry "
+                "them; inputs of those generators outside the build order are constants of "
+                "the pass, not claimed fresh; no downstream follower such as the operator "
+                "execution runbook is rebuilt"
+            ),
+            "known_boundary": (
+                "when review-state files first exist under data/review, the packet must be "
+                "regenerated; those future evidence files are outside the current tracked-file "
+                "input map rather than silently treated as impossible"
+            ),
+        },
         "tree_today": {
             "review_stage": production["tree_today"]["stage"],
             "production_verdict": production["tree_today"]["verdict"],
@@ -685,6 +753,26 @@ def render_doc(record: dict[str, Any]) -> str:
         f"| `{row['path']}` | `{row['sha256']}` | {row['bytes']} | {_cell(row['role'])} | "
         f"`{row['send_class']}` |"
         for row in fs["operator_files"]
+    ]
+    fixed = record["regeneration_fixed_point"]
+    out += [
+        "",
+        "## Regeneration fixed point",
+        "",
+        "Rebuild the exact generated inputs before this packet, in this order: "
+        + " → ".join(f"`{target}`" for target in fixed["build_order"])
+        + ". `make review-operator-packet-fixedpoint` is the target that carries this order.",
+        "",
+        fixed["decision_log_rule"],
+        "",
+        "The boundary is deliberate: " + fixed["scope"] + ". " + fixed["known_boundary"] + ".",
+        "",
+        "| Generated input owner | Bytes this packet binds |",
+        "|---|---|",
+    ]
+    out += [
+        f"| `{owner}` | " + ", ".join(f"`{path}`" for path in paths) + " |"
+        for owner, paths in fixed["direct_generated_inputs"].items()
     ]
     out += [
         "",
