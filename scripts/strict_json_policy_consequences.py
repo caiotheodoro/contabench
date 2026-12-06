@@ -431,6 +431,8 @@ WRITTEN_BY = {
     "data/manifests/regeneration_only_exercise.json": "make regeneration-only-exercise (about ten minutes)",
     "data/manifests/statute_report_adoption.json": "make statute-report-adoption",
     "data/manifests/statute_mutant_rerun_readiness.json": "make statute-mutant-rerun-readiness",
+    "data/manifests/operator_execution_runbook.json": "make operator-execution-runbook",
+    "docs/OPERATOR_EXECUTION_RUNBOOK.md": "make operator-execution-runbook",
     "data/manifests/statute_report_adoption_history.json": (
         "make statute-report-adoption; it names the trees of past runs"
     ),
