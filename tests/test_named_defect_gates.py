@@ -42,7 +42,23 @@ REPORT = json.loads(nd.REPORT.read_text(encoding="utf-8"))
 GATE_CHECK = json.loads(nd.GATE_CHECK.read_text(encoding="utf-8"))
 
 GATES_BEFORE_D090 = nd.BYTE_CHANGE_GATES[:4]
-ADDED_IN_D090 = nd.BYTE_CHANGE_GATES[4:]
+ADDED_IN_D090 = nd.BYTE_CHANGE_GATES[4:7]
+ADDED_AFTER_THE_98FFF1A_ROWS = nd.BYTE_CHANGE_GATES[7:]
+BYTE_GATES_THROUGH_D090 = (*GATES_BEFORE_D090, *ADDED_IN_D090)
+ORIGINAL_LEAK_FILE_GATE = "tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held"
+CORRECTION_GATES_AFTER_98FFF1A = sorted(
+    set(ADDED_AFTER_THE_98FFF1A_ROWS)
+    | {
+        gate
+        for gates in nd.FILE_BYTE_CHANGE_GATES.values()
+        for gate in gates
+        if gate != ORIGINAL_LEAK_FILE_GATE
+    }
+)
+
+
+def _gates_listed_when_d929806_ran(rel: str) -> set[str]:
+    return set(BYTE_GATES_THROUGH_D090) | ({ORIGINAL_LEAK_FILE_GATE} if rel == nd.LEAK else set())
 
 
 def _caught_besides(rows: list[dict], gates_of) -> list[str]:  # noqa: ANN001
@@ -83,13 +99,17 @@ def test_the_d929806_run_is_the_file_the_verifier_wrote_and_is_not_the_report() 
 
 def test_the_three_wave3_tests_fail_under_every_defect_of_that_run() -> None:
     assert len(ADDED_IN_D090) == 3
+    assert len(ADDED_AFTER_THE_98FFF1A_ROWS) == 3
+    assert len(CORRECTION_GATES_AFTER_98FFF1A) == 41
+    assert set(ADDED_IN_D090).isdisjoint(ADDED_AFTER_THE_98FFF1A_ROWS)
     for row in RUN["defects"]:
         assert set(ADDED_IN_D090) <= nd.names_of_tests(row["prior_suite_failing_tests"]), row["id"]
-    # No other unlisted test fails under all of them.
+    # No other unlisted test fails under all of them. The three global gates added from the
+    # neutral rows of `98fff1a` are not here because the rows of `d929806` predate those tests.
     everywhere = set.intersection(
         *(nd.names_of_tests(r["prior_suite_failing_tests"]) for r in RUN["defects"])
     )
-    assert everywhere == set(nd.BYTE_CHANGE_GATES)
+    assert everywhere == set(BYTE_GATES_THROUGH_D090)
 
 
 def test_the_tests_that_fail_under_every_defect_of_a_file_are_the_gates_listed_for_it() -> None:
@@ -100,7 +120,7 @@ def test_the_tests_that_fail_under_every_defect_of_a_file_are_the_gates_listed_f
         under_all = set.intersection(
             *(nd.names_of_tests(r["prior_suite_failing_tests"]) for r in rows)
         )
-        assert under_all == set(nd.gates_for(rel)), rel
+        assert under_all == _gates_listed_when_d929806_ran(rel), rel
 
 
 def test_the_run_counted_every_defect_and_three_were_caught_by_gates_alone() -> None:
@@ -109,7 +129,7 @@ def test_the_run_counted_every_defect_and_three_were_caught_by_gates_alone() -> 
     assert len(as_the_script_stood) == RUN["caught_by_prior_suite_besides_byte_change_gates"]
     assert len(as_the_script_stood) == RUN["n_defects"] == len(nd.DEFECTS)
 
-    with_the_three = _caught_besides(rows, lambda rel: nd.BYTE_CHANGE_GATES)
+    with_the_three = _caught_besides(rows, lambda rel: BYTE_GATES_THROUGH_D090)
     assert sorted(set(as_the_script_stood) - set(with_the_three)) == ["G02", "S05", "S11"]
 
     as_listed_now = _caught_besides(rows, nd.gates_for)
@@ -126,16 +146,21 @@ def test_the_run_counted_every_defect_and_three_were_caught_by_gates_alone() -> 
     assert len(as_listed_now) == len(nd.DEFECTS) - 4
     # Every one of the four fails an adversarial test, so none is caught by nothing.
     assert summary["caught_by_neither"] == []
-    assert summary["listed_gates_missing_from_a_row_of_their_file"] == []
+    # The rows predate every gate of the correction packaged from the neutral rows of
+    # `98fff1a`: counted with today's lists they are rows older than those gates, which the
+    # summary must say rather than silently treat as current evidence.
+    assert (
+        summary["listed_gates_missing_from_a_row_of_their_file"] == CORRECTION_GATES_AFTER_98FFF1A
+    )
 
 
 def test_l02_is_caught_besides_the_gates_only_by_the_manifest_that_hashes_its_file() -> None:
     row = next(r for r in RUN["defects"] if r["id"] == "L02")
     assert row["file"] == nd.LEAK
     rest = nd.names_of_tests(row["prior_suite_failing_tests"]) - set(nd.BYTE_CHANGE_GATES)
-    assert rest == set(nd.FILE_BYTE_CHANGE_GATES[nd.LEAK])
+    assert rest == {ORIGINAL_LEAK_FILE_GATE}
     # That test fails under every defect planted in the file and under none planted elsewhere.
-    (gate,) = nd.FILE_BYTE_CHANGE_GATES[nd.LEAK]
+    gate = ORIGINAL_LEAK_FILE_GATE
     hit = [
         r["id"] for r in RUN["defects"] if gate in nd.names_of_tests(r["prior_suite_failing_tests"])
     ]
@@ -159,7 +184,8 @@ UNLISTED = "tests/test_new_manifest.py::test_committed_manifest_is_current"
 
 
 def test_a_gate_is_scoped_to_its_file() -> None:
-    (leak_gate,) = nd.FILE_BYTE_CHANGE_GATES[nd.LEAK]
+    leak_gate = nd.FILE_BYTE_CHANGE_GATES[nd.LEAK][0]
+    assert leak_gate == ORIGINAL_LEAK_FILE_GATE
     assert leak_gate in nd.gates_for(nd.LEAK)
     assert leak_gate not in nd.gates_for(nd.LOSS)
     assert set(nd.BYTE_CHANGE_GATES) <= set(nd.gates_for(nd.SUITE))
@@ -252,7 +278,7 @@ def test_a_missing_neutral_row_or_a_failing_adversarial_test_does_not_hold() -> 
 def test_rows_older_than_a_listed_gate_are_flagged() -> None:
     old = [_row("A", nd.LOSS, list(GATES_BEFORE_D090))]
     assert nd.summarise(old)["listed_gates_missing_from_a_row_of_their_file"] == sorted(
-        ADDED_IN_D090
+        set(nd.not_counted_for(nd.LOSS)) - set(GATES_BEFORE_D090)
     )
 
 
@@ -384,8 +410,23 @@ def test_planting_edits_one_file_of_the_copy(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_the_gate_check_is_of_the_current_lists_and_every_listed_gate_failed_where_listed() -> None:
-    """`make named-defects-gate-check` writes it; it is one direction of the check only."""
+DEEPENING_BYTE_GATE = "tests/test_loss_profile_decision_deepening.py::test_committed_manifest_and_document_are_what_the_tree_builds"
+
+
+def test_the_gate_check_is_of_the_current_lists_and_records_the_measured_rc3_outcome() -> None:
+    """`make named-defects-gate-check` writes it; on this tree the run exited 3 (D235).
+
+    The wave-14 run of the corrected lists is negative evidence and is pinned here as measured,
+    not as the outcome the correction hoped for. Every listed gate of both kinds failed exactly
+    where listed on every neutral edit of every defect file, and no other test failed on any
+    neutral edit, with one exception: the deepening byte-comparison gate of `eval/loss.py`
+    failed on every copy, including the unmodified one, because the integrated tree's committed
+    deepening artifacts are stale against what the tree builds (the wave-13 generated-staleness
+    debt the verifier counted). That failure is a tree-consistency defect of the base the lane
+    started from, not evidence against the corrected lists; it is also what a repair of the
+    staleness debt must re-measure, and this test then changes with the new artifact.
+    """
+    assert DEEPENING_BYTE_GATE in nd.FILE_BYTE_CHANGE_GATES["src/contabench/eval/loss.py"]
     assert GATE_CHECK["byte_change_gates"] == list(nd.BYTE_CHANGE_GATES)
     assert GATE_CHECK["file_byte_change_gates"] == {
         rel: list(v) for rel, v in nd.FILE_BYTE_CHANGE_GATES.items()
@@ -396,11 +437,14 @@ def test_the_gate_check_is_of_the_current_lists_and_every_listed_gate_failed_whe
     assert GATE_CHECK["neutral_edit"] == nd.NEUTRAL_EDIT
     assert GATE_CHECK["inline_neutral_edit"] == nd.INLINE_NEUTRAL_EDIT
     assert list(GATE_CHECK["files"]) == list(nd.DEFECT_FILES)
-    assert GATE_CHECK["failed_on_the_unmodified_copy"] == []
+    assert GATE_CHECK["failed_on_the_unmodified_copy"] == [DEEPENING_BYTE_GATE]
     for rel, row in GATE_CHECK["files"].items():
         assert row["listed_gates_that_failed"] == sorted(nd.gates_for(rel)), rel
         assert row["listed_gates_that_did_not_fail"] == [], rel
-        assert row["gates_of_another_file_that_failed"] == [], rel
+        # The deepening gate is listed for `eval/loss.py` alone. On the other files it failed
+        # as a gate of another file, which it only did because it fails on the unmodified copy.
+        expected_other = [] if rel == "src/contabench/eval/loss.py" else [DEEPENING_BYTE_GATE]
+        assert row["gates_of_another_file_that_failed"] == expected_other, rel
         # D140: a line-shift gate fails on the added line and passes on the comment that adds
         # none, where every byte-change gate of the file still fails.
         assert row["line_shift_gates_that_failed"] == sorted(nd.line_shift_gates_for(rel)), rel
@@ -409,22 +453,34 @@ def test_the_gate_check_is_of_the_current_lists_and_every_listed_gate_failed_whe
         assert inline["listed_gates_that_failed"] == sorted(nd.gates_for(rel)), rel
         assert inline["listed_gates_that_did_not_fail"] == [], rel
         assert inline["line_shift_gates_that_failed"] == [], rel
-        assert inline["gates_of_another_file_that_failed"] == [], rel
-    assert GATE_CHECK["every_listed_gate_fails_on_its_files_and_only_there"] is True
+        assert inline["gates_of_another_file_that_failed"] == expected_other, rel
+    assert GATE_CHECK["every_listed_gate_fails_on_its_files_and_only_there"] is False
     assert (
         GATE_CHECK["every_line_shift_gate_fails_on_an_added_line_and_not_on_an_inline_comment"]
-        is True
+        is False
     )
-    assert nd.gate_check_holds(GATE_CHECK)
+    # The negative outcome is pinned, not hidden: the check does not hold on this tree.
+    assert not nd.gate_check_holds(GATE_CHECK)
     by_file = {
-        rel: [*row["listed_gates_that_failed"], *row["line_shift_gates_that_failed"]]
+        rel: [
+            *row["listed_gates_that_failed"],
+            *row["line_shift_gates_that_failed"],
+            *row["gates_of_another_file_that_failed"],
+        ]
         for rel, row in GATE_CHECK["files"].items()
     }
     inline_by_file = {
-        rel: row["on_an_inline_comment"]["listed_gates_that_failed"]
+        rel: [
+            *row["on_an_inline_comment"]["listed_gates_that_failed"],
+            *row["on_an_inline_comment"]["line_shift_gates_that_failed"],
+            *row["on_an_inline_comment"]["gates_of_another_file_that_failed"],
+        ]
         for rel, row in GATE_CHECK["files"].items()
     }
-    assert nd.gate_check_report([], by_file, inline_by_file) == GATE_CHECK
+    assert (
+        nd.gate_check_report(GATE_CHECK["failed_on_the_unmodified_copy"], by_file, inline_by_file)
+        == GATE_CHECK
+    )
     assert "no other test" in GATE_CHECK["does_not_show"]
 
 
@@ -452,18 +508,33 @@ def test_the_one_line_shift_gate_is_the_test_the_21ce3d1_neutral_row_found() -> 
     assert found == {rel: list(v) for rel, v in nd.LINE_SHIFT_GATES.items()}
 
 
-def test_the_21ce3d1_rows_hold_the_lists_once_the_test_is_a_line_shift_gate() -> None:
+def test_the_21ce3d1_rows_are_older_than_the_98fff1a_gate_correction() -> None:
     """Rows of another commit, counted again; no test was run for this and it is not the
-    tree's count. Listed as a byte-change gate the test contradicts the defect rows of its
-    file; as a line-shift gate it is owed by neither, because neither moves a line."""
+    tree's count. The line-shift reclassification still explains the one gate those rows
+    found, but the correction packaged from the later `98fff1a` rows names tests this older
+    run never ran. Counted with today's lists, the rows must say exactly that."""
     again = nd.summarise(RUN_21CE3D1["defects"], RUN_21CE3D1["neutral_controls"])
-    assert again["gate_list_held_by_neutral_edits"] is True
-    assert again["listed_gates_missing_from_a_row_of_their_file"] == []
+    assert again["gate_list_held_by_neutral_edits"] is False
+    assert again["listed_gates_missing_from_a_row_of_their_file"] == CORRECTION_GATES_AFTER_98FFF1A
+    check = again["gate_list_against_neutral_edits"]
+    assert check["fail_on_a_neutral_edit_and_are_not_listed"] == {}
+    assert check["new_tests_that_fail_on_a_neutral_edit"] == {}
+    assert (
+        sorted(
+            {
+                gate
+                for gates in check["listed_and_do_not_fail_on_a_neutral_edit"].values()
+                for gate in gates
+            }
+        )
+        == CORRECTION_GATES_AFTER_98FFF1A
+    )
     in_suite = [r for r in RUN_21CE3D1["defects"] if r["file"] == nd.SUITE]
     assert in_suite and not {r["id"] for r in in_suite} & nd.defects_that_shift_lines()
     for row in in_suite:
         assert GUARD_CONTROLS not in nd.names_of_tests(row["prior_suite_failing_tests"])
-    # The reclassification moves no defect in or out of the count, in these rows or the report's.
+    # The correction moves no defect in or out of the count in these rows or the report's:
+    # the added gates are absent from the old rows, so subtracting them changes no verdict.
     for key in (
         "caught_by_prior_suite_besides_byte_change_gates",
         "caught_by_prior_suite_only_by_byte_change_gates",

@@ -178,7 +178,9 @@ def test_an_unlisted_test_is_a_gate_only_if_it_also_fails_under_every_defect_of_
     # construction; the test that fails on the comment alone is then a gate missing from a row.
     observed = ndh.lists_the_neutral_rows_give(report, ndr)
     assert NEW_GATE in observed["byte_change_gates"]
-    assert observed["file_byte_change_gates"][nd.RUNNER] == [ONE_FILE_GATE]
+    assert observed["file_byte_change_gates"][nd.RUNNER] == sorted(
+        [*nd.FILE_BYTE_CHANGE_GATES[nd.RUNNER], ONE_FILE_GATE]
+    )
     assert COMMENT_ONLY in observed["file_byte_change_gates"][nd.SUITE]
     counted = _counted(report, observed)
     assert counted["gate_list_held_by_neutral_edits"] is True
