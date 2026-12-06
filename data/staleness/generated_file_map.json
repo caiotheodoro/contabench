@@ -7,7 +7,7 @@
  ],
  "record_debt_scope": {
   "schema": "contabench.generated_record_debt_scope.v1",
-  "what_this_is": "The frozen, explicit scope of generated-file map entries that the committed wave-7 history and trace records do not read, widened at the wave-10 integration for the three new map entries those records likewise cannot have read. This is a bounded disclosure of missing coverage, not coverage: no current, failing or repaired state is inferred for any entry named here. A new missing entry is outside this scope until a dated decision changes it; a full or supplementary record repair retires this scope in the open rather than editing history.",
+  "what_this_is": "The frozen, explicit scope of generated-file map entries that the committed wave-7 history and trace records do not read, widened at the wave-10 integration for the three new map entries those records likewise cannot have read, and at the wave-11 reviewer-answer-intake lane for the one new map entry they likewise cannot have read. This is a bounded disclosure of missing coverage, not coverage: no current, failing or repaired state is inferred for any entry named here. A new missing entry is outside this scope until a dated decision changes it; a full or supplementary record repair retires this scope in the open rather than editing history.",
   "entries": [
    "signing-reader-parity",
    "integration-gate-controls",
@@ -24,7 +24,8 @@
    "operator-decisions",
    "operator-decision-agenda",
    "merge-validation-backfill",
-   "operator-execution-runbook"
+   "operator-execution-runbook",
+   "reviewer-answer-intake"
   ],
   "not_coverage": true,
   "closure": "Read the history and trace again with a map carrying these entries, or commit a supplementary record with a control at least as strict; until then the strict records check continues to name the gap."
@@ -1138,6 +1139,24 @@
    ],
    "inputs": [
     "**"
+   ]
+  },
+  {
+   "id": "reviewer-answer-intake",
+   "check": "reviewer-answer-intake-check",
+   "build": "reviewer-answer-intake",
+   "outputs": [
+    "data/manifests/reviewer_answer_intake.json",
+    "docs/LEGAL_L234_FOLHA_DE_RESPOSTAS.md",
+    "docs/REVIEWER_ANSWER_INTAKE.md"
+   ],
+   "inputs": [
+    "data/legal_archive/acquisition_plan.json",
+    "data/legal_archive/answer_ledger.json",
+    "data/manifests/legal_l234_review_evidence.json",
+    "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md",
+    "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md",
+    "scripts/reviewer_answer_intake.py"
    ]
   }
  ],

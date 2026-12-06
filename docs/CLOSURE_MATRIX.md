@@ -219,7 +219,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
 | N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 0 of 1 |
 
-### Entries D103 to D202 and the gates that carry what each left open
+### Entries D103 to D203 and the gates that carry what each left open
 
 | Entry | Gates | Open among them |
 |---|---|---|
@@ -323,4 +323,5 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | D200 | none: the integration records and consolidates repairs and open evidence paths but validates no merge head by assertion; the statute-mutant report remains behind, the named-defect matrix is incomplete and not adopted, generated-staleness record debt is bounded rather than repaired, merge heads remain not_validated, CI red/cancelled claims await exact protocol recording, and every professional, legal, strict-parsing, signing, H4, loss-profile, paper-choice, mutant-policy and owner/operator question remains open | 0 of 0 |
 | D201 | none: the lane adds the machine intake path of a professional answer (question index, ledger schema and refusals, consequence engine, planted controls, answer sheet) without asking a professional, recording an answer or deciding anything; the L2/L3/L4 findings, the source acquisition, the correction-protocol question and every other operator and owner question remain open exactly as before, and the stale-follower repair of the wave-10 head is unchanged integration work | 0 of 0 |
 | D202 | none: the lane registers the operator-runbook outputs in the strict-json WRITTEN_BY ownership registry and regenerates the stale generated followers of the wave-10 head by their own scripts; the statute-mutant report remains behind, the named-defect matrix absent, merge heads not_validated, the CI head content_since_green, generated-staleness debt bounded, and every professional, legal, strict-parsing, signing, H4, loss-profile, paper-choice and owner/operator question remains open | 0 of 0 |
+| D203 | none: the lane maps the intake packet's generated files and widens the frozen record-debt scope in the open from sixteen to seventeen entries as disclosure, never coverage; the missing history and trace records remain owed, the wave-10 substantive limitations are untouched, and every operator and owner question remains open | 0 of 0 |
 <!-- END GENERATED: closure-matrix -->
