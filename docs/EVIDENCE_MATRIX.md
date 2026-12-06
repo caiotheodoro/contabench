@@ -44,7 +44,7 @@ whether a machine reads it.
 | C-HYP-H4 | confirmatory | open | 0 | 0 | none | 0 | no numeric value | `docs/CLAIMS.md`, `paper/main.tex` | the tag prereg-v1 and a single scoring of the held-out split; neither exists |
 | C-HYP-H5 | confirmatory | open | 0 | 0 | none | 0 | no numeric value | `docs/CLAIMS.md`, `paper/main.tex` | the tag prereg-v1 and a single scoring of the held-out split; neither exists |
 | C-HYP-H6 | confirmatory | open | 0 | 0 | none | 0 | no numeric value | `docs/CLAIMS.md`, `paper/main.tex` | suspended and not testable as built (DECISIONS.md D006); then the tag prereg-v1 and a single scoring |
-| C-GATE-PLANTED | validation | supported | 5 | 1 | none | 0 | caught | `docs/CLAIMS.md`, `docs/FREEZE.md`, `paper/main.tex` | nothing |
+| C-GATE-PLANTED | validation | supported | 6 | 1 | none | 0 | caught | `docs/CLAIMS.md`, `docs/FREEZE.md`, `paper/main.tex` | nothing |
 | C-OUTSIDE-RESCORE | validation | open | 0 | 0 | none | 0 | no numeric value | `docs/FREEZE.md`, `docs/OUTSIDE_RESCORE.md`, `paper/main.tex` | no party outside the project has run scripts/outside_rescore.py; a rehearsal by the project does not count |
 | C-DELTA-AUTHORITY-GATE | delta | supported | 1 | 0 | 3 abstract | 1 | no numeric value | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md`, `docs/EVIDENCE_MATRIX.md` | nothing |
 | C-DELTA-BRAZIL-REFORM | delta | supported | 0 | 1 | 2 abstract | 4 | no numeric value | `docs/SURVEY.md`, `docs/PAPER_OUTLINE_FALLBACK.md`, `docs/EVIDENCE_MATRIX.md` | nothing |
