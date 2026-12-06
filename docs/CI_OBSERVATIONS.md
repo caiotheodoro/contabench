@@ -190,7 +190,15 @@ Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_c
 | `47613230048` | `c1687c5d7aa862498bca3ded7647655144580a53` | cancelled | DECISIONS.md D199 | `not_recorded` | no record to compare |
 | `47614525247` | `a5104af184465d2490deb365d92d81d2737286e8` | cancelled | DECISIONS.md D193 | `not_recorded` | no record to compare |
 | `47617777742` | `e8362bfff7bf85153a7ce46ef42299d0222e059b` | cancelled | DECISIONS.md D200 | `not_recorded` | no record to compare |
-| `47624695306` | `810ce96b5e45ed9538c154b4147c4f473870d6c7` | failure | DECISIONS.md D201 | `not_recorded` | no record to compare |
+| `47624695306` | `810ce96b5e45ed9538c154b4147c4f473870d6c7` | failure | DECISIONS.md D206 | `not_recorded` | no record to compare |
+| `47628116644` | `afb79b1a529e2b6443cd9a2b1d17c63d52100081` | failure | DECISIONS.md D210 | `not_recorded` | no record to compare |
+| `47628410160` | `a37e8f20e5bf04e80199c01f7c1cd2934c6b8f7d` | failure | DECISIONS.md D210 | `not_recorded` | no record to compare |
+| `47629246310` | `3b828edb7dd007bd0cabc5aa76dc99dcf8033274` | failure | DECISIONS.md D210 | `not_recorded` | no record to compare |
+| `47629367166` | `cd20989617685e6ec7a56175f4ae66d9decd7f73` | failure | DECISIONS.md D210 | `not_recorded` | no record to compare |
+| `47629607907` | `140991a6e4de3e05e8a1f46cb95a0cf3bab7c0da` | failure | DECISIONS.md D210 | `not_recorded` | no record to compare |
+| `47629764812` | `c7c6421b6439d319dbd930822e503eaf4eb26a8a` | failure | DECISIONS.md D210 | `not_recorded` | no record to compare |
+| `47630030417` | `6c2e8aa287f17ade56b9a5e1ac3c417acd34b3d7` | failure | DECISIONS.md D210 | `not_recorded` | no record to compare |
+| `47630573358` | `2ef5c322f5498d06c305dbfc7f3f922367dc3de0` | failure | DECISIONS.md D210 | `not_recorded` | no record to compare |
 
 ## The commit that holds this file
 

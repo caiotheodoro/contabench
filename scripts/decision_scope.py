@@ -78,6 +78,9 @@ CHANGED_ON_RECORD: dict[str, tuple[str, ...]] = {
     # clauses name the rekeyed entry rather than the lane-local D201.
     "D206": ("body",),
     "D209": ("body",),
+    # D210 was broadened after its first integration commit to disclose every
+    # completed red lane-tip hosted run found by read-only inspection.
+    "D210": ("body",),
 }
 
 HAZARD_TITLE_GOLD = "title_says_no_gold_moved_and_gold_hashes_moved_before_the_next_line_entry"
