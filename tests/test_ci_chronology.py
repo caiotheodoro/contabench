@@ -312,12 +312,17 @@ def test_no_observed_commit_of_this_history_held_its_own_evidence_or_named_itsel
 
 def test_each_run_of_this_history_was_recorded_by_a_later_commit_after_the_run_ended() -> None:
     """The commit that first put a run's record in the tree descends from the commit that ran,
-    is another commit, and is dated no earlier than the end of the run by its own clock."""
+    is another commit, and is dated no earlier than the end of the run by its own clock. The
+    run a recording commit answers to is the one its own tree stored: when a later run of the
+    same commit displaces the stored observation (the first one is D187's, run 47570708230 of
+    98fff1a over 47565956269), the commit that recorded the displaced run was dated after that
+    run ended, and the commit that moved the record answers to the later run's end. Both are
+    recording events, so a commit that adds the record or one that moves it is held here."""
     _commits_present()
-    for sha, obs in OBSERVATIONS.items():
+    for sha in OBSERVATIONS:
         rel = f"{ci.EVIDENCE}/{sha}/run.json"
         added = subprocess.run(
-            ["git", "log", "--diff-filter=A", "--format=%H %cI", "HEAD", "--", rel],
+            ["git", "log", "--diff-filter=AM", "--format=%H %cI", "HEAD", "--", rel],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -327,13 +332,18 @@ def test_each_run_of_this_history_was_recorded_by_a_later_commit_after_the_run_e
         if not added:
             # Not committed yet: a run just fetched, in a working tree about to record it.
             continue
-        ended = ci._instant(obs["run"]["updated_at"])
-        assert ended is not None
         for recorder, committed in added:
             assert recorder != sha
             assert ci._is_ancestor(ROOT, sha, recorder), (sha[:12], recorder[:12])
+            run_raw = subprocess.run(
+                ["git", "show", f"{recorder}:{rel}"], cwd=ROOT, capture_output=True
+            )
+            assert run_raw.returncode == 0, f"{recorder[:12]}: no run record of {sha[:12]}"
+            stored = json.loads(run_raw.stdout)
+            ended = ci._instant(stored["updated_at"])
+            assert ended is not None
             assert datetime.fromisoformat(committed).astimezone(ci.UTC) >= ended, (
-                f"{recorder[:12]} is dated before run {obs['run']['id']} of {sha[:12]} ended"
+                f"{recorder[:12]} is dated before run {stored['id']} of {sha[:12]} ended"
             )
 
 

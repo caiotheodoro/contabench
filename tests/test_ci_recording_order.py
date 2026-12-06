@@ -544,20 +544,53 @@ def _show(sha: str, rel: str) -> bytes | None:
     return held.stdout if held.returncode == 0 else None
 
 
+def _recorders_or_movers() -> dict[str, list[tuple[str, datetime]]]:
+    """For each observed commit, the commits that put its run record in the tree or moved it.
+
+    `--diff-filter=A` alone is the answer only while no stored observation is ever displaced
+    by a later run of the same commit. D187 carried the first displacement of the history
+    (run 47570708230 of 98fff1a over 47565956269, both green, same tree), which a commit made
+    by *modifying* run.json, and the addition-only form then compared the new run's end with
+    the ledger of the commit that had recorded the old one — a chronology neither commit ever
+    broke. Every commit that adds or moves the record is a recording event and is held here.
+    """
+    chrono._commits_present()
+    out: dict[str, list[tuple[str, datetime]]] = {}
+    for sha in OBSERVATIONS:
+        rel = f"{ci.EVIDENCE}/{sha}/run.json"
+        lines = subprocess.run(
+            ["git", "log", "--diff-filter=AM", "--format=%H %cI", "HEAD", "--", rel],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.split("\n")
+        out[sha] = [
+            (line.split(" ")[0], datetime.fromisoformat(line.split(" ")[1]).astimezone(ci.UTC))
+            for line in lines
+            if line
+        ]
+    return out
+
+
 def test_the_ledger_committed_with_each_run_was_fetched_after_the_run_and_before_the_commit() -> (
     None
 ):
     """Commit, run, end of run, fetch, recording commit: the ledger a recorder holds is dated
     between the end of every run it recorded and the recorder's own date. A ledger dated after
-    the commit that holds it would have been typed."""
-    for sha, recorders in _recorders().items():
-        ended = ci._instant(OBSERVATIONS[sha]["run"]["updated_at"])
-        assert ended is not None
+    the commit that holds it would have been typed. The run a recorder is held to is the one
+    its own tree stored: a displacement rewrites which run the current receipt carries, and a
+    commit that recorded the displaced run answered to that run's end, not its successor's."""
+    for sha, recorders in _recorders_or_movers().items():
         for recorder, committed in recorders:
             raw = _show(recorder, ci.LEDGER)
             if raw is None:
                 # The first receipts had no ledger (it dates from D062's second commit).
                 continue
+            run_raw = _show(recorder, f"{ci.EVIDENCE}/{sha}/run.json")
+            assert run_raw is not None, f"{recorder[:12]}: no run record of {sha[:12]} in its tree"
+            ended = ci._instant(json.loads(run_raw)["updated_at"])
+            assert ended is not None
             fetched = ci._instant(json.loads(raw)["fetched_at"])
             assert fetched is not None
             assert ended <= fetched, f"{recorder[:12]}: ledger older than run of {sha[:12]}"
