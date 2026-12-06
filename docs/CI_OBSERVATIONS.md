@@ -236,7 +236,7 @@ Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_c
 | `47630573358` | `2ef5c322f5498d06c305dbfc7f3f922367dc3de0` | failure | DECISIONS.md D210 | `ledger_row_only` | no |
 | `47631699145` | `bd96d9b6fb68901cd0c4f131656bc9b6b9a4385f` | failure | DECISIONS.md D211 | `ledger_row_only` | no |
 | `47633676368` | `e84abfd4920534e798b029494f41f8d5f0e1cd9b` | failure | DECISIONS.md D211 | `ledger_row_only` | no |
-| `47641496560` | `e84baf97ab3bfced8078a59370654ca82ef34e03` | failure | DECISIONS.md D215 | `not_recorded` | no record to compare |
+| `47641496560` | `e84baf97ab3bfced8078a59370654ca82ef34e03` | failure | DECISIONS.md D212 | `not_recorded` | no record to compare |
 
 ## The commit that holds this file
 

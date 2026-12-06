@@ -670,6 +670,10 @@ strict-json-unwalked-pair-readiness: ## The executable-readiness package for the
 strict-json-unwalked-pair-readiness-check: ## Fail if the committed unwalked-pair readiness package or its document block are not what the tree produces. Writes nothing.
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_unwalked_pair_execution_readiness.py
 
+.PHONY: strict-json-followers
+strict-json-followers: ## Rebuild the coupled strict-parsing generated followers in explicit dependency order (consequences, evidence, unwalked-pair design, execution readiness), repeating the complete pass until no output byte moves and refusing oscillation. Every write is by the owning builder; no parser or rehearsal changes, no model call, no test_frozen (about a minute per pass on a shared machine; not part of validate; DECISIONS.md D212).
+	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_followers.py
+
 .PHONY: strict-json-rehearsal strict-json-rehearsal-check strict-json-rehearsal-dry-run strict-json-rehearsal-dry-run-check strict-json-status strict-json-signoff-check strict-json-signoff-template
 strict-json-rehearsal: ## Walk the migration each rehearsed strict-parsing policy needs on temporary copies of the tree, and its reversal; writes data/manifests/strict_json_migration_rehearsal.json, the block of docs/STRICT_JSON_MIGRATION.md, and the record and progress log of the run. Six stages, one child process at a time; a finished stage is kept outside the tree and the same command continues after it if stopped (ARGS="--work-dir DIR", "--only STAGE", "--redo STAGE", "--step-timeout SECONDS"). Changes no parser of the tree; no model call; no test_frozen (tens of minutes on a shared machine; not part of validate; DECISIONS.md D113, D119).
 	env -u OPENCODE_API_KEY -u CONTABENCH_API_KEY -u CONTABENCH_API_BASE_URL PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py rehearse --write $(ARGS)

@@ -30,6 +30,22 @@ def test_committed_manifest_and_document_block_are_what_the_tree_produces(built:
     assert doc == design.doc_with_block(doc, design.render_block(built))
 
 
+def test_predicted_file_counts_are_the_consequences_manifest_counts() -> None:
+    """D212 regression: the downstream design may not be left behind after consequences move."""
+    consequences = json.loads((ROOT / design.CONSEQUENCES_REL).read_text(encoding="utf-8"))
+    predicted = {
+        f"{row[design.AXES[0]]} + {row[design.AXES[1]]}": len(
+            row["files_holding_a_hash_that_moves"]
+        )
+        for row in consequences["interaction"]["pairs"]
+    }
+    committed = json.loads(design.OUT.read_text(encoding="utf-8"))
+    assert {
+        row["pair"]: row["predicted"]["n_files_holding_a_hash_that_moves"]
+        for row in committed["pairs"]
+    } == predicted
+
+
 def test_it_holds_no_digest_so_the_consequences_manifest_does_not_follow_it() -> None:
     for path in (design.OUT, design.DOC):
         assert not design.holds_a_digest(path.read_text(encoding="utf-8")), path

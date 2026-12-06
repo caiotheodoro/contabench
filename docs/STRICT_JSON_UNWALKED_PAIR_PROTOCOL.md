@@ -61,6 +61,17 @@ Whether it does is a question for the operator, listed below. Nothing here edits
 - Section 5 names machines and environments by role. It does not say which hosts are
   independent; that question is the operator's.
 
+## Regenerating the strict-parsing followers
+
+The artifacts below are coupled. The decision evidence reads the consequences manifest, this
+design reads both, and the execution-readiness package reads this design. Rebuilding only the
+first artifact after its inputs move can therefore leave a downstream artifact stale even when
+every owning builder is correct. `make strict-json-followers` is the explicit regeneration
+control for that chain: it runs the owning builders in that order and repeats the complete pass
+until no output byte moves, refusing oscillation rather than calling it a fixed point
+(`DECISIONS.md` D212). The control changes no parser, walks no rehearsal, signs nothing and
+decides no strict-parsing question; the individual currency tests and checks remain in force.
+
 ## Measurements
 
 <!-- BEGIN GENERATED: strict-json-unwalked-pair-design -->

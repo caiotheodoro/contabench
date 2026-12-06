@@ -131,6 +131,21 @@ def test_refusals_are_strict(built: dict) -> None:
             mod.validate_record(rec, index)
 
 
+def test_not_a_date_refusal_is_interpreter_independent() -> None:
+    """The control manifest may not embed a stdlib message that changed in Python 3.15."""
+    rec = {
+        "question": "L2-1",
+        "alternative": "a",
+        "provision": "art. planted (not law)",
+        "answered_on": "2026-02-30",
+        "provenance": "planted in the test",
+        "decision": "D000",
+    }
+    with pytest.raises(mod.Refused) as caught:
+        mod.validate_record(rec, mod.question_index())
+    assert str(caught.value) == "record: answered_on is not a date"
+
+
 def test_outra_eliminates_every_offered_policy(built: dict) -> None:
     index = mod.question_index()
     rec = {

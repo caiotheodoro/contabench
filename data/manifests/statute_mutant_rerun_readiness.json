@@ -22,7 +22,7 @@
   "freshness": {
    "path": "data/manifests/statute_mutants_freshness.json",
    "state": "behind",
-   "n_differ_and_make_the_report_stale": 20,
+   "n_differ_and_make_the_report_stale": 22,
    "n_differ_and_are_never_run_on_a_mutant": 1
   },
   "adoption": {
@@ -34,7 +34,7 @@
     "kills_not_supported": 0,
     "survivors_holding": 0,
     "survivors_not_reverified": 0,
-    "differing_files": 21
+    "differing_files": 23
    }
   }
  },
@@ -223,6 +223,22 @@
     "why": "no test of the file is run on a mutant (D105)"
    },
    {
+    "path": "tests/test_strict_json_followers.py",
+    "how": "added",
+    "role": "test_module",
+    "effect": "survivors",
+    "why": "its tests were run on no mutant"
+   },
+   {
+    "path": "tests/test_strict_json_unwalked_pair_design.py",
+    "how": "changed",
+    "role": "test_module",
+    "bytes_of_the_run": "at hand, hash as recorded",
+    "syntax_tree": "differs",
+    "effect": "rows_resting_on_it_and_survivors",
+    "why": "its tests are not the ones the run had"
+   },
+   {
     "path": "tests/test_strict_json_unwalked_pair_execution_readiness.py",
     "how": "added",
     "role": "test_module",
@@ -354,7 +370,7 @@
    },
    {
     "key": "differing_suite_files",
-    "statement": "The adoption record lists 21 hashed suite files that differ from the run; scripts, data files and documents tests read remain outside that hash scope.",
+    "statement": "The adoption record lists 23 hashed suite files that differ from the run; scripts, data files and documents tests read remain outside that hash scope.",
     "must_cite": [
      "data/manifests/statute_report_adoption.json"
     ],
