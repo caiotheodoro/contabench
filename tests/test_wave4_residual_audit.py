@@ -295,7 +295,13 @@ def test_what_d102_says_of_d095_and_d101_holds_on_this_tree() -> None:
         "test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held"
     )
     assert rehearsal not in named.BYTE_CHANGE_GATES
-    assert [rehearsal] == [t for gates in named.FILE_BYTE_CHANGE_GATES.values() for t in gates]
+    # D235 later applied the archived `98fff1a` correction, so the rehearsal is no longer the
+    # only file-specific gate. The residual fact remains exact: it is the first gate of the
+    # contamination file, not a global gate; the corrected file-gate shape is pinned, overlaps
+    # included, and the named-defect tests enumerate the rows that evidence it.
+    assert rehearsal == named.FILE_BYTE_CHANGE_GATES[named.LEAK][0]
+    assert len(named.FILE_BYTE_CHANGE_GATES[named.LEAK]) == 2
+    assert len([t for gates in named.FILE_BYTE_CHANGE_GATES.values() for t in gates]) == 71
     # D101: the reviewer-kind test "in tests/test_review_pack.py". It is in the wave-3 file.
     name = "test_an_attesting_reviewer_who_is_not_a_professional_does_not_open_the_gate"
     assert name not in (ROOT / "tests/test_review_pack.py").read_text(encoding="utf-8")
