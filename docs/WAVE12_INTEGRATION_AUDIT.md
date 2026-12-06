@@ -68,7 +68,7 @@ A third related omission was not foregrounded by the verifier: issue 25's prose 
 Only lane-scoped corrections are made:
 
 1. this audit document records the hostile distinctions above;
-2. D214's wrong heading date is explicitly explained in D223 rather than silently rewritten, because the decision-scope machinery treats post-arrival entry edits as hazards;
+2. D214's wrong heading date is explicitly explained in D229 rather than silently rewritten, because the decision-scope machinery treats post-arrival entry edits as hazards;
 3. issue 16's header names D222;
 4. the generated-staleness issue prose names D219 and the artifact's nineteen-entry missing-coverage scope;
 5. the named-defect prose anchors the twenty-one-file count to the D214 lane commit and directs current readers to `make named-defects-check RECORD=...` rather than a stale typed count.
