@@ -794,13 +794,27 @@ def _porcelain(repo: Path) -> str:
     return _git(repo, "status", "--porcelain", "--untracked-files=all")
 
 
-def record_validate(repo: Path, tools: Tools | None, scratch_mode: bool, out_dir: Path) -> dict:
-    """Run the exit condition on HEAD and write the receipt. In place: the tree must be clean,
-    and whether it is clean afterwards is recorded. In a scratch clone: the commit is read, not
-    the working tree."""
+def record_validate(
+    repo: Path,
+    tools: Tools | None,
+    scratch_mode: bool,
+    out_dir: Path,
+    commit: str = "HEAD",
+) -> dict:
+    """Run the exit condition on one commit and write the receipt. In place the commit must be
+    HEAD: the tree must be clean, and whether it is clean afterwards is recorded. In a scratch
+    clone an ancestor or other commit present in the repository is read exactly, not the working
+    tree; this is how a later descendant backfills the receipt of a merge head without moving
+    its own HEAD."""
     command = gate_config(repo)["required_command"]
-    sha = _git(repo, "rev-parse", "HEAD").strip()
-    tree = _git(repo, "rev-parse", "HEAD^{tree}").strip()
+    sha = _git(repo, "rev-parse", f"{commit}^{{commit}}").strip()
+    head = _git(repo, "rev-parse", "HEAD").strip()
+    if not scratch_mode and sha != head:
+        raise RuntimeError(
+            "an in-place receipt can be of HEAD only; use --scratch --commit to read another "
+            "commit without moving this checkout"
+        )
+    tree = _git(repo, "rev-parse", f"{sha}^{{tree}}").strip()
     clean_before = _porcelain(repo) == ""
     if not scratch_mode and not clean_before:
         raise RuntimeError(
@@ -1299,14 +1313,22 @@ def controls() -> dict:
              1, decide(tip))
 
         def validate_merge(sha: str) -> int:
-            toy.git("checkout", "-q", "--detach", sha)
-            done_validate = toy.gate("record-validate")
-            toy.git("checkout", "-q", "main")
-            return done_validate.returncode
+            return toy.gate("record-validate", "--scratch", "--commit", sha).returncode
 
         merge_rcs = sorted({validate_merge(good_merge), validate_merge(bad_merge)})
-        case("a validation receipt is written for each merge head, green or failing",
+        case("a validation receipt is written for each exact merge head, green or failing, without moving HEAD",
              [0, 1], merge_rcs)
+        case("the exact-merge receipts name the merge commits, not the checkout's HEAD",
+             [good_merge, bad_merge],
+             [json.loads((toy.receipts / f"{sha}.json").read_text())["commit"]
+              for sha in (good_merge, bad_merge)])
+        receipt_names_before = sorted(p.name for p in toy.receipts.glob("*.json"))
+        done = toy.gate("record-validate", "--commit", good_merge)
+        receipt_names_after = sorted(p.name for p in toy.receipts.glob("*.json"))
+        case("an in-place receipt of a commit other than HEAD is refused and writes nothing",
+             {"rc": 2, "receipts_before_after_same": True},
+             {"rc": done.returncode,
+              "receipts_before_after_same": receipt_names_before == receipt_names_after})
         case("the gated ref is let through once the head and every merge have receipts", 0, decide(tip))
 
         receipt_path = toy.receipts / f"{tip}.json"
@@ -1634,8 +1656,13 @@ def cmd_bisect_run(args) -> int:
 
 def cmd_record_validate(args) -> int:
     try:
-        receipt = record_validate(ROOT, _tools(args) if args.scratch else None, args.scratch,
-                                  receipts_dir(ROOT))
+        receipt = record_validate(
+            ROOT,
+            _tools(args) if args.scratch else None,
+            args.scratch,
+            receipts_dir(ROOT),
+            args.commit,
+        )
     except RuntimeError as exc:
         _log(f"record-validate: {exc}")
         return 2
@@ -1758,6 +1785,11 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_bisect_run)
     p = sub.add_parser("record-validate")
     p.add_argument("--scratch", action="store_true")
+    p.add_argument(
+        "--commit",
+        default="HEAD",
+        help="commit to read; a commit other than HEAD requires --scratch",
+    )
     p.set_defaults(fn=cmd_record_validate)
     p = sub.add_parser("receipt-status")
     p.add_argument("--commit", default="HEAD")

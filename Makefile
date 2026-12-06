@@ -703,7 +703,7 @@ gb-renewal-design-check: ## The committed renewal design and its document block 
 gb-renewal-record-check: ## data/manifests/gb_renewal_record.json against DECISIONS.md, the engine, the design manifest and the ledger. Passes on the undecided record; grants nothing. Not part of validate.
 	PYTHONPATH=src $(PYTHON) scripts/gb_renewal_design.py --record-check
 
-.PHONY: integration-lanes integration-step integration-chain integration-chain-check integration-chain-report integration-skip-list validate-receipt validate-receipt-status integration-adopt-receipts push-gate-install push-gate-status integration-gate-controls integration-gate-controls-check
+.PHONY: integration-lanes integration-step integration-chain integration-chain-check integration-chain-report integration-skip-list validate-receipt validate-receipt-status integration-adopt-receipts push-gate-install push-gate-status integration-gate-controls integration-gate-controls-check merge-validation-backfill merge-validation-backfill-check merge-validation-backfill-collect merge-validation-backfill-status
 INTEGRATION_GATE = $(PYTHON) scripts/integration_gate.py --pytest $(PYTEST) --ruff $(RUFF)
 integration-lanes: ## Before merging: does each lane tip in REFS="a b ..." collect its tests and pass lint, read in a scratch clone with the tip's own Makefile? Exits 2 naming the tips that do not (DECISIONS.md D160). Writes nothing.
 	@if [ -z "$(REFS)" ]; then echo "integration-lanes needs REFS=\"<lane ref> ...\"" >&2; exit 2; fi
@@ -726,14 +726,29 @@ integration-chain-check: ## The committed chain and merge-validation records aga
 integration-merge-validation-check: ## The committed merge-validation records against the committed receipts, chain records and history they name. Same reader as integration-chain-check; separate so the generated-file map can name the merge-validation artifact. Reruns nothing.
 	$(INTEGRATION_GATE) chain-check
 
+merge-validation-backfill: ## Derive the exact merge-head validation backfill record of BASE..HEAD (or HEAD=...) into data/integration/merge_validation_backfill/NAME.json and the document block. Reads git and committed evidence; reruns no validation (D191).
+	@if [ -z "$(BASE)" ] || [ -z "$(NAME)" ]; then echo "merge-validation-backfill needs BASE=<commit> NAME=<record name>" >&2; exit 2; fi
+	$(PYTHON) scripts/merge_validation_backfill.py build --base $(BASE) --head $(or $(HEAD),HEAD) --name $(NAME) --write
+
+merge-validation-backfill-check: ## The committed backfill records and document block are what git and the committed evidence give. Reruns nothing (also a test; seconds).
+	$(PYTHON) scripts/merge_validation_backfill.py check
+
+merge-validation-backfill-collect: ## Heavy integration step, deliberately not part of validate: sequentially collect exact validate receipts for merge heads of NAME. Optional COMMIT=<sha> selects one; LIMIT=<n> is diagnostic. Writes receipts outside the tree, preserves red receipts, never overwrites one.
+	@if [ -z "$(NAME)" ]; then echo "merge-validation-backfill-collect needs NAME=<record name>" >&2; exit 2; fi
+	$(PYTHON) scripts/merge_validation_backfill.py collect --name $(NAME) $(if $(COMMIT),--commit $(COMMIT),) $(if $(LIMIT),--limit $(LIMIT),) --python $(PYTHON) --pytest $(PYTEST) --ruff $(RUFF)
+
+merge-validation-backfill-status: ## Print local and committed exact-receipt presence for merge heads of NAME. Reads receipts only; runs nothing.
+	@if [ -z "$(NAME)" ]; then echo "merge-validation-backfill-status needs NAME=<record name>" >&2; exit 2; fi
+	$(PYTHON) scripts/merge_validation_backfill.py status --name $(NAME)
+
 integration-chain-report: ## Beside each recorded commit: testable or not, a validate receipt in the tree, and what the ledger and the typed claims hold of its hosted runs, read now and stored nowhere. Writes nothing.
 	$(INTEGRATION_GATE) chain-report
 
 integration-skip-list: ## The commits the chain records name as not testable, one per line, for git bisect skip.
 	@$(INTEGRATION_GATE) skip-list
 
-validate-receipt: ## Run make validate on HEAD of a clean tree (SCRATCH=1: on the commit in a scratch clone) and write its receipt outside the tree; the push gate reads it. Exit 1 when validate failed or left the tree changed, 2 when the tree is not the commit (D160).
-	$(INTEGRATION_GATE) record-validate $(if $(SCRATCH),--scratch,)
+validate-receipt: ## Run make validate on COMMIT (default HEAD) of a clean tree (SCRATCH=1: exact historic commits too, without moving this checkout) and write its receipt outside the tree; the push gate reads it. Exit 1 when validate failed or left the tree changed, 2 when the tree is not the commit (D160).
+	$(INTEGRATION_GATE) record-validate $(if $(SCRATCH),--scratch,) --commit $(or $(COMMIT),HEAD)
 
 validate-receipt-status: ## Would the push gate let COMMIT (default HEAD) through? Reads the local receipt; runs nothing.
 	$(INTEGRATION_GATE) receipt-status --commit $(or $(COMMIT),HEAD)
@@ -752,8 +767,8 @@ integration-gate-controls: ## Planted cases on a scripted repository (a lane tha
 
 .PHONY: segmented-validate segmented-validate-resume segmented-validate-status segmented-validate-audit
 SEGMENT_SIZE ?= 25
-segmented-validate: ## Supplementary resumable validation evidence on HEAD in a scratch clone: every validate step, with pytest split into resumable segments. Writes outside the tree; never a substitute for make validate or a push-gate receipt (D183; not part of validate).
-	$(PYTHON) scripts/segmented_validate.py --python $(PYTHON) --pytest $(PYTEST) --ruff $(RUFF) run --scratch --segment-size $(SEGMENT_SIZE)
+segmented-validate: ## Supplementary resumable validation evidence on COMMIT (default HEAD) in a scratch clone: every validate step, with pytest split into resumable segments. Writes outside the tree; never a substitute for make validate or a push-gate receipt (D183; not part of validate).
+	$(PYTHON) scripts/segmented_validate.py --python $(PYTHON) --pytest $(PYTEST) --ruff $(RUFF) run --scratch --commit $(or $(COMMIT),HEAD) --segment-size $(SEGMENT_SIZE)
 
 segmented-validate-resume: ## Resume one segmented validation run: make segmented-validate-resume RUN_DIR=/path/to/run. Writes only inside that run directory; not part of validate.
 	@if [ -z "$(RUN_DIR)" ]; then echo "segmented-validate-resume needs RUN_DIR=<run directory printed by segmented-validate>" >&2; exit 2; fi

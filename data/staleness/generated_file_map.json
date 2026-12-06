@@ -1069,6 +1069,22 @@
    "inputs": [
     "**"
    ]
+  },
+  {
+   "id": "merge-validation-backfill",
+   "check": "merge-validation-backfill-check",
+   "build": "merge-validation-backfill",
+   "outputs": [
+    "data/integration/merge_validation_backfill/wave9-integrated.json",
+    "docs/MERGE_VALIDATION_BACKFILL.md"
+   ],
+   "inputs": [
+    "data/integration/merge_validation/**",
+    "data/manifests/ci_evidence/**",
+    "docs/MERGE_VALIDATION_BACKFILL.md",
+    "scripts/merge_validation_backfill.py"
+   ],
+   "reads_history": true
   }
  ],
  "checks_not_mapped": [
