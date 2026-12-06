@@ -1,286 +1,363 @@
 {
- "schema_version": "1.0.0",
- "what": "Runs of .github/workflows/validate.yml that did not conclude success, are of a commit in merged history, and are ledger rows only: for each, the kind of reason it is not an observation and the entry that states it. Typed by hand; scripts/ci_merged_runs.py checks the condition of each kind against the ledger, the receipt and git, and fails on a run of that description that is neither an observation nor a row here (DECISIONS.md D143). A row is not evidence of what the run did: no log of it is stored.",
- "justifications": [
-  {
-   "run_id": 46592546183,
-   "head_sha": "23ad399a4f6214640626816762acd79d4a77b373",
-   "conclusion": "failure",
-   "kind": "before_the_first_observation",
-   "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
-  },
-  {
-   "run_id": 46598832189,
-   "head_sha": "13035a234a049173f0fd46e5c86161949108e17e",
-   "conclusion": "failure",
-   "kind": "before_the_first_observation",
-   "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
-  },
-  {
-   "run_id": 46599943385,
-   "head_sha": "18dcf85d3263d0e402738213c2fd45bb88233631",
-   "conclusion": "failure",
-   "kind": "before_the_first_observation",
-   "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
-  },
-  {
-   "run_id": 46600561939,
-   "head_sha": "2d8238d62cd210a646feaf79abda2804df597ac4",
-   "conclusion": "failure",
-   "kind": "before_the_first_observation",
-   "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
-  },
-  {
-   "run_id": 46603061931,
-   "head_sha": "d44017261bbedf219052e893e7610b6c11556190",
-   "conclusion": "failure",
-   "kind": "before_the_first_observation",
-   "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
-  },
-  {
-   "run_id": 46604074291,
-   "head_sha": "95465d75e513bd833f378b6e0b5985589a9d890c",
-   "conclusion": "failure",
-   "kind": "before_the_first_observation",
-   "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
-  },
-  {
-   "run_id": 46836490246,
-   "head_sha": "b43c7cb037b1f61fb2f6f6c91bbfa94ef30e7a75",
-   "conclusion": "failure",
-   "kind": "before_the_first_observation",
-   "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
-  },
-  {
-   "run_id": 46837044363,
-   "head_sha": "2eaf977866ce1d18198c2b92896f2592b573609b",
-   "conclusion": "failure",
-   "kind": "before_the_first_observation",
-   "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
-  },
-  {
-   "run_id": 46838147760,
-   "head_sha": "856f7060551d217c5e34213843176cb04f32bcbe",
-   "conclusion": "failure",
-   "kind": "before_the_first_observation",
-   "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
-  },
-  {
-   "run_id": 46895433671,
-   "head_sha": "a5b547e1eda5d19b259d6bef46a732befa144056",
-   "conclusion": "cancelled",
-   "kind": "cancelled_before_any_job_failed",
-   "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062)"
-  },
-  {
-   "run_id": 47088772294,
-   "head_sha": "feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4",
-   "conclusion": "cancelled",
-   "kind": "cancelled_before_any_job_failed",
-   "stated_in": "DECISIONS.md D143"
-  },
-  {
-   "run_id": 47108317480,
-   "head_sha": "2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232",
-   "conclusion": "cancelled",
-   "kind": "cancelled_before_any_job_failed",
-   "stated_in": "DECISIONS.md D136"
-  },
-  {
-   "run_id": 47183427616,
-   "head_sha": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
-   "conclusion": "cancelled",
-   "kind": "cancelled_before_any_job_failed",
-   "stated_in": "DECISIONS.md D161 (the run D144 found; started on contabench-wave7/wave6-red-lane-run-observations and superseded there by ba2f89c)"
-  },
-  {
-   "run_id": 47318901135,
-   "head_sha": "7f186b40d79184aafdc30df6e1d7f41e2da35de4",
-   "conclusion": "cancelled",
-   "kind": "cancelled_before_any_job_failed",
-   "stated_in": "DECISIONS.md D173 (started on contabench-wave8/full-named-defect-run-756faac and superseded there by ce8b004)"
-  },
-  {
-   "run_id": 47322406022,
-   "head_sha": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
-   "conclusion": "cancelled",
-   "kind": "cancelled_before_any_job_failed",
-   "stated_in": "DECISIONS.md D173 (started on contabench-wave8/signing-reader-residual-harmonization-design and superseded there by 541b101)"
-  },
-  {
-   "run_id": 47608665522,
-   "head_sha": "290e8c68a14e8d3f36355654008c4100c3cbdd24",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47613230048,
-   "head_sha": "c1687c5d7aa862498bca3ded7647655144580a53",
-   "conclusion": "cancelled",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47613450827,
-   "head_sha": "492125a858f33ee5dd392a1af1854d157ba229c8",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47613945779,
-   "head_sha": "3f92a44c57985b33254d8c817fb3694a173ebb28",
-   "conclusion": "cancelled",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47614393313,
-   "head_sha": "21461c79913e860667f5462d6ba3631e007c1d22",
-   "conclusion": "cancelled",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47614525247,
-   "head_sha": "a5104af184465d2490deb365d92d81d2737286e8",
-   "conclusion": "cancelled",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47614804551,
-   "head_sha": "f3295e27e25da16140404dcee3a11d2c519edadf",
-   "conclusion": "cancelled",
-   "kind": "cancelled_before_any_job_failed",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47615772106,
-   "head_sha": "04ffeb282c8cb0b540a7ad280bfcb175449928ad",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47616563230,
-   "head_sha": "93aa3194d331e852617185b95b4579f4e7775590",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47617777742,
-   "head_sha": "e8362bfff7bf85153a7ce46ef42299d0222e059b",
-   "conclusion": "cancelled",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47621689841,
-   "head_sha": "e000440935dc0f8a0a9919593535e98ee3d31932",
-   "conclusion": "cancelled",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47624695306,
-   "head_sha": "810ce96b5e45ed9538c154b4147c4f473870d6c7",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47627726887,
-   "head_sha": "810ce96b5e45ed9538c154b4147c4f473870d6c7",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47628116644,
-   "head_sha": "afb79b1a529e2b6443cd9a2b1d17c63d52100081",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47628410160,
-   "head_sha": "a37e8f20e5bf04e80199c01f7c1cd2934c6b8f7d",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47629246310,
-   "head_sha": "3b828edb7dd007bd0cabc5aa76dc99dcf8033274",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47629367166,
-   "head_sha": "cd20989617685e6ec7a56175f4ae66d9decd7f73",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47629607907,
-   "head_sha": "140991a6e4de3e05e8a1f46cb95a0cf3bab7c0da",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47629660799,
-   "head_sha": "88ac546fc0c83827cbef6f9c168e4f2dd47bb725",
-   "conclusion": "cancelled",
-   "kind": "cancelled_before_any_job_failed",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47629764812,
-   "head_sha": "c7c6421b6439d319dbd930822e503eaf4eb26a8a",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47630030417,
-   "head_sha": "6c2e8aa287f17ade56b9a5e1ac3c417acd34b3d7",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47630458400,
-   "head_sha": "d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7",
-   "conclusion": "cancelled",
-   "kind": "cancelled_before_any_job_failed",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47630573358,
-   "head_sha": "2ef5c322f5498d06c305dbfc7f3f922367dc3de0",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47631699145,
-   "head_sha": "bd96d9b6fb68901cd0c4f131656bc9b6b9a4385f",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  },
-  {
-   "run_id": 47633676368,
-   "head_sha": "e84abfd4920534e798b029494f41f8d5f0e1cd9b",
-   "conclusion": "failure",
-   "kind": "disclosed_until_first_green_descendant",
-   "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
-  }
- ]
+  "schema_version": "1.0.0",
+  "what": "Runs of .github/workflows/validate.yml that did not conclude success, are of a commit in merged history, and are ledger rows only: for each, the kind of reason it is not an observation and the entry that states it. Typed by hand; scripts/ci_merged_runs.py checks the condition of each kind against the ledger, the receipt and git, and fails on a run of that description that is neither an observation nor a row here (DECISIONS.md D143). A row is not evidence of what the run did: no log of it is stored.",
+  "justifications": [
+    {
+      "run_id": 46592546183,
+      "head_sha": "23ad399a4f6214640626816762acd79d4a77b373",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46598832189,
+      "head_sha": "13035a234a049173f0fd46e5c86161949108e17e",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46599943385,
+      "head_sha": "18dcf85d3263d0e402738213c2fd45bb88233631",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46600561939,
+      "head_sha": "2d8238d62cd210a646feaf79abda2804df597ac4",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46603061931,
+      "head_sha": "d44017261bbedf219052e893e7610b6c11556190",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46604074291,
+      "head_sha": "95465d75e513bd833f378b6e0b5985589a9d890c",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46836490246,
+      "head_sha": "b43c7cb037b1f61fb2f6f6c91bbfa94ef30e7a75",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46837044363,
+      "head_sha": "2eaf977866ce1d18198c2b92896f2592b573609b",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46838147760,
+      "head_sha": "856f7060551d217c5e34213843176cb04f32bcbe",
+      "conclusion": "failure",
+      "kind": "before_the_first_observation",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062); lane commits were not validated one by one (D057)"
+    },
+    {
+      "run_id": 46895433671,
+      "head_sha": "a5b547e1eda5d19b259d6bef46a732befa144056",
+      "conclusion": "cancelled",
+      "kind": "cancelled_before_any_job_failed",
+      "stated_in": "ISSUES.md issue 16, 'Runs that did not pass' (D062)"
+    },
+    {
+      "run_id": 47088772294,
+      "head_sha": "feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4",
+      "conclusion": "cancelled",
+      "kind": "cancelled_before_any_job_failed",
+      "stated_in": "DECISIONS.md D143"
+    },
+    {
+      "run_id": 47108317480,
+      "head_sha": "2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232",
+      "conclusion": "cancelled",
+      "kind": "cancelled_before_any_job_failed",
+      "stated_in": "DECISIONS.md D136"
+    },
+    {
+      "run_id": 47183427616,
+      "head_sha": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+      "conclusion": "cancelled",
+      "kind": "cancelled_before_any_job_failed",
+      "stated_in": "DECISIONS.md D161 (the run D144 found; started on contabench-wave7/wave6-red-lane-run-observations and superseded there by ba2f89c)"
+    },
+    {
+      "run_id": 47318901135,
+      "head_sha": "7f186b40d79184aafdc30df6e1d7f41e2da35de4",
+      "conclusion": "cancelled",
+      "kind": "cancelled_before_any_job_failed",
+      "stated_in": "DECISIONS.md D173 (started on contabench-wave8/full-named-defect-run-756faac and superseded there by ce8b004)"
+    },
+    {
+      "run_id": 47322406022,
+      "head_sha": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+      "conclusion": "cancelled",
+      "kind": "cancelled_before_any_job_failed",
+      "stated_in": "DECISIONS.md D173 (started on contabench-wave8/signing-reader-residual-harmonization-design and superseded there by 541b101)"
+    },
+    {
+      "run_id": 47608665522,
+      "head_sha": "290e8c68a14e8d3f36355654008c4100c3cbdd24",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47613230048,
+      "head_sha": "c1687c5d7aa862498bca3ded7647655144580a53",
+      "conclusion": "cancelled",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47613450827,
+      "head_sha": "492125a858f33ee5dd392a1af1854d157ba229c8",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47613945779,
+      "head_sha": "3f92a44c57985b33254d8c817fb3694a173ebb28",
+      "conclusion": "cancelled",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47614393313,
+      "head_sha": "21461c79913e860667f5462d6ba3631e007c1d22",
+      "conclusion": "cancelled",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47614525247,
+      "head_sha": "a5104af184465d2490deb365d92d81d2737286e8",
+      "conclusion": "cancelled",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47614804551,
+      "head_sha": "f3295e27e25da16140404dcee3a11d2c519edadf",
+      "conclusion": "cancelled",
+      "kind": "cancelled_before_any_job_failed",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47615772106,
+      "head_sha": "04ffeb282c8cb0b540a7ad280bfcb175449928ad",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47616563230,
+      "head_sha": "93aa3194d331e852617185b95b4579f4e7775590",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47617777742,
+      "head_sha": "e8362bfff7bf85153a7ce46ef42299d0222e059b",
+      "conclusion": "cancelled",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47621689841,
+      "head_sha": "e000440935dc0f8a0a9919593535e98ee3d31932",
+      "conclusion": "cancelled",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47624695306,
+      "head_sha": "810ce96b5e45ed9538c154b4147c4f473870d6c7",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47627726887,
+      "head_sha": "810ce96b5e45ed9538c154b4147c4f473870d6c7",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47628116644,
+      "head_sha": "afb79b1a529e2b6443cd9a2b1d17c63d52100081",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47628410160,
+      "head_sha": "a37e8f20e5bf04e80199c01f7c1cd2934c6b8f7d",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47629246310,
+      "head_sha": "3b828edb7dd007bd0cabc5aa76dc99dcf8033274",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47629367166,
+      "head_sha": "cd20989617685e6ec7a56175f4ae66d9decd7f73",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47629607907,
+      "head_sha": "140991a6e4de3e05e8a1f46cb95a0cf3bab7c0da",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47629660799,
+      "head_sha": "88ac546fc0c83827cbef6f9c168e4f2dd47bb725",
+      "conclusion": "cancelled",
+      "kind": "cancelled_before_any_job_failed",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47629764812,
+      "head_sha": "c7c6421b6439d319dbd930822e503eaf4eb26a8a",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47630030417,
+      "head_sha": "6c2e8aa287f17ade56b9a5e1ac3c417acd34b3d7",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47630458400,
+      "head_sha": "d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7",
+      "conclusion": "cancelled",
+      "kind": "cancelled_before_any_job_failed",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47630573358,
+      "head_sha": "2ef5c322f5498d06c305dbfc7f3f922367dc3de0",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47631699145,
+      "head_sha": "bd96d9b6fb68901cd0c4f131656bc9b6b9a4385f",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47633676368,
+      "head_sha": "e84abfd4920534e798b029494f41f8d5f0e1cd9b",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D211; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47641496560,
+      "head_sha": "e84baf97ab3bfced8078a59370654ca82ef34e03",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D212, D222; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47647692771,
+      "head_sha": "92c1db0261d85a9673f6b0dd7b6a1a3c9a0aed4b",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D222; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47648185281,
+      "head_sha": "6060f4dd4f118e8f52d579d86f484bd06e11189f",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D222; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47648984942,
+      "head_sha": "29baeadb37a8156e1f0560140bebba47e8e97645",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D222; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47649135153,
+      "head_sha": "3539a5c0e9921a47053224f49af4cbc94e6d43f5",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D222; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47649406456,
+      "head_sha": "bfdc8f73b6bcbf0905d99c7cf3ad9a23b5be3793",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D222; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47649447951,
+      "head_sha": "32fc2f4f90b5c434bb7544fa92176d2a58f259b7",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D222; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47649493015,
+      "head_sha": "0a68365241583ca9af4486306c69197f5b1890bd",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D222; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47651296845,
+      "head_sha": "d68ef239cf6e43bd787bbe2abd3a953615171964",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D222; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47652423858,
+      "head_sha": "13efad28ac8b976ab16dad76f594f0807afdb33a",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D222; ISSUES.md issue 16"
+    },
+    {
+      "run_id": 47656872124,
+      "head_sha": "061c7663db7899ceab3c21f0be87f21079c9d444",
+      "conclusion": "failure",
+      "kind": "disclosed_until_first_green_descendant",
+      "stated_in": "DECISIONS.md D222; ISSUES.md issue 16"
+    }
+  ]
 }
