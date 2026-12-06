@@ -154,7 +154,7 @@ def test_issue_16_and_the_entry_name_each_commit_and_do_not_call_the_history_gre
     protocol = (ROOT / "docs/CI_RECEIPT.md").read_text(encoding="utf-8")
     assert "make ci-merged-runs-check" in protocol
     assert "conversion-plan" in protocol
-    assert "--run-id" in protocol and "--no-ledger" in protocol
+    assert "--red-run-id" in protocol and "--green-run-id" in protocol
     assert "Never amend or rewrite history" in protocol
     for kind in mr.KINDS:
         assert f"`{kind}`" in protocol
@@ -498,10 +498,11 @@ def test_the_conversion_plan_names_the_exact_fetch_and_the_expiry_step() -> None
     (row,) = [r for r in result["temporary_rows"] if r["run_id"] == 4]
     assert row["state"] == "expired_and_observation_missing"
     assert row["fetch_command"] == (
-        "python scripts/ci_receipt.py fetch --sha d --run-id 4 --no-ledger"
+        "python scripts/ci_receipt.py pair-fetch --red-sha d --red-run-id 4 "
+        "--green-sha e --green-run-id 5"
     )
-    assert "--no-ledger" in result["ledger_refetch_guidance"]
-    assert "without --no-ledger" in result["ledger_refetch_guidance"]
+    assert "pair-fetch reads the exact red run" in result["ledger_refetch_guidance"]
+    assert "never treat the refreshed ledger as a log" in result["ledger_refetch_guidance"]
     assert "descendant" in result["self_observation_guard"]
 
     receipt["observations"].append(
@@ -514,6 +515,84 @@ def test_the_conversion_plan_names_the_exact_fetch_and_the_expiry_step() -> None
     (row,) = [r for r in plan()["temporary_rows"] if r["run_id"] == 4]
     assert row["state"] == "expired_and_observed"
     assert "remove the temporary row" in row["action"]
+
+
+def test_the_conversion_plan_keeps_an_unledgered_exact_claim_visible() -> None:
+    """A run created after ledger.fetched_at is not made a ledger row by hand. Its exact claim
+    still appears in the conversion plan: waiting before a green observed descendant, exact
+    fetch plus ledger refresh after one."""
+    ledger, receipt, given, history = copy.deepcopy(_fixture())
+    claims = {
+        "claims": [
+            {
+                "run_id": 99,
+                "head_sha": "d",
+                "claimed_conclusion": "failure",
+                "claimed_in": "D001",
+            }
+        ]
+    }
+
+    def plan():
+        return mr.conversion_plan(ledger, receipt, given, history["d"], history.__getitem__, claims)
+
+    (row,) = plan()["claimed_outside_ledger_rows"]
+    assert row["state"] == "waiting_for_a_green_observed_descendant_and_ledger_refresh"
+    assert row["fetch_command"] is None
+    assert "not a ledger row, log or observation" in row["action"]
+
+    receipt["observations"].append(
+        {
+            "commit": "e",
+            "green_on_every_matrix_interpreter": True,
+            "run": {"id": 5, "created_at": "2026-01-05T00:00:00Z"},
+        }
+    )
+    history["e"] = {"a", "b", "c", "d", "e"}
+    result = plan()
+    (row,) = result["claimed_outside_ledger_rows"]
+    assert row["state"] == "expired_unledgered_observation_missing"
+    assert row["fetch_command"] == (
+        "python scripts/ci_receipt.py pair-fetch --red-sha d --red-run-id 99 "
+        "--green-sha e --green-run-id 5"
+    )
+    assert result["n_expired_unledgered_observation_missing"] == 1
+    assert "refresh the ledger in the same recording commit" in row["action"]
+
+
+def test_the_conversion_plan_keeps_a_newly_ledgered_unjustified_run_visible() -> None:
+    """When a later ledger refresh turns an unledgered claim into a row before any temporary
+    justification could exist, the exact red run remains in the conversion plan rather than
+    becoming only an unexplained coverage failure."""
+    ledger, receipt, given, history = copy.deepcopy(_fixture())
+    receipt["observations"] = receipt["observations"][:1]
+    claims = {"claims": []}
+
+    def plan():
+        return mr.conversion_plan(ledger, receipt, given, history["d"], history.__getitem__, claims)
+
+    result = plan()
+    (row,) = [r for r in result["unjustified_ledger_rows"] if r["run_id"] == 4]
+    assert row["state"] == "unjustified_waiting_for_a_green_observed_descendant"
+    assert row["fetch_command"] is None
+    assert result["n_unjustified_ledger_rows"] == 1
+
+    receipt["observations"].append(
+        {
+            "commit": "e",
+            "green_on_every_matrix_interpreter": True,
+            "run": {"id": 5, "created_at": "2026-01-05T00:00:00Z"},
+        }
+    )
+    history["e"] = {"a", "b", "c", "d", "e"}
+    result = plan()
+    (row,) = result["unjustified_ledger_rows"]
+    assert row["state"] == "unjustified_observation_missing"
+    assert row["fetch_command"] == (
+        "python scripts/ci_receipt.py pair-fetch --red-sha d --red-run-id 4 "
+        "--green-sha e --green-run-id 5"
+    )
+    assert "permanent kind" in row["action"]
 
 
 def test_the_conversion_plan_can_convert_a_whole_cancellation_to_a_permanent_kind() -> None:

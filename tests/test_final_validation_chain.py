@@ -96,9 +96,11 @@ def test_the_recursive_order_names_the_red_evidence_and_follower_fixed_point() -
         "recording_head_is_the_next_content_problem",
     ]
     red = by_id["red_exact_evidence_waits_for_green_descendant"]
-    assert "SHA=<red-or-cancelled>" in red["command"]
-    assert "SHA=<green-descendant>" in red["command"]
+    assert "--red-sha <red-or-cancelled>" in red["command"]
+    assert "--red-run-id <run>" in red["command"]
+    assert "--green-sha <green-descendant>" in red["command"]
     assert "ci-receipt-check must fail" in red["rule"]
+    assert "before writing either evidence directory" in red["rule"]
     followers = by_id["recording_commit_rebuilds_derived_followers"]
     assert "make ci-receipt" in followers["command"]
     assert "make paper" in followers["command"]
@@ -142,6 +144,12 @@ def test_the_makefile_exposes_the_rehearsal_status_and_read_only_run_inspection(
     assert "scripts/final_validation_chain.py rehearsal" in makefile
     assert "scripts/final_validation_chain.py status" in makefile
     assert "scripts/final_validation_chain.py run-status --sha" in makefile
+    assert "ci-red-green-pair-plan" in makefile
+    assert "scripts/ci_receipt.py pair-plan" in makefile
+    assert "ci-red-green-pair-rehearsal" in makefile
+    assert "scripts/ci_receipt.py pair-rehearsal" in makefile
+    assert "ci-red-green-pair-fetch" in makefile
+    assert "scripts/ci_receipt.py pair-fetch" in makefile
     assert "validate:" in makefile
     validate_block = makefile.split("validate:", 1)[1].split("\n\n", 1)[0]
     assert "final-validation-chain" not in validate_block

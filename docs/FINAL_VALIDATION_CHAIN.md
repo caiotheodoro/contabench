@@ -34,7 +34,14 @@ nothing, so an unfinished run can be inspected without being turned into evidenc
    run has completed green, one recording commit may fetch the earlier red or cancelled run and
    that green run before the receipt is rebuilt; after the commit, the descendant is the green
    observation. A recording that exact-fetches red evidence without its green answer must fail
-   `make ci-receipt-check`.
+   `make ci-receipt-check`. The executable pair form is
+   `python scripts/ci_receipt.py pair-fetch --red-sha <red> --red-run-id <run> --green-sha <green> [--green-run-id <run>]`
+   with `HEAD` exactly at the green commit and a clean tree. It reads the red run record, job
+   records and logs, then the green run record, job records and logs, then the ledger; only after
+   every read does it write the two evidence directories and `runs_ledger.json`. It refuses an
+   unfinished run, a red success, a green non-success, a non-descendant green commit, the wrong
+   HEAD, a dirty tree, a mismatched run id, or a later run of either commit. `pair-plan` prints
+   this order and `pair-rehearsal` exercises it in memory; neither writes evidence.
 6. **Rebuild derived followers in the recording commit.** At minimum `make ci-receipt` and
    `make paper`; other generated followers are rebuilt in dependency order when their inputs
    moved. The recording commit is itself unobserved even when this fixed point is green.

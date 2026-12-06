@@ -353,23 +353,146 @@ def conversion_plan(
                         "the green descendant answers the red observation but is not its log"
                     ),
                     fetch_command=(
-                        "python scripts/ci_receipt.py fetch "
-                        f"--sha {run['head_sha']} --run-id {run_id} --no-ledger"
+                        "python scripts/ci_receipt.py pair-fetch "
+                        f"--red-sha {run['head_sha']} --red-run-id {run_id} "
+                        f"--green-sha {green_descendant['commit']} "
+                        f"--green-run-id {green_descendant['run']['id']}"
                     ),
                 )
         rows.append(row)
     rows.sort(key=lambda r: (r["run_id"] is None, r["run_id"] or 0))
     missing = [r for r in rows if r["state"] == "expired_and_observation_missing"]
+
+    # Since D162 a typed claim can be public before the ledger is refreshed. The final head of
+    # wave 11 is exactly that case: the run is real and disclosed, but it was created after
+    # ledger.fetched_at. Such a claim is not a temporary justification row (the check would
+    # refuse a row about a run the ledger does not list), and it must not disappear from the
+    # conversion plan for that reason.
+    unledgered_rows: list[dict[str, Any]] = []
+    for claim in (claims or {}).get("claims", []):
+        run_id = claim.get("run_id")
+        sha = claim.get("head_sha")
+        conclusion = claim.get("claimed_conclusion")
+        if (
+            run_id in listed
+            or run_id in observed_runs
+            or conclusion in ("success", None)
+            or sha not in merged
+        ):
+            continue
+        green_descendant = next(
+            (
+                obs
+                for obs in observations
+                if obs["green_on_every_matrix_interpreter"] and sha in merged_into(obs["commit"])
+            ),
+            None,
+        )
+        row: dict[str, Any] = {
+            "run_id": run_id,
+            "head_sha": sha,
+            "conclusion": conclusion,
+            "claimed_in": claim.get("claimed_in"),
+        }
+        if green_descendant is None:
+            row.update(
+                state="waiting_for_a_green_observed_descendant_and_ledger_refresh",
+                action=(
+                    "no conversion is possible yet; the typed claim is disclosure only, not a "
+                    "ledger row, log or observation"
+                ),
+                fetch_command=None,
+            )
+        else:
+            row.update(
+                state="expired_unledgered_observation_missing",
+                action=(
+                    "pair-fetch exactly this run with its green descendant and refresh the ledger "
+                    "in the same recording commit; the green descendant answers the red "
+                    "observation but is never its log"
+                ),
+                fetch_command=(
+                    "python scripts/ci_receipt.py pair-fetch "
+                    f"--red-sha {sha} --red-run-id {run_id} "
+                    f"--green-sha {green_descendant['commit']} "
+                    f"--green-run-id {green_descendant['run']['id']}"
+                ),
+            )
+        unledgered_rows.append(row)
+    unledgered_rows.sort(key=lambda r: r["run_id"])
+    unledgered_missing = [
+        r for r in unledgered_rows if r["state"] == "expired_unledgered_observation_missing"
+    ]
+
+    # A ledger refresh can bring in a run whose only disclosure so far was a typed claim. At
+    # that point the claim is no longer "outside the ledger", while no hand-written temporary
+    # row may have been possible before the refresh. Keep the exact run visible here instead of
+    # letting it become only a coverage failure. The row is still not evidence.
+    justified_run_ids = {row.get("run_id") for row in justifications.get("justifications", [])}
+    unjustified_rows: list[dict[str, Any]] = []
+    for run in sorted(ledger["runs"], key=lambda r: (r["created_at"], r["id"])):
+        run_id = run["id"]
+        sha = run["head_sha"]
+        if (
+            sha not in merged
+            or run["conclusion"] in ("success", None)
+            or run_id in observed_runs
+            or run_id in justified_run_ids
+        ):
+            continue
+        green_descendant = next(
+            (
+                obs
+                for obs in observations
+                if obs["green_on_every_matrix_interpreter"] and sha in merged_into(obs["commit"])
+            ),
+            None,
+        )
+        row = {
+            "run_id": run_id,
+            "head_sha": sha,
+            "conclusion": run["conclusion"],
+        }
+        if green_descendant is None:
+            row.update(
+                state="unjustified_waiting_for_a_green_observed_descendant",
+                action=(
+                    "the ledger row is neither observed nor justified; do not exact-fetch it "
+                    "before the green descendant that can answer it"
+                ),
+                fetch_command=None,
+            )
+        else:
+            row.update(
+                state="unjustified_observation_missing",
+                action=(
+                    "pair-fetch exactly this run with its green descendant or cover it by a "
+                    "permanent kind whose condition holds; the ledger row itself is not evidence"
+                ),
+                fetch_command=(
+                    "python scripts/ci_receipt.py pair-fetch "
+                    f"--red-sha {sha} --red-run-id {run_id} "
+                    f"--green-sha {green_descendant['commit']} "
+                    f"--green-run-id {green_descendant['run']['id']}"
+                ),
+            )
+        unjustified_rows.append(row)
     return {
         "temporary_rows": rows,
         "n_temporary_rows": len(rows),
         "n_expired_and_observation_missing": len(missing),
+        "claimed_outside_ledger_rows": unledgered_rows,
+        "n_claimed_outside_ledger_rows": len(unledgered_rows),
+        "n_expired_unledgered_observation_missing": len(unledgered_missing),
+        "unjustified_ledger_rows": unjustified_rows,
+        "n_unjustified_ledger_rows": len(unjustified_rows),
         "ledger_refetch_guidance": (
-            "Fetch exact runs with --no-ledger while converting, then make the last network "
-            "fetch without --no-ledger so runs_ledger.json is refreshed after every converted "
-            "run has ended. If the red-run evidence is restored from an earlier commit rather "
-            "than fetched again, that final fetch is of the green descendant's exact run. Never "
-            "edit the ledger by hand, and never treat the refreshed ledger as a log."
+            "For one red run answered by one green descendant, pair-fetch reads the exact red "
+            "run, the exact green run and only then the ledger before writing either evidence "
+            "directory or runs_ledger.json. If red-run evidence is restored from an earlier "
+            "commit rather than fetched again, the green descendant's exact run still has to be "
+            "fetched so the ledger is refreshed after every converted run has ended. Never edit "
+            "the ledger by hand, and never treat the refreshed ledger as a log."
         ),
         "self_observation_guard": (
             "The evidence is committed by a descendant of the commit it names. Do not amend or "

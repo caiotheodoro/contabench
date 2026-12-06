@@ -479,7 +479,7 @@ planalto-tipi-hashes-live: ## Fetch those pages twice and compare with their man
 planalto-text-interpreters: ## Hash the cached pages of both manifests under each interpreter in PYTHONS="path path ..."; writes data/manifests/planalto_text_hash_interpreters.json. Needs both raw caches; not part of validate.
 	$(PYTHON) scripts/planalto_source_hashes.py --interpreters $(PYTHONS)
 
-.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
+.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-red-green-pair-plan ci-red-green-pair-rehearsal ci-red-green-pair-fetch ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
 ci-receipt: ## Rebuild data/manifests/ci_receipt.json and docs/CI_OBSERVATIONS.md from the committed CI evidence (offline; make test checks both are current).
 	$(PYTHON) scripts/ci_receipt.py build
 
@@ -488,6 +488,17 @@ ci-recording-followers: ## After CI evidence moves: rebuild the receipt first, t
 
 ci-receipt-fetch: ## Record the GitHub Actions run of one pushed commit, green or not: make ci-receipt-fetch SHA=<commit> [RUN_ID=<run>] [NO_LEDGER=1]. Read-only `gh api`; needs network. Not part of validate.
 	$(PYTHON) scripts/ci_receipt.py fetch --sha $(SHA) $(if $(RUN_ID),--run-id $(RUN_ID),) $(if $(NO_LEDGER),--no-ledger,)
+
+ci-red-green-pair-plan: ## Print the exact acquisition/recording order of RED_SHA+RED_RUN_ID and GREEN_SHA [GREEN_RUN_ID]; writes nothing, never evidence.
+	@if [ -z "$(RED_SHA)" ] || [ -z "$(RED_RUN_ID)" ]; then echo "ci-red-green-pair-plan needs RED_SHA=<commit> RED_RUN_ID=<run> [GREEN_SHA=<commit>] [GREEN_RUN_ID=<run>]" >&2; exit 2; fi
+	$(PYTHON) scripts/ci_receipt.py pair-plan --red-sha $(RED_SHA) --red-run-id $(RED_RUN_ID) $(if $(GREEN_SHA),--green-sha $(GREEN_SHA),) $(if $(GREEN_RUN_ID),--green-run-id $(GREEN_RUN_ID),)
+
+ci-red-green-pair-rehearsal: ## Rehearse exact red/green pair acquisition in memory; writes nothing and is not validation.
+	$(PYTHON) scripts/ci_receipt.py pair-rehearsal
+
+ci-red-green-pair-fetch: ## Acquire exact RED_SHA+RED_RUN_ID with GREEN_SHA [GREEN_RUN_ID] after the green run completed; every API read precedes every write. Network, GET only; not part of validate.
+	@if [ -z "$(RED_SHA)" ] || [ -z "$(RED_RUN_ID)" ] || [ -z "$(GREEN_SHA)" ]; then echo "ci-red-green-pair-fetch needs RED_SHA=<commit> RED_RUN_ID=<run> GREEN_SHA=<commit> [GREEN_RUN_ID=<run>]" >&2; exit 2; fi
+	$(PYTHON) scripts/ci_receipt.py pair-fetch --red-sha $(RED_SHA) --red-run-id $(RED_RUN_ID) --green-sha $(GREEN_SHA) $(if $(GREEN_RUN_ID),--green-run-id $(GREEN_RUN_ID),)
 
 ci-receipt-check: ## The committed CI receipt and table are what the evidence gives, the ledger agrees with the stored runs, no typed claim is contradicted, and every run observed not green has a green observed descendant (offline; reads git).
 	$(PYTHON) scripts/ci_receipt.py check

@@ -197,10 +197,14 @@ def recursive_order(timeout_minutes: int | None) -> list[dict[str, Any]]:
         },
         {
             "id": "red_exact_evidence_waits_for_green_descendant",
-            "command": "make ci-receipt-fetch SHA=<red-or-cancelled>; make ci-receipt-fetch SHA=<green-descendant>",
+            "command": (
+                "python scripts/ci_receipt.py pair-fetch --red-sha <red-or-cancelled> "
+                "--red-run-id <run> --green-sha <green-descendant> [--green-run-id <run>]"
+            ),
             "rule": (
                 "A not-green run is exact-fetched only in a recording commit that also carries "
-                "a completed green run of the descendant answering it; after that commit the green descendant is observed, and otherwise ci-receipt-check must fail."
+                "a completed green run of the descendant answering it; after that commit the green descendant is observed, and otherwise ci-receipt-check must fail. "
+                "The pair command reads both runs' job records and logs and then the ledger before writing either evidence directory."
             ),
         },
         {
