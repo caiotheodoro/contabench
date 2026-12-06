@@ -36,6 +36,11 @@ and the tracked files it opened that no pattern covers are recorded as `undeclar
                                                         the first-parent chain from A to B
     generated_staleness.py history-check                is the committed history record of the
                                                         committed map; reruns nothing
+    generated_staleness.py debt [--write]               the frozen missing-coverage scope;
+                                                        disclosure only, never coverage
+    generated_staleness.py debt-check                   that scope is exact and regenerated;
+                                                        reruns nothing and does not weaken
+                                                        history-check
     generated_staleness.py controls [--write]           planted cases on a scripted repository
 
 No model call, no network, no `test_frozen` item: no entry of the map names a target that builds
@@ -62,6 +67,7 @@ MAP_REL = "data/staleness/generated_file_map.json"
 TRACE_REL = "data/manifests/generated_file_trace.json"
 HISTORY_REL = "data/manifests/generated_staleness_history.json"
 CONTROLS_REL = "data/manifests/generated_staleness_controls.json"
+DEBT_REL = "data/manifests/generated_staleness_debt.json"
 DOC_REL = "docs/GENERATED_STALENESS.md"
 BEGIN = "<!-- BEGIN GENERATED: generated_staleness {name} -->"
 END = "<!-- END GENERATED: generated_staleness {name} -->"
@@ -1247,10 +1253,193 @@ def record_problems(repo: Path) -> list[str]:
     return problems
 
 
+# ---------------------------------------------------------------- bounded debt left by records read with an older map
+
+
+def debt_scope_entries(gmap: dict) -> list[str]:
+    """The entries the hand-written map explicitly sets aside as missing record coverage."""
+    scope = gmap.get("record_debt_scope") or {}
+    entries = scope.get("entries") or []
+    return list(entries)
+
+
+def record_coverage(repo: Path, gmap: dict) -> dict[str, dict]:
+    """Which entries of the current map each committed record does not hold.
+
+    This is a coverage question only. It runs no check and infers no current or failing state.
+    """
+    ids = [e["id"] for e in gmap["entries"]]
+    scoped = debt_scope_entries(gmap)
+    rows = {}
+    for rel, field, kind in (
+        (HISTORY_REL, "entries", "history"),
+        (TRACE_REL, "rows", "trace"),
+    ):
+        path = repo / rel
+        row = {"path": rel, "kind": kind, "exists": path.exists()}
+        if path.exists():
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            have = {r["id"] for r in doc[field]}
+            row.update(
+                map_sha256=doc.get("map", {}).get("sha256"),
+                entries_read=len(doc[field]),
+                missing_entries=[i for i in ids if i not in have],
+                missing_scoped_entries=[i for i in scoped if i not in have],
+            )
+            if kind == "history":
+                row["base"] = doc.get("base")
+                row["head"] = doc.get("head")
+            else:
+                row["commit"] = doc.get("commit")
+        rows[rel] = row
+    return rows
+
+
+def scoped_debt_document(repo: Path) -> dict:
+    """The machine-readable bounded disclosure of the coverage the two records lack.
+
+    The scope is deliberately read from the hand-written map rather than computed afresh:
+    a future missing entry cannot retire into debt silently. It is a mismatch outside this
+    file until a dated decision widens the scope, and a real record repair retires the scope.
+    """
+    gmap = load_map(repo)
+    scope = gmap.get("record_debt_scope") or {}
+    scoped = debt_scope_entries(gmap)
+    by_id = {e["id"]: e for e in gmap["entries"]}
+    missing_ids = [i for i in scoped if i not in by_id]
+    if missing_ids:
+        raise MapError("record debt scope names no entry of the map: " + ", ".join(missing_ids))
+    entries = []
+    for ident in scoped:
+        entry = by_id[ident]
+        entries.append(
+            {
+                "id": ident,
+                "check": entry["check"],
+                "outputs": entry["outputs"],
+                "run_record": bool(entry.get("run_record")),
+                "reads_history": bool(entry.get("reads_history")),
+                "absent_from": [HISTORY_REL, TRACE_REL],
+                "state_in_committed_records": "not_read",
+                "not_evidence": (
+                    "the committed history and trace say nothing about whether this entry is "
+                    "current, failing or repaired; this row discloses missing coverage only"
+                ),
+            }
+        )
+    coverage = record_coverage(repo, gmap)
+    return {
+        "schema": "contabench.generated_record_debt.v1",
+        "what_this_is": (
+            "A machine-controlled boundary around generated-file history/trace coverage that "
+            "is missing because the committed records were read with an older map. It is not "
+            "a substitute record: it runs no check, alters no output, reads no commit chain and "
+            "infers no state. The strict generated-staleness-records-check continues to fail "
+            "while this debt exists."
+        ),
+        "map": {"path": MAP_REL, "sha256": map_sha(repo)},
+        "scope": scope,
+        "entries": entries,
+        "records": [coverage[HISTORY_REL], coverage[TRACE_REL]],
+        "controls": {
+            "scope_is_frozen_in_the_hand_written_map": True,
+            "an_extra_missing_entry_is_outside_this_file": True,
+            "a_scoped_entry_present_in_a_record_is_a_defect_of_this_file": True,
+            "no_check_is_run_by_writing_or_checking_this_file": True,
+            "strict_records_check_remains_strict": True,
+        },
+        "eventual_repair": [
+            "read the history and trace again with a map carrying every scoped entry and commit those records",
+            "or commit a supplementary record with a control at least as strict",
+            "retire this scope and artifact in the same open change as either repair; rewrite no history",
+        ],
+    }
+
+
+def scoped_debt_problems(repo: Path) -> list[str]:
+    """Whether the bounded debt artifact is exact and the debt has not silently moved."""
+    problems: list[str] = []
+    gmap = load_map(repo)
+    scope = gmap.get("record_debt_scope")
+    if not isinstance(scope, dict):
+        return [f"{MAP_REL}: no record_debt_scope object"]
+    if scope.get("schema") != "contabench.generated_record_debt_scope.v1":
+        problems.append(f"{MAP_REL}: record_debt_scope has a schema this control does not know")
+    scoped = scope.get("entries")
+    if not isinstance(scoped, list) or not scoped or not all(isinstance(i, str) for i in scoped):
+        problems.append(f"{MAP_REL}: record_debt_scope.entries is not a nonempty list of ids")
+        scoped = []
+    if len(set(scoped)) != len(scoped):
+        problems.append(f"{MAP_REL}: record_debt_scope names an entry twice")
+    known = {e["id"] for e in gmap["entries"]}
+    unknown = [i for i in scoped if i not in known]
+    if unknown:
+        problems.append(f"{MAP_REL}: record_debt_scope names no entry of the map: {', '.join(unknown)}")
+    coverage = record_coverage(repo, gmap)
+    current_sha = map_sha(repo)
+    for rel in (HISTORY_REL, TRACE_REL):
+        row = coverage[rel]
+        if not row["exists"]:
+            problems.append(f"{rel}: not in the tree")
+            continue
+        missing = row["missing_entries"]
+        if missing != scoped:
+            problems.append(
+                f"{rel}: the entries it does not hold are not exactly the frozen debt scope; "
+                f"missing: {', '.join(missing) or 'none'}"
+            )
+        if scoped and row.get("map_sha256") == current_sha:
+            problems.append(
+                f"{rel}: it was read with the current map and still does not hold the scoped entries"
+            )
+    try:
+        expected = render_json(scoped_debt_document(repo))
+    except MapError as exc:
+        problems.append(str(exc))
+    else:
+        path = repo / DEBT_REL
+        if not path.exists():
+            problems.append(f"{DEBT_REL}: not in the tree; run make generated-staleness-debt")
+        elif path.read_text(encoding="utf-8") != expected:
+            problems.append(f"{DEBT_REL}: not what this tree gives; run make generated-staleness-debt")
+    return problems
+
+
+def cmd_debt(args) -> int:
+    try:
+        doc = scoped_debt_document(ROOT)
+    except MapError as exc:
+        print(exc)
+        return 1
+    text = render_json(doc)
+    if args.write:
+        (ROOT / DEBT_REL).write_text(text, encoding="utf-8")
+        print(f"wrote {DEBT_REL}: {len(doc['entries'])} bounded missing-coverage rows; no check run")
+    else:
+        print(text, end="")
+    return 0
+
+
+def cmd_debt_check(args) -> int:
+    problems = scoped_debt_problems(ROOT)
+    for p in problems:
+        print(p)
+    if not problems:
+        count = len(debt_scope_entries(load_map(ROOT)))
+        print(
+            f"{DEBT_REL}: exactly {count} frozen entries are bounded as missing record coverage; "
+            "no check was run and no coverage is claimed"
+        )
+    return 1 if problems else 0
+
+
 def cmd_history_check(args) -> int:
     problems = record_problems(ROOT)
     for p in problems:
         print(p)
+    if problems and not scoped_debt_problems(ROOT):
+        print(f"the missing coverage is exactly the frozen scope of {DEBT_REL}; disclosure only, "
+              "so this strict check still fails")
     if not problems:
         print("the history record and the trace were read with the committed map, and the "
               "document blocks are what they give; no check was run again")
@@ -1300,6 +1489,10 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--write", action="store_true")
     h.set_defaults(fn=cmd_history)
     sub.add_parser("history-check").set_defaults(fn=cmd_history_check)
+    d = sub.add_parser("debt")
+    d.add_argument("--write", action="store_true")
+    d.set_defaults(fn=cmd_debt)
+    sub.add_parser("debt-check").set_defaults(fn=cmd_debt_check)
     c = sub.add_parser("controls")
     c.add_argument("--write", action="store_true")
     c.set_defaults(fn=cmd_controls)
