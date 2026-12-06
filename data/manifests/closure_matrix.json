@@ -181,7 +181,7 @@
   },
   "decisions_ingested": {
     "from": "D103",
-    "through": "D230",
+    "through": "D231",
     "own_entries": [],
     "entries": {
       "D103": {
@@ -827,6 +827,12 @@
       "D230": {
         "gates": [],
         "nothing_open_because": "the wave-13 integration records lane rekeying, historical-audit supersession and rejected incomplete checkpoints without deciding a policy, installing a hook, converting CI debt, adopting incomplete named-defect work, or claiming validation; the ancestor receipt and completed statute-mutant measurement keep their exact bounds, red runs remain preserved, and every professional, legal, strict, signing, H4, loss-profile, paper-choice, statute-adoption, named-defect, push-gate, merge-chain, CI-recording and owner/operator question remains open"
+      },
+      "D231": {
+        "gates": [
+          "issue-25-named-defects-full-run",
+          "verifier5-n2-gate-lists-known-gap"
+        ]
       }
     }
   },
@@ -1441,7 +1447,7 @@
         },
         {
           "gate": "verifier5-n2-gate-lists-known-gap",
-          "why": "open (session), and issue-25-named-defects-full-run waits on it: The test the wave-4 verifier's full run observed is listed as a line-shift gate (D140); the byte-comparison tests of waves 5 and 6 are unplaced, and no neutral row of this tree holds the lists",
+          "why": "open (session), and issue-25-named-defects-full-run waits on it: The wave-4 line-shift test and the byte-comparison gates observed on 98fff1a are listed; tests added or changed after 98fff1a are unplaced, and no neutral row of this tree holds the lists",
           "class": "dependency",
           "owner": "session",
           "kind": "engineering",
@@ -2789,7 +2795,7 @@
         },
         {
           "gate": "verifier5-n2-gate-lists-known-gap",
-          "why": "open (session), and issue-25-named-defects-full-run waits on it: The test the wave-4 verifier's full run observed is listed as a line-shift gate (D140); the byte-comparison tests of waves 5 and 6 are unplaced, and no neutral row of this tree holds the lists",
+          "why": "open (session), and issue-25-named-defects-full-run waits on it: The wave-4 line-shift test and the byte-comparison gates observed on 98fff1a are listed; tests added or changed after 98fff1a are unplaced, and no neutral row of this tree holds the lists",
           "class": "dependency",
           "owner": "session",
           "kind": "engineering",
@@ -3747,7 +3753,7 @@
         },
         {
           "gate": "verifier5-n2-gate-lists-known-gap",
-          "why": "open (session), and issue-25-named-defects-full-run waits on it: The test the wave-4 verifier's full run observed is listed as a line-shift gate (D140); the byte-comparison tests of waves 5 and 6 are unplaced, and no neutral row of this tree holds the lists",
+          "why": "open (session), and issue-25-named-defects-full-run waits on it: The wave-4 line-shift test and the byte-comparison gates observed on 98fff1a are listed; tests added or changed after 98fff1a are unplaced, and no neutral row of this tree holds the lists",
           "class": "dependency",
           "owner": "session",
           "kind": "engineering",
@@ -6936,7 +6942,7 @@
       "issue": 25,
       "kind": "engineering",
       "owner": "session",
-      "title": "The test the wave-4 verifier's full run observed is listed as a line-shift gate (D140); the byte-comparison tests of waves 5 and 6 are unplaced, and no neutral row of this tree holds the lists",
+      "title": "The wave-4 line-shift test and the byte-comparison gates observed on 98fff1a are listed; tests added or changed after 98fff1a are unplaced, and no neutral row of this tree holds the lists",
       "stage": "unstaged",
       "stage_basis": null,
       "depends_on": [],
@@ -6957,11 +6963,12 @@
         "D123",
         "D140",
         "wave-5 verifier report, finding N2",
-        "wave-6 verifier report, findings N1 and N2"
+        "wave-6 verifier report, findings N1 and N2",
+        "D231"
       ],
       "evidence_missing": [
-        "the three strict-JSON tests D140 limit 2 names listed as byte-change gates of harness/api_runner.py once a neutral row of a full run shows them, and each other byte-comparison test added in waves 5 and 6 (D110 and others) listed as a gate of its kind, or shown by a neutral row not to be a gate",
-        "the neutral rows of a full run on this tree failing exactly the listed gates of both kinds"
+        "the neutral rows of a full run on this tree failing exactly the listed gates of both kinds",
+        "placement or exclusion evidence for byte-comparison tests added or changed after 98fff1a"
       ],
       "not_checked_by_the_probe": "that the report's rows are of this tree and of an unpatched script (issue-25-named-defects-full-run holds that), and that a test listed as a line-shift gate was traced to a line number",
       "commands": [

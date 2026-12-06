@@ -46,8 +46,38 @@ LISTS = {
     "file_byte_change_gates": {rel: list(v) for rel, v in nd.FILE_BYTE_CHANGE_GATES.items()},
     "line_shift_gates": {rel: list(v) for rel, v in nd.LINE_SHIFT_GATES.items()},
 }
-# The lists as they were before D140 added the third: what a run older than it was made with.
-LISTS_BEFORE_D139 = {k: v for k, v in LISTS.items() if k != "line_shift_gates"}
+# The lists as they were before D140 added the third kind and before the correction packaged
+# from the archived rows of `98fff1a`: what the run on `21ce3d1` was made with.
+ORIGINAL_LEAK_FILE_GATE = "tests/test_leak_probe_rehearsal.py::test_rehearsal_manifest_is_of_this_tree_and_every_expectation_held"
+LISTS_BEFORE_D139 = {
+    "byte_change_gates": list(nd.BYTE_CHANGE_GATES[:7]),
+    "file_byte_change_gates": {nd.LEAK: [ORIGINAL_LEAK_FILE_GATE]},
+}
+LISTS_BEFORE_THE_98FFF1A_CORRECTION = {
+    **LISTS_BEFORE_D139,
+    "line_shift_gates": {rel: list(v) for rel, v in nd.LINE_SHIFT_GATES.items()},
+}
+CORRECTION_GATES_AFTER_98FFF1A = sorted(
+    set(nd.BYTE_CHANGE_GATES[7:])
+    | {
+        gate
+        for gates in nd.FILE_BYTE_CHANGE_GATES.values()
+        for gate in gates
+        if gate != ORIGINAL_LEAK_FILE_GATE
+    }
+)
+
+
+def _script_before_the_98fff1a_correction(text: str) -> str:
+    """The script text with exactly the gate literals of the correction removed.
+
+    Comments are left in place because the record script hash excludes them; every duplicated
+    per-file literal is removed for both files it is written out for.
+    """
+    for gate in CORRECTION_GATES_AFTER_98FFF1A:
+        text = text.replace(f'        "{gate}",\n', "").replace(f'    "{gate}",\n', "")
+    return text
+
 
 RULE = "tests/test_rule.py::test_states_a_rule"
 UNLISTED = "tests/test_new_manifest.py::test_committed_manifest_is_current"
@@ -275,9 +305,9 @@ def test_lists_corrected_after_an_exit_3_are_recorded_as_a_change_and_can_hold_t
     dropped = nd.FILE_BYTE_CHANGE_GATES[nd.LEAK][0]
     assert SCRIPT_TEXT.count(f'        "{dropped}",\n') == 1
     script_of_the_run = SCRIPT_TEXT.replace(f'        "{dropped}",\n', "")
-    assert (
-        ndr.script_facts(script_of_the_run)["gate_lists"]["file_byte_change_gates"][nd.LEAK] == []
-    )
+    assert ndr.script_facts(script_of_the_run)["gate_lists"]["file_byte_change_gates"][nd.LEAK] == [
+        gate for gate in nd.FILE_BYTE_CHANGE_GATES[nd.LEAK] if gate != dropped
+    ]
     report = _full_run()  # counted with the lists of this tree
     with pytest.raises(ndr.Refused, match="not the code these rows give"):
         _build(report, script_source=script_of_the_run, exit_code=0)
@@ -703,8 +733,15 @@ def test_listing_the_test_that_run_found_would_not_hold_its_rows_either() -> Non
     fails on any edit. Unlisted, the neutral row contradicts the lists; listed, the defect rows
     do. D123 left the lists as they were and the count of that run unsupported. D140 lists it
     as a line-shift gate instead; this test counts with a script that has no such list."""
-    before_d139 = SCRIPT_TEXT.replace(f'    SUITE: ("{FOUND_ON_21CE3D1}",),\n', "")
-    assert ndr.script_facts(before_d139)["gate_lists"]["line_shift_gates"] == {}
+    before_d139 = _script_before_the_98fff1a_correction(SCRIPT_TEXT).replace(
+        f'    SUITE: ("{FOUND_ON_21CE3D1}",),\n', ""
+    )
+    facts_before_d139 = ndr.script_facts(before_d139)["gate_lists"]
+    assert facts_before_d139["line_shift_gates"] == {}
+    assert facts_before_d139["byte_change_gates"] == LISTS_BEFORE_D139["byte_change_gates"]
+    assert {
+        rel: gates for rel, gates in facts_before_d139["file_byte_change_gates"].items() if gates
+    } == LISTS_BEFORE_D139["file_byte_change_gates"]
     rows = {r["id"]: r for r in ROWS_21CE3D1["defects"]}
     in_suite = [i for i, r in rows.items() if r["file"] == nd.SUITE]
     assert len(in_suite) > 1
@@ -712,8 +749,11 @@ def test_listing_the_test_that_run_found_would_not_hold_its_rows_either() -> Non
         assert FOUND_ON_21CE3D1 not in nd.names_of_tests(rows[ident]["prior_suite_failing_tests"])
     assert FOUND_ON_21CE3D1 not in nd.gates_for(nd.SUITE)
     listed = {
-        "byte_change_gates": LISTS["byte_change_gates"],
-        "file_byte_change_gates": {**LISTS["file_byte_change_gates"], nd.SUITE: [FOUND_ON_21CE3D1]},
+        "byte_change_gates": LISTS_BEFORE_D139["byte_change_gates"],
+        "file_byte_change_gates": {
+            **LISTS_BEFORE_D139["file_byte_change_gates"],
+            nd.SUITE: [FOUND_ON_21CE3D1],
+        },
     }
     counted = ndr.counted(ROWS_21CE3D1, listed, list(nd.DEFECT_FILES))
     assert counted["gate_list_held_by_neutral_edits"] is True
@@ -753,10 +793,11 @@ def test_listing_the_test_that_run_found_would_not_hold_its_rows_either() -> Non
     assert ROWS_21CE3D1["caught_by_new_tests"] == len(nd.DEFECTS)  # fmt: skip
 
 
-def test_as_a_line_shift_gate_the_test_holds_the_21ce3d1_rows_and_the_run_still_exited_3() -> None:
-    """D140. The rows are not rewritten and the archived file keeps the lists it was written
-    with; counted with the lists of the script as it is now, the neutral rows are the lists
-    and no listed gate is missing. The exit code of the run stays the one its script gave."""
+def test_the_line_shift_gate_explains_21ce3d1_and_the_later_correction_dates_it() -> None:
+    """D140's reclassification is still exact on the lists of its time. The rows are not
+    rewritten and the archived file keeps the lists it was written with. The later correction
+    packaged from `98fff1a` names tests this older run never ran, so counted with today's
+    lists the same rows are historical, not supportable current rows."""
     assert nd.LINE_SHIFT_GATES == {nd.SUITE: (FOUND_ON_21CE3D1,)}
     facts = ndr.script_facts(SCRIPT_TEXT)
     assert facts["gate_lists"] == LISTS
@@ -764,27 +805,48 @@ def test_as_a_line_shift_gate_the_test_holds_the_21ce3d1_rows_and_the_run_still_
         d[0] for d in nd.DEFECTS if d[0] in nd.defects_that_shift_lines()
     ]
     files = list(nd.DEFECT_FILES)
-    counted = ndr.counted(ROWS_21CE3D1, LISTS, files, facts["defects_that_shift_lines"])
-    assert counted["gate_list_held_by_neutral_edits"] is True
-    assert counted["listed_gates_missing_from_a_row_of_their_file"] == []
+    shifting = facts["defects_that_shift_lines"]
+    before_correction = ndr.counted(
+        ROWS_21CE3D1, LISTS_BEFORE_THE_98FFF1A_CORRECTION, files, shifting
+    )
+    assert before_correction["gate_list_held_by_neutral_edits"] is True
+    assert before_correction["listed_gates_missing_from_a_row_of_their_file"] == []
+
+    counted = ndr.counted(ROWS_21CE3D1, LISTS, files, shifting)
+    assert counted["gate_list_held_by_neutral_edits"] is False
+    assert (
+        counted["listed_gates_missing_from_a_row_of_their_file"] == CORRECTION_GATES_AFTER_98FFF1A
+    )
     again = nd.summarise(ROWS_21CE3D1["defects"], ROWS_21CE3D1["neutral_controls"])
     for key, value in counted.items():
         assert again[key] == value, key
     as_run = RECORD_21CE3D1["with_the_lists_of_the_run"]
     for key in ("caught_by_prior_suite_only_by_byte_change_gates", "caught_by_neither"):
-        assert counted[key] == as_run[key], key
-    # The archived record is of a script and a file older than the list: neither names it.
+        assert counted[key] == before_correction[key] == as_run[key], key
+    # The archived record is of a script and a file older than both corrections.
     assert "line_shift_gates" not in RECORD_21CE3D1["gate_lists_of_the_run"]
     assert "line_shift_gates" not in RECORD_21CE3D1["gate_lists_of_the_file"]
     assert "defects_that_shift_lines" not in RECORD_21CE3D1
     assert RECORD_21CE3D1["exit_code"] == 3
-    assert ndr.list_changes(LISTS_BEFORE_D139, LISTS) == {
-        "added": {f"line shift: {nd.SUITE}": [FOUND_ON_21CE3D1]},
-        "removed": {},
+    changes = ndr.list_changes(LISTS_BEFORE_D139, LISTS)
+    assert changes["removed"] == {}
+    assert changes["added"][f"line shift: {nd.SUITE}"] == [FOUND_ON_21CE3D1]
+    assert sorted(changes["added"]["*"]) == sorted(nd.BYTE_CHANGE_GATES[7:])
+
+    # Reconstruct the D140 correction itself, without the later `98fff1a` correction: a file
+    # of these rows with the line-shift list added is recorded as a change, keeps exit 3 and
+    # supports the count on that run commit. This isolates what D140 settled from what the
+    # later correction still leaves to a current full run.
+    resummarised = {
+        **ROWS_21CE3D1,
+        **before_correction,
+        "byte_change_gates": LISTS_BEFORE_THE_98FFF1A_CORRECTION["byte_change_gates"],
+        "file_byte_change_gates": LISTS_BEFORE_THE_98FFF1A_CORRECTION["file_byte_change_gates"],
+        "line_shift_gates": LISTS_BEFORE_THE_98FFF1A_CORRECTION["line_shift_gates"],
     }
-    # A file of these rows written with the lists of today is a file with corrected lists
-    # after an exit 3 (an archived run is kept as written, so this is the shape of a report): recorded as a change, the code kept, and the count held on that commit.
-    resummarised = {**ROWS_21CE3D1, **again}
+    script_before_d140 = _script_before_the_98fff1a_correction(SCRIPT_TEXT).replace(
+        f'    SUITE: ("{FOUND_ON_21CE3D1}",),\n', ""
+    )
     record = ndr.build(
         report=resummarised,
         report_rel="x.json",
@@ -793,7 +855,7 @@ def test_as_a_line_shift_gate_the_test_holds_the_21ce3d1_rows_and_the_run_still_
         commit=COMMIT,
         tree=TREE,
         script_blob=BLOB,
-        script_source=SCRIPT_TEXT.replace(f'    SUITE: ("{FOUND_ON_21CE3D1}",),\n', ""),
+        script_source=script_before_d140,
         blobs={},
         workers=2,
         exit_code=3,
@@ -805,11 +867,15 @@ def test_as_a_line_shift_gate_the_test_holds_the_21ce3d1_rows_and_the_run_still_
     assert record["with_the_lists_of_the_run"]["gate_list_held_by_neutral_edits"] is False
     assert record["with_the_lists_of_the_file"]["gate_list_held_by_neutral_edits"] is True
     assert record["count_besides_gates_supported_on_the_run_commit"] is True
-    assert record["defects_that_shift_lines"] == facts["defects_that_shift_lines"]
+    assert record["defects_that_shift_lines"] == shifting
+
     # A line-shift gate that a line-moving defect of its file did not fail is still missing.
     moved = next(d for d in nd.DEFECTS if d[0] in nd.defects_that_shift_lines())
-    lists = {**LISTS, "line_shift_gates": {moved[1]: [RULE.replace("rule", "lines")]}}
-    counted = ndr.counted(ROWS_21CE3D1, lists, files, facts["defects_that_shift_lines"])
+    lists = {
+        **LISTS_BEFORE_THE_98FFF1A_CORRECTION,
+        "line_shift_gates": {moved[1]: [RULE.replace("rule", "lines")]},
+    }
+    counted = ndr.counted(ROWS_21CE3D1, lists, files, shifting)
     assert counted["listed_gates_missing_from_a_row_of_their_file"] == [
         RULE.replace("rule", "lines")
     ]
