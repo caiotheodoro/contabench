@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "decision": "DECISIONS.md D167, D181",
+  "decision": "DECISIONS.md D167, D181, D191",
   "what": "the four signing readers of DECISIONS.md on hostile text in memory, at the file and on one CommonMark page; withdrawals across gaps; candidate repairs applied in memory only; what editing each reader file moves; the H4 repair applied by D181. Decides nothing, signs nothing, authorizes nothing",
   "no_model_call": true,
   "no_test_frozen_item": true,
@@ -694,7 +694,15 @@
         "in_the_engine_fingerprint": [],
         "in_the_rfb_receipt_files": [],
         "files_holding_a_moved_hash": {},
-        "bound_by_name": []
+        "bound_by_name": [],
+        "excluded_from_the_hash_search": {
+          "recording_paths": [
+            "data/manifests/ci_evidence/",
+            "data/manifests/ci_receipt.json",
+            "docs/CI_OBSERVATIONS.md"
+          ],
+          "why": "historical CI evidence and the receipt/table built from it are records, not followers rebuilt when a signing reader changes"
+        }
       }
     }
   },
@@ -826,114 +834,6 @@
       ],
       "in_the_rfb_receipt_files": [],
       "files_holding_a_moved_hash": {
-        "data/manifests/ci_evidence/222641ceed47e0d7b85b2633e754fc0793f21937/job_144391577633.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/222641ceed47e0d7b85b2633e754fc0793f21937/job_144391578054.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435094804.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435095067.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941662793.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941663172.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/79df482e6a9d7cd9b9cc5f65ec82ba0ada68a7de/job_145004951953.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/7dd36ef3e4bb3dfdec91d1cfb4d5ad4bae4fbf8b/job_145004882598.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/7e8b1a92e015dbd9a20ce5b8c5d5c141dbcb84c0/job_145005172151.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/98fff1a9e2720afa936178eb85386b2e40c16b3e/job_145832622891.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/98fff1a9e2720afa936178eb85386b2e40c16b3e/job_145832623296.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/b49374f1eb180fc448d5b31dc7d1046c5a8ae835/job_144267244370.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/e39bd3501a1d58db1b140660cf1a93a17009b802/job_145004958920.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/e39bd3501a1d58db1b140660cf1a93a17009b802/job_145004959361.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/fc9839ae4b7f4f084e4c7559e7bf67f51c1eafc4/job_145024728867.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839134875.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839135106.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_receipt.json": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
         "data/manifests/decision_scope.json": {
           "level": 1,
           "through": [
@@ -1004,7 +904,6 @@
         "paper/generated/tab-provenance.tex": {
           "level": 2,
           "through": [
-            "data/manifests/ci_receipt.json",
             "data/manifests/gold_hashes.json",
             "data/manifests/pilot_pending_amendments.json",
             "data/manifests/statute_mutants_report.json"
@@ -1017,7 +916,15 @@
           ]
         }
       },
-      "bound_by_name": []
+      "bound_by_name": [],
+      "excluded_from_the_hash_search": {
+        "recording_paths": [
+          "data/manifests/ci_evidence/",
+          "data/manifests/ci_receipt.json",
+          "docs/CI_OBSERVATIONS.md"
+        ],
+        "why": "historical CI evidence and the receipt/table built from it are records, not followers rebuilt when a signing reader changes"
+      }
     },
     "authorization_withdrawal_any_white_space": {
       "in_the_engine_fingerprint": [
@@ -1025,114 +932,6 @@
       ],
       "in_the_rfb_receipt_files": [],
       "files_holding_a_moved_hash": {
-        "data/manifests/ci_evidence/222641ceed47e0d7b85b2633e754fc0793f21937/job_144391577633.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/222641ceed47e0d7b85b2633e754fc0793f21937/job_144391578054.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435094804.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435095067.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941662793.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941663172.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/79df482e6a9d7cd9b9cc5f65ec82ba0ada68a7de/job_145004951953.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/7dd36ef3e4bb3dfdec91d1cfb4d5ad4bae4fbf8b/job_145004882598.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/7e8b1a92e015dbd9a20ce5b8c5d5c141dbcb84c0/job_145005172151.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/98fff1a9e2720afa936178eb85386b2e40c16b3e/job_145832622891.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/98fff1a9e2720afa936178eb85386b2e40c16b3e/job_145832623296.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/b49374f1eb180fc448d5b31dc7d1046c5a8ae835/job_144267244370.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/e39bd3501a1d58db1b140660cf1a93a17009b802/job_145004958920.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/e39bd3501a1d58db1b140660cf1a93a17009b802/job_145004959361.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/fc9839ae4b7f4f084e4c7559e7bf67f51c1eafc4/job_145024728867.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839134875.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839135106.log": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
-        "data/manifests/ci_receipt.json": {
-          "level": 1,
-          "through": [
-            "engine_fingerprint"
-          ]
-        },
         "data/manifests/decision_scope.json": {
           "level": 1,
           "through": [
@@ -1203,7 +1002,6 @@
         "paper/generated/tab-provenance.tex": {
           "level": 2,
           "through": [
-            "data/manifests/ci_receipt.json",
             "data/manifests/gold_hashes.json",
             "data/manifests/pilot_pending_amendments.json",
             "data/manifests/statute_mutants_report.json"
@@ -1216,7 +1014,15 @@
           ]
         }
       },
-      "bound_by_name": []
+      "bound_by_name": [],
+      "excluded_from_the_hash_search": {
+        "recording_paths": [
+          "data/manifests/ci_evidence/",
+          "data/manifests/ci_receipt.json",
+          "docs/CI_OBSERVATIONS.md"
+        ],
+        "why": "historical CI evidence and the receipt/table built from it are records, not followers rebuilt when a signing reader changes"
+      }
     },
     "strict_withdrawal_any_white_space": {
       "in_the_engine_fingerprint": [],
@@ -1250,7 +1056,15 @@
       "bound_by_name": [
         "scripts/strict_json_migration.py BOUND_FILES (the rehearsal manifest)",
         "scripts/strict_json_migration.py DRY_BOUND_FILES (the dry run)"
-      ]
+      ],
+      "excluded_from_the_hash_search": {
+        "recording_paths": [
+          "data/manifests/ci_evidence/",
+          "data/manifests/ci_receipt.json",
+          "docs/CI_OBSERVATIONS.md"
+        ],
+        "why": "historical CI evidence and the receipt/table built from it are records, not followers rebuilt when a signing reader changes"
+      }
     },
     "strict_line_names_a_packet_policy": {
       "in_the_engine_fingerprint": [],
@@ -1284,7 +1098,15 @@
       "bound_by_name": [
         "scripts/strict_json_migration.py BOUND_FILES (the rehearsal manifest)",
         "scripts/strict_json_migration.py DRY_BOUND_FILES (the dry run)"
-      ]
+      ],
+      "excluded_from_the_hash_search": {
+        "recording_paths": [
+          "data/manifests/ci_evidence/",
+          "data/manifests/ci_receipt.json",
+          "docs/CI_OBSERVATIONS.md"
+        ],
+        "why": "historical CI evidence and the receipt/table built from it are records, not followers rebuilt when a signing reader changes"
+      }
     }
   }
 }

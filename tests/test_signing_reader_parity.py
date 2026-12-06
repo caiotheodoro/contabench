@@ -7,7 +7,9 @@ entry that makes the repair rewrites it. No line is written to any committed fil
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
+import json
 import re
 from pathlib import Path
 
@@ -122,6 +124,33 @@ def test_what_each_edit_moves(report) -> None:
         assert moved["in_the_engine_fingerprint"] == ["src/contabench/frozen.py"]
         assert moved["in_the_rfb_receipt_files"] == []
         assert "data/manifests/gold_hashes.json" in moved["files_holding_a_moved_hash"]
+
+
+def test_ci_recording_paths_are_not_hash_followers(tmp_path, monkeypatch, srp) -> None:
+    """A stored run log can print the digest of a reader file or of the engine without being
+    a file a reader repair rebuilds. The hash search excludes every CI recording path, while
+    an ordinary manifest beside it is still found."""
+    reader = "scripts/fake_reader.py"
+    follower = "data/manifests/fake_follower.json"
+    evidence = "data/manifests/ci_evidence/" + "0" * 40 + "/job_1.log"
+    files = [reader, follower, evidence, srp.ci.RECEIPT, srp.ci.OBSERVATIONS_DOC]
+    for rel in files:
+        path = tmp_path / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("", encoding="utf-8")
+    digest = hashlib.sha256((tmp_path / reader).read_bytes()).hexdigest()
+    needle = json.dumps({"digest": digest}) + "\n"
+    for rel in (follower, evidence, srp.ci.RECEIPT, srp.ci.OBSERVATIONS_DOC):
+        (tmp_path / rel).write_text(needle, encoding="utf-8")
+    monkeypatch.setattr(srp, "ROOT", tmp_path)
+    monkeypatch.setattr(srp, "_tracked", lambda: files)
+    moved = srp.holders([reader])
+    holders = moved["files_holding_a_moved_hash"]
+    assert follower in holders
+    assert evidence not in holders
+    assert srp.ci.RECEIPT not in holders
+    assert srp.ci.OBSERVATIONS_DOC not in holders
+    assert moved["excluded_from_the_hash_search"]["recording_paths"] == list(srp.ci.RECORDING_PATHS)
 
 
 def test_the_committed_decisions_sign_nothing_in_any_reader(report) -> None:
