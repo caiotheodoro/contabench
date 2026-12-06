@@ -383,6 +383,16 @@ statute-report-adoption-check: ## The two adoption records are what this tree gi
 statute-report-adoption-status: ## One line: the class of the committed report on this tree, beside its state by hash. Writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/statute_report_adoption.py --status
 
+.PHONY: statute-mutant-rerun-readiness statute-mutant-rerun-readiness-check statute-mutant-rerun-preflight
+statute-mutant-rerun-readiness: ## Write the exact-rerun readiness package for the statute-mutant report: byte identity versus kills_supported, why no partial mode refreshes it, controlled commands and preflights. No mutant planted, no test run, no owner policy decided (seconds; not part of validate).
+	PYTHONPATH=src $(PYTHON) scripts/statute_mutant_rerun_readiness.py --write
+
+statute-mutant-rerun-readiness-check: ## Are the readiness manifest and document what this tree gives? No mutant planted, no test run; compares bytes only and decides no adoption policy. Not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/statute_mutant_rerun_readiness.py
+
+statute-mutant-rerun-preflight: ## Cheap local controls before a future full statute-mutant run; starts no pytest process and plants no mutant. Writes no tree file unless OUT=path is given.
+	PYTHONPATH=src $(PYTHON) scripts/statute_mutant_rerun_readiness.py preflight $(if $(OUT),--out $(OUT),)
+
 regeneration-only-exercise: ## Start the regeneration-only mode as a command in scratch copies of the tree that hold a stand-in report listing mutants, with an old recheck file, a reader, a pytest exit, a collection error and forged outcome lines planted there; writes data/manifests/regeneration_only_exercise.json (minutes, one pytest process at a time; dev and val_cal only; the committed report is not changed and no recheck file is put in the tree; not part of validate; D124).
 	PYTHONPATH=src $(PYTHON) scripts/regeneration_only_exercise.py
 
