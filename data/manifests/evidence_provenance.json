@@ -10,9 +10,10 @@
   "scripted_control": "a reader or gate run in memory on text or files written for the control; it shows what the code refuses or admits and nothing that a person wrote, signed or answered",
   "offline_check": "a comparison of committed files with each other; what it would compare with a file that git ignores is not compared in a clean checkout",
   "live_recheck": "public sources fetched on one machine and compared with recorded hashes; a record of the moments in its log and of no other",
-  "incomplete_run_journal": "durable rows written before a run ended or was lost; evidence about which copies started or returned, never a completed matrix, report, verdict or adoption"
+  "incomplete_run_journal": "durable rows written before a run ended or was lost; evidence about which copies started or returned, never a completed matrix, report, verdict or adoption",
+  "completed_run_journal": "durable rows of a run that ended, joined across the processes of one journal; evidence about which copies ran or were reused and what each returned, of the clone head named in its headers only, never this tree's matrix, report, verdict, count or adoption"
  },
- "n_records": 8,
+ "n_records": 9,
  "n_records_that_are_production_evidence": 0,
  "records": {
   "regeneration_only_exercise": {
@@ -383,7 +384,7 @@
     "can_exist_when": "the professional has answered and the intake is recorded in a dated decision entry; even then it is evidence for the owner's decision, never the decision itself"
    },
    "facts": {
-    "sha256": "f0ccf2ed09b8d58e76542b03ed591d11b372a6d8c1e8ff854256e99283f46047",
+    "sha256": "1104ab03fe159143a0380bad790411d2869bb278d36022959d08a6f78029b6c2",
     "the_artifact_says_no_answer_is_in_the_tree": true,
     "the_artifact_says_no_professional_was_asked": true,
     "the_artifact_says_it_fetches_nothing": true,
@@ -410,6 +411,128 @@
     "a blind professional review of benchmark items or a response under data/review",
     "that the engineer's consequence mapping is the owner's decision or the law",
     "that a future answer came from the person its provenance names"
+   ],
+   "problems": []
+  },
+  "named_defect_wave10_resumed_journal": {
+   "class": "completed_run_journal",
+   "labelled_files": [
+    "data/manifests/named_defects_98fff1a_wave10_resumed_run.journal.jsonl"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": "data/manifests/named_defects_run.json",
+    "command": "run the full matrix of this tree under docs/NAMED_DEFECTS_RERUN.md, then record, compare and adopt it only through make named-defects-record/harvest/adopt as applicable",
+    "in_the_tree": false,
+    "can_exist_when": "a full run of this tree has ended and its rows, script, commit, exit code and gate lists have passed the record or harvest controls"
+   },
+   "facts": {
+    "sha256": "53de020298013e7dca39f67276bf8b4de8264feb862aa3c125ae1d633b6873ae",
+    "bytes": 264641,
+    "lines": 118,
+    "whole_json_rows": 118,
+    "malformed_lines": [],
+    "headers": 5,
+    "resume_headers": 4,
+    "header_identity": {
+     "script_sha256": [
+      "ac37f513499fe1c9058776dccb74a7f6891a67b131a4ac01cc946595c89241c1"
+     ],
+     "clone_head": [
+      "98fff1a9e2720afa936178eb85386b2e40c16b3e"
+     ],
+     "python": [
+      "3.12.16"
+     ],
+     "launcher_sha256": [
+      "3067d575f45b052f8125d8233ce2c895850c12f404f5598d7e8aff02b660291d"
+     ]
+    },
+    "workers": [
+     3
+    ],
+    "pids_in_the_headers": [
+     1316142,
+     2530036,
+     3336632,
+     3676647,
+     3880389
+    ],
+    "process_liveness": "not read; this label reads committed bytes only",
+    "copies_of_a_full_run": 29,
+    "n_copies_with_a_row": 29,
+    "copies_started_without_a_row": [],
+    "copies_not_started": [],
+    "reused_rows": [
+     "N-loss",
+     "N-selective",
+     "N-api_runner",
+     "N-contamination",
+     "N-suite",
+     "S03",
+     "S02",
+     "S05",
+     "S04",
+     "S01",
+     "S06",
+     "S09",
+     "S10",
+     "S11",
+     "S12",
+     "P01",
+     "P02",
+     "P03",
+     "P04",
+     "S08",
+     "S07",
+     "N-loss",
+     "N-selective",
+     "N-api_runner",
+     "S01",
+     "N-suite",
+     "S03",
+     "S02",
+     "N-contamination",
+     "S04",
+     "S05",
+     "S06",
+     "S07",
+     "S08",
+     "S09",
+     "S10",
+     "S11",
+     "S12",
+     "P01",
+     "P02",
+     "P03",
+     "P04"
+    ],
+    "end_event": {
+     "at": "2026-12-06T11:11:52Z",
+     "event": "end",
+     "rc": 3
+    },
+    "first_event_at": "2026-12-05T21:17:43Z",
+    "last_event_at": "2026-12-06T11:11:52Z",
+    "last_event": {
+     "event": "end",
+     "id": null,
+     "rc": 3
+    },
+    "unmodified_copy_has_a_row": true,
+    "rows_against_the_archived_report": {
+     "rows_of_the_report_the_journal_does_not_have": [],
+     "rows_that_differ": []
+    },
+    "archived_run_record_in_the_tree": true,
+    "run_adoption_record_in_the_tree": false
+   },
+   "not_evidence_of": [
+    "this tree: the rows are of the clone head named in the journal's headers, and every copy was a copy of that tree",
+    "a named-defect matrix, report, verdict, count or adoption of any tree; the archived report beside it is an archived run with its own record and says so",
+    "one uninterrupted process: the journal joins rows of every pid in its headers, and a reused row is a row an earlier process wrote",
+    "what else ran on the machine, or what the clone held while the run was going",
+    "the truth of any row: a row is what one pytest invocation of one copy returned"
    ],
    "problems": []
   }

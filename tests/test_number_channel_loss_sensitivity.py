@@ -130,7 +130,15 @@ def test_the_comparison_grid_is_rectangular_and_cross_checks_are_clean():
     )
     rows = ROWS
     assert len(rows) == expected == MANIFEST["summary"]["n_comparison_rows"]
-    assert len({(r["variant"], r["carrier"], r["target_split"], r["fee_brl"], r["coefficient_pair"]) for r in rows}) == expected
+    assert (
+        len(
+            {
+                (r["variant"], r["carrier"], r["target_split"], r["fee_brl"], r["coefficient_pair"])
+                for r in rows
+            }
+        )
+        == expected
+    )
     assert MANIFEST["cross_checks"]["problems"] == []
     assert MANIFEST["cross_checks"]["grid_is_rectangular"] is True
     assert MANIFEST["comparison_row_derivation"]["stored"] is False
@@ -155,7 +163,9 @@ def test_stored_exact_efl_and_loss_relation_follow_from_the_stored_sign_totals()
         samples.append(row)
     samples.append(next(r for r in ROWS if r["loss_relation"] != "within_the_draws"))
     for row in samples:
-        direction = MANIFEST["answer_sign_totals"][row["variant"]]["directions"][row["target_split"]]
+        direction = MANIFEST["answer_sign_totals"][row["variant"]]["directions"][
+            row["target_split"]
+        ]
         copy_signs = direction["copies"][row["carrier"]]
         pair = pairs[row["coefficient_pair"]]
         mine = _efl(copy_signs, pair["c_under"], pair["c_over"], row["fee_brl"])
@@ -172,7 +182,9 @@ def test_stored_exact_efl_and_loss_relation_follow_from_the_stored_sign_totals()
 def test_static_count_rules_and_aggregate_counts_are_internally_consistent():
     rows = ROWS
     for row in rows[::997]:
-        direction = MANIFEST["answer_sign_totals"][row["variant"]]["directions"][row["target_split"]]
+        direction = MANIFEST["answer_sign_totals"][row["variant"]]["directions"][
+            row["target_split"]
+        ]
         copy_signs = direction["copies"][row["carrier"]]
         ranges = direction["control"]["count_ranges"]
         rules = sens.count_rules(

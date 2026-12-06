@@ -3,7 +3,7 @@
  "what_this_is": "A machine-controlled boundary around generated-file history/trace coverage that is missing because the committed records were read with an older map. It is not a substitute record: it runs no check, alters no output, reads no commit chain and infers no state. The strict generated-staleness-records-check continues to fail while this debt exists.",
  "map": {
   "path": "data/staleness/generated_file_map.json",
-  "sha256": "3580bcc04fbe37d1944f90dab3a482884877106b6096b298e83f0a6db818c440"
+  "sha256": "49a58f38fc14185cf93837a690ac74e61cecf87d0f0fa8c523023b2e845319b4"
  },
  "scope": {
   "schema": "contabench.generated_record_debt_scope.v1",
@@ -449,6 +449,16 @@
   "trace_commit": "ffc66244056cf470ba1011d9996c5dd34693532b",
   "fixed_point_note": "no current HEAD or commit count is recorded: the boundary holds only first appearance facts, which do not move when later commits are added; in a copy without git metadata the committed boundary is carried rather than recomputed",
   "entries": [
+   {
+    "id": "number-channel-loss-sensitivity",
+    "coverage": "none_no_check_run",
+    "first_commit_with_entry_target_and_outputs": "2293f3561994a0a256c8eeb275d277990fd227e4",
+    "first_complete_appearance_is_after_the_record_endpoint": true,
+    "map_entry_first_seen_on_first_parent": "2293f3561994a0a256c8eeb275d277990fd227e4",
+    "check_target_first_seen_on_first_parent": "2293f3561994a0a256c8eeb275d277990fd227e4",
+    "absent_from_original_records_because": "the original record endpoint is before this entry's first complete appearance on the first-parent chain",
+    "not_evidence": "presence of files and a target is not a current/failing/repaired state; no check was run and no output was altered for this boundary"
+   },
    {
     "id": "signing-reader-parity",
     "coverage": "none_no_check_run",
