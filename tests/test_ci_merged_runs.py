@@ -613,6 +613,112 @@ def test_the_conversion_plan_can_convert_a_whole_cancellation_to_a_permanent_kin
     assert row["fetch_command"] is None
 
 
+def test_the_wave12_green_candidate_conversion_plan_covers_every_temporary_row_exactly() -> None:
+    """The current debt by name: the two integration-head failures are exact rows, the two
+    same-commit wave-10/11 runs are both kept, and the green wave-12 head is a candidate only."""
+    green = "2320a6dffd7be64e7a3c562e557034a5428a214c"
+    _needs_history(green)
+    cache = {}
+
+    def merged_into(sha: str):
+        if sha not in cache:
+            cache[sha] = set(_git("rev-list", sha).stdout.split())
+        return cache[sha]
+
+    result = mr.conversion_candidates(
+        _json(mr.LEDGER),
+        _json(mr.RECEIPT),
+        _json(mr.JUSTIFICATIONS),
+        merged_into("HEAD"),
+        merged_into,
+        _json(mr.PROSE_CLAIMS),
+        green,
+        47666025729,
+    )
+    assert result["n_rows"] == 33
+    assert result["n_exact_fetch_required"] == 33
+    assert result["n_permanent_cancellation_kind_available"] == 0
+    assert result["green_candidate"]["sha"] == green
+    assert result["green_candidate"]["run_id"] == 47666025729
+    assert "impossible" in result["green_candidate"]["self_evidence"]
+    command = result["fetch_command"]
+    assert command is not None and command.startswith(
+        "python scripts/ci_receipt.py conversion-fetch "
+    )
+    for run_id in (47641496560, 47656872124):
+        assert f":{run_id}" in command
+    assert "--green-run-id 47666025729" in command
+    assert {
+        "head_sha": "810ce96b5e45ed9538c154b4147c4f473870d6c7",
+        "run_ids": [47624695306, 47627726887],
+    } in result["same_commit_groups"]
+    states = {row["run_id"]: row["state"] for row in result["rows"]}
+    assert states[47641496560] == "exact_fetch_required"
+    assert states[47656872124] == "exact_fetch_required"
+
+
+def test_conversion_rewrite_removes_only_exact_rows_and_converts_only_permanent_cancellations() -> (
+    None
+):
+    ledger, receipt, given, history = copy.deepcopy(_fixture())
+    claims = {
+        "claims": [
+            {"run_id": 3, "head_sha": "c", "claimed_conclusion": "cancelled"},
+            {"run_id": 4, "head_sha": "d", "claimed_conclusion": "failure"},
+        ]
+    }
+    given["justifications"] = [
+        {
+            "run_id": 3,
+            "head_sha": "c",
+            "conclusion": "cancelled",
+            "kind": "disclosed_until_first_green_descendant",
+            "stated_in": "D001",
+        },
+        {
+            "run_id": 4,
+            "head_sha": "d",
+            "conclusion": "failure",
+            "kind": "disclosed_until_first_green_descendant",
+            "stated_in": "D001",
+        },
+    ]
+    result = mr.rewrite_temporary_justifications(
+        ledger, receipt, given, history.__getitem__, claims
+    )
+    assert result["problems"] == []
+    assert result["changed"] is True
+    assert {row["run_id"] for row in result["rewritten"]["justifications"]} == {3}
+    assert result["rewritten"]["justifications"][0]["kind"] == "cancelled_before_any_job_failed"
+    assert {row["run_id"]: row["action"] for row in result["actions"]} == {
+        3: "replace_with_cancelled_before_any_job_failed",
+        4: "remove_temporary_row_exact_observation_present",
+    }
+    assert result["prose_claims_preserved"] is True
+
+
+def test_conversion_rewrite_refuses_an_expired_row_that_is_still_missing() -> None:
+    ledger, receipt, given, history = copy.deepcopy(_fixture())
+    claims = {"claims": [{"run_id": 1, "head_sha": "a", "claimed_conclusion": "failure"}]}
+    given["justifications"] = [
+        {
+            "run_id": 1,
+            "head_sha": "a",
+            "conclusion": "failure",
+            "kind": "disclosed_until_first_green_descendant",
+            "stated_in": "D001",
+        }
+    ]
+    result = mr.rewrite_temporary_justifications(
+        ledger, receipt, given, history.__getitem__, claims
+    )
+    assert result["changed"] is False
+    assert result["problems"] == [
+        "run 1 is expired temporary debt but is neither exact evidence nor covered by the permanent cancellation kind"
+    ]
+    assert result["rewritten"]["justifications"] == given["justifications"]
+
+
 def test_the_wave8_typed_claims_are_converted_on_this_descendant() -> None:
     """W8-N3 by name: the eight rows that were temporary under D173 are now exact
     observations answered by the green observation of the wave-8 integration head; the two

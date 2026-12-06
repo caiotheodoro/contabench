@@ -100,6 +100,18 @@ def decision_ids(text: str) -> set[str]:
     }
 
 
+def run_observations(receipt: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every exact run observation in the receipt, including same-commit supplementary runs."""
+    return [
+        run
+        for observation in receipt["observations"]
+        for run in [
+            observation,
+            *observation.get("other_observed_runs_of_this_commit", []),
+        ]
+    ]
+
+
 def _kind_holds(
     kind: str,
     run: dict[str, Any],
@@ -166,7 +178,7 @@ def coverage(
     claims: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Pure but for `merged_into(sha)`, which gives the ancestors of a commit."""
-    observations = receipt["observations"]
+    observations = run_observations(receipt)
     observed_runs = {o["run"]["id"]: o for o in observations}
     by_run = {}
     problems: list[str] = []
@@ -263,7 +275,7 @@ def conversion_plan(
     of the commit happens to be latest when the conversion is read. It never treats the
     temporary row, the prose claim or a green descendant as a log of the red run.
     """
-    observations = receipt["observations"]
+    observations = run_observations(receipt)
     observed_runs = {o["run"]["id"]: o for o in observations}
     listed = {r["id"]: r for r in ledger["runs"]}
     rows: list[dict[str, Any]] = []
@@ -502,6 +514,271 @@ def conversion_plan(
     }
 
 
+def _source_rows(plan: dict[str, Any]) -> list[dict[str, Any]]:
+    """The rows conversion has to account for, deduplicated by exact run id."""
+    rows: dict[int, dict[str, Any]] = {}
+    for source, key in (
+        ("temporary", "temporary_rows"),
+        ("claimed_outside_ledger", "claimed_outside_ledger_rows"),
+        ("unjustified_ledger", "unjustified_ledger_rows"),
+    ):
+        for row in plan.get(key, []):
+            run_id = row.get("run_id")
+            if type(run_id) is int and run_id not in rows:
+                rows[run_id] = {**row, "source": source}
+    return [rows[run_id] for run_id in sorted(rows)]
+
+
+def conversion_candidates(
+    ledger: dict[str, Any],
+    receipt: dict[str, Any],
+    justifications: dict[str, Any],
+    merged: set[str],
+    merged_into: Any,
+    claims: dict[str, Any] | None,
+    green_sha: str,
+    green_run_id: int,
+) -> dict[str, Any]:
+    """The controlled conversion rows for one completed-green candidate, offline.
+
+    The candidate is only a candidate here: this function performs no hosted inspection and
+    calls nothing green. It names the exact fetch command that becomes lawful only after the
+    green content commit was locally validated, pushed, and its exact hosted run completed
+    successfully. It never treats that run as evidence of itself.
+    """
+    plan = conversion_plan(ledger, receipt, justifications, merged, merged_into, claims)
+    observations = run_observations(receipt)
+    observed_runs = {o["run"]["id"] for o in observations}
+    listed = {r["id"]: r for r in ledger["runs"]}
+    green_ancestors = merged_into(green_sha)
+    rows: list[dict[str, Any]] = []
+    fetch_rows: list[dict[str, Any]] = []
+    for row in _source_rows(plan):
+        run_id = row["run_id"]
+        sha = row.get("head_sha")
+        conclusion = row.get("conclusion")
+        out = {
+            "run_id": run_id,
+            "head_sha": sha,
+            "conclusion": conclusion,
+            "source": row["source"],
+        }
+        ledger_run = listed.get(run_id)
+        if run_id in observed_runs:
+            out.update(
+                state="exact_observation_present",
+                conversion_action="remove the temporary row, if one exists; the exact evidence stays",
+            )
+        elif sha == green_sha:
+            out.update(
+                state="refused_self_evidence",
+                conversion_action="a commit cannot be its own green descendant; choose nothing and fetch nothing",
+            )
+        elif sha not in green_ancestors:
+            out.update(
+                state="not_answered_by_this_green_descendant",
+                conversion_action="leave the row untouched for this candidate",
+            )
+        elif (
+            ledger_run is not None
+            and _kind_holds(
+                "cancelled_before_any_job_failed",
+                ledger_run,
+                ledger["runs"],
+                receipt["observations"],
+                merged_into,
+                claims,
+            )
+            is None
+        ):
+            out.update(
+                state="permanent_cancellation_kind_available",
+                conversion_action="replace the temporary kind with cancelled_before_any_job_failed after the green observation is recorded",
+            )
+        else:
+            out.update(
+                state="exact_fetch_required",
+                conversion_action="fetch exactly this run with the exact green run after that green run completed successfully",
+            )
+            fetch_rows.append({"sha": sha, "run_id": run_id})
+        rows.append(out)
+    fetch_rows.sort(key=lambda row: row["run_id"])
+    by_sha: dict[str, list[int]] = {}
+    for row in fetch_rows:
+        by_sha.setdefault(row["sha"], []).append(row["run_id"])
+    same_commit_groups = [
+        {"head_sha": sha, "run_ids": sorted(ids)}
+        for sha, ids in sorted(by_sha.items())
+        if len(ids) > 1
+    ]
+    command = None
+    if fetch_rows:
+        command = (
+            "python scripts/ci_receipt.py conversion-fetch "
+            + " ".join(f"--red {row['sha']}:{row['run_id']}" for row in fetch_rows)
+            + f" --green-sha {green_sha} --green-run-id {green_run_id}"
+        )
+    return {
+        "schema": "contabench.ci_conversion_candidates.v1",
+        "what": (
+            "Offline conversion rows for exact red/cancelled runs answered by one exact green "
+            "descendant. It fetches nothing, writes nothing and is not evidence or validation."
+        ),
+        "green_candidate": {
+            "sha": green_sha,
+            "run_id": green_run_id,
+            "required_before_fetch": [
+                "the content commit has a faithful local validation receipt",
+                "the exact hosted run id is completed with conclusion success",
+                "HEAD is exactly the green commit and the worktree is clean",
+            ],
+            "self_evidence": "impossible: only a descendant recording commit can contain the observation",
+        },
+        "rows": rows,
+        "fetch_rows": fetch_rows,
+        "n_rows": len(rows),
+        "n_exact_fetch_required": len(fetch_rows),
+        "n_permanent_cancellation_kind_available": sum(
+            row["state"] == "permanent_cancellation_kind_available" for row in rows
+        ),
+        "n_already_exact": sum(row["state"] == "exact_observation_present" for row in rows),
+        "same_commit_groups": same_commit_groups,
+        "fetch_command": command,
+        "after_fetch_command": "python scripts/ci_merged_runs.py conversion-rewrite --write",
+        "preservation_rule": (
+            "No prose claim is removed. A cancelled job remains cancelled, a failed job remains "
+            "failed, and a same-commit earlier run is stored as supplementary exact evidence "
+            "rather than being collapsed into the latest run."
+        ),
+    }
+
+
+def rewrite_temporary_justifications(
+    ledger: dict[str, Any],
+    receipt: dict[str, Any],
+    justifications: dict[str, Any],
+    merged_into: Any,
+    claims: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Mechanically convert only temporary rows whose exact/permanent condition now holds.
+
+    The writer never invents a row and never touches a prose claim. An expired row that still
+    lacks exact evidence is a refusal, not a row to delete.
+    """
+    observations = run_observations(receipt)
+    observed_runs = {o["run"]["id"] for o in observations}
+    listed = {r["id"]: r for r in ledger["runs"]}
+    out_rows: list[dict[str, Any]] = []
+    actions: list[dict[str, Any]] = []
+    problems: list[str] = []
+    changed = False
+    for row in justifications.get("justifications", []):
+        if row.get("kind") != "disclosed_until_first_green_descendant":
+            out_rows.append(row)
+            continue
+        run_id = row.get("run_id")
+        run = listed.get(run_id)
+        if run_id in observed_runs:
+            actions.append(
+                {"run_id": run_id, "action": "remove_temporary_row_exact_observation_present"}
+            )
+            changed = True
+            continue
+        if (
+            run is not None
+            and _kind_holds(
+                "cancelled_before_any_job_failed",
+                run,
+                ledger["runs"],
+                receipt["observations"],
+                merged_into,
+                claims,
+            )
+            is None
+        ):
+            replacement = dict(row)
+            replacement["kind"] = "cancelled_before_any_job_failed"
+            out_rows.append(replacement)
+            actions.append(
+                {"run_id": run_id, "action": "replace_with_cancelled_before_any_job_failed"}
+            )
+            changed = True
+            continue
+        out_rows.append(row)
+        if run is not None:
+            green_descendant = next(
+                (
+                    obs
+                    for obs in observations
+                    if obs["green_on_every_matrix_interpreter"]
+                    and run["head_sha"] in merged_into(obs["commit"])
+                ),
+                None,
+            )
+            if green_descendant is not None:
+                problems.append(
+                    f"run {run_id} is expired temporary debt but is neither exact evidence nor "
+                    "covered by the permanent cancellation kind"
+                )
+    rewritten = {**justifications, "justifications": out_rows}
+    return {
+        "schema": "contabench.ci_conversion_rewrite.v1",
+        "what": (
+            "Controlled rewrite of temporary CI justification rows after exact conversion. "
+            "Rows are removed only when the same run id is exact evidence; cancellation rows "
+            "change kind only when the permanent checked condition holds."
+        ),
+        "actions": actions,
+        "n_rows_before": len(justifications.get("justifications", [])),
+        "n_rows_after": len(out_rows),
+        "changed": changed,
+        "problems": problems,
+        "rewritten": rewritten,
+        "prose_claims_preserved": True,
+    }
+
+
+def conversion_rewrite(root: Path, *, write: bool = False) -> dict[str, Any]:
+    """Read the committed conversion state and rewrite temporary rows if controlled."""
+    cache: dict[str, set[str]] = {}
+
+    def merged_into(sha: str) -> set[str]:
+        if sha not in cache:
+            cache[sha] = ancestors(root, sha)
+        return cache[sha]
+
+    result = rewrite_temporary_justifications(
+        _load(root, LEDGER),
+        _load(root, RECEIPT),
+        _load(root, JUSTIFICATIONS),
+        merged_into,
+        _load(root, PROSE_CLAIMS),
+    )
+    if write and result["changed"] and not result["problems"]:
+        (root / JUSTIFICATIONS).write_text(
+            json.dumps(result.pop("rewritten"), indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        result["written"] = True
+    else:
+        result.pop("rewritten")
+        result["written"] = False
+    return result
+
+
+def resolve_commit(root: Path, rev: str) -> str:
+    done = subprocess.run(
+        ["git", "rev-parse", "--verify", f"{rev}^{{commit}}"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if done.returncode != 0:
+        raise CoverageError(f"git rev-parse {rev}: {done.stderr.strip()}")
+    return done.stdout.strip()
+
+
 def read(root: Path, rev: str = "HEAD") -> dict[str, Any]:
     cache: dict[str, set[str]] = {}
 
@@ -540,9 +817,46 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("report", "check", "conversion-plan"):
         p = sub.add_parser(name)
         p.add_argument("--rev", default="HEAD")
+    candidates = sub.add_parser(
+        "conversion-candidates",
+        help="offline exact conversion rows for one completed-green candidate; writes nothing",
+    )
+    candidates.add_argument("--rev", default="HEAD")
+    candidates.add_argument("--green-sha", required=True)
+    candidates.add_argument("--green-run-id", type=int, required=True)
+    rewrite = sub.add_parser(
+        "conversion-rewrite",
+        help="remove/convert only temporary rows whose exact or permanent condition holds",
+    )
+    rewrite.add_argument("--write", action="store_true")
     args = parser.parse_args(argv)
     try:
+        if args.command == "conversion-rewrite":
+            result = conversion_rewrite(ROOT, write=args.write)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 1 if result["problems"] else 0
         result = read(ROOT, args.rev)
+        if args.command == "conversion-candidates":
+            green_sha = resolve_commit(ROOT, args.green_sha)
+            cache: dict[str, set[str]] = {}
+
+            def merged_into(sha: str) -> set[str]:
+                if sha not in cache:
+                    cache[sha] = ancestors(ROOT, sha)
+                return cache[sha]
+
+            result = conversion_candidates(
+                _load(ROOT, LEDGER),
+                _load(ROOT, RECEIPT),
+                _load(ROOT, JUSTIFICATIONS),
+                merged_into(args.rev),
+                merged_into,
+                _load(ROOT, PROSE_CLAIMS),
+                green_sha,
+                args.green_run_id,
+            )
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 0
     except CoverageError as exc:
         print(f"ci-merged-runs: {exc}", file=sys.stderr)
         return 2

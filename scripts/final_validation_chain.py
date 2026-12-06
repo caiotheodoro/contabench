@@ -198,13 +198,26 @@ def recursive_order(timeout_minutes: int | None) -> list[dict[str, Any]]:
         {
             "id": "red_exact_evidence_waits_for_green_descendant",
             "command": (
-                "python scripts/ci_receipt.py pair-fetch --red-sha <red-or-cancelled> "
-                "--red-run-id <run> --green-sha <green-descendant> [--green-run-id <run>]"
+                "python scripts/ci_merged_runs.py conversion-candidates --green-sha "
+                "<green-descendant> --green-run-id <run>; then the conversion-fetch command it prints"
             ),
             "rule": (
                 "A not-green run is exact-fetched only in a recording commit that also carries "
                 "a completed green run of the descendant answering it; after that commit the green descendant is observed, and otherwise ci-receipt-check must fail. "
-                "The pair command reads both runs' job records and logs and then the ledger before writing either evidence directory."
+                "The controlled conversion command reads every red run's job records and logs, then the green run's, and then the ledger before writing any evidence directory."
+            ),
+        },
+        {
+            "id": "multi_red_conversion_preserves_same_commit_runs",
+            "command": (
+                "python scripts/ci_receipt.py conversion-fetch --red <sha>:<run> [--red <sha>:<run> ...] "
+                "--green-sha <green-descendant> --green-run-id <run>"
+            ),
+            "rule": (
+                "A batch conversion never collapses two runs of one commit: the latest listed "
+                "run is canonical and every earlier exact run is supplementary evidence. A "
+                "green commit still cannot observe itself; only the descendant recording commit "
+                "contains the fetched bytes."
             ),
         },
         {

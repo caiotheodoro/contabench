@@ -30,21 +30,29 @@ nothing, so an unfinished run can be inspected without being turned into evidenc
      infer the cancellation's cause from those facts.
 4. **Repair a red content head in a new content commit.** Return to step 1. Do not weaken a gate
    to make the chain shorter.
-5. **Fetch red and green together when exact red evidence is due.** Once a descendant's hosted
-   run has completed green, one recording commit may fetch the earlier red or cancelled run and
-   that green run before the receipt is rebuilt; after the commit, the descendant is the green
-   observation. A recording that exact-fetches red evidence without its green answer must fail
-   `make ci-receipt-check`. The executable pair form is
-   `python scripts/ci_receipt.py pair-fetch --red-sha <red> --red-run-id <run> --green-sha <green> [--green-run-id <run>]`
-   with `HEAD` exactly at the green commit and a clean tree. It reads the red run record, job
-   records and logs, then the green run record, job records and logs, then the ledger; only after
-   every read does it write the two evidence directories and `runs_ledger.json`. It refuses an
-   unfinished run, a red success, a green non-success, a non-descendant green commit, the wrong
-   HEAD, a dirty tree, a mismatched run id, or a later run of either commit. `pair-plan` prints
-   this order and `pair-rehearsal` exercises it in memory; neither writes evidence.
-6. **Rebuild derived followers in the recording commit.** At minimum `make ci-receipt` and
-   `make paper`; other generated followers are rebuilt in dependency order when their inputs
-   moved. The recording commit is itself unobserved even when this fixed point is green.
+5. **Fetch every due red run and the green answer together.** Once a descendant's exact hosted
+   run has completed green, `python scripts/ci_merged_runs.py conversion-candidates --green-sha
+   <green> --green-run-id <run>` is the offline planner: it classifies rows and prints the exact
+   batch command without evidence. The executable batch form is
+   `python scripts/ci_receipt.py conversion-fetch --red <red-commit>:<red-run> [--red <red-commit>:<red-run> ...] --green-sha <green> --green-run-id <run>`
+   with `HEAD` exactly at the green commit and a clean tree. It requires the exact green run id,
+   reads every red run record/job/log in ascending run-id order, then the green run
+   record/job/log, then the ledger; only after every read does it write the evidence directories,
+   same-commit supplementary evidence and `runs_ledger.json`. It refuses an unfinished run, a red
+   success, a green non-success, a non-descendant green commit, the wrong HEAD, a dirty tree, a
+   repeated or mismatched run id, self-evidence, or a missing latest same-commit run. The latest
+   listed run is canonical; an earlier exact run of that commit is stored under
+   `runs/<run-id>/` and is never rewritten as it. `conversion-plan` prints this order and
+   `conversion-rehearsal` exercises it in memory; neither writes evidence. The one-red
+   `pair-fetch` remains as the simple historical form, not as a loop that dirties the tree
+   between acquisitions.
+6. **Rebuild derived followers in the recording commit.** At minimum `make ci-receipt`, then
+   `python scripts/ci_merged_runs.py conversion-rewrite --write`, then the merged-run controls
+   and `make paper`; other generated followers are rebuilt in dependency order when their inputs
+   moved. The rewrite removes an expired temporary row only for exact same-run evidence or
+   replaces it by the permanent cancellation kind when that checked condition holds; it refuses
+   and writes nothing when an expired row is still missing. The recording commit is itself
+   unobserved even when this fixed point is green.
 7. **Validate and push the recording commit as the next head.** No commit can carry the receipt
    of its own future run. The chain therefore never closes inside one commit; it advances one
    link at a time.
