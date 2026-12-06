@@ -944,7 +944,7 @@ Who: work a session may do under AGENTS.md without a new authorization.
 ### `verifier5-n2-gate-lists-known-gap`
 
 - **Question or task:** The wave-4 line-shift test and the byte-comparison gates observed on 98fff1a are listed; tests added or changed after 98fff1a are unplaced, and no neutral row of this tree holds the lists.
-- **Recorded in:** ISSUES.md issue 25; D090; D112; D123; D140; wave-5 verifier report, finding N2; wave-6 verifier report, findings N1 and N2; D231.
+- **Recorded in:** ISSUES.md issue 25; D090; D112; D123; D140; wave-5 verifier report, finding N2; wave-6 verifier report, findings N1 and N2; D235.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
 - **Binds before tag by inheritance:** `issue-25-named-defects-full-run` wait on it, directly or through other gates.
 - **Next step:** session: closes when data/manifests/named_defects_report.json /gate_list_held_by_neutral_edits equals true. Run: make named-defects-gate-check.

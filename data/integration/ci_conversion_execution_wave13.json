@@ -1,20 +1,70 @@
 {
-  "schema": "contabench.ci_conversion_execution_spec.v1",
-  "what": "Exact input rows for planning the wave-13 recursive CI conversion after a completed green descendant exists. This file is an execution input, not hosted evidence: the exact API records and logs fetched in the recording commit control every conclusion.",
-  "wave13_unledgered_rows": [
+  "schema": "contabench.ci_conversion_execution_spec.v2",
+  "what": "Exact reconciliation rows for planning the wave-13 recursive CI conversion after a completed green descendant exists. This file is an execution input, not hosted evidence: the exact API records and logs fetched in the recording commit control every conclusion. Version 2 reconciles the planner with D231, under which the formerly unledgered wave-13 rows are now committed ledger rows plus typed justifications.",
+  "wave13_reconciled_rows": [
+    {
+      "run_id": 47671726041,
+      "head_sha": "9e8c3c559c8cee0a3025790c850d633fee8eaa7f",
+      "reported_conclusion": "failure",
+      "kind": "temporary",
+      "basis": "D231 ledger refresh and justification row: the run is a committed ledger row plus typed disclosure, never exact evidence. Cancellation and failure remain distinct.",
+      "conversion_handling": "When a completed green observed descendant answers this commit, exact-fetch the run in the same controlled conversion unless exact evidence or a permanent kind already controls it. A cancelled run remains cancelled and is never rewritten as a failure."
+    },
+    {
+      "run_id": 47671871545,
+      "head_sha": "19c9e6c451df644a352290385a05d4e2ec87165c",
+      "reported_conclusion": "failure",
+      "kind": "temporary",
+      "basis": "D231 ledger refresh and justification row: the run is a committed ledger row plus typed disclosure, never exact evidence. Cancellation and failure remain distinct.",
+      "conversion_handling": "When a completed green observed descendant answers this commit, exact-fetch the run in the same controlled conversion unless exact evidence or a permanent kind already controls it. A cancelled run remains cancelled and is never rewritten as a failure."
+    },
+    {
+      "run_id": 47672325215,
+      "head_sha": "787204f48c91622cfb1d508476e05062233e5917",
+      "reported_conclusion": "cancelled",
+      "kind": "temporary",
+      "basis": "D231 ledger refresh and justification row: the run is a committed ledger row plus typed disclosure, never exact evidence. Cancellation and failure remain distinct.",
+      "conversion_handling": "When a completed green observed descendant answers this commit, exact-fetch the run in the same controlled conversion unless exact evidence or a permanent kind already controls it. A cancelled run remains cancelled and is never rewritten as a failure."
+    },
+    {
+      "run_id": 47674027549,
+      "head_sha": "a81cea050845f234b7e26824ed19ff7acf7d0417",
+      "reported_conclusion": "failure",
+      "kind": "temporary",
+      "basis": "D231 ledger refresh and justification row: the run is a committed ledger row plus typed disclosure, never exact evidence. Cancellation and failure remain distinct.",
+      "conversion_handling": "When a completed green observed descendant answers this commit, exact-fetch the run in the same controlled conversion unless exact evidence or a permanent kind already controls it. A cancelled run remains cancelled and is never rewritten as a failure."
+    },
+    {
+      "run_id": 47675292161,
+      "head_sha": "1ada3dd285f8775dcaeff7d6d389e887d5136595",
+      "reported_conclusion": "cancelled",
+      "kind": "temporary",
+      "basis": "D231 ledger refresh and justification row: the run is a committed ledger row plus typed disclosure, never exact evidence. Cancellation and failure remain distinct.",
+      "conversion_handling": "When a completed green observed descendant answers this commit, exact-fetch the run in the same controlled conversion unless exact evidence or a permanent kind already controls it. A cancelled run remains cancelled and is never rewritten as a failure."
+    },
+    {
+      "run_id": 47679986516,
+      "head_sha": "46970511a9ad00646910071e57c56b02f6401dca",
+      "reported_conclusion": "failure",
+      "kind": "temporary",
+      "basis": "D231 ledger refresh and justification row: the run is a committed ledger row plus typed disclosure, never exact evidence. Cancellation and failure remain distinct.",
+      "conversion_handling": "When a completed green observed descendant answers this commit, exact-fetch the run in the same controlled conversion unless exact evidence or a permanent kind already controls it. A cancelled run remains cancelled and is never rewritten as a failure."
+    },
     {
       "run_id": 47684270508,
       "head_sha": "ea694be1b33eea401d396b765acdb042f9b2c035",
-      "reported_conclusion": "cancelled_unconfirmed",
-      "basis": "Wave-13 verifier report: the first pushed head's cancelled run; harvested push output shows ea694be was the first pushed head. The state was not independently confirmed there and is not evidence here.",
-      "conversion_handling": "If the exact API record is completed and not successful, include the run in exact red/not-green conversion evidence unless a future controlled permanent-cancellation mechanism covers it. A cancelled job remains cancelled and is never rewritten as a failure."
+      "reported_conclusion": "cancelled",
+      "kind": "permanent_cancellation",
+      "basis": "D231 permanent cancellation row: both matrix jobs cancelled without a failed test and the later same-branch push superseded the run. This is a controlled justification row, not exact evidence.",
+      "conversion_handling": "Do not fetch this run as red debt while the permanent cancelled_before_any_job_failed row holds. Never rewrite the cancellation as failure; if the row stops holding, the exact API record and logs control any later handling."
     },
     {
       "run_id": 47684497671,
       "head_sha": "363b93d6e7a4d7b2abe6421dba21df3982e12ee7",
-      "reported_conclusion": "unknown",
-      "basis": "Wave-13 verifier report: hosted final-head run; unsigned public HTML names the final head but exposed no reliable completion state. No conclusion is claimed here.",
-      "conversion_handling": "If the exact API record is completed and not successful, include the run in exact red/not-green conversion evidence. If it is successful the conversion refuses rather than calling it red debt; that impossible-under-current-local-evidence state would need a new honest chain reading. Failure and cancellation stay distinct."
+      "reported_conclusion": "failure",
+      "kind": "temporary",
+      "basis": "D231 ledger refresh and typed disclosure: the final wave-13 head completed failure; the Python 3.12 job named ledger freshness and the stale loss-profile deepening follower, while the Python 3.15 job was cancelled with no failed test named. No job log is committed here.",
+      "conversion_handling": "When a completed green observed descendant answers this commit, exact-fetch the run in the same controlled conversion unless exact evidence already controls it. Failure remains failure and the cancelled sibling job remains cancelled."
     }
   ]
 }

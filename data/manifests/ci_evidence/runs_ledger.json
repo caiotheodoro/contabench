@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget and failed_tests are read from the log of a job that did not succeed, which is not stored; for a cancelled job failed_subtarget is the sub-target that was running when the job was cancelled, not one that failed.",
-  "fetched_at": "2026-12-06T19:16:06Z",
+  "fetched_at": "2026-12-06T21:45:45Z",
   "runs": [
     {
       "id": 46576852079,
@@ -12168,28 +12168,593 @@
       "event": "push",
       "head_branch": "contabench-wave14/statute-freshness-current-tree-measurement",
       "head_sha": "8290b8d434c9148e7153fc2a6ccb32f2b4d9b615",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-06T18:59:37Z",
       "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47688612071",
       "jobs": [
         {
           "id": 146205762748,
           "name": "validate (3.12)",
-          "status": "in_progress",
-          "conclusion": null,
-          "failed_steps": [],
-          "failed_subtarget": null,
-          "failed_tests": []
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_ledger_freshness.py::test_the_ledger_was_fetched_after_every_merge_of_the_history_of_head",
+            "tests/test_loss_profile_decision_deepening.py::test_committed_manifest_and_document_are_what_the_tree_builds",
+            "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current",
+            "tests/test_operator_decisions.py::test_committed_register_and_document_are_what_the_tree_gives",
+            "tests/test_paper.py::test_a_changed_artifact_or_an_edited_generated_value_is_stale",
+            "tests/test_paper.py::test_a_file_the_gate_does_not_read_and_a_second_values_file_fail",
+            "tests/test_paper.py::test_a_value_does_not_survive_the_pilot_being_withdrawn_or_a_null",
+            "tests/test_paper.py::test_a_withdrawn_run_or_model_named_in_the_paper_fails",
+            "tests/test_paper.py::test_an_argument_step_stands_only_by_the_register",
+            "tests/test_paper.py::test_an_ungated_paper_source_fails",
+            "tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/status]",
+            "tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-floors-selective]",
+            "tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-floors]",
+            "tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-open-claims]",
+            "tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-provenance]",
+            "tests/test_paper.py::test_every_file_read_is_in_the_artifact_table_with_a_stated_kind",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[Accuracy",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[Coverage",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[It",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[The",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[\\\\cbdef{pilot-status}{collected}-defines",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[\\\\def\\\\accuracy{high}-defines",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[\\\\newcounter{models}\\\\stepcounter{models}\\\\themodels-defines",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[\\\\renewcommand{\\\\cb}{high}-defines",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[\\\\usepackage{results}-package",
+            "tests/test_paper.py::test_planted_specification_fails[changes0-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes1-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes10-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes11-with",
+            "tests/test_paper.py::test_planted_specification_fails[changes12-duplicate",
+            "tests/test_paper.py::test_planted_specification_fails[changes13-expected",
+            "tests/test_paper.py::test_planted_specification_fails[changes2-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes3-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes4-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes5-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes6-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes7-names",
+            "tests/test_paper.py::test_planted_specification_fails[changes8-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes9-does",
+            "tests/test_paper.py::test_planted_text_fails[12",
+            "tests/test_paper.py::test_planted_text_fails[A",
+            "tests/test_paper.py::test_planted_text_fails[Accuracy",
+            "tests/test_paper.py::test_planted_text_fails[Agreement",
+            "tests/test_paper.py::test_planted_text_fails[As",
+            "tests/test_paper.py::test_planted_text_fails[It",
+            "tests/test_paper.py::test_planted_text_fails[Results:",
+            "tests/test_paper.py::test_planted_text_fails[See",
+            "tests/test_paper.py::test_planted_text_fails[The",
+            "tests/test_paper.py::test_planted_text_fails[There",
+            "tests/test_paper.py::test_planted_text_fails[\\\\includegraphics{curve}-is",
+            "tests/test_paper.py::test_planted_text_fails[\\\\input{../results/table}-is",
+            "tests/test_paper.py::test_planted_text_fails[\\\\num{0.5}-is",
+            "tests/test_paper.py::test_planted_text_fails[\\\\todo{write",
+            "tests/test_paper.py::test_scaffold_passes_as_committed_and_its_artifacts_are_tracked",
+            "tests/test_paper.py::test_status_after_a_section_and_an_uncited_negative_claim_fail",
+            "tests/test_paper.py::test_submission_is_refused_while_the_pilot_is_withdrawn_and_the_tag_is_absent",
+            "tests/test_paper.py::test_the_choice_of_paper_is_recorded_only_with_its_decision_entry",
+            "tests/test_paper.py::test_the_gate_table_is_the_submission_conditions_and_goes_stale_with_them",
+            "tests/test_paper.py::test_the_scaffold_gate_reads_no_submission_condition",
+            "tests/test_paper.py::test_untracked_artifact_held_out_result_and_typed_caption_fail",
+            "tests/test_paper.py::test_withdrawn_runs_model_summaries_and_nested_held_out_results_are_refused",
+            "tests/test_paper_choice.py::test_a_choice_the_log_makes_and_the_specification_does_not_carry_fails",
+            "tests/test_paper_choice.py::test_a_key_of_the_specification_written_twice_is_refused",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[Fallback-D900-is",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[None-D900-names",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[True-D900-is",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[choice4-D900-is",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[fallback-",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[fallback-D900",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[fallback-D\\uff19\\uff10\\uff10-/submission/decision",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[fallback-decision2-/submission/decision",
+            "tests/test_paper_choice.py::test_a_missing_decision_log_makes_no_choice",
+            "tests/test_paper_choice.py::test_a_new_choice_is_a_new_entry_after_the_old_one_is_withdrawn",
+            "tests/test_paper_choice.py::test_a_refused_line_is_named_with_its_line_number_and_reason",
+            "tests/test_paper_choice.py::test_a_second_entry_that_records_a_choice_contradicts_the_first[fallback]",
+            "tests/test_paper_choice.py::test_a_second_entry_that_records_a_choice_contradicts_the_first[temporal]",
+            "tests/test_paper_choice.py::test_a_withdrawn_choice_is_not_restored_by_writing_the_line_again",
+            "tests/test_paper_choice.py::test_the_gate_passes_with_an_entry_that_makes_the_choice_and_only_then",
+            "tests/test_paper_choice.py::test_the_gate_refuses_an_existing_entry_that_does_not_make_the_choice[D043]",
+            "tests/test_paper_choice.py::test_the_gate_refuses_an_existing_entry_that_does_not_make_the_choice[D084]",
+            "tests/test_paper_choice.py::test_the_gate_refuses_an_existing_entry_that_does_not_make_the_choice[D100]",
+            "tests/test_paper_roadmap.py::test_every_claim_is_a_row_of_the_evidence_matrix_with_the_digest_of_each_file",
+            "tests/test_paper_roadmap.py::test_the_whole_gate_reports_a_roadmap_problem_and_passes_when_it_is_undone"
+          ]
         },
         {
           "id": 146205763021,
           "name": "validate (3.15)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_ledger_freshness.py::test_the_ledger_was_fetched_after_every_merge_of_the_history_of_head",
+            "tests/test_loss_profile_decision_deepening.py::test_committed_manifest_and_document_are_what_the_tree_builds",
+            "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current",
+            "tests/test_operator_decisions.py::test_committed_register_and_document_are_what_the_tree_gives",
+            "tests/test_paper.py::test_a_changed_artifact_or_an_edited_generated_value_is_stale",
+            "tests/test_paper.py::test_a_file_the_gate_does_not_read_and_a_second_values_file_fail",
+            "tests/test_paper.py::test_a_value_does_not_survive_the_pilot_being_withdrawn_or_a_null",
+            "tests/test_paper.py::test_a_withdrawn_run_or_model_named_in_the_paper_fails",
+            "tests/test_paper.py::test_an_argument_step_stands_only_by_the_register",
+            "tests/test_paper.py::test_an_ungated_paper_source_fails",
+            "tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/status]",
+            "tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-floors-selective]",
+            "tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-floors]",
+            "tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-open-claims]",
+            "tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails[generated/tab-provenance]",
+            "tests/test_paper.py::test_every_file_read_is_in_the_artifact_table_with_a_stated_kind",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[Accuracy",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[Coverage",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[It",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[The",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[\\\\cbdef{pilot-status}{collected}-defines",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[\\\\def\\\\accuracy{high}-defines",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[\\\\newcounter{models}\\\\stepcounter{models}\\\\themodels-defines",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[\\\\renewcommand{\\\\cb}{high}-defines",
+            "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail[\\\\usepackage{results}-package",
+            "tests/test_paper.py::test_planted_specification_fails[changes0-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes1-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes10-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes11-with",
+            "tests/test_paper.py::test_planted_specification_fails[changes12-duplicate",
+            "tests/test_paper.py::test_planted_specification_fails[changes13-expected",
+            "tests/test_paper.py::test_planted_specification_fails[changes2-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes3-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes4-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes5-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes6-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes7-names",
+            "tests/test_paper.py::test_planted_specification_fails[changes8-is",
+            "tests/test_paper.py::test_planted_specification_fails[changes9-does",
+            "tests/test_paper.py::test_planted_text_fails[12",
+            "tests/test_paper.py::test_planted_text_fails[A",
+            "tests/test_paper.py::test_planted_text_fails[Accuracy",
+            "tests/test_paper.py::test_planted_text_fails[Agreement",
+            "tests/test_paper.py::test_planted_text_fails[As",
+            "tests/test_paper.py::test_planted_text_fails[It",
+            "tests/test_paper.py::test_planted_text_fails[Results:",
+            "tests/test_paper.py::test_planted_text_fails[See",
+            "tests/test_paper.py::test_planted_text_fails[The",
+            "tests/test_paper.py::test_planted_text_fails[There",
+            "tests/test_paper.py::test_planted_text_fails[\\\\includegraphics{curve}-is",
+            "tests/test_paper.py::test_planted_text_fails[\\\\input{../results/table}-is",
+            "tests/test_paper.py::test_planted_text_fails[\\\\num{0.5}-is",
+            "tests/test_paper.py::test_planted_text_fails[\\\\todo{write",
+            "tests/test_paper.py::test_scaffold_passes_as_committed_and_its_artifacts_are_tracked",
+            "tests/test_paper.py::test_status_after_a_section_and_an_uncited_negative_claim_fail",
+            "tests/test_paper.py::test_submission_is_refused_while_the_pilot_is_withdrawn_and_the_tag_is_absent",
+            "tests/test_paper.py::test_the_choice_of_paper_is_recorded_only_with_its_decision_entry",
+            "tests/test_paper.py::test_the_gate_table_is_the_submission_conditions_and_goes_stale_with_them",
+            "tests/test_paper.py::test_the_scaffold_gate_reads_no_submission_condition",
+            "tests/test_paper.py::test_untracked_artifact_held_out_result_and_typed_caption_fail",
+            "tests/test_paper.py::test_withdrawn_runs_model_summaries_and_nested_held_out_results_are_refused",
+            "tests/test_paper_choice.py::test_a_choice_the_log_makes_and_the_specification_does_not_carry_fails",
+            "tests/test_paper_choice.py::test_a_key_of_the_specification_written_twice_is_refused",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[Fallback-D900-is",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[None-D900-names",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[True-D900-is",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[choice4-D900-is",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[fallback-",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[fallback-D900",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[fallback-D\\uff19\\uff10\\uff10-/submission/decision",
+            "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused[fallback-decision2-/submission/decision",
+            "tests/test_paper_choice.py::test_a_missing_decision_log_makes_no_choice",
+            "tests/test_paper_choice.py::test_a_new_choice_is_a_new_entry_after_the_old_one_is_withdrawn",
+            "tests/test_paper_choice.py::test_a_refused_line_is_named_with_its_line_number_and_reason",
+            "tests/test_paper_choice.py::test_a_second_entry_that_records_a_choice_contradicts_the_first[fallback]",
+            "tests/test_paper_choice.py::test_a_second_entry_that_records_a_choice_contradicts_the_first[temporal]",
+            "tests/test_paper_choice.py::test_a_withdrawn_choice_is_not_restored_by_writing_the_line_again",
+            "tests/test_paper_choice.py::test_the_gate_passes_with_an_entry_that_makes_the_choice_and_only_then",
+            "tests/test_paper_choice.py::test_the_gate_refuses_an_existing_entry_that_does_not_make_the_choice[D043]",
+            "tests/test_paper_choice.py::test_the_gate_refuses_an_existing_entry_that_does_not_make_the_choice[D084]",
+            "tests/test_paper_choice.py::test_the_gate_refuses_an_existing_entry_that_does_not_make_the_choice[D100]",
+            "tests/test_paper_roadmap.py::test_every_claim_is_a_row_of_the_evidence_matrix_with_the_digest_of_each_file",
+            "tests/test_paper_roadmap.py::test_the_whole_gate_reports_a_roadmap_problem_and_passes_when_it_is_undone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 47689901615,
+      "run_number": 235,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave14/loss-number-channel-scientific-deepening-continuation",
+      "head_sha": "0157a3f1b76f0e43de5844f9cbc2eefd74517aea",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-06T19:11:32Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47689901615",
+      "jobs": [
+        {
+          "id": 146209737266,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "lint",
+          "failed_tests": []
+        },
+        {
+          "id": 146209737444,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "lint",
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 47690584196,
+      "run_number": 236,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave14/recursive-ci-conversion-after-green-descendant",
+      "head_sha": "3430832422d17a9becd2aab7dca1e440fe3e23aa",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-06T19:18:05Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47690584196",
+      "jobs": [
+        {
+          "id": 146211902608,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "lint",
+          "failed_tests": []
+        },
+        {
+          "id": 146211902964,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "lint",
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 47691118271,
+      "run_number": 237,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave14/hosted-final-run-observation-ledger",
+      "head_sha": "5fedbf68b4c6ef166294c5f6166918d63fe54b07",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-06T19:23:10Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47691118271",
+      "jobs": [
+        {
+          "id": 146213578387,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": []
+        },
+        {
+          "id": 146213578694,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_ledger_freshness.py::test_the_ledger_was_fetched_after_every_merge_of_the_history_of_head",
+            "tests/test_loss_profile_decision_deepening.py::test_committed_manifest_and_document_are_what_the_tree_builds",
+            "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current",
+            "tests/test_operator_decisions.py::test_committed_register_and_document_are_what_the_tree_gives",
+            "tests/test_review_operator_packet.py::test_operator_file_hashes_are_exactly_the_committed_bytes",
+            "tests/test_review_operator_packet.py::test_record_and_document_are_what_this_tree_gives"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 47691211810,
+      "run_number": 238,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave14/adversarial-wave13-verifier-integration-audit",
+      "head_sha": "4699716299db339b12340bc469b776fafbaa1c36",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-06T19:24:05Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47691211810",
+      "jobs": [
+        {
+          "id": 146213878298,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_ledger_freshness.py::test_the_ledger_was_fetched_after_every_merge_of_the_history_of_head",
+            "tests/test_ci_receipt.py::test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim",
+            "tests/test_loss_profile_decision_deepening.py::test_committed_manifest_and_document_are_what_the_tree_builds",
+            "tests/test_statute_mutants_report.py::test_m15_prose_distinguishes_superseded_survivor_reports_from_the_committed_report"
+          ]
+        },
+        {
+          "id": 146213878538,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_ledger_freshness.py::test_the_ledger_was_fetched_after_every_merge_of_the_history_of_head",
+            "tests/test_ci_receipt.py::test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim",
+            "tests/test_loss_profile_decision_deepening.py::test_committed_manifest_and_document_are_what_the_tree_builds",
+            "tests/test_statute_mutants_report.py::test_m15_prose_distinguishes_superseded_survivor_reports_from_the_committed_report"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 47691602468,
+      "run_number": 239,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave14/generated-staleness-19-strict-debt-closure",
+      "head_sha": "c47a33f81b13b451ea8445072412404557373d7a",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-06T19:27:57Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47691602468",
+      "jobs": [
+        {
+          "id": 146215139818,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_ledger_freshness.py::test_the_ledger_was_fetched_after_every_merge_of_the_history_of_head",
+            "tests/test_loss_profile_decision_deepening.py::test_committed_manifest_and_document_are_what_the_tree_builds",
+            "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current"
+          ]
+        },
+        {
+          "id": 146215139561,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_ledger_freshness.py::test_the_ledger_was_fetched_after_every_merge_of_the_history_of_head",
+            "tests/test_loss_profile_decision_deepening.py::test_committed_manifest_and_document_are_what_the_tree_builds",
+            "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 47691934045,
+      "run_number": 240,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave14/operator-packet-interrupted-cascade-completion",
+      "head_sha": "72ab7c833c023dbf6bff5057733c0604356f2a1e",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-06T19:31:07Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47691934045",
+      "jobs": [
+        {
+          "id": 146216167330,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_ledger_freshness.py::test_the_ledger_was_fetched_after_every_merge_of_the_history_of_head",
+            "tests/test_loss_profile_decision_deepening.py::test_committed_manifest_and_document_are_what_the_tree_builds"
+          ]
+        },
+        {
+          "id": 146216167882,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_ledger_freshness.py::test_the_ledger_was_fetched_after_every_merge_of_the_history_of_head",
+            "tests/test_loss_profile_decision_deepening.py::test_committed_manifest_and_document_are_what_the_tree_builds"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 47692152008,
+      "run_number": 241,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave14/ci-ledger-freshness-postmerge-repair",
+      "head_sha": "8d27040dd05dce7abf97f606ce0cb2bf19040204",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-06T19:33:11Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47692152008",
+      "jobs": [
+        {
+          "id": 146216845094,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": []
+        },
+        {
+          "id": 146216845151,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
           "failed_steps": [],
           "failed_subtarget": null,
           "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 47693162401,
+      "run_number": 242,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave14/full-validation-red-scope-harvest-repair",
+      "head_sha": "76967dcc08a0a578a35890da6a442b9db352d819",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-06T19:43:14Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47693162401",
+      "jobs": [
+        {
+          "id": 146220045060,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": []
+        },
+        {
+          "id": 146220044825,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 47694063907,
+      "run_number": 243,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave14/full-validation-red-scope-harvest-repair",
+      "head_sha": "f48b94224ccef17c588afe4559404ebbb26858a7",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-06T19:52:10Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47694063907",
+      "jobs": [
+        {
+          "id": 146222968136,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": []
+        },
+        {
+          "id": 146222967975,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 47700441223,
+      "run_number": 244,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave14/named-defect-current-tree-matrix-completion",
+      "head_sha": "8824fd98308a3cf393b5707065684806c7ae9c53",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-06T20:53:37Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47700441223",
+      "jobs": [
+        {
+          "id": 146243025310,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": []
+        },
+        {
+          "id": 146243025553,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_ledger_freshness.py::test_the_ledger_was_fetched_after_every_merge_of_the_history_of_head",
+            "tests/test_loss_profile_decision_deepening.py::test_committed_manifest_and_document_are_what_the_tree_builds",
+            "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current",
+            "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives",
+            "tests/test_wave4_residual_audit.py::test_what_d102_says_of_d095_and_d101_holds_on_this_tree"
+          ]
         }
       ]
     }

@@ -617,12 +617,8 @@ def test_conversion_rehearsal_and_plan_keep_batch_identity_and_self_evidence_apa
         99,
         [("d" * 40, 47666025729)],
     )
-    assert with_ancestor["ancestor_green_evidence"] == [
-        {"sha": "d" * 40, "run_id": 47666025729}
-    ]
-    assert "--green-evidence " + "d" * 40 + ":47666025729" in with_ancestor[
-        "acquisition_command"
-    ]
+    assert with_ancestor["ancestor_green_evidence"] == [{"sha": "d" * 40, "run_id": 47666025729}]
+    assert "--green-evidence " + "d" * 40 + ":47666025729" in with_ancestor["acquisition_command"]
     assert "ancestor green evidence run" in with_ancestor["network_before_write_order"][1]
 
 

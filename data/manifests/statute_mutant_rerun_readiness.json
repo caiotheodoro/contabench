@@ -22,7 +22,7 @@
   "freshness": {
    "path": "data/manifests/statute_mutants_freshness.json",
    "state": "behind",
-   "n_differ_and_make_the_report_stale": 7,
+   "n_differ_and_make_the_report_stale": 11,
    "n_differ_and_are_never_run_on_a_mutant": 1
   },
   "adoption": {
@@ -34,7 +34,7 @@
     "kills_not_supported": 0,
     "survivors_holding": 0,
     "survivors_not_reverified": 0,
-    "differing_files": 8
+    "differing_files": 12
    }
   }
  },
@@ -65,6 +65,13 @@
   "survivors_not_reverified_on_this_tree": [],
   "files_that_differ": [
    {
+    "path": "tests/test_ci_conversion_execution.py",
+    "how": "added",
+    "role": "test_module",
+    "effect": "survivors",
+    "why": "its tests were run on no mutant"
+   },
+   {
     "path": "tests/test_ci_merged_runs.py",
     "how": "changed",
     "role": "test_module",
@@ -93,6 +100,33 @@
    },
    {
     "path": "tests/test_generated_staleness.py",
+    "how": "changed",
+    "role": "test_module",
+    "bytes_of_the_run": "at hand, hash as recorded",
+    "syntax_tree": "differs",
+    "effect": "rows_resting_on_it_and_survivors",
+    "why": "its tests are not the ones the run had"
+   },
+   {
+    "path": "tests/test_named_defect_gates.py",
+    "how": "changed",
+    "role": "test_module",
+    "bytes_of_the_run": "at hand, hash as recorded",
+    "syntax_tree": "differs",
+    "effect": "rows_resting_on_it_and_survivors",
+    "why": "its tests are not the ones the run had"
+   },
+   {
+    "path": "tests/test_named_defect_harvest.py",
+    "how": "changed",
+    "role": "test_module",
+    "bytes_of_the_run": "at hand, hash as recorded",
+    "syntax_tree": "differs",
+    "effect": "rows_resting_on_it_and_survivors",
+    "why": "its tests are not the ones the run had"
+   },
+   {
+    "path": "tests/test_named_defect_run.py",
     "how": "changed",
     "role": "test_module",
     "bytes_of_the_run": "at hand, hash as recorded",
@@ -261,7 +295,7 @@
    },
    {
     "key": "differing_suite_files",
-    "statement": "The adoption record lists 8 hashed suite files that differ from the run; scripts, data files and documents tests read remain outside that hash scope.",
+    "statement": "The adoption record lists 12 hashed suite files that differ from the run; scripts, data files and documents tests read remain outside that hash scope.",
     "must_cite": [
      "data/manifests/statute_report_adoption.json"
     ],

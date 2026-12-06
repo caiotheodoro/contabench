@@ -32,8 +32,8 @@ nothing, so an unfinished run can be inspected without being turned into evidenc
    to make the chain shorter.
 5. **Fetch every due red run and the green answer together.** Once a descendant's exact hosted
    run has completed green, `python scripts/ci_conversion_execution.py plan --green-sha
-   <green> --green-run-id <run>` is the offline wave-13 execution planner: it classifies the 33
-   temporary rows, exact ancestor green evidence and the unledgered wave-13 rows, and prints the
+   <green> --green-run-id <run>` is the offline wave-13 execution planner: it classifies the 40
+   temporary rows, exact ancestor green evidence and the reconciled wave-13 rows, and prints the
    exact batch command without evidence. The executable batch form is
    `python scripts/ci_receipt.py conversion-fetch --red <red-commit>:<red-run> [--red <red-commit>:<red-run> ...] [--green-evidence <ancestor-green-commit>:<green-run> ...] --green-sha <green> --green-run-id <run>`
    with `HEAD` exactly at the green commit and a clean tree. It requires the exact green run id,

@@ -37,7 +37,8 @@ _SYNTHETIC_GREEN_RUN_ID = 99999999999
 # the repository; the check supplies HEAD's ancestry as its ancestry without writing a git object.
 _SYNTHETIC_GREEN_SHA = "f" * 40
 _SHA = re.compile(r"^[0-9a-f]{40}$")
-_REPORTED = {"cancelled_unconfirmed", "unknown"}
+_REPORTED = {"cancelled_unconfirmed", "unknown", "cancelled", "failure"}
+_KINDS = {"temporary", "permanent_cancellation"}
 
 
 class PlanError(RuntimeError):
@@ -54,11 +55,11 @@ def _load(root: Path, rel: str) -> Any:
 def load_spec(root: Path) -> dict[str, Any]:
     """Read the exact wave-13 input rows, refusing shape drift before any plan is printed."""
     spec = _load(root, SPEC)
-    if spec.get("schema") != "contabench.ci_conversion_execution_spec.v1":
-        raise PlanError(f"{SPEC}: schema is not contabench.ci_conversion_execution_spec.v1")
-    rows = spec.get("wave13_unledgered_rows")
+    if spec.get("schema") != "contabench.ci_conversion_execution_spec.v2":
+        raise PlanError(f"{SPEC}: schema is not contabench.ci_conversion_execution_spec.v2")
+    rows = spec.get("wave13_reconciled_rows")
     if not isinstance(rows, list) or not rows:
-        raise PlanError(f"{SPEC}: wave13_unledgered_rows is empty or not a list")
+        raise PlanError(f"{SPEC}: wave13_reconciled_rows is empty or not a list")
     seen: set[int] = set()
     for row in rows:
         if not isinstance(row, dict):
@@ -74,6 +75,8 @@ def load_spec(root: Path) -> dict[str, Any]:
             raise PlanError(f"{SPEC}: run {run_id} has no full lowercase commit id")
         if row.get("reported_conclusion") not in _REPORTED:
             raise PlanError(f"{SPEC}: run {run_id} has an uncontrolled reported_conclusion")
+        if row.get("kind") not in _KINDS:
+            raise PlanError(f"{SPEC}: run {run_id} has an uncontrolled kind")
         if row.get("reported_conclusion") == "unknown" and "No conclusion is claimed" not in str(
             row.get("basis")
         ):
@@ -144,7 +147,7 @@ def build_execution_plan(
             }
 
     wave13_rows: list[dict[str, Any]] = []
-    for item in spec["wave13_unledgered_rows"]:
+    for item in spec["wave13_reconciled_rows"]:
         run_id = item["run_id"]
         sha = item["head_sha"]
         row: dict[str, Any] = {
@@ -153,7 +156,12 @@ def build_execution_plan(
             "reported_conclusion": item["reported_conclusion"],
             "basis": item["basis"],
         }
-        if sha == green:
+        if item.get("kind") == "permanent_cancellation":
+            row.update(
+                state="permanent_cancellation_kind_committed",
+                handling="do not fetch as red debt while the permanent cancellation row holds",
+            )
+        elif sha == green:
             row.update(
                 state="refused_self_evidence",
                 handling="a commit cannot be red debt answered by its own run; choose another green descendant and fetch nothing",
@@ -170,8 +178,8 @@ def build_execution_plan(
             )
         elif run_id in exact_red:
             row.update(
-                state="already_covered_by_committed_conversion_rows",
-                handling=exact_red[run_id]["handling"],
+                state="exact_fetch_required",
+                handling="already covered by the committed temporary conversion rows; exact fetch required without duplication",
             )
         else:
             row.update(
@@ -181,7 +189,7 @@ def build_execution_plan(
             exact_red[run_id] = {
                 "run_id": run_id,
                 "head_sha": sha,
-                "source": "wave13_unledgered_execution_input",
+                "source": "wave13_reconciled_execution_input",
                 "reported_conclusion": item["reported_conclusion"],
                 "handling": item["conversion_handling"],
             }
@@ -243,7 +251,7 @@ def build_execution_plan(
             ],
             "same_commit_groups": base["same_commit_groups"],
         },
-        "wave13_unledgered_rows": wave13_rows,
+        "wave13_reconciled_rows": wave13_rows,
         "red_fetch_rows": red_fetch_rows,
         "n_red_fetch_rows": len(red_fetch_rows),
         "ancestor_green_evidence_rows": green_evidence_rows,
@@ -279,28 +287,39 @@ def self_check(root: Path) -> dict[str, Any]:
     )
     command = plan["execution_command"] or ""
     problems: list[str] = []
-    if plan["base_conversion_rows"]["n_rows"] != 33:
+    if plan["base_conversion_rows"]["n_rows"] != 47:
         problems.append(
-            f"base conversion rows are {plan['base_conversion_rows']['n_rows']}, not 33"
+            f"base conversion rows are {plan['base_conversion_rows']['n_rows']}, not 47"
         )
-    if plan["base_conversion_rows"]["n_exact_fetch_required"] != 33:
+    if plan["base_conversion_rows"]["n_exact_fetch_required"] != 47:
         problems.append(
             "base exact-fetch rows are "
-            f"{plan['base_conversion_rows']['n_exact_fetch_required']}, not 33"
+            f"{plan['base_conversion_rows']['n_exact_fetch_required']}, not 47"
         )
     green_ids = {row["run_id"] for row in plan["ancestor_green_fetch_rows"]}
     if WAVE12_GREEN_RUN_ID not in green_ids:
         problems.append("wave-12 green candidate 47666025729 is not exact ancestor green evidence")
-    wave13 = {row["run_id"]: row for row in plan["wave13_unledgered_rows"]}
-    for run_id in (WAVE13_FIRST_PUSH_RUN_ID, WAVE13_FINAL_RUN_ID):
-        if wave13.get(run_id, {}).get("state") != "exact_fetch_required":
-            problems.append(f"wave-13 run {run_id} is not exact_fetch_required in the plan")
-        if f":{run_id}" not in command:
-            problems.append(f"wave-13 run {run_id} is absent from the execution command")
+    wave13 = {row["run_id"]: row for row in plan["wave13_reconciled_rows"]}
+    if (
+        wave13.get(WAVE13_FIRST_PUSH_RUN_ID, {}).get("state")
+        != "permanent_cancellation_kind_committed"
+    ):
+        problems.append("wave-13 whole-cancelled run 47684270508 is not kept out of red conversion")
+    if f":{WAVE13_FIRST_PUSH_RUN_ID}" in command:
+        problems.append(
+            "wave-13 whole-cancelled run 47684270508 is wrongly in the red execution command"
+        )
+    if wave13.get(WAVE13_FINAL_RUN_ID, {}).get("state") != "exact_fetch_required":
+        problems.append("wave-13 run 47684497671 is not exact_fetch_required in the plan")
+    if f":{WAVE13_FINAL_RUN_ID}" not in command:
+        problems.append("wave-13 run 47684497671 is absent from the execution command")
     for run_id in (47641496560, 47656872124):
         if f":{run_id}" not in command:
             problems.append(f"red run {run_id} is absent from the execution command")
-    if f"--green-evidence 2320a6dffd7be64e7a3c562e557034a5428a214c:{WAVE12_GREEN_RUN_ID}" not in command:
+    if (
+        f"--green-evidence 2320a6dffd7be64e7a3c562e557034a5428a214c:{WAVE12_GREEN_RUN_ID}"
+        not in command
+    ):
         problems.append("the wave-12 green exact-evidence argument is absent or inexact")
     if "cancelled run or job" not in plan["preservation_rule"]:
         problems.append("the preservation rule does not keep cancellation distinct")

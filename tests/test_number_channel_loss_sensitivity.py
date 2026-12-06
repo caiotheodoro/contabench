@@ -263,12 +263,17 @@ def test_calibration_concordance_is_rectangular_and_recomputed_from_the_rows():
             + rules["val_cal_only_holds"]
             == calibration["n_direction_pairs"]
         )
-        assert rules["n_direction_pairs_disagreeing"] == rules["dev_only_holds"] + rules["val_cal_only_holds"]
+        assert (
+            rules["n_direction_pairs_disagreeing"]
+            == rules["dev_only_holds"] + rules["val_cal_only_holds"]
+        )
     scan = calibration["gamma_scan_transfer"]
     assert scan["n_scan_direction_pairs"] == len(MANIFEST["gamma_geometry"]["cells"]) // len(
         MANIFEST["directions"]
     )
-    assert scan["n_identical_exact_geometry"] <= scan["n_identical_open_interval_relation_sequences"]
+    assert (
+        scan["n_identical_exact_geometry"] <= scan["n_identical_open_interval_relation_sequences"]
+    )
     assert scan["n_identical_exact_geometry"] <= scan["n_identical_transition_gamma_sequences"]
     assert (
         scan["n_both_change_over_gamma"]
@@ -290,7 +295,9 @@ def test_prototype_carrier_robustness_is_rectangular_and_recomputed_from_the_row
         + carrier_choice["n_cells_with_more_than_one_loss_relation_across_carriers"]
         == carrier_choice["n_cells"]
     )
-    assert sum(carrier_choice["loss_relation_diversity_counts"].values()) == carrier_choice["n_cells"]
+    assert (
+        sum(carrier_choice["loss_relation_diversity_counts"].values()) == carrier_choice["n_cells"]
+    )
     assert (
         sum(carrier_choice["unanimous_loss_relation_counts"].values())
         == carrier_choice["n_cells_with_one_loss_relation_across_carriers"]
@@ -301,20 +308,22 @@ def test_prototype_carrier_robustness_is_rectangular_and_recomputed_from_the_row
     assert len(prototype["carrier_pair_discordance"]) == len(MANIFEST["variants"]) * (
         len(MANIFEST["carriers"]) * (len(MANIFEST["carriers"]) - 1) // 2
     )
-    expected_cells = len(MANIFEST["directions"]) * len(MANIFEST["fees_brl"]) * len(
-        MANIFEST["coefficient_pairs"]
+    expected_cells = (
+        len(MANIFEST["directions"]) * len(MANIFEST["fees_brl"]) * len(MANIFEST["coefficient_pairs"])
     )
     assert {row["n_comparison_cells"] for row in prototype["carrier_pair_discordance"]} == {
         expected_cells
     }
     candidate = prototype["candidate_prototype_comparison"]
     assert candidate["n_matched_cells"] == len(ROWS) // len(MANIFEST["variants"])
-    assert candidate["n_same_loss_relation"] + candidate["n_loss_relation_differs"] == candidate[
-        "n_matched_cells"
-    ]
-    assert sum(row["n_matched_cells"] for row in candidate["loss_relation_pair_counts"]) == candidate[
-        "n_matched_cells"
-    ]
+    assert (
+        candidate["n_same_loss_relation"] + candidate["n_loss_relation_differs"]
+        == candidate["n_matched_cells"]
+    )
+    assert (
+        sum(row["n_matched_cells"] for row in candidate["loss_relation_pair_counts"])
+        == candidate["n_matched_cells"]
+    )
     assert len(candidate["by_carrier"]) == len(MANIFEST["carriers"])
     assert "not evidence of correctness" in prototype["reading_rule"]
 

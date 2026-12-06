@@ -7,7 +7,7 @@
  ],
  "record_retirement": {
   "schema": "contabench.generated_record_retirement_spec.v1",
-  "what_this_is": "The explicit, immutable scope of generated-file map entries whose post-wave-7 commit-chain history coverage is openly retired unread by D231. Trace coverage is not retired: it must exist as a controlled supplementary endpoint trace. This object is not evidence that any entry was current, failing or repaired inside the retired interval. A new missing entry is outside this scope and remains a strict failure until a dated decision changes the scope; no entry can join silently.",
+  "what_this_is": "The explicit, immutable scope of generated-file map entries whose post-wave-7 commit-chain history coverage is openly retired unread by D233. Trace coverage is not retired: it must exist as a controlled supplementary endpoint trace. This object is not evidence that any entry was current, failing or repaired inside the retired interval. A new missing entry is outside this scope and remains a strict failure until a dated decision changes the scope; no entry can join silently.",
   "entries": [
    "number-channel-loss-sensitivity",
    "signing-reader-parity",
@@ -1315,6 +1315,10 @@
   {
    "target": "ci-merged-runs-check",
    "reason": "added at the wave-7 integration (D155) without a traced run: holds the hand-kept justification rows to the run ledger and the history of HEAD; rebuilds nothing"
+  },
+  {
+   "target": "ci-conversion-execution-check",
+   "reason": "added at the wave-14 integration (D238) without a traced run: an offline structural self-check of conversion planning over a synthetic descendant; it writes no generated output"
   },
   {
    "target": "gb-renewal-record-check",

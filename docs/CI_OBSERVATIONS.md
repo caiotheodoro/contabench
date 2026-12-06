@@ -77,7 +77,7 @@ A run whose job records and logs are in the tree. One row per commit.
 
 ## Ledger rows that are not observations
 
-`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-06T19:16:06Z and lists `234` runs of the workflow; `64` are the observations above and `170` are rows only, of which `61` did not conclude `success` and `1` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
+`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-06T21:45:45Z and lists `244` runs of the workflow; `64` are the observations above and `180` are rows only, of which `72` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
 
 | Run | Branch | Commit | Created | Conclusion | Sub-target running | Observed |
 |---|---|---|---|---|---|---|
@@ -183,6 +183,17 @@ A run whose job records and logs are in the tree. One row per commit.
 | `47679986516` | `contabench-wave13/statute-mutant-resume-or-fresh-controlled` | `46970511a9ad00646910071e57c56b02f6401dca` | 2026-12-06T17:35:03Z | failure | `test` | no |
 | `47684270508` | `contabench-wave13-integrated` | `ea694be1b33eea401d396b765acdb042f9b2c035` | 2026-12-06T18:16:55Z | cancelled | `test` | no |
 | `47684497671` | `contabench-wave13-integrated` | `363b93d6e7a4d7b2abe6421dba21df3982e12ee7` | 2026-12-06T18:19:08Z | failure | `test` | no |
+| `47688612071` | `contabench-wave14/statute-freshness-current-tree-measurement` | `8290b8d434c9148e7153fc2a6ccb32f2b4d9b615` | 2026-12-06T18:59:37Z | failure | `test` | no |
+| `47689901615` | `contabench-wave14/loss-number-channel-scientific-deepening-continuation` | `0157a3f1b76f0e43de5844f9cbc2eefd74517aea` | 2026-12-06T19:11:32Z | failure | `lint` | no |
+| `47690584196` | `contabench-wave14/recursive-ci-conversion-after-green-descendant` | `3430832422d17a9becd2aab7dca1e440fe3e23aa` | 2026-12-06T19:18:05Z | failure | `lint` | no |
+| `47691118271` | `contabench-wave14/hosted-final-run-observation-ledger` | `5fedbf68b4c6ef166294c5f6166918d63fe54b07` | 2026-12-06T19:23:10Z | failure | `test` | no |
+| `47691211810` | `contabench-wave14/adversarial-wave13-verifier-integration-audit` | `4699716299db339b12340bc469b776fafbaa1c36` | 2026-12-06T19:24:05Z | failure | `test` | no |
+| `47691602468` | `contabench-wave14/generated-staleness-19-strict-debt-closure` | `c47a33f81b13b451ea8445072412404557373d7a` | 2026-12-06T19:27:57Z | failure | `test` | no |
+| `47691934045` | `contabench-wave14/operator-packet-interrupted-cascade-completion` | `72ab7c833c023dbf6bff5057733c0604356f2a1e` | 2026-12-06T19:31:07Z | failure | `test` | no |
+| `47692152008` | `contabench-wave14/ci-ledger-freshness-postmerge-repair` | `8d27040dd05dce7abf97f606ce0cb2bf19040204` | 2026-12-06T19:33:11Z | cancelled | `test` | no |
+| `47693162401` | `contabench-wave14/full-validation-red-scope-harvest-repair` | `76967dcc08a0a578a35890da6a442b9db352d819` | 2026-12-06T19:43:14Z | cancelled | `test` | no |
+| `47694063907` | `contabench-wave14/full-validation-red-scope-harvest-repair` | `f48b94224ccef17c588afe4559404ebbb26858a7` | 2026-12-06T19:52:10Z | cancelled | `test` | no |
+| `47700441223` | `contabench-wave14/named-defect-current-tree-matrix-completion` | `8824fd98308a3cf393b5707065684806c7ae9c53` | 2026-12-06T20:53:37Z | failure | `test` | no |
 
 Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_creation` holds; `every_observed_run_is_listed_once` holds; `every_listed_row_agrees_with_the_observed_run` holds; `every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something` holds; `fetched_no_earlier_than_every_observed_run_ended` holds.
 
@@ -275,6 +286,13 @@ Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_c
 | `47679986516` | `46970511a9ad00646910071e57c56b02f6401dca` | failure | DECISIONS.md D231 | `ledger_row_only` | no |
 | `47684270508` | `ea694be1b33eea401d396b765acdb042f9b2c035` | cancelled | DECISIONS.md D231 | `ledger_row_only` | no |
 | `47684497671` | `363b93d6e7a4d7b2abe6421dba21df3982e12ee7` | failure | DECISIONS.md D231 | `ledger_row_only` | no |
+| `47688612071` | `8290b8d434c9148e7153fc2a6ccb32f2b4d9b615` | failure | DECISIONS.md D238 | `ledger_row_only` | no |
+| `47689901615` | `0157a3f1b76f0e43de5844f9cbc2eefd74517aea` | failure | DECISIONS.md D238 | `ledger_row_only` | no |
+| `47690584196` | `3430832422d17a9becd2aab7dca1e440fe3e23aa` | failure | DECISIONS.md D238 | `ledger_row_only` | no |
+| `47691211810` | `4699716299db339b12340bc469b776fafbaa1c36` | failure | DECISIONS.md D238 | `ledger_row_only` | no |
+| `47691602468` | `c47a33f81b13b451ea8445072412404557373d7a` | failure | DECISIONS.md D238 | `ledger_row_only` | no |
+| `47692152008` | `8d27040dd05dce7abf97f606ce0cb2bf19040204` | cancelled | DECISIONS.md D238 | `ledger_row_only` | no |
+| `47700441223` | `8824fd98308a3cf393b5707065684806c7ae9c53` | failure | DECISIONS.md D238 | `ledger_row_only` | no |
 
 ## The commit that holds this file
 

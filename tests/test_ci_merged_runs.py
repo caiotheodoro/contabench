@@ -614,8 +614,8 @@ def test_the_conversion_plan_can_convert_a_whole_cancellation_to_a_permanent_kin
 
 
 def test_the_wave12_green_candidate_conversion_plan_covers_every_temporary_row_exactly() -> None:
-    """The current debt by name: the two integration-head failures are exact rows, the two
-    same-commit wave-10/11 runs are both kept, and the green wave-12 head is a candidate only."""
+    """The current debt by name: pre-wave-13 rows answered by the wave-12 candidate are exact,
+    later wave-13/wave-14 rows are not answered by it, and the candidate is never self-evidence."""
     green = "2320a6dffd7be64e7a3c562e557034a5428a214c"
     _needs_history(green)
     cache = {}
@@ -635,10 +635,10 @@ def test_the_wave12_green_candidate_conversion_plan_covers_every_temporary_row_e
         green,
         47666025729,
     )
-    assert result["n_rows"] == 40
+    assert result["n_rows"] == 47
     assert result["n_exact_fetch_required"] == 33
     assert result["n_permanent_cancellation_kind_available"] == 0
-    wave13_not_answered = {
+    later_not_answered = {
         47671726041,
         47671871545,
         47672325215,
@@ -646,10 +646,17 @@ def test_the_wave12_green_candidate_conversion_plan_covers_every_temporary_row_e
         47675292161,
         47679986516,
         47684497671,
+        47688612071,
+        47689901615,
+        47690584196,
+        47691211810,
+        47691602468,
+        47692152008,
+        47700441223,
     }
     states_by_id = {row["run_id"]: row["state"] for row in result["rows"]}
-    assert {run_id: states_by_id[run_id] for run_id in sorted(wave13_not_answered)} == {
-        run_id: "not_answered_by_this_green_descendant" for run_id in wave13_not_answered
+    assert {run_id: states_by_id[run_id] for run_id in sorted(later_not_answered)} == {
+        run_id: "not_answered_by_this_green_descendant" for run_id in later_not_answered
     }
     assert result["green_candidate"]["sha"] == green
     assert result["green_candidate"]["run_id"] == 47666025729

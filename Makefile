@@ -207,7 +207,7 @@ number-channel-redesign-check: ## The committed redesign manifest and document b
 	PYTHONPATH=src $(PYTHON) scripts/number_channel_redesign.py --check
 
 .PHONY: number-channel-loss-sensitivity number-channel-loss-sensitivity-check
-number-channel-loss-sensitivity: ## Exact loss-profile sensitivity of the printed-number channel on dev and val_cal (ISSUES.md issues 26 and 31, D219/D228/D231): every copy and number-blind control sign total priced across the unweighted coefficient-pair enumeration and review-fee grid, with continuous-asymmetry, control-composition, reverse-calibration, prototype/carrier and cross-check robustness; writes data/manifests/number_channel_loss_sensitivity.json and the block of docs/NUMBER_CHANNEL_LOSS_SENSITIVITY.md. No model call, no test_frozen, no prompt or profile changed, decides nothing.
+number-channel-loss-sensitivity: ## Exact loss-profile sensitivity of the printed-number channel on dev and val_cal (ISSUES.md issues 26 and 31, D219/D228/D234): every copy and number-blind control sign total priced across the unweighted coefficient-pair enumeration and review-fee grid, with continuous-asymmetry, control-composition, reverse-calibration, prototype/carrier and cross-check robustness; writes data/manifests/number_channel_loss_sensitivity.json and the block of docs/NUMBER_CHANNEL_LOSS_SENSITIVITY.md. No model call, no test_frozen, no prompt or profile changed, decides nothing.
 	PYTHONPATH=src $(PYTHON) scripts/number_channel_loss_sensitivity.py --write
 
 number-channel-loss-sensitivity-check: ## The committed number-channel loss-sensitivity manifest and document block are what this tree gives. Writes nothing; minutes on a shared machine; not part of validate.
@@ -515,7 +515,7 @@ ci-red-green-conversion-fetch: ## Acquire every exact REDS="sha:run ..." [GREEN_
 	@if [ -z "$(REDS)" ] || [ -z "$(GREEN_SHA)" ] || [ -z "$(GREEN_RUN_ID)" ]; then echo "ci-red-green-conversion-fetch needs REDS='<sha>:<run> ...' GREEN_SHA=<commit> GREEN_RUN_ID=<run>" >&2; exit 2; fi
 	$(PYTHON) scripts/ci_receipt.py conversion-fetch $(foreach spec,$(REDS),--red $(spec)) $(foreach spec,$(GREEN_EVIDENCE),--green-evidence $(spec)) --green-sha $(GREEN_SHA) --green-run-id $(GREEN_RUN_ID)
 
-ci-conversion-execution-plan: ## Print the offline wave-13 exact conversion execution plan for GREEN_SHA+GREEN_RUN_ID, including ancestor green evidence and unledgered wave-13 rows; writes nothing, never evidence.
+ci-conversion-execution-plan: ## Print the offline wave-13 exact conversion execution plan for GREEN_SHA+GREEN_RUN_ID, including ancestor green evidence and reconciled wave-13 rows; writes nothing, never evidence.
 	@if [ -z "$(GREEN_SHA)" ] || [ -z "$(GREEN_RUN_ID)" ]; then echo "ci-conversion-execution-plan needs GREEN_SHA=<commit> GREEN_RUN_ID=<run>" >&2; exit 2; fi
 	$(PYTHON) scripts/ci_conversion_execution.py plan --green-sha $(GREEN_SHA) --green-run-id $(GREEN_RUN_ID)
 
