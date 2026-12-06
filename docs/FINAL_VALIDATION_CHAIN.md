@@ -31,15 +31,17 @@ nothing, so an unfinished run can be inspected without being turned into evidenc
 4. **Repair a red content head in a new content commit.** Return to step 1. Do not weaken a gate
    to make the chain shorter.
 5. **Fetch every due red run and the green answer together.** Once a descendant's exact hosted
-   run has completed green, `python scripts/ci_merged_runs.py conversion-candidates --green-sha
-   <green> --green-run-id <run>` is the offline planner: it classifies rows and prints the exact
-   batch command without evidence. The executable batch form is
-   `python scripts/ci_receipt.py conversion-fetch --red <red-commit>:<red-run> [--red <red-commit>:<red-run> ...] --green-sha <green> --green-run-id <run>`
+   run has completed green, `python scripts/ci_conversion_execution.py plan --green-sha
+   <green> --green-run-id <run>` is the offline wave-13 execution planner: it classifies the 33
+   temporary rows, exact ancestor green evidence and the unledgered wave-13 rows, and prints the
+   exact batch command without evidence. The executable batch form is
+   `python scripts/ci_receipt.py conversion-fetch --red <red-commit>:<red-run> [--red <red-commit>:<red-run> ...] [--green-evidence <ancestor-green-commit>:<green-run> ...] --green-sha <green> --green-run-id <run>`
    with `HEAD` exactly at the green commit and a clean tree. It requires the exact green run id,
-   reads every red run record/job/log in ascending run-id order, then the green run
+   reads every red run record/job/log in ascending run-id order, then every ancestor green evidence
+   run record/job/log, then the answering green run
    record/job/log, then the ledger; only after every read does it write the evidence directories,
    same-commit supplementary evidence and `runs_ledger.json`. It refuses an unfinished run, a red
-   success, a green non-success, a non-descendant green commit, the wrong HEAD, a dirty tree, a
+   success, a not-green ancestor green evidence run, an answering green non-success, a non-descendant green commit, the wrong HEAD, a dirty tree, a
    repeated or mismatched run id, self-evidence, or a missing latest same-commit run. The latest
    listed run is canonical; an earlier exact run of that commit is stored under
    `runs/<run-id>/` and is never rewritten as it. `conversion-plan` prints this order and

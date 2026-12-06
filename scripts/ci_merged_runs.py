@@ -611,11 +611,71 @@ def conversion_candidates(
         for sha, ids in sorted(by_sha.items())
         if len(ids) > 1
     ]
+    # A successful run named only by a prose claim is not red debt, so it is not one of the
+    # rows above. It still has to become exact evidence in the same recording commit when it
+    # is an ancestor of the answering green commit: otherwise the conversion would preserve
+    # red history exactly while leaving the green candidate that answered part of it as a
+    # typed sentence. The answering run itself is excluded; it is fetched as `--green-sha`.
+    ancestor_green_rows: list[dict[str, Any]] = []
+    ancestor_fetch_rows: list[dict[str, Any]] = []
+    seen_green_claims: set[int] = set()
+    for claim in (claims or {}).get("claims", []):
+        run_id = claim.get("run_id")
+        sha = claim.get("head_sha")
+        if (
+            type(run_id) is not int
+            or run_id in seen_green_claims
+            or claim.get("claimed_conclusion") != "success"
+            or sha not in merged
+        ):
+            continue
+        seen_green_claims.add(run_id)
+        row_out: dict[str, Any] = {
+            "run_id": run_id,
+            "head_sha": sha,
+            "claimed_in": claim.get("claimed_in"),
+        }
+        if run_id in observed_runs:
+            row_out.update(
+                state="exact_observation_present",
+                conversion_action="no fetch; the exact green evidence stays",
+            )
+        elif sha == green_sha or run_id == green_run_id:
+            row_out.update(
+                state="answering_green_candidate",
+                conversion_action="fetch as the answering green run, never as ancestor evidence",
+            )
+        elif sha not in green_ancestors:
+            row_out.update(
+                state="not_an_ancestor_of_this_green_descendant",
+                conversion_action="leave the typed claim untouched for this candidate",
+            )
+        else:
+            row_out.update(
+                state="exact_green_evidence_required",
+                conversion_action=(
+                    "fetch exactly this successful ancestor run as green evidence in the same "
+                    "recording commit; the typed claim is never evidence"
+                ),
+            )
+            ancestor_fetch_rows.append({"sha": sha, "run_id": run_id})
+        ancestor_green_rows.append(row_out)
+    ancestor_green_rows.sort(key=lambda row: row["run_id"])
+    ancestor_fetch_rows.sort(key=lambda row: row["run_id"])
     command = None
     if fetch_rows:
         command = (
             "python scripts/ci_receipt.py conversion-fetch "
             + " ".join(f"--red {row['sha']}:{row['run_id']}" for row in fetch_rows)
+            + (
+                ""
+                if not ancestor_fetch_rows
+                else " "
+                + " ".join(
+                    f"--green-evidence {row['sha']}:{row['run_id']}"
+                    for row in ancestor_fetch_rows
+                )
+            )
             + f" --green-sha {green_sha} --green-run-id {green_run_id}"
         )
     return {
@@ -642,13 +702,17 @@ def conversion_candidates(
             row["state"] == "permanent_cancellation_kind_available" for row in rows
         ),
         "n_already_exact": sum(row["state"] == "exact_observation_present" for row in rows),
+        "ancestor_green_rows": ancestor_green_rows,
+        "n_ancestor_green_rows": len(ancestor_green_rows),
+        "n_ancestor_green_exact_fetch_required": len(ancestor_fetch_rows),
         "same_commit_groups": same_commit_groups,
         "fetch_command": command,
         "after_fetch_command": "python scripts/ci_merged_runs.py conversion-rewrite --write",
         "preservation_rule": (
             "No prose claim is removed. A cancelled job remains cancelled, a failed job remains "
-            "failed, and a same-commit earlier run is stored as supplementary exact evidence "
-            "rather than being collapsed into the latest run."
+            "failed, a successful ancestor run remains green evidence rather than red debt, and "
+            "a same-commit earlier run is stored as supplementary exact evidence rather than "
+            "being collapsed into the latest run."
         ),
     }
 

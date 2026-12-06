@@ -422,6 +422,105 @@ def test_conversion_fetch_stores_two_runs_of_one_commit_without_collapsing_eithe
     assert claim_state["n"] == 3
 
 
+def test_conversion_fetch_records_exact_ancestor_green_evidence_beside_red_debt(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The wave-12-shaped case: an older successful candidate is exact evidence, while the
+    later answering green run remains the only run that answers the red debt."""
+    red, ancestor_green, answering_green = _conversion_repo(repo)
+    red_run = _run(7, red, "2026-01-02T00:00:00Z", conclusion="failure")
+    ancestor_run = _run(8, ancestor_green, "2026-01-03T00:00:00Z")
+    answering_run = _run(9, answering_green, "2026-01-04T00:00:00Z")
+    api = Api(
+        [red_run, ancestor_run, answering_run],
+        {
+            7: [_job(71, red_run, conclusion="failure")],
+            8: [_job(81, ancestor_run)],
+            9: [_job(91, answering_run)],
+        },
+    )
+    monkeypatch.setattr(ci, "_gh", api)
+    result = ci.fetch_conversion(
+        repo,
+        [(red, 7)],
+        answering_green,
+        green_run_id=9,
+        green_evidence_specs=[(ancestor_green, 8)],
+    )
+    assert [row["run_id"] for row in result["red"]] == [7]
+    assert result["ancestor_green_evidence"] == [
+        {
+            "sha": ancestor_green,
+            "run_id": 8,
+            "conclusion": "success",
+            "storage": "canonical",
+            "job_conclusions": {"validate (81)": "success"},
+            "logs_written": ["job_81.log"],
+        }
+    ]
+    assert result["green"]["run_id"] == 9
+    assert result["schema"] == "contabench.ci_red_green_conversion_fetch.v2"
+    for sha, job_id in ((red, 71), (ancestor_green, 81), (answering_green, 91)):
+        assert (repo / ci.EVIDENCE / sha / f"job_{job_id}.log").is_file()
+    first_red = next(i for i, path in enumerate(api.asked) if f"head_sha={red}" in path)
+    first_ancestor = next(
+        i for i, path in enumerate(api.asked) if f"head_sha={ancestor_green}" in path
+    )
+    first_answer = next(
+        i for i, path in enumerate(api.asked) if f"head_sha={answering_green}" in path
+    )
+    first_ledger = next(i for i, path in enumerate(api.asked) if "runs?per_page=" in path)
+    assert first_red < first_ancestor < first_answer < first_ledger
+
+
+@pytest.mark.parametrize("conclusion", ["failure", "cancelled"])
+def test_conversion_fetch_refuses_not_green_ancestor_evidence_and_writes_nothing(
+    repo: Path, monkeypatch: pytest.MonkeyPatch, conclusion: str
+) -> None:
+    red, ancestor_green, answering_green = _conversion_repo(repo)
+    red_run = _run(7, red, "2026-01-02T00:00:00Z", conclusion="failure")
+    not_green = _run(8, ancestor_green, "2026-01-03T00:00:00Z", conclusion=conclusion)
+    answering_run = _run(9, answering_green, "2026-01-04T00:00:00Z")
+    api = Api(
+        [red_run, not_green, answering_run],
+        {
+            7: [_job(71, red_run, conclusion="failure")],
+            8: [_job(81, not_green, conclusion=conclusion)],
+            9: [_job(91, answering_run)],
+        },
+    )
+    monkeypatch.setattr(ci, "_gh", api)
+    before = _tree_files(repo)
+    with pytest.raises(ci.EvidenceError, match="ancestor green evidence run 8"):
+        ci.fetch_conversion(
+            repo,
+            [(red, 7)],
+            answering_green,
+            green_run_id=9,
+            green_evidence_specs=[(ancestor_green, 8)],
+        )
+    assert _tree_files(repo) == before
+
+
+def test_conversion_fetch_refuses_a_repeated_answering_green_run_before_the_network(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    red, ancestor_green, answering_green = _conversion_repo(repo)
+    api = Api([], {})
+    monkeypatch.setattr(ci, "_gh", api)
+    before = _tree_files(repo)
+    with pytest.raises(ci.EvidenceError, match="repeated as ancestor evidence"):
+        ci.fetch_conversion(
+            repo,
+            [(red, 7)],
+            answering_green,
+            green_run_id=9,
+            green_evidence_specs=[(ancestor_green, 9)],
+        )
+    assert api.asked == []
+    assert _tree_files(repo) == before
+
+
 def test_conversion_fetch_refuses_an_earlier_same_commit_run_without_the_latest(
     repo: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -512,6 +611,19 @@ def test_conversion_rehearsal_and_plan_keep_batch_identity_and_self_evidence_apa
     assert "--green-run-id 47666025729" in plan["acquisition_command"]
     assert "runs/<run-id>/" in plan["same_commit_rule"]
     assert "observed itself" in plan["self_evidence_rule"]
+    with_ancestor = ci.conversion_recording_plan(
+        specs,
+        "c" * 40,
+        99,
+        [("d" * 40, 47666025729)],
+    )
+    assert with_ancestor["ancestor_green_evidence"] == [
+        {"sha": "d" * 40, "run_id": 47666025729}
+    ]
+    assert "--green-evidence " + "d" * 40 + ":47666025729" in with_ancestor[
+        "acquisition_command"
+    ]
+    assert "ancestor green evidence run" in with_ancestor["network_before_write_order"][1]
 
 
 @pytest.mark.parametrize("status", ["in_progress", "queued"])
