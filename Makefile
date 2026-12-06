@@ -207,7 +207,7 @@ number-channel-redesign-check: ## The committed redesign manifest and document b
 	PYTHONPATH=src $(PYTHON) scripts/number_channel_redesign.py --check
 
 .PHONY: number-channel-loss-sensitivity number-channel-loss-sensitivity-check
-number-channel-loss-sensitivity: ## Exact loss-profile sensitivity of the printed-number channel on dev and val_cal (ISSUES.md issues 26 and 31, D219): every copy and number-blind control sign total priced across the unweighted coefficient-pair enumeration and review-fee grid; writes data/manifests/number_channel_loss_sensitivity.json and the block of docs/NUMBER_CHANNEL_LOSS_SENSITIVITY.md. No model call, no test_frozen, no prompt or profile changed, decides nothing.
+number-channel-loss-sensitivity: ## Exact loss-profile sensitivity of the printed-number channel on dev and val_cal (ISSUES.md issues 26 and 31, D219/D223): every copy and number-blind control sign total priced across the unweighted coefficient-pair enumeration and review-fee grid, with continuous-asymmetry scan geometry and leave-one-control-draw sensitivity; writes data/manifests/number_channel_loss_sensitivity.json and the block of docs/NUMBER_CHANNEL_LOSS_SENSITIVITY.md. No model call, no test_frozen, no prompt or profile changed, decides nothing.
 	PYTHONPATH=src $(PYTHON) scripts/number_channel_loss_sensitivity.py --write
 
 number-channel-loss-sensitivity-check: ## The committed number-channel loss-sensitivity manifest and document block are what this tree gives. Writes nothing; minutes on a shared machine; not part of validate.

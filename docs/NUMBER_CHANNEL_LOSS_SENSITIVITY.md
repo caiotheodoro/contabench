@@ -21,7 +21,11 @@ redesign prototype transiently, and stores exact under-payment, over-payment and
 sign totals for every copy and control draw. Every coefficient pair is then priced by exact
 linear arithmetic. The coefficient enumeration covers what the substantive levels of the
 derivation manifest can produce; it is not a probability distribution and a count of pairs is
-not a weight of evidence for a level.
+not a weight of evidence for a level. The same exact sign totals also support two sensitivity
+readings: the copy/control boundary is scanned continuously in the asymmetry ratio at each
+fixed fee and over-payment coefficient, and each deterministic number-blind control draw is
+left out in turn. Continuous ratios are comparison geometry, not extra legal or substantive
+loss levels; leave-one-out is control-composition sensitivity, not a bootstrap.
 
 Rules S, U and F keep the meanings used by the number-only positioning and redesign documents:
 rule S asks the loss and every count to sit inside the control range, rule U asks that the copy
@@ -176,11 +180,103 @@ A loss-enumeration group fixes variant, place, direction and fee and varies only
 | `reference_permuted` | `lot_code` | `val_cal` | `150.00` | `41` / `10` / `20` | `0` of `71` | `0` of `71` |
 | `reference_permuted` | `lot_code` | `val_cal` | `300.00` | `4` / `8` / `59` | `0` of `71` | `0` of `71` |
 
-### D5. Readings bounded to what the machine shows
+### D5. Continuous gamma geometry of the same prototype cells
+
+For each fixed prototype, place, calibration direction, fee and `c_over`, the copy/control difference is affine in `gamma = c_under/c_over`. The scan finds every exact zero crossing, then reports open-interval relation runs. Intermediate gamma values are sensitivity geometry only: they are not additional substantive coefficient levels, not probabilities and not evidence that a convention is law. A transition gamma is a tie with at least one control draw.
+
+| Reading | Cells |
+|---|---:|
+| Fixed fee/`c_over` scan cells | `300` |
+| Cells whose open-interval loss relation changes over gamma | `144` |
+| Relation transitions across all scan cells | `252` |
+| Discrete comparison rows checked against the scans | `10650` |
+
+| Calibration target | Scan cells | Cells changing over gamma | Transitions | Open-interval relations seen |
+|---|---:|---:|---:|---|
+| `dev` | `150` | `68` | `119` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+| `val_cal` | `150` | `76` | `133` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+
+| Variant | Place | Scan cells | Cells changing over gamma | Transitions | Open-interval relations seen |
+|---|---|---:|---:|---:|---|
+| `all_carriers_permuted` | `cnpj_by_production_rule` | `12` | `11` | `16` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+| `all_carriers_permuted` | `cnpj_rank_in_split` | `12` | `11` | `16` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+| `all_carriers_permuted` | `document_reference` | `12` | `11` | `16` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+| `all_carriers_permuted` | `entity_number` | `12` | `11` | `16` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+| `all_carriers_permuted` | `lot_code` | `12` | `10` | `20` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+| `all_carriers_permuted_shared_key` | `cnpj_by_production_rule` | `12` | `0` | `0` | `below_every_draw` |
+| `all_carriers_permuted_shared_key` | `cnpj_rank_in_split` | `12` | `0` | `0` | `below_every_draw` |
+| `all_carriers_permuted_shared_key` | `document_reference` | `12` | `0` | `0` | `below_every_draw` |
+| `all_carriers_permuted_shared_key` | `entity_number` | `12` | `0` | `0` | `below_every_draw` |
+| `all_carriers_permuted_shared_key` | `lot_code` | `12` | `10` | `20` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+| `all_carriers_sparse` | `cnpj_by_production_rule` | `12` | `10` | `20` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+| `all_carriers_sparse` | `cnpj_rank_in_split` | `12` | `9` | `13` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+| `all_carriers_sparse` | `document_reference` | `12` | `10` | `20` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+| `all_carriers_sparse` | `entity_number` | `12` | `10` | `20` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+| `all_carriers_sparse` | `lot_code` | `12` | `10` | `20` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+| `as_printed` | `cnpj_by_production_rule` | `12` | `0` | `0` | `below_every_draw` |
+| `as_printed` | `cnpj_rank_in_split` | `12` | `0` | `0` | `below_every_draw` |
+| `as_printed` | `document_reference` | `12` | `0` | `0` | `below_every_draw` |
+| `as_printed` | `entity_number` | `12` | `0` | `0` | `below_every_draw` |
+| `as_printed` | `lot_code` | `12` | `10` | `20` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+| `reference_permuted` | `cnpj_by_production_rule` | `12` | `0` | `0` | `below_every_draw` |
+| `reference_permuted` | `cnpj_rank_in_split` | `12` | `0` | `0` | `below_every_draw` |
+| `reference_permuted` | `document_reference` | `12` | `11` | `16` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+| `reference_permuted` | `entity_number` | `12` | `0` | `0` | `below_every_draw` |
+| `reference_permuted` | `lot_code` | `12` | `10` | `19` | `below_every_draw`, `within_the_draws`, `above_every_draw` |
+
+### D6. Leave-one-out sensitivity of the deterministic control
+
+The number-blind control is a fixed set of keyed draws. Leaving one draw out and recomputing both the loss envelope and the count ranges measures control-composition sensitivity exactly. It is not a bootstrap, standard error or probability model.
+
+| Reading | Count |
+|---|---:|
+| Discrete comparison cells | `10650` |
+| Leave-one-out readings | `213000` |
+| Cells with at least one loss-relation change | `605` |
+| Leave-one-out readings changing the loss relation | `605` |
+| Cells with at least one rule-S change | `194` |
+| Cells with at least one rule-U change | `261` |
+
+| Calibration target | Cells | Cells with a relation change | Leave-one-out relation changes | Cells with a rule-S change | Cells with a rule-U change |
+|---|---:|---:|---:|---:|---:|
+| `dev` | `5325` | `309` | `309` | `158` | `209` |
+| `val_cal` | `5325` | `296` | `296` | `36` | `52` |
+
+| Variant | Place | Cells | Cells with a relation change | Maximum omissions changing one cell | Cells with a rule-S change | Cells with a rule-U change |
+|---|---|---:|---:|---:|---:|---:|
+| `all_carriers_permuted` | `cnpj_by_production_rule` | `426` | `92` | `1` | `0` | `0` |
+| `all_carriers_permuted` | `cnpj_rank_in_split` | `426` | `92` | `1` | `0` | `0` |
+| `all_carriers_permuted` | `document_reference` | `426` | `92` | `1` | `0` | `0` |
+| `all_carriers_permuted` | `entity_number` | `426` | `92` | `1` | `0` | `0` |
+| `all_carriers_permuted` | `lot_code` | `426` | `16` | `1` | `0` | `10` |
+| `all_carriers_permuted_shared_key` | `cnpj_by_production_rule` | `426` | `0` | `0` | `0` | `0` |
+| `all_carriers_permuted_shared_key` | `cnpj_rank_in_split` | `426` | `0` | `0` | `0` | `0` |
+| `all_carriers_permuted_shared_key` | `document_reference` | `426` | `0` | `0` | `0` | `0` |
+| `all_carriers_permuted_shared_key` | `entity_number` | `426` | `0` | `0` | `0` | `0` |
+| `all_carriers_permuted_shared_key` | `lot_code` | `426` | `8` | `1` | `0` | `0` |
+| `all_carriers_sparse` | `cnpj_by_production_rule` | `426` | `10` | `1` | `0` | `6` |
+| `all_carriers_sparse` | `cnpj_rank_in_split` | `426` | `72` | `1` | `194` | `231` |
+| `all_carriers_sparse` | `document_reference` | `426` | `7` | `1` | `0` | `4` |
+| `all_carriers_sparse` | `entity_number` | `426` | `7` | `1` | `0` | `4` |
+| `all_carriers_sparse` | `lot_code` | `426` | `10` | `1` | `0` | `6` |
+| `as_printed` | `cnpj_by_production_rule` | `426` | `0` | `0` | `0` | `0` |
+| `as_printed` | `cnpj_rank_in_split` | `426` | `0` | `0` | `0` | `0` |
+| `as_printed` | `document_reference` | `426` | `0` | `0` | `0` | `0` |
+| `as_printed` | `entity_number` | `426` | `0` | `0` | `0` | `0` |
+| `as_printed` | `lot_code` | `426` | `6` | `1` | `0` | `0` |
+| `reference_permuted` | `cnpj_by_production_rule` | `426` | `0` | `0` | `0` | `0` |
+| `reference_permuted` | `cnpj_rank_in_split` | `426` | `0` | `0` | `0` | `0` |
+| `reference_permuted` | `document_reference` | `426` | `92` | `1` | `0` | `0` |
+| `reference_permuted` | `entity_number` | `426` | `0` | `0` | `0` | `0` |
+| `reference_permuted` | `lot_code` | `426` | `9` | `1` | `0` | `0` |
+
+### D7. Readings bounded to what the machine shows
 
 - `all_carriers_permuted` read at the document reference: `47` below, `309` within and `70` above every control draw across `426` direction/fee/coefficient-pair comparison cells; `0` below, `2` within and `0` above at registered `audit_strict` and the primary fee. The primary-profile within-the-draws reading of D115 is therefore real but not uniform over the open loss/fee grid. Both residual advantage cells and worse-than-control cells occur, so the movement is a boundary and abstention-cost phenomenon, not a one-directional hidden benefit.
 - `all_carriers_sparse` read by CNPJ rank: `33` below, `307` within and `86` above every control draw across `426` direction/fee/coefficient-pair comparison cells; rule S holds in `307` cells and rule U in `393`; `0` below, `2` within and `0` above at registered `audit_strict` and the primary fee. This place has no static count leak in the prototype, yet its acceptance reading is still loss/fee-dependent. That neither accepts nor rejects the redesign; it is the sensitivity a registration would have to fix.
 - On the items as printed, the document-reference copy is below every control draw in `426` of `426` direction/fee/coefficient-pair comparison cells. The channel is therefore not an artifact of one loss profile alone, although individual boundary cells move with coefficients, fee, direction and abstention.
+- The continuous gamma scan changes the open-interval loss relation in `144` of `300` fixed prototype/place/calibration-direction/fee/`c_over` cells. Calibration direction is part of that sensitivity: the scan is not uniform on either public-split direction. Because intermediate gamma values are only comparison geometry, this sharpening does not create a new substantive coefficient level and does not make any boundary legally available.
+- Leaving one number-blind control draw out changes the loss relation in at least one case for `605` of `10650` discrete comparison cells, and changes `605` of `213000` leave-one-out readings. This is deterministic control-composition sensitivity, not a bootstrap or standard error; it bounds how much a registration must rely on one fixed control draw set.
 - Counts of coefficient pairs are enumeration coverage only. They do not rank the open levels, do not make a convention law, and do not choose the acceptance rule a redesign registration would need.
 
 <!-- number-channel-loss-sensitivity:end -->
