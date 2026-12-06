@@ -793,10 +793,10 @@ merge-validation-backfill-status: ## Print local and committed exact-receipt pre
 	@if [ -z "$(NAME)" ]; then echo "merge-validation-backfill-status needs NAME=<record name>" >&2; exit 2; fi
 	$(PYTHON) scripts/merge_validation_backfill.py status --name $(NAME)
 
-merge-validation-structural-barrier: ## Write the owner/operator packet and controlled supplementary-record mechanism for the recursive merge-validation barrier. Reads committed artifacts; reruns no validation and decides nothing (D208).
+merge-validation-structural-barrier: ## Write the owner/operator packet and controlled supplementary-record mechanism for the recursive merge-validation barrier, plus the push-gate installation boundary and scripted rehearsal. Reads committed artifacts; installs no hook, reruns no validation and decides nothing (D208, D217).
 	$(PYTHON) scripts/merge_validation_structural_barrier.py --write
 
-merge-validation-structural-barrier-check: ## The structural-barrier packet, its document block and planted admission controls are what the committed inputs give. Reruns nothing (also a test; seconds).
+merge-validation-structural-barrier-check: ## The structural-barrier packet, push-gate installation boundary/rehearsal block, document block and planted controls are what the committed inputs give. Installs nothing, reruns nothing (also a test; seconds).
 	$(PYTHON) scripts/merge_validation_structural_barrier.py
 
 integration-chain-report: ## Beside each recorded commit: testable or not, a validate receipt in the tree, and what the ledger and the typed claims hold of its hosted runs, read now and stored nowhere. Writes nothing.

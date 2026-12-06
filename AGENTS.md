@@ -52,6 +52,7 @@ uv run contabench baselines --split dev --seed 42
 | Public data sources, hashes, and downloads still pending | `DATA_SOURCES.md` |
 | Hosted CI runs observed, per commit, with their logs; exact conversion of temporary typed claims | `data/manifests/ci_receipt.json`, `scripts/ci_receipt.py`, `scripts/ci_merged_runs.py conversion-plan` |
 | Final-validation/hosted-observation order, timeout-cancellation disclosure, read-only run inspection; never evidence by itself | `docs/FINAL_VALIDATION_CHAIN.md`, `scripts/final_validation_chain.py`, `tests/test_final_validation_chain.py` |
+| Push-gate installation boundary and merge-chain policy as controlled open owner/operator questions; scripted rehearsal only, no hook installed or policy chosen (D208, D217) | `docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md`, `data/integration/push_gate_merge_chain_policy_state.json`, `scripts/merge_validation_structural_barrier.py`, `tests/test_merge_validation_structural_barrier.py` |
 | Paper scaffold, its value specification and its gate | `paper/`, `data/paper/paper_values.json`, `scripts/paper.py`, `scripts/paper_choice.py`, `docs/PAPER.md` |
 | Paper roadmap tables: evidence matrix, negative results, operator records still open, missing experiments, scope, reproduction (D133) | `data/paper/paper_roadmap.json`, `scripts/paper_roadmap.py`, `tests/test_paper_roadmap.py` |
 | Named defects: gate lists, the neutral-edit check and the full-rerun protocol (D090) | `scripts/named_defects.py`, `docs/NAMED_DEFECTS_RERUN.md`, `tests/test_named_defect_gates.py` |

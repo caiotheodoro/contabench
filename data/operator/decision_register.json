@@ -1631,6 +1631,111 @@
    "packet": "docs/L4_REVIEW_PACKET.md",
    "decision": null,
    "decided_by": null
+  },
+  {
+   "id": "push-gate-installation-policy",
+   "group": "Integration validation and CI recording (D160, D178, D208, D217, issue 16)",
+   "issue": 16,
+   "entries": [
+    "D160",
+    "D178",
+    "D208",
+    "D217"
+   ],
+   "question": "Whether integration clones must install the local pre-push hook, whether installation stays optional with unproven pushes disclosed, or whether local installation is required while owner-hosted enforcement is sought",
+   "owner": "owner",
+   "options": {
+    "artifact": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+    "pointer": "/push_gate_installation/policy_options_not_chosen",
+    "take": "field:id"
+   },
+   "null_states": [
+    {
+     "artifact": "data/integration/push_gate_merge_chain_policy_state.json",
+     "pointer": "/push_gate_installation/decision",
+     "open_value": null
+    },
+    {
+     "artifact": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+     "pointer": "/push_gate_installation/decision/status",
+     "open_value": "open_not_decided"
+    }
+   ],
+   "closure_gates": [],
+   "no_gate_because": "D160 and D208 leave hook installation and any project-level gate outside the closure spec; this row packages that policy question without adding a gate or weakening validation",
+   "consequences": [
+    {
+     "what": "the installation choices, the machine-local boundary and the scripted rehearsal rows",
+     "path": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+     "pointer": "/push_gate_installation"
+    },
+    {
+     "what": "which refs and merge-chain policy the hook would enforce if installed",
+     "path": "data/integration/push_gate.json"
+    },
+    {
+     "what": "the operator-facing integration order and its disclosure that the hook is local",
+     "path": "docs/INTEGRATION_ORDER.md"
+    }
+   ],
+   "recorded_by": "decision_entry",
+   "packet": "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
+  },
+  {
+   "id": "merge-chain-validation-policy",
+   "group": "Integration validation and CI recording (D178, D196, D208, D217, issue 16)",
+   "issue": 16,
+   "entries": [
+    "D178",
+    "D196",
+    "D208",
+    "D217"
+   ],
+   "question": "Whether future integration validation keeps the recursive decision-scope representation and collects exact red receipts, redesigns that representation, changes future integration order, or combines the redesigns while historical red and missing evidence remains unchanged",
+   "owner": "owner",
+   "options": {
+    "artifact": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+    "pointer": "/merge_chain_policy_options_not_chosen",
+    "take": "field:id"
+   },
+   "null_states": [
+    {
+     "artifact": "data/integration/push_gate_merge_chain_policy_state.json",
+     "pointer": "/merge_chain_validation/decision",
+     "open_value": null
+    },
+    {
+     "artifact": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+     "pointer": "/owner_or_operator_question/status",
+     "open_value": "open_not_decided"
+    }
+   ],
+   "closure_gates": [],
+   "no_gate_because": "D208 explicitly adds no closure gate: the question changes prospective integration design and evidence collection, not the registered validation standard",
+   "consequences": [
+    {
+     "what": "the controlled merge-chain policy choices and what each cannot repair",
+     "path": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+     "pointer": "/merge_chain_policy_options_not_chosen"
+    },
+    {
+     "what": "the wave-9 merge heads whose historical not_validated state no prospective policy may rewrite",
+     "path": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+     "pointer": "/source_state/rows"
+    },
+    {
+     "what": "the exact merge-head receipts and immutable red history any policy must preserve",
+     "path": "docs/MERGE_VALIDATION_BACKFILL.md"
+    }
+   ],
+   "recorded_by": "decision_entry",
+   "packet": "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md",
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null
   }
  ],
  "prose_waivers": [

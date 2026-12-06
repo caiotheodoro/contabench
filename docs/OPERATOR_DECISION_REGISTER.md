@@ -27,7 +27,7 @@ unless it is listed under `prose_waivers` with a reason. The entries of that lis
 generated block below, each with its reason.
 
 <!-- BEGIN GENERATED: operator-decision-register -->
-**34 questions, 34 undecided, 0 decided.** Nothing is refused on this tree.
+**36 questions, 36 undecided, 0 decided.** Nothing is refused on this tree.
 
 
 ### Professional review rules (D148, issue 1)
@@ -391,13 +391,39 @@ generated block below, each with its reason.
 - **What an answer touches:** the dev and val_cal items whose gold an option moves (`data/manifests/l4_credit_evidence.json` `/affected_items`)
 - **Recorded by:** a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md). Packet: `docs/L4_REVIEW_PACKET.md`.
 
+
+### Integration validation and CI recording (D160, D178, D208, D217, issue 16)
+
+#### `push-gate-installation-policy`
+
+- **Question:** Whether integration clones must install the local pre-push hook, whether installation stays optional with unproven pushes disclosed, or whether local installation is required while owner-hosted enforcement is sought (issue 16; D160, D178, D208, D217)
+- **Decision:** `null`; decided by `null`. Whose: owner.
+- **Options the tree lists:** `require_local_hook_installation_in_integration_clones`, `keep_local_hook_optional_and_disclose_unproven_pushes`, `require_local_installation_and_seek_hosted_enforcement`
+- **What says it is undecided:** `data/integration/push_gate_merge_chain_policy_state.json` `/push_gate_installation/decision` is `null`; `data/integration/merge_validation_structural_barrier/wave9-integrated.json` `/push_gate_installation/decision/status` is `"open_not_decided"`
+- **No closure gate:** D160 and D208 leave hook installation and any project-level gate outside the closure spec; this row packages that policy question without adding a gate or weakening validation
+- **What an answer touches:** the installation choices, the machine-local boundary and the scripted rehearsal rows (`data/integration/merge_validation_structural_barrier/wave9-integrated.json` `/push_gate_installation`); which refs and merge-chain policy the hook would enforce if installed (`data/integration/push_gate.json`); the operator-facing integration order and its disclosure that the hook is local (`docs/INTEGRATION_ORDER.md`)
+- **Recorded by:** a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry. Packet: `docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md`.
+
+
+### Integration validation and CI recording (D178, D196, D208, D217, issue 16)
+
+#### `merge-chain-validation-policy`
+
+- **Question:** Whether future integration validation keeps the recursive decision-scope representation and collects exact red receipts, redesigns that representation, changes future integration order, or combines the redesigns while historical red and missing evidence remains unchanged (issue 16; D178, D196, D208, D217)
+- **Decision:** `null`; decided by `null`. Whose: owner.
+- **Options the tree lists:** `keep_recursive_representation_and_collect_exact_red_receipts`, `redesign_decision_scope_for_future_merges`, `change_future_integration_order_without_changing_validation`, `combine_decision_scope_and_integration_order_redesign`
+- **What says it is undecided:** `data/integration/push_gate_merge_chain_policy_state.json` `/merge_chain_validation/decision` is `null`; `data/integration/merge_validation_structural_barrier/wave9-integrated.json` `/owner_or_operator_question/status` is `"open_not_decided"`
+- **No closure gate:** D208 explicitly adds no closure gate: the question changes prospective integration design and evidence collection, not the registered validation standard
+- **What an answer touches:** the controlled merge-chain policy choices and what each cannot repair (`data/integration/merge_validation_structural_barrier/wave9-integrated.json` `/merge_chain_policy_options_not_chosen`); the wave-9 merge heads whose historical not_validated state no prospective policy may rewrite (`data/integration/merge_validation_structural_barrier/wave9-integrated.json` `/source_state/rows`); the exact merge-head receipts and immutable red history any policy must preserve (`docs/MERGE_VALIDATION_BACKFILL.md`)
+- **Recorded by:** a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry. Packet: `docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md`.
+
 ### Answered in one entry
 
 - `loss-risk-adjusted-c-under`, `loss-selic-interest`, `loss-self-correction-charge`, `loss-c-over-friction`, `loss-principal`, `loss-h5-lists-risk-adjusted`: `ISSUES.md` says "an entry before the tag answers (1) to (6)"
 
 ### Order
 
-- Layer 0: `ci-ci-head-check-rule`, `ci-reattempt-rule`, `ci-recording-and-derived-state`, `ci-tag-commit-rule`, `defects-adversarial-only-catch`, `gb-accesses-before-d058`, `gb-commit-and-clean-tree-in-the-record`, `gb-frozen-seed-call`, `gb-generator-changes-before-the-tag`, `gb-grant-label-rules`, `gb-if-the-probe-fails`, `gb-one-entry-one-probe`, `gb-seed`, `legal-l2`, `legal-l3`, `legal-l4`, `loss-c-over-friction`, `loss-h5-lists-risk-adjusted`, `loss-h5-wording`, `loss-principal`, `loss-risk-adjusted-c-under`, `loss-self-correction-charge`, `loss-selic-interest`, `mutants-report-policy`, `review-q1`, `review-q2`, `review-q3`, `review-q4`, `review-q5`, `review-q6`, `strict-amount-type`, `strict-flagged-token-rule`, `strict-t1-real-envelope`
+- Layer 0: `ci-ci-head-check-rule`, `ci-reattempt-rule`, `ci-recording-and-derived-state`, `ci-tag-commit-rule`, `defects-adversarial-only-catch`, `gb-accesses-before-d058`, `gb-commit-and-clean-tree-in-the-record`, `gb-frozen-seed-call`, `gb-generator-changes-before-the-tag`, `gb-grant-label-rules`, `gb-if-the-probe-fails`, `gb-one-entry-one-probe`, `gb-seed`, `legal-l2`, `legal-l3`, `legal-l4`, `loss-c-over-friction`, `loss-h5-lists-risk-adjusted`, `loss-h5-wording`, `loss-principal`, `loss-risk-adjusted-c-under`, `loss-self-correction-charge`, `loss-selic-interest`, `merge-chain-validation-policy`, `mutants-report-policy`, `push-gate-installation-policy`, `review-q1`, `review-q2`, `review-q3`, `review-q4`, `review-q5`, `review-q6`, `strict-amount-type`, `strict-flagged-token-rule`, `strict-t1-real-envelope`
 - Layer 1: `gb-probe-authorization`
 
 ### What the committed lists of questions hold, and the row for each
