@@ -287,14 +287,14 @@ def self_check(root: Path) -> dict[str, Any]:
     )
     command = plan["execution_command"] or ""
     problems: list[str] = []
-    if plan["base_conversion_rows"]["n_rows"] != 49:
+    if plan["base_conversion_rows"]["n_rows"] != 50:
         problems.append(
-            f"base conversion rows are {plan['base_conversion_rows']['n_rows']}, not 49"
+            f"base conversion rows are {plan['base_conversion_rows']['n_rows']}, not 50"
         )
-    if plan["base_conversion_rows"]["n_exact_fetch_required"] != 49:
+    if plan["base_conversion_rows"]["n_exact_fetch_required"] != 50:
         problems.append(
             "base exact-fetch rows are "
-            f"{plan['base_conversion_rows']['n_exact_fetch_required']}, not 49"
+            f"{plan['base_conversion_rows']['n_exact_fetch_required']}, not 50"
         )
     green_ids = {row["run_id"] for row in plan["ancestor_green_fetch_rows"]}
     if WAVE12_GREEN_RUN_ID not in green_ids:

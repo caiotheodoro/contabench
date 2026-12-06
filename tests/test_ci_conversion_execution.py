@@ -74,8 +74,8 @@ def test_the_execution_self_check_passes_without_calling_head_green() -> None:
     _needs_history()
     result = ce.self_check(ROOT)
     assert result["passed"] is True, result["problems"]
-    assert result["n_base_temporary_rows"] == 49
-    assert result["n_red_fetch_rows"] == 49
+    assert result["n_base_temporary_rows"] == 50
+    assert result["n_red_fetch_rows"] == 50
     assert result["uses_synthetic_green_run_id"] == 99999999999
     assert "synthetic descendant" in result["what"]
 
@@ -89,9 +89,9 @@ def test_the_execution_plan_names_every_exact_row_and_preserves_cancellation() -
         synthetic_green_ancestors=ce.merged_runs.ancestors(ROOT, "HEAD"),
     )
     assert plan["green_candidate"]["not_green_by_this_plan"] is True
-    assert plan["base_conversion_rows"]["n_rows"] == 49
-    assert plan["base_conversion_rows"]["n_exact_fetch_required"] == 49
-    assert plan["n_red_fetch_rows"] == 49
+    assert plan["base_conversion_rows"]["n_rows"] == 50
+    assert plan["base_conversion_rows"]["n_exact_fetch_required"] == 50
+    assert plan["n_red_fetch_rows"] == 50
     command = plan["execution_command"]
     assert command is not None
     for run_id in (
@@ -113,6 +113,7 @@ def test_the_execution_plan_names_every_exact_row_and_preserves_cancellation() -
         47700441223,
         47706642379,
         47711141770,
+        47712690157,
     ):
         assert f":{run_id}" in command
     assert ":47684270508" not in command
@@ -143,6 +144,20 @@ def test_a_candidate_that_is_the_final_wave13_commit_refuses_self_evidence() -> 
     assert wave13[47684270508]["state"] == "permanent_cancellation_kind_committed"
     assert ":47684497671" not in plan["execution_command"]
     assert ":47684270508" not in plan["execution_command"]
+
+
+def test_the_wave14_superseded_cancellation_claims_have_exact_provenance() -> None:
+    claims = {
+        row["run_id"]: row
+        for row in json.loads((ROOT / "data/manifests/ci_evidence/prose_claims.json").read_text())[
+            "claims"
+        ]
+    }
+    assert claims[47711141770]["claimed_conclusion"] == "cancelled"
+    assert claims[47711141770]["claimed_in"] == "DECISIONS.md D240"
+    assert claims[47712690157]["head_sha"] == "0c9986f856a2845966bca1be930ed223bc525fe9"
+    assert claims[47712690157]["claimed_conclusion"] == "cancelled"
+    assert claims[47712690157]["claimed_in"] == "DECISIONS.md D241"
 
 
 def test_the_planner_is_offline_and_the_spec_is_not_a_manifest_output() -> None:

@@ -149,11 +149,13 @@ Both primary records above were read with the wave-7 map. Entries added to the m
 reading are not in either record. D233 separates two questions that the earlier bounded debt
 correctly refused to conflate:
 
-1. **Endpoint trace coverage exists.** `data/manifests/generated_file_trace_supplementary_wave14.json`
+1. **Endpoint trace accounting exists.** `data/manifests/generated_file_trace_supplementary_wave14.json`
    reads exactly the nineteen entries at the fixed public wave-13 integration endpoint, using the
    same traced check and one-byte output-control machinery as the primary trace. It is scoped
-   supplementary trace coverage at that commit only. It is not a history and says nothing about
-   earlier commits.
+   supplementary trace coverage at that commit only in the record-keeping sense: one long entry is
+   explicitly unrun, and outputs whose one-byte alteration was not noticed are control gaps, not
+   proven byte-sensitive outputs. It is not a correctness proof, not a history and says nothing
+   about earlier commits.
 2. **Commit-chain history coverage is retired, not reconstructed.** The interval from the primary
    record endpoint to the wave-13 endpoint remains explicitly unread for those entries. The
    machine-readable retirement is `data/manifests/generated_staleness_retirement.json`; every row

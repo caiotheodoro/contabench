@@ -2272,8 +2272,9 @@ def cmd_history_check(args) -> int:
         print(p)
     if not problems:
         print("the primary records, the controlled supplementary trace and the open retirement "
-              "cover every map entry under the strict reader; retired history remains labelled "
-              "unread, and no check was run again")
+              "account for every map entry under the strict reader; this is record coverage, not "
+              "output-correctness proof, retired history remains labelled unread, and no check "
+              "was run again")
     return 1 if problems else 0
 
 
