@@ -206,6 +206,13 @@ number-channel-redesign: ## A redesign of the printed number prototyped in memor
 number-channel-redesign-check: ## The committed redesign manifest and document block are what this tree gives. Writes nothing; several minutes; not part of validate.
 	PYTHONPATH=src $(PYTHON) scripts/number_channel_redesign.py --check
 
+.PHONY: number-channel-loss-sensitivity number-channel-loss-sensitivity-check
+number-channel-loss-sensitivity: ## Exact loss-profile sensitivity of the printed-number channel on dev and val_cal (ISSUES.md issues 26 and 31, D212): every copy and number-blind control sign total priced across the unweighted coefficient-pair enumeration and review-fee grid; writes data/manifests/number_channel_loss_sensitivity.json and the block of docs/NUMBER_CHANNEL_LOSS_SENSITIVITY.md. No model call, no test_frozen, no prompt or profile changed, decides nothing.
+	PYTHONPATH=src $(PYTHON) scripts/number_channel_loss_sensitivity.py --write
+
+number-channel-loss-sensitivity-check: ## The committed number-channel loss-sensitivity manifest and document block are what this tree gives. Writes nothing; minutes on a shared machine; not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/number_channel_loss_sensitivity.py --check
+
 .PHONY: number-only-positioning number-only-positioning-check
 number-only-positioning: ## What the number-only floor supports for the decision on ISSUES.md issue 26: paired comparisons, routes, permuted numbers, reference rules on stand-ins; writes data/manifests/number_only_positioning.json and the block of docs/NUMBER_ONLY_POSITIONING.md. No model call, no test_frozen, decides nothing.
 	PYTHONPATH=src $(PYTHON) scripts/number_only_positioning.py --write

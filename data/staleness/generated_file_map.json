@@ -7,8 +7,9 @@
  ],
  "record_debt_scope": {
   "schema": "contabench.generated_record_debt_scope.v1",
-  "what_this_is": "The frozen, explicit scope of generated-file map entries that the committed wave-7 history and trace records do not read, widened at the wave-10 integration for the three new map entries those records likewise cannot have read, and at the wave-11 integration for the two new map entries they likewise cannot have read. This is a bounded disclosure of missing coverage, not coverage: no current, failing or repaired state is inferred for any entry named here. A new missing entry is outside this scope until a dated decision changes it; a full or supplementary record repair retires this scope in the open rather than editing history.",
+  "what_this_is": "The frozen, explicit scope of generated-file map entries that the committed wave-7 history and trace records do not read, widened at the wave-10 integration for the three new map entries those records likewise cannot have read, at the wave-11 integration for the two new map entries they likewise cannot have read, and in the wave-12 number-channel loss-sensitivity lane for one further entry they likewise cannot have read. This is a bounded disclosure of missing coverage, not coverage: no current, failing or repaired state is inferred for any entry named here. A new missing entry is outside this scope until a dated decision changes it; a full or supplementary record repair retires this scope in the open rather than editing history.",
   "entries": [
+   "number-channel-loss-sensitivity",
    "signing-reader-parity",
    "integration-gate-controls",
    "integration-chain",
@@ -129,6 +130,31 @@
     "data/tables/simples_annexes_2027.json",
     "data/tipi/**",
     "results/**",
+    "scripts/number_channel_redesign.py",
+    "scripts/number_only_positioning.py",
+    "scripts/prompt_frame_shadow.py",
+    "src/contabench/**"
+   ],
+   "long": true
+  },
+  {
+   "id": "number-channel-loss-sensitivity",
+   "check": "number-channel-loss-sensitivity-check",
+   "build": "number-channel-loss-sensitivity",
+   "outputs": [
+    "data/manifests/number_channel_loss_sensitivity.json",
+    "docs/NUMBER_CHANNEL_LOSS_SENSITIVITY.md"
+   ],
+   "inputs": [
+    "data/manifests/gold_hashes.json",
+    "data/manifests/loss_profile_derivation.json",
+    "data/manifests/number_channel_redesign.json",
+    "data/statutes/corpus.json",
+    "data/tables/simples_annexes_2027.json",
+    "data/tipi/**",
+    "results/number_only_floor.json",
+    "scripts/loss_profile_sensitivity.py",
+    "scripts/number_channel_loss_sensitivity.py",
     "scripts/number_channel_redesign.py",
     "scripts/number_only_positioning.py",
     "scripts/prompt_frame_shadow.py",

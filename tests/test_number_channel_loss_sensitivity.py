@@ -1,0 +1,219 @@
+"""The number-channel loss-profile sensitivity artifact decides nothing and types no figure (D212).
+
+The full rebuild is `make number-channel-loss-sensitivity-check` (not part of validate). These
+tests hold the manifest to the artifacts it reads, the document block to the manifest, the exact
+linear loss arithmetic to the stored sign totals, and the hand-written prose to the no-typed-
+figures rule. They do not generate a split, call a model or touch `test_frozen`.
+"""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import importlib.util
+import json
+import re
+import sys
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "number_channel_loss_sensitivity.py"
+
+
+def _load():
+    spec = importlib.util.spec_from_file_location("number_channel_loss_sensitivity", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["number_channel_loss_sensitivity"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+sens = _load()
+red = sens.red
+lps = sens.lps
+MANIFEST = json.loads((ROOT / sens.MANIFEST_REL).read_text(encoding="utf-8"))
+ROWS = sens.expand_comparison_rows(MANIFEST)
+DOC = (ROOT / sens.DOC_REL).read_text(encoding="utf-8")
+
+
+def test_manifest_names_the_bytes_of_the_artifacts_and_scripts_it_reads():
+    inputs = MANIFEST["inputs"]
+    for rel in (
+        sens.DERIVATION_REL,
+        sens.REDESIGN_REL,
+        sens.FLOOR_REL,
+        "data/statutes/corpus.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/tipi_rates.json",
+        "scripts/number_channel_loss_sensitivity.py",
+        "scripts/number_channel_redesign.py",
+        "scripts/number_only_positioning.py",
+        "scripts/loss_profile_sensitivity.py",
+    ):
+        assert inputs[rel] == hashlib.sha256((ROOT / rel).read_bytes()).hexdigest(), (
+            f"{rel} changed; run make number-channel-loss-sensitivity"
+        )
+    gold = json.loads((ROOT / sens.GOLD_REL).read_text(encoding="utf-8"))
+    assert inputs["tasks_jsonl_sha256"] == {
+        split: gold["splits"][split]["tasks_jsonl_sha256"] for split in sens.PUBLIC_SPLITS
+    }, "dev or val_cal moved; run make number-channel-loss-sensitivity"
+
+
+def test_document_block_is_what_the_manifest_renders():
+    assert sens.doc_with_block(DOC, sens.render_block(MANIFEST)) == DOC
+    assert sens.render_manifest(MANIFEST) == (ROOT / sens.MANIFEST_REL).read_text(encoding="utf-8")
+    assert "placeholder" not in DOC
+
+
+def test_it_decides_nothing_and_no_frozen_text_names_it():
+    assert MANIFEST["decides_nothing"] is True
+    assert MANIFEST["calls_no_model"] is True
+    assert MANIFEST["builds_no_test_frozen_item"] is True
+    assert MANIFEST["changes_no_prompt_generator_gold_or_profile"] is True
+    assert {"test_frozen", "models", "probabilities", "operator_choices"} <= set(
+        MANIFEST["not_measured"]
+    )
+    for rel in ("PRE-REGISTRATION.md", "CONTRACTS.md"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert "number_channel_loss_sensitivity" not in text
+        assert "NUMBER_CHANNEL_LOSS_SENSITIVITY" not in text
+    assert "This document decides nothing" in DOC
+    assert "## 2026-12-06 — D212:" in (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
+
+
+def test_the_script_generates_and_prices_public_splits_only():
+    tree = ast.parse(SCRIPT.read_text(encoding="utf-8"))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            values = [*node.args, *(k.value for k in node.keywords)]
+            assert not any(
+                isinstance(v, ast.Constant) and v.value == "test_frozen" for v in values
+            ), "no call in the script names the frozen split"
+            assert getattr(node.func, "id", "") != "generate_full_split"
+    assert set(MANIFEST["variants"]) == set(red.VARIANTS)
+    assert {d["target_split"] for d in MANIFEST["directions"]} == set(sens.PUBLIC_SPLITS)
+    assert {d["reference_split"] for d in MANIFEST["directions"]} == set(sens.PUBLIC_SPLITS)
+
+
+def test_the_coefficient_enumeration_is_unique_unweighted_and_matches_the_derivation():
+    derivation = json.loads((ROOT / sens.DERIVATION_REL).read_text(encoding="utf-8"))
+    levels = lps.load_levels(derivation)
+    pairs, metadata = sens.coefficient_pairs()
+    assert sens.strip_working_values(pairs) == MANIFEST["coefficient_pairs"]
+    assert metadata == MANIFEST["enumeration_metadata"]
+    ids = [row["id"] for row in MANIFEST["coefficient_pairs"]]
+    assert len(ids) == len(set(ids))
+    assert metadata["counting_rule"].startswith("Rows count unique coefficient pairs")
+    assert "not probabilities" in metadata["counting_rule"]
+    registered = lps.coefficients(lps.REGISTERED, levels)
+    for profile in lps.PROFILE_ORDER:
+        registered_rows = [
+            row
+            for row in MANIFEST["coefficient_pairs"]
+            if row["profile"] == profile and row["is_the_registered_pair"]
+        ]
+        assert len(registered_rows) == 1
+        assert (
+            registered_rows[0]["c_under"],
+            registered_rows[0]["c_over"],
+        ) == tuple(format(value, "f") for value in registered[profile])
+
+
+def test_the_comparison_grid_is_rectangular_and_cross_checks_are_clean():
+    expected = (
+        len(MANIFEST["variants"])
+        * len(MANIFEST["carriers"])
+        * len(MANIFEST["directions"])
+        * len(MANIFEST["fees_brl"])
+        * len(MANIFEST["coefficient_pairs"])
+    )
+    rows = ROWS
+    assert len(rows) == expected == MANIFEST["summary"]["n_comparison_rows"]
+    assert len({(r["variant"], r["carrier"], r["target_split"], r["fee_brl"], r["coefficient_pair"]) for r in rows}) == expected
+    assert MANIFEST["cross_checks"]["problems"] == []
+    assert MANIFEST["cross_checks"]["grid_is_rectangular"] is True
+    assert MANIFEST["comparison_row_derivation"]["stored"] is False
+    assert MANIFEST["cross_checks"]["n_primary_cells_compared_with_number_channel_redesign"] > 0
+
+
+def _efl(signs: dict, c_under: str, c_over: str, fee: str) -> Fraction:
+    total = (
+        Fraction(c_under) * Fraction(signs["under_over_value_exact"])
+        + Fraction(c_over) * Fraction(signs["over_over_value_exact"])
+        + Fraction(fee) * Fraction(signs["abstained_inverse_value_exact"])
+    )
+    return total * sens.BPS / signs["n_items"]
+
+
+def test_stored_exact_efl_and_loss_relation_follow_from_the_stored_sign_totals():
+    pairs = {row["id"]: row for row in MANIFEST["coefficient_pairs"]}
+    samples = []
+    wanted_profiles = sorted({row["profile"] for row in MANIFEST["coefficient_pairs"]})
+    for profile in wanted_profiles:
+        row = next(r for r in ROWS if r["profile"] == profile)
+        samples.append(row)
+    samples.append(next(r for r in ROWS if r["loss_relation"] != "within_the_draws"))
+    for row in samples:
+        direction = MANIFEST["answer_sign_totals"][row["variant"]]["directions"][row["target_split"]]
+        copy_signs = direction["copies"][row["carrier"]]
+        pair = pairs[row["coefficient_pair"]]
+        mine = _efl(copy_signs, pair["c_under"], pair["c_over"], row["fee_brl"])
+        assert Fraction(row["copy_efl_bps_exact"]) == mine
+        control_values = [
+            _efl(draw, pair["c_under"], pair["c_over"], row["fee_brl"])
+            for draw in direction["control"]["draws"]
+        ]
+        assert len(control_values) == MANIFEST["n_control_draws"]
+        assert sens.relation(mine, min(control_values), max(control_values)) == row["loss_relation"]
+        assert Fraction(row["copy_minus_control_draw_0_bps_exact"]) == mine - control_values[0]
+
+
+def test_static_count_rules_and_aggregate_counts_are_internally_consistent():
+    rows = ROWS
+    for row in rows[::997]:
+        direction = MANIFEST["answer_sign_totals"][row["variant"]]["directions"][row["target_split"]]
+        copy_signs = direction["copies"][row["carrier"]]
+        ranges = direction["control"]["count_ranges"]
+        rules = sens.count_rules(
+            sens.AnswerSigns(
+                n_items=copy_signs["n_items"],
+                n_answered=copy_signs["n_answered"],
+                n_exact=copy_signs["n_exact"],
+                n_under=copy_signs["n_under"],
+                n_over=copy_signs["n_over"],
+                n_self_abstained=copy_signs["n_self_abstained"],
+                amount_hits=copy_signs["amount_hits"],
+                fields=tuple(sorted(copy_signs["fields"].items())),
+                under_over_value=Fraction(copy_signs["under_over_value_exact"]),
+                over_over_value=Fraction(copy_signs["over_over_value_exact"]),
+                abstained_inverse_value=Fraction(copy_signs["abstained_inverse_value_exact"]),
+            ),
+            ranges,
+        )
+        assert row["fields_above_every_draw"] == rules["fields_above_every_draw"]
+        assert row["fields_below_every_draw"] == rules["fields_below_every_draw"]
+        assert row["rule_f_counts_only_holds"] == rules["rule_f_counts_only_holds"]
+    for block in MANIFEST["summary"]["loss_enumeration_groups"]:
+        subset = [
+            row
+            for row in rows
+            if (row["variant"], row["carrier"], row["target_split"], row["fee_brl"])
+            == (block["variant"], block["carrier"], block["target_split"], block["fee_brl"])
+        ]
+        assert len(subset) == block["n_coefficient_pairs"]
+        assert sum(r["rule_s_two_sided_holds"] for r in subset) == block["n_rule_s_two_sided_holds"]
+
+
+_ALLOWED = re.compile(
+    r"D0\d\d|D1\d\d|D2\d\d|\bT[1-7]\b|\b[BEF]\d{1,2}\b|issues? \d+|section \d+|sha256|(?m:^\d+\. )"
+)
+
+
+def test_hand_written_text_carries_no_figure():
+    start = DOC.index(sens.BLOCK_BEGIN)
+    end = DOC.index(sens.BLOCK_END) + len(sens.BLOCK_END)
+    hand = DOC[:start] + DOC[end:]
+    left = re.findall(r"[^\n]*\d[^\n]*", _ALLOWED.sub("", hand))
+    assert not left, f"a figure typed outside the generated block: {left[:3]}"
+    assert re.search(r"\d", _ALLOWED.sub("", hand + "\nthe rule held on 9 keys\n"))

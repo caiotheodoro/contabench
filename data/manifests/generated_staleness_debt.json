@@ -3,12 +3,13 @@
  "what_this_is": "A machine-controlled boundary around generated-file history/trace coverage that is missing because the committed records were read with an older map. It is not a substitute record: it runs no check, alters no output, reads no commit chain and infers no state. The strict generated-staleness-records-check continues to fail while this debt exists.",
  "map": {
   "path": "data/staleness/generated_file_map.json",
-  "sha256": "d0eca93da08d208a474ed4c4397cda1a0a20537dba3a5cc33000b752acee9c52"
+  "sha256": "3580bcc04fbe37d1944f90dab3a482884877106b6096b298e83f0a6db818c440"
  },
  "scope": {
   "schema": "contabench.generated_record_debt_scope.v1",
-  "what_this_is": "The frozen, explicit scope of generated-file map entries that the committed wave-7 history and trace records do not read, widened at the wave-10 integration for the three new map entries those records likewise cannot have read, and at the wave-11 integration for the two new map entries they likewise cannot have read. This is a bounded disclosure of missing coverage, not coverage: no current, failing or repaired state is inferred for any entry named here. A new missing entry is outside this scope until a dated decision changes it; a full or supplementary record repair retires this scope in the open rather than editing history.",
+  "what_this_is": "The frozen, explicit scope of generated-file map entries that the committed wave-7 history and trace records do not read, widened at the wave-10 integration for the three new map entries those records likewise cannot have read, at the wave-11 integration for the two new map entries they likewise cannot have read, and in the wave-12 number-channel loss-sensitivity lane for one further entry they likewise cannot have read. This is a bounded disclosure of missing coverage, not coverage: no current, failing or repaired state is inferred for any entry named here. A new missing entry is outside this scope until a dated decision changes it; a full or supplementary record repair retires this scope in the open rather than editing history.",
   "entries": [
+   "number-channel-loss-sensitivity",
    "signing-reader-parity",
    "integration-gate-controls",
    "integration-chain",
@@ -32,6 +33,22 @@
   "closure": "Read the history and trace again with a map carrying these entries, or commit a supplementary record with a control at least as strict; until then the strict records check continues to name the gap."
  },
  "entries": [
+  {
+   "id": "number-channel-loss-sensitivity",
+   "check": "number-channel-loss-sensitivity-check",
+   "outputs": [
+    "data/manifests/number_channel_loss_sensitivity.json",
+    "docs/NUMBER_CHANNEL_LOSS_SENSITIVITY.md"
+   ],
+   "run_record": false,
+   "reads_history": false,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
   {
    "id": "signing-reader-parity",
    "check": "signing-reader-parity-check",
@@ -331,6 +348,7 @@
    "map_sha256": "9f275a8bf24a32baf2b562ec8a0fbf582248f08d7675e9a5d916ad55d767b78b",
    "entries_read": 43,
    "missing_entries": [
+    "number-channel-loss-sensitivity",
     "signing-reader-parity",
     "integration-gate-controls",
     "integration-chain",
@@ -351,6 +369,7 @@
     "reviewer-answer-intake"
    ],
    "missing_scoped_entries": [
+    "number-channel-loss-sensitivity",
     "signing-reader-parity",
     "integration-gate-controls",
     "integration-chain",
@@ -380,6 +399,7 @@
    "map_sha256": "9f275a8bf24a32baf2b562ec8a0fbf582248f08d7675e9a5d916ad55d767b78b",
    "entries_read": 43,
    "missing_entries": [
+    "number-channel-loss-sensitivity",
     "signing-reader-parity",
     "integration-gate-controls",
     "integration-chain",
@@ -400,6 +420,7 @@
     "reviewer-answer-intake"
    ],
    "missing_scoped_entries": [
+    "number-channel-loss-sensitivity",
     "signing-reader-parity",
     "integration-gate-controls",
     "integration-chain",
