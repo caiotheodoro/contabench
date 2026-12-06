@@ -143,62 +143,82 @@ No check opened a tracked file its entry does not name.
 
 The record is `data/manifests/generated_file_trace.json`.
 
-## Bounded missing coverage of the two records
+## Supplementary endpoint trace and openly retired history
 
-Both records above were read with the wave-7 map. Entries added to the map after that reading are
-not in either record. `data/manifests/generated_staleness_debt.json` is the machine-readable
-boundary of that debt: the hand-written map carries a frozen `record_debt_scope`, and
-`make generated-staleness-debt-check` fails if an entry outside that scope is missing, if a scoped
-entry is present in either record, or if the artifact is not what the tree gives.
+Both primary records above were read with the wave-7 map. Entries added to the map after that
+reading are not in either record. D231 separates two questions that the earlier bounded debt
+correctly refused to conflate:
 
-This is deliberately **not** a trace or history repair. The debt file runs no check, alters no
-output and infers no current, failing or repaired state. It now carries a sharper machine boundary
-as well as the list of names: for each scoped entry, the first first-parent commit at which the map
-entry, its check target and every output are present together, and the first appearances of the map
-entry and target themselves. Those facts are read from git history. They narrow where a real repair
-must begin; they are presence evidence only, not a staleness reading. The hand-written map also names
-one immutable interval end, the public wave-12 integrated base of the wave-13 sharpening lane; the
-generated block below prints the exact git-only workload counts inside that closed interval. They
-measure what the existing audit key discipline would have to execute, not whether any execution
-passed. No current HEAD or count of later commits is written into the artifact, because either one
-would make the committed disclosure stale at the next commit without adding evidence. In an exported
-copy without git metadata the committed boundary is carried rather than recomputed; the artifact
-says so.
+1. **Endpoint trace coverage exists.** `data/manifests/generated_file_trace_supplementary_wave14.json`
+   reads exactly the nineteen entries at the fixed public wave-13 integration endpoint, using the
+   same traced check and one-byte output-control machinery as the primary trace. It is scoped
+   supplementary trace coverage at that commit only. It is not a history and says nothing about
+   earlier commits.
+2. **Commit-chain history coverage is retired, not reconstructed.** The interval from the primary
+   record endpoint to the wave-13 endpoint remains explicitly unread for those entries. The
+   machine-readable retirement is `data/manifests/generated_staleness_retirement.json`; every row
+   says `retired_unread_not_evidence`. The artifact carries the immutable git-only workload counts
+   as a cost measure of what was not done, never as evidence that a check passed.
 
-<!-- BEGIN GENERATED: generated_staleness debt -->
-The frozen missing-coverage scope holds 19 entries. The strict record check still fails: the rows below bound the repair workload and are not history, trace, current, failing or repaired evidence.
+The control is deliberately narrower than a rewrite and stricter than silent absence. The scope is
+hand-written in the map and anchored in tests; the original records must still lack exactly those
+entries; the supplementary trace must cover exactly those entries at the fixed endpoint, with no
+undeclared reads, no tracked writes, no failing non-long entry and a measured alteration control
+for every declared output present at the endpoint. An unnoticed alteration is neither erased nor
+called a pass: it remains listed as a control gap under the same discipline as the primary trace;
+a future missing entry cannot join the retirement silently; and `integration-step` continues to run
+the generated-file merge audit by default. This does not install a push hook or prove that every
+future integrator follows the procedure. It also does not make the unread interval pass, fail or
+become irrelevant: that missing history is preserved as a limitation while the strict records
+reader accepts the explicitly bounded retirement.
 
-On the immutable first-parent interval `ffc6624` to `2320a6d`: 83 commits, 1577 entry/commit rows, 920 with entry, target and every output present, and 735 distinct entry keys under the audit's inheritance key. Of those distinct keys, 3 belong to entries marked long and 732 do not. At the fixed interval end 40 scoped output files are present, so one-output-at-a-time trace controls are at most 40 alteration runs under the existing trace discipline.
+<!-- BEGIN GENERATED: generated_staleness supplementary_trace -->
+Supplementary scoped trace at the fixed endpoint `363b93d`. It is produced by the same traced-check and one-byte-output-control machinery as the primary trace, covers exactly the retirement scope, and is not history.
+Read on `363b93d`: 19 entries, 1 marked long and not run, 18 current, 0 failing. Outputs altered by one byte: 38; noticed by the check: 29.
 
-| entry | complete rows | runnable rows | key executions | long | outputs at end |
-|---|---:|---:|---:|---|---:|
-| `number-channel-loss-sensitivity` | 11 | 11 | 3 | yes | 2 |
-| `signing-reader-parity` | 67 | 67 | 66 | no | 2 |
-| `integration-gate-controls` | 81 | 81 | 4 | no | 1 |
-| `integration-chain` | 81 | 81 | 81 | no | 2 |
-| `integration-merge-validation` | 48 | 48 | 48 | no | 1 |
-| `m15-offset-cap` | 71 | 71 | 21 | no | 2 |
-| `statute-report-adoption` | 69 | 69 | 69 | no | 2 |
-| `statute-mutant-rerun-readiness` | 30 | 30 | 9 | no | 2 |
-| `review-production-path` | 65 | 65 | 64 | no | 2 |
-| `review-operator-packet` | 47 | 47 | 41 | no | 2 |
-| `strict-json-unwalked-pair-design` | 63 | 63 | 62 | no | 2 |
-| `strict-json-unwalked-pair-readiness` | 46 | 46 | 45 | no | 2 |
-| `legal-source-acquisition` | 44 | 61 | 50 | no | 5 |
-| `operator-decisions` | 59 | 59 | 58 | no | 2 |
-| `operator-decision-agenda` | 42 | 42 | 41 | no | 2 |
-| `merge-validation-backfill` | 28 | 28 | 28 | no | 2 |
-| `merge-validation-structural-barrier` | 17 | 17 | 17 | no | 2 |
-| `operator-execution-runbook` | 27 | 27 | 26 | no | 2 |
-| `reviewer-answer-intake` | 24 | 24 | 2 | no | 3 |
+Not noticed:
+- `signing-reader-parity: docs/SIGNING_READER_PARITY.md`
+- `integration-chain: docs/INTEGRATION_ORDER.md`
+- `statute-mutant-rerun-readiness: docs/STATUTE_MUTANT_RERUN_READINESS.md`
+- `strict-json-unwalked-pair-design: docs/STRICT_JSON_UNWALKED_PAIR_PROTOCOL.md`
+- `strict-json-unwalked-pair-readiness: docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md`
+- `operator-decisions: docs/OPERATOR_DECISION_REGISTER.md`
+- `operator-decision-agenda: docs/OPERATOR_DECISION_AGENDA.md`
+- `merge-validation-backfill: docs/MERGE_VALIDATION_BACKFILL.md`
+- `merge-validation-structural-barrier: docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md`
 
-A distinct key is not a passed check. It is the unit that the audit would have to execute once before inheritance; no execution happened for this boundary.
-<!-- END GENERATED: generated_staleness debt -->
+No check opened a tracked file its entry does not name.
+<!-- END GENERATED: generated_staleness supplementary_trace -->
 
-The strict `make generated-staleness-records-check` continues to fail while the records do not hold
-the scoped entries; the debt control only keeps the failure exactly scoped and visible. A later
-repair has to read the records again with a current map, or commit a supplementary record with a
-control at least as strict, and retire the scope in the same open change.
+<!-- BEGIN GENERATED: generated_staleness retirement -->
+The openly retired missing-history scope holds 19 entries on the immutable first-parent interval `ffc6624` to `363b93d`. That interval was not executed as a history and remains labelled unread; this is a scoped retirement, not coverage reconstructed after the fact.
+
+The supplementary endpoint trace is real trace coverage only at its commit: 19 entries, 56 check/control runs, 18 current, 0 failing, 38 outputs altered and 29 noticed. It says nothing about earlier commits.
+
+| entry | endpoint trace state | output controls | retired history |
+|---|---|---:|---|
+| `number-channel-loss-sensitivity` | not_run_long | 0 | unread, retired openly |
+| `signing-reader-parity` | current | 2 | unread, retired openly |
+| `integration-gate-controls` | current | 1 | unread, retired openly |
+| `integration-chain` | current | 2 | unread, retired openly |
+| `integration-merge-validation` | current | 1 | unread, retired openly |
+| `m15-offset-cap` | current | 2 | unread, retired openly |
+| `statute-report-adoption` | current | 2 | unread, retired openly |
+| `statute-mutant-rerun-readiness` | current | 2 | unread, retired openly |
+| `review-production-path` | current | 2 | unread, retired openly |
+| `review-operator-packet` | current | 2 | unread, retired openly |
+| `strict-json-unwalked-pair-design` | current | 2 | unread, retired openly |
+| `strict-json-unwalked-pair-readiness` | current | 2 | unread, retired openly |
+| `legal-source-acquisition` | current | 5 | unread, retired openly |
+| `operator-decisions` | current | 2 | unread, retired openly |
+| `operator-decision-agenda` | current | 2 | unread, retired openly |
+| `merge-validation-backfill` | current | 2 | unread, retired openly |
+| `merge-validation-structural-barrier` | current | 2 | unread, retired openly |
+| `operator-execution-runbook` | current | 2 | unread, retired openly |
+| `reviewer-answer-intake` | current | 3 | unread, retired openly |
+
+The git-only workload bound of the retired interval is 93 commits, 1767 entry/commit rows and 878 distinct keys under the audit's inheritance discipline. These counts measure the work not done; they are not states and are not evidence that any check passed.
+<!-- END GENERATED: generated_staleness retirement -->
 
 ## Planted cases
 

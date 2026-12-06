@@ -258,8 +258,9 @@ def test_the_document_blocks_are_what_the_committed_records_give() -> None:
 
 
 FIXED_INTERVAL_END = "2320a6dffd7be64e7a3c562e557034a5428a214c"
+RETIREMENT_END = "363b93d6e7a4d7b2abe6421dba21df3982e12ee7"
 
-SCOPED_DEBT_IDS = [
+RETIRED_SCOPE_IDS = [
     "number-channel-loss-sensitivity",
     "signing-reader-parity",
     "integration-gate-controls",
@@ -281,6 +282,21 @@ SCOPED_DEBT_IDS = [
     "reviewer-answer-intake",
 ]
 
+# Measured, not waived: these fixed-endpoint one-byte documentation alterations were not
+# noticed by the owning checks. The primary trace uses the same discipline: the gap stays in
+# the record instead of becoming either a pass or a hidden failure.
+EXPECTED_UNNOTICED_OUTPUT_CONTROLS = [
+    "signing-reader-parity: docs/SIGNING_READER_PARITY.md",
+    "integration-chain: docs/INTEGRATION_ORDER.md",
+    "statute-mutant-rerun-readiness: docs/STATUTE_MUTANT_RERUN_READINESS.md",
+    "strict-json-unwalked-pair-design: docs/STRICT_JSON_UNWALKED_PAIR_PROTOCOL.md",
+    "strict-json-unwalked-pair-readiness: docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md",
+    "operator-decisions: docs/OPERATOR_DECISION_REGISTER.md",
+    "operator-decision-agenda: docs/OPERATOR_DECISION_AGENDA.md",
+    "merge-validation-backfill: docs/MERGE_VALIDATION_BACKFILL.md",
+    "merge-validation-structural-barrier: docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md",
+]
+
 
 def test_the_m15_map_entry_names_the_inputs_a_traced_run_opened() -> None:
     entry = next(e for e in _map()["entries"] if e["id"] == "m15-offset-cap")
@@ -288,38 +304,83 @@ def test_the_m15_map_entry_names_the_inputs_a_traced_run_opened() -> None:
         assert gs.covered(path, entry["inputs"]), path
 
 
-def test_the_scoped_record_debt_is_exact_and_is_not_coverage() -> None:
-    """The scoped map entries missing from both wave-7 records are bounded, not laundered."""
+def _retirement_doc() -> dict:
+    return json.loads((ROOT / gs.RETIREMENT_REL).read_text(encoding="utf-8"))
+
+
+def _supplementary_doc() -> dict:
+    return json.loads((ROOT / gs.SUPP_TRACE_REL).read_text(encoding="utf-8"))
+
+
+def test_the_open_retirement_scope_is_exact_and_missingness_is_preserved() -> None:
+    """The nineteen entries are retired as unread history, not laundered into coverage."""
     gmap = _map()
-    assert gs.debt_scope_entries(gmap) == SCOPED_DEBT_IDS
+    spec = gs.retirement_spec(gmap)
+    assert spec["schema"] == "contabench.generated_record_retirement_spec.v1"
+    assert gs.retirement_entries(gmap) == RETIRED_SCOPE_IDS
+    assert spec["missing_history_is_coverage"] is False
+    assert spec["history_interval"]["end"] == RETIREMENT_END
+    assert spec["workload_interval_end"] == FIXED_INTERVAL_END
     coverage = gs.record_coverage(ROOT, gmap)
     for rel in (gs.HISTORY_REL, gs.TRACE_REL):
-        assert coverage[rel]["missing_entries"] == SCOPED_DEBT_IDS
-        assert coverage[rel]["missing_scoped_entries"] == SCOPED_DEBT_IDS
-    doc = json.loads((ROOT / gs.DEBT_REL).read_text(encoding="utf-8"))
-    assert doc["schema"] == "contabench.generated_record_debt.v1"
-    assert [row["id"] for row in doc["entries"]] == SCOPED_DEBT_IDS
-    assert {row["state_in_committed_records"] for row in doc["entries"]} == {"not_read"}
-    assert doc["scope"]["not_coverage"] is True
-    assert doc["controls"]["strict_records_check_remains_strict"] is True
-    boundary = doc["coverage_boundary"]
-    assert boundary["state"] == "computed_without_running_checks"
-    assert boundary["history_head"] == boundary["trace_commit"]
-    assert [row["id"] for row in boundary["entries"]] == SCOPED_DEBT_IDS
-    assert {row["coverage"] for row in boundary["entries"]} == {"none_no_check_run"}
-    assert all(row["first_commit_with_entry_target_and_outputs"] for row in boundary["entries"])
-    assert all(
-        row["first_complete_appearance_is_after_the_record_endpoint"] for row in boundary["entries"]
+        assert coverage[rel]["missing_entries"] == RETIRED_SCOPE_IDS
+        assert coverage[rel]["missing_scoped_entries"] == RETIRED_SCOPE_IDS
+    assert not (ROOT / gs.DEBT_REL).exists(), (
+        "the bounded debt artifact is retired, not kept as coverage"
     )
-    assert "boundary_head" not in boundary
-    fixed = boundary["fixed_interval"]
-    assert fixed["schema"] == "contabench.generated_record_debt_fixed_interval.v1"
-    assert fixed["start"] == boundary["history_head"]
+    doc = _retirement_doc()
+    assert doc["schema"] == "contabench.generated_record_retirement.v1"
+    assert doc["retirement"]["entries"] == RETIRED_SCOPE_IDS
+    assert [row["id"] for row in doc["entries"]] == RETIRED_SCOPE_IDS
+    assert {row["history_coverage_on_retired_interval"] for row in doc["entries"]} == {
+        "retired_unread_not_evidence"
+    }
+    assert all(row["original_history_record"] == "absent" for row in doc["entries"])
+    assert all(row["original_trace_record"] == "absent" for row in doc["entries"])
+    assert all("not executed as a history" in row["not_evidence"] for row in doc["entries"])
+    assert doc["controls"]["retired_history_remains_labelled_unread_not_evidence"] is True
+    assert doc["controls"]["original_records_must_still_lack_the_scoped_entries"] is True
+    assert doc["controls"]["a_future_entry_cannot_join_the_retirement_silently"] is True
+
+
+def test_the_supplementary_trace_is_exact_scoped_endpoint_coverage_and_not_history() -> None:
+    doc = _supplementary_doc()
+    assert doc["schema"] == "contabench.generated_file_trace_supplementary.v1"
+    assert doc["scope"] == RETIRED_SCOPE_IDS
+    assert doc["endpoint"] == RETIREMENT_END
+    assert doc["not_history"] is True
+    inner = doc["trace"]
+    assert inner["schema"] == "contabench.generated_file_trace.v1"
+    assert inner["commit"] == RETIREMENT_END
+    assert [row["id"] for row in inner["rows"]] == RETIRED_SCOPE_IDS
+    assert inner["entries"] == len(RETIRED_SCOPE_IDS)
+    assert inner["map"]["sha256"] == doc["map_sha256_at_endpoint"]
+    assert inner["entries_with_undeclared_reads"] == []
+    assert inner["outputs_altered_and_not_noticed"] == EXPECTED_UNNOTICED_OUTPUT_CONTROLS
+    assert inner["entries_that_wrote_in_the_tree"] == []
+    entries = {e["id"]: e for e in _map()["entries"]}
+    for row in inner["rows"]:
+        entry = entries[row["id"]]
+        if entry.get("long"):
+            assert row["state"] == "not_run_long"
+            continue
+        assert row["state"] == "current"
+        controls = {c["output"]: c for c in row["output_altered"]}
+        assert set(controls) == set(entry["outputs"])
+        for control in controls.values():
+            assert "noticed" in control and "rc" in control
+    # the long omission is the same discipline the primary record used, and it is explicit
+    assert inner["entries_not_run_because_long"] == ["number-channel-loss-sensitivity"]
+
+
+def test_the_retirement_workload_measurements_carry_the_old_bound_and_the_wider_unread_interval() -> (
+    None
+):
+    doc = _retirement_doc()
+    fixed = doc["workload_measurement"]["fixed_interval"]
+    assert fixed["schema"] == "contabench.generated_record_retirement_interval.v1"
+    assert fixed["start"] == "ffc66244056cf470ba1011d9996c5dd34693532b"
     assert fixed["end"] == FIXED_INTERVAL_END
-    assert fixed["end_configured_in"] == gs.MAP_REL
-    assert fixed["bounds_not_coverage"] is True
-    # the fixed interval ends at the public wave-12 integrated base of this sharpening lane;
-    # because that endpoint is immutable, these counts do not move when later commits are added
     assert fixed["commits"] == 83
     assert fixed["scoped_entries"] == 19
     assert fixed["entry_commit_rows"] == 19 * 83
@@ -332,7 +393,29 @@ def test_the_scoped_record_debt_is_exact_and_is_not_coverage() -> None:
     assert fixed["output_files_across_scoped_entries"] == 40
     assert fixed["output_files_present_at_fixed_interval_end"] == 40
     assert fixed["output_alteration_controls_at_most"] == 40
-    assert gs.scoped_debt_problems(ROOT) == []
+    assert fixed["bounds_not_coverage"] is True
+    retired = doc["workload_measurement"]["retired_interval"]
+    assert retired["end"] == RETIREMENT_END
+    assert retired["commits"] == 93
+    assert retired["entry_commit_rows"] == 1767
+    assert retired["complete_entry_commit_rows"] == 1110
+    assert retired["incomplete_entry_commit_rows"] == 657
+    assert retired["audit_runnable_entry_commit_rows"] == 1127
+    assert retired["distinct_key_check_executions"] == 878
+    assert retired["long_entry_distinct_key_check_executions"] == 5
+    assert retired["non_long_distinct_key_check_executions"] == 873
+    assert retired["entry_commit_rows"] == retired["commits"] * 19
+    assert retired["distinct_key_check_executions"] >= fixed["distinct_key_check_executions"]
+    assert retired["bounds_not_coverage"] is True
+    rows = {row["id"]: row["fixed_interval"] for row in doc["entries"]}
+    assert rows["number-channel-loss-sensitivity"]["long"] is True
+    assert rows["number-channel-loss-sensitivity"]["check_executions_under_key_inheritance"] == 3
+    assert rows["legal-source-acquisition"]["complete_commits"] == 44
+    assert rows["legal-source-acquisition"]["audit_runnable_commits"] == 61
+    assert rows["legal-source-acquisition"]["check_executions_under_key_inheritance"] == 50
+    assert sum(row["complete_commits"] for row in rows.values()) == 920
+    assert sum(row["check_executions_under_key_inheritance"] for row in rows.values()) == 735
+    assert sum(row["audit_runnable_commits"] for row in rows.values()) == 937
 
 
 def test_the_fixed_interval_key_bound_counts_distinct_keys_not_commit_rows() -> None:
@@ -348,7 +431,7 @@ def test_the_fixed_interval_key_bound_counts_distinct_keys_not_commit_rows() -> 
                 "map_text": '{"id": "x"}',
             }
         )
-    gmap = {"record_debt_fixed_interval": {"basis": "test"}}
+    gmap = {}
     summary, per = gs.fixed_interval_measurement(gmap, "c1", "c3", rows, ["x"], {"x": entry})
     assert per["x"]["complete_commits"] == 3
     assert per["x"]["distinct_entry_keys_on_complete_commits"] == 2
@@ -362,102 +445,65 @@ def test_the_fixed_interval_key_bound_counts_distinct_keys_not_commit_rows() -> 
     assert summary["bounds_not_coverage"] is True
 
 
-def test_the_fixed_interval_is_a_workload_bound_not_coverage_or_a_validation_claim() -> None:
-    doc = json.loads((ROOT / gs.DEBT_REL).read_text(encoding="utf-8"))
-    fixed = doc["coverage_boundary"]["fixed_interval"]
-    assert "never coverage" in fixed["what_this_is"]
-    assert "no check" in fixed["what_this_is"] and "no output is altered" in fixed["what_this_is"]
-    assert "never a validation claim" in fixed["end_basis"]
-    assert doc["controls"]["the_fixed_interval_is_immutable_and_git_only"] is True
-    assert (
-        doc["controls"]["the_fixed_interval_bounds_workload_under_the_audit_key_discipline_only"]
-        is True
+def test_the_retirement_control_is_strict_and_the_records_reader_passes_only_through_it() -> None:
+    assert gs.supplementary_trace_problems(ROOT, _map()) == []
+    assert gs.retirement_problems(ROOT) == []
+    assert gs.record_problems(ROOT) == []
+    # the control is not a licence to forget: the original records still lack every scoped entry
+    coverage = gs.record_coverage(ROOT, _map())
+    assert coverage[gs.HISTORY_REL]["missing_entries"] == RETIRED_SCOPE_IDS
+    assert coverage[gs.TRACE_REL]["missing_entries"] == RETIRED_SCOPE_IDS
+    rules = gs.makefile_targets(_makefile())
+    assert "--no-staleness" not in rules["integration-step"]
+    assert "--no-staleness" not in (ROOT / "scripts" / "integration_gate.py").read_text(
+        encoding="utf-8"
     )
-    assert doc["controls"]["long_entries_remain_unread_unless_explicitly_included"] is True
-    rows = {row["id"]: row["fixed_interval"] for row in doc["coverage_boundary"]["entries"]}
-    assert rows["number-channel-loss-sensitivity"]["long"] is True
-    assert rows["number-channel-loss-sensitivity"]["check_executions_under_key_inheritance"] == 3
-    # legal-source-acquisition had a target and some outputs before every output existed:
-    # the audit would run those partially present failing states even though they are not
-    # strictly complete presence rows
-    assert rows["legal-source-acquisition"]["complete_commits"] == 44
-    assert rows["legal-source-acquisition"]["audit_runnable_commits"] == 61
-    assert rows["legal-source-acquisition"]["check_executions_under_key_inheritance"] == 50
-    assert sum(row["complete_commits"] for row in rows.values()) == 920
-    assert sum(row["check_executions_under_key_inheritance"] for row in rows.values()) == 735
-    assert sum(row["audit_runnable_commits"] for row in rows.values()) == 937
-    for row in rows.values():
-        assert "no check was run" in row["not_evidence"]
-        assert row["complete_commits"] + row["incomplete_commits"] == fixed["commits"]
 
 
-def test_the_commit_boundary_is_file_presence_evidence_not_a_staleness_reading() -> None:
-    """The sharpened boundary narrows where coverage starts without pretending to supply it."""
-    doc = json.loads((ROOT / gs.DEBT_REL).read_text(encoding="utf-8"))
-    boundary = doc["coverage_boundary"]
-    assert doc["controls"]["the_commit_boundary_checks_file_and_target_presence_only"] is True
-    assert (
-        doc["controls"]["the_commit_boundary_infers_no_current_failing_or_repaired_state"] is True
-    )
-    for row in boundary["entries"]:
-        assert "current" not in row["coverage"]
-        assert "no check was run" in row["not_evidence"]
-        first = row["first_commit_with_entry_target_and_outputs"]
-        assert first
-        # the machine-bound fact is about first appearance on first-parent history only
-        assert first != boundary["history_head"]
-
-
-def test_the_committed_boundary_is_carried_not_invented_without_git_metadata(tmp_path) -> None:
-    """An exported tree cannot re-read first-parent history; it must not fabricate a boundary."""
-    target = tmp_path / gs.DEBT_REL
-    target.parent.mkdir(parents=True)
-    shutil.copy2(ROOT / gs.DEBT_REL, target)
-    committed = json.loads((ROOT / gs.DEBT_REL).read_text(encoding="utf-8"))["coverage_boundary"]
-    got = gs.coverage_boundary(tmp_path, SCOPED_DEBT_IDS, {e["id"]: e for e in _map()["entries"]})
-    assert got == committed
-    assert "without git metadata" in committed["fixed_point_note"]
-
-
-def test_the_scoped_debt_control_does_not_weaken_the_strict_records_reading() -> None:
-    problems = gs.record_problems(ROOT)
-    assert any(p.startswith(gs.HISTORY_REL + ": read with another map") for p in problems)
-    assert any(p.startswith(gs.TRACE_REL + ": read with another map") for p in problems)
-    for ident in SCOPED_DEBT_IDS:
-        assert any(ident in p for p in problems), ident
-
-
-def test_the_fixed_interval_spec_is_required_and_explicitly_not_coverage(monkeypatch) -> None:
+def test_the_retirement_spec_is_required_and_explicitly_not_coverage(monkeypatch) -> None:
     gmap = _map()
     missing = copy.deepcopy(gmap)
-    del missing["record_debt_fixed_interval"]
+    del missing["record_retirement"]
     monkeypatch.setattr(gs, "load_map", lambda repo: missing)
-    assert any("no record_debt_fixed_interval object" in p for p in gs.scoped_debt_problems(ROOT))
+    assert gs.retirement_problems(ROOT) == [f"{gs.MAP_REL}: no record_retirement object"]
 
     broken = copy.deepcopy(gmap)
-    broken["record_debt_fixed_interval"]["end"] = "not-a-commit"
+    broken["record_retirement"]["history_interval"]["end"] = "not-a-commit"
     monkeypatch.setattr(gs, "load_map", lambda repo: broken)
-    assert any("end is not a full commit id" in p for p in gs.scoped_debt_problems(ROOT))
+    assert any(
+        "history_interval.end is not a full commit id" in p for p in gs.retirement_problems(ROOT)
+    )
 
     laundered = copy.deepcopy(gmap)
-    laundered["record_debt_fixed_interval"]["not_coverage"] = False
+    laundered["record_retirement"]["missing_history_is_coverage"] = True
     monkeypatch.setattr(gs, "load_map", lambda repo: laundered)
-    assert any("does not say it is not coverage" in p for p in gs.scoped_debt_problems(ROOT))
+    assert any(
+        "does not deny that missing history is coverage" in p for p in gs.retirement_problems(ROOT)
+    )
 
 
-def test_the_scoped_debt_control_refuses_a_silent_change_of_scope(monkeypatch) -> None:
+def test_the_retirement_control_refuses_a_silent_change_of_scope(monkeypatch) -> None:
     gmap = _map()
     shrunk = copy.deepcopy(gmap)
-    shrunk["record_debt_scope"]["entries"] = SCOPED_DEBT_IDS[1:]
+    shrunk["record_retirement"]["entries"] = RETIRED_SCOPE_IDS[1:]
     monkeypatch.setattr(gs, "load_map", lambda repo: shrunk)
-    problems = gs.scoped_debt_problems(ROOT)
-    assert any("not exactly the frozen debt scope" in p for p in problems)
+    problems = gs.retirement_problems(ROOT)
+    assert any(
+        "original missing entries are not exactly the retirement scope" in p for p in problems
+    )
+    assert any("scope is not exactly the hand-written retirement scope" in p for p in problems)
 
     grown = copy.deepcopy(gmap)
-    grown["record_debt_scope"]["entries"] = [*SCOPED_DEBT_IDS, "review-pack"]
+    grown["record_retirement"]["entries"] = [*RETIRED_SCOPE_IDS, "review-pack"]
     monkeypatch.setattr(gs, "load_map", lambda repo: grown)
-    problems = gs.scoped_debt_problems(ROOT)
-    assert any("not exactly the frozen debt scope" in p for p in problems)
+    problems = gs.retirement_problems(ROOT)
+    assert any(
+        "original missing entries are not exactly the retirement scope" in p for p in problems
+    )
+    assert any(
+        "retired as unread although the primary history holds it" in p
+        for p in gs.record_problems(ROOT)
+    )
 
 
 def test_the_history_record_counts_what_it_lists_and_claims_no_run_it_did_not_make() -> None:
