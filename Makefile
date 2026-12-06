@@ -327,16 +327,16 @@ freeze-check: ## Freeze readiness read from the tree, plus the tag checks of thi
 outside-rescore: ## Rehearse the outside re-score on a git-archive export of HEAD (PARTY=name). Prints the report; a rehearsal is not an outside reproduction.
 	$(PYTHON) scripts/outside_rescore.py --rehearsal --party "$(or $(PARTY),project rehearsal)"
 
-paper-infra: ## After a change to claims, README or the gated documents: rebuild every generated file of this group, in order.
+paper-infra: ## After a change to claims, README or the gated documents: rebuild every generated file of this group, in order, with the CI-receipt/paper follower fixed point last.
 	PYTHONPATH=src $(PYTHON) scripts/claims_mutation.py --write
 	PYTHONPATH=src $(PYTHON) scripts/freeze_tools.py check --write
 	PYTHONPATH=src $(PYTHON) scripts/check_claims.py --write
 	PYTHONPATH=src $(PYTHON) scripts/build_evidence_matrix.py
-	PYTHONPATH=src $(PYTHON) scripts/paper.py build
+	PYTHONPATH=src $(PYTHON) scripts/ci_recording_followers.py build
 
 .PHONY: paper paper-check paper-pdf paper-submission-check paper-choice-check
-paper: ## Rewrite paper/generated from the artifacts named in data/paper/paper_values.json, then run the paper gate.
-	PYTHONPATH=src $(PYTHON) scripts/paper.py build
+paper: ## Rebuild the CI receipt first, then paper/generated from the artifacts named in data/paper/paper_values.json, to a byte-stable fixed point, and run the paper gate.
+	PYTHONPATH=src $(PYTHON) scripts/ci_recording_followers.py build
 
 paper-check: ## Scaffold gate of the paper: generated files current, no typed number or placeholder, floors and withdrawn-pilot status included (also run by make test). Writes nothing. Not the submission gate.
 	PYTHONPATH=src $(PYTHON) scripts/paper.py check
@@ -464,9 +464,12 @@ planalto-tipi-hashes-live: ## Fetch those pages twice and compare with their man
 planalto-text-interpreters: ## Hash the cached pages of both manifests under each interpreter in PYTHONS="path path ..."; writes data/manifests/planalto_text_hash_interpreters.json. Needs both raw caches; not part of validate.
 	$(PYTHON) scripts/planalto_source_hashes.py --interpreters $(PYTHONS)
 
-.PHONY: ci-receipt ci-receipt-fetch ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
+.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
 ci-receipt: ## Rebuild data/manifests/ci_receipt.json and docs/CI_OBSERVATIONS.md from the committed CI evidence (offline; make test checks both are current).
 	$(PYTHON) scripts/ci_receipt.py build
+
+ci-recording-followers: ## After CI evidence moves: rebuild the receipt first, then the generated paper files, repeating the complete pass until no output byte moves; then run the paper gate (offline).
+	PYTHONPATH=src $(PYTHON) scripts/ci_recording_followers.py build
 
 ci-receipt-fetch: ## Record the GitHub Actions run of one pushed commit, green or not: make ci-receipt-fetch SHA=<commit> [RUN_ID=<run>] [NO_LEDGER=1]. Read-only `gh api`; needs network. Not part of validate.
 	$(PYTHON) scripts/ci_receipt.py fetch --sha $(SHA) $(if $(RUN_ID),--run-id $(RUN_ID),) $(if $(NO_LEDGER),--no-ledger,)

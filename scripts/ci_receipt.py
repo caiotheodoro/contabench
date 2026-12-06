@@ -960,6 +960,12 @@ def render_observations_doc(receipt: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def write_build(root: Path, receipt: dict[str, Any]) -> None:
+    """Write the two files `build` owns from an already-built receipt."""
+    (root / RECEIPT).write_text(dump(receipt), encoding="utf-8")
+    (root / OBSERVATIONS_DOC).write_text(render_observations_doc(receipt), encoding="utf-8")
+
+
 # --------------------------------------------------------------------------------------------
 # Where a commit stands (offline; reads git and the receipt, writes nothing)
 # --------------------------------------------------------------------------------------------
@@ -1527,8 +1533,7 @@ def main(argv: list[str] | None = None) -> int:
                 for sha in unanswered_not_green(ROOT, receipt)
             ]
         else:
-            path.write_text(text, encoding="utf-8")
-            doc_path.write_text(doc, encoding="utf-8")
+            write_build(ROOT, receipt)
     except EvidenceError as exc:
         print(f"ci-receipt: {exc}", file=sys.stderr)
         return 2
