@@ -158,3 +158,19 @@ def test_document_contains_the_dependency_and_hash_sections():
         "never run a probe or build test_frozen",
     ):
         assert needle in text
+
+
+def test_actor_labels_do_not_claim_an_owner_or_operator_decision():
+    spec = importlib.util.spec_from_file_location(
+        "operator_decisions", ROOT / "scripts" / "operator_decisions.py"
+    )
+    assert spec is not None and spec.loader is not None
+    decisions = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(decisions)
+    _, m = _built()
+    labels = []
+    for phase in m["phases"]:
+        labels.append(phase["actor"])
+        labels.extend(row["actor"] for row in phase["commands"])
+    assert labels
+    assert [label for label in labels if decisions.implies_a_decision(label)] == []

@@ -361,7 +361,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
                     "git apply data/signing_reader_prototypes/strict_line_names_a_packet_policy.patch",
                     "make strict-json-rehearsal",
                 ],
-                actor="owner-authorized session, only if strict repairs are chosen",
+                actor="session under owner authorization, only if strict repairs are chosen",
                 expected="strict rehearsal evidence is regenerated before any dependent signature",
             )
             + command_rows(
@@ -373,7 +373,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
                     "make statute-mutants-freshness",
                     "make statute-report-adoption",
                 ],
-                actor="owner-authorized session, only if authorization repairs are chosen",
+                actor="session under owner authorization, only if authorization repairs are chosen",
                 expected="engine fingerprint followers and mutation evidence are refreshed; a full mutant run or valid adoption remains a separate question",
             ),
             "evidence_produced": [
@@ -393,7 +393,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
         {
             "id": "p03-legal-source-acquisition",
             "title": "Acquire legal sources under the S2 entry, then recheck on a distinct UTC day",
-            "actor": "owner-authorized operator or lane",
+            "actor": "operator or lane under owner authorization",
             "depends_on": ["p00-read-only-orientation"],
             "execution_state": "blocked_no_s2_entry_no_records",
             "register_rows": [],
@@ -420,12 +420,12 @@ def build_manifest(root: Path) -> dict[str, Any]:
             )
             + command_rows(
                 [r["fetch_command"] for r in legal_targets],
-                actor="owner-authorized operator or lane, after S2",
+                actor="operator or lane under owner authorization, after S2",
                 expected="one public response at a time, in packet order; no command is permission before S2",
             )
             + command_rows(
                 ["make legal-source-acquisition", "make legal-source-acquisition-check"],
-                actor="owner-authorized operator or lane",
+                actor="operator or lane under owner authorization",
                 expected="rebuilt plan and clean check after each acquisition batch",
             ),
             "offline_import_commands": legal_packet["offline_import_scaffold"]["commands"],
@@ -481,7 +481,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
                     "make statute-mutants-freshness",
                     "make statute-report-adoption",
                 ],
-                actor="owner-authorized session only after a dated policy chooses a patch",
+                actor="session under owner authorization only after a dated policy chooses a patch",
                 expected="the chosen policy's test and fingerprint consequences are measured in the same change; heavy mutant work is separately scheduled",
             ),
             "prototype_patches": {
@@ -588,7 +588,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
             )
             + command_rows(
                 [c["command"] for c in loss_deep["adoption"]["commands"]],
-                actor="owner-authorized session after an operator entry adopts a moving level",
+                actor="session under owner authorization after an operator entry adopts a moving level",
                 expected="run in the order of the deepening artifact; some rows are conditional on the moved profile",
             ),
             "adoption_commands": loss_deep["adoption"]["commands"],
@@ -612,7 +612,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
         {
             "id": "p07-strict-pair-evidence-and-signoff",
             "title": "Select and walk strict-parsing pairs, then sign both strict choices together",
-            "actor": "operator and owner-authorized session",
+            "actor": "operator and session under owner authorization",
             "depends_on": ["p02-signing-reader-repair-decision", "p00-read-only-orientation"],
             "execution_state": strict_ready["readiness_state"],
             "register_rows": strict_rows,
@@ -640,7 +640,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
                     "collect-evidence",
                     "restoration-byte-comparison",
                 ],
-                actor="owner-authorized session after selection and harness migration",
+                actor="session under owner authorization after selection and harness migration",
                 expected="copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission",
             ),
             "exact_command_blocks_are_in": {
@@ -774,7 +774,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
         {
             "id": "p10-downstream-validation-probe-freeze-confirmatory",
             "title": "Only after the evidence tracks: validation, mutation/named-defect evidence, G-b, freeze and confirmatory sequence",
-            "actor": "owner/operator and owner-authorized session",
+            "actor": "owner/operator and session under owner authorization",
             "depends_on": [
                 "p01-decision-inventory-and-cross-cutting-rules",
                 "p04-legal-professional-questions-and-policy",
@@ -814,7 +814,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
                     "make statute-mutants",
                     "make leak-probe-preflight DECISION=<entry id>",
                 ],
-                actor="owner-authorized operator or session at the scheduled evidence stage",
+                actor="operator or session under owner authorization at the scheduled evidence stage",
                 expected="heavyweight commands are not worker-phase commands and are never permission to build or probe test_frozen",
             ),
             "evidence_produced": [
@@ -837,7 +837,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
         {
             "id": "p11-paper-submission-readiness",
             "title": "Evaluate paper submission only after the paper choice and the evidence sequence",
-            "actor": "operator and owner-authorized session",
+            "actor": "operator and session under owner authorization",
             "depends_on": [
                 "p09-paper-choice-and-submission-distance",
                 "p10-downstream-validation-probe-freeze-confirmatory",
@@ -862,7 +862,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
                     "make paper-submission-check",
                     "make paper-pdf",
                 ],
-                actor="owner-authorized session at the paper stage",
+                actor="session under owner authorization at the paper stage",
                 expected="the scaffold, choice, submission and PDF checks are read with their stated limits; no failure is edited away",
             ),
             "evidence_produced": [

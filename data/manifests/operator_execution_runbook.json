@@ -184,8 +184,8 @@
     {
       "path": "scripts/operator_execution_runbook.py",
       "role": "this generator",
-      "sha256": "a6a260c7223276d2bebeea909ee4f6155d9f583d0a976fe8df965c10e45bf9de",
-      "bytes": 64938
+      "sha256": "fc5a732991116d37ab8969a811b657423f7158a7ca47fae323a680664de11cc0",
+      "bytes": 65055
     }
   ],
   "current_state": {
@@ -1002,47 +1002,47 @@
           "expected_result": "read-only consistency check"
         },
         {
-          "actor": "owner-authorized session, only if strict repairs are chosen",
+          "actor": "session under owner authorization, only if strict repairs are chosen",
           "command": "git apply data/signing_reader_prototypes/strict_withdrawal_any_white_space.patch",
           "expected_result": "strict rehearsal evidence is regenerated before any dependent signature"
         },
         {
-          "actor": "owner-authorized session, only if strict repairs are chosen",
+          "actor": "session under owner authorization, only if strict repairs are chosen",
           "command": "git apply data/signing_reader_prototypes/strict_line_names_a_packet_policy.patch",
           "expected_result": "strict rehearsal evidence is regenerated before any dependent signature"
         },
         {
-          "actor": "owner-authorized session, only if strict repairs are chosen",
+          "actor": "session under owner authorization, only if strict repairs are chosen",
           "command": "make strict-json-rehearsal",
           "expected_result": "strict rehearsal evidence is regenerated before any dependent signature"
         },
         {
-          "actor": "owner-authorized session, only if authorization repairs are chosen",
+          "actor": "session under owner authorization, only if authorization repairs are chosen",
           "command": "git apply data/signing_reader_prototypes/authorization_bullet_needs_text.patch",
           "expected_result": "engine fingerprint followers and mutation evidence are refreshed; a full mutant run or valid adoption remains a separate question"
         },
         {
-          "actor": "owner-authorized session, only if authorization repairs are chosen",
+          "actor": "session under owner authorization, only if authorization repairs are chosen",
           "command": "git apply data/signing_reader_prototypes/authorization_withdrawal_any_white_space.patch",
           "expected_result": "engine fingerprint followers and mutation evidence are refreshed; a full mutant run or valid adoption remains a separate question"
         },
         {
-          "actor": "owner-authorized session, only if authorization repairs are chosen",
+          "actor": "session under owner authorization, only if authorization repairs are chosen",
           "command": "make manifests",
           "expected_result": "engine fingerprint followers and mutation evidence are refreshed; a full mutant run or valid adoption remains a separate question"
         },
         {
-          "actor": "owner-authorized session, only if authorization repairs are chosen",
+          "actor": "session under owner authorization, only if authorization repairs are chosen",
           "command": "make leak-probe-rehearsal",
           "expected_result": "engine fingerprint followers and mutation evidence are refreshed; a full mutant run or valid adoption remains a separate question"
         },
         {
-          "actor": "owner-authorized session, only if authorization repairs are chosen",
+          "actor": "session under owner authorization, only if authorization repairs are chosen",
           "command": "make statute-mutants-freshness",
           "expected_result": "engine fingerprint followers and mutation evidence are refreshed; a full mutant run or valid adoption remains a separate question"
         },
         {
-          "actor": "owner-authorized session, only if authorization repairs are chosen",
+          "actor": "session under owner authorization, only if authorization repairs are chosen",
           "command": "make statute-report-adoption",
           "expected_result": "engine fingerprint followers and mutation evidence are refreshed; a full mutant run or valid adoption remains a separate question"
         }
@@ -1064,7 +1064,7 @@
     {
       "id": "p03-legal-source-acquisition",
       "title": "Acquire legal sources under the S2 entry, then recheck on a distinct UTC day",
-      "actor": "owner-authorized operator or lane",
+      "actor": "operator or lane under owner authorization",
       "depends_on": [
         "p00-read-only-orientation"
       ],
@@ -1093,52 +1093,52 @@
           "expected_result": "read-only consistency check before acquisition"
         },
         {
-          "actor": "owner-authorized operator or lane, after S2",
+          "actor": "operator or lane under owner authorization, after S2",
           "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l10485",
           "expected_result": "one public response at a time, in packet order; no command is permission before S2"
         },
         {
-          "actor": "owner-authorized operator or lane, after S2",
+          "actor": "operator or lane under owner authorization, after S2",
           "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l8248",
           "expected_result": "one public response at a time, in packet order; no command is permission before S2"
         },
         {
-          "actor": "owner-authorized operator or lane, after S2",
+          "actor": "operator or lane under owner authorization, after S2",
           "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l10865",
           "expected_result": "one public response at a time, in packet order; no command is permission before S2"
         },
         {
-          "actor": "owner-authorized operator or lane, after S2",
+          "actor": "operator or lane under owner authorization, after S2",
           "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:lc227",
           "expected_result": "one public response at a time, in packet order; no command is permission before S2"
         },
         {
-          "actor": "owner-authorized operator or lane, after S2",
+          "actor": "operator or lane under owner authorization, after S2",
           "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:mpv497",
           "expected_result": "one public response at a time, in packet order; no command is permission before S2"
         },
         {
-          "actor": "owner-authorized operator or lane, after S2",
+          "actor": "operator or lane under owner authorization, after S2",
           "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l11727",
           "expected_result": "one public response at a time, in packet order; no command is permission before S2"
         },
         {
-          "actor": "owner-authorized operator or lane, after S2",
+          "actor": "operator or lane under owner authorization, after S2",
           "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:lc171",
           "expected_result": "one public response at a time, in packet order; no command is permission before S2"
         },
         {
-          "actor": "owner-authorized operator or lane, after S2",
+          "actor": "operator or lane under owner authorization, after S2",
           "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch veto_message:lc214:vep-88-25",
           "expected_result": "one public response at a time, in packet order; no command is permission before S2"
         },
         {
-          "actor": "owner-authorized operator or lane",
+          "actor": "operator or lane under owner authorization",
           "command": "make legal-source-acquisition",
           "expected_result": "rebuilt plan and clean check after each acquisition batch"
         },
         {
-          "actor": "owner-authorized operator or lane",
+          "actor": "operator or lane under owner authorization",
           "command": "make legal-source-acquisition-check",
           "expected_result": "rebuilt plan and clean check after each acquisition batch"
         }
@@ -1479,22 +1479,22 @@
           "expected_result": "read-only consistency checks of the evidence packages"
         },
         {
-          "actor": "owner-authorized session only after a dated policy chooses a patch",
+          "actor": "session under owner authorization only after a dated policy chooses a patch",
           "command": "python -m pytest tests/test_citation_coverage.py tests/test_contracts_wording.py tests/test_conventions_and_agents.py tests/test_determinism_and_leakage.py tests/test_generator_guards.py tests/test_is_in_icms_base.py tests/test_l4_credit_evidence.py tests/test_prompt_contract.py tests/test_rules_and_invariants.py tests/test_selective_pair_decision_packages.py tests/test_statute_corpus.py tests/test_t7_nulls_and_sampler.py tests/test_transition_components.py",
           "expected_result": "the chosen policy's test and fingerprint consequences are measured in the same change; heavy mutant work is separately scheduled"
         },
         {
-          "actor": "owner-authorized session only after a dated policy chooses a patch",
+          "actor": "session under owner authorization only after a dated policy chooses a patch",
           "command": "make manifests",
           "expected_result": "the chosen policy's test and fingerprint consequences are measured in the same change; heavy mutant work is separately scheduled"
         },
         {
-          "actor": "owner-authorized session only after a dated policy chooses a patch",
+          "actor": "session under owner authorization only after a dated policy chooses a patch",
           "command": "make statute-mutants-freshness",
           "expected_result": "the chosen policy's test and fingerprint consequences are measured in the same change; heavy mutant work is separately scheduled"
         },
         {
-          "actor": "owner-authorized session only after a dated policy chooses a patch",
+          "actor": "session under owner authorization only after a dated policy chooses a patch",
           "command": "make statute-report-adoption",
           "expected_result": "the chosen policy's test and fingerprint consequences are measured in the same change; heavy mutant work is separately scheduled"
         }
@@ -2067,52 +2067,52 @@
           "expected_result": "read-only consistency checks before deciding"
         },
         {
-          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "actor": "session under owner authorization after an operator entry adopts a moving level",
           "command": "make manifests",
           "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
         },
         {
-          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "actor": "session under owner authorization after an operator entry adopts a moving level",
           "command": "scripts/recollection.py amend",
           "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
         },
         {
-          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "actor": "session under owner authorization after an operator entry adopts a moving level",
           "command": "make recollection-plan",
           "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
         },
         {
-          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "actor": "session under owner authorization after an operator entry adopts a moving level",
           "command": "make loss-profile-derivation",
           "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
         },
         {
-          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "actor": "session under owner authorization after an operator entry adopts a moving level",
           "command": "make loss-profile-sensitivity",
           "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
         },
         {
-          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "actor": "session under owner authorization after an operator entry adopts a moving level",
           "command": "make loss-profile-deepening",
           "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
         },
         {
-          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "actor": "session under owner authorization after an operator entry adopts a moving level",
           "command": "make baselines",
           "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
         },
         {
-          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "actor": "session under owner authorization after an operator entry adopts a moving level",
           "command": "make number-only-floor",
           "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
         },
         {
-          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "actor": "session under owner authorization after an operator entry adopts a moving level",
           "command": "make statute-mutants-freshness",
           "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
         },
         {
-          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "actor": "session under owner authorization after an operator entry adopts a moving level",
           "command": "make paper-infra",
           "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
         }
@@ -2196,7 +2196,7 @@
     {
       "id": "p07-strict-pair-evidence-and-signoff",
       "title": "Select and walk strict-parsing pairs, then sign both strict choices together",
-      "actor": "operator and owner-authorized session",
+      "actor": "operator and session under owner authorization",
       "depends_on": [
         "p02-signing-reader-repair-decision",
         "p00-read-only-orientation"
@@ -2284,37 +2284,37 @@
           "expected_result": "read-only consistency check"
         },
         {
-          "actor": "owner-authorized session after selection and harness migration",
+          "actor": "session under owner authorization after selection and harness migration",
           "command": "setup-durable-roots",
           "expected_result": "copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission"
         },
         {
-          "actor": "owner-authorized session after selection and harness migration",
+          "actor": "session under owner authorization after selection and harness migration",
           "command": "R1-install; R1-context-and-preflight; R1-dry-run; R1-rehearsal; R1-archive",
           "expected_result": "copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission"
         },
         {
-          "actor": "owner-authorized session after selection and harness migration",
+          "actor": "session under owner authorization after selection and harness migration",
           "command": "R2-install; R2-context-and-preflight; R2-dry-run; R2-rehearsal; R2-archive",
           "expected_result": "copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission"
         },
         {
-          "actor": "owner-authorized session after selection and harness migration",
+          "actor": "session under owner authorization after selection and harness migration",
           "command": "R3-install; R3-context-and-preflight; R3-dry-run; R3-rehearsal; R3-archive",
           "expected_result": "copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission"
         },
         {
-          "actor": "owner-authorized session after selection and harness migration",
+          "actor": "session under owner authorization after selection and harness migration",
           "command": "R4-install; R4-context-and-preflight; R4-dry-run; R4-rehearsal; R4-archive",
           "expected_result": "copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission"
         },
         {
-          "actor": "owner-authorized session after selection and harness migration",
+          "actor": "session under owner authorization after selection and harness migration",
           "command": "collect-evidence",
           "expected_result": "copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission"
         },
         {
-          "actor": "owner-authorized session after selection and harness migration",
+          "actor": "session under owner authorization after selection and harness migration",
           "command": "restoration-byte-comparison",
           "expected_result": "copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission"
         }
@@ -2678,7 +2678,7 @@
     {
       "id": "p10-downstream-validation-probe-freeze-confirmatory",
       "title": "Only after the evidence tracks: validation, mutation/named-defect evidence, G-b, freeze and confirmatory sequence",
-      "actor": "owner/operator and owner-authorized session",
+      "actor": "owner/operator and session under owner authorization",
       "depends_on": [
         "p01-decision-inventory-and-cross-cutting-rules",
         "p04-legal-professional-questions-and-policy",
@@ -2723,22 +2723,22 @@
           "expected_result": "diagnostic refusals until the upstream tracks close; performs nothing"
         },
         {
-          "actor": "owner-authorized operator or session at the scheduled evidence stage",
+          "actor": "operator or session under owner authorization at the scheduled evidence stage",
           "command": "make validate",
           "expected_result": "heavyweight commands are not worker-phase commands and are never permission to build or probe test_frozen"
         },
         {
-          "actor": "owner-authorized operator or session at the scheduled evidence stage",
+          "actor": "operator or session under owner authorization at the scheduled evidence stage",
           "command": "make named-defects-logged",
           "expected_result": "heavyweight commands are not worker-phase commands and are never permission to build or probe test_frozen"
         },
         {
-          "actor": "owner-authorized operator or session at the scheduled evidence stage",
+          "actor": "operator or session under owner authorization at the scheduled evidence stage",
           "command": "make statute-mutants",
           "expected_result": "heavyweight commands are not worker-phase commands and are never permission to build or probe test_frozen"
         },
         {
-          "actor": "owner-authorized operator or session at the scheduled evidence stage",
+          "actor": "operator or session under owner authorization at the scheduled evidence stage",
           "command": "make leak-probe-preflight DECISION=<entry id>",
           "expected_result": "heavyweight commands are not worker-phase commands and are never permission to build or probe test_frozen"
         }
@@ -2763,7 +2763,7 @@
     {
       "id": "p11-paper-submission-readiness",
       "title": "Evaluate paper submission only after the paper choice and the evidence sequence",
-      "actor": "operator and owner-authorized session",
+      "actor": "operator and session under owner authorization",
       "depends_on": [
         "p09-paper-choice-and-submission-distance",
         "p10-downstream-validation-probe-freeze-confirmatory"
@@ -2782,27 +2782,27 @@
       ],
       "commands": [
         {
-          "actor": "owner-authorized session at the paper stage",
+          "actor": "session under owner authorization at the paper stage",
           "command": "make paper",
           "expected_result": "the scaffold, choice, submission and PDF checks are read with their stated limits; no failure is edited away"
         },
         {
-          "actor": "owner-authorized session at the paper stage",
+          "actor": "session under owner authorization at the paper stage",
           "command": "make paper-check",
           "expected_result": "the scaffold, choice, submission and PDF checks are read with their stated limits; no failure is edited away"
         },
         {
-          "actor": "owner-authorized session at the paper stage",
+          "actor": "session under owner authorization at the paper stage",
           "command": "make paper-choice-check",
           "expected_result": "the scaffold, choice, submission and PDF checks are read with their stated limits; no failure is edited away"
         },
         {
-          "actor": "owner-authorized session at the paper stage",
+          "actor": "session under owner authorization at the paper stage",
           "command": "make paper-submission-check",
           "expected_result": "the scaffold, choice, submission and PDF checks are read with their stated limits; no failure is edited away"
         },
         {
-          "actor": "owner-authorized session at the paper stage",
+          "actor": "session under owner authorization at the paper stage",
           "command": "make paper-pdf",
           "expected_result": "the scaffold, choice, submission and PDF checks are read with their stated limits; no failure is edited away"
         }
