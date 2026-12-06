@@ -273,6 +273,7 @@ SCOPED_DEBT_IDS = [
     "operator-decisions",
     "operator-decision-agenda",
     "merge-validation-backfill",
+    "merge-validation-structural-barrier",
     "operator-execution-runbook",
 ]
 

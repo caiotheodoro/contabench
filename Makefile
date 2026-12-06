@@ -748,7 +748,7 @@ gb-renewal-design-check: ## The committed renewal design and its document block 
 gb-renewal-record-check: ## data/manifests/gb_renewal_record.json against DECISIONS.md, the engine, the design manifest and the ledger. Passes on the undecided record; grants nothing. Not part of validate.
 	PYTHONPATH=src $(PYTHON) scripts/gb_renewal_design.py --record-check
 
-.PHONY: integration-lanes integration-step integration-chain integration-chain-check integration-chain-report integration-skip-list validate-receipt validate-receipt-status integration-adopt-receipts push-gate-install push-gate-status integration-gate-controls integration-gate-controls-check merge-validation-backfill merge-validation-backfill-check merge-validation-backfill-collect merge-validation-backfill-status
+.PHONY: integration-lanes integration-step integration-chain integration-chain-check integration-chain-report integration-skip-list validate-receipt validate-receipt-status integration-adopt-receipts push-gate-install push-gate-status integration-gate-controls integration-gate-controls-check merge-validation-backfill merge-validation-backfill-check merge-validation-backfill-collect merge-validation-backfill-status merge-validation-structural-barrier merge-validation-structural-barrier-check
 INTEGRATION_GATE = $(PYTHON) scripts/integration_gate.py --pytest $(PYTEST) --ruff $(RUFF)
 integration-lanes: ## Before merging: does each lane tip in REFS="a b ..." collect its tests and pass lint, read in a scratch clone with the tip's own Makefile? Exits 2 naming the tips that do not (DECISIONS.md D160). Writes nothing.
 	@if [ -z "$(REFS)" ]; then echo "integration-lanes needs REFS=\"<lane ref> ...\"" >&2; exit 2; fi
@@ -785,6 +785,12 @@ merge-validation-backfill-collect: ## Heavy integration step, deliberately not p
 merge-validation-backfill-status: ## Print local and committed exact-receipt presence for merge heads of NAME. Reads receipts only; runs nothing.
 	@if [ -z "$(NAME)" ]; then echo "merge-validation-backfill-status needs NAME=<record name>" >&2; exit 2; fi
 	$(PYTHON) scripts/merge_validation_backfill.py status --name $(NAME)
+
+merge-validation-structural-barrier: ## Write the owner/operator packet and controlled supplementary-record mechanism for the recursive merge-validation barrier. Reads committed artifacts; reruns no validation and decides nothing (D201).
+	$(PYTHON) scripts/merge_validation_structural_barrier.py --write
+
+merge-validation-structural-barrier-check: ## The structural-barrier packet, its document block and planted admission controls are what the committed inputs give. Reruns nothing (also a test; seconds).
+	$(PYTHON) scripts/merge_validation_structural_barrier.py
 
 integration-chain-report: ## Beside each recorded commit: testable or not, a validate receipt in the tree, and what the ledger and the typed claims hold of its hosted runs, read now and stored nowhere. Writes nothing.
 	$(INTEGRATION_GATE) chain-report
