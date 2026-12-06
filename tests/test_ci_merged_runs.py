@@ -613,9 +613,10 @@ def test_the_conversion_plan_can_convert_a_whole_cancellation_to_a_permanent_kin
     assert row["fetch_command"] is None
 
 
-def test_the_wave12_green_candidate_conversion_plan_covers_every_temporary_row_exactly() -> None:
-    """The current debt by name: the two integration-head failures are exact rows, the two
-    same-commit wave-10/11 runs are both kept, and the green wave-12 head is a candidate only."""
+def test_the_wave12_green_candidate_conversion_plan_covers_wave12_rows_exactly() -> None:
+    """The wave-12 debt by name: the two integration-head failures are exact rows, the two
+    same-commit wave-10/11 runs are both kept, the green wave-12 head is a candidate only,
+    and the later wave-13 rows are not answered by that wave-12 candidate."""
     green = "2320a6dffd7be64e7a3c562e557034a5428a214c"
     _needs_history(green)
     cache = {}
@@ -635,7 +636,7 @@ def test_the_wave12_green_candidate_conversion_plan_covers_every_temporary_row_e
         green,
         47666025729,
     )
-    assert result["n_rows"] == 33
+    assert result["n_rows"] == 40
     assert result["n_exact_fetch_required"] == 33
     assert result["n_permanent_cancellation_kind_available"] == 0
     assert result["green_candidate"]["sha"] == green
@@ -655,6 +656,7 @@ def test_the_wave12_green_candidate_conversion_plan_covers_every_temporary_row_e
     states = {row["run_id"]: row["state"] for row in result["rows"]}
     assert states[47641496560] == "exact_fetch_required"
     assert states[47656872124] == "exact_fetch_required"
+    assert states[47684497671] == "not_answered_by_this_green_descendant"
 
 
 def test_conversion_rewrite_removes_only_exact_rows_and_converts_only_permanent_cancellations() -> (

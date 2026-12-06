@@ -330,7 +330,7 @@ Files of the tree that name each profile (the tests among them are the ones to r
 
 | Profile | Tests | Source | Scripts | Other |
 |---|---:|---:|---:|---:|
-| `audit_strict` | 17 | 6 | 10 | 41 |
+| `audit_strict` | 18 | 6 | 11 | 43 |
 | `audit_strict_selic` | 3 | 1 | 2 | 17 |
 | `self_correction` | 2 | 2 | 2 | 19 |
 | `risk_adjusted` | 5 | 1 | 4 | 18 |
