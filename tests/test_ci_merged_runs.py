@@ -635,9 +635,22 @@ def test_the_wave12_green_candidate_conversion_plan_covers_every_temporary_row_e
         green,
         47666025729,
     )
-    assert result["n_rows"] == 33
+    assert result["n_rows"] == 40
     assert result["n_exact_fetch_required"] == 33
     assert result["n_permanent_cancellation_kind_available"] == 0
+    wave13_not_answered = {
+        47671726041,
+        47671871545,
+        47672325215,
+        47674027549,
+        47675292161,
+        47679986516,
+        47684497671,
+    }
+    states_by_id = {row["run_id"]: row["state"] for row in result["rows"]}
+    assert {run_id: states_by_id[run_id] for run_id in sorted(wave13_not_answered)} == {
+        run_id: "not_answered_by_this_green_descendant" for run_id in wave13_not_answered
+    }
     assert result["green_candidate"]["sha"] == green
     assert result["green_candidate"]["run_id"] == 47666025729
     assert "impossible" in result["green_candidate"]["self_evidence"]
