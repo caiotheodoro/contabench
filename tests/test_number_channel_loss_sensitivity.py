@@ -81,9 +81,9 @@ def test_it_decides_nothing_and_no_frozen_text_names_it():
     assert "This document decides nothing" in DOC
     decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
     assert "## 2026-12-06 — D219:" in decisions
-    assert "## 2026-12-06 — D223:" in decisions
+    assert "## 2026-12-06 — D228:" in decisions
     assert MANIFEST["schema"] == "contabench.number_channel_loss_sensitivity.v2"
-    assert MANIFEST["decision"].endswith("D223")
+    assert MANIFEST["decision"].endswith("D228")
 
 
 def test_the_script_generates_and_prices_public_splits_only():

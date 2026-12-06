@@ -1,4 +1,4 @@
-"""The printed-number channel read under the open loss-profile choices (DECISIONS.md D219, deepened under D223).
+"""The printed-number channel read under the open loss-profile choices (DECISIONS.md D219, deepened under D228).
 
 `docs/NUMBER_CHANNEL_REDESIGN.md` (D115) prices the copies of the item-number channel under
 `audit_strict` at the primary review fee alone. `docs/LOSS_PROFILE_DECISION_PACKET.md` (D127)
@@ -1318,7 +1318,7 @@ def build() -> dict[str, Any]:
             "result about a model and not a registered arm or redesign."
         ),
         "written_by": "scripts/number_channel_loss_sensitivity.py",
-        "decision": "DECISIONS.md D219; continuous/control sensitivity deepened under D223",
+        "decision": "DECISIONS.md D219; continuous/control sensitivity deepened under D228",
         "decides_nothing": True,
         "calls_no_model": True,
         "builds_no_test_frozen_item": True,
