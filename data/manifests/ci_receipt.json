@@ -25861,8 +25861,11 @@
     },
     "prose_only": {
       "what": "Runs a document of this repository speaks of that are in neither the observations nor the ledger.",
-      "n": 0,
-      "run_ids": []
+      "n": 2,
+      "run_ids": [
+        47608665522,
+        47614525247
+      ]
     },
     "the_commit_that_holds_this_receipt": {
       "what": "Never an observation here: evidence of a run names its commit, and adding the evidence makes another commit. `scripts/ci_receipt.py head-status` reads git and reports the observed commit HEAD descends from and whether anything outside recording_paths changed since. That is a difference of trees, not a run.",
@@ -29405,7 +29408,7 @@
   },
   "prose_claims": {
     "path": "data/manifests/ci_evidence/prose_claims.json",
-    "sha256": "591a185bfad9eefb4a3caf36c1b47bc64f9e55dfb86eaa530e0ba065194df31c",
+    "sha256": "e96753d2f54cdc720a8fdfc3327ff08da972e1b3aaa4672d8b4cf611540e8ec2",
     "what": "Statements about a hosted run typed into a document of this repository, compared with the record. A claim in state not_recorded rests on the sentence named in claimed_in and on nothing in the tree.",
     "claims": [
       {
@@ -29863,9 +29866,27 @@
           "conclusion": "failure"
         },
         "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D191",
+        "head_sha": "290e8c68a14e8d3f36355654008c4100c3cbdd24",
+        "run_id": 47608665522,
+        "state": "not_recorded",
+        "recorded": null,
+        "contradicted": null
+      },
+      {
+        "claimed_conclusion": "cancelled",
+        "claimed_in": "DECISIONS.md D192",
+        "head_sha": "a5104af184465d2490deb365d92d81d2737286e8",
+        "run_id": 47614525247,
+        "state": "not_recorded",
+        "recorded": null,
+        "contradicted": null
       }
     ],
-    "n_not_recorded": 0,
+    "n_not_recorded": 2,
     "n_contradicted": 0
   }
 }
