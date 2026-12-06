@@ -3,7 +3,7 @@
  "what_this_is": "A machine-controlled boundary around generated-file history/trace coverage that is missing because the committed records were read with an older map. It is not a substitute record: it runs no check, alters no output, reads no commit chain and infers no state. The strict generated-staleness-records-check continues to fail while this debt exists.",
  "map": {
   "path": "data/staleness/generated_file_map.json",
-  "sha256": "92f0c37aeb1d24481366129f191007d333a7d95e33fdd7349a9a0a997d9b44ce"
+  "sha256": "5c5faf5e24a53bde76113cdb00ff6b06638eb29f4489a45facb592773cedf20b"
  },
  "scope": {
   "schema": "contabench.generated_record_debt_scope.v1",
@@ -24,6 +24,7 @@
    "operator-decisions",
    "operator-decision-agenda",
    "merge-validation-backfill",
+   "merge-validation-structural-barrier",
    "operator-execution-runbook"
   ],
   "not_coverage": true,
@@ -272,6 +273,22 @@
    "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
   },
   {
+   "id": "merge-validation-structural-barrier",
+   "check": "merge-validation-structural-barrier-check",
+   "outputs": [
+    "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+    "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md"
+   ],
+   "run_record": false,
+   "reads_history": false,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
    "id": "operator-execution-runbook",
    "check": "operator-execution-runbook-check",
    "outputs": [
@@ -311,6 +328,7 @@
     "operator-decisions",
     "operator-decision-agenda",
     "merge-validation-backfill",
+    "merge-validation-structural-barrier",
     "operator-execution-runbook"
    ],
    "missing_scoped_entries": [
@@ -329,6 +347,7 @@
     "operator-decisions",
     "operator-decision-agenda",
     "merge-validation-backfill",
+    "merge-validation-structural-barrier",
     "operator-execution-runbook"
    ],
    "base": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
@@ -356,6 +375,7 @@
     "operator-decisions",
     "operator-decision-agenda",
     "merge-validation-backfill",
+    "merge-validation-structural-barrier",
     "operator-execution-runbook"
    ],
    "missing_scoped_entries": [
@@ -374,6 +394,7 @@
     "operator-decisions",
     "operator-decision-agenda",
     "merge-validation-backfill",
+    "merge-validation-structural-barrier",
     "operator-execution-runbook"
    ],
    "commit": "ffc66244056cf470ba1011d9996c5dd34693532b"

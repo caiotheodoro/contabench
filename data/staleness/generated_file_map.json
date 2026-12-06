@@ -24,6 +24,7 @@
    "operator-decisions",
    "operator-decision-agenda",
    "merge-validation-backfill",
+   "merge-validation-structural-barrier",
    "operator-execution-runbook"
   ],
   "not_coverage": true,
@@ -1127,6 +1128,27 @@
     "scripts/merge_validation_backfill.py"
    ],
    "reads_history": true
+  },
+  {
+   "id": "merge-validation-structural-barrier",
+   "check": "merge-validation-structural-barrier-check",
+   "build": "merge-validation-structural-barrier",
+   "outputs": [
+    "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+    "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md"
+   ],
+   "inputs": [
+    "Makefile",
+    "data/integration/merge_validation/**",
+    "data/integration/merge_validation_backfill/**",
+    "data/integration/validate_receipts/**",
+    "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md",
+    "scripts/decision_scope.py",
+    "scripts/integration_gate.py",
+    "scripts/merge_validation_backfill.py",
+    "scripts/merge_validation_structural_barrier.py",
+    "tests/test_decision_scope.py"
+   ]
   },
   {
    "id": "operator-execution-runbook",
