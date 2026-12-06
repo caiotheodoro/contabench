@@ -23,9 +23,12 @@ D145). Each context is read three ways:
 It also tries the withdrawal of each reader across gaps of white space, the strict-parsing gate
 on a line that names a policy the packet does not have, candidate repairs applied in memory
 only (a pattern of a loaded module replaced and put back), and, for each reader file, the
-committed files that hold its SHA-256 or are bound to it by name. The manifest holds no SHA-256:
-a digest of a parser or of a file that holds one would make it a file the strict-parsing
-consequences manifest has to follow (D138, D150).
+committed files that hold its SHA-256 or are bound to it by name. The CI recording paths are
+left out of that hash search: the evidence, the receipt and the table built from it are
+historical records, not followers rebuilt when a reader changes, and a newly stored log of an
+old run must not make this report stale. The manifest holds no SHA-256: a digest of a parser or
+of a file that holds one would make it a file the strict-parsing consequences manifest has to
+follow (D138, D150).
 """
 
 from __future__ import annotations
@@ -48,6 +51,7 @@ for _p in (ROOT / "src", ROOT / "scripts"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+import ci_receipt as ci  # noqa: E402
 import closure_matrix as cm  # noqa: E402
 import h4_signoff as h4  # noqa: E402
 import strict_json_migration as mg  # noqa: E402
@@ -59,7 +63,7 @@ OUT_REL = "data/signing_readers/reader_parity.json"
 DOC_REL = "docs/SIGNING_READER_PARITY.md"
 BEGIN = "<!-- BEGIN GENERATED: signing-reader-parity -->"
 END = "<!-- END GENERATED: signing-reader-parity -->"
-DECISION = "DECISIONS.md D167, D181"
+DECISION = "DECISIONS.md D167, D181, D191"
 READERS = ("authorization", "strict_parsing", "h4", "closure")
 READER_FILES = {
     "authorization": "src/contabench/frozen.py",
@@ -445,8 +449,16 @@ def _sha(data: bytes) -> str:
 
 def holders(files: list[str]) -> dict[str, Any]:
     """Committed files holding the SHA-256 (whole or first twelve) of an edited file or of the
-    engine fingerprint the edit moves, then files holding the SHA-256 of those, to a fixpoint."""
-    tracked = [p for p in _tracked() if p != OUT_REL and p != DOC_REL]
+    engine fingerprint the edit moves, then files holding the SHA-256 of those, to a fixpoint.
+
+    The CI recording paths are not searched. Their files are evidence of past runs, or the
+    receipt and table built from that evidence; none is regenerated because a signing reader
+    changes. Treating a stored log as a follower made every recording commit able to stale
+    this report without any dependency of a repair changing.
+    """
+    tracked = [
+        p for p in _tracked() if p != OUT_REL and p != DOC_REL and not ci.is_recording_path(p)
+    ]
     texts: dict[str, str] = {}
     for rel in tracked:
         try:
@@ -489,6 +501,13 @@ def holders(files: list[str]) -> dict[str, Any]:
         ],
         "files_holding_a_moved_hash": dict(sorted(found.items())),
         "bound_by_name": by_name,
+        "excluded_from_the_hash_search": {
+            "recording_paths": list(ci.RECORDING_PATHS),
+            "why": (
+                "historical CI evidence and the receipt/table built from it are records, "
+                "not followers rebuilt when a signing reader changes"
+            ),
+        },
     }
 
 
