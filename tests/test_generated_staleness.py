@@ -373,6 +373,94 @@ def test_the_supplementary_trace_is_exact_scoped_endpoint_coverage_and_not_histo
     assert inner["entries_not_run_because_long"] == ["number-channel-loss-sensitivity"]
 
 
+def test_the_control_gap_disposition_bounds_the_nine_documentation_probes_byte_for_byte() -> None:
+    doc = _retirement_doc()
+    disp = doc["measured_control_gap_disposition"]
+    assert disp["schema"] == "contabench.generated_staleness_control_gap_disposition.v1"
+    assert disp["endpoint"] == RETIREMENT_END
+    rows = disp["documentation_output_alterations_not_noticed"]
+    assert [f"{r['entry']}: {r['output']}" for r in rows] == EXPECTED_UNNOTICED_OUTPUT_CONTROLS
+    expected_positions = {
+        "docs/SIGNING_READER_PARITY.md": (71, 1),
+        "docs/INTEGRATION_ORDER.md": (121, 3),
+        "docs/STATUTE_MUTANT_RERUN_READINESS.md": (699, 8),
+        "docs/STRICT_JSON_UNWALKED_PAIR_PROTOCOL.md": (80, 3),
+        "docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md": (131, 3),
+        "docs/OPERATOR_DECISION_REGISTER.md": (85, 3),
+        "docs/OPERATOR_DECISION_AGENDA.md": (102, 3),
+        "docs/MERGE_VALIDATION_BACKFILL.md": (138, 4),
+        "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md": (409, 10),
+    }
+    assert set(expected_positions) == {row["output"] for row in rows}
+    for row in rows:
+        assert (row["byte_altered_at"], row["line_at_endpoint"]) == expected_positions[
+            row["output"]
+        ]
+        assert row["rc"] == 0 and row["noticed"] is False
+        assert row["position_relative_to_generated_blocks"] == "before_first_generated_block"
+        assert row["inside_a_generated_block"] is False
+        assert row["gap_class"] == "whole_file_probe_outside_generated_spans"
+        assert row["generated_block_spans"], row["output"]
+        assert row["byte_altered_at"] < row["generated_block_spans"][0]["begin_byte"]
+        assert "not evidence either way" in row["bounded_meaning"]
+        assert "performs neither" in row["closure_condition"]
+    summary = disp["documentation_output_summary"]
+    assert summary == {
+        "documentation_outputs_not_noticed": 9,
+        "probes_inside_generated_blocks": 0,
+        "probes_outside_generated_blocks": 9,
+        "probes_before_first_generated_block": 9,
+        "whole_file_prose_surveillance_gaps_still_unclosed": 9,
+        "generated_block_control_failures": 0,
+        "no_gap_is_erased_or_passed": True,
+    }
+
+
+def test_the_long_entry_and_unread_interval_are_bounded_as_missing_measurement_not_coverage() -> (
+    None
+):
+    disp = _retirement_doc()["measured_control_gap_disposition"]
+    long_rows = disp["long_entries_not_run"]
+    assert [row["entry"] for row in long_rows] == ["number-channel-loss-sensitivity"]
+    row = long_rows[0]
+    assert row["endpoint_trace_state"] == "not_run_long"
+    assert row["output_alteration_controls_at_endpoint"] == 0
+    assert row["fixed_interval_key_executions_under_inheritance"] == 3
+    assert row["retired_interval_key_executions_under_inheritance"] == 5
+    assert "not executions and not outcomes" in row["bounded_meaning"]
+    assert "--long" in row["closure_condition"]
+    unread = disp["unread_history_disposition"]
+    assert unread["state"] == "bounded_unread_by_open_retirement_not_closed_as_coverage"
+    assert unread["entries"] == 19
+    assert unread["commits"] == 93
+    assert unread["entry_commit_rows"] == 1767
+    assert unread["distinct_key_check_executions"] == 878
+    assert unread["long_entry_distinct_key_check_executions"] == 5
+    assert unread["non_long_distinct_key_check_executions"] == 873
+    assert "not states" in unread["bounded_meaning"]
+    assert "this disposition does neither" in unread["closure_condition"]
+
+
+def test_generated_block_position_classification_is_positional_only() -> None:
+    data = b"hand\n<!-- BEGIN GENERATED: x -->\n123\n<!-- END GENERATED: x -->\ntail\n"
+    spans = gs.generated_block_spans(data)
+    assert len(spans) == 1
+    assert spans[0]["name"] == "x"
+    assert gs.byte_position_in_generated_spans(data, 0, spans) == (
+        "before_first_generated_block",
+        None,
+    )
+    inside = spans[0]["begin_byte"] + 2
+    assert gs.byte_position_in_generated_spans(data, inside, spans) == (
+        "inside_generated_block",
+        "x",
+    )
+    assert gs.byte_position_in_generated_spans(data, len(data) - 1, spans) == (
+        "after_last_generated_block",
+        None,
+    )
+
+
 def test_the_retirement_workload_measurements_carry_the_old_bound_and_the_wider_unread_interval() -> (
     None
 ):
