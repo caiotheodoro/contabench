@@ -10,6 +10,45 @@
     "blind_minimum": "data/manifests/review_blind_minimum.json",
     "kits": "data/manifests/review_pack/kits.json"
   },
+  "regeneration_fixed_point": {
+    "build_order": [
+      "review-pack",
+      "review-blind-minimum",
+      "operator-decisions",
+      "review-production-path",
+      "review-operator-packet"
+    ],
+    "direct_generated_inputs": {
+      "review-pack": [
+        "data/manifests/review_pack/items.jsonl",
+        "data/manifests/review_pack/key.jsonl",
+        "data/manifests/review_pack/manifest.json",
+        "data/manifests/review_pack/COVERAGE.md",
+        "data/manifests/review_pack/randomization_audit.json",
+        "data/manifests/review_pack/kits.json"
+      ],
+      "review-blind-minimum": [
+        "data/manifests/review_blind_minimum.json",
+        "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+      ],
+      "operator-decisions": [
+        "docs/OPERATOR_DECISION_REGISTER.md"
+      ],
+      "review-production-path": [
+        "data/manifests/review_production_path.json",
+        "docs/REVIEW_PRODUCTION_PATH.md"
+      ]
+    },
+    "upstream_generator_scripts_read_no_packet_output": [
+      "scripts/review_blind_minimum.py",
+      "scripts/review_production_path.py",
+      "scripts/operator_decisions.py",
+      "scripts/closure_matrix.py"
+    ],
+    "decision_log_rule": "DECISIONS.md is hand-written and is not the output of a build in this order. An edit can make the committed packet stale exactly once; one regeneration after the edit is a fixed point because neither packet output is an input of the packet's build or of an upstream generator in this order.",
+    "scope": "the exact bytes this packet binds and the direct generated files that carry them; inputs of those generators outside the build order are constants of the pass, not claimed fresh; no downstream follower such as the operator execution runbook is rebuilt",
+    "known_boundary": "when review-state files first exist under data/review, the packet must be regenerated; those future evidence files are outside the current tracked-file input map rather than silently treated as impossible"
+  },
   "tree_today": {
     "review_stage": "designed_not_run",
     "production_verdict": "refused",
@@ -194,15 +233,15 @@
       },
       {
         "path": "DECISIONS.md",
-        "sha256": "f9b8a4540b601360a2c3c14e19866a23e9a79230771230c384e5dbc0b6a99c43",
-        "bytes": 1065006,
+        "sha256": "6ad58152bd226e7a67062606fb15fa3fa59290102fa6f08e767a75dab6778a3b",
+        "bytes": 1070163,
         "role": "the decision log in which operator answers, resolution citations and intake lines stand",
         "send_class": "never_sent"
       },
       {
         "path": "data/closure/closure_spec.json",
-        "sha256": "020c779788fe33cede87e064515e8f0f0555a3a40285e3bcda53f403f93343b1",
-        "bytes": 94765,
+        "sha256": "fd3f362bcd554d072ca8e83768c6ce06587e2b27e75f29a9a61f7c29ebdf1067",
+        "bytes": 95344,
         "role": "closure gates for the open review decisions",
         "send_class": "operator_only"
       },
@@ -285,15 +324,15 @@
       },
       {
         "path": "scripts/review_operator_packet.py",
-        "sha256": "1dd26b26dd11fbbc13e9eb95402a69d1daffb30ac6ca5f4b951f3e5757aac5f5",
-        "bytes": 39883,
+        "sha256": "b38ab53778a7551b6732f727cbbd4f10cfac795042d3e806a8fa210d987d76a1",
+        "bytes": 43781,
         "role": "the script that builds this operator packet",
         "send_class": "operator_only"
       },
       {
         "path": "Makefile",
-        "sha256": "291ce7f473bc934c9c565ece2f81c106294143da20a61153401eb39bc41dd98c",
-        "bytes": 86798,
+        "sha256": "a9ab48e4e8bf36ba535e8b65204af2a13865e1f2c3cf4c48f2bf3b52a6c21346",
+        "bytes": 87296,
         "role": "the target names used by this runbook",
         "send_class": "operator_only"
       }

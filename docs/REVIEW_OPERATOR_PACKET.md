@@ -23,8 +23,8 @@ These are the committed bytes this packet reads. `send_class` says whether the f
 | `data/manifests/review_pack/kits.json` | `ab392ca345291ad6af3d0f176af62d741fb0c4c2523627fcdfdc4d3eb68c9f8d` | 2019 | committed checksums of every kit member and archive | `never_sent` |
 | `docs/review/INSTRUCOES_REVISOR.md` | `326503c4d7cfa6dee8d5c82020e7c62f52066faba6f17a694302a0c7b60bee14` | 7043 | the reviewer instructions, copied into each kit | `inside_kit` |
 | `docs/REVIEW_PROTOCOL.md` | `6ce7c0c05f7021964af6cc1f9ccb794b61c6accc201ca05ce08862cb7264d841` | 25926 | the protocol the operator follows | `operator_only` |
-| `DECISIONS.md` | `f9b8a4540b601360a2c3c14e19866a23e9a79230771230c384e5dbc0b6a99c43` | 1065006 | the decision log in which operator answers, resolution citations and intake lines stand | `never_sent` |
-| `data/closure/closure_spec.json` | `020c779788fe33cede87e064515e8f0f0555a3a40285e3bcda53f403f93343b1` | 94765 | closure gates for the open review decisions | `operator_only` |
+| `DECISIONS.md` | `6ad58152bd226e7a67062606fb15fa3fa59290102fa6f08e767a75dab6778a3b` | 1070163 | the decision log in which operator answers, resolution citations and intake lines stand | `never_sent` |
+| `data/closure/closure_spec.json` | `fd3f362bcd554d072ca8e83768c6ce06587e2b27e75f29a9a61f7c29ebdf1067` | 95344 | closure gates for the open review decisions | `operator_only` |
 | `data/operator/decision_register.json` | `43fd8f6ff594fba55f41e7e79a3d259d7da27a15c65277f5aefbcd87e89aa6d3` | 48880 | hand-kept register of operator questions, all undecided unless the operator acts | `operator_only` |
 | `docs/OPERATOR_DECISION_REGISTER.md` | `2e6289d5c29c248d3d8d715e0f7b0b4ea1f37c0ca039bbdf2d12793305b6dda6` | 49335 | rendered operator-decision register used before engagement | `operator_only` |
 | `docs/REVIEW_BLIND_MINIMUM_PACKET.md` | `c7b0a2782d5ac9db1c0cf5457d7d4acb13be3757990d27523133c9d577e6670f` | 19916 | the undecided blind-minimum policy packet | `operator_only` |
@@ -36,8 +36,23 @@ These are the committed bytes this packet reads. `send_class` says whether the f
 | `src/contabench/validators/review_workflow.py` | `ae22978c6e57e220a9f5ba4fa90642a05104c135ff6afdb4744b40c862239210` | 13026 | format check, import receipt, status and round archive implementation | `operator_only` |
 | `scripts/review_production_path.py` | `514ae5b2aa8629ff56d450dda7ec36b2b5f37bb55c48022d3eb757aaaaeeb90e` | 75314 | intake-line reader, production-path evaluator and status command | `operator_only` |
 | `scripts/review_blind_minimum.py` | `f0f8d8f3fe1029e02a038c1375f10c8437db4f32ffeab87cf86dc4f99e279564` | 53650 | candidate blind-minimum rules and scripted scenarios | `operator_only` |
-| `scripts/review_operator_packet.py` | `1dd26b26dd11fbbc13e9eb95402a69d1daffb30ac6ca5f4b951f3e5757aac5f5` | 39883 | the script that builds this operator packet | `operator_only` |
-| `Makefile` | `291ce7f473bc934c9c565ece2f81c106294143da20a61153401eb39bc41dd98c` | 86798 | the target names used by this runbook | `operator_only` |
+| `scripts/review_operator_packet.py` | `b38ab53778a7551b6732f727cbbd4f10cfac795042d3e806a8fa210d987d76a1` | 43781 | the script that builds this operator packet | `operator_only` |
+| `Makefile` | `a9ab48e4e8bf36ba535e8b65204af2a13865e1f2c3cf4c48f2bf3b52a6c21346` | 87296 | the target names used by this runbook | `operator_only` |
+
+## Regeneration fixed point
+
+Rebuild the exact generated inputs before this packet, in this order: `review-pack` → `review-blind-minimum` → `operator-decisions` → `review-production-path` → `review-operator-packet`. `make review-operator-packet-fixedpoint` is the target that carries this order.
+
+DECISIONS.md is hand-written and is not the output of a build in this order. An edit can make the committed packet stale exactly once; one regeneration after the edit is a fixed point because neither packet output is an input of the packet's build or of an upstream generator in this order.
+
+The boundary is deliberate: the exact bytes this packet binds and the direct generated files that carry them; inputs of those generators outside the build order are constants of the pass, not claimed fresh; no downstream follower such as the operator execution runbook is rebuilt. when review-state files first exist under data/review, the packet must be regenerated; those future evidence files are outside the current tracked-file input map rather than silently treated as impossible.
+
+| Generated input owner | Bytes this packet binds |
+|---|---|
+| `review-pack` | `data/manifests/review_pack/items.jsonl`, `data/manifests/review_pack/key.jsonl`, `data/manifests/review_pack/manifest.json`, `data/manifests/review_pack/COVERAGE.md`, `data/manifests/review_pack/randomization_audit.json`, `data/manifests/review_pack/kits.json` |
+| `review-blind-minimum` | `data/manifests/review_blind_minimum.json`, `docs/REVIEW_BLIND_MINIMUM_PACKET.md` |
+| `operator-decisions` | `docs/OPERATOR_DECISION_REGISTER.md` |
+| `review-production-path` | `data/manifests/review_production_path.json`, `docs/REVIEW_PRODUCTION_PATH.md` |
 
 ## Exact reviewer file set
 
