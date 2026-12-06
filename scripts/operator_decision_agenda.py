@@ -33,6 +33,7 @@ GB_PROTOCOL_REL = "docs/GB_RENEWAL_PROTOCOL.md"
 STRICT_SIGNOFF_REL = "data/manifests/strict_json_signoff.json"
 STRICT_EVIDENCE_REL = "data/manifests/strict_json_decision_evidence.json"
 LEGAL_PLAN_REL = "data/legal_archive/acquisition_plan.json"
+MERGE_BARRIER_REL = "data/integration/merge_validation_structural_barrier/wave9-integrated.json"
 REGISTER_OUT_REL = "data/manifests/operator_decision_register.json"
 ENTRY = "D184"
 BEGIN = "<!-- BEGIN GENERATED: operator-decision-agenda -->"
@@ -41,6 +42,7 @@ ROLES = ("operator", "owner")
 ACTIONS = ("tag", "leak_probe", "freeze_generation", "confirmatory_run")
 REVIEW_TRIGGER_GATES = {"review-reviewers-engaged", "freeze:gold-review-bound"}
 GB_TRIGGER_GATES = {"issue-22-probe-authorization", "freeze:seed-decision"}
+PUSH_MERGE_ROWS = ("merge-chain-validation-policy", "push-gate-installation-policy")
 
 LIMITS = [
     "A subset is minimum only among owner/operator decision items under the mechanical expansion rules in this manifest. It is not sufficient for the milestone, because evidence, engineering, reviewer, professional and outside-party work is outside the subset.",
@@ -124,9 +126,7 @@ def _row_gate_ids(row: dict[str, Any]) -> list[str]:
     return [g["gate"] if isinstance(g, dict) else g for g in row.get("closure_gates", [])]
 
 
-def _expand_row_subset(
-    rowset: set[str], rows: dict[str, dict[str, Any]]
-) -> set[str]:
+def _expand_row_subset(rowset: set[str], rows: dict[str, dict[str, Any]]) -> set[str]:
     """Shared gates and row dependencies are part of the same executable decision subset."""
     changed = True
     out = set(rowset)
@@ -171,7 +171,9 @@ def _review_package(
         else:
             gates_needed.append(ident)
     missing_rows = sorted(set(by_q.values()) - set(row_ids))
-    problems += [f"review row {r} is not in the production path's open decisions" for r in missing_rows]
+    problems += [
+        f"review row {r} is not in the production path's open decisions" for r in missing_rows
+    ]
     row_ids = sorted(set(row_ids), key=lambda x: (len(x), x))
     unrowed = sorted(g for g in gates_needed if g not in rowed_gates)
     package = {
@@ -213,6 +215,7 @@ def _packages(
     strict_signoff: dict[str, Any],
     strict_evidence: dict[str, Any],
     legal_plan: dict[str, Any],
+    merge_barrier: dict[str, Any],
 ) -> tuple[list[dict[str, Any]], list[str]]:
     problems = []
     rowed_gates = {g for row in rows.values() for g in _row_gate_ids(row)}
@@ -308,9 +311,7 @@ def _packages(
             f"strict signoff choices {strict_keys} are not the register question keys {strict_row_keys}"
         )
     unwalked = [
-        row["pair"]
-        for row in strict_evidence["signature_gate"]
-        if row["walked_as"] is None
+        row["pair"] for row in strict_evidence["signature_gate"] if row["walked_as"] is None
     ]
     strict_package = {
         "id": "strict-json-signoff",
@@ -403,7 +404,9 @@ def _packages(
         "prerequisite_input": ["professional", "outside legal sources"],
     }
 
-    ci_rows = sorted(rid for rid in rows if rid.startswith("ci-") and rid != "ci-recording-and-derived-state")
+    ci_rows = sorted(
+        rid for rid in rows if rid.startswith("ci-") and rid != "ci-recording-and-derived-state"
+    )
     ci_package = {
         "id": "ci-recording-rules",
         "title": "Settle the three CI closure rules; keep the derived-state question visibly separate",
@@ -428,6 +431,70 @@ def _packages(
         "prerequisite_input": [],
     }
 
+    push_rows = sorted(rid for rid in PUSH_MERGE_ROWS if rid in rows)
+    if push_rows != sorted(PUSH_MERGE_ROWS):
+        problems.append(
+            "the register does not carry exactly the two controlled push/merge-chain rows"
+        )
+    state = merge_barrier["policy_state"]
+    push_open = state["push_gate_installation"]["decision"] is None
+    merge_open = state["merge_chain_validation"]["decision"] is None
+    if not push_open or not merge_open:
+        problems.append("a controlled push/merge-chain policy state is no longer null")
+    push_options = [
+        row["id"] for row in merge_barrier["push_gate_installation"]["policy_options_not_chosen"]
+    ]
+    merge_options = [row["id"] for row in merge_barrier["merge_chain_policy_options_not_chosen"]]
+    for rid, expected in (
+        ("push-gate-installation-policy", push_options),
+        ("merge-chain-validation-policy", merge_options),
+    ):
+        if rid in rows and rows[rid]["options"] != expected:
+            problems.append(f"{rid} options are not the controlled packet options")
+    push_merge_package = {
+        "id": "push-gate-and-merge-chain-policy",
+        "title": "Answer the two controlled integration-validation policy rows without calling either answer validation evidence",
+        "register_rows": push_rows,
+        "unrowed_decision_gates": [],
+        "basis": [
+            {
+                "artifact": MERGE_BARRIER_REL,
+                "pointer": "/policy_state",
+                "means": "both controlled policy decisions are null and a non-null value is valid only with its dated entry",
+            },
+            {
+                "artifact": MERGE_BARRIER_REL,
+                "pointer": "/push_gate_installation/rehearsal",
+                "means": "the hook rows are scripted controls in a rehearsal repository, never evidence about a real clone",
+            },
+            {
+                "artifact": MERGE_BARRIER_REL,
+                "pointer": "/validation_invariants",
+                "means": "supplementary records are not validation, red receipts are not rewritten, and history is not rewritten",
+            },
+        ],
+        "exact_evidence_needed": [
+            "one dated owner entry for each row, naming a controlled option and carrying a reversal clause",
+            "data/integration/push_gate_merge_chain_policy_state.json moved in the same change to the controlled decision and entry id",
+            "for a hook-installation answer, machine-local installation or disclosure evidence exactly scoped to that answer, with no claim of hosted enforcement unless owner evidence exists",
+            "for a merge-chain answer, the supplementary-record, backfill, regeneration and exact-validation consequences stated in the same entry",
+        ],
+        "controlled_options": {
+            "push-gate-installation-policy": push_options,
+            "merge-chain-validation-policy": merge_options,
+        },
+        "consequence_of_no_decision": [
+            "both controlled policy-state fields stay null and the structural-barrier packet remains open_not_decided",
+            "a push from a clone whose hook state is not shown proves no push-gate compliance",
+            "the wave-9 merge heads remain not_validated and the recursive recording-order debt remains without a permanent owner policy",
+        ],
+        "prerequisite_input": ["owner policy answer"],
+        "not_evidence_and_not_permission": [
+            "the scripted rehearsal does not inspect or install a hook in this or any other real clone",
+            "answering either row would operate a policy; it would not validate a merge head or make a red run green",
+        ],
+    }
+
     packages = [
         review,
         gb_record_package,
@@ -436,6 +503,7 @@ def _packages(
         loss_package,
         legal_package,
         ci_package,
+        push_merge_package,
     ]
     known = {r for p in packages for r in p["register_rows"]}
     problems += [f"package names unknown row {r}" for r in sorted(known - set(rows))]
@@ -561,9 +629,7 @@ def _row_item(
         "layer": row.get("layer"),
         "closure_gates": gate_ids,
         "comes_after_register_rows": row.get("comes_after", []),
-        "prerequisite_gates": [
-            _gate_brief(gates[g]) for g in dependency_gates if g in gates
-        ],
+        "prerequisite_gates": [_gate_brief(gates[g]) for g in dependency_gates if g in gates],
         "packages": package_membership.get(row["id"], []),
         "options": row["options"],
         "exact_evidence_needed": evidence,
@@ -615,11 +681,7 @@ def _subset_for_action(
 ) -> dict[str, Any]:
     reasons = matrix["actions"][action]["reasons"]
     reason_ids = {r["gate"] for r in reasons}
-    rowset = {
-        rid
-        for rid, row in rows.items()
-        if any(g in reason_ids for g in _row_gate_ids(row))
-    }
+    rowset = {rid for rid, row in rows.items() if any(g in reason_ids for g in _row_gate_ids(row))}
     unrowed = {
         gid
         for gid in reason_ids
@@ -695,9 +757,7 @@ def _paper_subset(
     ancestors = _ancestors(gates, target) | {target}
     if "action:tag" not in ancestors:
         problems.append("issue-30-paper-sections no longer depends on action:tag")
-    direct_decision_gates = {
-        gid for gid in ancestors if gid in open_decision_gates
-    }
+    direct_decision_gates = {gid for gid in ancestors if gid in open_decision_gates}
     direct_rows = {
         rid
         for rid, row in rows.items()
@@ -748,7 +808,9 @@ def _subset_problems(
         for rid in rowset & set(rows):
             for dep in rows[rid].get("comes_after", []):
                 if dep["row"] in rows and dep["row"] not in rowset:
-                    problems.append(f"{name}: {rid} is in the subset and {dep['row']} comes first but is not")
+                    problems.append(
+                        f"{name}: {rid} is in the subset and {dep['row']} comes first but is not"
+                    )
         gates_of_subset = {g for rid in rowset if rid in rows for g in _row_gate_ids(rows[rid])}
         for rid, row in rows.items():
             shared = set(_row_gate_ids(row)) & gates_of_subset
@@ -761,9 +823,13 @@ def _subset_problems(
                 if rowed:
                     missing = sorted(set(rowed) - rowset)
                     if missing:
-                        problems.append(f"{name}: decision gate {gid} is a reason and rows {missing} are outside the subset")
+                        problems.append(
+                            f"{name}: decision gate {gid} is a reason and rows {missing} are outside the subset"
+                        )
                 elif gid not in subset["unrowed_decision_gates"]:
-                    problems.append(f"{name}: unrowed decision gate {gid} is a reason and outside the subset")
+                    problems.append(
+                        f"{name}: unrowed decision gate {gid} is a reason and outside the subset"
+                    )
     return problems
 
 
@@ -786,8 +852,16 @@ def evaluate(root: Path = ROOT) -> tuple[dict[str, Any], dict[str, str], list[st
     strict_signoff = _json(root / STRICT_SIGNOFF_REL)
     strict_evidence = _json(root / STRICT_EVIDENCE_REL)
     legal_plan = _json(root / LEGAL_PLAN_REL)
+    merge_barrier = _json(root / MERGE_BARRIER_REL)
     packages, problems = _packages(
-        rows, gates, review_path, gb_record, strict_signoff, strict_evidence, legal_plan
+        rows,
+        gates,
+        review_path,
+        gb_record,
+        strict_signoff,
+        strict_evidence,
+        legal_plan,
+        merge_barrier,
     )
     actions_by_gate = _actions_by_gate(matrix)
     package_membership: dict[str, list[str]] = {}
@@ -798,16 +872,12 @@ def evaluate(root: Path = ROOT) -> tuple[dict[str, Any], dict[str, str], list[st
         _row_item(row, gates, actions_by_gate, package_membership, register["ways_of_recording"])
         for row in register["rows"]
     ]
-    unrowed_items = [
-        _unrowed_gate_item(gates[gid], actions_by_gate) for gid in unrowed_open
-    ]
+    unrowed_items = [_unrowed_gate_item(gates[gid], actions_by_gate) for gid in unrowed_open]
     subsets = {
         action: _subset_for_action(action, matrix, rows, packages, open_decision_gates)
         for action in ACTIONS
     }
-    paper, paper_problems = _paper_subset(
-        subsets["tag"], rows, gates, open_decision_gates
-    )
+    paper, paper_problems = _paper_subset(subsets["tag"], rows, gates, open_decision_gates)
     problems += paper_problems
     subsets["paper"] = paper
     problems += _subset_problems(subsets, matrix, rows, open_decision_gates)
@@ -842,16 +912,18 @@ def evaluate(root: Path = ROOT) -> tuple[dict[str, Any], dict[str, str], list[st
             "strict_signoff": STRICT_SIGNOFF_REL,
             "strict_evidence": STRICT_EVIDENCE_REL,
             "legal_acquisition_plan": LEGAL_PLAN_REL,
+            "merge_validation_structural_barrier": MERGE_BARRIER_REL,
         },
         "counts": {
             "register_rows": register["n_rows"],
             "register_rows_undecided": register["n_undecided"],
             "register_rows_decided": register["n_decided"],
             "register_rows_by_owner": {
-                owner: sum(r["owner"] == owner for r in register["rows"])
-                for owner in ROLES
+                owner: sum(r["owner"] == owner for r in register["rows"]) for owner in ROLES
             },
-            "register_rows_needing_input": sum(bool(r.get("needs_input_from")) for r in register["rows"]),
+            "register_rows_needing_input": sum(
+                bool(r.get("needs_input_from")) for r in register["rows"]
+            ),
             "open_owner_operator_decision_gates": len(open_decision_gates),
             "open_decision_gates_with_register_rows": len(rowed_open_decision_gates),
             "open_decision_gates_without_register_rows": len(unrowed_open),
@@ -936,7 +1008,11 @@ def render_block(m: dict[str, Any]) -> str:
     out = [
         f"**{c['register_rows']} register rows: {c['register_rows_undecided']} undecided, {c['register_rows_decided']} decided. "
         f"{c['open_decision_gates_without_register_rows']} further open owner/operator closure decision gates have no register row.** "
-        + ("Nothing is refused on this tree." if not m["refused"] else f"REFUSED on {len(m['refusals'])} points."),
+        + (
+            "Nothing is refused on this tree."
+            if not m["refused"]
+            else f"REFUSED on {len(m['refusals'])} points."
+        ),
         "",
         "The machine-readable exact evidence is `data/manifests/operator_decision_agenda.json`; this block renders it. No subset below is a recommendation.",
         "",
@@ -951,7 +1027,10 @@ def render_block(m: dict[str, Any]) -> str:
     for p in m["packages"]:
         evidence_bits = list(p["exact_evidence_needed"])
         if p.get("unwalked_pairs"):
-            evidence_bits.append("unwalked pairs still needing a walked scenario or a new rehearsal: " + ", ".join(p["unwalked_pairs"]))
+            evidence_bits.append(
+                "unwalked pairs still needing a walked scenario or a new rehearsal: "
+                + ", ".join(p["unwalked_pairs"])
+            )
         evidence = "<br>".join(f"- {_cell(x)}" for x in evidence_bits)
         consequence = "<br>".join(f"- {_cell(x)}" for x in p["consequence_of_no_decision"])
         out.append(
@@ -991,11 +1070,15 @@ def render_block(m: dict[str, Any]) -> str:
         "| Row | Whose | Layer | Comes first | Exact evidence needed | If no decision is made |",
         "|---|---|---|---|---|---|",
     ]
-    for item in sorted(m["decision_items"], key=lambda x: (x.get("layer") is None, x.get("layer") or 0, x["id"])):
+    for item in sorted(
+        m["decision_items"], key=lambda x: (x.get("layer") is None, x.get("layer") or 0, x["id"])
+    ):
         first = []
         first += [d["row"] for d in item["comes_after_register_rows"]]
         first += [g["gate"] for g in item["prerequisite_gates"]]
-        who = item["owner"] + (", input: " + ", ".join(item["needs_input_from"]) if item["needs_input_from"] else "")
+        who = item["owner"] + (
+            ", input: " + ", ".join(item["needs_input_from"]) if item["needs_input_from"] else ""
+        )
         out.append(
             f"| `{item['id']}`<br>{_cell(item['question'])} | {_cell(who)} | {item['layer']} | {_ids(sorted(set(first)))} | {_evidence_summary(item)} | {_consequence_summary(item)} |"
         )
@@ -1075,7 +1158,10 @@ def main(argv: list[str] | None = None) -> int:
             (ROOT / rel).write_text(files[rel], encoding="utf-8")
         stale = []
     for rel in stale:
-        print(f"operator-decision-agenda: {rel} is stale; run make operator-decision-agenda", file=sys.stderr)
+        print(
+            f"operator-decision-agenda: {rel} is stale; run make operator-decision-agenda",
+            file=sys.stderr,
+        )
     for line in payload["refusals"]:
         print(f"operator-decision-agenda: REFUSED: {line}", file=sys.stderr)
     c = payload["counts"]

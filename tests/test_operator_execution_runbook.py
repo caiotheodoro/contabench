@@ -61,6 +61,7 @@ def test_input_hashes_are_exact_and_cover_the_wave9_packages():
         "data/manifests/loss_profile_decision_deepening.json",
         "data/paper/paper_values.json",
         "data/manifests/operator_decision_agenda.json",
+        "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
     }
     assert required <= set(rows)
     for rel in required:
@@ -80,6 +81,11 @@ def test_dependencies_are_acyclic_and_do_not_make_paper_choice_a_freeze_prerequi
             assert dep != phase["id"]
     assert (
         "p09-paper-choice-and-submission-distance"
+        not in phases["p10-downstream-validation-probe-freeze-confirmatory"]["depends_on"]
+    )
+    assert "p06-loss-profile-decision" in phases["p08-h4-reading-signoff"]["depends_on"]
+    assert (
+        "p01a-integration-validation-policy"
         not in phases["p10-downstream-validation-probe-freeze-confirmatory"]["depends_on"]
     )
     assert set(phases["p11-paper-submission-readiness"]["depends_on"]) == {
@@ -144,6 +150,51 @@ def test_execution_phases_carry_commands_consequences_and_hard_stops():
     assert any("not permission" in row["expected_result"] for row in strict["commands"])
     downstream = phases["p10-downstream-validation-probe-freeze-confirmatory"]
     assert any("never run a probe" in item for item in downstream["hard_no"])
+
+
+def test_loss_h4_dependency_and_push_merge_phase_are_bounded_by_committed_evidence():
+    _, m = _built()
+    phases = {p["id"]: p for p in m["phases"]}
+    h4 = phases["p08-h4-reading-signoff"]
+    loss_deep = json.loads(
+        (ROOT / "data/manifests/loss_profile_decision_deepening.json").read_text()
+    )
+    packet = json.loads((ROOT / "data/manifests/h4_signoff_packet.json").read_text())
+    assert h4["loss_profile_dependency"]["h4_profile"] == packet["profile"] == "audit_strict"
+    assert h4["loss_profile_dependency"]["h4_cpa_cost_brl"] == packet["cpa_cost_brl"]
+    assert (
+        h4["loss_profile_dependency"]["loss_deepening_h4_scenarios_depend_on_principal"]
+        == loss_deep["scripted_answerers"]["h4_scenarios_whose_verdict_depends_on_the_principal"]
+    )
+    assert any("loss-principal" in item for item in h4["blockers"])
+    assert h4["loss_profile_dependency"]["principal_register_row"] == "loss-principal"
+    assert "smallest committed decision phase" in h4["loss_profile_dependency"]["why_hard"]
+
+    push = phases["p01a-integration-validation-policy"]
+    barrier = json.loads(
+        (
+            ROOT / "data/integration/merge_validation_structural_barrier/wave9-integrated.json"
+        ).read_text()
+    )
+    assert push["register_rows"] == [
+        "push-gate-installation-policy",
+        "merge-chain-validation-policy",
+    ]
+    assert push["controlled_policy_state"] == barrier["policy_state"]
+    assert push["controlled_policy_state"]["push_gate_installation"]["decision"] is None
+    assert push["controlled_policy_state"]["merge_chain_validation"]["decision"] is None
+    assert (
+        push["rehearsal_boundary"]
+        == barrier["push_gate_installation"]["rehearsal"]["not_evidence_of"]
+    )
+    assert any("not a committed hard prerequisite" in item for item in push["consequences"])
+    assert any(
+        "never install or inspect a hook in another clone" in item for item in push["hard_no"]
+    )
+    state = m["current_state"]["push_gate_merge_chain"]
+    assert state["installation_is_machine_local"] is True
+    assert state["packet_installs_no_hook"] is True
+    assert state["supplementary_records_are_validation"] is False
 
 
 def test_document_contains_the_dependency_and_hash_sections():

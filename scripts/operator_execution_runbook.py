@@ -61,6 +61,10 @@ INPUTS = [
     ("data/manifests/statute_report_adoption.json", "statute-mutant adoption state"),
     ("data/manifests/named_defects_report.json", "old named-defect report state"),
     ("data/manifests/gb_renewal_record.json", "G-b renewal decision state"),
+    (
+        "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+        "push-gate installation and merge-chain policy packet",
+    ),
     ("scripts/operator_execution_runbook.py", "this generator"),
 ]
 
@@ -150,6 +154,9 @@ def build_manifest(root: Path) -> dict[str, Any]:
     mutants_adoption = load_json(root, "data/manifests/statute_report_adoption.json")
     named_defects = load_json(root, "data/manifests/named_defects_report.json")
     gb_record = load_json(root, "data/manifests/gb_renewal_record.json")
+    merge_barrier = load_json(
+        root, "data/integration/merge_validation_structural_barrier/wave9-integrated.json"
+    )
 
     legal_rows = rows_by_question_list(register, "legal-findings")
     loss_rows = rows_by_prefix(register, "loss-")
@@ -157,6 +164,11 @@ def build_manifest(root: Path) -> dict[str, Any]:
     review_rows = rows_by_question_list(register, "review-questions")
     ci_rows = rows_by_prefix(register, "ci-")
     gb_rows = rows_by_prefix(register, "gb-")
+    push_merge_rows = [
+        rid
+        for rid in ("push-gate-installation-policy", "merge-chain-validation-policy")
+        if any(row["id"] == rid for row in register["rows"])
+    ]
 
     review_slots = review["file_set"]["reviewer_receives_exactly_one_archive_per_slot"]
     legal_targets = legal_packet["exact_first_pass_plan"]
@@ -247,6 +259,30 @@ def build_manifest(root: Path) -> dict[str, Any]:
             ],
             "gb_renewal_record_status": gb_record["status"],
         },
+        "push_gate_merge_chain": {
+            "register_rows": push_merge_rows,
+            "push_gate_decision": merge_barrier["policy_state"]["push_gate_installation"][
+                "decision"
+            ],
+            "merge_chain_decision": merge_barrier["policy_state"]["merge_chain_validation"][
+                "decision"
+            ],
+            "owner_or_operator_question_status": merge_barrier["owner_or_operator_question"][
+                "status"
+            ],
+            "scripted_rehearsal_cases_held": merge_barrier["push_gate_installation"]["rehearsal"][
+                "source_cases_held"
+            ],
+            "installation_is_machine_local": merge_barrier["push_gate_installation"]["mechanism"][
+                "installation_is_machine_local"
+            ],
+            "packet_installs_no_hook": merge_barrier["push_gate_installation"]["mechanism"][
+                "this_packet_installs_no_hook"
+            ],
+            "supplementary_records_are_validation": merge_barrier["validation_invariants"][
+                "supplementary_records_are_validation"
+            ],
+        },
     }
 
     phases = [
@@ -306,6 +342,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
                 "loss_rows_are_detailed_in_p06": loss_rows,
                 "strict_rows_are_detailed_in_p07": strict_rows,
                 "legal_rows_are_detailed_in_p04": legal_rows,
+                "push_merge_rows_are_detailed_in_p01a": push_merge_rows,
             },
             "human_or_external_input": ["owner/operator dated entries and closure signing lines"],
             "blockers": [
@@ -334,6 +371,61 @@ def build_manifest(root: Path) -> dict[str, Any]:
             "hard_no": [
                 "no agent writes the operator's answer, signing line, authorization line or paper choice",
                 "`leave as registered` is an answer only when the operator writes it as one",
+            ],
+        },
+        {
+            "id": "p01a-integration-validation-policy",
+            "title": "Keep push-gate installation and merge-chain validation policy visible as controlled owner questions",
+            "actor": "owner for the policy entries; session only for checks",
+            "depends_on": ["p01-decision-inventory-and-cross-cutting-rules"],
+            "execution_state": "blocked_both_controlled_policy_states_null",
+            "register_rows": push_merge_rows,
+            "human_or_external_input": [
+                "owner dated entry for the local push-gate installation policy",
+                "owner dated entry for the prospective merge-chain validation policy",
+            ],
+            "blockers": [
+                "both controlled policy-state fields are null",
+                "the hook is machine-local and a committed artifact cannot report this clone's hook state",
+                "scripted rehearsal rows are controls, not evidence about the integrator clone",
+                "the historical merge rows remain not_validated under the source packet",
+            ],
+            "commands": command_rows(
+                [
+                    "make merge-validation-structural-barrier-check",
+                    "make push-gate-status",
+                ],
+                actor="session",
+                expected="read-only consistency/status diagnosis; neither installs a hook nor validates a merge",
+            )
+            + command_rows(
+                ["make push-gate-install"],
+                actor="session under owner authorization after a dated hook-installation policy",
+                expected="machine-local hook installation in that clone only; never validation evidence by itself",
+            ),
+            "controlled_policy_state": merge_barrier["policy_state"],
+            "controlled_choices": {
+                "push_gate_installation": merge_barrier["push_gate_installation"][
+                    "policy_options_not_chosen"
+                ],
+                "merge_chain_validation": merge_barrier["merge_chain_policy_options_not_chosen"],
+            },
+            "rehearsal_boundary": merge_barrier["push_gate_installation"]["rehearsal"][
+                "not_evidence_of"
+            ],
+            "evidence_produced": [
+                "dated owner entries and the controlled policy-state update if the owner decides either row",
+                "procedure or hosted-enforcement evidence only within the limits of the chosen policy",
+            ],
+            "consequences": [
+                "answering these rows does not validate any historical merge head and does not make a red run green",
+                "this phase is not a committed hard prerequisite of the scientific evidence sequence; this runbook does not invent one",
+                "without an answer, every unproven push and every temporary recording-order row remains disclosure debt",
+            ],
+            "hard_no": [
+                "never install or inspect a hook in another clone as repository automation",
+                "never treat push-gate status, a lane-tip run or a supplementary record as make validate evidence",
+                "never use --no-verify as a recorded compliance path or rewrite red history",
             ],
         },
         {
@@ -674,9 +766,28 @@ def build_manifest(root: Path) -> dict[str, Any]:
             "id": "p08-h4-reading-signoff",
             "title": "Choose the H4 reading, enroll the operator key, and sign the record",
             "actor": "operator only for key, line and signature; session only for checks",
-            "depends_on": ["p00-read-only-orientation"],
+            "depends_on": ["p00-read-only-orientation", "p06-loss-profile-decision"],
             "execution_state": "blocked_unsigned_key_not_enrolled",
             "register_rows": [],
+            "loss_profile_dependency": {
+                "why_hard": (
+                    "the committed H4 matrix and signoff packet evaluate audit_strict at the fixed primary review fee; "
+                    "the open principal choice changes audit_strict and the loss packets show H4 artifacts moving with it. "
+                    "The edge is to the whole loss phase because that is the smallest committed decision phase containing "
+                    "loss-principal; it is not a claim that every loss coefficient substantively moves H4."
+                ),
+                "principal_register_row": "loss-principal",
+                "h4_profile": load_json(root, "data/manifests/h4_signoff_packet.json")["profile"],
+                "h4_cpa_cost_brl": load_json(root, "data/manifests/h4_signoff_packet.json")[
+                    "cpa_cost_brl"
+                ],
+                "loss_deepening_h4_scenarios_depend_on_principal": loss_deep["scripted_answerers"][
+                    "h4_scenarios_whose_verdict_depends_on_the_principal"
+                ],
+                "loss_deepening_h4_scenarios_depend_on_fee": loss_deep["scripted_answerers"][
+                    "h4_scenarios_whose_verdict_depends_on_the_fee"
+                ],
+            },
             "human_or_external_input": [
                 "operator choice of four levels and the confidence-control disposition",
                 "operator-controlled ssh-ed25519 key",
@@ -685,6 +796,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
             "blockers": [
                 "the H4 signoff record is unsigned",
                 "the operator key is not enrolled",
+                "the loss-principal row feeding audit_strict is still undecided",
                 "the matrix and packet rows are scripted; no model selective-prediction figure exists",
                 "some matrix levels require moving h4_reading and the draft wording before they can complete",
             ],
@@ -718,6 +830,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
                 "enrolled ssh-ed25519 public key and OpenSSH attestation of the record bytes",
             ],
             "consequences": [
+                "a loss-profile answer that moves the principal inside audit_strict invalidates the economic premise under which the H4 packet was read",
                 "a non-draft level also moves h4_reading, H4 wording and the draft level in the sensitivity script before the tag",
                 "editing H4 wording makes the packet stale until rebuilt",
                 "the offline gate cannot prove whose key it is; the anchor check is separate and networked",
@@ -888,10 +1001,10 @@ def build_manifest(root: Path) -> dict[str, Any]:
     return {
         "schema_version": "1.0.0",
         "what": (
-            "Dependency-correct execution runbook consolidating the wave-9 professional-review, "
-            "legal-source, strict-parsing, signing-reader, H4, loss-profile, paper-choice and "
-            "owner/operator packages. It reads committed artifacts, binds them by SHA-256, and "
-            "decides nothing."
+            "Dependency-correct execution runbook consolidating the committed professional-review, "
+            "legal-source, strict-parsing, signing-reader, H4, loss-profile, push-gate/merge-chain "
+            "policy, paper-choice and owner/operator packages. It reads committed artifacts, binds "
+            "them by SHA-256, and decides nothing."
         ),
         "decision": f"DECISIONS.md {ENTRY}",
         "calls_no_model": True,
@@ -911,6 +1024,8 @@ def build_manifest(root: Path) -> dict[str, Any]:
             "p01, p02 and the evidence-oriented tracks are parallel only where their dependencies say so.",
             "p03 may proceed in parallel with p05 after its own S2 entry; p04 may send professional questions in parallel but cannot close policy before source/professional input.",
             "p07 waits for the signing-reader repair decision so the final strict harness is rehearsed once.",
+            "p08 waits for the loss-profile phase because that phase contains the open principal row of audit_strict on which the committed H4 evidence is evaluated; the edge is conservative phase granularity, not a claim that every loss coefficient moves H4.",
+            "p01a is parallel validation-governance visibility, not a committed hard prerequisite of the scientific evidence sequence.",
             "p09 is only the paper-choice recording track; it does not block tag, probe, freeze or confirmatory evidence.",
             "p10 is downstream of the substantive tracks and is not a worker-phase command list; p11 is downstream of both p09 and p10.",
         ],
@@ -924,6 +1039,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
             "signing_readers": "docs/SIGNING_READER_PARITY.md",
             "h4": "docs/H4_SIGNOFF_PACKET.md and docs/H4_SIGNOFF_REHEARSAL.md",
             "loss_profiles": "docs/LOSS_PROFILE_DECISION_DEEPENING.md",
+            "push_gate_merge_chain": "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md",
             "paper": "docs/PAPER.md",
             "owner_operator_inventory": "docs/OPERATOR_DECISION_AGENDA.md",
         },
@@ -990,12 +1106,17 @@ def render_block(m: dict[str, Any]) -> str:
                 [
                     "H4",
                     f"record `{c['h4']['signoff_status']}`; key `{c['h4']['operator_key_status']}`",
-                    "unsigned record; key not enrolled; packet rows are scripted",
+                    "unsigned record; key not enrolled; packet rows are scripted; loss-profile assumptions undecided",
                 ],
                 [
                     "loss profiles",
                     "all listed register rows undecided",
                     ", ".join(c["loss_profiles"]["undecided_register_rows"]),
+                ],
+                [
+                    "push-gate/merge-chain policy",
+                    f"push `{c['push_gate_merge_chain']['push_gate_decision']}`; merge chain `{c['push_gate_merge_chain']['merge_chain_decision']}`",
+                    "machine-local hook boundary; scripted rehearsal only; historical merge rows not validated",
                 ],
                 [
                     "paper",
@@ -1068,6 +1189,31 @@ def render_block(m: dict[str, Any]) -> str:
             lines.append("- Blockers:")
             for b in phase["blockers"]:
                 lines.append(f"  - {b}")
+        if phase.get("loss_profile_dependency"):
+            dep = phase["loss_profile_dependency"]
+            lines.append("- Loss-profile dependency of H4:")
+            lines.append(f"  - {dep['why_hard']}")
+            lines.append(
+                f"  - committed H4 arithmetic: profile `{dep['h4_profile']}`, fee `{dep['h4_cpa_cost_brl']}`; "
+                "scenarios depending on principal "
+                + ", ".join(
+                    f"`{x}`" for x in dep["loss_deepening_h4_scenarios_depend_on_principal"]
+                )
+                + "; scenarios depending on fee "
+                + ", ".join(f"`{x}`" for x in dep["loss_deepening_h4_scenarios_depend_on_fee"])
+                + "."
+            )
+        if phase.get("controlled_policy_state"):
+            state = phase["controlled_policy_state"]
+            lines.append("- Controlled push/merge-chain policy state:")
+            lines.append(
+                f"  - push-gate installation decision `{state['push_gate_installation']['decision']}`; "
+                f"merge-chain validation decision `{state['merge_chain_validation']['decision']}`. "
+                "Null means undecided; a non-null value is valid only with the dated entry the state names."
+            )
+            lines.append(
+                "  - Rehearsal is not evidence of: " + "; ".join(phase["rehearsal_boundary"]) + "."
+            )
         if phase.get("hash_binding"):
             lines.append("- Hash binding:")
             hb = phase["hash_binding"]

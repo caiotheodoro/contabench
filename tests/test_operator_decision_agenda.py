@@ -138,6 +138,34 @@ def test_packages_are_anchored_in_committed_records(built):
     assert sorted(packages["strict-json-signoff"]["unwalked_pairs"]) == expected_unwalked
 
 
+def test_push_gate_and_merge_chain_policy_is_a_controlled_undecided_package(built):
+    _, m = built
+    packages = {p["id"]: p for p in m["packages"]}
+    package = packages["push-gate-and-merge-chain-policy"]
+    assert package["register_rows"] == [
+        "merge-chain-validation-policy",
+        "push-gate-installation-policy",
+    ]
+    barrier = json.loads(
+        (
+            ROOT / "data/integration/merge_validation_structural_barrier/wave9-integrated.json"
+        ).read_text()
+    )
+    assert package["controlled_options"]["push-gate-installation-policy"] == [
+        row["id"] for row in barrier["push_gate_installation"]["policy_options_not_chosen"]
+    ]
+    assert package["controlled_options"]["merge-chain-validation-policy"] == [
+        row["id"] for row in barrier["merge_chain_policy_options_not_chosen"]
+    ]
+    assert barrier["policy_state"]["push_gate_installation"]["decision"] is None
+    assert barrier["policy_state"]["merge_chain_validation"]["decision"] is None
+    assert package["unrowed_decision_gates"] == []
+    assert any("not validate a merge head" in x for x in package["not_evidence_and_not_permission"])
+    for subset in m["minimum_sufficient_decision_subsets"].values():
+        assert "push-gate-installation-policy" not in subset["register_rows"]
+        assert "merge-chain-validation-policy" not in subset["register_rows"]
+
+
 def test_prose_detection_reports_owner_as_well_as_operator(built):
     _, m = built
     assert m["prose_detection"]["roles_read"] == ["operator", "owner"]
