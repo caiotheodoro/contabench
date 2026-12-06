@@ -152,11 +152,19 @@ boundary of that debt: the hand-written map carries a frozen `record_debt_scope`
 entry is present in either record, or if the artifact is not what the tree gives.
 
 This is deliberately **not** a trace or history repair. The debt file runs no check, alters no
-output, reads no commit chain and infers no current, failing or repaired state. The strict
-`make generated-staleness-records-check` continues to fail while the records do not hold the scoped
-entries; the debt control only keeps the failure exactly scoped and visible. A later repair has to
-read the records again with a current map, or commit a supplementary record with a control at least
-as strict, and retire the scope in the same open change.
+output and infers no current, failing or repaired state. It now carries a sharper machine boundary
+as well as the list of names: for each scoped entry, the first first-parent commit at which the map
+entry, its check target and every output are present together, and the first appearances of the map
+entry and target themselves. Those facts are read from git history. They narrow where a real repair
+must begin; they are presence evidence only, not a staleness reading. No current HEAD or count of
+later commits is written into the artifact, because either one would make the committed disclosure
+stale at the next commit without adding evidence. In an exported copy without git metadata the
+committed boundary is carried rather than recomputed; the artifact says so.
+
+The strict `make generated-staleness-records-check` continues to fail while the records do not hold
+the scoped entries; the debt control only keeps the failure exactly scoped and visible. A later
+repair has to read the records again with a current map, or commit a supplementary record with a
+control at least as strict, and retire the scope in the same open change.
 
 ## Planted cases
 
@@ -199,6 +207,7 @@ are not evidence about this repository.
   this tree until the integration, which renumbers the entry, accounts for it. The trace was
   not read again.
 - **The bounded debt file is not evidence of state.** It is a machine control around missing
-  coverage, not a supplementary history or trace, and the strict records check still names the
-  missing entries.
+  coverage, not a supplementary history or trace. Its commit-boundary rows establish only when an
+  entry, target and outputs first appeared together; they do not say whether any output was current,
+  and the strict records check still names the missing entries.
 - **Nothing is enforced on a branch.** No hook and no hosted job runs the merge check.

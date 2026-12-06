@@ -299,7 +299,45 @@ def test_the_scoped_record_debt_is_exact_and_is_not_coverage() -> None:
     assert {row["state_in_committed_records"] for row in doc["entries"]} == {"not_read"}
     assert doc["scope"]["not_coverage"] is True
     assert doc["controls"]["strict_records_check_remains_strict"] is True
+    boundary = doc["coverage_boundary"]
+    assert boundary["state"] == "computed_without_running_checks"
+    assert boundary["history_head"] == boundary["trace_commit"]
+    assert [row["id"] for row in boundary["entries"]] == SCOPED_DEBT_IDS
+    assert {row["coverage"] for row in boundary["entries"]} == {"none_no_check_run"}
+    assert all(row["first_commit_with_entry_target_and_outputs"] for row in boundary["entries"])
+    assert all(
+        row["first_complete_appearance_is_after_the_record_endpoint"] for row in boundary["entries"]
+    )
+    assert "boundary_head" not in boundary
     assert gs.scoped_debt_problems(ROOT) == []
+
+
+def test_the_commit_boundary_is_file_presence_evidence_not_a_staleness_reading() -> None:
+    """The sharpened boundary narrows where coverage starts without pretending to supply it."""
+    doc = json.loads((ROOT / gs.DEBT_REL).read_text(encoding="utf-8"))
+    boundary = doc["coverage_boundary"]
+    assert doc["controls"]["the_commit_boundary_checks_file_and_target_presence_only"] is True
+    assert (
+        doc["controls"]["the_commit_boundary_infers_no_current_failing_or_repaired_state"] is True
+    )
+    for row in boundary["entries"]:
+        assert "current" not in row["coverage"]
+        assert "no check was run" in row["not_evidence"]
+        first = row["first_commit_with_entry_target_and_outputs"]
+        assert first
+        # the machine-bound fact is about first appearance on first-parent history only
+        assert first != boundary["history_head"]
+
+
+def test_the_committed_boundary_is_carried_not_invented_without_git_metadata(tmp_path) -> None:
+    """An exported tree cannot re-read first-parent history; it must not fabricate a boundary."""
+    target = tmp_path / gs.DEBT_REL
+    target.parent.mkdir(parents=True)
+    shutil.copy2(ROOT / gs.DEBT_REL, target)
+    committed = json.loads((ROOT / gs.DEBT_REL).read_text(encoding="utf-8"))["coverage_boundary"]
+    got = gs.coverage_boundary(tmp_path, SCOPED_DEBT_IDS, {e["id"]: e for e in _map()["entries"]})
+    assert got == committed
+    assert "without git metadata" in committed["fixed_point_note"]
 
 
 def test_the_scoped_debt_control_does_not_weaken_the_strict_records_reading() -> None:

@@ -726,10 +726,10 @@ generated-staleness-history: ## Read the first-parent chain from BASE to HEAD: w
 generated-staleness-records-check: ## Were the committed history record and trace read with the map as it is, and are the document blocks what they give? Names the entries a record does not hold. Runs no check again. Not part of validate.
 	$(PYTHON) scripts/generated_staleness.py history-check
 
-generated-staleness-debt: ## Write the machine-readable bounded disclosure of generated-file history/trace entries the committed records do not read. Runs no check and claims no coverage.
+generated-staleness-debt: ## Write the machine-readable bounded disclosure of generated-file history/trace entries the committed records do not read, with first-appearance commit boundaries. Runs no check and claims no coverage.
 	$(PYTHON) scripts/generated_staleness.py debt --write
 
-generated-staleness-debt-check: ## The bounded disclosure is exactly the frozen scope of the hand-written map: an extra missing entry, a scoped entry now covered, or a stale artifact fails. Runs no check and does not make generated-staleness-records-check pass.
+generated-staleness-debt-check: ## The bounded disclosure is exactly the frozen scope of the hand-written map and its commit boundary is what git history gives: an extra missing entry, a scoped entry now covered, or a stale artifact fails. Runs no check and does not make generated-staleness-records-check pass.
 	$(PYTHON) scripts/generated_staleness.py debt-check
 
 generated-staleness-controls: ## Planted cases on a scripted repository under a temporary directory (a merge of two current lanes, a merge that rebuilds, a lane already stale, an input the map lacks, defects of the map); writes data/manifests/generated_staleness_controls.json (seconds). Not a reading of this repository.
