@@ -494,6 +494,17 @@ ci-head-check: ## Gate before a tag or a run: HEAD is observed green, or differs
 ci-merged-runs-check: ## Every run in the history of HEAD that did not conclude success is an observation, or a row of data/manifests/ci_merged_run_justifications.json whose condition holds (offline; reads git; also a test).
 	$(PYTHON) scripts/ci_merged_runs.py check
 
+.PHONY: final-validation-chain-rehearsal final-validation-chain-status final-validation-run-status
+final-validation-chain-rehearsal: ## Rehearse the local-validation/hosted-observation ordering in memory; writes nothing and is not validation (also a test).
+	$(PYTHON) scripts/final_validation_chain.py rehearsal
+
+final-validation-chain-status: ## Offline facts about the local receipt, committed CI evidence and recursive recording order of HEAD or REV; writes nothing, never an observation.
+	$(PYTHON) scripts/final_validation_chain.py status $(if $(REV),--rev $(REV),)
+
+final-validation-run-status: ## Read-only hosted status of SHA=<commit> [RUN_ID=<run>]; writes nothing and records no evidence. Needs network.
+	@if [ -z "$(SHA)" ]; then echo "final-validation-run-status needs SHA=<commit>" >&2; exit 2; fi
+	$(PYTHON) scripts/final_validation_chain.py run-status --sha $(SHA) $(if $(RUN_ID),--run-id $(RUN_ID),)
+
 .PHONY: authorization-render-evidence
 authorization-render-evidence: ## Ask GitHub's Markdown endpoint how it renders an authorization line in four contexts; writes data/manifests/authorization_render_evidence.json (read-only `gh api`; network; not part of validate). Grants nothing, reads no entry.
 	$(PYTHON) scripts/authorization_render_evidence.py --write
