@@ -8,6 +8,7 @@ refusals are shown on copies of the committed files under `tmp_path`.
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import shutil
@@ -34,6 +35,8 @@ MANIFEST = json.loads((ROOT / EP.OUT_REL).read_text(encoding="utf-8"))
 COPIED = (
     ".gitignore",
     "scripts/review_kind_plantings.py",
+    "scripts/named_defects_logged_run.py",
+    EP.NAMED_INCOMPLETE_REL,
     "src/contabench/validators/review_score.py",
     "src/contabench/validators/review_workflow.py",
     "tests/test_review_pack.py",
@@ -115,6 +118,15 @@ def test_the_facts_are_read_from_the_labelled_files_and_not_typed() -> None:
     closure = MANIFEST["records"]["closure_controls"]["facts"]
     assert closure["controls"] == controls["n_controls"]
     assert closure["controls_held"] == controls["n_held"]
+    journal_rows = [
+        json.loads(line)
+        for line in (ROOT / EP.NAMED_INCOMPLETE_REL).read_text(encoding="utf-8").splitlines()
+    ]
+    named = MANIFEST["records"]["named_defect_wave9_incomplete_journal"]["facts"]
+    assert named["lines"] == len(journal_rows)
+    assert named["headers"] == sum(row.get("event") == "header" for row in journal_rows)
+    assert named["end_event"] is None
+    assert named["run_adoption_record_in_the_tree"] is (ROOT / EP.NAMED_RUN_RECORD_REL).exists()
 
 
 def test_the_committed_mutation_report_is_not_the_report_of_a_scratch_copy() -> None:
@@ -131,6 +143,27 @@ def test_the_planting_record_binds_no_planted_file_and_the_label_says_so() -> No
     assert set(kind["files_a_planting_changes"]).isdisjoint(kind["files_the_record_binds_by_hash"])
 
 
+def test_the_incomplete_named_defect_journal_is_immutable_and_manifestly_not_a_matrix() -> None:
+    facts = MANIFEST["records"]["named_defect_wave9_incomplete_journal"]["facts"]
+    raw = (ROOT / EP.NAMED_INCOMPLETE_REL).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == facts["sha256"]
+    assert facts["sha256"] == "0e3f1dcb55870588282fdc71da68eb17a3df536b3cf06d7cceffbb313bff60d1"
+    assert facts["copies_of_a_full_run"] == 29
+    assert facts["n_copies_with_a_row"] == 22
+    assert facts["copies_started_without_a_row"] == ["P05", "L01", "L02"]
+    assert facts["copies_not_started"] == ["L03", "L04", "G01", "G02"]
+    assert facts["last_event"] == {"event": "start", "id": "unmodified", "rc": None}
+    code, line = EP.require_production(EP.NAMED_INCOMPLETE_REL)
+    assert code == 2 and "incomplete_run_journal" in line
+    assert "completed named-defect matrix" in line
+
+
+def test_the_incomplete_journal_label_refuses_an_end_row(tree: Path) -> None:
+    with (tree / EP.NAMED_INCOMPLETE_REL).open("a", encoding="utf-8") as handle:
+        handle.write('{"at":"2099-01-01T00:00:00Z","event":"end","rc":3}\n')
+    assert "incomplete-journal label is stale" in _problems(tree)
+
+
 def test_every_claim_that_holds_has_no_reason_and_every_other_has_one() -> None:
     for name, claim in MANIFEST["claims"].items():
         assert (claim["if_not_because"] is None) is claim["holds"], name
@@ -140,6 +173,7 @@ def test_every_claim_that_holds_has_no_reason_and_every_other_has_one() -> None:
         "planalto_pages_compared_with_a_raw_cache_in_a_clean_checkout",
         "source_archive_live_recheck_independent",
         "closure_gate_signed_by_the_operator",
+        "named_defect_matrix_adopted_from_the_completed_wave9_journal",
     )
     for name in never:
         assert MANIFEST["claims"][name]["holds"] is False, name
@@ -180,7 +214,14 @@ def test_an_exercise_record_that_stops_saying_stand_in_is_refused(tree: Path) ->
 
 @pytest.mark.parametrize(
     "rel",
-    [EP.EXERCISE_REL, EP.GAPS_REL, EP.CONTROLS_REL, EP.SOURCE_LIVE_REL, EP.PLANTINGS_REL],
+    [
+        EP.EXERCISE_REL,
+        EP.GAPS_REL,
+        EP.CONTROLS_REL,
+        EP.SOURCE_LIVE_REL,
+        EP.PLANTINGS_REL,
+        EP.NAMED_INCOMPLETE_REL,
+    ],
 )
 def test_a_closure_gate_that_would_close_on_a_labelled_file_is_refused(
     tree: Path, rel: str

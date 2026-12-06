@@ -64,6 +64,8 @@ CONTROLS_REL = "data/manifests/closure_controls.json"
 MATRIX_REL = "data/manifests/closure_matrix.json"
 SPEC_REL = "data/closure/closure_spec.json"
 PAPER_FILES = ("data/paper/paper_values.json", "data/paper/paper_roadmap.json")
+NAMED_INCOMPLETE_REL = "data/manifests/named_defects_98fff1a_wave9_incomplete.journal.jsonl"
+NAMED_RUN_RECORD_REL = "data/manifests/named_defects_run.json"
 
 CLASSES = {
     "stand_in_exercise": (
@@ -85,6 +87,10 @@ CLASSES = {
     "live_recheck": (
         "public sources fetched on one machine and compared with recorded hashes; a record of "
         "the moments in its log and of no other"
+    ),
+    "incomplete_run_journal": (
+        "durable rows written before a run ended or was lost; evidence about which copies "
+        "started or returned, never a completed matrix, report, verdict or adoption"
     ),
 }
 PRODUCTION_MEANS = (
@@ -450,6 +456,129 @@ def closure_controls(root: Path) -> dict[str, Any]:
     }
 
 
+def _named_journal_module(root: Path):
+    spec = importlib.util.spec_from_file_location(
+        "named_defects_logged_run_for_provenance", root / "scripts/named_defects_logged_run.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def named_defect_incomplete_journal(root: Path) -> dict[str, Any]:
+    """Label the raw wave-9 journal without completing, resuming or believing it."""
+    path = root / NAMED_INCOMPLETE_REL
+    lines = path.read_text(encoding="utf-8").splitlines()
+    entries = []
+    malformed = []
+    for number, line in enumerate(lines, 1):
+        try:
+            entries.append(json.loads(line))
+        except json.JSONDecodeError:
+            malformed.append(number)
+    module = _named_journal_module(root)
+    headers = [row for row in entries if row.get("event") == "header"]
+    ids = headers[-1].get("copies_of_a_full_run", []) if headers else []
+    well_formed_ids = isinstance(ids, list) and all(isinstance(x, str) for x in ids)
+    state = (
+        module.journal_state(entries, ids)
+        if well_formed_ids
+        else {
+            "copies_of_a_full_run": 0,
+            "copies_with_a_row": [],
+            "copies_started_without_a_row": [],
+            "copies_not_started": [],
+            "headers": len(headers),
+            "reused_rows": [],
+            "end": None,
+        }
+    )
+    rows = module.rows_of(entries)
+    header_identity = {
+        key: sorted({str(row.get(key)) for row in headers})
+        for key in ("script_sha256", "clone_head", "python", "launcher_sha256")
+    }
+    copy_lists = {json.dumps(row.get("copies_of_a_full_run"), sort_keys=True) for row in headers}
+    last = entries[-1] if entries else {}
+    adoption = (root / NAMED_RUN_RECORD_REL).exists()
+    problems = []
+    if malformed:
+        problems.append(f"{NAMED_INCOMPLETE_REL}: lines not whole JSON objects: {malformed}")
+    if not headers:
+        problems.append(f"{NAMED_INCOMPLETE_REL}: no header row")
+    if not well_formed_ids or not ids:
+        problems.append(f"{NAMED_INCOMPLETE_REL}: the last header names no copy list")
+    if len(copy_lists) != 1:
+        problems.append(f"{NAMED_INCOMPLETE_REL}: its headers do not name one copy list")
+    for key, values in header_identity.items():
+        if len(values) != 1:
+            problems.append(f"{NAMED_INCOMPLETE_REL}: more than one {key} in its headers")
+    unknown = sorted(set(rows) - set(ids))
+    if unknown:
+        problems.append(
+            f"{NAMED_INCOMPLETE_REL}: rows of copies the full run does not make: {unknown}"
+        )
+    if not rows:
+        problems.append(f"{NAMED_INCOMPLETE_REL}: no copy row is durable")
+    if state["end"] is not None:
+        problems.append(
+            f"{NAMED_INCOMPLETE_REL}: it has an end row, so the incomplete-journal label is stale"
+        )
+    facts = {
+        "sha256": _sha(path),
+        "bytes": path.stat().st_size,
+        "lines": len(lines),
+        "whole_json_rows": len(entries),
+        "malformed_lines": malformed,
+        "headers": state["headers"],
+        "resume_headers": sum(bool(row.get("resume")) for row in headers),
+        "header_identity": header_identity,
+        "workers": sorted({row.get("workers") for row in headers}),
+        "pids_in_the_headers": sorted({row.get("pid") for row in headers}),
+        "process_liveness": "not read; this label reads committed bytes only",
+        "copies_of_a_full_run": state["copies_of_a_full_run"],
+        "copies_with_a_row": state["copies_with_a_row"],
+        "n_copies_with_a_row": len(state["copies_with_a_row"]),
+        "copies_started_without_a_row": state["copies_started_without_a_row"],
+        "copies_not_started": state["copies_not_started"],
+        "reused_rows": state["reused_rows"],
+        "end_event": state["end"],
+        "first_event_at": entries[0].get("at") if entries else None,
+        "last_event_at": last.get("at"),
+        "last_event": {k: last.get(k) for k in ("event", "id", "rc")},
+        "unmodified_copy_has_a_row": "unmodified" in rows,
+        "run_adoption_record_in_the_tree": adoption,
+    }
+    return {
+        "class": "incomplete_run_journal",
+        "labelled_files": [NAMED_INCOMPLETE_REL],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": NAMED_RUN_RECORD_REL,
+            "command": (
+                "finish or safely resume the journaled full run under "
+                "docs/NAMED_DEFECTS_RERUN.md, then record, compare and adopt it only through "
+                "make named-defects-record/harvest/adopt as applicable"
+            ),
+            "in_the_tree": adoption,
+            "can_exist_when": (
+                "a full run has ended and its rows, script, commit, exit code and gate lists "
+                "have passed the record or harvest controls"
+            ),
+        },
+        "facts": facts,
+        "not_evidence_of": [
+            "a completed named-defect matrix or neutral-control matrix",
+            "a named-defect report, verdict, count or adoption",
+            "the tree this label is committed with; the journal's rows are of the clone head "
+            "named in its headers",
+            "an exit code, or whether a process is still alive",
+            "why a copy started without returning a row",
+        ],
+        "problems": problems,
+    }
+
+
 RECORDS = {
     "regeneration_only_exercise": regeneration_only,
     "review_kind_plantings": review_kind,
@@ -457,6 +586,7 @@ RECORDS = {
     "planalto_offline_check": planalto_offline,
     "source_archive_live_recheck": source_archive_live,
     "closure_controls": closure_controls,
+    "named_defect_wave9_incomplete_journal": named_defect_incomplete_journal,
 }
 
 
@@ -549,8 +679,20 @@ def claims(records: dict[str, dict]) -> dict[str, dict]:
     planalto = records["planalto_offline_check"]["facts"]["sets"]
     source = records["source_archive_live_recheck"]["facts"]
     closure = records["closure_controls"]["facts"]
+    named = records["named_defect_wave9_incomplete_journal"]["facts"]
     repeat = kind["repeat"]
+    named_complete = bool(named["end_event"]) and named["run_adoption_record_in_the_tree"]
+    if named["end_event"] is None:
+        named_reason = "the committed wave-9 journal has no end row"
+    elif not named["run_adoption_record_in_the_tree"]:
+        named_reason = f"no {NAMED_RUN_RECORD_REL} is in the tree"
+    else:
+        named_reason = None
     out = {
+        "named_defect_matrix_adopted_from_the_completed_wave9_journal": (
+            named_complete,
+            named_reason or "the completed journal is adopted",
+        ),
         "regeneration_only_recheck_of_the_committed_report_exists": (
             regen["the_tree_holds_a_recheck_file"]
             and bool(

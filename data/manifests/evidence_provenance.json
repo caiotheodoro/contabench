@@ -9,9 +9,10 @@
   "planting_record": "defects planted one at a time in a copy of the tree and the tests that failed; evidence about tests, none about the gold or about a reviewer",
   "scripted_control": "a reader or gate run in memory on text or files written for the control; it shows what the code refuses or admits and nothing that a person wrote, signed or answered",
   "offline_check": "a comparison of committed files with each other; what it would compare with a file that git ignores is not compared in a clean checkout",
-  "live_recheck": "public sources fetched on one machine and compared with recorded hashes; a record of the moments in its log and of no other"
+  "live_recheck": "public sources fetched on one machine and compared with recorded hashes; a record of the moments in its log and of no other",
+  "incomplete_run_journal": "durable rows written before a run ended or was lost; evidence about which copies started or returned, never a completed matrix, report, verdict or adoption"
  },
- "n_records": 6,
+ "n_records": 7,
  "n_records_that_are_production_evidence": 0,
  "records": {
   "regeneration_only_exercise": {
@@ -244,9 +245,137 @@
     "that a real signing line would be read as the operator meant it"
    ],
    "problems": []
+  },
+  "named_defect_wave9_incomplete_journal": {
+   "class": "incomplete_run_journal",
+   "labelled_files": [
+    "data/manifests/named_defects_98fff1a_wave9_incomplete.journal.jsonl"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": "data/manifests/named_defects_run.json",
+    "command": "finish or safely resume the journaled full run under docs/NAMED_DEFECTS_RERUN.md, then record, compare and adopt it only through make named-defects-record/harvest/adopt as applicable",
+    "in_the_tree": false,
+    "can_exist_when": "a full run has ended and its rows, script, commit, exit code and gate lists have passed the record or harvest controls"
+   },
+   "facts": {
+    "sha256": "0e3f1dcb55870588282fdc71da68eb17a3df536b3cf06d7cceffbb313bff60d1",
+    "bytes": 161955,
+    "lines": 79,
+    "whole_json_rows": 79,
+    "malformed_lines": [],
+    "headers": 4,
+    "resume_headers": 3,
+    "header_identity": {
+     "script_sha256": [
+      "ac37f513499fe1c9058776dccb74a7f6891a67b131a4ac01cc946595c89241c1"
+     ],
+     "clone_head": [
+      "98fff1a9e2720afa936178eb85386b2e40c16b3e"
+     ],
+     "python": [
+      "3.12.16"
+     ],
+     "launcher_sha256": [
+      "3067d575f45b052f8125d8233ce2c895850c12f404f5598d7e8aff02b660291d"
+     ]
+    },
+    "workers": [
+     3
+    ],
+    "pids_in_the_headers": [
+     2530036,
+     3336632,
+     3676647,
+     3880389
+    ],
+    "process_liveness": "not read; this label reads committed bytes only",
+    "copies_of_a_full_run": 29,
+    "copies_with_a_row": [
+     "unmodified",
+     "N-loss",
+     "N-selective",
+     "N-api_runner",
+     "N-contamination",
+     "N-suite",
+     "S01",
+     "S02",
+     "S03",
+     "S04",
+     "S05",
+     "S06",
+     "S07",
+     "S08",
+     "S09",
+     "S10",
+     "S11",
+     "S12",
+     "P01",
+     "P02",
+     "P03",
+     "P04"
+    ],
+    "n_copies_with_a_row": 22,
+    "copies_started_without_a_row": [
+     "P05",
+     "L01",
+     "L02"
+    ],
+    "copies_not_started": [
+     "L03",
+     "L04",
+     "G01",
+     "G02"
+    ],
+    "reused_rows": [
+     "N-loss",
+     "N-selective",
+     "N-api_runner",
+     "N-contamination",
+     "N-suite",
+     "S03",
+     "S02",
+     "S05",
+     "S04",
+     "S01",
+     "S06",
+     "S09",
+     "S10",
+     "S11",
+     "S12",
+     "P01",
+     "P02",
+     "P03",
+     "P04",
+     "S08",
+     "S07"
+    ],
+    "end_event": null,
+    "first_event_at": "2026-12-05T21:17:43Z",
+    "last_event_at": "2026-12-06T05:54:20Z",
+    "last_event": {
+     "event": "start",
+     "id": "unmodified",
+     "rc": null
+    },
+    "unmodified_copy_has_a_row": true,
+    "run_adoption_record_in_the_tree": false
+   },
+   "not_evidence_of": [
+    "a completed named-defect matrix or neutral-control matrix",
+    "a named-defect report, verdict, count or adoption",
+    "the tree this label is committed with; the journal's rows are of the clone head named in its headers",
+    "an exit code, or whether a process is still alive",
+    "why a copy started without returning a row"
+   ],
+   "problems": []
   }
  },
  "claims": {
+  "named_defect_matrix_adopted_from_the_completed_wave9_journal": {
+   "holds": false,
+   "if_not_because": "the committed wave-9 journal has no end row"
+  },
   "regeneration_only_recheck_of_the_committed_report_exists": {
    "holds": false,
    "if_not_because": "no file data/manifests/statute_mutants_regeneration_only.json that is of the committed report"
