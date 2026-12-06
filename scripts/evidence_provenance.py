@@ -66,6 +66,8 @@ SPEC_REL = "data/closure/closure_spec.json"
 PAPER_FILES = ("data/paper/paper_values.json", "data/paper/paper_roadmap.json")
 NAMED_INCOMPLETE_REL = "data/manifests/named_defects_98fff1a_wave9_incomplete.journal.jsonl"
 NAMED_RUN_RECORD_REL = "data/manifests/named_defects_run.json"
+REVIEWER_INTAKE_REL = "data/manifests/reviewer_answer_intake.json"
+REVIEWER_LEDGER_REL = "data/legal_archive/answer_ledger.json"
 
 CLASSES = {
     "stand_in_exercise": (
@@ -579,6 +581,115 @@ def named_defect_incomplete_journal(root: Path) -> dict[str, Any]:
     }
 
 
+def reviewer_answer_intake(root: Path) -> dict[str, Any]:
+    """Label the empty professional-answer intake without treating its controls as an answer."""
+    intake = _json(root, REVIEWER_INTAKE_REL)
+    ledger = _json(root, REVIEWER_LEDGER_REL)
+    ledger_records = ledger.get("records")
+    n_ledger_records = len(ledger_records) if isinstance(ledger_records, list) else None
+    index = intake.get("index", {})
+    crosscheck = intake.get("document_crosscheck", {})
+    documents = crosscheck.get("documents", {})
+    controls = intake.get("controls", {})
+    consequences = intake.get("consequences", {})
+    facts = {
+        "sha256": _sha(root / REVIEWER_INTAKE_REL),
+        "the_artifact_says_no_answer_is_in_the_tree": intake.get("an_answer_is_in_the_tree")
+        is False,
+        "the_artifact_says_no_professional_was_asked": intake.get("asks_no_professional") is True,
+        "the_artifact_says_it_fetches_nothing": intake.get("fetches_nothing") is True,
+        "the_artifact_says_it_calls_no_model": intake.get("calls_no_model") is True,
+        "the_artifact_says_it_edits_no_source_file": intake.get("edits_no_source_file") is True,
+        "the_artifact_says_it_is_not_part_of_the_blind_review_pack": intake.get(
+            "part_of_the_blind_review_pack"
+        )
+        is False,
+        "answer_ledger_records": n_ledger_records,
+        "the_answer_ledger_says_it_is_empty": "Empty:" in ledger.get("what", ""),
+        "questions": index.get("n_questions"),
+        "questions_of_merit": index.get("n_merit"),
+        "source_questions": index.get("n_source"),
+        "outra_is_offered_on_every_question": index.get("outra_is_offered_on_every_question")
+        is True,
+        "every_question_printed_exactly_once": bool(documents)
+        and all(
+            row.get("every_question_printed_exactly_once") is True for row in documents.values()
+        ),
+        "document_crosscheck_problems": crosscheck.get("problems"),
+        "ledger_problems": intake.get("ledger_problems"),
+        "answers_in_the_consequence_engine": consequences.get("n_answers"),
+        "controls": controls.get("n_controls"),
+        "controls_held": controls.get("expectations_held"),
+        "every_control_answer_is_planted_and_synthetic": controls.get(
+            "every_answer_is_planted_and_synthetic"
+        )
+        is True,
+    }
+    problems = []
+    if not facts["the_artifact_says_no_answer_is_in_the_tree"]:
+        problems.append(f"{REVIEWER_INTAKE_REL} no longer says that no answer is in the tree")
+    if not facts["the_artifact_says_no_professional_was_asked"]:
+        problems.append(f"{REVIEWER_INTAKE_REL} no longer says that no professional was asked")
+    if not facts["the_artifact_says_it_fetches_nothing"]:
+        problems.append(f"{REVIEWER_INTAKE_REL} no longer says it fetches nothing")
+    if not facts["the_artifact_says_it_calls_no_model"]:
+        problems.append(f"{REVIEWER_INTAKE_REL} no longer says it calls no model")
+    if not facts["the_artifact_says_it_edits_no_source_file"]:
+        problems.append(f"{REVIEWER_INTAKE_REL} no longer says it edits no source file")
+    if not facts["the_artifact_says_it_is_not_part_of_the_blind_review_pack"]:
+        problems.append(f"{REVIEWER_INTAKE_REL} no longer says it is outside the blind review pack")
+    if n_ledger_records != 0 or not facts["the_answer_ledger_says_it_is_empty"]:
+        problems.append(
+            f"{REVIEWER_LEDGER_REL} is not the empty ledger this scripted-control label reads; "
+            "the label is stale"
+        )
+    if not facts["outra_is_offered_on_every_question"]:
+        problems.append(f"{REVIEWER_INTAKE_REL} no longer says outra is offered everywhere")
+    if not facts["every_question_printed_exactly_once"] or crosscheck.get("problems"):
+        problems.append(f"{REVIEWER_INTAKE_REL}: the document cross-check no longer holds")
+    if intake.get("ledger_problems"):
+        problems.append(f"{REVIEWER_INTAKE_REL}: the answer ledger has validation problems")
+    if consequences.get("n_answers") != 0:
+        problems.append(f"{REVIEWER_INTAKE_REL}: the consequence engine reads an answer")
+    if (
+        not facts["every_control_answer_is_planted_and_synthetic"]
+        or controls.get("n_controls") != controls.get("expectations_held")
+        or not controls.get("n_controls")
+    ):
+        problems.append(
+            f"{REVIEWER_INTAKE_REL}: a control is missing, unheld or no longer planted and synthetic"
+        )
+    return {
+        "class": "scripted_control",
+        "labelled_files": [REVIEWER_INTAKE_REL],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": REVIEWER_LEDGER_REL,
+            "command": (
+                "make reviewer-answer-intake after the operator transcribes the professional's "
+                "filled answer sheet into data/legal_archive/answer_ledger.json under a dated "
+                "owner decision"
+            ),
+            "in_the_tree": bool(n_ledger_records),
+            "can_exist_when": (
+                "the professional has answered and the intake is recorded in a dated decision "
+                "entry; even then it is evidence for the owner's decision, never the decision "
+                "itself"
+            ),
+        },
+        "facts": facts,
+        "not_evidence_of": [
+            "that a tax professional was asked or answered: none was, and the ledger is empty",
+            "the legal correctness of any L2, L3 or L4 policy, source-acquisition obligation "
+            "or engine/gold choice",
+            "a blind professional review of benchmark items or a response under data/review",
+            "that the engineer's consequence mapping is the owner's decision or the law",
+            "that a future answer came from the person its provenance names",
+        ],
+        "problems": problems,
+    }
+
+
 RECORDS = {
     "regeneration_only_exercise": regeneration_only,
     "review_kind_plantings": review_kind,
@@ -587,6 +698,7 @@ RECORDS = {
     "source_archive_live_recheck": source_archive_live,
     "closure_controls": closure_controls,
     "named_defect_wave9_incomplete_journal": named_defect_incomplete_journal,
+    "reviewer_answer_intake": reviewer_answer_intake,
 }
 
 
@@ -680,6 +792,7 @@ def claims(records: dict[str, dict]) -> dict[str, dict]:
     source = records["source_archive_live_recheck"]["facts"]
     closure = records["closure_controls"]["facts"]
     named = records["named_defect_wave9_incomplete_journal"]["facts"]
+    intake = records["reviewer_answer_intake"]["facts"]
     repeat = kind["repeat"]
     named_complete = bool(named["end_event"]) and named["run_adoption_record_in_the_tree"]
     if named["end_event"] is None:
@@ -704,6 +817,12 @@ def claims(records: dict[str, dict]) -> dict[str, dict]:
         "professional_review_response_exists": (
             kind["reviewer_response_files_in_the_tree"] > 0,
             f"no file matches {REVIEW_GLOB}",
+        ),
+        "tax_professional_answer_recorded": (
+            bool(intake["answer_ledger_records"])
+            and not intake["ledger_problems"]
+            and intake["answers_in_the_consequence_engine"] == intake["answer_ledger_records"],
+            f"no answer is recorded in {REVIEWER_LEDGER_REL}; no professional has been asked",
         ),
         "review_kind_plantings_repeated_with_the_same_rows": (
             bool(repeat)

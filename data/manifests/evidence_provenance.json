@@ -12,7 +12,7 @@
   "live_recheck": "public sources fetched on one machine and compared with recorded hashes; a record of the moments in its log and of no other",
   "incomplete_run_journal": "durable rows written before a run ended or was lost; evidence about which copies started or returned, never a completed matrix, report, verdict or adoption"
  },
- "n_records": 7,
+ "n_records": 8,
  "n_records_that_are_production_evidence": 0,
  "records": {
   "regeneration_only_exercise": {
@@ -369,6 +369,49 @@
     "why a copy started without returning a row"
    ],
    "problems": []
+  },
+  "reviewer_answer_intake": {
+   "class": "scripted_control",
+   "labelled_files": [
+    "data/manifests/reviewer_answer_intake.json"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": "data/legal_archive/answer_ledger.json",
+    "command": "make reviewer-answer-intake after the operator transcribes the professional's filled answer sheet into data/legal_archive/answer_ledger.json under a dated owner decision",
+    "in_the_tree": false,
+    "can_exist_when": "the professional has answered and the intake is recorded in a dated decision entry; even then it is evidence for the owner's decision, never the decision itself"
+   },
+   "facts": {
+    "sha256": "f0ccf2ed09b8d58e76542b03ed591d11b372a6d8c1e8ff854256e99283f46047",
+    "the_artifact_says_no_answer_is_in_the_tree": true,
+    "the_artifact_says_no_professional_was_asked": true,
+    "the_artifact_says_it_fetches_nothing": true,
+    "the_artifact_says_it_calls_no_model": true,
+    "the_artifact_says_it_edits_no_source_file": true,
+    "the_artifact_says_it_is_not_part_of_the_blind_review_pack": true,
+    "answer_ledger_records": 0,
+    "the_answer_ledger_says_it_is_empty": true,
+    "questions": 58,
+    "questions_of_merit": 12,
+    "source_questions": 46,
+    "outra_is_offered_on_every_question": true,
+    "every_question_printed_exactly_once": true,
+    "document_crosscheck_problems": [],
+    "ledger_problems": [],
+    "answers_in_the_consequence_engine": 0,
+    "controls": 17,
+    "controls_held": 17,
+    "every_control_answer_is_planted_and_synthetic": true
+   },
+   "not_evidence_of": [
+    "that a tax professional was asked or answered: none was, and the ledger is empty",
+    "the legal correctness of any L2, L3 or L4 policy, source-acquisition obligation or engine/gold choice",
+    "a blind professional review of benchmark items or a response under data/review",
+    "that the engineer's consequence mapping is the owner's decision or the law",
+    "that a future answer came from the person its provenance names"
+   ],
+   "problems": []
   }
  },
  "claims": {
@@ -383,6 +426,10 @@
   "professional_review_response_exists": {
    "holds": false,
    "if_not_because": "no file matches data/review/*.json"
+  },
+  "tax_professional_answer_recorded": {
+   "holds": false,
+   "if_not_because": "no answer is recorded in data/legal_archive/answer_ledger.json; no professional has been asked"
   },
   "review_kind_plantings_repeated_with_the_same_rows": {
    "holds": true,
