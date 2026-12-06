@@ -544,8 +544,12 @@ def test_the_wave8_typed_claims_are_converted_on_this_descendant() -> None:
     observations = {o["run"]["id"]: o for o in receipt["observations"]}
     assert green_head in {o["commit"] for o in receipt["observations"]}
     head = next(o for o in receipt["observations"] if o["commit"] == green_head)
-    assert head["run"]["id"] == 47565956269
+    assert head["run"]["id"] == 47570708230
     assert head["green_on_every_matrix_interpreter"] is True
+    assert any(
+        row["run_id"] == 47565956269 and row["conclusion"] == "success"
+        for row in head["ledger_row"]["other_listed_runs_of_this_commit"]
+    )
 
     claims = {
         c["run_id"]: c
@@ -574,7 +578,18 @@ def test_the_wave8_typed_claims_are_converted_on_this_descendant() -> None:
         assert _git("merge-base", "--is-ancestor", obs["commit"], green_head).returncode == 0
 
     rows = _json(mr.JUSTIFICATIONS)["justifications"]
-    assert not [r for r in rows if r["kind"] == "disclosed_until_first_green_descendant"]
+    # The D173 temporary rows of the wave-8 commits are all converted; none of those commits
+    # may be a temporary row. The lane version of this test asserted no temporary row existed
+    # at all, which was true of its tree but is not a property the protocol promises: D187
+    # legitimately carries new temporary rows for the red wave-9 head and the lane-branch runs
+    # the refreshed ledger exposed, because disclosing a red run before its green descendant
+    # exists is exactly what the temporary kind is for.
+    wave8_commits = {claims[run_id]["head_sha"] for run_id in expected_observed | expected_permanent}
+    assert not [
+        r
+        for r in rows
+        if r["kind"] == "disclosed_until_first_green_descendant" and r["head_sha"] in wave8_commits
+    ]
     permanent = {r["run_id"]: r for r in rows if r["run_id"] in expected_permanent}
     assert set(permanent) == expected_permanent
     assert {r["kind"] for r in permanent.values()} == {"cancelled_before_any_job_failed"}
