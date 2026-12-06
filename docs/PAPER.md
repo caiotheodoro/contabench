@@ -13,7 +13,10 @@ reads a choice of paper once one is made; `ISSUES.md` issue 30 lists what is lef
 1. `data/paper/paper_values.json` names each value: a key, a registered claim, an artifact
    that claim's evidence names, a JSON pointer and a format. Tables name an artifact object and
    get one row per member, so a floor table cannot leave an arm out.
-2. `scripts/paper.py build` (`make paper`) reads the artifacts and writes `paper/generated/`:
+2. `scripts/paper.py build` reads the artifacts and writes `paper/generated/`; `make paper`
+   reaches that builder through the fixed-point runner of `make ci-recording-followers`,
+   which rebuilds the CI receipt first and repeats the complete pass until no output byte
+   moves. The files written are
    the value macros, the status block, the argument table, the three floor tables, the two
    tables of the item-number channel (`results/number_only_floor.json`, claim
    `C-NUMBER-CHANNEL`), the submission-gate table, the freeze items that do not pass, the
