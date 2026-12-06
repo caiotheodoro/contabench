@@ -189,6 +189,161 @@ def test_fetch_stores_the_run_its_jobs_their_logs_and_the_ledger(
     assert all("/logs" not in p or i < first_ledger_request for i, p in enumerate(api.asked))
 
 
+def _pair_repo(repo: Path) -> tuple[str, str]:
+    """A red content commit and its repair, with HEAD exactly on the repair."""
+    red = _pushed(repo)
+    green = _commit(repo, {"src/repair.py": "repair\n"}, "repair")
+    return red, green
+
+
+def test_pair_fetch_reads_both_runs_their_logs_and_the_ledger_before_any_write(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    red, green = _pair_repo(repo)
+    red_run = _run(7, red, "2026-01-02T00:00:00Z", conclusion="failure")
+    green_run = _run(9, green, "2026-01-03T00:00:00Z")
+    api = Api(
+        [red_run, green_run],
+        {
+            7: [_job(71, red_run, conclusion="failure")],
+            9: [_job(91, green_run)],
+        },
+    )
+
+    def no_write_yet(path: str) -> bytes:
+        # Every API response is read while neither evidence directory exists. The first
+        # filesystem write happens only after the last ledger response.
+        assert not (repo / ci.EVIDENCE / red).exists()
+        assert not (repo / ci.EVIDENCE / green).exists()
+        return api(path)
+
+    monkeypatch.setattr(ci, "_gh", no_write_yet)
+    before = _tree_files(repo)
+    result = ci.fetch_pair(repo, red, 7, green, green_run_id=9)
+    after = _tree_files(repo)
+    assert result["red"] == {
+        "sha": red,
+        "run_id": 7,
+        "conclusion": "failure",
+        "job_conclusions": {"validate (71)": "failure"},
+        "logs_written": ["job_71.log"],
+    }
+    assert result["green"]["run_id"] == 9
+    assert result["green"]["job_conclusions"] == {"validate (91)": "success"}
+    assert result["writes_completed_after_every_network_read"] is True
+    assert result["not_a_receipt_or_validation"] is True
+    for sha, job_id in ((red, 71), (green, 91)):
+        base = repo / ci.EVIDENCE / sha
+        assert (base / "run.json").is_file()
+        assert (base / "jobs.json").is_file()
+        assert (base / "tree.json").is_file()
+        assert (base / f"job_{job_id}.log").read_text() == f"log of job {job_id}\n"
+    assert [rel for rel in before if before[rel] != after[rel]] == [ci.LEDGER]
+    ledger = json.loads((repo / ci.LEDGER).read_text(encoding="utf-8"))
+    assert [(r["id"], r["conclusion"]) for r in ledger["runs"]] == [
+        (7, "failure"),
+        (9, "success"),
+    ]
+    first_ledger_request = next(i for i, p in enumerate(api.asked) if "runs?per_page=" in p)
+    assert all("/logs" not in p or i < first_ledger_request for i, p in enumerate(api.asked))
+
+
+def test_pair_fetch_preserves_a_cancelled_job_beside_a_failed_one(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    red, green = _pair_repo(repo)
+    red_run = _run(7, red, "2026-01-02T00:00:00Z", conclusion="failure")
+    green_run = _run(9, green, "2026-01-03T00:00:00Z")
+    api = Api(
+        [red_run, green_run],
+        {
+            7: [
+                _job(71, red_run, conclusion="cancelled"),
+                _job(72, red_run, conclusion="failure"),
+            ],
+            9: [_job(91, green_run)],
+        },
+    )
+    monkeypatch.setattr(ci, "_gh", api)
+    result = ci.fetch_pair(repo, red, 7, green, green_run_id=9)
+    assert result["red"]["conclusion"] == "failure"
+    assert result["red"]["job_conclusions"] == {
+        "validate (71)": "cancelled",
+        "validate (72)": "failure",
+    }
+    assert result["red"]["logs_written"] == ["job_71.log", "job_72.log"]
+
+
+@pytest.mark.parametrize(
+    "red_conclusion,green_conclusion,match",
+    [
+        ("success", "success", "not red debt"),
+        ("failure", "failure", "answers no red run"),
+    ],
+)
+def test_pair_fetch_refuses_a_pair_that_is_not_red_answered_by_green(
+    repo: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    red_conclusion: str,
+    green_conclusion: str,
+    match: str,
+) -> None:
+    red, green = _pair_repo(repo)
+    red_run = _run(7, red, "2026-01-02T00:00:00Z", conclusion=red_conclusion)
+    green_run = _run(9, green, "2026-01-03T00:00:00Z", conclusion=green_conclusion)
+    api = Api(
+        [red_run, green_run],
+        {
+            7: [_job(71, red_run, conclusion=red_conclusion)],
+            9: [_job(91, green_run, conclusion=green_conclusion)],
+        },
+    )
+    monkeypatch.setattr(ci, "_gh", api)
+    before = _tree_files(repo)
+    with pytest.raises(ci.EvidenceError, match=match):
+        ci.fetch_pair(repo, red, 7, green, green_run_id=9)
+    assert _tree_files(repo) == before
+
+
+def test_pair_fetch_refuses_another_head_before_touching_the_network(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    red, green = _pair_repo(repo)
+    _commit(repo, {"src/later.py": "later\n"}, "unvalidated later content")
+    api = Api([], {})
+    monkeypatch.setattr(ci, "_gh", api)
+    before = _tree_files(repo)
+    with pytest.raises(ci.EvidenceError, match="not the green commit"):
+        ci.fetch_pair(repo, red, 7, green, green_run_id=9)
+    assert api.asked == []
+    assert _tree_files(repo) == before
+
+
+def test_pair_rehearsal_and_plan_keep_exact_red_identity_cancellation_and_self_evidence_apart() -> (
+    None
+):
+    rehearsal = ci.pair_rehearsal()
+    assert rehearsal["all_held"], [row for row in rehearsal["scenarios"] if not row["held"]]
+    assert {row["name"] for row in rehearsal["scenarios"]} == {
+        "red_failure_plus_green_descendant_may_be_acquired",
+        "red_cancellation_plus_green_descendant_may_be_acquired",
+        "green_not_completed_waits",
+        "red_success_is_not_red_debt",
+        "green_failure_answers_nothing",
+        "non_descendant_green_answers_nothing",
+        "acquisition_at_another_head_would_hide_content",
+    }
+    plan = ci.pair_recording_plan("a" * 40, 47641496560, "b" * 40, 99)
+    assert plan["red"] == {"sha": "a" * 40, "run_id": 47641496560}
+    assert plan["green"] == {"sha": "b" * 40, "run_id": 99}
+    assert "--red-run-id 47641496560" in plan["acquisition_command"]
+    assert "--green-run-id 99" in plan["acquisition_command"]
+    assert "read last" in plan["network_before_write_order"][-2]
+    assert plan["network_before_write_order"][-1].startswith("only then: write both evidence")
+    assert "not rewritten as a failure" in plan["cancellation_rule"]
+    assert "observed itself" in plan["self_evidence_rule"]
+
+
 @pytest.mark.parametrize("status", ["in_progress", "queued"])
 def test_a_run_that_has_not_ended_is_not_recorded_and_nothing_is_written(
     repo: Path, monkeypatch: pytest.MonkeyPatch, status: str

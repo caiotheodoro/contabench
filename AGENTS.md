@@ -50,7 +50,7 @@ uv run contabench baselines --split dev --seed 42
 | Leak probe (decision-content overlap; MinHash reported) | `src/contabench/audit/` |
 | Draft hypotheses & guards (untagged) | `PRE-REGISTRATION.md` |
 | Public data sources, hashes, and downloads still pending | `DATA_SOURCES.md` |
-| Hosted CI runs observed, per commit, with their logs; exact conversion of temporary typed claims | `data/manifests/ci_receipt.json`, `scripts/ci_receipt.py`, `scripts/ci_merged_runs.py conversion-plan` |
+| Hosted CI runs observed, per commit, with their logs; exact conversion of temporary typed claims; red/green pair acquisition that reads both runs and logs and the ledger before writing | `data/manifests/ci_receipt.json`, `scripts/ci_receipt.py`, `scripts/ci_merged_runs.py conversion-plan` |
 | Final-validation/hosted-observation order, timeout-cancellation disclosure, read-only run inspection; never evidence by itself | `docs/FINAL_VALIDATION_CHAIN.md`, `scripts/final_validation_chain.py`, `tests/test_final_validation_chain.py` |
 | Paper scaffold, its value specification and its gate | `paper/`, `data/paper/paper_values.json`, `scripts/paper.py`, `scripts/paper_choice.py`, `docs/PAPER.md` |
 | Paper roadmap tables: evidence matrix, negative results, operator records still open, missing experiments, scope, reproduction (D133) | `data/paper/paper_roadmap.json`, `scripts/paper_roadmap.py`, `tests/test_paper_roadmap.py` |

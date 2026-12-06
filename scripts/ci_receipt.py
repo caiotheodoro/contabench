@@ -1290,8 +1290,12 @@ def diagnose_failed_log(raw: bytes) -> dict[str, Any]:
     return {"failed_subtarget": entered[-1] if entered else None, "failed_tests": tests}
 
 
-def fetch_ledger(root: Path) -> dict[str, Any]:
-    """Every run of the workflow in the repository, with why each failed job failed."""
+def fetch_ledger(root: Path, log_cache: dict[int, bytes] | None = None) -> dict[str, Any]:
+    """Every run of the workflow in the repository, with why each failed job failed.
+
+    `log_cache` is exact evidence already read for this recording. The ledger's diagnosis may
+    use it for the same job id, but the cached bytes are never written as ledger rows.
+    """
     runs: list[dict[str, Any]] = []
     page = 1
     while True:
@@ -1325,9 +1329,10 @@ def fetch_ledger(root: Path) -> dict[str, Any]:
             }
             if j["status"] == "completed" and j["conclusion"] not in ("success", "skipped"):
                 try:
-                    row.update(
-                        diagnose_failed_log(_gh(f"repos/{REPOSITORY}/actions/jobs/{j['id']}/logs"))
-                    )
+                    raw_log = (log_cache or {}).get(j["id"])
+                    if raw_log is None:
+                        raw_log = _gh(f"repos/{REPOSITORY}/actions/jobs/{j['id']}/logs")
+                    row.update(diagnose_failed_log(raw_log))
                 except EvidenceError as exc:
                     row["log_unavailable"] = str(exc)
             job_rows.append(row)
@@ -1398,7 +1403,13 @@ def run_record(run: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def fetch(root: Path, sha: str, *, with_ledger: bool = True, run_id: int | None = None) -> None:
+def collect_run(root: Path, sha: str, *, run_id: int | None = None) -> dict[str, Any]:
+    """Read one completed run and everything an observation of it stores, writing nothing.
+
+    The returned bundle is the unit a pair fetch can hold in memory while it reads the second
+    run and the ledger. `run.json` and `tree.json` are projections rendered here; `jobs.json`
+    and every log are the exact bytes the API returned.
+    """
     sha = _git(root, "rev-parse", "--verify", f"{sha}^{{commit}}").strip()
     listed = json.loads(_gh(f"repos/{REPOSITORY}/actions/runs?head_sha={sha}&per_page=100"))
     runs = [r for r in listed.get("workflow_runs", []) if r.get("path") == WORKFLOW_PATH]
@@ -1427,29 +1438,325 @@ def fetch(root: Path, sha: str, *, with_ledger: bool = True, run_id: int | None 
         if j.get("run_attempt") == run.get("run_attempt")
     }
     tree = commit_tree(root, sha)
+    return {
+        "sha": sha,
+        "run_id": run_id,
+        "run": run,
+        "jobs_raw": jobs_raw,
+        "jobs": jobs,
+        "logs": logs,
+        "tree": tree,
+    }
+
+
+def write_collected_run(root: Path, collected: dict[str, Any]) -> None:
+    """Write a bundle of `collect_run`. Called only after every network read has succeeded."""
+    sha = collected["sha"]
+    base = root / EVIDENCE / sha
+    base.mkdir(parents=True, exist_ok=True)
+    (base / "run.json").write_text(dump(run_record(collected["run"])), encoding="utf-8")
+    (base / "jobs.json").write_bytes(collected["jobs_raw"])
+    for job_id, raw in collected["logs"].items():
+        (base / f"job_{job_id}.log").write_bytes(raw)
+    (base / "tree.json").write_text(dump(collected["tree"]), encoding="utf-8")
+
+
+def _latest_listed_run(ledger: dict[str, Any], sha: str) -> dict[str, Any] | None:
+    listed = [r for r in ledger["runs"] if r["head_sha"] == sha]
+    return max(listed, key=lambda r: (r["created_at"], r["id"]), default=None)
+
+
+def _check_latest_listed(ledger: dict[str, Any], sha: str, run_id: int) -> None:
+    latest = _latest_listed_run(ledger, sha)
+    if latest is None or latest["id"] != run_id:
+        raise EvidenceError(
+            f"run {run_id} of {sha} is not the latest run of the commit the ledger lists "
+            f"({None if latest is None else latest['id']}): nothing written; "
+            "fetch again"
+        )
+
+
+def fetch(root: Path, sha: str, *, with_ledger: bool = True, run_id: int | None = None) -> None:
+    collected = collect_run(root, sha, run_id=run_id)
+    sha = collected["sha"]
+    run_id = collected["run_id"]
     # DECISIONS.md D122. Every request is made before anything is written, the ledger last, so
     # a fetch that stops part-way leaves the tree as it was. The ledger is read after the run:
     # if it lists another run of the commit as the latest, the commit was run again while this
     # fetch was reading, and the run just read is not the one to record.
     ledger = fetch_ledger(root) if with_ledger else None
     if ledger is not None:
-        listed_now = [r for r in ledger["runs"] if r["head_sha"] == sha]
-        latest_now = max(listed_now, key=lambda r: (r["created_at"], r["id"]), default=None)
-        if latest_now is None or latest_now["id"] != run_id:
-            raise EvidenceError(
-                f"run {run_id} of {sha} is not the latest run of the commit the ledger lists "
-                f"({None if latest_now is None else latest_now['id']}): nothing written; "
-                "fetch again"
-            )
-    base = root / EVIDENCE / sha
-    base.mkdir(parents=True, exist_ok=True)
-    (base / "run.json").write_text(dump(run_record(run)), encoding="utf-8")
-    (base / "jobs.json").write_bytes(jobs_raw)
-    for job_id, raw in logs.items():
-        (base / f"job_{job_id}.log").write_bytes(raw)
-    (base / "tree.json").write_text(dump(tree), encoding="utf-8")
+        _check_latest_listed(ledger, sha, run_id)
+    write_collected_run(root, collected)
     if ledger is not None:
         (root / LEDGER).write_text(dump(ledger), encoding="utf-8")
+
+
+def pair_recording_plan(
+    red_sha: str,
+    red_run_id: int,
+    green_sha: str = "<green-descendant>",
+    green_run_id: int | None = None,
+) -> dict[str, Any]:
+    """The exact acquisition and recording order of one red run and its green answer.
+
+    This is a plan, not evidence: it runs no fetch and writes nothing. The command it prints is
+    executable only when the green descendant's hosted run has already completed green.
+    """
+    return {
+        "schema": "contabench.ci_red_green_pair_plan.v1",
+        "what": (
+            "The recording order of one exact not-green run and the exact green run of the "
+            "descendant answering it. It is not a receipt, not a validation, and not evidence."
+        ),
+        "red": {"sha": red_sha, "run_id": red_run_id},
+        "green": {"sha": green_sha, "run_id": green_run_id},
+        "preflight": [
+            "the red commit is a strict ancestor of the green commit",
+            "HEAD is exactly the green commit and the worktree is clean before acquisition",
+            "the red run is completed and did not conclude success",
+            "the green run is completed and concluded success",
+            "both run ids are runs of the commits they are claimed to be of",
+        ],
+        "acquisition_command": (
+            "python scripts/ci_receipt.py pair-fetch "
+            f"--red-sha {red_sha} --red-run-id {red_run_id} "
+            f"--green-sha {green_sha}"
+            + ("" if green_run_id is None else f" --green-run-id {green_run_id}")
+        ),
+        "read_only_inspection_commands": [
+            (
+                "python scripts/final_validation_chain.py run-status "
+                f"--sha {red_sha} --run-id {red_run_id}"
+            ),
+            (
+                "python scripts/final_validation_chain.py run-status "
+                f"--sha {green_sha}" + ("" if green_run_id is None else f" --run-id {green_run_id}")
+            ),
+        ],
+        "network_before_write_order": [
+            "red run listing and exact red run record",
+            "red job records and the logs of the attempt the red run record names",
+            "green run listing and exact green run record",
+            "green job records and the logs of the attempt the green run record names",
+            "the ledger of every workflow run, read last",
+            "only then: write both evidence directories and the refreshed ledger",
+        ],
+        "files_written_only_after_every_read": [
+            f"{EVIDENCE}/<red-sha>/run.json, jobs.json, tree.json, job_<id>.log",
+            f"{EVIDENCE}/<green-sha>/run.json, jobs.json, tree.json, job_<id>.log",
+            LEDGER,
+        ],
+        "refusals_before_any_write": [
+            "either run is queued, in progress or otherwise not completed",
+            "the red run concluded success",
+            "the green run did not conclude success",
+            "a run id belongs to another commit or another workflow",
+            "the green commit is not a descendant of the red commit",
+            "HEAD is not the green commit, or the worktree is not clean",
+            "the ledger lists a later run of either commit",
+            "any API request fails",
+        ],
+        "after_evidence_is_written": [
+            "run `make ci-recording-followers` so the receipt, observations table and paper provenance move together",
+            "run `python scripts/ci_merged_runs.py conversion-plan` and convert or permanently cover every expired temporary row in the same recording commit",
+            "inspect the diff: evidence, recording outputs, follower outputs and deliberate justification rows only; no test, statute, result, review or source edit sneaks in",
+            "commit the recording commit, validate it locally with `make validate-receipt`, then push it",
+            "the recording commit is the next unobserved head; it never carries its own future run",
+        ],
+        "cancellation_rule": (
+            "A cancelled job remains cancelled in jobs.json and its log. It is not rewritten as "
+            "a failure, and a failed sibling job is not rewritten as a cancellation or timeout."
+        ),
+        "self_evidence_rule": (
+            "The green commit is evidence only after a descendant recording commit contains the "
+            "fetched bytes. Nothing in this plan amends the green commit or pretends it observed "
+            "itself."
+        ),
+    }
+
+
+def pair_rehearsal() -> dict[str, Any]:
+    """Exercise the pair ordering in memory; no network, no write, no validation."""
+    scenarios = [
+        {
+            "name": "red_failure_plus_green_descendant_may_be_acquired",
+            "red_conclusion": "failure",
+            "green_conclusion": "success",
+            "red_is_ancestor": True,
+            "head_is_green": True,
+            "may_acquire": True,
+        },
+        {
+            "name": "red_cancellation_plus_green_descendant_may_be_acquired",
+            "red_conclusion": "cancelled",
+            "green_conclusion": "success",
+            "red_is_ancestor": True,
+            "head_is_green": True,
+            "may_acquire": True,
+        },
+        {
+            "name": "green_not_completed_waits",
+            "red_conclusion": "failure",
+            "green_conclusion": None,
+            "red_is_ancestor": True,
+            "head_is_green": True,
+            "may_acquire": False,
+        },
+        {
+            "name": "red_success_is_not_red_debt",
+            "red_conclusion": "success",
+            "green_conclusion": "success",
+            "red_is_ancestor": True,
+            "head_is_green": True,
+            "may_acquire": False,
+        },
+        {
+            "name": "green_failure_answers_nothing",
+            "red_conclusion": "failure",
+            "green_conclusion": "failure",
+            "red_is_ancestor": True,
+            "head_is_green": True,
+            "may_acquire": False,
+        },
+        {
+            "name": "non_descendant_green_answers_nothing",
+            "red_conclusion": "failure",
+            "green_conclusion": "success",
+            "red_is_ancestor": False,
+            "head_is_green": True,
+            "may_acquire": False,
+        },
+        {
+            "name": "acquisition_at_another_head_would_hide_content",
+            "red_conclusion": "failure",
+            "green_conclusion": "success",
+            "red_is_ancestor": True,
+            "head_is_green": False,
+            "may_acquire": False,
+        },
+    ]
+    rows = []
+    for row in scenarios:
+        may = (
+            row["red_conclusion"] not in (None, "success")
+            and row["green_conclusion"] == "success"
+            and row["red_is_ancestor"]
+            and row["head_is_green"]
+        )
+        rows.append({**row, "held": may is row["may_acquire"]})
+    order = pair_recording_plan("<red-sha>", 0)["network_before_write_order"]
+    checks = {
+        "every_scenario_held": all(row["held"] for row in rows),
+        "red_is_read_before_green": order[0].startswith("red run")
+        and order[2].startswith("green run"),
+        "all_logs_are_read_before_the_ledger": order.index(
+            "green job records and the logs of the attempt the green run record names"
+        )
+        < order.index("the ledger of every workflow run, read last"),
+        "writes_are_after_every_read": order[-1]
+        == "only then: write both evidence directories and the refreshed ledger",
+    }
+    return {
+        "schema": "contabench.ci_red_green_pair_rehearsal.v1",
+        "what": "In-memory rehearsal of exact red/green pair acquisition; writes nothing and is not validation.",
+        "scenarios": rows,
+        "checks": checks,
+        "all_held": all(checks.values()),
+    }
+
+
+def _clean_worktree(root: Path) -> bool:
+    return _git(root, "status", "--porcelain").strip() == ""
+
+
+def pair_preflight(root: Path, red_sha: str, green_sha: str) -> tuple[str, str]:
+    """Git-only pair preconditions. Returns the resolved commit ids."""
+    red = _git(root, "rev-parse", "--verify", f"{red_sha}^{{commit}}").strip()
+    green = _git(root, "rev-parse", "--verify", f"{green_sha}^{{commit}}").strip()
+    if red == green:
+        raise EvidenceError("the red and green commits are the same commit: nothing is answered")
+    if not _is_ancestor(root, red, green):
+        raise EvidenceError(
+            f"green commit {green} does not descend from red commit {red}: nothing written"
+        )
+    head = _git(root, "rev-parse", "HEAD").strip()
+    if head != green:
+        raise EvidenceError(
+            f"HEAD is {head}, not the green commit {green}: acquisition at another head could "
+            "hide unvalidated content; nothing written"
+        )
+    if not _clean_worktree(root):
+        raise EvidenceError("the worktree is not clean before pair acquisition: nothing written")
+    return red, green
+
+
+def _check_pair_conclusions(red: dict[str, Any], green: dict[str, Any]) -> None:
+    red_run, green_run = red["run"], green["run"]
+    if red_run.get("conclusion") == "success":
+        raise EvidenceError(
+            f"run {red_run.get('id')} of {red['sha']} concluded success: it is not red debt; nothing written"
+        )
+    if green_run.get("conclusion") != "success":
+        raise EvidenceError(
+            f"run {green_run.get('id')} of {green['sha']} concluded "
+            f"{green_run.get('conclusion')}: it answers no red run; nothing written"
+        )
+
+
+def fetch_pair(
+    root: Path,
+    red_sha: str,
+    red_run_id: int,
+    green_sha: str,
+    *,
+    green_run_id: int | None = None,
+) -> dict[str, Any]:
+    """Acquire one exact not-green run and the exact green run of its descendant.
+
+    Every API object of both runs — run records, job records and logs of the observed attempts
+    — is read before the ledger, and the ledger is read before the first byte is written. A
+    refusal or failed request therefore leaves the tree as it was. The write itself is small and
+    deterministic; it is not a commit, and it is never a receipt.
+    """
+    red_sha, green_sha = pair_preflight(root, red_sha, green_sha)
+    red = collect_run(root, red_sha, run_id=red_run_id)
+    green = collect_run(root, green_sha, run_id=green_run_id)
+    _check_pair_conclusions(red, green)
+    ledger = fetch_ledger(root, log_cache={**red["logs"], **green["logs"]})
+    _check_latest_listed(ledger, red_sha, red_run_id)
+    _check_latest_listed(ledger, green_sha, green["run_id"])
+    write_collected_run(root, red)
+    write_collected_run(root, green)
+    (root / LEDGER).write_text(dump(ledger), encoding="utf-8")
+    return {
+        "schema": "contabench.ci_red_green_pair_fetch.v1",
+        "red": {
+            "sha": red_sha,
+            "run_id": red_run_id,
+            "conclusion": red["run"].get("conclusion"),
+            "job_conclusions": {
+                str(j.get("name")): j.get("conclusion")
+                for j in sorted(red["jobs"], key=lambda row: str(row.get("name")))
+                if j.get("run_attempt") == red["run"].get("run_attempt")
+            },
+            "logs_written": sorted(f"job_{job_id}.log" for job_id in red["logs"]),
+        },
+        "green": {
+            "sha": green_sha,
+            "run_id": green["run_id"],
+            "conclusion": green["run"].get("conclusion"),
+            "job_conclusions": {
+                str(j.get("name")): j.get("conclusion")
+                for j in sorted(green["jobs"], key=lambda row: str(row.get("name")))
+                if j.get("run_attempt") == green["run"].get("run_attempt")
+            },
+            "logs_written": sorted(f"job_{job_id}.log" for job_id in green["logs"]),
+        },
+        "ledger_fetched_at": ledger["fetched_at"],
+        "writes_completed_after_every_network_read": True,
+        "not_a_receipt_or_validation": True,
+    }
 
 
 # --------------------------------------------------------------------------------------------
@@ -1465,6 +1772,29 @@ def main(argv: list[str] | None = None) -> int:
         "--run-id",
         type=int,
         help="record exactly this run of the commit (still refused if the ledger lists a later one)",
+    )
+    pair = sub.add_parser(
+        "pair-fetch",
+        help=(
+            "acquire one exact not-green run and the exact green run of its descendant "
+            "(network, GET only); every read precedes every write"
+        ),
+    )
+    pair.add_argument("--red-sha", required=True)
+    pair.add_argument("--red-run-id", type=int, required=True)
+    pair.add_argument("--green-sha", required=True)
+    pair.add_argument("--green-run-id", type=int)
+    plan = sub.add_parser(
+        "pair-plan",
+        help="print the exact red/green acquisition and recording order; writes nothing",
+    )
+    plan.add_argument("--red-sha", required=True)
+    plan.add_argument("--red-run-id", type=int, required=True)
+    plan.add_argument("--green-sha", default="<green-descendant>")
+    plan.add_argument("--green-run-id", type=int)
+    sub.add_parser(
+        "pair-rehearsal",
+        help="rehearse red/green pair acquisition in memory; writes nothing",
     )
     sub.add_parser("build", help="write the receipt from the committed evidence (offline)")
     sub.add_parser("check", help="the committed receipt is what the evidence gives (offline)")
@@ -1485,6 +1815,36 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "fetch":
             fetch(ROOT, args.sha, with_ledger=not args.no_ledger, run_id=args.run_id)
+        elif args.command == "pair-fetch":
+            result = fetch_pair(
+                ROOT,
+                args.red_sha,
+                args.red_run_id,
+                args.green_sha,
+                green_run_id=args.green_run_id,
+            )
+            print(dump(result), end="")
+            return 0
+        elif args.command == "pair-plan":
+            print(
+                dump(
+                    pair_recording_plan(
+                        args.red_sha,
+                        args.red_run_id,
+                        args.green_sha,
+                        args.green_run_id,
+                    )
+                ),
+                end="",
+            )
+            return 0
+        elif args.command == "pair-rehearsal":
+            result = pair_rehearsal()
+            print(dump(result), end="")
+            if not result["all_held"]:
+                print("ci-receipt: a pair rehearsal invariant did not hold", file=sys.stderr)
+                return 1
+            return 0
         receipt = build_receipt(ROOT)
         text = dump(receipt)
         doc = render_observations_doc(receipt)
