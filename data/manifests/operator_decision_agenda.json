@@ -16,7 +16,8 @@
   "gb_record": "data/manifests/gb_renewal_record.json",
   "strict_signoff": "data/manifests/strict_json_signoff.json",
   "strict_evidence": "data/manifests/strict_json_decision_evidence.json",
-  "legal_acquisition_plan": "data/legal_archive/acquisition_plan.json"
+  "legal_acquisition_plan": "data/legal_archive/acquisition_plan.json",
+  "merge_validation_structural_barrier": "data/integration/merge_validation_structural_barrier/wave9-integrated.json"
  },
  "counts": {
   "register_rows": 36,
@@ -30,7 +31,7 @@
   "open_owner_operator_decision_gates": 36,
   "open_decision_gates_with_register_rows": 16,
   "open_decision_gates_without_register_rows": 20,
-  "packages": 7
+  "packages": 8
  },
  "packages": [
   {
@@ -299,6 +300,63 @@
     "the temporary wave-8 recording-order debt has no permanent operator rule"
    ],
    "prerequisite_input": []
+  },
+  {
+   "id": "push-gate-and-merge-chain-policy",
+   "title": "Answer the two controlled integration-validation policy rows without calling either answer validation evidence",
+   "register_rows": [
+    "merge-chain-validation-policy",
+    "push-gate-installation-policy"
+   ],
+   "unrowed_decision_gates": [],
+   "basis": [
+    {
+     "artifact": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+     "pointer": "/policy_state",
+     "means": "both controlled policy decisions are null and a non-null value is valid only with its dated entry"
+    },
+    {
+     "artifact": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+     "pointer": "/push_gate_installation/rehearsal",
+     "means": "the hook rows are scripted controls in a rehearsal repository, never evidence about a real clone"
+    },
+    {
+     "artifact": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+     "pointer": "/validation_invariants",
+     "means": "supplementary records are not validation, red receipts are not rewritten, and history is not rewritten"
+    }
+   ],
+   "exact_evidence_needed": [
+    "one dated owner entry for each row, naming a controlled option and carrying a reversal clause",
+    "data/integration/push_gate_merge_chain_policy_state.json moved in the same change to the controlled decision and entry id",
+    "for a hook-installation answer, machine-local installation or disclosure evidence exactly scoped to that answer, with no claim of hosted enforcement unless owner evidence exists",
+    "for a merge-chain answer, the supplementary-record, backfill, regeneration and exact-validation consequences stated in the same entry"
+   ],
+   "controlled_options": {
+    "push-gate-installation-policy": [
+     "require_local_hook_installation_in_integration_clones",
+     "keep_local_hook_optional_and_disclose_unproven_pushes",
+     "require_local_installation_and_seek_hosted_enforcement"
+    ],
+    "merge-chain-validation-policy": [
+     "keep_recursive_representation_and_collect_exact_red_receipts",
+     "redesign_decision_scope_for_future_merges",
+     "change_future_integration_order_without_changing_validation",
+     "combine_decision_scope_and_integration_order_redesign"
+    ]
+   },
+   "consequence_of_no_decision": [
+    "both controlled policy-state fields stay null and the structural-barrier packet remains open_not_decided",
+    "a push from a clone whose hook state is not shown proves no push-gate compliance",
+    "the wave-9 merge heads remain not_validated and the recursive recording-order debt remains without a permanent owner policy"
+   ],
+   "prerequisite_input": [
+    "owner policy answer"
+   ],
+   "not_evidence_and_not_permission": [
+    "the scripted rehearsal does not inspect or install a hook in this or any other real clone",
+    "answering either row would operate a policy; it would not validate a merge head or make a red run green"
+   ]
   }
  ],
  "decision_items": [
@@ -4193,7 +4251,9 @@
    "closure_gates": [],
    "comes_after_register_rows": [],
    "prerequisite_gates": [],
-   "packages": [],
+   "packages": [
+    "push-gate-and-merge-chain-policy"
+   ],
    "options": [
     "require_local_hook_installation_in_integration_clones",
     "keep_local_hook_optional_and_disclose_unproven_pushes",
@@ -4276,7 +4336,9 @@
    "closure_gates": [],
    "comes_after_register_rows": [],
    "prerequisite_gates": [],
-   "packages": [],
+   "packages": [
+    "push-gate-and-merge-chain-policy"
+   ],
    "options": [
     "keep_recursive_representation_and_collect_exact_red_receipts",
     "redesign_decision_scope_for_future_merges",
