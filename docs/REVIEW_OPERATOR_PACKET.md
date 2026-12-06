@@ -23,8 +23,8 @@ These are the committed bytes this packet reads. `send_class` says whether the f
 | `data/manifests/review_pack/kits.json` | `ab392ca345291ad6af3d0f176af62d741fb0c4c2523627fcdfdc4d3eb68c9f8d` | 2019 | committed checksums of every kit member and archive | `never_sent` |
 | `docs/review/INSTRUCOES_REVISOR.md` | `326503c4d7cfa6dee8d5c82020e7c62f52066faba6f17a694302a0c7b60bee14` | 7043 | the reviewer instructions, copied into each kit | `inside_kit` |
 | `docs/REVIEW_PROTOCOL.md` | `6ce7c0c05f7021964af6cc1f9ccb794b61c6accc201ca05ce08862cb7264d841` | 25926 | the protocol the operator follows | `operator_only` |
-| `DECISIONS.md` | `1849902c98b9df3ed2d7113c408272b943ebe34cc73fb9c194149c1cb3ce6193` | 1012049 | the decision log in which operator answers, resolution citations and intake lines stand | `never_sent` |
-| `data/closure/closure_spec.json` | `804b4e557ede13db6530c9cbda12df8af40cd52ff8b09acac6cc6c8144798465` | 101400 | closure gates for the open review decisions | `operator_only` |
+| `DECISIONS.md` | `478a6fa3e07f6c7bb373f8c809f20127a3a02a4aac2aafd47fe48b1d3686c1bf` | 1017450 | the decision log in which operator answers, resolution citations and intake lines stand | `never_sent` |
+| `data/closure/closure_spec.json` | `198e987fec1455ff44b0c2cba66559b3ffb6190947f8ddde57a2ded2990d9375` | 101713 | closure gates for the open review decisions | `operator_only` |
 | `data/operator/decision_register.json` | `43fd8f6ff594fba55f41e7e79a3d259d7da27a15c65277f5aefbcd87e89aa6d3` | 48880 | hand-kept register of operator questions, all undecided unless the operator acts | `operator_only` |
 | `docs/OPERATOR_DECISION_REGISTER.md` | `2e6289d5c29c248d3d8d715e0f7b0b4ea1f37c0ca039bbdf2d12793305b6dda6` | 49335 | rendered operator-decision register used before engagement | `operator_only` |
 | `docs/REVIEW_BLIND_MINIMUM_PACKET.md` | `c7b0a2782d5ac9db1c0cf5457d7d4acb13be3757990d27523133c9d577e6670f` | 19916 | the undecided blind-minimum policy packet | `operator_only` |
@@ -37,7 +37,7 @@ These are the committed bytes this packet reads. `send_class` says whether the f
 | `scripts/review_production_path.py` | `514ae5b2aa8629ff56d450dda7ec36b2b5f37bb55c48022d3eb757aaaaeeb90e` | 75314 | intake-line reader, production-path evaluator and status command | `operator_only` |
 | `scripts/review_blind_minimum.py` | `f0f8d8f3fe1029e02a038c1375f10c8437db4f32ffeab87cf86dc4f99e279564` | 53650 | candidate blind-minimum rules and scripted scenarios | `operator_only` |
 | `scripts/review_operator_packet.py` | `1dd26b26dd11fbbc13e9eb95402a69d1daffb30ac6ca5f4b951f3e5757aac5f5` | 39883 | the script that builds this operator packet | `operator_only` |
-| `Makefile` | `62c40084f362190547c910043da0e75dbbbf09bba6d36475a99a6d91de6c52fe` | 82170 | the target names used by this runbook | `operator_only` |
+| `Makefile` | `126b6423f77717c3cd17d0da7bf5bf3f1244c6a1e082ea012ce1c9332caa4fb1` | 83202 | the target names used by this runbook | `operator_only` |
 
 ## Exact reviewer file set
 

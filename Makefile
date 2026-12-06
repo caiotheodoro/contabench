@@ -789,3 +789,13 @@ operator-decision-agenda-check: ## The owner/operator execution agenda is what t
 
 operator-decision-agenda-status: ## Print the agenda counts and per-milestone decision-subset sizes; exit 2 on a refusal. Writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/operator_decision_agenda.py status
+
+.PHONY: operator-execution-runbook operator-execution-runbook-check operator-execution-runbook-status
+operator-execution-runbook: ## Rewrite data/manifests/operator_execution_runbook.json and docs/OPERATOR_EXECUTION_RUNBOOK.md from the committed wave-9 professional, legal, strict, signing, H4, loss-profile, paper-choice and operator packages (DECISIONS.md D191). Reads committed files; decides, signs, authorizes and fetches nothing.
+	PYTHONPATH=src $(PYTHON) scripts/operator_execution_runbook.py build --write
+
+operator-execution-runbook-check: ## The consolidated operator execution runbook is what this tree gives: dependencies, blockers, hashes, commands and consequences; nothing decided (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/operator_execution_runbook.py build
+
+operator-execution-runbook-status: ## Print the consolidated runbook's current blockers; exits 2 while execution is blocked. Writes nothing and performs nothing.
+	PYTHONPATH=src $(PYTHON) scripts/operator_execution_runbook.py status

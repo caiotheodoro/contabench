@@ -1,0 +1,160 @@
+"""The consolidated operator execution runbook is generated, dependency-ordered and inert."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _module():
+    if "operator_execution_runbook" in sys.modules:
+        return sys.modules["operator_execution_runbook"]
+    spec = importlib.util.spec_from_file_location(
+        "operator_execution_runbook", ROOT / "scripts" / "operator_execution_runbook.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["operator_execution_runbook"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _built():
+    return _module().outputs(ROOT)
+
+
+def test_committed_runbook_files_are_what_the_tree_gives():
+    files, _ = _built()
+    for rel, text in files.items():
+        assert (ROOT / rel).read_text(encoding="utf-8") == text, (
+            f"{rel} is stale; run make operator-execution-runbook"
+        )
+
+
+def test_the_runbook_decides_signs_authorizes_fetches_and_imports_nothing():
+    _, m = _built()
+    assert m["decides"] == []
+    assert m["recommends"] == []
+    assert m["authorizes"] == []
+    assert m["signs"] == []
+    assert m["fetches"] == []
+    assert m["calls_no_model"] is True
+    assert m["builds_no_test_frozen_item"] is True
+    assert m["fetches_nothing"] is True
+    assert m["imports_no_professional_answer"] is True
+    assert m["writes_no_intake_signing_authorization_or_paper_choice_line"] is True
+
+
+def test_input_hashes_are_exact_and_cover_the_wave9_packages():
+    _, m = _built()
+    rows = {r["path"]: r for r in m["inputs"]}
+    required = {
+        "data/manifests/review_operator_packet.json",
+        "data/legal_archive/execution_packet.json",
+        "data/manifests/strict_json_unwalked_pair_execution_readiness.json",
+        "data/signing_readers/reader_parity.json",
+        "data/manifests/h4_signoff.json",
+        "data/manifests/loss_profile_decision_deepening.json",
+        "data/paper/paper_values.json",
+        "data/manifests/operator_decision_agenda.json",
+    }
+    assert required <= set(rows)
+    for rel in required:
+        data = (ROOT / rel).read_bytes()
+        import hashlib
+
+        assert rows[rel]["sha256"] == hashlib.sha256(data).hexdigest()
+        assert rows[rel]["bytes"] == len(data)
+
+
+def test_dependencies_are_acyclic_and_do_not_make_paper_choice_a_freeze_prerequisite():
+    _, m = _built()
+    phases = {p["id"]: p for p in m["phases"]}
+    for phase in phases.values():
+        for dep in phase.get("depends_on", []):
+            assert dep in phases
+            assert dep != phase["id"]
+    assert (
+        "p09-paper-choice-and-submission-distance"
+        not in phases["p10-downstream-validation-probe-freeze-confirmatory"]["depends_on"]
+    )
+    assert set(phases["p11-paper-submission-readiness"]["depends_on"]) == {
+        "p09-paper-choice-and-submission-distance",
+        "p10-downstream-validation-probe-freeze-confirmatory",
+    }
+    # Kahn topological sort: every hard dependency must have a valid order.
+    remaining = {k: set(p.get("depends_on", [])) for k, p in phases.items()}
+    done = []
+    while remaining:
+        ready = sorted(k for k, deps in remaining.items() if not deps)
+        assert ready, "dependency cycle"
+        done.extend(ready)
+        remaining = {k: deps - set(ready) for k, deps in remaining.items() if k not in ready}
+    assert set(done) == set(phases)
+
+
+def test_current_blockers_are_read_from_committed_state_not_invented():
+    _, m = _built()
+    state = m["current_state"]
+    strict = json.loads(
+        (ROOT / "data/manifests/strict_json_unwalked_pair_execution_readiness.json").read_text()
+    )
+    review = json.loads((ROOT / "data/manifests/review_operator_packet.json").read_text())
+    ledger = json.loads((ROOT / "data/legal_archive/acquisition_ledger.json").read_text())
+    assert state["strict_parsing"]["readiness_state"] == strict["readiness_state"]
+    assert [b["blocker"] for b in state["strict_parsing"]["blockers"]] == [
+        b["blocker"] for b in strict["blockers"]
+    ]
+    assert (
+        state["professional_review"]["production_verdict"]
+        == review["tree_today"]["production_verdict"]
+    )
+    assert state["legal_sources"]["ledger_records"] == len(ledger["records"])
+    assert state["h4"]["signoff_status"] == "unsigned"
+    assert state["paper"]["paper_choice"] is None
+
+
+def test_execution_phases_carry_commands_consequences_and_hard_stops():
+    _, m = _built()
+    phases = {p["id"]: p for p in m["phases"]}
+    for ident, phase in phases.items():
+        assert phase["commands"], ident
+        assert phase["consequences"], ident
+        assert phase["evidence_produced"] is not None, ident
+    review = phases["p05-professional-review-production"]
+    assert review["hash_binding"]["A"]["archive_sha256"]
+    assert review["hash_binding"]["B"]["archive_sha256"]
+    assert (
+        "any disclosure of key material or another slot's archive to a reviewer"
+        in review["hard_no"]
+    )
+    legal = phases["p03-legal-source-acquisition"]
+    assert len(legal["targets"]) == len(
+        json.loads((ROOT / "data/legal_archive/execution_packet.json").read_text())[
+            "exact_first_pass_plan"
+        ]
+    )
+    assert all(row["fetch_command"] for row in legal["targets"])
+    strict = phases["p07-strict-pair-evidence-and-signoff"]
+    assert strict["exact_command_blocks_are_in"]["blocked_today_ids"]
+    assert any("not permission" in row["expected_result"] for row in strict["commands"])
+    downstream = phases["p10-downstream-validation-probe-freeze-confirmatory"]
+    assert any("never run a probe" in item for item in downstream["hard_no"])
+
+
+def test_document_contains_the_dependency_and_hash_sections():
+    text = (ROOT / "docs/OPERATOR_EXECUTION_RUNBOOK.md").read_text(encoding="utf-8")
+    for needle in (
+        "## Current blockers at a glance",
+        "## Dependency order",
+        "## Input artifact hashes",
+        "### `p05-professional-review-production`",
+        "### `p07-strict-pair-evidence-and-signoff`",
+        "### `p11-paper-submission-readiness`",
+        "never run a probe or build test_frozen",
+    ):
+        assert needle in text

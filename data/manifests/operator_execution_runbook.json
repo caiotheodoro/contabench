@@ -1,0 +1,2842 @@
+{
+  "schema_version": "1.0.0",
+  "what": "Dependency-correct execution runbook consolidating the wave-9 professional-review, legal-source, strict-parsing, signing-reader, H4, loss-profile, paper-choice and owner/operator packages. It reads committed artifacts, binds them by SHA-256, and decides nothing.",
+  "decision": "DECISIONS.md D191",
+  "calls_no_model": true,
+  "builds_no_test_frozen_item": true,
+  "fetches_nothing": true,
+  "decides": [],
+  "recommends": [],
+  "authorizes": [],
+  "signs": [],
+  "fetches": [],
+  "imports_no_professional_answer": true,
+  "writes_no_intake_signing_authorization_or_paper_choice_line": true,
+  "inputs": [
+    {
+      "path": "data/manifests/operator_decision_register.json",
+      "role": "owner/operator decision inventory",
+      "sha256": "f788699a82bee3cd9d0a6b930ce27f7e0cc9c0e2aa33a123e302a88108f7eef5",
+      "bytes": 85748
+    },
+    {
+      "path": "data/manifests/operator_decision_agenda.json",
+      "role": "mechanically minimum decision subsets",
+      "sha256": "25b6f2915de301eaf980aa713dbc75837ef34aa8de89dd928546c03fc38973ac",
+      "bytes": 300463
+    },
+    {
+      "path": "data/manifests/closure_matrix.json",
+      "role": "open gates and action refusals",
+      "sha256": "6bc7913bfae3dc1ece4743810594de5dcda30872cd4c398592ca583e70244b86",
+      "bytes": 378666
+    },
+    {
+      "path": "data/manifests/freeze_readiness.json",
+      "role": "freeze and paper readiness items",
+      "sha256": "3b407f9335e7ea65f5d8f407f3faf1b372aebe44388d4bb743a5f6380dc58bc4",
+      "bytes": 7706
+    },
+    {
+      "path": "data/manifests/review_operator_packet.json",
+      "role": "professional-review operator packet",
+      "sha256": "51797c38f61381fe4276812d6a78738a5e2139a5bf06aa18d36e43a1dc46eee9",
+      "bytes": 57633
+    },
+    {
+      "path": "data/manifests/review_production_path.json",
+      "role": "professional-review refusal state",
+      "sha256": "cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd",
+      "bytes": 41907
+    },
+    {
+      "path": "data/legal_archive/execution_packet.json",
+      "role": "legal-source acquisition execution packet",
+      "sha256": "e561de877855551954f4240f824ec874998d0b2d39cc690912ff79b6ba9b8bae",
+      "bytes": 35171
+    },
+    {
+      "path": "data/legal_archive/acquisition_ledger.json",
+      "role": "legal-source acquisition ledger",
+      "sha256": "3a8e0c90b720cb1696acec0e141c2e4d33f054b473ba9eb3b39d2fd9e10f622a",
+      "bytes": 407
+    },
+    {
+      "path": "data/manifests/legal_l234_review_evidence.json",
+      "role": "L2/L3/L4 evidence gaps and questions",
+      "sha256": "baba46b7f57ba201253d9c80cca309426fcb6ba64d553a097b7700ae95fd550c",
+      "bytes": 71874
+    },
+    {
+      "path": "data/manifests/legal_l234_prototype_tests.json",
+      "role": "prototype patch test record",
+      "sha256": "9e7285d6880d527e6a315cc5e8793954236824310598297ea94bcf6b89130ee5",
+      "bytes": 16220
+    },
+    {
+      "path": "data/manifests/selective_pair_decision_packages.json",
+      "role": "L2/L3 policy consequences",
+      "sha256": "462216df87bccc6be14088d4eb689a34418f2f33ada9e36fa81840eb45080ab6",
+      "bytes": 45262
+    },
+    {
+      "path": "data/manifests/strict_json_unwalked_pair_execution_readiness.json",
+      "role": "strict-pair execution readiness",
+      "sha256": "7da746f899efd2f625660411dd4c1547d07c178c96d3b94265b841b84b898632",
+      "bytes": 30643
+    },
+    {
+      "path": "data/manifests/strict_json_signoff.json",
+      "role": "strict-parsing signoff state",
+      "sha256": "417581c5487f304066cd2c6b2b0de8b854e51a5fee10c9f371736dc22bd91d37",
+      "bytes": 517
+    },
+    {
+      "path": "data/manifests/strict_json_decision_evidence.json",
+      "role": "strict-pair signature evidence gate",
+      "sha256": "54bc382e24968462a731d464c6c41d5e0fa8f8969e970a463c0f2ef2e2c3c906",
+      "bytes": 89103
+    },
+    {
+      "path": "data/signing_readers/reader_parity.json",
+      "role": "signing-reader hazard and repair package",
+      "sha256": "c1738a0d40138cef8725b7c13fbc3130ed19b4543ecf863c93a23ef8f8d9b772",
+      "bytes": 42824
+    },
+    {
+      "path": "data/manifests/h4_signoff.json",
+      "role": "H4 signoff state",
+      "sha256": "1b02029bea3b4a096f12e40d50a7f93d550af323f9a5f88df7ae4831f3bd6b23",
+      "bytes": 703
+    },
+    {
+      "path": "data/manifests/h4_operator_key.json",
+      "role": "H4 operator key state",
+      "sha256": "072dede09f200e051480dd69c463b13354e9b4b438274825c73669ae5abbf71a",
+      "bytes": 585
+    },
+    {
+      "path": "data/manifests/h4_signoff_packet.json",
+      "role": "H4 evidence packet",
+      "sha256": "dff81a25606277453014c1ab7bd521aa003a38bc720d067a62fbe24e80f8edce",
+      "bytes": 75933
+    },
+    {
+      "path": "data/manifests/h4_signoff_rehearsal.json",
+      "role": "H4 rehearsal and forgery controls",
+      "sha256": "179ed4ce4b31276b5d812a87f0998a8f51b12e69e4169a24812298d999446151",
+      "bytes": 97275
+    },
+    {
+      "path": "data/manifests/loss_profile_derivation.json",
+      "role": "loss-profile derivation",
+      "sha256": "06add4bac173a2684dc3a6c34f0123339331de3c8e0abd0791de6c44ef4210a3",
+      "bytes": 32250
+    },
+    {
+      "path": "data/manifests/loss_profile_sensitivity.json",
+      "role": "loss-profile sensitivity packet",
+      "sha256": "fdad934873baec66de84868d502cbcf9db5e233c1910ad688ead1d8c5b77678a",
+      "bytes": 524359
+    },
+    {
+      "path": "data/manifests/loss_profile_decision_deepening.json",
+      "role": "loss-profile adoption consequences",
+      "sha256": "813c208eb09786d6fbf1cc0ad8c227339bfa1346f3767d6745290e0c1b6f3c17",
+      "bytes": 420089
+    },
+    {
+      "path": "data/paper/paper_values.json",
+      "role": "paper choice and value specification",
+      "sha256": "e791fa251a5b818be1c960ae9a9ec9833296d0aff2d1749e199122ffb2cbc38d",
+      "bytes": 16433
+    },
+    {
+      "path": "data/paper/paper_roadmap.json",
+      "role": "paper roadmap state",
+      "sha256": "0dcd02a69a58de46ef897cc23f3d8a898fee39e585dc42ffb6ddde764543a2f4",
+      "bytes": 20627
+    },
+    {
+      "path": "data/manifests/statute_mutants_freshness.json",
+      "role": "statute-mutant freshness state",
+      "sha256": "8af07f7b6a5d656b40080cdde94d7117bca978cd6ec807c8e96dfdf0ec59c539",
+      "bytes": 1907
+    },
+    {
+      "path": "data/manifests/statute_report_adoption.json",
+      "role": "statute-mutant adoption state",
+      "sha256": "8c8fd057d3337c35ad7eee2bd9a6562315ae299e159a5b4d68a0cf55c662e369",
+      "bytes": 8022
+    },
+    {
+      "path": "data/manifests/named_defects_report.json",
+      "role": "old named-defect report state",
+      "sha256": "e71110d705b452affeb1b15e95ab56ea133e2a0c23dc4903c7a4d679cd6ca07a",
+      "bytes": 34121
+    },
+    {
+      "path": "data/manifests/gb_renewal_record.json",
+      "role": "G-b renewal decision state",
+      "sha256": "342a4f7c6cd947cd66b7d82f31dc91a819b6ce17a517eb621d39515732aea973",
+      "bytes": 646
+    },
+    {
+      "path": "scripts/operator_execution_runbook.py",
+      "role": "this generator",
+      "sha256": "a6a260c7223276d2bebeea909ee4f6155d9f583d0a976fe8df965c10e45bf9de",
+      "bytes": 64938
+    }
+  ],
+  "current_state": {
+    "operator_register": {
+      "rows": 34,
+      "undecided": 34,
+      "decided": 0,
+      "agenda_rows_undecided": 34,
+      "unrowed_open_owner_operator_decision_gates": 20
+    },
+    "professional_review": {
+      "stage": "designed_not_run",
+      "production_verdict": "refused",
+      "production_reasons": [
+        {
+          "code": "no_response",
+          "class": "evidence",
+          "detail": "data/review/responses holds no file"
+        },
+        {
+          "code": "operator_decision_open",
+          "class": "operator",
+          "detail": "review-adjudicator"
+        },
+        {
+          "code": "operator_decision_open",
+          "class": "operator",
+          "detail": "review-t7-bound"
+        },
+        {
+          "code": "operator_decision_open",
+          "class": "operator",
+          "detail": "review-not-gated-report-rule"
+        },
+        {
+          "code": "operator_decision_open",
+          "class": "operator",
+          "detail": "review-minimum-files-rule"
+        },
+        {
+          "code": "operator_decision_open",
+          "class": "operator",
+          "detail": "blind-minimum-Q1"
+        },
+        {
+          "code": "operator_decision_open",
+          "class": "operator",
+          "detail": "blind-minimum-Q2"
+        },
+        {
+          "code": "operator_decision_open",
+          "class": "operator",
+          "detail": "blind-minimum-Q3"
+        },
+        {
+          "code": "operator_decision_open",
+          "class": "operator",
+          "detail": "blind-minimum-Q4"
+        },
+        {
+          "code": "operator_decision_open",
+          "class": "operator",
+          "detail": "blind-minimum-Q5"
+        },
+        {
+          "code": "operator_decision_open",
+          "class": "operator",
+          "detail": "blind-minimum-Q6"
+        }
+      ],
+      "responses_present": [],
+      "open_operator_decisions": [
+        "review-adjudicator",
+        "review-t7-bound",
+        "review-not-gated-report-rule",
+        "review-minimum-files-rule",
+        "blind-minimum-Q1",
+        "blind-minimum-Q2",
+        "blind-minimum-Q3",
+        "blind-minimum-Q4",
+        "blind-minimum-Q5",
+        "blind-minimum-Q6"
+      ],
+      "evidence_status": "no_review_operator_packet_only"
+    },
+    "legal_sources": {
+      "ledger_records": 0,
+      "ledger_schema_version": 2,
+      "counts": {
+        "exact_first_pass_targets": 8,
+        "acts_in_exact_first_pass": 7,
+        "veto_messages_in_exact_first_pass": 1,
+        "unanswered_source_refusals": 9,
+        "second_day_rechecks_complete": 0
+      },
+      "first_pass_targets": [
+        "act:l10485",
+        "act:l8248",
+        "act:l10865",
+        "act:lc227",
+        "act:mpv497",
+        "act:l11727",
+        "act:lc171",
+        "veto_message:lc214:vep-88-25"
+      ],
+      "recheck_states": {
+        "act:l10485": "first_pass_not_acquired",
+        "act:l8248": "first_pass_not_acquired",
+        "act:l10865": "first_pass_not_acquired",
+        "act:lc227": "first_pass_not_acquired",
+        "act:mpv497": "first_pass_not_acquired",
+        "act:l11727": "first_pass_not_acquired",
+        "act:lc171": "first_pass_not_acquired",
+        "veto_message:lc214:vep-88-25": "first_pass_not_acquired"
+      },
+      "unanswered_source_refusals": [
+        "delegated:01",
+        "delegated:02",
+        "delegated:03",
+        "delegated:04",
+        "delegated:05",
+        "delegated:06",
+        "delegated:07",
+        "delegated:08",
+        "delegated:09"
+      ]
+    },
+    "strict_parsing": {
+      "readiness_state": "blocked",
+      "ready_to_execute": false,
+      "signoff_status": "unsigned",
+      "blockers": [
+        {
+          "blocker": "operator pair selection is undecided",
+          "evidence": "every pair row has selection.state undecided and selection.selected null"
+        },
+        {
+          "blocker": "the committed rehearsal harness lacks the proposed scenarios",
+          "evidence": [
+            "envelope_one_bare_object",
+            "number_plain_and_object_first_then_text",
+            "number_plain_and_one_bare_object",
+            "number_plain_and_one_object_bare_or_fenced",
+            "string_only_and_object_first_then_text",
+            "string_only_and_one_bare_object"
+          ]
+        },
+        {
+          "blocker": "the strict-parsing signoff record is unsigned",
+          "evidence": "unsigned"
+        },
+        {
+          "blocker": "the second machine and the status of a hosted runner are not settled",
+          "evidence": "D169 operator question; no machine is named here"
+        },
+        {
+          "blocker": "the harness keeps no per-run output name and finished copies are removed",
+          "evidence": "this package archives outputs externally, but restoration routes through preserved copies remain a harness-change requirement"
+        },
+        {
+          "blocker": "no run of the four-run matrix exists",
+          "evidence": "every pair remains not_run in the design manifest"
+        }
+      ],
+      "pairs": [
+        {
+          "pair": "number_any + one_bare_object",
+          "scenario": "envelope_one_bare_object",
+          "scenario_present_in_committed_harness": false,
+          "selection_state": "undecided",
+          "selected": null,
+          "evidence_state_today": "not_run",
+          "execution_readiness": "blocked"
+        },
+        {
+          "pair": "number_plain + object_first_then_text",
+          "scenario": "number_plain_and_object_first_then_text",
+          "scenario_present_in_committed_harness": false,
+          "selection_state": "undecided",
+          "selected": null,
+          "evidence_state_today": "not_run",
+          "execution_readiness": "blocked"
+        },
+        {
+          "pair": "number_plain + one_object_bare_or_fenced",
+          "scenario": "number_plain_and_one_object_bare_or_fenced",
+          "scenario_present_in_committed_harness": false,
+          "selection_state": "undecided",
+          "selected": null,
+          "evidence_state_today": "not_run",
+          "execution_readiness": "blocked"
+        },
+        {
+          "pair": "number_plain + one_bare_object",
+          "scenario": "number_plain_and_one_bare_object",
+          "scenario_present_in_committed_harness": false,
+          "selection_state": "undecided",
+          "selected": null,
+          "evidence_state_today": "not_run",
+          "execution_readiness": "blocked"
+        },
+        {
+          "pair": "string_only + object_first_then_text",
+          "scenario": "string_only_and_object_first_then_text",
+          "scenario_present_in_committed_harness": false,
+          "selection_state": "undecided",
+          "selected": null,
+          "evidence_state_today": "not_run",
+          "execution_readiness": "blocked"
+        },
+        {
+          "pair": "string_only + one_bare_object",
+          "scenario": "string_only_and_one_bare_object",
+          "scenario_present_in_committed_harness": false,
+          "selection_state": "undecided",
+          "selected": null,
+          "evidence_state_today": "not_run",
+          "execution_readiness": "blocked"
+        }
+      ]
+    },
+    "signing_readers": {
+      "repairs_applied": [
+        "h4_withdrawal_and_empty_bullet"
+      ],
+      "candidate_repairs_unapplied": [
+        "authorization_withdrawal_any_white_space",
+        "bullet_needs_text",
+        "strict_line_names_a_packet_policy",
+        "strict_withdrawal_any_white_space"
+      ],
+      "committed_decisions_signs_nothing_in_any_reader": true
+    },
+    "h4": {
+      "signoff_status": "unsigned",
+      "operator_key_status": "not_enrolled",
+      "unsigned": true,
+      "key_enrolled": false,
+      "rehearsal_every_expectation_holds": true,
+      "what_signature_would_rest_on": {
+        "the_record_is": "unsigned",
+        "the_operator_key_is": "not_enrolled",
+        "the_anchor_was_consulted_by_this_script": false,
+        "every_row_of_the_matrix_and_the_packet_is_scripted": true,
+        "a_model_has_a_selective_prediction_figure": false,
+        "files_under_src_that_call_h4_reading_for_a_run": [],
+        "levels_h4_reading_does_not_implement": {
+          "zero_shot_rule": [
+            "chow_unscaled"
+          ],
+          "recalibrated_scope": [
+            "majority",
+            "at_least_one"
+          ],
+          "nev_inclusion": [
+            "low_end",
+            "identified_only"
+          ],
+          "reference_endpoint": [
+            "high"
+          ]
+        },
+        "levels_with_no_sentence_in_the_draft": {
+          "zero_shot_rule": [
+            "chow_unscaled"
+          ],
+          "recalibrated_scope": [
+            "majority",
+            "at_least_one"
+          ],
+          "nev_inclusion": [
+            "low_end",
+            "identified_only"
+          ],
+          "reference_endpoint": [
+            "high"
+          ]
+        },
+        "h4s_block_has_a_control_line": false,
+        "the_control_supports_h4_under_the_draft": true,
+        "axes_for_which_the_packet_names_no_conservative_level": [
+          "zero_shot_rule",
+          "reference_endpoint"
+        ],
+        "draws_per_scenario": 12,
+        "scenarios_where_the_draft_verdict_moves_with_the_draw": [
+          "overconfident",
+          "two_of_three_abstain_with_small_errors"
+        ],
+        "paths_that_complete_with_the_code_as_it_stands": 1,
+        "paths_that_complete_only_after_h4_reading_moves": 35,
+        "paths_the_matrix_refuses": 36
+      }
+    },
+    "loss_profiles": {
+      "undecided_register_rows": [
+        "loss-risk-adjusted-c-under",
+        "loss-selic-interest",
+        "loss-self-correction-charge",
+        "loss-c-over-friction",
+        "loss-principal",
+        "loss-h5-lists-risk-adjusted",
+        "loss-h5-wording"
+      ],
+      "derivation_decides": [],
+      "sensitivity_decides": [],
+      "deepening_decides": []
+    },
+    "paper": {
+      "paper_choice": null,
+      "decision": null,
+      "freeze_ready_to_tag": false,
+      "freeze_not_passing": [
+        {
+          "stage": "before_tag",
+          "id": "temporal-endpoint-ignores-date-blind-policies",
+          "status": "fail"
+        },
+        {
+          "stage": "before_tag",
+          "id": "interval-coverage",
+          "status": "fail"
+        },
+        {
+          "stage": "before_tag",
+          "id": "model-arm-summary-on-current-gold",
+          "status": "fail"
+        },
+        {
+          "stage": "before_tag",
+          "id": "rehearsal-decision",
+          "status": "manual"
+        },
+        {
+          "stage": "before_tag",
+          "id": "gold-review-bound",
+          "status": "fail"
+        },
+        {
+          "stage": "before_tag",
+          "id": "prereg-not-a-draft",
+          "status": "fail"
+        },
+        {
+          "stage": "before_tag",
+          "id": "h4-reading-signed",
+          "status": "fail"
+        },
+        {
+          "stage": "before_tag",
+          "id": "prereg-one-claim-both-outcomes",
+          "status": "manual"
+        },
+        {
+          "stage": "before_tag",
+          "id": "seed-decision",
+          "status": "manual"
+        },
+        {
+          "stage": "before_tag",
+          "id": "seed-commitment",
+          "status": "fail"
+        },
+        {
+          "stage": "before_tag",
+          "id": "leak-evidence-current",
+          "status": "fail"
+        },
+        {
+          "stage": "before_run",
+          "id": "frozen-split-hashed",
+          "status": "fail"
+        },
+        {
+          "stage": "before_run",
+          "id": "replay-admits-frozen-split",
+          "status": "fail"
+        },
+        {
+          "stage": "before_paper",
+          "id": "outside-reproduction",
+          "status": "fail"
+        }
+      ]
+    },
+    "downstream_evidence": {
+      "statute_mutants_freshness_state": "behind",
+      "statute_report_adoption_class": "kills_supported",
+      "statute_report_hash_state": "behind",
+      "named_defects_gate_list_held_by_neutral_edits": false,
+      "gb_renewal_record_status": "not_decided"
+    }
+  },
+  "execution_order_reading": [
+    "p00 is first.",
+    "p01, p02 and the evidence-oriented tracks are parallel only where their dependencies say so.",
+    "p03 may proceed in parallel with p05 after its own S2 entry; p04 may send professional questions in parallel but cannot close policy before source/professional input.",
+    "p07 waits for the signing-reader repair decision so the final strict harness is rehearsed once.",
+    "p09 is only the paper-choice recording track; it does not block tag, probe, freeze or confirmatory evidence.",
+    "p10 is downstream of the substantive tracks and is not a worker-phase command list; p11 is downstream of both p09 and p10."
+  ],
+  "dependency_edges": [
+    {
+      "from": "p00-read-only-orientation",
+      "to": "p01-decision-inventory-and-cross-cutting-rules",
+      "kind": "hard"
+    },
+    {
+      "from": "p00-read-only-orientation",
+      "to": "p02-signing-reader-repair-decision",
+      "kind": "hard"
+    },
+    {
+      "from": "p00-read-only-orientation",
+      "to": "p03-legal-source-acquisition",
+      "kind": "hard"
+    },
+    {
+      "from": "p03-legal-source-acquisition",
+      "to": "p04-legal-professional-questions-and-policy",
+      "kind": "hard"
+    },
+    {
+      "from": "p00-read-only-orientation",
+      "to": "p05-professional-review-production",
+      "kind": "hard"
+    },
+    {
+      "from": "p00-read-only-orientation",
+      "to": "p06-loss-profile-decision",
+      "kind": "hard"
+    },
+    {
+      "from": "p02-signing-reader-repair-decision",
+      "to": "p07-strict-pair-evidence-and-signoff",
+      "kind": "hard"
+    },
+    {
+      "from": "p00-read-only-orientation",
+      "to": "p07-strict-pair-evidence-and-signoff",
+      "kind": "hard"
+    },
+    {
+      "from": "p00-read-only-orientation",
+      "to": "p08-h4-reading-signoff",
+      "kind": "hard"
+    },
+    {
+      "from": "p00-read-only-orientation",
+      "to": "p09-paper-choice-and-submission-distance",
+      "kind": "hard"
+    },
+    {
+      "from": "p01-decision-inventory-and-cross-cutting-rules",
+      "to": "p10-downstream-validation-probe-freeze-confirmatory",
+      "kind": "hard"
+    },
+    {
+      "from": "p04-legal-professional-questions-and-policy",
+      "to": "p10-downstream-validation-probe-freeze-confirmatory",
+      "kind": "hard"
+    },
+    {
+      "from": "p05-professional-review-production",
+      "to": "p10-downstream-validation-probe-freeze-confirmatory",
+      "kind": "hard"
+    },
+    {
+      "from": "p06-loss-profile-decision",
+      "to": "p10-downstream-validation-probe-freeze-confirmatory",
+      "kind": "hard"
+    },
+    {
+      "from": "p07-strict-pair-evidence-and-signoff",
+      "to": "p10-downstream-validation-probe-freeze-confirmatory",
+      "kind": "hard"
+    },
+    {
+      "from": "p08-h4-reading-signoff",
+      "to": "p10-downstream-validation-probe-freeze-confirmatory",
+      "kind": "hard"
+    },
+    {
+      "from": "p09-paper-choice-and-submission-distance",
+      "to": "p11-paper-submission-readiness",
+      "kind": "hard"
+    },
+    {
+      "from": "p10-downstream-validation-probe-freeze-confirmatory",
+      "to": "p11-paper-submission-readiness",
+      "kind": "hard"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p00-read-only-orientation",
+      "title": "Read the current artifacts before using any package",
+      "actor": "session or operator",
+      "depends_on": [],
+      "execution_state": "executable_read_only",
+      "human_or_external_input": [],
+      "blockers": [],
+      "commands": [
+        {
+          "actor": "session or operator",
+          "command": "make operator-execution-runbook-check",
+          "expected_result": "exit 0 on the committed tree; a mismatch means rebuild or investigate before execution"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make operator-decision-agenda-check",
+          "expected_result": "exit 0 on the committed tree; a mismatch means rebuild or investigate before execution"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make review-operator-packet-check",
+          "expected_result": "exit 0 on the committed tree; a mismatch means rebuild or investigate before execution"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make legal-source-acquisition-check",
+          "expected_result": "exit 0 on the committed tree; a mismatch means rebuild or investigate before execution"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make strict-json-unwalked-pair-readiness-check",
+          "expected_result": "exit 0 on the committed tree; a mismatch means rebuild or investigate before execution"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make signing-reader-parity-check",
+          "expected_result": "exit 0 on the committed tree; a mismatch means rebuild or investigate before execution"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make h4-signoff-check",
+          "expected_result": "exit 0 on the committed tree; a mismatch means rebuild or investigate before execution"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make h4-signoff-rehearsal-check",
+          "expected_result": "exit 0 on the committed tree; a mismatch means rebuild or investigate before execution"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make loss-profile-deepening-check",
+          "expected_result": "exit 0 on the committed tree; a mismatch means rebuild or investigate before execution"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make paper-choice-check",
+          "expected_result": "exit 0 on the committed tree; a mismatch means rebuild or investigate before execution"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make operator-decisions-status",
+          "expected_result": "diagnostic; non-zero is the honest state while rows or gates are open"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make operator-decision-agenda-status",
+          "expected_result": "diagnostic; non-zero is the honest state while rows or gates are open"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make closure-preflight ACTION=tag OWNER=operator",
+          "expected_result": "diagnostic; non-zero is the honest state while rows or gates are open"
+        }
+      ],
+      "evidence_produced": [],
+      "consequences": [
+        "a stale input invalidates the runbook as a description of the tree",
+        "this phase creates no evidence and does not make an open decision smaller"
+      ],
+      "hard_no": [
+        "do not treat a diagnostic refusal as a passed gate",
+        "do not edit generated artifacts by hand"
+      ]
+    },
+    {
+      "id": "p01-decision-inventory-and-cross-cutting-rules",
+      "title": "Owner/operator decision inventory before execution",
+      "actor": "owner and operator",
+      "depends_on": [
+        "p00-read-only-orientation"
+      ],
+      "execution_state": "blocked_until_people_decide",
+      "register_rows": {
+        "ci": [
+          "ci-tag-commit-rule",
+          "ci-ci-head-check-rule",
+          "ci-reattempt-rule",
+          "ci-recording-and-derived-state"
+        ],
+        "gb": [
+          "gb-accesses-before-d058",
+          "gb-seed",
+          "gb-generator-changes-before-the-tag",
+          "gb-if-the-probe-fails",
+          "gb-one-entry-one-probe",
+          "gb-commit-and-clean-tree-in-the-record",
+          "gb-grant-label-rules",
+          "gb-frozen-seed-call",
+          "gb-probe-authorization"
+        ],
+        "review_policy_rows_are_detailed_in_p05": [
+          "review-q1",
+          "review-q2",
+          "review-q3",
+          "review-q4",
+          "review-q5",
+          "review-q6"
+        ],
+        "loss_rows_are_detailed_in_p06": [
+          "loss-risk-adjusted-c-under",
+          "loss-selic-interest",
+          "loss-self-correction-charge",
+          "loss-c-over-friction",
+          "loss-principal",
+          "loss-h5-lists-risk-adjusted",
+          "loss-h5-wording"
+        ],
+        "strict_rows_are_detailed_in_p07": [
+          "strict-amount-type",
+          "strict-t1-real-envelope"
+        ],
+        "legal_rows_are_detailed_in_p04": [
+          "legal-l2",
+          "legal-l3",
+          "legal-l4"
+        ]
+      },
+      "human_or_external_input": [
+        "owner/operator dated entries and closure signing lines"
+      ],
+      "blockers": [
+        "every register row is undecided in the committed inventory",
+        "the paper choice is an additional owner/operator decision outside the D171 rows",
+        "minimum decision subsets in the agenda are mechanical and are not sufficiency claims"
+      ],
+      "commands": [
+        {
+          "actor": "owner/operator",
+          "command": "make operator-decisions-status",
+          "expected_result": "read-only diagnosis; decisions themselves are dated entries, never tool output"
+        },
+        {
+          "actor": "owner/operator",
+          "command": "make operator-decision-agenda-status",
+          "expected_result": "read-only diagnosis; decisions themselves are dated entries, never tool output"
+        },
+        {
+          "actor": "owner/operator",
+          "command": "make closure-preflight ACTION=tag OWNER=operator",
+          "expected_result": "read-only diagnosis; decisions themselves are dated entries, never tool output"
+        }
+      ],
+      "evidence_produced": [
+        "dated DECISIONS.md entries written by the person whose decision it is",
+        "closure signing lines only where the relevant packet requires one"
+      ],
+      "consequences": [
+        "a decision that changes a rule must move the scorer, engine, contract, register and generated followers in the same recorded change",
+        "the gb renewal record must be complete before any probe authorization; the record itself grants nothing",
+        "ci recording rules are prerequisites to relying on a head-state rule at the tag"
+      ],
+      "hard_no": [
+        "no agent writes the operator's answer, signing line, authorization line or paper choice",
+        "`leave as registered` is an answer only when the operator writes it as one"
+      ]
+    },
+    {
+      "id": "p02-signing-reader-repair-decision",
+      "title": "Decide whether unapplied signing-reader repairs are applied before dependent evidence",
+      "actor": "owner/operator and session",
+      "depends_on": [
+        "p00-read-only-orientation"
+      ],
+      "execution_state": "blocked_on_decision_and_optional_engineering",
+      "register_rows": [],
+      "human_or_external_input": [
+        "owner/operator decision on each candidate repair"
+      ],
+      "blockers": [
+        "the H4 repair is already applied; the strict-parsing and authorization repairs remain unapplied patches",
+        "an authorization-reader repair moves the engine fingerprint and dependent evidence",
+        "a strict-parsing repair makes the old strict rehearsal stale"
+      ],
+      "candidate_repairs": {
+        "bullet_needs_text": {
+          "what": "a list item below a signing line is an item only when text follows its marker: `contabench.frozen._BULLET_LINE` becomes `[-*][ \\t]+\\S`",
+          "files": [
+            "src/contabench/frozen.py"
+          ],
+          "direction": "narrows signing and granting",
+          "smallest_file_edit": "one regex assignment in src/contabench/frozen.py",
+          "rollback": "restore that one regex; because no grant is committed, no historical grant changes state",
+          "owed_before_application": [
+            "make manifests",
+            "the leak-probe rehearsal",
+            "a statute-mutant run or an adoption under its own rule",
+            "the same entry as the authorization revocation repair"
+          ],
+          "hazards_closed": {
+            "signing_stands_where_the_page_shows_no_line": [
+              "dash_and_space_below:authorization",
+              "dash_and_space_below:strict_parsing",
+              "dash_and_two_spaces_below:authorization",
+              "dash_and_two_spaces_below:strict_parsing",
+              "dash_space_crlf_below:authorization",
+              "dash_space_crlf_below:strict_parsing",
+              "star_and_space_below:authorization",
+              "star_and_space_below:strict_parsing"
+            ],
+            "withdrawal_fails_across_a_visible_gap": []
+          },
+          "hazards_opened": {
+            "signing_stands_where_the_page_shows_no_line": [],
+            "withdrawal_fails_across_a_visible_gap": []
+          },
+          "unknown_policy_line_in_force_after": true,
+          "unknown_policy_line_in_force_before": true,
+          "plain_context_still_stands_in_every_reader": true
+        },
+        "authorization_withdrawal_any_white_space": {
+          "what": "the authorization withdrawal reads any white space other than a newline between the marker, the entry id and the purpose; the grant pattern is unchanged",
+          "files": [
+            "src/contabench/frozen.py"
+          ],
+          "direction": "widens withdrawing only",
+          "smallest_file_edit": "split frozen._OWN_LINE into a grant pattern and a revocation pattern, or normalize only the revocation gaps before the D076 line reading",
+          "rollback": "restore the shared D076 line pattern; no committed withdrawal is rewritten or deleted",
+          "owed_before_application": [
+            "make manifests",
+            "the leak-probe rehearsal",
+            "a statute-mutant run or an adoption under its own rule",
+            "the same entry as the authorization bullet repair"
+          ],
+          "hazards_closed": {
+            "signing_stands_where_the_page_shows_no_line": [],
+            "withdrawal_fails_across_a_visible_gap": [
+              "em_space:authorization",
+              "narrow_nbsp:authorization",
+              "nbsp:authorization",
+              "tab:authorization",
+              "two_spaces:authorization"
+            ]
+          },
+          "hazards_opened": {
+            "signing_stands_where_the_page_shows_no_line": [],
+            "withdrawal_fails_across_a_visible_gap": []
+          },
+          "unknown_policy_line_in_force_after": true,
+          "unknown_policy_line_in_force_before": true,
+          "plain_context_still_stands_in_every_reader": true
+        },
+        "strict_withdrawal_any_white_space": {
+          "what": "the strict-parsing withdrawal reads any white space of its line between the marker and the entry id: `_WITHDRAWS_ANYWHERE` gap `[^\\S\\n]*`",
+          "files": [
+            "scripts/strict_json_migration.py"
+          ],
+          "direction": "widens withdrawing only",
+          "smallest_file_edit": "one regex assignment in scripts/strict_json_migration.py",
+          "rollback": "restore that one regex; the strict-parsing record is unsigned, so no standing signature changes state",
+          "owed_before_application": [
+            "the strict-json rehearsal of the edited harness",
+            "the strict-parsing packet policy decision remains unsigned"
+          ],
+          "hazards_closed": {
+            "signing_stands_where_the_page_shows_no_line": [],
+            "withdrawal_fails_across_a_visible_gap": [
+              "em_space:strict_parsing",
+              "narrow_nbsp:strict_parsing",
+              "nbsp:strict_parsing"
+            ]
+          },
+          "hazards_opened": {
+            "signing_stands_where_the_page_shows_no_line": [],
+            "withdrawal_fails_across_a_visible_gap": []
+          },
+          "unknown_policy_line_in_force_after": true,
+          "unknown_policy_line_in_force_before": true,
+          "plain_context_still_stands_in_every_reader": true
+        },
+        "strict_line_names_a_packet_policy": {
+          "what": "the strict-parsing signing line names a policy of the packet or signs nothing: `_SIGN_LINE` lists the policies of `REGIONS`",
+          "files": [
+            "scripts/strict_json_migration.py"
+          ],
+          "direction": "narrows signing",
+          "smallest_file_edit": "one regex assignment in scripts/strict_json_migration.py, built from the packet policies already in REGIONS",
+          "rollback": "restore the permissive regex; the strict-parsing record is unsigned, so no standing signature changes state",
+          "owed_before_application": [
+            "the strict-json rehearsal of the edited harness",
+            "the strict-parsing packet policy decision remains unsigned"
+          ],
+          "hazards_closed": {
+            "signing_stands_where_the_page_shows_no_line": [],
+            "withdrawal_fails_across_a_visible_gap": []
+          },
+          "hazards_opened": {
+            "signing_stands_where_the_page_shows_no_line": [],
+            "withdrawal_fails_across_a_visible_gap": []
+          },
+          "unknown_policy_line_in_force_after": false,
+          "unknown_policy_line_in_force_before": true,
+          "plain_context_still_stands_in_every_reader": true
+        }
+      },
+      "commands": [
+        {
+          "actor": "session",
+          "command": "make signing-reader-parity-check",
+          "expected_result": "read-only consistency check"
+        },
+        {
+          "actor": "owner-authorized session, only if strict repairs are chosen",
+          "command": "git apply data/signing_reader_prototypes/strict_withdrawal_any_white_space.patch",
+          "expected_result": "strict rehearsal evidence is regenerated before any dependent signature"
+        },
+        {
+          "actor": "owner-authorized session, only if strict repairs are chosen",
+          "command": "git apply data/signing_reader_prototypes/strict_line_names_a_packet_policy.patch",
+          "expected_result": "strict rehearsal evidence is regenerated before any dependent signature"
+        },
+        {
+          "actor": "owner-authorized session, only if strict repairs are chosen",
+          "command": "make strict-json-rehearsal",
+          "expected_result": "strict rehearsal evidence is regenerated before any dependent signature"
+        },
+        {
+          "actor": "owner-authorized session, only if authorization repairs are chosen",
+          "command": "git apply data/signing_reader_prototypes/authorization_bullet_needs_text.patch",
+          "expected_result": "engine fingerprint followers and mutation evidence are refreshed; a full mutant run or valid adoption remains a separate question"
+        },
+        {
+          "actor": "owner-authorized session, only if authorization repairs are chosen",
+          "command": "git apply data/signing_reader_prototypes/authorization_withdrawal_any_white_space.patch",
+          "expected_result": "engine fingerprint followers and mutation evidence are refreshed; a full mutant run or valid adoption remains a separate question"
+        },
+        {
+          "actor": "owner-authorized session, only if authorization repairs are chosen",
+          "command": "make manifests",
+          "expected_result": "engine fingerprint followers and mutation evidence are refreshed; a full mutant run or valid adoption remains a separate question"
+        },
+        {
+          "actor": "owner-authorized session, only if authorization repairs are chosen",
+          "command": "make leak-probe-rehearsal",
+          "expected_result": "engine fingerprint followers and mutation evidence are refreshed; a full mutant run or valid adoption remains a separate question"
+        },
+        {
+          "actor": "owner-authorized session, only if authorization repairs are chosen",
+          "command": "make statute-mutants-freshness",
+          "expected_result": "engine fingerprint followers and mutation evidence are refreshed; a full mutant run or valid adoption remains a separate question"
+        },
+        {
+          "actor": "owner-authorized session, only if authorization repairs are chosen",
+          "command": "make statute-report-adoption",
+          "expected_result": "engine fingerprint followers and mutation evidence are refreshed; a full mutant run or valid adoption remains a separate question"
+        }
+      ],
+      "evidence_produced": [
+        "a dated entry applying or consciously leaving each patch",
+        "updated rehearsal/fingerprint followers when a patch is applied"
+      ],
+      "consequences": [
+        "strict patches should be settled before the strict-pair matrix so one rehearsal pays for the final harness",
+        "authorization patches should be settled before any probe authorization because they move the engine fingerprint and leak-evidence state",
+        "leaving a patch unapplied leaves its documented hazard open and must not be described as repaired"
+      ],
+      "hard_no": [
+        "do not widen a grant or signature while widening a withdrawal",
+        "do not apply an engine-moving authorization patch casually during evidence collection"
+      ]
+    },
+    {
+      "id": "p03-legal-source-acquisition",
+      "title": "Acquire legal sources under the S2 entry, then recheck on a distinct UTC day",
+      "actor": "owner-authorized operator or lane",
+      "depends_on": [
+        "p00-read-only-orientation"
+      ],
+      "execution_state": "blocked_no_s2_entry_no_records",
+      "register_rows": [],
+      "human_or_external_input": [
+        "dated S2 entry naming which targets are fetched, by whom and on which day",
+        "public network access to the allowed Planalto host"
+      ],
+      "blockers": [
+        "the ledger has no records",
+        "no first-pass target is acquired",
+        "no distinct-day recheck is complete",
+        "delegated targets have no candidate address until a professional or owner answer names one in an entry"
+      ],
+      "hash_binding": {
+        "ledger": "data/legal_archive/acquisition_ledger.json",
+        "schema_version": 2,
+        "raw_bodies_never_committed": true,
+        "compare_on_recheck": "content.sha256 of token-stripped HTML only"
+      },
+      "commands": [
+        {
+          "actor": "session",
+          "command": "make legal-source-acquisition-check",
+          "expected_result": "read-only consistency check before acquisition"
+        },
+        {
+          "actor": "owner-authorized operator or lane, after S2",
+          "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l10485",
+          "expected_result": "one public response at a time, in packet order; no command is permission before S2"
+        },
+        {
+          "actor": "owner-authorized operator or lane, after S2",
+          "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l8248",
+          "expected_result": "one public response at a time, in packet order; no command is permission before S2"
+        },
+        {
+          "actor": "owner-authorized operator or lane, after S2",
+          "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l10865",
+          "expected_result": "one public response at a time, in packet order; no command is permission before S2"
+        },
+        {
+          "actor": "owner-authorized operator or lane, after S2",
+          "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:lc227",
+          "expected_result": "one public response at a time, in packet order; no command is permission before S2"
+        },
+        {
+          "actor": "owner-authorized operator or lane, after S2",
+          "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:mpv497",
+          "expected_result": "one public response at a time, in packet order; no command is permission before S2"
+        },
+        {
+          "actor": "owner-authorized operator or lane, after S2",
+          "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l11727",
+          "expected_result": "one public response at a time, in packet order; no command is permission before S2"
+        },
+        {
+          "actor": "owner-authorized operator or lane, after S2",
+          "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:lc171",
+          "expected_result": "one public response at a time, in packet order; no command is permission before S2"
+        },
+        {
+          "actor": "owner-authorized operator or lane, after S2",
+          "command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch veto_message:lc214:vep-88-25",
+          "expected_result": "one public response at a time, in packet order; no command is permission before S2"
+        },
+        {
+          "actor": "owner-authorized operator or lane",
+          "command": "make legal-source-acquisition",
+          "expected_result": "rebuilt plan and clean check after each acquisition batch"
+        },
+        {
+          "actor": "owner-authorized operator or lane",
+          "command": "make legal-source-acquisition-check",
+          "expected_result": "rebuilt plan and clean check after each acquisition batch"
+        }
+      ],
+      "offline_import_commands": {
+        "inspect": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect TARGET URL FILE --final-url URL --fetched-utc YYYY-MM-DDTHH:MM:SSZ [--decision D0NN]",
+        "ingest": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest TARGET URL FILE --final-url URL --fetched-utc YYYY-MM-DDTHH:MM:SSZ [--decision D0NN]",
+        "check": "make legal-source-acquisition-check"
+      },
+      "targets": [
+        {
+          "sequence": 1,
+          "target": "act:l10485",
+          "kind": "act",
+          "act": "Lei nº 10.485",
+          "url": "https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm",
+          "professional_question_ids": [
+            "A-l10485-1",
+            "A-l10485-2"
+          ],
+          "source_of_url": "link_in_an_archived_page",
+          "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l10485",
+          "offline_file": "/tmp/contabench-legal-inbox/act_l10485.first.htm",
+          "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l10485 https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm /tmp/contabench-legal-inbox/act_l10485.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l10485 https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm /tmp/contabench-legal-inbox/act_l10485.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_file": "/tmp/contabench-legal-inbox/act_l10485.second.htm",
+          "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l10485 https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm /tmp/contabench-legal-inbox/act_l10485.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l10485 https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm /tmp/contabench-legal-inbox/act_l10485.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/2002/L10485.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "record_path_pattern": "data/legal_archive/pages/act_l10485.<fetched-utc digits>.htm.xz"
+        },
+        {
+          "sequence": 2,
+          "target": "act:l8248",
+          "kind": "act",
+          "act": "Lei nº 8.248",
+          "url": "https://www.planalto.gov.br/ccivil_03/leis/L8248.htm",
+          "professional_question_ids": [
+            "A-l8248-1",
+            "A-l8248-2"
+          ],
+          "source_of_url": "link_in_an_archived_page",
+          "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l8248",
+          "offline_file": "/tmp/contabench-legal-inbox/act_l8248.first.htm",
+          "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l8248 https://www.planalto.gov.br/ccivil_03/leis/L8248.htm /tmp/contabench-legal-inbox/act_l8248.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/L8248.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l8248 https://www.planalto.gov.br/ccivil_03/leis/L8248.htm /tmp/contabench-legal-inbox/act_l8248.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/L8248.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_file": "/tmp/contabench-legal-inbox/act_l8248.second.htm",
+          "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l8248 https://www.planalto.gov.br/ccivil_03/leis/L8248.htm /tmp/contabench-legal-inbox/act_l8248.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/L8248.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l8248 https://www.planalto.gov.br/ccivil_03/leis/L8248.htm /tmp/contabench-legal-inbox/act_l8248.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/L8248.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "record_path_pattern": "data/legal_archive/pages/act_l8248.<fetched-utc digits>.htm.xz"
+        },
+        {
+          "sequence": 3,
+          "target": "act:l10865",
+          "kind": "act",
+          "act": "Lei nº 10.865",
+          "url": "https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm",
+          "professional_question_ids": [
+            "A-l10865-1",
+            "A-l10865-2",
+            "A-l10865-3"
+          ],
+          "source_of_url": "link_in_an_archived_page",
+          "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l10865",
+          "offline_file": "/tmp/contabench-legal-inbox/act_l10865.first.htm",
+          "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l10865 https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm /tmp/contabench-legal-inbox/act_l10865.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l10865 https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm /tmp/contabench-legal-inbox/act_l10865.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_file": "/tmp/contabench-legal-inbox/act_l10865.second.htm",
+          "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l10865 https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm /tmp/contabench-legal-inbox/act_l10865.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l10865 https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm /tmp/contabench-legal-inbox/act_l10865.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.865.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "record_path_pattern": "data/legal_archive/pages/act_l10865.<fetched-utc digits>.htm.xz"
+        },
+        {
+          "sequence": 4,
+          "target": "act:lc227",
+          "kind": "act",
+          "act": "Lei Complementar nº 227",
+          "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm",
+          "professional_question_ids": [
+            "A-lc227-1",
+            "A-lc227-2",
+            "A-lc227-3"
+          ],
+          "source_of_url": "link_in_an_archived_page",
+          "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:lc227",
+          "offline_file": "/tmp/contabench-legal-inbox/act_lc227.first.htm",
+          "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:lc227 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm /tmp/contabench-legal-inbox/act_lc227.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:lc227 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm /tmp/contabench-legal-inbox/act_lc227.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_file": "/tmp/contabench-legal-inbox/act_lc227.second.htm",
+          "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:lc227 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm /tmp/contabench-legal-inbox/act_lc227.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:lc227 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm /tmp/contabench-legal-inbox/act_lc227.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "record_path_pattern": "data/legal_archive/pages/act_lc227.<fetched-utc digits>.htm.xz"
+        },
+        {
+          "sequence": 5,
+          "target": "act:mpv497",
+          "kind": "act",
+          "act": "Medida Provisória nº 497",
+          "url": "https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm",
+          "professional_question_ids": [
+            "A-mpv497-1",
+            "A-mpv497-2",
+            "A-mpv497-3",
+            "A-mpv497-4"
+          ],
+          "source_of_url": "link_in_an_archived_page",
+          "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:mpv497",
+          "offline_file": "/tmp/contabench-legal-inbox/act_mpv497.first.htm",
+          "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:mpv497 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm /tmp/contabench-legal-inbox/act_mpv497.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:mpv497 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm /tmp/contabench-legal-inbox/act_mpv497.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_file": "/tmp/contabench-legal-inbox/act_mpv497.second.htm",
+          "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:mpv497 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm /tmp/contabench-legal-inbox/act_mpv497.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:mpv497 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm /tmp/contabench-legal-inbox/act_mpv497.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2010/Mpv/497.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "record_path_pattern": "data/legal_archive/pages/act_mpv497.<fetched-utc digits>.htm.xz"
+        },
+        {
+          "sequence": 6,
+          "target": "act:l11727",
+          "kind": "act",
+          "act": "Lei nº 11.727",
+          "url": "https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm",
+          "professional_question_ids": [
+            "A-l11727-1",
+            "A-l11727-2",
+            "A-l11727-3"
+          ],
+          "source_of_url": "link_in_an_archived_page",
+          "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:l11727",
+          "offline_file": "/tmp/contabench-legal-inbox/act_l11727.first.htm",
+          "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l11727 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm /tmp/contabench-legal-inbox/act_l11727.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l11727 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm /tmp/contabench-legal-inbox/act_l11727.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_file": "/tmp/contabench-legal-inbox/act_l11727.second.htm",
+          "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:l11727 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm /tmp/contabench-legal-inbox/act_l11727.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:l11727 https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm /tmp/contabench-legal-inbox/act_l11727.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2007-2010/2008/Lei/L11727.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "record_path_pattern": "data/legal_archive/pages/act_l11727.<fetched-utc digits>.htm.xz"
+        },
+        {
+          "sequence": 7,
+          "target": "act:lc171",
+          "kind": "act",
+          "act": "Lei Complementar nº 171",
+          "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm",
+          "professional_question_ids": [
+            "A-lc171-1",
+            "A-lc171-2",
+            "A-lc171-3"
+          ],
+          "source_of_url": "link_in_an_archived_page",
+          "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch act:lc171",
+          "offline_file": "/tmp/contabench-legal-inbox/act_lc171.first.htm",
+          "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:lc171 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm /tmp/contabench-legal-inbox/act_lc171.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:lc171 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm /tmp/contabench-legal-inbox/act_lc171.first.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_file": "/tmp/contabench-legal-inbox/act_lc171.second.htm",
+          "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect act:lc171 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm /tmp/contabench-legal-inbox/act_lc171.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest act:lc171 https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm /tmp/contabench-legal-inbox/act_lc171.second.htm --final-url https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp171.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "record_path_pattern": "data/legal_archive/pages/act_lc171.<fetched-utc digits>.htm.xz"
+        },
+        {
+          "sequence": 8,
+          "target": "veto_message:lc214:vep-88-25",
+          "kind": "veto_message",
+          "act": null,
+          "url": "https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm",
+          "professional_question_ids": [
+            "V-1-1",
+            "V-1-2",
+            "V-1-3",
+            "V-2-1",
+            "V-2-2",
+            "V-2-3"
+          ],
+          "source_of_url": "link_in_an_archived_page",
+          "fetch_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py fetch veto_message:lc214:vep-88-25",
+          "offline_file": "/tmp/contabench-legal-inbox/veto_message_lc214_vep-88-25.first.htm",
+          "offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect veto_message:lc214:vep-88-25 https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm /tmp/contabench-legal-inbox/veto_message_lc214_vep-88-25.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest veto_message:lc214:vep-88-25 https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm /tmp/contabench-legal-inbox/veto_message_lc214_vep-88-25.first.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_file": "/tmp/contabench-legal-inbox/veto_message_lc214_vep-88-25.second.htm",
+          "recheck_offline_inspect_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py inspect veto_message:lc214:vep-88-25 https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm /tmp/contabench-legal-inbox/veto_message_lc214_vep-88-25.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "recheck_offline_ingest_command": "PYTHONPATH=src uv run python scripts/legal_source_acquisition.py ingest veto_message:lc214:vep-88-25 https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm /tmp/contabench-legal-inbox/veto_message_lc214_vep-88-25.second.htm --final-url https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Msg/Vep/VEP-88-25.htm --fetched-utc YYYY-MM-DDTHH:MM:SSZ",
+          "record_path_pattern": "data/legal_archive/pages/veto_message_lc214_vep-88-25.<fetched-utc digits>.htm.xz",
+          "linked_from_page": "data/planalto_archive/corpus/lc214.htm.xz",
+          "why_after_the_acts": "the act pages can disclose second-hop veto-message targets when the plan is rebuilt"
+        }
+      ],
+      "second_day_recheck_protocol": {
+        "unit": "one target",
+        "first_pass": "acquire the target once and let the ledger record stand",
+        "second_pass": "acquire the same target again on a later UTC calendar day, using the same locator unless a dated decision entry supersedes it",
+        "same_day_second_success": "refused as same_day_record_is_not_a_second_day_recheck",
+        "comparison_hash": "content.sha256 of the token-stripped HTML, never the raw hash",
+        "raw_hash_not_compared_because": "Planalto pages can carry a per-request F5 element",
+        "if_hashes_match": "the recheck is complete and both records stay",
+        "if_hashes_differ": "the page moved between the two days; both records stay, and neither the packet nor the ledger decides which wording answers a legal question",
+        "rows": [
+          {
+            "target": "act:l10485",
+            "records": 0,
+            "first_fetch_utc": null,
+            "first_content_sha256": null,
+            "second_fetch_utc": null,
+            "second_content_sha256": null,
+            "comparison": "no_record",
+            "state": "first_pass_not_acquired",
+            "extra_records_after_the_recheck": 0
+          },
+          {
+            "target": "act:l8248",
+            "records": 0,
+            "first_fetch_utc": null,
+            "first_content_sha256": null,
+            "second_fetch_utc": null,
+            "second_content_sha256": null,
+            "comparison": "no_record",
+            "state": "first_pass_not_acquired",
+            "extra_records_after_the_recheck": 0
+          },
+          {
+            "target": "act:l10865",
+            "records": 0,
+            "first_fetch_utc": null,
+            "first_content_sha256": null,
+            "second_fetch_utc": null,
+            "second_content_sha256": null,
+            "comparison": "no_record",
+            "state": "first_pass_not_acquired",
+            "extra_records_after_the_recheck": 0
+          },
+          {
+            "target": "act:lc227",
+            "records": 0,
+            "first_fetch_utc": null,
+            "first_content_sha256": null,
+            "second_fetch_utc": null,
+            "second_content_sha256": null,
+            "comparison": "no_record",
+            "state": "first_pass_not_acquired",
+            "extra_records_after_the_recheck": 0
+          },
+          {
+            "target": "act:mpv497",
+            "records": 0,
+            "first_fetch_utc": null,
+            "first_content_sha256": null,
+            "second_fetch_utc": null,
+            "second_content_sha256": null,
+            "comparison": "no_record",
+            "state": "first_pass_not_acquired",
+            "extra_records_after_the_recheck": 0
+          },
+          {
+            "target": "act:l11727",
+            "records": 0,
+            "first_fetch_utc": null,
+            "first_content_sha256": null,
+            "second_fetch_utc": null,
+            "second_content_sha256": null,
+            "comparison": "no_record",
+            "state": "first_pass_not_acquired",
+            "extra_records_after_the_recheck": 0
+          },
+          {
+            "target": "act:lc171",
+            "records": 0,
+            "first_fetch_utc": null,
+            "first_content_sha256": null,
+            "second_fetch_utc": null,
+            "second_content_sha256": null,
+            "comparison": "no_record",
+            "state": "first_pass_not_acquired",
+            "extra_records_after_the_recheck": 0
+          },
+          {
+            "target": "veto_message:lc214:vep-88-25",
+            "records": 0,
+            "first_fetch_utc": null,
+            "first_content_sha256": null,
+            "second_fetch_utc": null,
+            "second_content_sha256": null,
+            "comparison": "no_record",
+            "state": "first_pass_not_acquired",
+            "extra_records_after_the_recheck": 0
+          }
+        ]
+      },
+      "evidence_produced": [
+        "hash-pinned xz pages under data/legal_archive/pages/",
+        "schema-versioned acquisition ledger records with provenance fields",
+        "distinct-day recheck records; differing content hashes both stay"
+      ],
+      "consequences": [
+        "a fetched page is provenance evidence, not corpus text and not a legal answer",
+        "second-hop veto targets can appear only after the act page is acquired and the plan is rebuilt",
+        "offline inspect cannot prove time or final address; those remain operator statements"
+      ],
+      "hard_no": [
+        "never commit raw inbox HTML",
+        "never type a statute excerpt from a fetched page into the corpus by hand",
+        "never fetch a delegated target with no candidate address"
+      ]
+    },
+    {
+      "id": "p04-legal-professional-questions-and-policy",
+      "title": "Put the legal questions to a professional, then choose or scope out L2/L3/L4",
+      "actor": "professional, owner and operator",
+      "depends_on": [
+        "p03-legal-source-acquisition"
+      ],
+      "execution_state": "blocked_no_professional_answer_no_policy_decision",
+      "register_rows": [
+        "legal-l2",
+        "legal-l3",
+        "legal-l4"
+      ],
+      "human_or_external_input": [
+        "answers to docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md",
+        "answers to docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md",
+        "owner/operator closure decisions for L2, L3 and L4"
+      ],
+      "blockers": [
+        "no professional answer is in the tree",
+        "the tree has no import path that turns a professional answer into evidence",
+        "every L2/L3/L4 register row remains undecided",
+        "prototype patches are evidence about consequences, not applied law"
+      ],
+      "commands": [
+        {
+          "actor": "session",
+          "command": "make legal-l234-evidence-check",
+          "expected_result": "read-only consistency checks of the evidence packages"
+        },
+        {
+          "actor": "session",
+          "command": "make legal-l234-prototype-tests-check",
+          "expected_result": "read-only consistency checks of the evidence packages"
+        },
+        {
+          "actor": "session",
+          "command": "make selective-pair-packages-check",
+          "expected_result": "read-only consistency checks of the evidence packages"
+        },
+        {
+          "actor": "owner-authorized session only after a dated policy chooses a patch",
+          "command": "python -m pytest tests/test_citation_coverage.py tests/test_contracts_wording.py tests/test_conventions_and_agents.py tests/test_determinism_and_leakage.py tests/test_generator_guards.py tests/test_is_in_icms_base.py tests/test_l4_credit_evidence.py tests/test_prompt_contract.py tests/test_rules_and_invariants.py tests/test_selective_pair_decision_packages.py tests/test_statute_corpus.py tests/test_t7_nulls_and_sampler.py tests/test_transition_components.py",
+          "expected_result": "the chosen policy's test and fingerprint consequences are measured in the same change; heavy mutant work is separately scheduled"
+        },
+        {
+          "actor": "owner-authorized session only after a dated policy chooses a patch",
+          "command": "make manifests",
+          "expected_result": "the chosen policy's test and fingerprint consequences are measured in the same change; heavy mutant work is separately scheduled"
+        },
+        {
+          "actor": "owner-authorized session only after a dated policy chooses a patch",
+          "command": "make statute-mutants-freshness",
+          "expected_result": "the chosen policy's test and fingerprint consequences are measured in the same change; heavy mutant work is separately scheduled"
+        },
+        {
+          "actor": "owner-authorized session only after a dated policy chooses a patch",
+          "command": "make statute-report-adoption",
+          "expected_result": "the chosen policy's test and fingerprint consequences are measured in the same change; heavy mutant work is separately scheduled"
+        }
+      ],
+      "prototype_patches": {
+        "data/legal_prototypes/L2_ipi_only.patch": {
+          "sha256": "4b8c130fb59c67ed32d7d2d41761e4b5fc968777b98b8735636f05ceac9dff27",
+          "reversed_patch_restores_every_byte_of_src": true,
+          "pytest_exit_code_in_recorded_run": 1
+        },
+        "data/legal_prototypes/L2_is_only.patch": {
+          "sha256": "e5d0ecceb29654133dccbe6d6e53dc194ad9bf2fbe773eda253e0269411716d7",
+          "reversed_patch_restores_every_byte_of_src": true,
+          "pytest_exit_code_in_recorded_run": 1
+        },
+        "data/legal_prototypes/L2_refuse_pair.patch": {
+          "sha256": "f86faae0deab417d059b751bd454644678db7756147693f89da0b0334fa43c7e",
+          "reversed_patch_restores_every_byte_of_src": true,
+          "pytest_exit_code_in_recorded_run": 1
+        },
+        "data/legal_prototypes/L3_charge_on_sale_value.patch": {
+          "sha256": "96b38ba27afd66a293e203cef55083e3aa7926a2fe5feebf13c1af824004f010",
+          "reversed_patch_restores_every_byte_of_src": true,
+          "pytest_exit_code_in_recorded_run": 1
+        },
+        "data/legal_prototypes/L3_refuse_pair.patch": {
+          "sha256": "b500c8ddce20957c775a756142d8e0bb838f71e4a1d8cb2a46c4850ab4c544b7",
+          "reversed_patch_restores_every_byte_of_src": true,
+          "pytest_exit_code_in_recorded_run": 1
+        },
+        "data/legal_prototypes/L4_C_engine_reads_flag_from_2027.patch": {
+          "sha256": "0b13d419624876ef6b1266b557d53c385d790cd57f56ff8044b43a3c30851b25",
+          "reversed_patch_restores_every_byte_of_src": true,
+          "pytest_exit_code_in_recorded_run": 1
+        },
+        "data/legal_prototypes/L4_D_generator_keeps_flag_false_through_2026.patch": {
+          "sha256": "0ac300e54e7f0d090dd7240465586dbffc0d7bdf1b2b1e7a1ebc6c535486b96e",
+          "reversed_patch_restores_every_byte_of_src": true,
+          "pytest_exit_code_in_recorded_run": 1
+        }
+      },
+      "evidence_produced": [
+        "committed professional answers in whatever intake format a dated entry establishes",
+        "a dated entry and closure signing line for each chosen policy",
+        "engine/corpus/proof edits only when the chosen policy requires them"
+      ],
+      "consequences": [
+        "rules/transition.py, rules/tables.py, schema.py or validators/rfb_diff_fuzz.py invalidate the RFB receipt and require the live receipt path",
+        "source or corpus edits require the archive/corpus rebuild path, never typed excerpts",
+        "a decision to leave cases out of scope still requires the dated entry and closure line"
+      ],
+      "hard_no": [
+        "do not convert prototype patches into law without a decision entry",
+        "do not treat a professional question sheet as an answer",
+        "do not mix the legal-question intake with the blind review key, gold, kit or reviewer instructions"
+      ]
+    },
+    {
+      "id": "p05-professional-review-production",
+      "title": "Run the blinded professional review production path",
+      "actor": "operator and two blind independent professionals",
+      "depends_on": [
+        "p00-read-only-orientation"
+      ],
+      "execution_state": "blocked_operator_decisions_open_no_responses",
+      "register_rows": [
+        "review-q1",
+        "review-q2",
+        "review-q3",
+        "review-q4",
+        "review-q5",
+        "review-q6"
+      ],
+      "human_or_external_input": [
+        "operator answers to every review-rule question",
+        "two professionals working blind and independently",
+        "the operator's external record of who was engaged"
+      ],
+      "blockers": [
+        "production path verdict is refused",
+        "no response file exists",
+        "every listed review operator decision is open",
+        "scripted blind-minimum scenarios are controls, not review evidence"
+      ],
+      "hash_binding": {
+        "A": {
+          "archive": "kit_revisor_A.zip",
+          "archive_sha256": "2ab765ceb6fa7f80df597312daf769861095b604146874c3753cf84246a2e51a",
+          "archive_bytes": 892056,
+          "response_template_sha256": "4d8ccbb462ea10d75a4b9d578bba035a4af585f7da924f74a418aa3f9e6bca8f",
+          "archive_members_sha256": {
+            "INSTRUCOES_REVISOR.md": "326503c4d7cfa6dee8d5c82020e7c62f52066faba6f17a694302a0c7b60bee14",
+            "SHA256SUMS": "dba32d3c0f963a779b530fd49042ae7e4e3d9b204a153c6435a74ab2ffe8bc9f",
+            "caderno.md": "5f9ec6ec97b957fedd09b5b71a2a6428fcfa47b33c9ba6a4139ca750cd50fbe2",
+            "kit_manifest.json": "a22947072296cdfe64b0903743a7b94daaa305366561dcbbeb5ee74c85039e27",
+            "respostas.json": "4d8ccbb462ea10d75a4b9d578bba035a4af585f7da924f74a418aa3f9e6bca8f"
+          }
+        },
+        "B": {
+          "archive": "kit_revisor_B.zip",
+          "archive_sha256": "32ad45ecb6627d967d0fe9e3f47576d75264e74b22d48d2ec7dbf9599c0ed620",
+          "archive_bytes": 892056,
+          "response_template_sha256": "f8df5072c7126e633c9e8aad61e5193e287d93c66114c8d4e0fa167d8430fda3",
+          "archive_members_sha256": {
+            "INSTRUCOES_REVISOR.md": "326503c4d7cfa6dee8d5c82020e7c62f52066faba6f17a694302a0c7b60bee14",
+            "SHA256SUMS": "ea78592b8fb66adbbaa31b07bdda0d0843af7781159ab2c574e3052a2c05f1f6",
+            "caderno.md": "7f0637bd32aa3d5b87b105cc06fba485f2cc8dca134fc035de47ac73b996d5ca",
+            "kit_manifest.json": "1a1775ec62dccca092c6095cdbe422e924e0f1f6ea5b355f1c24ed82fd69ba23",
+            "respostas.json": "f8df5072c7126e633c9e8aad61e5193e287d93c66114c8d4e0fa167d8430fda3"
+          }
+        }
+      },
+      "commands": [
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "make operator-decisions-status",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "make review-production-status",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "make closure-preflight ACTION=tag OWNER=operator",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "make review-pack-check",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "git status --porcelain",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "git rev-parse HEAD",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "A_PARENT=$(mktemp -d); make review-kit REVIEWER=A OUT=\"$A_PARENT/kit\"; make review-kit-verify REVIEWER=A KIT=\"$A_PARENT/kit_revisor_A.zip\"",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "B_PARENT=$(mktemp -d); make review-kit REVIEWER=B OUT=\"$B_PARENT/kit\"; make review-kit-verify REVIEWER=B KIT=\"$B_PARENT/kit_revisor_B.zip\"",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "RETURNED_FILE=\"<path to the file the reviewer returned>\"",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "make review-check RESPONSE=\"$RETURNED_FILE\"",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "make review-import RESPONSE=\"$RETURNED_FILE\"",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "git status --porcelain data/review",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "git add data/review && git commit",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "SENT_FROM=\"<full commit id from phase 1>\"",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "INTAKE_DECISION=\"<entry id>\"",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "make review-intake-line SLOT=A SENT_FROM=\"$SENT_FROM\" DECISION=\"$INTAKE_DECISION\"",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "make review-intake-line SLOT=B SENT_FROM=\"$SENT_FROM\" DECISION=\"$INTAKE_DECISION\"",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "make review-score RESPONSES=\"data/review/responses/A.json data/review/responses/B.json\" TEMPLATE=data/review/adjudication.json",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "make review-score RESPONSES=\"data/review/responses/A.json data/review/responses/B.json\" ADJUDICATION=data/review/adjudication.json OUT=data/review/report.json",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        },
+        {
+          "actor": "operator/reviewer as each phase names",
+          "command": "make review-production-status",
+          "expected_result": "the phase completion stated in the review packet; phase zero remains blocked while decisions are open"
+        }
+      ],
+      "phase_detail": [
+        {
+          "phase": "0. Stop before engagement until the policy questions are answered",
+          "actor": "operator",
+          "commands": [
+            "make operator-decisions-status",
+            "make review-production-status",
+            "make closure-preflight ACTION=tag OWNER=operator"
+          ],
+          "completion": "Every review question named in this packet has a dated decision entry. `Leave as registered` is an answer; this packet does not choose it. The status command is expected to refuse while the review is incomplete; the operator reads whether any `operator_decision_open` reason remains.",
+          "do_not": [
+            "do not send a kit while an operator decision this packet lists is open",
+            "do not write a signing, decision or intake line for the operator"
+          ],
+          "refusal_classes": [
+            "operator"
+          ]
+        },
+        {
+          "phase": "1. Freeze the exact sending tree",
+          "actor": "operator",
+          "commands": [
+            "make review-pack-check",
+            "git status --porcelain",
+            "git rev-parse HEAD"
+          ],
+          "completion": "The pack check passes, the work tree is clean, and the full commit id printed is written down as `sent_from` before anything is sent.",
+          "do_not": [
+            "do not use a short commit id in an intake line",
+            "do not treat a commit printed before the final clean commit as `sent_from`"
+          ],
+          "refusal_classes": [
+            "evidence"
+          ]
+        },
+        {
+          "phase": "2. Build and verify each archive outside the repository",
+          "actor": "operator",
+          "commands": [
+            "A_PARENT=$(mktemp -d); make review-kit REVIEWER=A OUT=\"$A_PARENT/kit\"; make review-kit-verify REVIEWER=A KIT=\"$A_PARENT/kit_revisor_A.zip\"",
+            "B_PARENT=$(mktemp -d); make review-kit REVIEWER=B OUT=\"$B_PARENT/kit\"; make review-kit-verify REVIEWER=B KIT=\"$B_PARENT/kit_revisor_B.zip\""
+          ],
+          "completion": "Each archive's SHA-256 is the exact hash in the file-set table. Send the archive for one slot and nothing else to the professional engaged for that slot.",
+          "do_not": [
+            "do not send the repository, its address, the key, the manifest, the coverage file, the randomization audit, or the other slot's archive",
+            "do not compress, re-date, rename inside, or otherwise rebuild the zip; verification is byte equality"
+          ],
+          "refusal_classes": [
+            "evidence",
+            "binding"
+          ]
+        },
+        {
+          "phase": "3. Receive and format-check one returned file",
+          "actor": "operator and reviewer",
+          "commands": [
+            "RETURNED_FILE=\"<path to the file the reviewer returned>\"",
+            "make review-check RESPONSE=\"$RETURNED_FILE\""
+          ],
+          "completion": "The check prints no problem. If it lists a problem, the same bytes go back to the reviewer for correction; the operator repairs nothing.",
+          "do_not": [
+            "do not edit malformed JSON, missing fields, ordering, pseudonyms, amounts, or free text",
+            "do not import a file the format check refuses"
+          ],
+          "refusal_classes": [
+            "evidence"
+          ]
+        },
+        {
+          "phase": "4. Import and commit each response before gold is shown",
+          "actor": "operator",
+          "commands": [
+            "make review-import RESPONSE=\"$RETURNED_FILE\"",
+            "git status --porcelain data/review",
+            "git add data/review && git commit"
+          ],
+          "completion": "The response is at `data/review/responses/<slot>.json`, unchanged byte for byte, committed before any worksheet or report exists.",
+          "do_not": [
+            "do not overwrite an existing response",
+            "do not batch the worksheet or report into the commit that fixes an answer"
+          ],
+          "refusal_classes": [
+            "evidence",
+            "history"
+          ]
+        },
+        {
+          "phase": "5. Write the operator intake statement",
+          "actor": "operator",
+          "commands": [
+            "SENT_FROM=\"<full commit id from phase 1>\"",
+            "INTAKE_DECISION=\"<entry id>\"",
+            "make review-intake-line SLOT=A SENT_FROM=\"$SENT_FROM\" DECISION=\"$INTAKE_DECISION\"",
+            "make review-intake-line SLOT=B SENT_FROM=\"$SENT_FROM\" DECISION=\"$INTAKE_DECISION\""
+          ],
+          "completion": "A dated DECISIONS.md entry written by the operator states, in the operator's own words, who was engaged for each slot and how that is recorded outside the repository; each printed line stands alone as its own paragraph in that entry.",
+          "do_not": [
+            "do not let a session write the statement or decide that it is true",
+            "do not place the line in a fence, comment, list item, quotation, details element, or indented block"
+          ],
+          "refusal_classes": [
+            "binding"
+          ]
+        },
+        {
+          "phase": "6. Unblind, resolve, report, and read the production status",
+          "actor": "operator and reviewers",
+          "commands": [
+            "make review-score RESPONSES=\"data/review/responses/A.json data/review/responses/B.json\" TEMPLATE=data/review/adjudication.json",
+            "make review-score RESPONSES=\"data/review/responses/A.json data/review/responses/B.json\" ADJUDICATION=data/review/adjudication.json OUT=data/review/report.json",
+            "make review-production-status"
+          ],
+          "completion": "Only verdict keys are filled in the worksheet; the report is byte-identical to what the scorer rebuilds; the production status either completes or names every refusal.",
+          "do_not": [
+            "do not edit the report by hand",
+            "do not call a closed registered gate a passed review; completeness and the gate's outcome are separate"
+          ],
+          "refusal_classes": [
+            "evidence",
+            "history",
+            "binding"
+          ]
+        }
+      ],
+      "refusal_classes": {
+        "evidence": {
+          "meaning": "a review file is absent, stale, malformed, not reproducible, or not professional-review evidence",
+          "operator_response": "fix the workflow input or rebuild the derived file; never edit reviewer bytes or report bytes by hand",
+          "codes": [
+            "kits_not_this_trees",
+            "no_response",
+            "responses_fewer_than_minimum",
+            "review_status_problem",
+            "review_not_reported",
+            "report_cannot_be_rebuilt",
+            "report_not_what_the_files_give",
+            "report_not_a_professional_review"
+          ]
+        },
+        "history": {
+          "meaning": "git does not show that answers were fixed before gold was shown, or shows later alteration",
+          "operator_response": "stop when the order is broken; a commit order cannot be repaired by editing files",
+          "codes": [
+            "no_git_history",
+            "file_not_committed",
+            "response_changed_after_added",
+            "response_added_more_than_once",
+            "gold_shown_before_answers_fixed"
+          ]
+        },
+        "binding": {
+          "meaning": "the operator intake line does not bind the committed response bytes to the exact kit archive and sending commit",
+          "operator_response": "withdraw and rewrite the operator statement; never edit the old line in place",
+          "codes": [
+            "intake_line_missing",
+            "intake_line_ambiguous",
+            "intake_line_names_other_response",
+            "intake_line_names_other_kit",
+            "sent_from_commit_unknown",
+            "sent_from_not_in_history",
+            "kit_at_sent_from_differs"
+          ]
+        },
+        "operator": {
+          "meaning": "a question the tree puts before review evidence has no recorded operator answer",
+          "operator_response": "only the operator answers it in the form its packet requires; `leave as registered` is an answer",
+          "codes": [
+            "operator_decision_open"
+          ]
+        }
+      },
+      "rollback": [
+        {
+          "situation": "an operator decision is still open or a kit has not been sent",
+          "implemented_route": "stop before engagement; no review round exists and there is nothing to roll back",
+          "exact_steps": [
+            "Do not send any archive.",
+            "Record the answer only in the way the open question itself requires; this packet does not choose it."
+          ],
+          "commands": [],
+          "status": "implemented_as_refusal"
+        },
+        {
+          "situation": "a kit directory or archive was built locally but not sent",
+          "implemented_route": "the scratch output is outside the repository and is not evidence; discard it or leave it outside the tree",
+          "exact_steps": [
+            "Do not commit scratch kit output.",
+            "Rebuild from the clean sending commit when needed and verify the archive hash again."
+          ],
+          "commands": [
+            "make review-kit-verify REVIEWER=A KIT=<archive>; the same for B"
+          ],
+          "status": "implemented_as_rebuild"
+        },
+        {
+          "situation": "the wrong file, an extra file, or the other slot's archive was sent",
+          "implemented_route": "none registered",
+          "exact_steps": [
+            "Stop the round; do not import a response produced after the disclosure.",
+            "Record the disclosure outside the response file.",
+            "Whether any restart is possible is not decided by this packet or by the registered gate."
+          ],
+          "commands": [],
+          "status": "hard_stop_no_registered_rollback"
+        },
+        {
+          "situation": "a returned file fails the format check before import",
+          "implemented_route": "return the same file and the printed problem list to the reviewer; no tree state has changed",
+          "exact_steps": [
+            "Do not repair the bytes.",
+            "Run the format check again only on the file the reviewer returns."
+          ],
+          "commands": [
+            "make review-check RESPONSE=\"$RETURNED_FILE\""
+          ],
+          "status": "implemented_as_rejection_before_import"
+        },
+        {
+          "situation": "the wrong bytes were imported or a response was changed after import",
+          "implemented_route": "none for an incomplete round",
+          "exact_steps": [
+            "Do not overwrite, repair, or quietly delete the response.",
+            "Do not write a worksheet or report over the disputed bytes.",
+            "The production path reads later modification as `response_changed_after_added`; whether an incomplete round may be archived or abandoned is an operator question the tree does not answer."
+          ],
+          "commands": [
+            "make review-production-status"
+          ],
+          "status": "hard_stop_no_registered_rollback"
+        },
+        {
+          "situation": "an intake line names the wrong response, kit, entry or sending commit, or two lines stand for one slot",
+          "implemented_route": "withdraw the earlier line in a later dated entry, then write the correct line as its own paragraph",
+          "exact_steps": [
+            "Do not edit the old entry or the old line.",
+            "Write a withdrawal line naming the slot, or naming no slot to withdraw both.",
+            "Print the replacement from the committed response bytes and write it in the entry whose id it names."
+          ],
+          "commands": [
+            "make review-intake-line SLOT=<A|B> SENT_FROM=<full commit id> DECISION=<entry id>"
+          ],
+          "status": "implemented_not_registered"
+        },
+        {
+          "situation": "the report differs from the files, or the scorer cannot rebuild it",
+          "implemented_route": "rebuild the report from the committed responses and adjudication; never repair report bytes by hand",
+          "exact_steps": [
+            "Resolve the scorer's printed input problem if it is in the adjudication.",
+            "Write the report with the scorer and commit the result."
+          ],
+          "commands": [
+            "make review-score RESPONSES=\"data/review/responses/A.json data/review/responses/B.json\" ADJUDICATION=data/review/adjudication.json OUT=data/review/report.json"
+          ],
+          "status": "implemented_not_registered"
+        },
+        {
+          "situation": "the report owes a gold fix and the pack will become stale",
+          "implemented_route": "archive the complete round before the gold fix, in its own commit",
+          "exact_steps": [
+            "Commit the report first and record that commit id.",
+            "Archive the round with the commit whose tree rebuilds the report.",
+            "Commit the archive before changing gold or rebuilding the pack.",
+            "Never rescore the archived round against corrected gold; report it beside any later round."
+          ],
+          "commands": [
+            "git rev-parse HEAD",
+            "make review-archive-round TREE_COMMIT=\"<full commit id whose tree rebuilds the report>\""
+          ],
+          "status": "implemented_in_protocol"
+        },
+        {
+          "situation": "the pack changed after a kit was sent but before the round completed",
+          "implemented_route": "none that preserves the round",
+          "exact_steps": [
+            "Do not import a response to the stale kit as evidence of the current pack.",
+            "If no response entered the tree, restart from the current pack and record a new sending commit.",
+            "If response bytes entered the tree, the incomplete-round gap above applies; the tree implements archive only for a round with answers and a report."
+          ],
+          "commands": [
+            "make review-production-status"
+          ],
+          "status": "hard_stop_no_registered_rollback"
+        },
+        {
+          "situation": "git history was rewritten after response or report bytes entered it",
+          "implemented_route": "none",
+          "exact_steps": [
+            "Treat the production-evidence chain as broken.",
+            "Hosted history outside the repository may evidence what happened, but this packet and the production-path reader do not read it."
+          ],
+          "commands": [],
+          "status": "hard_stop_limit_of_evidence"
+        }
+      ],
+      "evidence_produced": [
+        "byte-identical response files committed before gold is shown",
+        "operator intake lines printed from committed response bytes",
+        "adjudication worksheet and byte-reproducible report under data/review/"
+      ],
+      "consequences": [
+        "a wrong intake line is withdrawn and replaced, never edited",
+        "a completed round with a gold fix owed is archived before the gold changes",
+        "closure of the registered gate is separate from calling the review substantively passed"
+      ],
+      "hard_no": [
+        "any disclosure of key material or another slot's archive to a reviewer",
+        "any response bytes changed after import",
+        "gold shown before every response is fixed",
+        "a stale pack or kit mismatch after bytes entered the tree",
+        "rewritten git history"
+      ]
+    },
+    {
+      "id": "p06-loss-profile-decision",
+      "title": "Answer every loss-profile row and rebuild every follower of an adopted level",
+      "actor": "operator, with professional input only when relied on",
+      "depends_on": [
+        "p00-read-only-orientation"
+      ],
+      "conditional_dependencies": [
+        "if the operator relies on professional legal interpretation for a coefficient, p04 comes first"
+      ],
+      "execution_state": "blocked_all_rows_undecided",
+      "register_rows": [
+        "loss-risk-adjusted-c-under",
+        "loss-selic-interest",
+        "loss-self-correction-charge",
+        "loss-c-over-friction",
+        "loss-principal",
+        "loss-h5-lists-risk-adjusted",
+        "loss-h5-wording"
+      ],
+      "human_or_external_input": [
+        "operator source/convention decisions for every loss-profile row",
+        "professional input only for a coefficient whose answer relies on it"
+      ],
+      "blockers": [
+        "every loss-profile register row is undecided",
+        "the evidence packets price choices but decide none",
+        "a non-registered typed value moves eval/loss.py and the engine fingerprint"
+      ],
+      "commands": [
+        {
+          "actor": "session or operator",
+          "command": "make loss-profile-derivation-check",
+          "expected_result": "read-only consistency checks before deciding"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make loss-profile-sensitivity-check",
+          "expected_result": "read-only consistency checks before deciding"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make loss-profile-deepening-check",
+          "expected_result": "read-only consistency checks before deciding"
+        },
+        {
+          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "command": "make manifests",
+          "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
+        },
+        {
+          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "command": "scripts/recollection.py amend",
+          "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
+        },
+        {
+          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "command": "make recollection-plan",
+          "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
+        },
+        {
+          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "command": "make loss-profile-derivation",
+          "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
+        },
+        {
+          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "command": "make loss-profile-sensitivity",
+          "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
+        },
+        {
+          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "command": "make loss-profile-deepening",
+          "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
+        },
+        {
+          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "command": "make baselines",
+          "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
+        },
+        {
+          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "command": "make number-only-floor",
+          "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
+        },
+        {
+          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "command": "make statute-mutants-freshness",
+          "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
+        },
+        {
+          "actor": "owner-authorized session after an operator entry adopts a moving level",
+          "command": "make paper-infra",
+          "expected_result": "run in the order of the deepening artifact; some rows are conditional on the moved profile"
+        }
+      ],
+      "adoption_commands": [
+        {
+          "command": "make manifests",
+          "rebuilds": "the engine fingerprint of gold_hashes.json and the replay receipt"
+        },
+        {
+          "command": "scripts/recollection.py amend",
+          "rebuilds": "the fingerprint the recollection rows carry"
+        },
+        {
+          "command": "make recollection-plan",
+          "rebuilds": "the plan that reads those rows"
+        },
+        {
+          "command": "make loss-profile-derivation",
+          "rebuilds": "the registered column of docs/LOSS_PROFILES.md"
+        },
+        {
+          "command": "make loss-profile-sensitivity",
+          "rebuilds": "the registered column of the packet of D127"
+        },
+        {
+          "command": "make loss-profile-deepening",
+          "rebuilds": "this manifest and its document"
+        },
+        {
+          "command": "make baselines",
+          "rebuilds": "results/dev_baselines.json and MEASUREMENT_CARD.json, when a profile they carry moved"
+        },
+        {
+          "command": "make number-only-floor",
+          "rebuilds": "results/number_only_floor.json and its README block, when a profile it carries moved"
+        },
+        {
+          "command": "make statute-mutants-freshness",
+          "rebuilds": "the report of mutants is of a tree with the old file"
+        },
+        {
+          "command": "make paper-infra",
+          "rebuilds": "generated paper files that read a moved artifact"
+        }
+      ],
+      "fingerprint_consequences": {
+        "file": "src/contabench/eval/loss.py",
+        "in_the_gold_engine_fingerprint": true,
+        "in_the_rfb_receipt_fingerprint": false,
+        "rfb_receipt_files": [
+          "schema.py",
+          "rules/transition.py",
+          "rules/tables.py",
+          "validators/rfb_diff_fuzz.py"
+        ],
+        "generator_or_rule_files_importing_the_loss_module": [],
+        "says": "A changed value of eval/loss.py moves the engine fingerprint that data/manifests/gold_hashes.json and the replay receipt carry. It is not one of the files the RFB receipt hashes. No generator or rule file imports the loss module when the list above is empty, so no item and no gold hash is built from a profile; that is read from the imports and was not measured by a regeneration."
+      },
+      "rollback": {
+        "before_the_tag": "revert the commit that changed the typed values, the contract row and the draft, run the same commands, and add a dated entry; every figure is a function of the tree, so the registered figures return byte for byte, and the check targets of the derivation, the packet and this manifest say so",
+        "after_the_tag": "the draft is frozen text and is not edited (AGENTS.md rule 2); a different level can only be reported beside the registered one as exploratory",
+        "after_a_model_run": "a raw answer row does not depend on a profile, so replay prices committed rows again under the changed table; a comparison chosen after seeing those prices is post hoc and the entry has to say so",
+        "not_established_here": "that no cached answer or recollection row depends on a profile was not measured: the pilot is withdrawn and no answer row is in the tree to replay"
+      },
+      "evidence_produced": [
+        "a dated operator entry answering each row by a sourced value or the word convention",
+        "CONTRACTS.md and citation strings made consistent before the tag when an answer changes them",
+        "rebuilt derivation, sensitivity, deepening, baselines, number-only and paper artifacts as applicable"
+      ],
+      "consequences": [
+        "eval/loss.py is in the gold engine fingerprint but not in the RFB receipt file set",
+        "no RFB live comparison is owed for eval/loss.py alone",
+        "after the tag, a different level is exploratory beside frozen text rather than an edit to it"
+      ],
+      "hard_no": [
+        "do not choose the statistically convenient level after seeing model results",
+        "do not describe a convention as statute"
+      ]
+    },
+    {
+      "id": "p07-strict-pair-evidence-and-signoff",
+      "title": "Select and walk strict-parsing pairs, then sign both strict choices together",
+      "actor": "operator and owner-authorized session",
+      "depends_on": [
+        "p02-signing-reader-repair-decision",
+        "p00-read-only-orientation"
+      ],
+      "execution_state": "blocked",
+      "register_rows": [
+        "strict-amount-type",
+        "strict-t1-real-envelope"
+      ],
+      "human_or_external_input": [
+        "operator pair-selection entry",
+        "harness-migration entry",
+        "operator ruling on the second machine",
+        "four durable rehearsal runs",
+        "operator strict-parsing signature"
+      ],
+      "blockers": [
+        "operator pair selection is undecided",
+        "the committed rehearsal harness lacks the proposed scenarios",
+        "the strict-parsing signoff record is unsigned",
+        "the second machine and the status of a hosted runner are not settled",
+        "the harness keeps no per-run output name and finished copies are removed",
+        "no run of the four-run matrix exists"
+      ],
+      "pair_matrix": [
+        {
+          "pair": "number_any + one_bare_object",
+          "scenario": "envelope_one_bare_object",
+          "scenario_present_in_committed_harness": false,
+          "selection_state": "undecided",
+          "selected": null,
+          "evidence_state_today": "not_run",
+          "execution_readiness": "blocked"
+        },
+        {
+          "pair": "number_plain + object_first_then_text",
+          "scenario": "number_plain_and_object_first_then_text",
+          "scenario_present_in_committed_harness": false,
+          "selection_state": "undecided",
+          "selected": null,
+          "evidence_state_today": "not_run",
+          "execution_readiness": "blocked"
+        },
+        {
+          "pair": "number_plain + one_object_bare_or_fenced",
+          "scenario": "number_plain_and_one_object_bare_or_fenced",
+          "scenario_present_in_committed_harness": false,
+          "selection_state": "undecided",
+          "selected": null,
+          "evidence_state_today": "not_run",
+          "execution_readiness": "blocked"
+        },
+        {
+          "pair": "number_plain + one_bare_object",
+          "scenario": "number_plain_and_one_bare_object",
+          "scenario_present_in_committed_harness": false,
+          "selection_state": "undecided",
+          "selected": null,
+          "evidence_state_today": "not_run",
+          "execution_readiness": "blocked"
+        },
+        {
+          "pair": "string_only + object_first_then_text",
+          "scenario": "string_only_and_object_first_then_text",
+          "scenario_present_in_committed_harness": false,
+          "selection_state": "undecided",
+          "selected": null,
+          "evidence_state_today": "not_run",
+          "execution_readiness": "blocked"
+        },
+        {
+          "pair": "string_only + one_bare_object",
+          "scenario": "string_only_and_one_bare_object",
+          "scenario_present_in_committed_harness": false,
+          "selection_state": "undecided",
+          "selected": null,
+          "evidence_state_today": "not_run",
+          "execution_readiness": "blocked"
+        }
+      ],
+      "commands": [
+        {
+          "actor": "session",
+          "command": "make strict-json-unwalked-pair-readiness-check",
+          "expected_result": "read-only consistency check"
+        },
+        {
+          "actor": "owner-authorized session after selection and harness migration",
+          "command": "setup-durable-roots",
+          "expected_result": "copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission"
+        },
+        {
+          "actor": "owner-authorized session after selection and harness migration",
+          "command": "R1-install; R1-context-and-preflight; R1-dry-run; R1-rehearsal; R1-archive",
+          "expected_result": "copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission"
+        },
+        {
+          "actor": "owner-authorized session after selection and harness migration",
+          "command": "R2-install; R2-context-and-preflight; R2-dry-run; R2-rehearsal; R2-archive",
+          "expected_result": "copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission"
+        },
+        {
+          "actor": "owner-authorized session after selection and harness migration",
+          "command": "R3-install; R3-context-and-preflight; R3-dry-run; R3-rehearsal; R3-archive",
+          "expected_result": "copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission"
+        },
+        {
+          "actor": "owner-authorized session after selection and harness migration",
+          "command": "R4-install; R4-context-and-preflight; R4-dry-run; R4-rehearsal; R4-archive",
+          "expected_result": "copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission"
+        },
+        {
+          "actor": "owner-authorized session after selection and harness migration",
+          "command": "collect-evidence",
+          "expected_result": "copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission"
+        },
+        {
+          "actor": "owner-authorized session after selection and harness migration",
+          "command": "restoration-byte-comparison",
+          "expected_result": "copy the exact shell blocks of docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md; ids are not shell commands and not permission"
+        }
+      ],
+      "exact_command_blocks_are_in": {
+        "document": "docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md",
+        "manifest": "data/manifests/strict_json_unwalked_pair_execution_readiness.json",
+        "command_ids": [
+          "setup-durable-roots",
+          "R1-install",
+          "R1-context-and-preflight",
+          "R1-dry-run",
+          "R1-rehearsal",
+          "R1-archive",
+          "R2-install",
+          "R2-context-and-preflight",
+          "R2-dry-run",
+          "R2-rehearsal",
+          "R2-archive",
+          "R3-install",
+          "R3-context-and-preflight",
+          "R3-dry-run",
+          "R3-rehearsal",
+          "R3-archive",
+          "R4-install",
+          "R4-context-and-preflight",
+          "R4-dry-run",
+          "R4-rehearsal",
+          "R4-archive",
+          "collect-evidence",
+          "restoration-byte-comparison"
+        ],
+        "blocked_today_ids": [
+          "R1-dry-run",
+          "R1-rehearsal",
+          "R1-archive",
+          "R2-dry-run",
+          "R2-rehearsal",
+          "R2-archive",
+          "R3-dry-run",
+          "R3-rehearsal",
+          "R3-archive",
+          "R4-dry-run",
+          "R4-rehearsal",
+          "R4-archive",
+          "collect-evidence",
+          "restoration-byte-comparison"
+        ]
+      },
+      "operator_signature_checklist": [
+        {
+          "item": "pair selection recorded",
+          "what_must_be_true": "a dated operator entry says which unwalked pairs the rehearsal is for; this package selects none",
+          "checked": false,
+          "checked_by": null
+        },
+        {
+          "item": "harness migration recorded",
+          "what_must_be_true": "the same or a later dated entry says how scripts/strict_json_migration.py gained those scenarios and how run artifacts are kept; the old rehearsal is then stale until replaced",
+          "checked": false,
+          "checked_by": null
+        },
+        {
+          "item": "preflight green",
+          "what_must_be_true": "R1 to R4 each have context.json and preflight.json with ready true",
+          "checked": false,
+          "checked_by": null
+        },
+        {
+          "item": "dry run green",
+          "what_must_be_true": "each run's dry-run console log is durable and the planted defects were noticed",
+          "checked": false,
+          "checked_by": null
+        },
+        {
+          "item": "one rehearsal matrix",
+          "what_must_be_true": "R1 to R4 each ran the same selected scenario set once; no rerun is used to make a failure disappear",
+          "checked": false,
+          "checked_by": null
+        },
+        {
+          "item": "durable archive complete",
+          "what_must_be_true": "each archive-record.json names the manifest, run record, progress log and document bytes of its run",
+          "checked": false,
+          "checked_by": null
+        },
+        {
+          "item": "evidence assessment read",
+          "what_must_be_true": "evidence-assessment.json and the unevaluated conditions are resolved; a pair with any failed condition is evidence_rejected",
+          "checked": false,
+          "checked_by": null
+        },
+        {
+          "item": "consequences reread",
+          "what_must_be_true": "the operator reads the pair's rows in strict_json_policy_consequences.json and the unwalked-pair matrix before writing any signature",
+          "checked": false,
+          "checked_by": null
+        },
+        {
+          "item": "template only then entry",
+          "what_must_be_true": "make strict-json-signoff-template prints the record and line for the chosen pair; the operator, not this package, writes a dated DECISIONS.md entry and the signing line",
+          "checked": false,
+          "checked_by": null
+        },
+        {
+          "item": "post-signature migration",
+          "what_must_be_true": "scripts/strict_json_migration.py apply --decision <entry> walks the real tree only after the signature exists; generated followers, rollback wording and hosted CI recording are handled in that entry",
+          "checked": false,
+          "checked_by": null
+        }
+      ],
+      "signature_gate_unwalked_pairs": [
+        "number_any + first_to_last_brace",
+        "number_any + one_bare_object",
+        "number_plain + object_first_then_text",
+        "number_plain + one_object_bare_or_fenced",
+        "number_plain + one_bare_object",
+        "string_only + object_first_then_text",
+        "string_only + one_bare_object"
+      ],
+      "evidence_produced": [
+        "durable context/preflight/dry-run/rehearsal/archive records for the four runs",
+        "cross-run collection and restoration byte comparison",
+        "strict_json_signoff.json filled by its own tool and a SIGNS-STRICT-JSON line in the operator entry"
+      ],
+      "consequences": [
+        "walking a pair is evidence production, not adoption of either policy",
+        "a harness edit invalidates the old rehearsal and strict artifacts",
+        "machine context differences are evidence for the operator's second-machine ruling, not proof by themselves"
+      ],
+      "hard_no": [
+        "do not run blocks marked blocked on the present harness",
+        "do not sign from archived harness facts alone when the protocol conditions are unevaluated"
+      ]
+    },
+    {
+      "id": "p08-h4-reading-signoff",
+      "title": "Choose the H4 reading, enroll the operator key, and sign the record",
+      "actor": "operator only for key, line and signature; session only for checks",
+      "depends_on": [
+        "p00-read-only-orientation"
+      ],
+      "execution_state": "blocked_unsigned_key_not_enrolled",
+      "register_rows": [],
+      "human_or_external_input": [
+        "operator choice of four levels and the confidence-control disposition",
+        "operator-controlled ssh-ed25519 key",
+        "operator dated DECISIONS.md entry and attestation"
+      ],
+      "blockers": [
+        "the H4 signoff record is unsigned",
+        "the operator key is not enrolled",
+        "the matrix and packet rows are scripted; no model selective-prediction figure exists",
+        "some matrix levels require moving h4_reading and the draft wording before they can complete"
+      ],
+      "commands": [
+        {
+          "actor": "session for checks; operator for template/payload decisions",
+          "command": "make h4-signoff-check",
+          "expected_result": "template and payload are printing aids only; they sign nothing"
+        },
+        {
+          "actor": "session for checks; operator for template/payload decisions",
+          "command": "make h4-signoff-rehearsal-check",
+          "expected_result": "template and payload are printing aids only; they sign nothing"
+        },
+        {
+          "actor": "session for checks; operator for template/payload decisions",
+          "command": "make h4-signoff-template ARGS=\"--choice <axis=level ...>\"",
+          "expected_result": "template and payload are printing aids only; they sign nothing"
+        },
+        {
+          "actor": "session for checks; operator for template/payload decisions",
+          "command": "PYTHONPATH=src python scripts/h4_signoff.py payload",
+          "expected_result": "template and payload are printing aids only; they sign nothing"
+        },
+        {
+          "actor": "operator",
+          "command": "ssh-keygen -Y sign -f <operator private key> -n contabench-h4-signoff <payload file>",
+          "expected_result": "the operator signs outside repository automation; anchor-check is a person-run network check and not validate"
+        },
+        {
+          "actor": "operator",
+          "command": "make h4-signoff-check",
+          "expected_result": "the operator signs outside repository automation; anchor-check is a person-run network check and not validate"
+        },
+        {
+          "actor": "operator",
+          "command": "make h4-signoff-anchor-check",
+          "expected_result": "the operator signs outside repository automation; anchor-check is a person-run network check and not validate"
+        }
+      ],
+      "hash_binding": {
+        "matrix": {
+          "matrix": "data/manifests/h4_sensitivity_matrix.json",
+          "matrix_sha256": "06e4388fa4e747d7800d1fe44914a34bb7c106e6aaa095090a593af041854401",
+          "pre_registration_h4_sha256": "315d81340ca96799779a0e73301def32d2de9955cb8900badc56f21d88c183f9",
+          "draft_levels": {
+            "zero_shot_rule": "as_answered",
+            "recalibrated_scope": "every",
+            "nev_inclusion": "high_end",
+            "reference_endpoint": "low"
+          },
+          "draft_cell_equals_h4_reading_in_every_scenario": true,
+          "draft_wording_present_in_pre_registration": {
+            "zero_shot_rule": true,
+            "recalibrated_scope": true,
+            "nev_inclusion": true,
+            "reference_endpoint": true
+          }
+        },
+        "record": "data/manifests/h4_signoff.json",
+        "key_record": "data/manifests/h4_operator_key.json"
+      },
+      "evidence_produced": [
+        "filled signed H4 record with matrix/packet/wording hashes",
+        "SIGNS-H4-READING line standing as its own line in the dated operator entry",
+        "enrolled ssh-ed25519 public key and OpenSSH attestation of the record bytes"
+      ],
+      "consequences": [
+        "a non-draft level also moves h4_reading, H4 wording and the draft level in the sensitivity script before the tag",
+        "editing H4 wording makes the packet stale until rebuilt",
+        "the offline gate cannot prove whose key it is; the anchor check is separate and networked"
+      ],
+      "hard_no": [
+        "never enroll a key, write the signing line or sign the record for the operator",
+        "do not use the rehearsal key as the operator key"
+      ]
+    },
+    {
+      "id": "p09-paper-choice-and-submission-distance",
+      "title": "Record the paper choice only as the operator's own entry, and keep submission distance visible",
+      "actor": "operator for the choice; session for checks",
+      "depends_on": [
+        "p00-read-only-orientation"
+      ],
+      "conditional_dependencies": [
+        "submission readiness depends on the professional, legal, strict, H4, loss, validation, freeze and confirmatory evidence tracks"
+      ],
+      "execution_state": "blocked_no_choice_submission_gate_not_ready",
+      "register_rows": [],
+      "human_or_external_input": [
+        "operator choice of temporal or fallback"
+      ],
+      "blockers": [
+        "no paper choice is recorded",
+        "the submission gate is not a validate step and is not ready",
+        "the pilot is withdrawn and freeze readiness is false"
+      ],
+      "commands": [
+        {
+          "actor": "session or operator",
+          "command": "make paper-choice-check",
+          "expected_result": "paper-choice and scaffold checks are consistency checks; submission check honestly fails while conditions are absent"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make paper",
+          "expected_result": "paper-choice and scaffold checks are consistency checks; submission check honestly fails while conditions are absent"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make paper-check",
+          "expected_result": "paper-choice and scaffold checks are consistency checks; submission check honestly fails while conditions are absent"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make paper-submission-check",
+          "expected_result": "paper-choice and scaffold checks are consistency checks; submission check honestly fails while conditions are absent"
+        }
+      ],
+      "recording_line_form": "RECORDS-PAPER-CHOICE: <entry id> <temporal or fallback>",
+      "withdrawal_form": "WITHDRAWS-PAPER-CHOICE: <entry id> <choice>",
+      "freeze_not_passing": [
+        {
+          "stage": "before_tag",
+          "id": "temporal-endpoint-ignores-date-blind-policies",
+          "status": "fail"
+        },
+        {
+          "stage": "before_tag",
+          "id": "interval-coverage",
+          "status": "fail"
+        },
+        {
+          "stage": "before_tag",
+          "id": "model-arm-summary-on-current-gold",
+          "status": "fail"
+        },
+        {
+          "stage": "before_tag",
+          "id": "rehearsal-decision",
+          "status": "manual"
+        },
+        {
+          "stage": "before_tag",
+          "id": "gold-review-bound",
+          "status": "fail"
+        },
+        {
+          "stage": "before_tag",
+          "id": "prereg-not-a-draft",
+          "status": "fail"
+        },
+        {
+          "stage": "before_tag",
+          "id": "h4-reading-signed",
+          "status": "fail"
+        },
+        {
+          "stage": "before_tag",
+          "id": "prereg-one-claim-both-outcomes",
+          "status": "manual"
+        },
+        {
+          "stage": "before_tag",
+          "id": "seed-decision",
+          "status": "manual"
+        },
+        {
+          "stage": "before_tag",
+          "id": "seed-commitment",
+          "status": "fail"
+        },
+        {
+          "stage": "before_tag",
+          "id": "leak-evidence-current",
+          "status": "fail"
+        },
+        {
+          "stage": "before_run",
+          "id": "frozen-split-hashed",
+          "status": "fail"
+        },
+        {
+          "stage": "before_run",
+          "id": "replay-admits-frozen-split",
+          "status": "fail"
+        },
+        {
+          "stage": "before_paper",
+          "id": "outside-reproduction",
+          "status": "fail"
+        }
+      ],
+      "evidence_produced": [
+        "a dated operator DECISIONS.md entry carrying the recording line as its own line",
+        "paper_values.json /submission set to the same choice and entry",
+        "regenerated paper scaffold and honest submission-gate output"
+      ],
+      "consequences": [
+        "a recording line hidden, continued, contradicted or withdrawn does not stand",
+        "choosing fallback does not make missing evidence unnecessary; it changes which claims the paper needs",
+        "passing the submission gate is necessary and not sufficient because it does not read the paper"
+      ],
+      "hard_no": [
+        "never write RECORDS-PAPER-CHOICE for the operator",
+        "do not put a number in hand-written paper source"
+      ]
+    },
+    {
+      "id": "p10-downstream-validation-probe-freeze-confirmatory",
+      "title": "Only after the evidence tracks: validation, mutation/named-defect evidence, G-b, freeze and confirmatory sequence",
+      "actor": "owner/operator and owner-authorized session",
+      "depends_on": [
+        "p01-decision-inventory-and-cross-cutting-rules",
+        "p04-legal-professional-questions-and-policy",
+        "p05-professional-review-production",
+        "p06-loss-profile-decision",
+        "p07-strict-pair-evidence-and-signoff",
+        "p08-h4-reading-signoff"
+      ],
+      "execution_state": "blocked_by_every_upstream_track_and_by_open_evidence_gates",
+      "register_rows": [],
+      "human_or_external_input": [
+        "completed upstream evidence",
+        "owner/operator G-b renewal decisions and probe authorization",
+        "full validation and any heavyweight evidence runs scheduled outside a crowded worker phase"
+      ],
+      "blockers": [
+        "the statute-mutant freshness state is not current on this tree",
+        "the adoption class is weaker than byte-identical on this tree",
+        "no completed full named-defect matrix on the integration head is committed",
+        "the G-b renewal record is not decided and no new authorized probe evidence exists",
+        "intermediate merge heads are only partially validated even though the integration head has green evidence"
+      ],
+      "commands": [
+        {
+          "actor": "session or operator",
+          "command": "make closure-preflight ACTION=leak_probe OWNER=operator",
+          "expected_result": "diagnostic refusals until the upstream tracks close; performs nothing"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make closure-preflight ACTION=freeze_generation OWNER=operator",
+          "expected_result": "diagnostic refusals until the upstream tracks close; performs nothing"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make closure-preflight ACTION=confirmatory_run OWNER=operator",
+          "expected_result": "diagnostic refusals until the upstream tracks close; performs nothing"
+        },
+        {
+          "actor": "session or operator",
+          "command": "make closure-preflight ACTION=tag OWNER=operator",
+          "expected_result": "diagnostic refusals until the upstream tracks close; performs nothing"
+        },
+        {
+          "actor": "owner-authorized operator or session at the scheduled evidence stage",
+          "command": "make validate",
+          "expected_result": "heavyweight commands are not worker-phase commands and are never permission to build or probe test_frozen"
+        },
+        {
+          "actor": "owner-authorized operator or session at the scheduled evidence stage",
+          "command": "make named-defects-logged",
+          "expected_result": "heavyweight commands are not worker-phase commands and are never permission to build or probe test_frozen"
+        },
+        {
+          "actor": "owner-authorized operator or session at the scheduled evidence stage",
+          "command": "make statute-mutants",
+          "expected_result": "heavyweight commands are not worker-phase commands and are never permission to build or probe test_frozen"
+        },
+        {
+          "actor": "owner-authorized operator or session at the scheduled evidence stage",
+          "command": "make leak-probe-preflight DECISION=<entry id>",
+          "expected_result": "heavyweight commands are not worker-phase commands and are never permission to build or probe test_frozen"
+        }
+      ],
+      "evidence_produced": [
+        "exact-head validation and hosted CI evidence",
+        "current mutation and named-defect evidence or honestly disclosed negative/incomplete records",
+        "current authorized G-b evidence before freeze generation",
+        "tag, freeze and confirmatory evidence only after their own gates"
+      ],
+      "consequences": [
+        "a stale or revoked leak probe is evidence of another engine, not renewal evidence",
+        "a segmented validation receipt is supplementary and is not accepted as the unsegmented exit condition",
+        "a mutation-report adoption is limited to the planted rows and does not close named defects"
+      ],
+      "hard_no": [
+        "never run a probe or build test_frozen without the operator's valid authorization entry",
+        "never call a full run complete from an interrupted log",
+        "never hide a red hosted run or a failed neutral control"
+      ]
+    },
+    {
+      "id": "p11-paper-submission-readiness",
+      "title": "Evaluate paper submission only after the paper choice and the evidence sequence",
+      "actor": "operator and owner-authorized session",
+      "depends_on": [
+        "p09-paper-choice-and-submission-distance",
+        "p10-downstream-validation-probe-freeze-confirmatory"
+      ],
+      "execution_state": "blocked_choice_absent_and_upstream_evidence_open",
+      "register_rows": [],
+      "human_or_external_input": [
+        "recorded operator paper choice",
+        "closed upstream evidence and decision gates",
+        "a readable paper, which no gate supplies"
+      ],
+      "blockers": [
+        "no paper choice is recorded",
+        "the tag, freeze and confirmatory sequence is downstream and open",
+        "the submission gate is necessary and not sufficient because it does not read the paper"
+      ],
+      "commands": [
+        {
+          "actor": "owner-authorized session at the paper stage",
+          "command": "make paper",
+          "expected_result": "the scaffold, choice, submission and PDF checks are read with their stated limits; no failure is edited away"
+        },
+        {
+          "actor": "owner-authorized session at the paper stage",
+          "command": "make paper-check",
+          "expected_result": "the scaffold, choice, submission and PDF checks are read with their stated limits; no failure is edited away"
+        },
+        {
+          "actor": "owner-authorized session at the paper stage",
+          "command": "make paper-choice-check",
+          "expected_result": "the scaffold, choice, submission and PDF checks are read with their stated limits; no failure is edited away"
+        },
+        {
+          "actor": "owner-authorized session at the paper stage",
+          "command": "make paper-submission-check",
+          "expected_result": "the scaffold, choice, submission and PDF checks are read with their stated limits; no failure is edited away"
+        },
+        {
+          "actor": "owner-authorized session at the paper stage",
+          "command": "make paper-pdf",
+          "expected_result": "the scaffold, choice, submission and PDF checks are read with their stated limits; no failure is edited away"
+        }
+      ],
+      "evidence_produced": [
+        "a generated paper whose values come from committed artifacts",
+        "an honest submission-gate result and, when available, a clean PDF compile outside the tree"
+      ],
+      "consequences": [
+        "the temporal paper needs its named temporal claims; the fallback paper needs its own smaller claim set",
+        "a missing model result, withdrawn pilot, unsigned H4 record or absent gold review keeps the distance visible"
+      ],
+      "hard_no": [
+        "do not call a scaffold a result paper",
+        "do not pass over a failing submission row because the prose looks ready"
+      ]
+    }
+  ],
+  "package_cross_reference": {
+    "professional_review": "docs/REVIEW_OPERATOR_PACKET.md",
+    "legal_sources": "docs/LEGAL_SOURCE_EXECUTION_PACKET.md",
+    "legal_policy": "docs/LEGAL_L234_REVIEW_EVIDENCE.md",
+    "strict_pairs": "docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md",
+    "signing_readers": "docs/SIGNING_READER_PARITY.md",
+    "h4": "docs/H4_SIGNOFF_PACKET.md and docs/H4_SIGNOFF_REHEARSAL.md",
+    "loss_profiles": "docs/LOSS_PROFILE_DECISION_DEEPENING.md",
+    "paper": "docs/PAPER.md",
+    "owner_operator_inventory": "docs/OPERATOR_DECISION_AGENDA.md"
+  },
+  "limits": [
+    "The runbook consolidates evidence packages; it is not itself evidence about law, gold, a model, a reviewer or validation.",
+    "Commands are bound to the tree state that wrote them. A regenerated input can move a hash, a refusal or a consequence and requires this runbook to be rebuilt.",
+    "A command copied here for future execution is not authorization to execute it today.",
+    "Mechanical dependency ordering cannot judge the substantive correctness of an operator, owner or professional answer.",
+    "The wave-8 verifier report is context outside the repository. This artifact uses committed repository artifacts as its reproducible inputs rather than depending on that external file."
+  ]
+}

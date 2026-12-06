@@ -219,7 +219,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
 | N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 0 of 1 |
 
-### Entries D103 to D190 and the gates that carry what each left open
+### Entries D103 to D191 and the gates that carry what each left open
 
 | Entry | Gates | Open among them |
 |---|---|---|
@@ -311,4 +311,5 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | D188 | none: the entry discloses and repairs the lint-level failure of the D187 repair head without closing a gate; both red wave-9 runs still owe observation beside a green observed descendant, the ten lane-branch runs remain temporary debt, and every permanent CI-recording, reattempt, displacement, tag and operator question remains open | 0 of 0 |
 | D189 | none: the entry repairs two chronology tests for the first real displacement without closing a gate; every red wave-9 run still owes observation beside a green observed descendant, the lane-branch runs remain temporary debt, and every permanent CI-recording, reattempt, displacement, tag and operator question remains open | 0 of 0 |
 | D190 | none: the entry records the green observation of the integration head and converts the red debt to exact evidence without closing a gate; the recording commit's own hosted run is unobserved, the named-defect matrix, statute-mutant freshness, staleness trace debt, merge-head validation, push-gate installation and every operator, legal, review, strict-parsing, signing, H4, loss-profile and paper-choice question remains open | 0 of 0 |
+| D191 | none: the operator execution runbook consolidates wave-9 packages and decides none; every register row and closure decision gate it lists remains open, no human evidence is invented, and no closure gate is signed, waived, staged or closed | 0 of 0 |
 <!-- END GENERATED: closure-matrix -->
