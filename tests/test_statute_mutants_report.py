@@ -1258,8 +1258,13 @@ def test_rerun_readiness_commands_parse_and_only_the_full_block_plants_mutants()
             assert "scripts/statute_mutants.py --fresh " not in row["command"]
     full = commands["full-mutant-run-fresh"]
     assert full["starts_mutants"] == "all" and full["long_running"] is True
+    assert full["alternative_group"] == "exactly-one-measurement-path"
+    assert "initial measurement attempt" in full["execution_role"]
     assert "scripts/statute_mutants.py --fresh --jobs 1" in full["command"]
     resume = commands["full-mutant-run-resume"]
+    assert resume["alternative_group"] == "exactly-one-measurement-path"
+    assert "conditional continuation" in resume["execution_role"]
+    assert "not a second measurement" in resume["execution_role"]
     assert "scripts/statute_mutants.py --jobs 1" in resume["command"]
     assert "scripts/statute_mutants.py --fresh" not in resume["command"]
     assert "-full-run-resume" in resume["command"] and "-full-run-fresh" in full["command"]
@@ -1297,3 +1302,156 @@ def test_rerun_preflight_is_a_control_not_a_run_or_decision() -> None:
     script_text = (ROOT / "scripts/statute_mutant_rerun_readiness.py").read_text(encoding="utf-8")
     assert "SIGNS-CLOSURE-GATE" not in script_text
     assert "generate_full_split" not in script_text
+
+
+def test_rerun_readiness_separates_completion_outcome_currency_and_owner_acceptance() -> None:
+    readiness = _rerun_readiness_script()
+    built = readiness.build()
+    semantics = built["measurement_adoption_owner_semantics"]
+    assert [row["question"] for row in semantics["independent_questions"]] == [
+        "measurement_completion",
+        "measurement_outcome",
+        "suite_currency_and_adoption",
+        "owner_acceptance",
+    ]
+    assert any(
+        "completed run does not imply an all-killed report" in row
+        for row in semantics["non_implications"]
+    )
+    assert any(
+        "byte-fresh adoption check does not imply that survivors are absent" in row
+        for row in semantics["non_implications"]
+    )
+    protocol = built["full_run_reading_protocol"]
+    assert any("script exits zero" in row for row in protocol["completion_means"])
+    assert "that every mutant was killed" in protocol["completion_does_not_mean"]
+    assert "that the owner accepts the report" in protocol["completion_does_not_mean"]
+    assert any(
+        "survivor is a valid measurement outcome" in row
+        for row in protocol["valid_negative_or_limiting_outcomes"]
+    )
+    assert any("--regeneration-only" in row for row in protocol["not_a_completed_refresh"])
+    assert protocol["post_run_reading_order"][-1] == (
+        "only then apply the owner's separately chosen acceptance policy"
+    )
+    choice = built["exact_rerun_unit"]["measurement_command_choice"]
+    assert choice["rule"] == "choose exactly one measurement path for one measurement"
+    assert choice["initial_path"] == "full-mutant-run-fresh"
+    assert "same content-keyed journal" in choice["conditional_path"]
+    assert (
+        "not completion of the interrupted measurement"
+        in choice["fresh_restart_after_interruption"]
+    )
+
+
+def test_adoption_ladder_matches_the_adoption_script_and_selects_none() -> None:
+    readiness = _rerun_readiness_script()
+    built = readiness.build()
+    ladder = built["adoption_ladder_strongest_first"]
+    assert [row["class"] for row in ladder] == list(readiness.sra.CLASSES)
+    assert [row["strength_order_strongest_first"] for row in ladder] == list(
+        range(1, len(readiness.sra.CLASSES) + 1)
+    )
+    assert all(row["is_an_owner_acceptance_choice"] is False for row in ladder)
+    exact = {row["class"]: row["is_the_exact_class_on_this_tree"] for row in ladder}
+    assert exact["kills_supported"] is True
+    assert exact["identical"] is False
+    at_least = {row["class"]: row["the_class_on_this_tree_is_at_least_this"] for row in ladder}
+    assert at_least["kills_supported"] is True
+    assert at_least["identical"] is False
+    assert ladder[0]["byte_freshness_meaning"].startswith("strict byte identity")
+    assert ladder[1]["byte_freshness_meaning"].startswith("byte-fresh only")
+
+
+def test_integration_quotation_boundary_is_artifact_backed_and_conservative() -> None:
+    readiness = _rerun_readiness_script()
+    built = readiness.build()
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    quotation = built["integration_quotation_before_fresh_full_run"]
+    assert quotation["status"] == "conservative semantic boundary; not an owner acceptance policy"
+    assert "fresh full control-plus-every-mutant run" in quotation["applies_until"]
+    rows = {row["key"]: row for row in quotation["artifact_backed_state_integration_may_quote"]}
+    assert set(rows) == {
+        "committed_report_scope",
+        "current_currency_state",
+        "content_support",
+        "differing_suite_files",
+        "open_residual",
+    }
+    scope = rows["committed_report_scope"]
+    assert report["run_on"]["commit"] in scope["statement"]
+    assert str(report["n_mutants"]) in scope["statement"]
+    assert str(len(report["survivors"])) in scope["statement"]
+    assert str(len(report["control_failures_not_counted_as_kills"])) in scope["statement"]
+    assert scope["must_cite"] == ["data/manifests/statute_mutants_report.json"]
+    state = rows["current_currency_state"]
+    assert "`behind`" in state["statement"] and "`kills_supported`" in state["statement"]
+    assert "not a mutant run of this tree" in state["statement"]
+    forbidden = "\n".join(
+        row["wording"] for row in quotation["misleading_or_forbidden_before_a_fresh_full_run"]
+    )
+    for wording in (
+        "the mutants are killed on this tree",
+        "the report is current, byte-identical or identical on this tree",
+        "there are no survivors on this tree",
+        "the control list is stable or current",
+        "mutation testing validates this integration or suite",
+        "issue 21 or the owner policy is satisfied",
+    ):
+        assert wording in forbidden
+    assert any(
+        "name the report's run commit" in row
+        for row in quotation["minimum_non_misleading_qualifications"]
+    )
+    contexts = {row["context"]: row for row in quotation["contexts"]}
+    assert contexts["integration status or merge notes"]["may_not_quote_as"].startswith(
+        "validation"
+    )
+    assert "closure" in contexts["closure, tag or signoff discussion"]["may_not_quote_as"]
+
+
+def test_owner_policy_package_prices_axes_without_deciding_or_recommending() -> None:
+    readiness = _rerun_readiness_script()
+    built = readiness.build()
+    package = built["owner_policy_package"]
+    assert package["gate"] == "issue-21-mutant-report-policy"
+    assert package["state"] == "open"
+    assert package["no_option_is_recommended_or_in_force"] is True
+    assert [axis["axis"] for axis in package["decision_axes_none_decided"]] == [
+        "adoption_floor_for_evidence_quotation",
+        "measurement_outcome_floor",
+        "integration_use_before_a_fresh_run",
+        "validation_and_merge_enforcement",
+        "rerun_trigger_and_cadence",
+        "hash_scope_and_uncompared_inputs",
+    ]
+    for axis in package["decision_axes_none_decided"]:
+        assert axis["question"]
+        assert len(axis["options"]) >= 3
+        for option in axis["options"]:
+            assert option["means"]
+            assert option["cost_or_consequence"]
+            assert option["leaves_open"]
+            assert "selected" not in option and "recommended" not in option
+    required = "\n".join(package["what_an_owner_decision_entry_must_state"])
+    assert "adoption floor separately" in required
+    assert "outcome sufficiency" in required
+    assert "who is authorized to execute" in required
+    assert "exact closure signing line" in required
+    impossible = "\n".join(package["what_no_owner_entry_can_do"])
+    assert "byte-identical by wording alone" in impossible
+    assert "turn kills_supported into a mutant run" in impossible
+    assert built["owner_policy"]["selected_class"] is None
+
+
+def test_generated_document_carries_the_deepened_boundary_and_no_decision() -> None:
+    readiness = _rerun_readiness_script()
+    text = readiness.DOC.read_text(encoding="utf-8")
+    assert "Measurement, adoption and owner acceptance are different questions" in text
+    assert "What integration may quote before a fresh full run" in text
+    assert "Owner-policy package; no option chosen" in text
+    assert "The fresh and resume blocks are alternatives, not sequential halves" in text
+    assert "exit status zero means the measurement process completed" in text
+    assert "not an owner acceptance policy" in text
+    assert "every option below is undecided" in text
+    assert "the mutants are killed on this tree" in text  # named only as forbidden wording

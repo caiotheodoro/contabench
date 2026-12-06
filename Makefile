@@ -384,7 +384,7 @@ statute-report-adoption-status: ## One line: the class of the committed report o
 	PYTHONPATH=src $(PYTHON) scripts/statute_report_adoption.py --status
 
 .PHONY: statute-mutant-rerun-readiness statute-mutant-rerun-readiness-check statute-mutant-rerun-preflight
-statute-mutant-rerun-readiness: ## Write the exact-rerun readiness package for the statute-mutant report: byte identity versus kills_supported, why no partial mode refreshes it, controlled commands and preflights. No mutant planted, no test run, no owner policy decided (seconds; not part of validate).
+statute-mutant-rerun-readiness: ## Write the exact-rerun readiness and owner-policy package for the statute-mutant report: byte identity versus kills_supported, completion versus outcome versus acceptance, integration quotation before a fresh full run, why no partial mode refreshes it, controlled commands and preflights. No mutant planted, no test run, no owner policy decided (seconds; not part of validate).
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutant_rerun_readiness.py --write
 
 statute-mutant-rerun-readiness-check: ## Are the readiness manifest and document what this tree gives? No mutant planted, no test run; compares bytes only and decides no adoption policy. Not part of validate.
