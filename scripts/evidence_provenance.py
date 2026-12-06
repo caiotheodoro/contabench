@@ -65,6 +65,9 @@ MATRIX_REL = "data/manifests/closure_matrix.json"
 SPEC_REL = "data/closure/closure_spec.json"
 PAPER_FILES = ("data/paper/paper_values.json", "data/paper/paper_roadmap.json")
 NAMED_INCOMPLETE_REL = "data/manifests/named_defects_98fff1a_wave9_incomplete.journal.jsonl"
+NAMED_RESUMED_JOURNAL_REL = "data/manifests/named_defects_98fff1a_wave10_resumed_run.journal.jsonl"
+NAMED_RESUMED_REPORT_REL = "data/manifests/named_defects_98fff1a_wave10_resumed_run.json"
+NAMED_RESUMED_RECORD_REL = "data/manifests/named_defects_98fff1a_wave10_resumed_run.record.json"
 NAMED_RUN_RECORD_REL = "data/manifests/named_defects_run.json"
 REVIEWER_INTAKE_REL = "data/manifests/reviewer_answer_intake.json"
 REVIEWER_LEDGER_REL = "data/legal_archive/answer_ledger.json"
@@ -93,6 +96,12 @@ CLASSES = {
     "incomplete_run_journal": (
         "durable rows written before a run ended or was lost; evidence about which copies "
         "started or returned, never a completed matrix, report, verdict or adoption"
+    ),
+    "completed_run_journal": (
+        "durable rows of a run that ended, joined across the processes of one journal; "
+        "evidence about which copies ran or were reused and what each returned, of the clone "
+        "head named in its headers only, never this tree's matrix, report, verdict, count "
+        "or adoption"
     ),
 }
 PRODUCTION_MEANS = (
@@ -690,6 +699,147 @@ def reviewer_answer_intake(root: Path) -> dict[str, Any]:
     }
 
 
+def named_defect_resumed_journal(root: Path) -> dict[str, Any]:
+    """Label the byte-archived journal of the resumed run of `98fff1a` (D214)."""
+    path = root / NAMED_RESUMED_JOURNAL_REL
+    lines = path.read_text(encoding="utf-8").splitlines()
+    entries = []
+    malformed = []
+    for number, line in enumerate(lines, 1):
+        try:
+            entries.append(json.loads(line))
+        except json.JSONDecodeError:
+            malformed.append(number)
+    module = _named_journal_module(root)
+    headers = [row for row in entries if row.get("event") == "header"]
+    ids = headers[-1].get("copies_of_a_full_run", []) if headers else []
+    well_formed_ids = isinstance(ids, list) and all(isinstance(x, str) for x in ids)
+    state = (
+        module.journal_state(entries, ids)
+        if well_formed_ids
+        else {
+            "copies_of_a_full_run": 0,
+            "copies_with_a_row": [],
+            "copies_started_without_a_row": [],
+            "copies_not_started": [],
+            "headers": len(headers),
+            "reused_rows": [],
+            "end": None,
+        }
+    )
+    rows = module.rows_of(entries)
+    header_identity = {
+        key: sorted({str(row.get(key)) for row in headers})
+        for key in ("script_sha256", "clone_head", "python", "launcher_sha256")
+    }
+    copy_lists = {json.dumps(row.get("copies_of_a_full_run"), sort_keys=True) for row in headers}
+    last = entries[-1] if entries else {}
+    # consistency between the rows the journal joins and the report archived beside it
+    report_path = root / NAMED_RESUMED_REPORT_REL
+    report_agreement: Any = "no archived report in the tree"
+    if report_path.is_file():
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        mismatches = []
+        for row in list(report.get("defects", [])) + list(report.get("neutral_controls", [])):
+            journal_row = rows.get(row["id"])
+            reported = {
+                "prior_suite_fails": row["prior_suite_fails"],
+                "prior_suite_failing_tests": row["prior_suite_failing_tests"],
+                "new_tests_fail": row["new_tests_fail"],
+                "new_failing_tests": row["new_failing_tests"],
+            }
+            if journal_row != reported:
+                mismatches.append(row["id"])
+        report_agreement = {
+            "rows_of_the_report_the_journal_does_not_have": sorted(
+                row["id"]
+                for row in list(report.get("defects", []))
+                + list(report.get("neutral_controls", []))
+                if row["id"] not in rows
+            ),
+            "rows_that_differ": sorted(mismatches),
+        }
+    problems = []
+    if malformed:
+        problems.append(f"{NAMED_RESUMED_JOURNAL_REL}: lines not whole JSON objects: {malformed}")
+    if not headers:
+        problems.append(f"{NAMED_RESUMED_JOURNAL_REL}: no header row")
+    if len(copy_lists) != 1:
+        problems.append(f"{NAMED_RESUMED_JOURNAL_REL}: its headers do not name one copy list")
+    for key, values in header_identity.items():
+        if len(values) != 1:
+            problems.append(f"{NAMED_RESUMED_JOURNAL_REL}: more than one {key} in its headers")
+    if state["end"] is None:
+        problems.append(
+            f"{NAMED_RESUMED_JOURNAL_REL}: no end row, so the completed-journal label is wrong"
+        )
+    started = set(state["copies_started_without_a_row"]) | set(state["copies_not_started"])
+    if started:
+        problems.append(
+            f"{NAMED_RESUMED_JOURNAL_REL}: copies without a row in a run that ended: {sorted(started)}"
+        )
+    if isinstance(report_agreement, dict) and (
+        report_agreement["rows_that_differ"]
+        or report_agreement["rows_of_the_report_the_journal_does_not_have"]
+    ):
+        problems.append(
+            f"{NAMED_RESUMED_JOURNAL_REL}: the archived report is not the journal's rows: {report_agreement}"
+        )
+    facts = {
+        "sha256": _sha(path),
+        "bytes": path.stat().st_size,
+        "lines": len(lines),
+        "whole_json_rows": len(entries),
+        "malformed_lines": malformed,
+        "headers": state["headers"],
+        "resume_headers": sum(bool(row.get("resume")) for row in headers),
+        "header_identity": header_identity,
+        "workers": sorted({row.get("workers") for row in headers}),
+        "pids_in_the_headers": sorted({row.get("pid") for row in headers}),
+        "process_liveness": "not read; this label reads committed bytes only",
+        "copies_of_a_full_run": state["copies_of_a_full_run"],
+        "n_copies_with_a_row": len(state["copies_with_a_row"]),
+        "copies_started_without_a_row": state["copies_started_without_a_row"],
+        "copies_not_started": state["copies_not_started"],
+        "reused_rows": state["reused_rows"],
+        "end_event": state["end"],
+        "first_event_at": entries[0].get("at") if entries else None,
+        "last_event_at": last.get("at"),
+        "last_event": {k: last.get(k) for k in ("event", "id", "rc")},
+        "unmodified_copy_has_a_row": "unmodified" in rows,
+        "rows_against_the_archived_report": report_agreement,
+        "archived_run_record_in_the_tree": (root / NAMED_RESUMED_RECORD_REL).is_file(),
+        "run_adoption_record_in_the_tree": (root / NAMED_RUN_RECORD_REL).exists(),
+    }
+    return {
+        "class": "completed_run_journal",
+        "labelled_files": [NAMED_RESUMED_JOURNAL_REL],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": NAMED_RUN_RECORD_REL,
+            "command": (
+                "run the full matrix of this tree under docs/NAMED_DEFECTS_RERUN.md, then "
+                "record, compare and adopt it only through make "
+                "named-defects-record/harvest/adopt as applicable"
+            ),
+            "in_the_tree": (root / NAMED_RUN_RECORD_REL).exists(),
+            "can_exist_when": (
+                "a full run of this tree has ended and its rows, script, commit, exit code "
+                "and gate lists have passed the record or harvest controls"
+            ),
+        },
+        "facts": facts,
+        "not_evidence_of": [
+            "this tree: the rows are of the clone head named in the journal's headers, and every copy was a copy of that tree",
+            "a named-defect matrix, report, verdict, count or adoption of any tree; the archived report beside it is an archived run with its own record and says so",
+            "one uninterrupted process: the journal joins rows of every pid in its headers, and a reused row is a row an earlier process wrote",
+            "what else ran on the machine, or what the clone held while the run was going",
+            "the truth of any row: a row is what one pytest invocation of one copy returned",
+        ],
+        "problems": problems,
+    }
+
+
 RECORDS = {
     "regeneration_only_exercise": regeneration_only,
     "review_kind_plantings": review_kind,
@@ -699,6 +849,7 @@ RECORDS = {
     "closure_controls": closure_controls,
     "named_defect_wave9_incomplete_journal": named_defect_incomplete_journal,
     "reviewer_answer_intake": reviewer_answer_intake,
+    "named_defect_wave10_resumed_journal": named_defect_resumed_journal,
 }
 
 
