@@ -37,6 +37,7 @@ COPIED = (
     "scripts/review_kind_plantings.py",
     "scripts/named_defects_logged_run.py",
     EP.NAMED_INCOMPLETE_REL,
+    EP.NAMED_RESUMED_JOURNAL_REL,
     "src/contabench/validators/review_score.py",
     "src/contabench/validators/review_workflow.py",
     "tests/test_review_pack.py",
@@ -221,6 +222,7 @@ def test_an_exercise_record_that_stops_saying_stand_in_is_refused(tree: Path) ->
         EP.SOURCE_LIVE_REL,
         EP.PLANTINGS_REL,
         EP.NAMED_INCOMPLETE_REL,
+        EP.NAMED_RESUMED_JOURNAL_REL,
     ],
 )
 def test_a_closure_gate_that_would_close_on_a_labelled_file_is_refused(

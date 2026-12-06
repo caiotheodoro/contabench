@@ -1,0 +1,107 @@
+the listed gates are not what failed on the neutral edits; the totals above are not supportable until the lists are corrected and `--resummarise` is run:
+{
+  "files_without_a_neutral_row": [],
+  "fail_on_a_neutral_edit_and_are_not_listed": {
+    "src/contabench/eval/loss.py": [
+      "tests/test_loss_profile_decision_deepening.py::test_committed_manifest_and_document_are_what_the_tree_builds",
+      "tests/test_paper.py::test_a_changed_artifact_or_an_edited_generated_value_is_stale",
+      "tests/test_paper.py::test_a_file_the_gate_does_not_read_and_a_second_values_file_fail",
+      "tests/test_paper.py::test_a_value_does_not_survive_the_pilot_being_withdrawn_or_a_null",
+      "tests/test_paper.py::test_a_withdrawn_run_or_model_named_in_the_paper_fails",
+      "tests/test_paper.py::test_an_argument_step_stands_only_by_the_register",
+      "tests/test_paper.py::test_an_ungated_paper_source_fails",
+      "tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails",
+      "tests/test_paper.py::test_every_file_read_is_in_the_artifact_table_with_a_stated_kind",
+      "tests/test_paper.py::test_it_compiles_and_an_undefined_value_or_reference_stops_the_compiler",
+      "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail",
+      "tests/test_paper.py::test_planted_specification_fails",
+      "tests/test_paper.py::test_planted_text_fails",
+      "tests/test_paper.py::test_scaffold_passes_as_committed_and_its_artifacts_are_tracked",
+      "tests/test_paper.py::test_status_after_a_section_and_an_uncited_negative_claim_fail",
+      "tests/test_paper.py::test_submission_is_refused_while_the_pilot_is_withdrawn_and_the_tag_is_absent",
+      "tests/test_paper.py::test_the_choice_of_paper_is_recorded_only_with_its_decision_entry",
+      "tests/test_paper.py::test_the_gate_table_is_the_submission_conditions_and_goes_stale_with_them",
+      "tests/test_paper.py::test_the_scaffold_gate_reads_no_submission_condition",
+      "tests/test_paper.py::test_untracked_artifact_held_out_result_and_typed_caption_fail",
+      "tests/test_paper.py::test_withdrawn_runs_model_summaries_and_nested_held_out_results_are_refused",
+      "tests/test_paper_choice.py::test_a_choice_the_log_makes_and_the_specification_does_not_carry_fails",
+      "tests/test_paper_choice.py::test_a_key_of_the_specification_written_twice_is_refused",
+      "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused",
+      "tests/test_paper_choice.py::test_a_missing_decision_log_makes_no_choice",
+      "tests/test_paper_choice.py::test_a_new_choice_is_a_new_entry_after_the_old_one_is_withdrawn",
+      "tests/test_paper_choice.py::test_a_refused_line_is_named_with_its_line_number_and_reason",
+      "tests/test_paper_choice.py::test_a_second_entry_that_records_a_choice_contradicts_the_first",
+      "tests/test_paper_choice.py::test_a_withdrawn_choice_is_not_restored_by_writing_the_line_again",
+      "tests/test_paper_choice.py::test_the_gate_passes_with_an_entry_that_makes_the_choice_and_only_then",
+      "tests/test_paper_choice.py::test_the_gate_refuses_an_existing_entry_that_does_not_make_the_choice",
+      "tests/test_paper_roadmap.py::test_every_claim_is_a_row_of_the_evidence_matrix_with_the_digest_of_each_file",
+      "tests/test_paper_roadmap.py::test_the_whole_gate_reports_a_roadmap_problem_and_passes_when_it_is_undone",
+      "tests/test_signing_reader_parity.py::test_the_committed_manifest_and_block_are_what_the_tree_gives",
+      "tests/test_strict_json_decision_evidence.py::test_committed_manifest_and_document_block_are_what_the_tree_produces",
+      "tests/test_strict_json_policy_consequences.py::test_manifest_and_document_are_what_the_tree_produces"
+    ],
+    "src/contabench/analysis/selective.py": [
+      "tests/test_signing_reader_parity.py::test_the_committed_manifest_and_block_are_what_the_tree_gives",
+      "tests/test_strict_json_decision_evidence.py::test_committed_manifest_and_document_block_are_what_the_tree_produces",
+      "tests/test_strict_json_policy_consequences.py::test_manifest_and_document_are_what_the_tree_produces"
+    ],
+    "src/contabench/harness/api_runner.py": [
+      "tests/test_signing_reader_parity.py::test_the_committed_manifest_and_block_are_what_the_tree_gives",
+      "tests/test_strict_json_decision_evidence.py::test_committed_manifest_and_document_block_are_what_the_tree_produces",
+      "tests/test_strict_json_migration.py::test_the_committed_dry_run_is_of_this_tree_and_every_planted_defect_was_noticed",
+      "tests/test_strict_json_migration.py::test_the_rehearsal_is_of_this_tree_and_the_document_block_is_its_rendering",
+      "tests/test_strict_json_policy_consequences.py::test_manifest_and_document_are_what_the_tree_produces",
+      "tests/test_strict_json_unwalked_pair_design.py::test_committed_manifest_and_document_block_are_what_the_tree_produces",
+      "tests/test_strict_json_unwalked_pair_design.py::test_nothing_is_decided_or_run"
+    ],
+    "src/contabench/audit/contamination.py": [
+      "tests/test_gb_renewal_design.py::test_the_committed_design_is_what_the_tree_gives",
+      "tests/test_signing_reader_parity.py::test_the_committed_manifest_and_block_are_what_the_tree_gives",
+      "tests/test_strict_json_decision_evidence.py::test_committed_manifest_and_document_block_are_what_the_tree_produces",
+      "tests/test_strict_json_policy_consequences.py::test_manifest_and_document_are_what_the_tree_produces"
+    ],
+    "src/contabench/generators/suite.py": [
+      "tests/test_paper.py::test_a_changed_artifact_or_an_edited_generated_value_is_stale",
+      "tests/test_paper.py::test_a_file_the_gate_does_not_read_and_a_second_values_file_fail",
+      "tests/test_paper.py::test_a_value_does_not_survive_the_pilot_being_withdrawn_or_a_null",
+      "tests/test_paper.py::test_a_withdrawn_run_or_model_named_in_the_paper_fails",
+      "tests/test_paper.py::test_an_argument_step_stands_only_by_the_register",
+      "tests/test_paper.py::test_an_ungated_paper_source_fails",
+      "tests/test_paper.py::test_dropping_or_commenting_out_a_mandatory_block_fails",
+      "tests/test_paper.py::test_every_file_read_is_in_the_artifact_table_with_a_stated_kind",
+      "tests/test_paper.py::test_it_compiles_and_an_undefined_value_or_reference_stops_the_compiler",
+      "tests/test_paper.py::test_planted_definitions_packages_and_numerals_fail",
+      "tests/test_paper.py::test_planted_specification_fails",
+      "tests/test_paper.py::test_planted_text_fails",
+      "tests/test_paper.py::test_scaffold_passes_as_committed_and_its_artifacts_are_tracked",
+      "tests/test_paper.py::test_status_after_a_section_and_an_uncited_negative_claim_fail",
+      "tests/test_paper.py::test_submission_is_refused_while_the_pilot_is_withdrawn_and_the_tag_is_absent",
+      "tests/test_paper.py::test_the_choice_of_paper_is_recorded_only_with_its_decision_entry",
+      "tests/test_paper.py::test_the_gate_table_is_the_submission_conditions_and_goes_stale_with_them",
+      "tests/test_paper.py::test_the_scaffold_gate_reads_no_submission_condition",
+      "tests/test_paper.py::test_untracked_artifact_held_out_result_and_typed_caption_fail",
+      "tests/test_paper.py::test_withdrawn_runs_model_summaries_and_nested_held_out_results_are_refused",
+      "tests/test_paper_choice.py::test_a_choice_the_log_makes_and_the_specification_does_not_carry_fails",
+      "tests/test_paper_choice.py::test_a_key_of_the_specification_written_twice_is_refused",
+      "tests/test_paper_choice.py::test_a_malformed_choice_or_entry_id_is_refused",
+      "tests/test_paper_choice.py::test_a_missing_decision_log_makes_no_choice",
+      "tests/test_paper_choice.py::test_a_new_choice_is_a_new_entry_after_the_old_one_is_withdrawn",
+      "tests/test_paper_choice.py::test_a_refused_line_is_named_with_its_line_number_and_reason",
+      "tests/test_paper_choice.py::test_a_second_entry_that_records_a_choice_contradicts_the_first",
+      "tests/test_paper_choice.py::test_a_withdrawn_choice_is_not_restored_by_writing_the_line_again",
+      "tests/test_paper_choice.py::test_the_gate_passes_with_an_entry_that_makes_the_choice_and_only_then",
+      "tests/test_paper_choice.py::test_the_gate_refuses_an_existing_entry_that_does_not_make_the_choice",
+      "tests/test_paper_roadmap.py::test_every_claim_is_a_row_of_the_evidence_matrix_with_the_digest_of_each_file",
+      "tests/test_paper_roadmap.py::test_the_whole_gate_reports_a_roadmap_problem_and_passes_when_it_is_undone",
+      "tests/test_signing_reader_parity.py::test_the_committed_manifest_and_block_are_what_the_tree_gives",
+      "tests/test_strict_json_decision_evidence.py::test_committed_manifest_and_document_block_are_what_the_tree_produces",
+      "tests/test_strict_json_policy_consequences.py::test_manifest_and_document_are_what_the_tree_produces"
+    ]
+  },
+  "listed_and_do_not_fail_on_a_neutral_edit": {},
+  "new_tests_that_fail_on_a_neutral_edit": {}
+}
+wrote data/manifests/named_defects_report.json
+23 defects: prior suite 23 (23 besides the byte-change gates), new tests 23, neither []
+rc=3
+ M data/manifests/named_defects_report.json
