@@ -1124,6 +1124,18 @@
     "scripts/merge_validation_backfill.py"
    ],
    "reads_history": true
+},
+  {
+   "id": "operator-execution-runbook",
+   "check": "operator-execution-runbook-check",
+   "build": "operator-execution-runbook",
+   "outputs": [
+    "data/manifests/operator_execution_runbook.json",
+    "docs/OPERATOR_EXECUTION_RUNBOOK.md"
+   ],
+   "inputs": [
+    "**"
+   ]
   }
  ],
  "checks_not_mapped": [
