@@ -34,13 +34,17 @@ and the tracked files it opened that no pattern covers are recorded as `undeclar
                                                         to notice
     generated_staleness.py history --base A [--head B] [--write]
                                                         the first-parent chain from A to B
-    generated_staleness.py history-check                is the committed history record of the
-                                                        committed map; reruns nothing
-    generated_staleness.py debt [--write]               the frozen missing-coverage scope;
-                                                        disclosure only, never coverage
-    generated_staleness.py debt-check                   that scope is exact and regenerated;
-                                                        reruns nothing and does not weaken
-                                                        history-check
+    generated_staleness.py history-check                the strict reader over the primary
+                                                        records, supplementary trace and open
+                                                        retirement; reruns nothing
+    generated_staleness.py supplementary-trace --commit C [--write]
+                                                        the ordinary traced audit, only for the
+                                                        hand-written retired scope at its fixed
+                                                        endpoint; never a commit-chain history
+    generated_staleness.py retirement [--write]         the open retirement of the exact unread
+                                                        history scope; disclosure, not coverage
+    generated_staleness.py retirement-check             that retirement and supplement are exact;
+                                                        reruns nothing
     generated_staleness.py controls [--write]           planted cases on a scripted repository
 
 No model call, no network, no `test_frozen` item: no entry of the map names a target that builds
@@ -68,6 +72,9 @@ TRACE_REL = "data/manifests/generated_file_trace.json"
 HISTORY_REL = "data/manifests/generated_staleness_history.json"
 CONTROLS_REL = "data/manifests/generated_staleness_controls.json"
 DEBT_REL = "data/manifests/generated_staleness_debt.json"
+SUPP_TRACE_REL = "data/manifests/generated_file_trace_supplementary_wave14.json"
+RETIREMENT_REL = "data/manifests/generated_staleness_retirement.json"
+_RETIREMENT_DOCUMENT_CACHE: dict[tuple[str, ...], dict] = {}
 DOC_REL = "docs/GENERATED_STALENESS.md"
 BEGIN = "<!-- BEGIN GENERATED: generated_staleness {name} -->"
 END = "<!-- END GENERATED: generated_staleness {name} -->"
@@ -672,7 +679,8 @@ def audit_commit(repo: Path, gmap: dict, commit: str, since: str | None, python:
 
 
 def trace(repo: Path, gmap: dict, commit: str, python: str, timeout: int,
-          only: list[str] | None = None, log=None, include_long: bool = False) -> dict:
+          only: list[str] | None = None, log=None, include_long: bool = False,
+          map_sha256: str | None = None) -> dict:
     sha = _git(repo, "rev-parse", commit).strip()
     aud = Auditor(repo, gmap, python, timeout, log, include_long)
     rows = []
@@ -726,7 +734,12 @@ def trace(repo: Path, gmap: dict, commit: str, python: str, timeout: int,
             "interpreter; a file read by a process that is not Python is not seen."
         ),
         "commit": sha,
-        "map": {"path": MAP_REL, "sha256": map_sha(repo) if (repo / MAP_REL).exists() else None},
+        "map": {
+            "path": MAP_REL,
+            "sha256": map_sha256 if map_sha256 is not None else (
+                map_sha(repo) if (repo / MAP_REL).exists() else None
+            ),
+        },
         "entries": len(rows),
         "entries_not_run_because_long": [r["id"] for r in rows if r["state"] == "not_run_long"],
         "check_runs": runs,
@@ -1144,6 +1157,62 @@ def debt_block(doc: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def supplementary_trace_block(doc: dict) -> str:
+    inner = doc.get("trace") or {}
+    lines = [
+        f"Supplementary scoped trace at the fixed endpoint `{doc.get('endpoint', '')[:7]}`. "
+        "It is produced by the same traced-check and one-byte-output-control machinery as the "
+        "primary trace, covers exactly the retirement scope, and is not history.",
+        "",
+    ]
+    return "\n".join(lines) + trace_block(inner)
+
+
+def retirement_block(doc: dict) -> str:
+    ret = doc.get("retirement", {})
+    interval = ret.get("history_interval") or {}
+    summary = doc.get("supplementary_trace_summary") or {}
+    lines = [
+        f"The openly retired missing-history scope holds {len(ret.get('entries', []))} entries "
+        f"on the immutable first-parent interval `{interval.get('start', '')[:7]}` to "
+        f"`{interval.get('end', '')[:7]}`. That interval was not executed as a history and "
+        "remains labelled unread; this is a scoped retirement, not coverage reconstructed "
+        "after the fact.",
+        "",
+        "The supplementary endpoint trace is real trace coverage only at its commit: "
+        f"{summary.get('entries')} entries, {summary.get('check_runs')} check/control runs, "
+        f"{summary.get('entries_current')} current, "
+        f"{len(summary.get('entries_failing') or [])} failing, "
+        f"{summary.get('outputs_altered')} outputs altered and "
+        f"{summary.get('outputs_altered_and_noticed')} noticed. "
+        "It says nothing about earlier commits.",
+        "",
+        "| entry | endpoint trace state | output controls | retired history |",
+        "|---|---|---:|---|",
+    ]
+    for row in doc.get("entries", []):
+        tr = row.get("supplementary_trace_at_endpoint")
+        if isinstance(tr, dict):
+            state, controls = tr.get("state"), tr.get("output_controls")
+        else:
+            state, controls = "absent", 0
+        lines.append(
+            f"| `{row['id']}` | {state} | {controls} | unread, retired openly |"
+        )
+    measurement = doc.get("workload_measurement") or {}
+    retired = measurement.get("retired_interval") or {}
+    if retired:
+        lines += [
+            "",
+            f"The git-only workload bound of the retired interval is {retired.get('commits')} "
+            f"commits, {retired.get('entry_commit_rows')} entry/commit rows and "
+            f"{retired.get('distinct_key_check_executions')} distinct keys under the audit's "
+            "inheritance discipline. These counts measure the work not done; they are not "
+            "states and are not evidence that any check passed.",
+        ]
+    return "\n".join(lines) + "\n"
+
+
 def trace_block(doc: dict) -> str:
     lines = [
         f"Read on `{doc['commit'][:7]}`: {doc['entries']} entries"
@@ -1183,7 +1252,8 @@ def doc_with_blocks(repo: Path) -> str:
     for name, rel, fn in (
         ("history", HISTORY_REL, history_block),
         ("trace", TRACE_REL, trace_block),
-        ("debt", DEBT_REL, debt_block),
+        ("supplementary_trace", SUPP_TRACE_REL, supplementary_trace_block),
+        ("retirement", RETIREMENT_REL, retirement_block),
     ):
         path = repo / rel
         body = fn(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else (
@@ -1283,26 +1353,309 @@ def record_consistency_problems(repo: Path) -> list[str]:
 
 
 def record_problems(repo: Path) -> list[str]:
-    """The same, and whether each record was read with the map as it is now. A record read with
-    an earlier map is not wrong; it says nothing of the entries added since."""
+    """Coverage of the committed records, including a controlled supplement/retirement.
+
+    The primary records remain historical records of their own endpoints.  The strict question is
+    no longer the coarse map hash alone: every current map entry must be in the primary trace or
+    the controlled supplementary trace, and must be in the primary history or the explicit,
+    immutable retirement scope.  Retirement is labelled unread history, never coverage of that
+    history.  Without a retirement specification the old map-hash reading remains in force.
+    """
     problems = record_consistency_problems(repo)
     gmap = load_map(repo)
     sha = map_sha(repo)
     ids = [e["id"] for e in gmap["entries"]]
-    for rel, field in ((HISTORY_REL, "entries"), (TRACE_REL, "rows")):
-        path = repo / rel
-        if not path.exists():
-            problems.append(f"{rel}: not in the tree")
-            continue
-        doc = json.loads(path.read_text(encoding="utf-8"))
-        if doc["map"]["sha256"] != sha:
-            have = {r["id"] for r in doc[field]}
-            missing = [i for i in ids if i not in have]
-            problems.append(
-                f"{rel}: read with another map than {MAP_REL} as it is; entries of the map it "
-                f"does not hold: {', '.join(missing) or 'none'}"
-            )
+    spec = retirement_spec(gmap)
+    if not spec:
+        for rel, field in ((HISTORY_REL, "entries"), (TRACE_REL, "rows")):
+            path = repo / rel
+            if not path.exists():
+                problems.append(f"{rel}: not in the tree")
+                continue
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            if doc["map"]["sha256"] != sha:
+                have = {r["id"] for r in doc[field]}
+                missing = [i for i in ids if i not in have]
+                problems.append(
+                    f"{rel}: read with another map than {MAP_REL} as it is; entries of the map it "
+                    f"does not hold: {', '.join(missing) or 'none'}"
+                )
+        return problems
+
+    primary_history: set[str] = set()
+    primary_trace: set[str] = set()
+    path = repo / HISTORY_REL
+    if path.exists():
+        primary_history = {r["id"] for r in json.loads(path.read_text(encoding="utf-8"))["entries"]}
+    else:
+        problems.append(f"{HISTORY_REL}: not in the tree")
+    path = repo / TRACE_REL
+    if path.exists():
+        primary_trace = {r["id"] for r in json.loads(path.read_text(encoding="utf-8"))["rows"]}
+    else:
+        problems.append(f"{TRACE_REL}: not in the tree")
+    supplementary: set[str] = set()
+    spath = repo / SUPP_TRACE_REL
+    if spath.exists():
+        try:
+            supplementary = {
+                r["id"] for r in json.loads(spath.read_text(encoding="utf-8"))["trace"]["rows"]
+            }
+        except (KeyError, json.JSONDecodeError):
+            problems.append(f"{SUPP_TRACE_REL}: cannot read its trace rows")
+    retired = set(retirement_entries(gmap))
+    for ident in ids:
+        if ident not in primary_trace and ident not in supplementary:
+            problems.append(f"{ident}: in neither the primary trace nor the supplementary trace")
+        if ident not in primary_history and ident not in retired:
+            problems.append(f"{ident}: in neither the primary history nor the retired scope")
+    for ident in sorted(primary_trace & supplementary):
+        problems.append(f"{ident}: in both the primary trace and the supplementary trace")
+    for ident in sorted(retired & primary_history):
+        problems.append(f"{ident}: retired as unread although the primary history holds it")
+    problems.extend(retirement_problems(repo))
     return problems
+
+
+# ---------------------------------------------------------------- scoped supplementary trace and open retirement
+
+
+def retirement_spec(gmap: dict) -> dict:
+    """The hand-written, explicit retirement specification; never computed from absence."""
+    return gmap.get("record_retirement") or {}
+
+
+def retirement_entries(gmap: dict) -> list[str]:
+    return list((retirement_spec(gmap).get("entries") or []))
+
+
+def _sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def map_sha_at_commit(repo: Path, commit: str) -> str | None:
+    text = _show_at_commit(repo, commit, MAP_REL)
+    return _sha256_text(text) if text is not None else None
+
+
+def supplementary_trace_document(repo: Path, gmap: dict, commit: str, python: str,
+                                 timeout: int, log=None, include_long: bool = False) -> dict:
+    """Run the ordinary traced audit for exactly the hand-written retirement scope.
+
+    This is deliberately the same `trace` machinery, including one-byte output controls.  The
+    wrapper adds scope and endpoint controls; it does not weaken the inner record.
+    """
+    scoped = retirement_entries(gmap)
+    if not scoped:
+        raise MapError(f"{MAP_REL}: no record_retirement entries for the supplementary trace")
+    spec = retirement_spec(gmap)
+    interval = spec.get("history_interval") or {}
+    expected = interval.get("end")
+    sha = _git(repo, "rev-parse", commit).strip()
+    if expected and sha != expected:
+        raise MapError(
+            f"supplementary trace commit {sha} is not the retired interval end {expected}"
+        )
+    endpoint_map = load_map(repo, commit=sha)
+    endpoint_ids = {e["id"] for e in endpoint_map["entries"]}
+    absent = [i for i in scoped if i not in endpoint_ids]
+    if absent:
+        raise MapError(
+            "the retirement scope is not present in the endpoint map: " + ", ".join(absent)
+        )
+    endpoint_sha = map_sha_at_commit(repo, sha)
+    inner = trace(
+        repo, endpoint_map, sha, python, timeout, scoped, log, include_long,
+        map_sha256=endpoint_sha,
+    )
+    return {
+        "schema": "contabench.generated_file_trace_supplementary.v1",
+        "what_this_is": (
+            "A supplementary traced reading of exactly the entries whose first records were "
+            "missing after the wave-7 history/trace reading. The inner record is produced by "
+            "the same traced check and one-byte output-control machinery as the primary trace. "
+            "It covers only the named entries at the fixed endpoint; it is not a commit-chain "
+            "history and does not infer any state between the primary record endpoint and this "
+            "commit."
+        ),
+        "scope": scoped,
+        "endpoint": sha,
+        "map_sha256_at_endpoint": map_sha_at_commit(repo, sha),
+        "not_history": True,
+        "trace": inner,
+    }
+
+
+def _interval_commit_rows(repo: Path, start: str, end: str) -> list[dict]:
+    start_sha = _git(repo, "rev-parse", start).strip()
+    end_sha = _git(repo, "rev-parse", end).strip()
+    if subprocess.run(
+        ["git", "-C", str(repo), "merge-base", "--is-ancestor", start_sha, end_sha], check=False
+    ).returncode:
+        raise MapError(f"retirement interval start {start_sha} is not an ancestor of {end_sha}")
+    chain = [start_sha] + _git(
+        repo, "rev-list", "--first-parent", "--reverse", f"{start_sha}..{end_sha}"
+    ).split()
+    rows = []
+    for commit in chain:
+        makefile = _show_at_commit(repo, commit, "Makefile") or ""
+        rows.append({
+            "commit": commit,
+            "blobs": tree_blobs(repo, commit),
+            "makefile": makefile,
+            "rules": makefile_targets(makefile),
+            "map_text": _show_at_commit(repo, commit, MAP_REL) or "",
+        })
+    return rows
+
+
+def _interval_measurement(repo: Path, start: str, end: str, scoped: list[str],
+                          by_id: dict[str, dict], basis: str,
+                          commit_rows: list[dict] | None = None) -> tuple[dict, dict[str, dict]]:
+    rows = _interval_commit_rows(repo, start, end) if commit_rows is None else commit_rows
+    summary, per = fixed_interval_measurement({}, start, end, rows, scoped, by_id)
+    summary["schema"] = "contabench.generated_record_retirement_interval.v1"
+    summary["end_basis"] = basis
+    summary["what_this_is"] = (
+        "A git-only measurement of how much unaudited entry/commit and distinct-key work the "
+        "named scoped entries represented on one immutable first-parent interval. Strictly "
+        "complete rows need the map entry, target and every output; audit-runnable rows follow "
+        "the audit itself, which applies the current map retrospectively and runs when a target "
+        "and at least one output are present. Keys are computed exactly as the audit computes "
+        "them on the audit-runnable rows. These are workload bounds under that discipline, never "
+        "coverage: no check is executed and no output is altered."
+    )
+    return summary, per
+
+
+def retirement_document(repo: Path) -> dict:
+    """The open retirement record: exact missing history scope, actual supplementary trace
+    coverage at the endpoint, and the immutable git-only workload facts. It never says the
+    unread history was read."""
+    gmap = load_map(repo)
+    spec = retirement_spec(gmap)
+    scoped = retirement_entries(gmap)
+    cache_key = tuple(
+        hashlib.sha256((repo / rel).read_bytes()).hexdigest() if (repo / rel).exists() else "-"
+        for rel in (MAP_REL, HISTORY_REL, TRACE_REL, SUPP_TRACE_REL)
+    )
+    if cache_key in _RETIREMENT_DOCUMENT_CACHE:
+        return _RETIREMENT_DOCUMENT_CACHE[cache_key]
+    by_id = {e["id"]: e for e in gmap["entries"]}
+    missing_ids = [i for i in scoped if i not in by_id]
+    if missing_ids:
+        raise MapError("record retirement scope names no entry of the map: " + ", ".join(missing_ids))
+    interval = spec.get("history_interval") or {}
+    start, end = interval.get("start"), interval.get("end")
+    workload_end = spec.get("workload_interval_end")
+    if not (start and end and workload_end):
+        raise MapError(f"{MAP_REL}: record_retirement lacks start, end or workload_interval_end")
+    coverage = record_coverage(repo, gmap)
+    supp_path = repo / SUPP_TRACE_REL
+    supp = json.loads(supp_path.read_text(encoding="utf-8")) if supp_path.exists() else None
+    trace_rows = {r["id"]: r for r in ((supp or {}).get("trace") or {}).get("rows", [])}
+    full_rows = _interval_commit_rows(repo, start, end)
+    full_index = {row["commit"]: i for i, row in enumerate(full_rows)}
+    workload_sha = _git(repo, "rev-parse", workload_end).strip()
+    if workload_sha not in full_index:
+        raise MapError("record_retirement.workload_interval_end is not inside the retired interval")
+    workload_rows = full_rows[: full_index[workload_sha] + 1]
+    workload_summary, per_workload = _interval_measurement(
+        repo, start, workload_sha, scoped, by_id,
+        spec.get("workload_interval_basis") or "immutable workload measurement endpoint",
+        workload_rows,
+    )
+    retired_summary, per_retired = _interval_measurement(
+        repo, start, end, scoped, by_id,
+        spec.get("history_interval", {}).get("basis") or "immutable retired-history endpoint",
+        full_rows,
+    )
+    rows = []
+    for ident in scoped:
+        entry = by_id[ident]
+        tr = trace_rows.get(ident)
+        rows.append({
+            "id": ident,
+            "check": entry["check"],
+            "outputs": entry["outputs"],
+            "run_record": bool(entry.get("run_record")),
+            "reads_history": bool(entry.get("reads_history")),
+            "long": bool(entry.get("long")),
+            "history_coverage_on_retired_interval": "retired_unread_not_evidence",
+            "original_history_record": "absent",
+            "original_trace_record": "absent",
+            "supplementary_trace_at_endpoint": (
+                {"state": tr.get("state"), "output_controls": len(tr.get("output_altered", []))}
+                if tr else "absent"
+            ),
+            "fixed_interval": per_workload[ident],
+            "retired_interval": per_retired[ident],
+            "not_evidence": (
+                "the retired interval was not executed as a history; the endpoint trace says "
+                "only what it measured there and nothing about earlier commits"
+            ),
+        })
+    supp_sha = hashlib.sha256(supp_path.read_bytes()).hexdigest() if supp_path.exists() else None
+    doc = {
+        "schema": "contabench.generated_record_retirement.v1",
+        "what_this_is": (
+            "An openly scoped retirement of commit-chain history coverage for exactly the "
+            "entries named in the hand-written map, together with supplementary endpoint trace "
+            "coverage produced by the ordinary traced audit. The unread interval remains "
+            "explicitly unread: this artifact preserves the missing coverage as a limitation "
+            "rather than erasing it or converting presence into a state. Prospectively the "
+            "unchanged merge audit remains part of integration-step, and the strict record "
+            "reader requires primary or supplementary trace coverage for every map entry."
+        ),
+        "map": {"path": MAP_REL, "sha256": map_sha(repo)},
+        "retirement": {
+            "entries": scoped,
+            "history_interval": interval,
+            "workload_interval_end": workload_end,
+            "supplementary_trace": {
+                "path": SUPP_TRACE_REL,
+                "sha256": supp_sha,
+                "endpoint": end,
+                "not_history": True,
+            },
+            "reason": spec.get("reason"),
+        },
+        "entries": rows,
+        "records": [coverage[HISTORY_REL], coverage[TRACE_REL]],
+        "workload_measurement": {
+            "fixed_interval": workload_summary,
+            "retired_interval": retired_summary,
+        },
+        "supplementary_trace_summary": (
+            {
+                "entries": supp["trace"]["entries"],
+                "check_runs": supp["trace"]["check_runs"],
+                "entries_current": supp["trace"]["entries_current"],
+                "entries_failing": supp["trace"]["entries_failing"],
+                "entries_not_run_because_long": supp["trace"]["entries_not_run_because_long"],
+                "outputs_altered": supp["trace"]["outputs_altered"],
+                "outputs_altered_and_noticed": supp["trace"]["outputs_altered_and_noticed"],
+                "outputs_altered_and_not_noticed": supp["trace"]["outputs_altered_and_not_noticed"],
+                "entries_with_undeclared_reads": supp["trace"]["entries_with_undeclared_reads"],
+            }
+            if supp else None
+        ),
+        "controls": {
+            "scope_is_frozen_in_the_hand_written_map": True,
+            "scope_is_anchored_in_tests": True,
+            "original_records_must_still_lack_the_scoped_entries": True,
+            "supplementary_trace_must_cover_exactly_the_scope_at_the_fixed_endpoint": True,
+            "supplementary_trace_uses_the_same_traced_check_and_output_alteration_machinery": True,
+            "supplementary_trace_is_not_accepted_as_history": True,
+            "retired_history_remains_labelled_unread_not_evidence": True,
+            "a_future_entry_cannot_join_the_retirement_silently": True,
+            "integration_step_keeps_the_merge_staleness_audit_by_default": True,
+            "long_entries_remain_explicitly_unrun_unless_the_trace_is_run_with_long": True,
+            "no_current_failing_or_repaired_state_is_inferred_for_the_retired_interval": True,
+        },
+    }
+    _RETIREMENT_DOCUMENT_CACHE[cache_key] = doc
+    return doc
 
 
 # ---------------------------------------------------------------- bounded debt left by records read with an older map
@@ -1321,7 +1674,7 @@ def record_coverage(repo: Path, gmap: dict) -> dict[str, dict]:
     This is a coverage question only. It runs no check and infers no current or failing state.
     """
     ids = [e["id"] for e in gmap["entries"]]
-    scoped = debt_scope_entries(gmap)
+    scoped = debt_scope_entries(gmap) or retirement_entries(gmap)
     rows = {}
     for rel, field, kind in (
         (HISTORY_REL, "entries", "history"),
@@ -1722,6 +2075,167 @@ def scoped_debt_problems(repo: Path) -> list[str]:
     return problems
 
 
+def supplementary_trace_problems(repo: Path, gmap: dict) -> list[str]:
+    """Structural controls of the scoped supplementary trace; reruns no check."""
+    problems: list[str] = []
+    scoped = retirement_entries(gmap)
+    spec = retirement_spec(gmap)
+    end = (spec.get("history_interval") or {}).get("end")
+    path = repo / SUPP_TRACE_REL
+    if not path.exists():
+        return [f"{SUPP_TRACE_REL}: not in the tree; the scoped endpoint trace is missing"]
+    try:
+        outer = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"{SUPP_TRACE_REL}: not JSON: {exc}"]
+    if outer.get("schema") != "contabench.generated_file_trace_supplementary.v1":
+        problems.append(f"{SUPP_TRACE_REL}: schema is not the supplementary trace schema")
+    if outer.get("not_history") is not True:
+        problems.append(f"{SUPP_TRACE_REL}: does not say that it is not history")
+    if outer.get("scope") != scoped:
+        problems.append(f"{SUPP_TRACE_REL}: scope is not exactly the hand-written retirement scope")
+    if end and outer.get("endpoint") != end:
+        problems.append(f"{SUPP_TRACE_REL}: endpoint is not the fixed retired-interval end")
+    inner = outer.get("trace") or {}
+    if inner.get("schema") != "contabench.generated_file_trace.v1":
+        problems.append(f"{SUPP_TRACE_REL}: inner record is not the ordinary trace schema")
+    rows = inner.get("rows") or []
+    ids = [r.get("id") for r in rows]
+    if ids != scoped:
+        problems.append(
+            f"{SUPP_TRACE_REL}: rows are not exactly the retirement scope in scope order"
+        )
+    if inner.get("entries") != len(scoped):
+        problems.append(f"{SUPP_TRACE_REL}: inner entry count is not the scope size")
+    if end:
+        if inner.get("commit") != end:
+            problems.append(f"{SUPP_TRACE_REL}: inner trace commit is not the fixed endpoint")
+        at_commit = map_sha_at_commit(repo, end)
+        recorded = (inner.get("map") or {}).get("sha256")
+        if at_commit and recorded != at_commit:
+            problems.append(
+                f"{SUPP_TRACE_REL}: inner trace was not read with the map bytes of its endpoint"
+            )
+        if outer.get("map_sha256_at_endpoint") != at_commit:
+            problems.append(f"{SUPP_TRACE_REL}: outer endpoint map hash is wrong")
+    if inner.get("entries_with_undeclared_reads"):
+        problems.append(
+            f"{SUPP_TRACE_REL}: undeclared reads are present: "
+            + ", ".join(inner["entries_with_undeclared_reads"])
+        )
+    # The primary trace records one-byte output controls but does not make an unnoticed
+    # control a coverage failure. The supplementary control keeps that discipline exactly:
+    # unnoticed controls remain disclosed in the artifact and the retirement summary, while
+    # the added coverage controls above (exact scope, endpoint, reads, writes and state) are
+    # not weakened. Treating them as passed would launder a measured control gap; refusing
+    # them here would be stricter than the primary record but is not what this lane claims.
+    altered = [c for r in rows for c in r.get("output_altered", [])]
+    if inner.get("outputs_altered") != len(altered):
+        problems.append(f"{SUPP_TRACE_REL}: output-alteration count does not match its rows")
+    noticed = len([c for c in altered if c.get("noticed")])
+    if inner.get("outputs_altered_and_noticed") != noticed:
+        problems.append(f"{SUPP_TRACE_REL}: noticed-output count does not match its rows")
+    listed = [
+        f"{r.get('id')}: {c.get('output')}" for r in rows for c in r.get("output_altered", [])
+        if not c.get("noticed")
+    ]
+    if inner.get("outputs_altered_and_not_noticed") != listed:
+        problems.append(f"{SUPP_TRACE_REL}: unnoticed-output list does not match its rows")
+    by_id = {e["id"]: e for e in gmap["entries"]}
+    blobs = tree_blobs(repo, end) if re.fullmatch(r"[0-9a-f]{40}", str(end or "")) else {}
+    for row in rows:
+        ident = row.get("id")
+        entry = by_id.get(ident)
+        if not entry:
+            continue
+        if row.get("wrote_in_tree"):
+            problems.append(f"{SUPP_TRACE_REL}: {ident} wrote tracked files in the scratch tree")
+        if entry.get("long") and row.get("state") == "not_run_long":
+            continue
+        if row.get("state") != "current":
+            problems.append(
+                f"{SUPP_TRACE_REL}: {ident} is {row.get('state')} at the endpoint; the "
+                "retirement accepts only a current non-long entry or an explicitly unrun long entry"
+            )
+            continue
+        controls = {c.get("output"): c for c in row.get("output_altered", [])}
+        for out in entry["outputs"]:
+            if out not in blobs:
+                continue
+            control = controls.get(out)
+            if control is None:
+                problems.append(f"{SUPP_TRACE_REL}: {ident} has no alteration control for {out}")
+    return problems
+
+
+def retirement_problems(repo: Path) -> list[str]:
+    """Whether the open retirement is exact, scoped and not laundering missing history."""
+    problems: list[str] = []
+    gmap = load_map(repo)
+    spec = retirement_spec(gmap)
+    if not isinstance(spec, dict) or not spec:
+        return [f"{MAP_REL}: no record_retirement object"]
+    if spec.get("schema") != "contabench.generated_record_retirement_spec.v1":
+        problems.append(f"{MAP_REL}: record_retirement has a schema this control does not know")
+    scoped = retirement_entries(gmap)
+    if not scoped or not all(isinstance(i, str) for i in scoped):
+        problems.append(f"{MAP_REL}: record_retirement.entries is not a nonempty list of ids")
+    if len(set(scoped)) != len(scoped):
+        problems.append(f"{MAP_REL}: record_retirement names an entry twice")
+    known = {e["id"] for e in gmap["entries"]}
+    unknown = [i for i in scoped if i not in known]
+    if unknown:
+        problems.append(f"{MAP_REL}: record_retirement names no entry of the map: {', '.join(unknown)}")
+    interval = spec.get("history_interval") or {}
+    for field in ("start", "end"):
+        if not re.fullmatch(r"[0-9a-f]{40}", str(interval.get(field, ""))):
+            problems.append(f"{MAP_REL}: record_retirement history_interval.{field} is not a full commit id")
+    if not re.fullmatch(r"[0-9a-f]{40}", str(spec.get("workload_interval_end", ""))):
+        problems.append(f"{MAP_REL}: record_retirement.workload_interval_end is not a full commit id")
+    if len((spec.get("reason") or "").strip()) < 12:
+        problems.append(f"{MAP_REL}: record_retirement carries no reason")
+    if spec.get("missing_history_is_coverage") is not False:
+        problems.append(f"{MAP_REL}: record_retirement does not deny that missing history is coverage")
+    supp_spec = spec.get("supplementary_trace") or {}
+    if supp_spec.get("path") != SUPP_TRACE_REL:
+        problems.append(f"{MAP_REL}: record_retirement supplementary path is not {SUPP_TRACE_REL}")
+    if supp_spec.get("commit") != interval.get("end"):
+        problems.append(f"{MAP_REL}: record_retirement supplementary commit is not the interval end")
+    coverage = record_coverage(repo, gmap)
+    for rel in (HISTORY_REL, TRACE_REL):
+        row = coverage[rel]
+        if not row["exists"]:
+            problems.append(f"{rel}: not in the tree")
+        elif row["missing_entries"] != scoped:
+            problems.append(
+                f"{rel}: original missing entries are not exactly the retirement scope; "
+                f"missing: {', '.join(row['missing_entries']) or 'none'}"
+            )
+    problems.extend(supplementary_trace_problems(repo, gmap))
+    rules = makefile_targets((repo / "Makefile").read_text(encoding="utf-8"))
+    step = rules.get("integration-step", "")
+    if not step:
+        problems.append("Makefile: integration-step is missing")
+    elif "--no-staleness" in step:
+        problems.append("Makefile: integration-step disables the generated-staleness audit")
+    gate_text = (repo / "scripts" / "integration_gate.py").read_text(encoding="utf-8")
+    if "--no-staleness" in gate_text:
+        problems.append("scripts/integration_gate.py: step still offers a staleness bypass")
+    try:
+        expected = render_json(retirement_document(repo))
+    except (MapError, RuntimeError) as exc:
+        problems.append(str(exc))
+    else:
+        path = repo / RETIREMENT_REL
+        if not path.exists():
+            problems.append(f"{RETIREMENT_REL}: not in the tree; run make generated-staleness-retirement")
+        elif path.read_text(encoding="utf-8") != expected:
+            problems.append(
+                f"{RETIREMENT_REL}: not what this tree gives; run make generated-staleness-retirement"
+            )
+    return problems
+
+
 def cmd_debt(args) -> int:
     try:
         doc = scoped_debt_document(ROOT)
@@ -1756,14 +2270,57 @@ def cmd_history_check(args) -> int:
     problems = record_problems(ROOT)
     for p in problems:
         print(p)
-    if problems and not scoped_debt_problems(ROOT):
-        print(f"the missing coverage is exactly the frozen scope of {DEBT_REL}; disclosure only, "
-              "so this strict check still fails")
-        print("the same artifact machine-bounds each entry's first complete first-parent "
-              "appearance; those presence facts are not coverage")
     if not problems:
-        print("the history record and the trace were read with the committed map, and the "
-              "document blocks are what they give; no check was run again")
+        print("the primary records, the controlled supplementary trace and the open retirement "
+              "cover every map entry under the strict reader; retired history remains labelled "
+              "unread, and no check was run again")
+    return 1 if problems else 0
+
+
+def cmd_supplementary_trace(args) -> int:
+    gmap = load_map(ROOT)
+    try:
+        doc = supplementary_trace_document(
+            ROOT, gmap, args.commit, args.python, args.timeout, _log, args.long
+        )
+    except MapError as exc:
+        print(exc)
+        return 1
+    text = render_json(doc)
+    if args.write:
+        (ROOT / SUPP_TRACE_REL).write_text(text, encoding="utf-8")
+        print(f"wrote {SUPP_TRACE_REL}: {len(doc['scope'])} scoped entries at "
+              f"{doc['endpoint'][:12]}; not history")
+    else:
+        print(text, end="")
+    inner = doc["trace"]
+    bad = inner["outputs_altered_and_not_noticed"] or inner["entries_with_undeclared_reads"]
+    return 2 if bad else 0
+
+
+def cmd_retirement(args) -> int:
+    try:
+        doc = retirement_document(ROOT)
+    except MapError as exc:
+        print(exc)
+        return 1
+    if args.write:
+        (ROOT / RETIREMENT_REL).write_text(render_json(doc), encoding="utf-8")
+        (ROOT / DOC_REL).write_text(doc_with_blocks(ROOT), encoding="utf-8")
+        print(f"wrote {RETIREMENT_REL} and its block of {DOC_REL}: missing history remains "
+              "labelled unread; no history check run")
+    else:
+        print(render_json(doc), end="")
+    return 0
+
+
+def cmd_retirement_check(args) -> int:
+    problems = retirement_problems(ROOT)
+    for p in problems:
+        print(p)
+    if not problems:
+        print(f"{RETIREMENT_REL}: the open retirement is exact; missing history remains "
+              "labelled unread and the supplementary endpoint trace is controlled")
     return 1 if problems else 0
 
 
@@ -1810,10 +2367,14 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--write", action="store_true")
     h.set_defaults(fn=cmd_history)
     sub.add_parser("history-check").set_defaults(fn=cmd_history_check)
-    d = sub.add_parser("debt")
-    d.add_argument("--write", action="store_true")
-    d.set_defaults(fn=cmd_debt)
-    sub.add_parser("debt-check").set_defaults(fn=cmd_debt_check)
+    st = sub.add_parser("supplementary-trace")
+    st.add_argument("--commit", required=True)
+    st.add_argument("--write", action="store_true")
+    st.set_defaults(fn=cmd_supplementary_trace)
+    r = sub.add_parser("retirement")
+    r.add_argument("--write", action="store_true")
+    r.set_defaults(fn=cmd_retirement)
+    sub.add_parser("retirement-check").set_defaults(fn=cmd_retirement_check)
     c = sub.add_parser("controls")
     c.add_argument("--write", action="store_true")
     c.set_defaults(fn=cmd_controls)

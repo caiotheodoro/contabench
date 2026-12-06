@@ -5,9 +5,9 @@
   "data/manifests/**",
   "paper/generated/**"
  ],
- "record_debt_scope": {
-  "schema": "contabench.generated_record_debt_scope.v1",
-  "what_this_is": "The frozen, explicit scope of generated-file map entries that the committed wave-7 history and trace records do not read, widened at the wave-10 integration for the three new map entries those records likewise cannot have read, at the wave-11 integration for the two new map entries they likewise cannot have read, and in the wave-12 number-channel loss-sensitivity lane for one further entry they likewise cannot have read. This is a bounded disclosure of missing coverage, not coverage: no current, failing or repaired state is inferred for any entry named here. A new missing entry is outside this scope until a dated decision changes it; a full or supplementary record repair retires this scope in the open rather than editing history.",
+ "record_retirement": {
+  "schema": "contabench.generated_record_retirement_spec.v1",
+  "what_this_is": "The explicit, immutable scope of generated-file map entries whose post-wave-7 commit-chain history coverage is openly retired unread by D231. Trace coverage is not retired: it must exist as a controlled supplementary endpoint trace. This object is not evidence that any entry was current, failing or repaired inside the retired interval. A new missing entry is outside this scope and remains a strict failure until a dated decision changes the scope; no entry can join silently.",
   "entries": [
    "number-channel-loss-sensitivity",
    "signing-reader-parity",
@@ -29,14 +29,22 @@
    "operator-execution-runbook",
    "reviewer-answer-intake"
   ],
-  "not_coverage": true,
-  "closure": "Read the history and trace again with a map carrying these entries, or commit a supplementary record with a control at least as strict; until then the strict records check continues to name the gap."
- },
- "record_debt_fixed_interval": {
-  "schema": "contabench.generated_record_debt_fixed_interval_spec.v1",
-  "end": "2320a6dffd7be64e7a3c562e557034a5428a214c",
-  "basis": "the public wave-12 integrated branch head that wave-13 generated-staleness sharpening starts from; an immutable measurement endpoint only, never a validation claim",
-  "not_coverage": true
+  "history_interval": {
+   "schema": "contabench.generated_record_retirement_interval_spec.v1",
+   "start": "ffc66244056cf470ba1011d9996c5dd34693532b",
+   "end": "363b93d6e7a4d7b2abe6421dba21df3982e12ee7",
+   "basis": "the public wave-13 integrated branch head at which the supplementary endpoint trace was read; an immutable retirement endpoint only, never a validation claim",
+   "not_coverage": true
+  },
+  "workload_interval_end": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+  "workload_interval_basis": "the public wave-12 integrated branch head used by D225 for the immutable git-only workload measurement; an immutable measurement endpoint only, never a validation claim",
+  "supplementary_trace": {
+   "path": "data/manifests/generated_file_trace_supplementary_wave14.json",
+   "commit": "363b93d6e7a4d7b2abe6421dba21df3982e12ee7",
+   "not_history": true
+  },
+  "missing_history_is_coverage": false,
+  "reason": "a complete commit-chain reconstruction would require hundreds of audit-key executions on a shared machine; D233 preserves the interval as openly unread, supplies real endpoint trace coverage with exact scope, endpoint, read, write and state controls plus the primary trace discipline of disclosed one-byte output-control measurements, and keeps the per-merge audit in integration-step rather than erasing or laundering the missing history"
  },
  "entries": [
   {
@@ -1301,8 +1309,8 @@
    "reason": "says whether the audit's own records were read with the map as it is; rebuilds nothing"
   },
   {
-   "target": "generated-staleness-debt-check",
-   "reason": "the machine control of the audit's bounded missing-coverage disclosure; adding it to the records it scopes would be self-referential, and it compares no generated output of another entry"
+   "target": "generated-staleness-retirement-check",
+   "reason": "the machine control of the audit’s open retired-unread history scope and supplementary endpoint trace; adding it to the records it scopes would be self-referential, and it compares no generated output of another entry"
   },
   {
    "target": "ci-merged-runs-check",
@@ -1447,8 +1455,12 @@
    "reason": "the records of this audit; `make generated-staleness-records-check` says whether they were read with the map as it is, and rebuilding them is the audit itself"
   },
   {
-   "pattern": "data/manifests/generated_staleness_debt.json",
-   "reason": "the bounded disclosure of coverage missing from the audit's records; `make generated-staleness-debt-check` holds it exactly, and making it an entry of the records it scopes would be self-referential"
+   "pattern": "data/manifests/generated_file_trace_supplementary_wave14.json",
+   "reason": "a supplementary record of this audit at one fixed endpoint; the strict records reader holds its scope, endpoint, traced reads and output controls, and rerunning it is the audit itself"
+  },
+  {
+   "pattern": "data/manifests/generated_staleness_retirement.json",
+   "reason": "the open retirement disclosure of unread history coverage; make generated-staleness-retirement-check holds it exactly, and making it an entry of the records it scopes would be self-referential"
   },
   {
    "pattern": "data/manifests/adversarial_statute_audit.json",

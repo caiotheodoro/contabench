@@ -28,7 +28,7 @@ commits are pushed and stay as they are. This script does not rewrite one. It do
 
     integration_gate.py collect [--commit C]
     integration_gate.py lanes REF [REF ...]
-    integration_gate.py step [--commit C] [--probe FILE ...] [--no-staleness]
+    integration_gate.py step [--commit C] [--probe FILE ...]
     integration_gate.py chain --base A [--head B] --name NAME [--probe FILE ...] [--write]
     integration_gate.py chain-check
     integration_gate.py chain-report
@@ -1955,7 +1955,7 @@ def cmd_step(args) -> int:
         scratch.close()
     _print_row(row["commit"][:12], row)
     problems = row_problems(row)
-    if not args.no_staleness and (ROOT / "scripts/generated_staleness.py").exists():
+    if (ROOT / "scripts/generated_staleness.py").exists():
         since = row["parents"][0] if row["parents"] else None
         cmd = [sys.executable if not args.python else _tools(args).python,
                str(ROOT / "scripts/generated_staleness.py"), "audit", "--commit", row["commit"]]
@@ -2236,7 +2236,6 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("step")
     p.add_argument("--commit", default="HEAD")
     p.add_argument("--probe", nargs="*")
-    p.add_argument("--no-staleness", action="store_true")
     p.set_defaults(fn=cmd_step)
     p = sub.add_parser("chain")
     p.add_argument("--base", required=True)

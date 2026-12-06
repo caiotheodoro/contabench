@@ -1,0 +1,633 @@
+{
+ "schema": "contabench.generated_file_trace_supplementary.v1",
+ "what_this_is": "A supplementary traced reading of exactly the entries whose first records were missing after the wave-7 history/trace reading. The inner record is produced by the same traced check and one-byte output-control machinery as the primary trace. It covers only the named entries at the fixed endpoint; it is not a commit-chain history and does not infer any state between the primary record endpoint and this commit.",
+ "scope": [
+  "number-channel-loss-sensitivity",
+  "signing-reader-parity",
+  "integration-gate-controls",
+  "integration-chain",
+  "integration-merge-validation",
+  "m15-offset-cap",
+  "statute-report-adoption",
+  "statute-mutant-rerun-readiness",
+  "review-production-path",
+  "review-operator-packet",
+  "strict-json-unwalked-pair-design",
+  "strict-json-unwalked-pair-readiness",
+  "legal-source-acquisition",
+  "operator-decisions",
+  "operator-decision-agenda",
+  "merge-validation-backfill",
+  "merge-validation-structural-barrier",
+  "operator-execution-runbook",
+  "reviewer-answer-intake"
+ ],
+ "endpoint": "363b93d6e7a4d7b2abe6421dba21df3982e12ee7",
+ "map_sha256_at_endpoint": "69e5fb7558a556aba105ceb64457be72218ee28235288a1e41357b3dd05f7e37",
+ "not_history": true,
+ "trace": {
+  "schema": "contabench.generated_file_trace.v1",
+  "what_this_is": "Each check of the map run once on one commit in a scratch clone with every Python process traced, then once more per output with one byte of that output changed. `undeclared_reads` are tracked files a check opened that no input pattern of its entry covers. `noticed: false` is an output the check does not hold; for an entry the map marks `run_record` (the file records a run the check cannot repeat, and the check compares the hashes it names) that is listed apart. One run, one interpreter; a file read by a process that is not Python is not seen.",
+  "commit": "363b93d6e7a4d7b2abe6421dba21df3982e12ee7",
+  "map": {
+   "path": "data/staleness/generated_file_map.json",
+   "sha256": "69e5fb7558a556aba105ceb64457be72218ee28235288a1e41357b3dd05f7e37"
+  },
+  "entries": 19,
+  "entries_not_run_because_long": [
+   "number-channel-loss-sensitivity"
+  ],
+  "check_runs": 56,
+  "entries_current": 18,
+  "entries_failing": [],
+  "entries_with_undeclared_reads": [],
+  "entries_that_wrote_in_the_tree": [],
+  "outputs_altered": 38,
+  "outputs_altered_and_noticed": 29,
+  "outputs_altered_and_not_noticed": [
+   "signing-reader-parity: docs/SIGNING_READER_PARITY.md",
+   "integration-chain: docs/INTEGRATION_ORDER.md",
+   "statute-mutant-rerun-readiness: docs/STATUTE_MUTANT_RERUN_READINESS.md",
+   "strict-json-unwalked-pair-design: docs/STRICT_JSON_UNWALKED_PAIR_PROTOCOL.md",
+   "strict-json-unwalked-pair-readiness: docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md",
+   "operator-decisions: docs/OPERATOR_DECISION_REGISTER.md",
+   "operator-decision-agenda: docs/OPERATOR_DECISION_AGENDA.md",
+   "merge-validation-backfill: docs/MERGE_VALIDATION_BACKFILL.md",
+   "merge-validation-structural-barrier: docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md"
+  ],
+  "run_record_outputs_altered_and_not_noticed": [],
+  "rows": [
+   {
+    "id": "number-channel-loss-sensitivity",
+    "check": "number-channel-loss-sensitivity-check",
+    "state": "not_run_long",
+    "output_altered": []
+   },
+   {
+    "id": "signing-reader-parity",
+    "check": "signing-reader-parity-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [
+     "ls-files"
+    ],
+    "tracked_files_read": 691,
+    "seconds_at_this_run": 17.9,
+    "output_altered": [
+     {
+      "output": "data/signing_readers/reader_parity.json",
+      "byte_altered_at": 22,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/SIGNING_READER_PARITY.md",
+      "byte_altered_at": 71,
+      "rc": 0,
+      "noticed": false
+     }
+    ]
+   },
+   {
+    "id": "integration-gate-controls",
+    "check": "integration-gate-controls-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [
+     "--git-dir /tmp/cb_integration_toy_truso50f/remote.git",
+     "-C /tmp/cb_integration_47uu8dw_/tree",
+     "-C /tmp/cb_integration_8i2hey4b/tree",
+     "-C /tmp/cb_integration_adt56nns/tree",
+     "-C /tmp/cb_integration_lab3c_qx/tree",
+     "-C /tmp/cb_integration_ree1ktzt/tree",
+     "-C /tmp/cb_integration_toy_truso50f/repo",
+     "-C /tmp/cb_integration_y1qu589z/tree",
+     "add -A",
+     "bisect reset",
+     "bisect run",
+     "bisect start",
+     "checkout -q",
+     "clone -q",
+     "commit -q",
+     "init -q",
+     "merge -q",
+     "push -q",
+     "remote add",
+     "rev-parse HEAD"
+    ],
+    "tracked_files_read": 3,
+    "seconds_at_this_run": 31.5,
+    "output_altered": [
+     {
+      "output": "data/integration/controls.json",
+      "byte_altered_at": 53,
+      "rc": 2,
+      "noticed": true
+     }
+    ]
+   },
+   {
+    "id": "integration-chain",
+    "check": "integration-chain-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [
+     "-C /tmp/cb_staleness_eol2ct2v/tree"
+    ],
+    "tracked_files_read": 9,
+    "seconds_at_this_run": 1.7,
+    "output_altered": [
+     {
+      "output": "data/integration/chains/wave7-integrated.json",
+      "byte_altered_at": 45,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/INTEGRATION_ORDER.md",
+      "byte_altered_at": 121,
+      "rc": 0,
+      "noticed": false
+     }
+    ]
+   },
+   {
+    "id": "integration-merge-validation",
+    "check": "integration-merge-validation-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [
+     "-C /tmp/cb_staleness_eol2ct2v/tree"
+    ],
+    "tracked_files_read": 9,
+    "seconds_at_this_run": 1.6,
+    "output_altered": [
+     {
+      "output": "data/integration/merge_validation/wave8-integrated.json",
+      "byte_altered_at": 44,
+      "rc": 2,
+      "noticed": true
+     }
+    ]
+   },
+   {
+    "id": "m15-offset-cap",
+    "check": "m15-offset-cap-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [],
+    "tracked_files_read": 27,
+    "seconds_at_this_run": 4.1,
+    "output_altered": [
+     {
+      "output": "data/manifests/m15_offset_cap.json",
+      "byte_altered_at": 8,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/M15_OFFSET_CAP_PACKET.md",
+      "byte_altered_at": 3,
+      "rc": 2,
+      "noticed": true
+     }
+    ]
+   },
+   {
+    "id": "statute-report-adoption",
+    "check": "statute-report-adoption-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [
+     "cat-file -e",
+     "cat-file blob",
+     "log --reverse",
+     "ls-files",
+     "ls-tree -r",
+     "show 07abffb05f4445c0184d53c495fb2fc2ed32fb90:data/manifests/statute_mutants_report.json",
+     "show 2cb32f9deb123ed36c1b21fd396a672b24dc5d6f:data/manifests/statute_mutants_report.json",
+     "show 35ee175bfa8ad6707db351f856051ec149808456:data/manifests/statute_mutants_report.json",
+     "show 71e7258d150bf419111dcf764d622a11acf0cb88:data/manifests/statute_mutants_report.json",
+     "show 78f4c74aa1a3d1c12c2caeecf38163d5246455a7:data/manifests/statute_mutants_report.json",
+     "show 8519c0c047866ca1501e02cab2a08b0d8fd6fe44:data/manifests/statute_mutants_report.json",
+     "show 96b794b141978f564fd95b680b59ccfbad6f4652:data/manifests/statute_mutants_report.json",
+     "show b3eee3dad5bb33ec6cbc43e409dbd15d4a3ebccf:data/manifests/statute_mutants_report.json",
+     "show f189d52035f6151733631fec80f8753aab262235:data/manifests/statute_mutants_report.json",
+     "show ffc66244056cf470ba1011d9996c5dd34693532b:data/manifests/statute_mutants_report.json"
+    ],
+    "tracked_files_read": 219,
+    "seconds_at_this_run": 35.8,
+    "output_altered": [
+     {
+      "output": "data/manifests/statute_report_adoption.json",
+      "byte_altered_at": 50,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "data/manifests/statute_report_adoption_history.json",
+      "byte_altered_at": 58,
+      "rc": 2,
+      "noticed": true
+     }
+    ]
+   },
+   {
+    "id": "statute-mutant-rerun-readiness",
+    "check": "statute-mutant-rerun-readiness-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [],
+    "tracked_files_read": 8,
+    "seconds_at_this_run": 0.5,
+    "output_altered": [
+     {
+      "output": "data/manifests/statute_mutant_rerun_readiness.json",
+      "byte_altered_at": 57,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/STATUTE_MUTANT_RERUN_READINESS.md",
+      "byte_altered_at": 699,
+      "rc": 0,
+      "noticed": false
+     }
+    ]
+   },
+   {
+    "id": "review-production-path",
+    "check": "review-production-path-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [
+     "-C /tmp/review_production_path_0of4_28l/tree",
+     "-C /tmp/review_production_path_0opwwpbs/tree",
+     "-C /tmp/review_production_path_2efgsf3l/tree",
+     "-C /tmp/review_production_path_34o352el/tree",
+     "-C /tmp/review_production_path_3k5m6dae/tree",
+     "-C /tmp/review_production_path_6apav968/tree",
+     "-C /tmp/review_production_path_75z5b9yw/tree",
+     "-C /tmp/review_production_path_7zn21gd0/tree",
+     "-C /tmp/review_production_path_8q4qjxo0/tree",
+     "-C /tmp/review_production_path_9zsrnmj3/tree",
+     "-C /tmp/review_production_path_ae656_ox/tree",
+     "-C /tmp/review_production_path_b6a8cdrw/tree",
+     "-C /tmp/review_production_path_b6cxkhz7/tree",
+     "-C /tmp/review_production_path_cxxhir5i/tree",
+     "-C /tmp/review_production_path_daz154mb/tree",
+     "-C /tmp/review_production_path_e9x4i59k/tree",
+     "-C /tmp/review_production_path_fw0y8srm/tree",
+     "-C /tmp/review_production_path_gcideqmf/tree",
+     "-C /tmp/review_production_path_glwrntin/tree",
+     "-C /tmp/review_production_path_gwucmyi4/tree",
+     "-C /tmp/review_production_path_h6gwb04u/tree",
+     "-C /tmp/review_production_path_hfj6g_bs/tree",
+     "-C /tmp/review_production_path_hhx_p86s/tree",
+     "-C /tmp/review_production_path_hr3uapf6/tree",
+     "-C /tmp/review_production_path_i2mk9hp_/tree",
+     "-C /tmp/review_production_path_i8wn7n7h/tree",
+     "-C /tmp/review_production_path_jfx1hi5m/tree",
+     "-C /tmp/review_production_path_k595gsmf/tree",
+     "-C /tmp/review_production_path_l47jgt51/tree",
+     "-C /tmp/review_production_path_mjwz688r/tree",
+     "-C /tmp/review_production_path_ms7me5ef/tree",
+     "-C /tmp/review_production_path_ov0ddhhn/tree",
+     "-C /tmp/review_production_path_pusijwo9/tree",
+     "-C /tmp/review_production_path_q24xq65g/tree",
+     "-C /tmp/review_production_path_qldxuhh_/tree",
+     "-C /tmp/review_production_path_qpog_xyp/tree",
+     "-C /tmp/review_production_path_rbkz2day/tree",
+     "-C /tmp/review_production_path_szdu1o1z/tree",
+     "-C /tmp/review_production_path_t4vbttvj/tree",
+     "-C /tmp/review_production_path_tdwkykm0/tree",
+     "-C /tmp/review_production_path_ubqk7in4/tree",
+     "-C /tmp/review_production_path_uz3dnpkj/tree",
+     "-C /tmp/review_production_path_v8sd90fr/tree",
+     "-C /tmp/review_production_path_wa_542iu/tree",
+     "-C /tmp/review_production_path_wzxlisji/tree",
+     "-C /tmp/review_production_path_y27k7rla/tree",
+     "-C /tmp/review_production_path_y46oyhbm/tree",
+     "-C /tmp/review_production_path_y9vm1coe/tree",
+     "-C /tmp/review_production_path_yeylxkoy/tree",
+     "-C /tmp/review_production_path_yh6fpd8l/tree",
+     "-C /tmp/review_production_path_ylbje_2f/tree",
+     "-C /tmp/review_production_path_yne3isfa/tree",
+     "-C /tmp/review_production_path_z8q3sutp/tree",
+     "-C /tmp/review_production_path_zbo8_l68/tree",
+     "-C /tmp/review_production_path_zn_r4a52/tree"
+    ],
+    "tracked_files_read": 49,
+    "seconds_at_this_run": 69.1,
+    "output_altered": [
+     {
+      "output": "data/manifests/review_production_path.json",
+      "byte_altered_at": 606,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/REVIEW_PRODUCTION_PATH.md",
+      "byte_altered_at": 335,
+      "rc": 2,
+      "noticed": true
+     }
+    ]
+   },
+   {
+    "id": "review-operator-packet",
+    "check": "review-operator-packet-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [],
+    "tracked_files_read": 53,
+    "seconds_at_this_run": 0.8,
+    "output_altered": [
+     {
+      "output": "data/manifests/review_operator_packet.json",
+      "byte_altered_at": 23,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/REVIEW_OPERATOR_PACKET.md",
+      "byte_altered_at": 697,
+      "rc": 2,
+      "noticed": true
+     }
+    ]
+   },
+   {
+    "id": "strict-json-unwalked-pair-design",
+    "check": "strict-json-unwalked-pair-design-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [],
+    "tracked_files_read": 41,
+    "seconds_at_this_run": 4.3,
+    "output_altered": [
+     {
+      "output": "data/manifests/strict_json_unwalked_pair_design.json",
+      "byte_altered_at": 21,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/STRICT_JSON_UNWALKED_PAIR_PROTOCOL.md",
+      "byte_altered_at": 80,
+      "rc": 0,
+      "noticed": false
+     }
+    ]
+   },
+   {
+    "id": "strict-json-unwalked-pair-readiness",
+    "check": "strict-json-unwalked-pair-readiness-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [],
+    "tracked_files_read": 9,
+    "seconds_at_this_run": 0.2,
+    "output_altered": [
+     {
+      "output": "data/manifests/strict_json_unwalked_pair_execution_readiness.json",
+      "byte_altered_at": 21,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md",
+      "byte_altered_at": 131,
+      "rc": 0,
+      "noticed": false
+     }
+    ]
+   },
+   {
+    "id": "legal-source-acquisition",
+    "check": "legal-source-acquisition-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [],
+    "tracked_files_read": 28,
+    "seconds_at_this_run": 69.8,
+    "output_altered": [
+     {
+      "output": "data/legal_archive/acquisition_plan.json",
+      "byte_altered_at": 51,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "data/legal_archive/execution_packet.json",
+      "byte_altered_at": 103,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md",
+      "byte_altered_at": 115,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/LEGAL_L234_SOURCE_ACQUISITION_PLAN.md",
+      "byte_altered_at": 12,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/LEGAL_SOURCE_EXECUTION_PACKET.md",
+      "byte_altered_at": 227,
+      "rc": 2,
+      "noticed": true
+     }
+    ]
+   },
+   {
+    "id": "operator-decisions",
+    "check": "operator-decisions-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [
+     "ls-files -z"
+    ],
+    "tracked_files_read": 136,
+    "seconds_at_this_run": 58.3,
+    "output_altered": [
+     {
+      "output": "data/manifests/operator_decision_register.json",
+      "byte_altered_at": 67,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/OPERATOR_DECISION_REGISTER.md",
+      "byte_altered_at": 85,
+      "rc": 0,
+      "noticed": false
+     }
+    ]
+   },
+   {
+    "id": "operator-decision-agenda",
+    "check": "operator-decision-agenda-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [],
+    "tracked_files_read": 12,
+    "seconds_at_this_run": 0.2,
+    "output_altered": [
+     {
+      "output": "data/manifests/operator_decision_agenda.json",
+      "byte_altered_at": 347,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/OPERATOR_DECISION_AGENDA.md",
+      "byte_altered_at": 102,
+      "rc": 0,
+      "noticed": false
+     }
+    ]
+   },
+   {
+    "id": "merge-validation-backfill",
+    "check": "merge-validation-backfill-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [
+     "-C /tmp/cb_staleness_eol2ct2v/tree"
+    ],
+    "tracked_files_read": 68,
+    "seconds_at_this_run": 2.9,
+    "output_altered": [
+     {
+      "output": "data/integration/merge_validation_backfill/wave9-integrated.json",
+      "byte_altered_at": 53,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/MERGE_VALIDATION_BACKFILL.md",
+      "byte_altered_at": 138,
+      "rc": 0,
+      "noticed": false
+     }
+    ]
+   },
+   {
+    "id": "merge-validation-structural-barrier",
+    "check": "merge-validation-structural-barrier-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [],
+    "tracked_files_read": 17,
+    "seconds_at_this_run": 0.2,
+    "output_altered": [
+     {
+      "output": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+      "byte_altered_at": 70,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md",
+      "byte_altered_at": 409,
+      "rc": 0,
+      "noticed": false
+     }
+    ]
+   },
+   {
+    "id": "operator-execution-runbook",
+    "check": "operator-execution-runbook-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [],
+    "tracked_files_read": 32,
+    "seconds_at_this_run": 0.3,
+    "output_altered": [
+     {
+      "output": "data/manifests/operator_execution_runbook.json",
+      "byte_altered_at": 23,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/OPERATOR_EXECUTION_RUNBOOK.md",
+      "byte_altered_at": 252,
+      "rc": 2,
+      "noticed": true
+     }
+    ]
+   },
+   {
+    "id": "reviewer-answer-intake",
+    "check": "reviewer-answer-intake-check",
+    "state": "current",
+    "rc": 0,
+    "undeclared_reads": [],
+    "wrote_in_tree": [],
+    "git_calls": [],
+    "tracked_files_read": 9,
+    "seconds_at_this_run": 0.2,
+    "output_altered": [
+     {
+      "output": "data/manifests/reviewer_answer_intake.json",
+      "byte_altered_at": 23,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/LEGAL_L234_FOLHA_DE_RESPOSTAS.md",
+      "byte_altered_at": 31,
+      "rc": 2,
+      "noticed": true
+     },
+     {
+      "output": "docs/REVIEWER_ANSWER_INTAKE.md",
+      "byte_altered_at": 220,
+      "rc": 2,
+      "noticed": true
+     }
+    ]
+   }
+  ]
+ }
+}
