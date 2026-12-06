@@ -172,6 +172,7 @@ Merge-validation record `wave9-integrated`: `98fff1a` to `5d14dc3`. Strongly bis
 <!-- BEGIN GENERATED: integration_gate receipts -->
 | commit | exit code | clean before | clean after | mode | ended |
 |---|---|---|---|---|---|
+| `2320a6d` | 0 | yes | yes | in_place | 2026-12-06T16:47:00Z |
 | `5d918c3` | 2 | yes | yes | scratch_clone | 2026-12-05T19:23:41Z |
 | `98fff1a` | 0 | yes | yes | scratch_clone | 2026-12-05T20:14:52Z |
 <!-- END GENERATED: integration_gate receipts -->

@@ -1,0 +1,34 @@
+{
+  "schema": "contabench.validate_receipt.v1",
+  "what": "One local run of the exit condition on one commit, written by scripts/integration_gate.py record-validate. Not a hosted run and not an observation of one; one machine, one interpreter.",
+  "commit": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+  "tree": "6bfee39dacd894219c6b83503fa1c45ef40c0f22",
+  "command": "make validate",
+  "rc": 0,
+  "mode": "in_place",
+  "clean_before": true,
+  "clean_after": true,
+  "python": "Python 3.12.16",
+  "started_utc": "2026-12-06T15:49:36Z",
+  "ended_utc": "2026-12-06T16:47:00Z",
+  "tail": [
+    "  \"passed\": true",
+    "}",
+    "make[2]: Leaving directory '<tree>'",
+    "make privacy-gate",
+    "make[2]: Entering directory '<tree>'",
+    "privacy-gate: clean",
+    "make[2]: Leaving directory '<tree>'",
+    "make check-no-tbd",
+    "make[2]: Entering directory '<tree>'",
+    "check-no-tbd: clean",
+    "make[2]: Leaving directory '<tree>'",
+    "make[1]: Leaving directory '<tree>'"
+  ],
+  "progress": {
+    "file": "/home/ubuntu/repos/contabench-wave13-work/validation-receipt-completion-resume/.git/contabench/validate_receipts/progress/2320a6dffd7be64e7a3c562e557034a5428a214c.json",
+    "attempt": 1,
+    "schema": "contabench.validate_receipt_progress.v1",
+    "interrupted_attempts_before_this_one": 0
+  }
+}
