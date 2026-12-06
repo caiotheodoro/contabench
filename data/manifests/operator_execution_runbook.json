@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "what": "Dependency-correct execution runbook consolidating the wave-9 professional-review, legal-source, strict-parsing, signing-reader, H4, loss-profile, paper-choice and owner/operator packages. It reads committed artifacts, binds them by SHA-256, and decides nothing.",
+  "what": "Dependency-correct execution runbook consolidating the committed professional-review, legal-source, strict-parsing, signing-reader, H4, loss-profile, push-gate/merge-chain policy, paper-choice and owner/operator packages. It reads committed artifacts, binds them by SHA-256, and decides nothing.",
   "decision": "DECISIONS.md D197",
   "calls_no_model": true,
   "builds_no_test_frozen_item": true,
@@ -16,20 +16,20 @@
     {
       "path": "data/manifests/operator_decision_register.json",
       "role": "owner/operator decision inventory",
-      "sha256": "d8987c715772418f86b6c379ec6b3f2e6e0c0eeabacacf022e146b22f107d958",
+      "sha256": "d7d2f2b64ba9e770ca8dc780372902de31ab69398eeec370ccfc142802afc9bb",
       "bytes": 90905
     },
     {
       "path": "data/manifests/operator_decision_agenda.json",
       "role": "mechanically minimum decision subsets",
-      "sha256": "a74b86b3aae68485b34686ddbd3ec283613ecaffba9fa956dbcaf42e61a794f7",
-      "bytes": 306734
+      "sha256": "bb7e1eebd6c8455d74d66d506f34cc4db4ed17e2a4548ff8722ff8d5b3a02d90",
+      "bytes": 309901
     },
     {
       "path": "data/manifests/closure_matrix.json",
       "role": "open gates and action refusals",
-      "sha256": "2129207d135ca479a9daeefdb090f260cd89a49828a9d4bf06472591a3647dc9",
-      "bytes": 395000
+      "sha256": "4d9afdd0fe22f6a085a8ee3f953eec20fb581cb503a8b8426942fc69f2dca90f",
+      "bytes": 398580
     },
     {
       "path": "data/manifests/freeze_readiness.json",
@@ -40,7 +40,7 @@
     {
       "path": "data/manifests/review_operator_packet.json",
       "role": "professional-review operator packet",
-      "sha256": "5aa26bf797b86fab22705992b978231c51726bea87efcb996fac53438f0233ff",
+      "sha256": "83ffe442feba3941ef1c10e0650e6892a4f4e599ede793aed12cff8b5e2ecb8a",
       "bytes": 59620
     },
     {
@@ -154,20 +154,20 @@
     {
       "path": "data/paper/paper_roadmap.json",
       "role": "paper roadmap state",
-      "sha256": "0dcd02a69a58de46ef897cc23f3d8a898fee39e585dc42ffb6ddde764543a2f4",
-      "bytes": 20627
+      "sha256": "532133c18124b7e5f73e33bfaa13b8525dadb822dfd4b5c9cdbce67a093d783e",
+      "bytes": 20634
     },
     {
       "path": "data/manifests/statute_mutants_freshness.json",
       "role": "statute-mutant freshness state",
-      "sha256": "8dc47872aa9a67ec0e77606fe3989be78d6bb1da4442d6330a1aeb90c4998324",
-      "bytes": 2616
+      "sha256": "62da3311ebebcee5da7c05e82ad0f44444559d00f0c00fcca8654c0fdc97ae4e",
+      "bytes": 1675
     },
     {
       "path": "data/manifests/statute_report_adoption.json",
       "role": "statute-mutant adoption state",
-      "sha256": "f530dac2888eeefce6315a476473c314449905c86d3c22d2764f1841ce4a79d8",
-      "bytes": 10969
+      "sha256": "0a58833d698c4ff769e333e9487ddffe971a13fcab76ab99e6c9991b83bbea1f",
+      "bytes": 7542
     },
     {
       "path": "data/manifests/named_defects_report.json",
@@ -182,10 +182,16 @@
       "bytes": 646
     },
     {
+      "path": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+      "role": "push-gate installation and merge-chain policy packet",
+      "sha256": "5552ca3139fcd5f068681ddfe0669e2f91b6cde2d4a8cba98697ab25099f976a",
+      "bytes": 48681
+    },
+    {
       "path": "scripts/operator_execution_runbook.py",
       "role": "this generator",
-      "sha256": "ba2585ac330c91c5eee381ac5e2afd30f8cef9fb55e6c4fa15637addbff204b3",
-      "bytes": 65055
+      "sha256": "24eb587b684d7d91608191b21ef45e6a46e4973bd2c1b582e4e3ba2e217e8feb",
+      "bytes": 73847
     }
   ],
   "current_state": {
@@ -577,6 +583,19 @@
       "statute_report_hash_state": "behind",
       "named_defects_gate_list_held_by_neutral_edits": false,
       "gb_renewal_record_status": "not_decided"
+    },
+    "push_gate_merge_chain": {
+      "register_rows": [
+        "push-gate-installation-policy",
+        "merge-chain-validation-policy"
+      ],
+      "push_gate_decision": null,
+      "merge_chain_decision": null,
+      "owner_or_operator_question_status": "open_not_decided",
+      "scripted_rehearsal_cases_held": 47,
+      "installation_is_machine_local": true,
+      "packet_installs_no_hook": true,
+      "supplementary_records_are_validation": false
     }
   },
   "execution_order_reading": [
@@ -584,6 +603,8 @@
     "p01, p02 and the evidence-oriented tracks are parallel only where their dependencies say so.",
     "p03 may proceed in parallel with p05 after its own S2 entry; p04 may send professional questions in parallel but cannot close policy before source/professional input.",
     "p07 waits for the signing-reader repair decision so the final strict harness is rehearsed once.",
+    "p08 waits for the loss-profile phase because that phase contains the open principal row of audit_strict on which the committed H4 evidence is evaluated; the edge is conservative phase granularity, not a claim that every loss coefficient moves H4.",
+    "p01a is parallel validation-governance visibility, not a committed hard prerequisite of the scientific evidence sequence.",
     "p09 is only the paper-choice recording track; it does not block tag, probe, freeze or confirmatory evidence.",
     "p10 is downstream of the substantive tracks and is not a worker-phase command list; p11 is downstream of both p09 and p10."
   ],
@@ -591,6 +612,11 @@
     {
       "from": "p00-read-only-orientation",
       "to": "p01-decision-inventory-and-cross-cutting-rules",
+      "kind": "hard"
+    },
+    {
+      "from": "p01-decision-inventory-and-cross-cutting-rules",
+      "to": "p01a-integration-validation-policy",
       "kind": "hard"
     },
     {
@@ -630,6 +656,11 @@
     },
     {
       "from": "p00-read-only-orientation",
+      "to": "p08-h4-reading-signoff",
+      "kind": "hard"
+    },
+    {
+      "from": "p06-loss-profile-decision",
       "to": "p08-h4-reading-signoff",
       "kind": "hard"
     },
@@ -816,6 +847,10 @@
           "legal-l2",
           "legal-l3",
           "legal-l4"
+        ],
+        "push_merge_rows_are_detailed_in_p01a": [
+          "push-gate-installation-policy",
+          "merge-chain-validation-policy"
         ]
       },
       "human_or_external_input": [
@@ -855,6 +890,211 @@
       "hard_no": [
         "no agent writes the operator's answer, signing line, authorization line or paper choice",
         "`leave as registered` is an answer only when the operator writes it as one"
+      ]
+    },
+    {
+      "id": "p01a-integration-validation-policy",
+      "title": "Keep push-gate installation and merge-chain validation policy visible as controlled owner questions",
+      "actor": "owner for the policy entries; session only for checks",
+      "depends_on": [
+        "p01-decision-inventory-and-cross-cutting-rules"
+      ],
+      "execution_state": "blocked_both_controlled_policy_states_null",
+      "register_rows": [
+        "push-gate-installation-policy",
+        "merge-chain-validation-policy"
+      ],
+      "human_or_external_input": [
+        "owner dated entry for the local push-gate installation policy",
+        "owner dated entry for the prospective merge-chain validation policy"
+      ],
+      "blockers": [
+        "both controlled policy-state fields are null",
+        "the hook is machine-local and a committed artifact cannot report this clone's hook state",
+        "scripted rehearsal rows are controls, not evidence about the integrator clone",
+        "the historical merge rows remain not_validated under the source packet"
+      ],
+      "commands": [
+        {
+          "actor": "session",
+          "command": "make merge-validation-structural-barrier-check",
+          "expected_result": "read-only consistency/status diagnosis; neither installs a hook nor validates a merge"
+        },
+        {
+          "actor": "session",
+          "command": "make push-gate-status",
+          "expected_result": "read-only consistency/status diagnosis; neither installs a hook nor validates a merge"
+        },
+        {
+          "actor": "session under owner authorization after a dated hook-installation policy",
+          "command": "make push-gate-install",
+          "expected_result": "machine-local hook installation in that clone only; never validation evidence by itself"
+        }
+      ],
+      "controlled_policy_state": {
+        "schema": "contabench.push_gate_merge_chain_policy_state.v1",
+        "what": "Hand-kept owner/operator policy state for local push-gate installation and merge-chain validation. Null means undecided. A non-null decision is valid only with the dated DECISIONS.md entry named by decided_by and does not by itself change validation, hook, or merge-receipt semantics.",
+        "push_gate_installation": {
+          "decision": null,
+          "decided_by": null
+        },
+        "merge_chain_validation": {
+          "decision": null,
+          "decided_by": null
+        }
+      },
+      "controlled_choices": {
+        "push_gate_installation": [
+          {
+            "id": "require_local_hook_installation_in_integration_clones",
+            "status": "open_owner_or_operator_decision",
+            "choice_required": true,
+            "what_it_does": "Make `make push-gate-install` a required local setup step in every clone used for integration pushes, with `make push-gate-status` recorded in the operator procedure.",
+            "what_it_preserves": [
+              "the exact-head green receipt rule",
+              "the exact-merge receipt rule",
+              "the visibility of the local-hook limitation"
+            ],
+            "what_it_cannot_do": [
+              "prove pushes made before installation complied",
+              "stop or record `git push --no-verify`",
+              "enforce anything on a clone where the operator did not install the hook"
+            ],
+            "decision_needs": [
+              "a dated owner/operator entry naming this policy and the procedure text it changes",
+              "a statement that installation is a local control, never validation evidence by itself"
+            ]
+          },
+          {
+            "id": "keep_local_hook_optional_and_disclose_unproven_pushes",
+            "status": "open_owner_or_operator_decision",
+            "choice_required": true,
+            "what_it_does": "Leave installation voluntary and continue to disclose that a pushed branch is not proof of push-gate compliance unless exact receipts and installation state are shown.",
+            "what_it_preserves": [
+              "the current validation semantics and the existing local tool"
+            ],
+            "what_it_cannot_do": [
+              "prevent another unvalidated gated push",
+              "turn an uninstalled hook into evidence of compliance"
+            ],
+            "decision_needs": [
+              "a dated owner/operator entry that consciously accepts this weaker operational control"
+            ]
+          },
+          {
+            "id": "require_local_installation_and_seek_hosted_enforcement",
+            "status": "open_owner_decision_with_infrastructure_outside_this_repository",
+            "choice_required": true,
+            "what_it_does": "Require the local hook where integrations are made and separately ask the owner for hosted branch protection or a server-side/CI rule that reads the same records.",
+            "what_it_preserves": [
+              "local operator feedback before a push",
+              "the possibility of enforcement that does not depend on one clone"
+            ],
+            "what_it_cannot_do": [
+              "be implemented by this repository alone",
+              "use credentials or change GitHub settings without the owner",
+              "retroactively validate the wave-9 or wave-11 chains"
+            ],
+            "decision_needs": [
+              "an owner decision because repository/hosting settings are outside this tree",
+              "an exact hosted rule design that does not call red history green"
+            ]
+          }
+        ],
+        "merge_chain_validation": [
+          {
+            "id": "keep_recursive_representation_and_collect_exact_red_receipts",
+            "status": "open_owner_or_operator_decision",
+            "choice_required": true,
+            "what_it_does": "Keep the recursive decision-scope representation for future merges and use the existing collector so each exact merge head has a faithful receipt, expecting structurally red receipts where the self-reference remains.",
+            "what_it_preserves": [
+              "the exact make validate evidence unit",
+              "the committed generated-follower semantics",
+              "red exact receipts as red exact receipts"
+            ],
+            "what_it_cannot_do": [
+              "make such merge heads green or strongly bisectable",
+              "distinguish lane-content defects from the structural follower failure inside one red receipt"
+            ],
+            "decision_needs": [
+              "a dated owner/operator entry accepting permanent red exact receipts under this design",
+              "the heavy exact-receipt collection and adoption protocol"
+            ]
+          },
+          {
+            "id": "redesign_decision_scope_for_future_merges",
+            "status": "open_owner_or_operator_decision",
+            "choice_required": true,
+            "what_it_does": "Change the decision-scope representation prospectively so the merge commit no longer has to name itself inside generated content fixed by that same commit.",
+            "what_it_preserves": [
+              "historical red and missing evidence unchanged",
+              "the possibility of exact green validation for future merge heads"
+            ],
+            "what_it_cannot_do": [
+              "repair already committed wave-9 trees retroactively",
+              "avoid regeneration and a fresh exact-head validation programme"
+            ],
+            "decision_needs": [
+              "a dated owner/operator entry naming the representation",
+              "planted positive and negative controls for the new generated-follower rule"
+            ]
+          },
+          {
+            "id": "change_future_integration_order_without_changing_validation",
+            "status": "open_owner_or_operator_decision",
+            "choice_required": true,
+            "what_it_does": "Sequence future lane decisions and generated followers so the self-reference is not introduced by the merge whose validation must read it, while keeping the same `make validate` evidence unit.",
+            "what_it_preserves": [
+              "the current meaning of an exact validation receipt"
+            ],
+            "what_it_cannot_do": [
+              "repair historical wave-9 bytes",
+              "validate an already self-referential merge without a representation repair"
+            ],
+            "decision_needs": [
+              "a dated owner/operator entry naming the evidence unit of every merge step",
+              "a proof or planted control that the order avoids self-reference"
+            ]
+          },
+          {
+            "id": "combine_decision_scope_and_integration_order_redesign",
+            "status": "open_owner_or_operator_decision",
+            "choice_required": true,
+            "what_it_does": "Adopt both prospective changes together when neither alone is shown sufficient: remove the recursive representation and sequence future integrations around the new rule.",
+            "what_it_preserves": [
+              "the exact validation evidence unit",
+              "the complete historical record of red and missing evidence"
+            ],
+            "what_it_cannot_do": [
+              "reduce the migration cost",
+              "retroactively validate or invalidate wave-9 lane content"
+            ],
+            "decision_needs": [
+              "a dated owner/operator entry giving the combined design and migration boundary",
+              "controls showing the combination rather than either half alone"
+            ]
+          }
+        ]
+      },
+      "rehearsal_boundary": [
+        "hook installation in this checkout, the integrator checkout, or any other clone",
+        "server-side or hosted enforcement",
+        "push-gate compliance of any historical push",
+        "a green make validate run"
+      ],
+      "evidence_produced": [
+        "dated owner entries and the controlled policy-state update if the owner decides either row",
+        "procedure or hosted-enforcement evidence only within the limits of the chosen policy"
+      ],
+      "consequences": [
+        "answering these rows does not validate any historical merge head and does not make a red run green",
+        "this phase is not a committed hard prerequisite of the scientific evidence sequence; this runbook does not invent one",
+        "without an answer, every unproven push and every temporary recording-order row remains disclosure debt"
+      ],
+      "hard_no": [
+        "never install or inspect a hook in another clone as repository automation",
+        "never treat push-gate status, a lane-tip run or a supplementary record as make validate evidence",
+        "never use --no-verify as a recorded compliance path or rewrite red history"
       ]
     },
     {
@@ -2455,10 +2695,26 @@
       "title": "Choose the H4 reading, enroll the operator key, and sign the record",
       "actor": "operator only for key, line and signature; session only for checks",
       "depends_on": [
-        "p00-read-only-orientation"
+        "p00-read-only-orientation",
+        "p06-loss-profile-decision"
       ],
       "execution_state": "blocked_unsigned_key_not_enrolled",
       "register_rows": [],
+      "loss_profile_dependency": {
+        "why_hard": "the committed H4 matrix and signoff packet evaluate audit_strict at the fixed primary review fee; the open principal choice changes audit_strict and the loss packets show H4 artifacts moving with it. The edge is to the whole loss phase because that is the smallest committed decision phase containing loss-principal; it is not a claim that every loss coefficient substantively moves H4.",
+        "principal_register_row": "loss-principal",
+        "h4_profile": "audit_strict",
+        "h4_cpa_cost_brl": "150.00",
+        "loss_deepening_h4_scenarios_depend_on_principal": [
+          "one_of_three_nearly_right",
+          "overconfident"
+        ],
+        "loss_deepening_h4_scenarios_depend_on_fee": [
+          "one_of_three_nearly_right",
+          "overconfident",
+          "two_of_three_abstain_with_small_errors"
+        ]
+      },
       "human_or_external_input": [
         "operator choice of four levels and the confidence-control disposition",
         "operator-controlled ssh-ed25519 key",
@@ -2467,6 +2723,7 @@
       "blockers": [
         "the H4 signoff record is unsigned",
         "the operator key is not enrolled",
+        "the loss-principal row feeding audit_strict is still undecided",
         "the matrix and packet rows are scripted; no model selective-prediction figure exists",
         "some matrix levels require moving h4_reading and the draft wording before they can complete"
       ],
@@ -2535,6 +2792,7 @@
         "enrolled ssh-ed25519 public key and OpenSSH attestation of the record bytes"
       ],
       "consequences": [
+        "a loss-profile answer that moves the principal inside audit_strict invalidates the economic premise under which the H4 packet was read",
         "a non-draft level also moves h4_reading, H4 wording and the draft level in the sensitivity script before the tag",
         "editing H4 wording makes the packet stale until rebuilt",
         "the offline gate cannot prove whose key it is; the anchor check is separate and networked"
@@ -2829,6 +3087,7 @@
     "signing_readers": "docs/SIGNING_READER_PARITY.md",
     "h4": "docs/H4_SIGNOFF_PACKET.md and docs/H4_SIGNOFF_REHEARSAL.md",
     "loss_profiles": "docs/LOSS_PROFILE_DECISION_DEEPENING.md",
+    "push_gate_merge_chain": "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md",
     "paper": "docs/PAPER.md",
     "owner_operator_inventory": "docs/OPERATOR_DECISION_AGENDA.md"
   },
