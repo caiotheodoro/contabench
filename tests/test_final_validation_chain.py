@@ -97,13 +97,16 @@ def test_the_recursive_order_names_the_red_evidence_and_follower_fixed_point() -
         "recording_head_is_the_next_content_problem",
     ]
     red = by_id["red_exact_evidence_waits_for_green_descendant"]
-    assert "conversion-candidates" in red["command"]
+    assert "ci_conversion_execution.py plan" in red["command"]
     assert "--green-sha <green-descendant>" in red["command"]
     assert "ci-receipt-check must fail" in red["rule"]
     assert "before writing any evidence directory" in red["rule"]
+    assert "unledgered wave-13 rows" in red["rule"]
     batch = by_id["multi_red_conversion_preserves_same_commit_runs"]
     assert "--red <sha>:<run>" in batch["command"]
     assert "--green-run-id <run>" in batch["command"]
+    assert "--green-evidence <ancestor-sha>:<run>" in batch["command"]
+    assert "without being called red debt" in batch["rule"]
     assert "never collapses" in batch["rule"]
     assert "cannot observe itself" in batch["rule"]
     followers = by_id["recording_commit_rebuilds_derived_followers"]
@@ -161,6 +164,10 @@ def test_the_makefile_exposes_the_rehearsal_status_and_read_only_run_inspection(
     assert "scripts/ci_receipt.py conversion-rehearsal" in makefile
     assert "ci-red-green-conversion-fetch" in makefile
     assert "scripts/ci_receipt.py conversion-fetch" in makefile
+    assert "ci-conversion-execution-plan" in makefile
+    assert "scripts/ci_conversion_execution.py plan" in makefile
+    assert "ci-conversion-execution-check" in makefile
+    assert "scripts/ci_conversion_execution.py check" in makefile
     assert "ci-conversion-rewrite" in makefile
     assert "scripts/ci_merged_runs.py conversion-rewrite" in makefile
     assert "validate:" in makefile

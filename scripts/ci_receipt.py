@@ -1835,9 +1835,12 @@ def parse_red_spec(text: str) -> tuple[str, int]:
 
 
 def conversion_preflight(
-    root: Path, red_specs: list[tuple[str, int]], green_sha: str
-) -> tuple[list[tuple[str, int]], str]:
-    """Git-only multi-red preconditions. Returns resolved ``(red sha, run id)`` rows."""
+    root: Path,
+    red_specs: list[tuple[str, int]],
+    green_sha: str,
+    green_evidence_specs: list[tuple[str, int]] | None = None,
+) -> tuple[list[tuple[str, int]], list[tuple[str, int]], str]:
+    """Git-only conversion preconditions. Returns resolved red and ancestor-green rows."""
     if not red_specs:
         raise EvidenceError("conversion-fetch needs at least one exact red run: nothing written")
     green = _git(root, "rev-parse", "--verify", f"{green_sha}^{{commit}}").strip()
@@ -1857,6 +1860,21 @@ def conversion_preflight(
             raise EvidenceError(f"run {run_id} is named twice: nothing written")
         seen_runs.add(run_id)
         rows.append((red, run_id))
+    green_rows: list[tuple[str, int]] = []
+    for sha_text, run_id in green_evidence_specs or []:
+        ancestor_green = _git(root, "rev-parse", "--verify", f"{sha_text}^{{commit}}").strip()
+        if ancestor_green == green:
+            raise EvidenceError(
+                "ancestor green evidence of the answering commit itself is not a separate observation: nothing written"
+            )
+        if not _is_ancestor(root, ancestor_green, green):
+            raise EvidenceError(
+                f"green commit {green} does not descend from ancestor green commit {ancestor_green}: nothing written"
+            )
+        if run_id in seen_runs:
+            raise EvidenceError(f"run {run_id} is named twice: nothing written")
+        seen_runs.add(run_id)
+        green_rows.append((ancestor_green, run_id))
     head = _git(root, "rev-parse", "HEAD").strip()
     if head != green:
         raise EvidenceError(
@@ -1867,18 +1885,25 @@ def conversion_preflight(
         raise EvidenceError(
             "the worktree is not clean before conversion acquisition: nothing written"
         )
-    return rows, green
+    return rows, green_rows, green
 
 
 def conversion_recording_plan(
     red_specs: list[tuple[str, int]],
     green_sha: str = "<green-descendant>",
     green_run_id: int | None = None,
+    green_evidence_specs: list[tuple[str, int]] | None = None,
 ) -> dict[str, Any]:
-    """The exact acquisition/recording order of many red runs answered by one green descendant."""
+    """The exact acquisition/recording order of red runs, ancestor green evidence, and the answering green run."""
     command = (
         "python scripts/ci_receipt.py conversion-fetch "
         + " ".join(f"--red {sha}:{run_id}" for sha, run_id in red_specs)
+        + (
+            ""
+            if not green_evidence_specs
+            else " "
+            + " ".join(f"--green-evidence {sha}:{run_id}" for sha, run_id in green_evidence_specs)
+        )
         + f" --green-sha {green_sha}"
         + ("" if green_run_id is None else f" --green-run-id {green_run_id}")
     )
@@ -1889,22 +1914,27 @@ def conversion_recording_plan(
             "descendant answering them. It is not a receipt, not validation, and not evidence."
         ),
         "red": [{"sha": sha, "run_id": run_id} for sha, run_id in red_specs],
+        "ancestor_green_evidence": [
+            {"sha": sha, "run_id": run_id} for sha, run_id in green_evidence_specs or []
+        ],
         "green": {"sha": green_sha, "run_id": green_run_id},
         "preflight": [
-            "every red commit is a strict ancestor of the green commit",
-            "HEAD is exactly the green commit and the worktree is clean before acquisition",
+            "every red commit and every ancestor green evidence commit is a strict ancestor of the answering green commit",
+            "HEAD is exactly the answering green commit and the worktree is clean before acquisition",
             "every red run is completed and did not conclude success",
-            "the green run is completed and concluded success",
+            "every ancestor green evidence run is completed and concluded success",
+            "the answering green run is completed and concluded success",
             "every run id is a run of the commit it is claimed to be of",
-            "no red run is the green run, and no run id is repeated",
-            "for each red commit, the latest listed run is either fetched in the same conversion or already exactly observed",
+            "no red or ancestor-green run is the answering green run, and no run id is repeated",
+            "for each red or ancestor-green commit, the latest listed run is either fetched in the same conversion or already exactly observed",
         ],
         "acquisition_command": command,
         "network_before_write_order": [
             "each red run listing, exact run record, job records and logs, in ascending run-id order",
-            "the green run listing, exact run record, job records and logs",
+            "each ancestor green evidence run listing, exact run record, job records and logs, in ascending run-id order",
+            "the answering green run listing, exact run record, job records and logs",
             "the ledger of every workflow run, read last",
-            "only then: write every red evidence directory, any same-commit supplementary evidence, the green evidence directory and the refreshed ledger",
+            "only then: write every red evidence directory, every ancestor green evidence directory, any same-commit supplementary evidence, the answering green evidence directory and the refreshed ledger",
         ],
         "same_commit_rule": (
             "When two converted runs are of one commit, the latest listed run is the canonical "
@@ -1915,7 +1945,8 @@ def conversion_recording_plan(
         "refusals_before_any_write": [
             "any run is queued, in progress or otherwise not completed",
             "any red run concluded success",
-            "the green run did not conclude success",
+            "any ancestor green evidence run did not conclude success",
+            "the answering green run did not conclude success",
             "a run id belongs to another commit or another workflow",
             "the green commit is not a descendant of every red commit",
             "HEAD is not the green commit, or the worktree is not clean",
@@ -2029,9 +2060,10 @@ def conversion_rehearsal() -> dict[str, Any]:
     checks = {
         "every_scenario_held": all(row["held"] for row in rows),
         "reds_are_read_before_green": order[0].startswith("each red run")
-        and order[1].startswith("the green run"),
+        and order[1].startswith("each ancestor green evidence run")
+        and order[2].startswith("the answering green run"),
         "all_logs_are_read_before_the_ledger": order.index(
-            "the green run listing, exact run record, job records and logs"
+            "the answering green run listing, exact run record, job records and logs"
         )
         < order.index("the ledger of every workflow run, read last"),
         "writes_are_after_every_read": order[-1].startswith("only then: write every red"),
@@ -2113,37 +2145,53 @@ def fetch_conversion(
     green_sha: str,
     *,
     green_run_id: int | None = None,
+    green_evidence_specs: list[tuple[str, int]] | None = None,
 ) -> dict[str, Any]:
-    """Acquire many exact not-green runs with the exact green run answering them.
+    """Acquire exact not-green runs, ancestor green evidence, and the exact answering green run.
 
     Every API object of every run — run records, job records and logs of the observed attempts
     — is read before the ledger, and the ledger is read before the first byte is written. A
-    refusal or failed request therefore leaves the tree as it was. Same-commit red runs are not
+    refusal or failed request therefore leaves the tree as it was. Same-commit runs are not
     collapsed: the latest listed run is canonical and earlier exact runs are supplementary.
     """
     if green_run_id is None:
         raise EvidenceError(
             "conversion-fetch needs the exact completed green run id; never substitute whichever run is latest"
         )
-    rows, green_sha = conversion_preflight(root, red_specs, green_sha)
+    rows, green_rows, green_sha = conversion_preflight(
+        root, red_specs, green_sha, green_evidence_specs
+    )
+    if green_run_id in {run_id for _sha, run_id in rows + green_rows}:
+        raise EvidenceError("the answering green run id is repeated as ancestor evidence: nothing written")
     rows = sorted(rows, key=lambda row: row[1])
+    green_rows = sorted(green_rows, key=lambda row: row[1])
     red_bundles = [collect_run(root, sha, run_id=run_id) for sha, run_id in rows]
+    green_evidence_bundles = [
+        collect_run(root, sha, run_id=run_id) for sha, run_id in green_rows
+    ]
     green = collect_run(root, green_sha, run_id=green_run_id)
     for red in red_bundles:
         _check_pair_conclusions(red, green)
+    for evidence in green_evidence_bundles:
+        if evidence["run"].get("conclusion") != "success":
+            raise EvidenceError(
+                f"ancestor green evidence run {evidence['run_id']} concluded "
+                f"{evidence['run'].get('conclusion')}: nothing written"
+            )
     log_cache: dict[int, bytes] = {}
-    for red in red_bundles:
-        log_cache.update(red["logs"])
+    for bundle in [*red_bundles, *green_evidence_bundles]:
+        log_cache.update(bundle["logs"])
     log_cache.update(green["logs"])
     ledger = fetch_ledger(root, log_cache=log_cache)
     _check_latest_listed(ledger, green_sha, green["run_id"])
-    modes = _conversion_write_modes(root, red_bundles, ledger)
-    for red in red_bundles:
-        write_collected_run(root, red, supplementary=modes[red["run_id"]])
+    ancestor_bundles = [*red_bundles, *green_evidence_bundles]
+    modes = _conversion_write_modes(root, ancestor_bundles, ledger)
+    for bundle in ancestor_bundles:
+        write_collected_run(root, bundle, supplementary=modes[bundle["run_id"]])
     write_collected_run(root, green)
     (root / LEDGER).write_text(dump(ledger), encoding="utf-8")
     return {
-        "schema": "contabench.ci_red_green_conversion_fetch.v1",
+        "schema": "contabench.ci_red_green_conversion_fetch.v2",
         "red": [
             {
                 "sha": red["sha"],
@@ -2158,6 +2206,21 @@ def fetch_conversion(
                 "logs_written": sorted(f"job_{job_id}.log" for job_id in red["logs"]),
             }
             for red in red_bundles
+        ],
+        "ancestor_green_evidence": [
+            {
+                "sha": evidence["sha"],
+                "run_id": evidence["run_id"],
+                "conclusion": evidence["run"].get("conclusion"),
+                "storage": "supplementary_same_commit" if modes[evidence["run_id"]] else "canonical",
+                "job_conclusions": {
+                    str(j.get("name")): j.get("conclusion")
+                    for j in sorted(evidence["jobs"], key=lambda row: str(row.get("name")))
+                    if j.get("run_attempt") == evidence["run"].get("run_attempt")
+                },
+                "logs_written": sorted(f"job_{job_id}.log" for job_id in evidence["logs"]),
+            }
+            for evidence in green_evidence_bundles
         ],
         "green": {
             "sha": green_sha,
@@ -2222,6 +2285,13 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     conversion.add_argument("--red", action="append", required=True, metavar="SHA:RUN_ID")
+    conversion.add_argument(
+        "--green-evidence",
+        action="append",
+        default=[],
+        metavar="SHA:RUN_ID",
+        help="exact successful run of a strict ancestor to record in the same conversion (repeatable)",
+    )
     conversion.add_argument("--green-sha", required=True)
     conversion.add_argument("--green-run-id", type=int)
     cplan = sub.add_parser(
@@ -2229,6 +2299,7 @@ def main(argv: list[str] | None = None) -> int:
         help="print the controlled multi-red acquisition and recording order; writes nothing",
     )
     cplan.add_argument("--red", action="append", required=True, metavar="SHA:RUN_ID")
+    cplan.add_argument("--green-evidence", action="append", default=[], metavar="SHA:RUN_ID")
     cplan.add_argument("--green-sha", default="<green-descendant>")
     cplan.add_argument("--green-run-id", type=int)
     sub.add_parser(
@@ -2291,6 +2362,7 @@ def main(argv: list[str] | None = None) -> int:
                 red_specs,
                 args.green_sha,
                 green_run_id=args.green_run_id,
+                green_evidence_specs=[parse_red_spec(text) for text in args.green_evidence],
             )
             print(dump(result), end="")
             return 0
@@ -2302,6 +2374,7 @@ def main(argv: list[str] | None = None) -> int:
                         red_specs,
                         args.green_sha,
                         args.green_run_id,
+                        [parse_red_spec(text) for text in args.green_evidence],
                     )
                 ),
                 end="",

@@ -1,0 +1,20 @@
+{
+  "schema": "contabench.ci_conversion_execution_spec.v1",
+  "what": "Exact input rows for planning the wave-13 recursive CI conversion after a completed green descendant exists. This file is an execution input, not hosted evidence: the exact API records and logs fetched in the recording commit control every conclusion.",
+  "wave13_unledgered_rows": [
+    {
+      "run_id": 47684270508,
+      "head_sha": "ea694be1b33eea401d396b765acdb042f9b2c035",
+      "reported_conclusion": "cancelled_unconfirmed",
+      "basis": "Wave-13 verifier report: the first pushed head's cancelled run; harvested push output shows ea694be was the first pushed head. The state was not independently confirmed there and is not evidence here.",
+      "conversion_handling": "If the exact API record is completed and not successful, include the run in exact red/not-green conversion evidence unless a future controlled permanent-cancellation mechanism covers it. A cancelled job remains cancelled and is never rewritten as a failure."
+    },
+    {
+      "run_id": 47684497671,
+      "head_sha": "363b93d6e7a4d7b2abe6421dba21df3982e12ee7",
+      "reported_conclusion": "unknown",
+      "basis": "Wave-13 verifier report: hosted final-head run; unsigned public HTML names the final head but exposed no reliable completion state. No conclusion is claimed here.",
+      "conversion_handling": "If the exact API record is completed and not successful, include the run in exact red/not-green conversion evidence. If it is successful the conversion refuses rather than calling it red debt; that impossible-under-current-local-evidence state would need a new honest chain reading. Failure and cancellation stay distinct."
+    }
+  ]
+}

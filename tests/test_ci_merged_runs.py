@@ -648,6 +648,10 @@ def test_the_wave12_green_candidate_conversion_plan_covers_every_temporary_row_e
     for run_id in (47641496560, 47656872124):
         assert f":{run_id}" in command
     assert "--green-run-id 47666025729" in command
+    green_rows = {row["run_id"]: row for row in result["ancestor_green_rows"]}
+    assert green_rows[47666025729]["state"] == "answering_green_candidate"
+    assert green_rows[47272772920]["state"] == "exact_observation_present"
+    assert result["n_ancestor_green_exact_fetch_required"] == 0
     assert {
         "head_sha": "810ce96b5e45ed9538c154b4147c4f473870d6c7",
         "run_ids": [47624695306, 47627726887],

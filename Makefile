@@ -479,7 +479,7 @@ planalto-tipi-hashes-live: ## Fetch those pages twice and compare with their man
 planalto-text-interpreters: ## Hash the cached pages of both manifests under each interpreter in PYTHONS="path path ..."; writes data/manifests/planalto_text_hash_interpreters.json. Needs both raw caches; not part of validate.
 	$(PYTHON) scripts/planalto_source_hashes.py --interpreters $(PYTHONS)
 
-.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-red-green-pair-plan ci-red-green-pair-rehearsal ci-red-green-pair-fetch ci-red-green-conversion-candidates ci-red-green-conversion-plan ci-red-green-conversion-rehearsal ci-red-green-conversion-fetch ci-conversion-rewrite ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
+.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-red-green-pair-plan ci-red-green-pair-rehearsal ci-red-green-pair-fetch ci-red-green-conversion-candidates ci-red-green-conversion-plan ci-red-green-conversion-rehearsal ci-red-green-conversion-fetch ci-conversion-execution-plan ci-conversion-execution-check ci-conversion-rewrite ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
 ci-receipt: ## Rebuild data/manifests/ci_receipt.json and docs/CI_OBSERVATIONS.md from the committed CI evidence (offline; make test checks both are current).
 	$(PYTHON) scripts/ci_receipt.py build
 
@@ -506,14 +506,21 @@ ci-red-green-conversion-candidates: ## Print the offline conversion rows and exa
 
 ci-red-green-conversion-plan: ## Print the controlled multi-red acquisition order for REDS="sha:run ..." and GREEN_SHA+GREEN_RUN_ID; writes nothing, never evidence.
 	@if [ -z "$(REDS)" ] || [ -z "$(GREEN_SHA)" ] || [ -z "$(GREEN_RUN_ID)" ]; then echo "ci-red-green-conversion-plan needs REDS='<sha>:<run> ...' GREEN_SHA=<commit> GREEN_RUN_ID=<run>" >&2; exit 2; fi
-	$(PYTHON) scripts/ci_receipt.py conversion-plan $(foreach spec,$(REDS),--red $(spec)) --green-sha $(GREEN_SHA) --green-run-id $(GREEN_RUN_ID)
+	$(PYTHON) scripts/ci_receipt.py conversion-plan $(foreach spec,$(REDS),--red $(spec)) $(foreach spec,$(GREEN_EVIDENCE),--green-evidence $(spec)) --green-sha $(GREEN_SHA) --green-run-id $(GREEN_RUN_ID)
 
 ci-red-green-conversion-rehearsal: ## Rehearse controlled multi-red conversion in memory; writes nothing and is not validation.
 	$(PYTHON) scripts/ci_receipt.py conversion-rehearsal
 
-ci-red-green-conversion-fetch: ## Acquire every exact REDS="sha:run ..." with exact GREEN_SHA+GREEN_RUN_ID after that green run completed; every API read precedes every write. Network, GET only; not part of validate.
+ci-red-green-conversion-fetch: ## Acquire every exact REDS="sha:run ..." [GREEN_EVIDENCE="sha:run ..."] with exact GREEN_SHA+GREEN_RUN_ID after that green run completed; every API read precedes every write. Network, GET only; not part of validate.
 	@if [ -z "$(REDS)" ] || [ -z "$(GREEN_SHA)" ] || [ -z "$(GREEN_RUN_ID)" ]; then echo "ci-red-green-conversion-fetch needs REDS='<sha>:<run> ...' GREEN_SHA=<commit> GREEN_RUN_ID=<run>" >&2; exit 2; fi
-	$(PYTHON) scripts/ci_receipt.py conversion-fetch $(foreach spec,$(REDS),--red $(spec)) --green-sha $(GREEN_SHA) --green-run-id $(GREEN_RUN_ID)
+	$(PYTHON) scripts/ci_receipt.py conversion-fetch $(foreach spec,$(REDS),--red $(spec)) $(foreach spec,$(GREEN_EVIDENCE),--green-evidence $(spec)) --green-sha $(GREEN_SHA) --green-run-id $(GREEN_RUN_ID)
+
+ci-conversion-execution-plan: ## Print the offline wave-13 exact conversion execution plan for GREEN_SHA+GREEN_RUN_ID, including ancestor green evidence and unledgered wave-13 rows; writes nothing, never evidence.
+	@if [ -z "$(GREEN_SHA)" ] || [ -z "$(GREEN_RUN_ID)" ]; then echo "ci-conversion-execution-plan needs GREEN_SHA=<commit> GREEN_RUN_ID=<run>" >&2; exit 2; fi
+	$(PYTHON) scripts/ci_conversion_execution.py plan --green-sha $(GREEN_SHA) --green-run-id $(GREEN_RUN_ID)
+
+ci-conversion-execution-check: ## Offline structural self-check of the wave-13 conversion execution machinery; a synthetic never-resolved descendant shape is used only by the check, never as green evidence.
+	$(PYTHON) scripts/ci_conversion_execution.py check
 
 ci-conversion-rewrite: ## After the receipt is rebuilt: remove only exact-observed temporary rows and convert only rows whose permanent cancellation condition holds. With WRITE=1 writes data/manifests/ci_merged_run_justifications.json; otherwise prints the controlled rewrite. Offline; not part of validate.
 	$(PYTHON) scripts/ci_merged_runs.py conversion-rewrite $(if $(WRITE),--write,)
