@@ -341,7 +341,7 @@
    "class": "validation",
    "status": "supported",
    "statement": "A wrong number planted at any value a registered claim renders, or in the hand-written text of a gated document, fails the claims gate; most numbers in the README are read by no gate.",
-   "scope": "The last digit of each number moved by one. Gated documents and claim values only; the README is measured, not gated; numbers inside code spans are not read by the gate.",
+   "scope": "The last digit of each number moved by one. Gated documents and claim values only; the README is measured, not gated; numbers inside code spans and generated blocks are not read by the docs gate. The document evidence exposes how many positions exist; when that count is zero, zero survivors is vacuous as a document measurement. The mechanism is tested by planted unit cases, and generated paper bytes are held by the paper and staleness gates instead.",
    "evidence": [
     {
      "artifact": "data/manifests/claims_gate_mutation.json",
@@ -351,6 +351,10 @@
      "artifact": "data/manifests/claims_gate_mutation.json",
      "pointer": "/claim_evidence/n_survivors",
      "equals": 0
+    },
+    {
+     "artifact": "data/manifests/claims_gate_mutation.json",
+     "pointer": "/gated_documents/n_numbers"
     },
     {
      "artifact": "data/manifests/claims_gate_mutation.json",
