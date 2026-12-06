@@ -137,9 +137,22 @@ readiness artifact remains blocked with every pair unselected and not run, and t
 signoff remains unsigned. The operator agenda remains an agenda with its rows undecided. No
 fabrication of closure is present in those artifacts.
 
-## Residual blockers and debts after D191
+## Post-audit hosted-run disclosure (D192)
 
-- the recording commit carrying this audit is unvalidated and unobserved;
+The audit above is a point-in-time record of the tree before its first recording commit was pushed.
+After `c1687c5d7aa862498bca3ded7647655144580a53` was pushed, its hosted run `47613230048` completed
+`cancelled`: the public records read after completion show `validate (3.15)` successful and
+`validate (3.12)` cancelled inside `make validate`, with no failure or error printed in the public
+pytest progress before cancellation and the page annotating the hosted 30-minute maximum execution
+time. No run record, job record or log of that run is committed in this tree; this is a typed prose
+claim, never an observation. It does not falsify the audit and it does not make the audit head
+green. It adds exact recording debt once the ledger is refreshed, and it leaves the timeout,
+segmentation, rerun, reattempt and displacement questions undecided.
+
+## Residual blockers and debts after D192
+
+- the recording commit carrying this audit is unvalidated locally as a whole and has no green
+  hosted observation; its one hosted run is disclosed above as cancelled, not green;
 - no completed full named-defect matrix or neutral-control matrix exists;
 - the statute-mutant report remains behind with adoption only `kills_supported`;
 - generated-staleness history/trace debt remains;
