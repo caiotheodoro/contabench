@@ -126,6 +126,20 @@ def test_what_each_edit_moves(report) -> None:
         assert "data/manifests/gold_hashes.json" in moved["files_holding_a_moved_hash"]
 
 
+def test_operator_runbook_is_a_hash_follower_of_frozen_reader_repairs(report) -> None:
+    """Regression for the wave-10 final-head defect: the operator runbook binds hashes of
+    statute artifacts downstream of the engine fingerprint, so both frozen.py repair
+    scenarios must name it. It is generated dependency state, not a CI recording, and must
+    not be excluded with the recording paths."""
+    expected = {
+        "data/manifests/operator_execution_runbook.json",
+        "docs/OPERATOR_EXECUTION_RUNBOOK.md",
+    }
+    for name in ("bullet_needs_text", "authorization_withdrawal_any_white_space"):
+        holders = report["what_an_edit_moves"][name]["files_holding_a_moved_hash"]
+        assert expected <= set(holders), name
+
+
 def test_ci_recording_paths_are_not_hash_followers(tmp_path, monkeypatch, srp) -> None:
     """A stored run log can print the digest of a reader file or of the engine without being
     a file a reader repair rebuilds. The hash search excludes every CI recording path, while
