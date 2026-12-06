@@ -1096,6 +1096,54 @@ def history_block(doc: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def debt_block(doc: dict) -> str:
+    boundary = doc.get("coverage_boundary", {})
+    fixed = boundary.get("fixed_interval") or {}
+    lines = [
+        f"The frozen missing-coverage scope holds {len(doc.get('entries', []))} entries. "
+        "The strict record check still fails: the rows below bound the repair workload and "
+        "are not history, trace, current, failing or repaired evidence.",
+    ]
+    if fixed:
+        lines += [
+            "",
+            f"On the immutable first-parent interval `{fixed['start'][:7]}` to "
+            f"`{fixed['end'][:7]}`: {fixed['commits']} commits, "
+            f"{fixed['entry_commit_rows']} entry/commit rows, "
+            f"{fixed['complete_entry_commit_rows']} with entry, target and every output "
+            f"present, and {fixed['distinct_key_check_executions']} distinct entry keys "
+            "under the audit's inheritance key. Of those distinct keys, "
+            f"{fixed['long_entry_distinct_key_check_executions']} belong to entries marked "
+            f"long and {fixed['non_long_distinct_key_check_executions']} do not. At the "
+            f"fixed interval end {fixed['output_files_present_at_fixed_interval_end']} "
+            f"scoped output files are present, so one-output-at-a-time trace controls are "
+            f"at most {fixed['output_alteration_controls_at_most']} alteration runs under "
+            "the existing trace discipline.",
+            "",
+            "| entry | complete rows | runnable rows | key executions | long | outputs at end |",
+            "|---|---:|---:|---:|---|---:|",
+        ]
+        by_id = {row["id"]: row for row in boundary.get("entries", [])}
+        for row in doc.get("entries", []):
+            ident = row["id"]
+            fixed_row = by_id.get(ident, {}).get("fixed_interval") or {}
+            lines.append(
+                f"| `{ident}` | {fixed_row.get('complete_commits')} | "
+                f"{fixed_row.get('audit_runnable_commits')} | "
+                f"{fixed_row.get('check_executions_under_key_inheritance')} | "
+                f"{'yes' if fixed_row.get('long') else 'no'} | "
+                f"{fixed_row.get('output_files_present_at_fixed_interval_end')} |"
+            )
+        lines += [
+            "",
+            "A distinct key is not a passed check. It is the unit that the audit would have "
+            "to execute once before inheritance; no execution happened for this boundary.",
+        ]
+    else:
+        lines += ["", "No fixed-interval workload bound is present in the debt artifact."]
+    return "\n".join(lines) + "\n"
+
+
 def trace_block(doc: dict) -> str:
     lines = [
         f"Read on `{doc['commit'][:7]}`: {doc['entries']} entries"
@@ -1132,7 +1180,11 @@ def replace_block(text: str, name: str, body: str) -> str:
 
 def doc_with_blocks(repo: Path) -> str:
     text = (repo / DOC_REL).read_text(encoding="utf-8")
-    for name, rel, fn in (("history", HISTORY_REL, history_block), ("trace", TRACE_REL, trace_block)):
+    for name, rel, fn in (
+        ("history", HISTORY_REL, history_block),
+        ("trace", TRACE_REL, trace_block),
+        ("debt", DEBT_REL, debt_block),
+    ):
         path = repo / rel
         body = fn(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else (
             f"No record: `{rel}` is not in the tree.\n")
@@ -1307,6 +1359,123 @@ def _files_at_commit(repo: Path, commit: str) -> set[str]:
     return set(_git(repo, "ls-tree", "-r", "--name-only", commit).splitlines())
 
 
+def fixed_interval_measurement(
+    gmap: dict,
+    start: str,
+    end: str,
+    commit_rows: list[dict],
+    scoped: list[str],
+    by_id: dict[str, dict],
+) -> tuple[dict, dict[str, dict]]:
+    """Git-only workload bounds of the missing coverage on one immutable interval.
+
+    `commit_rows` is the inclusive first-parent chain from `start` to `end`, with each row's
+    blob ids, Makefile rules and map text already read. The key is exactly the audit's key:
+    the check recipe and the blob ids matching the entry's input and output patterns. No check
+    is executed here, so a distinct key count is a cost of the audit discipline, never a state.
+    """
+    spec = gmap.get("record_debt_fixed_interval") or {}
+    per: dict[str, dict] = {}
+    complete_total = 0
+    key_execution_total = 0
+    long_key_execution_total = 0
+    outputs_present_at_end = 0
+    end_blobs = commit_rows[-1]["blobs"] if commit_rows else {}
+    for ident in scoped:
+        entry = by_id[ident]
+        complete_keys: set[str] = set()
+        runnable_keys: set[str] = set()
+        complete_commits: list[str] = []
+        runnable_commits: list[str] = []
+        map_present = target_present = outputs_present = 0
+        for row in commit_rows:
+            in_map = f'"id": "{ident}"' in row["map_text"]
+            rule = row["rules"].get(entry["check"])
+            all_outputs = all(out in row["blobs"] for out in entry["outputs"])
+            any_output = any(out in row["blobs"] for out in entry["outputs"])
+            map_present += in_map
+            target_present += rule is not None
+            outputs_present += all_outputs
+            if in_map and rule is not None and all_outputs:
+                complete_commits.append(row["commit"])
+                complete_keys.add(entry_key(entry, row["blobs"], rule, row["commit"]))
+            # Auditor.state applies the current map retrospectively and refuses a run only
+            # when no output at all is present. Partially present output sets are therefore
+            # runnable failing states, not coverage gaps the audit would skip.
+            if rule is not None and any_output:
+                runnable_commits.append(row["commit"])
+                runnable_keys.add(entry_key(entry, row["blobs"], rule, row["commit"]))
+        executions = len(runnable_keys)
+        runnable = len(runnable_commits)
+        complete = len(complete_commits)
+        complete_total += complete
+        key_execution_total += executions
+        if entry.get("long"):
+            long_key_execution_total += executions
+        present_at_end = len([out for out in entry["outputs"] if out in end_blobs])
+        outputs_present_at_end += present_at_end
+        per[ident] = {
+            "complete_commits": complete,
+            "incomplete_commits": len(commit_rows) - complete,
+            "map_entry_present_commits": map_present,
+            "check_target_present_commits": target_present,
+            "all_outputs_present_commits": outputs_present,
+            "first_complete_commit_in_interval": complete_commits[0] if complete_commits else None,
+            "last_complete_commit_in_interval": complete_commits[-1] if complete_commits else None,
+            "complete_at_fixed_interval_end": bool(
+                complete_commits and complete_commits[-1] == end
+            ),
+            "audit_runnable_commits": runnable,
+            "distinct_entry_keys_on_complete_commits": len(complete_keys),
+            "distinct_entry_keys_on_audit_runnable_commits": executions,
+            "check_executions_under_key_inheritance": executions,
+            "audit_runnable_states_key_inheritance_would_not_rerun": runnable - executions,
+            "long": bool(entry.get("long")),
+            "reads_history": bool(entry.get("reads_history")),
+            "output_files": len(entry["outputs"]),
+            "output_files_present_at_fixed_interval_end": present_at_end,
+            "not_evidence": (
+                "these counts are presence and key facts only; no check was run, no output "
+                "was altered, and no current, failing or repaired state is inferred"
+            ),
+        }
+    rows_total = len(commit_rows) * len(scoped)
+    output_files = sum(len(by_id[ident]["outputs"]) for ident in scoped)
+    summary = {
+        "schema": "contabench.generated_record_debt_fixed_interval.v1",
+        "what_this_is": (
+            "A git-only measurement of how much unaudited entry/commit and distinct-key work "
+            "the frozen missing coverage represented on one immutable first-parent interval. "
+            "Strictly complete rows need the map entry, target and every output; audit-runnable "
+            "rows follow the audit itself, which applies the current map retrospectively and "
+            "runs when a target and at least one output are present. Keys are computed exactly "
+            "as the audit computes them on the audit-runnable rows. These are workload bounds "
+            "of a supplementary repair under that discipline, never coverage: no check is "
+            "executed and no output is altered."
+        ),
+        "start": start,
+        "end": end,
+        "end_configured_in": MAP_REL,
+        "end_basis": spec.get("basis"),
+        "commits": len(commit_rows),
+        "scoped_entries": len(scoped),
+        "entry_commit_rows": rows_total,
+        "complete_entry_commit_rows": complete_total,
+        "incomplete_entry_commit_rows": rows_total - complete_total,
+        "audit_runnable_entry_commit_rows": sum(
+            per[ident]["audit_runnable_commits"] for ident in scoped
+        ),
+        "distinct_key_check_executions": key_execution_total,
+        "long_entry_distinct_key_check_executions": long_key_execution_total,
+        "non_long_distinct_key_check_executions": key_execution_total - long_key_execution_total,
+        "output_files_across_scoped_entries": output_files,
+        "output_files_present_at_fixed_interval_end": outputs_present_at_end,
+        "output_alteration_controls_at_most": outputs_present_at_end,
+        "bounds_not_coverage": True,
+    }
+    return summary, per
+
+
 def coverage_boundary(repo: Path, scoped: list[str], by_id: dict[str, dict]) -> dict:
     """Where the missing coverage begins, commit by commit, without running a check.
 
@@ -1342,14 +1511,31 @@ def coverage_boundary(repo: Path, scoped: list[str], by_id: dict[str, dict]) -> 
         }
     start = endpoints[0]
     chain = [start] + _git(repo, "rev-list", "--first-parent", "--reverse", f"{start}..{head}").split()
+    gmap = load_map(repo)
+    fixed_spec = gmap.get("record_debt_fixed_interval") or {}
+    configured_end = fixed_spec.get("end")
+    if not isinstance(configured_end, str) or not re.fullmatch(r"[0-9a-f]{40}", configured_end):
+        raise MapError(f"{MAP_REL}: record_debt_fixed_interval.end is not a full commit id")
+    fixed_end = _git(repo, "rev-parse", configured_end).strip()
+    if fixed_end not in chain:
+        raise MapError(
+            f"{MAP_REL}: record_debt_fixed_interval.end is not on the first-parent chain "
+            "after the record endpoint"
+        )
     commit_rows = []
     for commit in chain:
+        makefile = _show_at_commit(repo, commit, "Makefile") or ""
         commit_rows.append({
             "commit": commit,
-            "files": _files_at_commit(repo, commit),
-            "makefile": _show_at_commit(repo, commit, "Makefile") or "",
+            "blobs": tree_blobs(repo, commit),
+            "makefile": makefile,
+            "rules": makefile_targets(makefile),
             "map_text": _show_at_commit(repo, commit, MAP_REL) or "",
         })
+    fixed_rows = commit_rows[: chain.index(fixed_end) + 1]
+    fixed_interval, per_fixed_interval = fixed_interval_measurement(
+        gmap, start, fixed_end, fixed_rows, scoped, by_id
+    )
     rows = []
     for ident in scoped:
         entry = by_id[ident]
@@ -1359,8 +1545,8 @@ def coverage_boundary(repo: Path, scoped: list[str], by_id: dict[str, dict]) -> 
         for row in commit_rows:
             commit = row["commit"]
             in_map = f'"id": "{ident}"' in row["map_text"]
-            has_target = re.search(rf"(?m)^{re.escape(entry['check'])}:", row["makefile"]) is not None
-            has_outputs = all(out in row["files"] for out in entry["outputs"])
+            has_target = entry["check"] in row["rules"]
+            has_outputs = all(out in row["blobs"] for out in entry["outputs"])
             if in_map:
                 map_present.append(commit)
             if has_target:
@@ -1381,6 +1567,7 @@ def coverage_boundary(repo: Path, scoped: list[str], by_id: dict[str, dict]) -> 
             "first_complete_appearance_is_after_the_record_endpoint": after_endpoint,
             "map_entry_first_seen_on_first_parent": map_present[0] if map_present else None,
             "check_target_first_seen_on_first_parent": target_present[0] if target_present else None,
+            "fixed_interval": per_fixed_interval[ident],
             "absent_from_original_records_because": (
                 "the original record endpoint is before this entry's first complete appearance "
                 "on the first-parent chain" if after_endpoint else
@@ -1395,10 +1582,12 @@ def coverage_boundary(repo: Path, scoped: list[str], by_id: dict[str, dict]) -> 
         "state": "computed_without_running_checks",
         "history_head": hist.get("head"),
         "trace_commit": traced.get("commit"),
+        "fixed_interval": fixed_interval,
         "fixed_point_note": (
-            "no current HEAD or commit count is recorded: the boundary holds only first "
-            "appearance facts, which do not move when later commits are added; in a copy "
-            "without git metadata the committed boundary is carried rather than recomputed"
+            "no current HEAD or count of later commits is recorded: first-appearance facts do "
+            "not move when later commits are added, and the workload interval ends at the fixed "
+            "commit named in the hand-written map rather than at HEAD; in a copy without git "
+            "metadata the committed boundary is carried rather than recomputed"
         ),
         "entries": rows,
     }
@@ -1458,6 +1647,9 @@ def scoped_debt_document(repo: Path) -> dict:
             "no_check_is_run_by_writing_or_checking_this_file": True,
             "the_commit_boundary_checks_file_and_target_presence_only": True,
             "the_commit_boundary_infers_no_current_failing_or_repaired_state": True,
+            "the_fixed_interval_is_immutable_and_git_only": True,
+            "the_fixed_interval_bounds_workload_under_the_audit_key_discipline_only": True,
+            "long_entries_remain_unread_unless_explicitly_included": True,
             "strict_records_check_remains_strict": True,
         },
         "eventual_repair": [
@@ -1483,6 +1675,19 @@ def scoped_debt_problems(repo: Path) -> list[str]:
         scoped = []
     if len(set(scoped)) != len(scoped):
         problems.append(f"{MAP_REL}: record_debt_scope names an entry twice")
+    fixed = gmap.get("record_debt_fixed_interval")
+    if not isinstance(fixed, dict):
+        problems.append(f"{MAP_REL}: no record_debt_fixed_interval object")
+    else:
+        if fixed.get("schema") != "contabench.generated_record_debt_fixed_interval_spec.v1":
+            problems.append(f"{MAP_REL}: record_debt_fixed_interval has a schema this control does not know")
+        end = fixed.get("end")
+        if not isinstance(end, str) or not re.fullmatch(r"[0-9a-f]{40}", end):
+            problems.append(f"{MAP_REL}: record_debt_fixed_interval.end is not a full commit id")
+        if fixed.get("not_coverage") is not True:
+            problems.append(f"{MAP_REL}: record_debt_fixed_interval does not say it is not coverage")
+        if len((fixed.get("basis") or "").strip()) < 12:
+            problems.append(f"{MAP_REL}: record_debt_fixed_interval carries no basis")
     known = {e["id"] for e in gmap["entries"]}
     unknown = [i for i in scoped if i not in known]
     if unknown:
@@ -1526,7 +1731,9 @@ def cmd_debt(args) -> int:
     text = render_json(doc)
     if args.write:
         (ROOT / DEBT_REL).write_text(text, encoding="utf-8")
-        print(f"wrote {DEBT_REL}: {len(doc['entries'])} bounded missing-coverage rows; no check run")
+        (ROOT / DOC_REL).write_text(doc_with_blocks(ROOT), encoding="utf-8")
+        print(f"wrote {DEBT_REL} and its block of {DOC_REL}: "
+              f"{len(doc['entries'])} bounded missing-coverage rows; no check run")
     else:
         print(text, end="")
     return 0

@@ -156,10 +156,44 @@ output and infers no current, failing or repaired state. It now carries a sharpe
 as well as the list of names: for each scoped entry, the first first-parent commit at which the map
 entry, its check target and every output are present together, and the first appearances of the map
 entry and target themselves. Those facts are read from git history. They narrow where a real repair
-must begin; they are presence evidence only, not a staleness reading. No current HEAD or count of
-later commits is written into the artifact, because either one would make the committed disclosure
-stale at the next commit without adding evidence. In an exported copy without git metadata the
-committed boundary is carried rather than recomputed; the artifact says so.
+must begin; they are presence evidence only, not a staleness reading. The hand-written map also names
+one immutable interval end, the public wave-12 integrated base of the wave-13 sharpening lane; the
+generated block below prints the exact git-only workload counts inside that closed interval. They
+measure what the existing audit key discipline would have to execute, not whether any execution
+passed. No current HEAD or count of later commits is written into the artifact, because either one
+would make the committed disclosure stale at the next commit without adding evidence. In an exported
+copy without git metadata the committed boundary is carried rather than recomputed; the artifact
+says so.
+
+<!-- BEGIN GENERATED: generated_staleness debt -->
+The frozen missing-coverage scope holds 19 entries. The strict record check still fails: the rows below bound the repair workload and are not history, trace, current, failing or repaired evidence.
+
+On the immutable first-parent interval `ffc6624` to `2320a6d`: 83 commits, 1577 entry/commit rows, 920 with entry, target and every output present, and 735 distinct entry keys under the audit's inheritance key. Of those distinct keys, 3 belong to entries marked long and 732 do not. At the fixed interval end 40 scoped output files are present, so one-output-at-a-time trace controls are at most 40 alteration runs under the existing trace discipline.
+
+| entry | complete rows | runnable rows | key executions | long | outputs at end |
+|---|---:|---:|---:|---|---:|
+| `number-channel-loss-sensitivity` | 11 | 11 | 3 | yes | 2 |
+| `signing-reader-parity` | 67 | 67 | 66 | no | 2 |
+| `integration-gate-controls` | 81 | 81 | 4 | no | 1 |
+| `integration-chain` | 81 | 81 | 81 | no | 2 |
+| `integration-merge-validation` | 48 | 48 | 48 | no | 1 |
+| `m15-offset-cap` | 71 | 71 | 21 | no | 2 |
+| `statute-report-adoption` | 69 | 69 | 69 | no | 2 |
+| `statute-mutant-rerun-readiness` | 30 | 30 | 9 | no | 2 |
+| `review-production-path` | 65 | 65 | 64 | no | 2 |
+| `review-operator-packet` | 47 | 47 | 41 | no | 2 |
+| `strict-json-unwalked-pair-design` | 63 | 63 | 62 | no | 2 |
+| `strict-json-unwalked-pair-readiness` | 46 | 46 | 45 | no | 2 |
+| `legal-source-acquisition` | 44 | 61 | 50 | no | 5 |
+| `operator-decisions` | 59 | 59 | 58 | no | 2 |
+| `operator-decision-agenda` | 42 | 42 | 41 | no | 2 |
+| `merge-validation-backfill` | 28 | 28 | 28 | no | 2 |
+| `merge-validation-structural-barrier` | 17 | 17 | 17 | no | 2 |
+| `operator-execution-runbook` | 27 | 27 | 26 | no | 2 |
+| `reviewer-answer-intake` | 24 | 24 | 2 | no | 3 |
+
+A distinct key is not a passed check. It is the unit that the audit would have to execute once before inheritance; no execution happened for this boundary.
+<!-- END GENERATED: generated_staleness debt -->
 
 The strict `make generated-staleness-records-check` continues to fail while the records do not hold
 the scoped entries; the debt control only keeps the failure exactly scoped and visible. A later
@@ -208,6 +242,7 @@ are not evidence about this repository.
   not read again.
 - **The bounded debt file is not evidence of state.** It is a machine control around missing
   coverage, not a supplementary history or trace. Its commit-boundary rows establish only when an
-  entry, target and outputs first appeared together; they do not say whether any output was current,
-  and the strict records check still names the missing entries.
+  entry, target and outputs first appeared together; its fixed-interval rows count presence and
+  distinct audit keys on one closed interval. Neither says whether any output was current, and the
+  strict records check still names the missing entries.
 - **Nothing is enforced on a branch.** No hook and no hosted job runs the merge check.
