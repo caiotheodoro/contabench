@@ -584,7 +584,9 @@ def test_the_wave8_typed_claims_are_converted_on_this_descendant() -> None:
     # legitimately carries new temporary rows for the red wave-9 head and the lane-branch runs
     # the refreshed ledger exposed, because disclosing a red run before its green descendant
     # exists is exactly what the temporary kind is for.
-    wave8_commits = {claims[run_id]["head_sha"] for run_id in expected_observed | expected_permanent}
+    wave8_commits = {
+        claims[run_id]["head_sha"] for run_id in expected_observed | expected_permanent
+    }
     assert not [
         r
         for r in rows
