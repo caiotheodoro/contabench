@@ -1295,6 +1295,115 @@ def record_coverage(repo: Path, gmap: dict) -> dict[str, dict]:
     return rows
 
 
+def _show_at_commit(repo: Path, commit: str, path: str) -> str | None:
+    done = subprocess.run(
+        ["git", "-C", str(repo), "show", f"{commit}:{path}"],
+        capture_output=True, text=True, check=False,
+    )
+    return done.stdout if done.returncode == 0 else None
+
+
+def _files_at_commit(repo: Path, commit: str) -> set[str]:
+    return set(_git(repo, "ls-tree", "-r", "--name-only", commit).splitlines())
+
+
+def coverage_boundary(repo: Path, scoped: list[str], by_id: dict[str, dict]) -> dict:
+    """Where the missing coverage begins, commit by commit, without running a check.
+
+    The old records end at a commit before the scoped entries entered the first-parent
+    history.  This boundary says which later commits actually carried the check target and
+    every output of each entry.  It deliberately does not say whether the entry was current
+    there: answering that is the later history/trace repair, not this disclosure.
+    """
+    if not (repo / ".git").exists():
+        committed = repo / DEBT_REL
+        if committed.exists():
+            try:
+                return json.loads(committed.read_text(encoding="utf-8"))["coverage_boundary"]
+            except (KeyError, json.JSONDecodeError):
+                pass
+        return {
+            "state": "not_computed_no_git_metadata",
+            "entries": [
+                {"id": ident, "coverage": "none_no_check_run"} for ident in scoped
+            ],
+        }
+    head = _git(repo, "rev-parse", "HEAD").strip()
+    hist_path, trace_path = repo / HISTORY_REL, repo / TRACE_REL
+    hist = json.loads(hist_path.read_text(encoding="utf-8")) if hist_path.exists() else {}
+    traced = json.loads(trace_path.read_text(encoding="utf-8")) if trace_path.exists() else {}
+    endpoints = sorted({x for x in (hist.get("head"), traced.get("commit")) if x})
+    if len(endpoints) != 1:
+        return {
+            "state": "not_computed",
+            "reason": "the history head and trace commit are absent or differ",
+            "history_head": hist.get("head"),
+            "trace_commit": traced.get("commit"),
+        }
+    start = endpoints[0]
+    chain = [start] + _git(repo, "rev-list", "--first-parent", "--reverse", f"{start}..{head}").split()
+    commit_rows = []
+    for commit in chain:
+        commit_rows.append({
+            "commit": commit,
+            "files": _files_at_commit(repo, commit),
+            "makefile": _show_at_commit(repo, commit, "Makefile") or "",
+            "map_text": _show_at_commit(repo, commit, MAP_REL) or "",
+        })
+    rows = []
+    for ident in scoped:
+        entry = by_id[ident]
+        present = []
+        map_present = []
+        target_present = []
+        for row in commit_rows:
+            commit = row["commit"]
+            in_map = f'"id": "{ident}"' in row["map_text"]
+            has_target = re.search(rf"(?m)^{re.escape(entry['check'])}:", row["makefile"]) is not None
+            has_outputs = all(out in row["files"] for out in entry["outputs"])
+            if in_map:
+                map_present.append(commit)
+            if has_target:
+                target_present.append(commit)
+            if in_map and has_target and has_outputs:
+                present.append(commit)
+        first = present[0] if present else None
+        after_endpoint = False
+        if first:
+            after_endpoint = subprocess.run(
+                ["git", "-C", str(repo), "merge-base", "--is-ancestor", start, first],
+                check=False,
+            ).returncode == 0 and first != start
+        rows.append({
+            "id": ident,
+            "coverage": "none_no_check_run",
+            "first_commit_with_entry_target_and_outputs": first,
+            "first_complete_appearance_is_after_the_record_endpoint": after_endpoint,
+            "map_entry_first_seen_on_first_parent": map_present[0] if map_present else None,
+            "check_target_first_seen_on_first_parent": target_present[0] if target_present else None,
+            "absent_from_original_records_because": (
+                "the original record endpoint is before this entry's first complete appearance "
+                "on the first-parent chain" if after_endpoint else
+                "no complete first appearance after the record endpoint was found"
+            ),
+            "not_evidence": (
+                "presence of files and a target is not a current/failing/repaired state; "
+                "no check was run and no output was altered for this boundary"
+            ),
+        })
+    return {
+        "state": "computed_without_running_checks",
+        "history_head": hist.get("head"),
+        "trace_commit": traced.get("commit"),
+        "fixed_point_note": (
+            "no current HEAD or commit count is recorded: the boundary holds only first "
+            "appearance facts, which do not move when later commits are added; in a copy "
+            "without git metadata the committed boundary is carried rather than recomputed"
+        ),
+        "entries": rows,
+    }
+
+
 def scoped_debt_document(repo: Path) -> dict:
     """The machine-readable bounded disclosure of the coverage the two records lack.
 
@@ -1341,11 +1450,14 @@ def scoped_debt_document(repo: Path) -> dict:
         "scope": scope,
         "entries": entries,
         "records": [coverage[HISTORY_REL], coverage[TRACE_REL]],
+        "coverage_boundary": coverage_boundary(repo, scoped, by_id),
         "controls": {
             "scope_is_frozen_in_the_hand_written_map": True,
             "an_extra_missing_entry_is_outside_this_file": True,
             "a_scoped_entry_present_in_a_record_is_a_defect_of_this_file": True,
             "no_check_is_run_by_writing_or_checking_this_file": True,
+            "the_commit_boundary_checks_file_and_target_presence_only": True,
+            "the_commit_boundary_infers_no_current_failing_or_repaired_state": True,
             "strict_records_check_remains_strict": True,
         },
         "eventual_repair": [
@@ -1440,6 +1552,8 @@ def cmd_history_check(args) -> int:
     if problems and not scoped_debt_problems(ROOT):
         print(f"the missing coverage is exactly the frozen scope of {DEBT_REL}; disclosure only, "
               "so this strict check still fails")
+        print("the same artifact machine-bounds each entry's first complete first-parent "
+              "appearance; those presence facts are not coverage")
     if not problems:
         print("the history record and the trace were read with the committed map, and the "
               "document blocks are what they give; no check was run again")
