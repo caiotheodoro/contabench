@@ -81,16 +81,16 @@
     {
       "id": "mutant-survivor",
       "kind": "superseded",
-      "what": "The earlier survivor row is superseded by the committed statute-mutant report bytes: every planted statutory error in that report was killed by a behaviour test, so the report names no survivor. On this tree the adoption is weaker because integration added or changed test files; the empty survivor list is historical report evidence, not direct evidence of this tree.",
+      "what": "The earlier survivor row is superseded by the committed statute-mutant report bytes: every planted statutory error in that report was killed by a behaviour test, so the report names no survivor. The generated provenance note carries the exact adoption class and hash scope; the empty survivor list is scoped evidence for the planted rows of that report, not proof that no statutory defect remains.",
       "artifact": "data/manifests/statute_mutants_report.json",
       "pointer": "/survivors",
       "state": {
         "equals": []
       },
-      "decision": "D174",
+      "decision": "D223",
       "issue": 21,
       "provenance": {
-        "schema": "contabench.paper_negative_provenance_kills_supported.v1",
+        "schema": "contabench.paper_negative_provenance.v1",
         "kind": "adopted_statute_mutant_run",
         "artifact": "data/manifests/statute_report_adoption.json",
         "report_path_pointer": "/report/path",
@@ -99,9 +99,9 @@
         "run_in_clone_pointer": "/bytes_of_the_run/commit_is_in_this_clone",
         "tracked_files_changed_pointer": "/report/run_on/tracked_files_changed",
         "evidence_class_pointer": "/evidence_class",
-        "evidence_class_equals": "kills_supported",
+        "evidence_class_equals": "identical_but_for_files_never_run",
         "differing_files_pointer": "/files_that_differ",
-        "differing_files": "not_byte_identity",
+        "differing_files": "only_files_never_run",
         "run_commit_relation_to_head": "ancestor_not_head",
         "claim_limit": "planted_mutant_rows_only"
       }
@@ -121,13 +121,13 @@
     {
       "id": "suite-in-a-copy-without-git",
       "kind": "negative",
-      "what": "Tests of the unmodified tree fail in a copy made for a mutant run and are set aside as control failures there; in the run of the wave-6 head the test of the strict-parsing migration is no longer one of them, and the test that compares the strict-parsing consequences manifest with the tree is.",
+      "what": "Tests of the unmodified tree fail in a copy made for a mutant run and are set aside as control failures there; in the committed report the test of the strict-parsing migration is not one of them, while tests comparing generated strict-parsing followers with the tree are.",
       "artifact": "data/manifests/statute_mutants_report.json",
       "pointer": "/control_failures_not_counted_as_kills",
       "state": {
         "nonempty": true
       },
-      "decision": "D139",
+      "decision": "D223",
       "issue": 25
     },
     {

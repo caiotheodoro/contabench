@@ -10,9 +10,11 @@
   "pytest_processes_at_a_time": 1,
   "survivors": [],
   "killed_only_by_regeneration_gate": [],
-  "state": "current",
+  "state": "current_but_for_files_never_run_on_a_mutant",
   "differ_and_make_the_report_stale": [],
-  "differ_and_are_never_run_on_a_mutant": [],
+  "differ_and_are_never_run_on_a_mutant": [
+    "tests/test_statute_mutants_report.py changed"
+  ],
   "never_run_on_a_mutant": {
     "tests/test_statute_mutants_report.py": "every test of the file was deselected in the control and on every mutant, so no row and no control failure can name one; the file still has to parse, since pytest collects it"
   },

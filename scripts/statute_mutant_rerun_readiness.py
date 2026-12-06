@@ -220,9 +220,9 @@ def integration_quotation_before_fresh_full_run(
 ) -> dict[str, Any]:
     """The conservative quotation boundary integration can use before a fresh full run.
 
-    This is not the owner's sufficiency policy. It is the minimum non-misleading reading of the
-    committed artifacts: stricter owner policy may forbid more, but nothing may loosen these
-    statements into current-tree measurement claims.
+    This is not the owner's sufficiency policy. When the adoption record is byte-fresh the
+    boundary is disclosed as non-operative rather than silently continuing to call byte-fresh
+    evidence a behind content reading.
     """
     run_on = report.get("run_on") or {}
     commit = run_on.get("commit")
@@ -230,22 +230,95 @@ def integration_quotation_before_fresh_full_run(
     control_count = len(report.get("control_failures_not_counted_as_kills", []))
     hash_state = adoption.get("hash_state")
     evidence_class = adoption.get("evidence_class")
-    differing = len(adoption.get("files_that_differ", []))
+    differing_files = adoption.get("files_that_differ", [])
+    differing = len(differing_files)
+    byte_fresh = evidence_class in {"identical", "identical_but_for_files_never_run"}
+    never_run_exception = evidence_class == "identical_but_for_files_never_run"
     report_scope = (
         f"The committed statute-mutant report records one control measurement plus one run of "
         f"each of the {n_mutants} planted statutory mutants on commit {commit}; it lists "
         f"{len(survivors)} survivors and {control_count} control failures not counted as kills."
     )
-    current_state = (
-        f"On the tree this artifact describes, the hash state is `{hash_state}` and the adoption "
-        f"class is `{evidence_class}`; `{evidence_class}` is a content reading, not a mutant run "
-        f"of this tree."
-    )
+    if byte_fresh:
+        if never_run_exception:
+            byte_scope = (
+                "byte-fresh under the D105 exception: the only differing hashed files are test "
+                "files the run deselected as a whole"
+            )
+        else:
+            byte_scope = "byte-identical for every hashed suite file"
+        current_state = (
+            f"On the tree this artifact describes, the hash state is `{hash_state}` and the adoption "
+            f"class is `{evidence_class}`; that class is {byte_scope}. It is still an adoption "
+            "reading of the committed report bytes, not a new mutant run, pytest process or owner "
+            "acceptance decision."
+        )
+        content_statement = (
+            "Every row classified as supported still names at least one behaviour test in a file "
+            "that did not move, and the byte-fresh adoption class is stronger than the weaker "
+            "kills_supported content reading. It does not decide owner acceptance and does not "
+            "compare scripts, data files or documents outside the report hash."
+        )
+        content_may = "the byte-fresh adoption reading and its exact hash scope"
+        if differing:
+            differing_statement = (
+                f"The adoption record lists {differing} hashed suite files that differ from the run, "
+                "all under the never-run-file exception it records; scripts, data files and documents "
+                "tests read remain outside that hash scope."
+            )
+            differing_may = "the exact D105 exception and the boundary of the hash scope"
+        else:
+            differing_statement = (
+                "The adoption record lists no hashed suite file differing from the run; scripts, "
+                "data files and documents tests read remain outside that hash scope."
+            )
+            differing_may = "the absence of a hashed-suite difference and the boundary of the hash scope"
+        open_residual_statement = (
+            "A fresh full control-plus-every-mutant report exists on the commit named in the report "
+            "and the hashed suite is byte-fresh under the class the adoption record names; the "
+            "owner's adoption policy remains open, and scripts, data files, documents and later "
+            "suite changes remain outside or ahead of that byte reading."
+        )
+        residual_may = "the artifact-backed freshness state and the open owner-policy residual"
+        operative = False
+        operative_reason = (
+            "not operative as a before-fresh-run limitation on this tree because the adoption "
+            f"class is `{evidence_class}`; the owner-policy and unhashed-input limits remain"
+        )
+    else:
+        current_state = (
+            f"On the tree this artifact describes, the hash state is `{hash_state}` and the adoption "
+            f"class is `{evidence_class}`; `{evidence_class}` is a content reading, not a mutant run "
+            f"of this tree."
+        )
+        content_statement = (
+            "Every row classified as supported still names at least one behaviour test in "
+            "a file that did not move; this is weaker than byte identity and does not "
+            "reverify survivors or the control list."
+        )
+        content_may = "a bounded content reading of killed rows while the exact class is kills_supported"
+        differing_statement = (
+            f"The adoption record lists {differing} hashed suite files that differ from "
+            "the run; scripts, data files and documents tests read remain outside that "
+            "hash scope."
+        )
+        differing_may = "the size and boundary of the freshness gap"
+        open_residual_statement = (
+            "Statute-mutant evidence remains behind byte identity, the owner's adoption "
+            "policy is open, and a fresh full control-plus-every-mutant run is still missing."
+        )
+        residual_may = "the honest integration residual"
+        operative = True
+        operative_reason = (
+            "operative on this tree because the adoption record is not byte-fresh"
+        )
     return {
         "applies_until": (
             "a fresh full control-plus-every-mutant run of the integration or owner target commit "
             "is completed, committed, refreshed and read under the post-run protocol"
         ),
+        "operative_on_this_tree": operative,
+        "why_operative_on_this_tree": operative_reason,
         "status": "conservative semantic boundary; not an owner acceptance policy",
         "artifact_backed_state_integration_may_quote": [
             {
@@ -264,57 +337,46 @@ def integration_quotation_before_fresh_full_run(
             },
             {
                 "key": "content_support",
-                "statement": (
-                    "Every row classified as supported still names at least one behaviour test in "
-                    "a file that did not move; this is weaker than byte identity and does not "
-                    "reverify survivors or the control list."
-                ),
+                "statement": content_statement,
                 "must_cite": [ADOPTION_REL],
-                "may_carry": "a bounded content reading of killed rows while the exact class is kills_supported",
+                "may_carry": content_may,
                 "must_not_imply": "owner acceptance, current-tree mutation coverage or stability of controls",
             },
             {
                 "key": "differing_suite_files",
-                "statement": (
-                    f"The adoption record lists {differing} hashed suite files that differ from "
-                    "the run; scripts, data files and documents tests read remain outside that "
-                    "hash scope."
-                ),
+                "statement": differing_statement,
                 "must_cite": [ADOPTION_REL],
-                "may_carry": "the size and boundary of the freshness gap",
+                "may_carry": differing_may,
                 "must_not_imply": "that the unhashed inputs were compared or are unchanged",
             },
             {
                 "key": "open_residual",
-                "statement": (
-                    "Statute-mutant evidence remains behind byte identity, the owner's adoption "
-                    "policy is open, and a fresh full control-plus-every-mutant run is still missing."
-                ),
+                "statement": open_residual_statement,
                 "must_cite": [FRESHNESS_REL, ADOPTION_REL, "docs/CLOSURE_MATRIX.md"],
-                "may_carry": "the honest integration residual",
+                "may_carry": residual_may,
                 "must_not_imply": "closure of issue 21 or of verifier-statute-report-fresh",
             },
         ],
         "misleading_or_forbidden_before_a_fresh_full_run": [
             {
                 "wording": "the mutants are killed on this tree, this head or this integration",
-                "why": "the rows are measurements of the report's run commit, not of moved suite bytes",
+                "why": "the rows are measurements of the report's run commit and hash scope, not an unqualified validation of every file in a later tree",
             },
             {
                 "wording": "the report is current, byte-identical or identical on this tree",
-                "why": "the adoption record reads behind/kills_supported, not identical",
+                "why": "before a byte-fresh adoption record this wording is forbidden; afterward only the exact scoped class the record carries may be quoted",
             },
             {
                 "wording": "there are no survivors on this tree",
-                "why": "a survivor-free historical report does not run the added or changed tests of this tree",
+                "why": "an empty survivor list is a row outcome of the report's commit and hash scope, not proof about unhashed or later files",
             },
             {
                 "wording": "the control list is stable or current",
-                "why": "new or changed tests can enter the control list and the content reading does not run them",
+                "why": "new or changed tests can enter the control list and scripts, data files or documents are outside the hash scope",
             },
             {
                 "wording": "mutation testing validates this integration or suite",
-                "why": "a behind content reading is not validation and is outside make validate",
+                "why": "mutation rows are scoped evidence, are outside make validate, and are not owner acceptance",
             },
             {
                 "wording": "issue 21 or the owner policy is satisfied",
@@ -327,7 +389,7 @@ def integration_quotation_before_fresh_full_run(
         ],
         "minimum_non_misleading_qualifications": [
             "name the report's run commit whenever row outcomes are quoted",
-            "name the hash state beside any use of kills_supported",
+            "name the hash state and exact adoption class beside any use of the evidence",
             "say that the adoption reading ran no mutant and no pytest process",
             "separate a completed measurement from the outcome of its rows",
             "separate artifact currency checks from mutation evidence",
@@ -346,8 +408,8 @@ def integration_quotation_before_fresh_full_run(
             },
             {
                 "context": "paper scaffold or public prose",
-                "may_quote": "the historical report and the present behind/kills_supported limitation",
-                "may_not_quote_as": "current mutation robustness, submission evidence or a claim of owner approval",
+                "may_quote": "the historical report and the present freshness/adoption state with its exact byte scope",
+                "may_not_quote_as": "unscoped current mutation robustness, submission evidence or a claim of owner approval",
             },
             {
                 "context": "closure, tag or signoff discussion",
@@ -356,7 +418,6 @@ def integration_quotation_before_fresh_full_run(
             },
         ],
     }
-
 
 def owner_policy_package() -> dict[str, Any]:
     """Decision axes and costs for the owner packet; every option is undecided."""
@@ -751,6 +812,10 @@ def build() -> dict[str, Any]:
     req = requirements(adoption.get("hash_state"), adoption.get("evidence_class"), rows)
     n_mutants = len(sm.MUTANTS)
     mutant_list_matches = report.get("mutants_sha256") == sm.mutants_sha256()
+    if adoption.get("evidence_class") in {"identical", "identical_but_for_files_never_run"}:
+        mutant_currency_note = "the report is byte-fresh under the adoption class on this tree"
+    else:
+        mutant_currency_note = "on this tree the report is not byte-fresh"
     return {
         "schema": SCHEMA,
         "what": (
@@ -936,7 +1001,7 @@ def build() -> dict[str, Any]:
             {
                 "check": "mutant_list_matches_committed_report",
                 "proves": "the committed report rows and this script name the same mutant list",
-                "does_not_prove": "that the report is current; on this tree it is not",
+                "does_not_prove": f"that the report is current; {mutant_currency_note}",
             },
         ],
         "refusal_rules": [

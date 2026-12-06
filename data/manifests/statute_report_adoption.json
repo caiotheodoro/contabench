@@ -18,7 +18,7 @@
   "read_from_commit": "2320a6dffd7be64e7a3c562e557034a5428a214c",
   "commit_is_in_this_clone": true
  },
- "hash_state": "current",
+ "hash_state": "current_but_for_files_never_run_on_a_mutant",
  "classes_strongest_first": [
   {
    "class": "identical",
@@ -45,9 +45,17 @@
    "means": "a difference that can move any row, or the bytes of the run are not at hand"
   }
  ],
- "evidence_class": "identical",
+ "evidence_class": "identical_but_for_files_never_run",
  "not_supported_because": [],
- "files_that_differ": [],
+ "files_that_differ": [
+  {
+   "path": "tests/test_statute_mutants_report.py",
+   "how": "changed",
+   "role": "test_module",
+   "effect": "none",
+   "why": "no test of the file is run on a mutant (D105)"
+  }
+ ],
  "test_files_reading_a_file_that_moved": {},
  "rows": {
   "kills_supported": [
@@ -112,8 +120,8 @@
  "typed_claims": [
   {
    "file": "data/manifests/statute_mutants_freshness.json",
-   "claims": "current",
-   "tree_gives": "current",
+   "claims": "current_but_for_files_never_run_on_a_mutant",
+   "tree_gives": "current_but_for_files_never_run_on_a_mutant",
    "stale": false,
    "rebuilt_by": "make statute-mutants-freshness"
   }
@@ -123,7 +131,7 @@
    "require": "identical",
    "means": "only the bytes of the run count (the rule of D089 and D105, as today)",
    "owes": "every merge that adds a test owes a full run before the report is quoted",
-   "met_on_this_tree": true
+   "met_on_this_tree": false
   },
   {
    "require": "equivalent",

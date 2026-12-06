@@ -432,7 +432,7 @@ def _provenance_note(P: Any, root: Path, row: dict[str, Any]) -> str:
         f" {P.tex_text('Provenance: the run was clean on commit')} {commit}"
         f"{P.tex_text('; that commit is required to be an ancestor of the head commit of this checkout and not that head commit. The adoption record names the same report bytes and classes it ')}"
         f"{_code(P, cls)}{P.tex_text(': ')}{byte_text}"
-        f"{P.tex_text('. Scope of support: adopted evidence for the planted mutant rows of that run only; it is not a fresh run of this tree, not proof that no statutory defect remains, and not the missing named-defect matrix.')}"
+        f"{P.tex_text('. Scope of support: adopted evidence for the planted mutant rows of that run only; it is a measurement of the suite bytes named by the adoption record, not proof that no statutory defect remains, and not the missing named-defect matrix.')}"
     )
 
 

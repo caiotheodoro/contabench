@@ -1019,7 +1019,11 @@ def test_committed_mutant_row_carries_machine_checked_adoption_provenance() -> N
     adoption = json.loads(ADOPTION_RECORD.read_text(encoding="utf-8"))
     prov = row.get("provenance")
     assert spec["schema_version"] == "1.1.0"
-    assert prov and prov["schema"] == roadmap.PROVENANCE_SCHEMA_KILLS_SUPPORTED
+    byte_fresh = adoption["evidence_class"] in roadmap.PROVENANCE_DIFFERING
+    expected_schema = (
+        roadmap.PROVENANCE_SCHEMA if byte_fresh else roadmap.PROVENANCE_SCHEMA_KILLS_SUPPORTED
+    )
+    assert prov and prov["schema"] == expected_schema
     assert prov["kind"] == roadmap.PROVENANCE_KIND
     assert prov["artifact"] == ADOPTION_RECORD.relative_to(ROOT).as_posix()
     assert prov["evidence_class_equals"] == adoption["evidence_class"]
@@ -1029,8 +1033,13 @@ def test_committed_mutant_row_carries_machine_checked_adoption_provenance() -> N
     note = roadmap._provenance_note(paper, ROOT, row)
     assert "Provenance: the run was clean on commit" in note
     assert adoption["report"]["run_on"]["commit"][:7] in note
-    assert "not a fresh run of this tree" in note
-    assert "byte identity does not hold" in note
+    assert "suite bytes named by the adoption record" in note
+    if adoption["evidence_class"] == "identical":
+        assert "no hashed suite file differs" in note
+    elif adoption["evidence_class"] == "identical_but_for_files_never_run":
+        assert "only files whose tests the run left out" in note
+    else:
+        assert "byte identity does not hold" in note
     assert "planted mutant rows" in note
     assert "wave-8 integration head" not in row["what"]
     assert not roadmap.BLURRED_PROVENANCE_TEXT.search(row["what"])
@@ -1077,12 +1086,20 @@ def test_git_commit_relation_distinguishes_ancestor_head_missing_and_malformed(
 def test_the_roadmap_provenance_schema_refuses_blurring_edits(tmp_path: Path) -> None:
     paper, roadmap, box = _roadmap_box(tmp_path)
     original = (ROOT / roadmap.ROADMAP).read_bytes()
-    cases = [
-        (lambda p: p.pop("provenance"), "a superseded row carries provenance"),
-        (
+    adoption_now = json.loads(ADOPTION_RECORD.read_text(encoding="utf-8"))
+    if adoption_now["evidence_class"] in roadmap.PROVENANCE_DIFFERING:
+        wrong_schema_case = (
+            lambda p: p["provenance"].update(schema=roadmap.PROVENANCE_SCHEMA_KILLS_SUPPORTED),
+            "byte identity is never claimed",
+        )
+    else:
+        wrong_schema_case = (
             lambda p: p["provenance"].update(schema=roadmap.PROVENANCE_SCHEMA),
             "a weaker adoption is not byte identity",
-        ),
+        )
+    cases = [
+        (lambda p: p.pop("provenance"), "a superseded row carries provenance"),
+        wrong_schema_case,
         (
             lambda p: p["provenance"].update(differing_files="no_differing_hashed_files"),
             "differing_files does not match evidence_class_equals",
@@ -1132,6 +1149,12 @@ def test_the_adoption_record_cannot_drift_from_the_provenance_schema(tmp_path: P
     paper, roadmap, box = _roadmap_box(tmp_path)
     rel = ADOPTION_RECORD.relative_to(ROOT).as_posix()
     original = (ROOT / rel).read_bytes()
+    adoption_now = json.loads(ADOPTION_RECORD.read_text(encoding="utf-8"))
+    empty_diff_needle = (
+        "no differing file is listed for the never-run exception"
+        if adoption_now["evidence_class"] == "identical_but_for_files_never_run"
+        else "defeat byte identity"
+    )
     cases = [
         (lambda a: a["report"].update(path="data/manifests/other.json"), "not the report artifact"),
         (lambda a: a["report"].update(sha256="0" * 64), "same report bytes are required"),
@@ -1144,7 +1167,7 @@ def test_the_adoption_record_cannot_drift_from_the_provenance_schema(tmp_path: P
             "the run was not clean",
         ),
         (lambda a: a.update(evidence_class="identical"), "the adoption class is"),
-        (lambda a: a.update(files_that_differ=[]), "defeat byte identity"),
+        (lambda a: a.update(files_that_differ=[]), empty_diff_needle),
     ]
     for mutate, needle in cases:
         _edit_json_at(box, rel, mutate)
@@ -1175,17 +1198,19 @@ def test_statute_mutant_rerun_readiness_manifest_and_document_are_current() -> N
     assert readiness.compare_outputs() == []
     built = readiness.build()
     assert built["schema"] == readiness.SCHEMA
-    assert built["state_on_this_tree"]["hash_state"] == "behind"
-    assert built["state_on_this_tree"]["evidence_class"] == "kills_supported"
     report = json.loads(REPORT.read_text(encoding="utf-8"))
     adoption = json.loads(
         (ROOT / "data/manifests/statute_report_adoption.json").read_text(encoding="utf-8")
     )
+    assert built["state_on_this_tree"]["hash_state"] == adoption["hash_state"]
+    assert built["state_on_this_tree"]["evidence_class"] == adoption["evidence_class"]
     assert built["inputs"]["report"]["n_mutants"] == report["n_mutants"]
     assert built["inputs"]["adoption"]["counts"]["kills_supported"] == len(
         adoption["rows"]["kills_supported"]
     )
-    assert built["state_on_this_tree"]["exact_report_byte_identity"] is False
+    assert built["state_on_this_tree"]["exact_report_byte_identity"] is (
+        adoption["evidence_class"] == "identical"
+    )
     assert built["state_on_this_tree"]["all_killed_rows_have_standing_tests"] is True
 
 
@@ -1353,12 +1378,14 @@ def test_adoption_ladder_matches_the_adoption_script_and_selects_none() -> None:
         range(1, len(readiness.sra.CLASSES) + 1)
     )
     assert all(row["is_an_owner_acceptance_choice"] is False for row in ladder)
+    adoption = json.loads(ADOPTION_RECORD.read_text(encoding="utf-8"))
+    actual = adoption["evidence_class"]
     exact = {row["class"]: row["is_the_exact_class_on_this_tree"] for row in ladder}
-    assert exact["kills_supported"] is True
-    assert exact["identical"] is False
+    assert exact[actual] is True
+    assert all(value is False for cls, value in exact.items() if cls != actual)
     at_least = {row["class"]: row["the_class_on_this_tree_is_at_least_this"] for row in ladder}
-    assert at_least["kills_supported"] is True
-    assert at_least["identical"] is False
+    for cls, value in at_least.items():
+        assert value is readiness.sra.at_least(actual, cls)
     assert ladder[0]["byte_freshness_meaning"].startswith("strict byte identity")
     assert ladder[1]["byte_freshness_meaning"].startswith("byte-fresh only")
 
@@ -1384,9 +1411,19 @@ def test_integration_quotation_boundary_is_artifact_backed_and_conservative() ->
     assert str(len(report["survivors"])) in scope["statement"]
     assert str(len(report["control_failures_not_counted_as_kills"])) in scope["statement"]
     assert scope["must_cite"] == ["data/manifests/statute_mutants_report.json"]
+    adoption = json.loads(ADOPTION_RECORD.read_text(encoding="utf-8"))
     state = rows["current_currency_state"]
-    assert "`behind`" in state["statement"] and "`kills_supported`" in state["statement"]
-    assert "not a mutant run of this tree" in state["statement"]
+    assert f"`{adoption['hash_state']}`" in state["statement"]
+    assert f"`{adoption['evidence_class']}`" in state["statement"]
+    if adoption["evidence_class"] in {"identical", "identical_but_for_files_never_run"}:
+        assert quotation["operative_on_this_tree"] is False
+        assert "not a new mutant run" in state["statement"]
+        assert "still missing" not in rows["open_residual"]["statement"]
+        assert "owner's adoption policy remains open" in rows["open_residual"]["statement"]
+    else:
+        assert quotation["operative_on_this_tree"] is True
+        assert "not a mutant run of this tree" in state["statement"]
+        assert "still missing" in rows["open_residual"]["statement"]
     forbidden = "\n".join(
         row["wording"] for row in quotation["misleading_or_forbidden_before_a_fresh_full_run"]
     )
