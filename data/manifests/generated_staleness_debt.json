@@ -1,0 +1,331 @@
+{
+ "schema": "contabench.generated_record_debt.v1",
+ "what_this_is": "A machine-controlled boundary around generated-file history/trace coverage that is missing because the committed records were read with an older map. It is not a substitute record: it runs no check, alters no output, reads no commit chain and infers no state. The strict generated-staleness-records-check continues to fail while this debt exists.",
+ "map": {
+  "path": "data/staleness/generated_file_map.json",
+  "sha256": "e5df9110735e54677916915d85b35f93a89844077509d059c346c16d13d53d4c"
+ },
+ "scope": {
+  "schema": "contabench.generated_record_debt_scope.v1",
+  "what_this_is": "The frozen, explicit scope of generated-file map entries that the committed wave-7 history and trace records do not read. This is a bounded disclosure of missing coverage, not coverage: no current, failing or repaired state is inferred for any entry named here. A new missing entry is outside this scope until a dated decision changes it; a full or supplementary record repair retires this scope in the open rather than editing history.",
+  "entries": [
+   "signing-reader-parity",
+   "integration-gate-controls",
+   "integration-chain",
+   "integration-merge-validation",
+   "m15-offset-cap",
+   "statute-report-adoption",
+   "review-production-path",
+   "review-operator-packet",
+   "strict-json-unwalked-pair-design",
+   "strict-json-unwalked-pair-readiness",
+   "legal-source-acquisition",
+   "operator-decisions",
+   "operator-decision-agenda"
+  ],
+  "not_coverage": true,
+  "closure": "Read the history and trace again with a map carrying these entries, or commit a supplementary record with a control at least as strict; until then the strict records check continues to name the gap."
+ },
+ "entries": [
+  {
+   "id": "signing-reader-parity",
+   "check": "signing-reader-parity-check",
+   "outputs": [
+    "data/signing_readers/reader_parity.json",
+    "docs/SIGNING_READER_PARITY.md"
+   ],
+   "run_record": false,
+   "reads_history": false,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "integration-gate-controls",
+   "check": "integration-gate-controls-check",
+   "outputs": [
+    "data/integration/controls.json"
+   ],
+   "run_record": false,
+   "reads_history": false,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "integration-chain",
+   "check": "integration-chain-check",
+   "outputs": [
+    "data/integration/chains/wave7-integrated.json",
+    "docs/INTEGRATION_ORDER.md"
+   ],
+   "run_record": false,
+   "reads_history": true,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "integration-merge-validation",
+   "check": "integration-merge-validation-check",
+   "outputs": [
+    "data/integration/merge_validation/wave8-integrated.json"
+   ],
+   "run_record": false,
+   "reads_history": true,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "m15-offset-cap",
+   "check": "m15-offset-cap-check",
+   "outputs": [
+    "data/manifests/m15_offset_cap.json",
+    "docs/M15_OFFSET_CAP_PACKET.md"
+   ],
+   "run_record": false,
+   "reads_history": false,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "statute-report-adoption",
+   "check": "statute-report-adoption-check",
+   "outputs": [
+    "data/manifests/statute_report_adoption.json",
+    "data/manifests/statute_report_adoption_history.json"
+   ],
+   "run_record": false,
+   "reads_history": true,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "review-production-path",
+   "check": "review-production-path-check",
+   "outputs": [
+    "data/manifests/review_production_path.json",
+    "docs/REVIEW_PRODUCTION_PATH.md"
+   ],
+   "run_record": false,
+   "reads_history": false,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "review-operator-packet",
+   "check": "review-operator-packet-check",
+   "outputs": [
+    "data/manifests/review_operator_packet.json",
+    "docs/REVIEW_OPERATOR_PACKET.md"
+   ],
+   "run_record": false,
+   "reads_history": false,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "strict-json-unwalked-pair-design",
+   "check": "strict-json-unwalked-pair-design-check",
+   "outputs": [
+    "data/manifests/strict_json_unwalked_pair_design.json",
+    "docs/STRICT_JSON_UNWALKED_PAIR_PROTOCOL.md"
+   ],
+   "run_record": false,
+   "reads_history": false,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "strict-json-unwalked-pair-readiness",
+   "check": "strict-json-unwalked-pair-readiness-check",
+   "outputs": [
+    "data/manifests/strict_json_unwalked_pair_execution_readiness.json",
+    "docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md"
+   ],
+   "run_record": false,
+   "reads_history": false,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "legal-source-acquisition",
+   "check": "legal-source-acquisition-check",
+   "outputs": [
+    "data/legal_archive/acquisition_plan.json",
+    "data/legal_archive/execution_packet.json",
+    "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md",
+    "docs/LEGAL_L234_SOURCE_ACQUISITION_PLAN.md",
+    "docs/LEGAL_SOURCE_EXECUTION_PACKET.md"
+   ],
+   "run_record": false,
+   "reads_history": false,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "operator-decisions",
+   "check": "operator-decisions-check",
+   "outputs": [
+    "data/manifests/operator_decision_register.json",
+    "docs/OPERATOR_DECISION_REGISTER.md"
+   ],
+   "run_record": false,
+   "reads_history": false,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "operator-decision-agenda",
+   "check": "operator-decision-agenda-check",
+   "outputs": [
+    "data/manifests/operator_decision_agenda.json",
+    "docs/OPERATOR_DECISION_AGENDA.md"
+   ],
+   "run_record": false,
+   "reads_history": false,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  }
+ ],
+ "records": [
+  {
+   "path": "data/manifests/generated_staleness_history.json",
+   "kind": "history",
+   "exists": true,
+   "map_sha256": "9f275a8bf24a32baf2b562ec8a0fbf582248f08d7675e9a5d916ad55d767b78b",
+   "entries_read": 43,
+   "missing_entries": [
+    "signing-reader-parity",
+    "integration-gate-controls",
+    "integration-chain",
+    "integration-merge-validation",
+    "m15-offset-cap",
+    "statute-report-adoption",
+    "review-production-path",
+    "review-operator-packet",
+    "strict-json-unwalked-pair-design",
+    "strict-json-unwalked-pair-readiness",
+    "legal-source-acquisition",
+    "operator-decisions",
+    "operator-decision-agenda"
+   ],
+   "missing_scoped_entries": [
+    "signing-reader-parity",
+    "integration-gate-controls",
+    "integration-chain",
+    "integration-merge-validation",
+    "m15-offset-cap",
+    "statute-report-adoption",
+    "review-production-path",
+    "review-operator-packet",
+    "strict-json-unwalked-pair-design",
+    "strict-json-unwalked-pair-readiness",
+    "legal-source-acquisition",
+    "operator-decisions",
+    "operator-decision-agenda"
+   ],
+   "base": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+   "head": "ffc66244056cf470ba1011d9996c5dd34693532b"
+  },
+  {
+   "path": "data/manifests/generated_file_trace.json",
+   "kind": "trace",
+   "exists": true,
+   "map_sha256": "9f275a8bf24a32baf2b562ec8a0fbf582248f08d7675e9a5d916ad55d767b78b",
+   "entries_read": 43,
+   "missing_entries": [
+    "signing-reader-parity",
+    "integration-gate-controls",
+    "integration-chain",
+    "integration-merge-validation",
+    "m15-offset-cap",
+    "statute-report-adoption",
+    "review-production-path",
+    "review-operator-packet",
+    "strict-json-unwalked-pair-design",
+    "strict-json-unwalked-pair-readiness",
+    "legal-source-acquisition",
+    "operator-decisions",
+    "operator-decision-agenda"
+   ],
+   "missing_scoped_entries": [
+    "signing-reader-parity",
+    "integration-gate-controls",
+    "integration-chain",
+    "integration-merge-validation",
+    "m15-offset-cap",
+    "statute-report-adoption",
+    "review-production-path",
+    "review-operator-packet",
+    "strict-json-unwalked-pair-design",
+    "strict-json-unwalked-pair-readiness",
+    "legal-source-acquisition",
+    "operator-decisions",
+    "operator-decision-agenda"
+   ],
+   "commit": "ffc66244056cf470ba1011d9996c5dd34693532b"
+  }
+ ],
+ "controls": {
+  "scope_is_frozen_in_the_hand_written_map": true,
+  "an_extra_missing_entry_is_outside_this_file": true,
+  "a_scoped_entry_present_in_a_record_is_a_defect_of_this_file": true,
+  "no_check_is_run_by_writing_or_checking_this_file": true,
+  "strict_records_check_remains_strict": true
+ },
+ "eventual_repair": [
+  "read the history and trace again with a map carrying every scoped entry and commit those records",
+  "or commit a supplementary record with a control at least as strict",
+  "retire this scope and artifact in the same open change as either repair; rewrite no history"
+ ]
+}

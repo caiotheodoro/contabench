@@ -257,6 +257,69 @@ def test_the_document_blocks_are_what_the_committed_records_give() -> None:
     assert gs.record_consistency_problems(ROOT) == []
 
 
+SCOPED_DEBT_IDS = [
+    "signing-reader-parity",
+    "integration-gate-controls",
+    "integration-chain",
+    "integration-merge-validation",
+    "m15-offset-cap",
+    "statute-report-adoption",
+    "review-production-path",
+    "review-operator-packet",
+    "strict-json-unwalked-pair-design",
+    "strict-json-unwalked-pair-readiness",
+    "legal-source-acquisition",
+    "operator-decisions",
+    "operator-decision-agenda",
+]
+
+
+def test_the_m15_map_entry_names_the_inputs_a_traced_run_opened() -> None:
+    entry = next(e for e in _map()["entries"] if e["id"] == "m15-offset-cap")
+    for path in ("data/tables/simples_annexes_2027.json", "data/tipi/tipi_rates.json"):
+        assert gs.covered(path, entry["inputs"]), path
+
+
+def test_the_scoped_record_debt_is_exact_and_is_not_coverage() -> None:
+    """The wave-8/9 map entries missing from both wave-7 records are bounded, not laundered."""
+    gmap = _map()
+    assert gs.debt_scope_entries(gmap) == SCOPED_DEBT_IDS
+    coverage = gs.record_coverage(ROOT, gmap)
+    for rel in (gs.HISTORY_REL, gs.TRACE_REL):
+        assert coverage[rel]["missing_entries"] == SCOPED_DEBT_IDS
+        assert coverage[rel]["missing_scoped_entries"] == SCOPED_DEBT_IDS
+    doc = json.loads((ROOT / gs.DEBT_REL).read_text(encoding="utf-8"))
+    assert doc["schema"] == "contabench.generated_record_debt.v1"
+    assert [row["id"] for row in doc["entries"]] == SCOPED_DEBT_IDS
+    assert {row["state_in_committed_records"] for row in doc["entries"]} == {"not_read"}
+    assert doc["scope"]["not_coverage"] is True
+    assert doc["controls"]["strict_records_check_remains_strict"] is True
+    assert gs.scoped_debt_problems(ROOT) == []
+
+
+def test_the_scoped_debt_control_does_not_weaken_the_strict_records_reading() -> None:
+    problems = gs.record_problems(ROOT)
+    assert any(p.startswith(gs.HISTORY_REL + ": read with another map") for p in problems)
+    assert any(p.startswith(gs.TRACE_REL + ": read with another map") for p in problems)
+    for ident in SCOPED_DEBT_IDS:
+        assert any(ident in p for p in problems), ident
+
+
+def test_the_scoped_debt_control_refuses_a_silent_change_of_scope(monkeypatch) -> None:
+    gmap = _map()
+    shrunk = copy.deepcopy(gmap)
+    shrunk["record_debt_scope"]["entries"] = SCOPED_DEBT_IDS[1:]
+    monkeypatch.setattr(gs, "load_map", lambda repo: shrunk)
+    problems = gs.scoped_debt_problems(ROOT)
+    assert any("not exactly the frozen debt scope" in p for p in problems)
+
+    grown = copy.deepcopy(gmap)
+    grown["record_debt_scope"]["entries"] = [*SCOPED_DEBT_IDS, "review-pack"]
+    monkeypatch.setattr(gs, "load_map", lambda repo: grown)
+    problems = gs.scoped_debt_problems(ROOT)
+    assert any("not exactly the frozen debt scope" in p for p in problems)
+
+
 def test_the_history_record_counts_what_it_lists_and_claims_no_run_it_did_not_make() -> None:
     path = ROOT / gs.HISTORY_REL
     if not path.exists():

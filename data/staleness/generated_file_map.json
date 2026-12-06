@@ -5,6 +5,27 @@
   "data/manifests/**",
   "paper/generated/**"
  ],
+ "record_debt_scope": {
+  "schema": "contabench.generated_record_debt_scope.v1",
+  "what_this_is": "The frozen, explicit scope of generated-file map entries that the committed wave-7 history and trace records do not read. This is a bounded disclosure of missing coverage, not coverage: no current, failing or repaired state is inferred for any entry named here. A new missing entry is outside this scope until a dated decision changes it; a full or supplementary record repair retires this scope in the open rather than editing history.",
+  "entries": [
+   "signing-reader-parity",
+   "integration-gate-controls",
+   "integration-chain",
+   "integration-merge-validation",
+   "m15-offset-cap",
+   "statute-report-adoption",
+   "review-production-path",
+   "review-operator-packet",
+   "strict-json-unwalked-pair-design",
+   "strict-json-unwalked-pair-readiness",
+   "legal-source-acquisition",
+   "operator-decisions",
+   "operator-decision-agenda"
+  ],
+  "not_coverage": true,
+  "closure": "Read the history and trace again with a map carrying these entries, or commit a supplementary record with a control at least as strict; until then the strict records check continues to name the gap."
+ },
  "entries": [
   {
    "id": "review-pack",
@@ -955,6 +976,8 @@
     "data/manifests/statute_mutants_report.json",
     "data/manifests/statute_mutants_freshness.json",
     "data/manifests/statute_report_adoption.json",
+    "data/tables/simples_annexes_2027.json",
+    "data/tipi/**",
     "scripts/m15_offset_cap.py"
    ]
   },
@@ -1137,6 +1160,10 @@
    "reason": "says whether the audit's own records were read with the map as it is; rebuilds nothing"
   },
   {
+   "target": "generated-staleness-debt-check",
+   "reason": "the machine control of the audit's bounded missing-coverage disclosure; adding it to the records it scopes would be self-referential, and it compares no generated output of another entry"
+  },
+  {
    "target": "ci-merged-runs-check",
    "reason": "added at the wave-7 integration (D155) without a traced run: holds the hand-kept justification rows to the run ledger and the history of HEAD; rebuilds nothing"
   },
@@ -1277,6 +1304,10 @@
   {
    "pattern": "data/manifests/generated_staleness_history.json",
    "reason": "the records of this audit; `make generated-staleness-records-check` says whether they were read with the map as it is, and rebuilding them is the audit itself"
+  },
+  {
+   "pattern": "data/manifests/generated_staleness_debt.json",
+   "reason": "the bounded disclosure of coverage missing from the audit's records; `make generated-staleness-debt-check` holds it exactly, and making it an entry of the records it scopes would be self-referential"
   },
   {
    "pattern": "data/manifests/adversarial_statute_audit.json",

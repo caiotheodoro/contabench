@@ -143,6 +143,21 @@ No check opened a tracked file its entry does not name.
 
 The record is `data/manifests/generated_file_trace.json`.
 
+## Bounded missing coverage of the two records
+
+Both records above were read with the wave-7 map. Entries added to the map after that reading are
+not in either record. `data/manifests/generated_staleness_debt.json` is the machine-readable
+boundary of that debt: the hand-written map carries a frozen `record_debt_scope`, and
+`make generated-staleness-debt-check` fails if an entry outside that scope is missing, if a scoped
+entry is present in either record, or if the artifact is not what the tree gives.
+
+This is deliberately **not** a trace or history repair. The debt file runs no check, alters no
+output, reads no commit chain and infers no current, failing or repaired state. The strict
+`make generated-staleness-records-check` continues to fail while the records do not hold the scoped
+entries; the debt control only keeps the failure exactly scoped and visible. A later repair has to
+read the records again with a current map, or commit a supplementary record with a control at least
+as strict, and retire the scope in the same open change.
+
 ## Planted cases
 
 `data/manifests/generated_staleness_controls.json` (`make generated-staleness-controls`,
@@ -183,4 +198,7 @@ are not evidence about this repository.
   then do not hold. The spec was not extended in this lane and `closure-controls-check` fails on
   this tree until the integration, which renumbers the entry, accounts for it. The trace was
   not read again.
+- **The bounded debt file is not evidence of state.** It is a machine control around missing
+  coverage, not a supplementary history or trace, and the strict records check still names the
+  missing entries.
 - **Nothing is enforced on a branch.** No hook and no hosted job runs the merge check.
