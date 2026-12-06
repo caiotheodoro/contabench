@@ -529,6 +529,13 @@ legal-source-acquisition: ## The acts and veto messages the L2/L3/L4 wording poi
 legal-source-acquisition-check: ## Fail if the acquisition plan, execution packet or their documents are not what the tree produces, if a planted record is not refused, or if a record of data/legal_archive/acquisition_ledger.json does not pin its page (DECISIONS.md D170, D182). Writes nothing, fetches nothing.
 	PYTHONPATH=src $(PYTHON) scripts/legal_source_acquisition.py --check
 
+.PHONY: reviewer-answer-intake reviewer-answer-intake-check
+reviewer-answer-intake: ## The machine path an answer of the tax professional would travel: the question index of the D151/D170 evidence manifests cross-checked against the generated Portuguese documents, the answer-ledger schema and its refusals, the consequence engine over the survivorship matrix and the follows lines, planted controls in scratch, and the answer sheet in Portuguese laid out one-to-one with the record; writes data/manifests/reviewer_answer_intake.json, data/legal_archive/answer_ledger.json (empty), docs/REVIEWER_ANSWER_INTAKE.md and docs/LEGAL_L234_FOLHA_DE_RESPOSTAS.md (DECISIONS.md D201). Asks no professional, records no answer, fetches nothing, decides nothing; no model call, no test_frozen item (seconds).
+	PYTHONPATH=src $(PYTHON) scripts/reviewer_answer_intake.py
+
+reviewer-answer-intake-check: ## Fail if the committed intake packet, ledger or documents are not what the tree produces, if a planted answer is not refused, or if a record of data/legal_archive/answer_ledger.json is invalid (DECISIONS.md D201). Writes nothing, asks nothing (also a test).
+	PYTHONPATH=src $(PYTHON) scripts/reviewer_answer_intake.py --check
+
 .PHONY: legal-l234-prototype-tests legal-l234-prototype-tests-check
 legal-l234-prototype-tests: ## Run a fixed list of test files against each patch under data/legal_prototypes/ in a scratch copy of the tracked files, and once with no patch; record the tests that fail with the patch and pass without in data/manifests/legal_l234_prototype_tests.json and docs/LEGAL_L234_PROTOTYPE_TESTS.md (DECISIONS.md D151). Not the full suite; one pytest process at a time; edits no source file, decides nothing (minutes per patch on a loaded machine; not a step of validate).
 	PYTHONPATH=src $(PYTHON) scripts/legal_l234_prototype_tests.py
