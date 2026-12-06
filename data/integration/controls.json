@@ -1,8 +1,8 @@
 {
   "schema": "contabench.integration_gate_controls.v1",
   "what": "Planted cases on a scripted repository under a temporary directory, with a copy of scripts/integration_gate.py and data/integration/push_gate.json. Not a reading of this repository: no commit of it is read and no check of it is run.",
-  "cases": 41,
-  "held": 41,
+  "cases": 43,
+  "held": 43,
   "rows": [
     {
       "name": "a lane tip that does not collect is named before it is merged",
@@ -173,7 +173,7 @@
       "held": true
     },
     {
-      "name": "a validation receipt is written for each merge head, green or failing",
+      "name": "a validation receipt is written for each exact merge head, green or failing, without moving HEAD",
       "expected": [
         0,
         1
@@ -182,6 +182,30 @@
         0,
         1
       ],
+      "held": true
+    },
+    {
+      "name": "the exact-merge receipts name the merge commits, not the checkout's HEAD",
+      "expected": [
+        "b3ceb5bb67d8c5caf3b3f3ecdf3cc178b0def643",
+        "19068f295f70b564a08eca06fdfbe3871df90412"
+      ],
+      "got": [
+        "b3ceb5bb67d8c5caf3b3f3ecdf3cc178b0def643",
+        "19068f295f70b564a08eca06fdfbe3871df90412"
+      ],
+      "held": true
+    },
+    {
+      "name": "an in-place receipt of a commit other than HEAD is refused and writes nothing",
+      "expected": {
+        "rc": 2,
+        "receipts_before_after_same": true
+      },
+      "got": {
+        "rc": 2,
+        "receipts_before_after_same": true
+      },
       "held": true
     },
     {

@@ -1,0 +1,1015 @@
+{
+  "schema": "contabench.merge_validation_backfill.v1",
+  "what": "A derived backfill record for the first-parent merge heads of one integration chain. It binds exact merge identities to the validation evidence committed for them, to hosted lane-run observations related by ancestry, and to static facts about recursive generated followers. Building it reruns no validation. A lane-tip run is never merge-head validation; a green final descendant never backfills a merge; a non-zero exact receipt is preserved as a failure rather than hidden.",
+  "name": "wave9-integrated",
+  "base": "98fff1a9e2720afa936178eb85386b2e40c16b3e",
+  "head": "5d14dc307e2e5c2682575c7f617bccaf3cccec58",
+  "required_command": "make validate",
+  "derivation": {
+    "reads": [
+      "git first-parent history and committed trees",
+      "data/integration/merge_validation/<name>.json",
+      "data/manifests/ci_evidence/<commit>/run.json",
+      "data/manifests/decision_scope.json and tests/test_decision_scope.py as committed at each merge"
+    ],
+    "does_not_read": [
+      "local uncommitted validation receipts",
+      "hosted-run job logs beyond the committed run.json identity fields",
+      "lane validation claims as merge-head evidence"
+    ],
+    "reruns_validation": false
+  },
+  "collection_design": {
+    "exact_validate_receipt": {
+      "command_template": "make validate-receipt SCRATCH=1 COMMIT=<merge-commit>",
+      "implementation": "scripts/integration_gate.py record-validate --scratch --commit <merge-commit>",
+      "writes_outside_tree": ".git/contabench/validate_receipts/<merge-commit>.json and .log",
+      "ordering": "sequential, one validation process at a time",
+      "failure_rule": "a non-zero receipt is exact evidence of failure and is never edited, deleted or retried into the same file; an operational refusal before a receipt exists is not validation evidence",
+      "adoption_rule": "a descendant may copy ancestor receipts with make integration-adopt-receipts; a commit never carries a receipt of itself"
+    },
+    "segmented_supplement": {
+      "command_template": "make segmented-validate COMMIT=<merge-commit>",
+      "standing": "supplementary evidence only under D183; never a make validate receipt and never accepted by the push gate"
+    },
+    "not_evidence": [
+      "focused tests run near a merge",
+      "a hosted run of the unmerged lane tip",
+      "a green hosted or local run of a later integration head",
+      "this derived record itself"
+    ]
+  },
+  "rows": [
+    {
+      "commit": "702467a3da77df33a5f12faa2d6174a81d08df7b",
+      "tree": "f1df5a6857b333f644512a9765d44f6f8bd378f4",
+      "parents": [
+        "98fff1a9e2720afa936178eb85386b2e40c16b3e",
+        "8eafa1513690a5cbe921e34a3e43e3bd499193f9"
+      ],
+      "subject": "Merge wave-9 lane: typed CI claims conversion (D175)",
+      "first_parent": "98fff1a9e2720afa936178eb85386b2e40c16b3e",
+      "merged_lane_tip": "8eafa1513690a5cbe921e34a3e43e3bd499193f9",
+      "merged_lane_tip_subject": "Convert wave-8 typed CI claims on descendant",
+      "merge_validation": {
+        "state": "not_validated",
+        "collection": "not_recorded",
+        "receipt": {
+          "kind": "absent",
+          "receipt": null,
+          "rc": null,
+          "detail": "no receipt in the tree"
+        }
+      },
+      "lane_hosted_observations_merged_by_ancestry": [
+        {
+          "observed_commit": "8eafa1513690a5cbe921e34a3e43e3bd499193f9",
+          "run_id": 47572316099,
+          "status": "completed",
+          "conclusion": "failure",
+          "head_branch": "contabench-wave9/ci-typed-claims-conversion-descendant",
+          "run_attempt": 1,
+          "evidence_path": "data/manifests/ci_evidence/8eafa1513690a5cbe921e34a3e43e3bd499193f9/run.json",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47572316099",
+          "relationship_to_merged_lane_tip": "same_commit",
+          "scope": "hosted evidence of the lane before integration; not a local validate receipt and not validation of the merge head"
+        }
+      ],
+      "recursive_generated_follower": {
+        "entries_arriving_on_the_first_parent_line_at_this_merge": [
+          "D175"
+        ],
+        "required_decision_scope_arrival": {
+          "D175": {
+            "kind": "lane",
+            "merge": "702467a3da77df33a5f12faa2d6174a81d08df7b",
+            "tip": "8eafa1513690a5cbe921e34a3e43e3bd499193f9"
+          }
+        },
+        "committed_decision_scope_arrival": {
+          "D175": {
+            "present": true,
+            "kind": "line",
+            "merge": null,
+            "tip": null
+          }
+        },
+        "decision_scope_mismatches": {
+          "D175": {
+            "required": {
+              "kind": "lane",
+              "merge": "702467a3da77df33a5f12faa2d6174a81d08df7b",
+              "tip": "8eafa1513690a5cbe921e34a3e43e3bd499193f9"
+            },
+            "committed": {
+              "present": true,
+              "kind": "line",
+              "merge": null,
+              "tip": null
+            }
+          }
+        },
+        "decision_scope_manifest_present": true,
+        "decision_scope_test_present": true,
+        "validate_recipe_invokes_test": true,
+        "committed_decision_scope_is_certainly_not_the_rebuilt_form": true,
+        "exact_green_validate_is_structurally_unavailable": true,
+        "reading": "a static byte/schema comparison of the committed merge tree, not a validation run; it does not clear any other defect and does not make a red merge green"
+      },
+      "backfill": {
+        "state_in_committed_tree": "exact_receipt_absent",
+        "exact_command": "make validate-receipt SCRATCH=1 COMMIT=702467a3da77df33a5f12faa2d6174a81d08df7b",
+        "local_receipt_json": "<receipts-dir>/702467a3da77df33a5f12faa2d6174a81d08df7b.json",
+        "local_receipt_log": "<receipts-dir>/702467a3da77df33a5f12faa2d6174a81d08df7b.log",
+        "committed_receipt_json_after_adoption": "data/integration/validate_receipts/702467a3da77df33a5f12faa2d6174a81d08df7b.json"
+      }
+    },
+    {
+      "commit": "810513756134b28dba88b113e54634bdb12598ce",
+      "tree": "a74e9ceccab412c2e00d30f13e8af0e6f27b1028",
+      "parents": [
+        "702467a3da77df33a5f12faa2d6174a81d08df7b",
+        "1082074068d5853ce3ab3eb7537387054a7810f4"
+      ],
+      "subject": "Merge wave-9 lane: stale M15 prose repair (D176)",
+      "first_parent": "702467a3da77df33a5f12faa2d6174a81d08df7b",
+      "merged_lane_tip": "1082074068d5853ce3ab3eb7537387054a7810f4",
+      "merged_lane_tip_subject": "Renumber lane decision to D176 for integration",
+      "merge_validation": {
+        "state": "not_validated",
+        "collection": "not_recorded",
+        "receipt": {
+          "kind": "absent",
+          "receipt": null,
+          "rc": null,
+          "detail": "no receipt in the tree"
+        }
+      },
+      "lane_hosted_observations_merged_by_ancestry": [
+        {
+          "observed_commit": "729062072f4bddb4e5eb262463ba302f81075120",
+          "run_id": 47572526642,
+          "status": "completed",
+          "conclusion": "failure",
+          "head_branch": "contabench-wave9/stale-m15-prose-repair",
+          "run_attempt": 1,
+          "evidence_path": "data/manifests/ci_evidence/729062072f4bddb4e5eb262463ba302f81075120/run.json",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47572526642",
+          "relationship_to_merged_lane_tip": "ancestor_of_merged_lane_tip",
+          "scope": "hosted evidence of the lane before integration; not a local validate receipt and not validation of the merge head"
+        }
+      ],
+      "recursive_generated_follower": {
+        "entries_arriving_on_the_first_parent_line_at_this_merge": [
+          "D176"
+        ],
+        "required_decision_scope_arrival": {
+          "D176": {
+            "kind": "lane",
+            "merge": "810513756134b28dba88b113e54634bdb12598ce",
+            "tip": "1082074068d5853ce3ab3eb7537387054a7810f4"
+          }
+        },
+        "committed_decision_scope_arrival": {
+          "D176": {
+            "present": true,
+            "kind": "line",
+            "merge": null,
+            "tip": null
+          }
+        },
+        "decision_scope_mismatches": {
+          "D176": {
+            "required": {
+              "kind": "lane",
+              "merge": "810513756134b28dba88b113e54634bdb12598ce",
+              "tip": "1082074068d5853ce3ab3eb7537387054a7810f4"
+            },
+            "committed": {
+              "present": true,
+              "kind": "line",
+              "merge": null,
+              "tip": null
+            }
+          }
+        },
+        "decision_scope_manifest_present": true,
+        "decision_scope_test_present": true,
+        "validate_recipe_invokes_test": true,
+        "committed_decision_scope_is_certainly_not_the_rebuilt_form": true,
+        "exact_green_validate_is_structurally_unavailable": true,
+        "reading": "a static byte/schema comparison of the committed merge tree, not a validation run; it does not clear any other defect and does not make a red merge green"
+      },
+      "backfill": {
+        "state_in_committed_tree": "exact_receipt_absent",
+        "exact_command": "make validate-receipt SCRATCH=1 COMMIT=810513756134b28dba88b113e54634bdb12598ce",
+        "local_receipt_json": "<receipts-dir>/810513756134b28dba88b113e54634bdb12598ce.json",
+        "local_receipt_log": "<receipts-dir>/810513756134b28dba88b113e54634bdb12598ce.log",
+        "committed_receipt_json_after_adoption": "data/integration/validate_receipts/810513756134b28dba88b113e54634bdb12598ce.json"
+      }
+    },
+    {
+      "commit": "383a442183d09ab5bc2091cd787814e3678c5f59",
+      "tree": "2aff7894264067ddcd987b3723ee6c01e31277a1",
+      "parents": [
+        "810513756134b28dba88b113e54634bdb12598ce",
+        "a36611bd1b13c6f1533d76c9af3a45b0fab57aca"
+      ],
+      "subject": "Merge wave-9 lane: mutant adoption ancestry precision (D177)",
+      "first_parent": "810513756134b28dba88b113e54634bdb12598ce",
+      "merged_lane_tip": "a36611bd1b13c6f1533d76c9af3a45b0fab57aca",
+      "merged_lane_tip_subject": "Renumber lane decision to D177 for integration",
+      "merge_validation": {
+        "state": "not_validated",
+        "collection": "not_recorded",
+        "receipt": {
+          "kind": "absent",
+          "receipt": null,
+          "rc": null,
+          "detail": "no receipt in the tree"
+        }
+      },
+      "lane_hosted_observations_merged_by_ancestry": [
+        {
+          "observed_commit": "dd6d6574a910e25f1a16d3ca236f1af384b51fa6",
+          "run_id": 47573443481,
+          "status": "completed",
+          "conclusion": "failure",
+          "head_branch": "contabench-wave9/mutant-adoption-ancestry-precision",
+          "run_attempt": 1,
+          "evidence_path": "data/manifests/ci_evidence/dd6d6574a910e25f1a16d3ca236f1af384b51fa6/run.json",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47573443481",
+          "relationship_to_merged_lane_tip": "ancestor_of_merged_lane_tip",
+          "scope": "hosted evidence of the lane before integration; not a local validate receipt and not validation of the merge head"
+        }
+      ],
+      "recursive_generated_follower": {
+        "entries_arriving_on_the_first_parent_line_at_this_merge": [
+          "D177"
+        ],
+        "required_decision_scope_arrival": {
+          "D177": {
+            "kind": "lane",
+            "merge": "383a442183d09ab5bc2091cd787814e3678c5f59",
+            "tip": "a36611bd1b13c6f1533d76c9af3a45b0fab57aca"
+          }
+        },
+        "committed_decision_scope_arrival": {
+          "D177": {
+            "present": true,
+            "kind": "line",
+            "merge": null,
+            "tip": null
+          }
+        },
+        "decision_scope_mismatches": {
+          "D177": {
+            "required": {
+              "kind": "lane",
+              "merge": "383a442183d09ab5bc2091cd787814e3678c5f59",
+              "tip": "a36611bd1b13c6f1533d76c9af3a45b0fab57aca"
+            },
+            "committed": {
+              "present": true,
+              "kind": "line",
+              "merge": null,
+              "tip": null
+            }
+          }
+        },
+        "decision_scope_manifest_present": true,
+        "decision_scope_test_present": true,
+        "validate_recipe_invokes_test": true,
+        "committed_decision_scope_is_certainly_not_the_rebuilt_form": true,
+        "exact_green_validate_is_structurally_unavailable": true,
+        "reading": "a static byte/schema comparison of the committed merge tree, not a validation run; it does not clear any other defect and does not make a red merge green"
+      },
+      "backfill": {
+        "state_in_committed_tree": "exact_receipt_absent",
+        "exact_command": "make validate-receipt SCRATCH=1 COMMIT=383a442183d09ab5bc2091cd787814e3678c5f59",
+        "local_receipt_json": "<receipts-dir>/383a442183d09ab5bc2091cd787814e3678c5f59.json",
+        "local_receipt_log": "<receipts-dir>/383a442183d09ab5bc2091cd787814e3678c5f59.log",
+        "committed_receipt_json_after_adoption": "data/integration/validate_receipts/383a442183d09ab5bc2091cd787814e3678c5f59.json"
+      }
+    },
+    {
+      "commit": "06b89bd0ad944d212b05bdcbf0a91440902e8244",
+      "tree": "38e8380db4975fd60b515c1296761784e3550841",
+      "parents": [
+        "383a442183d09ab5bc2091cd787814e3678c5f59",
+        "298c6f82e0fd997335facd54d8c902ded44ecc8d"
+      ],
+      "subject": "Merge wave-9 lane: merge-chain validation policy (D178)",
+      "first_parent": "383a442183d09ab5bc2091cd787814e3678c5f59",
+      "merged_lane_tip": "298c6f82e0fd997335facd54d8c902ded44ecc8d",
+      "merged_lane_tip_subject": "Renumber lane decision to D178 for integration",
+      "merge_validation": {
+        "state": "not_validated",
+        "collection": "not_recorded",
+        "receipt": {
+          "kind": "absent",
+          "receipt": null,
+          "rc": null,
+          "detail": "no receipt in the tree"
+        }
+      },
+      "lane_hosted_observations_merged_by_ancestry": [
+        {
+          "observed_commit": "b779620363b6e8ff8550b7ce23667fd66f5f4764",
+          "run_id": 47575092958,
+          "status": "completed",
+          "conclusion": "failure",
+          "head_branch": "contabench-wave9/merge-chain-strong-bisectability",
+          "run_attempt": 1,
+          "evidence_path": "data/manifests/ci_evidence/b779620363b6e8ff8550b7ce23667fd66f5f4764/run.json",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47575092958",
+          "relationship_to_merged_lane_tip": "ancestor_of_merged_lane_tip",
+          "scope": "hosted evidence of the lane before integration; not a local validate receipt and not validation of the merge head"
+        }
+      ],
+      "recursive_generated_follower": {
+        "entries_arriving_on_the_first_parent_line_at_this_merge": [
+          "D178"
+        ],
+        "required_decision_scope_arrival": {
+          "D178": {
+            "kind": "lane",
+            "merge": "06b89bd0ad944d212b05bdcbf0a91440902e8244",
+            "tip": "298c6f82e0fd997335facd54d8c902ded44ecc8d"
+          }
+        },
+        "committed_decision_scope_arrival": {
+          "D178": {
+            "present": true,
+            "kind": "line",
+            "merge": null,
+            "tip": null
+          }
+        },
+        "decision_scope_mismatches": {
+          "D178": {
+            "required": {
+              "kind": "lane",
+              "merge": "06b89bd0ad944d212b05bdcbf0a91440902e8244",
+              "tip": "298c6f82e0fd997335facd54d8c902ded44ecc8d"
+            },
+            "committed": {
+              "present": true,
+              "kind": "line",
+              "merge": null,
+              "tip": null
+            }
+          }
+        },
+        "decision_scope_manifest_present": true,
+        "decision_scope_test_present": true,
+        "validate_recipe_invokes_test": true,
+        "committed_decision_scope_is_certainly_not_the_rebuilt_form": true,
+        "exact_green_validate_is_structurally_unavailable": true,
+        "reading": "a static byte/schema comparison of the committed merge tree, not a validation run; it does not clear any other defect and does not make a red merge green"
+      },
+      "backfill": {
+        "state_in_committed_tree": "exact_receipt_absent",
+        "exact_command": "make validate-receipt SCRATCH=1 COMMIT=06b89bd0ad944d212b05bdcbf0a91440902e8244",
+        "local_receipt_json": "<receipts-dir>/06b89bd0ad944d212b05bdcbf0a91440902e8244.json",
+        "local_receipt_log": "<receipts-dir>/06b89bd0ad944d212b05bdcbf0a91440902e8244.log",
+        "committed_receipt_json_after_adoption": "data/integration/validate_receipts/06b89bd0ad944d212b05bdcbf0a91440902e8244.json"
+      }
+    },
+    {
+      "commit": "dd8686d32506018ead89aec77868c9c534281b87",
+      "tree": "cfa533b690e8aad1e4e46874e0df320e97c317b2",
+      "parents": [
+        "06b89bd0ad944d212b05bdcbf0a91440902e8244",
+        "cdc54c4f6e1916cfa0835fd75031cefa602abaac"
+      ],
+      "subject": "Merge wave-9 lane: professional-review operator path (D179)",
+      "first_parent": "06b89bd0ad944d212b05bdcbf0a91440902e8244",
+      "merged_lane_tip": "cdc54c4f6e1916cfa0835fd75031cefa602abaac",
+      "merged_lane_tip_subject": "Renumber lane decision to D179 for integration",
+      "merge_validation": {
+        "state": "not_validated",
+        "collection": "not_recorded",
+        "receipt": {
+          "kind": "absent",
+          "receipt": null,
+          "rc": null,
+          "detail": "no receipt in the tree"
+        }
+      },
+      "lane_hosted_observations_merged_by_ancestry": [
+        {
+          "observed_commit": "702b38a6658a94605f6d1dfe2a1fd44d79c3a9a0",
+          "run_id": 47573424702,
+          "status": "completed",
+          "conclusion": "failure",
+          "head_branch": "contabench-wave9/professional-review-real-evidence-operator-path",
+          "run_attempt": 1,
+          "evidence_path": "data/manifests/ci_evidence/702b38a6658a94605f6d1dfe2a1fd44d79c3a9a0/run.json",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47573424702",
+          "relationship_to_merged_lane_tip": "ancestor_of_merged_lane_tip",
+          "scope": "hosted evidence of the lane before integration; not a local validate receipt and not validation of the merge head"
+        }
+      ],
+      "recursive_generated_follower": {
+        "entries_arriving_on_the_first_parent_line_at_this_merge": [
+          "D179"
+        ],
+        "required_decision_scope_arrival": {
+          "D179": {
+            "kind": "lane",
+            "merge": "dd8686d32506018ead89aec77868c9c534281b87",
+            "tip": "cdc54c4f6e1916cfa0835fd75031cefa602abaac"
+          }
+        },
+        "committed_decision_scope_arrival": {
+          "D179": {
+            "present": true,
+            "kind": "line",
+            "merge": null,
+            "tip": null
+          }
+        },
+        "decision_scope_mismatches": {
+          "D179": {
+            "required": {
+              "kind": "lane",
+              "merge": "dd8686d32506018ead89aec77868c9c534281b87",
+              "tip": "cdc54c4f6e1916cfa0835fd75031cefa602abaac"
+            },
+            "committed": {
+              "present": true,
+              "kind": "line",
+              "merge": null,
+              "tip": null
+            }
+          }
+        },
+        "decision_scope_manifest_present": true,
+        "decision_scope_test_present": true,
+        "validate_recipe_invokes_test": true,
+        "committed_decision_scope_is_certainly_not_the_rebuilt_form": true,
+        "exact_green_validate_is_structurally_unavailable": true,
+        "reading": "a static byte/schema comparison of the committed merge tree, not a validation run; it does not clear any other defect and does not make a red merge green"
+      },
+      "backfill": {
+        "state_in_committed_tree": "exact_receipt_absent",
+        "exact_command": "make validate-receipt SCRATCH=1 COMMIT=dd8686d32506018ead89aec77868c9c534281b87",
+        "local_receipt_json": "<receipts-dir>/dd8686d32506018ead89aec77868c9c534281b87.json",
+        "local_receipt_log": "<receipts-dir>/dd8686d32506018ead89aec77868c9c534281b87.log",
+        "committed_receipt_json_after_adoption": "data/integration/validate_receipts/dd8686d32506018ead89aec77868c9c534281b87.json"
+      }
+    },
+    {
+      "commit": "7be874ff3779912ef0b6f1ea24faeb33f92e1b75",
+      "tree": "f60691330a86c3c7abbd490a2c3eb23b820e353a",
+      "parents": [
+        "dd8686d32506018ead89aec77868c9c534281b87",
+        "75a4a4ad1a1c257b8a71fc227ad97d81986a04b9"
+      ],
+      "subject": "Merge wave-9 lane: strict-pair execution readiness (D180)",
+      "first_parent": "dd8686d32506018ead89aec77868c9c534281b87",
+      "merged_lane_tip": "75a4a4ad1a1c257b8a71fc227ad97d81986a04b9",
+      "merged_lane_tip_subject": "Renumber lane decision to D180 for integration",
+      "merge_validation": {
+        "state": "not_validated",
+        "collection": "not_recorded",
+        "receipt": {
+          "kind": "absent",
+          "receipt": null,
+          "rc": null,
+          "detail": "no receipt in the tree"
+        }
+      },
+      "lane_hosted_observations_merged_by_ancestry": [
+        {
+          "observed_commit": "21962da4de545927c31088052e46a15a652ba7d2",
+          "run_id": 47572253184,
+          "status": "completed",
+          "conclusion": "failure",
+          "head_branch": "contabench-wave9/strict-json-unwalked-pair-execution-readiness",
+          "run_attempt": 1,
+          "evidence_path": "data/manifests/ci_evidence/21962da4de545927c31088052e46a15a652ba7d2/run.json",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47572253184",
+          "relationship_to_merged_lane_tip": "ancestor_of_merged_lane_tip",
+          "scope": "hosted evidence of the lane before integration; not a local validate receipt and not validation of the merge head"
+        }
+      ],
+      "recursive_generated_follower": {
+        "entries_arriving_on_the_first_parent_line_at_this_merge": [
+          "D180"
+        ],
+        "required_decision_scope_arrival": {
+          "D180": {
+            "kind": "lane",
+            "merge": "7be874ff3779912ef0b6f1ea24faeb33f92e1b75",
+            "tip": "75a4a4ad1a1c257b8a71fc227ad97d81986a04b9"
+          }
+        },
+        "committed_decision_scope_arrival": {
+          "D180": {
+            "present": true,
+            "kind": "line",
+            "merge": null,
+            "tip": null
+          }
+        },
+        "decision_scope_mismatches": {
+          "D180": {
+            "required": {
+              "kind": "lane",
+              "merge": "7be874ff3779912ef0b6f1ea24faeb33f92e1b75",
+              "tip": "75a4a4ad1a1c257b8a71fc227ad97d81986a04b9"
+            },
+            "committed": {
+              "present": true,
+              "kind": "line",
+              "merge": null,
+              "tip": null
+            }
+          }
+        },
+        "decision_scope_manifest_present": true,
+        "decision_scope_test_present": true,
+        "validate_recipe_invokes_test": true,
+        "committed_decision_scope_is_certainly_not_the_rebuilt_form": true,
+        "exact_green_validate_is_structurally_unavailable": true,
+        "reading": "a static byte/schema comparison of the committed merge tree, not a validation run; it does not clear any other defect and does not make a red merge green"
+      },
+      "backfill": {
+        "state_in_committed_tree": "exact_receipt_absent",
+        "exact_command": "make validate-receipt SCRATCH=1 COMMIT=7be874ff3779912ef0b6f1ea24faeb33f92e1b75",
+        "local_receipt_json": "<receipts-dir>/7be874ff3779912ef0b6f1ea24faeb33f92e1b75.json",
+        "local_receipt_log": "<receipts-dir>/7be874ff3779912ef0b6f1ea24faeb33f92e1b75.log",
+        "committed_receipt_json_after_adoption": "data/integration/validate_receipts/7be874ff3779912ef0b6f1ea24faeb33f92e1b75.json"
+      }
+    },
+    {
+      "commit": "c6ac5678e385b927aa439a6124722fc222df1f72",
+      "tree": "8033c4d4d706564b32c053c719e329b4978563cc",
+      "parents": [
+        "7be874ff3779912ef0b6f1ea24faeb33f92e1b75",
+        "b68a972e2e4c7e57565273ab10d992ef380ad658"
+      ],
+      "subject": "Merge wave-9 lane: signing-reader hazard repair package (D181)",
+      "first_parent": "7be874ff3779912ef0b6f1ea24faeb33f92e1b75",
+      "merged_lane_tip": "b68a972e2e4c7e57565273ab10d992ef380ad658",
+      "merged_lane_tip_subject": "Renumber lane decision to D181 for integration",
+      "merge_validation": {
+        "state": "not_validated",
+        "collection": "not_recorded",
+        "receipt": {
+          "kind": "absent",
+          "receipt": null,
+          "rc": null,
+          "detail": "no receipt in the tree"
+        }
+      },
+      "lane_hosted_observations_merged_by_ancestry": [
+        {
+          "observed_commit": "01b41949014427183b9ea076f4005035152442e8",
+          "run_id": 47573296701,
+          "status": "completed",
+          "conclusion": "failure",
+          "head_branch": "contabench-wave9/signing-reader-hazard-repair-package",
+          "run_attempt": 1,
+          "evidence_path": "data/manifests/ci_evidence/01b41949014427183b9ea076f4005035152442e8/run.json",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47573296701",
+          "relationship_to_merged_lane_tip": "ancestor_of_merged_lane_tip",
+          "scope": "hosted evidence of the lane before integration; not a local validate receipt and not validation of the merge head"
+        }
+      ],
+      "recursive_generated_follower": {
+        "entries_arriving_on_the_first_parent_line_at_this_merge": [
+          "D181"
+        ],
+        "required_decision_scope_arrival": {
+          "D181": {
+            "kind": "lane",
+            "merge": "c6ac5678e385b927aa439a6124722fc222df1f72",
+            "tip": "b68a972e2e4c7e57565273ab10d992ef380ad658"
+          }
+        },
+        "committed_decision_scope_arrival": {
+          "D181": {
+            "present": true,
+            "kind": "line",
+            "merge": null,
+            "tip": null
+          }
+        },
+        "decision_scope_mismatches": {
+          "D181": {
+            "required": {
+              "kind": "lane",
+              "merge": "c6ac5678e385b927aa439a6124722fc222df1f72",
+              "tip": "b68a972e2e4c7e57565273ab10d992ef380ad658"
+            },
+            "committed": {
+              "present": true,
+              "kind": "line",
+              "merge": null,
+              "tip": null
+            }
+          }
+        },
+        "decision_scope_manifest_present": true,
+        "decision_scope_test_present": true,
+        "validate_recipe_invokes_test": true,
+        "committed_decision_scope_is_certainly_not_the_rebuilt_form": true,
+        "exact_green_validate_is_structurally_unavailable": true,
+        "reading": "a static byte/schema comparison of the committed merge tree, not a validation run; it does not clear any other defect and does not make a red merge green"
+      },
+      "backfill": {
+        "state_in_committed_tree": "exact_receipt_absent",
+        "exact_command": "make validate-receipt SCRATCH=1 COMMIT=c6ac5678e385b927aa439a6124722fc222df1f72",
+        "local_receipt_json": "<receipts-dir>/c6ac5678e385b927aa439a6124722fc222df1f72.json",
+        "local_receipt_log": "<receipts-dir>/c6ac5678e385b927aa439a6124722fc222df1f72.log",
+        "committed_receipt_json_after_adoption": "data/integration/validate_receipts/c6ac5678e385b927aa439a6124722fc222df1f72.json"
+      }
+    },
+    {
+      "commit": "c2374a6e8f8395dee82c8d44a64bb65807ba818e",
+      "tree": "adb25f1c8e4149145ea0b376cbb9359ad5c85467",
+      "parents": [
+        "c6ac5678e385b927aa439a6124722fc222df1f72",
+        "ad8d9b19efc9d37adff9823fe53c2a68cd78f05a"
+      ],
+      "subject": "Merge wave-9 lane: legal-source acquisition execution packet (D182)",
+      "first_parent": "c6ac5678e385b927aa439a6124722fc222df1f72",
+      "merged_lane_tip": "ad8d9b19efc9d37adff9823fe53c2a68cd78f05a",
+      "merged_lane_tip_subject": "Renumber lane decision to D182 for integration",
+      "merge_validation": {
+        "state": "not_validated",
+        "collection": "not_recorded",
+        "receipt": {
+          "kind": "absent",
+          "receipt": null,
+          "rc": null,
+          "detail": "no receipt in the tree"
+        }
+      },
+      "lane_hosted_observations_merged_by_ancestry": [],
+      "recursive_generated_follower": {
+        "entries_arriving_on_the_first_parent_line_at_this_merge": [
+          "D182"
+        ],
+        "required_decision_scope_arrival": {
+          "D182": {
+            "kind": "lane",
+            "merge": "c2374a6e8f8395dee82c8d44a64bb65807ba818e",
+            "tip": "ad8d9b19efc9d37adff9823fe53c2a68cd78f05a"
+          }
+        },
+        "committed_decision_scope_arrival": {
+          "D182": {
+            "present": true,
+            "kind": "line",
+            "merge": null,
+            "tip": null
+          }
+        },
+        "decision_scope_mismatches": {
+          "D182": {
+            "required": {
+              "kind": "lane",
+              "merge": "c2374a6e8f8395dee82c8d44a64bb65807ba818e",
+              "tip": "ad8d9b19efc9d37adff9823fe53c2a68cd78f05a"
+            },
+            "committed": {
+              "present": true,
+              "kind": "line",
+              "merge": null,
+              "tip": null
+            }
+          }
+        },
+        "decision_scope_manifest_present": true,
+        "decision_scope_test_present": true,
+        "validate_recipe_invokes_test": true,
+        "committed_decision_scope_is_certainly_not_the_rebuilt_form": true,
+        "exact_green_validate_is_structurally_unavailable": true,
+        "reading": "a static byte/schema comparison of the committed merge tree, not a validation run; it does not clear any other defect and does not make a red merge green"
+      },
+      "backfill": {
+        "state_in_committed_tree": "exact_receipt_absent",
+        "exact_command": "make validate-receipt SCRATCH=1 COMMIT=c2374a6e8f8395dee82c8d44a64bb65807ba818e",
+        "local_receipt_json": "<receipts-dir>/c2374a6e8f8395dee82c8d44a64bb65807ba818e.json",
+        "local_receipt_log": "<receipts-dir>/c2374a6e8f8395dee82c8d44a64bb65807ba818e.log",
+        "committed_receipt_json_after_adoption": "data/integration/validate_receipts/c2374a6e8f8395dee82c8d44a64bb65807ba818e.json"
+      }
+    },
+    {
+      "commit": "7903925cd73de313da3f9d5ac5cd7eb2922e0d32",
+      "tree": "5d3d9e8df2e739ace766ec253c9d9c8c6b4e8844",
+      "parents": [
+        "c2374a6e8f8395dee82c8d44a64bb65807ba818e",
+        "74125b6d4ddd019fb8ed283e88ebc6e06ab7dc13"
+      ],
+      "subject": "Merge wave-9 lane: segmented validation receipt (D183)",
+      "first_parent": "c2374a6e8f8395dee82c8d44a64bb65807ba818e",
+      "merged_lane_tip": "74125b6d4ddd019fb8ed283e88ebc6e06ab7dc13",
+      "merged_lane_tip_subject": "Renumber lane decision to D183 for integration",
+      "merge_validation": {
+        "state": "not_validated",
+        "collection": "not_recorded",
+        "receipt": {
+          "kind": "absent",
+          "receipt": null,
+          "rc": null,
+          "detail": "no receipt in the tree"
+        }
+      },
+      "lane_hosted_observations_merged_by_ancestry": [
+        {
+          "observed_commit": "ffb8ed3e68e3e70fe71abadf056d50c243ced08d",
+          "run_id": 47573562072,
+          "status": "completed",
+          "conclusion": "cancelled",
+          "head_branch": "contabench-wave9/full-local-pytest-completion-evidence",
+          "run_attempt": 1,
+          "evidence_path": "data/manifests/ci_evidence/ffb8ed3e68e3e70fe71abadf056d50c243ced08d/run.json",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47573562072",
+          "relationship_to_merged_lane_tip": "ancestor_of_merged_lane_tip",
+          "scope": "hosted evidence of the lane before integration; not a local validate receipt and not validation of the merge head"
+        }
+      ],
+      "recursive_generated_follower": {
+        "entries_arriving_on_the_first_parent_line_at_this_merge": [
+          "D183"
+        ],
+        "required_decision_scope_arrival": {
+          "D183": {
+            "kind": "lane",
+            "merge": "7903925cd73de313da3f9d5ac5cd7eb2922e0d32",
+            "tip": "74125b6d4ddd019fb8ed283e88ebc6e06ab7dc13"
+          }
+        },
+        "committed_decision_scope_arrival": {
+          "D183": {
+            "present": true,
+            "kind": "line",
+            "merge": null,
+            "tip": null
+          }
+        },
+        "decision_scope_mismatches": {
+          "D183": {
+            "required": {
+              "kind": "lane",
+              "merge": "7903925cd73de313da3f9d5ac5cd7eb2922e0d32",
+              "tip": "74125b6d4ddd019fb8ed283e88ebc6e06ab7dc13"
+            },
+            "committed": {
+              "present": true,
+              "kind": "line",
+              "merge": null,
+              "tip": null
+            }
+          }
+        },
+        "decision_scope_manifest_present": true,
+        "decision_scope_test_present": true,
+        "validate_recipe_invokes_test": true,
+        "committed_decision_scope_is_certainly_not_the_rebuilt_form": true,
+        "exact_green_validate_is_structurally_unavailable": true,
+        "reading": "a static byte/schema comparison of the committed merge tree, not a validation run; it does not clear any other defect and does not make a red merge green"
+      },
+      "backfill": {
+        "state_in_committed_tree": "exact_receipt_absent",
+        "exact_command": "make validate-receipt SCRATCH=1 COMMIT=7903925cd73de313da3f9d5ac5cd7eb2922e0d32",
+        "local_receipt_json": "<receipts-dir>/7903925cd73de313da3f9d5ac5cd7eb2922e0d32.json",
+        "local_receipt_log": "<receipts-dir>/7903925cd73de313da3f9d5ac5cd7eb2922e0d32.log",
+        "committed_receipt_json_after_adoption": "data/integration/validate_receipts/7903925cd73de313da3f9d5ac5cd7eb2922e0d32.json"
+      }
+    },
+    {
+      "commit": "4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be",
+      "tree": "3b7c998f6535e3d21f3e846d7e751916af04a733",
+      "parents": [
+        "7903925cd73de313da3f9d5ac5cd7eb2922e0d32",
+        "0334915113d8f68bd4b713a0c56fb12c3760e210"
+      ],
+      "subject": "Merge wave-9 lane: operator decision execution agenda (D184)",
+      "first_parent": "7903925cd73de313da3f9d5ac5cd7eb2922e0d32",
+      "merged_lane_tip": "0334915113d8f68bd4b713a0c56fb12c3760e210",
+      "merged_lane_tip_subject": "Renumber lane decision to D184 for integration",
+      "merge_validation": {
+        "state": "not_validated",
+        "collection": "not_recorded",
+        "receipt": {
+          "kind": "absent",
+          "receipt": null,
+          "rc": null,
+          "detail": "no receipt in the tree"
+        }
+      },
+      "lane_hosted_observations_merged_by_ancestry": [
+        {
+          "observed_commit": "dd0f75068e8e4a282fdb952c49e751aae926be0c",
+          "run_id": 47572361197,
+          "status": "completed",
+          "conclusion": "failure",
+          "head_branch": "contabench-wave9/operator-decision-register-execution-sharpening",
+          "run_attempt": 1,
+          "evidence_path": "data/manifests/ci_evidence/dd0f75068e8e4a282fdb952c49e751aae926be0c/run.json",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47572361197",
+          "relationship_to_merged_lane_tip": "ancestor_of_merged_lane_tip",
+          "scope": "hosted evidence of the lane before integration; not a local validate receipt and not validation of the merge head"
+        }
+      ],
+      "recursive_generated_follower": {
+        "entries_arriving_on_the_first_parent_line_at_this_merge": [
+          "D184"
+        ],
+        "required_decision_scope_arrival": {
+          "D184": {
+            "kind": "lane",
+            "merge": "4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be",
+            "tip": "0334915113d8f68bd4b713a0c56fb12c3760e210"
+          }
+        },
+        "committed_decision_scope_arrival": {
+          "D184": {
+            "present": true,
+            "kind": "line",
+            "merge": null,
+            "tip": null
+          }
+        },
+        "decision_scope_mismatches": {
+          "D184": {
+            "required": {
+              "kind": "lane",
+              "merge": "4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be",
+              "tip": "0334915113d8f68bd4b713a0c56fb12c3760e210"
+            },
+            "committed": {
+              "present": true,
+              "kind": "line",
+              "merge": null,
+              "tip": null
+            }
+          }
+        },
+        "decision_scope_manifest_present": true,
+        "decision_scope_test_present": true,
+        "validate_recipe_invokes_test": true,
+        "committed_decision_scope_is_certainly_not_the_rebuilt_form": true,
+        "exact_green_validate_is_structurally_unavailable": true,
+        "reading": "a static byte/schema comparison of the committed merge tree, not a validation run; it does not clear any other defect and does not make a red merge green"
+      },
+      "backfill": {
+        "state_in_committed_tree": "exact_receipt_absent",
+        "exact_command": "make validate-receipt SCRATCH=1 COMMIT=4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be",
+        "local_receipt_json": "<receipts-dir>/4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be.json",
+        "local_receipt_log": "<receipts-dir>/4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be.log",
+        "committed_receipt_json_after_adoption": "data/integration/validate_receipts/4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be.json"
+      }
+    },
+    {
+      "commit": "527a8990e856154bbdb9d73b44f1c194c3632369",
+      "tree": "7dbb5f88732366404b56e7b69f65cdb5a6c75a93",
+      "parents": [
+        "4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be",
+        "4f6d1a25d2777056c3953fb0c58b87c370b970fd"
+      ],
+      "subject": "Merge wave-9 lane: adversarial wave-8 verifier audit (D185)",
+      "first_parent": "4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be",
+      "merged_lane_tip": "4f6d1a25d2777056c3953fb0c58b87c370b970fd",
+      "merged_lane_tip_subject": "Renumber lane decision to D185 for integration",
+      "merge_validation": {
+        "state": "not_validated",
+        "collection": "not_recorded",
+        "receipt": {
+          "kind": "absent",
+          "receipt": null,
+          "rc": null,
+          "detail": "no receipt in the tree"
+        }
+      },
+      "lane_hosted_observations_merged_by_ancestry": [
+        {
+          "observed_commit": "a78cadb3814de91f7deaf68976469fa5b174aa06",
+          "run_id": 47572486227,
+          "status": "completed",
+          "conclusion": "failure",
+          "head_branch": "contabench-wave9/adversarial-wave8-verifier-integration-audit",
+          "run_attempt": 1,
+          "evidence_path": "data/manifests/ci_evidence/a78cadb3814de91f7deaf68976469fa5b174aa06/run.json",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47572486227",
+          "relationship_to_merged_lane_tip": "ancestor_of_merged_lane_tip",
+          "scope": "hosted evidence of the lane before integration; not a local validate receipt and not validation of the merge head"
+        }
+      ],
+      "recursive_generated_follower": {
+        "entries_arriving_on_the_first_parent_line_at_this_merge": [
+          "D185"
+        ],
+        "required_decision_scope_arrival": {
+          "D185": {
+            "kind": "lane",
+            "merge": "527a8990e856154bbdb9d73b44f1c194c3632369",
+            "tip": "4f6d1a25d2777056c3953fb0c58b87c370b970fd"
+          }
+        },
+        "committed_decision_scope_arrival": {
+          "D185": {
+            "present": false
+          }
+        },
+        "decision_scope_mismatches": {
+          "D185": {
+            "required": {
+              "kind": "lane",
+              "merge": "527a8990e856154bbdb9d73b44f1c194c3632369",
+              "tip": "4f6d1a25d2777056c3953fb0c58b87c370b970fd"
+            },
+            "committed": {
+              "present": false
+            }
+          }
+        },
+        "decision_scope_manifest_present": true,
+        "decision_scope_test_present": true,
+        "validate_recipe_invokes_test": true,
+        "committed_decision_scope_is_certainly_not_the_rebuilt_form": true,
+        "exact_green_validate_is_structurally_unavailable": true,
+        "reading": "a static byte/schema comparison of the committed merge tree, not a validation run; it does not clear any other defect and does not make a red merge green"
+      },
+      "backfill": {
+        "state_in_committed_tree": "exact_receipt_absent",
+        "exact_command": "make validate-receipt SCRATCH=1 COMMIT=527a8990e856154bbdb9d73b44f1c194c3632369",
+        "local_receipt_json": "<receipts-dir>/527a8990e856154bbdb9d73b44f1c194c3632369.json",
+        "local_receipt_log": "<receipts-dir>/527a8990e856154bbdb9d73b44f1c194c3632369.log",
+        "committed_receipt_json_after_adoption": "data/integration/validate_receipts/527a8990e856154bbdb9d73b44f1c194c3632369.json"
+      }
+    }
+  ],
+  "integration_line_observations_after_chain_head": [
+    {
+      "observed_commit": "9c41d9be9fc1b402c1f7c24f09e008b4bce2b8bb",
+      "run_id": 47583249466,
+      "status": "completed",
+      "conclusion": "failure",
+      "head_branch": "contabench-wave9-integrated",
+      "run_attempt": 1,
+      "evidence_path": "data/manifests/ci_evidence/9c41d9be9fc1b402c1f7c24f09e008b4bce2b8bb/run.json",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47583249466",
+      "relationship_to_merge_chain_head": "descendant",
+      "scope": "hosted evidence of the later recording/repair line; not validation of any intermediate merge head"
+    },
+    {
+      "observed_commit": "00f6e37af307cd2b6d332f72baf4774a79326ac1",
+      "run_id": 47591023985,
+      "status": "completed",
+      "conclusion": "failure",
+      "head_branch": "contabench-wave9-integrated",
+      "run_attempt": 1,
+      "evidence_path": "data/manifests/ci_evidence/00f6e37af307cd2b6d332f72baf4774a79326ac1/run.json",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47591023985",
+      "relationship_to_merge_chain_head": "descendant",
+      "scope": "hosted evidence of the later recording/repair line; not validation of any intermediate merge head"
+    },
+    {
+      "observed_commit": "8efb8f8e9a17a3f6a0a754e72c74bbf0959c0159",
+      "run_id": 47593290498,
+      "status": "completed",
+      "conclusion": "failure",
+      "head_branch": "contabench-wave9-integrated",
+      "run_attempt": 1,
+      "evidence_path": "data/manifests/ci_evidence/8efb8f8e9a17a3f6a0a754e72c74bbf0959c0159/run.json",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47593290498",
+      "relationship_to_merge_chain_head": "descendant",
+      "scope": "hosted evidence of the later recording/repair line; not validation of any intermediate merge head"
+    },
+    {
+      "observed_commit": "283c4b886121021da4f0e6e84bcacd34258c4e68",
+      "run_id": 47600082415,
+      "status": "completed",
+      "conclusion": "success",
+      "head_branch": "contabench-wave9-integrated",
+      "run_attempt": 2,
+      "evidence_path": "data/manifests/ci_evidence/283c4b886121021da4f0e6e84bcacd34258c4e68/run.json",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47600082415",
+      "relationship_to_merge_chain_head": "descendant",
+      "scope": "hosted evidence of the later recording/repair line; not validation of any intermediate merge head"
+    }
+  ],
+  "summary": {
+    "merge_heads": 11,
+    "merge_validation_states": {
+      "not_validated": 11
+    },
+    "receipt_kinds": {
+      "absent": 11
+    },
+    "exact_receipts_committed": 0,
+    "merge_heads_without_an_exact_committed_receipt": 11,
+    "lane_hosted_observations_merged_by_ancestry": 10,
+    "lane_hosted_observations_not_green": 10,
+    "rows_where_exact_green_validate_is_structurally_unavailable": 11,
+    "strongly_bisectable_under_merge_validation": false,
+    "backfill_complete_as_exact_committed_receipts": false
+  }
+}
