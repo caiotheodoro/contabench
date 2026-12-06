@@ -20,7 +20,16 @@ history stays as it is, and the record below says which of its commits cannot be
    the merge-chain rule reads; a non-zero receipt is a recorded failure, never a pass.
 3. **Before a gated ref is pushed:** `make validate-receipt` on a clean checkout of the head runs
    `make validate` and writes a receipt outside the tree (under the git directory, or
-   `$CONTABENCH_VALIDATE_RECEIPTS`). With the hook installed (`make push-gate-install`), a push
+   `$CONTABENCH_VALIDATE_RECEIPTS`). Before the command starts it also writes durable progress
+   under `progress/` beside the receipts: attempt, process identity, output-log counters, last
+   observed output line and whether the attempt finished, was interrupted or reached an explicit
+   runner bound (`VALIDATE_TIMEOUT=seconds`). A timeout or interruption is incomplete evidence,
+   never a validation failure. `make validate-receipt-harvest` reads that state without rerunning
+   anything and marks a dead attempt still marked running as an unobserved interruption; it does
+   not infer the signal, cancellation source or machine stop. The exact unsegmented command cannot
+   resume inside its one pytest process, so a later exact attempt starts again while the interrupted
+   attempt remains recorded. The resumable mechanism is the segmented runner of D183, supplementary
+   only. With the hook installed (`make push-gate-install`), a push
    that updates a ref named in `data/integration/push_gate.json` is refused unless a receipt of
    that commit, of its tree, with exit code 0, from a clean tree left clean, is there. A receipt
    of the parent does not let the child through: a commit made after the run (a recording
@@ -56,7 +65,9 @@ record says how long each run is.
   it and leaves no record (a planted case below shows it). It is an order the integrator keeps,
   with a refusal when it is forgotten, not a proof that it was kept.
 - A receipt is a file a person can write by hand. The tree checks that a receipt it holds names
-  its commit's tree; it cannot check that the run took place.
+  its commit's tree; it cannot check that the run took place. Progress state has the same limit,
+  and additionally records only what the local runner observed; it is never a receipt, a pass or
+  a failure.
 - Collection says the suite can start at a commit, not that it passes. A chain record runs
   `make validate` on no commit; the named files are the ones the integrator chose. A
   merge-validation record is the joining layer: it says which merge heads have an exact green

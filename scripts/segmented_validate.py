@@ -7,7 +7,9 @@ Makefile, runs every non-test step in the same order, and runs the test step as 
 segments of the pytest collection. Every segment is recorded before it starts, after it ends,
 and again if a later resume finds it unfinished. A passing segment is never rerun inside the
 same run; a failed segment is never laundered by retrying it. An interrupted attempt is marked
-as interrupted and only that unfinished segment is retried.
+as interrupted and only that unfinished segment is retried. An explicit per-step/segment timeout
+is incomplete evidence, never a validation failure; a dead runner can be harvested without
+starting any validation process.
 
 The receipt is deliberately **not** a `make validate` receipt and is not accepted by the push
 gate. Segmentation changes process boundaries: interaction effects across segment boundaries are
@@ -34,12 +36,15 @@ import datetime
 import hashlib
 import json
 import os
+import queue
 import re
 import shutil
 import signal
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import uuid
 from pathlib import Path
 from typing import Any
@@ -61,6 +66,14 @@ class RunnerInterrupted(RuntimeError):
     def __init__(self, signal_name: str) -> None:
         super().__init__(signal_name)
         self.signal_name = signal_name
+
+
+class StepTimeout(RuntimeError):
+    """The caller's explicit bound stopped a step or segment; not a validation failure."""
+
+    def __init__(self, seconds: int) -> None:
+        super().__init__(f"timeout after {seconds} seconds")
+        self.seconds = seconds
 
 
 def _now() -> str:
@@ -268,7 +281,13 @@ def clean_environment() -> dict[str, str]:
     return env
 
 
-def run_logged(argv: list[str], cwd: Path, log_path: Path, echo: bool = False) -> int:
+def run_logged(
+    argv: list[str],
+    cwd: Path,
+    log_path: Path,
+    echo: bool = False,
+    timeout_seconds: int | None = None,
+) -> int:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     proc = subprocess.Popen(
         argv,
@@ -281,29 +300,68 @@ def run_logged(argv: list[str], cwd: Path, log_path: Path, echo: bool = False) -
         start_new_session=True,
     )
     assert proc.stdout is not None
-    try:
-        with open(log_path, "w", encoding="utf-8") as log:
+    lines: queue.Queue[tuple[str, str | None]] = queue.Queue()
+
+    def pump() -> None:
+        assert proc.stdout is not None
+        try:
             for line in proc.stdout:
-                log.write(line)
-                if echo:
-                    sys.stdout.write(line)
-                    sys.stdout.flush()
-            rc = proc.wait()
+                lines.put(("line", line))
+        except Exception as exc:  # defensive: output capture must not disappear silently
+            lines.put(("pump_error", str(exc)))
+        finally:
+            lines.put(("end", None))
+
+    threading.Thread(target=pump, daemon=True).start()
+    deadline = time.monotonic() + timeout_seconds if timeout_seconds else None
+    saw_end = False
+    try:
+        with open(log_path, "w", encoding="utf-8", buffering=1) as log:
+            while not saw_end:
+                try:
+                    kind, value = lines.get(timeout=0.1)
+                except queue.Empty:
+                    kind, value = "tick", None
+                if kind == "line" and value is not None:
+                    log.write(value)
+                    log.flush()
+                    if echo:
+                        sys.stdout.write(value)
+                        sys.stdout.flush()
+                elif kind == "pump_error":
+                    raise SegmentedError(f"could not read child output: {value}")
+                elif kind == "end":
+                    saw_end = True
+                if deadline is not None and time.monotonic() >= deadline and proc.poll() is None:
+                    try:
+                        os.killpg(proc.pid, signal.SIGTERM)
+                    except (ProcessLookupError, PermissionError):
+                        pass
+                    try:
+                        proc.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        try:
+                            os.killpg(proc.pid, signal.SIGKILL)
+                        except (ProcessLookupError, PermissionError):
+                            pass
+                        proc.wait()
+                    raise StepTimeout(int(timeout_seconds or 0))
+            return proc.wait()
     except BaseException:
-        try:
-            os.killpg(proc.pid, signal.SIGTERM)
-        except (ProcessLookupError, PermissionError):
-            pass
-        try:
-            proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
+        if proc.poll() is None:
             try:
-                os.killpg(proc.pid, signal.SIGKILL)
+                os.killpg(proc.pid, signal.SIGTERM)
             except (ProcessLookupError, PermissionError):
                 pass
-            proc.wait()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    pass
+                proc.wait()
         raise
-    return rc
 
 
 def make_cmd(target: str, tools: Tools, extra_pytest: str | None = None) -> list[str]:
@@ -347,13 +405,19 @@ raise SystemExit(pytest.main(
     path.chmod(0o755)
 
 
-def collect_tests(cwd: Path, tools: Tools, log_path: Path, run_dir: Path) -> dict[str, Any]:
+def collect_tests(
+    cwd: Path,
+    tools: Tools,
+    log_path: Path,
+    run_dir: Path,
+    timeout_seconds: int | None = None,
+) -> dict[str, Any]:
     nodes_path = run_dir / "collected_nodeids.json"
     wrapper = run_dir / "collection.wrapper.py"
     nodes_path.unlink(missing_ok=True)
     write_collector_wrapper(wrapper, tools.python, nodes_path)
     argv = make_cmd("test", tools, str(wrapper))
-    rc = run_logged(argv, cwd, log_path)
+    rc = run_logged(argv, cwd, log_path, timeout_seconds=timeout_seconds)
     try:
         nodeids = json.loads(nodes_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -472,6 +536,72 @@ class RunLock:
             self.path.unlink(missing_ok=True)
 
 
+def runner_lock_state(run_dir: Path) -> str:
+    """Whether the lock file currently evidences an active runner process."""
+    path = run_dir / "runner.lock"
+    if not path.exists():
+        return "absent"
+    try:
+        doc = read_json(path)
+    except (OSError, ValueError):
+        return "unreadable"
+    return "active" if not RunLock._stale(doc) else "stale"
+
+
+def harvest_interrupted_run(run_dir: Path) -> tuple[dict[str, Any], bool]:
+    """Mark a dead runner's unfinished durable rows interrupted without rerunning anything.
+
+    This is harvesting, not validation: no test process is started, no pass or failure is
+    inferred, and the exact signal or termination source remains unknown unless the runner
+    itself recorded one before dying.
+    """
+    receipt = load_receipt(run_dir)
+    if receipt.get("finished") or receipt.get("state") != "running":
+        return receipt, False
+    lock_state = runner_lock_state(run_dir)
+    if lock_state == "active":
+        raise SegmentedError("the runner lock names a live process; wait or stop the runner, never harvest underneath it")
+    reason = (
+        "harvest found no active runner; the exact signal, cancellation source or machine "
+        "stop is unknown"
+    )
+    changed = False
+    for row in receipt.get("steps", {}).values():
+        for attempt in reversed(row.get("attempts", [])):
+            if attempt.get("state") == "running":
+                attempt["state"] = "interrupted"
+                attempt["ended_utc"] = _now()
+                attempt["interruption"] = reason
+                changed = True
+                break
+        if row.get("state") == "running":
+            row["state"] = "pending"
+            changed = True
+    collection_path = run_dir / "collection.json"
+    if collection_path.exists():
+        collection = read_json(collection_path)
+        nodeids = collection.get("nodeids", [])
+        size = int(receipt["segmentation"]["segment_size"])
+        segments = [nodeids[i : i + size] for i in range(0, len(nodeids), size)]
+        states = mark_interrupted_segments(run_dir, segments, reason)
+        refresh_progress(receipt, states)
+    receipt["state"] = "incomplete"
+    receipt["finished"] = False
+    receipt["run_complete"] = False
+    receipt["proof_of_no_failure"] = False
+    receipt["incomplete_reason"] = "unobserved interruption harvested before validation completed"
+    receipt["harvested_interruption"] = {
+        "harvested_utc": _now(),
+        "lock_state": lock_state,
+        "signal": None,
+        "detail": reason,
+        "rerun_started": False,
+        "validation_failure": False,
+    }
+    save_receipt(run_dir, receipt)
+    return receipt, True
+
+
 def default_runs_base(repo: Path) -> str:
     if os.environ.get(RECEIPTS_ENV):
         return os.environ[RECEIPTS_ENV]
@@ -557,7 +687,8 @@ def initial_receipt(
             "pytest is entered through pytest.main in a generated wrapper with a passive outcome-reporter plugin, not through the console script alone",
             "the pytest cache provider is disabled in every collection and segment process",
             "collection is run as a preflight before the validate steps and again on every resume; the segmented artifact is therefore not a bit-for-bit rehearsal of validate ordering",
-            "a process killed in a way that cannot write state is discovered only when resume finds a segment still marked running",
+            "a process killed in a way that cannot write state is discovered only when resume or harvest finds a segment still marked running",
+            "an explicit timeout is a runner bound and incomplete evidence, never evidence that a test failed",
             "tool versions are recorded, but mutable tool installations are not themselves hashed",
             "the receipt is a file a person can edit by hand; it is provenance, not cryptographic authenticity",
             "a scratch run resumed after its source clone is moved or deleted may be unable to recreate the checkout",
@@ -760,6 +891,7 @@ def run_test_segments(
     segments: list[list[str]],
     max_segments: int | None,
     echo: bool,
+    timeout_seconds: int | None = None,
 ) -> tuple[str, list[dict[str, Any]]]:
     states = mark_interrupted_segments(run_dir, segments, "resume found the segment marked running")
     ran_this_invocation = 0
@@ -792,7 +924,11 @@ def run_test_segments(
             refresh_progress(receipt, states)
             save_receipt(run_dir, receipt)
             rc = run_logged(
-                make_cmd("test", tools, str(paths["wrapper"])), cwd, attempt_log, echo=echo
+                make_cmd("test", tools, str(paths["wrapper"])),
+                cwd,
+                attempt_log,
+                echo=echo,
+                timeout_seconds=timeout_seconds,
             )
             analysis = analyze_reports(report_path, nodeids)
             attempt.update(
@@ -816,8 +952,14 @@ def run_test_segments(
                 f"{state['state']} ({len(nodeids)} nodes, pytest rc {rc})",
                 flush=True,
             )
-    except (KeyboardInterrupt, RunnerInterrupted) as exc:
-        reason = exc.signal_name if isinstance(exc, RunnerInterrupted) else "SIGINT"
+    except (KeyboardInterrupt, RunnerInterrupted, StepTimeout) as exc:
+        reason = (
+            exc.signal_name
+            if isinstance(exc, RunnerInterrupted)
+            else f"timeout after {exc.seconds} seconds"
+            if isinstance(exc, StepTimeout)
+            else "SIGINT"
+        )
         if current_index is not None:
             state = load_segment_state(run_dir, current_index, segments[current_index])
             for attempt in reversed(state.get("attempts", [])):
@@ -825,12 +967,16 @@ def run_test_segments(
                     attempt["state"] = "interrupted"
                     attempt["ended_utc"] = _now()
                     attempt["interruption"] = reason
+                    if isinstance(exc, StepTimeout):
+                        attempt["timeout"] = {"seconds": exc.seconds, "validation_failure": False}
                     break
             state["state"] = "pending"
             write_segment_state(run_dir, current_index, state)
             states[current_index] = state
         refresh_progress(receipt, states)
         save_receipt(run_dir, receipt)
+        if isinstance(exc, StepTimeout):
+            raise exc
         raise RunnerInterrupted(reason) from exc
 
     failed = [s for s in states if s.get("state") == "failed"]
@@ -850,6 +996,7 @@ def run_make_step(
     receipt: dict[str, Any],
     step: str,
     echo: bool,
+    timeout_seconds: int | None = None,
 ) -> str:
     row = receipt["steps"][step]
     # A process that died while a non-test step was running is honest partial state; rerun it.
@@ -873,13 +1020,21 @@ def run_make_step(
     save_receipt(run_dir, receipt)
     log_path = run_dir / "steps" / f"{step}.attempt{attempt_number}.log"
     try:
-        rc = run_logged(make_cmd(step, tools), cwd, log_path, echo=echo)
-    except (KeyboardInterrupt, RunnerInterrupted) as exc:
+        rc = run_logged(
+            make_cmd(step, tools), cwd, log_path, echo=echo, timeout_seconds=timeout_seconds
+        )
+    except (KeyboardInterrupt, RunnerInterrupted, StepTimeout) as exc:
         attempt["state"] = "interrupted"
         attempt["ended_utc"] = _now()
         attempt["interruption"] = (
-            exc.signal_name if isinstance(exc, RunnerInterrupted) else "SIGINT"
+            exc.signal_name
+            if isinstance(exc, RunnerInterrupted)
+            else f"timeout after {exc.seconds} seconds"
+            if isinstance(exc, StepTimeout)
+            else "SIGINT"
         )
+        if isinstance(exc, StepTimeout):
+            attempt["timeout"] = {"seconds": exc.seconds, "validation_failure": False}
         row["state"] = "pending"
         save_receipt(run_dir, receipt)
         raise
@@ -909,13 +1064,17 @@ def execute_run(
     scratch_mode: bool,
     max_segments: int | None = None,
     echo: bool = False,
+    timeout_seconds: int | None = None,
 ) -> dict[str, Any]:
     receipt = load_receipt(run_dir)
     if receipt.get("finished"):
         return receipt
+    if timeout_seconds is not None and timeout_seconds <= 0:
+        raise SegmentedError("timeout seconds must be positive when given")
     require_make_compatible_paths(tools, run_dir)
     scratch = None
     interrupted: str | None = None
+    timed_out: int | None = None
 
     def term_handler(signum, frame) -> None:  # noqa: ARG001
         raise RunnerInterrupted(signal.Signals(signum).name)
@@ -958,7 +1117,9 @@ def execute_run(
 
             # Recollect on every invocation. A changed collection cannot be blended into the
             # same run: the coverage digest is part of the claim.
-            collection = collect_tests(cwd, tools, run_dir / "collection.log", run_dir)
+            collection = collect_tests(
+                cwd, tools, run_dir / "collection.log", run_dir, timeout_seconds
+            )
             old_hash = receipt["segmentation"].get("collection_sha256")
             if old_hash not in (None, collection["sha256"]):
                 receipt["state"] = "incomplete"
@@ -1029,10 +1190,13 @@ def execute_run(
                 if pos == test_index:
                     try:
                         result, segment_states = run_test_segments(
-                            run_dir, cwd, tools, receipt, segments, max_segments, echo
+                            run_dir, cwd, tools, receipt, segments, max_segments, echo, timeout_seconds
                         )
                     except RunnerInterrupted as exc:
                         interrupted = exc.signal_name
+                        break
+                    except StepTimeout as exc:
+                        timed_out = exc.seconds
                         break
                     row["state"] = result
                     row["segmented"] = True
@@ -1042,15 +1206,26 @@ def execute_run(
                         break
                 else:
                     try:
-                        result = run_make_step(run_dir, cwd, tools, receipt, step, echo)
-                    except (KeyboardInterrupt, RunnerInterrupted) as exc:
-                        interrupted = (
-                            exc.signal_name if isinstance(exc, RunnerInterrupted) else "SIGINT"
-                        )
+                        result = run_make_step(run_dir, cwd, tools, receipt, step, echo, timeout_seconds)
+                    except (KeyboardInterrupt, RunnerInterrupted, StepTimeout) as exc:
+                        if isinstance(exc, StepTimeout):
+                            timed_out = exc.seconds
+                        else:
+                            interrupted = (
+                                exc.signal_name if isinstance(exc, RunnerInterrupted) else "SIGINT"
+                            )
                         break
                     if result != "passed":
                         stop = True
                         break
+            if timed_out is not None:
+                receipt["state"] = "incomplete"
+                receipt["incomplete_reason"] = (
+                    f"explicit runner timeout after {timed_out} seconds"
+                )
+                receipt["timeout"] = {"seconds": timed_out, "validation_failure": False}
+                save_receipt(run_dir, receipt)
+                return finish_incomplete(receipt, run_dir, scratch, repo)
             if interrupted is not None:
                 receipt["state"] = "incomplete"
                 receipt["incomplete_reason"] = f"runner interrupted by {interrupted}"
@@ -1127,6 +1302,12 @@ def execute_run(
             if scratch is not None:
                 scratch.close()
         raise
+    except StepTimeout as exc:
+        receipt["state"] = "incomplete"
+        receipt["incomplete_reason"] = f"explicit timeout after {exc.seconds} seconds"
+        receipt["timeout"] = {"seconds": exc.seconds, "validation_failure": False}
+        save_receipt(run_dir, receipt)
+        return finish_incomplete(receipt, run_dir, scratch, repo)
     finally:
         signal.signal(signal.SIGTERM, old_term)
         if scratch is not None:
@@ -1154,6 +1335,7 @@ def start_run(
     run_dir: Path | None,
     max_segments: int | None,
     echo: bool,
+    timeout_seconds: int | None = None,
 ) -> tuple[dict[str, Any], Path]:
     if segment_size <= 0:
         raise SegmentedError("segment size must be positive")
@@ -1175,14 +1357,28 @@ def start_run(
     run_dir.mkdir(parents=True, exist_ok=True)
     receipt = initial_receipt(repo, commit, tools, mode, segment_size, run_id)
     save_receipt(run_dir, receipt)
-    result = execute_run(repo, run_dir, tools, scratch_mode, max_segments, echo)
+    result = execute_run(repo, run_dir, tools, scratch_mode, max_segments, echo, timeout_seconds)
     return result, run_dir
 
 
-def resume_run(run_dir: Path, tools: Tools, max_segments: int | None, echo: bool) -> dict[str, Any]:
+def resume_run(
+    run_dir: Path,
+    tools: Tools,
+    max_segments: int | None,
+    echo: bool,
+    timeout_seconds: int | None = None,
+) -> dict[str, Any]:
     receipt = load_receipt(run_dir)
     repo = Path(receipt.get("repo") or ROOT)
-    return execute_run(repo, run_dir, tools, receipt["mode"] == "scratch_clone", max_segments, echo)
+    return execute_run(
+        repo,
+        run_dir,
+        tools,
+        receipt["mode"] == "scratch_clone",
+        max_segments,
+        echo,
+        timeout_seconds,
+    )
 
 
 def receipt_problems(receipt: dict[str, Any]) -> list[str]:
@@ -1353,6 +1549,11 @@ def print_status(run_dir: Path) -> int:
     if receipt.get("incomplete_reason"):
         print(f"incomplete: {receipt['incomplete_reason']}")
     print(f"proof_of_no_failure: {'yes' if receipt.get('proof_of_no_failure') else 'no'}")
+    if receipt.get("state") == "running":
+        lock_state = runner_lock_state(run_dir)
+        print(f"runner lock: {lock_state}")
+        if lock_state != "active":
+            print("the receipt still says running but no active runner is evidenced; use harvest, not a restart, to preserve the interrupted attempt")
     problems = check_run(run_dir)
     for problem in problems:
         print(f"receipt problem: {problem}", file=sys.stderr)
@@ -1380,11 +1581,23 @@ def main(argv: list[str] | None = None) -> int:
         help="diagnostic partial run; the receipt remains incomplete",
     )
     p.add_argument("--echo", action="store_true")
+    p.add_argument(
+        "--timeout-seconds",
+        type=int,
+        default=None,
+        help="optional bound for each step/segment process; reaching it is incomplete evidence, never a validation failure",
+    )
 
     p = sub.add_parser("resume", help="resume a run directory")
     p.add_argument("run_dir")
     p.add_argument("--max-segments", type=int, default=None)
     p.add_argument("--echo", action="store_true")
+    p.add_argument("--timeout-seconds", type=int, default=None)
+
+    p = sub.add_parser(
+        "harvest", help="mark a dead runner's partial state interrupted without rerunning anything"
+    )
+    p.add_argument("run_dir")
 
     p = sub.add_parser("status", help="print the honest state of a run directory")
     p.add_argument("run_dir")
@@ -1406,12 +1619,22 @@ def main(argv: list[str] | None = None) -> int:
                 Path(args.run_dir) if args.run_dir else None,
                 args.max_segments,
                 args.echo,
+                args.timeout_seconds,
             )
             print(f"segmented-validate: receipt: {run_dir / 'run.json'}")
         elif args.cmd == "resume":
             run_dir = Path(args.run_dir).resolve()
-            receipt = resume_run(run_dir, tools, args.max_segments, args.echo)
+            receipt = resume_run(run_dir, tools, args.max_segments, args.echo, args.timeout_seconds)
             print(f"segmented-validate: receipt: {run_dir / 'run.json'}")
+        elif args.cmd == "harvest":
+            run_dir = Path(args.run_dir).resolve()
+            receipt, changed = harvest_interrupted_run(run_dir)
+            print(
+                f"segmented-validate: harvest: {receipt['state']}"
+                + ("; dead running work marked interrupted" if changed else "; nothing to harvest")
+            )
+            print("nothing was rerun; this is incomplete evidence, never a validation failure or pass")
+            return 0 if receipt.get("state") != "running" else 1
         elif args.cmd == "check":
             problems = check_run(Path(args.run_dir).resolve())
             if problems:

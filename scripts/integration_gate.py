@@ -17,8 +17,11 @@ commits are pushed and stay as they are. This script does not rewrite one. It do
    `skip-list` prints them for `git bisect skip`, and `bisect-run` is a wrapper for
    `git bisect run` that answers 125 (cannot be tested) at such a commit.
 3. `record-validate` runs `make validate` on a clean tree and writes a receipt outside the tree:
-   commit, tree, exit code, whether the tree was clean before and after. A commit cannot hold a
-   receipt of itself; `adopt-receipts` copies the receipts of ancestors into the tree later.
+   commit, tree, exit code, whether the tree was clean before and after. Durable progress is
+   written before the command starts; an interrupted or explicitly timed-out runner is incomplete
+   evidence, never a validation failure. `harvest-validate-progress` marks a dead running attempt
+   interrupted without rerunning anything. A commit cannot hold a receipt of itself;
+   `adopt-receipts` copies the receipts of ancestors into the tree later.
 4. `pre-push` is a git hook (`install-hook`). A push that updates a ref matching
    `data/integration/push_gate.json` is refused unless a receipt with exit code 0 is of the
    commit pushed. Lane branches are not gated.
@@ -32,7 +35,8 @@ commits are pushed and stay as they are. This script does not rewrite one. It do
     integration_gate.py merge-validation --base A [--head B] --name NAME [--write]
     integration_gate.py skip-list
     integration_gate.py bisect-run -- COMMAND ...
-    integration_gate.py record-validate [--scratch]
+    integration_gate.py record-validate [--scratch] [--validate-timeout SECONDS]
+    integration_gate.py harvest-validate-progress [--commit C]
     integration_gate.py receipt-status [--commit C]
     integration_gate.py adopt-receipts
     integration_gate.py pre-push REMOTE URL        (stdin: the lines git gives a pre-push hook)
@@ -53,11 +57,15 @@ import datetime
 import fnmatch
 import json
 import os
+import queue
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,6 +80,7 @@ BEGIN = "<!-- BEGIN GENERATED: integration_gate {name} -->"
 END = "<!-- END GENERATED: integration_gate {name} -->"
 CHAIN_SCHEMA = "contabench.integration_chain.v1"
 RECEIPT_SCHEMA = "contabench.validate_receipt.v1"
+PROGRESS_SCHEMA = "contabench.validate_receipt_progress.v1"
 MERGE_VALIDATION_SCHEMA = "contabench.merge_validation.v1"
 RECEIPTS_ENV = "CONTABENCH_VALIDATE_RECEIPTS"
 ZERO = "0" * 40
@@ -778,6 +787,322 @@ def hosted_rows(repo: Path, doc: dict) -> list[dict]:
 # ---------------------------------------------------------------- receipts of the exit condition
 
 
+class ValidateRunInterrupted(RuntimeError):
+    """The local validate runner was interrupted; this is not a validation failure."""
+
+    def __init__(self, signal_name: str) -> None:
+        super().__init__(signal_name)
+        self.signal_name = signal_name
+
+
+class ValidateRunTimeout(RuntimeError):
+    """The caller's explicit validate time bound was reached; this is not a validation failure."""
+
+    def __init__(self, seconds: int) -> None:
+        super().__init__(f"validate timeout after {seconds} seconds")
+        self.seconds = seconds
+
+
+def write_json_atomic(path: Path, doc: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=path.name + ".", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as out:
+            out.write(render_json(doc))
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+def pid_start_time(pid: int) -> str | None:
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    try:
+        after_comm = stat.rsplit(")", 1)[1].split()
+        return after_comm[19]
+    except (IndexError, ValueError):
+        return None
+
+
+def process_identity_matches(pid: object, started: object) -> bool:
+    try:
+        number = int(pid)
+    except (TypeError, ValueError):
+        return False
+    if number <= 0 or started in (None, ""):
+        return False
+    return pid_start_time(number) == str(started)
+
+
+def validate_progress_path(out_dir: Path, sha: str) -> Path:
+    # Keep progress outside the flat receipt glob: `<sha>.json` remains exclusively a completed
+    # validate receipt, never a partial artifact.
+    return out_dir / "progress" / f"{sha}.json"
+
+
+def initial_validate_progress(repo: Path, sha: str, tree: str, command: str) -> dict:
+    return {
+        "schema": PROGRESS_SCHEMA,
+        "what": (
+            "Durable local progress state for exact unsegmented `make validate` attempts. "
+            "It distinguishes a stopped or timed-out runner from a completed validation "
+            "failure. It is not a validate receipt and is never read as a pass."
+        ),
+        "commit": sha,
+        "tree": tree,
+        "command": command,
+        "repo": str(repo.resolve()),
+        "state": "no_attempt",
+        "current_attempt": None,
+        "attempts": [],
+        "resume_semantics": {
+            "exact_unsegmented_validate_resumable": False,
+            "reason": (
+                "`make validate` enters pytest as one monolithic test process; this progress "
+                "record cannot truthfully restart that process at its last test. A new exact "
+                "attempt must start validate from the beginning and prior interrupted attempts "
+                "remain recorded."
+            ),
+            "resumable_supplementary_mechanism": (
+                "make segmented-validate / segmented-validate-resume; supplementary only, "
+                "never a validate receipt or push-gate evidence"
+            ),
+        },
+        "limits": [
+            "a running row with a dead recorded process is harvested as an unobserved interruption; the exact signal or killer is not inferred",
+            "output progress is the validate output observed by this runner, not independent proof of pytest internals",
+            "the file is provenance a person can edit, not cryptographic authenticity",
+        ],
+    }
+
+
+def load_validate_progress(path: Path) -> dict | None:
+    if not path.exists():
+        return None
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return doc if isinstance(doc, dict) and doc.get("schema") == PROGRESS_SCHEMA else None
+
+
+def harvest_validate_progress(repo: Path, out_dir: Path, sha: str) -> tuple[dict | None, bool, str]:
+    """Make an already dead unobserved runner explicit without rerunning validation.
+
+    Returns (document, changed, state). A live recorded runner is not touched. A completed
+    document is already harvested. This is evidence bookkeeping only: it never writes a
+    validate receipt, never retries a failed run, and never turns interruption into failure.
+    """
+    del repo  # the commit/tree binding is checked by readers of the document, not by process state
+    path = validate_progress_path(out_dir, sha)
+    doc = load_validate_progress(path)
+    if doc is None:
+        return None, False, "absent"
+    changed = False
+    live = False
+    for attempt in doc.get("attempts", []):
+        if attempt.get("state") != "running":
+            continue
+        if process_identity_matches(attempt.get("pid"), attempt.get("pid_start_time")):
+            live = True
+            continue
+        attempt["state"] = "interrupted"
+        attempt["ended_utc"] = _now()
+        attempt["interruption"] = {
+            "kind": "unobserved_interruption",
+            "detail": (
+                "harvest found the recorded runner process absent or reused; the exact "
+                "signal, cancellation source or machine stop is unknown"
+            ),
+        }
+        changed = True
+    attempts = doc.get("attempts", [])
+    latest = attempts[-1] if attempts else {}
+    if live:
+        doc["state"] = "running"
+    elif latest.get("state") == "finished":
+        # Earlier interrupted attempts remain in history without erasing the fact that the
+        # latest exact attempt completed. The receipt itself still decides pass/failure.
+        doc["state"] = "completed"
+    elif latest.get("state") == "interrupted":
+        if doc.get("state") == "running":
+            changed = True
+        doc["state"] = "interrupted"
+        doc["incomplete_reason"] = (
+            "no exact validate attempt completed after the latest interruption"
+        )
+    elif latest.get("state") == "timeout":
+        doc["state"] = "timeout"
+    if changed:
+        doc["updated_utc"] = _now()
+        write_json_atomic(path, doc)
+    return doc, changed, str(doc.get("state", "unknown"))
+
+
+def begin_validate_progress(
+    repo: Path, out_dir: Path, sha: str, tree: str, command: str, mode: str
+) -> tuple[dict, Path, int]:
+    path = validate_progress_path(out_dir, sha)
+    doc = load_validate_progress(path)
+    if doc is None:
+        doc = initial_validate_progress(repo, sha, tree, command)
+    if doc.get("commit") != sha or doc.get("tree") != tree or doc.get("command") != command:
+        raise RuntimeError(
+            "the existing validate progress file names another commit, tree or command; "
+            "refusing to blend evidence"
+        )
+    for attempt in doc.get("attempts", []):
+        if attempt.get("state") == "running":
+            if process_identity_matches(attempt.get("pid"), attempt.get("pid_start_time")):
+                raise RuntimeError(
+                    f"another exact validate runner for {sha[:12]} is active as pid "
+                    f"{attempt.get('pid')}; harvest or wait rather than blending attempts"
+                )
+            attempt["state"] = "interrupted"
+            attempt["ended_utc"] = _now()
+            attempt["interruption"] = {
+                "kind": "unobserved_interruption",
+                "detail": "a later attempt found the recorded runner process absent or reused",
+            }
+    number = max([int(a.get("attempt", 0)) for a in doc.get("attempts", [])] or [0]) + 1
+    attempt = {
+        "attempt": number,
+        "state": "running",
+        "mode": mode,
+        "started_utc": _now(),
+        "pid": os.getpid(),
+        "pid_start_time": pid_start_time(os.getpid()),
+        "progress": {
+            "log_lines": 0,
+            "log_bytes": 0,
+            "last_output_line": None,
+            "last_output_utc": None,
+            "progress_write_interval_seconds": 1,
+        },
+    }
+    doc.setdefault("attempts", []).append(attempt)
+    doc["current_attempt"] = number
+    doc["state"] = "running"
+    doc["updated_utc"] = _now()
+    write_json_atomic(path, doc)
+    return doc, path, number
+
+
+def current_validate_attempt(doc: dict, number: int) -> dict:
+    for attempt in reversed(doc.get("attempts", [])):
+        if attempt.get("attempt") == number:
+            return attempt
+    raise RuntimeError("the current validate attempt is absent from its progress document")
+
+
+def finish_validate_progress(
+    path: Path,
+    doc: dict,
+    number: int,
+    state: str,
+    **fields,
+) -> None:
+    attempt = current_validate_attempt(doc, number)
+    attempt["state"] = state
+    attempt["ended_utc"] = _now()
+    attempt.update(fields)
+    doc["state"] = {
+        "finished": "completed",
+        "interrupted": "interrupted",
+        "timeout": "timeout",
+    }.get(state, state)
+    doc["updated_utc"] = _now()
+    write_json_atomic(path, doc)
+
+
+def terminate_process_tree(proc: subprocess.Popen) -> None:
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        pass
+    try:
+        proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        proc.wait()
+
+
+def stream_validate_process(
+    proc: subprocess.Popen,
+    log_path: Path,
+    progress_doc: dict,
+    progress_path: Path,
+    attempt_number: int,
+    timeout_seconds: int | None,
+) -> int:
+    """Stream validate output to a durable log while maintaining throttled progress state."""
+    lines: queue.Queue[tuple[str, str | None]] = queue.Queue()
+
+    def pump() -> None:
+        assert proc.stdout is not None
+        try:
+            for line in proc.stdout:
+                lines.put(("line", line))
+        except Exception as exc:  # pragma: no cover - defensive; the runner must not hide it
+            lines.put(("pump_error", str(exc)))
+        finally:
+            lines.put(("end", None))
+
+    threading.Thread(target=pump, daemon=True).start()
+    deadline = (
+        time.monotonic() + timeout_seconds if timeout_seconds is not None and timeout_seconds > 0 else None
+    )
+    last_write = 0.0
+    attempt = current_validate_attempt(progress_doc, attempt_number)
+    saw_end = False
+    try:
+        with open(log_path, "w", encoding="utf-8", buffering=1) as log:
+            while not saw_end:
+                try:
+                    kind, value = lines.get(timeout=0.1)
+                except queue.Empty:
+                    kind, value = "tick", None
+                if kind == "line" and value is not None:
+                    sys.stdout.write(value)
+                    sys.stdout.flush()
+                    log.write(value)
+                    log.flush()
+                    progress = attempt["progress"]
+                    progress["log_lines"] += 1
+                    progress["log_bytes"] += len(value.encode("utf-8", errors="replace"))
+                    progress["last_output_line"] = value.rstrip("\r\n")[-500:]
+                    progress["last_output_utc"] = _now()
+                    now_mono = time.monotonic()
+                    if now_mono - last_write >= 1.0:
+                        progress_doc["updated_utc"] = _now()
+                        write_json_atomic(progress_path, progress_doc)
+                        last_write = now_mono
+                elif kind == "pump_error":
+                    raise RuntimeError(f"could not read validate output: {value}")
+                elif kind == "end":
+                    saw_end = True
+                if deadline is not None and time.monotonic() >= deadline and proc.poll() is None:
+                    terminate_process_tree(proc)
+                    raise ValidateRunTimeout(int(timeout_seconds or 0))
+            return proc.wait()
+    except (KeyboardInterrupt, ValidateRunInterrupted) as exc:
+        terminate_process_tree(proc)
+        name = exc.signal_name if isinstance(exc, ValidateRunInterrupted) else "SIGINT"
+        raise ValidateRunInterrupted(name) from exc
+    except BaseException:
+        if proc.poll() is None:
+            terminate_process_tree(proc)
+        raise
+
+
 def receipts_dir(repo: Path) -> Path:
     given = os.environ.get(RECEIPTS_ENV)
     if given:
@@ -800,12 +1125,20 @@ def record_validate(
     scratch_mode: bool,
     out_dir: Path,
     commit: str = "HEAD",
+    validate_timeout: int | None = None,
 ) -> dict:
     """Run the exit condition on one commit and write the receipt. In place the commit must be
     HEAD: the tree must be clean, and whether it is clean afterwards is recorded. In a scratch
     clone an ancestor or other commit present in the repository is read exactly, not the working
     tree; this is how a later descendant backfills the receipt of a merge head without moving
-    its own HEAD."""
+    its own HEAD.
+
+    Durable progress is written before the command starts. A stopped runner is incomplete
+    evidence, never a validation failure; the exact unsegmented command cannot resume inside
+    pytest, so a later attempt is explicitly a new attempt while the interrupted one remains
+    recorded."""
+    if validate_timeout is not None and validate_timeout <= 0:
+        raise RuntimeError("validate timeout must be positive when given")
     command = gate_config(repo)["required_command"]
     sha = _git(repo, "rev-parse", f"{commit}^{{commit}}").strip()
     head = _git(repo, "rev-parse", "HEAD").strip()
@@ -827,6 +1160,7 @@ def record_validate(
     scratch = None
     cwd = repo
     env = dict(_git_env())
+    mode = "scratch_clone" if scratch_mode else "in_place"
     if scratch_mode:
         assert tools is not None
         scratch = Scratch(repo)
@@ -834,19 +1168,67 @@ def record_validate(
         cwd = scratch.tree
         argv += [f"PYTHON={tools.python}", f"PYTEST={tools.pytest}", f"RUFF={tools.ruff}"]
         clean_before = True
+    progress_doc, progress_file, attempt_number = begin_validate_progress(
+        repo, out_dir, sha, tree, command, mode
+    )
     started = _now()
+
+    def term_handler(signum, frame) -> None:  # noqa: ARG001
+        raise ValidateRunInterrupted(signal.Signals(signum).name)
+
+    old_term = signal.signal(signal.SIGTERM, term_handler)
     try:
-        with open(log_path, "w", encoding="utf-8") as log:
+        try:
             proc = subprocess.Popen(
-                argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                text=True, errors="replace",
+                argv,
+                cwd=cwd,
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                errors="replace",
+                start_new_session=True,
             )
-            assert proc.stdout is not None
-            for line in proc.stdout:
-                sys.stdout.write(line)
-                sys.stdout.flush()
-                log.write(line)
-            rc = proc.wait()
+            rc = stream_validate_process(
+                proc, log_path, progress_doc, progress_file, attempt_number, validate_timeout
+            )
+        except ValidateRunTimeout as exc:
+            finish_validate_progress(
+                progress_file,
+                progress_doc,
+                attempt_number,
+                "timeout",
+                timeout={
+                    "seconds": exc.seconds,
+                    "meaning": "the runner's explicit bound was reached; this is incomplete evidence, not a validation failure",
+                },
+                log=str(log_path),
+            )
+            raise
+        except ValidateRunInterrupted as exc:
+            finish_validate_progress(
+                progress_file,
+                progress_doc,
+                attempt_number,
+                "interrupted",
+                interruption={"kind": "observed_signal", "signal": exc.signal_name},
+                log=str(log_path),
+            )
+            raise
+        except Exception as exc:
+            finish_validate_progress(
+                progress_file,
+                progress_doc,
+                attempt_number,
+                "interrupted",
+                interruption={
+                    "kind": "runner_error",
+                    "error_type": exc.__class__.__name__,
+                    "validation_failure": False,
+                },
+                log=str(log_path),
+            )
+            raise
         if scratch is not None:
             clean_after = _porcelain(scratch.tree) == ""
             head_after = _git(scratch.tree, "rev-parse", "HEAD").strip()
@@ -854,8 +1236,17 @@ def record_validate(
             clean_after = _porcelain(repo) == ""
             head_after = _git(repo, "rev-parse", "HEAD").strip()
     finally:
+        signal.signal(signal.SIGTERM, old_term)
         if scratch is not None:
             scratch.close()
+    finish_validate_progress(
+        progress_file,
+        progress_doc,
+        attempt_number,
+        "finished",
+        rc=rc,
+        log=str(log_path),
+    )
     tail = log_path.read_text(encoding="utf-8", errors="replace").splitlines()[-TAIL_LINES:]
     tail = [ln.replace(str(cwd), "<tree>") for ln in tail]
     receipt = {
@@ -869,13 +1260,25 @@ def record_validate(
         "tree": tree,
         "command": command,
         "rc": rc,
-        "mode": "scratch_clone" if scratch_mode else "in_place",
+        "mode": mode,
         "clean_before": clean_before,
         "clean_after": clean_after and head_after == sha,
         "python": (tools or Tools(None, None, None)).versions()["python"] if scratch_mode else _make_python(repo),
         "started_utc": started,
         "ended_utc": _now(),
         "tail": tail,
+        "progress": {
+            "file": str(progress_file),
+            "attempt": attempt_number,
+            "schema": PROGRESS_SCHEMA,
+            "interrupted_attempts_before_this_one": len(
+                [
+                    a
+                    for a in progress_doc.get("attempts", [])
+                    if a.get("attempt") != attempt_number and a.get("state") == "interrupted"
+                ]
+            ),
+        },
     }
     (out_dir / f"{sha}.json").write_text(render_json(receipt), encoding="utf-8")
     return receipt
@@ -1378,6 +1781,43 @@ def controls() -> dict:
               if (toy.receipts / f"{final}.json").exists() else None,
               "push": decide(final)})
 
+        # timeout and interruption evidence is durable without being a validation outcome.
+        toy.write("validate.sh", "sleep 5\nexit 0\n")
+        slow = toy.commit("validate sleeps past an explicit runner bound")
+        done = toy.gate("record-validate", "--validate-timeout", "1")
+        slow_progress_path = validate_progress_path(toy.receipts, slow)
+        slow_progress = json.loads(slow_progress_path.read_text(encoding="utf-8"))
+        case("an explicit validate timeout is incomplete evidence, never a failure receipt",
+             {"rc": 124, "receipt": False, "state": "timeout", "attempt_state": "timeout"},
+             {"rc": done.returncode,
+              "receipt": (toy.receipts / f"{slow}.json").exists(),
+              "state": slow_progress.get("state"),
+              "attempt_state": slow_progress["attempts"][-1].get("state")})
+        done = toy.gate("receipt-status")
+        case("receipt-status distinguishes the timeout from failure and absence of evidence",
+             {"rc": 1, "says_timeout": True},
+             {"rc": done.returncode, "says_timeout": "state is timeout" in done.stdout})
+        done = toy.gate("harvest-validate-progress")
+        case("harvesting a timeout writes no receipt and reruns nothing",
+             {"rc": 0, "receipt": False, "says_timeout": True},
+             {"rc": done.returncode,
+              "receipt": (toy.receipts / f"{slow}.json").exists(),
+              "says_timeout": "state timeout" in done.stdout})
+        planted_progress = json.loads(json.dumps(slow_progress))
+        planted_progress["state"] = "running"
+        planted_progress["attempts"][-1]["state"] = "running"
+        planted_progress["attempts"][-1]["pid"] = 99999999
+        planted_progress["attempts"][-1]["pid_start_time"] = "1"
+        slow_progress_path.write_text(render_json(planted_progress), encoding="utf-8")
+        done = toy.gate("harvest-validate-progress")
+        harvested = json.loads(slow_progress_path.read_text(encoding="utf-8"))
+        case("a dead running attempt is harvested as an unobserved interruption, not a failure",
+             {"rc": 0, "state": "interrupted", "kind": "unobserved_interruption", "receipt": False},
+             {"rc": done.returncode,
+              "state": harvested.get("state"),
+              "kind": harvested["attempts"][-1].get("interruption", {}).get("kind"),
+              "receipt": (toy.receipts / f"{slow}.json").exists()})
+
         # the hook, through git itself
         case("the hook is not installed in a new clone", "not_installed", hook_state(toy.repo))
         toy.gate("install-hook")
@@ -1662,7 +2102,20 @@ def cmd_record_validate(args) -> int:
             args.scratch,
             receipts_dir(ROOT),
             args.commit,
+            args.validate_timeout,
         )
+    except ValidateRunTimeout as exc:
+        _log(
+            f"record-validate: explicit timeout after {exc.seconds} seconds; durable progress "
+            "is incomplete evidence, not a validation failure"
+        )
+        return 124
+    except ValidateRunInterrupted as exc:
+        _log(
+            f"record-validate: interrupted by {exc.signal_name}; durable progress is incomplete "
+            "evidence, not a validation failure"
+        )
+        return 130
     except RuntimeError as exc:
         _log(f"record-validate: {exc}")
         return 2
@@ -1675,13 +2128,37 @@ def cmd_record_validate(args) -> int:
     return 0 if ok else 1
 
 
+def cmd_harvest_validate_progress(args) -> int:
+    sha = _git(ROOT, "rev-parse", f"{args.commit}^{{commit}}").strip()
+    doc, changed, state = harvest_validate_progress(ROOT, receipts_dir(ROOT), sha)
+    if doc is None:
+        print(f"{sha[:12]}: no durable validate-progress document")
+        return 1
+    print(
+        f"{sha[:12]}: durable validate-progress state {state}"
+        + (" (harvested a dead running attempt)" if changed else "")
+    )
+    if state == "running":
+        print("the recorded runner still appears active; nothing was rerun or harvested")
+        return 1
+    print("no validation was rerun; this is not a validate receipt and not a failure or pass")
+    return 0 if state in ("interrupted", "timeout", "completed") else 1
+
+
 def cmd_receipt_status(args) -> int:
     sha = _git(ROOT, "rev-parse", f"{args.commit}^{{commit}}").strip()
     why = receipt_refusal(ROOT, sha, receipts_dir(ROOT), gate_config(ROOT)["required_command"])
     if why is None:
         print(f"{sha[:12]}: a receipt of `{gate_config(ROOT)['required_command']}` with exit code 0 is of this commit")
         return 0
-    print(f"{sha[:12]}: {why}")
+    progress = load_validate_progress(validate_progress_path(receipts_dir(ROOT), sha))
+    if progress is not None:
+        print(
+            f"{sha[:12]}: {why}; durable validate-progress state is "
+            f"{progress.get('state', 'unknown')} (never a pass or a validation failure)"
+        )
+    else:
+        print(f"{sha[:12]}: {why}")
     return 1
 
 
@@ -1790,7 +2267,16 @@ def main(argv: list[str] | None = None) -> int:
         default="HEAD",
         help="commit to read; a commit other than HEAD requires --scratch",
     )
+    p.add_argument(
+        "--validate-timeout",
+        type=int,
+        default=None,
+        help="optional runner bound in seconds; reaching it is incomplete evidence, never a validation failure",
+    )
     p.set_defaults(fn=cmd_record_validate)
+    p = sub.add_parser("harvest-validate-progress")
+    p.add_argument("--commit", default="HEAD")
+    p.set_defaults(fn=cmd_harvest_validate_progress)
     p = sub.add_parser("receipt-status")
     p.add_argument("--commit", default="HEAD")
     p.set_defaults(fn=cmd_receipt_status)
