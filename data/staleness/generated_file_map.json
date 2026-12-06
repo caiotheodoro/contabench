@@ -972,6 +972,22 @@
    "reads_history": true
   },
   {
+   "id": "statute-mutant-rerun-readiness",
+   "check": "statute-mutant-rerun-readiness-check",
+   "build": "statute-mutant-rerun-readiness",
+   "outputs": [
+    "data/manifests/statute_mutant_rerun_readiness.json",
+    "docs/STATUTE_MUTANT_RERUN_READINESS.md"
+   ],
+   "inputs": [
+    "data/manifests/statute_mutants_report.json",
+    "data/manifests/statute_mutants_freshness.json",
+    "data/manifests/statute_report_adoption.json",
+    "scripts/statute_mutant_rerun_readiness.py",
+    "scripts/statute_mutants.py"
+   ]
+  },
+  {
    "id": "review-production-path",
    "check": "review-production-path-check",
    "build": "review-production-path",

@@ -129,6 +129,7 @@ Records that carry a marker word and are not labelled here (a list only):
 - `data/manifests/review_dry_run.json`: scripted
 - `data/manifests/review_production_path.json`: scripted
 - `data/manifests/selective_planted_effects.json`: planted
+- `data/manifests/statute_mutant_rerun_readiness.json`: planted
 - `data/manifests/statute_mutants_freshness.json`: planted
 - `data/manifests/statute_mutants_report.json`: planted
 - `data/manifests/statute_report_adoption.json`: planted

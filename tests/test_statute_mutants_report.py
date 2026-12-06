@@ -1158,3 +1158,142 @@ def test_the_provenance_gate_uses_the_git_relation_when_git_can_answer(
     paper, roadmap, box = _roadmap_box(tmp_path)
     monkeypatch.setattr(roadmap, "git_commit_relation", lambda _root, _commit: "head")
     assert _roadmap_fails(paper, roadmap, box, "the run commit is head here")
+
+
+def _rerun_readiness_script():
+    spec = importlib.util.spec_from_file_location(
+        "statute_mutant_rerun_readiness",
+        ROOT / "scripts/statute_mutant_rerun_readiness.py",
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_statute_mutant_rerun_readiness_manifest_and_document_are_current() -> None:
+    readiness = _rerun_readiness_script()
+    assert readiness.compare_outputs() == []
+    built = readiness.build()
+    assert built["schema"] == readiness.SCHEMA
+    assert built["state_on_this_tree"]["hash_state"] == "behind"
+    assert built["state_on_this_tree"]["evidence_class"] == "kills_supported"
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    adoption = json.loads(
+        (ROOT / "data/manifests/statute_report_adoption.json").read_text(encoding="utf-8")
+    )
+    assert built["inputs"]["report"]["n_mutants"] == report["n_mutants"]
+    assert built["inputs"]["adoption"]["counts"]["kills_supported"] == len(
+        adoption["rows"]["kills_supported"]
+    )
+    assert built["state_on_this_tree"]["exact_report_byte_identity"] is False
+    assert built["state_on_this_tree"]["all_killed_rows_have_standing_tests"] is True
+
+
+def test_rerun_readiness_never_blurs_identical_with_kills_supported() -> None:
+    readiness = _rerun_readiness_script()
+    built = readiness.build()
+    distinction = built["class_distinction"]
+    assert distinction["identical"]["is_byte_identity"] is True
+    assert distinction["kills_supported"]["is_byte_identity"] is False
+    assert "never render kills_supported as identical" in distinction["required_rendering"]
+    assert built["owner_policy"]["state"] == "open"
+    assert built["owner_policy"]["selected_class"] is None
+    text = readiness.DOC.read_text(encoding="utf-8")
+    assert "`kills_supported`" in text and "`identical`" in text
+    assert "not authorization" in text
+
+
+def test_rerun_requirements_follow_state_without_choosing_a_policy() -> None:
+    readiness = _rerun_readiness_script()
+    rows = {"kills_not_supported": [], "survivors_holding": [], "survivors_not_reverified": []}
+    supported = readiness.requirements("behind", "kills_supported", rows)
+    assert supported["to_restore_identical_byte_identity"]["full_report_run_required"] is True
+    assert supported["to_restore_identical_byte_identity"]["selective_scope_can_suffice"] is False
+    assert (
+        supported["to_keep_the_present_killed_rows_supported_as_kills_supported"][
+            "full_report_run_required"
+        ]
+        is False
+    )
+    identical = readiness.requirements("current", "identical", rows)
+    assert identical["to_restore_identical_byte_identity"]["full_report_run_required"] is False
+    lost = readiness.requirements(
+        "behind", "partly_supported", {**rows, "kills_not_supported": ["M01"]}
+    )
+    assert (
+        lost["to_keep_the_present_killed_rows_supported_as_kills_supported"][
+            "full_report_run_required"
+        ]
+        is True
+    )
+    survivor = readiness.requirements(
+        "current", "identical", {**rows, "survivors_not_reverified": ["M99"]}
+    )
+    assert (
+        survivor["to_reverify_survivors_and_the_control_list"]["full_report_run_required"] is True
+    )
+
+
+def test_rerun_readiness_commands_parse_and_only_the_full_block_plants_mutants() -> None:
+    readiness = _rerun_readiness_script()
+    built = readiness.build()
+    commands = {row["id"]: row for row in built["commands"]}
+    assert set(commands) == {
+        "setup-clean-tree-context",
+        "install-locked-environment",
+        "preflight",
+        "full-mutant-run-fresh",
+        "full-mutant-run-resume",
+        "refresh-freshness-and-adoption",
+        "post-run-checks",
+        "archive-output-artifacts",
+    }
+    for row in built["commands"]:
+        parsed = subprocess.run(
+            ["bash", "-n"], input=row["command"], text=True, capture_output=True
+        )
+        assert parsed.returncode == 0, (row["id"], parsed.stderr)
+        if not row["id"].startswith("full-mutant-run"):
+            assert row["starts_mutants"] == 0
+            assert "scripts/statute_mutants.py --fresh " not in row["command"]
+    full = commands["full-mutant-run-fresh"]
+    assert full["starts_mutants"] == "all" and full["long_running"] is True
+    assert "scripts/statute_mutants.py --fresh --jobs 1" in full["command"]
+    resume = commands["full-mutant-run-resume"]
+    assert "scripts/statute_mutants.py --jobs 1" in resume["command"]
+    assert "scripts/statute_mutants.py --fresh" not in resume["command"]
+    assert "-full-run-resume" in resume["command"] and "-full-run-fresh" in full["command"]
+    for forbidden in ("--only", "--recheck", "--regeneration-only", "--summarise"):
+        assert forbidden not in full["command"]
+    checks = commands["post-run-checks"]["command"]
+    assert "--require identical_but_for_files_never_run" in checks
+    assert "--require kills_supported" not in checks
+    assert "test_frozen" not in json.dumps(built["commands"])
+    assert "generate_full_split" not in json.dumps(built["commands"])
+
+
+def test_rerun_preflight_is_a_control_not_a_run_or_decision() -> None:
+    readiness = _rerun_readiness_script()
+    good = {
+        "inside_work_tree": True,
+        "tracked_status_lines": 0,
+        "venv_python_3_12": True,
+        "venv_python_version": "3.12",
+        "anchors_bad": [],
+        "mutant_list_matches": True,
+    }
+    assert readiness.evaluate_preflight(good)["ready"] is True
+    for key, value in (
+        ("inside_work_tree", False),
+        ("tracked_status_lines", 1),
+        ("venv_python_3_12", False),
+        ("anchors_bad", ["M01"]),
+        ("mutant_list_matches", False),
+    ):
+        hostile = dict(good, **{key: value})
+        report = readiness.evaluate_preflight(hostile)
+        assert report["ready"] is False
+    assert any("owner accepts" in row for row in report["does_not_prove"])
+    script_text = (ROOT / "scripts/statute_mutant_rerun_readiness.py").read_text(encoding="utf-8")
+    assert "SIGNS-CLOSURE-GATE" not in script_text
+    assert "generate_full_split" not in script_text
