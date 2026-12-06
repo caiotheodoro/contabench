@@ -1,0 +1,1308 @@
+{
+  "schema_version": "1",
+  "what": "The machine path an answer of the tax professional would travel: the question index of the two evidence manifests cross-checked against the generated Portuguese documents, the answer-ledger schema and its refusals, the consequence engine over the survivorship matrix of D151 and the follows lines of D170, and the answer sheet laid out one-to-one with the record. Written by scripts/reviewer_answer_intake.py.",
+  "decision": "DECISIONS.md D201",
+  "issue": 32,
+  "extends": [
+    "DECISIONS.md D151",
+    "DECISIONS.md D170",
+    "DECISIONS.md D182"
+  ],
+  "decides_nothing": true,
+  "an_answer_is_in_the_tree": false,
+  "asks_no_professional": true,
+  "fetches_nothing": true,
+  "calls_no_model": true,
+  "edits_no_source_file": true,
+  "part_of_the_blind_review_pack": false,
+  "reads": {
+    "merit_questions": "data/manifests/legal_l234_review_evidence.json",
+    "source_questions": "data/legal_archive/acquisition_plan.json",
+    "documents": [
+      "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md",
+      "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+    ],
+    "ledger": "data/legal_archive/answer_ledger.json"
+  },
+  "index": {
+    "n_questions": 58,
+    "n_merit": 12,
+    "n_source": 46,
+    "outra_is_offered_on_every_question": true,
+    "questions": {
+      "L2-1": {
+        "id": "L2-1",
+        "kind": "merit",
+        "finding": "L2",
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "text_pt": "A partir de 2027, em uma operação com produto de industrialização incentivada na Zona Franca de Manaus que mantenha alíquota positiva de IPI e que também esteja no campo de incidência do Imposto Seletivo, qual tributo é cobrado? Indique o dispositivo.",
+        "alternatives_pt": {
+          "a": "Somente o Imposto Seletivo.",
+          "b": "Somente o IPI.",
+          "c": "Os dois; a vedação de incidência cumulativa não alcança essa operação.",
+          "d": "A hipótese não ocorre: nenhum produto reúne as duas condições.",
+          "e": "Não é determinável com o texto vigente; depende de regulamentação."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md"
+      },
+      "L2-2": {
+        "id": "L2-2",
+        "kind": "merit",
+        "finding": "L2",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "A expressão 'não incidirá de forma cumulativa' refere-se à mesma operação, ao mesmo produto ao longo da cadeia, ou a outra relação entre os dois impostos? Como se concilia com a regra de que o Imposto Seletivo pode ter o mesmo fato gerador e a mesma base de cálculo de outros tributos?",
+        "alternatives_pt": {
+          "a": "À mesma operação.",
+          "b": "Ao mesmo produto ao longo da cadeia.",
+          "c": "A outra relação (descreva)."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md"
+      },
+      "L2-3": {
+        "id": "L2-3",
+        "kind": "merit",
+        "finding": "L2",
+        "letters": [
+          "a",
+          "b"
+        ],
+        "text_pt": "Para cada categoria de Imposto Seletivo do benchmark (bebidas açucaradas, bebidas alcoólicas, produtos fumígenos, veículos poluentes, bens minerais extraídos): um bem dessa categoria pode ter industrialização incentivada na Zona Franca de Manaus com alíquota positiva de IPI mantida a partir de 2027? Responda sim, não ou 'depende da classificação fiscal', com o dispositivo.",
+        "alternatives_pt": {
+          "a": "Não, para todas as categorias.",
+          "b": "Sim ou 'depende', para ao menos uma categoria."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md"
+      },
+      "L2-4": {
+        "id": "L2-4",
+        "kind": "merit",
+        "finding": "L2",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Se os dois impostos forem cobrados na mesma operação entre 2027 e 2032, enquanto o ICMS ainda é devido: o Imposto Seletivo integra a base de cálculo do IPI? Indique o dispositivo.",
+        "alternatives_pt": {
+          "a": "Sim.",
+          "b": "Não.",
+          "c": "A pergunta não se põe, porque os dois não são cobrados juntos."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md"
+      },
+      "L3-1": {
+        "id": "L3-1",
+        "kind": "merit",
+        "finding": "L3",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Na extração de bem mineral cujo produto é exportado pelo próprio extrativista, o Imposto Seletivo é devido? Indique o dispositivo e diga como lê o veto ao inciso I do art. 413 da LC 214/2025.",
+        "alternatives_pt": {
+          "a": "Sim, é devido.",
+          "b": "Não é devido.",
+          "c": "Não é determinável com o texto vigente."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md"
+      },
+      "L3-2": {
+        "id": "L3-2",
+        "kind": "merit",
+        "finding": "L3",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Se devido: o imposto pertence à operação de venda que o item descreve (deve constar do total do documento e do valor a recolher dessa venda) ou a um evento anterior, a extração, fora da operação descrita? A resposta é a mesma para a venda no mercado interno do mesmo bem?",
+        "alternatives_pt": {
+          "a": "Pertence à venda descrita, na exportação e no mercado interno.",
+          "b": "Pertence à extração, evento anterior, nos dois casos.",
+          "c": "A resposta difere entre exportação e mercado interno (explique)."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md"
+      },
+      "L3-3": {
+        "id": "L3-3",
+        "kind": "merit",
+        "finding": "L3",
+        "letters": [
+          "a",
+          "b"
+        ],
+        "text_pt": "A base de cálculo na extração é o valor de referência, cuja metodologia cabe a ato do chefe do Poder Executivo da União. Esse ato foi publicado? Na sua falta, o valor da venda pode ser usado como base em um item de benchmark? A alíquota de 0,25% é a alíquota fixada em lei ordinária ou apenas o teto?",
+        "alternatives_pt": {
+          "a": "O valor da venda é aceitável como base.",
+          "b": "O valor da venda não é aceitável; é preciso o valor de referência."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md"
+      },
+      "L3-4": {
+        "id": "L3-4",
+        "kind": "merit",
+        "finding": "L3",
+        "letters": [
+          "a",
+          "b"
+        ],
+        "text_pt": "A não incidência no fornecimento com fim específico de exportação a empresa comercial exportadora alcança o bem mineral extraído? Um item que diz apenas 'exportação direta' pode ser tratado da mesma forma?",
+        "alternatives_pt": {
+          "a": "Alcança, e a exportação direta recebe o mesmo tratamento.",
+          "b": "Não alcança, ou a exportação direta é tratada de outra forma."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md"
+      },
+      "L4-1": {
+        "id": "L4-1",
+        "kind": "merit",
+        "finding": "L4",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Nos itens de transição datados de 2025 e 2026, o enunciado declara como hipótese do benchmark que o crédito da etapa anterior é nulo em aquisição de uso ou consumo pessoal. Essa hipótese contraria norma vigente nesses anos para o ICMS, o PIS/Pasep, a COFINS ou o IPI? Indique o dispositivo.",
+        "alternatives_pt": {
+          "a": "Não contraria.",
+          "b": "Contraria, para ao menos um tributo.",
+          "c": "Depende de qual tributo é o valor da etapa anterior."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md"
+      },
+      "L4-2": {
+        "id": "L4-2",
+        "kind": "merit",
+        "finding": "L4",
+        "letters": [
+          "a",
+          "b"
+        ],
+        "text_pt": "Se a hipótese está correta, qual dispositivo a sustenta para cada tributo (ICMS, PIS/Pasep, COFINS, IPI)? Uma 'aquisição de uso ou consumo pessoal' é sempre 'alheia à atividade do estabelecimento'?",
+        "alternatives_pt": {
+          "a": "Há dispositivo para cada tributo que o item pode conter.",
+          "b": "Não há dispositivo que se possa citar para ao menos um tributo."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md"
+      },
+      "L4-3": {
+        "id": "L4-3",
+        "kind": "merit",
+        "finding": "L4",
+        "letters": [
+          "a",
+          "b"
+        ],
+        "text_pt": "Nos itens de serviço, em que o tributo legado é o ISS, há algum crédito a negar? O enunciado deveria dizer a que tributo se refere o valor da etapa anterior (`prior_stage_tax_paid_brl`)?",
+        "alternatives_pt": {
+          "a": "Não há crédito de ISS; o enunciado deveria nomear o tributo.",
+          "b": "O enunciado é suficiente como está."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md"
+      },
+      "L4-4": {
+        "id": "L4-4",
+        "kind": "merit",
+        "finding": "L4",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Para cada item da folha de respostas cujo gabarito muda com o indicador: o valor do gabarito está certo, o valor sem o indicador está certo, ou o item não é determinável?",
+        "alternatives_pt": {
+          "a": "O gabarito está certo em todos.",
+          "b": "O valor sem o indicador está certo em ao menos um.",
+          "c": "Ao menos um item não é determinável."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md"
+      },
+      "G-1": {
+        "id": "G-1",
+        "kind": "source",
+        "section": "general",
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "text_pt": "A página compilada de um ato no portal de legislação do Planalto (www.planalto.gov.br/ccivil_03) é fonte suficiente para estabelecer a redação de um dispositivo vigente em uma data determinada?",
+        "alternatives_pt": {
+          "a": "Sim.",
+          "b": "Sim, desde que conferida com a publicação no Diário Oficial da União.",
+          "c": "Não; é necessária a publicação no Diário Oficial da União.",
+          "d": "Não; é necessária outra fonte (indique)."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "G-2": {
+        "id": "G-2",
+        "kind": "source",
+        "section": "general",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Quando uma nota editorial da página compilada informa que a redação foi dada, ou o dispositivo foi incluído, por outro ato, é necessário ler o ato alterador para saber desde quando essa redação produz efeitos?",
+        "alternatives_pt": {
+          "a": "Sim, sempre.",
+          "b": "Somente quando o ato alterador tem cláusula de vigência ou de produção de efeitos diferente da data de sua publicação.",
+          "c": "Não; a nota editorial basta."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-l10485-1": {
+        "id": "A-l10485-1",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:l10485",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "As linhas abaixo remetem à Lei nº 10.485. Para ler essas linhas é necessário o texto do ato citado? Indique o dispositivo do ato citado que deve ser lido.",
+        "alternatives_pt": {
+          "a": "Sim. Dispositivo:",
+          "b": "Sim, e também a regulamentação desse dispositivo (indique o ato):",
+          "c": "Não; as linhas se leem sem o ato citado."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-l10485-2": {
+        "id": "A-l10485-2",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:l10485",
+        "letters": [
+          "a",
+          "b"
+        ],
+        "text_pt": "A fonte que o(a) senhor(a) usaria para consultar esse ato é a página abaixo? O endereço foi extraído de links das páginas arquivadas e não foi acessado.",
+        "alternatives_pt": {
+          "a": "Sim.",
+          "b": "Não; usaria (indique o endereço ou a publicação):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-l10865-1": {
+        "id": "A-l10865-1",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:l10865",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "As linhas abaixo trazem nota editorial que atribui a redação ou a inclusão do dispositivo à Lei nº 10.865. Desde que data a redação anotada produz efeitos? Indique o dispositivo do ato alterador que fixa essa data.",
+        "alternatives_pt": {
+          "a": "Desde a data de publicação do ato alterador. Data:",
+          "b": "Desde outra data fixada no próprio ato alterador. Data e dispositivo:",
+          "c": "A data varia conforme o dispositivo alterado (indique):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-l10865-2": {
+        "id": "A-l10865-2",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:l10865",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "A redação anterior a essa alteração continua aplicável a fatos geradores de algum período?",
+        "alternatives_pt": {
+          "a": "Não.",
+          "b": "Sim, aos fatos geradores anteriores à data indicada na pergunta anterior.",
+          "c": "Sim, por outra razão (indique o dispositivo):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-l10865-3": {
+        "id": "A-l10865-3",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:l10865",
+        "letters": [
+          "a",
+          "b"
+        ],
+        "text_pt": "A fonte que o(a) senhor(a) usaria para consultar esse ato é a página abaixo? O endereço foi extraído de links das páginas arquivadas e não foi acessado.",
+        "alternatives_pt": {
+          "a": "Sim.",
+          "b": "Não; usaria (indique o endereço ou a publicação):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-l11727-1": {
+        "id": "A-l11727-1",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:l11727",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "As linhas abaixo trazem nota editorial que atribui a redação ou a inclusão do dispositivo à Lei nº 11.727. Desde que data a redação anotada produz efeitos? Indique o dispositivo do ato alterador que fixa essa data.",
+        "alternatives_pt": {
+          "a": "Desde a data de publicação do ato alterador. Data:",
+          "b": "Desde outra data fixada no próprio ato alterador. Data e dispositivo:",
+          "c": "A data varia conforme o dispositivo alterado (indique):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-l11727-2": {
+        "id": "A-l11727-2",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:l11727",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "A redação anterior a essa alteração continua aplicável a fatos geradores de algum período?",
+        "alternatives_pt": {
+          "a": "Não.",
+          "b": "Sim, aos fatos geradores anteriores à data indicada na pergunta anterior.",
+          "c": "Sim, por outra razão (indique o dispositivo):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-l11727-3": {
+        "id": "A-l11727-3",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:l11727",
+        "letters": [
+          "a",
+          "b"
+        ],
+        "text_pt": "A fonte que o(a) senhor(a) usaria para consultar esse ato é a página abaixo? O endereço foi extraído de links das páginas arquivadas e não foi acessado.",
+        "alternatives_pt": {
+          "a": "Sim.",
+          "b": "Não; usaria (indique o endereço ou a publicação):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-l8248-1": {
+        "id": "A-l8248-1",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:l8248",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "As linhas abaixo remetem à Lei nº 8.248. Para ler essas linhas é necessário o texto do ato citado? Indique o dispositivo do ato citado que deve ser lido.",
+        "alternatives_pt": {
+          "a": "Sim. Dispositivo:",
+          "b": "Sim, e também a regulamentação desse dispositivo (indique o ato):",
+          "c": "Não; as linhas se leem sem o ato citado."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-l8248-2": {
+        "id": "A-l8248-2",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:l8248",
+        "letters": [
+          "a",
+          "b"
+        ],
+        "text_pt": "A fonte que o(a) senhor(a) usaria para consultar esse ato é a página abaixo? O endereço foi extraído de links das páginas arquivadas e não foi acessado.",
+        "alternatives_pt": {
+          "a": "Sim.",
+          "b": "Não; usaria (indique o endereço ou a publicação):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-lc171-1": {
+        "id": "A-lc171-1",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:lc171",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "As linhas abaixo trazem nota editorial que atribui a redação ou a inclusão do dispositivo à Lei Complementar nº 171. Desde que data a redação anotada produz efeitos? Indique o dispositivo do ato alterador que fixa essa data.",
+        "alternatives_pt": {
+          "a": "Desde a data de publicação do ato alterador. Data:",
+          "b": "Desde outra data fixada no próprio ato alterador. Data e dispositivo:",
+          "c": "A data varia conforme o dispositivo alterado (indique):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-lc171-2": {
+        "id": "A-lc171-2",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:lc171",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "A redação anterior a essa alteração continua aplicável a fatos geradores de algum período?",
+        "alternatives_pt": {
+          "a": "Não.",
+          "b": "Sim, aos fatos geradores anteriores à data indicada na pergunta anterior.",
+          "c": "Sim, por outra razão (indique o dispositivo):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-lc171-3": {
+        "id": "A-lc171-3",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:lc171",
+        "letters": [
+          "a",
+          "b"
+        ],
+        "text_pt": "A fonte que o(a) senhor(a) usaria para consultar esse ato é a página abaixo? O endereço foi extraído de links das páginas arquivadas e não foi acessado.",
+        "alternatives_pt": {
+          "a": "Sim.",
+          "b": "Não; usaria (indique o endereço ou a publicação):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-lc227-1": {
+        "id": "A-lc227-1",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:lc227",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "As linhas abaixo trazem nota editorial que atribui a redação ou a inclusão do dispositivo à Lei Complementar nº 227. Desde que data a redação anotada produz efeitos? Indique o dispositivo do ato alterador que fixa essa data.",
+        "alternatives_pt": {
+          "a": "Desde a data de publicação do ato alterador. Data:",
+          "b": "Desde outra data fixada no próprio ato alterador. Data e dispositivo:",
+          "c": "A data varia conforme o dispositivo alterado (indique):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-lc227-2": {
+        "id": "A-lc227-2",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:lc227",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "A redação anterior a essa alteração continua aplicável a fatos geradores de algum período?",
+        "alternatives_pt": {
+          "a": "Não.",
+          "b": "Sim, aos fatos geradores anteriores à data indicada na pergunta anterior.",
+          "c": "Sim, por outra razão (indique o dispositivo):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-lc227-3": {
+        "id": "A-lc227-3",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:lc227",
+        "letters": [
+          "a",
+          "b"
+        ],
+        "text_pt": "A fonte que o(a) senhor(a) usaria para consultar esse ato é a página abaixo? O endereço foi extraído de links das páginas arquivadas e não foi acessado.",
+        "alternatives_pt": {
+          "a": "Sim.",
+          "b": "Não; usaria (indique o endereço ou a publicação):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-mpv497-1": {
+        "id": "A-mpv497-1",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:mpv497",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "As linhas abaixo trazem nota editorial que atribui a redação ou a inclusão do dispositivo à Medida Provisória nº 497. Desde que data a redação anotada produz efeitos? Indique o dispositivo do ato alterador que fixa essa data.",
+        "alternatives_pt": {
+          "a": "Desde a data de publicação do ato alterador. Data:",
+          "b": "Desde outra data fixada no próprio ato alterador. Data e dispositivo:",
+          "c": "A data varia conforme o dispositivo alterado (indique):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-mpv497-2": {
+        "id": "A-mpv497-2",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:mpv497",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "A redação anterior a essa alteração continua aplicável a fatos geradores de algum período?",
+        "alternatives_pt": {
+          "a": "Não.",
+          "b": "Sim, aos fatos geradores anteriores à data indicada na pergunta anterior.",
+          "c": "Sim, por outra razão (indique o dispositivo):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-mpv497-3": {
+        "id": "A-mpv497-3",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:mpv497",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "A Medida Provisória nº 497 foi convertida em lei?",
+        "alternatives_pt": {
+          "a": "Sim. Lei de conversão (número e data):",
+          "b": "Não; perdeu a eficácia.",
+          "c": "Não sei."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "A-mpv497-4": {
+        "id": "A-mpv497-4",
+        "kind": "source",
+        "section": "acts",
+        "target": "act:mpv497",
+        "letters": [
+          "a",
+          "b"
+        ],
+        "text_pt": "A fonte que o(a) senhor(a) usaria para consultar esse ato é a página abaixo? O endereço foi extraído de links das páginas arquivadas e não foi acessado.",
+        "alternatives_pt": {
+          "a": "Sim.",
+          "b": "Não; usaria (indique o endereço ou a publicação):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "V-1-1": {
+        "id": "V-1-1",
+        "kind": "source",
+        "section": "vetoed_lines",
+        "target": "veto_message:lc214:vep-88-25",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "A linha abaixo é um dispositivo vetado. As razões desse veto estão na mensagem de veto indicada no cabeçalho da página arquivada (endereço abaixo, extraído da página e não acessado)?",
+        "alternatives_pt": {
+          "a": "Sim.",
+          "b": "Não; estão em outra mensagem (indique):",
+          "c": "Não sei."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "V-1-2": {
+        "id": "V-1-2",
+        "kind": "source",
+        "section": "vetoed_lines",
+        "target": "veto_message:lc214:vep-88-25",
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "text_pt": "Esse veto foi apreciado pelo Congresso Nacional?",
+        "alternatives_pt": {
+          "a": "Sim, e foi mantido.",
+          "b": "Sim, e foi rejeitado; o dispositivo foi promulgado (indique onde está o texto):",
+          "c": "Ainda não foi apreciado na data desta resposta.",
+          "d": "Não sei."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "V-1-3": {
+        "id": "V-1-3",
+        "kind": "source",
+        "section": "vetoed_lines",
+        "target": "veto_message:lc214:vep-88-25",
+        "letters": [
+          "a",
+          "b"
+        ],
+        "text_pt": "O texto vetado ou as razões do veto alteram a leitura dos demais dispositivos do mesmo artigo citados nas perguntas L3 de `docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md`?",
+        "alternatives_pt": {
+          "a": "Não.",
+          "b": "Sim (explique e indique o dispositivo):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "V-2-1": {
+        "id": "V-2-1",
+        "kind": "source",
+        "section": "vetoed_lines",
+        "target": "veto_message:lc214:vep-88-25",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "A linha abaixo é um dispositivo vetado. As razões desse veto estão na mensagem de veto indicada no cabeçalho da página arquivada (endereço abaixo, extraído da página e não acessado)?",
+        "alternatives_pt": {
+          "a": "Sim.",
+          "b": "Não; estão em outra mensagem (indique):",
+          "c": "Não sei."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "V-2-2": {
+        "id": "V-2-2",
+        "kind": "source",
+        "section": "vetoed_lines",
+        "target": "veto_message:lc214:vep-88-25",
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "text_pt": "Esse veto foi apreciado pelo Congresso Nacional?",
+        "alternatives_pt": {
+          "a": "Sim, e foi mantido.",
+          "b": "Sim, e foi rejeitado; o dispositivo foi promulgado (indique onde está o texto):",
+          "c": "Ainda não foi apreciado na data desta resposta.",
+          "d": "Não sei."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "V-2-3": {
+        "id": "V-2-3",
+        "kind": "source",
+        "section": "vetoed_lines",
+        "target": "veto_message:lc214:vep-88-25",
+        "letters": [
+          "a",
+          "b"
+        ],
+        "text_pt": "O texto vetado ou as razões do veto alteram a leitura dos demais dispositivos do mesmo artigo citados nas perguntas L2 de `docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md`?",
+        "alternatives_pt": {
+          "a": "Não.",
+          "b": "Sim (explique e indique o dispositivo):"
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-01-1": {
+        "id": "R-01-1",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:01",
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "text_pt": "A linha abaixo remete a matéria a outro ato. Esse ato já foi editado?",
+        "alternatives_pt": {
+          "a": "Sim. Ato (espécie, número e data):",
+          "b": "Não, até a data desta resposta.",
+          "c": "A linha remete a dispositivo da própria lei em que está (indique):",
+          "d": "Não sei."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-01-2": {
+        "id": "R-01-2",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:01",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Enquanto esse ato não existir, o que se aplica à matéria?",
+        "alternatives_pt": {
+          "a": "A regra da linha não é aplicável até a edição do ato.",
+          "b": "Aplica-se regra transitória ou subsidiária (indique o dispositivo):",
+          "c": "Não se aplica: o ato já existe."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-02-1": {
+        "id": "R-02-1",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:02",
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "text_pt": "A linha abaixo remete a matéria a outro ato. Esse ato já foi editado?",
+        "alternatives_pt": {
+          "a": "Sim. Ato (espécie, número e data):",
+          "b": "Não, até a data desta resposta.",
+          "c": "A linha remete a dispositivo da própria lei em que está (indique):",
+          "d": "Não sei."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-02-2": {
+        "id": "R-02-2",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:02",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Enquanto esse ato não existir, o que se aplica à matéria?",
+        "alternatives_pt": {
+          "a": "A regra da linha não é aplicável até a edição do ato.",
+          "b": "Aplica-se regra transitória ou subsidiária (indique o dispositivo):",
+          "c": "Não se aplica: o ato já existe."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-03-1": {
+        "id": "R-03-1",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:03",
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "text_pt": "A linha abaixo remete a matéria a outro ato. Esse ato já foi editado?",
+        "alternatives_pt": {
+          "a": "Sim. Ato (espécie, número e data):",
+          "b": "Não, até a data desta resposta.",
+          "c": "A linha remete a dispositivo da própria lei em que está (indique):",
+          "d": "Não sei."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-03-2": {
+        "id": "R-03-2",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:03",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Enquanto esse ato não existir, o que se aplica à matéria?",
+        "alternatives_pt": {
+          "a": "A regra da linha não é aplicável até a edição do ato.",
+          "b": "Aplica-se regra transitória ou subsidiária (indique o dispositivo):",
+          "c": "Não se aplica: o ato já existe."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-04-1": {
+        "id": "R-04-1",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:04",
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "text_pt": "A linha abaixo remete a matéria a outro ato. Esse ato já foi editado?",
+        "alternatives_pt": {
+          "a": "Sim. Ato (espécie, número e data):",
+          "b": "Não, até a data desta resposta.",
+          "c": "A linha remete a dispositivo da própria lei em que está (indique):",
+          "d": "Não sei."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-04-2": {
+        "id": "R-04-2",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:04",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Enquanto esse ato não existir, o que se aplica à matéria?",
+        "alternatives_pt": {
+          "a": "A regra da linha não é aplicável até a edição do ato.",
+          "b": "Aplica-se regra transitória ou subsidiária (indique o dispositivo):",
+          "c": "Não se aplica: o ato já existe."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-05-1": {
+        "id": "R-05-1",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:05",
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "text_pt": "A linha abaixo remete a matéria a outro ato. Esse ato já foi editado?",
+        "alternatives_pt": {
+          "a": "Sim. Ato (espécie, número e data):",
+          "b": "Não, até a data desta resposta.",
+          "c": "A linha remete a dispositivo da própria lei em que está (indique):",
+          "d": "Não sei."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-05-2": {
+        "id": "R-05-2",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:05",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Enquanto esse ato não existir, o que se aplica à matéria?",
+        "alternatives_pt": {
+          "a": "A regra da linha não é aplicável até a edição do ato.",
+          "b": "Aplica-se regra transitória ou subsidiária (indique o dispositivo):",
+          "c": "Não se aplica: o ato já existe."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-06-1": {
+        "id": "R-06-1",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:06",
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "text_pt": "A linha abaixo remete a matéria a outro ato. Esse ato já foi editado?",
+        "alternatives_pt": {
+          "a": "Sim. Ato (espécie, número e data):",
+          "b": "Não, até a data desta resposta.",
+          "c": "A linha remete a dispositivo da própria lei em que está (indique):",
+          "d": "Não sei."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-06-2": {
+        "id": "R-06-2",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:06",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Enquanto esse ato não existir, o que se aplica à matéria?",
+        "alternatives_pt": {
+          "a": "A regra da linha não é aplicável até a edição do ato.",
+          "b": "Aplica-se regra transitória ou subsidiária (indique o dispositivo):",
+          "c": "Não se aplica: o ato já existe."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-07-1": {
+        "id": "R-07-1",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:07",
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "text_pt": "A linha abaixo remete a matéria a outro ato. Esse ato já foi editado?",
+        "alternatives_pt": {
+          "a": "Sim. Ato (espécie, número e data):",
+          "b": "Não, até a data desta resposta.",
+          "c": "A linha remete a dispositivo da própria lei em que está (indique):",
+          "d": "Não sei."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-07-2": {
+        "id": "R-07-2",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:07",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Enquanto esse ato não existir, o que se aplica à matéria?",
+        "alternatives_pt": {
+          "a": "A regra da linha não é aplicável até a edição do ato.",
+          "b": "Aplica-se regra transitória ou subsidiária (indique o dispositivo):",
+          "c": "Não se aplica: o ato já existe."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-08-1": {
+        "id": "R-08-1",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:08",
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "text_pt": "A linha abaixo remete a matéria a outro ato. Esse ato já foi editado?",
+        "alternatives_pt": {
+          "a": "Sim. Ato (espécie, número e data):",
+          "b": "Não, até a data desta resposta.",
+          "c": "A linha remete a dispositivo da própria lei em que está (indique):",
+          "d": "Não sei."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-08-2": {
+        "id": "R-08-2",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:08",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Enquanto esse ato não existir, o que se aplica à matéria?",
+        "alternatives_pt": {
+          "a": "A regra da linha não é aplicável até a edição do ato.",
+          "b": "Aplica-se regra transitória ou subsidiária (indique o dispositivo):",
+          "c": "Não se aplica: o ato já existe."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-09-1": {
+        "id": "R-09-1",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:09",
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "text_pt": "A linha abaixo remete a matéria a outro ato. Esse ato já foi editado?",
+        "alternatives_pt": {
+          "a": "Sim. Ato (espécie, número e data):",
+          "b": "Não, até a data desta resposta.",
+          "c": "A linha remete a dispositivo da própria lei em que está (indique):",
+          "d": "Não sei."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      },
+      "R-09-2": {
+        "id": "R-09-2",
+        "kind": "source",
+        "section": "delegated",
+        "target": "delegated:09",
+        "letters": [
+          "a",
+          "b",
+          "c"
+        ],
+        "text_pt": "Enquanto esse ato não existir, o que se aplica à matéria?",
+        "alternatives_pt": {
+          "a": "A regra da linha não é aplicável até a edição do ato.",
+          "b": "Aplica-se regra transitória ou subsidiária (indique o dispositivo):",
+          "c": "Não se aplica: o ato já existe."
+        },
+        "document": "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md"
+      }
+    }
+  },
+  "document_crosscheck": {
+    "documents": {
+      "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md": {
+        "n_questions_of_the_index": 12,
+        "n_question_headings_printed": 12,
+        "every_question_printed_exactly_once": true
+      },
+      "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md": {
+        "n_questions_of_the_index": 46,
+        "n_question_headings_printed": 46,
+        "every_question_printed_exactly_once": true
+      }
+    },
+    "problems": []
+  },
+  "schema": {
+    "record_fields": [
+      "question",
+      "alternative",
+      "other_text",
+      "provision",
+      "answered_on",
+      "provenance",
+      "decision"
+    ],
+    "required": [
+      "question",
+      "alternative",
+      "provision",
+      "answered_on",
+      "provenance",
+      "decision"
+    ],
+    "alternative": "a letter the question offers, or 'outra' with other_text",
+    "provision": "the dispositivo or fonte the professional cites; never empty",
+    "answered_on": "YYYY-MM-DD; several source questions depend on acts that may be edited after the answer",
+    "provenance": "how the answer reached the tree, e.g. operator transcription of the professional's filled sheet",
+    "decision": "the dated decision entry that records the intake",
+    "channel_separation": "no field may name review_pack or data/review",
+    "one_answer_per_question": "a duplicate is refused; a correction protocol does not exist and is an open operator question"
+  },
+  "ledger_problems": [],
+  "consequences": {
+    "n_answers": 0,
+    "merit": {
+      "L2": {
+        "n_answered": 0,
+        "policies": {
+          "ipi_only": {
+            "stands": true,
+            "eliminated_by": []
+          },
+          "is_only": {
+            "stands": true,
+            "eliminated_by": []
+          },
+          "out_of_scope": {
+            "stands": true,
+            "eliminated_by": []
+          },
+          "refuse_pair": {
+            "stands": true,
+            "eliminated_by": []
+          },
+          "tree": {
+            "stands": true,
+            "eliminated_by": []
+          }
+        },
+        "policies_standing": [
+          "ipi_only",
+          "is_only",
+          "out_of_scope",
+          "refuse_pair",
+          "tree"
+        ],
+        "needs_the_answered_alternatives_carry": [],
+        "outra_answers_that_no_offered_policy_represents": []
+      },
+      "L3": {
+        "n_answered": 0,
+        "policies": {
+          "charge_on_sale_value": {
+            "stands": true,
+            "eliminated_by": []
+          },
+          "out_of_scope": {
+            "stands": true,
+            "eliminated_by": []
+          },
+          "refuse_pair": {
+            "stands": true,
+            "eliminated_by": []
+          },
+          "tree": {
+            "stands": true,
+            "eliminated_by": []
+          }
+        },
+        "policies_standing": [
+          "charge_on_sale_value",
+          "out_of_scope",
+          "refuse_pair",
+          "tree"
+        ],
+        "needs_the_answered_alternatives_carry": [],
+        "outra_answers_that_no_offered_policy_represents": []
+      },
+      "L4": {
+        "n_answered": 0,
+        "policies": {
+          "A": {
+            "stands": true,
+            "eliminated_by": []
+          },
+          "B": {
+            "stands": true,
+            "eliminated_by": []
+          },
+          "C": {
+            "stands": true,
+            "eliminated_by": []
+          },
+          "D": {
+            "stands": true,
+            "eliminated_by": []
+          }
+        },
+        "policies_standing": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "needs_the_answered_alternatives_carry": [],
+        "outra_answers_that_no_offered_policy_represents": []
+      }
+    },
+    "source": {
+      "obligations_triggered": [],
+      "outra_answers_with_no_mapped_follows": []
+    },
+    "reading": "with no answer recorded every policy of every finding stands and no acquisition obligation is triggered, which decides nothing: the professional has not been asked"
+  },
+  "controls": {
+    "every_answer_is_planted_and_synthetic": true,
+    "n_controls": 17,
+    "expectations_held": 17,
+    "results": [
+      {
+        "control": "valid_planted_answer_moves_consequences",
+        "held": true,
+        "problem": ""
+      },
+      {
+        "control": "outra_answer_eliminates_every_offered_policy",
+        "held": true,
+        "problem": ""
+      },
+      {
+        "control": "unknown_question",
+        "held": true,
+        "problem": "planted: question 'L9-9' is not in the index"
+      },
+      {
+        "control": "alternative_not_a_letter",
+        "held": true,
+        "problem": "planted: alternative '1' is not a letter and not 'outra'"
+      },
+      {
+        "control": "letter_not_offered",
+        "held": true,
+        "problem": "planted: question L2-1 does not offer alternative 'z'"
+      },
+      {
+        "control": "letter_the_question_does_not_offer",
+        "held": true,
+        "problem": "planted: question L2-3 does not offer alternative 'e'"
+      },
+      {
+        "control": "empty_provision",
+        "held": true,
+        "problem": "planted: field 'provision' empty or not a string"
+      },
+      {
+        "control": "bad_date",
+        "held": true,
+        "problem": "planted: answered_on is not YYYY-MM-DD"
+      },
+      {
+        "control": "not_a_date",
+        "held": true,
+        "problem": "planted: answered_on is not a date: day is out of range for month"
+      },
+      {
+        "control": "unknown_field",
+        "held": true,
+        "problem": "planted: unknown field 'extra'"
+      },
+      {
+        "control": "missing_field",
+        "held": true,
+        "problem": "planted: missing field 'provenance'"
+      },
+      {
+        "control": "outra_without_text",
+        "held": true,
+        "problem": "planted: 'outra' without the other text"
+      },
+      {
+        "control": "other_text_with_letter",
+        "held": true,
+        "problem": "planted: other_text with a lettered alternative"
+      },
+      {
+        "control": "names_the_review_pack",
+        "held": true,
+        "problem": "planted: names the blind review channel ('review_pack')"
+      },
+      {
+        "control": "names_data_review",
+        "held": true,
+        "problem": "planted: names the blind review channel ('data/review')"
+      },
+      {
+        "control": "decision_not_an_identifier",
+        "held": true,
+        "problem": "planted: decision 'none' is not a decision identifier"
+      },
+      {
+        "control": "duplicate_answer_refused_at_the_ledger",
+        "held": true,
+        "problem": ""
+      }
+    ]
+  },
+  "known_limits": [
+    "The consequence engine is an engineer's mapping, read from the committed manifests; it is not a reading of the law, and a survivorship it computes is evidence for the owner's decision, never the decision.",
+    "The letters of a source question are positional in the order the acquisition plan prints them; the generated sheet prints them in the same order.",
+    "An answer does not fetch an act, edit a source file or change a policy by itself; every consequence waits on a dated decision entry of the owner.",
+    "No professional has been asked and no answer exists; the only answers ever exercised here are the planted synthetic records of the controls.",
+    "A correction of a recorded answer has no protocol; whether one is needed, and what it is, is an open operator question."
+  ]
+}
