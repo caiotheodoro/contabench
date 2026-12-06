@@ -79,7 +79,11 @@ def test_it_decides_nothing_and_no_frozen_text_names_it():
         assert "number_channel_loss_sensitivity" not in text
         assert "NUMBER_CHANNEL_LOSS_SENSITIVITY" not in text
     assert "This document decides nothing" in DOC
-    assert "## 2026-12-06 — D219:" in (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
+    decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
+    assert "## 2026-12-06 — D219:" in decisions
+    assert "## 2026-12-06 — D228:" in decisions
+    assert MANIFEST["schema"] == "contabench.number_channel_loss_sensitivity.v2"
+    assert MANIFEST["decision"].endswith("D228")
 
 
 def test_the_script_generates_and_prices_public_splits_only():
@@ -143,6 +147,95 @@ def test_the_comparison_grid_is_rectangular_and_cross_checks_are_clean():
     assert MANIFEST["cross_checks"]["grid_is_rectangular"] is True
     assert MANIFEST["comparison_row_derivation"]["stored"] is False
     assert MANIFEST["cross_checks"]["n_primary_cells_compared_with_number_channel_redesign"] > 0
+
+
+def test_the_gamma_geometry_is_rectangular_exactly_cross_checked_and_not_a_new_level_set():
+    geometry = MANIFEST["gamma_geometry"]
+    cells = geometry["cells"]
+    c_overs = {row["c_over"] for row in MANIFEST["coefficient_pairs"]}
+    expected = (
+        len(MANIFEST["variants"])
+        * len(MANIFEST["carriers"])
+        * len(MANIFEST["directions"])
+        * len(MANIFEST["fees_brl"])
+        * len(c_overs)
+    )
+    assert len(cells) == expected == geometry["summary"]["n_scan_cells"]
+    assert (
+        len(
+            {
+                (r["variant"], r["carrier"], r["target_split"], r["fee_brl"], r["c_over"])
+                for r in cells
+            }
+        )
+        == expected
+    )
+    assert geometry["continuous_values_are_sensitivity_geometry_not_substantive_levels"] is True
+    assert "not additional substantive loss-profile levels" in geometry["summary"]["reading_rule"]
+    validation = MANIFEST["cross_checks"]["gamma_scan_validation"]
+    assert validation["n_comparison_rows_checked_against_gamma_scans"] == len(ROWS)
+    assert validation["mismatches"] == []
+    assert geometry["summary"]["n_cells_relation_changes_over_gamma"] == sum(
+        row["relation_changes_over_gamma"] for row in cells
+    )
+    assert geometry["summary"]["n_relation_transitions"] == sum(
+        row["n_relation_transitions"] for row in cells
+    )
+
+
+def test_a_scan_transition_is_exact_and_reproduces_the_open_interval_sides():
+    row = next(
+        cell for cell in MANIFEST["gamma_geometry"]["cells"] if cell["relation_changes_over_gamma"]
+    )
+    assert row["n_relation_transitions"] == len(row["transition_gammas"])
+    assert row["n_open_interval_relation_runs"] == row["n_relation_transitions"] + 1
+    for left, right in zip(row["transition_gammas"], row["transition_gammas"][1:], strict=False):
+        assert Fraction(left["gamma_exact"]) < Fraction(right["gamma_exact"])
+    for transition in row["transition_gammas"]:
+        assert Fraction(transition["gamma_exact"]) > 0
+        assert transition["from_open_interval_relation"] != transition["to_open_interval_relation"]
+        assert "ties the copy" in transition["at_the_boundary"]
+
+
+def test_leave_one_out_min_max_is_exact_under_unique_extrema_and_ties():
+    values = [Fraction(1), Fraction(2), Fraction(2), Fraction(5), Fraction(5), Fraction(4)]
+    assert sens.leave_one_out_min_max(values) == [
+        (Fraction(2), Fraction(5)),
+        (Fraction(1), Fraction(5)),
+        (Fraction(1), Fraction(5)),
+        (Fraction(1), Fraction(5)),
+        (Fraction(1), Fraction(5)),
+        (Fraction(1), Fraction(5)),
+    ]
+    tied_low = [Fraction(1), Fraction(1), Fraction(3)]
+    assert sens.leave_one_out_min_max(tied_low) == [
+        (Fraction(1), Fraction(3)),
+        (Fraction(1), Fraction(3)),
+        (Fraction(1), Fraction(1)),
+    ]
+
+
+def test_leave_one_out_control_sensitivity_is_rectangular_and_not_a_bootstrap():
+    control = MANIFEST["control_calibration_sensitivity"]
+    n_cells = len(ROWS)
+    assert control["n_comparison_cells"] == n_cells
+    assert control["n_omissions"] == n_cells * MANIFEST["n_control_draws"]
+    assert "not a bootstrap" in control["reading_rule"]
+    assert len(control["by_variant_carrier"]) == len(MANIFEST["variants"]) * len(
+        MANIFEST["carriers"]
+    )
+    for row in control["by_variant_carrier"]:
+        expected = (
+            len(MANIFEST["directions"])
+            * len(MANIFEST["fees_brl"])
+            * len(MANIFEST["coefficient_pairs"])
+        )
+        assert row["n_comparison_cells"] == expected
+        assert row["n_omissions"] == expected * MANIFEST["n_control_draws"]
+        assert (
+            0 <= row["max_omissions_changing_relation_in_one_cell"] <= MANIFEST["n_control_draws"]
+        )
+    assert sum(row["n_comparison_cells"] for row in control["by_target_split"]) == n_cells
 
 
 def _efl(signs: dict, c_under: str, c_over: str, fee: str) -> Fraction:
