@@ -285,7 +285,11 @@ def validate_record(rec: Any, index: dict[str, Any], where: str = "record") -> l
     try:
         date.fromisoformat(rec["answered_on"])
     except ValueError as exc:
-        raise Refused(f"{where}: answered_on is not a date: {exc}") from exc
+        # The stdlib's detailed message is interpreter-version-dependent (Python 3.15 names
+        # the exact day/month range; earlier interpreters use a generic wording). A generated
+        # control manifest cannot carry that implementation detail without going stale on one
+        # side of the hosted matrix, so the refusal itself is canonical.
+        raise Refused(f"{where}: answered_on is not a date") from exc
     if not _DECISION.match(rec["decision"]):
         raise Refused(f"{where}: decision {rec['decision']!r} is not a decision identifier")
     return []

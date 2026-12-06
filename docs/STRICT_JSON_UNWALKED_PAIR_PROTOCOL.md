@@ -61,6 +61,17 @@ Whether it does is a question for the operator, listed below. Nothing here edits
 - Section 5 names machines and environments by role. It does not say which hosts are
   independent; that question is the operator's.
 
+## Regenerating the strict-parsing followers
+
+The artifacts below are coupled. The decision evidence reads the consequences manifest, this
+design reads both, and the execution-readiness package reads this design. Rebuilding only the
+first artifact after its inputs move can therefore leave a downstream artifact stale even when
+every owning builder is correct. `make strict-json-followers` is the explicit regeneration
+control for that chain: it runs the owning builders in that order and repeats the complete pass
+until no output byte moves, refusing oscillation rather than calling it a fixed point
+(`DECISIONS.md` D212). The control changes no parser, walks no rehearsal, signs nothing and
+decides no strict-parsing question; the individual currency tests and checks remain in force.
+
 ## Measurements
 
 <!-- BEGIN GENERATED: strict-json-unwalked-pair-design -->
@@ -76,17 +87,17 @@ Rehearsal of commit `054b546`: 1 run, 1 machine, interpreter `3.12.16`. Hosted w
 | Pair | State | Walked as / proposed scenario | Composes only walked single walks | Walked neighbours one axis away | T1-Real rows predicted to move | README rows predicted to change | Files holding a moved hash | Evidence |
 |---|---|---|---|---|---|---|---|---|
 | `number_any + first_to_last_brace` | the_tree | none | n/a | n/a | 0 | 0 | 0 | n/a |
-| `number_any + object_first_then_text` | walked | `envelope_object_first_then_text` | n/a | n/a | 0 | 0 | 15 | n/a |
-| `number_any + one_object_bare_or_fenced` | walked | `envelope_one_object_bare_or_fenced` | n/a | n/a | 31 | 3 | 18 | n/a |
-| `number_any + one_bare_object` | unwalked | `envelope_one_bare_object` (new) | no | `envelope_object_first_then_text`, `envelope_one_object_bare_or_fenced` | 82 | 3 | 18 | not_run |
-| `number_plain + first_to_last_brace` | walked | `amount_number_plain` | n/a | n/a | 0 | 0 | 15 | n/a |
-| `number_plain + object_first_then_text` | unwalked | `number_plain_and_object_first_then_text` (new) | yes | `amount_number_plain`, `envelope_object_first_then_text` | 0 | 0 | 15 | not_run |
-| `number_plain + one_object_bare_or_fenced` | unwalked | `number_plain_and_one_object_bare_or_fenced` (new) | yes | `amount_number_plain`, `envelope_one_object_bare_or_fenced`, `string_only_and_one_object_bare_or_fenced` | 31 | 3 | 18 | not_run |
-| `number_plain + one_bare_object` | unwalked | `number_plain_and_one_bare_object` (new) | no | `amount_number_plain` | 82 | 3 | 18 | not_run |
-| `string_only + first_to_last_brace` | walked | `amount_string_only` | n/a | n/a | 0 | 0 | 15 | n/a |
-| `string_only + object_first_then_text` | unwalked | `string_only_and_object_first_then_text` (new) | yes | `amount_string_only`, `envelope_object_first_then_text`, `string_only_and_one_object_bare_or_fenced` | 0 | 0 | 15 | not_run |
-| `string_only + one_object_bare_or_fenced` | walked | `string_only_and_one_object_bare_or_fenced` | n/a | n/a | 31 | 3 | 18 | n/a |
-| `string_only + one_bare_object` | unwalked | `string_only_and_one_bare_object` (new) | no | `amount_string_only`, `string_only_and_one_object_bare_or_fenced` | 82 | 3 | 18 | not_run |
+| `number_any + object_first_then_text` | walked | `envelope_object_first_then_text` | n/a | n/a | 0 | 0 | 18 | n/a |
+| `number_any + one_object_bare_or_fenced` | walked | `envelope_one_object_bare_or_fenced` | n/a | n/a | 31 | 3 | 21 | n/a |
+| `number_any + one_bare_object` | unwalked | `envelope_one_bare_object` (new) | no | `envelope_object_first_then_text`, `envelope_one_object_bare_or_fenced` | 82 | 3 | 21 | not_run |
+| `number_plain + first_to_last_brace` | walked | `amount_number_plain` | n/a | n/a | 0 | 0 | 18 | n/a |
+| `number_plain + object_first_then_text` | unwalked | `number_plain_and_object_first_then_text` (new) | yes | `amount_number_plain`, `envelope_object_first_then_text` | 0 | 0 | 18 | not_run |
+| `number_plain + one_object_bare_or_fenced` | unwalked | `number_plain_and_one_object_bare_or_fenced` (new) | yes | `amount_number_plain`, `envelope_one_object_bare_or_fenced`, `string_only_and_one_object_bare_or_fenced` | 31 | 3 | 21 | not_run |
+| `number_plain + one_bare_object` | unwalked | `number_plain_and_one_bare_object` (new) | no | `amount_number_plain` | 82 | 3 | 21 | not_run |
+| `string_only + first_to_last_brace` | walked | `amount_string_only` | n/a | n/a | 0 | 0 | 18 | n/a |
+| `string_only + object_first_then_text` | unwalked | `string_only_and_object_first_then_text` (new) | yes | `amount_string_only`, `envelope_object_first_then_text`, `string_only_and_one_object_bare_or_fenced` | 0 | 0 | 18 | not_run |
+| `string_only + one_object_bare_or_fenced` | walked | `string_only_and_one_object_bare_or_fenced` | n/a | n/a | 31 | 3 | 21 | n/a |
+| `string_only + one_bare_object` | unwalked | `string_only_and_one_bare_object` (new) | no | `amount_string_only`, `string_only_and_one_object_bare_or_fenced` | 82 | 3 | 21 | not_run |
 
 ### 3. The hash-search omission
 
