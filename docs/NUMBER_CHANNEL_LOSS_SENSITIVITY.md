@@ -21,11 +21,15 @@ redesign prototype transiently, and stores exact under-payment, over-payment and
 sign totals for every copy and control draw. Every coefficient pair is then priced by exact
 linear arithmetic. The coefficient enumeration covers what the substantive levels of the
 derivation manifest can produce; it is not a probability distribution and a count of pairs is
-not a weight of evidence for a level. The same exact sign totals also support two sensitivity
+not a weight of evidence for a level. The same exact sign totals also support sensitivity
 readings: the copy/control boundary is scanned continuously in the asymmetry ratio at each
-fixed fee and over-payment coefficient, and each deterministic number-blind control draw is
-left out in turn. Continuous ratios are comparison geometry, not extra legal or substantive
-loss levels; leave-one-out is control-composition sensitivity, not a bootstrap.
+fixed fee and over-payment coefficient, each deterministic number-blind control draw is left
+out in turn, the reverse calibration directions are paired, prototype outcomes are compared
+across printed places and candidate rewritings, and the exact arithmetic is checked back
+against the separate redesign artifact. Continuous ratios are comparison geometry, not extra
+legal or substantive loss levels; leave-one-out is control-composition sensitivity, not a
+bootstrap; direction, place and prototype concordance are robustness measurements, not
+independent validation.
 
 Rules S, U and F keep the meanings used by the number-only positioning and redesign documents:
 rule S asks the loss and every count to sit inside the control range, rule U asks that the copy
@@ -270,13 +274,142 @@ The number-blind control is a fixed set of keyed draws. Leaving one draw out and
 | `reference_permuted` | `entity_number` | `426` | `0` | `0` | `0` | `0` |
 | `reference_permuted` | `lot_code` | `426` | `9` | `1` | `0` | `0` |
 
-### D7. Readings bounded to what the machine shows
+### D7. Reverse-direction calibration concordance
+
+The two directions are reverse calibration-transfer measurements, not independent replicates and not paired measurements of the same target items. A strict reversal here means below every draw in one direction and above every draw in the other.
+
+| Reading | Direction pairs |
+|---|---:|
+| Matched variant/place/fee/coefficient-pair cells | `5325` |
+| Same loss relation in both directions | `4949` |
+| Loss relation differs | `376` |
+| Strict below/above reversals | `0` |
+
+| Rule | Both hold | `dev` only | `val_cal` only | Neither holds | Directions disagree |
+|---|---:|---:|---:|---:|---:|
+| S | `124` | `34` | `25` | `5142` | `59` |
+| U | `687` | `23` | `26` | `4589` | `49` |
+| F | `1278` | `0` | `0` | `4047` | `0` |
+
+| Variant | Direction pairs | Same loss relation | Loss relation differs | Strict reversals |
+|---|---:|---:|---:|---:|
+| `all_carriers_permuted` | `1065` | `840` | `225` | `0` |
+| `all_carriers_permuted_shared_key` | `1065` | `1060` | `5` | `0` |
+| `all_carriers_sparse` | `1065` | `991` | `74` | `0` |
+| `as_printed` | `1065` | `1051` | `14` | `0` |
+| `reference_permuted` | `1065` | `1007` | `58` | `0` |
+
+Gamma-scan transfer compares the exact ordered relation runs and exact transition positions of the same fixed prototype/place/fee/`c_over` cell across directions.
+
+| Reading | Scan direction pairs |
+|---|---:|
+| Matched fixed fee/`c_over` cells | `150` |
+| Identical exact geometry | `74` |
+| Same open-interval relation sequence | `133` |
+| Same exact transition-gamma sequence | `74` |
+| Same number of transitions | `133` |
+| Both change over gamma | `68` |
+| Exactly one changes over gamma | `8` |
+| Neither changes over gamma | `74` |
+
+| Variant | Place | Scan pairs | Identical exact geometry | Same relation sequence | Shared / total transition gammas |
+|---|---|---:|---:|---:|---:|
+| `all_carriers_permuted` | `cnpj_by_production_rule` | `6` | `0` | `4` | `0` / `16` |
+| `all_carriers_permuted` | `cnpj_rank_in_split` | `6` | `0` | `4` | `0` / `16` |
+| `all_carriers_permuted` | `document_reference` | `6` | `0` | `4` | `0` / `16` |
+| `all_carriers_permuted` | `entity_number` | `6` | `0` | `4` | `0` / `16` |
+| `all_carriers_permuted` | `lot_code` | `6` | `1` | `6` | `0` / `20` |
+| `all_carriers_permuted_shared_key` | `cnpj_by_production_rule` | `6` | `6` | `6` | `0` / `0` |
+| `all_carriers_permuted_shared_key` | `cnpj_rank_in_split` | `6` | `6` | `6` | `0` / `0` |
+| `all_carriers_permuted_shared_key` | `document_reference` | `6` | `6` | `6` | `0` / `0` |
+| `all_carriers_permuted_shared_key` | `entity_number` | `6` | `6` | `6` | `0` / `0` |
+| `all_carriers_permuted_shared_key` | `lot_code` | `6` | `1` | `6` | `0` / `20` |
+| `all_carriers_sparse` | `cnpj_by_production_rule` | `6` | `1` | `6` | `0` / `20` |
+| `all_carriers_sparse` | `cnpj_rank_in_split` | `6` | `0` | `0` | `0` / `13` |
+| `all_carriers_sparse` | `document_reference` | `6` | `1` | `6` | `0` / `20` |
+| `all_carriers_sparse` | `entity_number` | `6` | `1` | `6` | `0` / `20` |
+| `all_carriers_sparse` | `lot_code` | `6` | `1` | `6` | `0` / `20` |
+| `as_printed` | `cnpj_by_production_rule` | `6` | `6` | `6` | `0` / `0` |
+| `as_printed` | `cnpj_rank_in_split` | `6` | `6` | `6` | `0` / `0` |
+| `as_printed` | `document_reference` | `6` | `6` | `6` | `0` / `0` |
+| `as_printed` | `entity_number` | `6` | `6` | `6` | `0` / `0` |
+| `as_printed` | `lot_code` | `6` | `1` | `6` | `0` / `20` |
+| `reference_permuted` | `cnpj_by_production_rule` | `6` | `6` | `6` | `0` / `0` |
+| `reference_permuted` | `cnpj_rank_in_split` | `6` | `6` | `6` | `0` / `0` |
+| `reference_permuted` | `document_reference` | `6` | `0` | `4` | `0` / `16` |
+| `reference_permuted` | `entity_number` | `6` | `6` | `6` | `0` / `0` |
+| `reference_permuted` | `lot_code` | `6` | `1` | `5` | `0` / `19` |
+
+### D8. Prototype and carrier-choice robustness
+
+A cell here fixes variant, calibration direction, fee and coefficient pair, then reads every place. Uniformity across places is not evidence of correctness; it measures how much an acceptance reading depends on which printed place a registration chooses.
+
+| Reading | Cells |
+|---|---:|
+| Variant/direction/fee/coefficient-pair cells | `2130` |
+| One loss relation across every place | `828` |
+| More than one loss relation across places | `1302` |
+
+| Variant | Cells | One loss relation | More than one | Unanimous below / within / above |
+|---|---:|---:|---:|---:|
+| `all_carriers_permuted` | `426` | `166` | `260` | `47` / `49` / `70` |
+| `all_carriers_permuted_shared_key` | `426` | `232` | `194` | `232` / `0` / `0` |
+| `all_carriers_sparse` | `426` | `148` | `278` | `33` / `29` / `86` |
+| `as_printed` | `426` | `235` | `191` | `235` / `0` / `0` |
+| `reference_permuted` | `426` | `47` | `379` | `47` / `0` / `0` |
+
+| Rule across places | All hold | None hold | Mixed | Uniform |
+|---|---:|---:|---:|---:|
+| S | `0` | `1823` | `307` | `1823` |
+| U | `199` | `1517` | `414` | `1716` |
+| F | `426` | `1278` | `426` | `1704` |
+
+The two candidate rewritings are then matched at the same place, direction, fee and coefficient pair. They are alternative prototype geometries, not independent samples.
+
+| Reading | Matched cells |
+|---|---:|
+| Matched candidate cells | `2130` |
+| Same loss relation | `1229` |
+| Loss relation differs | `901` |
+
+| Place | Matched cells | Same loss relation | Loss relation differs |
+|---|---:|---:|---:|
+| `document_reference` | `426` | `151` | `275` |
+| `entity_number` | `426` | `148` | `278` |
+| `lot_code` | `426` | `406` | `20` |
+| `cnpj_by_production_rule` | `426` | `150` | `276` |
+| `cnpj_rank_in_split` | `426` | `374` | `52` |
+
+| Variant | Largest carrier-pair loss discordance | Pair | Rule-S discordance | Rule-U discordance | Rule-F discordance |
+|---|---:|---|---:|---:|---:|
+| `as_printed` | `191` of `426` | `lot_code` / `cnpj_rank_in_split` | `0` | `0` | `0` |
+| `reference_permuted` | `379` of `426` | `document_reference` / `entity_number` | `0` | `0` | `0` |
+| `all_carriers_permuted` | `260` of `426` | `lot_code` / `cnpj_rank_in_split` | `0` | `220` | `426` |
+| `all_carriers_permuted_shared_key` | `194` of `426` | `lot_code` / `cnpj_rank_in_split` | `0` | `0` | `0` |
+| `all_carriers_sparse` | `276` of `426` | `entity_number` / `cnpj_rank_in_split` | `307` | `192` | `0` |
+
+### D9. Separate-artifact cross-check robustness
+
+The exact sign arithmetic is checked back against the separately built redesign artifact. The redesign artifact rounds each primary-profile mean to four decimal places, so exact values are compared after that same rounding; this validates machine paths and does not make the rounded value exact.
+
+| Cross-check | Cells compared | Mismatches |
+|---|---:|---:|
+| Rounded primary copy EFL values | `50` | `0` |
+| Copy answer, amount and field counts | `50` | `0` |
+| Rounded primary control loss envelopes | `10` | `0` |
+| Control amount and field-count ranges | `10` | `0` |
+| Discrete comparison rows reproduced by gamma scans | `10650` | `0` |
+
+### D10. Readings bounded to what the machine shows
 
 - `all_carriers_permuted` read at the document reference: `47` below, `309` within and `70` above every control draw across `426` direction/fee/coefficient-pair comparison cells; `0` below, `2` within and `0` above at registered `audit_strict` and the primary fee. The primary-profile within-the-draws reading of D115 is therefore real but not uniform over the open loss/fee grid. Both residual advantage cells and worse-than-control cells occur, so the movement is a boundary and abstention-cost phenomenon, not a one-directional hidden benefit.
 - `all_carriers_sparse` read by CNPJ rank: `33` below, `307` within and `86` above every control draw across `426` direction/fee/coefficient-pair comparison cells; rule S holds in `307` cells and rule U in `393`; `0` below, `2` within and `0` above at registered `audit_strict` and the primary fee. This place has no static count leak in the prototype, yet its acceptance reading is still loss/fee-dependent. That neither accepts nor rejects the redesign; it is the sensitivity a registration would have to fix.
 - On the items as printed, the document-reference copy is below every control draw in `426` of `426` direction/fee/coefficient-pair comparison cells. The channel is therefore not an artifact of one loss profile alone, although individual boundary cells move with coefficients, fee, direction and abstention.
 - The continuous gamma scan changes the open-interval loss relation in `144` of `300` fixed prototype/place/calibration-direction/fee/`c_over` cells. Calibration direction is part of that sensitivity: the scan is not uniform on either public-split direction. Because intermediate gamma values are only comparison geometry, this sharpening does not create a new substantive coefficient level and does not make any boundary legally available.
 - Leaving one number-blind control draw out changes the loss relation in at least one case for `605` of `10650` discrete comparison cells, and changes `605` of `213000` leave-one-out readings. This is deterministic control-composition sensitivity, not a bootstrap or standard error; it bounds how much a registration must rely on one fixed control draw set.
+- Reverse-direction calibration keeps the same loss relation in `4949` of `5325` matched variant/place/fee/coefficient-pair cells, with `0` strict below/above reversals. Exact gamma geometry is identical in `74` of `150` matched scan direction pairs. These are calibration-transfer measurements, not independent replication or paired target items.
+- Within a fixed variant/direction/fee/coefficient-pair cell, one loss relation holds across every printed place in `828` of `2130` cells. The two candidate rewritings keep the same loss relation in `1229` of `2130` matched cells. Neither uniformity nor disagreement chooses a carrier, prototype or acceptance rule.
+- The exact sign path reproduces every compared rounded primary copy value and control envelope of the separate redesign artifact: `50` copy cells and `10` control envelopes, with zero mismatches in the committed cross-check. This is machine cross-check robustness, not external validation.
 - Counts of coefficient pairs are enumeration coverage only. They do not rank the open levels, do not make a convention law, and do not choose the acceptance rule a redesign registration would need.
 
 <!-- number-channel-loss-sensitivity:end -->

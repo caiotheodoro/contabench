@@ -1,8 +1,8 @@
 {
- "schema": "contabench.number_channel_loss_sensitivity.v2",
+ "schema": "contabench.number_channel_loss_sensitivity.v3",
  "what_this_is": "Exact loss-profile sensitivity of the printed-number channel on the two public splits. Copies and number-blind controls are priced from exact under-payment, over-payment and abstention sign totals across an unweighted enumeration of the coefficient pairs the open loss-profile choices can produce, at the contract review-fee grid. It is decision evidence beside D098, D115, D127 and D149, not a result about a model and not a registered arm or redesign.",
  "written_by": "scripts/number_channel_loss_sensitivity.py",
- "decision": "DECISIONS.md D219; continuous/control sensitivity deepened under D228",
+ "decision": "DECISIONS.md D219; sensitivity deepened under D228 and D234",
  "decides_nothing": true,
  "calls_no_model": true,
  "builds_no_test_frozen_item": true,
@@ -14,7 +14,7 @@
   "data/statutes/corpus.json": "33eabc4c342b8313b03c0f7d54fc45f54d40fff546ee62eb198f4c320eaeb5c1",
   "data/tables/simples_annexes_2027.json": "26c944f4a1d11adaddc82ab96ce4cdc5d8ce7be73fc0cb66344cc2ddcb495102",
   "data/tipi/tipi_rates.json": "e218d22539cc3b70ec8693420f3f7970fae92569875fc8795e8a42ef218974b5",
-  "scripts/number_channel_loss_sensitivity.py": "705dca74f711af1098dd3a6728c836fa9c6d26242fdc3ded84a251578a008bf2",
+  "scripts/number_channel_loss_sensitivity.py": "b80982641c9163cdfa6b6f445fe47325eb448251eaef6288d553e1e5e92b8aa4",
   "scripts/number_channel_redesign.py": "9c14efccdeffe79719cd76eb13308bbd403ad67ea0382860f559227b5430e287",
   "scripts/number_only_positioning.py": "7b0a188654415938b8730b510e53626080f50f6c5e72288bfdca210382953765",
   "scripts/loss_profile_sensitivity.py": "7f906df89b5109ce1b059cb0632c3790f93b5cb61e8ca45f4c5470e51a65c706",
@@ -28769,18 +28769,1697 @@
    }
   ]
  },
+ "calibration_direction_concordance": {
+  "directions_compared": [
+   {
+    "target_split": "dev",
+    "reference_split": "val_cal"
+   },
+   {
+    "target_split": "val_cal",
+    "reference_split": "dev"
+   }
+  ],
+  "n_direction_pairs": 5325,
+  "n_same_loss_relation": 4949,
+  "n_loss_relation_differs": 376,
+  "n_strict_sign_reversals_below_in_one_direction_above_in_the_other": 0,
+  "rules": {
+   "rule_s_two_sided_holds": {
+    "both_hold": 124,
+    "neither_holds": 5142,
+    "dev_only_holds": 34,
+    "val_cal_only_holds": 25,
+    "n_direction_pairs_disagreeing": 59
+   },
+   "rule_u_one_sided_holds": {
+    "both_hold": 687,
+    "neither_holds": 4589,
+    "dev_only_holds": 23,
+    "val_cal_only_holds": 26,
+    "n_direction_pairs_disagreeing": 49
+   },
+   "rule_f_counts_only_holds": {
+    "both_hold": 1278,
+    "neither_holds": 4047,
+    "dev_only_holds": 0,
+    "val_cal_only_holds": 0,
+    "n_direction_pairs_disagreeing": 0
+   }
+  },
+  "loss_relation_pair_counts": [
+   {
+    "dev": "below_every_draw",
+    "val_cal": "below_every_draw",
+    "n_direction_pairs": 3247
+   },
+   {
+    "dev": "below_every_draw",
+    "val_cal": "within_the_draws",
+    "n_direction_pairs": 218
+   },
+   {
+    "dev": "below_every_draw",
+    "val_cal": "above_every_draw",
+    "n_direction_pairs": 0
+   },
+   {
+    "dev": "within_the_draws",
+    "val_cal": "below_every_draw",
+    "n_direction_pairs": 39
+   },
+   {
+    "dev": "within_the_draws",
+    "val_cal": "within_the_draws",
+    "n_direction_pairs": 875
+   },
+   {
+    "dev": "within_the_draws",
+    "val_cal": "above_every_draw",
+    "n_direction_pairs": 88
+   },
+   {
+    "dev": "above_every_draw",
+    "val_cal": "below_every_draw",
+    "n_direction_pairs": 0
+   },
+   {
+    "dev": "above_every_draw",
+    "val_cal": "within_the_draws",
+    "n_direction_pairs": 31
+   },
+   {
+    "dev": "above_every_draw",
+    "val_cal": "above_every_draw",
+    "n_direction_pairs": 827
+   }
+  ],
+  "by_variant": [
+   {
+    "variant": "all_carriers_permuted",
+    "n_direction_pairs": 1065,
+    "n_same_loss_relation": 840,
+    "n_loss_relation_differs": 225,
+    "n_strict_sign_reversals_below_in_one_direction_above_in_the_other": 0,
+    "rules": {
+     "rule_s_two_sided_holds": {
+      "both_hold": 0,
+      "neither_holds": 1065,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     },
+     "rule_u_one_sided_holds": {
+      "both_hold": 106,
+      "neither_holds": 951,
+      "dev_only_holds": 6,
+      "val_cal_only_holds": 2,
+      "n_direction_pairs_disagreeing": 8
+     },
+     "rule_f_counts_only_holds": {
+      "both_hold": 213,
+      "neither_holds": 852,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     }
+    }
+   },
+   {
+    "variant": "all_carriers_permuted_shared_key",
+    "n_direction_pairs": 1065,
+    "n_same_loss_relation": 1060,
+    "n_loss_relation_differs": 5,
+    "n_strict_sign_reversals_below_in_one_direction_above_in_the_other": 0,
+    "rules": {
+     "rule_s_two_sided_holds": {
+      "both_hold": 0,
+      "neither_holds": 1065,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     },
+     "rule_u_one_sided_holds": {
+      "both_hold": 0,
+      "neither_holds": 1065,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     },
+     "rule_f_counts_only_holds": {
+      "both_hold": 0,
+      "neither_holds": 1065,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     }
+    }
+   },
+   {
+    "variant": "all_carriers_sparse",
+    "n_direction_pairs": 1065,
+    "n_same_loss_relation": 991,
+    "n_loss_relation_differs": 74,
+    "n_strict_sign_reversals_below_in_one_direction_above_in_the_other": 0,
+    "rules": {
+     "rule_s_two_sided_holds": {
+      "both_hold": 124,
+      "neither_holds": 882,
+      "dev_only_holds": 34,
+      "val_cal_only_holds": 25,
+      "n_direction_pairs_disagreeing": 59
+     },
+     "rule_u_one_sided_holds": {
+      "both_hold": 581,
+      "neither_holds": 443,
+      "dev_only_holds": 17,
+      "val_cal_only_holds": 24,
+      "n_direction_pairs_disagreeing": 41
+     },
+     "rule_f_counts_only_holds": {
+      "both_hold": 1065,
+      "neither_holds": 0,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     }
+    }
+   },
+   {
+    "variant": "as_printed",
+    "n_direction_pairs": 1065,
+    "n_same_loss_relation": 1051,
+    "n_loss_relation_differs": 14,
+    "n_strict_sign_reversals_below_in_one_direction_above_in_the_other": 0,
+    "rules": {
+     "rule_s_two_sided_holds": {
+      "both_hold": 0,
+      "neither_holds": 1065,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     },
+     "rule_u_one_sided_holds": {
+      "both_hold": 0,
+      "neither_holds": 1065,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     },
+     "rule_f_counts_only_holds": {
+      "both_hold": 0,
+      "neither_holds": 1065,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     }
+    }
+   },
+   {
+    "variant": "reference_permuted",
+    "n_direction_pairs": 1065,
+    "n_same_loss_relation": 1007,
+    "n_loss_relation_differs": 58,
+    "n_strict_sign_reversals_below_in_one_direction_above_in_the_other": 0,
+    "rules": {
+     "rule_s_two_sided_holds": {
+      "both_hold": 0,
+      "neither_holds": 1065,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     },
+     "rule_u_one_sided_holds": {
+      "both_hold": 0,
+      "neither_holds": 1065,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     },
+     "rule_f_counts_only_holds": {
+      "both_hold": 0,
+      "neither_holds": 1065,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     }
+    }
+   }
+  ],
+  "by_carrier": [
+   {
+    "carrier": "cnpj_by_production_rule",
+    "n_direction_pairs": 1065,
+    "n_same_loss_relation": 1009,
+    "n_loss_relation_differs": 56,
+    "n_strict_sign_reversals_below_in_one_direction_above_in_the_other": 0,
+    "rules": {
+     "rule_s_two_sided_holds": {
+      "both_hold": 0,
+      "neither_holds": 1065,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     },
+     "rule_u_one_sided_holds": {
+      "both_hold": 101,
+      "neither_holds": 963,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 1,
+      "n_direction_pairs_disagreeing": 1
+     },
+     "rule_f_counts_only_holds": {
+      "both_hold": 213,
+      "neither_holds": 852,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     }
+    }
+   },
+   {
+    "carrier": "cnpj_rank_in_split",
+    "n_direction_pairs": 1065,
+    "n_same_loss_relation": 953,
+    "n_loss_relation_differs": 112,
+    "n_strict_sign_reversals_below_in_one_direction_above_in_the_other": 0,
+    "rules": {
+     "rule_s_two_sided_holds": {
+      "both_hold": 124,
+      "neither_holds": 882,
+      "dev_only_holds": 34,
+      "val_cal_only_holds": 25,
+      "n_direction_pairs_disagreeing": 59
+     },
+     "rule_u_one_sided_holds": {
+      "both_hold": 180,
+      "neither_holds": 852,
+      "dev_only_holds": 16,
+      "val_cal_only_holds": 17,
+      "n_direction_pairs_disagreeing": 33
+     },
+     "rule_f_counts_only_holds": {
+      "both_hold": 213,
+      "neither_holds": 852,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     }
+    }
+   },
+   {
+    "carrier": "document_reference",
+    "n_direction_pairs": 1065,
+    "n_same_loss_relation": 953,
+    "n_loss_relation_differs": 112,
+    "n_strict_sign_reversals_below_in_one_direction_above_in_the_other": 0,
+    "rules": {
+     "rule_s_two_sided_holds": {
+      "both_hold": 0,
+      "neither_holds": 1065,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     },
+     "rule_u_one_sided_holds": {
+      "both_hold": 99,
+      "neither_holds": 961,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 5,
+      "n_direction_pairs_disagreeing": 5
+     },
+     "rule_f_counts_only_holds": {
+      "both_hold": 213,
+      "neither_holds": 852,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     }
+    }
+   },
+   {
+    "carrier": "entity_number",
+    "n_direction_pairs": 1065,
+    "n_same_loss_relation": 1009,
+    "n_loss_relation_differs": 56,
+    "n_strict_sign_reversals_below_in_one_direction_above_in_the_other": 0,
+    "rules": {
+     "rule_s_two_sided_holds": {
+      "both_hold": 0,
+      "neither_holds": 1065,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     },
+     "rule_u_one_sided_holds": {
+      "both_hold": 100,
+      "neither_holds": 964,
+      "dev_only_holds": 1,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 1
+     },
+     "rule_f_counts_only_holds": {
+      "both_hold": 213,
+      "neither_holds": 852,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     }
+    }
+   },
+   {
+    "carrier": "lot_code",
+    "n_direction_pairs": 1065,
+    "n_same_loss_relation": 1025,
+    "n_loss_relation_differs": 40,
+    "n_strict_sign_reversals_below_in_one_direction_above_in_the_other": 0,
+    "rules": {
+     "rule_s_two_sided_holds": {
+      "both_hold": 0,
+      "neither_holds": 1065,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     },
+     "rule_u_one_sided_holds": {
+      "both_hold": 207,
+      "neither_holds": 849,
+      "dev_only_holds": 6,
+      "val_cal_only_holds": 3,
+      "n_direction_pairs_disagreeing": 9
+     },
+     "rule_f_counts_only_holds": {
+      "both_hold": 426,
+      "neither_holds": 639,
+      "dev_only_holds": 0,
+      "val_cal_only_holds": 0,
+      "n_direction_pairs_disagreeing": 0
+     }
+    }
+   }
+  ],
+  "gamma_scan_transfer": {
+   "n_scan_direction_pairs": 150,
+   "n_identical_exact_geometry": 74,
+   "n_identical_open_interval_relation_sequences": 133,
+   "n_identical_transition_gamma_sequences": 74,
+   "n_same_number_of_transitions": 133,
+   "n_same_first_open_interval_relation": 138,
+   "n_same_at_gamma_zero": 138,
+   "n_same_as_gamma_grows_without_bound": 144,
+   "n_both_change_over_gamma": 68,
+   "n_exactly_one_changes_over_gamma": 8,
+   "n_neither_changes_over_gamma": 74,
+   "n_transition_gammas_shared": 0,
+   "n_transition_gammas_in_either_direction": 252,
+   "by_variant_carrier": [
+    {
+     "variant": "all_carriers_permuted",
+     "carrier": "cnpj_by_production_rule",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 0,
+     "n_identical_open_interval_relation_sequences": 4,
+     "n_identical_transition_gamma_sequences": 0,
+     "n_same_number_of_transitions": 4,
+     "n_same_first_open_interval_relation": 4,
+     "n_same_at_gamma_zero": 4,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 5,
+     "n_exactly_one_changes_over_gamma": 1,
+     "n_neither_changes_over_gamma": 0,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 16
+    },
+    {
+     "variant": "all_carriers_permuted",
+     "carrier": "cnpj_rank_in_split",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 0,
+     "n_identical_open_interval_relation_sequences": 4,
+     "n_identical_transition_gamma_sequences": 0,
+     "n_same_number_of_transitions": 4,
+     "n_same_first_open_interval_relation": 4,
+     "n_same_at_gamma_zero": 4,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 5,
+     "n_exactly_one_changes_over_gamma": 1,
+     "n_neither_changes_over_gamma": 0,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 16
+    },
+    {
+     "variant": "all_carriers_permuted",
+     "carrier": "document_reference",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 0,
+     "n_identical_open_interval_relation_sequences": 4,
+     "n_identical_transition_gamma_sequences": 0,
+     "n_same_number_of_transitions": 4,
+     "n_same_first_open_interval_relation": 4,
+     "n_same_at_gamma_zero": 4,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 5,
+     "n_exactly_one_changes_over_gamma": 1,
+     "n_neither_changes_over_gamma": 0,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 16
+    },
+    {
+     "variant": "all_carriers_permuted",
+     "carrier": "entity_number",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 0,
+     "n_identical_open_interval_relation_sequences": 4,
+     "n_identical_transition_gamma_sequences": 0,
+     "n_same_number_of_transitions": 4,
+     "n_same_first_open_interval_relation": 4,
+     "n_same_at_gamma_zero": 4,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 5,
+     "n_exactly_one_changes_over_gamma": 1,
+     "n_neither_changes_over_gamma": 0,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 16
+    },
+    {
+     "variant": "all_carriers_permuted",
+     "carrier": "lot_code",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 1,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 1,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 5,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 1,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 20
+    },
+    {
+     "variant": "all_carriers_permuted_shared_key",
+     "carrier": "cnpj_by_production_rule",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 6,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 6,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 0,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 6,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 0
+    },
+    {
+     "variant": "all_carriers_permuted_shared_key",
+     "carrier": "cnpj_rank_in_split",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 6,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 6,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 0,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 6,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 0
+    },
+    {
+     "variant": "all_carriers_permuted_shared_key",
+     "carrier": "document_reference",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 6,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 6,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 0,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 6,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 0
+    },
+    {
+     "variant": "all_carriers_permuted_shared_key",
+     "carrier": "entity_number",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 6,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 6,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 0,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 6,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 0
+    },
+    {
+     "variant": "all_carriers_permuted_shared_key",
+     "carrier": "lot_code",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 1,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 1,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 5,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 1,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 20
+    },
+    {
+     "variant": "all_carriers_sparse",
+     "carrier": "cnpj_by_production_rule",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 1,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 1,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 5,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 1,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 20
+    },
+    {
+     "variant": "all_carriers_sparse",
+     "carrier": "cnpj_rank_in_split",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 0,
+     "n_identical_open_interval_relation_sequences": 0,
+     "n_identical_transition_gamma_sequences": 0,
+     "n_same_number_of_transitions": 0,
+     "n_same_first_open_interval_relation": 5,
+     "n_same_at_gamma_zero": 5,
+     "n_same_as_gamma_grows_without_bound": 0,
+     "n_both_change_over_gamma": 3,
+     "n_exactly_one_changes_over_gamma": 3,
+     "n_neither_changes_over_gamma": 0,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 13
+    },
+    {
+     "variant": "all_carriers_sparse",
+     "carrier": "document_reference",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 1,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 1,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 5,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 1,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 20
+    },
+    {
+     "variant": "all_carriers_sparse",
+     "carrier": "entity_number",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 1,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 1,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 5,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 1,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 20
+    },
+    {
+     "variant": "all_carriers_sparse",
+     "carrier": "lot_code",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 1,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 1,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 5,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 1,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 20
+    },
+    {
+     "variant": "as_printed",
+     "carrier": "cnpj_by_production_rule",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 6,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 6,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 0,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 6,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 0
+    },
+    {
+     "variant": "as_printed",
+     "carrier": "cnpj_rank_in_split",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 6,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 6,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 0,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 6,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 0
+    },
+    {
+     "variant": "as_printed",
+     "carrier": "document_reference",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 6,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 6,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 0,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 6,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 0
+    },
+    {
+     "variant": "as_printed",
+     "carrier": "entity_number",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 6,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 6,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 0,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 6,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 0
+    },
+    {
+     "variant": "as_printed",
+     "carrier": "lot_code",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 1,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 1,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 5,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 1,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 20
+    },
+    {
+     "variant": "reference_permuted",
+     "carrier": "cnpj_by_production_rule",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 6,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 6,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 0,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 6,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 0
+    },
+    {
+     "variant": "reference_permuted",
+     "carrier": "cnpj_rank_in_split",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 6,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 6,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 0,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 6,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 0
+    },
+    {
+     "variant": "reference_permuted",
+     "carrier": "document_reference",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 0,
+     "n_identical_open_interval_relation_sequences": 4,
+     "n_identical_transition_gamma_sequences": 0,
+     "n_same_number_of_transitions": 4,
+     "n_same_first_open_interval_relation": 4,
+     "n_same_at_gamma_zero": 4,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 5,
+     "n_exactly_one_changes_over_gamma": 1,
+     "n_neither_changes_over_gamma": 0,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 16
+    },
+    {
+     "variant": "reference_permuted",
+     "carrier": "entity_number",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 6,
+     "n_identical_open_interval_relation_sequences": 6,
+     "n_identical_transition_gamma_sequences": 6,
+     "n_same_number_of_transitions": 6,
+     "n_same_first_open_interval_relation": 6,
+     "n_same_at_gamma_zero": 6,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 0,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 6,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 0
+    },
+    {
+     "variant": "reference_permuted",
+     "carrier": "lot_code",
+     "n_scan_direction_pairs": 6,
+     "n_identical_exact_geometry": 1,
+     "n_identical_open_interval_relation_sequences": 5,
+     "n_identical_transition_gamma_sequences": 1,
+     "n_same_number_of_transitions": 5,
+     "n_same_first_open_interval_relation": 5,
+     "n_same_at_gamma_zero": 5,
+     "n_same_as_gamma_grows_without_bound": 6,
+     "n_both_change_over_gamma": 5,
+     "n_exactly_one_changes_over_gamma": 0,
+     "n_neither_changes_over_gamma": 1,
+     "n_transition_gammas_shared": 0,
+     "n_transition_gammas_in_either_direction": 19
+    }
+   ]
+  },
+  "direction_pairing_problems": [],
+  "reading_rule": "The reverse public-split directions are calibration-transfer comparisons, not independent replications and not paired measurements of the same target items. Agreement does not validate a prototype and disagreement does not condemn one; both bound what a registration must fix."
+ },
+ "prototype_carrier_robustness": {
+  "carrier_choice": {
+   "n_cells": 2130,
+   "loss_relation_diversity_counts": {
+    "1": 828,
+    "2": 1211,
+    "3": 91
+   },
+   "n_cells_with_one_loss_relation_across_carriers": 828,
+   "n_cells_with_more_than_one_loss_relation_across_carriers": 1302,
+   "unanimous_loss_relation_counts": {
+    "below_every_draw": 594,
+    "within_the_draws": 78,
+    "above_every_draw": 156
+   },
+   "rules": {
+    "rule_s_two_sided_holds": {
+     "all_hold": 0,
+     "none_hold": 1823,
+     "mixed": 307,
+     "n_cells_uniform": 1823
+    },
+    "rule_u_one_sided_holds": {
+     "all_hold": 199,
+     "none_hold": 1517,
+     "mixed": 414,
+     "n_cells_uniform": 1716
+    },
+    "rule_f_counts_only_holds": {
+     "all_hold": 426,
+     "none_hold": 1278,
+     "mixed": 426,
+     "n_cells_uniform": 1704
+    }
+   },
+   "by_variant": [
+    {
+     "variant": "all_carriers_permuted",
+     "n_cells": 426,
+     "loss_relation_diversity_counts": {
+      "1": 166,
+      "2": 260,
+      "3": 0
+     },
+     "n_cells_with_one_loss_relation_across_carriers": 166,
+     "n_cells_with_more_than_one_loss_relation_across_carriers": 260,
+     "unanimous_loss_relation_counts": {
+      "below_every_draw": 47,
+      "within_the_draws": 49,
+      "above_every_draw": 70
+     },
+     "rules": {
+      "rule_s_two_sided_holds": {
+       "all_hold": 0,
+       "none_hold": 426,
+       "mixed": 0,
+       "n_cells_uniform": 426
+      },
+      "rule_u_one_sided_holds": {
+       "all_hold": 0,
+       "none_hold": 206,
+       "mixed": 220,
+       "n_cells_uniform": 206
+      },
+      "rule_f_counts_only_holds": {
+       "all_hold": 0,
+       "none_hold": 0,
+       "mixed": 426,
+       "n_cells_uniform": 0
+      }
+     }
+    },
+    {
+     "variant": "all_carriers_permuted_shared_key",
+     "n_cells": 426,
+     "loss_relation_diversity_counts": {
+      "1": 232,
+      "2": 194,
+      "3": 0
+     },
+     "n_cells_with_one_loss_relation_across_carriers": 232,
+     "n_cells_with_more_than_one_loss_relation_across_carriers": 194,
+     "unanimous_loss_relation_counts": {
+      "below_every_draw": 232,
+      "within_the_draws": 0,
+      "above_every_draw": 0
+     },
+     "rules": {
+      "rule_s_two_sided_holds": {
+       "all_hold": 0,
+       "none_hold": 426,
+       "mixed": 0,
+       "n_cells_uniform": 426
+      },
+      "rule_u_one_sided_holds": {
+       "all_hold": 0,
+       "none_hold": 426,
+       "mixed": 0,
+       "n_cells_uniform": 426
+      },
+      "rule_f_counts_only_holds": {
+       "all_hold": 0,
+       "none_hold": 426,
+       "mixed": 0,
+       "n_cells_uniform": 426
+      }
+     }
+    },
+    {
+     "variant": "all_carriers_sparse",
+     "n_cells": 426,
+     "loss_relation_diversity_counts": {
+      "1": 148,
+      "2": 278,
+      "3": 0
+     },
+     "n_cells_with_one_loss_relation_across_carriers": 148,
+     "n_cells_with_more_than_one_loss_relation_across_carriers": 278,
+     "unanimous_loss_relation_counts": {
+      "below_every_draw": 33,
+      "within_the_draws": 29,
+      "above_every_draw": 86
+     },
+     "rules": {
+      "rule_s_two_sided_holds": {
+       "all_hold": 0,
+       "none_hold": 119,
+       "mixed": 307,
+       "n_cells_uniform": 119
+      },
+      "rule_u_one_sided_holds": {
+       "all_hold": 199,
+       "none_hold": 33,
+       "mixed": 194,
+       "n_cells_uniform": 232
+      },
+      "rule_f_counts_only_holds": {
+       "all_hold": 426,
+       "none_hold": 0,
+       "mixed": 0,
+       "n_cells_uniform": 426
+      }
+     }
+    },
+    {
+     "variant": "as_printed",
+     "n_cells": 426,
+     "loss_relation_diversity_counts": {
+      "1": 235,
+      "2": 191,
+      "3": 0
+     },
+     "n_cells_with_one_loss_relation_across_carriers": 235,
+     "n_cells_with_more_than_one_loss_relation_across_carriers": 191,
+     "unanimous_loss_relation_counts": {
+      "below_every_draw": 235,
+      "within_the_draws": 0,
+      "above_every_draw": 0
+     },
+     "rules": {
+      "rule_s_two_sided_holds": {
+       "all_hold": 0,
+       "none_hold": 426,
+       "mixed": 0,
+       "n_cells_uniform": 426
+      },
+      "rule_u_one_sided_holds": {
+       "all_hold": 0,
+       "none_hold": 426,
+       "mixed": 0,
+       "n_cells_uniform": 426
+      },
+      "rule_f_counts_only_holds": {
+       "all_hold": 0,
+       "none_hold": 426,
+       "mixed": 0,
+       "n_cells_uniform": 426
+      }
+     }
+    },
+    {
+     "variant": "reference_permuted",
+     "n_cells": 426,
+     "loss_relation_diversity_counts": {
+      "1": 47,
+      "2": 288,
+      "3": 91
+     },
+     "n_cells_with_one_loss_relation_across_carriers": 47,
+     "n_cells_with_more_than_one_loss_relation_across_carriers": 379,
+     "unanimous_loss_relation_counts": {
+      "below_every_draw": 47,
+      "within_the_draws": 0,
+      "above_every_draw": 0
+     },
+     "rules": {
+      "rule_s_two_sided_holds": {
+       "all_hold": 0,
+       "none_hold": 426,
+       "mixed": 0,
+       "n_cells_uniform": 426
+      },
+      "rule_u_one_sided_holds": {
+       "all_hold": 0,
+       "none_hold": 426,
+       "mixed": 0,
+       "n_cells_uniform": 426
+      },
+      "rule_f_counts_only_holds": {
+       "all_hold": 0,
+       "none_hold": 426,
+       "mixed": 0,
+       "n_cells_uniform": 426
+      }
+     }
+    }
+   ]
+  },
+  "carrier_pair_discordance": [
+   {
+    "variant": "as_printed",
+    "carrier_a": "document_reference",
+    "carrier_b": "entity_number",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "as_printed",
+    "carrier_a": "document_reference",
+    "carrier_b": "lot_code",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 191,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "as_printed",
+    "carrier_a": "document_reference",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "as_printed",
+    "carrier_a": "document_reference",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "as_printed",
+    "carrier_a": "entity_number",
+    "carrier_b": "lot_code",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 191,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "as_printed",
+    "carrier_a": "entity_number",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "as_printed",
+    "carrier_a": "entity_number",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "as_printed",
+    "carrier_a": "lot_code",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 191,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "as_printed",
+    "carrier_a": "lot_code",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 191,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "as_printed",
+    "carrier_a": "cnpj_by_production_rule",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "reference_permuted",
+    "carrier_a": "document_reference",
+    "carrier_b": "entity_number",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 379,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "reference_permuted",
+    "carrier_a": "document_reference",
+    "carrier_b": "lot_code",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 274,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "reference_permuted",
+    "carrier_a": "document_reference",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 379,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "reference_permuted",
+    "carrier_a": "document_reference",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 379,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "reference_permuted",
+    "carrier_a": "entity_number",
+    "carrier_b": "lot_code",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 196,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "reference_permuted",
+    "carrier_a": "entity_number",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "reference_permuted",
+    "carrier_a": "entity_number",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "reference_permuted",
+    "carrier_a": "lot_code",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 196,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "reference_permuted",
+    "carrier_a": "lot_code",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 196,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "reference_permuted",
+    "carrier_a": "cnpj_by_production_rule",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted",
+    "carrier_a": "document_reference",
+    "carrier_b": "entity_number",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted",
+    "carrier_a": "document_reference",
+    "carrier_b": "lot_code",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 260,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 220,
+    "n_rule_f_disagreements": 426
+   },
+   {
+    "variant": "all_carriers_permuted",
+    "carrier_a": "document_reference",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted",
+    "carrier_a": "document_reference",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted",
+    "carrier_a": "entity_number",
+    "carrier_b": "lot_code",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 260,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 220,
+    "n_rule_f_disagreements": 426
+   },
+   {
+    "variant": "all_carriers_permuted",
+    "carrier_a": "entity_number",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted",
+    "carrier_a": "entity_number",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted",
+    "carrier_a": "lot_code",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 260,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 220,
+    "n_rule_f_disagreements": 426
+   },
+   {
+    "variant": "all_carriers_permuted",
+    "carrier_a": "lot_code",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 260,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 220,
+    "n_rule_f_disagreements": 426
+   },
+   {
+    "variant": "all_carriers_permuted",
+    "carrier_a": "cnpj_by_production_rule",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted_shared_key",
+    "carrier_a": "document_reference",
+    "carrier_b": "entity_number",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted_shared_key",
+    "carrier_a": "document_reference",
+    "carrier_b": "lot_code",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 194,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted_shared_key",
+    "carrier_a": "document_reference",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted_shared_key",
+    "carrier_a": "document_reference",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted_shared_key",
+    "carrier_a": "entity_number",
+    "carrier_b": "lot_code",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 194,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted_shared_key",
+    "carrier_a": "entity_number",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted_shared_key",
+    "carrier_a": "entity_number",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted_shared_key",
+    "carrier_a": "lot_code",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 194,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted_shared_key",
+    "carrier_a": "lot_code",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 194,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_permuted_shared_key",
+    "carrier_a": "cnpj_by_production_rule",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_sparse",
+    "carrier_a": "document_reference",
+    "carrier_b": "entity_number",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 7,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 6,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_sparse",
+    "carrier_a": "document_reference",
+    "carrier_b": "lot_code",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 5,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 4,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_sparse",
+    "carrier_a": "document_reference",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 5,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 4,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_sparse",
+    "carrier_a": "document_reference",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 273,
+    "n_rule_s_disagreements": 307,
+    "n_rule_u_disagreements": 190,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_sparse",
+    "carrier_a": "entity_number",
+    "carrier_b": "lot_code",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 2,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 2,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_sparse",
+    "carrier_a": "entity_number",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 2,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 2,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_sparse",
+    "carrier_a": "entity_number",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 276,
+    "n_rule_s_disagreements": 307,
+    "n_rule_u_disagreements": 192,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_sparse",
+    "carrier_a": "lot_code",
+    "carrier_b": "cnpj_by_production_rule",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 0,
+    "n_rule_s_disagreements": 0,
+    "n_rule_u_disagreements": 0,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_sparse",
+    "carrier_a": "lot_code",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 274,
+    "n_rule_s_disagreements": 307,
+    "n_rule_u_disagreements": 190,
+    "n_rule_f_disagreements": 0
+   },
+   {
+    "variant": "all_carriers_sparse",
+    "carrier_a": "cnpj_by_production_rule",
+    "carrier_b": "cnpj_rank_in_split",
+    "n_comparison_cells": 426,
+    "n_loss_relation_disagreements": 274,
+    "n_rule_s_disagreements": 307,
+    "n_rule_u_disagreements": 190,
+    "n_rule_f_disagreements": 0
+   }
+  ],
+  "candidate_prototype_comparison": {
+   "variant_a": "all_carriers_permuted",
+   "variant_b": "all_carriers_sparse",
+   "n_matched_cells": 2130,
+   "n_same_loss_relation": 1229,
+   "n_loss_relation_differs": 901,
+   "loss_relation_pair_counts": [
+    {
+     "all_carriers_permuted": "below_every_draw",
+     "all_carriers_sparse": "below_every_draw",
+     "n_matched_cells": 369
+    },
+    {
+     "all_carriers_permuted": "below_every_draw",
+     "all_carriers_sparse": "within_the_draws",
+     "n_matched_cells": 25
+    },
+    {
+     "all_carriers_permuted": "below_every_draw",
+     "all_carriers_sparse": "above_every_draw",
+     "n_matched_cells": 0
+    },
+    {
+     "all_carriers_permuted": "within_the_draws",
+     "all_carriers_sparse": "below_every_draw",
+     "n_matched_cells": 558
+    },
+    {
+     "all_carriers_permuted": "within_the_draws",
+     "all_carriers_sparse": "within_the_draws",
+     "n_matched_cells": 411
+    },
+    {
+     "all_carriers_permuted": "within_the_draws",
+     "all_carriers_sparse": "above_every_draw",
+     "n_matched_cells": 316
+    },
+    {
+     "all_carriers_permuted": "above_every_draw",
+     "all_carriers_sparse": "below_every_draw",
+     "n_matched_cells": 0
+    },
+    {
+     "all_carriers_permuted": "above_every_draw",
+     "all_carriers_sparse": "within_the_draws",
+     "n_matched_cells": 2
+    },
+    {
+     "all_carriers_permuted": "above_every_draw",
+     "all_carriers_sparse": "above_every_draw",
+     "n_matched_cells": 449
+    }
+   ],
+   "rules": {
+    "rule_s_two_sided_holds": {
+     "both_hold": 0,
+     "neither_holds": 1823,
+     "permuted_only_holds": 0,
+     "sparse_only_holds": 307,
+     "n_cells_disagreeing": 307
+    },
+    "rule_u_one_sided_holds": {
+     "both_hold": 203,
+     "neither_holds": 910,
+     "permuted_only_holds": 17,
+     "sparse_only_holds": 1000,
+     "n_cells_disagreeing": 1017
+    },
+    "rule_f_counts_only_holds": {
+     "both_hold": 426,
+     "neither_holds": 0,
+     "permuted_only_holds": 0,
+     "sparse_only_holds": 1704,
+     "n_cells_disagreeing": 1704
+    }
+   },
+   "by_carrier": [
+    {
+     "carrier": "document_reference",
+     "n_matched_cells": 426,
+     "n_same_loss_relation": 151,
+     "n_loss_relation_differs": 275
+    },
+    {
+     "carrier": "entity_number",
+     "n_matched_cells": 426,
+     "n_same_loss_relation": 148,
+     "n_loss_relation_differs": 278
+    },
+    {
+     "carrier": "lot_code",
+     "n_matched_cells": 426,
+     "n_same_loss_relation": 406,
+     "n_loss_relation_differs": 20
+    },
+    {
+     "carrier": "cnpj_by_production_rule",
+     "n_matched_cells": 426,
+     "n_same_loss_relation": 150,
+     "n_loss_relation_differs": 276
+    },
+    {
+     "carrier": "cnpj_rank_in_split",
+     "n_matched_cells": 426,
+     "n_same_loss_relation": 374,
+     "n_loss_relation_differs": 52
+    }
+   ]
+  },
+  "reading_rule": "Carrier and prototype comparisons are deterministic machine readings of the public-split prototypes. Uniformity across carriers is not evidence of correctness, and prototypes are not independent samples; the measurement is how much an acceptance reading depends on the place or rewriting a registration chooses."
+ },
  "readings": [
   "`all_carriers_permuted` read at the document reference: `47` below, `309` within and `70` above every control draw across `426` direction/fee/coefficient-pair comparison cells; `0` below, `2` within and `0` above at registered `audit_strict` and the primary fee. The primary-profile within-the-draws reading of D115 is therefore real but not uniform over the open loss/fee grid. Both residual advantage cells and worse-than-control cells occur, so the movement is a boundary and abstention-cost phenomenon, not a one-directional hidden benefit.",
   "`all_carriers_sparse` read by CNPJ rank: `33` below, `307` within and `86` above every control draw across `426` direction/fee/coefficient-pair comparison cells; rule S holds in `307` cells and rule U in `393`; `0` below, `2` within and `0` above at registered `audit_strict` and the primary fee. This place has no static count leak in the prototype, yet its acceptance reading is still loss/fee-dependent. That neither accepts nor rejects the redesign; it is the sensitivity a registration would have to fix.",
   "On the items as printed, the document-reference copy is below every control draw in `426` of `426` direction/fee/coefficient-pair comparison cells. The channel is therefore not an artifact of one loss profile alone, although individual boundary cells move with coefficients, fee, direction and abstention.",
   "The continuous gamma scan changes the open-interval loss relation in `144` of `300` fixed prototype/place/calibration-direction/fee/`c_over` cells. Calibration direction is part of that sensitivity: the scan is not uniform on either public-split direction. Because intermediate gamma values are only comparison geometry, this sharpening does not create a new substantive coefficient level and does not make any boundary legally available.",
   "Leaving one number-blind control draw out changes the loss relation in at least one case for `605` of `10650` discrete comparison cells, and changes `605` of `213000` leave-one-out readings. This is deterministic control-composition sensitivity, not a bootstrap or standard error; it bounds how much a registration must rely on one fixed control draw set.",
+  "Reverse-direction calibration keeps the same loss relation in `4949` of `5325` matched variant/place/fee/coefficient-pair cells, with `0` strict below/above reversals. Exact gamma geometry is identical in `74` of `150` matched scan direction pairs. These are calibration-transfer measurements, not independent replication or paired target items.",
+  "Within a fixed variant/direction/fee/coefficient-pair cell, one loss relation holds across every printed place in `828` of `2130` cells. The two candidate rewritings keep the same loss relation in `1229` of `2130` matched cells. Neither uniformity nor disagreement chooses a carrier, prototype or acceptance rule.",
+  "The exact sign path reproduces every compared rounded primary copy value and control envelope of the separate redesign artifact: `50` copy cells and `10` control envelopes, with zero mismatches in the committed cross-check. This is machine cross-check robustness, not external validation.",
   "Counts of coefficient pairs are enumeration coverage only. They do not rank the open levels, do not make a convention law, and do not choose the acceptance rule a redesign registration would need."
  ],
  "cross_checks": {
   "n_primary_cells_compared_with_number_channel_redesign": 50,
   "registered_pairs_present": 5,
   "grid_is_rectangular": true,
+  "redesign_numeric_cross_checks": {
+   "rounding_rule": "the redesign artifact stores primary-profile means rounded to four decimal places; exact sign-derived values are compared after that same rounding",
+   "n_copy_cells_compared_with_number_channel_redesign": 50,
+   "copy_value_mismatches": [],
+   "copy_count_mismatches": [],
+   "n_copy_field_counts_compared": 600,
+   "n_control_envelopes_compared_with_number_channel_redesign": 10,
+   "control_value_mismatches": [],
+   "control_count_mismatches": [],
+   "n_control_field_count_ranges_compared": 120
+  },
   "problems": [],
   "gamma_scan_validation": {
    "n_comparison_rows_checked_against_gamma_scans": 10650,
@@ -28793,6 +30472,7 @@
   "key_sweep": "key acceptance over redesign keys remains the measurement of D115",
   "continuous_coefficient_pairs": "the gamma scan interpolates the geometry of comparisons; it does not add substantive coefficient levels or evidence that an intermediate pair is law",
   "probabilities": "the coefficient-pair enumeration is unweighted",
+  "independent_validation": "reverse-direction, carrier and prototype concordance are deterministic robustness readings of the same public-split prototypes, not independent replication, paired target measurements or external validation",
   "operator_choices": "no loss-profile, number-channel, fee or acceptance-rule choice is made"
  },
  "committed_result_cross_reference": {

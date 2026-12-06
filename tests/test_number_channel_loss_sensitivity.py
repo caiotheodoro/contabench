@@ -82,8 +82,9 @@ def test_it_decides_nothing_and_no_frozen_text_names_it():
     decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
     assert "## 2026-12-06 — D219:" in decisions
     assert "## 2026-12-06 — D228:" in decisions
-    assert MANIFEST["schema"] == "contabench.number_channel_loss_sensitivity.v2"
-    assert MANIFEST["decision"].endswith("D228")
+    assert "## 2026-12-06 — D234:" in decisions
+    assert MANIFEST["schema"] == "contabench.number_channel_loss_sensitivity.v3"
+    assert MANIFEST["decision"].endswith("D234")
 
 
 def test_the_script_generates_and_prices_public_splits_only():
@@ -236,6 +237,103 @@ def test_leave_one_out_control_sensitivity_is_rectangular_and_not_a_bootstrap():
             0 <= row["max_omissions_changing_relation_in_one_cell"] <= MANIFEST["n_control_draws"]
         )
     assert sum(row["n_comparison_cells"] for row in control["by_target_split"]) == n_cells
+
+
+def test_calibration_concordance_is_rectangular_and_recomputed_from_the_rows():
+    calibration = MANIFEST["calibration_direction_concordance"]
+    assert calibration == sens.calibration_concordance(ROWS, MANIFEST["gamma_geometry"]["cells"])
+    assert calibration["n_direction_pairs"] == len(ROWS) // len(MANIFEST["directions"])
+    assert (
+        sum(row["n_direction_pairs"] for row in calibration["loss_relation_pair_counts"])
+        == calibration["n_direction_pairs"]
+    )
+    assert (
+        calibration["n_same_loss_relation"] + calibration["n_loss_relation_differs"]
+        == calibration["n_direction_pairs"]
+    )
+    assert (
+        calibration["n_strict_sign_reversals_below_in_one_direction_above_in_the_other"]
+        <= calibration["n_loss_relation_differs"]
+    )
+    for rules in calibration["rules"].values():
+        assert (
+            rules["both_hold"]
+            + rules["neither_holds"]
+            + rules["dev_only_holds"]
+            + rules["val_cal_only_holds"]
+            == calibration["n_direction_pairs"]
+        )
+        assert rules["n_direction_pairs_disagreeing"] == rules["dev_only_holds"] + rules["val_cal_only_holds"]
+    scan = calibration["gamma_scan_transfer"]
+    assert scan["n_scan_direction_pairs"] == len(MANIFEST["gamma_geometry"]["cells"]) // len(
+        MANIFEST["directions"]
+    )
+    assert scan["n_identical_exact_geometry"] <= scan["n_identical_open_interval_relation_sequences"]
+    assert scan["n_identical_exact_geometry"] <= scan["n_identical_transition_gamma_sequences"]
+    assert (
+        scan["n_both_change_over_gamma"]
+        + scan["n_exactly_one_changes_over_gamma"]
+        + scan["n_neither_changes_over_gamma"]
+        == scan["n_scan_direction_pairs"]
+    )
+    assert len(scan["by_variant_carrier"]) == len(MANIFEST["variants"]) * len(MANIFEST["carriers"])
+    assert "not independent replications" in calibration["reading_rule"]
+
+
+def test_prototype_carrier_robustness_is_rectangular_and_recomputed_from_the_rows():
+    prototype = MANIFEST["prototype_carrier_robustness"]
+    assert prototype == sens.prototype_robustness(ROWS)
+    carrier_choice = prototype["carrier_choice"]
+    assert carrier_choice["n_cells"] == len(ROWS) // len(MANIFEST["carriers"])
+    assert (
+        carrier_choice["n_cells_with_one_loss_relation_across_carriers"]
+        + carrier_choice["n_cells_with_more_than_one_loss_relation_across_carriers"]
+        == carrier_choice["n_cells"]
+    )
+    assert sum(carrier_choice["loss_relation_diversity_counts"].values()) == carrier_choice["n_cells"]
+    assert (
+        sum(carrier_choice["unanimous_loss_relation_counts"].values())
+        == carrier_choice["n_cells_with_one_loss_relation_across_carriers"]
+    )
+    for rules in carrier_choice["rules"].values():
+        assert rules["all_hold"] + rules["none_hold"] + rules["mixed"] == carrier_choice["n_cells"]
+        assert rules["n_cells_uniform"] == rules["all_hold"] + rules["none_hold"]
+    assert len(prototype["carrier_pair_discordance"]) == len(MANIFEST["variants"]) * (
+        len(MANIFEST["carriers"]) * (len(MANIFEST["carriers"]) - 1) // 2
+    )
+    expected_cells = len(MANIFEST["directions"]) * len(MANIFEST["fees_brl"]) * len(
+        MANIFEST["coefficient_pairs"]
+    )
+    assert {row["n_comparison_cells"] for row in prototype["carrier_pair_discordance"]} == {
+        expected_cells
+    }
+    candidate = prototype["candidate_prototype_comparison"]
+    assert candidate["n_matched_cells"] == len(ROWS) // len(MANIFEST["variants"])
+    assert candidate["n_same_loss_relation"] + candidate["n_loss_relation_differs"] == candidate[
+        "n_matched_cells"
+    ]
+    assert sum(row["n_matched_cells"] for row in candidate["loss_relation_pair_counts"]) == candidate[
+        "n_matched_cells"
+    ]
+    assert len(candidate["by_carrier"]) == len(MANIFEST["carriers"])
+    assert "not evidence of correctness" in prototype["reading_rule"]
+
+
+def test_redesign_numeric_cross_checks_are_rectangular_exact_and_clean():
+    numeric = MANIFEST["cross_checks"]["redesign_numeric_cross_checks"]
+    expected_copies = (
+        len(MANIFEST["variants"]) * len(MANIFEST["carriers"]) * len(MANIFEST["directions"])
+    )
+    expected_controls = len(MANIFEST["variants"]) * len(MANIFEST["directions"])
+    assert numeric["n_copy_cells_compared_with_number_channel_redesign"] == expected_copies
+    assert numeric["n_control_envelopes_compared_with_number_channel_redesign"] == expected_controls
+    assert numeric["copy_value_mismatches"] == []
+    assert numeric["copy_count_mismatches"] == []
+    assert numeric["control_value_mismatches"] == []
+    assert numeric["control_count_mismatches"] == []
+    assert numeric["n_copy_field_counts_compared"] > 0
+    assert numeric["n_control_field_count_ranges_compared"] > 0
+    assert "rounded to four decimal places" in numeric["rounding_rule"]
 
 
 def _efl(signs: dict, c_under: str, c_over: str, fee: str) -> Fraction:
