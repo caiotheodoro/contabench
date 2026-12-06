@@ -3,11 +3,11 @@
  "what_this_is": "A machine-controlled boundary around generated-file history/trace coverage that is missing because the committed records were read with an older map. It is not a substitute record: it runs no check, alters no output, reads no commit chain and infers no state. The strict generated-staleness-records-check continues to fail while this debt exists.",
  "map": {
   "path": "data/staleness/generated_file_map.json",
-  "sha256": "e5df9110735e54677916915d85b35f93a89844077509d059c346c16d13d53d4c"
+  "sha256": "92f0c37aeb1d24481366129f191007d333a7d95e33fdd7349a9a0a997d9b44ce"
  },
  "scope": {
   "schema": "contabench.generated_record_debt_scope.v1",
-  "what_this_is": "The frozen, explicit scope of generated-file map entries that the committed wave-7 history and trace records do not read. This is a bounded disclosure of missing coverage, not coverage: no current, failing or repaired state is inferred for any entry named here. A new missing entry is outside this scope until a dated decision changes it; a full or supplementary record repair retires this scope in the open rather than editing history.",
+  "what_this_is": "The frozen, explicit scope of generated-file map entries that the committed wave-7 history and trace records do not read, widened at the wave-10 integration for the three new map entries those records likewise cannot have read. This is a bounded disclosure of missing coverage, not coverage: no current, failing or repaired state is inferred for any entry named here. A new missing entry is outside this scope until a dated decision changes it; a full or supplementary record repair retires this scope in the open rather than editing history.",
   "entries": [
    "signing-reader-parity",
    "integration-gate-controls",
@@ -15,13 +15,16 @@
    "integration-merge-validation",
    "m15-offset-cap",
    "statute-report-adoption",
+   "statute-mutant-rerun-readiness",
    "review-production-path",
    "review-operator-packet",
    "strict-json-unwalked-pair-design",
    "strict-json-unwalked-pair-readiness",
    "legal-source-acquisition",
    "operator-decisions",
-   "operator-decision-agenda"
+   "operator-decision-agenda",
+   "merge-validation-backfill",
+   "operator-execution-runbook"
   ],
   "not_coverage": true,
   "closure": "Read the history and trace again with a map carrying these entries, or commit a supplementary record with a control at least as strict; until then the strict records check continues to name the gap."
@@ -114,6 +117,22 @@
    ],
    "run_record": false,
    "reads_history": true,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "statute-mutant-rerun-readiness",
+   "check": "statute-mutant-rerun-readiness-check",
+   "outputs": [
+    "data/manifests/statute_mutant_rerun_readiness.json",
+    "docs/STATUTE_MUTANT_RERUN_READINESS.md"
+   ],
+   "run_record": false,
+   "reads_history": false,
    "absent_from": [
     "data/manifests/generated_staleness_history.json",
     "data/manifests/generated_file_trace.json"
@@ -235,6 +254,38 @@
    ],
    "state_in_committed_records": "not_read",
    "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "merge-validation-backfill",
+   "check": "merge-validation-backfill-check",
+   "outputs": [
+    "data/integration/merge_validation_backfill/wave9-integrated.json",
+    "docs/MERGE_VALIDATION_BACKFILL.md"
+   ],
+   "run_record": false,
+   "reads_history": true,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
+  },
+  {
+   "id": "operator-execution-runbook",
+   "check": "operator-execution-runbook-check",
+   "outputs": [
+    "data/manifests/operator_execution_runbook.json",
+    "docs/OPERATOR_EXECUTION_RUNBOOK.md"
+   ],
+   "run_record": false,
+   "reads_history": false,
+   "absent_from": [
+    "data/manifests/generated_staleness_history.json",
+    "data/manifests/generated_file_trace.json"
+   ],
+   "state_in_committed_records": "not_read",
+   "not_evidence": "the committed history and trace say nothing about whether this entry is current, failing or repaired; this row discloses missing coverage only"
   }
  ],
  "records": [
@@ -251,13 +302,16 @@
     "integration-merge-validation",
     "m15-offset-cap",
     "statute-report-adoption",
+    "statute-mutant-rerun-readiness",
     "review-production-path",
     "review-operator-packet",
     "strict-json-unwalked-pair-design",
     "strict-json-unwalked-pair-readiness",
     "legal-source-acquisition",
     "operator-decisions",
-    "operator-decision-agenda"
+    "operator-decision-agenda",
+    "merge-validation-backfill",
+    "operator-execution-runbook"
    ],
    "missing_scoped_entries": [
     "signing-reader-parity",
@@ -266,13 +320,16 @@
     "integration-merge-validation",
     "m15-offset-cap",
     "statute-report-adoption",
+    "statute-mutant-rerun-readiness",
     "review-production-path",
     "review-operator-packet",
     "strict-json-unwalked-pair-design",
     "strict-json-unwalked-pair-readiness",
     "legal-source-acquisition",
     "operator-decisions",
-    "operator-decision-agenda"
+    "operator-decision-agenda",
+    "merge-validation-backfill",
+    "operator-execution-runbook"
    ],
    "base": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
    "head": "ffc66244056cf470ba1011d9996c5dd34693532b"
@@ -290,13 +347,16 @@
     "integration-merge-validation",
     "m15-offset-cap",
     "statute-report-adoption",
+    "statute-mutant-rerun-readiness",
     "review-production-path",
     "review-operator-packet",
     "strict-json-unwalked-pair-design",
     "strict-json-unwalked-pair-readiness",
     "legal-source-acquisition",
     "operator-decisions",
-    "operator-decision-agenda"
+    "operator-decision-agenda",
+    "merge-validation-backfill",
+    "operator-execution-runbook"
    ],
    "missing_scoped_entries": [
     "signing-reader-parity",
@@ -305,13 +365,16 @@
     "integration-merge-validation",
     "m15-offset-cap",
     "statute-report-adoption",
+    "statute-mutant-rerun-readiness",
     "review-production-path",
     "review-operator-packet",
     "strict-json-unwalked-pair-design",
     "strict-json-unwalked-pair-readiness",
     "legal-source-acquisition",
     "operator-decisions",
-    "operator-decision-agenda"
+    "operator-decision-agenda",
+    "merge-validation-backfill",
+    "operator-execution-runbook"
    ],
    "commit": "ffc66244056cf470ba1011d9996c5dd34693532b"
   }

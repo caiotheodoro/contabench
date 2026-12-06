@@ -264,6 +264,7 @@ SCOPED_DEBT_IDS = [
     "integration-merge-validation",
     "m15-offset-cap",
     "statute-report-adoption",
+    "statute-mutant-rerun-readiness",
     "review-production-path",
     "review-operator-packet",
     "strict-json-unwalked-pair-design",
@@ -271,6 +272,8 @@ SCOPED_DEBT_IDS = [
     "legal-source-acquisition",
     "operator-decisions",
     "operator-decision-agenda",
+    "merge-validation-backfill",
+    "operator-execution-runbook",
 ]
 
 
@@ -281,7 +284,7 @@ def test_the_m15_map_entry_names_the_inputs_a_traced_run_opened() -> None:
 
 
 def test_the_scoped_record_debt_is_exact_and_is_not_coverage() -> None:
-    """The wave-8/9 map entries missing from both wave-7 records are bounded, not laundered."""
+    """The wave-8/9/10 map entries missing from both wave-7 records are bounded, not laundered."""
     gmap = _map()
     assert gs.debt_scope_entries(gmap) == SCOPED_DEBT_IDS
     coverage = gs.record_coverage(ROOT, gmap)

@@ -22,7 +22,7 @@
   "freshness": {
    "path": "data/manifests/statute_mutants_freshness.json",
    "state": "behind",
-   "n_differ_and_make_the_report_stale": 12,
+   "n_differ_and_make_the_report_stale": 15,
    "n_differ_and_are_never_run_on_a_mutant": 1
   },
   "adoption": {
@@ -34,7 +34,7 @@
     "kills_not_supported": 0,
     "survivors_holding": 0,
     "survivors_not_reverified": 0,
-    "differing_files": 13
+    "differing_files": 16
    }
   }
  },
@@ -92,6 +92,15 @@
     "why": "its tests are not the ones the run had"
    },
    {
+    "path": "tests/test_generated_staleness.py",
+    "how": "changed",
+    "role": "test_module",
+    "bytes_of_the_run": "at hand, hash as recorded",
+    "syntax_tree": "differs",
+    "effect": "rows_resting_on_it_and_survivors",
+    "why": "its tests are not the ones the run had"
+   },
+   {
     "path": "tests/test_legal_source_acquisition.py",
     "how": "changed",
     "role": "test_module",
@@ -99,6 +108,13 @@
     "syntax_tree": "differs",
     "effect": "rows_resting_on_it_and_survivors",
     "why": "its tests are not the ones the run had"
+   },
+   {
+    "path": "tests/test_merge_validation_backfill.py",
+    "how": "added",
+    "role": "test_module",
+    "effect": "survivors",
+    "why": "its tests were run on no mutant"
    },
    {
     "path": "tests/test_operator_decision_agenda.py",
@@ -115,6 +131,13 @@
     "syntax_tree": "differs",
     "effect": "rows_resting_on_it_and_survivors",
     "why": "its tests are not the ones the run had"
+   },
+   {
+    "path": "tests/test_operator_execution_runbook.py",
+    "how": "added",
+    "role": "test_module",
+    "effect": "survivors",
+    "why": "its tests were run on no mutant"
    },
    {
     "path": "tests/test_review_operator_packet.py",
