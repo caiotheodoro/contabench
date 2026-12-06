@@ -257,6 +257,8 @@ def test_the_document_blocks_are_what_the_committed_records_give() -> None:
     assert gs.record_consistency_problems(ROOT) == []
 
 
+FIXED_INTERVAL_END = "2320a6dffd7be64e7a3c562e557034a5428a214c"
+
 SCOPED_DEBT_IDS = [
     "number-channel-loss-sensitivity",
     "signing-reader-parity",
@@ -310,7 +312,83 @@ def test_the_scoped_record_debt_is_exact_and_is_not_coverage() -> None:
         row["first_complete_appearance_is_after_the_record_endpoint"] for row in boundary["entries"]
     )
     assert "boundary_head" not in boundary
+    fixed = boundary["fixed_interval"]
+    assert fixed["schema"] == "contabench.generated_record_debt_fixed_interval.v1"
+    assert fixed["start"] == boundary["history_head"]
+    assert fixed["end"] == FIXED_INTERVAL_END
+    assert fixed["end_configured_in"] == gs.MAP_REL
+    assert fixed["bounds_not_coverage"] is True
+    # the fixed interval ends at the public wave-12 integrated base of this sharpening lane;
+    # because that endpoint is immutable, these counts do not move when later commits are added
+    assert fixed["commits"] == 83
+    assert fixed["scoped_entries"] == 19
+    assert fixed["entry_commit_rows"] == 19 * 83
+    assert fixed["complete_entry_commit_rows"] == 920
+    assert fixed["incomplete_entry_commit_rows"] == 657
+    assert fixed["audit_runnable_entry_commit_rows"] == 937
+    assert fixed["distinct_key_check_executions"] == 735
+    assert fixed["long_entry_distinct_key_check_executions"] == 3
+    assert fixed["non_long_distinct_key_check_executions"] == 732
+    assert fixed["output_files_across_scoped_entries"] == 40
+    assert fixed["output_files_present_at_fixed_interval_end"] == 40
+    assert fixed["output_alteration_controls_at_most"] == 40
     assert gs.scoped_debt_problems(ROOT) == []
+
+
+def test_the_fixed_interval_key_bound_counts_distinct_keys_not_commit_rows() -> None:
+    """The workload bound uses the audit key exactly: a repeated key is not a second execution."""
+    entry = {"id": "x", "check": "x-check", "inputs": ["in/**"], "outputs": ["out.json"]}
+    rows = []
+    for commit, blob in (("c1", "1"), ("c2", "2"), ("c3", "1")):
+        rows.append(
+            {
+                "commit": commit,
+                "blobs": {"in/a": blob, "out.json": "out", "unrelated": commit},
+                "rules": {"x-check": "x-check:\n\t$(PYTHON) x.py --check"},
+                "map_text": '{"id": "x"}',
+            }
+        )
+    gmap = {"record_debt_fixed_interval": {"basis": "test"}}
+    summary, per = gs.fixed_interval_measurement(gmap, "c1", "c3", rows, ["x"], {"x": entry})
+    assert per["x"]["complete_commits"] == 3
+    assert per["x"]["distinct_entry_keys_on_complete_commits"] == 2
+    assert per["x"]["audit_runnable_commits"] == 3
+    assert per["x"]["distinct_entry_keys_on_audit_runnable_commits"] == 2
+    assert per["x"]["check_executions_under_key_inheritance"] == 2
+    assert per["x"]["audit_runnable_states_key_inheritance_would_not_rerun"] == 1
+    assert summary["entry_commit_rows"] == 3
+    assert summary["complete_entry_commit_rows"] == 3
+    assert summary["distinct_key_check_executions"] == 2
+    assert summary["bounds_not_coverage"] is True
+
+
+def test_the_fixed_interval_is_a_workload_bound_not_coverage_or_a_validation_claim() -> None:
+    doc = json.loads((ROOT / gs.DEBT_REL).read_text(encoding="utf-8"))
+    fixed = doc["coverage_boundary"]["fixed_interval"]
+    assert "never coverage" in fixed["what_this_is"]
+    assert "no check" in fixed["what_this_is"] and "no output is altered" in fixed["what_this_is"]
+    assert "never a validation claim" in fixed["end_basis"]
+    assert doc["controls"]["the_fixed_interval_is_immutable_and_git_only"] is True
+    assert (
+        doc["controls"]["the_fixed_interval_bounds_workload_under_the_audit_key_discipline_only"]
+        is True
+    )
+    assert doc["controls"]["long_entries_remain_unread_unless_explicitly_included"] is True
+    rows = {row["id"]: row["fixed_interval"] for row in doc["coverage_boundary"]["entries"]}
+    assert rows["number-channel-loss-sensitivity"]["long"] is True
+    assert rows["number-channel-loss-sensitivity"]["check_executions_under_key_inheritance"] == 3
+    # legal-source-acquisition had a target and some outputs before every output existed:
+    # the audit would run those partially present failing states even though they are not
+    # strictly complete presence rows
+    assert rows["legal-source-acquisition"]["complete_commits"] == 44
+    assert rows["legal-source-acquisition"]["audit_runnable_commits"] == 61
+    assert rows["legal-source-acquisition"]["check_executions_under_key_inheritance"] == 50
+    assert sum(row["complete_commits"] for row in rows.values()) == 920
+    assert sum(row["check_executions_under_key_inheritance"] for row in rows.values()) == 735
+    assert sum(row["audit_runnable_commits"] for row in rows.values()) == 937
+    for row in rows.values():
+        assert "no check was run" in row["not_evidence"]
+        assert row["complete_commits"] + row["incomplete_commits"] == fixed["commits"]
 
 
 def test_the_commit_boundary_is_file_presence_evidence_not_a_staleness_reading() -> None:
@@ -347,6 +425,24 @@ def test_the_scoped_debt_control_does_not_weaken_the_strict_records_reading() ->
     assert any(p.startswith(gs.TRACE_REL + ": read with another map") for p in problems)
     for ident in SCOPED_DEBT_IDS:
         assert any(ident in p for p in problems), ident
+
+
+def test_the_fixed_interval_spec_is_required_and_explicitly_not_coverage(monkeypatch) -> None:
+    gmap = _map()
+    missing = copy.deepcopy(gmap)
+    del missing["record_debt_fixed_interval"]
+    monkeypatch.setattr(gs, "load_map", lambda repo: missing)
+    assert any("no record_debt_fixed_interval object" in p for p in gs.scoped_debt_problems(ROOT))
+
+    broken = copy.deepcopy(gmap)
+    broken["record_debt_fixed_interval"]["end"] = "not-a-commit"
+    monkeypatch.setattr(gs, "load_map", lambda repo: broken)
+    assert any("end is not a full commit id" in p for p in gs.scoped_debt_problems(ROOT))
+
+    laundered = copy.deepcopy(gmap)
+    laundered["record_debt_fixed_interval"]["not_coverage"] = False
+    monkeypatch.setattr(gs, "load_map", lambda repo: laundered)
+    assert any("does not say it is not coverage" in p for p in gs.scoped_debt_problems(ROOT))
 
 
 def test_the_scoped_debt_control_refuses_a_silent_change_of_scope(monkeypatch) -> None:
