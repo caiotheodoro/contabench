@@ -479,7 +479,7 @@ planalto-tipi-hashes-live: ## Fetch those pages twice and compare with their man
 planalto-text-interpreters: ## Hash the cached pages of both manifests under each interpreter in PYTHONS="path path ..."; writes data/manifests/planalto_text_hash_interpreters.json. Needs both raw caches; not part of validate.
 	$(PYTHON) scripts/planalto_source_hashes.py --interpreters $(PYTHONS)
 
-.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-red-green-pair-plan ci-red-green-pair-rehearsal ci-red-green-pair-fetch ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
+.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-red-green-pair-plan ci-red-green-pair-rehearsal ci-red-green-pair-fetch ci-red-green-conversion-candidates ci-red-green-conversion-plan ci-red-green-conversion-rehearsal ci-red-green-conversion-fetch ci-conversion-rewrite ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
 ci-receipt: ## Rebuild data/manifests/ci_receipt.json and docs/CI_OBSERVATIONS.md from the committed CI evidence (offline; make test checks both are current).
 	$(PYTHON) scripts/ci_receipt.py build
 
@@ -499,6 +499,24 @@ ci-red-green-pair-rehearsal: ## Rehearse exact red/green pair acquisition in mem
 ci-red-green-pair-fetch: ## Acquire exact RED_SHA+RED_RUN_ID with GREEN_SHA [GREEN_RUN_ID] after the green run completed; every API read precedes every write. Network, GET only; not part of validate.
 	@if [ -z "$(RED_SHA)" ] || [ -z "$(RED_RUN_ID)" ] || [ -z "$(GREEN_SHA)" ]; then echo "ci-red-green-pair-fetch needs RED_SHA=<commit> RED_RUN_ID=<run> GREEN_SHA=<commit> [GREEN_RUN_ID=<run>]" >&2; exit 2; fi
 	$(PYTHON) scripts/ci_receipt.py pair-fetch --red-sha $(RED_SHA) --red-run-id $(RED_RUN_ID) --green-sha $(GREEN_SHA) $(if $(GREEN_RUN_ID),--green-run-id $(GREEN_RUN_ID),)
+
+ci-red-green-conversion-candidates: ## Print the offline conversion rows and exact command for GREEN_SHA+GREEN_RUN_ID once that hosted run completed green; writes nothing, never evidence.
+	@if [ -z "$(GREEN_SHA)" ] || [ -z "$(GREEN_RUN_ID)" ]; then echo "ci-red-green-conversion-candidates needs GREEN_SHA=<commit> GREEN_RUN_ID=<run>" >&2; exit 2; fi
+	$(PYTHON) scripts/ci_merged_runs.py conversion-candidates --green-sha $(GREEN_SHA) --green-run-id $(GREEN_RUN_ID)
+
+ci-red-green-conversion-plan: ## Print the controlled multi-red acquisition order for REDS="sha:run ..." and GREEN_SHA+GREEN_RUN_ID; writes nothing, never evidence.
+	@if [ -z "$(REDS)" ] || [ -z "$(GREEN_SHA)" ] || [ -z "$(GREEN_RUN_ID)" ]; then echo "ci-red-green-conversion-plan needs REDS='<sha>:<run> ...' GREEN_SHA=<commit> GREEN_RUN_ID=<run>" >&2; exit 2; fi
+	$(PYTHON) scripts/ci_receipt.py conversion-plan $(foreach spec,$(REDS),--red $(spec)) --green-sha $(GREEN_SHA) --green-run-id $(GREEN_RUN_ID)
+
+ci-red-green-conversion-rehearsal: ## Rehearse controlled multi-red conversion in memory; writes nothing and is not validation.
+	$(PYTHON) scripts/ci_receipt.py conversion-rehearsal
+
+ci-red-green-conversion-fetch: ## Acquire every exact REDS="sha:run ..." with exact GREEN_SHA+GREEN_RUN_ID after that green run completed; every API read precedes every write. Network, GET only; not part of validate.
+	@if [ -z "$(REDS)" ] || [ -z "$(GREEN_SHA)" ] || [ -z "$(GREEN_RUN_ID)" ]; then echo "ci-red-green-conversion-fetch needs REDS='<sha>:<run> ...' GREEN_SHA=<commit> GREEN_RUN_ID=<run>" >&2; exit 2; fi
+	$(PYTHON) scripts/ci_receipt.py conversion-fetch $(foreach spec,$(REDS),--red $(spec)) --green-sha $(GREEN_SHA) --green-run-id $(GREEN_RUN_ID)
+
+ci-conversion-rewrite: ## After the receipt is rebuilt: remove only exact-observed temporary rows and convert only rows whose permanent cancellation condition holds. With WRITE=1 writes data/manifests/ci_merged_run_justifications.json; otherwise prints the controlled rewrite. Offline; not part of validate.
+	$(PYTHON) scripts/ci_merged_runs.py conversion-rewrite $(if $(WRITE),--write,)
 
 ci-receipt-check: ## The committed CI receipt and table are what the evidence gives, the ledger agrees with the stored runs, no typed claim is contradicted, and every run observed not green has a green observed descendant (offline; reads git).
 	$(PYTHON) scripts/ci_receipt.py check

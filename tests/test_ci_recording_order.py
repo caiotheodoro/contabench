@@ -144,6 +144,7 @@ def _pushed(repo: Path) -> str:
             "Makefile": MAKEFILE,
             ci.WORKFLOW_PATH: WORKFLOW,
             ci.LEDGER: ci.dump({"fetched_at": "2026-01-01T00:00:00Z", "runs": []}),
+            ci.PROSE_CLAIMS: ci.dump({"claims": []}),
         },
         "content",
     )
@@ -341,6 +342,175 @@ def test_pair_rehearsal_and_plan_keep_exact_red_identity_cancellation_and_self_e
     assert "read last" in plan["network_before_write_order"][-2]
     assert plan["network_before_write_order"][-1].startswith("only then: write both evidence")
     assert "not rewritten as a failure" in plan["cancellation_rule"]
+    assert "observed itself" in plan["self_evidence_rule"]
+
+
+def _conversion_repo(repo: Path) -> tuple[str, str, str]:
+    """Two red content commits and their repair, with HEAD exactly on the repair."""
+    red1 = _pushed(repo)
+    red2 = _commit(repo, {"src/second.py": "second\n"}, "second red content")
+    green = _commit(repo, {"src/repair.py": "repair\n"}, "repair")
+    return red1, red2, green
+
+
+def test_conversion_fetch_reads_every_run_and_the_ledger_before_any_write(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    red1, red2, green = _conversion_repo(repo)
+    run7 = _run(7, red1, "2026-01-02T00:00:00Z", conclusion="failure")
+    run8 = _run(8, red2, "2026-01-03T00:00:00Z", conclusion="cancelled")
+    run9 = _run(9, green, "2026-01-04T00:00:00Z")
+    api = Api(
+        [run7, run8, run9],
+        {
+            7: [_job(71, run7, conclusion="failure")],
+            8: [_job(81, run8, conclusion="cancelled")],
+            9: [_job(91, run9)],
+        },
+    )
+
+    def no_write_yet(path: str) -> bytes:
+        for sha in (red1, red2, green):
+            assert not (repo / ci.EVIDENCE / sha).exists()
+        return api(path)
+
+    monkeypatch.setattr(ci, "_gh", no_write_yet)
+    result = ci.fetch_conversion(repo, [(red1, 7), (red2, 8)], green, green_run_id=9)
+    assert [row["run_id"] for row in result["red"]] == [7, 8]
+    assert [row["storage"] for row in result["red"]] == ["canonical", "canonical"]
+    assert result["red"][1]["job_conclusions"] == {"validate (81)": "cancelled"}
+    assert result["green"]["run_id"] == 9
+    assert result["self_evidence"] is False
+    for sha, job_id in ((red1, 71), (red2, 81), (green, 91)):
+        assert (repo / ci.EVIDENCE / sha / f"job_{job_id}.log").is_file()
+    ledger = json.loads((repo / ci.LEDGER).read_text(encoding="utf-8"))
+    assert [r["id"] for r in ledger["runs"]] == [7, 8, 9]
+    first_ledger_request = next(i for i, p in enumerate(api.asked) if "runs?per_page=" in p)
+    assert all("/logs" not in p or i < first_ledger_request for i, p in enumerate(api.asked))
+
+
+def test_conversion_fetch_stores_two_runs_of_one_commit_without_collapsing_either(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    red = _pushed(repo)
+    green = _commit(repo, {"src/repair.py": "repair\n"}, "repair")
+    earlier = _run(7, red, "2026-01-02T00:00:00Z", conclusion="failure")
+    latest = _run(8, red, "2026-01-03T00:00:00Z", conclusion="failure")
+    green_run = _run(9, green, "2026-01-04T00:00:00Z")
+    api = Api(
+        [earlier, latest, green_run],
+        {
+            7: [_job(71, earlier, conclusion="failure")],
+            8: [_job(81, latest, conclusion="failure")],
+            9: [_job(91, green_run)],
+        },
+    )
+    monkeypatch.setattr(ci, "_gh", api)
+    result = ci.fetch_conversion(repo, [(red, 7), (red, 8)], green, green_run_id=9)
+    modes = {row["run_id"]: row["storage"] for row in result["red"]}
+    assert modes == {7: "supplementary_same_commit", 8: "canonical"}
+    base = repo / ci.EVIDENCE / red
+    assert json.loads((base / "run.json").read_text())["id"] == 8
+    assert json.loads((base / "runs" / "7" / "run.json").read_text())["id"] == 7
+    assert (base / "runs" / "7" / "job_71.log").is_file()
+    receipt = ci.build_receipt(repo)
+    canonical = next(o for o in receipt["observations"] if o["commit"] == red)
+    assert [o["run"]["id"] for o in canonical["other_observed_runs_of_this_commit"]] == [7]
+    row = next(r for r in receipt["ledger"]["runs_not_success"] if r["run_id"] == 7)
+    assert row["observed"] is True
+    claim_state = receipt["coverage"]["observations"]
+    assert claim_state["n"] == 3
+
+
+def test_conversion_fetch_refuses_an_earlier_same_commit_run_without_the_latest(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    red = _pushed(repo)
+    green = _commit(repo, {"src/repair.py": "repair\n"}, "repair")
+    earlier = _run(7, red, "2026-01-02T00:00:00Z", conclusion="failure")
+    latest = _run(8, red, "2026-01-03T00:00:00Z", conclusion="failure")
+    green_run = _run(9, green, "2026-01-04T00:00:00Z")
+    api = Api(
+        [earlier, latest, green_run],
+        {
+            7: [_job(71, earlier, conclusion="failure")],
+            8: [_job(81, latest, conclusion="failure")],
+            9: [_job(91, green_run)],
+        },
+    )
+    monkeypatch.setattr(ci, "_gh", api)
+    before = _tree_files(repo)
+    with pytest.raises(ci.EvidenceError, match="include it in the same conversion"):
+        ci.fetch_conversion(repo, [(red, 7)], green, green_run_id=9)
+    assert _tree_files(repo) == before
+
+
+def test_conversion_fetch_requires_the_exact_green_run_before_touching_the_network(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    red, _red2, green = _conversion_repo(repo)
+    api = Api([], {})
+    monkeypatch.setattr(ci, "_gh", api)
+    before = _tree_files(repo)
+    with pytest.raises(ci.EvidenceError, match="exact completed green run id"):
+        ci.fetch_conversion(repo, [(red, 7)], green)
+    assert api.asked == []
+    assert _tree_files(repo) == before
+
+
+def test_conversion_fetch_refuses_red_self_evidence_before_touching_the_network(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _red1, _red2, green = _conversion_repo(repo)
+    api = Api([], {})
+    monkeypatch.setattr(ci, "_gh", api)
+    before = _tree_files(repo)
+    with pytest.raises(ci.EvidenceError, match="self-evidence is impossible"):
+        ci.fetch_conversion(repo, [(green, 7)], green, green_run_id=9)
+    assert api.asked == []
+    assert _tree_files(repo) == before
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "",
+        "abc",
+        "a" * 40,
+        "a" * 40 + ":",
+        "a" * 40 + ":0",
+        "a" * 39 + ":7",
+        "g" * 40 + ":7",
+        "a" * 40 + ":7:8",
+        "a" * 40 + ":-7",
+    ],
+)
+def test_a_conversion_red_specification_is_strictly_shaped(text: str) -> None:
+    with pytest.raises(ci.EvidenceError, match="red specification"):
+        ci.parse_red_spec(text)
+    assert ci.parse_red_spec("a" * 40 + ":7") == ("a" * 40, 7)
+
+
+def test_conversion_rehearsal_and_plan_keep_batch_identity_and_self_evidence_apart() -> None:
+    rehearsal = ci.conversion_rehearsal()
+    assert rehearsal["all_held"], [row for row in rehearsal["scenarios"] if not row["held"]]
+    assert {row["name"] for row in rehearsal["scenarios"]} == {
+        "many_red_failures_plus_green_descendant_may_be_acquired",
+        "same_commit_earlier_run_with_latest_may_be_supplementary",
+        "same_commit_earlier_run_without_latest_is_refused",
+        "green_not_completed_waits",
+        "one_red_success_is_not_red_debt",
+        "green_failure_answers_nothing",
+        "non_descendant_green_answers_nothing",
+        "acquisition_at_another_head_would_hide_content",
+    }
+    specs = [("a" * 40, 47641496560), ("b" * 40, 47656872124)]
+    plan = ci.conversion_recording_plan(specs, "c" * 40, 47666025729)
+    assert plan["green"] == {"sha": "c" * 40, "run_id": 47666025729}
+    assert "--red " + "a" * 40 + ":47641496560" in plan["acquisition_command"]
+    assert "--red " + "b" * 40 + ":47656872124" in plan["acquisition_command"]
+    assert "--green-run-id 47666025729" in plan["acquisition_command"]
+    assert "runs/<run-id>/" in plan["same_commit_rule"]
     assert "observed itself" in plan["self_evidence_rule"]
 
 
