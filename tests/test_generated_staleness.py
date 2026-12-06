@@ -275,6 +275,7 @@ SCOPED_DEBT_IDS = [
     "merge-validation-backfill",
     "merge-validation-structural-barrier",
     "operator-execution-runbook",
+    "reviewer-answer-intake",
 ]
 
 

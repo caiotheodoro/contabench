@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Owner/operator packet for the recursive merge-validation barrier (DECISIONS.md D201).
+"""Owner/operator packet for the recursive merge-validation barrier (DECISIONS.md D208).
 
 The wave-9 intermediate merge heads remain ``not_validated``. D196 already proved, statically,
 why an exact green receipt is unavailable for those commits under the recursive decision-scope
@@ -528,7 +528,7 @@ def build_packet(repo: Path) -> dict[str, Any]:
             "mechanism for the recursive decision-scope barrier in intermediate merge validation. "
             "It decides nothing, runs nothing and changes no validation semantics."
         ),
-        "decision": "DECISIONS.md D201",
+        "decision": "DECISIONS.md D208",
         "record_name": backfill["name"],
         "source_state": {
             "summary": summary,

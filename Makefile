@@ -786,7 +786,7 @@ merge-validation-backfill-status: ## Print local and committed exact-receipt pre
 	@if [ -z "$(NAME)" ]; then echo "merge-validation-backfill-status needs NAME=<record name>" >&2; exit 2; fi
 	$(PYTHON) scripts/merge_validation_backfill.py status --name $(NAME)
 
-merge-validation-structural-barrier: ## Write the owner/operator packet and controlled supplementary-record mechanism for the recursive merge-validation barrier. Reads committed artifacts; reruns no validation and decides nothing (D201).
+merge-validation-structural-barrier: ## Write the owner/operator packet and controlled supplementary-record mechanism for the recursive merge-validation barrier. Reads committed artifacts; reruns no validation and decides nothing (D208).
 	$(PYTHON) scripts/merge_validation_structural_barrier.py --write
 
 merge-validation-structural-barrier-check: ## The structural-barrier packet, its document block and planted admission controls are what the committed inputs give. Reruns nothing (also a test; seconds).

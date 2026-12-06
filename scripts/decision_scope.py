@@ -74,6 +74,10 @@ CHANGED_ON_RECORD: dict[str, tuple[str, ...]] = {
     "D132": ("heading",),
     "D133": ("heading",),
     "D134": ("heading", "body"),
+    # D210 rekeys colliding wave-11 lane decision numbers; these two reversal
+    # clauses name the rekeyed entry rather than the lane-local D201.
+    "D206": ("body",),
+    "D209": ("body",),
 }
 
 HAZARD_TITLE_GOLD = "title_says_no_gold_moved_and_gold_hashes_moved_before_the_next_line_entry"

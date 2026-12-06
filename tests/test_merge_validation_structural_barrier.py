@@ -1,4 +1,4 @@
-"""The structural merge-validation barrier packet (DECISIONS.md D201)."""
+"""The structural merge-validation barrier packet (DECISIONS.md D208)."""
 
 from __future__ import annotations
 

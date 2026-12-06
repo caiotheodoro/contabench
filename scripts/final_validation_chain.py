@@ -39,9 +39,6 @@ PUSH_GATE_PATH = "data/integration/push_gate.json"
 RECEIPTS_ENV = "CONTABENCH_VALIDATE_RECEIPTS"
 SCHEMA = "contabench.final_validation_chain.v1"
 VALIDATE_RECEIPT_SCHEMA = "contabench.validate_receipt.v1"
-VALIDATE_RECEIPT_SCHEMA = "contabench.validate_receipt.v1"
-VALIDATE_RECEIPT_SCHEMA = "contabench.validate_receipt.v1"
-VALIDATE_RECEIPT_SCHEMA = "contabench.validate_receipt.v1"
 RUN_STATUSES_NOT_EVIDENCE = {"queued", "in_progress", "requested", "waiting", "pending"}
 NOT_GREEN_CONCLUSIONS = {"failure", "cancelled", "timed_out", "action_required", "neutral"}
 
