@@ -1,7 +1,7 @@
 {
   "schema": "contabench.merge_validation_structural_barrier_packet.v1",
-  "what": "A generated owner/operator decision packet and controlled supplementary-record mechanism for the recursive decision-scope barrier in intermediate merge validation. It decides nothing, runs nothing and changes no validation semantics.",
-  "decision": "DECISIONS.md D208",
+  "what": "A generated owner/operator decision packet and controlled supplementary-record mechanism for the recursive decision-scope barrier in intermediate merge validation, with the local push-gate installation boundary and its scripted rehearsal. It decides nothing, runs nothing, installs nothing and changes no validation semantics.",
+  "decision": "DECISIONS.md D208, extended by D212",
   "record_name": "wave9-integrated",
   "source_state": {
     "summary": {
@@ -670,6 +670,86 @@
       ]
     }
   ],
+  "merge_chain_policy_choices": [
+    "keep_recursive_representation_and_collect_exact_red_receipts",
+    "redesign_decision_scope_for_future_merges",
+    "change_future_integration_order_without_changing_validation",
+    "combine_decision_scope_and_integration_order_redesign"
+  ],
+  "merge_chain_policy_options_not_chosen": [
+    {
+      "id": "keep_recursive_representation_and_collect_exact_red_receipts",
+      "status": "open_owner_or_operator_decision",
+      "choice_required": true,
+      "what_it_does": "Keep the recursive decision-scope representation for future merges and use the existing collector so each exact merge head has a faithful receipt, expecting structurally red receipts where the self-reference remains.",
+      "what_it_preserves": [
+        "the exact make validate evidence unit",
+        "the committed generated-follower semantics",
+        "red exact receipts as red exact receipts"
+      ],
+      "what_it_cannot_do": [
+        "make such merge heads green or strongly bisectable",
+        "distinguish lane-content defects from the structural follower failure inside one red receipt"
+      ],
+      "decision_needs": [
+        "a dated owner/operator entry accepting permanent red exact receipts under this design",
+        "the heavy exact-receipt collection and adoption protocol"
+      ]
+    },
+    {
+      "id": "redesign_decision_scope_for_future_merges",
+      "status": "open_owner_or_operator_decision",
+      "choice_required": true,
+      "what_it_does": "Change the decision-scope representation prospectively so the merge commit no longer has to name itself inside generated content fixed by that same commit.",
+      "what_it_preserves": [
+        "historical red and missing evidence unchanged",
+        "the possibility of exact green validation for future merge heads"
+      ],
+      "what_it_cannot_do": [
+        "repair already committed wave-9 trees retroactively",
+        "avoid regeneration and a fresh exact-head validation programme"
+      ],
+      "decision_needs": [
+        "a dated owner/operator entry naming the representation",
+        "planted positive and negative controls for the new generated-follower rule"
+      ]
+    },
+    {
+      "id": "change_future_integration_order_without_changing_validation",
+      "status": "open_owner_or_operator_decision",
+      "choice_required": true,
+      "what_it_does": "Sequence future lane decisions and generated followers so the self-reference is not introduced by the merge whose validation must read it, while keeping the same `make validate` evidence unit.",
+      "what_it_preserves": [
+        "the current meaning of an exact validation receipt"
+      ],
+      "what_it_cannot_do": [
+        "repair historical wave-9 bytes",
+        "validate an already self-referential merge without a representation repair"
+      ],
+      "decision_needs": [
+        "a dated owner/operator entry naming the evidence unit of every merge step",
+        "a proof or planted control that the order avoids self-reference"
+      ]
+    },
+    {
+      "id": "combine_decision_scope_and_integration_order_redesign",
+      "status": "open_owner_or_operator_decision",
+      "choice_required": true,
+      "what_it_does": "Adopt both prospective changes together when neither alone is shown sufficient: remove the recursive representation and sequence future integrations around the new rule.",
+      "what_it_preserves": [
+        "the exact validation evidence unit",
+        "the complete historical record of red and missing evidence"
+      ],
+      "what_it_cannot_do": [
+        "reduce the migration cost",
+        "retroactively validate or invalidate wave-9 lane content"
+      ],
+      "decision_needs": [
+        "a dated owner/operator entry giving the combined design and migration boundary",
+        "controls showing the combination rather than either half alone"
+      ]
+    }
+  ],
   "rejected_because_they_weaken_or_rewrite_evidence": [
     {
       "id": "accept_lane_tip_descendant_focused_or_segmented_evidence_as_merge_validation",
@@ -684,6 +764,257 @@
       "why_rejected": "Impossibility explains the missing green evidence; it is not evidence of a pass. The rows remain not_validated unless exact green evidence exists under a valid rule."
     }
   ],
+  "push_gate_installation": {
+    "decision": {
+      "status": "open_not_decided",
+      "not_answered_by_this_artifact": true,
+      "question": "Should integration clones be required to install the local pre-push hook, should installation remain optional with every unproven push disclosed, or should local installation be required while owner-hosted enforcement is sought?"
+    },
+    "mechanism": {
+      "install_command": "make push-gate-install",
+      "status_command": "make push-gate-status",
+      "required_validation_command": "make validate",
+      "gated_refs": [
+        {
+          "pattern": "refs/heads/contabench-wave*-integrated",
+          "reason": "an integration branch: its pushed head is what the hosted run and the next wave read"
+        },
+        {
+          "pattern": "refs/heads/main",
+          "reason": "the default branch"
+        },
+        {
+          "pattern": "refs/tags/*",
+          "reason": "a tag names a commit for good; no tag exists yet and the first one freezes the pre-registration"
+        }
+      ],
+      "merge_validation_policy": {
+        "since": "98fff1a9e2720afa936178eb85386b2e40c16b3e",
+        "what": "For a ref matching one of these patterns, the pre-push hook also reads the first-parent chain from this base to the commit pushed and refuses a merge commit with no faithful receipt of required_command in the local receipt directory or committed in the commit pushed. The rule is against unvalidated merges: a non-zero receipt remains a recorded failure, not a pass, and the pushed head itself still needs a green receipt under gated_refs. The base is the wave-8 integration head; older merges are recorded as debt, not rewritten.",
+        "gated_refs": [
+          {
+            "pattern": "refs/heads/contabench-wave*-integrated",
+            "reason": "an integration branch publishes a chain of lane merges, not only its final head"
+          }
+        ]
+      },
+      "install_target_present_in_makefile": true,
+      "status_target_present_in_makefile": true,
+      "hook_invokes_tree_script": true,
+      "merge_chain_reader_present": true,
+      "installation_is_machine_local": true,
+      "this_packet_installs_no_hook": true,
+      "a_committed_artifact_cannot_report_the_current_clone_hook_state": true
+    },
+    "rehearsal": {
+      "source_artifact": "data/integration/controls.json",
+      "source_schema": "contabench.integration_gate_controls.v1",
+      "source_cases": 43,
+      "source_cases_held": 43,
+      "required_cases": [
+        {
+          "name": "the hook is not installed in a new clone",
+          "what_it_shows": "installation is machine-local; the repository file alone installs nothing",
+          "present": true,
+          "held": true,
+          "expected": "not_installed",
+          "got": "not_installed"
+        },
+        {
+          "name": "install-hook writes it",
+          "what_it_shows": "the owner-visible install command can install the hook in a clone",
+          "present": true,
+          "held": true,
+          "expected": "installed",
+          "got": "installed"
+        },
+        {
+          "name": "install-hook leaves another hook as it is",
+          "what_it_shows": "installation does not overwrite an unrelated hook",
+          "present": true,
+          "held": true,
+          "expected": {
+            "rc": 2,
+            "state": "another_hook"
+          },
+          "got": {
+            "rc": 2,
+            "state": "another_hook"
+          }
+        },
+        {
+          "name": "git push of an unvalidated head to a gated ref is refused by the hook",
+          "what_it_shows": "an installed hook refuses a gated push with no exact green head receipt",
+          "present": true,
+          "held": true,
+          "expected": {
+            "pushed": false,
+            "refused_in_message": true
+          },
+          "got": {
+            "pushed": false,
+            "refused_in_message": true
+          }
+        },
+        {
+          "name": "git push of the same head to a lane branch goes through",
+          "what_it_shows": "the rehearsal does not widen the gate to lane branches",
+          "present": true,
+          "held": true,
+          "expected": 0,
+          "got": 0
+        },
+        {
+          "name": "git push goes through once the head has its receipt",
+          "what_it_shows": "the rehearsed refusal is evidence-specific, not a blanket push ban",
+          "present": true,
+          "held": true,
+          "expected": {
+            "rc": 0,
+            "remote_is_head": true
+          },
+          "got": {
+            "rc": 0,
+            "remote_is_head": true
+          }
+        },
+        {
+          "name": "git push --no-verify goes past the hook (a limit, kept in view)",
+          "what_it_shows": "the local hook is not server-side enforcement and leaves no bypass record",
+          "present": true,
+          "held": true,
+          "expected": 0,
+          "got": 0
+        },
+        {
+          "name": "a validated head is still refused while a merge of its chain has no receipt",
+          "what_it_shows": "the merge-chain rule refuses unvalidated first-parent merges",
+          "present": true,
+          "held": true,
+          "expected": 1,
+          "got": 1
+        },
+        {
+          "name": "the gated ref is let through once the head and every merge have receipts",
+          "what_it_shows": "faithful merge receipts, green or red, are the controlled merge-chain evidence unit",
+          "present": true,
+          "held": true,
+          "expected": 0,
+          "got": 0
+        },
+        {
+          "name": "a committed merge receipt is read when its local receipt file is absent",
+          "what_it_shows": "a descendant can carry exact merge receipts so a fresh clone is not tied to one machine",
+          "present": true,
+          "held": true,
+          "expected": {
+            "record_rc": 0,
+            "push": 0
+          },
+          "got": {
+            "record_rc": 0,
+            "push": 0
+          }
+        }
+      ],
+      "missing_required_cases": [],
+      "all_required_cases_present_and_held": true,
+      "not_evidence_of": [
+        "hook installation in this checkout, the integrator checkout, or any other clone",
+        "server-side or hosted enforcement",
+        "push-gate compliance of any historical push",
+        "a green make validate run"
+      ]
+    },
+    "policy_options_not_chosen": [
+      {
+        "id": "require_local_hook_installation_in_integration_clones",
+        "status": "open_owner_or_operator_decision",
+        "choice_required": true,
+        "what_it_does": "Make `make push-gate-install` a required local setup step in every clone used for integration pushes, with `make push-gate-status` recorded in the operator procedure.",
+        "what_it_preserves": [
+          "the exact-head green receipt rule",
+          "the exact-merge receipt rule",
+          "the visibility of the local-hook limitation"
+        ],
+        "what_it_cannot_do": [
+          "prove pushes made before installation complied",
+          "stop or record `git push --no-verify`",
+          "enforce anything on a clone where the operator did not install the hook"
+        ],
+        "decision_needs": [
+          "a dated owner/operator entry naming this policy and the procedure text it changes",
+          "a statement that installation is a local control, never validation evidence by itself"
+        ]
+      },
+      {
+        "id": "keep_local_hook_optional_and_disclose_unproven_pushes",
+        "status": "open_owner_or_operator_decision",
+        "choice_required": true,
+        "what_it_does": "Leave installation voluntary and continue to disclose that a pushed branch is not proof of push-gate compliance unless exact receipts and installation state are shown.",
+        "what_it_preserves": [
+          "the current validation semantics and the existing local tool"
+        ],
+        "what_it_cannot_do": [
+          "prevent another unvalidated gated push",
+          "turn an uninstalled hook into evidence of compliance"
+        ],
+        "decision_needs": [
+          "a dated owner/operator entry that consciously accepts this weaker operational control"
+        ]
+      },
+      {
+        "id": "require_local_installation_and_seek_hosted_enforcement",
+        "status": "open_owner_decision_with_infrastructure_outside_this_repository",
+        "choice_required": true,
+        "what_it_does": "Require the local hook where integrations are made and separately ask the owner for hosted branch protection or a server-side/CI rule that reads the same records.",
+        "what_it_preserves": [
+          "local operator feedback before a push",
+          "the possibility of enforcement that does not depend on one clone"
+        ],
+        "what_it_cannot_do": [
+          "be implemented by this repository alone",
+          "use credentials or change GitHub settings without the owner",
+          "retroactively validate the wave-9 or wave-11 chains"
+        ],
+        "decision_needs": [
+          "an owner decision because repository/hosting settings are outside this tree",
+          "an exact hosted rule design that does not call red history green"
+        ]
+      }
+    ],
+    "rejected_because_they_weaken_or_hide_the_boundary": [
+      {
+        "id": "claim_gate_compliance_because_the_script_or_configuration_is_committed",
+        "why_rejected": "A committed hook installer is not an installed hook, and a push is not evidence that a local optional hook ran."
+      },
+      {
+        "id": "install_hooks_in_other_clones_without_authorization",
+        "why_rejected": "The mechanism is machine-local by design. Writing another clone's `.git/hooks` outside an authorized operator procedure would hide rather than repair the boundary."
+      },
+      {
+        "id": "count_a_lane_branch_push_or_no_verify_push_as_gate_compliance",
+        "why_rejected": "Lane branches are deliberately ungated and `--no-verify` bypasses the hook without a record; neither is evidence about a gated integration ref."
+      },
+      {
+        "id": "accept_segmented_or_focused_validation_as_a_push_gate_receipt",
+        "why_rejected": "The gate's receipt schema is for `make validate` on the exact commit and tree. Supplementary diagnostics may explain a failure but never satisfy the gate."
+      }
+    ]
+  },
+  "policy_state": {
+    "schema": "contabench.push_gate_merge_chain_policy_state.v1",
+    "what": "Hand-kept owner/operator policy state for local push-gate installation and merge-chain validation. Null means undecided. A non-null decision is valid only with the dated DECISIONS.md entry named by decided_by and does not by itself change validation, hook, or merge-receipt semantics.",
+    "push_gate_installation": {
+      "decision": null,
+      "decided_by": null
+    },
+    "merge_chain_validation": {
+      "decision": null,
+      "decided_by": null
+    }
+  },
+  "policy_state_problems": [],
   "owner_or_operator_question": {
     "status": "open_not_decided",
     "question": "Should future integration validation keep the current recursive decision-scope representation and accept permanent red exact receipts for such merge heads, or should the representation/integration order change prospectively while historical red and missing evidence remains unchanged?",
@@ -691,6 +1022,7 @@
   },
   "non_decisions_and_non_evidence": [
     "no owner/operator policy is chosen",
+    "no hook is installed or inspected by building this packet",
     "no validation was run by building this packet",
     "no merge head is validated, invalidated or promoted",
     "no lane content is cleared by the structural explanation",
@@ -704,8 +1036,20 @@
     "data/integration/merge_validation/wave9-integrated.json": {
       "sha256": "c4d89e6d011693df7a55b7a0ff313b254b159ed1fefb20e3af8fb56629d246ca"
     },
+    "data/integration/controls.json": {
+      "sha256": "ba43275e391c80eb136fefdc4fe82bfb30e8df31696f26f3b35b7aad6d4b29e5"
+    },
+    "data/integration/push_gate.json": {
+      "sha256": "b9ec8b4728fe9f66c20e51d6cf2bbf66c30f8da46b84f94bbe211ed09843b511"
+    },
+    "data/integration/push_gate_merge_chain_policy_state.json": {
+      "sha256": "99888dd21c2465070fec6d0f3164750f55cfd47d206b607a8c11320f205981ce"
+    },
+    "DECISIONS.md": {
+      "sha256": "2045e170ccbc714d97c8b6bc24e2ce1ea440f21716efd3f84a13331424780bd9"
+    },
     "Makefile": {
-      "sha256": "4ea6a7bebd1cfd851cdbf2929c1aea16d2adbc68496a597bdc38cd821059fc81"
+      "sha256": "e025f5380ae278b44916e8039b15820cadeb28d8a29ec0ebe2585563668eb341"
     },
     "scripts/decision_scope.py": {
       "sha256": "cf43f039c2614e8a963a90fb28a72324a78325998252ba194a174905b48a5fe5"
@@ -717,7 +1061,7 @@
       "sha256": "6056969acf45e60e5dc8efea1c1b2871be0c40bbc51761837bb91bdfeda5b45f"
     },
     "scripts/merge_validation_structural_barrier.py": {
-      "sha256": "286417e4184ea187f5942e732986973c0e7aaf8793d5ea3240b34da86fa3555e"
+      "sha256": "2bfcf863bc36ddbaf63e7f7eff28835c0c91ad429b6a7a329a44f673265f0e92"
     },
     "tests/test_decision_scope.py": {
       "sha256": "1b60130970585720a2d52c690efb872ad4ec40024a1813ba24349180bdf198a9"

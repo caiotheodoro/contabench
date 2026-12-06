@@ -143,3 +143,111 @@ def test_the_heavy_collector_is_not_added_to_validate() -> None:
     assert "merge-validation-backfill-collect" not in recipe
     assert "merge-validation-structural-barrier-check:" in makefile
     assert "$(MAKE) test" in recipe
+
+
+def test_push_gate_installation_is_packaged_without_installing_or_deciding() -> None:
+    script = _script()
+    packet = json.loads((ROOT / script.OUT_REL).read_text(encoding="utf-8"))
+    push = packet["push_gate_installation"]
+    assert push["decision"]["status"] == "open_not_decided"
+    assert push["decision"]["not_answered_by_this_artifact"] is True
+    mechanism = push["mechanism"]
+    assert mechanism["install_command"] == "make push-gate-install"
+    assert mechanism["status_command"] == "make push-gate-status"
+    assert mechanism["required_validation_command"] == "make validate"
+    assert mechanism["installation_is_machine_local"] is True
+    assert mechanism["this_packet_installs_no_hook"] is True
+    assert mechanism["a_committed_artifact_cannot_report_the_current_clone_hook_state"] is True
+    assert packet["policy_state"]["push_gate_installation"] == {
+        "decision": None,
+        "decided_by": None,
+    }
+    assert packet["policy_state"]["merge_chain_validation"] == {
+        "decision": None,
+        "decided_by": None,
+    }
+    assert packet["policy_state_problems"] == []
+    assert (
+        "no hook is installed or inspected by building this packet"
+        in packet["non_decisions_and_non_evidence"]
+    )
+
+
+def test_push_gate_rehearsal_rows_are_exactly_committed_planted_controls() -> None:
+    script = _script()
+    packet = json.loads((ROOT / script.OUT_REL).read_text(encoding="utf-8"))
+    controls = json.loads((ROOT / script.CONTROLS_REL).read_text(encoding="utf-8"))
+    by_name = {row["name"]: row for row in controls["rows"]}
+    rehearsal = packet["push_gate_installation"]["rehearsal"]
+    assert rehearsal["source_schema"] == controls["schema"]
+    assert rehearsal["missing_required_cases"] == []
+    assert rehearsal["all_required_cases_present_and_held"] is True
+    assert len(rehearsal["required_cases"]) == len(script.PUSH_GATE_REHEARSAL_CASES)
+    for row in rehearsal["required_cases"]:
+        committed = by_name[row["name"]]
+        assert row["held"] is True
+        assert row["expected"] == committed["expected"]
+        assert row["got"] == committed["got"]
+    assert any("integrator checkout" in item for item in rehearsal["not_evidence_of"])
+
+
+def test_policy_state_reader_refuses_malformed_or_uncontrolled_decisions() -> None:
+    script = _script()
+    valid = {
+        "schema": "contabench.push_gate_merge_chain_policy_state.v1",
+        "push_gate_installation": {"decision": None, "decided_by": None},
+        "merge_chain_validation": {"decision": None, "decided_by": None},
+    }
+    assert script.policy_state_problems(valid) == []
+
+    changed = copy.deepcopy(valid)
+    changed["push_gate_installation"]["decided_by"] = "D999"
+    assert any("undecided but decided_by" in p for p in script.policy_state_problems(changed))
+
+    changed = copy.deepcopy(valid)
+    changed["push_gate_installation"]["decision"] = "hook_not_needed"
+    changed["push_gate_installation"]["decided_by"] = "D999"
+    assert any(
+        "not one of the controlled choices" in p for p in script.policy_state_problems(changed)
+    )
+
+    changed = copy.deepcopy(valid)
+    changed["merge_chain_validation"]["decision"] = "redesign_decision_scope_for_future_merges"
+    changed["merge_chain_validation"]["decided_by"] = "not-an-entry"
+    assert any(
+        "decided_by is not a decision entry id" in p for p in script.policy_state_problems(changed)
+    )
+
+    changed = copy.deepcopy(valid)
+    changed["merge_chain_validation"]["decision"] = "redesign_decision_scope_for_future_merges"
+    changed["merge_chain_validation"]["decided_by"] = "D999"
+    decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
+    assert any(
+        "names no dated decision entry" in p
+        for p in script.policy_state_problems(changed, decisions)
+    )
+
+    without_reversal = "## 2026-12-07 — D999: Example\n\n- **What is added:** x\n"
+    assert any(
+        "has no reversal clause" in p
+        for p in script.policy_state_problems(changed, without_reversal)
+    )
+    with_reversal = without_reversal + "- **Reversal clause:** reverse it openly.\n"
+    assert script.policy_state_problems(changed, with_reversal) == []
+
+
+def test_merge_chain_policy_choices_are_controlled_and_unchosen() -> None:
+    script = _script()
+    packet = json.loads((ROOT / script.OUT_REL).read_text(encoding="utf-8"))
+    options = packet["merge_chain_policy_options_not_chosen"]
+    ids = [row["id"] for row in options]
+    assert ids == packet["merge_chain_policy_choices"]
+    assert set(ids) == {
+        "keep_recursive_representation_and_collect_exact_red_receipts",
+        "redesign_decision_scope_for_future_merges",
+        "change_future_integration_order_without_changing_validation",
+        "combine_decision_scope_and_integration_order_redesign",
+    }
+    assert all(row["choice_required"] is True for row in options)
+    assert all(row["status"].startswith("open_owner") for row in options)
+    assert packet["owner_or_operator_question"]["status"] == "open_not_decided"

@@ -37,12 +37,19 @@ MERGE_VALIDATION_REL = "data/integration/merge_validation/wave9-integrated.json"
 RECEIPT_DIR_REL = "data/integration/validate_receipts"
 OUT_REL = "data/integration/merge_validation_structural_barrier/wave9-integrated.json"
 DOC_REL = "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md"
+CONTROLS_REL = "data/integration/controls.json"
+PUSH_GATE_REL = "data/integration/push_gate.json"
+POLICY_STATE_REL = "data/integration/push_gate_merge_chain_policy_state.json"
 BEGIN = "<!-- BEGIN GENERATED: merge_validation_structural_barrier -->"
 END = "<!-- END GENERATED: merge_validation_structural_barrier -->"
 
 INPUT_RELS = (
     BACKFILL_REL,
     MERGE_VALIDATION_REL,
+    CONTROLS_REL,
+    PUSH_GATE_REL,
+    POLICY_STATE_REL,
+    "DECISIONS.md",
     "Makefile",
     "scripts/decision_scope.py",
     "scripts/integration_gate.py",
@@ -389,6 +396,277 @@ def control_cases(backfill: dict[str, Any]) -> list[dict[str, Any]]:
     return cases
 
 
+PUSH_GATE_REHEARSAL_CASES = {
+    "the hook is not installed in a new clone": (
+        "installation is machine-local; the repository file alone installs nothing"
+    ),
+    "install-hook writes it": "the owner-visible install command can install the hook in a clone",
+    "install-hook leaves another hook as it is": "installation does not overwrite an unrelated hook",
+    "git push of an unvalidated head to a gated ref is refused by the hook": (
+        "an installed hook refuses a gated push with no exact green head receipt"
+    ),
+    "git push of the same head to a lane branch goes through": (
+        "the rehearsal does not widen the gate to lane branches"
+    ),
+    "git push goes through once the head has its receipt": (
+        "the rehearsed refusal is evidence-specific, not a blanket push ban"
+    ),
+    "git push --no-verify goes past the hook (a limit, kept in view)": (
+        "the local hook is not server-side enforcement and leaves no bypass record"
+    ),
+    "a validated head is still refused while a merge of its chain has no receipt": (
+        "the merge-chain rule refuses unvalidated first-parent merges"
+    ),
+    "the gated ref is let through once the head and every merge have receipts": (
+        "faithful merge receipts, green or red, are the controlled merge-chain evidence unit"
+    ),
+    "a committed merge receipt is read when its local receipt file is absent": (
+        "a descendant can carry exact merge receipts so a fresh clone is not tied to one machine"
+    ),
+}
+
+PUSH_GATE_POLICY_OPTIONS = [
+    {
+        "id": "require_local_hook_installation_in_integration_clones",
+        "status": "open_owner_or_operator_decision",
+        "choice_required": True,
+        "what_it_does": (
+            "Make `make push-gate-install` a required local setup step in every clone used for "
+            "integration pushes, with `make push-gate-status` recorded in the operator procedure."
+        ),
+        "what_it_preserves": [
+            "the exact-head green receipt rule",
+            "the exact-merge receipt rule",
+            "the visibility of the local-hook limitation",
+        ],
+        "what_it_cannot_do": [
+            "prove pushes made before installation complied",
+            "stop or record `git push --no-verify`",
+            "enforce anything on a clone where the operator did not install the hook",
+        ],
+        "decision_needs": [
+            "a dated owner/operator entry naming this policy and the procedure text it changes",
+            "a statement that installation is a local control, never validation evidence by itself",
+        ],
+    },
+    {
+        "id": "keep_local_hook_optional_and_disclose_unproven_pushes",
+        "status": "open_owner_or_operator_decision",
+        "choice_required": True,
+        "what_it_does": (
+            "Leave installation voluntary and continue to disclose that a pushed branch is not "
+            "proof of push-gate compliance unless exact receipts and installation state are shown."
+        ),
+        "what_it_preserves": ["the current validation semantics and the existing local tool"],
+        "what_it_cannot_do": [
+            "prevent another unvalidated gated push",
+            "turn an uninstalled hook into evidence of compliance",
+        ],
+        "decision_needs": [
+            "a dated owner/operator entry that consciously accepts this weaker operational control"
+        ],
+    },
+    {
+        "id": "require_local_installation_and_seek_hosted_enforcement",
+        "status": "open_owner_decision_with_infrastructure_outside_this_repository",
+        "choice_required": True,
+        "what_it_does": (
+            "Require the local hook where integrations are made and separately ask the owner for "
+            "hosted branch protection or a server-side/CI rule that reads the same records."
+        ),
+        "what_it_preserves": [
+            "local operator feedback before a push",
+            "the possibility of enforcement that does not depend on one clone",
+        ],
+        "what_it_cannot_do": [
+            "be implemented by this repository alone",
+            "use credentials or change GitHub settings without the owner",
+            "retroactively validate the wave-9 or wave-11 chains",
+        ],
+        "decision_needs": [
+            "an owner decision because repository/hosting settings are outside this tree",
+            "an exact hosted rule design that does not call red history green",
+        ],
+    },
+]
+
+PUSH_GATE_REJECTED_OPTIONS = [
+    {
+        "id": "claim_gate_compliance_because_the_script_or_configuration_is_committed",
+        "why_rejected": (
+            "A committed hook installer is not an installed hook, and a push is not evidence "
+            "that a local optional hook ran."
+        ),
+    },
+    {
+        "id": "install_hooks_in_other_clones_without_authorization",
+        "why_rejected": (
+            "The mechanism is machine-local by design. Writing another clone's `.git/hooks` "
+            "outside an authorized operator procedure would hide rather than repair the boundary."
+        ),
+    },
+    {
+        "id": "count_a_lane_branch_push_or_no_verify_push_as_gate_compliance",
+        "why_rejected": (
+            "Lane branches are deliberately ungated and `--no-verify` bypasses the hook without "
+            "a record; neither is evidence about a gated integration ref."
+        ),
+    },
+    {
+        "id": "accept_segmented_or_focused_validation_as_a_push_gate_receipt",
+        "why_rejected": (
+            "The gate's receipt schema is for `make validate` on the exact commit and tree. "
+            "Supplementary diagnostics may explain a failure but never satisfy the gate."
+        ),
+    },
+]
+
+MERGE_CHAIN_POLICY_CHOICES = [
+    "keep_recursive_representation_and_collect_exact_red_receipts",
+    "redesign_decision_scope_for_future_merges",
+    "change_future_integration_order_without_changing_validation",
+    "combine_decision_scope_and_integration_order_redesign",
+]
+
+
+def read_policy_state(repo: Path) -> dict[str, Any]:
+    return read_json(repo, POLICY_STATE_REL)
+
+
+def policy_state_problems(state: dict[str, Any], decisions_text: str = "") -> list[str]:
+    """Refuse a malformed or prose-only hand-kept policy state.
+
+    Null is the only state committed here. If a future owner/operator answer fills a
+    decision, its entry id must exist as a dated DECISIONS.md entry carrying a reversal
+    clause; the state file cannot make a decision real by naming an absent or uncontrolled
+    entry.
+    """
+    problems: list[str] = []
+    if state.get("schema") != "contabench.push_gate_merge_chain_policy_state.v1":
+        problems.append("schema is not contabench.push_gate_merge_chain_policy_state.v1")
+    domains = {
+        "push_gate_installation": {row["id"] for row in PUSH_GATE_POLICY_OPTIONS},
+        "merge_chain_validation": set(MERGE_CHAIN_POLICY_CHOICES),
+    }
+    for domain, choices in domains.items():
+        row = state.get(domain)
+        if not isinstance(row, dict):
+            problems.append(f"{domain} is not an object")
+            continue
+        decision = row.get("decision")
+        decided_by = row.get("decided_by")
+        if decision is None:
+            if decided_by is not None:
+                problems.append(f"{domain}: undecided but decided_by is set")
+        else:
+            if decision != "stated_in_entry" and decision not in choices:
+                problems.append(f"{domain}: decision is not one of the controlled choices")
+            if not isinstance(decided_by, str) or not re.fullmatch(r"D\d{3}", decided_by):
+                problems.append(f"{domain}: decided_by is not a decision entry id")
+            else:
+                entry = re.search(
+                    rf"^## \d{{4}}-\d{{2}}-\d{{2}} — {decided_by}:.*?(?=^## |\Z)",
+                    decisions_text,
+                    re.MULTILINE | re.DOTALL,
+                )
+                if entry is None:
+                    problems.append(f"{domain}: decided_by names no dated decision entry")
+                elif "**Reversal clause:**" not in entry.group(0):
+                    problems.append(f"{domain}: decision entry has no reversal clause")
+    return sorted(problems)
+
+
+def policy_status(state: dict[str, Any], domain: str) -> str:
+    row = state.get(domain, {})
+    return (
+        "open_not_decided"
+        if row.get("decision") is None
+        else "decision_recorded_not_implemented_here"
+    )
+
+
+def push_gate_rehearsal(repo: Path) -> dict[str, Any]:
+    """Extract the installation and merge-chain hook rehearsal already controlled in a toy repo.
+
+    This is deliberately a reference to committed planted controls, not a claim about the clone
+    in which this packet is built. It neither installs nor inspects that clone's hook.
+    """
+    controls = read_json(repo, CONTROLS_REL)
+    by_name = {row.get("name"): row for row in controls.get("rows", [])}
+    rows = []
+    missing = []
+    for name, shows in PUSH_GATE_REHEARSAL_CASES.items():
+        row = by_name.get(name)
+        if row is None:
+            missing.append(name)
+            rows.append({"name": name, "what_it_shows": shows, "present": False, "held": False})
+        else:
+            rows.append(
+                {
+                    "name": name,
+                    "what_it_shows": shows,
+                    "present": True,
+                    "held": row.get("held") is True,
+                    "expected": row.get("expected"),
+                    "got": row.get("got"),
+                }
+            )
+    return {
+        "source_artifact": CONTROLS_REL,
+        "source_schema": controls.get("schema"),
+        "source_cases": controls.get("cases"),
+        "source_cases_held": controls.get("held"),
+        "required_cases": rows,
+        "missing_required_cases": missing,
+        "all_required_cases_present_and_held": not missing and all(row["held"] for row in rows),
+        "not_evidence_of": [
+            "hook installation in this checkout, the integrator checkout, or any other clone",
+            "server-side or hosted enforcement",
+            "push-gate compliance of any historical push",
+            "a green make validate run",
+        ],
+    }
+
+
+def push_gate_installation_packet(repo: Path, state: dict[str, Any]) -> dict[str, Any]:
+    cfg = read_json(repo, PUSH_GATE_REL)
+    makefile = (repo / "Makefile").read_text(encoding="utf-8")
+    integration_source = (repo / "scripts" / "integration_gate.py").read_text(encoding="utf-8")
+    mechanism = {
+        "install_command": "make push-gate-install",
+        "status_command": "make push-gate-status",
+        "required_validation_command": cfg.get("required_command"),
+        "gated_refs": copy.deepcopy(cfg.get("gated_refs", [])),
+        "merge_validation_policy": copy.deepcopy(cfg.get("merge_validation", {})),
+        "install_target_present_in_makefile": "push-gate-install:" in makefile,
+        "status_target_present_in_makefile": "push-gate-status:" in makefile,
+        "hook_invokes_tree_script": 'scripts/integration_gate.py" pre-push "$@"'
+        in integration_source,
+        "merge_chain_reader_present": "def merge_chain_push_problems" in integration_source,
+        "installation_is_machine_local": True,
+        "this_packet_installs_no_hook": True,
+        "a_committed_artifact_cannot_report_the_current_clone_hook_state": True,
+    }
+    return {
+        "decision": {
+            "status": policy_status(state, "push_gate_installation"),
+            "not_answered_by_this_artifact": state.get("push_gate_installation", {}).get("decision")
+            is None,
+            "question": (
+                "Should integration clones be required to install the local pre-push hook, should "
+                "installation remain optional with every unproven push disclosed, or should local "
+                "installation be required while owner-hosted enforcement is sought?"
+            ),
+        },
+        "mechanism": mechanism,
+        "rehearsal": push_gate_rehearsal(repo),
+        "policy_options_not_chosen": copy.deepcopy(PUSH_GATE_POLICY_OPTIONS),
+        "rejected_because_they_weaken_or_hide_the_boundary": copy.deepcopy(
+            PUSH_GATE_REJECTED_OPTIONS
+        ),
+    }
+
+
 def policy_options() -> list[dict[str, Any]]:
     return [
         {
@@ -479,6 +757,102 @@ def policy_options() -> list[dict[str, Any]]:
     ]
 
 
+def merge_chain_policy_options() -> list[dict[str, Any]]:
+    """The mutually exclusive prospective policy postures an owner/operator may choose.
+
+    The earlier `policy_options` list separates already available mechanisms from redesigns. This
+    list is the controlled choice layer: exactly one posture may be adopted later, or an entry may
+    state a more precise policy, but none is adopted here.
+    """
+    return [
+        {
+            "id": "keep_recursive_representation_and_collect_exact_red_receipts",
+            "status": "open_owner_or_operator_decision",
+            "choice_required": True,
+            "what_it_does": (
+                "Keep the recursive decision-scope representation for future merges and use the "
+                "existing collector so each exact merge head has a faithful receipt, expecting "
+                "structurally red receipts where the self-reference remains."
+            ),
+            "what_it_preserves": [
+                "the exact make validate evidence unit",
+                "the committed generated-follower semantics",
+                "red exact receipts as red exact receipts",
+            ],
+            "what_it_cannot_do": [
+                "make such merge heads green or strongly bisectable",
+                "distinguish lane-content defects from the structural follower failure inside one red receipt",
+            ],
+            "decision_needs": [
+                "a dated owner/operator entry accepting permanent red exact receipts under this design",
+                "the heavy exact-receipt collection and adoption protocol",
+            ],
+        },
+        {
+            "id": "redesign_decision_scope_for_future_merges",
+            "status": "open_owner_or_operator_decision",
+            "choice_required": True,
+            "what_it_does": (
+                "Change the decision-scope representation prospectively so the merge commit no "
+                "longer has to name itself inside generated content fixed by that same commit."
+            ),
+            "what_it_preserves": [
+                "historical red and missing evidence unchanged",
+                "the possibility of exact green validation for future merge heads",
+            ],
+            "what_it_cannot_do": [
+                "repair already committed wave-9 trees retroactively",
+                "avoid regeneration and a fresh exact-head validation programme",
+            ],
+            "decision_needs": [
+                "a dated owner/operator entry naming the representation",
+                "planted positive and negative controls for the new generated-follower rule",
+            ],
+        },
+        {
+            "id": "change_future_integration_order_without_changing_validation",
+            "status": "open_owner_or_operator_decision",
+            "choice_required": True,
+            "what_it_does": (
+                "Sequence future lane decisions and generated followers so the self-reference is "
+                "not introduced by the merge whose validation must read it, while keeping the "
+                "same `make validate` evidence unit."
+            ),
+            "what_it_preserves": ["the current meaning of an exact validation receipt"],
+            "what_it_cannot_do": [
+                "repair historical wave-9 bytes",
+                "validate an already self-referential merge without a representation repair",
+            ],
+            "decision_needs": [
+                "a dated owner/operator entry naming the evidence unit of every merge step",
+                "a proof or planted control that the order avoids self-reference",
+            ],
+        },
+        {
+            "id": "combine_decision_scope_and_integration_order_redesign",
+            "status": "open_owner_or_operator_decision",
+            "choice_required": True,
+            "what_it_does": (
+                "Adopt both prospective changes together when neither alone is shown sufficient: "
+                "remove the recursive representation and sequence future integrations around the "
+                "new rule."
+            ),
+            "what_it_preserves": [
+                "the exact validation evidence unit",
+                "the complete historical record of red and missing evidence",
+            ],
+            "what_it_cannot_do": [
+                "reduce the migration cost",
+                "retroactively validate or invalidate wave-9 lane content",
+            ],
+            "decision_needs": [
+                "a dated owner/operator entry giving the combined design and migration boundary",
+                "controls showing the combination rather than either half alone",
+            ],
+        },
+    ]
+
+
 def rejected_options() -> list[dict[str, Any]]:
     return [
         {
@@ -507,10 +881,12 @@ def rejected_options() -> list[dict[str, Any]]:
 
 def build_packet(repo: Path) -> dict[str, Any]:
     backfill = read_json(repo, BACKFILL_REL)
+    state = read_policy_state(repo)
     makefile = (repo / "Makefile").read_text(encoding="utf-8")
     recipe = validate_recipe(makefile)
     supplement = controlled_supplementary_record(repo, backfill)
     controls = control_cases(backfill)
+    push_gate = push_gate_installation_packet(repo, state)
     input_rels = list(INPUT_RELS)
     receipt_dir = repo / RECEIPT_DIR_REL
     if receipt_dir.is_dir():
@@ -525,10 +901,11 @@ def build_packet(repo: Path) -> dict[str, Any]:
         "schema": SCHEMA,
         "what": (
             "A generated owner/operator decision packet and controlled supplementary-record "
-            "mechanism for the recursive decision-scope barrier in intermediate merge validation. "
-            "It decides nothing, runs nothing and changes no validation semantics."
+            "mechanism for the recursive decision-scope barrier in intermediate merge validation, "
+            "with the local push-gate installation boundary and its scripted rehearsal. It decides "
+            "nothing, runs nothing, installs nothing and changes no validation semantics."
         ),
-        "decision": "DECISIONS.md D208",
+        "decision": "DECISIONS.md D208, extended by D212",
         "record_name": backfill["name"],
         "source_state": {
             "summary": summary,
@@ -578,19 +955,28 @@ def build_packet(repo: Path) -> dict[str, Any]:
             "planted_admission_controls": controls,
         },
         "policy_options_not_chosen": policy_options(),
+        "merge_chain_policy_choices": list(MERGE_CHAIN_POLICY_CHOICES),
+        "merge_chain_policy_options_not_chosen": merge_chain_policy_options(),
         "rejected_because_they_weaken_or_rewrite_evidence": rejected_options(),
+        "push_gate_installation": push_gate,
+        "policy_state": copy.deepcopy(state),
+        "policy_state_problems": policy_state_problems(
+            state, (repo / "DECISIONS.md").read_text(encoding="utf-8")
+        ),
         "owner_or_operator_question": {
-            "status": "open_not_decided",
+            "status": policy_status(state, "merge_chain_validation"),
             "question": (
                 "Should future integration validation keep the current recursive decision-scope "
                 "representation and accept permanent red exact receipts for such merge heads, or "
                 "should the representation/integration order change prospectively while historical "
                 "red and missing evidence remains unchanged?"
             ),
-            "not_answered_by_this_artifact": True,
+            "not_answered_by_this_artifact": state.get("merge_chain_validation", {}).get("decision")
+            is None,
         },
         "non_decisions_and_non_evidence": [
             "no owner/operator policy is chosen",
+            "no hook is installed or inspected by building this packet",
             "no validation was run by building this packet",
             "no merge head is validated, invalidated or promoted",
             "no lane content is cleared by the structural explanation",
@@ -647,6 +1033,55 @@ def markdown_block(doc: dict[str, Any]) -> str:
         )
         + ".",
     ]
+    lines += [
+        "",
+        "| controlled merge-chain policy choice | status | choice required |",
+        "|---|---|---|",
+    ]
+    for option in doc["merge_chain_policy_options_not_chosen"]:
+        lines.append(
+            f"| `{option['id']}` | {option['status']} | {'yes' if option['choice_required'] else 'no'} |"
+        )
+    push = doc["push_gate_installation"]
+    rehearsal = push["rehearsal"]
+    held = sum(1 for row in rehearsal["required_cases"] if row["held"])
+    lines += [
+        "",
+        "## Push-gate installation boundary and rehearsal",
+        "",
+        f"Decision status: **{push['decision']['status']}**. This packet installs no hook and cannot report the hook state of the checkout reading it.",
+        "",
+        f"- install command for an authorized integration clone: `{push['mechanism']['install_command']}`",
+        f"- status command: `{push['mechanism']['status_command']}`",
+        f"- validation command named by the gate: `{push['mechanism']['required_validation_command']}`",
+        f"- installation is machine-local: {'yes' if push['mechanism']['installation_is_machine_local'] else 'no'}",
+        f"- rehearsal source: `{rehearsal['source_artifact']}`",
+        f"- required installation/merge-chain rehearsal rows held: {held} of {len(rehearsal['required_cases'])}",
+        "",
+        "| rehearsal row | held |",
+        "|---|---|",
+    ]
+    for row in rehearsal["required_cases"]:
+        lines.append(f"| `{row['name']}` | {'yes' if row['held'] else 'no'} |")
+    lines += [
+        "",
+        "| installation policy option | status | choice required |",
+        "|---|---|---|",
+    ]
+    for option in push["policy_options_not_chosen"]:
+        lines.append(
+            f"| `{option['id']}` | {option['status']} | {'yes' if option['choice_required'] else 'no'} |"
+        )
+    lines += [
+        "",
+        "Rejected because they hide the local boundary or weaken evidence: "
+        + ", ".join(
+            f"`{row['id']}`" for row in push["rejected_because_they_weaken_or_hide_the_boundary"]
+        )
+        + ".",
+        "",
+        "The rehearsal rows are planted controls in a scripted repository. They are not evidence that the integrator clone installed the hook, that any historical push complied, that hosted enforcement exists, or that `make validate` passed.",
+    ]
     return "\n".join(lines)
 
 
@@ -695,6 +1130,25 @@ def problems(repo: Path) -> list[str]:
     controls = controlled["planted_admission_controls"]
     if not all(row["held"] for row in controls):
         found.append("a planted supplementary-record admission control does not hold")
+    if want["policy_state_problems"]:
+        found.extend(want["policy_state_problems"])
+    push = want["push_gate_installation"]
+    mechanism = push["mechanism"]
+    for key in (
+        "install_target_present_in_makefile",
+        "status_target_present_in_makefile",
+        "hook_invokes_tree_script",
+        "merge_chain_reader_present",
+        "installation_is_machine_local",
+        "this_packet_installs_no_hook",
+        "a_committed_artifact_cannot_report_the_current_clone_hook_state",
+    ):
+        if mechanism.get(key) is not True:
+            found.append(f"push-gate mechanism invariant {key} does not hold")
+    if not push["rehearsal"]["all_required_cases_present_and_held"]:
+        found.append(
+            "a required push-gate installation or merge-chain rehearsal row is missing or unheld"
+        )
     if want["validation_invariants"]["merge_validation_backfill_collect_in_validate_recipe"]:
         found.append("the heavy collector appears in the validate recipe")
     return found
