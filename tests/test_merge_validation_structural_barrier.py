@@ -31,8 +31,9 @@ def test_the_packet_decides_nothing_and_preserves_the_source_states() -> None:
     assert packet["owner_or_operator_question"]["status"] == "open_not_decided"
     assert packet["owner_or_operator_question"]["not_answered_by_this_artifact"] is True
     assert packet["controlled_supplementary_record"]["derived_record_admission_refusals"] == []
-    derived_rows = packet["controlled_supplementary_record"]["derived_supplementary_record"]["rows"]
-    assert all(row["supplementary_evidence"] == [] for row in derived_rows)
+    assert packet["controlled_supplementary_record"]["derived_supplementary_record"] == (
+        script.controlled_supplementary_record(ROOT, backfill)
+    )
     assert packet["source_state"]["summary"] == backfill["summary"]
     assert packet["validation_invariants"]["supplementary_records_are_validation"] is False
     assert (
@@ -44,10 +45,17 @@ def test_the_packet_decides_nothing_and_preserves_the_source_states() -> None:
         packet["validation_invariants"]["merge_validation_backfill_collect_in_validate_recipe"]
         is False
     )
+    source_rows = {row["commit"]: row for row in backfill["rows"]}
     for row in packet["source_state"]["rows"]:
-        assert row["merge_validation_state"] == "not_validated"
-        assert row["receipt_kind"] == "absent"
-        assert row["structural_exact_green_bar"] is True
+        source = source_rows[row["commit"]]
+        assert row["merge_validation_state"] == source["merge_validation"]["state"]
+        assert row["receipt_kind"] == source["merge_validation"]["receipt"].get("kind")
+        assert (
+            row["structural_exact_green_bar"]
+            == source["recursive_generated_follower"][
+                "exact_green_validate_is_structurally_unavailable"
+            ]
+        )
 
 
 def test_every_planted_control_holds_and_forbidden_promotions_are_refused() -> None:

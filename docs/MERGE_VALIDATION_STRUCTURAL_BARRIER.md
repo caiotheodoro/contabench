@@ -74,7 +74,7 @@ The controlled supplementary mechanism admits context and exact receipt referenc
 | option | status | choice required |
 |---|---|---|
 | `collect_exact_receipts_under_the_current_rule` | available_now_not_a_closure | no |
-| `controlled_supplementary_record` | implemented_here_as_context_only_not_adopted_as_validation | no |
+| `controlled_supplementary_record` | implemented_here_as_a_non_validating_index_not_adopted_as_validation | no |
 | `redesign_decision_scope_for_future_merges` | open_owner_or_operator_decision | yes |
 | `change_future_integration_order_without_changing_validation` | open_owner_or_operator_decision | yes |
 

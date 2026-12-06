@@ -414,7 +414,7 @@ def policy_options() -> list[dict[str, Any]]:
         },
         {
             "id": "controlled_supplementary_record",
-            "status": "implemented_here_as_context_only_not_adopted_as_validation",
+            "status": "implemented_here_as_a_non_validating_index_not_adopted_as_validation",
             "choice_required": False,
             "what_it_does": (
                 "Bind supplementary evidence to exact commit identities and receipt hashes while "
