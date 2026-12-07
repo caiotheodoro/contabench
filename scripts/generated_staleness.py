@@ -1210,6 +1210,57 @@ def retirement_block(doc: dict) -> str:
             "inheritance discipline. These counts measure the work not done; they are not "
             "states and are not evidence that any check passed.",
         ]
+    disp = doc.get("measured_control_gap_disposition") or {}
+    dsum = disp.get("documentation_output_summary") or {}
+    gaps = disp.get("documentation_output_alterations_not_noticed") or []
+    if gaps:
+        lines += [
+            "",
+            "The unnoticed documentation-output controls are bounded byte for byte, not erased: "
+            f"{dsum.get('documentation_outputs_not_noticed')} measured documentation probes were "
+            f"not noticed, {dsum.get('probes_inside_generated_blocks')} altered a byte inside a "
+            f"generated block and {dsum.get('probes_outside_generated_blocks')} altered bytes "
+            "outside every generated block. Every outside-block probe remains an unclosed "
+            "whole-file prose-surveillance gap; it is not evidence either way about whether the "
+            "generated block itself is held.",
+            "",
+            "| entry | output | byte | line | measured position |",
+            "|---|---|---:|---:|---|",
+        ]
+        for gap in gaps:
+            lines.append(
+                f"| `{gap.get('entry')}` | `{gap.get('output')}` | "
+                f"{gap.get('byte_altered_at')} | {gap.get('line_at_endpoint')} | "
+                f"{str(gap.get('position_relative_to_generated_blocks')).replace('_', ' ')} |"
+            )
+        lines += [
+            "",
+            "Closure of such a probe requires a future traced alteration inside a generated "
+            "block or an owning check that digests the hand-written prose. This record performs "
+            "neither and passes none of the gaps by assertion.",
+        ]
+    long_rows = disp.get("long_entries_not_run") or []
+    if long_rows:
+        lines += ["", "Long entries remain explicitly unmeasured at the endpoint:"]
+        for row in long_rows:
+            lines.append(
+                f"- `{row.get('entry')}` is `{row.get('endpoint_trace_state')}`, with "
+                f"{row.get('output_alteration_controls_at_endpoint')} endpoint output controls. "
+                f"The fixed/retired workload counts of "
+                f"{row.get('fixed_interval_key_executions_under_inheritance')} and "
+                f"{row.get('retired_interval_key_executions_under_inheritance')} key executions "
+                "are work not done, not executions or outcomes."
+            )
+    unread = disp.get("unread_history_disposition") or {}
+    if unread:
+        lines += [
+            "",
+            "The retired interval itself remains "
+            f"`{unread.get('state')}`: {unread.get('commits')} commits and "
+            f"{unread.get('distinct_key_check_executions')} distinct keys bound the omitted "
+            "workload, while no commit-chain state is inferred. Only an actual post hoc history "
+            "run or a dated reversal or replacement of the retirement can move that boundary.",
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -1528,6 +1579,233 @@ def _interval_measurement(repo: Path, start: str, end: str, scoped: list[str],
     return summary, per
 
 
+def _bytes_at_commit(repo: Path, commit: str, path: str) -> bytes | None:
+    done = subprocess.run(
+        ["git", "-C", str(repo), "show", f"{commit}:{path}"],
+        capture_output=True, check=False,
+    )
+    return done.stdout if done.returncode == 0 else None
+
+
+def generated_block_spans(data: bytes) -> list[dict]:
+    """Byte spans of the generated blocks of a markdown document.
+
+    The end offset is exclusive.  A missing end marker is retained as `None` rather than
+    silently treated as a span: the disposition is a measurement of the committed bytes, not
+    a repair of them.
+    """
+    spans = []
+    for match in re.finditer(rb"<!-- BEGIN GENERATED: ([^>]+?) -->", data):
+        name = match.group(1).decode("utf-8", "replace")
+        end_marker = b"<!-- END GENERATED: " + match.group(1) + b" -->"
+        end = data.find(end_marker, match.end())
+        spans.append({
+            "name": name,
+            "begin_byte": match.start(),
+            "end_byte": end + len(end_marker) if end != -1 else None,
+        })
+    return spans
+
+
+def byte_position_in_generated_spans(data: bytes, position: int, spans: list[dict]) -> tuple[str, str | None]:
+    """Where one byte falls relative to generated blocks.
+
+    The answer is deliberately positional.  It does not infer that a check ought to compare
+    hand-written prose, nor that it ought not to; it says what the measured alteration touched.
+    """
+    for span in spans:
+        end = span.get("end_byte")
+        if end is not None and span["begin_byte"] <= position < end:
+            return "inside_generated_block", span["name"]
+    if not spans:
+        return "no_generated_block", None
+    first = spans[0]
+    if position < first["begin_byte"]:
+        return "before_first_generated_block", None
+    complete = [s for s in spans if s.get("end_byte") is not None]
+    if complete and position >= complete[-1]["end_byte"]:
+        return "after_last_generated_block", None
+    return "between_generated_blocks_or_inside_an_unterminated_block", None
+
+
+def measured_control_gap_disposition(
+    repo: Path,
+    supp: dict | None,
+    endpoint: str,
+    scoped: list[str],
+    per_workload: dict[str, dict],
+    per_retired: dict[str, dict],
+) -> dict | None:
+    """Bind the measured control gaps of the supplementary trace without rerunning a check.
+
+    The supplementary trace already measured whether one altered byte was noticed.  This
+    disposition adds only positional and accounting facts: where that byte lay in the endpoint
+    file, which entries were not run because they are long, and what the git-only workload
+    counts of the retired interval mean.  It does not turn a miss into a pass, a pass into
+    coverage of generated bytes, or workload into a state.
+    """
+    if not supp:
+        return None
+    rows_out = []
+    for row in (supp.get("trace") or {}).get("rows", []):
+        for control in row.get("output_altered", []):
+            if control.get("noticed"):
+                continue
+            out = control.get("output")
+            position = control.get("byte_altered_at")
+            data = _bytes_at_commit(repo, endpoint, out) if isinstance(out, str) else None
+            detail = {
+                "entry": row.get("id"),
+                "output": out,
+                "byte_altered_at": position,
+                "rc": control.get("rc"),
+                "noticed": False,
+                "output_kind": "markdown_document" if isinstance(out, str) and out.endswith(".md") else "other_output",
+            }
+            if data is not None and isinstance(position, int) and 0 <= position < len(data):
+                spans = generated_block_spans(data)
+                relation, span_name = byte_position_in_generated_spans(data, position, spans)
+                line = data.count(b"\n", 0, position) + 1
+                line_start = data.rfind(b"\n", 0, position) + 1
+                original = data[position]
+                altered = (
+                    48 + (original - 48 + 1) % 10
+                    if 48 <= original <= 57
+                    else (120 if original == 32 else 32)
+                )
+                detail.update({
+                    "output_sha256_at_endpoint": hashlib.sha256(data).hexdigest(),
+                    "output_bytes_at_endpoint": len(data),
+                    "line_at_endpoint": line,
+                    "column_at_endpoint": position - line_start + 1,
+                    "original_byte_ascii": chr(original) if 32 <= original <= 126 else None,
+                    "altered_byte_ascii": chr(altered) if 32 <= altered <= 126 else None,
+                    "generated_block_spans": spans,
+                    "position_relative_to_generated_blocks": relation,
+                    "generated_block_name": span_name,
+                    "inside_a_generated_block": relation == "inside_generated_block",
+                })
+                if detail["output_kind"] == "markdown_document" and relation != "inside_generated_block":
+                    detail["gap_class"] = "whole_file_probe_outside_generated_spans"
+                    detail["bounded_meaning"] = (
+                        "the measured alteration touched bytes outside every generated block of "
+                        "the document; the unnoticed result is evidence about whole-file prose "
+                        "surveillance only, not evidence either way about whether generated-block "
+                        "bytes are held"
+                    )
+                    detail["residual_gap"] = (
+                        "hand-written prose in a file the map calls an output can move without "
+                        "the owning generated-output check noticing, and the probe did not test "
+                        "a byte inside the generated block"
+                    )
+                    detail["closure_condition"] = (
+                        "a future traced control must alter a byte inside a generated block, or "
+                        "the owning check must digest the hand-written prose; this disposition "
+                        "performs neither and closes neither measurement by assertion"
+                    )
+                elif detail["output_kind"] == "markdown_document":
+                    detail["gap_class"] = "generated_span_probe_not_noticed"
+                    detail["bounded_meaning"] = (
+                        "the measured alteration touched a generated block and was not noticed; "
+                        "this is a direct generated-output control failure"
+                    )
+                    detail["residual_gap"] = "the generated block is not held against this alteration"
+                    detail["closure_condition"] = (
+                        "repair the owning check or narrow the declared output; this disposition "
+                        "changes neither"
+                    )
+                else:
+                    detail["gap_class"] = "non_documentation_probe_not_noticed"
+                    detail["bounded_meaning"] = (
+                        "the output is not a markdown document, so generated-block position does "
+                        "not bound the miss"
+                    )
+                    detail["residual_gap"] = "the owning check did not notice the altered output byte"
+                    detail["closure_condition"] = (
+                        "inspect the owning check and output contract; this disposition changes neither"
+                    )
+            else:
+                detail.update({
+                    "position_relative_to_generated_blocks": "output_unreadable_or_position_outside_file",
+                    "inside_a_generated_block": None,
+                    "gap_class": "unclassifiable_probe_not_noticed",
+                    "bounded_meaning": "the endpoint bytes or alteration position cannot be read exactly",
+                    "residual_gap": "the owning check did not notice the altered output byte",
+                    "closure_condition": "inspect the endpoint bytes and owning check; nothing is closed here",
+                })
+            rows_out.append(detail)
+    documentation_rows = [r for r in rows_out if r["output_kind"] == "markdown_document"]
+    inside = [r for r in documentation_rows if r.get("inside_a_generated_block") is True]
+    outside = [r for r in documentation_rows if r.get("inside_a_generated_block") is False]
+    long_rows = []
+    trace_rows = {r.get("id"): r for r in (supp.get("trace") or {}).get("rows", [])}
+    for ident in (supp.get("trace") or {}).get("entries_not_run_because_long", []):
+        row = trace_rows.get(ident, {})
+        long_rows.append({
+            "entry": ident,
+            "endpoint_trace_state": row.get("state"),
+            "output_alteration_controls_at_endpoint": len(row.get("output_altered", [])),
+            "fixed_interval_key_executions_under_inheritance": (
+                per_workload.get(ident, {}).get("check_executions_under_key_inheritance")
+            ),
+            "retired_interval_key_executions_under_inheritance": (
+                per_retired.get(ident, {}).get("check_executions_under_key_inheritance")
+            ),
+            "bounded_meaning": (
+                "no endpoint check state and no output-alteration control exists for this entry; "
+                "the key counts are workload units an audit would have had to execute, not "
+                "executions and not outcomes"
+            ),
+            "closure_condition": (
+                "run the scoped supplementary trace with --long at the fixed endpoint, or run the "
+                "owning long generated check under an explicitly authorized heavy-evidence pass; "
+                "static consistency of the committed artifact is not either measurement"
+            ),
+        })
+    return {
+        "schema": "contabench.generated_staleness_control_gap_disposition.v1",
+        "what_this_is": (
+            "A positional and accounting disposition of control gaps already measured by the "
+            "supplementary endpoint trace and the git-only retirement workload measurement. It "
+            "runs no check, alters no output and reads no additional commit chain. It bounds what "
+            "the gaps mean; it does not erase them, pass them or convert them into coverage."
+        ),
+        "endpoint": endpoint,
+        "documentation_output_alterations_not_noticed": rows_out,
+        "documentation_output_summary": {
+            "documentation_outputs_not_noticed": len(documentation_rows),
+            "probes_inside_generated_blocks": len(inside),
+            "probes_outside_generated_blocks": len(outside),
+            "probes_before_first_generated_block": len([
+                r for r in documentation_rows
+                if r.get("position_relative_to_generated_blocks") == "before_first_generated_block"
+            ]),
+            "whole_file_prose_surveillance_gaps_still_unclosed": len([
+                r for r in documentation_rows if r.get("gap_class") == "whole_file_probe_outside_generated_spans"
+            ]),
+            "generated_block_control_failures": len(inside),
+            "no_gap_is_erased_or_passed": True,
+        },
+        "long_entries_not_run": long_rows,
+        "unread_history_disposition": {
+            "state": "bounded_unread_by_open_retirement_not_closed_as_coverage",
+            "entries": len(scoped),
+            "commits": None,
+            "entry_commit_rows": None,
+            "distinct_key_check_executions": None,
+            "bounded_meaning": (
+                "the retired interval was not executed as a history; the workload counts measure "
+                "work not done under key inheritance and are not states"
+            ),
+            "closure_condition": (
+                "only an actual post hoc history run, or a dated reversal or replacement of the "
+                "retirement that says what happens to the missing coverage, can move this boundary; "
+                "this disposition does neither"
+            ),
+        },
+    }
+
+
 def retirement_document(repo: Path) -> dict:
     """The open retirement record: exact missing history scope, actual supplementary trace
     coverage at the endpoint, and the immutable git-only workload facts. It never says the
@@ -1596,6 +1874,22 @@ def retirement_document(repo: Path) -> dict:
             ),
         })
     supp_sha = hashlib.sha256(supp_path.read_bytes()).hexdigest() if supp_path.exists() else None
+    gap_disposition = measured_control_gap_disposition(
+        repo, supp, end, scoped, per_workload, per_retired
+    )
+    if gap_disposition is not None:
+        unread = gap_disposition["unread_history_disposition"]
+        unread.update({
+            "commits": retired_summary.get("commits"),
+            "entry_commit_rows": retired_summary.get("entry_commit_rows"),
+            "distinct_key_check_executions": retired_summary.get("distinct_key_check_executions"),
+            "long_entry_distinct_key_check_executions": retired_summary.get(
+                "long_entry_distinct_key_check_executions"
+            ),
+            "non_long_distinct_key_check_executions": retired_summary.get(
+                "non_long_distinct_key_check_executions"
+            ),
+        })
     doc = {
         "schema": "contabench.generated_record_retirement.v1",
         "what_this_is": (
@@ -1640,6 +1934,7 @@ def retirement_document(repo: Path) -> dict:
             }
             if supp else None
         ),
+        "measured_control_gap_disposition": gap_disposition,
         "controls": {
             "scope_is_frozen_in_the_hand_written_map": True,
             "scope_is_anchored_in_tests": True,
@@ -1651,6 +1946,9 @@ def retirement_document(repo: Path) -> dict:
             "a_future_entry_cannot_join_the_retirement_silently": True,
             "integration_step_keeps_the_merge_staleness_audit_by_default": True,
             "long_entries_remain_explicitly_unrun_unless_the_trace_is_run_with_long": True,
+            "measured_control_gaps_are_positionally_bounded_not_erased": True,
+            "documentation_probe_positions_are_measured_against_generated_blocks": True,
+            "long_entry_key_counts_are_workload_not_executions": True,
             "no_current_failing_or_repaired_state_is_inferred_for_the_retired_interval": True,
         },
     }

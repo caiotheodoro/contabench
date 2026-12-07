@@ -218,6 +218,27 @@ The supplementary endpoint trace is real trace coverage only at its commit: 19 e
 | `reviewer-answer-intake` | current | 3 | unread, retired openly |
 
 The git-only workload bound of the retired interval is 93 commits, 1767 entry/commit rows and 878 distinct keys under the audit's inheritance discipline. These counts measure the work not done; they are not states and are not evidence that any check passed.
+
+The unnoticed documentation-output controls are bounded byte for byte, not erased: 9 measured documentation probes were not noticed, 0 altered a byte inside a generated block and 9 altered bytes outside every generated block. Every outside-block probe remains an unclosed whole-file prose-surveillance gap; it is not evidence either way about whether the generated block itself is held.
+
+| entry | output | byte | line | measured position |
+|---|---|---:|---:|---|
+| `signing-reader-parity` | `docs/SIGNING_READER_PARITY.md` | 71 | 1 | before first generated block |
+| `integration-chain` | `docs/INTEGRATION_ORDER.md` | 121 | 3 | before first generated block |
+| `statute-mutant-rerun-readiness` | `docs/STATUTE_MUTANT_RERUN_READINESS.md` | 699 | 8 | before first generated block |
+| `strict-json-unwalked-pair-design` | `docs/STRICT_JSON_UNWALKED_PAIR_PROTOCOL.md` | 80 | 3 | before first generated block |
+| `strict-json-unwalked-pair-readiness` | `docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md` | 131 | 3 | before first generated block |
+| `operator-decisions` | `docs/OPERATOR_DECISION_REGISTER.md` | 85 | 3 | before first generated block |
+| `operator-decision-agenda` | `docs/OPERATOR_DECISION_AGENDA.md` | 102 | 3 | before first generated block |
+| `merge-validation-backfill` | `docs/MERGE_VALIDATION_BACKFILL.md` | 138 | 4 | before first generated block |
+| `merge-validation-structural-barrier` | `docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md` | 409 | 10 | before first generated block |
+
+Closure of such a probe requires a future traced alteration inside a generated block or an owning check that digests the hand-written prose. This record performs neither and passes none of the gaps by assertion.
+
+Long entries remain explicitly unmeasured at the endpoint:
+- `number-channel-loss-sensitivity` is `not_run_long`, with 0 endpoint output controls. The fixed/retired workload counts of 3 and 5 key executions are work not done, not executions or outcomes.
+
+The retired interval itself remains `bounded_unread_by_open_retirement_not_closed_as_coverage`: 93 commits and 878 distinct keys bound the omitted workload, while no commit-chain state is inferred. Only an actual post hoc history run or a dated reversal or replacement of the retirement can move that boundary.
 <!-- END GENERATED: generated_staleness retirement -->
 
 ## Planted cases
