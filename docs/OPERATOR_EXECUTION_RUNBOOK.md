@@ -176,9 +176,9 @@ Only unresolved work appears as an active path. Completed packets, rehearsals an
 
 | Input | Role | SHA-256 | Bytes |
 |---|---|---|---|
-| data/manifests/operator_decision_register.json | owner/operator decision inventory | `b0a50eecb265b72eff1b0ee7529bc62174cf927687b2242fc1c3d879a1c7209d` | 90905 |
+| data/manifests/operator_decision_register.json | owner/operator decision inventory | `6d09565ccb17e959f8b500c0b1346746cccff600783756809a3455d4042648ec` | 90905 |
 | data/manifests/operator_decision_agenda.json | mechanically minimum decision subsets | `1db281ad20756936e915dc7c11888f18387516dc65e2fca063f5fbe29aee3233` | 309695 |
-| data/manifests/closure_matrix.json | open gates and action refusals | `a3a024bafb760dc679c2e1d8691da785d2478990bd9399d7254d6398e78e17b4` | 410228 |
+| data/manifests/closure_matrix.json | open gates and action refusals | `c4efc9c039022d0b0b319b1f5ac21aae219d15f494fbac4aab9466ee18549df4` | 411150 |
 | data/manifests/freeze_readiness.json | freeze and paper readiness items | `9b61b90d8822b2ccd4a2f4be67853f583627c6be77fa9c74e3529e4af8c73998` | 7781 |
 | data/manifests/review_operator_packet.json | professional-review operator packet | `08e40a970489c1146540cc4a9edbdfa318bf7c8f3f5d6256ee90e7a0814d55e1` | 60092 |
 | data/manifests/review_production_path.json | professional-review refusal state | `cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd` | 41907 |
