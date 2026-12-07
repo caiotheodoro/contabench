@@ -12,9 +12,10 @@
   "live_recheck": "public sources fetched on one machine and compared with recorded hashes; a record of the moments in its log and of no other",
   "incomplete_run_journal": "durable rows written before a run ended or was lost; evidence about which copies started or returned, never a completed matrix, report, verdict or adoption",
   "completed_run_journal": "durable rows of a run that ended, joined across the processes of one journal; evidence about which copies ran or were reused and what each returned, of the clone head named in its headers only, never this tree's matrix, report, verdict, count or adoption",
-  "baseline_failure_run_journal": "the durable baseline row and end record of a named-defect run that stopped before any neutral or defect copy; evidence about the unmodified copy of the clone head named in its header only, never a matrix, report, verdict, count, adoption or current-tree failure"
+  "baseline_failure_run_journal": "the durable baseline row and end record of a named-defect run that stopped before any neutral or defect copy; evidence about the unmodified copy of the clone head named in its header only, never a matrix, report, verdict, count, adoption or current-tree failure",
+  "adopted_unreproduced_measurement_claim": "a measurement file carried forward from before the access protocol, bound to an engine and inputs that are not this tree's and never reproduced since; it preserves what was claimed, never a current authorized measurement"
  },
- "n_records": 12,
+ "n_records": 17,
  "n_records_that_are_production_evidence": 0,
  "records": {
   "regeneration_only_exercise": {
@@ -428,7 +429,7 @@
     "can_exist_when": "the owning artifacts record real professional review, legal source/answer, strict-parsing and H4 signature evidence; even then this matrix remains a reader"
    },
    "facts": {
-    "sha256": "6fe239a523e5b7622bd5401e39734a47a4462f8d68f4131196694f8ed9da262d",
+    "sha256": "176f46dd8bba5220990cb09f05fee8427a5df04daeb7324a8c8cad2cb01f4817",
     "the_artifact_says_it_is_not_production_evidence": true,
     "the_artifact_says_no_professional_was_contacted": true,
     "the_artifact_says_no_legal_source_was_fetched": true,
@@ -476,7 +477,7 @@
     "can_exist_when": "the owning artifacts record real decisions, professional review, legal source/answer, strict-parsing and H4 signature evidence; even then this matrix remains a reader"
    },
    "facts": {
-    "sha256": "bbcff22a68919ebefbf8f1485db623a5b7b59b469c75739f886a0a766bfe4f2f",
+    "sha256": "85bbea1a57551a0dba20a41e098d62fdc8716cb6740fbcb4c724ec7785aca25e",
     "the_artifact_says_it_is_not_production_evidence": true,
     "the_artifact_says_it_decides_nothing": true,
     "the_artifact_says_it_authorizes_nothing": true,
@@ -774,6 +775,211 @@
     "resumable rows for a later tree: the unmodified row is always rerun, the clone identity differs, and no other copy returned"
    ],
    "problems": []
+  },
+  "guard_gb_adopted_evidence": {
+   "class": "adopted_unreproduced_measurement_claim",
+   "labelled_files": [
+    "data/manifests/leak_probe.json",
+    "data/manifests/leak_probe_access.json"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": "data/manifests/leak_probe.json and data/manifests/leak_probe_access.json, rewritten together",
+    "command": "one operator-authorized `make leak-probe DECISION=D0NN` on the engine to be tagged, after the renewal record and preflight pass",
+    "in_the_tree": false,
+    "can_exist_when": "the operator has decided the renewal record and written a standing grant in a dated entry; even then the rehearsal, design and boundary artifacts remain controls"
+   },
+   "facts": {
+    "n_accesses_recorded": 1,
+    "last_access": {
+     "n": 1,
+     "kind": "adopted",
+     "purpose": "leak_probe",
+     "authorized_by": null,
+     "asserted_by": "D057",
+     "recorded_by": "D058",
+     "evidence_commit": "f0e8fd4440b5dd47927a08315e06465fb64a9b18",
+     "reproduced_since": false
+    },
+    "evidence_sha256": "1ab5aabfb8e790e23c5a8c94a240764bffdce2d370140f2a0d80a18e4b16a2dd",
+    "evidence_sha256_matches_the_record": true,
+    "gate": {
+     "exact_sha256_overlap": 0,
+     "decision_tuple_overlap": 0,
+     "passed": true
+    },
+    "binding_keys": [
+     "engine_sha256",
+     "probe_sources",
+     "reference_items"
+    ],
+    "before_protocol_accesses_counted": false,
+    "commits_that_wrote_the_evidence_file": 8
+   },
+   "not_evidence_of": [
+    "a measurement of this tree's engine or reference items",
+    "an access authorized by any DECISIONS.md entry",
+    "reproduction of the adopted pre-protocol counts",
+    "usability at the freeze, even though the recorded gate fields passed on the old tree",
+    "the number of unlogged pre-protocol accesses, which the ledger itself says cannot be counted"
+   ],
+   "problems": []
+  },
+  "guard_gb_renewal_design": {
+   "class": "stand_in_exercise",
+   "labelled_files": [
+    "data/manifests/gb_renewal_design.json"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": "data/manifests/leak_probe.json and data/manifests/leak_probe_access.json, rewritten together",
+    "command": "one operator-authorized `make leak-probe DECISION=D0NN` on the engine to be tagged, after the renewal record and preflight pass",
+    "in_the_tree": false,
+    "can_exist_when": "the operator has decided the renewal record and written a standing grant in a dated entry; even then the rehearsal, design and boundary artifacts remain controls"
+   },
+   "facts": {
+    "statement": {
+     "test_frozen_built": false,
+     "frozen_seed_used": false,
+     "probe_run": false,
+     "model_calls": 0,
+     "measures_guard_gb": false
+    },
+    "evidence_state": "stale",
+    "usable_at_freeze": false,
+    "standing_leak_probe_grants": 0,
+    "stand_in_seeds": {
+     "first": 20270201,
+     "n": 64,
+     "step": 1
+    },
+    "instrument_controls": 49,
+    "instrument_controls_as_expected": 49,
+    "record_controls": 22,
+    "record_controls_as_expected": 22,
+    "frozen_seed_used_by_seed_equivalence": false,
+    "planted_stand_in_refusals_held": 4
+   },
+   "not_evidence_of": [
+    "test_frozen, whose seed and generator are never used for the stand-in counts",
+    "an authorized probe or a renewal measurement",
+    "the operator's renewal decision, which remains undecided",
+    "safety of building the split: the guard stops accidents, not intent"
+   ],
+   "problems": []
+  },
+  "guard_gb_probe_rehearsal": {
+   "class": "stand_in_exercise",
+   "labelled_files": [
+    "data/manifests/leak_probe_rehearsal.json"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": "data/manifests/leak_probe.json and data/manifests/leak_probe_access.json, rewritten together",
+    "command": "one operator-authorized `make leak-probe DECISION=D0NN` on the engine to be tagged, after the renewal record and preflight pass",
+    "in_the_tree": false,
+    "can_exist_when": "the operator has decided the renewal record and written a standing grant in a dated entry; even then the rehearsal, design and boundary artifacts remain controls"
+   },
+   "facts": {
+    "test_frozen_built": false,
+    "model_calls": 0,
+    "all_held": true,
+    "stand_in_says_about_test_frozen": "nothing",
+    "real_generator_was_asked_for": [
+     "dev",
+     "val_cal"
+    ],
+    "authorization_cases": 37,
+    "authorization_cases_held": 37,
+    "refusals_before_the_split_is_built": 11,
+    "refusals_held": 11,
+    "stand_in_builds": 5
+   },
+   "not_evidence_of": [
+    "test_frozen counts, timing, gate outcome or item content",
+    "an authorized access to the real split",
+    "proof that the committed evidence is current or reproducible",
+    "protection against intentional evasion of the guard"
+   ],
+   "problems": []
+  },
+  "frozen_guard_controls": {
+   "class": "scripted_control",
+   "labelled_files": [
+    "data/manifests/frozen_guard_controls.json"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": "DECISIONS.md",
+    "command": "the operator writes a standing grant in a dated entry after deciding the renewal record; no control artifact can write or substitute for it",
+    "in_the_tree": false,
+    "can_exist_when": "the operator alone writes the grant; even then these controls remain negative tests"
+   },
+   "facts": {
+    "test_frozen_built": false,
+    "says_about_test_frozen": "nothing",
+    "accesses_issued_from_the_tree": 0,
+    "controls": 51,
+    "controls_held": 51,
+    "all_held": true,
+    "not_covered": [
+     "code that patches contabench.frozen or the suite at run time; the guard is against an access nobody decided on, not against a caller who removes it",
+     "the engine functions the generators call, which take facts and no split",
+     "the T1-Real rulings of eval-t1-real --split test_frozen, which are read from a file and have their own interlock",
+     "_sample_t1_value, _company_name and _render_prompt, which take the split's name and build no item",
+     "an access for freeze_generation or confirmatory_run issued from this tree: it builds as often as it is used, and no ledger records it (issue 22, open)",
+     "the authorized probe itself: no run of it exists, and nothing here stands in for one"
+    ]
+   },
+   "not_evidence_of": [
+    "any item or count of test_frozen",
+    "a standing operator authorization",
+    "security against a caller that patches the guard, a limit the artifact itself states",
+    "the authorized probe path on the real split, which has never run"
+   ],
+   "problems": []
+  },
+  "reproducibility_boundary_controls": {
+   "class": "offline_check",
+   "labelled_files": [
+    "data/manifests/reproducibility_boundary.json"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": "data/manifests/rfb_diff_fuzz_receipt.json and the Guard G-b evidence pair",
+    "command": "the separate operator-controlled RFB receipt runbook and the operator-authorized Guard G-b probe runbook; this static boundary executes neither",
+    "in_the_tree": false,
+    "can_exist_when": "each owning measurement is lawfully run and committed under its own operator authority; even then this artifact remains a boundary reader"
+   },
+   "facts": {
+    "generation": {
+     "deterministic_no_timestamp": true,
+     "network": false,
+     "docker": false,
+     "live_rfb_comparison_run": false,
+     "leak_probe_run": false,
+     "test_frozen_items_built": false,
+     "model_calls": false,
+     "writes_only_when_invoked_with_write": [
+      "data/manifests/reproducibility_boundary.json",
+      "docs/REPRODUCIBILITY_BOUNDARY.md"
+     ]
+    },
+    "gb_evidence_class": "adopted_stale_unusable_at_freeze",
+    "gb_freshness_state": "stale",
+    "gb_usable_at_freeze": false,
+    "gb_standing_grants": [],
+    "rfb_evidence_class": "file_bound_historical_live_receipt",
+    "static_controls": 24,
+    "static_controls_all_passed": true
+   },
+   "not_evidence_of": [
+    "a live RFB comparison run during generation",
+    "a leak probe, a test_frozen build, or a current Guard G-b measurement",
+    "operator permission: a passing static control is only a non-automation boundary",
+    "freedom from automation hidden in Make variables or included files, which the conservative scan cannot parse"
+   ],
+   "problems": []
   }
  },
  "claims": {
@@ -834,9 +1040,30 @@
    "reads": "data/manifests/review_kind_plantings.json",
    "record": "review_kind_plantings",
    "allowed_because": "the gate asks which tests fail on the plantings, which is what the record holds; it asks nothing about a review"
+  },
+  {
+   "gate": "verifier-auth-context-residuals",
+   "kind": "engineering",
+   "owner": "session",
+   "reads": "data/manifests/frozen_guard_controls.json",
+   "record": "frozen_guard_controls",
+   "allowed_because": "the gate asks whether the scripted authorization and guard controls hold, which is exactly what the record holds; it asks nothing about test_frozen itself"
   }
  ],
- "paper_files_that_name_a_labelled_file": [],
+ "paper_files_that_name_a_labelled_file": [
+  {
+   "file": "data/paper/paper_values.json",
+   "reads": "data/manifests/leak_probe.json",
+   "record": "guard_gb_adopted_evidence",
+   "status_citation_only": true
+  },
+  {
+   "file": "data/paper/paper_roadmap.json",
+   "reads": "data/manifests/leak_probe.json",
+   "record": "guard_gb_adopted_evidence",
+   "status_citation_only": true
+  }
+ ],
  "not_labelled_here": {
   "what": "records under data/manifests whose own first-level text says planted, scripted, rehearsed, synthetic, simulated, scratch, stand-in, in memory or one run, and that this file has not read. A list and not a label: nothing here says what they are or holds a reader to what they say of themselves",
   "markers": [
@@ -867,18 +1094,6 @@
    },
    {
     "path": "data/manifests/confirmatory_planted_effects.json",
-    "markers": [
-     "planted"
-    ]
-   },
-   {
-    "path": "data/manifests/frozen_guard_controls.json",
-    "markers": [
-     "planted"
-    ]
-   },
-   {
-    "path": "data/manifests/gb_renewal_design.json",
     "markers": [
      "planted"
     ]
@@ -930,13 +1145,6 @@
      "scratch",
      "rehears",
      "planted"
-    ]
-   },
-   {
-    "path": "data/manifests/leak_probe_rehearsal.json",
-    "markers": [
-     "stand-in",
-     "rehears"
     ]
    },
    {

@@ -403,7 +403,7 @@ def test_the_control_gap_disposition_bounds_the_nine_documentation_probes_byte_f
         assert row["generated_block_spans"], row["output"]
         assert row["byte_altered_at"] < row["generated_block_spans"][0]["begin_byte"]
         assert "not evidence either way" in row["bounded_meaning"]
-        assert "D261 chooses scoped current-tree byte surveillance" in row["closure_condition"]
+        assert "D264 chooses scoped current-tree byte surveillance" in row["closure_condition"]
         assert "separate measurement" in row["closure_condition"]
     summary = disp["documentation_output_summary"]
     assert summary == {
@@ -413,7 +413,7 @@ def test_the_control_gap_disposition_bounds_the_nine_documentation_probes_byte_f
         "probes_before_first_generated_block": 9,
         "whole_file_prose_surveillance_endpoint_misses": 9,
         "current_tree_prose_byte_surveillance": (
-            "scoped separately by the D261 coverage boundary; this disposition remains a "
+            "scoped separately by the D264 coverage boundary; this disposition remains a "
             "fixed-endpoint positional measurement and does not itself close or keep open that control"
         ),
         "generated_block_control_failures": 0,
@@ -560,7 +560,7 @@ def test_the_targeted_generated_content_controls_are_exactly_scoped_and_keep_the
     """D257's scoped measurement answers only the generated-content question of D247.
 
     The original probes remain fixed-endpoint prose-surveillance misses: a noticed byte inside
-    a generated block does not digest or surveil the hand-written prose outside it. D261's
+    a generated block does not digest or surveil the hand-written prose outside it. D264's
     separate byte-identity control is outside this measurement record.
     """
     assert gs.targeted_block_control_problems(ROOT) == []
@@ -618,11 +618,11 @@ def _coverage_boundary_doc() -> dict:
 def test_the_coverage_boundary_is_exact_scoped_byte_surveillance_and_no_semantic_or_retroactive_closure() -> (
     None
 ):
-    """D261 closes only current-tree prose byte surveillance for the nine measured documents."""
+    """D264 closes only current-tree prose byte surveillance for the nine measured documents."""
     assert gs.coverage_boundary_problems(ROOT) == []
     doc = _coverage_boundary_doc()
     assert doc["schema"] == "contabench.generated_staleness_coverage_boundary.v1"
-    assert doc["decision"]["id"] == "D261"
+    assert doc["decision"]["id"] == "D264"
     assert doc["decision"]["declarations"] == {
         "handwritten_prose": gs.PROSE_COVERAGE_DECLARATION,
         "retired_unread_history": gs.UNREAD_LIMITATION_DECLARATION,
@@ -723,7 +723,7 @@ def test_prose_segment_surveillance_sees_handwritten_bytes_not_generated_block_c
 
 
 def test_the_coverage_boundary_requires_both_machine_declaration_lines(tmp_path) -> None:
-    heading = "## 2026-12-07 — D261: Test boundary\n"
+    heading = "## 2026-12-07 — D264: Test boundary\n"
     (tmp_path / "DECISIONS.md").write_text("# no decision\n", encoding="utf-8")
     with pytest.raises(gs.MapError, match="no entry"):
         gs.coverage_boundary_decision(tmp_path)
@@ -750,7 +750,7 @@ def test_the_coverage_boundary_requires_both_machine_declaration_lines(tmp_path)
         encoding="utf-8",
     )
     found = gs.coverage_boundary_decision(tmp_path)
-    assert found["id"] == "D261"
+    assert found["id"] == "D264"
     assert len(found["declaration_lines"]) == 2
     assert len(found["declarations_sha256"]) == 64
     assert len(found["reversal_clause_sha256"]) == 64

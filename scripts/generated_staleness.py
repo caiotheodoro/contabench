@@ -83,7 +83,7 @@ SUPP_TRACE_REL = "data/manifests/generated_file_trace_supplementary_wave14.json"
 RETIREMENT_REL = "data/manifests/generated_staleness_retirement.json"
 TARGETED_BLOCK_REL = "data/manifests/generated_staleness_targeted_block_controls.json"
 COVERAGE_BOUNDARY_REL = "data/manifests/generated_staleness_coverage_boundary.json"
-COVERAGE_DECISION_ID = "D261"
+COVERAGE_DECISION_ID = "D264"
 PROSE_COVERAGE_DECLARATION = (
     "generated-staleness-coverage-boundary "
     "handwritten-prose=scoped-current-tree-byte-surveillance-closed"
@@ -1247,7 +1247,7 @@ def retirement_block(doc: dict) -> str:
             f"generated block and {dsum.get('probes_outside_generated_blocks')} altered bytes "
             "outside every generated block. Every outside-block probe remains a historical "
             "whole-file prose-surveillance miss at that endpoint; standing alone, it was not "
-            "evidence either way about whether the generated block itself was held. D261 does "
+            "evidence either way about whether the generated block itself was held. D264 does "
             "not reverse those probes: it scopes current-tree prose byte surveillance separately.",
             "",
             "| entry | output | byte | line | measured position |",
@@ -1270,7 +1270,7 @@ def retirement_block(doc: dict) -> str:
                 f"{targeted.get('controls')} controls. This closes only the prior ambiguity "
                 "about generated-content byte sensitivity for those scoped probes. It does not "
                 "close whole-file prose surveillance by itself: hand-written prose outside the "
-                "generated blocks remains undigested by the owning checks. The separate D261 "
+                "generated blocks remains undigested by the owning checks. The separate D264 "
                 "coverage-boundary artifact is the scoped current-tree byte-surveillance control; "
                 "this measurement is not a regenerated supplementary trace, not history, and not "
                 "a current-head validation measurement.",
@@ -1301,7 +1301,7 @@ def retirement_block(doc: dict) -> str:
             "The retired interval itself remains "
             f"`{unread.get('state')}`: {unread.get('commits')} commits and "
             f"{unread.get('distinct_key_check_executions')} distinct keys bound the omitted "
-            "workload, while no commit-chain state is inferred. D261 makes that exact missing "
+            "workload, while no commit-chain state is inferred. D264 makes that exact missing "
             "interval a machine-explicit permanent limitation of the evidence base: it is not "
             "coverage closure, erasure, reconstruction, or a state of any commit.",
         ]
@@ -1980,7 +1980,7 @@ def _decision_entry(repo: Path, decision_id: str) -> tuple[str, str]:
 
 
 def coverage_boundary_decision(repo: Path) -> dict:
-    """The machine-readable declarations of D261 as lines of the entry itself.
+    """The machine-readable declarations of D264 as lines of the entry itself.
 
     This is deliberately narrow: the control reads exact declaration lines, not the intent of
     surrounding prose.  The lines make the two dispositions explicit to a machine; they are not
@@ -2229,7 +2229,7 @@ def coverage_boundary_block(doc: dict) -> str:
     unread = doc.get("retired_unread_history") or {}
     residual = doc.get("residual_boundaries_not_closed") or {}
     lines = [
-        "D261 adds a scoped coverage boundary, not new measurement evidence. Hand-written prose "
+        "D264 adds a scoped coverage boundary, not new measurement evidence. Hand-written prose "
         f"surveillance is closed only as current-tree byte identity for {prose.get('documents')} "
         "documentation outputs whose fixed-endpoint probes lay outside generated blocks. The "
         "control hashes prose segments by their neighbouring generated-block names; it does not "
@@ -2396,7 +2396,7 @@ def measured_control_gap_disposition(
                     detail["closure_condition"] = (
                         "prose surveillance can be closed only by an explicit byte-digest or "
                         "owning-check control, or accepted as out of scope by a dated decision; "
-                        "D261 chooses scoped current-tree byte surveillance. Generated-content "
+                        "D264 chooses scoped current-tree byte surveillance. Generated-content "
                         "byte sensitivity is a separate measurement and neither reverses nor "
                         "performs that prose control"
                     )
@@ -2483,7 +2483,7 @@ def measured_control_gap_disposition(
                 r for r in documentation_rows if r.get("gap_class") == "whole_file_probe_outside_generated_spans"
             ]),
             "current_tree_prose_byte_surveillance": (
-                "scoped separately by the D261 coverage boundary; this disposition remains a "
+                "scoped separately by the D264 coverage boundary; this disposition remains a "
                 "fixed-endpoint positional measurement and does not itself close or keep open that control"
             ),
             "generated_block_control_failures": len(inside),
@@ -2501,7 +2501,7 @@ def measured_control_gap_disposition(
                 "work not done under key inheritance and are not states"
             ),
             "closure_condition": (
-                "D261 replaces the open retirement boundary with a machine-explicit permanent "
+                "D264 replaces the open retirement boundary with a machine-explicit permanent "
                 "limitation for project closure; only a later dated reversal or replacement can "
                 "move that boundary, and any actual post hoc history would still be new measurement "
                 "rather than something this disposition performed"

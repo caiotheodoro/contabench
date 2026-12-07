@@ -391,8 +391,13 @@ def test_pair_rehearsal_and_plan_keep_exact_red_identity_cancellation_and_self_e
     assert plan["green"] == {"sha": "b" * 40, "run_id": 99}
     assert "--red-run-id 47641496560" in plan["acquisition_command"]
     assert "--green-run-id 99" in plan["acquisition_command"]
-    assert any("faithful local validate receipt with exit code 0" in row for row in plan["preflight"])
-    assert any("no faithful green local validation receipt" in row for row in plan["refusals_before_any_write"])
+    assert any(
+        "faithful local validate receipt with exit code 0" in row for row in plan["preflight"]
+    )
+    assert any(
+        "no faithful green local validation receipt" in row
+        for row in plan["refusals_before_any_write"]
+    )
     assert "read last" in plan["network_before_write_order"][-2]
     assert plan["network_before_write_order"][-1].startswith("only then: write both evidence")
     assert "not rewritten as a failure" in plan["cancellation_rule"]
@@ -681,8 +686,13 @@ def test_conversion_rehearsal_and_plan_keep_batch_identity_and_self_evidence_apa
     assert "--red " + "a" * 40 + ":47641496560" in plan["acquisition_command"]
     assert "--red " + "b" * 40 + ":47656872124" in plan["acquisition_command"]
     assert "--green-run-id 47666025729" in plan["acquisition_command"]
-    assert any("faithful local validate receipt with exit code 0" in row for row in plan["preflight"])
-    assert any("no faithful green local validation receipt" in row for row in plan["refusals_before_any_write"])
+    assert any(
+        "faithful local validate receipt with exit code 0" in row for row in plan["preflight"]
+    )
+    assert any(
+        "no faithful green local validation receipt" in row
+        for row in plan["refusals_before_any_write"]
+    )
     assert "runs/<run-id>/" in plan["same_commit_rule"]
     assert "observed itself" in plan["self_evidence_rule"]
     with_ancestor = ci.conversion_recording_plan(

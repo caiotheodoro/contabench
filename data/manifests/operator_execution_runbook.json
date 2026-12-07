@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "what": "Dependency-correct execution runbook consolidating the committed professional-review, legal-source, strict-parsing, signing-reader, H4, loss-profile, push-gate/merge-chain policy, paper-choice and owner/operator packages, plus the unified machine-checked closure/operator execution agenda. It reads committed artifacts, binds them by SHA-256, and decides nothing.",
-  "decision": "DECISIONS.md D197, D227 and D261",
+  "decision": "DECISIONS.md D197, D227 and D268",
   "calls_no_model": true,
   "builds_no_test_frozen_item": true,
   "fetches_nothing": true,
@@ -16,7 +16,7 @@
     {
       "path": "data/manifests/operator_decision_register.json",
       "role": "owner/operator decision inventory",
-      "sha256": "6c7f2f65925f5e8ad25c3d63f88fba968e5e8aabb1646fe1564602ad386bcd04",
+      "sha256": "86259d139e3192e61b470ee1d412c24ac98fe31d2413841317d7c092caa55291",
       "bytes": 90905
     },
     {
@@ -28,8 +28,8 @@
     {
       "path": "data/manifests/closure_matrix.json",
       "role": "open gates and action refusals",
-      "sha256": "91a7a0f3ea87456a48e730f10cecbc1faa057bd87ad83cd9175e305773aadb0d",
-      "bytes": 416310
+      "sha256": "1e43166bfb45bc8319a7f3776b19808a79af5697f581161d173d95d1e53af57b",
+      "bytes": 420695
     },
     {
       "path": "data/manifests/freeze_readiness.json",
@@ -40,7 +40,7 @@
     {
       "path": "data/manifests/review_operator_packet.json",
       "role": "professional-review operator packet",
-      "sha256": "663e75b167e93a490fa30035ae962b52d86ada698b98653e7942f40187a842e2",
+      "sha256": "bd76c8a0dfc8d7e5be5ae534837877c105bd3eeaadcac54d6dc36b2f3923044d",
       "bytes": 60093
     },
     {
@@ -154,8 +154,14 @@
     {
       "path": "data/manifests/evidence_completion_matrix.json",
       "role": "cross-domain conservative evidence-completion matrix",
-      "sha256": "6fe239a523e5b7622bd5401e39734a47a4462f8d68f4131196694f8ed9da262d",
+      "sha256": "176f46dd8bba5220990cb09f05fee8427a5df04daeb7324a8c8cad2cb01f4817",
       "bytes": 34071
+    },
+    {
+      "path": "data/manifests/operator_evidence_execution_matrix.json",
+      "role": "actor-level operator/professional evidence execution matrix",
+      "sha256": "85bbea1a57551a0dba20a41e098d62fdc8716cb6740fbcb4c724ec7785aca25e",
+      "bytes": 361394
     },
     {
       "path": "data/manifests/loss_profile_derivation.json",
@@ -184,20 +190,20 @@
     {
       "path": "data/paper/paper_roadmap.json",
       "role": "paper roadmap state",
-      "sha256": "532133c18124b7e5f73e33bfaa13b8525dadb822dfd4b5c9cdbce67a093d783e",
+      "sha256": "c03ef4939ee93c744e7998eb53a344ea5170b1231ebe54ecfd41a3340163c403",
       "bytes": 20634
     },
     {
       "path": "data/manifests/statute_mutants_freshness.json",
       "role": "statute-mutant freshness state",
-      "sha256": "3d45c271b42b60b95c16488d898eb6326f6d3ef4ccb65b9cdd1332fcedbe151a",
-      "bytes": 2228
+      "sha256": "4b8ee792444493dde53424189d6e30d38cfec0439f90a5f232533534a1c9bb28",
+      "bytes": 1938
     },
     {
       "path": "data/manifests/statute_report_adoption.json",
       "role": "statute-mutant adoption state",
-      "sha256": "a9894c768d7d6143b7ef496c4cc2b2100a14fed954288539432f2e1ef22ee3e5",
-      "bytes": 10346
+      "sha256": "635e01d607d525f84a2dd435f01b8b6d63920c319215db2652fda10617f8cafc",
+      "bytes": 8920
     },
     {
       "path": "data/manifests/named_defects_report.json",
@@ -220,8 +226,8 @@
     {
       "path": "scripts/operator_execution_runbook.py",
       "role": "this generator",
-      "sha256": "a208059c031d677392fe306cac1e81475e062743eafc6e3f52e2b460c87d4b9c",
-      "bytes": 124910
+      "sha256": "eb650e4a4d34e0197a5431879c87cb80f17c82d0342caea3fe6d5a3a1afa2fd8",
+      "bytes": 125822
     },
     {
       "path": "data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json",
@@ -746,6 +752,46 @@
       "scripted_completion_controls": 16,
       "production_evidence": false,
       "unknown_not_in_tree_blocks_completion": true
+    },
+    "operator_evidence_execution": {
+      "complete": false,
+      "open_state_matrix": true,
+      "n_open_asks": 104,
+      "counts_by_track": {
+        "h4_reading_signoff": {
+          "asks": 7,
+          "missing_predicates": 5,
+          "operator_decisions": 5,
+          "professional_or_source_evidence": 0
+        },
+        "legal_l234_sources_and_answers": {
+          "asks": 70,
+          "missing_predicates": 4,
+          "operator_decisions": 4,
+          "professional_or_source_evidence": 66
+        },
+        "loss_profile_choices": {
+          "asks": 8,
+          "missing_predicates": 1,
+          "operator_decisions": 7,
+          "professional_or_source_evidence": 0
+        },
+        "professional_review_minimum_blind": {
+          "asks": 13,
+          "missing_predicates": 5,
+          "operator_decisions": 10,
+          "professional_or_source_evidence": 3
+        },
+        "strict_parsing_unwalked_pairs_and_signoff": {
+          "asks": 6,
+          "missing_predicates": 5,
+          "operator_decisions": 4,
+          "professional_or_source_evidence": 0
+        }
+      },
+      "production_evidence": false,
+      "decides_nothing": true,
+      "authorizes_nothing": true
     },
     "push_gate_merge_chain": {
       "register_rows": [

@@ -18,7 +18,7 @@
   "read_from_commit": "09504a5c420927b59f2000d2eb93161a2885635e",
   "commit_is_in_this_clone": true
  },
- "hash_state": "current_but_for_files_never_run_on_a_mutant",
+ "hash_state": "behind",
  "classes_strongest_first": [
   {
    "class": "identical",
@@ -45,9 +45,113 @@
    "means": "a difference that can move any row, or the bytes of the run are not at hand"
   }
  ],
- "evidence_class": "identical_but_for_files_never_run",
+ "evidence_class": "kills_supported",
  "not_supported_because": [],
  "files_that_differ": [
+  {
+   "path": "tests/test_ci_conversion_execution.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
+  {
+   "path": "tests/test_ci_merged_runs.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
+  {
+   "path": "tests/test_ci_receipt.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
+  {
+   "path": "tests/test_ci_recording_order.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
+  {
+   "path": "tests/test_ci_wave15_run_classification.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
+  {
+   "path": "tests/test_evidence_provenance.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
+  {
+   "path": "tests/test_final_validation_chain.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
+  {
+   "path": "tests/test_gb_grant_strict_boundaries.py",
+   "how": "added",
+   "role": "test_module",
+   "effect": "survivors",
+   "why": "its tests were run on no mutant"
+  },
+  {
+   "path": "tests/test_generated_staleness.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
+  {
+   "path": "tests/test_operator_evidence_execution_matrix.py",
+   "how": "added",
+   "role": "test_module",
+   "effect": "survivors",
+   "why": "its tests were run on no mutant"
+  },
+  {
+   "path": "tests/test_operator_execution_runbook.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
+  {
+   "path": "tests/test_reproducibility_boundary.py",
+   "how": "changed",
+   "role": "test_module",
+   "bytes_of_the_run": "at hand, hash as recorded",
+   "syntax_tree": "differs",
+   "effect": "rows_resting_on_it_and_survivors",
+   "why": "its tests are not the ones the run had"
+  },
   {
    "path": "tests/test_statute_mutants_report.py",
    "how": "changed",
@@ -56,7 +160,12 @@
    "why": "no test of the file is run on a mutant (D105)"
   }
  ],
- "test_files_reading_a_file_that_moved": {},
+ "test_files_reading_a_file_that_moved": {
+  "tests/test_ci_chronology.py": "imports test_ci_receipt (tests/test_ci_receipt.py)",
+  "tests/test_ci_recording_derived.py": "imports test_ci_receipt (tests/test_ci_receipt.py)",
+  "tests/test_ci_run_displacement.py": "imports test_ci_receipt (tests/test_ci_receipt.py)",
+  "tests/test_integration_gate.py": "names test_generated_staleness.py in a string (tests/test_generated_staleness.py)"
+ },
  "rows": {
   "kills_supported": [
    "M01",
@@ -120,8 +229,8 @@
  "typed_claims": [
   {
    "file": "data/manifests/statute_mutants_freshness.json",
-   "claims": "current_but_for_files_never_run_on_a_mutant",
-   "tree_gives": "current_but_for_files_never_run_on_a_mutant",
+   "claims": "behind",
+   "tree_gives": "behind",
    "stale": false,
    "rebuilt_by": "make statute-mutants-freshness"
   }
@@ -137,7 +246,7 @@
    "require": "equivalent",
    "means": "a difference of comments and layout also counts",
    "owes": "nothing is owed for a formatting change; a test added still owes a full run",
-   "met_on_this_tree": true
+   "met_on_this_tree": false
   },
   {
    "require": "kills_supported",

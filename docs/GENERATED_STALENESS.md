@@ -220,7 +220,7 @@ The supplementary endpoint trace is real trace coverage only at its commit: 19 e
 
 The git-only workload bound of the retired interval is 93 commits, 1767 entry/commit rows and 878 distinct keys under the audit's inheritance discipline. These counts measure the work not done; they are not states and are not evidence that any check passed.
 
-The unnoticed documentation-output controls are bounded byte for byte, not erased: 9 measured documentation probes were not noticed, 0 altered a byte inside a generated block and 9 altered bytes outside every generated block. Every outside-block probe remains a historical whole-file prose-surveillance miss at that endpoint; standing alone, it was not evidence either way about whether the generated block itself was held. D261 does not reverse those probes: it scopes current-tree prose byte surveillance separately.
+The unnoticed documentation-output controls are bounded byte for byte, not erased: 9 measured documentation probes were not noticed, 0 altered a byte inside a generated block and 9 altered bytes outside every generated block. Every outside-block probe remains a historical whole-file prose-surveillance miss at that endpoint; standing alone, it was not evidence either way about whether the generated block itself was held. D264 does not reverse those probes: it scopes current-tree prose byte surveillance separately.
 
 | entry | output | byte | line | measured position |
 |---|---|---:|---:|---|
@@ -234,18 +234,18 @@ The unnoticed documentation-output controls are bounded byte for byte, not erase
 | `merge-validation-backfill` | `docs/MERGE_VALIDATION_BACKFILL.md` | 138 | 4 | before first generated block |
 | `merge-validation-structural-barrier` | `docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md` | 409 | 10 | before first generated block |
 
-The scoped generated-content follow-up measurement is `data/manifests/generated_staleness_targeted_block_controls.json`: at the same immutable endpoint it altered one byte inside generated content for each of those documentation outputs and the owning check noticed 9 of 9 controls. This closes only the prior ambiguity about generated-content byte sensitivity for those scoped probes. It does not close whole-file prose surveillance by itself: hand-written prose outside the generated blocks remains undigested by the owning checks. The separate D261 coverage-boundary artifact is the scoped current-tree byte-surveillance control; this measurement is not a regenerated supplementary trace, not history, and not a current-head validation measurement.
+The scoped generated-content follow-up measurement is `data/manifests/generated_staleness_targeted_block_controls.json`: at the same immutable endpoint it altered one byte inside generated content for each of those documentation outputs and the owning check noticed 9 of 9 controls. This closes only the prior ambiguity about generated-content byte sensitivity for those scoped probes. It does not close whole-file prose surveillance by itself: hand-written prose outside the generated blocks remains undigested by the owning checks. The separate D264 coverage-boundary artifact is the scoped current-tree byte-surveillance control; this measurement is not a regenerated supplementary trace, not history, and not a current-head validation measurement.
 
 Long entries remain explicitly unmeasured at the endpoint:
 - `number-channel-loss-sensitivity` is `not_run_long`, with 0 endpoint output controls. The fixed/retired workload counts of 3 and 5 key executions are work not done, not executions or outcomes.
 
-The retired interval itself remains `bounded_unread_by_open_retirement_not_closed_as_coverage`: 93 commits and 878 distinct keys bound the omitted workload, while no commit-chain state is inferred. D261 makes that exact missing interval a machine-explicit permanent limitation of the evidence base: it is not coverage closure, erasure, reconstruction, or a state of any commit.
+The retired interval itself remains `bounded_unread_by_open_retirement_not_closed_as_coverage`: 93 commits and 878 distinct keys bound the omitted workload, while no commit-chain state is inferred. D264 makes that exact missing interval a machine-explicit permanent limitation of the evidence base: it is not coverage closure, erasure, reconstruction, or a state of any commit.
 <!-- END GENERATED: generated_staleness retirement -->
 
 ## Scoped coverage boundary and permanent limitation
 
 <!-- BEGIN GENERATED: generated_staleness coverage_boundary -->
-D261 adds a scoped coverage boundary, not new measurement evidence. Hand-written prose surveillance is closed only as current-tree byte identity for 9 documentation outputs whose fixed-endpoint probes lay outside generated blocks. The control hashes prose segments by their neighbouring generated-block names; it does not review the prose semantically, rewrite the owning checks, reverse the unnoticed endpoint probes, or reach back to the fixed endpoint.
+D264 adds a scoped coverage boundary, not new measurement evidence. Hand-written prose surveillance is closed only as current-tree byte identity for 9 documentation outputs whose fixed-endpoint probes lay outside generated blocks. The control hashes prose segments by their neighbouring generated-block names; it does not review the prose semantically, rewrite the owning checks, reverse the unnoticed endpoint probes, or reach back to the fixed endpoint.
 
 The retired first-parent interval is now a machine-explicit permanent limitation: 19 entries, 93 commits, 1767 entry/commit rows and 878 distinct keys remain workload not done. The interval was not executed as a history, no state is inferred, and this is not coverage closure.
 
