@@ -2443,7 +2443,7 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/statute_report_adoption.json | statute-mutant adoption state | `635e01d607d525f84a2dd435f01b8b6d63920c319215db2652fda10617f8cafc` | 8920 |
 | data/manifests/named_defects_report.json | old named-defect report state | `0bf9ebc1be2f3989735c9165303432ff5230b7aebfcbfd66d353736af410a099` | 45162 |
 | data/manifests/gb_renewal_record.json | G-b renewal decision state | `342a4f7c6cd947cd66b7d82f31dc91a819b6ce17a517eb621d39515732aea973` | 646 |
-| data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `8d772112ea7a46a1efd61c47192f14541d079e557cb3e22146f8cf846b58f16c` | 48861 |
+| data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `81306c9d1cf5999c7fc2b4ea230ce28815dee071d3c3f5d778c0fb3ebf872f09` | 97184 |
 | scripts/operator_execution_runbook.py | this generator | `eb650e4a4d34e0197a5431879c87cb80f17c82d0342caea3fe6d5a3a1afa2fd8` | 125822 |
 | data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json | commit-scoped local validation receipt inventory | `16ee0f2524d15b69d1c4cf1659d4fb63edb1b7848f28b5a908e86dc40605f490` | 1317 |
 | data/integration/validate_receipts/293159ff7b1adf522d77c892d0d94e5b5759b7d6.json | commit-scoped local validation receipt inventory | `c03d7508147b605bf69be87b0d9f930b305a6e1c0b9cab8719410cdfdef3e780` | 1709 |

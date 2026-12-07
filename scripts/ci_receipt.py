@@ -1182,19 +1182,91 @@ def receipt_digest_printed(root: Path, sha: str) -> list[dict[str, Any]]:
     return out
 
 
-def _is_ancestor(root: Path, older: str, newer: str) -> bool:
+@functools.lru_cache(maxsize=8192)
+def _commit_exists(root: Path, commit: str) -> bool:
     done = subprocess.run(
-        ["git", "merge-base", "--is-ancestor", older, newer],
+        ["git", "cat-file", "-e", f"{commit}^{{commit}}"],
         cwd=root,
         capture_output=True,
         check=False,
     )
-    if done.returncode not in (0, 1):
-        raise EvidenceError(
-            f"git cannot compare {older[:12]} and {newer[:12]}: "
-            f"{done.stderr.decode(errors='replace').strip()}"
-        )
     return done.returncode == 0
+
+
+def _cannot_compare(root: Path, older: str, newer: str, detail: str) -> EvidenceError:
+    return EvidenceError(
+        f"git cannot compare {older[:12]} and {newer[:12]}: {detail}"
+    )
+
+
+def _is_ancestor(root: Path, older: str, newer: str) -> bool:
+    """Whether `older` is an ancestor of `newer`, with the transitive closure cached.
+
+    The public behavior is the `git merge-base --is-ancestor` behavior this function has
+    always exposed: a missing or unreadable commit is an error, never a false ancestry answer.
+    The cache only avoids repeating that same immutable relation for commits already present
+    in the repository.  Monkeypatching this function in the negative controls still controls
+    every ancestry decision made by `head_status`.
+    """
+    try:
+        indexes, ancestor_bits = _ancestor_closure_cached(root, newer)
+    except EvidenceError as exc:
+        raise _cannot_compare(root, older, newer, str(exc)) from exc
+    older_bit = indexes.get(older)
+    if older_bit is None or newer not in ancestor_bits:
+        if not _commit_exists(root, older) or not _commit_exists(root, newer):
+            raise _cannot_compare(root, older, newer, "a commit is not present")
+        return False
+    return bool(ancestor_bits[newer] & (1 << older_bit))
+
+
+def _ancestor_closure(root: Path, rev: str) -> tuple[dict[str, int], dict[str, int]]:
+    """Ancestor bitsets of every commit reachable from `rev`, read in one git process.
+
+    `head_status` compares every observed commit with the head and then compares the observed
+    ancestors with one another.  One `git merge-base` process per pair made that quadratic in
+    the number of recorded runs and visibly nonlinear in the history of this repository.  The
+    bitsets below are the same transitive ancestor relation, computed once from the parents
+    printed by `git rev-list --topo-order --parents`.  A missing shallow boundary is simply not
+    reachable beyond the boundary, as it was to the per-pair reader; tests that need deep
+    history skip or fail through the existing history guard before they rely on this relation.
+    """
+    done = subprocess.run(
+        ["git", "rev-list", "--topo-order", "--parents", rev],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if done.returncode != 0:
+        raise EvidenceError(done.stderr.strip())
+    lines = done.stdout.splitlines()
+    parents: dict[str, list[str]] = {}
+    order: list[str] = []
+    for line in lines:
+        if not line:
+            continue
+        commit, *ps = line.split()
+        if not re.fullmatch(r"[0-9a-f]{40}", commit):
+            raise EvidenceError(f"git rev-list printed no commit for {rev[:12]}")
+        order.append(commit)
+        parents[commit] = ps
+    indexes: dict[str, int] = {}
+    bits: dict[str, int] = {}
+    # Topo order prints a child before its parents, so reversed order has every parent that is
+    # inside the walked history before the child that unions it.
+    for commit in reversed(order):
+        indexes[commit] = len(indexes)
+        value = 1 << indexes[commit]
+        for parent in parents[commit]:
+            value |= bits.get(parent, 0)
+        bits[commit] = value
+    return indexes, bits
+
+
+@functools.lru_cache(maxsize=512)
+def _ancestor_closure_cached(root: Path, rev: str) -> tuple[dict[str, int], dict[str, int]]:
+    return _ancestor_closure(root, rev)
 
 
 def unanswered_not_green(root: Path, receipt: dict[str, Any]) -> list[str]:
@@ -1227,6 +1299,15 @@ def head_status(root: Path, receipt: dict[str, Any], rev: str = "HEAD") -> dict[
     """Where `rev` stands against the observations of `receipt`. Reads git; writes nothing."""
     sha = _git(root, "rev-parse", "--verify", f"{rev}^{{commit}}").strip()
     by_commit = {o["commit"]: o for o in receipt["observations"]}
+    holds_this_receipt = _committed_receipt(root, sha) == dump(receipt).encode("utf-8")
+    if holds_this_receipt and sha in by_commit:
+        # Not reachable with real commits: the receipt would have to name the id of the
+        # commit that contains it. Refuse before any ancestry walk, so the self-evidence
+        # refusal does not depend on the shape or depth of the repository being inspected.
+        raise EvidenceError(
+            f"the receipt committed at {sha[:12]} lists an observation of {sha[:12]}: "
+            "a commit cannot hold its own run"
+        )
     observed_ancestors = [c for c in by_commit if c != sha and _is_ancestor(root, c, sha)]
     # The most recent: observed ancestors that no other observed ancestor descends from.
     frontier = sorted(
@@ -1286,15 +1367,6 @@ def head_status(root: Path, receipt: dict[str, Any], rev: str = "HEAD") -> dict[
         state = "recording_and_derived_since_green"
     else:
         state = "content_since_green"
-    holds_this_receipt = _committed_receipt(root, sha) == dump(receipt).encode("utf-8")
-    if holds_this_receipt and sha in by_commit:
-        # Not reachable with real commits: the receipt would have to name the id of the
-        # commit that contains it. Refused all the same, so that no state can say a commit
-        # observed itself (DECISIONS.md D103).
-        raise EvidenceError(
-            f"the receipt committed at {sha[:12]} lists an observation of {sha[:12]}: "
-            "a commit cannot hold its own run"
-        )
     return {
         "commit": sha,
         "state": state,

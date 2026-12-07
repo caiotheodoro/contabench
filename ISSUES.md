@@ -209,8 +209,6 @@ Still refused or open:
 
 - **Red/green acquisition now enforces the local-validation link mechanically (D261).** The written chain already required a faithful green local validation receipt before exact acquisition, but neither the batch conversion preflight nor the one-run pair preflight checked it. Both now fail closed before any network request when the answering green head lacks a faithful local `make validate` receipt with exit code 0; `$CONTABENCH_VALIDATE_RECEIPTS` has the same meaning as in the push-gate reader. This closes only that machinery bypass. It does not make a local receipt cryptographic proof, hosted evidence or validation of a later recording commit; the hosted wave-16 success remains candidate-only until lawful descendant recording, all 67 temporary rows remain unconverted, and the timeout, reattempt, displacement and permanent head-recording rules remain operator questions.
 
-## 18. Two sets of selective-prediction figures (D050, D068, D081, D099, D109, D227) (not filed on GitHub)
-
 - **Every exact not-green observation is named.** The generated observations table remains the authoritative receipt rendering; the rows below name the same observations in this issue because the recording protocol requires it. A supplementary same-commit row is named by its own run id. Failure remains failure, cancellation remains cancellation, and no row below is recolored or treated as validation evidence.
 
 | Commit | Run | Hosted conclusion | Recorded verdict |
