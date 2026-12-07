@@ -16,7 +16,7 @@
     {
       "path": "data/manifests/operator_decision_register.json",
       "role": "owner/operator decision inventory",
-      "sha256": "0fea321a640d0d3562002cc17a5773520cee52c504f5462bcacfbfd72745f036",
+      "sha256": "6d09565ccb17e959f8b500c0b1346746cccff600783756809a3455d4042648ec",
       "bytes": 90905
     },
     {
@@ -28,8 +28,8 @@
     {
       "path": "data/manifests/closure_matrix.json",
       "role": "open gates and action refusals",
-      "sha256": "9dff2ece33ca7f046b747a07551051d0a6be65a431f43be1144f464a2e1d99a9",
-      "bytes": 410919
+      "sha256": "0fe8d50fd39a22fb8524891c7d84ec33cea5400740d33ec0e70413bf93ad5e5c",
+      "bytes": 410897
     },
     {
       "path": "data/manifests/freeze_readiness.json",
@@ -40,7 +40,7 @@
     {
       "path": "data/manifests/review_operator_packet.json",
       "role": "professional-review operator packet",
-      "sha256": "ab59568012833a71a3596ef91712b4ed989c4bffe92efcceccab340535951114",
+      "sha256": "6f57cf0c983f4621d70c17ef65c7c478cab1a989d9837d72038fc3b71770aff2",
       "bytes": 60093
     },
     {
@@ -100,7 +100,7 @@
     {
       "path": "data/manifests/strict_json_unwalked_pair_execution_readiness.json",
       "role": "strict-pair execution readiness",
-      "sha256": "004b280fd2f0e087864b6370070cee9ebc3013c31b2b9bd913e58af081da6591",
+      "sha256": "922c8a3fc659a961edb84f16212b4dfcb436371f36cbbe0dec2071d553e3c451",
       "bytes": 30643
     },
     {
@@ -112,8 +112,8 @@
     {
       "path": "data/manifests/strict_json_decision_evidence.json",
       "role": "strict-pair signature evidence gate",
-      "sha256": "12f4b14471ff91611ea5d3b518bc0313e1b884bf81b3b49dc1802a9aa3f5db94",
-      "bytes": 95673
+      "sha256": "8d80032acb63230b6c2c23e2a96df240c1d88b553f6369343f3ca46af60cfdb2",
+      "bytes": 93593
     },
     {
       "path": "data/manifests/strict_json_migration_rehearsal.json",
@@ -124,8 +124,8 @@
     {
       "path": "data/signing_readers/reader_parity.json",
       "role": "signing-reader hazard and repair package",
-      "sha256": "304f42e0879ddf1fc0f3bf6050f926bca64fe7d1741dff8ea8d521be0e379c74",
-      "bytes": 38330
+      "sha256": "2516a662e5ce9c357df29f9af860a80521fd91ca9a1b25e55546f2936f6f3ca5",
+      "bytes": 37578
     },
     {
       "path": "data/manifests/h4_signoff.json",
@@ -150,12 +150,6 @@
       "role": "H4 rehearsal and forgery controls",
       "sha256": "179ed4ce4b31276b5d812a87f0998a8f51b12e69e4169a24812298d999446151",
       "bytes": 97275
-    },
-    {
-      "path": "data/manifests/evidence_completion_matrix.json",
-      "role": "cross-domain conservative evidence-completion matrix",
-      "sha256": "73657c7c90b9fd2a8459502fe16a947070c7fca7a34f7622046b1c77f2b633d5",
-      "bytes": 34071
     },
     {
       "path": "data/manifests/loss_profile_derivation.json",
@@ -214,14 +208,14 @@
     {
       "path": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
       "role": "push-gate installation and merge-chain policy packet",
-      "sha256": "138c338155473ca585e68dcd8003c9469f84bac03b9408c47eb9e618312bc906",
+      "sha256": "338a92ef2dcbd24d373e2497118316eeafe5ce331c9545aa96a96cce92df42ac",
       "bytes": 48681
     },
     {
       "path": "scripts/operator_execution_runbook.py",
       "role": "this generator",
-      "sha256": "b1dfe4edb21dfbede5e909755252d0b3c4f8f891e2ac87c6e1572f87c1fe1442",
-      "bytes": 99128
+      "sha256": "d16258c9123c1502b106136e1fee3255aa6ef8d517d406e66361c44c1a161c16",
+      "bytes": 97628
     },
     {
       "path": "data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json",
@@ -691,48 +685,6 @@
         "receipts_are_commit_scoped_not_blanket_integration_evidence": true,
         "reading": "a receipt inside a commit cannot certify that same commit; exact final-head validation is evidence a descendant or hosted path must record"
       }
-    },
-    "evidence_completion": {
-      "complete": false,
-      "open_domains": [
-        "h4_reading_signoff",
-        "legal_l234_sources_and_answers",
-        "professional_review_minimum_blind",
-        "strict_parsing_unwalked_pairs_and_signoff"
-      ],
-      "blocked_predicates_by_domain": {
-        "h4_reading_signoff": [
-          "conservative_h4_reading_explicitly_chosen",
-          "implementation_and_draft_support_the_chosen_levels",
-          "model_selective_prediction_evidence_exists_for_that_reading",
-          "operator_key_enrolled_and_anchor_checked",
-          "record_signed_by_operator_key_with_decision_line"
-        ],
-        "legal_l234_sources_and_answers": [
-          "consequential_tree_and_receipts_refreshed_or_explicitly_not_required",
-          "l2_l3_l4_owner_policies_chosen_after_the_evidence",
-          "professional_answers_recorded_through_the_intake_schema",
-          "required_sources_acquired_and_rechecked_on_distinct_days"
-        ],
-        "professional_review_minimum_blind": [
-          "blind_pass_and_resolution_satisfy_the_registered_rule",
-          "production_kit_bound_and_sent_after_those_answers",
-          "random_part_bound_and_all_disputed_conventions_close_the_gate",
-          "review_rule_questions_answered_before_any_kit",
-          "two_professional_responses_imported_without_repair"
-        ],
-        "strict_parsing_unwalked_pairs_and_signoff": [
-          "both_strict_choices_signed_together_with_binding_line",
-          "four_run_matrix_archived_and_compared",
-          "operator_selects_a_pair_without_adopting_its_policies",
-          "the_needed_composition_scenario_exists_in_the_harness",
-          "walked_pair_evidence_accepted_for_the_exact_pair"
-        ]
-      },
-      "scripted_completion_controls_held": 16,
-      "scripted_completion_controls": 16,
-      "production_evidence": false,
-      "unknown_not_in_tree_blocks_completion": true
     },
     "push_gate_merge_chain": {
       "register_rows": [
@@ -3580,7 +3532,6 @@
     "strict_pairs": "docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md",
     "signing_readers": "docs/SIGNING_READER_PARITY.md",
     "h4": "docs/H4_SIGNOFF_PACKET.md and docs/H4_SIGNOFF_REHEARSAL.md",
-    "cross_domain_completion": "docs/EVIDENCE_COMPLETION_MATRIX.md",
     "loss_profiles": "docs/LOSS_PROFILE_DECISION_DEEPENING.md",
     "push_gate_merge_chain": "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md",
     "paper": "docs/PAPER.md",

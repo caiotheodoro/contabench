@@ -20,8 +20,9 @@
     "data/manifests/leak_probe.json": "1ab5aabfb8e790e23c5a8c94a240764bffdce2d370140f2a0d80a18e4b16a2dd",
     "data/manifests/leak_probe_access.json": "569b5960b440359c67769d2768095670db25b52e3fdc7e381f048f89d9194e16",
     "data/manifests/gold_hashes.json": "bba3069516c79f2f3bff28ed86a376aa6072fc3e5f0d224ff3da356e7d591e13",
-    "DECISIONS.md": "95c76c64cd2beff845e846d0270a1b772655a29f546bc9af10862db04ce2f4a7",
-    "scripts/reproducibility_boundary.py": "7a5d63f7d4293de92a92cbaa07e11f5a2f4dc5fc5949af5a02d16410544f51c1"
+    "DECISIONS.md": "5672032eb038772842ed2ca0d9fe67f86fb271ea0dd5c3814da65a331190cdfd",
+    "Makefile": "a81ea794666df2e1a5ad1ca345b576411a2c5292bb67f7e8f04bb1780762d9f1",
+    "scripts/reproducibility_boundary.py": "120944e3978bb95d62bf833a6be86dee3a9a68a9e9acc5d33c42744ae08ebe96"
   },
   "rfb_guard_g_a": {
     "receipt_path": "data/manifests/rfb_diff_fuzz_receipt.json",
@@ -129,56 +130,136 @@
           "action": "Confirm that refresh is lawful and necessary",
           "command": "PYTHONPATH=src .venv/bin/python scripts/reproducibility_boundary.py --check",
           "writes": "nothing",
-          "boundary": "a static read only; time passing is not by itself a reason to spend a live comparison, and this command starts none"
+          "boundary": "a static read only; time passing is not by itself a reason to spend a live comparison, and this command starts none",
+          "control": {
+            "sequence_role": "static_boundary_check",
+            "measurement_effect": "none",
+            "permission_required": "none_static_check",
+            "agent_unilateral_execution": "allowed_static_check",
+            "writes_committed_measurement_evidence": false,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": false
+          }
         },
         {
           "step": "2",
           "action": "If the pinned clone is absent, clone the public RFB repository",
           "command": "mkdir -p external/rfb-calculators && git clone https://github.com/ReceitaFederal/calculadora-rtc-regime-regular.git external/rfb-calculators/calculadora-rtc-regime-regular",
           "writes": "the external clone only, outside the tracked tree",
-          "boundary": "network use is explicit; no tracked receipt or manifest is edited"
+          "boundary": "network use is explicit; no tracked receipt or manifest is edited",
+          "control": {
+            "sequence_role": "external_clone_preparation",
+            "measurement_effect": "external_environment_only",
+            "permission_required": "operator_refresh_decision",
+            "agent_unilateral_execution": "forbidden",
+            "writes_committed_measurement_evidence": false,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": false
+          }
         },
         {
           "step": "3",
           "action": "Check out the exact pinned RFB commit",
           "command": "git -C external/rfb-calculators/calculadora-rtc-regime-regular checkout --detach f1eebd7ce3157423b1a6aaca7dc1d6c3395452c4",
           "writes": "the external clone only, outside the tracked tree",
-          "boundary": "changing the pin is a separate dated decision and manifest change, not an implicit part of a receipt refresh"
+          "boundary": "changing the pin is a separate dated decision and manifest change, not an implicit part of a receipt refresh",
+          "control": {
+            "sequence_role": "pinned_commit_checkout",
+            "measurement_effect": "external_environment_only",
+            "permission_required": "operator_refresh_decision",
+            "agent_unilateral_execution": "forbidden",
+            "writes_committed_measurement_evidence": false,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": false
+          }
         },
         {
           "step": "4",
           "action": "Build and start the pinned calculator",
           "command": "PORT=18080 scripts/run_rfb_regular.sh",
           "writes": "the external clone build products, its SQLite database and a Docker container",
-          "boundary": "the only service endpoint used by the next step is 127.0.0.1:18080"
+          "boundary": "the only service endpoint used by the next step is 127.0.0.1:18080",
+          "control": {
+            "sequence_role": "calculator_start",
+            "measurement_effect": "external_service_start_no_comparison",
+            "permission_required": "operator_refresh_decision",
+            "agent_unilateral_execution": "forbidden",
+            "writes_committed_measurement_evidence": false,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": false
+          }
         },
         {
           "step": "5",
           "action": "Run the live differential fuzz once",
           "command": "make diff-fuzz-live",
           "writes": "data/manifests/rfb_diff_fuzz_receipt.json",
-          "boundary": "the receipt is written by the fuzzer and is never hand-edited; a failing or interrupted run is not silently replaced"
+          "boundary": "the receipt is written by the fuzzer and is never hand-edited; a failing or interrupted run is not silently replaced",
+          "control": {
+            "sequence_role": "live_measurement",
+            "measurement_effect": "live_rfb_comparison_and_receipt_write",
+            "permission_required": "operator_refresh_decision",
+            "agent_unilateral_execution": "forbidden",
+            "writes_committed_measurement_evidence": true,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": false
+          }
         },
         {
           "step": "6",
           "action": "Stop the calculator container",
           "command": "docker rm -f cb-rfb-regular",
           "writes": "no tracked file",
-          "boundary": "cleanup only; omitting it does not make the receipt fresher or older"
+          "boundary": "cleanup only; omitting it does not make the receipt fresher or older",
+          "control": {
+            "sequence_role": "service_cleanup",
+            "measurement_effect": "external_environment_only",
+            "permission_required": "operator_refresh_decision",
+            "agent_unilateral_execution": "forbidden",
+            "writes_committed_measurement_evidence": false,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": false
+          }
         },
         {
           "step": "7",
           "action": "Rebuild dependent generated records",
           "command": "make manifests && PYTHONPATH=src .venv/bin/python scripts/reproducibility_boundary.py --write",
           "writes": "data/manifests/gold_hashes.json, data/manifests/replay_receipt.json, their generated followers and data/manifests/reproducibility_boundary.json",
-          "boundary": "a receipt-bound source edit also moves the wider engine fingerprint"
+          "boundary": "a receipt-bound source edit also moves the wider engine fingerprint",
+          "control": {
+            "sequence_role": "dependent_generated_records",
+            "measurement_effect": "none",
+            "permission_required": "operator_refresh_decision",
+            "agent_unilateral_execution": "forbidden",
+            "writes_committed_measurement_evidence": false,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": false
+          }
         },
         {
           "step": "8",
           "action": "Inspect and commit the complete delta with a dated decision entry",
-          "command": "git diff --check && git status --short",
+          "command": "git diff --check && git status --short && git diff -- data/manifests/rfb_diff_fuzz_receipt.json data/manifests/rfb_repos_manifest.json",
           "writes": "nothing",
-          "boundary": "the commit names whether the pin changed; no green validation is claimed unless validation actually completed"
+          "boundary": "the commit names whether the pin changed; no green validation is claimed unless validation actually completed",
+          "control": {
+            "sequence_role": "inspect_and_commit",
+            "measurement_effect": "none",
+            "permission_required": "operator_refresh_decision",
+            "agent_unilateral_execution": "forbidden",
+            "writes_committed_measurement_evidence": false,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": false
+          }
         }
       ]
     }
@@ -268,56 +349,136 @@
           "action": "Finish every generator change planned before the tag and rebuild the ordinary manifests",
           "command": "make manifests",
           "writes": "data/manifests/gold_hashes.json and replay-facing manifests",
-          "boundary": "a probe authorized before the final engine is final buys no durable evidence"
+          "boundary": "a probe authorized before the final engine is final buys no durable evidence",
+          "control": {
+            "sequence_role": "ordinary_manifest_preparation",
+            "measurement_effect": "none",
+            "permission_required": "none_public_split_generation",
+            "agent_unilateral_execution": "allowed_static_check",
+            "writes_committed_measurement_evidence": false,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": false
+          }
         },
         {
           "step": "2",
           "action": "Refresh the renewal design on that exact engine",
           "command": "make gb-renewal-design",
           "writes": "data/manifests/gb_renewal_design.json and docs/GB_RENEWAL_PROTOCOL.md",
-          "boundary": "builds dev and val_cal only; never test_frozen"
+          "boundary": "builds dev and val_cal only; never test_frozen",
+          "control": {
+            "sequence_role": "renewal_design_refresh",
+            "measurement_effect": "none",
+            "permission_required": "none_public_split_generation",
+            "agent_unilateral_execution": "allowed_static_check",
+            "writes_committed_measurement_evidence": false,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": false
+          }
         },
         {
           "step": "3",
           "action": "The operator records the six renewal choices and writes the dated grant entry",
           "command": "edit data/manifests/gb_renewal_record.json and DECISIONS.md as a human/operator decision; commit",
           "writes": "the operator record and decision entry",
-          "boundary": "an agent never writes the grant on its own; the line must be exactly the line-standing rule in docs/LEAK_PROBE_OPERATOR_PACKET.md"
+          "boundary": "an agent never writes the grant on its own; the line must be exactly the line-standing rule in docs/LEAK_PROBE_OPERATOR_PACKET.md",
+          "control": {
+            "sequence_role": "operator_decision_and_grant_composition",
+            "measurement_effect": "none",
+            "permission_required": "operator_renewal_decision",
+            "agent_unilateral_execution": "forbidden",
+            "writes_committed_measurement_evidence": false,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": true
+          }
         },
         {
           "step": "4",
           "action": "Check the operator record",
           "command": "make gb-renewal-record-check",
           "writes": "nothing",
-          "boundary": "refuses undecided, inconsistent, spent, withdrawn or wrong-engine records"
+          "boundary": "refuses undecided, inconsistent, spent, withdrawn or wrong-engine records",
+          "control": {
+            "sequence_role": "operator_record_static_check",
+            "measurement_effect": "none",
+            "permission_required": "none_static_check",
+            "agent_unilateral_execution": "allowed_static_check",
+            "writes_committed_measurement_evidence": false,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": false
+          }
         },
         {
           "step": "5",
           "action": "Preflight the one authorized probe, substituting the entry id for D0NN",
           "command": "make leak-probe-preflight DECISION=D0NN",
           "writes": "nothing",
-          "boundary": "builds dev and val_cal only; a refusal here costs no test_frozen access"
+          "boundary": "builds dev and val_cal only; a refusal here costs no test_frozen access",
+          "control": {
+            "sequence_role": "probe_preflight_without_access",
+            "measurement_effect": "none",
+            "permission_required": "none_static_check",
+            "agent_unilateral_execution": "allowed_static_check",
+            "writes_committed_measurement_evidence": false,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": false
+          }
         },
         {
           "step": "6",
           "action": "Run the probe exactly once under that entry",
           "command": "make leak-probe DECISION=D0NN",
           "writes": "data/manifests/leak_probe.json and data/manifests/leak_probe_access.json",
-          "boundary": "this is the sole step that builds test_frozen in memory; it writes counts and one ledger record, never an item"
+          "boundary": "this is the sole step that builds test_frozen in memory; it writes counts and one ledger record, never an item",
+          "control": {
+            "sequence_role": "single_authorized_probe",
+            "measurement_effect": "test_frozen_access_probe_and_evidence_write",
+            "permission_required": "operator_renewal_record_and_standing_grant",
+            "agent_unilateral_execution": "forbidden",
+            "writes_committed_measurement_evidence": true,
+            "builds_test_frozen": true,
+            "requires_standing_test_frozen_grant": true,
+            "operator_decision_step": false
+          }
         },
         {
           "step": "7",
           "action": "Commit evidence and ledger whatever the gate result is, then mark the renewal record measured",
           "command": "edit data/manifests/gb_renewal_record.json to the measured state; commit all three files",
           "writes": "the renewal record plus the two probe artifacts",
-          "boundary": "a failed probe is recorded evidence and is not hidden or retried under the same entry"
+          "boundary": "a failed probe is recorded evidence and is not hidden or retried under the same entry",
+          "control": {
+            "sequence_role": "evidence_commit_and_measured_record",
+            "measurement_effect": "none",
+            "permission_required": "operator_renewal_decision",
+            "agent_unilateral_execution": "forbidden",
+            "writes_committed_measurement_evidence": false,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": false
+          }
         },
         {
           "step": "8",
           "action": "Rebuild this static boundary and inspect the freeze state",
           "command": "PYTHONPATH=src .venv/bin/python scripts/reproducibility_boundary.py --write && make leak-probe-check && make freeze-check",
           "writes": "data/manifests/reproducibility_boundary.json and docs/REPRODUCIBILITY_BOUNDARY.md only",
-          "boundary": "the checks build no test_frozen item and do not authorize another access"
+          "boundary": "the checks build no test_frozen item and do not authorize another access",
+          "control": {
+            "sequence_role": "post_measurement_static_checks",
+            "measurement_effect": "none",
+            "permission_required": "none_static_check",
+            "agent_unilateral_execution": "allowed_static_check",
+            "writes_committed_measurement_evidence": false,
+            "builds_test_frozen": false,
+            "requires_standing_test_frozen_grant": false,
+            "operator_decision_step": false
+          }
         }
       ]
     }
@@ -328,5 +489,92 @@
     "dev-against-val_cal leakage counts are a public-split control and are never a test_frozen measurement",
     "staleness does not license an agent to run a live RFB comparison or a test_frozen probe",
     "an operator runbook step that writes evidence must be followed by an honest commit of failure as well as success"
-  ]
+  ],
+  "static_control_validation": {
+    "schema": "contabench.reproducibility_boundary_controls.v1",
+    "all_passed": true,
+    "reading": "A pass is a static non-automation boundary only: it does not execute, authorize, refresh or validate either measurement.",
+    "checks": [
+      {
+        "id": "runbook_steps_have_exact_control_metadata",
+        "passed": true,
+        "detail": "every runbook step has exactly the registered control keys"
+      },
+      {
+        "id": "rfb_exactly_one_live_receipt_step",
+        "passed": true,
+        "detail": "exactly one runbook step writes the RFB receipt: make diff-fuzz-live"
+      },
+      {
+        "id": "rfb_live_step_is_operator_controlled",
+        "passed": true,
+        "detail": "the live RFB step requires an operator refresh decision and is forbidden as a unilateral agent action"
+      },
+      {
+        "id": "rfb_runbook_has_no_probe_or_frozen_step",
+        "passed": true,
+        "detail": "no RFB refresh step invokes the leak probe or builds test_frozen"
+      },
+      {
+        "id": "gb_exactly_one_probe_step",
+        "passed": true,
+        "detail": "exactly one renewal step writes Guard G-b evidence: make leak-probe DECISION=D0NN"
+      },
+      {
+        "id": "gb_probe_step_is_grant_and_operator_controlled",
+        "passed": true,
+        "detail": "the probe step requires the operator renewal record and a standing grant, and is forbidden as a unilateral agent action"
+      },
+      {
+        "id": "gb_operator_decision_precedes_probe",
+        "passed": true,
+        "detail": "the operator decision and grant-composition step is unique and precedes the probe step"
+      },
+      {
+        "id": "gb_runbook_has_no_live_rfb_step",
+        "passed": true,
+        "detail": "no Guard G-b renewal step invokes the live RFB comparison"
+      },
+      {
+        "id": "validate_excludes_live_rfb",
+        "passed": true,
+        "detail": "make validate has no live RFB invocation"
+      },
+      {
+        "id": "validate_excludes_test_frozen_probe",
+        "passed": true,
+        "detail": "make validate has leak-probe-check but no probe invocation"
+      },
+      {
+        "id": "probe_target_requires_decision",
+        "passed": true,
+        "detail": "the leak-probe target refuses without DECISION and passes that decision to the guard"
+      },
+      {
+        "id": "static_boundary_targets_are_separate",
+        "passed": true,
+        "detail": "the boundary writer and checker are separate Makefile targets and neither invokes a measurement"
+      },
+      {
+        "id": "no_composite_rfb_refresh_target",
+        "passed": true,
+        "detail": "no Makefile recipe chains calculator startup directly into the live fuzz"
+      },
+      {
+        "id": "no_composite_probe_renewal_target",
+        "passed": true,
+        "detail": "no Makefile recipe chains preflight directly into the probe"
+      },
+      {
+        "id": "script_has_no_measurement_execution_path",
+        "passed": true,
+        "detail": "the static boundary script has no AST-visible subprocess, network, probe, split-generation or fuzz call"
+      },
+      {
+        "id": "boundary_writes_are_allowlisted",
+        "passed": true,
+        "detail": "generation is declared to write only the boundary manifest and document"
+      }
+    ]
+  }
 }
