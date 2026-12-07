@@ -391,7 +391,7 @@ def build_execution_plan(
             "completion is not typed as either, and a successful run is never passed as red debt."
         ),
         "blocked_today_because": (
-            "no completed green observed descendant of the integrated wave-14 content exists in "
+            "no completed green observed descendant of the integrated content head exists in "
             "the committed receipt; this plan only makes the later recording step exact"
         ),
     }
