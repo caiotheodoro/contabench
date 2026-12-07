@@ -1,0 +1,1404 @@
+﻿2026-12-06T12:48:07.5250635Z Current runner version: '2.338.2'
+2026-12-06T12:48:07.5275164Z ##[group]Runner Image Provisioner
+2026-12-06T12:48:07.5276160Z Hosted Compute Agent
+2026-12-06T12:48:07.5276909Z Version: 20261111.635
+2026-12-06T12:48:07.5277711Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-06T12:48:07.5278565Z Build Date: 2026-11-11T01:49:01Z
+2026-12-06T12:48:07.5279204Z Worker ID: {a4cc3bea-9f08-417d-921e-d3c00cf1c732}
+2026-12-06T12:48:07.5279800Z Region: centralus
+2026-12-06T12:48:07.5280301Z Cloud: Azure
+2026-12-06T12:48:07.5280834Z ##[endgroup]
+2026-12-06T12:48:07.5282301Z ##[group]Operating System
+2026-12-06T12:48:07.5283048Z Ubuntu
+2026-12-06T12:48:07.5283498Z 24.04.5
+2026-12-06T12:48:07.5283921Z LTS
+2026-12-06T12:48:07.5284480Z ##[endgroup]
+2026-12-06T12:48:07.5285037Z ##[group]Runner Image
+2026-12-06T12:48:07.5285633Z Image: ubuntu-24.04
+2026-12-06T12:48:07.5286218Z Version: 20261129.29.1
+2026-12-06T12:48:07.5287698Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-06T12:48:07.5288965Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-06T12:48:07.5289775Z ##[endgroup]
+2026-12-06T12:48:07.5290692Z ##[group]GITHUB_TOKEN Permissions
+2026-12-06T12:48:07.5292938Z Contents: read
+2026-12-06T12:48:07.5293473Z Metadata: read
+2026-12-06T12:48:07.5293931Z ##[endgroup]
+2026-12-06T12:48:07.5295765Z Secret source: Actions
+2026-12-06T12:48:07.5296566Z Cache mode: write
+2026-12-06T12:48:07.5297408Z Prepare workflow directory
+2026-12-06T12:48:07.5710346Z Prepare all required actions
+2026-12-06T12:48:07.5769188Z Getting action download info
+2026-12-06T12:48:07.8350838Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-06T12:48:07.9624270Z Download action repository 'astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9' (SHA:c771a70e6277c0a99b617c7a806ffedaca235ff9)
+2026-12-06T12:48:09.1220696Z Complete job name: validate (3.12)
+2026-12-06T12:48:09.2171736Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-06T12:48:09.2172643Z with:
+2026-12-06T12:48:09.2173015Z   persist-credentials: false
+2026-12-06T12:48:09.2173425Z   fetch-depth: 0
+2026-12-06T12:48:09.2173804Z   repository: caiotheodoro/contabench
+2026-12-06T12:48:09.2176913Z   token: ***
+2026-12-06T12:48:09.2177396Z   ssh-strict: true
+2026-12-06T12:48:09.2177793Z   ssh-user: git
+2026-12-06T12:48:09.2178144Z   clean: true
+2026-12-06T12:48:09.2178511Z   sparse-checkout-cone-mode: true
+2026-12-06T12:48:09.2178933Z   fetch-tags: false
+2026-12-06T12:48:09.2179299Z   show-progress: true
+2026-12-06T12:48:09.2179669Z   lfs: false
+2026-12-06T12:48:09.2180008Z   submodules: false
+2026-12-06T12:48:09.2180380Z   set-safe-directory: true
+2026-12-06T12:48:09.2180796Z   allow-unsafe-pr-checkout: false
+2026-12-06T12:48:09.2181609Z env:
+2026-12-06T12:48:09.2181950Z   UV_PYTHON: 3.12
+2026-12-06T12:48:09.2182360Z ##[endgroup]
+2026-12-06T12:48:09.6002818Z Syncing repository: caiotheodoro/contabench
+2026-12-06T12:48:09.6005369Z ##[group]Getting Git version info
+2026-12-06T12:48:09.6006314Z Working directory is '/home/runner/work/contabench/contabench'
+2026-12-06T12:48:09.6007631Z [command]/usr/bin/git version
+2026-12-06T12:48:09.6129413Z git version 2.56.1
+2026-12-06T12:48:09.6146451Z ##[endgroup]
+2026-12-06T12:48:09.6162974Z Temporarily overriding HOME='/home/runner/work/_temp/1d567a52-4273-45e3-9f9f-80a446589847' before making global git config changes
+2026-12-06T12:48:09.6167837Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T12:48:09.6169292Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/contabench/contabench
+2026-12-06T12:48:09.6224125Z Deleting the contents of '/home/runner/work/contabench/contabench'
+2026-12-06T12:48:09.6227587Z ##[group]Determining repository object format
+2026-12-06T12:48:09.6232791Z ##[endgroup]
+2026-12-06T12:48:09.6233846Z ##[group]Initializing the repository
+2026-12-06T12:48:09.6235531Z [command]/usr/bin/git init /home/runner/work/contabench/contabench
+2026-12-06T12:48:09.6462255Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-06T12:48:09.6463191Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-06T12:48:09.6463973Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-06T12:48:09.6464551Z hint: call:
+2026-12-06T12:48:09.6464868Z hint:
+2026-12-06T12:48:09.6465310Z hint: 	git config --global init.defaultBranch <name>
+2026-12-06T12:48:09.6465797Z hint:
+2026-12-06T12:48:09.6466249Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-06T12:48:09.6466973Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-06T12:48:09.6467541Z hint:
+2026-12-06T12:48:09.6467869Z hint: 	git branch -m <name>
+2026-12-06T12:48:09.6468244Z hint:
+2026-12-06T12:48:09.6468793Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-06T12:48:09.6474963Z Initialized empty Git repository in /home/runner/work/contabench/contabench/.git/
+2026-12-06T12:48:09.6487536Z [command]/usr/bin/git remote add origin https://github.com/caiotheodoro/contabench
+2026-12-06T12:48:09.6545963Z ##[endgroup]
+2026-12-06T12:48:09.6546808Z ##[group]Disabling automatic garbage collection
+2026-12-06T12:48:09.6549034Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-06T12:48:09.6585860Z ##[endgroup]
+2026-12-06T12:48:09.6587056Z ##[group]Setting up auth
+2026-12-06T12:48:09.6587729Z Removing SSH command configuration
+2026-12-06T12:48:09.6591050Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T12:48:09.6637863Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T12:48:09.7076458Z Removing HTTP extra header
+2026-12-06T12:48:09.7081477Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T12:48:09.7122484Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T12:48:09.7339159Z Removing includeIf entries pointing to credentials config files
+2026-12-06T12:48:09.7344270Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T12:48:09.7391736Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T12:48:09.7605597Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-c28245f3-e7e1-4f96-aad8-cb2cedfae27b.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-06T12:48:09.7653825Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/contabench/contabench/.git.path /home/runner/work/_temp/git-credentials-c28245f3-e7e1-4f96-aad8-cb2cedfae27b.config
+2026-12-06T12:48:09.7699008Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-c28245f3-e7e1-4f96-aad8-cb2cedfae27b.config
+2026-12-06T12:48:09.7771769Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-c28245f3-e7e1-4f96-aad8-cb2cedfae27b.config
+2026-12-06T12:48:09.7813817Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-c28245f3-e7e1-4f96-aad8-cb2cedfae27b.config
+2026-12-06T12:48:09.7852034Z ##[endgroup]
+2026-12-06T12:48:09.7852918Z ##[group]Fetching the repository
+2026-12-06T12:48:09.7859966Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-06T12:48:11.6345822Z From https://github.com/caiotheodoro/contabench
+2026-12-06T12:48:11.6348424Z  * [new branch]      contabench-wave0-closure -> origin/contabench-wave0-closure
+2026-12-06T12:48:11.6350575Z  * [new branch]      contabench-wave0-goldfix-base -> origin/contabench-wave0-goldfix-base
+2026-12-06T12:48:11.6352959Z  * [new branch]      contabench-wave0-integrated -> origin/contabench-wave0-integrated
+2026-12-06T12:48:11.6355242Z  * [new branch]      contabench-wave0/adversarial-validation -> origin/contabench-wave0/adversarial-validation
+2026-12-06T12:48:11.6357953Z  * [new branch]      contabench-wave0/analysis-decision -> origin/contabench-wave0/analysis-decision
+2026-12-06T12:48:11.6360844Z  * [new branch]      contabench-wave0/component-gold -> origin/contabench-wave0/component-gold
+2026-12-06T12:48:11.6363809Z  * [new branch]      contabench-wave0/contracts-conventions -> origin/contabench-wave0/contracts-conventions
+2026-12-06T12:48:11.6366745Z  * [new branch]      contabench-wave0/directional-endpoint -> origin/contabench-wave0/directional-endpoint
+2026-12-06T12:48:11.6369644Z  * [new branch]      contabench-wave0/docs-disclosure -> origin/contabench-wave0/docs-disclosure
+2026-12-06T12:48:11.6372949Z  * [new branch]      contabench-wave0/gold-is-icms-base -> origin/contabench-wave0/gold-is-icms-base
+2026-12-06T12:48:11.6375932Z  * [new branch]      contabench-wave0/gold-t2-stepdown -> origin/contabench-wave0/gold-t2-stepdown
+2026-12-06T12:48:11.6378586Z  * [new branch]      contabench-wave0/infra-ci-replay -> origin/contabench-wave0/infra-ci-replay
+2026-12-06T12:48:11.6381925Z  * [new branch]      contabench-wave0/measurement-design -> origin/contabench-wave0/measurement-design
+2026-12-06T12:48:11.6385259Z  * [new branch]      contabench-wave0/merge-is-gold -> origin/contabench-wave0/merge-is-gold
+2026-12-06T12:48:11.6388139Z  * [new branch]      contabench-wave0/merge-t2-gold -> origin/contabench-wave0/merge-t2-gold
+2026-12-06T12:48:11.6391846Z  * [new branch]      contabench-wave0/paper-position-prep -> origin/contabench-wave0/paper-position-prep
+2026-12-06T12:48:11.6395139Z  * [new branch]      contabench-wave0/provider-provenance -> origin/contabench-wave0/provider-provenance
+2026-12-06T12:48:11.6398214Z  * [new branch]      contabench-wave0/rate-consistency -> origin/contabench-wave0/rate-consistency
+2026-12-06T12:48:11.6401118Z  * [new branch]      contabench-wave0/recollect-deepseek -> origin/contabench-wave0/recollect-deepseek
+2026-12-06T12:48:11.6403617Z  * [new branch]      contabench-wave0/recollect-glm -> origin/contabench-wave0/recollect-glm
+2026-12-06T12:48:11.6406391Z  * [new branch]      contabench-wave0/recollect-qwen -> origin/contabench-wave0/recollect-qwen
+2026-12-06T12:48:11.6408765Z  * [new branch]      contabench-wave0/sampler-nulls -> origin/contabench-wave0/sampler-nulls
+2026-12-06T12:48:11.6411884Z  * [new branch]      contabench-wave0/withdraw-pilot -> origin/contabench-wave0/withdraw-pilot
+2026-12-06T12:48:11.6414808Z  * [new branch]      contabench-wave1-integrated -> origin/contabench-wave1-integrated
+2026-12-06T12:48:11.6418383Z  * [new branch]      contabench-wave1/adversarial-statute-validation -> origin/contabench-wave1/adversarial-statute-validation
+2026-12-06T12:48:11.6422554Z  * [new branch]      contabench-wave1/cst-official-source-audit -> origin/contabench-wave1/cst-official-source-audit
+2026-12-06T12:48:11.6426683Z  * [new branch]      contabench-wave1/freeze-paper-repro-infrastructure -> origin/contabench-wave1/freeze-paper-repro-infrastructure
+2026-12-06T12:48:11.6430587Z  * [new branch]      contabench-wave1/ipi-tipi-dated-rates -> origin/contabench-wave1/ipi-tipi-dated-rates
+2026-12-06T12:48:11.6433597Z  * [new branch]      contabench-wave1/missing-arm-harnesses -> origin/contabench-wave1/missing-arm-harnesses
+2026-12-06T12:48:11.6437385Z  * [new branch]      contabench-wave1/reviewer-pack-infrastructure -> origin/contabench-wave1/reviewer-pack-infrastructure
+2026-12-06T12:48:11.6440580Z  * [new branch]      contabench-wave1/sampling-leakage-heldout -> origin/contabench-wave1/sampling-leakage-heldout
+2026-12-06T12:48:11.6444286Z  * [new branch]      contabench-wave1/selective-abstention-slp -> origin/contabench-wave1/selective-abstention-slp
+2026-12-06T12:48:11.6447289Z  * [new branch]      contabench-wave1/simples-resolution-corpus -> origin/contabench-wave1/simples-resolution-corpus
+2026-12-06T12:48:11.6449861Z  * [new branch]      contabench-wave1/t1-lc214-citation -> origin/contabench-wave1/t1-lc214-citation
+2026-12-06T12:48:11.6452533Z  * [new branch]      contabench-wave1/t2-difal-rate-citation -> origin/contabench-wave1/t2-difal-rate-citation
+2026-12-06T12:48:11.6455383Z  * [new branch]      contabench-wave1/validation-closure-hygiene -> origin/contabench-wave1/validation-closure-hygiene
+2026-12-06T12:48:11.6458624Z  * [new branch]      contabench-wave1/wave2-rehearsal-infrastructure -> origin/contabench-wave1/wave2-rehearsal-infrastructure
+2026-12-06T12:48:11.6461461Z  * [new branch]      contabench-wave10-integrated -> origin/contabench-wave10-integrated
+2026-12-06T12:48:11.6464677Z  * [new branch]      contabench-wave10/adversarial-wave9-verifier-integration-audit -> origin/contabench-wave10/adversarial-wave9-verifier-integration-audit
+2026-12-06T12:48:11.6468622Z  * [new branch]      contabench-wave10/final-recording-ci-observation-chain -> origin/contabench-wave10/final-recording-ci-observation-chain
+2026-12-06T12:48:11.6472430Z  * [new branch]      contabench-wave10/generated-staleness-trace-debt-repair -> origin/contabench-wave10/generated-staleness-trace-debt-repair
+2026-12-06T12:48:11.6475954Z  * [new branch]      contabench-wave10/harvest-resume-named-defect-matrix -> origin/contabench-wave10/harvest-resume-named-defect-matrix
+2026-12-06T12:48:11.6480673Z  * [new branch]      contabench-wave10/legal-professional-strict-operator-execution-consolidation -> origin/contabench-wave10/legal-professional-strict-operator-execution-consolidation
+2026-12-06T12:48:11.6485936Z  * [new branch]      contabench-wave10/merge-validation-backfill-bisectability -> origin/contabench-wave10/merge-validation-backfill-bisectability
+2026-12-06T12:48:11.6490092Z  * [new branch]      contabench-wave10/signing-reader-parity-recording-repair -> origin/contabench-wave10/signing-reader-parity-recording-repair
+2026-12-06T12:48:11.6493932Z  * [new branch]      contabench-wave10/statute-mutant-freshness-adoption-path -> origin/contabench-wave10/statute-mutant-freshness-adoption-path
+2026-12-06T12:48:11.6496776Z  * [new branch]      contabench-wave11-integrated -> origin/contabench-wave11-integrated
+2026-12-06T12:48:11.6499987Z  * [new branch]      contabench-wave11/adversarial-wave10-verifier-integration-audit -> origin/contabench-wave11/adversarial-wave10-verifier-integration-audit
+2026-12-06T12:48:11.6503899Z  * [new branch]      contabench-wave11/final-validation-ci-observation-chain -> origin/contabench-wave11/final-validation-ci-observation-chain
+2026-12-06T12:48:11.6507606Z  * [new branch]      contabench-wave11/merge-validation-structural-barrier-policy -> origin/contabench-wave11/merge-validation-structural-barrier-policy
+2026-12-06T12:48:11.6511118Z  * [new branch]      contabench-wave11/named-defect-resume-completion -> origin/contabench-wave11/named-defect-resume-completion
+2026-12-06T12:48:11.6515418Z  * [new branch]      contabench-wave11/paper-ci-derived-artifact-refresh-cascade -> origin/contabench-wave11/paper-ci-derived-artifact-refresh-cascade
+2026-12-06T12:48:11.6519459Z  * [new branch]      contabench-wave11/professional-legal-external-evidence-packet-deepening -> origin/contabench-wave11/professional-legal-external-evidence-packet-deepening
+2026-12-06T12:48:11.6523768Z  * [new branch]      contabench-wave11/review-packet-decisions-currency-fixedpoint -> origin/contabench-wave11/review-packet-decisions-currency-fixedpoint
+2026-12-06T12:48:11.6527463Z  * [new branch]      contabench-wave11/signing-reader-finalhead-currency-repair -> origin/contabench-wave11/signing-reader-finalhead-currency-repair
+2026-12-06T12:48:11.6531005Z  * [new branch]      contabench-wave11/statute-mutant-adoption-rerun-policy -> origin/contabench-wave11/statute-mutant-adoption-rerun-policy
+2026-12-06T12:48:11.6534672Z  * [new branch]      contabench-wave11/strict-json-hash-owner-completion -> origin/contabench-wave11/strict-json-hash-owner-completion
+2026-12-06T12:48:11.6538335Z  * [new branch]      contabench-wave12/adversarial-wave11-verifier-integration-audit -> origin/contabench-wave12/adversarial-wave11-verifier-integration-audit
+2026-12-06T12:48:11.6542129Z  * [new branch]      contabench-wave12/generated-staleness-18-debt-closure -> origin/contabench-wave12/generated-staleness-18-debt-closure
+2026-12-06T12:48:11.6545990Z  * [new branch]      contabench-wave12/loss-profile-number-channel-evidence-deepening -> origin/contabench-wave12/loss-profile-number-channel-evidence-deepening
+2026-12-06T12:48:11.6550052Z  * [new branch]      contabench-wave12/named-defect-rc3-harvest-analysis -> origin/contabench-wave12/named-defect-rc3-harvest-analysis
+2026-12-06T12:48:11.6554257Z  * [new branch]      contabench-wave12/provenance-reviewer-intake-issue-currency -> origin/contabench-wave12/provenance-reviewer-intake-issue-currency
+2026-12-06T12:48:11.6557823Z  * [new branch]      contabench-wave12/pushgate-mergechain-policy-repair -> origin/contabench-wave12/pushgate-mergechain-policy-repair
+2026-12-06T12:48:11.6560905Z  * [new branch]      contabench-wave12/red-ci-recording-chain-repair -> origin/contabench-wave12/red-ci-recording-chain-repair
+2026-12-06T12:48:11.6564392Z  * [new branch]      contabench-wave12/validation-interruption-resilience-repair -> origin/contabench-wave12/validation-interruption-resilience-repair
+2026-12-06T12:48:11.6567409Z  * [new branch]      contabench-wave2-integrated -> origin/contabench-wave2-integrated
+2026-12-06T12:48:11.6569994Z  * [new branch]      contabench-wave2/adversarial-wave1-integration-audit -> origin/contabench-wave2/adversarial-wave1-integration-audit
+2026-12-06T12:48:11.6573473Z  * [new branch]      contabench-wave2/arm-harness-adversarial-hardening -> origin/contabench-wave2/arm-harness-adversarial-hardening
+2026-12-06T12:48:11.6576464Z  * [new branch]      contabench-wave2/ci-observation-receipt-closure -> origin/contabench-wave2/ci-observation-receipt-closure
+2026-12-06T12:48:11.6579813Z  * [new branch]      contabench-wave2/contracts-wording-consistency -> origin/contabench-wave2/contracts-wording-consistency
+2026-12-06T12:48:11.6582882Z  * [new branch]      contabench-wave2/documentation-count-corrections -> origin/contabench-wave2/documentation-count-corrections
+2026-12-06T12:48:11.6585698Z  * [new branch]      contabench-wave2/iss-floor-bug-investigation -> origin/contabench-wave2/iss-floor-bug-investigation
+2026-12-06T12:48:11.6588496Z  * [new branch]      contabench-wave2/mutation-evidence-completion -> origin/contabench-wave2/mutation-evidence-completion
+2026-12-06T12:48:11.6591853Z  * [new branch]      contabench-wave2/operator-testfrozen-leakprobe-decision -> origin/contabench-wave2/operator-testfrozen-leakprobe-decision
+2026-12-06T12:48:11.6595328Z  * [new branch]      contabench-wave2/planalto-normalized-source-hashes -> origin/contabench-wave2/planalto-normalized-source-hashes
+2026-12-06T12:48:11.6598586Z  * [new branch]      contabench-wave2/professional-review-hardening -> origin/contabench-wave2/professional-review-hardening
+2026-12-06T12:48:11.6601561Z  * [new branch]      contabench-wave2/prompt-split-leakage-redesign -> origin/contabench-wave2/prompt-split-leakage-redesign
+2026-12-06T12:48:11.6604372Z  * [new branch]      contabench-wave2/selective-figures-unification -> origin/contabench-wave2/selective-figures-unification
+2026-12-06T12:48:11.6607232Z  * [new branch]      contabench-wave2/wave2-directional-rehearsal -> origin/contabench-wave2/wave2-directional-rehearsal
+2026-12-06T12:48:11.6609556Z  * [new branch]      contabench-wave3-integrated -> origin/contabench-wave3-integrated
+2026-12-06T12:48:11.6612241Z  * [new branch]      contabench-wave3/adversarial-wave2-integration-audit -> origin/contabench-wave3/adversarial-wave2-integration-audit
+2026-12-06T12:48:11.6615429Z  * [new branch]      contabench-wave3/h4-reading-sensitivity-matrix -> origin/contabench-wave3/h4-reading-sensitivity-matrix
+2026-12-06T12:48:11.6618169Z  * [new branch]      contabench-wave3/index-leak-numberonly-floor -> origin/contabench-wave3/index-leak-numberonly-floor
+2026-12-06T12:48:11.6620850Z  * [new branch]      contabench-wave3/leakprobe-access-rehearsal -> origin/contabench-wave3/leakprobe-access-rehearsal
+2026-12-06T12:48:11.6623748Z  * [new branch]      contabench-wave3/paper-provenance-infrastructure -> origin/contabench-wave3/paper-provenance-infrastructure
+2026-12-06T12:48:11.6626606Z  * [new branch]      contabench-wave3/planalto-s19-s21-source-pinning -> origin/contabench-wave3/planalto-s19-s21-source-pinning
+2026-12-06T12:48:11.6629586Z  * [new branch]      contabench-wave3/professional-review-negative-controls -> origin/contabench-wave3/professional-review-negative-controls
+2026-12-06T12:48:11.6632644Z  * [new branch]      contabench-wave3/prompt-frame-shadow-validation -> origin/contabench-wave3/prompt-frame-shadow-validation
+2026-12-06T12:48:11.6635639Z  * [new branch]      contabench-wave3/recollection-infrastructure-validation -> origin/contabench-wave3/recollection-infrastructure-validation
+2026-12-06T12:48:11.6638854Z  * [new branch]      contabench-wave3/regeneration-only-mutant-behavior-tests -> origin/contabench-wave3/regeneration-only-mutant-behavior-tests
+2026-12-06T12:48:11.6642099Z  * [new branch]      contabench-wave3/s12-missing-prediction-behavioral-gate -> origin/contabench-wave3/s12-missing-prediction-behavioral-gate
+2026-12-06T12:48:11.6645033Z  * [new branch]      contabench-wave3/statute-mutant-report-refresh -> origin/contabench-wave3/statute-mutant-report-refresh
+2026-12-06T12:48:11.6647747Z  * [new branch]      contabench-wave3/strict-json-residual-hardening -> origin/contabench-wave3/strict-json-residual-hardening
+2026-12-06T12:48:11.6650015Z  * [new branch]      contabench-wave4-integrated -> origin/contabench-wave4-integrated
+2026-12-06T12:48:11.6652891Z  * [new branch]      contabench-wave4/adversarial-wave3-verifier-residual-audit -> origin/contabench-wave4/adversarial-wave3-verifier-residual-audit
+2026-12-06T12:48:11.6655905Z  * [new branch]      contabench-wave4/ci-receipt-ledger-truthfulness -> origin/contabench-wave4/ci-receipt-ledger-truthfulness
+2026-12-06T12:48:11.6658887Z  * [new branch]      contabench-wave4/frozen-authorization-context-strictness -> origin/contabench-wave4/frozen-authorization-context-strictness
+2026-12-06T12:48:11.6662107Z  * [new branch]      contabench-wave4/guard-gb-generator-evidence-staleness -> origin/contabench-wave4/guard-gb-generator-evidence-staleness
+2026-12-06T12:48:11.6665047Z  * [new branch]      contabench-wave4/h4-choice-signoff-infrastructure -> origin/contabench-wave4/h4-choice-signoff-infrastructure
+2026-12-06T12:48:11.6667944Z  * [new branch]      contabench-wave4/itemnumber-prereg-floor-positioning -> origin/contabench-wave4/itemnumber-prereg-floor-positioning
+2026-12-06T12:48:11.6670838Z  * [new branch]      contabench-wave4/named-defect-gate-list-correction -> origin/contabench-wave4/named-defect-gate-list-correction
+2026-12-06T12:48:11.6673956Z  * [new branch]      contabench-wave4/paper-scaffold-deepening-submission-gate -> origin/contabench-wave4/paper-scaffold-deepening-submission-gate
+2026-12-06T12:48:11.6677034Z  * [new branch]      contabench-wave4/planalto-raw-archive-live-robustness -> origin/contabench-wave4/planalto-raw-archive-live-robustness
+2026-12-06T12:48:11.6680000Z  * [new branch]      contabench-wave4/regeneration-only-selfreference-fix -> origin/contabench-wave4/regeneration-only-selfreference-fix
+2026-12-06T12:48:11.6683173Z  * [new branch]      contabench-wave4/review-score-professional-comparison-gate -> origin/contabench-wave4/review-score-professional-comparison-gate
+2026-12-06T12:48:11.6686198Z  * [new branch]      contabench-wave4/statute-mutant-full-report-commit -> origin/contabench-wave4/statute-mutant-full-report-commit
+2026-12-06T12:48:11.6689294Z  * [new branch]      contabench-wave4/strict-json-operator-decision-packages -> origin/contabench-wave4/strict-json-operator-decision-packages
+2026-12-06T12:48:11.6691885Z  * [new branch]      contabench-wave5-integrated -> origin/contabench-wave5-integrated
+2026-12-06T12:48:11.6694397Z  * [new branch]      contabench-wave5/adversarial-wave4-verifier-residual-audit -> origin/contabench-wave5/adversarial-wave4-verifier-residual-audit
+2026-12-06T12:48:11.6697258Z  * [new branch]      contabench-wave5/ci-final-head-receipt-close -> origin/contabench-wave5/ci-final-head-receipt-close
+2026-12-06T12:48:11.6700092Z  * [new branch]      contabench-wave5/freeze-prereg-gap-closure-infrastructure -> origin/contabench-wave5/freeze-prereg-gap-closure-infrastructure
+2026-12-06T12:48:11.6703301Z  * [new branch]      contabench-wave5/frozen-auth-markdown-context-residuals -> origin/contabench-wave5/frozen-auth-markdown-context-residuals
+2026-12-06T12:48:11.6706101Z  * [new branch]      contabench-wave5/h4-signoff-operator-rehearsal -> origin/contabench-wave5/h4-signoff-operator-rehearsal
+2026-12-06T12:48:11.6708697Z  * [new branch]      contabench-wave5/loss-profile-derivation-audit -> origin/contabench-wave5/loss-profile-derivation-audit
+2026-12-06T12:48:11.6711391Z  * [new branch]      contabench-wave5/named-defect-full-run-commit -> origin/contabench-wave5/named-defect-full-run-commit
+2026-12-06T12:48:11.6713999Z  * [new branch]      contabench-wave5/number-only-redesign-prototype -> origin/contabench-wave5/number-only-redesign-prototype
+2026-12-06T12:48:11.6716999Z  * [new branch]      contabench-wave5/paper-submission-choice-gate-strengthening -> origin/contabench-wave5/paper-submission-choice-gate-strengthening
+2026-12-06T12:48:11.6719997Z  * [new branch]      contabench-wave5/planalto-pdf-word-source-archive -> origin/contabench-wave5/planalto-pdf-word-source-archive
+2026-12-06T12:48:11.6722887Z  * [new branch]      contabench-wave5/regeneration-only-hardening-remerge -> origin/contabench-wave5/regeneration-only-hardening-remerge
+2026-12-06T12:48:11.6725730Z  * [new branch]      contabench-wave5/reviewer-rule-behavior-tests -> origin/contabench-wave5/reviewer-rule-behavior-tests
+2026-12-06T12:48:11.6728510Z  * [new branch]      contabench-wave5/statute-corpus-independent-legal-audit -> origin/contabench-wave5/statute-corpus-independent-legal-audit
+2026-12-06T12:48:11.6731769Z  * [new branch]      contabench-wave5/statute-mutant-head-report-commit -> origin/contabench-wave5/statute-mutant-head-report-commit
+2026-12-06T12:48:11.6734501Z  * [new branch]      contabench-wave5/strict-json-migration-rehearsal -> origin/contabench-wave5/strict-json-migration-rehearsal
+2026-12-06T12:48:11.6736678Z  * [new branch]      contabench-wave6-integrated -> origin/contabench-wave6-integrated
+2026-12-06T12:48:11.6739141Z  * [new branch]      contabench-wave6/adversarial-wave5-verifier-residual-audit -> origin/contabench-wave6/adversarial-wave5-verifier-residual-audit
+2026-12-06T12:48:11.6742083Z  * [new branch]      contabench-wave6/ci-head-run-47058479172-receipt -> origin/contabench-wave6/ci-head-run-47058479172-receipt
+2026-12-06T12:48:11.6744783Z  * [new branch]      contabench-wave6/closure-matrix-staging-inheritance -> origin/contabench-wave6/closure-matrix-staging-inheritance
+2026-12-06T12:48:11.6747394Z  * [new branch]      contabench-wave6/legal-l1-struck-note-parser -> origin/contabench-wave6/legal-l1-struck-note-parser
+2026-12-06T12:48:11.6750300Z  * [new branch]      contabench-wave6/legal-l23-selective-export-decision-prototype -> origin/contabench-wave6/legal-l23-selective-export-decision-prototype
+2026-12-06T12:48:11.6753279Z  * [new branch]      contabench-wave6/legal-l4-t6-credit-evidence -> origin/contabench-wave6/legal-l4-t6-credit-evidence
+2026-12-06T12:48:11.6824434Z  * [new branch]      contabench-wave6/legal-l5-citation-narrowing -> origin/contabench-wave6/legal-l5-citation-narrowing
+2026-12-06T12:48:11.6827565Z  * [new branch]      contabench-wave6/loss-profile-coefficient-decision-experiment -> origin/contabench-wave6/loss-profile-coefficient-decision-experiment
+2026-12-06T12:48:11.6830909Z  * [new branch]      contabench-wave6/named-defect-run-record-hardening -> origin/contabench-wave6/named-defect-run-record-hardening
+2026-12-06T12:48:11.6833873Z  * [new branch]      contabench-wave6/named-defects-nogit-harness-fix -> origin/contabench-wave6/named-defects-nogit-harness-fix
+2026-12-06T12:48:11.6836800Z  * [new branch]      contabench-wave6/paper-scaffold-980-roadmap-infrastructure -> origin/contabench-wave6/paper-scaffold-980-roadmap-infrastructure
+2026-12-06T12:48:11.6839902Z  * [new branch]      contabench-wave6/professional-review-packet-deepening -> origin/contabench-wave6/professional-review-packet-deepening
+2026-12-06T12:48:11.6843244Z  * [new branch]      contabench-wave6/regeneration-only-real-mode-negative-control -> origin/contabench-wave6/regeneration-only-real-mode-negative-control
+2026-12-06T12:48:11.6846443Z  * [new branch]      contabench-wave6/strict-json-policy-comparison-deepening -> origin/contabench-wave6/strict-json-policy-comparison-deepening
+2026-12-06T12:48:11.6849521Z  * [new branch]      contabench-wave6/strict-json-rehearsal-completion-harness -> origin/contabench-wave6/strict-json-rehearsal-completion-harness
+2026-12-06T12:48:11.6852115Z  * [new branch]      contabench-wave7-integrated -> origin/contabench-wave7-integrated
+2026-12-06T12:48:11.6854648Z  * [new branch]      contabench-wave7/adversarial-wave6-verifier-integration-audit -> origin/contabench-wave7/adversarial-wave6-verifier-integration-audit
+2026-12-06T12:48:11.6857718Z  * [new branch]      contabench-wave7/ci-head-recursive-recording-design -> origin/contabench-wave7/ci-head-recursive-recording-design
+2026-12-06T12:48:11.6860539Z  * [new branch]      contabench-wave7/decision-entry-reading-hazard-index -> origin/contabench-wave7/decision-entry-reading-hazard-index
+2026-12-06T12:48:11.6863534Z  * [new branch]      contabench-wave7/evidence-standin-single-run-hardening -> origin/contabench-wave7/evidence-standin-single-run-hardening
+2026-12-06T12:48:11.6866698Z  * [new branch]      contabench-wave7/gb-measurement-staleness-renewal-design -> origin/contabench-wave7/gb-measurement-staleness-renewal-design
+2026-12-06T12:48:11.6869797Z  * [new branch]      contabench-wave7/integration-stale-generated-file-harness -> origin/contabench-wave7/integration-stale-generated-file-harness
+2026-12-06T12:48:11.6872883Z  * [new branch]      contabench-wave7/legal-l234-review-evidence-deepening -> origin/contabench-wave7/legal-l234-review-evidence-deepening
+2026-12-06T12:48:11.6875747Z  * [new branch]      contabench-wave7/loss-coefficient-decision-deepening -> origin/contabench-wave7/loss-coefficient-decision-deepening
+2026-12-06T12:48:11.6878734Z  * [new branch]      contabench-wave7/named-defect-5986e38-harvest-adoption -> origin/contabench-wave7/named-defect-5986e38-harvest-adoption
+2026-12-06T12:48:11.6881925Z  * [new branch]      contabench-wave7/named-defect-gate-list-specificity-repair -> origin/contabench-wave7/named-defect-gate-list-specificity-repair
+2026-12-06T12:48:11.6885060Z  * [new branch]      contabench-wave7/professional-review-blind-minimum-packet -> origin/contabench-wave7/professional-review-blind-minimum-packet
+2026-12-06T12:48:11.6888114Z  * [new branch]      contabench-wave7/signing-reader-nbsp-crlf-harmonization -> origin/contabench-wave7/signing-reader-nbsp-crlf-harmonization
+2026-12-06T12:48:11.6891068Z  * [new branch]      contabench-wave7/statute-mutant-5986e38-report-adoption -> origin/contabench-wave7/statute-mutant-5986e38-report-adoption
+2026-12-06T12:48:11.6894195Z  * [new branch]      contabench-wave7/strict-parsing-operator-decision-packet -> origin/contabench-wave7/strict-parsing-operator-decision-packet
+2026-12-06T12:48:11.6896991Z  * [new branch]      contabench-wave7/wave6-red-lane-run-observations -> origin/contabench-wave7/wave6-red-lane-run-observations
+2026-12-06T12:48:11.6899145Z  * [new branch]      contabench-wave8-integrated -> origin/contabench-wave8-integrated
+2026-12-06T12:48:11.6901752Z  * [new branch]      contabench-wave8/adversarial-wave7-verifier-integration-audit -> origin/contabench-wave8/adversarial-wave7-verifier-integration-audit
+2026-12-06T12:48:11.6904971Z  * [new branch]      contabench-wave8/ci-head-recursive-recording-next-step -> origin/contabench-wave8/ci-head-recursive-recording-next-step
+2026-12-06T12:48:11.6907643Z  * [new branch]      contabench-wave8/full-named-defect-run-756faac -> origin/contabench-wave8/full-named-defect-run-756faac
+2026-12-06T12:48:11.6910451Z  * [new branch]      contabench-wave8/legal-l234-archive-and-professional-packet -> origin/contabench-wave8/legal-l234-archive-and-professional-packet
+2026-12-06T12:48:11.6913789Z  * [new branch]      contabench-wave8/merge-bisectability-validation-order-hardening -> origin/contabench-wave8/merge-bisectability-validation-order-hardening
+2026-12-06T12:48:11.6916954Z  * [new branch]      contabench-wave8/operator-decision-consolidation-packet -> origin/contabench-wave8/operator-decision-consolidation-packet
+2026-12-06T12:48:11.6920090Z  * [new branch]      contabench-wave8/professional-review-production-evidence-path -> origin/contabench-wave8/professional-review-production-evidence-path
+2026-12-06T12:48:11.6923455Z  * [new branch]      contabench-wave8/red-lane-run-ledger-refetch-observations -> origin/contabench-wave8/red-lane-run-ledger-refetch-observations
+2026-12-06T12:48:11.6926606Z  * [new branch]      contabench-wave8/signing-reader-residual-harmonization-design -> origin/contabench-wave8/signing-reader-residual-harmonization-design
+2026-12-06T12:48:11.6929966Z  * [new branch]      contabench-wave8/statute-mutant-m15-kill-or-legal-decision-package -> origin/contabench-wave8/statute-mutant-m15-kill-or-legal-decision-package
+2026-12-06T12:48:11.6933483Z  * [new branch]      contabench-wave8/statute-report-freshness-policy-automation -> origin/contabench-wave8/statute-report-freshness-policy-automation
+2026-12-06T12:48:11.6936837Z  * [new branch]      contabench-wave8/strict-json-unwalked-pair-rehearsal-design -> origin/contabench-wave8/strict-json-unwalked-pair-rehearsal-design
+2026-12-06T12:48:11.6939279Z  * [new branch]      contabench-wave9-integrated -> origin/contabench-wave9-integrated
+2026-12-06T12:48:11.6941962Z  * [new branch]      contabench-wave9/adversarial-wave8-verifier-integration-audit -> origin/contabench-wave9/adversarial-wave8-verifier-integration-audit
+2026-12-06T12:48:11.6945081Z  * [new branch]      contabench-wave9/ci-typed-claims-conversion-descendant -> origin/contabench-wave9/ci-typed-claims-conversion-descendant
+2026-12-06T12:48:11.6947990Z  * [new branch]      contabench-wave9/full-local-pytest-completion-evidence -> origin/contabench-wave9/full-local-pytest-completion-evidence
+2026-12-06T12:48:11.6950766Z  * [new branch]      contabench-wave9/full-named-defect-run-wave8-head -> origin/contabench-wave9/full-named-defect-run-wave8-head
+2026-12-06T12:48:11.6953738Z  * [new branch]      contabench-wave9/legal-source-acquisition-execution-packet -> origin/contabench-wave9/legal-source-acquisition-execution-packet
+2026-12-06T12:48:11.6956657Z  * [new branch]      contabench-wave9/merge-chain-strong-bisectability -> origin/contabench-wave9/merge-chain-strong-bisectability
+2026-12-06T12:48:11.6959433Z  * [new branch]      contabench-wave9/mutant-adoption-ancestry-precision -> origin/contabench-wave9/mutant-adoption-ancestry-precision
+2026-12-06T12:48:11.6962710Z  * [new branch]      contabench-wave9/operator-decision-register-execution-sharpening -> origin/contabench-wave9/operator-decision-register-execution-sharpening
+2026-12-06T12:48:11.6966139Z  * [new branch]      contabench-wave9/professional-review-real-evidence-operator-path -> origin/contabench-wave9/professional-review-real-evidence-operator-path
+2026-12-06T12:48:11.6969265Z  * [new branch]      contabench-wave9/signing-reader-hazard-repair-package -> origin/contabench-wave9/signing-reader-hazard-repair-package
+2026-12-06T12:48:11.6972033Z  * [new branch]      contabench-wave9/stale-m15-prose-repair -> origin/contabench-wave9/stale-m15-prose-repair
+2026-12-06T12:48:11.6974963Z  * [new branch]      contabench-wave9/strict-json-unwalked-pair-execution-readiness -> origin/contabench-wave9/strict-json-unwalked-pair-execution-readiness
+2026-12-06T12:48:11.6977145Z  * [new branch]      main       -> origin/main
+2026-12-06T12:48:11.6980384Z [command]/usr/bin/git branch --list --remote origin/contabench-wave12/adversarial-wave11-verifier-integration-audit
+2026-12-06T12:48:11.6982618Z   origin/contabench-wave12/adversarial-wave11-verifier-integration-audit
+2026-12-06T12:48:11.6985594Z [command]/usr/bin/git rev-parse refs/remotes/origin/contabench-wave12/adversarial-wave11-verifier-integration-audit
+2026-12-06T12:48:11.6987335Z d68ef239cf6e43bd787bbe2abd3a953615171964
+2026-12-06T12:48:11.6989651Z ##[endgroup]
+2026-12-06T12:48:11.6990864Z ##[group]Determining the checkout info
+2026-12-06T12:48:11.6992302Z ##[endgroup]
+2026-12-06T12:48:11.6993111Z [command]/usr/bin/git sparse-checkout disable
+2026-12-06T12:48:11.6995404Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-06T12:48:11.6997986Z ##[group]Checking out the ref
+2026-12-06T12:48:11.7000551Z [command]/usr/bin/git checkout --progress --force -B contabench-wave12/adversarial-wave11-verifier-integration-audit refs/remotes/origin/contabench-wave12/adversarial-wave11-verifier-integration-audit
+2026-12-06T12:48:11.8363747Z Switched to a new branch 'contabench-wave12/adversarial-wave11-verifier-integration-audit'
+2026-12-06T12:48:11.8367570Z branch 'contabench-wave12/adversarial-wave11-verifier-integration-audit' set up to track 'origin/contabench-wave12/adversarial-wave11-verifier-integration-audit'.
+2026-12-06T12:48:11.8399199Z ##[endgroup]
+2026-12-06T12:48:11.8450836Z [command]/usr/bin/git log -1 --format=%H
+2026-12-06T12:48:11.8485593Z d68ef239cf6e43bd787bbe2abd3a953615171964
+2026-12-06T12:48:11.8498385Z ##[group]Removing auth
+2026-12-06T12:48:11.8499289Z Removing SSH command configuration
+2026-12-06T12:48:11.8500560Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T12:48:11.8543928Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T12:48:11.8756680Z Removing HTTP extra header
+2026-12-06T12:48:11.8758772Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T12:48:11.8800818Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T12:48:11.9016045Z Removing includeIf entries pointing to credentials config files
+2026-12-06T12:48:11.9018424Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T12:48:11.9058008Z includeif.gitdir:/home/runner/work/contabench/contabench/.git.path
+2026-12-06T12:48:11.9059710Z includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path
+2026-12-06T12:48:11.9061129Z includeif.gitdir:/github/workspace/.git.path
+2026-12-06T12:48:11.9062779Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-06T12:48:11.9067265Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/contabench/contabench/.git.path
+2026-12-06T12:48:11.9099775Z /home/runner/work/_temp/git-credentials-c28245f3-e7e1-4f96-aad8-cb2cedfae27b.config
+2026-12-06T12:48:11.9109650Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/contabench/contabench/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-c28245f3\-e7e1\-4f96\-aad8\-cb2cedfae27b\.config
+2026-12-06T12:48:11.9151429Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path
+2026-12-06T12:48:11.9185145Z /home/runner/work/_temp/git-credentials-c28245f3-e7e1-4f96-aad8-cb2cedfae27b.config
+2026-12-06T12:48:11.9193809Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-c28245f3\-e7e1\-4f96\-aad8\-cb2cedfae27b\.config
+2026-12-06T12:48:11.9234304Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-06T12:48:11.9266343Z /github/runner_temp/git-credentials-c28245f3-e7e1-4f96-aad8-cb2cedfae27b.config
+2026-12-06T12:48:11.9273445Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-c28245f3\-e7e1\-4f96\-aad8\-cb2cedfae27b\.config
+2026-12-06T12:48:11.9313017Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-06T12:48:11.9343035Z /github/runner_temp/git-credentials-c28245f3-e7e1-4f96-aad8-cb2cedfae27b.config
+2026-12-06T12:48:11.9361164Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-c28245f3\-e7e1\-4f96\-aad8\-cb2cedfae27b\.config
+2026-12-06T12:48:11.9393531Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T12:48:11.9690360Z Removing credentials config '/home/runner/work/_temp/git-credentials-c28245f3-e7e1-4f96-aad8-cb2cedfae27b.config'
+2026-12-06T12:48:11.9717621Z ##[endgroup]
+2026-12-06T12:48:11.9960117Z ##[group]Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+2026-12-06T12:48:11.9960482Z with:
+2026-12-06T12:48:11.9960691Z   version: 0.13.10
+2026-12-06T12:48:11.9960909Z   enable-cache: false
+2026-12-06T12:48:11.9961149Z   activate-environment: false
+2026-12-06T12:48:11.9961687Z   no-project: false
+2026-12-06T12:48:11.9961972Z   working-directory: /home/runner/work/contabench/contabench
+2026-12-06T12:48:11.9964060Z   github-token: ***
+2026-12-06T12:48:11.9964571Z   cache-dependency-glob: **/*requirements*.txt
+**/*requirements*.in
+**/*constraints*.txt
+**/*constraints*.in
+**/pyproject.toml
+**/uv.lock
+**/*.py.lock
+
+2026-12-06T12:48:11.9965116Z   restore-cache: true
+2026-12-06T12:48:11.9965333Z   save-cache: true
+2026-12-06T12:48:11.9965547Z   prune-cache: false
+2026-12-06T12:48:11.9965765Z   cache-python: false
+2026-12-06T12:48:11.9965998Z   ignore-nothing-to-cache: false
+2026-12-06T12:48:11.9966256Z   ignore-empty-workdir: false
+2026-12-06T12:48:11.9966563Z   download-from-astral-mirror: true
+2026-12-06T12:48:11.9966826Z   add-problem-matchers: true
+2026-12-06T12:48:11.9967060Z   quiet: false
+2026-12-06T12:48:11.9967273Z   resolution-strategy: highest
+2026-12-06T12:48:11.9967506Z env:
+2026-12-06T12:48:11.9967702Z   UV_PYTHON: 3.12
+2026-12-06T12:48:11.9967912Z ##[endgroup]
+2026-12-06T12:48:12.1849074Z Fetching manifest data from https://raw.githubusercontent.com/astral-sh/versions/main/v1/uv.ndjson ...
+2026-12-06T12:48:12.3028013Z Downloading uv from "https://releases.astral.sh/github/uv/releases/download/0.13.10/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+2026-12-06T12:48:12.4364812Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/c76a3707-e932-4d17-b6ca-541114e11a91 -f /home/runner/work/_temp/d626c6b3-d9a1-41d7-b669-0f83f83b43f8
+2026-12-06T12:48:12.8140997Z Added /home/runner/.local/bin to the path
+2026-12-06T12:48:12.8141776Z Added /opt/hostedtoolcache/uv/0.13.10/x86_64 to the path
+2026-12-06T12:48:12.8142332Z Set UV_PYTHON_INSTALL_DIR to /home/runner/work/_temp/uv-python-dir
+2026-12-06T12:48:12.8142872Z Added /home/runner/work/_temp/uv-python-dir to the path
+2026-12-06T12:48:12.8165175Z Successfully installed uv version 0.13.10
+2026-12-06T12:48:13.0406117Z ##[group]Run uv sync --locked --extra dev
+2026-12-06T12:48:13.0406434Z [36;1muv sync --locked --extra dev[0m
+2026-12-06T12:48:13.0450707Z shell: /usr/bin/bash -e {0}
+2026-12-06T12:48:13.0450930Z env:
+2026-12-06T12:48:13.0451089Z   UV_PYTHON: 3.12
+2026-12-06T12:48:13.0451557Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-06T12:48:13.0451840Z ##[endgroup]
+2026-12-06T12:48:13.0597639Z Using CPython 3.12.3 interpreter at: /usr/bin/python3.12
+2026-12-06T12:48:13.0598096Z Creating virtual environment at: .venv
+2026-12-06T12:48:13.0615847Z Resolved 32 packages in 0.76ms
+2026-12-06T12:48:13.0672359Z    Building contabench @ file:///home/runner/work/contabench/contabench
+2026-12-06T12:48:13.1466111Z Downloading ruff (10.2MiB)
+2026-12-06T12:48:13.1468003Z Downloading pygments (1.2MiB)
+2026-12-06T12:48:13.1469531Z Downloading pydantic-core (2.2MiB)
+2026-12-06T12:48:13.4090088Z  Downloaded pygments
+2026-12-06T12:48:13.4514235Z  Downloaded pydantic-core
+2026-12-06T12:48:13.5634541Z  Downloaded ruff
+2026-12-06T12:48:13.6080453Z       Built contabench @ file:///home/runner/work/contabench/contabench
+2026-12-06T12:48:13.6090728Z Prepared 18 packages in 546ms
+2026-12-06T12:48:13.6202849Z Installed 18 packages in 11ms
+2026-12-06T12:48:13.6203124Z  + annotated-doc==0.0.7
+2026-12-06T12:48:13.6212167Z  + annotated-types==0.8.0
+2026-12-06T12:48:13.6212653Z  + contabench==0.1.0 (from file:///home/runner/work/contabench/contabench)
+2026-12-06T12:48:13.6213227Z  + iniconfig==2.3.1
+2026-12-06T12:48:13.6213557Z  + markdown-it-py==4.3.0
+2026-12-06T12:48:13.6213901Z  + mdurl==0.1.2
+2026-12-06T12:48:13.6214144Z  + packaging==26.4
+2026-12-06T12:48:13.6214466Z  + pluggy==1.7.0
+2026-12-06T12:48:13.6214748Z  + pydantic==2.14.4
+2026-12-06T12:48:13.6215077Z  + pydantic-core==2.50.5
+2026-12-06T12:48:13.6215415Z  + pygments==2.21.0
+2026-12-06T12:48:13.6215679Z  + pytest==9.2.0
+2026-12-06T12:48:13.6215985Z  + rich==15.0.0
+2026-12-06T12:48:13.6216226Z  + ruff==0.17.6
+2026-12-06T12:48:13.6216457Z  + shellingham==1.5.4
+2026-12-06T12:48:13.6216921Z  + typer==0.29.3
+2026-12-06T12:48:13.6217102Z  + typing-extensions==4.16.0
+2026-12-06T12:48:13.6217321Z  + typing-inspection==0.4.5
+2026-12-06T12:48:13.6357154Z ##[group]Run .venv/bin/python -VV
+2026-12-06T12:48:13.6357429Z [36;1m.venv/bin/python -VV[0m
+2026-12-06T12:48:13.6396446Z shell: /usr/bin/bash -e {0}
+2026-12-06T12:48:13.6396660Z env:
+2026-12-06T12:48:13.6396839Z   UV_PYTHON: 3.12
+2026-12-06T12:48:13.6397079Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-06T12:48:13.6397355Z ##[endgroup]
+2026-12-06T12:48:13.6463586Z Python 3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]
+2026-12-06T12:48:13.6491460Z ##[group]Run make validate
+2026-12-06T12:48:13.6491708Z [36;1mmake validate[0m
+2026-12-06T12:48:13.6527979Z shell: /usr/bin/bash -e {0}
+2026-12-06T12:48:13.6528184Z env:
+2026-12-06T12:48:13.6528345Z   UV_PYTHON: 3.12
+2026-12-06T12:48:13.6528575Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-06T12:48:13.6528844Z ##[endgroup]
+2026-12-06T12:48:13.6611920Z make lint
+2026-12-06T12:48:13.6627741Z make[1]: Entering directory '/home/runner/work/contabench/contabench'
+2026-12-06T12:48:13.6640345Z .venv/bin/ruff check src tests
+2026-12-06T12:48:13.7022413Z All checks passed!
+2026-12-06T12:48:13.7033333Z .venv/bin/ruff format --check src tests
+2026-12-06T12:48:13.7472652Z 211 files already formatted
+2026-12-06T12:48:13.7484668Z make[1]: Leaving directory '/home/runner/work/contabench/contabench'
+2026-12-06T12:48:13.7486811Z make test
+2026-12-06T12:48:13.7505181Z make[1]: Entering directory '/home/runner/work/contabench/contabench'
+2026-12-06T12:48:13.7512270Z PYTHONPATH=src .venv/bin/pytest -q
+2026-12-06T12:48:21.5292547Z ........................................................................ [  2%]
+2026-12-06T12:48:35.5754939Z ........................................................................ [  4%]
+2026-12-06T12:50:29.1854037Z ........................................................................ [  6%]
+2026-12-06T12:50:37.3351864Z ........................................................................ [  8%]
+2026-12-06T12:51:15.4122659Z ......................................F................................. [ 10%]
+2026-12-06T12:52:51.3546173Z ........................................................................ [ 12%]
+2026-12-06T12:56:35.8045830Z ........................................................................ [ 14%]
+2026-12-06T12:56:45.5667769Z ........................................................................ [ 16%]
+2026-12-06T12:56:56.9536977Z ........................................................................ [ 19%]
+2026-12-06T12:57:04.8865477Z ........................................................................ [ 21%]
+2026-12-06T12:58:47.8990946Z ........................................................................ [ 23%]
+2026-12-06T13:00:04.0783834Z ........................................................................ [ 25%]
+2026-12-06T13:03:56.6646668Z ........................................................................ [ 27%]
+2026-12-06T13:04:20.1458504Z ........................................................................ [ 29%]
+2026-12-06T13:04:20.1788851Z ........................................................................ [ 31%]
+2026-12-06T13:04:20.3292928Z ........................................................................ [ 33%]
+2026-12-06T13:05:10.8667876Z ........................................................................ [ 36%]
+2026-12-06T13:06:31.6569332Z ........................................................................ [ 38%]
+2026-12-06T13:06:34.3324483Z ........................................................................ [ 40%]
+2026-12-06T13:06:46.7298296Z ........................................................................ [ 42%]
+2026-12-06T13:10:23.3453357Z ........................................................................ [ 44%]
+2026-12-06T13:17:11.1808075Z ...................................................s.................... [ 46%]
+2026-12-06T13:19:30.5185087Z ........................................................................ [ 48%]
+2026-12-06T13:20:07.4432295Z ........................................................................ [ 50%]
+2026-12-06T13:20:20.1323118Z .......s..............s................s................................ [ 52%]
+2026-12-06T13:20:20.3803083Z ........................................................................ [ 55%]
+2026-12-06T13:20:20.9942838Z ........................................................................ [ 57%]
+2026-12-06T13:20:38.7924887Z ......s......sss........................................................ [ 59%]
+2026-12-06T13:21:41.3535588Z ........................................................................ [ 61%]
+2026-12-06T13:22:17.4735684Z ...........................................................xx........... [ 63%]
+2026-12-06T13:22:39.8638546Z ........................................................................ [ 65%]
+2026-12-06T13:22:55.9654601Z ........................................................................ [ 67%]
+2026-12-06T13:23:03.2576823Z ........................................................................ [ 69%]
+2026-12-06T13:23:29.0035478Z ........................................................................ [ 72%]
+2026-12-06T13:23:29.0741047Z ........................................................................ [ 74%]
+2026-12-06T13:23:29.1405995Z ........................................................................ [ 76%]
+2026-12-06T13:23:30.5701882Z ........................................................................ [ 78%]
+2026-12-06T13:23:45.4683886Z ........................................................................ [ 80%]
+2026-12-06T13:23:59.1131681Z ...............................s........................................ [ 82%]
+2026-12-06T13:25:45.9793209Z ........................................................................ [ 84%]
+2026-12-06T13:26:09.7798238Z ........................................................................ [ 86%]
+2026-12-06T13:26:15.3746544Z ........................................................................ [ 88%]
+2026-12-06T13:26:15.4677860Z ........................................................................ [ 91%]
+2026-12-06T13:26:23.2952279Z ...................................................F.................... [ 93%]
+2026-12-06T13:26:35.1790072Z ........................................................................ [ 95%]
+2026-12-06T13:30:09.9718352Z ........................................................................ [ 97%]
+2026-12-06T13:30:33.8295299Z ........................................................................ [ 99%]
+2026-12-06T13:30:33.9967756Z ...............                                                          [100%]
+2026-12-06T13:30:33.9968229Z =================================== FAILURES ===================================
+2026-12-06T13:30:33.9968754Z _ test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim _
+2026-12-06T13:30:33.9969166Z 
+2026-12-06T13:30:33.9969534Z     def test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim() -> None:
+2026-12-06T13:30:33.9970278Z         """A run named in a decision, an issue or the README with nothing in the tree behind it is
+2026-12-06T13:30:33.9970836Z         what D087 was until D091. It must at least be a row of `prose_claims.json`, where the
+2026-12-06T13:30:33.9971451Z         receipt counts it as said and not seen."""
+2026-12-06T13:30:33.9971842Z         known = {o["run"]["id"] for o in RECEIPT["observations"]}
+2026-12-06T13:30:33.9972224Z         known |= {r["id"] for r in json.loads((ROOT / ci.LEDGER).read_text(encoding="utf-8"))["runs"]}
+2026-12-06T13:30:33.9972604Z         known |= {c["run_id"] for c in RECEIPT["prose_claims"]["claims"]}
+2026-12-06T13:30:33.9972871Z         found: set[int] = set()
+2026-12-06T13:30:33.9973159Z         for name in ("DECISIONS.md", "ISSUES.md", "README.md", "docs/CI_RECEIPT.md"):
+2026-12-06T13:30:33.9973501Z             text = (ROOT / name).read_text(encoding="utf-8")
+2026-12-06T13:30:33.9973794Z             ids = {int(m.group(0)) for m in _RUN_ID.finditer(text)}
+2026-12-06T13:30:33.9974135Z >           assert ids <= known, (name, sorted(ids - known))
+2026-12-06T13:30:33.9974565Z E           AssertionError: ('DECISIONS.md', [47641496560])
+2026-12-06T13:30:33.9975041Z E           assert {46922774753,...09922396, ...} <= {46576852079,...95444020, ...}
+2026-12-06T13:30:33.9975361Z E             
+2026-12-06T13:30:33.9975534Z E             Extra items in the left set:
+2026-12-06T13:30:33.9975745Z E             47641496560
+2026-12-06T13:30:33.9975860Z 
+2026-12-06T13:30:33.9976280Z tests/test_ci_receipt.py:797: AssertionError
+2026-12-06T13:30:33.9976605Z ____ test_committed_manifest_and_document_block_are_what_the_tree_produces _____
+2026-12-06T13:30:33.9976837Z 
+2026-12-06T13:30:33.9977404Z built = {'schema_version': 1, 'decision': 'DECISIONS.md D169', 'what_this_is': 'a protocol for the next strict-parsing rehears... gate accept a signature, restoration and rollback. It chooses no policy and runs nothing', 'no_model_call': True, ...}
+2026-12-06T13:30:33.9978029Z 
+2026-12-06T13:30:33.9978241Z     def test_committed_manifest_and_document_block_are_what_the_tree_produces(built: dict) -> None:
+2026-12-06T13:30:33.9978671Z >       assert design.OUT.read_text(encoding="utf-8") == design.render(built)
+2026-12-06T13:30:33.9979037Z E       assert '{\n "schema_...red"\n ]\n}\n' == '{\n "schema_...red"\n ]\n}\n'
+2026-12-06T13:30:33.9979303Z E         
+2026-12-06T13:30:33.9979540Z E         Skipping 2397 identical leading characters in diff, use -v to show
+2026-12-06T13:30:33.9979904Z E         Skipping 17749 identical trailing characters in diff, use -v to show
+2026-12-06T13:30:33.9980191Z E         - _moves": 18
+2026-12-06T13:30:33.9980361Z E         ?           ^
+2026-12-06T13:30:33.9980522Z E         + _moves": 15
+2026-12-06T13:30:33.9980677Z E         ?           ^
+2026-12-06T13:30:33.9980837Z E              }
+2026-12-06T13:30:33.9980990Z E             },
+2026-12-06T13:30:33.9981140Z E             {
+2026-12-06T13:30:33.9981525Z E              "pair": "number_any + one_object_bare_or_fenced",
+2026-12-06T13:30:33.9981779Z E              "policies": {
+2026-12-06T13:30:33.9981983Z E               "amount_type": "number_any",
+2026-12-06T13:30:33.9982228Z E               "t1_real_envelope": "one_object_bare_or_fenced"
+2026-12-06T13:30:33.9982603Z E              },
+2026-12-06T13:30:33.9982767Z E              "state": "walked",
+2026-12-06T13:30:33.9982989Z E              "walked_as": "envelope_one_object_bare_or_fenced",
+2026-12-06T13:30:33.9983232Z E              "predicted": {
+2026-12-06T13:30:33.9983433Z E               "parser_files_edited": [
+2026-12-06T13:30:33.9983660Z E                "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:33.9983879Z E               ],
+2026-12-06T13:30:33.9984054Z E               "engine_fingerprint_moves": true,
+2026-12-06T13:30:33.9984292Z E               "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:33.9984551Z E               "t1_real_rows_whose_stored_reading_moves": 31,
+2026-12-06T13:30:33.9984807Z E               "t1_real_summary_values_changed": 39,
+2026-12-06T13:30:33.9985042Z E               "readme_rows_changed": 3,
+2026-12-06T13:30:33.9985266Z E               "pilot_rows_read_differently": 0,
+2026-12-06T13:30:33.9985512Z E         -     "n_files_holding_a_hash_that_moves": 21
+2026-12-06T13:30:33.9985769Z E         ?                                          -
+2026-12-06T13:30:33.9986009Z E         +     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:33.9986231Z E         ?                                           +
+2026-12-06T13:30:33.9986436Z E              }
+2026-12-06T13:30:33.9986591Z E             },
+2026-12-06T13:30:33.9986735Z E             {
+2026-12-06T13:30:33.9986911Z E              "pair": "number_any + one_bare_object",
+2026-12-06T13:30:33.9987133Z E              "policies": {
+2026-12-06T13:30:33.9987330Z E               "amount_type": "number_any",
+2026-12-06T13:30:33.9987611Z E               "t1_real_envelope": "one_bare_object"
+2026-12-06T13:30:33.9987826Z E              },
+2026-12-06T13:30:33.9987990Z E              "state": "unwalked",
+2026-12-06T13:30:33.9988190Z E              "walked_as": null,
+2026-12-06T13:30:33.9988385Z E              "predicted": {
+2026-12-06T13:30:33.9988579Z E               "parser_files_edited": [
+2026-12-06T13:30:33.9988803Z E                "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:33.9989018Z E               ],
+2026-12-06T13:30:33.9989192Z E               "engine_fingerprint_moves": true,
+2026-12-06T13:30:33.9989431Z E               "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:33.9989797Z E               "t1_real_rows_whose_stored_reading_moves": 82,
+2026-12-06T13:30:33.9990206Z E               "t1_real_summary_values_changed": 39,
+2026-12-06T13:30:33.9990574Z E               "readme_rows_changed": 3,
+2026-12-06T13:30:33.9990935Z E               "pilot_rows_read_differently": 0,
+2026-12-06T13:30:33.9991418Z E         -     "n_files_holding_a_hash_that_moves": 21
+2026-12-06T13:30:33.9991666Z E         ?                                          -
+2026-12-06T13:30:33.9991904Z E         +     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:33.9992128Z E         ?                                           +
+2026-12-06T13:30:33.9992326Z E              },
+2026-12-06T13:30:33.9992499Z E              "proposed_scenario": {
+2026-12-06T13:30:33.9992725Z E               "name": "envelope_one_bare_object",
+2026-12-06T13:30:33.9992946Z E               "policies": {
+2026-12-06T13:30:33.9993144Z E                "t1_real_envelope": "one_bare_object"
+2026-12-06T13:30:33.9993358Z E               },
+2026-12-06T13:30:33.9993521Z E               "name_is_new": true,
+2026-12-06T13:30:33.9993730Z E               "single_walks_it_composes": [
+2026-12-06T13:30:33.9993937Z E                {
+2026-12-06T13:30:33.9994106Z E                 "axis": "t1_real_envelope",
+2026-12-06T13:30:33.9994324Z E                 "single_walk": null,
+2026-12-06T13:30:33.9994534Z E                 "is_this_pair": true
+2026-12-06T13:30:33.9994718Z E                }
+2026-12-06T13:30:33.9994862Z E               ],
+2026-12-06T13:30:33.9995047Z E               "composes_only_walked_single_walks": false
+2026-12-06T13:30:33.9995268Z E              },
+2026-12-06T13:30:33.9995440Z E              "walked_neighbours_one_axis_away": [
+2026-12-06T13:30:33.9995806Z E               "envelope_object_first_then_text",
+2026-12-06T13:30:33.9996046Z E               "envelope_one_object_bare_or_fenced"
+2026-12-06T13:30:33.9996261Z E              ],
+2026-12-06T13:30:33.9996424Z E              "evidence_state": "not_run",
+2026-12-06T13:30:33.9996648Z E              "conditions": {
+2026-12-06T13:30:33.9996836Z E               "scenario_held": null,
+2026-12-06T13:30:33.9997043Z E               "restored_by_the_walk": null,
+2026-12-06T13:30:33.9997263Z E               "restored_from_history": null,
+2026-12-06T13:30:33.9997494Z E               "restored_through_a_neighbour": null,
+2026-12-06T13:30:33.9997712Z E               "runs_agree": null,
+2026-12-06T13:30:33.9997919Z E               "no_unexplained_move": null,
+2026-12-06T13:30:33.9998138Z E               "predicted_rows_walked": null,
+2026-12-06T13:30:33.9998354Z E               "stale_after_named": null,
+2026-12-06T13:30:33.9998565Z E               "no_timeout_no_redo": null
+2026-12-06T13:30:33.9998764Z E              }
+2026-12-06T13:30:33.9998922Z E             },
+2026-12-06T13:30:33.9999065Z E             {
+2026-12-06T13:30:33.9999253Z E              "pair": "number_plain + first_to_last_brace",
+2026-12-06T13:30:33.9999493Z E              "policies": {
+2026-12-06T13:30:33.9999685Z E               "amount_type": "number_plain",
+2026-12-06T13:30:33.9999916Z E               "t1_real_envelope": "first_to_last_brace"
+2026-12-06T13:30:34.0000132Z E              },
+2026-12-06T13:30:34.0000291Z E              "state": "walked",
+2026-12-06T13:30:34.0000493Z E              "walked_as": "amount_number_plain",
+2026-12-06T13:30:34.0000719Z E              "predicted": {
+2026-12-06T13:30:34.0000910Z E               "parser_files_edited": [
+2026-12-06T13:30:34.0001412Z E                "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py"
+2026-12-06T13:30:34.0001760Z E               ],
+2026-12-06T13:30:34.0001932Z E               "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0002171Z E               "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0002427Z E               "t1_real_rows_whose_stored_reading_moves": 0,
+2026-12-06T13:30:34.0002681Z E               "t1_real_summary_values_changed": 0,
+2026-12-06T13:30:34.0003020Z E               "readme_rows_changed": 0,
+2026-12-06T13:30:34.0003247Z E               "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0003483Z E         -     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0003707Z E         ?                                           ^
+2026-12-06T13:30:34.0003923Z E         +     "n_files_holding_a_hash_that_moves": 15
+2026-12-06T13:30:34.0004141Z E         ?                                           ^
+2026-12-06T13:30:34.0004332Z E              }
+2026-12-06T13:30:34.0004480Z E             },
+2026-12-06T13:30:34.0004621Z E             {
+2026-12-06T13:30:34.0004813Z E              "pair": "number_plain + object_first_then_text",
+2026-12-06T13:30:34.0005053Z E              "policies": {
+2026-12-06T13:30:34.0005256Z E               "amount_type": "number_plain",
+2026-12-06T13:30:34.0005499Z E               "t1_real_envelope": "object_first_then_text"
+2026-12-06T13:30:34.0005718Z E              },
+2026-12-06T13:30:34.0005879Z E              "state": "unwalked",
+2026-12-06T13:30:34.0006083Z E              "walked_as": null,
+2026-12-06T13:30:34.0006270Z E              "predicted": {
+2026-12-06T13:30:34.0006454Z E               "parser_files_edited": [
+2026-12-06T13:30:34.0006789Z E                "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+2026-12-06T13:30:34.0007135Z E                "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:34.0007347Z E               ],
+2026-12-06T13:30:34.0007515Z E               "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0007752Z E               "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0008000Z E               "t1_real_rows_whose_stored_reading_moves": 0,
+2026-12-06T13:30:34.0008243Z E               "t1_real_summary_values_changed": 0,
+2026-12-06T13:30:34.0008602Z E               "readme_rows_changed": 0,
+2026-12-06T13:30:34.0008820Z E               "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0009056Z E         -     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0009293Z E         ?                                           ^
+2026-12-06T13:30:34.0009512Z E         +     "n_files_holding_a_hash_that_moves": 15
+2026-12-06T13:30:34.0009733Z E         ?                                           ^
+2026-12-06T13:30:34.0009927Z E              },
+2026-12-06T13:30:34.0010090Z E              "proposed_scenario": {
+2026-12-06T13:30:34.0010328Z E               "name": "number_plain_and_object_first_then_text",
+2026-12-06T13:30:34.0010574Z E               "policies": {
+2026-12-06T13:30:34.0010770Z E                "amount_type": "number_plain",
+2026-12-06T13:30:34.0011011Z E                "t1_real_envelope": "object_first_then_text"
+2026-12-06T13:30:34.0011391Z E               },
+2026-12-06T13:30:34.0011589Z E               "name_is_new": true,
+2026-12-06T13:30:34.0011807Z E               "single_walks_it_composes": [
+2026-12-06T13:30:34.0012012Z E                {
+2026-12-06T13:30:34.0012176Z E                 "axis": "amount_type",
+2026-12-06T13:30:34.0012402Z E                 "single_walk": "amount_number_plain",
+2026-12-06T13:30:34.0012626Z E                 "is_this_pair": false
+2026-12-06T13:30:34.0012817Z E                },
+2026-12-06T13:30:34.0012968Z E                {
+2026-12-06T13:30:34.0013129Z E                 "axis": "t1_real_envelope",
+2026-12-06T13:30:34.0013375Z E                 "single_walk": "envelope_object_first_then_text",
+2026-12-06T13:30:34.0013626Z E                 "is_this_pair": false
+2026-12-06T13:30:34.0013811Z E                }
+2026-12-06T13:30:34.0013957Z E               ],
+2026-12-06T13:30:34.0014141Z E               "composes_only_walked_single_walks": true
+2026-12-06T13:30:34.0014363Z E              },
+2026-12-06T13:30:34.0014536Z E              "walked_neighbours_one_axis_away": [
+2026-12-06T13:30:34.0014774Z E               "amount_number_plain",
+2026-12-06T13:30:34.0014987Z E               "envelope_object_first_then_text"
+2026-12-06T13:30:34.0015197Z E              ],
+2026-12-06T13:30:34.0015480Z E              "evidence_state": "not_run",
+2026-12-06T13:30:34.0015707Z E              "conditions": {
+2026-12-06T13:30:34.0015898Z E               "scenario_held": null,
+2026-12-06T13:30:34.0016107Z E               "restored_by_the_walk": null,
+2026-12-06T13:30:34.0016330Z E               "restored_from_history": null,
+2026-12-06T13:30:34.0016562Z E               "restored_through_a_neighbour": null,
+2026-12-06T13:30:34.0016783Z E               "runs_agree": null,
+2026-12-06T13:30:34.0016990Z E               "no_unexplained_move": null,
+2026-12-06T13:30:34.0017208Z E               "predicted_rows_walked": null,
+2026-12-06T13:30:34.0017426Z E               "stale_after_named": null,
+2026-12-06T13:30:34.0017643Z E               "no_timeout_no_redo": null
+2026-12-06T13:30:34.0017834Z E              }
+2026-12-06T13:30:34.0017986Z E             },
+2026-12-06T13:30:34.0018132Z E             {
+2026-12-06T13:30:34.0018334Z E              "pair": "number_plain + one_object_bare_or_fenced",
+2026-12-06T13:30:34.0018581Z E              "policies": {
+2026-12-06T13:30:34.0018782Z E               "amount_type": "number_plain",
+2026-12-06T13:30:34.0019025Z E               "t1_real_envelope": "one_object_bare_or_fenced"
+2026-12-06T13:30:34.0019252Z E              },
+2026-12-06T13:30:34.0019411Z E              "state": "unwalked",
+2026-12-06T13:30:34.0019615Z E              "walked_as": null,
+2026-12-06T13:30:34.0019810Z E              "predicted": {
+2026-12-06T13:30:34.0020006Z E               "parser_files_edited": [
+2026-12-06T13:30:34.0020347Z E                "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+2026-12-06T13:30:34.0020696Z E                "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:34.0020921Z E               ],
+2026-12-06T13:30:34.0021091Z E               "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0021659Z E               "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0021918Z E               "t1_real_rows_whose_stored_reading_moves": 31,
+2026-12-06T13:30:34.0022183Z E               "t1_real_summary_values_changed": 39,
+2026-12-06T13:30:34.0022498Z E               "readme_rows_changed": 3,
+2026-12-06T13:30:34.0022735Z E               "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0022984Z E         -     "n_files_holding_a_hash_that_moves": 21
+2026-12-06T13:30:34.0023227Z E         ?                                          -
+2026-12-06T13:30:34.0023461Z E         +     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0023681Z E         ?                                           +
+2026-12-06T13:30:34.0023877Z E              },
+2026-12-06T13:30:34.0024041Z E              "proposed_scenario": {
+2026-12-06T13:30:34.0024282Z E               "name": "number_plain_and_one_object_bare_or_fenced",
+2026-12-06T13:30:34.0024552Z E               "policies": {
+2026-12-06T13:30:34.0024754Z E                "amount_type": "number_plain",
+2026-12-06T13:30:34.0025002Z E                "t1_real_envelope": "one_object_bare_or_fenced"
+2026-12-06T13:30:34.0025231Z E               },
+2026-12-06T13:30:34.0025400Z E               "name_is_new": true,
+2026-12-06T13:30:34.0025610Z E               "single_walks_it_composes": [
+2026-12-06T13:30:34.0025817Z E                {
+2026-12-06T13:30:34.0025980Z E                 "axis": "amount_type",
+2026-12-06T13:30:34.0026203Z E                 "single_walk": "amount_number_plain",
+2026-12-06T13:30:34.0026426Z E                 "is_this_pair": false
+2026-12-06T13:30:34.0026642Z E                },
+2026-12-06T13:30:34.0026791Z E                {
+2026-12-06T13:30:34.0026957Z E                 "axis": "t1_real_envelope",
+2026-12-06T13:30:34.0027208Z E                 "single_walk": "envelope_one_object_bare_or_fenced",
+2026-12-06T13:30:34.0027457Z E                 "is_this_pair": false
+2026-12-06T13:30:34.0027654Z E                }
+2026-12-06T13:30:34.0027797Z E               ],
+2026-12-06T13:30:34.0027978Z E               "composes_only_walked_single_walks": true
+2026-12-06T13:30:34.0028193Z E              },
+2026-12-06T13:30:34.0028480Z E              "walked_neighbours_one_axis_away": [
+2026-12-06T13:30:34.0028718Z E               "amount_number_plain",
+2026-12-06T13:30:34.0028936Z E               "envelope_one_object_bare_or_fenced",
+2026-12-06T13:30:34.0029186Z E               "string_only_and_one_object_bare_or_fenced"
+2026-12-06T13:30:34.0029408Z E              ],
+2026-12-06T13:30:34.0029572Z E              "evidence_state": "not_run",
+2026-12-06T13:30:34.0029779Z E              "conditions": {
+2026-12-06T13:30:34.0029967Z E               "scenario_held": null,
+2026-12-06T13:30:34.0030177Z E               "restored_by_the_walk": null,
+2026-12-06T13:30:34.0030403Z E               "restored_from_history": null,
+2026-12-06T13:30:34.0030654Z E               "restored_through_a_neighbour": null,
+2026-12-06T13:30:34.0030885Z E               "runs_agree": null,
+2026-12-06T13:30:34.0031178Z E               "no_unexplained_move": null,
+2026-12-06T13:30:34.0031602Z E               "predicted_rows_walked": null,
+2026-12-06T13:30:34.0031830Z E               "stale_after_named": null,
+2026-12-06T13:30:34.0032048Z E               "no_timeout_no_redo": null
+2026-12-06T13:30:34.0032241Z E              }
+2026-12-06T13:30:34.0032390Z E             },
+2026-12-06T13:30:34.0032533Z E             {
+2026-12-06T13:30:34.0032718Z E              "pair": "number_plain + one_bare_object",
+2026-12-06T13:30:34.0032946Z E              "policies": {
+2026-12-06T13:30:34.0033145Z E               "amount_type": "number_plain",
+2026-12-06T13:30:34.0033372Z E               "t1_real_envelope": "one_bare_object"
+2026-12-06T13:30:34.0033578Z E              },
+2026-12-06T13:30:34.0033735Z E              "state": "unwalked",
+2026-12-06T13:30:34.0033930Z E              "walked_as": null,
+2026-12-06T13:30:34.0034121Z E              "predicted": {
+2026-12-06T13:30:34.0034431Z E               "parser_files_edited": [
+2026-12-06T13:30:34.0034774Z E                "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+2026-12-06T13:30:34.0035131Z E                "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:34.0035346Z E               ],
+2026-12-06T13:30:34.0035518Z E               "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0035755Z E               "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0036007Z E               "t1_real_rows_whose_stored_reading_moves": 82,
+2026-12-06T13:30:34.0036258Z E               "t1_real_summary_values_changed": 39,
+2026-12-06T13:30:34.0036482Z E               "readme_rows_changed": 3,
+2026-12-06T13:30:34.0036696Z E               "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0036928Z E         -     "n_files_holding_a_hash_that_moves": 21
+2026-12-06T13:30:34.0037164Z E         ?                                          -
+2026-12-06T13:30:34.0037410Z E         +     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0037630Z E         ?                                           +
+2026-12-06T13:30:34.0037824Z E              },
+2026-12-06T13:30:34.0037986Z E              "proposed_scenario": {
+2026-12-06T13:30:34.0038218Z E               "name": "number_plain_and_one_bare_object",
+2026-12-06T13:30:34.0038447Z E               "policies": {
+2026-12-06T13:30:34.0038639Z E                "amount_type": "number_plain",
+2026-12-06T13:30:34.0038873Z E                "t1_real_envelope": "one_bare_object"
+2026-12-06T13:30:34.0039078Z E               },
+2026-12-06T13:30:34.0039238Z E               "name_is_new": true,
+2026-12-06T13:30:34.0039452Z E               "single_walks_it_composes": [
+2026-12-06T13:30:34.0039648Z E                {
+2026-12-06T13:30:34.0039814Z E                 "axis": "amount_type",
+2026-12-06T13:30:34.0040033Z E                 "single_walk": "amount_number_plain",
+2026-12-06T13:30:34.0040256Z E                 "is_this_pair": false
+2026-12-06T13:30:34.0040451Z E                },
+2026-12-06T13:30:34.0040598Z E                {
+2026-12-06T13:30:34.0040760Z E                 "axis": "t1_real_envelope",
+2026-12-06T13:30:34.0040969Z E                 "single_walk": null,
+2026-12-06T13:30:34.0041442Z E                 "is_this_pair": false
+2026-12-06T13:30:34.0041667Z E                }
+2026-12-06T13:30:34.0041812Z E               ],
+2026-12-06T13:30:34.0041998Z E               "composes_only_walked_single_walks": false
+2026-12-06T13:30:34.0042220Z E              },
+2026-12-06T13:30:34.0042398Z E              "walked_neighbours_one_axis_away": [
+2026-12-06T13:30:34.0042625Z E               "amount_number_plain"
+2026-12-06T13:30:34.0042806Z E              ],
+2026-12-06T13:30:34.0042973Z E              "evidence_state": "not_run",
+2026-12-06T13:30:34.0043180Z E              "conditions": {
+2026-12-06T13:30:34.0043365Z E               "scenario_held": null,
+2026-12-06T13:30:34.0043575Z E               "restored_by_the_walk": null,
+2026-12-06T13:30:34.0043804Z E               "restored_from_history": null,
+2026-12-06T13:30:34.0044033Z E               "restored_through_a_neighbour": null,
+2026-12-06T13:30:34.0044253Z E               "runs_agree": null,
+2026-12-06T13:30:34.0044460Z E               "no_unexplained_move": null,
+2026-12-06T13:30:34.0044682Z E               "predicted_rows_walked": null,
+2026-12-06T13:30:34.0044901Z E               "stale_after_named": null,
+2026-12-06T13:30:34.0045107Z E               "no_timeout_no_redo": null
+2026-12-06T13:30:34.0045297Z E              }
+2026-12-06T13:30:34.0045451Z E             },
+2026-12-06T13:30:34.0045608Z E             {
+2026-12-06T13:30:34.0045791Z E              "pair": "string_only + first_to_last_brace",
+2026-12-06T13:30:34.0046020Z E              "policies": {
+2026-12-06T13:30:34.0046210Z E               "amount_type": "string_only",
+2026-12-06T13:30:34.0046440Z E               "t1_real_envelope": "first_to_last_brace"
+2026-12-06T13:30:34.0046656Z E              },
+2026-12-06T13:30:34.0046932Z E              "state": "walked",
+2026-12-06T13:30:34.0047131Z E              "walked_as": "amount_string_only",
+2026-12-06T13:30:34.0047343Z E              "predicted": {
+2026-12-06T13:30:34.0047529Z E               "parser_files_edited": [
+2026-12-06T13:30:34.0047875Z E                "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py"
+2026-12-06T13:30:34.0048202Z E               ],
+2026-12-06T13:30:34.0048372Z E               "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0048611Z E               "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0048859Z E               "t1_real_rows_whose_stored_reading_moves": 0,
+2026-12-06T13:30:34.0049119Z E               "t1_real_summary_values_changed": 0,
+2026-12-06T13:30:34.0049340Z E               "readme_rows_changed": 0,
+2026-12-06T13:30:34.0049552Z E               "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0049785Z E         -     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0050023Z E         ?                                           ^
+2026-12-06T13:30:34.0050244Z E         +     "n_files_holding_a_hash_that_moves": 15
+2026-12-06T13:30:34.0050466Z E         ?                                           ^
+2026-12-06T13:30:34.0050664Z E              }
+2026-12-06T13:30:34.0050811Z E             },
+2026-12-06T13:30:34.0050954Z E             {
+2026-12-06T13:30:34.0051141Z E              "pair": "string_only + object_first_then_text",
+2026-12-06T13:30:34.0051460Z E              "policies": {
+2026-12-06T13:30:34.0051648Z E               "amount_type": "string_only",
+2026-12-06T13:30:34.0051881Z E               "t1_real_envelope": "object_first_then_text"
+2026-12-06T13:30:34.0052106Z E              },
+2026-12-06T13:30:34.0052261Z E              "state": "unwalked",
+2026-12-06T13:30:34.0052454Z E              "walked_as": null,
+2026-12-06T13:30:34.0052639Z E              "predicted": {
+2026-12-06T13:30:34.0052826Z E               "parser_files_edited": [
+2026-12-06T13:30:34.0053154Z E                "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+2026-12-06T13:30:34.0053500Z E                "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:34.0053702Z E               ],
+2026-12-06T13:30:34.0053977Z E               "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0054212Z E               "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0054463Z E               "t1_real_rows_whose_stored_reading_moves": 0,
+2026-12-06T13:30:34.0054711Z E               "t1_real_summary_values_changed": 0,
+2026-12-06T13:30:34.0054930Z E               "readme_rows_changed": 0,
+2026-12-06T13:30:34.0055150Z E               "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0055384Z E         -     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0055611Z E         ?                                           ^
+2026-12-06T13:30:34.0055828Z E         +     "n_files_holding_a_hash_that_moves": 15
+2026-12-06T13:30:34.0056118Z E         ?                                           ^
+2026-12-06T13:30:34.0056325Z E              },
+2026-12-06T13:30:34.0056482Z E              "proposed_scenario": {
+2026-12-06T13:30:34.0056713Z E               "name": "string_only_and_object_first_then_text",
+2026-12-06T13:30:34.0056956Z E               "policies": {
+2026-12-06T13:30:34.0057159Z E                "amount_type": "string_only",
+2026-12-06T13:30:34.0057391Z E                "t1_real_envelope": "object_first_then_text"
+2026-12-06T13:30:34.0057607Z E               },
+2026-12-06T13:30:34.0057763Z E               "name_is_new": true,
+2026-12-06T13:30:34.0057969Z E               "single_walks_it_composes": [
+2026-12-06T13:30:34.0058166Z E                {
+2026-12-06T13:30:34.0058335Z E                 "axis": "amount_type",
+2026-12-06T13:30:34.0058560Z E                 "single_walk": "amount_string_only",
+2026-12-06T13:30:34.0058781Z E                 "is_this_pair": false
+2026-12-06T13:30:34.0058970Z E                },
+2026-12-06T13:30:34.0059120Z E                {
+2026-12-06T13:30:34.0059388Z E                 "axis": "t1_real_envelope",
+2026-12-06T13:30:34.0059630Z E                 "single_walk": "envelope_object_first_then_text",
+2026-12-06T13:30:34.0059881Z E                 "is_this_pair": false
+2026-12-06T13:30:34.0060074Z E                }
+2026-12-06T13:30:34.0060223Z E               ],
+2026-12-06T13:30:34.0060409Z E               "composes_only_walked_single_walks": true
+2026-12-06T13:30:34.0060628Z E              },
+2026-12-06T13:30:34.0060797Z E              "walked_neighbours_one_axis_away": [
+2026-12-06T13:30:34.0061019Z E               "amount_string_only",
+2026-12-06T13:30:34.0061349Z E               "envelope_object_first_then_text",
+2026-12-06T13:30:34.0061647Z E               "string_only_and_one_object_bare_or_fenced"
+2026-12-06T13:30:34.0061874Z E              ],
+2026-12-06T13:30:34.0062044Z E              "evidence_state": "not_run",
+2026-12-06T13:30:34.0062256Z E              "conditions": {
+2026-12-06T13:30:34.0062450Z E               "scenario_held": null,
+2026-12-06T13:30:34.0062671Z E               "restored_by_the_walk": null,
+2026-12-06T13:30:34.0062888Z E               "restored_from_history": null,
+2026-12-06T13:30:34.0063113Z E               "restored_through_a_neighbour": null,
+2026-12-06T13:30:34.0063337Z E               "runs_agree": null,
+2026-12-06T13:30:34.0063538Z E               "no_unexplained_move": null,
+2026-12-06T13:30:34.0063755Z E               "predicted_rows_walked": null,
+2026-12-06T13:30:34.0063966Z E               "stale_after_named": null,
+2026-12-06T13:30:34.0064170Z E               "no_timeout_no_redo": null
+2026-12-06T13:30:34.0064364Z E              }
+2026-12-06T13:30:34.0064513Z E             },
+2026-12-06T13:30:34.0064676Z E             {
+2026-12-06T13:30:34.0064871Z E              "pair": "string_only + one_object_bare_or_fenced",
+2026-12-06T13:30:34.0065117Z E              "policies": {
+2026-12-06T13:30:34.0065308Z E               "amount_type": "string_only",
+2026-12-06T13:30:34.0065549Z E               "t1_real_envelope": "one_object_bare_or_fenced"
+2026-12-06T13:30:34.0065785Z E              },
+2026-12-06T13:30:34.0065944Z E              "state": "walked",
+2026-12-06T13:30:34.0066178Z E              "walked_as": "string_only_and_one_object_bare_or_fenced",
+2026-12-06T13:30:34.0066539Z E              "predicted": {
+2026-12-06T13:30:34.0066741Z E               "parser_files_edited": [
+2026-12-06T13:30:34.0067070Z E                "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+2026-12-06T13:30:34.0067417Z E                "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:34.0067627Z E               ],
+2026-12-06T13:30:34.0067801Z E               "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0068037Z E               "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0068290Z E               "t1_real_rows_whose_stored_reading_moves": 31,
+2026-12-06T13:30:34.0068539Z E               "t1_real_summary_values_changed": 39,
+2026-12-06T13:30:34.0068763Z E               "readme_rows_changed": 3,
+2026-12-06T13:30:34.0068993Z E               "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0069227Z E         -     "n_files_holding_a_hash_that_moves": 21
+2026-12-06T13:30:34.0069461Z E         ?                                          -
+2026-12-06T13:30:34.0069693Z E         +     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0069914Z E         ?                                           +
+2026-12-06T13:30:34.0070110Z E              }
+2026-12-06T13:30:34.0070253Z E             },
+2026-12-06T13:30:34.0070398Z E             {
+2026-12-06T13:30:34.0070567Z E              "pair": "string_only + one_bare_object",
+2026-12-06T13:30:34.0070782Z E              "policies": {
+2026-12-06T13:30:34.0070978Z E               "amount_type": "string_only",
+2026-12-06T13:30:34.0071199Z E               "t1_real_envelope": "one_bare_object"
+2026-12-06T13:30:34.0071567Z E              },
+2026-12-06T13:30:34.0071725Z E              "state": "unwalked",
+2026-12-06T13:30:34.0071920Z E              "walked_as": null,
+2026-12-06T13:30:34.0072218Z E              "predicted": {
+2026-12-06T13:30:34.0072402Z E               "parser_files_edited": [
+2026-12-06T13:30:34.0072732Z E                "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+2026-12-06T13:30:34.0073093Z E                "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:34.0073303Z E               ],
+2026-12-06T13:30:34.0073481Z E               "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0073708Z E               "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0073957Z E               "t1_real_rows_whose_stored_reading_moves": 82,
+2026-12-06T13:30:34.0074200Z E               "t1_real_summary_values_changed": 39,
+2026-12-06T13:30:34.0074426Z E               "readme_rows_changed": 3,
+2026-12-06T13:30:34.0074644Z E               "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0074885Z E         -     "n_files_holding_a_hash_that_moves": 21
+2026-12-06T13:30:34.0075127Z E         ?                                          -
+2026-12-06T13:30:34.0075360Z E         +     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0075597Z E         ?                                           +
+2026-12-06T13:30:34.0075795Z E              },
+2026-12-06T13:30:34.0075884Z 
+2026-12-06T13:30:34.0076030Z tests/test_strict_json_unwalked_pair_design.py:28: AssertionError
+2026-12-06T13:30:34.0076347Z =========================== short test summary info ============================
+2026-12-06T13:30:34.0077013Z FAILED tests/test_ci_receipt.py::test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim - AssertionError: ('DECISIONS.md', [47641496560])
+2026-12-06T13:30:34.0077571Z assert {46922774753,...09922396, ...} <= {46576852079,...95444020, ...}
+2026-12-06T13:30:34.0077840Z   
+2026-12-06T13:30:34.0077997Z   Extra items in the left set:
+2026-12-06T13:30:34.0078187Z   47641496560
+2026-12-06T13:30:34.0078718Z FAILED tests/test_strict_json_unwalked_pair_design.py::test_committed_manifest_and_document_block_are_what_the_tree_produces - assert '{\n "schema_...red"\n ]\n}\n' == '{\n "schema_...red"\n ]\n}\n'
+2026-12-06T13:30:34.0079273Z   
+2026-12-06T13:30:34.0079634Z   Skipping 2397 identical leading characters in diff, use -v to show
+2026-12-06T13:30:34.0079981Z   Skipping 17749 identical trailing characters in diff, use -v to show
+2026-12-06T13:30:34.0080248Z   - _moves": 18
+2026-12-06T13:30:34.0080406Z   ?           ^
+2026-12-06T13:30:34.0080551Z   + _moves": 15
+2026-12-06T13:30:34.0080693Z   ?           ^
+2026-12-06T13:30:34.0080844Z        }
+2026-12-06T13:30:34.0080980Z       },
+2026-12-06T13:30:34.0081116Z       {
+2026-12-06T13:30:34.0081386Z        "pair": "number_any + one_object_bare_or_fenced",
+2026-12-06T13:30:34.0081620Z        "policies": {
+2026-12-06T13:30:34.0081797Z         "amount_type": "number_any",
+2026-12-06T13:30:34.0082024Z         "t1_real_envelope": "one_object_bare_or_fenced"
+2026-12-06T13:30:34.0082238Z        },
+2026-12-06T13:30:34.0082385Z        "state": "walked",
+2026-12-06T13:30:34.0082593Z        "walked_as": "envelope_one_object_bare_or_fenced",
+2026-12-06T13:30:34.0082823Z        "predicted": {
+2026-12-06T13:30:34.0083003Z         "parser_files_edited": [
+2026-12-06T13:30:34.0083206Z          "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:34.0083407Z         ],
+2026-12-06T13:30:34.0083566Z         "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0083783Z         "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0084028Z         "t1_real_rows_whose_stored_reading_moves": 31,
+2026-12-06T13:30:34.0084265Z         "t1_real_summary_values_changed": 39,
+2026-12-06T13:30:34.0084487Z         "readme_rows_changed": 3,
+2026-12-06T13:30:34.0084690Z         "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0084912Z   -     "n_files_holding_a_hash_that_moves": 21
+2026-12-06T13:30:34.0085139Z   ?                                          -
+2026-12-06T13:30:34.0085354Z   +     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0085673Z   ?                                           +
+2026-12-06T13:30:34.0085860Z        }
+2026-12-06T13:30:34.0085999Z       },
+2026-12-06T13:30:34.0086139Z       {
+2026-12-06T13:30:34.0086299Z        "pair": "number_any + one_bare_object",
+2026-12-06T13:30:34.0086509Z        "policies": {
+2026-12-06T13:30:34.0086680Z         "amount_type": "number_any",
+2026-12-06T13:30:34.0086888Z         "t1_real_envelope": "one_bare_object"
+2026-12-06T13:30:34.0087094Z        },
+2026-12-06T13:30:34.0087246Z        "state": "unwalked",
+2026-12-06T13:30:34.0087426Z        "walked_as": null,
+2026-12-06T13:30:34.0087595Z        "predicted": {
+2026-12-06T13:30:34.0087769Z         "parser_files_edited": [
+2026-12-06T13:30:34.0087968Z          "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:34.0088157Z         ],
+2026-12-06T13:30:34.0088315Z         "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0088526Z         "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0088760Z         "t1_real_rows_whose_stored_reading_moves": 82,
+2026-12-06T13:30:34.0088992Z         "t1_real_summary_values_changed": 39,
+2026-12-06T13:30:34.0089214Z         "readme_rows_changed": 3,
+2026-12-06T13:30:34.0089411Z         "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0089633Z   -     "n_files_holding_a_hash_that_moves": 21
+2026-12-06T13:30:34.0089852Z   ?                                          -
+2026-12-06T13:30:34.0090063Z   +     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0090273Z   ?                                           +
+2026-12-06T13:30:34.0090460Z        },
+2026-12-06T13:30:34.0090612Z        "proposed_scenario": {
+2026-12-06T13:30:34.0090809Z         "name": "envelope_one_bare_object",
+2026-12-06T13:30:34.0091016Z         "policies": {
+2026-12-06T13:30:34.0091199Z          "t1_real_envelope": "one_bare_object"
+2026-12-06T13:30:34.0091491Z         },
+2026-12-06T13:30:34.0091642Z         "name_is_new": true,
+2026-12-06T13:30:34.0091833Z         "single_walks_it_composes": [
+2026-12-06T13:30:34.0092025Z          {
+2026-12-06T13:30:34.0092182Z           "axis": "t1_real_envelope",
+2026-12-06T13:30:34.0092375Z           "single_walk": null,
+2026-12-06T13:30:34.0092559Z           "is_this_pair": true
+2026-12-06T13:30:34.0092729Z          }
+2026-12-06T13:30:34.0092976Z         ],
+2026-12-06T13:30:34.0093147Z         "composes_only_walked_single_walks": false
+2026-12-06T13:30:34.0093366Z        },
+2026-12-06T13:30:34.0093534Z        "walked_neighbours_one_axis_away": [
+2026-12-06T13:30:34.0093747Z         "envelope_object_first_then_text",
+2026-12-06T13:30:34.0093965Z         "envelope_one_object_bare_or_fenced"
+2026-12-06T13:30:34.0094164Z        ],
+2026-12-06T13:30:34.0094316Z        "evidence_state": "not_run",
+2026-12-06T13:30:34.0094511Z        "conditions": {
+2026-12-06T13:30:34.0094680Z         "scenario_held": null,
+2026-12-06T13:30:34.0094866Z         "restored_by_the_walk": null,
+2026-12-06T13:30:34.0095066Z         "restored_from_history": null,
+2026-12-06T13:30:34.0095422Z         "restored_through_a_neighbour": null,
+2026-12-06T13:30:34.0104798Z         "runs_agree": null,
+2026-12-06T13:30:34.0105066Z         "no_unexplained_move": null,
+2026-12-06T13:30:34.0105302Z         "predicted_rows_walked": null,
+2026-12-06T13:30:34.0105527Z         "stale_after_named": null,
+2026-12-06T13:30:34.0105732Z         "no_timeout_no_redo": null
+2026-12-06T13:30:34.0105914Z        }
+2026-12-06T13:30:34.0106057Z       },
+2026-12-06T13:30:34.0106189Z       {
+2026-12-06T13:30:34.0106370Z        "pair": "number_plain + first_to_last_brace",
+2026-12-06T13:30:34.0106603Z        "policies": {
+2026-12-06T13:30:34.0106799Z         "amount_type": "number_plain",
+2026-12-06T13:30:34.0107036Z         "t1_real_envelope": "first_to_last_brace"
+2026-12-06T13:30:34.0107262Z        },
+2026-12-06T13:30:34.0107421Z        "state": "walked",
+2026-12-06T13:30:34.0107613Z        "walked_as": "amount_number_plain",
+2026-12-06T13:30:34.0107825Z        "predicted": {
+2026-12-06T13:30:34.0108006Z         "parser_files_edited": [
+2026-12-06T13:30:34.0108508Z          "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py"
+2026-12-06T13:30:34.0108850Z         ],
+2026-12-06T13:30:34.0109012Z         "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0109255Z         "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0109510Z         "t1_real_rows_whose_stored_reading_moves": 0,
+2026-12-06T13:30:34.0109770Z         "t1_real_summary_values_changed": 0,
+2026-12-06T13:30:34.0109986Z         "readme_rows_changed": 0,
+2026-12-06T13:30:34.0110192Z         "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0110417Z   -     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0110638Z   ?                                           ^
+2026-12-06T13:30:34.0110851Z   +     "n_files_holding_a_hash_that_moves": 15
+2026-12-06T13:30:34.0111060Z   ?                                           ^
+2026-12-06T13:30:34.0111421Z        }
+2026-12-06T13:30:34.0111589Z       },
+2026-12-06T13:30:34.0111741Z       {
+2026-12-06T13:30:34.0111937Z        "pair": "number_plain + object_first_then_text",
+2026-12-06T13:30:34.0112170Z        "policies": {
+2026-12-06T13:30:34.0112351Z         "amount_type": "number_plain",
+2026-12-06T13:30:34.0112574Z         "t1_real_envelope": "object_first_then_text"
+2026-12-06T13:30:34.0112792Z        },
+2026-12-06T13:30:34.0112937Z        "state": "unwalked",
+2026-12-06T13:30:34.0113116Z        "walked_as": null,
+2026-12-06T13:30:34.0113288Z        "predicted": {
+2026-12-06T13:30:34.0113464Z         "parser_files_edited": [
+2026-12-06T13:30:34.0113777Z          "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+2026-12-06T13:30:34.0114125Z          "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:34.0114323Z         ],
+2026-12-06T13:30:34.0114480Z         "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0114696Z         "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0114932Z         "t1_real_rows_whose_stored_reading_moves": 0,
+2026-12-06T13:30:34.0115172Z         "t1_real_summary_values_changed": 0,
+2026-12-06T13:30:34.0115386Z         "readme_rows_changed": 0,
+2026-12-06T13:30:34.0115584Z         "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0115797Z   -     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0116126Z   ?                                           ^
+2026-12-06T13:30:34.0116343Z   +     "n_files_holding_a_hash_that_moves": 15
+2026-12-06T13:30:34.0116566Z   ?                                           ^
+2026-12-06T13:30:34.0116755Z        },
+2026-12-06T13:30:34.0116914Z        "proposed_scenario": {
+2026-12-06T13:30:34.0117140Z         "name": "number_plain_and_object_first_then_text",
+2026-12-06T13:30:34.0117375Z         "policies": {
+2026-12-06T13:30:34.0117554Z          "amount_type": "number_plain",
+2026-12-06T13:30:34.0117780Z          "t1_real_envelope": "object_first_then_text"
+2026-12-06T13:30:34.0117996Z         },
+2026-12-06T13:30:34.0118159Z         "name_is_new": true,
+2026-12-06T13:30:34.0118357Z         "single_walks_it_composes": [
+2026-12-06T13:30:34.0118556Z          {
+2026-12-06T13:30:34.0118711Z           "axis": "amount_type",
+2026-12-06T13:30:34.0118911Z           "single_walk": "amount_number_plain",
+2026-12-06T13:30:34.0119130Z           "is_this_pair": false
+2026-12-06T13:30:34.0119312Z          },
+2026-12-06T13:30:34.0119458Z          {
+2026-12-06T13:30:34.0119615Z           "axis": "t1_real_envelope",
+2026-12-06T13:30:34.0119854Z           "single_walk": "envelope_object_first_then_text",
+2026-12-06T13:30:34.0120105Z           "is_this_pair": false
+2026-12-06T13:30:34.0120293Z          }
+2026-12-06T13:30:34.0120440Z         ],
+2026-12-06T13:30:34.0120611Z         "composes_only_walked_single_walks": true
+2026-12-06T13:30:34.0120825Z        },
+2026-12-06T13:30:34.0120988Z        "walked_neighbours_one_axis_away": [
+2026-12-06T13:30:34.0121213Z         "amount_number_plain",
+2026-12-06T13:30:34.0121507Z         "envelope_object_first_then_text"
+2026-12-06T13:30:34.0121710Z        ],
+2026-12-06T13:30:34.0121976Z        "evidence_state": "not_run",
+2026-12-06T13:30:34.0122179Z        "conditions": {
+2026-12-06T13:30:34.0122358Z         "scenario_held": null,
+2026-12-06T13:30:34.0122556Z         "restored_by_the_walk": null,
+2026-12-06T13:30:34.0122774Z         "restored_from_history": null,
+2026-12-06T13:30:34.0122998Z         "restored_through_a_neighbour": null,
+2026-12-06T13:30:34.0123217Z         "runs_agree": null,
+2026-12-06T13:30:34.0123408Z         "no_unexplained_move": null,
+2026-12-06T13:30:34.0123617Z         "predicted_rows_walked": null,
+2026-12-06T13:30:34.0123823Z         "stale_after_named": null,
+2026-12-06T13:30:34.0124031Z         "no_timeout_no_redo": null
+2026-12-06T13:30:34.0124226Z        }
+2026-12-06T13:30:34.0124370Z       },
+2026-12-06T13:30:34.0124515Z       {
+2026-12-06T13:30:34.0124698Z        "pair": "number_plain + one_object_bare_or_fenced",
+2026-12-06T13:30:34.0124940Z        "policies": {
+2026-12-06T13:30:34.0125119Z         "amount_type": "number_plain",
+2026-12-06T13:30:34.0125357Z         "t1_real_envelope": "one_object_bare_or_fenced"
+2026-12-06T13:30:34.0125576Z        },
+2026-12-06T13:30:34.0125733Z        "state": "unwalked",
+2026-12-06T13:30:34.0125933Z        "walked_as": null,
+2026-12-06T13:30:34.0126130Z        "predicted": {
+2026-12-06T13:30:34.0126302Z         "parser_files_edited": [
+2026-12-06T13:30:34.0126631Z          "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+2026-12-06T13:30:34.0126967Z          "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:34.0127163Z         ],
+2026-12-06T13:30:34.0127322Z         "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0127542Z         "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0127785Z         "t1_real_rows_whose_stored_reading_moves": 31,
+2026-12-06T13:30:34.0128023Z         "t1_real_summary_values_changed": 39,
+2026-12-06T13:30:34.0128240Z         "readme_rows_changed": 3,
+2026-12-06T13:30:34.0128438Z         "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0128670Z   -     "n_files_holding_a_hash_that_moves": 21
+2026-12-06T13:30:34.0128896Z   ?                                          -
+2026-12-06T13:30:34.0129131Z   +     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0129455Z   ?                                           +
+2026-12-06T13:30:34.0129652Z        },
+2026-12-06T13:30:34.0129809Z        "proposed_scenario": {
+2026-12-06T13:30:34.0130031Z         "name": "number_plain_and_one_object_bare_or_fenced",
+2026-12-06T13:30:34.0130269Z         "policies": {
+2026-12-06T13:30:34.0130442Z          "amount_type": "number_plain",
+2026-12-06T13:30:34.0130678Z          "t1_real_envelope": "one_object_bare_or_fenced"
+2026-12-06T13:30:34.0130898Z         },
+2026-12-06T13:30:34.0131047Z         "name_is_new": true,
+2026-12-06T13:30:34.0131319Z         "single_walks_it_composes": [
+2026-12-06T13:30:34.0131513Z          {
+2026-12-06T13:30:34.0131664Z           "axis": "amount_type",
+2026-12-06T13:30:34.0131867Z           "single_walk": "amount_number_plain",
+2026-12-06T13:30:34.0132088Z           "is_this_pair": false
+2026-12-06T13:30:34.0132263Z          },
+2026-12-06T13:30:34.0132405Z          {
+2026-12-06T13:30:34.0132554Z           "axis": "t1_real_envelope",
+2026-12-06T13:30:34.0132793Z           "single_walk": "envelope_one_object_bare_or_fenced",
+2026-12-06T13:30:34.0133040Z           "is_this_pair": false
+2026-12-06T13:30:34.0133210Z          }
+2026-12-06T13:30:34.0133339Z         ],
+2026-12-06T13:30:34.0133504Z         "composes_only_walked_single_walks": true
+2026-12-06T13:30:34.0133714Z        },
+2026-12-06T13:30:34.0133872Z        "walked_neighbours_one_axis_away": [
+2026-12-06T13:30:34.0134091Z         "amount_number_plain",
+2026-12-06T13:30:34.0134291Z         "envelope_one_object_bare_or_fenced",
+2026-12-06T13:30:34.0134537Z         "string_only_and_one_object_bare_or_fenced"
+2026-12-06T13:30:34.0134758Z        ],
+2026-12-06T13:30:34.0134931Z        "evidence_state": "not_run",
+2026-12-06T13:30:34.0135133Z        "conditions": {
+2026-12-06T13:30:34.0135421Z         "scenario_held": null,
+2026-12-06T13:30:34.0135609Z         "restored_by_the_walk": null,
+2026-12-06T13:30:34.0135815Z         "restored_from_history": null,
+2026-12-06T13:30:34.0136028Z         "restored_through_a_neighbour": null,
+2026-12-06T13:30:34.0136246Z         "runs_agree": null,
+2026-12-06T13:30:34.0136435Z         "no_unexplained_move": null,
+2026-12-06T13:30:34.0136647Z         "predicted_rows_walked": null,
+2026-12-06T13:30:34.0136849Z         "stale_after_named": null,
+2026-12-06T13:30:34.0137053Z         "no_timeout_no_redo": null
+2026-12-06T13:30:34.0137233Z        }
+2026-12-06T13:30:34.0137371Z       },
+2026-12-06T13:30:34.0137505Z       {
+2026-12-06T13:30:34.0137672Z        "pair": "number_plain + one_bare_object",
+2026-12-06T13:30:34.0137887Z        "policies": {
+2026-12-06T13:30:34.0138060Z         "amount_type": "number_plain",
+2026-12-06T13:30:34.0138266Z         "t1_real_envelope": "one_bare_object"
+2026-12-06T13:30:34.0138459Z        },
+2026-12-06T13:30:34.0138618Z        "state": "unwalked",
+2026-12-06T13:30:34.0138801Z        "walked_as": null,
+2026-12-06T13:30:34.0138986Z        "predicted": {
+2026-12-06T13:30:34.0139157Z         "parser_files_edited": [
+2026-12-06T13:30:34.0139483Z          "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+2026-12-06T13:30:34.0139827Z          "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:34.0140026Z         ],
+2026-12-06T13:30:34.0140183Z         "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0140403Z         "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0140646Z         "t1_real_rows_whose_stored_reading_moves": 82,
+2026-12-06T13:30:34.0140885Z         "t1_real_summary_values_changed": 39,
+2026-12-06T13:30:34.0141095Z         "readme_rows_changed": 3,
+2026-12-06T13:30:34.0141451Z         "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0141693Z   -     "n_files_holding_a_hash_that_moves": 21
+2026-12-06T13:30:34.0141911Z   ?                                          -
+2026-12-06T13:30:34.0142130Z   +     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0142331Z   ?                                           +
+2026-12-06T13:30:34.0142517Z        },
+2026-12-06T13:30:34.0142673Z        "proposed_scenario": {
+2026-12-06T13:30:34.0143004Z         "name": "number_plain_and_one_bare_object",
+2026-12-06T13:30:34.0143227Z         "policies": {
+2026-12-06T13:30:34.0143399Z          "amount_type": "number_plain",
+2026-12-06T13:30:34.0143617Z          "t1_real_envelope": "one_bare_object"
+2026-12-06T13:30:34.0143812Z         },
+2026-12-06T13:30:34.0143959Z         "name_is_new": true,
+2026-12-06T13:30:34.0144149Z         "single_walks_it_composes": [
+2026-12-06T13:30:34.0144339Z          {
+2026-12-06T13:30:34.0144490Z           "axis": "amount_type",
+2026-12-06T13:30:34.0144688Z           "single_walk": "amount_number_plain",
+2026-12-06T13:30:34.0144895Z           "is_this_pair": false
+2026-12-06T13:30:34.0145069Z          },
+2026-12-06T13:30:34.0145209Z          {
+2026-12-06T13:30:34.0145366Z           "axis": "t1_real_envelope",
+2026-12-06T13:30:34.0145569Z           "single_walk": null,
+2026-12-06T13:30:34.0145755Z           "is_this_pair": false
+2026-12-06T13:30:34.0145924Z          }
+2026-12-06T13:30:34.0146066Z         ],
+2026-12-06T13:30:34.0146232Z         "composes_only_walked_single_walks": false
+2026-12-06T13:30:34.0146443Z        },
+2026-12-06T13:30:34.0146600Z        "walked_neighbours_one_axis_away": [
+2026-12-06T13:30:34.0146815Z         "amount_number_plain"
+2026-12-06T13:30:34.0146988Z        ],
+2026-12-06T13:30:34.0147142Z        "evidence_state": "not_run",
+2026-12-06T13:30:34.0147345Z        "conditions": {
+2026-12-06T13:30:34.0147523Z         "scenario_held": null,
+2026-12-06T13:30:34.0147719Z         "restored_by_the_walk": null,
+2026-12-06T13:30:34.0147931Z         "restored_from_history": null,
+2026-12-06T13:30:34.0148148Z         "restored_through_a_neighbour": null,
+2026-12-06T13:30:34.0148364Z         "runs_agree": null,
+2026-12-06T13:30:34.0148716Z         "no_unexplained_move": null,
+2026-12-06T13:30:34.0148928Z         "predicted_rows_walked": null,
+2026-12-06T13:30:34.0149131Z         "stale_after_named": null,
+2026-12-06T13:30:34.0149332Z         "no_timeout_no_redo": null
+2026-12-06T13:30:34.0149522Z        }
+2026-12-06T13:30:34.0149667Z       },
+2026-12-06T13:30:34.0149800Z       {
+2026-12-06T13:30:34.0149971Z        "pair": "string_only + first_to_last_brace",
+2026-12-06T13:30:34.0150198Z        "policies": {
+2026-12-06T13:30:34.0150415Z         "amount_type": "string_only",
+2026-12-06T13:30:34.0150633Z         "t1_real_envelope": "first_to_last_brace"
+2026-12-06T13:30:34.0150842Z        },
+2026-12-06T13:30:34.0150991Z        "state": "walked",
+2026-12-06T13:30:34.0151171Z        "walked_as": "amount_string_only",
+2026-12-06T13:30:34.0151543Z        "predicted": {
+2026-12-06T13:30:34.0151731Z         "parser_files_edited": [
+2026-12-06T13:30:34.0152055Z          "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py"
+2026-12-06T13:30:34.0152384Z         ],
+2026-12-06T13:30:34.0152544Z         "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0152769Z         "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0153014Z         "t1_real_rows_whose_stored_reading_moves": 0,
+2026-12-06T13:30:34.0153250Z         "t1_real_summary_values_changed": 0,
+2026-12-06T13:30:34.0153461Z         "readme_rows_changed": 0,
+2026-12-06T13:30:34.0153660Z         "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0153884Z   -     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0154110Z   ?                                           ^
+2026-12-06T13:30:34.0154319Z   +     "n_files_holding_a_hash_that_moves": 15
+2026-12-06T13:30:34.0154526Z   ?                                           ^
+2026-12-06T13:30:34.0154713Z        }
+2026-12-06T13:30:34.0154848Z       },
+2026-12-06T13:30:34.0154981Z       {
+2026-12-06T13:30:34.0155154Z        "pair": "string_only + object_first_then_text",
+2026-12-06T13:30:34.0155374Z        "policies": {
+2026-12-06T13:30:34.0155548Z         "amount_type": "string_only",
+2026-12-06T13:30:34.0155765Z         "t1_real_envelope": "object_first_then_text"
+2026-12-06T13:30:34.0155981Z        },
+2026-12-06T13:30:34.0156127Z        "state": "unwalked",
+2026-12-06T13:30:34.0156425Z        "walked_as": null,
+2026-12-06T13:30:34.0156605Z        "predicted": {
+2026-12-06T13:30:34.0156782Z         "parser_files_edited": [
+2026-12-06T13:30:34.0157091Z          "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+2026-12-06T13:30:34.0157430Z          "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:34.0157623Z         ],
+2026-12-06T13:30:34.0157787Z         "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0158000Z         "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0158231Z         "t1_real_rows_whose_stored_reading_moves": 0,
+2026-12-06T13:30:34.0158458Z         "t1_real_summary_values_changed": 0,
+2026-12-06T13:30:34.0158667Z         "readme_rows_changed": 0,
+2026-12-06T13:30:34.0158864Z         "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0159086Z   -     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0159309Z   ?                                           ^
+2026-12-06T13:30:34.0159529Z   +     "n_files_holding_a_hash_that_moves": 15
+2026-12-06T13:30:34.0159742Z   ?                                           ^
+2026-12-06T13:30:34.0159932Z        },
+2026-12-06T13:30:34.0160090Z        "proposed_scenario": {
+2026-12-06T13:30:34.0160308Z         "name": "string_only_and_object_first_then_text",
+2026-12-06T13:30:34.0160541Z         "policies": {
+2026-12-06T13:30:34.0160718Z          "amount_type": "string_only",
+2026-12-06T13:30:34.0160936Z          "t1_real_envelope": "object_first_then_text"
+2026-12-06T13:30:34.0161149Z         },
+2026-12-06T13:30:34.0161392Z         "name_is_new": true,
+2026-12-06T13:30:34.0161585Z         "single_walks_it_composes": [
+2026-12-06T13:30:34.0161778Z          {
+2026-12-06T13:30:34.0161937Z           "axis": "amount_type",
+2026-12-06T13:30:34.0162249Z           "single_walk": "amount_string_only",
+2026-12-06T13:30:34.0162462Z           "is_this_pair": false
+2026-12-06T13:30:34.0162639Z          },
+2026-12-06T13:30:34.0162777Z          {
+2026-12-06T13:30:34.0162933Z           "axis": "t1_real_envelope",
+2026-12-06T13:30:34.0163168Z           "single_walk": "envelope_object_first_then_text",
+2026-12-06T13:30:34.0163411Z           "is_this_pair": false
+2026-12-06T13:30:34.0163582Z          }
+2026-12-06T13:30:34.0163722Z         ],
+2026-12-06T13:30:34.0163895Z         "composes_only_walked_single_walks": true
+2026-12-06T13:30:34.0164109Z        },
+2026-12-06T13:30:34.0164269Z        "walked_neighbours_one_axis_away": [
+2026-12-06T13:30:34.0164485Z         "amount_string_only",
+2026-12-06T13:30:34.0164681Z         "envelope_object_first_then_text",
+2026-12-06T13:30:34.0164907Z         "string_only_and_one_object_bare_or_fenced"
+2026-12-06T13:30:34.0165116Z        ],
+2026-12-06T13:30:34.0165266Z        "evidence_state": "not_run",
+2026-12-06T13:30:34.0165468Z        "conditions": {
+2026-12-06T13:30:34.0165643Z         "scenario_held": null,
+2026-12-06T13:30:34.0165835Z         "restored_by_the_walk": null,
+2026-12-06T13:30:34.0166047Z         "restored_from_history": null,
+2026-12-06T13:30:34.0166260Z         "restored_through_a_neighbour": null,
+2026-12-06T13:30:34.0166476Z         "runs_agree": null,
+2026-12-06T13:30:34.0166663Z         "no_unexplained_move": null,
+2026-12-06T13:30:34.0166867Z         "predicted_rows_walked": null,
+2026-12-06T13:30:34.0167064Z         "stale_after_named": null,
+2026-12-06T13:30:34.0167259Z         "no_timeout_no_redo": null
+2026-12-06T13:30:34.0167452Z        }
+2026-12-06T13:30:34.0167589Z       },
+2026-12-06T13:30:34.0167728Z       {
+2026-12-06T13:30:34.0167915Z        "pair": "string_only + one_object_bare_or_fenced",
+2026-12-06T13:30:34.0168144Z        "policies": {
+2026-12-06T13:30:34.0168317Z         "amount_type": "string_only",
+2026-12-06T13:30:34.0168539Z         "t1_real_envelope": "one_object_bare_or_fenced"
+2026-12-06T13:30:34.0168759Z        },
+2026-12-06T13:30:34.0168907Z        "state": "walked",
+2026-12-06T13:30:34.0169121Z        "walked_as": "string_only_and_one_object_bare_or_fenced",
+2026-12-06T13:30:34.0169481Z        "predicted": {
+2026-12-06T13:30:34.0169666Z         "parser_files_edited": [
+2026-12-06T13:30:34.0169977Z          "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+2026-12-06T13:30:34.0170313Z          "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:34.0170514Z         ],
+2026-12-06T13:30:34.0170671Z         "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0170891Z         "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0171136Z         "t1_real_rows_whose_stored_reading_moves": 31,
+2026-12-06T13:30:34.0171487Z         "t1_real_summary_values_changed": 39,
+2026-12-06T13:30:34.0171708Z         "readme_rows_changed": 3,
+2026-12-06T13:30:34.0171909Z         "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0172139Z   -     "n_files_holding_a_hash_that_moves": 21
+2026-12-06T13:30:34.0172365Z   ?                                          -
+2026-12-06T13:30:34.0172585Z   +     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0172799Z   ?                                           +
+2026-12-06T13:30:34.0172990Z        }
+2026-12-06T13:30:34.0173129Z       },
+2026-12-06T13:30:34.0173266Z       {
+2026-12-06T13:30:34.0173423Z        "pair": "string_only + one_bare_object",
+2026-12-06T13:30:34.0173627Z        "policies": {
+2026-12-06T13:30:34.0173798Z         "amount_type": "string_only",
+2026-12-06T13:30:34.0174003Z         "t1_real_envelope": "one_bare_object"
+2026-12-06T13:30:34.0174197Z        },
+2026-12-06T13:30:34.0174346Z        "state": "unwalked",
+2026-12-06T13:30:34.0174531Z        "walked_as": null,
+2026-12-06T13:30:34.0174704Z        "predicted": {
+2026-12-06T13:30:34.0174874Z         "parser_files_edited": [
+2026-12-06T13:30:34.0175189Z          "one of src/contabench/harness/api_runner.py or src/contabench/harness/strict_json.py",
+2026-12-06T13:30:34.0175649Z          "src/contabench/eval/t1_real.py"
+2026-12-06T13:30:34.0175847Z         ],
+2026-12-06T13:30:34.0176005Z         "engine_fingerprint_moves": true,
+2026-12-06T13:30:34.0176229Z         "rfb_receipt_fingerprint_moves": false,
+2026-12-06T13:30:34.0176473Z         "t1_real_rows_whose_stored_reading_moves": 82,
+2026-12-06T13:30:34.0176711Z         "t1_real_summary_values_changed": 39,
+2026-12-06T13:30:34.0176933Z         "readme_rows_changed": 3,
+2026-12-06T13:30:34.0177137Z         "pilot_rows_read_differently": 0,
+2026-12-06T13:30:34.0177352Z   -     "n_files_holding_a_hash_that_moves": 21
+2026-12-06T13:30:34.0177570Z   ?                                          -
+2026-12-06T13:30:34.0177783Z   +     "n_files_holding_a_hash_that_moves": 18
+2026-12-06T13:30:34.0177990Z   ?                                           +
+2026-12-06T13:30:34.1435393Z        },
+2026-12-06T13:30:34.4050379Z make[1]: *** [Makefile:19: test] Error 1
+2026-12-06T13:30:34.4050981Z make[1]: Leaving directory '/home/runner/work/contabench/contabench'
+2026-12-06T13:30:34.4051743Z make: *** [Makefile:272: validate] Error 2
+2026-12-06T13:30:34.4066301Z ##[error]Process completed with exit code 2.
+2026-12-06T13:30:34.4178237Z Post job cleanup.
+2026-12-06T13:30:34.4885919Z [command]/usr/bin/git version
+2026-12-06T13:30:34.4922441Z git version 2.56.1
+2026-12-06T13:30:34.4953032Z Temporarily overriding HOME='/home/runner/work/_temp/7fda812c-479b-4de9-8fd2-0f7527025514' before making global git config changes
+2026-12-06T13:30:34.4954057Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T13:30:34.4957243Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/contabench/contabench
+2026-12-06T13:30:34.4985944Z Removing SSH command configuration
+2026-12-06T13:30:34.4990663Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T13:30:34.5021150Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T13:30:34.5237014Z Removing HTTP extra header
+2026-12-06T13:30:34.5241779Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T13:30:34.5280804Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T13:30:34.5507825Z Removing includeIf entries pointing to credentials config files
+2026-12-06T13:30:34.5514118Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T13:30:34.5549304Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T13:30:34.5923757Z Cleaning up orphan processes

@@ -62,6 +62,18 @@ def _json(rel: str):
     return json.loads((ROOT / rel).read_text(encoding="utf-8"))
 
 
+def _json_at_commit(commit: str, rel: str):
+    return json.loads(
+        subprocess.run(
+            ["git", "show", f"{commit}:{rel}"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    )
+
+
 def _needs_history(*shas: str) -> None:
     if not (ROOT / ".git").exists():
         # A source export or a named-defect copy has no history (D136).
@@ -614,10 +626,12 @@ def test_the_conversion_plan_can_convert_a_whole_cancellation_to_a_permanent_kin
 
 
 def test_the_wave12_green_candidate_conversion_plan_covers_every_temporary_row_exactly() -> None:
-    """The current debt by name: pre-wave-13 rows answered by the wave-12 candidate are exact,
-    later wave-13/wave-14/wave-15 rows are not answered by it, and the candidate is never self-evidence."""
+    """The fixed pre-conversion debt by name: pre-wave-13 rows answered by the wave-12
+    candidate are exact, later wave-13/wave-14/wave-15 rows are not answered by it, and the
+    candidate is never self-evidence. The input is the immutable wave-16 content commit, not
+    the post-conversion working state."""
     green = "2320a6dffd7be64e7a3c562e557034a5428a214c"
-    _needs_history(green)
+    _needs_history(green, "09504a5c420927b59f2000d2eb93161a2885635e")
     cache = {}
 
     def merged_into(sha: str):
@@ -625,13 +639,14 @@ def test_the_wave12_green_candidate_conversion_plan_covers_every_temporary_row_e
             cache[sha] = set(_git("rev-list", sha).stdout.split())
         return cache[sha]
 
+    pre = "09504a5c420927b59f2000d2eb93161a2885635e"
     result = mr.conversion_candidates(
-        _json(mr.LEDGER),
-        _json(mr.RECEIPT),
-        _json(mr.JUSTIFICATIONS),
+        _json_at_commit(pre, mr.LEDGER),
+        _json_at_commit(pre, mr.RECEIPT),
+        _json_at_commit(pre, mr.JUSTIFICATIONS),
         merged_into("HEAD"),
         merged_into,
-        _json(mr.PROSE_CLAIMS),
+        _json_at_commit(pre, mr.PROSE_CLAIMS),
         green,
         47666025729,
     )

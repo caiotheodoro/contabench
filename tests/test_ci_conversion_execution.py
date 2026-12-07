@@ -9,6 +9,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import subprocess
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -98,6 +99,12 @@ def test_the_execution_self_check_passes_without_calling_head_green() -> None:
     _needs_history()
     result = ce.self_check(ROOT)
     assert result["passed"] is True, result["problems"]
+    assert result["schema"] == "contabench.ci_conversion_execution_check.v4"
+    assert result["fixed_pre_conversion_input"] == {
+        "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+        "read_from_git_object": True,
+        "not_reconstructed_by_hand": True,
+    }
     assert result["n_base_temporary_rows"] == 67
     assert result["n_red_fetch_rows"] == 67
     assert result["uses_synthetic_green_run_id"] == 99999999999
@@ -112,6 +119,7 @@ def test_the_execution_plan_names_every_exact_row_and_preserves_cancellation() -
         ce._SYNTHETIC_GREEN_SHA,
         99999999999,
         synthetic_green_ancestors=ce.merged_runs.ancestors(ROOT, "HEAD"),
+        state=ce.wave16_pre_conversion_state(ROOT),
     )
     assert plan["green_candidate"]["not_green_by_this_plan"] is True
     assert plan["base_conversion_rows"]["n_rows"] == 67
@@ -170,6 +178,100 @@ def test_the_execution_plan_names_every_exact_row_and_preserves_cancellation() -
     assert "integrated content head" in plan["blocked_today_because"]
 
 
+def _receipt_run_rows(receipt: dict) -> list[dict]:
+    rows = []
+    for observation in receipt["observations"]:
+        rows.append(observation)
+        rows.extend(observation.get("other_observed_runs_of_this_commit", []))
+    return rows
+
+
+def test_the_wave16_conversion_record_is_exactly_answered_by_committed_evidence() -> None:
+    """The executed conversion, not a reconstructed count: every fetched row points at exact
+    evidence of the same run, cancellation and failure stay distinct, the green answer is the
+    exact wave-16 hosted run, and no typed prose claim was erased."""
+    _needs_history()
+    report = json.loads(
+        (ROOT / "data/integration/ci_conversion_fetch_wave16.json").read_text(encoding="utf-8")
+    )
+    assert report["schema"] == "contabench.ci_red_green_conversion_fetch.v2"
+    assert report["writes_completed_after_every_network_read"] is True
+    assert report["not_a_receipt_or_validation"] is True
+    assert report["self_evidence"] is False
+    red = report["red"]
+    assert len(red) == 67
+    assert Counter(row["conclusion"] for row in red) == {"failure": 53, "cancelled": 14}
+    assert Counter(row["storage"] for row in red) == {
+        "canonical": 66,
+        "supplementary_same_commit": 1,
+    }
+    assert report["ancestor_green_evidence"] == [
+        {
+            "sha": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+            "run_id": 47666025729,
+            "conclusion": "success",
+            "storage": "canonical",
+            "job_conclusions": {
+                "validate (3.12)": "success",
+                "validate (3.15)": "success",
+            },
+            "logs_written": report["ancestor_green_evidence"][0]["logs_written"],
+        }
+    ]
+    assert report["green"]["sha"] == "09504a5c420927b59f2000d2eb93161a2885635e"
+    assert report["green"]["run_id"] == 47754479990
+    assert report["green"]["conclusion"] == "success"
+    assert report["green"]["job_conclusions"] == {
+        "validate (3.12)": "success",
+        "validate (3.15)": "success",
+    }
+
+    receipt = json.loads((ROOT / "data/manifests/ci_receipt.json").read_text(encoding="utf-8"))
+    observations = {row["run"]["id"]: row for row in _receipt_run_rows(receipt)}
+    for row in [*red, *report["ancestor_green_evidence"], report["green"]]:
+        assert row["run_id"] in observations, row["run_id"]
+        observation = observations[row["run_id"]]
+        assert observation["commit"] == row["sha"]
+        assert observation["run"]["conclusion"] == row["conclusion"]
+        base = ROOT / "data/manifests/ci_evidence" / row["sha"]
+        if row.get("storage") == "supplementary_same_commit":
+            base = base / "runs" / str(row["run_id"])
+        assert json.loads((base / "run.json").read_text(encoding="utf-8"))["id"] == row["run_id"]
+        assert (
+            json.loads((base / "run.json").read_text(encoding="utf-8"))["conclusion"]
+            == row["conclusion"]
+        )
+        for log_name in row["logs_written"]:
+            log = base / log_name
+            assert log.is_file() and log.stat().st_size > 0
+    assert observations[47754479990]["green_on_every_matrix_interpreter"] is True
+
+    justifications = json.loads(
+        (ROOT / "data/manifests/ci_merged_run_justifications.json").read_text(encoding="utf-8")
+    )["justifications"]
+    assert not {row["run_id"] for row in red} & {row["run_id"] for row in justifications}
+    assert not [
+        row for row in justifications if row["kind"] == "disclosed_until_first_green_descendant"
+    ]
+
+    before_text = subprocess.run(
+        [
+            "git",
+            "show",
+            "09504a5c420927b59f2000d2eb93161a2885635e:data/manifests/ci_evidence/prose_claims.json",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    before_claims = json.loads(before_text)["claims"]
+    now_claims = json.loads(
+        (ROOT / "data/manifests/ci_evidence/prose_claims.json").read_text(encoding="utf-8")
+    )["claims"]
+    assert all(claim in now_claims for claim in before_claims)
+
+
 def test_a_pending_row_blocks_another_descendant_but_not_the_exact_candidate_shape(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -195,6 +297,7 @@ def test_a_pending_row_blocks_another_descendant_but_not_the_exact_candidate_sha
         ce._SYNTHETIC_GREEN_SHA,
         99999999999,
         synthetic_green_ancestors=head_ancestors,
+        state=ce.wave16_pre_conversion_state(ROOT),
     )
     assert blocked["execution_command"] is None
     assert blocked["execution_blocked_by_pending_rows"] == [
@@ -215,6 +318,7 @@ def test_a_pending_row_blocks_another_descendant_but_not_the_exact_candidate_sha
         ce._SYNTHETIC_GREEN_SHA,
         99999999999,
         synthetic_green_ancestors=head_ancestors,
+        state=ce.wave16_pre_conversion_state(ROOT),
     )
     assert candidate["pending_rows"][0]["state"] == "answering_green_candidate"
     assert candidate["execution_blocked_by_pending_rows"] == []
@@ -228,6 +332,7 @@ def test_a_candidate_that_is_the_final_wave13_commit_refuses_self_evidence() -> 
         ROOT,
         "363b93d6e7a4d7b2abe6421dba21df3982e12ee7",
         99999999999,
+        state=ce.wave16_pre_conversion_state(ROOT),
     )
     wave13 = {row["run_id"]: row for row in plan["wave13_reconciled_rows"]}
     assert wave13[47684497671]["state"] == "refused_self_evidence"

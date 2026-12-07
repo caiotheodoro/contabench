@@ -1,0 +1,1719 @@
+﻿2026-12-07T00:12:10.0220645Z Current runner version: '2.338.2'
+2026-12-07T00:12:10.0242341Z ##[group]Runner Image Provisioner
+2026-12-07T00:12:10.0242909Z Hosted Compute Agent
+2026-12-07T00:12:10.0243340Z Version: 20261111.635
+2026-12-07T00:12:10.0243783Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-07T00:12:10.0244231Z Build Date: 2026-11-11T01:49:01Z
+2026-12-07T00:12:10.0244692Z Worker ID: {d89f35db-51cf-4372-ad72-7afc0510c352}
+2026-12-07T00:12:10.0245133Z Region: southcentralus
+2026-12-07T00:12:10.0245559Z Cloud: Azure
+2026-12-07T00:12:10.0245944Z ##[endgroup]
+2026-12-07T00:12:10.0247071Z ##[group]Operating System
+2026-12-07T00:12:10.0247503Z Ubuntu
+2026-12-07T00:12:10.0247839Z 24.04.5
+2026-12-07T00:12:10.0248154Z LTS
+2026-12-07T00:12:10.0248791Z ##[endgroup]
+2026-12-07T00:12:10.0249181Z ##[group]Runner Image
+2026-12-07T00:12:10.0249888Z Image: ubuntu-24.04
+2026-12-07T00:12:10.0250266Z Version: 20261129.29.1
+2026-12-07T00:12:10.0251140Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-07T00:12:10.0252047Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-07T00:12:10.0252636Z ##[endgroup]
+2026-12-07T00:12:10.0253374Z ##[group]GITHUB_TOKEN Permissions
+2026-12-07T00:12:10.0254950Z Contents: read
+2026-12-07T00:12:10.0255360Z Metadata: read
+2026-12-07T00:12:10.0255700Z ##[endgroup]
+2026-12-07T00:12:10.0257247Z Secret source: Actions
+2026-12-07T00:12:10.0257840Z Cache mode: write
+2026-12-07T00:12:10.0258727Z Prepare workflow directory
+2026-12-07T00:12:10.0738018Z Prepare all required actions
+2026-12-07T00:12:10.0788376Z Getting action download info
+2026-12-07T00:12:10.3553384Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-07T00:12:10.4557352Z Download action repository 'astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9' (SHA:c771a70e6277c0a99b617c7a806ffedaca235ff9)
+2026-12-07T00:12:11.1434275Z Complete job name: validate (3.15)
+2026-12-07T00:12:11.2106795Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-07T00:12:11.2107520Z with:
+2026-12-07T00:12:11.2107828Z   persist-credentials: false
+2026-12-07T00:12:11.2108153Z   fetch-depth: 0
+2026-12-07T00:12:11.2108458Z   repository: caiotheodoro/contabench
+2026-12-07T00:12:11.2111191Z   token: ***
+2026-12-07T00:12:11.2111464Z   ssh-strict: true
+2026-12-07T00:12:11.2111757Z   ssh-user: git
+2026-12-07T00:12:11.2112030Z   clean: true
+2026-12-07T00:12:11.2112319Z   sparse-checkout-cone-mode: true
+2026-12-07T00:12:11.2112666Z   fetch-tags: false
+2026-12-07T00:12:11.2112953Z   show-progress: true
+2026-12-07T00:12:11.2113247Z   lfs: false
+2026-12-07T00:12:11.2113522Z   submodules: false
+2026-12-07T00:12:11.2113828Z   set-safe-directory: true
+2026-12-07T00:12:11.2114152Z   allow-unsafe-pr-checkout: false
+2026-12-07T00:12:11.2114570Z env:
+2026-12-07T00:12:11.2114833Z   UV_PYTHON: 3.15
+2026-12-07T00:12:11.2115118Z ##[endgroup]
+2026-12-07T00:12:11.4759610Z Syncing repository: caiotheodoro/contabench
+2026-12-07T00:12:11.4761881Z ##[group]Getting Git version info
+2026-12-07T00:12:11.4762670Z Working directory is '/home/runner/work/contabench/contabench'
+2026-12-07T00:12:11.4763843Z [command]/usr/bin/git version
+2026-12-07T00:12:11.4853390Z git version 2.56.1
+2026-12-07T00:12:11.4869825Z ##[endgroup]
+2026-12-07T00:12:11.4876426Z Temporarily overriding HOME='/home/runner/work/_temp/5b704b37-baad-46c3-958b-1bca3e61cfa0' before making global git config changes
+2026-12-07T00:12:11.4877927Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T00:12:11.4883780Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/contabench/contabench
+2026-12-07T00:12:11.4933895Z Deleting the contents of '/home/runner/work/contabench/contabench'
+2026-12-07T00:12:11.4936007Z ##[group]Determining repository object format
+2026-12-07T00:12:11.4937020Z ##[endgroup]
+2026-12-07T00:12:11.4937694Z ##[group]Initializing the repository
+2026-12-07T00:12:11.4940214Z [command]/usr/bin/git init /home/runner/work/contabench/contabench
+2026-12-07T00:12:11.5105327Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-07T00:12:11.5106678Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-07T00:12:11.5107696Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-07T00:12:11.5108423Z hint: call:
+2026-12-07T00:12:11.5109024Z hint:
+2026-12-07T00:12:11.5109547Z hint: 	git config --global init.defaultBranch <name>
+2026-12-07T00:12:11.5110140Z hint:
+2026-12-07T00:12:11.5110696Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-07T00:12:11.5111610Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-07T00:12:11.5112330Z hint:
+2026-12-07T00:12:11.5112731Z hint: 	git branch -m <name>
+2026-12-07T00:12:11.5113185Z hint:
+2026-12-07T00:12:11.5113847Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-07T00:12:11.5115315Z Initialized empty Git repository in /home/runner/work/contabench/contabench/.git/
+2026-12-07T00:12:11.5118002Z [command]/usr/bin/git remote add origin https://github.com/caiotheodoro/contabench
+2026-12-07T00:12:11.5172069Z ##[endgroup]
+2026-12-07T00:12:11.5172587Z ##[group]Disabling automatic garbage collection
+2026-12-07T00:12:11.5175626Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-07T00:12:11.5225867Z ##[endgroup]
+2026-12-07T00:12:11.5226641Z ##[group]Setting up auth
+2026-12-07T00:12:11.5227203Z Removing SSH command configuration
+2026-12-07T00:12:11.5233317Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T00:12:11.5291764Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T00:12:11.6737694Z Removing HTTP extra header
+2026-12-07T00:12:11.6743476Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T00:12:11.6796261Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T00:12:11.7115838Z Removing includeIf entries pointing to credentials config files
+2026-12-07T00:12:11.7121961Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T00:12:11.7185568Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T00:12:11.7537796Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-3b36d029-e29f-4257-bbd4-8ef53e09a4d4.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-07T00:12:11.7587847Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/contabench/contabench/.git.path /home/runner/work/_temp/git-credentials-3b36d029-e29f-4257-bbd4-8ef53e09a4d4.config
+2026-12-07T00:12:11.7638282Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-3b36d029-e29f-4257-bbd4-8ef53e09a4d4.config
+2026-12-07T00:12:11.7702590Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-3b36d029-e29f-4257-bbd4-8ef53e09a4d4.config
+2026-12-07T00:12:11.7749532Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-3b36d029-e29f-4257-bbd4-8ef53e09a4d4.config
+2026-12-07T00:12:11.7790430Z ##[endgroup]
+2026-12-07T00:12:11.7792151Z ##[group]Fetching the repository
+2026-12-07T00:12:11.7814643Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-07T00:12:13.8895843Z From https://github.com/caiotheodoro/contabench
+2026-12-07T00:12:13.8896523Z  * [new branch]      contabench-wave0-closure -> origin/contabench-wave0-closure
+2026-12-07T00:12:13.8896923Z  * [new branch]      contabench-wave0-goldfix-base -> origin/contabench-wave0-goldfix-base
+2026-12-07T00:12:13.8897444Z  * [new branch]      contabench-wave0-integrated -> origin/contabench-wave0-integrated
+2026-12-07T00:12:13.8898124Z  * [new branch]      contabench-wave0/adversarial-validation -> origin/contabench-wave0/adversarial-validation
+2026-12-07T00:12:13.8898973Z  * [new branch]      contabench-wave0/analysis-decision -> origin/contabench-wave0/analysis-decision
+2026-12-07T00:12:13.8899447Z  * [new branch]      contabench-wave0/component-gold -> origin/contabench-wave0/component-gold
+2026-12-07T00:12:13.8900159Z  * [new branch]      contabench-wave0/contracts-conventions -> origin/contabench-wave0/contracts-conventions
+2026-12-07T00:12:13.8900891Z  * [new branch]      contabench-wave0/directional-endpoint -> origin/contabench-wave0/directional-endpoint
+2026-12-07T00:12:13.8901593Z  * [new branch]      contabench-wave0/docs-disclosure -> origin/contabench-wave0/docs-disclosure
+2026-12-07T00:12:13.8902297Z  * [new branch]      contabench-wave0/gold-is-icms-base -> origin/contabench-wave0/gold-is-icms-base
+2026-12-07T00:12:13.8902941Z  * [new branch]      contabench-wave0/gold-t2-stepdown -> origin/contabench-wave0/gold-t2-stepdown
+2026-12-07T00:12:13.8903576Z  * [new branch]      contabench-wave0/infra-ci-replay -> origin/contabench-wave0/infra-ci-replay
+2026-12-07T00:12:13.8904212Z  * [new branch]      contabench-wave0/measurement-design -> origin/contabench-wave0/measurement-design
+2026-12-07T00:12:13.8904913Z  * [new branch]      contabench-wave0/merge-is-gold -> origin/contabench-wave0/merge-is-gold
+2026-12-07T00:12:13.8905566Z  * [new branch]      contabench-wave0/merge-t2-gold -> origin/contabench-wave0/merge-t2-gold
+2026-12-07T00:12:13.8906553Z  * [new branch]      contabench-wave0/paper-position-prep -> origin/contabench-wave0/paper-position-prep
+2026-12-07T00:12:13.8907345Z  * [new branch]      contabench-wave0/provider-provenance -> origin/contabench-wave0/provider-provenance
+2026-12-07T00:12:13.8908047Z  * [new branch]      contabench-wave0/rate-consistency -> origin/contabench-wave0/rate-consistency
+2026-12-07T00:12:13.8908916Z  * [new branch]      contabench-wave0/recollect-deepseek -> origin/contabench-wave0/recollect-deepseek
+2026-12-07T00:12:13.8909540Z  * [new branch]      contabench-wave0/recollect-glm -> origin/contabench-wave0/recollect-glm
+2026-12-07T00:12:13.8910186Z  * [new branch]      contabench-wave0/recollect-qwen -> origin/contabench-wave0/recollect-qwen
+2026-12-07T00:12:13.8910826Z  * [new branch]      contabench-wave0/sampler-nulls -> origin/contabench-wave0/sampler-nulls
+2026-12-07T00:12:13.8911306Z  * [new branch]      contabench-wave0/withdraw-pilot -> origin/contabench-wave0/withdraw-pilot
+2026-12-07T00:12:13.8911699Z  * [new branch]      contabench-wave1-integrated -> origin/contabench-wave1-integrated
+2026-12-07T00:12:13.8912173Z  * [new branch]      contabench-wave1/adversarial-statute-validation -> origin/contabench-wave1/adversarial-statute-validation
+2026-12-07T00:12:13.8912685Z  * [new branch]      contabench-wave1/cst-official-source-audit -> origin/contabench-wave1/cst-official-source-audit
+2026-12-07T00:12:13.8913216Z  * [new branch]      contabench-wave1/freeze-paper-repro-infrastructure -> origin/contabench-wave1/freeze-paper-repro-infrastructure
+2026-12-07T00:12:13.8913722Z  * [new branch]      contabench-wave1/ipi-tipi-dated-rates -> origin/contabench-wave1/ipi-tipi-dated-rates
+2026-12-07T00:12:13.8914256Z  * [new branch]      contabench-wave1/missing-arm-harnesses -> origin/contabench-wave1/missing-arm-harnesses
+2026-12-07T00:12:13.8914804Z  * [new branch]      contabench-wave1/reviewer-pack-infrastructure -> origin/contabench-wave1/reviewer-pack-infrastructure
+2026-12-07T00:12:13.8915312Z  * [new branch]      contabench-wave1/sampling-leakage-heldout -> origin/contabench-wave1/sampling-leakage-heldout
+2026-12-07T00:12:13.8916144Z  * [new branch]      contabench-wave1/selective-abstention-slp -> origin/contabench-wave1/selective-abstention-slp
+2026-12-07T00:12:13.8916646Z  * [new branch]      contabench-wave1/simples-resolution-corpus -> origin/contabench-wave1/simples-resolution-corpus
+2026-12-07T00:12:13.8917234Z  * [new branch]      contabench-wave1/t1-lc214-citation -> origin/contabench-wave1/t1-lc214-citation
+2026-12-07T00:12:13.8917717Z  * [new branch]      contabench-wave1/t2-difal-rate-citation -> origin/contabench-wave1/t2-difal-rate-citation
+2026-12-07T00:12:13.8918265Z  * [new branch]      contabench-wave1/validation-closure-hygiene -> origin/contabench-wave1/validation-closure-hygiene
+2026-12-07T00:12:13.8919172Z  * [new branch]      contabench-wave1/wave2-rehearsal-infrastructure -> origin/contabench-wave1/wave2-rehearsal-infrastructure
+2026-12-07T00:12:13.8919674Z  * [new branch]      contabench-wave10-integrated -> origin/contabench-wave10-integrated
+2026-12-07T00:12:13.8920219Z  * [new branch]      contabench-wave10/adversarial-wave9-verifier-integration-audit -> origin/contabench-wave10/adversarial-wave9-verifier-integration-audit
+2026-12-07T00:12:13.8920874Z  * [new branch]      contabench-wave10/final-recording-ci-observation-chain -> origin/contabench-wave10/final-recording-ci-observation-chain
+2026-12-07T00:12:13.8921500Z  * [new branch]      contabench-wave10/generated-staleness-trace-debt-repair -> origin/contabench-wave10/generated-staleness-trace-debt-repair
+2026-12-07T00:12:13.8922141Z  * [new branch]      contabench-wave10/harvest-resume-named-defect-matrix -> origin/contabench-wave10/harvest-resume-named-defect-matrix
+2026-12-07T00:12:13.8922907Z  * [new branch]      contabench-wave10/legal-professional-strict-operator-execution-consolidation -> origin/contabench-wave10/legal-professional-strict-operator-execution-consolidation
+2026-12-07T00:12:13.8923803Z  * [new branch]      contabench-wave10/merge-validation-backfill-bisectability -> origin/contabench-wave10/merge-validation-backfill-bisectability
+2026-12-07T00:12:13.8924474Z  * [new branch]      contabench-wave10/signing-reader-parity-recording-repair -> origin/contabench-wave10/signing-reader-parity-recording-repair
+2026-12-07T00:12:13.8925133Z  * [new branch]      contabench-wave10/statute-mutant-freshness-adoption-path -> origin/contabench-wave10/statute-mutant-freshness-adoption-path
+2026-12-07T00:12:13.8925651Z  * [new branch]      contabench-wave11-integrated -> origin/contabench-wave11-integrated
+2026-12-07T00:12:13.8926236Z  * [new branch]      contabench-wave11/adversarial-wave10-verifier-integration-audit -> origin/contabench-wave11/adversarial-wave10-verifier-integration-audit
+2026-12-07T00:12:13.8926939Z  * [new branch]      contabench-wave11/final-validation-ci-observation-chain -> origin/contabench-wave11/final-validation-ci-observation-chain
+2026-12-07T00:12:13.8927660Z  * [new branch]      contabench-wave11/merge-validation-structural-barrier-policy -> origin/contabench-wave11/merge-validation-structural-barrier-policy
+2026-12-07T00:12:13.8928320Z  * [new branch]      contabench-wave11/named-defect-resume-completion -> origin/contabench-wave11/named-defect-resume-completion
+2026-12-07T00:12:13.8929169Z  * [new branch]      contabench-wave11/paper-ci-derived-artifact-refresh-cascade -> origin/contabench-wave11/paper-ci-derived-artifact-refresh-cascade
+2026-12-07T00:12:13.8929932Z  * [new branch]      contabench-wave11/professional-legal-external-evidence-packet-deepening -> origin/contabench-wave11/professional-legal-external-evidence-packet-deepening
+2026-12-07T00:12:13.8930696Z  * [new branch]      contabench-wave11/review-packet-decisions-currency-fixedpoint -> origin/contabench-wave11/review-packet-decisions-currency-fixedpoint
+2026-12-07T00:12:13.8931391Z  * [new branch]      contabench-wave11/signing-reader-finalhead-currency-repair -> origin/contabench-wave11/signing-reader-finalhead-currency-repair
+2026-12-07T00:12:13.8932042Z  * [new branch]      contabench-wave11/statute-mutant-adoption-rerun-policy -> origin/contabench-wave11/statute-mutant-adoption-rerun-policy
+2026-12-07T00:12:13.8932786Z  * [new branch]      contabench-wave11/strict-json-hash-owner-completion -> origin/contabench-wave11/strict-json-hash-owner-completion
+2026-12-07T00:12:13.8933341Z  * [new branch]      contabench-wave12-integrated -> origin/contabench-wave12-integrated
+2026-12-07T00:12:13.8934154Z  * [new branch]      contabench-wave12/adversarial-wave11-verifier-integration-audit -> origin/contabench-wave12/adversarial-wave11-verifier-integration-audit
+2026-12-07T00:12:13.8934886Z  * [new branch]      contabench-wave12/generated-staleness-18-debt-closure -> origin/contabench-wave12/generated-staleness-18-debt-closure
+2026-12-07T00:12:13.8935531Z  * [new branch]      contabench-wave12/hosted-315-failure-logical-repair -> origin/contabench-wave12/hosted-315-failure-logical-repair
+2026-12-07T00:12:13.8936226Z  * [new branch]      contabench-wave12/loss-profile-number-channel-evidence-deepening -> origin/contabench-wave12/loss-profile-number-channel-evidence-deepening
+2026-12-07T00:12:13.8936893Z  * [new branch]      contabench-wave12/named-defect-rc3-harvest-analysis -> origin/contabench-wave12/named-defect-rc3-harvest-analysis
+2026-12-07T00:12:13.8937536Z  * [new branch]      contabench-wave12/provenance-reviewer-intake-issue-currency -> origin/contabench-wave12/provenance-reviewer-intake-issue-currency
+2026-12-07T00:12:13.8938172Z  * [new branch]      contabench-wave12/pushgate-mergechain-policy-repair -> origin/contabench-wave12/pushgate-mergechain-policy-repair
+2026-12-07T00:12:13.8938940Z  * [new branch]      contabench-wave12/red-ci-recording-chain-repair -> origin/contabench-wave12/red-ci-recording-chain-repair
+2026-12-07T00:12:13.8939561Z  * [new branch]      contabench-wave12/validation-interruption-resilience-repair -> origin/contabench-wave12/validation-interruption-resilience-repair
+2026-12-07T00:12:13.8940187Z  * [new branch]      contabench-wave13-integrated -> origin/contabench-wave13-integrated
+2026-12-07T00:12:13.8940761Z  * [new branch]      contabench-wave13/adversarial-wave12-verifier-integration-audit -> origin/contabench-wave13/adversarial-wave12-verifier-integration-audit
+2026-12-07T00:12:13.8941429Z  * [new branch]      contabench-wave13/decision-date-issue16-currency-repair -> origin/contabench-wave13/decision-date-issue16-currency-repair
+2026-12-07T00:12:13.8942090Z  * [new branch]      contabench-wave13/generated-staleness-19-history-trace-debt -> origin/contabench-wave13/generated-staleness-19-history-trace-debt
+2026-12-07T00:12:13.8942757Z  * [new branch]      contabench-wave13/number-channel-loss-scientific-deepening -> origin/contabench-wave13/number-channel-loss-scientific-deepening
+2026-12-07T00:12:13.8943467Z  * [new branch]      contabench-wave13/pushgate-mergechain-professional-legal-packet -> origin/contabench-wave13/pushgate-mergechain-professional-legal-packet
+2026-12-07T00:12:13.8944139Z  * [new branch]      contabench-wave13/recursive-ci-recording-debt-conversion -> origin/contabench-wave13/recursive-ci-recording-debt-conversion
+2026-12-07T00:12:13.8944784Z  * [new branch]      contabench-wave13/statute-mutant-resume-or-fresh-controlled -> origin/contabench-wave13/statute-mutant-resume-or-fresh-controlled
+2026-12-07T00:12:13.8945415Z  * [new branch]      contabench-wave13/validation-receipt-completion-resume -> origin/contabench-wave13/validation-receipt-completion-resume
+2026-12-07T00:12:13.8945908Z  * [new branch]      contabench-wave14-integrated -> origin/contabench-wave14-integrated
+2026-12-07T00:12:13.8946457Z  * [new branch]      contabench-wave14/adversarial-wave13-verifier-integration-audit -> origin/contabench-wave14/adversarial-wave13-verifier-integration-audit
+2026-12-07T00:12:13.8947109Z  * [new branch]      contabench-wave14/ci-ledger-freshness-postmerge-repair -> origin/contabench-wave14/ci-ledger-freshness-postmerge-repair
+2026-12-07T00:12:13.8947747Z  * [new branch]      contabench-wave14/full-validation-red-scope-harvest-repair -> origin/contabench-wave14/full-validation-red-scope-harvest-repair
+2026-12-07T00:12:13.8948633Z  * [new branch]      contabench-wave14/generated-staleness-19-strict-debt-closure -> origin/contabench-wave14/generated-staleness-19-strict-debt-closure
+2026-12-07T00:12:13.8949305Z  * [new branch]      contabench-wave14/hosted-final-run-observation-ledger -> origin/contabench-wave14/hosted-final-run-observation-ledger
+2026-12-07T00:12:13.8950007Z  * [new branch]      contabench-wave14/loss-number-channel-scientific-deepening-continuation -> origin/contabench-wave14/loss-number-channel-scientific-deepening-continuation
+2026-12-07T00:12:13.8952186Z  * [new branch]      contabench-wave14/named-defect-current-tree-matrix-completion -> origin/contabench-wave14/named-defect-current-tree-matrix-completion
+2026-12-07T00:12:13.8953231Z  * [new branch]      contabench-wave14/operator-packet-interrupted-cascade-completion -> origin/contabench-wave14/operator-packet-interrupted-cascade-completion
+2026-12-07T00:12:13.8953992Z  * [new branch]      contabench-wave14/recursive-ci-conversion-after-green-descendant -> origin/contabench-wave14/recursive-ci-conversion-after-green-descendant
+2026-12-07T00:12:13.8954689Z  * [new branch]      contabench-wave14/statute-freshness-current-tree-measurement -> origin/contabench-wave14/statute-freshness-current-tree-measurement
+2026-12-07T00:12:13.8955383Z  * [new branch]      contabench-wave15/adversarial-wave14-verifier-integration-audit -> origin/contabench-wave15/adversarial-wave14-verifier-integration-audit
+2026-12-07T00:12:13.8956311Z  * [new branch]      contabench-wave15/generated-staleness-history-controlgap-completion -> origin/contabench-wave15/generated-staleness-history-controlgap-completion
+2026-12-07T00:12:13.8957026Z  * [new branch]      contabench-wave15/hosted-finalrun-47713778590-observation-ledger -> origin/contabench-wave15/hosted-finalrun-47713778590-observation-ledger
+2026-12-07T00:12:13.8958070Z  * [new branch]      contabench-wave15/legal-operator-evidence-agenda-deepening -> origin/contabench-wave15/legal-operator-evidence-agenda-deepening
+2026-12-07T00:12:13.8958962Z  * [new branch]      contabench-wave15/professional-review-minblind-decision-packet -> origin/contabench-wave15/professional-review-minblind-decision-packet
+2026-12-07T00:12:13.8959696Z  * [new branch]      contabench-wave15/recursive-ci-green-descendant-conversion-execution -> origin/contabench-wave15/recursive-ci-green-descendant-conversion-execution
+2026-12-07T00:12:13.8960411Z  * [new branch]      contabench-wave15/statute-freshness-timeout-resume-measurement -> origin/contabench-wave15/statute-freshness-timeout-resume-measurement
+2026-12-07T00:12:13.8960938Z  * [new branch]      contabench-wave2-integrated -> origin/contabench-wave2-integrated
+2026-12-07T00:12:13.8961430Z  * [new branch]      contabench-wave2/adversarial-wave1-integration-audit -> origin/contabench-wave2/adversarial-wave1-integration-audit
+2026-12-07T00:12:13.8962422Z  * [new branch]      contabench-wave2/arm-harness-adversarial-hardening -> origin/contabench-wave2/arm-harness-adversarial-hardening
+2026-12-07T00:12:13.8963022Z  * [new branch]      contabench-wave2/ci-observation-receipt-closure -> origin/contabench-wave2/ci-observation-receipt-closure
+2026-12-07T00:12:13.8963569Z  * [new branch]      contabench-wave2/contracts-wording-consistency -> origin/contabench-wave2/contracts-wording-consistency
+2026-12-07T00:12:13.8964117Z  * [new branch]      contabench-wave2/documentation-count-corrections -> origin/contabench-wave2/documentation-count-corrections
+2026-12-07T00:12:13.8964650Z  * [new branch]      contabench-wave2/iss-floor-bug-investigation -> origin/contabench-wave2/iss-floor-bug-investigation
+2026-12-07T00:12:13.8965172Z  * [new branch]      contabench-wave2/mutation-evidence-completion -> origin/contabench-wave2/mutation-evidence-completion
+2026-12-07T00:12:13.8965753Z  * [new branch]      contabench-wave2/operator-testfrozen-leakprobe-decision -> origin/contabench-wave2/operator-testfrozen-leakprobe-decision
+2026-12-07T00:12:13.8966534Z  * [new branch]      contabench-wave2/planalto-normalized-source-hashes -> origin/contabench-wave2/planalto-normalized-source-hashes
+2026-12-07T00:12:13.8967084Z  * [new branch]      contabench-wave2/professional-review-hardening -> origin/contabench-wave2/professional-review-hardening
+2026-12-07T00:12:13.8967619Z  * [new branch]      contabench-wave2/prompt-split-leakage-redesign -> origin/contabench-wave2/prompt-split-leakage-redesign
+2026-12-07T00:12:13.8968146Z  * [new branch]      contabench-wave2/selective-figures-unification -> origin/contabench-wave2/selective-figures-unification
+2026-12-07T00:12:13.8968903Z  * [new branch]      contabench-wave2/wave2-directional-rehearsal -> origin/contabench-wave2/wave2-directional-rehearsal
+2026-12-07T00:12:13.8969340Z  * [new branch]      contabench-wave3-integrated -> origin/contabench-wave3-integrated
+2026-12-07T00:12:13.8969826Z  * [new branch]      contabench-wave3/adversarial-wave2-integration-audit -> origin/contabench-wave3/adversarial-wave2-integration-audit
+2026-12-07T00:12:13.8970384Z  * [new branch]      contabench-wave3/h4-reading-sensitivity-matrix -> origin/contabench-wave3/h4-reading-sensitivity-matrix
+2026-12-07T00:12:13.8970898Z  * [new branch]      contabench-wave3/index-leak-numberonly-floor -> origin/contabench-wave3/index-leak-numberonly-floor
+2026-12-07T00:12:13.8971399Z  * [new branch]      contabench-wave3/leakprobe-access-rehearsal -> origin/contabench-wave3/leakprobe-access-rehearsal
+2026-12-07T00:12:13.8971927Z  * [new branch]      contabench-wave3/paper-provenance-infrastructure -> origin/contabench-wave3/paper-provenance-infrastructure
+2026-12-07T00:12:13.8972474Z  * [new branch]      contabench-wave3/planalto-s19-s21-source-pinning -> origin/contabench-wave3/planalto-s19-s21-source-pinning
+2026-12-07T00:12:13.8973056Z  * [new branch]      contabench-wave3/professional-review-negative-controls -> origin/contabench-wave3/professional-review-negative-controls
+2026-12-07T00:12:13.8973729Z  * [new branch]      contabench-wave3/prompt-frame-shadow-validation -> origin/contabench-wave3/prompt-frame-shadow-validation
+2026-12-07T00:12:13.8974313Z  * [new branch]      contabench-wave3/recollection-infrastructure-validation -> origin/contabench-wave3/recollection-infrastructure-validation
+2026-12-07T00:12:13.8974936Z  * [new branch]      contabench-wave3/regeneration-only-mutant-behavior-tests -> origin/contabench-wave3/regeneration-only-mutant-behavior-tests
+2026-12-07T00:12:13.8975547Z  * [new branch]      contabench-wave3/s12-missing-prediction-behavioral-gate -> origin/contabench-wave3/s12-missing-prediction-behavioral-gate
+2026-12-07T00:12:13.8976112Z  * [new branch]      contabench-wave3/statute-mutant-report-refresh -> origin/contabench-wave3/statute-mutant-report-refresh
+2026-12-07T00:12:13.8976648Z  * [new branch]      contabench-wave3/strict-json-residual-hardening -> origin/contabench-wave3/strict-json-residual-hardening
+2026-12-07T00:12:13.8977089Z  * [new branch]      contabench-wave4-integrated -> origin/contabench-wave4-integrated
+2026-12-07T00:12:13.8977608Z  * [new branch]      contabench-wave4/adversarial-wave3-verifier-residual-audit -> origin/contabench-wave4/adversarial-wave3-verifier-residual-audit
+2026-12-07T00:12:13.8978189Z  * [new branch]      contabench-wave4/ci-receipt-ledger-truthfulness -> origin/contabench-wave4/ci-receipt-ledger-truthfulness
+2026-12-07T00:12:13.8978959Z  * [new branch]      contabench-wave4/frozen-authorization-context-strictness -> origin/contabench-wave4/frozen-authorization-context-strictness
+2026-12-07T00:12:13.8979567Z  * [new branch]      contabench-wave4/guard-gb-generator-evidence-staleness -> origin/contabench-wave4/guard-gb-generator-evidence-staleness
+2026-12-07T00:12:13.8980139Z  * [new branch]      contabench-wave4/h4-choice-signoff-infrastructure -> origin/contabench-wave4/h4-choice-signoff-infrastructure
+2026-12-07T00:12:13.8980707Z  * [new branch]      contabench-wave4/itemnumber-prereg-floor-positioning -> origin/contabench-wave4/itemnumber-prereg-floor-positioning
+2026-12-07T00:12:13.8981406Z  * [new branch]      contabench-wave4/named-defect-gate-list-correction -> origin/contabench-wave4/named-defect-gate-list-correction
+2026-12-07T00:12:13.8982395Z  * [new branch]      contabench-wave4/paper-scaffold-deepening-submission-gate -> origin/contabench-wave4/paper-scaffold-deepening-submission-gate
+2026-12-07T00:12:13.8983075Z  * [new branch]      contabench-wave4/planalto-raw-archive-live-robustness -> origin/contabench-wave4/planalto-raw-archive-live-robustness
+2026-12-07T00:12:13.8983673Z  * [new branch]      contabench-wave4/regeneration-only-selfreference-fix -> origin/contabench-wave4/regeneration-only-selfreference-fix
+2026-12-07T00:12:13.8984284Z  * [new branch]      contabench-wave4/review-score-professional-comparison-gate -> origin/contabench-wave4/review-score-professional-comparison-gate
+2026-12-07T00:12:13.8984915Z  * [new branch]      contabench-wave4/statute-mutant-full-report-commit -> origin/contabench-wave4/statute-mutant-full-report-commit
+2026-12-07T00:12:13.8985882Z  * [new branch]      contabench-wave4/strict-json-operator-decision-packages -> origin/contabench-wave4/strict-json-operator-decision-packages
+2026-12-07T00:12:13.8986664Z  * [new branch]      contabench-wave5-integrated -> origin/contabench-wave5-integrated
+2026-12-07T00:12:13.8987477Z  * [new branch]      contabench-wave5/adversarial-wave4-verifier-residual-audit -> origin/contabench-wave5/adversarial-wave4-verifier-residual-audit
+2026-12-07T00:12:13.8988391Z  * [new branch]      contabench-wave5/ci-final-head-receipt-close -> origin/contabench-wave5/ci-final-head-receipt-close
+2026-12-07T00:12:13.8989213Z  * [new branch]      contabench-wave5/freeze-prereg-gap-closure-infrastructure -> origin/contabench-wave5/freeze-prereg-gap-closure-infrastructure
+2026-12-07T00:12:13.8990087Z  * [new branch]      contabench-wave5/frozen-auth-markdown-context-residuals -> origin/contabench-wave5/frozen-auth-markdown-context-residuals
+2026-12-07T00:12:13.8992406Z  * [new branch]      contabench-wave5/h4-signoff-operator-rehearsal -> origin/contabench-wave5/h4-signoff-operator-rehearsal
+2026-12-07T00:12:13.9059314Z  * [new branch]      contabench-wave5/loss-profile-derivation-audit -> origin/contabench-wave5/loss-profile-derivation-audit
+2026-12-07T00:12:13.9060355Z  * [new branch]      contabench-wave5/named-defect-full-run-commit -> origin/contabench-wave5/named-defect-full-run-commit
+2026-12-07T00:12:13.9061259Z  * [new branch]      contabench-wave5/number-only-redesign-prototype -> origin/contabench-wave5/number-only-redesign-prototype
+2026-12-07T00:12:13.9062233Z  * [new branch]      contabench-wave5/paper-submission-choice-gate-strengthening -> origin/contabench-wave5/paper-submission-choice-gate-strengthening
+2026-12-07T00:12:13.9062864Z  * [new branch]      contabench-wave5/planalto-pdf-word-source-archive -> origin/contabench-wave5/planalto-pdf-word-source-archive
+2026-12-07T00:12:13.9063439Z  * [new branch]      contabench-wave5/regeneration-only-hardening-remerge -> origin/contabench-wave5/regeneration-only-hardening-remerge
+2026-12-07T00:12:13.9064016Z  * [new branch]      contabench-wave5/reviewer-rule-behavior-tests -> origin/contabench-wave5/reviewer-rule-behavior-tests
+2026-12-07T00:12:13.9064591Z  * [new branch]      contabench-wave5/statute-corpus-independent-legal-audit -> origin/contabench-wave5/statute-corpus-independent-legal-audit
+2026-12-07T00:12:13.9065272Z  * [new branch]      contabench-wave5/statute-mutant-head-report-commit -> origin/contabench-wave5/statute-mutant-head-report-commit
+2026-12-07T00:12:13.9066179Z  * [new branch]      contabench-wave5/strict-json-migration-rehearsal -> origin/contabench-wave5/strict-json-migration-rehearsal
+2026-12-07T00:12:13.9066932Z  * [new branch]      contabench-wave6-integrated -> origin/contabench-wave6-integrated
+2026-12-07T00:12:13.9067772Z  * [new branch]      contabench-wave6/adversarial-wave5-verifier-residual-audit -> origin/contabench-wave6/adversarial-wave5-verifier-residual-audit
+2026-12-07T00:12:13.9068373Z  * [new branch]      contabench-wave6/ci-head-run-47058479172-receipt -> origin/contabench-wave6/ci-head-run-47058479172-receipt
+2026-12-07T00:12:13.9072262Z  * [new branch]      contabench-wave6/closure-matrix-staging-inheritance -> origin/contabench-wave6/closure-matrix-staging-inheritance
+2026-12-07T00:12:13.9072835Z  * [new branch]      contabench-wave6/legal-l1-struck-note-parser -> origin/contabench-wave6/legal-l1-struck-note-parser
+2026-12-07T00:12:13.9073475Z  * [new branch]      contabench-wave6/legal-l23-selective-export-decision-prototype -> origin/contabench-wave6/legal-l23-selective-export-decision-prototype
+2026-12-07T00:12:13.9074078Z  * [new branch]      contabench-wave6/legal-l4-t6-credit-evidence -> origin/contabench-wave6/legal-l4-t6-credit-evidence
+2026-12-07T00:12:13.9075016Z  * [new branch]      contabench-wave6/legal-l5-citation-narrowing -> origin/contabench-wave6/legal-l5-citation-narrowing
+2026-12-07T00:12:13.9075661Z  * [new branch]      contabench-wave6/loss-profile-coefficient-decision-experiment -> origin/contabench-wave6/loss-profile-coefficient-decision-experiment
+2026-12-07T00:12:13.9076287Z  * [new branch]      contabench-wave6/named-defect-run-record-hardening -> origin/contabench-wave6/named-defect-run-record-hardening
+2026-12-07T00:12:13.9084567Z  * [new branch]      contabench-wave6/named-defects-nogit-harness-fix -> origin/contabench-wave6/named-defects-nogit-harness-fix
+2026-12-07T00:12:13.9085309Z  * [new branch]      contabench-wave6/paper-scaffold-980-roadmap-infrastructure -> origin/contabench-wave6/paper-scaffold-980-roadmap-infrastructure
+2026-12-07T00:12:13.9085945Z  * [new branch]      contabench-wave6/professional-review-packet-deepening -> origin/contabench-wave6/professional-review-packet-deepening
+2026-12-07T00:12:13.9086590Z  * [new branch]      contabench-wave6/regeneration-only-real-mode-negative-control -> origin/contabench-wave6/regeneration-only-real-mode-negative-control
+2026-12-07T00:12:13.9088776Z  * [new branch]      contabench-wave6/strict-json-policy-comparison-deepening -> origin/contabench-wave6/strict-json-policy-comparison-deepening
+2026-12-07T00:12:13.9093170Z  * [new branch]      contabench-wave6/strict-json-rehearsal-completion-harness -> origin/contabench-wave6/strict-json-rehearsal-completion-harness
+2026-12-07T00:12:13.9094817Z  * [new branch]      contabench-wave7-integrated -> origin/contabench-wave7-integrated
+2026-12-07T00:12:13.9095374Z  * [new branch]      contabench-wave7/adversarial-wave6-verifier-integration-audit -> origin/contabench-wave7/adversarial-wave6-verifier-integration-audit
+2026-12-07T00:12:13.9096215Z  * [new branch]      contabench-wave7/ci-head-recursive-recording-design -> origin/contabench-wave7/ci-head-recursive-recording-design
+2026-12-07T00:12:13.9097455Z  * [new branch]      contabench-wave7/decision-entry-reading-hazard-index -> origin/contabench-wave7/decision-entry-reading-hazard-index
+2026-12-07T00:12:13.9098374Z  * [new branch]      contabench-wave7/evidence-standin-single-run-hardening -> origin/contabench-wave7/evidence-standin-single-run-hardening
+2026-12-07T00:12:13.9105020Z  * [new branch]      contabench-wave7/gb-measurement-staleness-renewal-design -> origin/contabench-wave7/gb-measurement-staleness-renewal-design
+2026-12-07T00:12:13.9105687Z  * [new branch]      contabench-wave7/integration-stale-generated-file-harness -> origin/contabench-wave7/integration-stale-generated-file-harness
+2026-12-07T00:12:13.9106303Z  * [new branch]      contabench-wave7/legal-l234-review-evidence-deepening -> origin/contabench-wave7/legal-l234-review-evidence-deepening
+2026-12-07T00:12:13.9106893Z  * [new branch]      contabench-wave7/loss-coefficient-decision-deepening -> origin/contabench-wave7/loss-coefficient-decision-deepening
+2026-12-07T00:12:13.9107483Z  * [new branch]      contabench-wave7/named-defect-5986e38-harvest-adoption -> origin/contabench-wave7/named-defect-5986e38-harvest-adoption
+2026-12-07T00:12:13.9108102Z  * [new branch]      contabench-wave7/named-defect-gate-list-specificity-repair -> origin/contabench-wave7/named-defect-gate-list-specificity-repair
+2026-12-07T00:12:13.9109124Z  * [new branch]      contabench-wave7/professional-review-blind-minimum-packet -> origin/contabench-wave7/professional-review-blind-minimum-packet
+2026-12-07T00:12:13.9109748Z  * [new branch]      contabench-wave7/signing-reader-nbsp-crlf-harmonization -> origin/contabench-wave7/signing-reader-nbsp-crlf-harmonization
+2026-12-07T00:12:13.9110359Z  * [new branch]      contabench-wave7/statute-mutant-5986e38-report-adoption -> origin/contabench-wave7/statute-mutant-5986e38-report-adoption
+2026-12-07T00:12:13.9110979Z  * [new branch]      contabench-wave7/strict-parsing-operator-decision-packet -> origin/contabench-wave7/strict-parsing-operator-decision-packet
+2026-12-07T00:12:13.9111561Z  * [new branch]      contabench-wave7/wave6-red-lane-run-observations -> origin/contabench-wave7/wave6-red-lane-run-observations
+2026-12-07T00:12:13.9112013Z  * [new branch]      contabench-wave8-integrated -> origin/contabench-wave8-integrated
+2026-12-07T00:12:13.9112545Z  * [new branch]      contabench-wave8/adversarial-wave7-verifier-integration-audit -> origin/contabench-wave8/adversarial-wave7-verifier-integration-audit
+2026-12-07T00:12:13.9113206Z  * [new branch]      contabench-wave8/ci-head-recursive-recording-next-step -> origin/contabench-wave8/ci-head-recursive-recording-next-step
+2026-12-07T00:12:13.9113770Z  * [new branch]      contabench-wave8/full-named-defect-run-756faac -> origin/contabench-wave8/full-named-defect-run-756faac
+2026-12-07T00:12:13.9114364Z  * [new branch]      contabench-wave8/legal-l234-archive-and-professional-packet -> origin/contabench-wave8/legal-l234-archive-and-professional-packet
+2026-12-07T00:12:13.9115035Z  * [new branch]      contabench-wave8/merge-bisectability-validation-order-hardening -> origin/contabench-wave8/merge-bisectability-validation-order-hardening
+2026-12-07T00:12:13.9115682Z  * [new branch]      contabench-wave8/operator-decision-consolidation-packet -> origin/contabench-wave8/operator-decision-consolidation-packet
+2026-12-07T00:12:13.9116524Z  * [new branch]      contabench-wave8/professional-review-production-evidence-path -> origin/contabench-wave8/professional-review-production-evidence-path
+2026-12-07T00:12:13.9117609Z  * [new branch]      contabench-wave8/red-lane-run-ledger-refetch-observations -> origin/contabench-wave8/red-lane-run-ledger-refetch-observations
+2026-12-07T00:12:13.9118870Z  * [new branch]      contabench-wave8/signing-reader-residual-harmonization-design -> origin/contabench-wave8/signing-reader-residual-harmonization-design
+2026-12-07T00:12:13.9120017Z  * [new branch]      contabench-wave8/statute-mutant-m15-kill-or-legal-decision-package -> origin/contabench-wave8/statute-mutant-m15-kill-or-legal-decision-package
+2026-12-07T00:12:13.9121096Z  * [new branch]      contabench-wave8/statute-report-freshness-policy-automation -> origin/contabench-wave8/statute-report-freshness-policy-automation
+2026-12-07T00:12:13.9122314Z  * [new branch]      contabench-wave8/strict-json-unwalked-pair-rehearsal-design -> origin/contabench-wave8/strict-json-unwalked-pair-rehearsal-design
+2026-12-07T00:12:13.9123213Z  * [new branch]      contabench-wave9-integrated -> origin/contabench-wave9-integrated
+2026-12-07T00:12:13.9124122Z  * [new branch]      contabench-wave9/adversarial-wave8-verifier-integration-audit -> origin/contabench-wave9/adversarial-wave8-verifier-integration-audit
+2026-12-07T00:12:13.9125224Z  * [new branch]      contabench-wave9/ci-typed-claims-conversion-descendant -> origin/contabench-wave9/ci-typed-claims-conversion-descendant
+2026-12-07T00:12:13.9126133Z  * [new branch]      contabench-wave9/full-local-pytest-completion-evidence -> origin/contabench-wave9/full-local-pytest-completion-evidence
+2026-12-07T00:12:13.9126759Z  * [new branch]      contabench-wave9/full-named-defect-run-wave8-head -> origin/contabench-wave9/full-named-defect-run-wave8-head
+2026-12-07T00:12:13.9127429Z  * [new branch]      contabench-wave9/legal-source-acquisition-execution-packet -> origin/contabench-wave9/legal-source-acquisition-execution-packet
+2026-12-07T00:12:13.9128201Z  * [new branch]      contabench-wave9/merge-chain-strong-bisectability -> origin/contabench-wave9/merge-chain-strong-bisectability
+2026-12-07T00:12:13.9128957Z  * [new branch]      contabench-wave9/mutant-adoption-ancestry-precision -> origin/contabench-wave9/mutant-adoption-ancestry-precision
+2026-12-07T00:12:13.9129600Z  * [new branch]      contabench-wave9/operator-decision-register-execution-sharpening -> origin/contabench-wave9/operator-decision-register-execution-sharpening
+2026-12-07T00:12:13.9130301Z  * [new branch]      contabench-wave9/professional-review-real-evidence-operator-path -> origin/contabench-wave9/professional-review-real-evidence-operator-path
+2026-12-07T00:12:13.9130944Z  * [new branch]      contabench-wave9/signing-reader-hazard-repair-package -> origin/contabench-wave9/signing-reader-hazard-repair-package
+2026-12-07T00:12:13.9131471Z  * [new branch]      contabench-wave9/stale-m15-prose-repair -> origin/contabench-wave9/stale-m15-prose-repair
+2026-12-07T00:12:13.9132054Z  * [new branch]      contabench-wave9/strict-json-unwalked-pair-execution-readiness -> origin/contabench-wave9/strict-json-unwalked-pair-execution-readiness
+2026-12-07T00:12:13.9132505Z  * [new branch]      main       -> origin/main
+2026-12-07T00:12:13.9133581Z [command]/usr/bin/git branch --list --remote origin/contabench-wave15/statute-freshness-timeout-resume-measurement
+2026-12-07T00:12:13.9134085Z   origin/contabench-wave15/statute-freshness-timeout-resume-measurement
+2026-12-07T00:12:13.9134726Z [command]/usr/bin/git rev-parse refs/remotes/origin/contabench-wave15/statute-freshness-timeout-resume-measurement
+2026-12-07T00:12:13.9135080Z 6b95c076353bc09864d08adebcc20ca12fbb029e
+2026-12-07T00:12:13.9135649Z ##[endgroup]
+2026-12-07T00:12:13.9135941Z ##[group]Determining the checkout info
+2026-12-07T00:12:13.9136221Z ##[endgroup]
+2026-12-07T00:12:13.9136397Z [command]/usr/bin/git sparse-checkout disable
+2026-12-07T00:12:13.9136910Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-07T00:12:13.9168887Z ##[group]Checking out the ref
+2026-12-07T00:12:13.9172063Z [command]/usr/bin/git checkout --progress --force -B contabench-wave15/statute-freshness-timeout-resume-measurement refs/remotes/origin/contabench-wave15/statute-freshness-timeout-resume-measurement
+2026-12-07T00:12:14.0967271Z Switched to a new branch 'contabench-wave15/statute-freshness-timeout-resume-measurement'
+2026-12-07T00:12:14.0969946Z branch 'contabench-wave15/statute-freshness-timeout-resume-measurement' set up to track 'origin/contabench-wave15/statute-freshness-timeout-resume-measurement'.
+2026-12-07T00:12:14.1081484Z ##[endgroup]
+2026-12-07T00:12:14.1153184Z [command]/usr/bin/git log -1 --format=%H
+2026-12-07T00:12:14.1230994Z 6b95c076353bc09864d08adebcc20ca12fbb029e
+2026-12-07T00:12:14.1242214Z ##[group]Removing auth
+2026-12-07T00:12:14.1242545Z Removing SSH command configuration
+2026-12-07T00:12:14.1243010Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T00:12:14.1294667Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T00:12:14.1544116Z Removing HTTP extra header
+2026-12-07T00:12:14.1546542Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T00:12:14.1607482Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T00:12:14.1933323Z Removing includeIf entries pointing to credentials config files
+2026-12-07T00:12:14.1933972Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T00:12:14.1993394Z includeif.gitdir:/home/runner/work/contabench/contabench/.git.path
+2026-12-07T00:12:14.1994084Z includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path
+2026-12-07T00:12:14.1996667Z includeif.gitdir:/github/workspace/.git.path
+2026-12-07T00:12:14.1997085Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-07T00:12:14.1998335Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/contabench/contabench/.git.path
+2026-12-07T00:12:14.2055701Z /home/runner/work/_temp/git-credentials-3b36d029-e29f-4257-bbd4-8ef53e09a4d4.config
+2026-12-07T00:12:14.2081804Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/contabench/contabench/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-3b36d029\-e29f\-4257\-bbd4\-8ef53e09a4d4\.config
+2026-12-07T00:12:14.2148114Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path
+2026-12-07T00:12:14.2189300Z /home/runner/work/_temp/git-credentials-3b36d029-e29f-4257-bbd4-8ef53e09a4d4.config
+2026-12-07T00:12:14.2200559Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-3b36d029\-e29f\-4257\-bbd4\-8ef53e09a4d4\.config
+2026-12-07T00:12:14.2274696Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-07T00:12:14.2313196Z /github/runner_temp/git-credentials-3b36d029-e29f-4257-bbd4-8ef53e09a4d4.config
+2026-12-07T00:12:14.2322418Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-3b36d029\-e29f\-4257\-bbd4\-8ef53e09a4d4\.config
+2026-12-07T00:12:14.2381451Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-07T00:12:14.2424365Z /github/runner_temp/git-credentials-3b36d029-e29f-4257-bbd4-8ef53e09a4d4.config
+2026-12-07T00:12:14.2440122Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-3b36d029\-e29f\-4257\-bbd4\-8ef53e09a4d4\.config
+2026-12-07T00:12:14.2492067Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T00:12:14.2856125Z Removing credentials config '/home/runner/work/_temp/git-credentials-3b36d029-e29f-4257-bbd4-8ef53e09a4d4.config'
+2026-12-07T00:12:14.2856941Z ##[endgroup]
+2026-12-07T00:12:14.3624585Z ##[group]Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+2026-12-07T00:12:14.3624815Z with:
+2026-12-07T00:12:14.3624932Z   version: 0.13.10
+2026-12-07T00:12:14.3625056Z   enable-cache: false
+2026-12-07T00:12:14.3625193Z   activate-environment: false
+2026-12-07T00:12:14.3625339Z   no-project: false
+2026-12-07T00:12:14.3625509Z   working-directory: /home/runner/work/contabench/contabench
+2026-12-07T00:12:14.3626927Z   github-token: ***
+2026-12-07T00:12:14.3627242Z   cache-dependency-glob: **/*requirements*.txt
+**/*requirements*.in
+**/*constraints*.txt
+**/*constraints*.in
+**/pyproject.toml
+**/uv.lock
+**/*.py.lock
+
+2026-12-07T00:12:14.3627596Z   restore-cache: true
+2026-12-07T00:12:14.3627721Z   save-cache: true
+2026-12-07T00:12:14.3627843Z   prune-cache: false
+2026-12-07T00:12:14.3627968Z   cache-python: false
+2026-12-07T00:12:14.3628104Z   ignore-nothing-to-cache: false
+2026-12-07T00:12:14.3628260Z   ignore-empty-workdir: false
+2026-12-07T00:12:14.3628446Z   download-from-astral-mirror: true
+2026-12-07T00:12:14.3628711Z   add-problem-matchers: true
+2026-12-07T00:12:14.3628846Z   quiet: false
+2026-12-07T00:12:14.3628971Z   resolution-strategy: highest
+2026-12-07T00:12:14.3629111Z env:
+2026-12-07T00:12:14.3629220Z   UV_PYTHON: 3.15
+2026-12-07T00:12:14.3629342Z ##[endgroup]
+2026-12-07T00:12:14.5190443Z Fetching manifest data from https://raw.githubusercontent.com/astral-sh/versions/main/v1/uv.ndjson ...
+2026-12-07T00:12:14.6320662Z Downloading uv from "https://releases.astral.sh/github/uv/releases/download/0.13.10/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+2026-12-07T00:12:14.8444076Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/c366917f-0de0-41c0-aa5f-386cc7bf3b12 -f /home/runner/work/_temp/fadd93b0-5142-4254-b60b-ad21d74685dd
+2026-12-07T00:12:15.2321544Z Added /home/runner/.local/bin to the path
+2026-12-07T00:12:15.2323277Z Added /opt/hostedtoolcache/uv/0.13.10/x86_64 to the path
+2026-12-07T00:12:15.2324068Z Set UV_PYTHON_INSTALL_DIR to /home/runner/work/_temp/uv-python-dir
+2026-12-07T00:12:15.2324639Z Added /home/runner/work/_temp/uv-python-dir to the path
+2026-12-07T00:12:15.2347108Z Successfully installed uv version 0.13.10
+2026-12-07T00:12:15.4208304Z ##[group]Run uv sync --locked --extra dev
+2026-12-07T00:12:15.4208876Z [36;1muv sync --locked --extra dev[0m
+2026-12-07T00:12:15.4252206Z shell: /usr/bin/bash -e {0}
+2026-12-07T00:12:15.4252376Z env:
+2026-12-07T00:12:15.4252492Z   UV_PYTHON: 3.15
+2026-12-07T00:12:15.4252695Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-07T00:12:15.4252894Z ##[endgroup]
+2026-12-07T00:12:15.6269179Z Downloading cpython-3.15.2-linux-x86_64-gnu (download) (36.5MiB)
+2026-12-07T00:12:16.4661732Z  Downloaded cpython-3.15.2-linux-x86_64-gnu (download)
+2026-12-07T00:12:16.6117031Z Using CPython 3.15.2
+2026-12-07T00:12:16.6117276Z Creating virtual environment at: .venv
+2026-12-07T00:12:16.6134901Z Resolved 32 packages in 0.65ms
+2026-12-07T00:12:16.6183758Z    Building contabench @ file:///home/runner/work/contabench/contabench
+2026-12-07T00:12:16.6754503Z Downloading ruff (10.2MiB)
+2026-12-07T00:12:16.6756498Z Downloading pygments (1.2MiB)
+2026-12-07T00:12:16.6757482Z Downloading pydantic-core (2.2MiB)
+2026-12-07T00:12:16.7325005Z  Downloaded pydantic-core
+2026-12-07T00:12:16.7479123Z  Downloaded pygments
+2026-12-07T00:12:16.7902088Z  Downloaded ruff
+2026-12-07T00:12:17.2515502Z       Built contabench @ file:///home/runner/work/contabench/contabench
+2026-12-07T00:12:17.2570440Z Prepared 18 packages in 643ms
+2026-12-07T00:12:17.2703160Z Installed 18 packages in 13ms
+2026-12-07T00:12:17.2703513Z  + annotated-doc==0.0.7
+2026-12-07T00:12:17.2703778Z  + annotated-types==0.8.0
+2026-12-07T00:12:17.2704111Z  + contabench==0.1.0 (from file:///home/runner/work/contabench/contabench)
+2026-12-07T00:12:17.2704463Z  + iniconfig==2.3.1
+2026-12-07T00:12:17.2704605Z  + markdown-it-py==4.3.0
+2026-12-07T00:12:17.2704937Z  + mdurl==0.1.2
+2026-12-07T00:12:17.2705119Z  + packaging==26.4
+2026-12-07T00:12:17.2705296Z  + pluggy==1.7.0
+2026-12-07T00:12:17.2705466Z  + pydantic==2.14.4
+2026-12-07T00:12:17.2705658Z  + pydantic-core==2.50.5
+2026-12-07T00:12:17.2705856Z  + pygments==2.21.0
+2026-12-07T00:12:17.2706047Z  + pytest==9.2.0
+2026-12-07T00:12:17.2706222Z  + rich==15.0.0
+2026-12-07T00:12:17.2706390Z  + ruff==0.17.6
+2026-12-07T00:12:17.2706570Z  + shellingham==1.5.4
+2026-12-07T00:12:17.2706763Z  + typer==0.29.3
+2026-12-07T00:12:17.2706973Z  + typing-extensions==4.16.0
+2026-12-07T00:12:17.2709317Z  + typing-inspection==0.4.5
+2026-12-07T00:12:17.2851410Z ##[group]Run .venv/bin/python -VV
+2026-12-07T00:12:17.2851634Z [36;1m.venv/bin/python -VV[0m
+2026-12-07T00:12:17.2896178Z shell: /usr/bin/bash -e {0}
+2026-12-07T00:12:17.2896347Z env:
+2026-12-07T00:12:17.2896470Z   UV_PYTHON: 3.15
+2026-12-07T00:12:17.2896657Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-07T00:12:17.2896873Z ##[endgroup]
+2026-12-07T00:12:17.2999654Z Python 3.15.2 (main, Nov 24 2026, 17:00:04) [Clang 23.1.3 ]
+2026-12-07T00:12:17.3025650Z ##[group]Run make validate
+2026-12-07T00:12:17.3025821Z [36;1mmake validate[0m
+2026-12-07T00:12:17.3060104Z shell: /usr/bin/bash -e {0}
+2026-12-07T00:12:17.3060244Z env:
+2026-12-07T00:12:17.3060355Z   UV_PYTHON: 3.15
+2026-12-07T00:12:17.3060525Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-07T00:12:17.3060717Z ##[endgroup]
+2026-12-07T00:12:17.3136753Z make lint
+2026-12-07T00:12:17.3151966Z make[1]: Entering directory '/home/runner/work/contabench/contabench'
+2026-12-07T00:12:17.3164263Z .venv/bin/ruff check src tests
+2026-12-07T00:12:17.3519630Z All checks passed!
+2026-12-07T00:12:17.3523462Z .venv/bin/ruff format --check src tests
+2026-12-07T00:12:17.3956742Z 214 files already formatted
+2026-12-07T00:12:17.3971760Z make[1]: Leaving directory '/home/runner/work/contabench/contabench'
+2026-12-07T00:12:17.3973656Z make test
+2026-12-07T00:12:17.3990612Z make[1]: Entering directory '/home/runner/work/contabench/contabench'
+2026-12-07T00:12:17.3996951Z PYTHONPATH=src .venv/bin/pytest -q
+2026-12-07T00:12:26.5382634Z ........................................................................ [  2%]
+2026-12-07T00:12:36.9051702Z ........................................................................ [  4%]
+2026-12-07T00:14:31.3476597Z ........................................................................ [  6%]
+2026-12-07T00:14:38.8200850Z ........................................................................ [  8%]
+2026-12-07T00:15:01.9184429Z ........................................................................ [ 10%]
+2026-12-07T00:15:14.9863541Z ........................................................................ [ 12%]
+2026-12-07T00:18:37.2241016Z ........................................................................ [ 14%]
+2026-12-07T00:20:12.5201044Z .................F...................................................... [ 16%]
+2026-12-07T00:20:21.3138284Z ........................................................................ [ 18%]
+2026-12-07T00:20:32.5615237Z ........................................................................ [ 20%]
+2026-12-07T00:21:40.3572821Z ........................................................................ [ 22%]
+2026-12-07T00:22:08.0143423Z ........................................................................ [ 24%]
+2026-12-07T00:22:52.9391172Z ........................................................................ [ 26%]
+2026-12-07T00:25:25.2231139Z ........................................................................ [ 28%]
+2026-12-07T00:25:42.9691028Z ........................................................................ [ 31%]
+2026-12-07T00:25:43.0018245Z ........................................................................ [ 33%]
+2026-12-07T00:25:45.8072519Z ........................................................................ [ 35%]
+2026-12-07T00:26:43.8582498Z ........................................................................ [ 37%]
+2026-12-07T00:27:19.3875096Z ........................................................................ [ 39%]
+2026-12-07T00:27:23.6915893Z ........................................................................ [ 41%]
+2026-12-07T00:27:46.2292638Z ........................................................................ [ 43%]
+2026-12-07T00:30:26.1292429Z ........................................................................ [ 45%]
+2026-12-07T00:34:20.5930025Z .............................................s.......................... [ 47%]
+2026-12-07T00:35:48.7049063Z ........................................................................ [ 49%]
+2026-12-07T00:36:19.0877991Z ........................................................................ [ 51%]
+2026-12-07T00:36:22.8592366Z .s..............s................s...................................... [ 53%]
+2026-12-07T00:36:23.0457195Z ........................................................................ [ 55%]
+2026-12-07T00:36:24.6509402Z ........................................................................ [ 57%]
+2026-12-07T00:36:38.2604551Z s......sss.............................................................. [ 60%]
+2026-12-07T00:37:24.7304006Z ........................................................................ [ 62%]
+2026-12-07T00:37:49.5932857Z .....................................................xx................. [ 64%]
+2026-12-07T00:38:06.0610718Z ........................................................................ [ 66%]
+2026-12-07T00:38:20.0091503Z ........................................................................ [ 68%]
+2026-12-07T00:38:32.9826093Z ........................................................................ [ 70%]
+2026-12-07T00:38:53.7624009Z ........................................................................ [ 72%]
+2026-12-07T00:38:53.8122389Z ........................................................................ [ 74%]
+2026-12-07T00:38:53.8536655Z ........................................................................ [ 76%]
+2026-12-07T00:38:54.7426529Z ........................................................................ [ 78%]
+2026-12-07T00:39:04.2100526Z ........................................................................ [ 80%]
+2026-12-07T00:39:14.5780474Z ............................s........................................... [ 82%]
+2026-12-07T00:40:21.7158745Z ........................................................................ [ 84%]
+2026-12-07T00:40:22.3239635Z ........................................................................ [ 86%]
+2026-12-07T00:40:40.9900834Z ........................................................................ [ 89%]
+2026-12-07T00:40:41.0860879Z ........................................................................ [ 91%]
+2026-12-07T00:40:44.5933634Z ........................................................................ [ 93%]
+2026-12-07T00:40:55.8869028Z ........................................................................ [ 95%]
+2026-12-07T00:43:13.9131490Z ........................................................................ [ 97%]
+2026-12-07T00:43:32.0717381Z ........................................................................ [ 99%]
+2026-12-07T00:43:32.7040693Z ......................                                                   [100%]
+2026-12-07T00:43:32.7041189Z =================================== FAILURES ===================================
+2026-12-07T00:43:32.7041597Z _________ test_committed_controls_are_what_the_tree_gives_and_all_held _________
+2026-12-07T00:43:32.7041901Z 
+2026-12-07T00:43:32.7042131Z     def test_committed_controls_are_what_the_tree_gives_and_all_held() -> None:
+2026-12-07T00:43:32.7042532Z         report = cm.controls()
+2026-12-07T00:43:32.7042880Z >       assert (ROOT / cm.CONTROLS_REL).read_text(encoding="utf-8") == cm.render(report)
+2026-12-07T00:43:32.7043322Z E       assert '{\n  "schema...  }\n  ]\n}\n' == '{\n  "schema...  }\n  ]\n}\n'
+2026-12-07T00:43:32.7043624Z E         
+2026-12-07T00:43:32.7043890Z E         Skipping 567 identical leading characters in diff, use -v to show
+2026-12-07T00:43:32.7044227Z E         - n_held": 71,
+2026-12-07T00:43:32.7044418Z E         ?           ^
+2026-12-07T00:43:32.7044938Z E         + n_held": 73,
+2026-12-07T00:43:32.7045169Z E         ?           ^
+2026-12-07T00:43:32.7045371Z E         -   "all_held": false,
+2026-12-07T00:43:32.7045583Z E         ?               ^^^^
+2026-12-07T00:43:32.7046129Z E         +   "all_held": true,
+2026-12-07T00:43:32.7046377Z E         ?               ^^^
+2026-12-07T00:43:32.7046579Z E             "controls": [
+2026-12-07T00:43:32.7046769Z E               {
+2026-12-07T00:43:32.7046974Z E                 "control": "positive_plain_line_signs",
+2026-12-07T00:43:32.7047319Z E                 "what": "a line of its own in a plain entry signs its gate",
+2026-12-07T00:43:32.7047625Z E                 "expected": "signed",
+2026-12-07T00:43:32.7047855Z E                 "observed": "signed",
+2026-12-07T00:43:32.7048077Z E                 "held": true
+2026-12-07T00:43:32.7048270Z E               },
+2026-12-07T00:43:32.7049181Z E               {
+2026-12-07T00:43:32.7049379Z E                 "control": "placeholder_id",
+2026-12-07T00:43:32.7049657Z E                 "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7049938Z E                 "expected": "open",
+2026-12-07T00:43:32.7050161Z E                 "observed": "open",
+2026-12-07T00:43:32.7050371Z E                 "held": true
+2026-12-07T00:43:32.7050564Z E               },
+2026-12-07T00:43:32.7050723Z E               {
+2026-12-07T00:43:32.7050899Z E                 "control": "fenced",
+2026-12-07T00:43:32.7051161Z E                 "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7052095Z E                 "expected": "open",
+2026-12-07T00:43:32.7052325Z E                 "observed": "open",
+2026-12-07T00:43:32.7052913Z E                 "held": true
+2026-12-07T00:43:32.7053130Z E               },
+2026-12-07T00:43:32.7053296Z E               {
+2026-12-07T00:43:32.7053490Z E                 "control": "html_comment",
+2026-12-07T00:43:32.7053776Z E                 "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7054057Z E                 "expected": "open",
+2026-12-07T00:43:32.7054278Z E                 "observed": "open",
+2026-12-07T00:43:32.7054496Z E                 "held": true
+2026-12-07T00:43:32.7055777Z E               },
+2026-12-07T00:43:32.7055995Z E               {
+2026-12-07T00:43:32.7056183Z E                 "control": "indented",
+2026-12-07T00:43:32.7056456Z E                 "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7056739Z E                 "expected": "open",
+2026-12-07T00:43:32.7056969Z E                 "observed": "open",
+2026-12-07T00:43:32.7059414Z E                 "held": true
+2026-12-07T00:43:32.7059646Z E               },
+2026-12-07T00:43:32.7060134Z E               {
+2026-12-07T00:43:32.7060337Z E                 "control": "bulleted",
+2026-12-07T00:43:32.7060628Z E                 "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7060907Z E                 "expected": "open",
+2026-12-07T00:43:32.7061124Z E                 "observed": "open",
+2026-12-07T00:43:32.7061342Z E                 "held": true
+2026-12-07T00:43:32.7061538Z E               },
+2026-12-07T00:43:32.7061704Z E               {
+2026-12-07T00:43:32.7061887Z E                 "control": "inside_a_sentence",
+2026-12-07T00:43:32.7062174Z E                 "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7062451Z E                 "expected": "open",
+2026-12-07T00:43:32.7062667Z E                 "observed": "open",
+2026-12-07T00:43:32.7062883Z E                 "held": true
+2026-12-07T00:43:32.7063078Z E               },
+2026-12-07T00:43:32.7063243Z E               {
+2026-12-07T00:43:32.7063417Z E                 "control": "block_quote",
+2026-12-07T00:43:32.7064021Z E                 "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7064312Z E                 "expected": "open",
+2026-12-07T00:43:32.7064539Z E                 "observed": "open",
+2026-12-07T00:43:32.7064760Z E                 "held": true
+2026-12-07T00:43:32.7064952Z E               },
+2026-12-07T00:43:32.7065115Z E               {
+2026-12-07T00:43:32.7065589Z E                 "control": "joined_to_the_line_above",
+2026-12-07T00:43:32.7065931Z E                 "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7066212Z E                 "expected": "open",
+2026-12-07T00:43:32.7066430Z E                 "observed": "open",
+2026-12-07T00:43:32.7066890Z E                 "held": true
+2026-12-07T00:43:32.7067127Z E               },
+2026-12-07T00:43:32.7067295Z E               {
+2026-12-07T00:43:32.7067506Z E                 "control": "after_an_unclosed_code_span",
+2026-12-07T00:43:32.7067813Z E                 "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7068094Z E                 "expected": "open",
+2026-12-07T00:43:32.7068320Z E                 "observed": "open",
+2026-12-07T00:43:32.7069048Z E                 "held": true
+2026-12-07T00:43:32.7069242Z E               },
+2026-12-07T00:43:32.7069408Z E               {
+2026-12-07T00:43:32.7069597Z E                 "control": "inside_a_math_block",
+2026-12-07T00:43:32.7069888Z E                 "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7070167Z E                 "expected": "open",
+2026-12-07T00:43:32.7070384Z E                 "observed": "open",
+2026-12-07T00:43:32.7070593Z E                 "held": true
+2026-12-07T00:43:32.7070789Z E               },
+2026-12-07T00:43:32.7070956Z E               {
+2026-12-07T00:43:32.7071144Z E                 "control": "names_another_entry",
+2026-12-07T00:43:32.7071555Z E                 "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7071829Z E                 "expected": "open",
+2026-12-07T00:43:32.7072050Z E                 "observed": "open",
+2026-12-07T00:43:32.7072266Z E                 "held": true
+2026-12-07T00:43:32.7072455Z E               },
+2026-12-07T00:43:32.7072618Z E               {
+2026-12-07T00:43:32.7072805Z E                 "control": "unknown_option",
+2026-12-07T00:43:32.7073083Z E                 "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7073362Z E                 "expected": "open",
+2026-12-07T00:43:32.7073582Z E                 "observed": "open",
+2026-12-07T00:43:32.7073798Z E                 "held": true
+2026-12-07T00:43:32.7073987Z E               },
+2026-12-07T00:43:32.7074147Z E               {
+2026-12-07T00:43:32.7074342Z E                 "control": "signed_then_withdrawn",
+2026-12-07T00:43:32.7074636Z E                 "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7074911Z E                 "expected": "open",
+2026-12-07T00:43:32.7075128Z E                 "observed": "open",
+2026-12-07T00:43:32.7075340Z E                 "held": true
+2026-12-07T00:43:32.7075531Z E               },
+2026-12-07T00:43:32.7075691Z E               {
+2026-12-07T00:43:32.7075895Z E                 "control": "no_break_space_lines_around",
+2026-12-07T00:43:32.7076230Z E                 "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7076540Z E                 "expected": "open",
+2026-12-07T00:43:32.7076752Z E                 "observed": "open",
+2026-12-07T00:43:32.7076965Z E                 "held": true
+2026-12-07T00:43:32.7077151Z E               },
+2026-12-07T00:43:32.7077310Z E               {
+2026-12-07T00:43:32.7077505Z E                 "control": "no_break_space_line_above",
+2026-12-07T00:43:32.7077832Z E                 "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7078139Z E                 "expected": "open",
+2026-12-07T00:43:32.7078356Z E                 "observed": "open",
+2026-12-07T00:43:32.7080957Z E                 "held": true
+2026-12-07T00:43:32.7081371Z E               },
+2026-12-07T00:43:32.7082102Z E               {
+2026-12-07T00:43:32.7082328Z E                 "control": "no_break_space_line_below",
+2026-12-07T00:43:32.7082711Z E                 "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7083022Z E                 "expected": "open",
+2026-12-07T00:43:32.7083241Z E                 "observed": "open",
+2026-12-07T00:43:32.7083460Z E                 "held": true
+2026-12-07T00:43:32.7083650Z E               },
+2026-12-07T00:43:32.7083812Z E               {
+2026-12-07T00:43:32.7084019Z E                 "control": "line_separator_lines_around",
+2026-12-07T00:43:32.7084359Z E                 "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7085014Z E                 "expected": "open",
+2026-12-07T00:43:32.7085252Z E                 "observed": "open",
+2026-12-07T00:43:32.7085470Z E                 "held": true
+2026-12-07T00:43:32.7085656Z E               },
+2026-12-07T00:43:32.7086107Z E               {
+2026-12-07T00:43:32.7086359Z E                 "control": "form_feed_lines_around",
+2026-12-07T00:43:32.7087016Z E                 "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7087318Z E                 "expected": "open",
+2026-12-07T00:43:32.7087530Z E                 "observed": "open",
+2026-12-07T00:43:32.7087743Z E                 "held": true
+2026-12-07T00:43:32.7087930Z E               },
+2026-12-07T00:43:32.7088087Z E               {
+2026-12-07T00:43:32.7088261Z E                 "control": "crlf_line_end",
+2026-12-07T00:43:32.7088726Z E                 "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7089024Z E                 "expected": "open",
+2026-12-07T00:43:32.7089236Z E                 "observed": "open",
+2026-12-07T00:43:32.7089675Z E                 "held": true
+2026-12-07T00:43:32.7089861Z E               },
+2026-12-07T00:43:32.7090020Z E               {
+2026-12-07T00:43:32.7090539Z E                 "control": "crlf_blank_lines_around",
+2026-12-07T00:43:32.7090897Z E                 "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7091207Z E                 "expected": "open",
+2026-12-07T00:43:32.7092404Z E                 "observed": "open",
+2026-12-07T00:43:32.7092636Z E                 "held": true
+2026-12-07T00:43:32.7092844Z E               },
+2026-12-07T00:43:32.7093005Z E               {
+2026-12-07T00:43:32.7093181Z E                 "control": "crlf_entry",
+2026-12-07T00:43:32.7093488Z E                 "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7093788Z E                 "expected": "open",
+2026-12-07T00:43:32.7094014Z E                 "observed": "open",
+2026-12-07T00:43:32.7094230Z E                 "held": true
+2026-12-07T00:43:32.7094426Z E               },
+2026-12-07T00:43:32.7094589Z E               {
+2026-12-07T00:43:32.7094820Z E                 "control": "signed_then_withdrawn_with_no_break_spaces",
+2026-12-07T00:43:32.7095525Z E                 "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7095861Z E                 "expected": "open",
+2026-12-07T00:43:32.7096086Z E                 "observed": "open",
+2026-12-07T00:43:32.7096302Z E                 "held": true
+2026-12-07T00:43:32.7096707Z E               },
+2026-12-07T00:43:32.7097219Z E               {
+2026-12-07T00:43:32.7097452Z E                 "control": "signed_then_withdrawn_in_a_crlf_line",
+2026-12-07T00:43:32.7097803Z E                 "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7098112Z E                 "expected": "open",
+2026-12-07T00:43:32.7098333Z E                 "observed": "open",
+2026-12-07T00:43:32.7098695Z E                 "held": true
+2026-12-07T00:43:32.7098891Z E               },
+2026-12-07T00:43:32.7099051Z E               {
+2026-12-07T00:43:32.7099268Z E                 "control": "positive_space_and_tab_lines_around",
+2026-12-07T00:43:32.7099690Z E                 "what": "lines of spaces and tabs are blank lines, and the line between them signs",
+2026-12-07T00:43:32.7100055Z E                 "expected": "signed",
+2026-12-07T00:43:32.7100284Z E                 "observed": "signed",
+2026-12-07T00:43:32.7100502Z E                 "held": true
+2026-12-07T00:43:32.7100687Z E               },
+2026-12-07T00:43:32.7100843Z E               {
+2026-12-07T00:43:32.7101021Z E                 "control": "unknown_gate",
+2026-12-07T00:43:32.7101340Z E                 "what": "a line for a gate that does not exist is listed as ignored",
+2026-12-07T00:43:32.7101658Z E                 "expected": 1,
+2026-12-07T00:43:32.7101865Z E                 "observed": 1,
+2026-12-07T00:43:32.7102067Z E                 "held": true
+2026-12-07T00:43:32.7102258Z E               },
+2026-12-07T00:43:32.7102423Z E               {
+2026-12-07T00:43:32.7102620Z E                 "control": "two_options_for_one_gate",
+2026-12-07T00:43:32.7102948Z E                 "what": "two entries that sign different options sign nothing",
+2026-12-07T00:43:32.7103263Z E                 "expected": "open",
+2026-12-07T00:43:32.7103479Z E                 "observed": "open",
+2026-12-07T00:43:32.7103947Z E                 "held": true
+2026-12-07T00:43:32.7104143Z E               },
+2026-12-07T00:43:32.7104304Z E               {
+2026-12-07T00:43:32.7104504Z E                 "control": "entry_id_used_twice",
+2026-12-07T00:43:32.7104802Z E                 "what": "an id that heads two entries signs nothing",
+2026-12-07T00:43:32.7105081Z E                 "expected": "open",
+2026-12-07T00:43:32.7105303Z E                 "observed": "open",
+2026-12-07T00:43:32.7105516Z E                 "held": true
+2026-12-07T00:43:32.7105702Z E               },
+2026-12-07T00:43:32.7105859Z E               {
+2026-12-07T00:43:32.7106059Z E                 "control": "evidence_gate_cannot_be_signed",
+2026-12-07T00:43:32.7106496Z E                 "what": "a choice line on an evidence gate signs nothing",
+2026-12-07T00:43:32.7106792Z E                 "expected": "open",
+2026-12-07T00:43:32.7107007Z E                 "observed": "open",
+2026-12-07T00:43:32.7107217Z E                 "held": true
+2026-12-07T00:43:32.7107405Z E               },
+2026-12-07T00:43:32.7107566Z E               {
+2026-12-07T00:43:32.7107766Z E                 "control": "probe_gate_cannot_be_signed",
+2026-12-07T00:43:32.7108106Z E                 "what": "a decision gate that has a probe is not closed by a line",
+2026-12-07T00:43:32.7108932Z E                 "expected": "open",
+2026-12-07T00:43:32.7109162Z E                 "observed": "open",
+2026-12-07T00:43:32.7109377Z E                 "held": true
+2026-12-07T00:43:32.7109899Z E               },
+2026-12-07T00:43:32.7110080Z E               {
+2026-12-07T00:43:32.7110282Z E                 "control": "waiver_is_not_a_closure",
+2026-12-07T00:43:32.7110601Z E                 "what": "a waiver is reported as waived, not as closed",
+2026-12-07T00:43:32.7110892Z E                 "expected": "waived",
+2026-12-07T00:43:32.7111118Z E                 "observed": "waived",
+2026-12-07T00:43:32.7111334Z E                 "held": true
+2026-12-07T00:43:32.7111527Z E               },
+2026-12-07T00:43:32.7111689Z E               {
+2026-12-07T00:43:32.7111887Z E                 "control": "real_decisions_sign_nothing",
+2026-12-07T00:43:32.7112237Z E                 "what": "the committed DECISIONS.md carries no standing signature",
+2026-12-07T00:43:32.7112557Z E                 "expected": 0,
+2026-12-07T00:43:32.7112761Z E                 "observed": 0,
+2026-12-07T00:43:32.7112960Z E                 "held": true
+2026-12-07T00:43:32.7113145Z E               },
+2026-12-07T00:43:32.7113300Z E               {
+2026-12-07T00:43:32.7113511Z E                 "control": "every_decision_signed_evidence_open",
+2026-12-07T00:43:32.7114168Z E                 "what": "with every decision gate signed and no evidence added, the tag is still refused",
+2026-12-07T00:43:32.7114928Z E                 "expected": true,
+2026-12-07T00:43:32.7115164Z E                 "observed": true,
+2026-12-07T00:43:32.7115374Z E                 "held": true
+2026-12-07T00:43:32.7115870Z E               },
+2026-12-07T00:43:32.7116066Z E               {
+2026-12-07T00:43:32.7116276Z E                 "control": "one_before_tag_gate_open",
+2026-12-07T00:43:32.7116641Z E                 "what": "one open before-tag gate refuses the tag and is the reason named",
+2026-12-07T00:43:32.7117310Z E                 "expected": [
+2026-12-07T00:43:32.7117547Z E                   "freeze:gold-review-bound"
+2026-12-07T00:43:32.7117782Z E                 ],
+2026-12-07T00:43:32.7117956Z E                 "observed": [
+2026-12-07T00:43:32.7118174Z E                   "freeze:gold-review-bound"
+2026-12-07T00:43:32.7118400Z E                 ],
+2026-12-07T00:43:32.7118717Z E                 "held": true
+2026-12-07T00:43:32.7118909Z E               },
+2026-12-07T00:43:32.7119066Z E               {
+2026-12-07T00:43:32.7119263Z E                 "control": "positive_everything_closed",
+2026-12-07T00:43:32.7119610Z E                 "what": "with every gate closed the tag preflight has no reason left",
+2026-12-07T00:43:32.7119939Z E                 "expected": false,
+2026-12-07T00:43:32.7120390Z E                 "observed": false,
+2026-12-07T00:43:32.7120601Z E                 "held": true
+2026-12-07T00:43:32.7120795Z E               },
+2026-12-07T00:43:32.7120954Z E               {
+2026-12-07T00:43:32.7121170Z E                 "control": "all_closed_no_authorization_leak_probe",
+2026-12-07T00:43:32.7121590Z E                 "what": "with every gate closed and no authorization line the action is still refused",
+2026-12-07T00:43:32.7121957Z E                 "expected": [
+2026-12-07T00:43:32.7122168Z E                   "authorization:leak_probe"
+2026-12-07T00:43:32.7123316Z E                 ],
+2026-12-07T00:43:32.7123726Z E                 "observed": [
+2026-12-07T00:43:32.7123946Z E                   "authorization:leak_probe"
+2026-12-07T00:43:32.7124513Z E                 ],
+2026-12-07T00:43:32.7124713Z E                 "held": true
+2026-12-07T00:43:32.7124906Z E               },
+2026-12-07T00:43:32.7125065Z E               {
+2026-12-07T00:43:32.7125320Z E                 "control": "all_closed_no_authorization_freeze_generation",
+2026-12-07T00:43:32.7125763Z E                 "what": "with every gate closed and no authorization line the action is still refused",
+2026-12-07T00:43:32.7126138Z E                 "expected": [
+2026-12-07T00:43:32.7126367Z E                   "authorization:freeze_generation"
+2026-12-07T00:43:32.7126608Z E                 ],
+2026-12-07T00:43:32.7126788Z E                 "observed": [
+2026-12-07T00:43:32.7127019Z E                   "authorization:freeze_generation"
+2026-12-07T00:43:32.7127265Z E                 ],
+2026-12-07T00:43:32.7127442Z E                 "held": true
+2026-12-07T00:43:32.7127632Z E               },
+2026-12-07T00:43:32.7127797Z E               {
+2026-12-07T00:43:32.7128042Z E                 "control": "all_closed_no_authorization_confirmatory_run",
+2026-12-07T00:43:32.7128653Z E                 "what": "with every gate closed and no authorization line the action is still refused",
+2026-12-07T00:43:32.7129031Z E                 "expected": [
+2026-12-07T00:43:32.7129409Z E                   "authorization:confirmatory_run"
+2026-12-07T00:43:32.7129644Z E                 ],
+2026-12-07T00:43:32.7129819Z E                 "observed": [
+2026-12-07T00:43:32.7130037Z E                   "authorization:confirmatory_run"
+2026-12-07T00:43:32.7130270Z E                 ],
+2026-12-07T00:43:32.7130440Z E                 "held": true
+2026-12-07T00:43:32.7130632Z E               },
+2026-12-07T00:43:32.7130788Z E               {
+2026-12-07T00:43:32.7131002Z E                 "control": "authorization_with_gates_open",
+2026-12-07T00:43:32.7131790Z E                 "what": "an authorization line for the probe, with the gates before it open, leaves the probe refused and no longer for want of the line",
+2026-12-07T00:43:32.7132336Z E                 "expected": [
+2026-12-07T00:43:32.7132545Z E                   true,
+2026-12-07T00:43:32.7132732Z E                   false
+2026-12-07T00:43:32.7132911Z E                 ],
+2026-12-07T00:43:32.7133093Z E                 "observed": [
+2026-12-07T00:43:32.7133291Z E                   true,
+2026-12-07T00:43:32.7133473Z E                   false
+2026-12-07T00:43:32.7133652Z E                 ],
+2026-12-07T00:43:32.7133832Z E                 "held": true
+2026-12-07T00:43:32.7134022Z E               },
+2026-12-07T00:43:32.7134188Z E               {
+2026-12-07T00:43:32.7134410Z E                 "control": "deferred_gate_still_refuses_the_run",
+2026-12-07T00:43:32.7134834Z E                 "what": "a gate deferred to before the run stops refusing the tag and refuses the run",
+2026-12-07T00:43:32.7135206Z E                 "expected": [
+2026-12-07T00:43:32.7135402Z E                   false,
+2026-12-07T00:43:32.7135585Z E                   true
+2026-12-07T00:43:32.7135762Z E                 ],
+2026-12-07T00:43:32.7135937Z E                 "observed": [
+2026-12-07T00:43:32.7136133Z E                   false,
+2026-12-07T00:43:32.7136316Z E                   true
+2026-12-07T00:43:32.7136493Z E                 ],
+2026-12-07T00:43:32.7136867Z E                 "held": true
+2026-12-07T00:43:32.7137061Z E               },
+2026-12-07T00:43:32.7137218Z E               {
+2026-12-07T00:43:32.7137448Z E                 "control": "staging_line_does_not_outrank_a_dependant",
+2026-12-07T00:43:32.7138112Z E                 "what": "a gate signed not_blocking that a before-tag gate waits on still binds before the tag, is listed as overridden and is still a reason the tag is refused",
+2026-12-07T00:43:32.7138856Z E                 "expected": [
+2026-12-07T00:43:32.7139057Z E                   "not_blocking",
+2026-12-07T00:43:32.7139268Z E                   "before_tag",
+2026-12-07T00:43:32.7139577Z E                   true,
+2026-12-07T00:43:32.7139754Z E                   true
+2026-12-07T00:43:32.7139932Z E                 ],
+2026-12-07T00:43:32.7140105Z E                 "observed": [
+2026-12-07T00:43:32.7140301Z E                   "not_blocking",
+2026-12-07T00:43:32.7140513Z E                   "before_tag",
+2026-12-07T00:43:32.7140714Z E                   true,
+2026-12-07T00:43:32.7140893Z E                   true
+2026-12-07T00:43:32.7141066Z E                 ],
+2026-12-07T00:43:32.7141235Z E                 "held": true
+2026-12-07T00:43:32.7141421Z E               },
+2026-12-07T00:43:32.7141580Z E               {
+2026-12-07T00:43:32.7141831Z E                 "control": "positive_staging_line_moves_a_gate_nothing_waits_on",
+2026-12-07T00:43:32.7142315Z E                 "what": "a gate nothing waits on, signed not_blocking, stops being a reason the tag is refused",
+2026-12-07T00:43:32.7142708Z E                 "expected": false,
+2026-12-07T00:43:32.7142924Z E                 "observed": false,
+2026-12-07T00:43:32.7143142Z E                 "held": true
+2026-12-07T00:43:32.7143331Z E               },
+2026-12-07T00:43:32.7143494Z E               {
+2026-12-07T00:43:32.7143696Z E                 "control": "inheritance_never_loosens",
+2026-12-07T00:43:32.7144153Z E                 "what": "no gate binds later than its own stage, and an unstaged gate binds before the tag or stays unstaged",
+2026-12-07T00:43:32.7144584Z E                 "expected": [],
+2026-12-07T00:43:32.7144797Z E                 "observed": [],
+2026-12-07T00:43:32.7145001Z E                 "held": true
+2026-12-07T00:43:32.7145191Z E               },
+2026-12-07T00:43:32.7145351Z E               {
+2026-12-07T00:43:32.7145561Z E                 "control": "every_reason_names_its_next_step",
+2026-12-07T00:43:32.7145955Z E                 "what": "every reason of every action carries a class, an owner and a next step",
+2026-12-07T00:43:32.7146313Z E                 "expected": [],
+2026-12-07T00:43:32.7146523Z E                 "observed": [],
+2026-12-07T00:43:32.7146722Z E                 "held": true
+2026-12-07T00:43:32.7146906Z E               },
+2026-12-07T00:43:32.7147064Z E               {
+2026-12-07T00:43:32.7147287Z E                 "control": "no_verifier_finding_leaves_but_by_a_probe",
+2026-12-07T00:43:32.7148217Z E                 "what": "a finding of the verifier report with no open gate has every gate closed by a probe on committed files: the mapping, a signature or a waiver closes none (D134; on the lane every finding was open, and D121 and D122 have since recorded the two hosted runs)",
+2026-12-07T00:43:32.7149458Z E                 "expected": [],
+2026-12-07T00:43:32.7149680Z E                 "observed": [],
+2026-12-07T00:43:32.7149888Z E                 "held": true
+2026-12-07T00:43:32.7150079Z E               },
+2026-12-07T00:43:32.7150241Z E               {
+2026-12-07T00:43:32.7150467Z E                 "control": "every_open_gate_the_tag_needs_is_a_reason",
+2026-12-07T00:43:32.7150939Z E                 "what": "every open gate that binds before the tag or is unstaged is a reason the tag is refused",
+2026-12-07T00:43:32.7151333Z E                 "expected": [],
+2026-12-07T00:43:32.7151534Z E                 "observed": [],
+2026-12-07T00:43:32.7151735Z E                 "held": true
+2026-12-07T00:43:32.7151926Z E               },
+2026-12-07T00:43:32.7152289Z E               {
+2026-12-07T00:43:32.7152844Z E                 "control": "a_dependency_binds_with_its_dependant",
+2026-12-07T00:43:32.7153261Z E                 "what": "every gate a before-tag gate waits on binds before the tag",
+2026-12-07T00:43:32.7153581Z E                 "expected": [],
+2026-12-07T00:43:32.7153785Z E                 "observed": [],
+2026-12-07T00:43:32.7154316Z E                 "held": true
+2026-12-07T00:43:32.7154519Z E               },
+2026-12-07T00:43:32.7154728Z E               {
+2026-12-07T00:43:32.7154988Z E                 "control": "every_closed_hand_written_gate_says_what_is_unchecked",
+2026-12-07T00:43:32.7155633Z E                 "what": "a closed gate of the spec states what its probe does not check",
+2026-12-07T00:43:32.7155967Z E                 "expected": [],
+2026-12-07T00:43:32.7156175Z E                 "observed": [],
+2026-12-07T00:43:32.7156382Z E                 "held": true
+2026-12-07T00:43:32.7156570Z E               },
+2026-12-07T00:43:32.7156725Z E               {
+2026-12-07T00:43:32.7156984Z E                 "control": "a_decision_gate_step_carries_the_line_and_every_option",
+2026-12-07T00:43:32.7157485Z E                 "what": "the next step of a decision gate that waits on nothing has the signing line and each option",
+2026-12-07T00:43:32.7157894Z E                 "expected": [],
+2026-12-07T00:43:32.7158095Z E                 "observed": [],
+2026-12-07T00:43:32.7158299Z E                 "held": true
+2026-12-07T00:43:32.7158631Z E               },
+2026-12-07T00:43:32.7158793Z E               {
+2026-12-07T00:43:32.7159012Z E                 "control": "preflight_owner_filter_shows_one_owner",
+2026-12-07T00:43:32.7159462Z E                 "what": "with an owner given the preflight text names that owner's reasons and no other owner's",
+2026-12-07T00:43:32.7160218Z E                 "expected": [
+2026-12-07T00:43:32.7160428Z E                   true,
+2026-12-07T00:43:32.7160612Z E                   false,
+2026-12-07T00:43:32.7160795Z E                   2,
+2026-12-07T00:43:32.7161305Z E                   2
+2026-12-07T00:43:32.7161485Z E                 ],
+2026-12-07T00:43:32.7161662Z E                 "observed": [
+2026-12-07T00:43:32.7161870Z E                   true,
+2026-12-07T00:43:32.7162049Z E                   false,
+2026-12-07T00:43:32.7162231Z E                   2,
+2026-12-07T00:43:32.7162404Z E                   2
+2026-12-07T00:43:32.7162574Z E                 ],
+2026-12-07T00:43:32.7162746Z E                 "held": true
+2026-12-07T00:43:32.7162936Z E               },
+2026-12-07T00:43:32.7163098Z E               {
+2026-12-07T00:43:32.7163292Z E                 "control": "reason_counts_add_up",
+2026-12-07T00:43:32.7163714Z E                 "what": "for every action the reasons by class and by owner each sum to the number of reasons",
+2026-12-07T00:43:32.7164123Z E                 "expected": [],
+2026-12-07T00:43:32.7164328Z E                 "observed": [],
+2026-12-07T00:43:32.7164530Z E                 "held": true
+2026-12-07T00:43:32.7164720Z E               },
+2026-12-07T00:43:32.7164884Z E               {
+2026-12-07T00:43:32.7165139Z E                 "control": "closure_line_does_not_sign_issue-25-amount-type",
+2026-12-07T00:43:32.7165594Z E                 "what": "a gate that has its own signature record (D113) is not signed by a closure line",
+2026-12-07T00:43:32.7165987Z E                 "expected": "open",
+2026-12-07T00:43:32.7166462Z E                 "observed": "open",
+2026-12-07T00:43:32.7166709Z E                 "held": true
+2026-12-07T00:43:32.7166902Z E               },
+2026-12-07T00:43:32.7167063Z E               {
+2026-12-07T00:43:32.7167322Z E                 "control": "closure_line_does_not_sign_issue-25-t1real-envelope",
+2026-12-07T00:43:32.7167807Z E                 "what": "a gate that has its own signature record (D113) is not signed by a closure line",
+2026-12-07T00:43:32.7168197Z E                 "expected": "open",
+2026-12-07T00:43:32.7168421Z E                 "observed": "open",
+2026-12-07T00:43:32.7168997Z E                 "held": true
+2026-12-07T00:43:32.7169193Z E               },
+2026-12-07T00:43:32.7169357Z E               {
+2026-12-07T00:43:32.7169591Z E                 "control": "committed_entries_all_ingested_or_own",
+2026-12-07T00:43:32.7170077Z E                 "what": "the committed DECISIONS.md has no entry after the ingested range that the spec does not name",
+2026-12-07T00:43:32.7170515Z E                 "expected": [],
+2026-12-07T00:43:32.7170732Z E         -       "observed": [
+2026-12-07T00:43:32.7170940Z E         +       "observed": [],
+2026-12-07T00:43:32.7171152Z E         ?                    ++
+2026-12-07T00:43:32.7171455Z E         -         "D241"
+2026-12-07T00:43:32.7171642Z E         -       ],
+2026-12-07T00:43:32.7171822Z E         -       "held": false
+2026-12-07T00:43:32.7172019Z E         ?               ^^^^
+2026-12-07T00:43:32.7172216Z E         +       "held": true
+2026-12-07T00:43:32.7172416Z E         ?               ^^^
+2026-12-07T00:43:32.7172605Z E               },
+2026-12-07T00:43:32.7172768Z E               {
+2026-12-07T00:43:32.7172998Z E                 "control": "entry_after_the_range_refuses_the_tag",
+2026-12-07T00:43:32.7173838Z E                 "what": "an entry after the ingested range that the spec does not name is a reason the tag is refused",
+2026-12-07T00:43:32.7174273Z E                 "expected": [
+2026-12-07T00:43:32.7174953Z E                   "1 entries of DECISIONS.md are after the range the closure spec accounts for: D901"
+2026-12-07T00:43:32.7175335Z E                 ],
+2026-12-07T00:43:32.7175530Z E                 "observed": [
+2026-12-07T00:43:32.7175904Z E         -         "2 entries of DECISIONS.md are after the range the closure spec accounts for: D241, D901"
+2026-12-07T00:43:32.7176403Z E         ?          ^                                                                           ------
+2026-12-07T00:43:32.7176848Z E         +         "1 entries of DECISIONS.md are after the range the closure spec accounts for: D901"
+2026-12-07T00:43:32.7177222Z E         ?          ^
+2026-12-07T00:43:32.7177405Z E                 ],
+2026-12-07T00:43:32.7177589Z E         -       "held": false
+2026-12-07T00:43:32.7177793Z E         ?               ^^^^
+2026-12-07T00:43:32.7177997Z E         +       "held": true
+2026-12-07T00:43:32.7179285Z E         ?               ^^^
+2026-12-07T00:43:32.7179490Z E               },
+2026-12-07T00:43:32.7179657Z E               {
+2026-12-07T00:43:32.7180164Z E                 "control": "probe_empty_refuses_a_list_with_rows",
+2026-12-07T00:43:32.7180592Z E                 "what": "a probe of this kind gives this answer on committed files",
+2026-12-07T00:43:32.7180927Z E                 "expected": false,
+2026-12-07T00:43:32.7181144Z E                 "observed": false,
+2026-12-07T00:43:32.7181364Z E                 "held": true
+2026-12-07T00:43:32.7181555Z E               },
+2026-12-07T00:43:32.7181712Z E               {
+2026-12-07T00:43:32.7181950Z E                 "control": "probe_json_any_refuses_a_prefix_no_row_has",
+2026-12-07T00:43:32.7182351Z E                 "what": "a probe of this kind gives this answer on committed files",
+2026-12-07T00:43:32.7182699Z E                 "expected": false,
+2026-12-07T00:43:32.7182913Z E                 "observed": false,
+2026-12-07T00:43:32.7183119Z E                 "held": true
+2026-12-07T00:43:32.7183309Z E               },
+2026-12-07T00:43:32.7183469Z E               {
+2026-12-07T00:43:32.7183937Z E                 "control": "positive_probe_json_any_finds_a_row",
+2026-12-07T00:43:32.7184628Z E                 "what": "a probe of this kind gives this answer on committed files",
+2026-12-07T00:43:32.7184987Z E                 "expected": true,
+2026-12-07T00:43:32.7185672Z E                 "observed": true,
+2026-12-07T00:43:32.7185903Z E                 "held": true
+2026-12-07T00:43:32.7186621Z E               },
+2026-12-07T00:43:32.7186799Z E               {
+2026-12-07T00:43:32.7187050Z E                 "control": "probe_text_refuses_a_sentence_the_file_lacks",
+2026-12-07T00:43:32.7187635Z E                 "what": "a probe of this kind gives this answer on committed files",
+2026-12-07T00:43:32.7199816Z E                 "expected": false,
+2026-12-07T00:43:32.7200100Z E                 "observed": false,
+2026-12-07T00:43:32.7200318Z E                 "held": true
+2026-12-07T00:43:32.7200510Z E               },
+2026-12-07T00:43:32.7200677Z E               {
+2026-12-07T00:43:32.7201089Z E                 "control": "probe_any_of_two_failures_fails",
+2026-12-07T00:43:32.7201501Z E                 "what": "a probe of this kind gives this answer on committed files",
+2026-12-07T00:43:32.7201830Z E                 "expected": false,
+2026-12-07T00:43:32.7202251Z E                 "observed": false,
+2026-12-07T00:43:32.7202460Z E                 "held": true
+2026-12-07T00:43:32.7202647Z E               },
+2026-12-07T00:43:32.7202808Z E               {
+2026-12-07T00:43:32.7202987Z E                 "control": "spec_cycle",
+2026-12-07T00:43:32.7203258Z E                 "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7203525Z E                 "expected": true,
+2026-12-07T00:43:32.7203735Z E                 "observed": true,
+2026-12-07T00:43:32.7203944Z E                 "held": true
+2026-12-07T00:43:32.7204129Z E               },
+2026-12-07T00:43:32.7204287Z E               {
+2026-12-07T00:43:32.7204478Z E                 "control": "spec_unknown_dependency",
+2026-12-07T00:43:32.7204755Z E                 "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7205019Z E                 "expected": true,
+2026-12-07T00:43:32.7205232Z E                 "observed": true,
+2026-12-07T00:43:32.7205440Z E                 "held": true
+2026-12-07T00:43:32.7205635Z E               },
+2026-12-07T00:43:32.7205798Z E               {
+2026-12-07T00:43:32.7206008Z E                 "control": "spec_stage_basis_not_in_the_file",
+2026-12-07T00:43:32.7206306Z E                 "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7206565Z E                 "expected": true,
+2026-12-07T00:43:32.7206778Z E                 "observed": true,
+2026-12-07T00:43:32.7206982Z E                 "held": true
+2026-12-07T00:43:32.7207173Z E               },
+2026-12-07T00:43:32.7207334Z E               {
+2026-12-07T00:43:32.7207529Z E                 "control": "spec_issue_without_a_gate",
+2026-12-07T00:43:32.7207818Z E                 "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7208451Z E                 "expected": true,
+2026-12-07T00:43:32.7208828Z E                 "observed": true,
+2026-12-07T00:43:32.7210063Z E                 "held": true
+2026-12-07T00:43:32.7210321Z E               },
+2026-12-07T00:43:32.7210491Z E               {
+2026-12-07T00:43:32.7210693Z E                 "control": "spec_stage_without_basis",
+2026-12-07T00:43:32.7210982Z E                 "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7211244Z E                 "expected": true,
+2026-12-07T00:43:32.7211456Z E                 "observed": true,
+2026-12-07T00:43:32.7211672Z E                 "held": true
+2026-12-07T00:43:32.7211861Z E               },
+2026-12-07T00:43:32.7212020Z E               {
+2026-12-07T00:43:32.7212215Z E                 "control": "spec_freeze_item_left_out",
+2026-12-07T00:43:32.7212494Z E                 "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7212753Z E                 "expected": true,
+2026-12-07T00:43:32.7212960Z E                 "observed": true,
+2026-12-07T00:43:32.7213472Z E                 "held": true
+2026-12-07T00:43:32.7213670Z E               },
+2026-12-07T00:43:32.7213831Z E               {
+2026-12-07T00:43:32.7214053Z E                 "control": "spec_gate_without_missing_evidence",
+2026-12-07T00:43:32.7214620Z E                 "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7214933Z E                 "expected": true,
+2026-12-07T00:43:32.7215156Z E                 "observed": true,
+2026-12-07T00:43:32.7215377Z E                 "held": true
+2026-12-07T00:43:32.7215569Z E               },
+2026-12-07T00:43:32.7215995Z E               {
+2026-12-07T00:43:32.7216219Z E                 "control": "spec_finding_without_a_gate_or_a_reason",
+2026-12-07T00:43:32.7216536Z E                 "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7216794Z E                 "expected": true,
+2026-12-07T00:43:32.7217005Z E                 "observed": true,
+2026-12-07T00:43:32.7217211Z E                 "held": true
+2026-12-07T00:43:32.7217396Z E               },
+2026-12-07T00:43:32.7217555Z E               {
+2026-12-07T00:43:32.7217760Z E                 "control": "spec_finding_with_an_unknown_gate",
+2026-12-07T00:43:32.7218064Z E                 "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7218828Z E                 "expected": true,
+2026-12-07T00:43:32.7219066Z E                 "observed": true,
+2026-12-07T00:43:32.7219279Z E                 "held": true
+2026-12-07T00:43:32.7219471Z E               },
+2026-12-07T00:43:32.7219635Z E               {
+2026-12-07T00:43:32.7219850Z E                 "control": "spec_entry_of_the_range_left_out",
+2026-12-07T00:43:32.7220150Z E                 "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7220414Z E                 "expected": true,
+2026-12-07T00:43:32.7220624Z E                 "observed": true,
+2026-12-07T00:43:32.7220834Z E                 "held": true
+2026-12-07T00:43:32.7221019Z E               },
+2026-12-07T00:43:32.7221178Z E               {
+2026-12-07T00:43:32.7221394Z E                 "control": "spec_entry_without_a_gate_or_a_reason",
+2026-12-07T00:43:32.7222015Z E                 "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7222297Z E                 "expected": true,
+2026-12-07T00:43:32.7222513Z E                 "observed": true,
+2026-12-07T00:43:32.7222725Z E                 "held": true
+2026-12-07T00:43:32.7223187Z E               },
+2026-12-07T00:43:32.7223365Z E               {
+2026-12-07T00:43:32.7223583Z E                 "control": "spec_range_past_the_last_entry",
+2026-12-07T00:43:32.7223890Z E                 "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7224156Z E                 "expected": true,
+2026-12-07T00:43:32.7224367Z E                 "observed": true,
+2026-12-07T00:43:32.7224579Z E                 "held": true
+2026-12-07T00:43:32.7224763Z E               },
+2026-12-07T00:43:32.7224928Z E               {
+2026-12-07T00:43:32.7225113Z E                 "control": "spec_as_committed",
+2026-12-07T00:43:32.7225390Z E                 "what": "the committed spec has no problem",
+2026-12-07T00:43:32.7225649Z E                 "expected": [],
+2026-12-07T00:43:32.7225853Z E                 "observed": [],
+2026-12-07T00:43:32.7226060Z E                 "held": true
+2026-12-07T00:43:32.7226252Z E               }
+2026-12-07T00:43:32.7226411Z E             ]
+2026-12-07T00:43:32.7226572Z E           }
+2026-12-07T00:43:32.7226671Z 
+2026-12-07T00:43:32.7226785Z tests/test_closure_matrix.py:82: AssertionError
+2026-12-07T00:43:32.7227101Z =========================== short test summary info ============================
+2026-12-07T00:43:32.7227802Z FAILED tests/test_closure_matrix.py::test_committed_controls_are_what_the_tree_gives_and_all_held - assert '{\n  "schema...  }\n  ]\n}\n' == '{\n  "schema...  }\n  ]\n}\n'
+2026-12-07T00:43:32.7228379Z   
+2026-12-07T00:43:32.7229053Z   Skipping 567 identical leading characters in diff, use -v to show
+2026-12-07T00:43:32.7229377Z   - n_held": 71,
+2026-12-07T00:43:32.7229570Z   ?           ^
+2026-12-07T00:43:32.7230010Z   + n_held": 73,
+2026-12-07T00:43:32.7230186Z   ?           ^
+2026-12-07T00:43:32.7230366Z   -   "all_held": false,
+2026-12-07T00:43:32.7230553Z   ?               ^^^^
+2026-12-07T00:43:32.7230737Z   +   "all_held": true,
+2026-12-07T00:43:32.7230915Z   ?               ^^^
+2026-12-07T00:43:32.7231085Z       "controls": [
+2026-12-07T00:43:32.7231248Z         {
+2026-12-07T00:43:32.7231434Z           "control": "positive_plain_line_signs",
+2026-12-07T00:43:32.7231736Z           "what": "a line of its own in a plain entry signs its gate",
+2026-12-07T00:43:32.7232232Z           "expected": "signed",
+2026-12-07T00:43:32.7232435Z           "observed": "signed",
+2026-12-07T00:43:32.7232633Z           "held": true
+2026-12-07T00:43:32.7232804Z         },
+2026-12-07T00:43:32.7232950Z         {
+2026-12-07T00:43:32.7233123Z           "control": "placeholder_id",
+2026-12-07T00:43:32.7233389Z           "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7233655Z           "expected": "open",
+2026-12-07T00:43:32.7233857Z           "observed": "open",
+2026-12-07T00:43:32.7234046Z           "held": true
+2026-12-07T00:43:32.7234213Z         },
+2026-12-07T00:43:32.7234751Z         {
+2026-12-07T00:43:32.7234953Z           "control": "fenced",
+2026-12-07T00:43:32.7236247Z           "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7236529Z           "expected": "open",
+2026-12-07T00:43:32.7238766Z           "observed": "open",
+2026-12-07T00:43:32.7238985Z           "held": true
+2026-12-07T00:43:32.7239157Z         },
+2026-12-07T00:43:32.7239312Z         {
+2026-12-07T00:43:32.7239475Z           "control": "html_comment",
+2026-12-07T00:43:32.7239729Z           "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7239995Z           "expected": "open",
+2026-12-07T00:43:32.7240194Z           "observed": "open",
+2026-12-07T00:43:32.7240386Z           "held": true
+2026-12-07T00:43:32.7240551Z         },
+2026-12-07T00:43:32.7240694Z         {
+2026-12-07T00:43:32.7241201Z           "control": "indented",
+2026-12-07T00:43:32.7241485Z           "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7242859Z           "expected": "open",
+2026-12-07T00:43:32.7243084Z           "observed": "open",
+2026-12-07T00:43:32.7243281Z           "held": true
+2026-12-07T00:43:32.7243447Z         },
+2026-12-07T00:43:32.7243598Z         {
+2026-12-07T00:43:32.7244086Z           "control": "bulleted",
+2026-12-07T00:43:32.7244349Z           "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7244619Z           "expected": "open",
+2026-12-07T00:43:32.7244813Z           "observed": "open",
+2026-12-07T00:43:32.7245001Z           "held": true
+2026-12-07T00:43:32.7245167Z         },
+2026-12-07T00:43:32.7245310Z         {
+2026-12-07T00:43:32.7245472Z           "control": "inside_a_sentence",
+2026-12-07T00:43:32.7245732Z           "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7245990Z           "expected": "open",
+2026-12-07T00:43:32.7246185Z           "observed": "open",
+2026-12-07T00:43:32.7246394Z           "held": true
+2026-12-07T00:43:32.7246561Z         },
+2026-12-07T00:43:32.7246710Z         {
+2026-12-07T00:43:32.7246873Z           "control": "block_quote",
+2026-12-07T00:43:32.7247124Z           "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7247385Z           "expected": "open",
+2026-12-07T00:43:32.7247579Z           "observed": "open",
+2026-12-07T00:43:32.7247767Z           "held": true
+2026-12-07T00:43:32.7247934Z         },
+2026-12-07T00:43:32.7248450Z         {
+2026-12-07T00:43:32.7249100Z           "control": "joined_to_the_line_above",
+2026-12-07T00:43:32.7249586Z           "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7249784Z           "expected": "open",
+2026-12-07T00:43:32.7249925Z           "observed": "open",
+2026-12-07T00:43:32.7250059Z           "held": true
+2026-12-07T00:43:32.7250181Z         },
+2026-12-07T00:43:32.7250285Z         {
+2026-12-07T00:43:32.7250414Z           "control": "after_an_unclosed_code_span",
+2026-12-07T00:43:32.7250605Z           "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7250783Z           "expected": "open",
+2026-12-07T00:43:32.7250927Z           "observed": "open",
+2026-12-07T00:43:32.7251060Z           "held": true
+2026-12-07T00:43:32.7251174Z         },
+2026-12-07T00:43:32.7251276Z         {
+2026-12-07T00:43:32.7251394Z           "control": "inside_a_math_block",
+2026-12-07T00:43:32.7251574Z           "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7251950Z           "expected": "open",
+2026-12-07T00:43:32.7252085Z           "observed": "open",
+2026-12-07T00:43:32.7252215Z           "held": true
+2026-12-07T00:43:32.7252330Z         },
+2026-12-07T00:43:32.7252432Z         {
+2026-12-07T00:43:32.7252548Z           "control": "names_another_entry",
+2026-12-07T00:43:32.7252726Z           "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7253420Z           "expected": "open",
+2026-12-07T00:43:32.7253553Z           "observed": "open",
+2026-12-07T00:43:32.7253680Z           "held": true
+2026-12-07T00:43:32.7253795Z         },
+2026-12-07T00:43:32.7253993Z         {
+2026-12-07T00:43:32.7254110Z           "control": "unknown_option",
+2026-12-07T00:43:32.7254281Z           "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7254624Z           "expected": "open",
+2026-12-07T00:43:32.7254756Z           "observed": "open",
+2026-12-07T00:43:32.7254891Z           "held": true
+2026-12-07T00:43:32.7255006Z         },
+2026-12-07T00:43:32.7255115Z         {
+2026-12-07T00:43:32.7255236Z           "control": "signed_then_withdrawn",
+2026-12-07T00:43:32.7255421Z           "what": "a marker line in this form signs nothing",
+2026-12-07T00:43:32.7255593Z           "expected": "open",
+2026-12-07T00:43:32.7255725Z           "observed": "open",
+2026-12-07T00:43:32.7255853Z           "held": true
+2026-12-07T00:43:32.7255970Z         },
+2026-12-07T00:43:32.7256280Z         {
+2026-12-07T00:43:32.7256408Z           "control": "no_break_space_lines_around",
+2026-12-07T00:43:32.7256621Z           "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7256818Z           "expected": "open",
+2026-12-07T00:43:32.7256952Z           "observed": "open",
+2026-12-07T00:43:32.7257082Z           "held": true
+2026-12-07T00:43:32.7257195Z         },
+2026-12-07T00:43:32.7257296Z         {
+2026-12-07T00:43:32.7257416Z           "control": "no_break_space_line_above",
+2026-12-07T00:43:32.7257618Z           "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7257814Z           "expected": "open",
+2026-12-07T00:43:32.7258118Z           "observed": "open",
+2026-12-07T00:43:32.7258254Z           "held": true
+2026-12-07T00:43:32.7258370Z         },
+2026-12-07T00:43:32.7258575Z         {
+2026-12-07T00:43:32.7258698Z           "control": "no_break_space_line_below",
+2026-12-07T00:43:32.7258898Z           "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7259084Z           "expected": "open",
+2026-12-07T00:43:32.7259213Z           "observed": "open",
+2026-12-07T00:43:32.7259341Z           "held": true
+2026-12-07T00:43:32.7259461Z         },
+2026-12-07T00:43:32.7259564Z         {
+2026-12-07T00:43:32.7259687Z           "control": "line_separator_lines_around",
+2026-12-07T00:43:32.7259893Z           "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7260079Z           "expected": "open",
+2026-12-07T00:43:32.7260210Z           "observed": "open",
+2026-12-07T00:43:32.7260339Z           "held": true
+2026-12-07T00:43:32.7260452Z         },
+2026-12-07T00:43:32.7260554Z         {
+2026-12-07T00:43:32.7260675Z           "control": "form_feed_lines_around",
+2026-12-07T00:43:32.7260870Z           "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7261057Z           "expected": "open",
+2026-12-07T00:43:32.7261188Z           "observed": "open",
+2026-12-07T00:43:32.7261320Z           "held": true
+2026-12-07T00:43:32.7261433Z         },
+2026-12-07T00:43:32.7261533Z         {
+2026-12-07T00:43:32.7261646Z           "control": "crlf_line_end",
+2026-12-07T00:43:32.7261836Z           "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7262019Z           "expected": "open",
+2026-12-07T00:43:32.7262151Z           "observed": "open",
+2026-12-07T00:43:32.7262280Z           "held": true
+2026-12-07T00:43:32.7262576Z         },
+2026-12-07T00:43:32.7262680Z         {
+2026-12-07T00:43:32.7262908Z           "control": "crlf_blank_lines_around",
+2026-12-07T00:43:32.7263108Z           "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7263290Z           "expected": "open",
+2026-12-07T00:43:32.7263422Z           "observed": "open",
+2026-12-07T00:43:32.7263551Z           "held": true
+2026-12-07T00:43:32.7263665Z         },
+2026-12-07T00:43:32.7263765Z         {
+2026-12-07T00:43:32.7264043Z           "control": "crlf_entry",
+2026-12-07T00:43:32.7264221Z           "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7264409Z           "expected": "open",
+2026-12-07T00:43:32.7264540Z           "observed": "open",
+2026-12-07T00:43:32.7264758Z           "held": true
+2026-12-07T00:43:32.7264875Z         },
+2026-12-07T00:43:32.7264976Z         {
+2026-12-07T00:43:32.7265123Z           "control": "signed_then_withdrawn_with_no_break_spaces",
+2026-12-07T00:43:32.7265348Z           "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7265541Z           "expected": "open",
+2026-12-07T00:43:32.7265844Z           "observed": "open",
+2026-12-07T00:43:32.7265975Z           "held": true
+2026-12-07T00:43:32.7266088Z         },
+2026-12-07T00:43:32.7266189Z         {
+2026-12-07T00:43:32.7266326Z           "control": "signed_then_withdrawn_in_a_crlf_line",
+2026-12-07T00:43:32.7266540Z           "what": "a marker line among this white space signs nothing",
+2026-12-07T00:43:32.7266725Z           "expected": "open",
+2026-12-07T00:43:32.7266857Z           "observed": "open",
+2026-12-07T00:43:32.7266985Z           "held": true
+2026-12-07T00:43:32.7267265Z         },
+2026-12-07T00:43:32.7267366Z         {
+2026-12-07T00:43:32.7267509Z           "control": "positive_space_and_tab_lines_around",
+2026-12-07T00:43:32.7267767Z           "what": "lines of spaces and tabs are blank lines, and the line between them signs",
+2026-12-07T00:43:32.7268001Z           "expected": "signed",
+2026-12-07T00:43:32.7268141Z           "observed": "signed",
+2026-12-07T00:43:32.7268279Z           "held": true
+2026-12-07T00:43:32.7268394Z         },
+2026-12-07T00:43:32.7268596Z         {
+2026-12-07T00:43:32.7268710Z           "control": "unknown_gate",
+2026-12-07T00:43:32.7269075Z           "what": "a line for a gate that does not exist is listed as ignored",
+2026-12-07T00:43:32.7269276Z           "expected": 1,
+2026-12-07T00:43:32.7269405Z           "observed": 1,
+2026-12-07T00:43:32.7269528Z           "held": true
+2026-12-07T00:43:32.7269642Z         },
+2026-12-07T00:43:32.7269742Z         {
+2026-12-07T00:43:32.7270034Z           "control": "two_options_for_one_gate",
+2026-12-07T00:43:32.7270240Z           "what": "two entries that sign different options sign nothing",
+2026-12-07T00:43:32.7270440Z           "expected": "open",
+2026-12-07T00:43:32.7270574Z           "observed": "open",
+2026-12-07T00:43:32.7270704Z           "held": true
+2026-12-07T00:43:32.7270818Z         },
+2026-12-07T00:43:32.7270918Z         {
+2026-12-07T00:43:32.7271033Z           "control": "entry_id_used_twice",
+2026-12-07T00:43:32.7271606Z           "what": "an id that heads two entries signs nothing",
+2026-12-07T00:43:32.7272031Z           "expected": "open",
+2026-12-07T00:43:32.7272169Z           "observed": "open",
+2026-12-07T00:43:32.7272302Z           "held": true
+2026-12-07T00:43:32.7272417Z         },
+2026-12-07T00:43:32.7272520Z         {
+2026-12-07T00:43:32.7272647Z           "control": "evidence_gate_cannot_be_signed",
+2026-12-07T00:43:32.7272855Z           "what": "a choice line on an evidence gate signs nothing",
+2026-12-07T00:43:32.7273041Z           "expected": "open",
+2026-12-07T00:43:32.7273174Z           "observed": "open",
+2026-12-07T00:43:32.7273310Z           "held": true
+2026-12-07T00:43:32.7273426Z         },
+2026-12-07T00:43:32.7273528Z         {
+2026-12-07T00:43:32.7273656Z           "control": "probe_gate_cannot_be_signed",
+2026-12-07T00:43:32.7273868Z           "what": "a decision gate that has a probe is not closed by a line",
+2026-12-07T00:43:32.7274067Z           "expected": "open",
+2026-12-07T00:43:32.7274307Z           "observed": "open",
+2026-12-07T00:43:32.7274439Z           "held": true
+2026-12-07T00:43:32.7274554Z         },
+2026-12-07T00:43:32.7274653Z         {
+2026-12-07T00:43:32.7274789Z           "control": "waiver_is_not_a_closure",
+2026-12-07T00:43:32.7274984Z           "what": "a waiver is reported as waived, not as closed",
+2026-12-07T00:43:32.7275169Z           "expected": "waived",
+2026-12-07T00:43:32.7275309Z           "observed": "waived",
+2026-12-07T00:43:32.7275442Z           "held": true
+2026-12-07T00:43:32.7275557Z         },
+2026-12-07T00:43:32.7275659Z         {
+2026-12-07T00:43:32.7275782Z           "control": "real_decisions_sign_nothing",
+2026-12-07T00:43:32.7276087Z           "what": "the committed DECISIONS.md carries no standing signature",
+2026-12-07T00:43:32.7276290Z           "expected": 0,
+2026-12-07T00:43:32.7276417Z           "observed": 0,
+2026-12-07T00:43:32.7276539Z           "held": true
+2026-12-07T00:43:32.7276653Z         },
+2026-12-07T00:43:32.7276761Z         {
+2026-12-07T00:43:32.7276906Z           "control": "every_decision_signed_evidence_open",
+2026-12-07T00:43:32.7277180Z           "what": "with every decision gate signed and no evidence added, the tag is still refused",
+2026-12-07T00:43:32.7277426Z           "expected": true,
+2026-12-07T00:43:32.7277561Z           "observed": true,
+2026-12-07T00:43:32.7277688Z           "held": true
+2026-12-07T00:43:32.7277803Z         },
+2026-12-07T00:43:32.7277904Z         {
+2026-12-07T00:43:32.7278025Z           "control": "one_before_tag_gate_open",
+2026-12-07T00:43:32.7278253Z           "what": "one open before-tag gate refuses the tag and is the reason named",
+2026-12-07T00:43:32.7278554Z           "expected": [
+2026-12-07T00:43:32.7278696Z             "freeze:gold-review-bound"
+2026-12-07T00:43:32.7278841Z           ],
+2026-12-07T00:43:32.7278952Z           "observed": [
+2026-12-07T00:43:32.7279085Z             "freeze:gold-review-bound"
+2026-12-07T00:43:32.7279226Z           ],
+2026-12-07T00:43:32.7279334Z           "held": true
+2026-12-07T00:43:32.7279451Z         },
+2026-12-07T00:43:32.7279552Z         {
+2026-12-07T00:43:32.7279678Z           "control": "positive_everything_closed",
+2026-12-07T00:43:32.7279901Z           "what": "with every gate closed the tag preflight has no reason left",
+2026-12-07T00:43:32.7280114Z           "expected": false,
+2026-12-07T00:43:32.7280249Z           "observed": false,
+2026-12-07T00:43:32.7280381Z           "held": true
+2026-12-07T00:43:32.7280497Z         },
+2026-12-07T00:43:32.7280603Z         {
+2026-12-07T00:43:32.7280746Z           "control": "all_closed_no_authorization_leak_probe",
+2026-12-07T00:43:32.7281019Z           "what": "with every gate closed and no authorization line the action is still refused",
+2026-12-07T00:43:32.7281253Z           "expected": [
+2026-12-07T00:43:32.7281386Z             "authorization:leak_probe"
+2026-12-07T00:43:32.7281528Z           ],
+2026-12-07T00:43:32.7281643Z           "observed": [
+2026-12-07T00:43:32.7281774Z             "authorization:leak_probe"
+2026-12-07T00:43:32.7281922Z           ],
+2026-12-07T00:43:32.7282029Z           "held": true
+2026-12-07T00:43:32.7282144Z         },
+2026-12-07T00:43:32.7282245Z         {
+2026-12-07T00:43:32.7282397Z           "control": "all_closed_no_authorization_freeze_generation",
+2026-12-07T00:43:32.7282674Z           "what": "with every gate closed and no authorization line the action is still refused",
+2026-12-07T00:43:32.7282907Z           "expected": [
+2026-12-07T00:43:32.7283212Z             "authorization:freeze_generation"
+2026-12-07T00:43:32.7283512Z           ],
+2026-12-07T00:43:32.7283620Z           "observed": [
+2026-12-07T00:43:32.7283928Z             "authorization:freeze_generation"
+2026-12-07T00:43:32.7284080Z           ],
+2026-12-07T00:43:32.7284186Z           "held": true
+2026-12-07T00:43:32.7284300Z         },
+2026-12-07T00:43:32.7284401Z         {
+2026-12-07T00:43:32.7284551Z           "control": "all_closed_no_authorization_confirmatory_run",
+2026-12-07T00:43:32.7284932Z           "what": "with every gate closed and no authorization line the action is still refused",
+2026-12-07T00:43:32.7285164Z           "expected": [
+2026-12-07T00:43:32.7285450Z             "authorization:confirmatory_run"
+2026-12-07T00:43:32.7285601Z           ],
+2026-12-07T00:43:32.7285708Z           "observed": [
+2026-12-07T00:43:32.7285841Z             "authorization:confirmatory_run"
+2026-12-07T00:43:32.7285989Z           ],
+2026-12-07T00:43:32.7286093Z           "held": true
+2026-12-07T00:43:32.7286208Z         },
+2026-12-07T00:43:32.7286308Z         {
+2026-12-07T00:43:32.7286437Z           "control": "authorization_with_gates_open",
+2026-12-07T00:43:32.7287059Z           "what": "an authorization line for the probe, with the gates before it open, leaves the probe refused and no longer for want of the line",
+2026-12-07T00:43:32.7287382Z           "expected": [
+2026-12-07T00:43:32.7287509Z             true,
+2026-12-07T00:43:32.7287707Z             false
+2026-12-07T00:43:32.7287818Z           ],
+2026-12-07T00:43:32.7287933Z           "observed": [
+2026-12-07T00:43:32.7288053Z             true,
+2026-12-07T00:43:32.7288162Z             false
+2026-12-07T00:43:32.7288271Z           ],
+2026-12-07T00:43:32.7288383Z           "held": true
+2026-12-07T00:43:32.7288607Z         },
+2026-12-07T00:43:32.7288710Z         {
+2026-12-07T00:43:32.7288848Z           "control": "deferred_gate_still_refuses_the_run",
+2026-12-07T00:43:32.7289113Z           "what": "a gate deferred to before the run stops refusing the tag and refuses the run",
+2026-12-07T00:43:32.7289343Z           "expected": [
+2026-12-07T00:43:32.7289465Z             false,
+2026-12-07T00:43:32.7289576Z             true
+2026-12-07T00:43:32.7289690Z           ],
+2026-12-07T00:43:32.7289801Z           "observed": [
+2026-12-07T00:43:32.7289919Z             false,
+2026-12-07T00:43:32.7290027Z             true
+2026-12-07T00:43:32.7290135Z           ],
+2026-12-07T00:43:32.7290242Z           "held": true
+2026-12-07T00:43:32.7290520Z         },
+2026-12-07T00:43:32.7290626Z         {
+2026-12-07T00:43:32.7290773Z           "control": "staging_line_does_not_outrank_a_dependant",
+2026-12-07T00:43:32.7291175Z           "what": "a gate signed not_blocking that a before-tag gate waits on still binds before the tag, is listed as overridden and is still a reason the tag is refused",
+2026-12-07T00:43:32.7291693Z           "expected": [
+2026-12-07T00:43:32.7291819Z             "not_blocking",
+2026-12-07T00:43:32.7291953Z             "before_tag",
+2026-12-07T00:43:32.7292076Z             true,
+2026-12-07T00:43:32.7292184Z             true
+2026-12-07T00:43:32.7292293Z           ],
+2026-12-07T00:43:32.7292400Z           "observed": [
+2026-12-07T00:43:32.7292531Z             "not_blocking",
+2026-12-07T00:43:32.7292664Z             "before_tag",
+2026-12-07T00:43:32.7292786Z             true,
+2026-12-07T00:43:32.7292894Z             true
+2026-12-07T00:43:32.7293000Z           ],
+2026-12-07T00:43:32.7293107Z           "held": true
+2026-12-07T00:43:32.7293223Z         },
+2026-12-07T00:43:32.7293327Z         {
+2026-12-07T00:43:32.7293489Z           "control": "positive_staging_line_moves_a_gate_nothing_waits_on",
+2026-12-07T00:43:32.7293793Z           "what": "a gate nothing waits on, signed not_blocking, stops being a reason the tag is refused",
+2026-12-07T00:43:32.7294046Z           "expected": false,
+2026-12-07T00:43:32.7294180Z           "observed": false,
+2026-12-07T00:43:32.7294308Z           "held": true
+2026-12-07T00:43:32.7294422Z         },
+2026-12-07T00:43:32.7294523Z         {
+2026-12-07T00:43:32.7294644Z           "control": "inheritance_never_loosens",
+2026-12-07T00:43:32.7295164Z           "what": "no gate binds later than its own stage, and an unstaged gate binds before the tag or stays unstaged",
+2026-12-07T00:43:32.7295436Z           "expected": [],
+2026-12-07T00:43:32.7295564Z           "observed": [],
+2026-12-07T00:43:32.7295690Z           "held": true
+2026-12-07T00:43:32.7295810Z         },
+2026-12-07T00:43:32.7295913Z         {
+2026-12-07T00:43:32.7296310Z           "control": "every_reason_names_its_next_step",
+2026-12-07T00:43:32.7296561Z           "what": "every reason of every action carries a class, an owner and a next step",
+2026-12-07T00:43:32.7296790Z           "expected": [],
+2026-12-07T00:43:32.7296916Z           "observed": [],
+2026-12-07T00:43:32.7297044Z           "held": true
+2026-12-07T00:43:32.7297163Z         },
+2026-12-07T00:43:32.7297266Z         {
+2026-12-07T00:43:32.7297411Z           "control": "no_verifier_finding_leaves_but_by_a_probe",
+2026-12-07T00:43:32.7297999Z           "what": "a finding of the verifier report with no open gate has every gate closed by a probe on committed files: the mapping, a signature or a waiver closes none (D134; on the lane every finding was open, and D121 and D122 have since recorded the two hosted runs)",
+2026-12-07T00:43:32.7298732Z           "expected": [],
+2026-12-07T00:43:32.7298858Z           "observed": [],
+2026-12-07T00:43:32.7298984Z           "held": true
+2026-12-07T00:43:32.7299100Z         },
+2026-12-07T00:43:32.7299200Z         {
+2026-12-07T00:43:32.7299370Z           "control": "every_open_gate_the_tag_needs_is_a_reason",
+2026-12-07T00:43:32.7299661Z           "what": "every open gate that binds before the tag or is unstaged is a reason the tag is refused",
+2026-12-07T00:43:32.7299912Z           "expected": [],
+2026-12-07T00:43:32.7300041Z           "observed": [],
+2026-12-07T00:43:32.7300164Z           "held": true
+2026-12-07T00:43:32.7300277Z         },
+2026-12-07T00:43:32.7300378Z         {
+2026-12-07T00:43:32.7300518Z           "control": "a_dependency_binds_with_its_dependant",
+2026-12-07T00:43:32.7300753Z           "what": "every gate a before-tag gate waits on binds before the tag",
+2026-12-07T00:43:32.7300961Z           "expected": [],
+2026-12-07T00:43:32.7301088Z           "observed": [],
+2026-12-07T00:43:32.7301209Z           "held": true
+2026-12-07T00:43:32.7301323Z         },
+2026-12-07T00:43:32.7301428Z         {
+2026-12-07T00:43:32.7301588Z           "control": "every_closed_hand_written_gate_says_what_is_unchecked",
+2026-12-07T00:43:32.7301854Z           "what": "a closed gate of the spec states what its probe does not check",
+2026-12-07T00:43:32.7302062Z           "expected": [],
+2026-12-07T00:43:32.7302186Z           "observed": [],
+2026-12-07T00:43:32.7302307Z           "held": true
+2026-12-07T00:43:32.7302421Z         },
+2026-12-07T00:43:32.7302521Z         {
+2026-12-07T00:43:32.7302687Z           "control": "a_decision_gate_step_carries_the_line_and_every_option",
+2026-12-07T00:43:32.7302996Z           "what": "the next step of a decision gate that waits on nothing has the signing line and each option",
+2026-12-07T00:43:32.7303252Z           "expected": [],
+2026-12-07T00:43:32.7303379Z           "observed": [],
+2026-12-07T00:43:32.7303503Z           "held": true
+2026-12-07T00:43:32.7303617Z         },
+2026-12-07T00:43:32.7303719Z         {
+2026-12-07T00:43:32.7303861Z           "control": "preflight_owner_filter_shows_one_owner",
+2026-12-07T00:43:32.7304153Z           "what": "with an owner given the preflight text names that owner's reasons and no other owner's",
+2026-12-07T00:43:32.7304407Z           "expected": [
+2026-12-07T00:43:32.7304530Z             true,
+2026-12-07T00:43:32.7304644Z             false,
+2026-12-07T00:43:32.7304758Z             2,
+2026-12-07T00:43:32.7304869Z             2
+2026-12-07T00:43:32.7304979Z           ],
+2026-12-07T00:43:32.7305088Z           "observed": [
+2026-12-07T00:43:32.7305733Z             true,
+2026-12-07T00:43:32.7305845Z             false,
+2026-12-07T00:43:32.7305952Z             2,
+2026-12-07T00:43:32.7306057Z             2
+2026-12-07T00:43:32.7306161Z           ],
+2026-12-07T00:43:32.7306267Z           "held": true
+2026-12-07T00:43:32.7306384Z         },
+2026-12-07T00:43:32.7306486Z         {
+2026-12-07T00:43:32.7306608Z           "control": "reason_counts_add_up",
+2026-12-07T00:43:32.7307025Z           "what": "for every action the reasons by class and by owner each sum to the number of reasons",
+2026-12-07T00:43:32.7307270Z           "expected": [],
+2026-12-07T00:43:32.7307506Z           "observed": [],
+2026-12-07T00:43:32.7307629Z           "held": true
+2026-12-07T00:43:32.7307743Z         },
+2026-12-07T00:43:32.7307844Z         {
+2026-12-07T00:43:32.7308002Z           "control": "closure_line_does_not_sign_issue-25-amount-type",
+2026-12-07T00:43:32.7308286Z           "what": "a gate that has its own signature record (D113) is not signed by a closure line",
+2026-12-07T00:43:32.7308602Z           "expected": "open",
+2026-12-07T00:43:32.7308794Z           "observed": "open",
+2026-12-07T00:43:32.7309482Z           "held": true
+2026-12-07T00:43:32.7309641Z         },
+2026-12-07T00:43:32.7309748Z         {
+2026-12-07T00:43:32.7310104Z           "control": "closure_line_does_not_sign_issue-25-t1real-envelope",
+2026-12-07T00:43:32.7310401Z           "what": "a gate that has its own signature record (D113) is not signed by a closure line",
+2026-12-07T00:43:32.7310463Z           "expected": "open",
+2026-12-07T00:43:32.7310514Z           "observed": "open",
+2026-12-07T00:43:32.7310569Z           "held": true
+2026-12-07T00:43:32.7310612Z         },
+2026-12-07T00:43:32.7310658Z         {
+2026-12-07T00:43:32.7310738Z           "control": "committed_entries_all_ingested_or_own",
+2026-12-07T00:43:32.7310911Z           "what": "the committed DECISIONS.md has no entry after the ingested range that the spec does not name",
+2026-12-07T00:43:32.7310965Z           "expected": [],
+2026-12-07T00:43:32.7311016Z   -       "observed": [
+2026-12-07T00:43:32.7311067Z   +       "observed": [],
+2026-12-07T00:43:32.7311113Z   ?                    ++
+2026-12-07T00:43:32.7311163Z   -         "D241"
+2026-12-07T00:43:32.7311207Z   -       ],
+2026-12-07T00:43:32.7311267Z   -       "held": false
+2026-12-07T00:43:32.7311314Z   ?               ^^^^
+2026-12-07T00:43:32.7311360Z   +       "held": true
+2026-12-07T00:43:32.7311409Z   ?               ^^^
+2026-12-07T00:43:32.7311450Z         },
+2026-12-07T00:43:32.7311495Z         {
+2026-12-07T00:43:32.7311571Z           "control": "entry_after_the_range_refuses_the_tag",
+2026-12-07T00:43:32.7311734Z           "what": "an entry after the ingested range that the spec does not name is a reason the tag is refused",
+2026-12-07T00:43:32.7311785Z           "expected": [
+2026-12-07T00:43:32.7311923Z             "1 entries of DECISIONS.md are after the range the closure spec accounts for: D901"
+2026-12-07T00:43:32.7311971Z           ],
+2026-12-07T00:43:32.7312018Z           "observed": [
+2026-12-07T00:43:32.7312164Z   -         "2 entries of DECISIONS.md are after the range the closure spec accounts for: D241, D901"
+2026-12-07T00:43:32.7312251Z   ?          ^                                                                           ------
+2026-12-07T00:43:32.7312697Z   +         "1 entries of DECISIONS.md are after the range the closure spec accounts for: D901"
+2026-12-07T00:43:32.7312765Z   ?          ^
+2026-12-07T00:43:32.7312810Z           ],
+2026-12-07T00:43:32.7312874Z   -       "held": false
+2026-12-07T00:43:32.7312920Z   ?               ^^^^
+2026-12-07T00:43:32.7312971Z   +       "held": true
+2026-12-07T00:43:32.7313022Z   ?               ^^^
+2026-12-07T00:43:32.7313071Z         },
+2026-12-07T00:43:32.7313116Z         {
+2026-12-07T00:43:32.7313211Z           "control": "probe_empty_refuses_a_list_with_rows",
+2026-12-07T00:43:32.7313326Z           "what": "a probe of this kind gives this answer on committed files",
+2026-12-07T00:43:32.7313382Z           "expected": false,
+2026-12-07T00:43:32.7313435Z           "observed": false,
+2026-12-07T00:43:32.7313482Z           "held": true
+2026-12-07T00:43:32.7313528Z         },
+2026-12-07T00:43:32.7313570Z         {
+2026-12-07T00:43:32.7313840Z           "control": "probe_json_any_refuses_a_prefix_no_row_has",
+2026-12-07T00:43:32.7313948Z           "what": "a probe of this kind gives this answer on committed files",
+2026-12-07T00:43:32.7313997Z           "expected": false,
+2026-12-07T00:43:32.7314047Z           "observed": false,
+2026-12-07T00:43:32.7314093Z           "held": true
+2026-12-07T00:43:32.7314136Z         },
+2026-12-07T00:43:32.7314177Z         {
+2026-12-07T00:43:32.7314427Z           "control": "positive_probe_json_any_finds_a_row",
+2026-12-07T00:43:32.7314530Z           "what": "a probe of this kind gives this answer on committed files",
+2026-12-07T00:43:32.7314581Z           "expected": true,
+2026-12-07T00:43:32.7314633Z           "observed": true,
+2026-12-07T00:43:32.7314679Z           "held": true
+2026-12-07T00:43:32.7314724Z         },
+2026-12-07T00:43:32.7314766Z         {
+2026-12-07T00:43:32.7314864Z           "control": "probe_text_refuses_a_sentence_the_file_lacks",
+2026-12-07T00:43:32.7314963Z           "what": "a probe of this kind gives this answer on committed files",
+2026-12-07T00:43:32.7315086Z           "expected": false,
+2026-12-07T00:43:32.7315136Z           "observed": false,
+2026-12-07T00:43:32.7315182Z           "held": true
+2026-12-07T00:43:32.7315225Z         },
+2026-12-07T00:43:32.7315266Z         {
+2026-12-07T00:43:32.7315342Z           "control": "probe_any_of_two_failures_fails",
+2026-12-07T00:43:32.7315442Z           "what": "a probe of this kind gives this answer on committed files",
+2026-12-07T00:43:32.7315494Z           "expected": false,
+2026-12-07T00:43:32.7315544Z           "observed": false,
+2026-12-07T00:43:32.7315589Z           "held": true
+2026-12-07T00:43:32.7315633Z         },
+2026-12-07T00:43:32.7315674Z         {
+2026-12-07T00:43:32.7315733Z           "control": "spec_cycle",
+2026-12-07T00:43:32.7315805Z           "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7315858Z           "expected": true,
+2026-12-07T00:43:32.7315908Z           "observed": true,
+2026-12-07T00:43:32.7315953Z           "held": true
+2026-12-07T00:43:32.7316001Z         },
+2026-12-07T00:43:32.7316043Z         {
+2026-12-07T00:43:32.7316110Z           "control": "spec_unknown_dependency",
+2026-12-07T00:43:32.7316179Z           "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7316231Z           "expected": true,
+2026-12-07T00:43:32.7316279Z           "observed": true,
+2026-12-07T00:43:32.7316329Z           "held": true
+2026-12-07T00:43:32.7316373Z         },
+2026-12-07T00:43:32.7316415Z         {
+2026-12-07T00:43:32.7316491Z           "control": "spec_stage_basis_not_in_the_file",
+2026-12-07T00:43:32.7316557Z           "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7316608Z           "expected": true,
+2026-12-07T00:43:32.7316656Z           "observed": true,
+2026-12-07T00:43:32.7316705Z           "held": true
+2026-12-07T00:43:32.7316748Z         },
+2026-12-07T00:43:32.7316789Z         {
+2026-12-07T00:43:32.7316854Z           "control": "spec_issue_without_a_gate",
+2026-12-07T00:43:32.7316922Z           "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7316977Z           "expected": true,
+2026-12-07T00:43:32.7317024Z           "observed": true,
+2026-12-07T00:43:32.7317072Z           "held": true
+2026-12-07T00:43:32.7317116Z         },
+2026-12-07T00:43:32.7317158Z         {
+2026-12-07T00:43:32.7317222Z           "control": "spec_stage_without_basis",
+2026-12-07T00:43:32.7317292Z           "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7317342Z           "expected": true,
+2026-12-07T00:43:32.7317390Z           "observed": true,
+2026-12-07T00:43:32.7317437Z           "held": true
+2026-12-07T00:43:32.7317478Z         },
+2026-12-07T00:43:32.7317523Z         {
+2026-12-07T00:43:32.7317587Z           "control": "spec_freeze_item_left_out",
+2026-12-07T00:43:32.7317653Z           "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7317703Z           "expected": true,
+2026-12-07T00:43:32.7317750Z           "observed": true,
+2026-12-07T00:43:32.7317797Z           "held": true
+2026-12-07T00:43:32.7317841Z         },
+2026-12-07T00:43:32.7317885Z         {
+2026-12-07T00:43:32.7317962Z           "control": "spec_gate_without_missing_evidence",
+2026-12-07T00:43:32.7318028Z           "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7318078Z           "expected": true,
+2026-12-07T00:43:32.7318126Z           "observed": true,
+2026-12-07T00:43:32.7318245Z           "held": true
+2026-12-07T00:43:32.7318288Z         },
+2026-12-07T00:43:32.7318333Z         {
+2026-12-07T00:43:32.7318415Z           "control": "spec_finding_without_a_gate_or_a_reason",
+2026-12-07T00:43:32.7318651Z           "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7318728Z           "expected": true,
+2026-12-07T00:43:32.7318775Z           "observed": true,
+2026-12-07T00:43:32.7318823Z           "held": true
+2026-12-07T00:43:32.7318865Z         },
+2026-12-07T00:43:32.7318909Z         {
+2026-12-07T00:43:32.7318982Z           "control": "spec_finding_with_an_unknown_gate",
+2026-12-07T00:43:32.7319189Z           "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7319240Z           "expected": true,
+2026-12-07T00:43:32.7319287Z           "observed": true,
+2026-12-07T00:43:32.7319615Z           "held": true
+2026-12-07T00:43:32.7319687Z         },
+2026-12-07T00:43:32.7319734Z         {
+2026-12-07T00:43:32.7319829Z           "control": "spec_entry_of_the_range_left_out",
+2026-12-07T00:43:32.7319910Z           "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7319963Z           "expected": true,
+2026-12-07T00:43:32.7320017Z           "observed": true,
+2026-12-07T00:43:32.7320069Z           "held": true
+2026-12-07T00:43:32.7320113Z         },
+2026-12-07T00:43:32.7320159Z         {
+2026-12-07T00:43:32.7320241Z           "control": "spec_entry_without_a_gate_or_a_reason",
+2026-12-07T00:43:32.7320314Z           "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7320364Z           "expected": true,
+2026-12-07T00:43:32.7320416Z           "observed": true,
+2026-12-07T00:43:32.7320472Z           "held": true
+2026-12-07T00:43:32.7320688Z         },
+2026-12-07T00:43:32.7320738Z         {
+2026-12-07T00:43:32.7320811Z           "control": "spec_range_past_the_last_entry",
+2026-12-07T00:43:32.7320881Z           "what": "a spec changed this way is refused",
+2026-12-07T00:43:32.7320930Z           "expected": true,
+2026-12-07T00:43:32.7320982Z           "observed": true,
+2026-12-07T00:43:32.7321029Z           "held": true
+2026-12-07T00:43:32.7321074Z         },
+2026-12-07T00:43:32.7321119Z         {
+2026-12-07T00:43:32.7321178Z           "control": "spec_as_committed",
+2026-12-07T00:43:32.7321252Z           "what": "the committed spec has no problem",
+2026-12-07T00:43:32.7321303Z           "expected": [],
+2026-12-07T00:43:32.7321354Z           "observed": [],
+2026-12-07T00:43:32.7321400Z           "held": true
+2026-12-07T00:43:32.7321445Z         }
+2026-12-07T00:43:32.7321493Z       ]
+2026-12-07T00:43:32.7321536Z     }
+2026-12-07T00:43:33.4892139Z make[1]: *** [Makefile:19: test] Error 1
+2026-12-07T00:43:33.4892594Z make[1]: Leaving directory '/home/runner/work/contabench/contabench'
+2026-12-07T00:43:33.4893508Z make: *** [Makefile:279: validate] Error 2
+2026-12-07T00:43:33.4909890Z ##[error]Process completed with exit code 2.
+2026-12-07T00:43:33.5024669Z Post job cleanup.
+2026-12-07T00:43:33.5669591Z [command]/usr/bin/git version
+2026-12-07T00:43:33.5711101Z git version 2.56.1
+2026-12-07T00:43:33.5742683Z Temporarily overriding HOME='/home/runner/work/_temp/cf40ceb7-1047-44a8-a5c7-4fedc948687a' before making global git config changes
+2026-12-07T00:43:33.5743558Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T00:43:33.5746141Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/contabench/contabench
+2026-12-07T00:43:33.5785154Z Removing SSH command configuration
+2026-12-07T00:43:33.5790190Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T00:43:33.5824098Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T00:43:33.6093700Z Removing HTTP extra header
+2026-12-07T00:43:33.6101283Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T00:43:33.6142803Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T00:43:33.6401004Z Removing includeIf entries pointing to credentials config files
+2026-12-07T00:43:33.6406784Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T00:43:33.6455431Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T00:43:33.6819261Z Cleaning up orphan processes

@@ -210,6 +210,121 @@ Still refused or open:
 
 ## 18. Two sets of selective-prediction figures (D050, D068, D081, D099, D109, D227) (not filed on GitHub)
 
+- **Every exact not-green observation is named.** The generated observations table remains the authoritative receipt rendering; the rows below name the same observations in this issue because the recording protocol requires it. A supplementary same-commit row is named by its own run id. Failure remains failure, cancellation remains cancellation, and no row below is recolored or treated as validation evidence.
+
+| Commit | Run | Hosted conclusion | Recorded verdict |
+|---|---:|---|---|
+| `1c7a66dad4015b0e71352b87115941a2df26ab1f` | `46973804236` | `failure` | exact observation recorded not green |
+| `806a69ed44ef1c3924bb0dbdc26edc1700682327` | `47007352910` | `failure` | exact observation recorded not green |
+| `4a70e81eb6fefd5935f0dfccbc0b166ed41e1677` | `47008717096` | `failure` | exact observation recorded not green |
+| `c2f5532d988145f720b4869f448d02f7d97bcd05` | `47008739632` | `failure` | exact observation recorded not green |
+| `60d2bcda5befdcb55fea36d2e8d2b495e07caf5b` | `47043023993` | `failure` | exact observation recorded not green |
+| `857c5bd66c57be8f591f006b1a6ac4359634dbf4` | `47080271975` | `failure` | exact observation recorded not green |
+| `d29e8819ea34e80ffcad686921f5c31c282183df` | `47081301489` | `failure` | exact observation recorded not green |
+| `44249aff2553638a7f6e20ee867cb7c3d3552b88` | `47086402945` | `cancelled` | exact observation recorded not green |
+| `2bb1537a2052b6ac1e834b201e628b3fee695cc7` | `47088886793` | `failure` | exact observation recorded not green |
+| `ceb923ca8605576b509e3aca500e06e582cc9ccb` | `47090651648` | `failure` | exact observation recorded not green |
+| `b49374f1eb180fc448d5b31dc7d1046c5a8ae835` | `47110328672` | `failure` | exact observation recorded not green |
+| `c1d64faece86800c09298cf85c1a493d4ce79fdb` | `47177790121` | `failure` | exact observation recorded not green |
+| `345f9a90582bd33462b420668fb6c1b564ab1c1f` | `47185382921` | `cancelled` | exact observation recorded not green |
+| `c8cab1763af17bfad079631e37db2e6e1cee6f3d` | `47186435351` | `failure` | exact observation recorded not green |
+| `8d933c6924f26678be13d4ed8bfb89166f957a89` | `47186924574` | `failure` | exact observation recorded not green |
+| `48e45c7d7a2c64d14de464c60627530a8098e0e3` | `47187007993` | `failure` | exact observation recorded not green |
+| `58d79dd2380614c523de617b447247a90eb0f15e` | `47189251423` | `failure` | exact observation recorded not green |
+| `ffcdbbc0bedc75e124210564e4c07d24f2fd4e88` | `47201800380` | `failure` | exact observation recorded not green |
+| `8a4259b2f7c832a9d4cd818dbd1fc31defa83c18` | `47243062249` | `failure` | exact observation recorded not green |
+| `07abffb05f4445c0184d53c495fb2fc2ed32fb90` | `47256785379` | `failure` | exact observation recorded not green |
+| `4f2c22f7f450c84eb18fbbea50623924b15739cc` | `47322374943` | `failure` | exact observation recorded not green |
+| `f063dae18e9494e2f22ac40958661e0b569e075e` | `47322377605` | `failure` | exact observation recorded not green |
+| `7dd36ef3e4bb3dfdec91d1cfb4d5ad4bae4fbf8b` | `47322388942` | `cancelled` | exact observation recorded not green |
+| `79df482e6a9d7cd9b9cc5f65ec82ba0ada68a7de` | `47322409736` | `cancelled` | exact observation recorded not green |
+| `e39bd3501a1d58db1b140660cf1a93a17009b802` | `47322411866` | `failure` | exact observation recorded not green |
+| `541b101a990f3e2a75a65d77bed364ae911c81b9` | `47322440483` | `failure` | exact observation recorded not green |
+| `7e8b1a92e015dbd9a20ce5b8c5d5c141dbcb84c0` | `47322472509` | `cancelled` | exact observation recorded not green |
+| `fc9839ae4b7f4f084e4c7559e7bf67f51c1eafc4` | `47328197940` | `failure` | exact observation recorded not green |
+| `21962da4de545927c31088052e46a15a652ba7d2` | `47572253184` | `failure` | exact observation recorded not green |
+| `8eafa1513690a5cbe921e34a3e43e3bd499193f9` | `47572316099` | `failure` | exact observation recorded not green |
+| `dd0f75068e8e4a282fdb952c49e751aae926be0c` | `47572361197` | `failure` | exact observation recorded not green |
+| `a78cadb3814de91f7deaf68976469fa5b174aa06` | `47572486227` | `failure` | exact observation recorded not green |
+| `729062072f4bddb4e5eb262463ba302f81075120` | `47572526642` | `failure` | exact observation recorded not green |
+| `01b41949014427183b9ea076f4005035152442e8` | `47573296701` | `failure` | exact observation recorded not green |
+| `702b38a6658a94605f6d1dfe2a1fd44d79c3a9a0` | `47573424702` | `failure` | exact observation recorded not green |
+| `dd6d6574a910e25f1a16d3ca236f1af384b51fa6` | `47573443481` | `failure` | exact observation recorded not green |
+| `ffb8ed3e68e3e70fe71abadf056d50c243ced08d` | `47573562072` | `cancelled` | exact observation recorded not green |
+| `b779620363b6e8ff8550b7ce23667fd66f5f4764` | `47575092958` | `failure` | exact observation recorded not green |
+| `9c41d9be9fc1b402c1f7c24f09e008b4bce2b8bb` | `47583249466` | `failure` | exact observation recorded not green |
+| `00f6e37af307cd2b6d332f72baf4774a79326ac1` | `47591023985` | `failure` | exact observation recorded not green |
+| `8efb8f8e9a17a3f6a0a754e72c74bbf0959c0159` | `47593290498` | `failure` | exact observation recorded not green |
+| `290e8c68a14e8d3f36355654008c4100c3cbdd24` | `47608665522` | `failure` | exact observation recorded not green |
+| `c1687c5d7aa862498bca3ded7647655144580a53` | `47613230048` | `cancelled` | exact observation recorded not green |
+| `492125a858f33ee5dd392a1af1854d157ba229c8` | `47613450827` | `failure` | exact observation recorded not green |
+| `3f92a44c57985b33254d8c817fb3694a173ebb28` | `47613945779` | `cancelled` | exact observation recorded not green |
+| `21461c79913e860667f5462d6ba3631e007c1d22` | `47614393313` | `cancelled` | exact observation recorded not green |
+| `a5104af184465d2490deb365d92d81d2737286e8` | `47614525247` | `cancelled` | exact observation recorded not green |
+| `04ffeb282c8cb0b540a7ad280bfcb175449928ad` | `47615772106` | `failure` | exact observation recorded not green |
+| `93aa3194d331e852617185b95b4579f4e7775590` | `47616563230` | `failure` | exact observation recorded not green |
+| `e8362bfff7bf85153a7ce46ef42299d0222e059b` | `47617777742` | `cancelled` | exact observation recorded not green |
+| `e000440935dc0f8a0a9919593535e98ee3d31932` | `47621689841` | `cancelled` | exact observation recorded not green |
+| `810ce96b5e45ed9538c154b4147c4f473870d6c7` | `47624695306` | `failure` | exact observation recorded not green |
+| `810ce96b5e45ed9538c154b4147c4f473870d6c7` | `47627726887` | `failure` | exact observation recorded not green |
+| `afb79b1a529e2b6443cd9a2b1d17c63d52100081` | `47628116644` | `failure` | exact observation recorded not green |
+| `a37e8f20e5bf04e80199c01f7c1cd2934c6b8f7d` | `47628410160` | `failure` | exact observation recorded not green |
+| `3b828edb7dd007bd0cabc5aa76dc99dcf8033274` | `47629246310` | `failure` | exact observation recorded not green |
+| `cd20989617685e6ec7a56175f4ae66d9decd7f73` | `47629367166` | `failure` | exact observation recorded not green |
+| `140991a6e4de3e05e8a1f46cb95a0cf3bab7c0da` | `47629607907` | `failure` | exact observation recorded not green |
+| `c7c6421b6439d319dbd930822e503eaf4eb26a8a` | `47629764812` | `failure` | exact observation recorded not green |
+| `6c2e8aa287f17ade56b9a5e1ac3c417acd34b3d7` | `47630030417` | `failure` | exact observation recorded not green |
+| `2ef5c322f5498d06c305dbfc7f3f922367dc3de0` | `47630573358` | `failure` | exact observation recorded not green |
+| `bd96d9b6fb68901cd0c4f131656bc9b6b9a4385f` | `47631699145` | `failure` | exact observation recorded not green |
+| `e84abfd4920534e798b029494f41f8d5f0e1cd9b` | `47633676368` | `failure` | exact observation recorded not green |
+| `e84baf97ab3bfced8078a59370654ca82ef34e03` | `47641496560` | `failure` | exact observation recorded not green |
+| `92c1db0261d85a9673f6b0dd7b6a1a3c9a0aed4b` | `47647692771` | `failure` | exact observation recorded not green |
+| `6060f4dd4f118e8f52d579d86f484bd06e11189f` | `47648185281` | `failure` | exact observation recorded not green |
+| `29baeadb37a8156e1f0560140bebba47e8e97645` | `47648984942` | `failure` | exact observation recorded not green |
+| `3539a5c0e9921a47053224f49af4cbc94e6d43f5` | `47649135153` | `failure` | exact observation recorded not green |
+| `bfdc8f73b6bcbf0905d99c7cf3ad9a23b5be3793` | `47649406456` | `failure` | exact observation recorded not green |
+| `32fc2f4f90b5c434bb7544fa92176d2a58f259b7` | `47649447951` | `failure` | exact observation recorded not green |
+| `0a68365241583ca9af4486306c69197f5b1890bd` | `47649493015` | `failure` | exact observation recorded not green |
+| `d68ef239cf6e43bd787bbe2abd3a953615171964` | `47651296845` | `failure` | exact observation recorded not green |
+| `13efad28ac8b976ab16dad76f594f0807afdb33a` | `47652423858` | `failure` | exact observation recorded not green |
+| `061c7663db7899ceab3c21f0be87f21079c9d444` | `47656872124` | `failure` | exact observation recorded not green |
+| `9e8c3c559c8cee0a3025790c850d633fee8eaa7f` | `47671726041` | `failure` | exact observation recorded not green |
+| `19c9e6c451df644a352290385a05d4e2ec87165c` | `47671871545` | `failure` | exact observation recorded not green |
+| `787204f48c91622cfb1d508476e05062233e5917` | `47672325215` | `cancelled` | exact observation recorded not green |
+| `a81cea050845f234b7e26824ed19ff7acf7d0417` | `47674027549` | `failure` | exact observation recorded not green |
+| `1ada3dd285f8775dcaeff7d6d389e887d5136595` | `47675292161` | `cancelled` | exact observation recorded not green |
+| `46970511a9ad00646910071e57c56b02f6401dca` | `47679986516` | `failure` | exact observation recorded not green |
+| `363b93d6e7a4d7b2abe6421dba21df3982e12ee7` | `47684497671` | `failure` | exact observation recorded not green |
+| `8290b8d434c9148e7153fc2a6ccb32f2b4d9b615` | `47688612071` | `failure` | exact observation recorded not green |
+| `0157a3f1b76f0e43de5844f9cbc2eefd74517aea` | `47689901615` | `failure` | exact observation recorded not green |
+| `3430832422d17a9becd2aab7dca1e440fe3e23aa` | `47690584196` | `failure` | exact observation recorded not green |
+| `4699716299db339b12340bc469b776fafbaa1c36` | `47691211810` | `failure` | exact observation recorded not green |
+| `c47a33f81b13b451ea8445072412404557373d7a` | `47691602468` | `failure` | exact observation recorded not green |
+| `8d27040dd05dce7abf97f606ce0cb2bf19040204` | `47692152008` | `cancelled` | exact observation recorded not green |
+| `8824fd98308a3cf393b5707065684806c7ae9c53` | `47700441223` | `failure` | exact observation recorded not green |
+| `aadeeee9aa342be125540ff5e3b042f0f8c71706` | `47706642379` | `failure` | exact observation recorded not green |
+| `3619555ef9e5d2508b655d48f6c4734f181ecadf` | `47713778590` | `cancelled` | exact observation recorded not green |
+| `9dcd953b45bab4f2149a7be6248a250559501025` | `47718474278` | `failure` | exact observation recorded not green |
+| `eaa42b98a84842893b700a6ccb5ce5ef60173dd5` | `47718810530` | `cancelled` | exact observation recorded not green |
+| `4f7d348ed5032eb06f008d81b6a23c7fe0314318` | `47719236103` | `failure` | exact observation recorded not green |
+| `57cc95eb235ae7f4a3c6c8a1f3598f60bf6bd36c` | `47719728731` | `failure` | exact observation recorded not green |
+| `623481319bfffb973f76daaf95006e277aa50513` | `47719807482` | `failure` | exact observation recorded not green |
+| `6b95c076353bc09864d08adebcc20ca12fbb029e` | `47720801662` | `failure` | exact observation recorded not green |
+| `3babd27fdf701fd086200a2c7d368a5ec89dd25d` | `47721819519` | `failure` | exact observation recorded not green |
+| `5fccb122b4958fa716b5c8933c484d240279d847` | `47723682258` | `cancelled` | exact observation recorded not green |
+| `8bf0f56a6d0c558184679cbdb9839abe13d25389` | `47730124607` | `failure` | exact observation recorded not green |
+| `54b0094a19412bd0d530a838b23f97907b4a1d1e` | `47734792995` | `failure` | exact observation recorded not green |
+| `faeb972653197e5911b3682a8dd4b419b8b13690` | `47742091503` | `failure` | exact observation recorded not green |
+| `3961ef319d00e1945722e0605950dac4fa068530` | `47742445436` | `cancelled` | exact observation recorded not green |
+| `f53a8a57d5b3d5cf9322179946fe7898c901d178` | `47742604010` | `cancelled` | exact observation recorded not green |
+| `c35b6941dc80d09a9bfc1d1696617afd6907b8f6` | `47742665896` | `failure` | exact observation recorded not green |
+| `293159ff7b1adf522d77c892d0d94e5b5759b7d6` | `47742892901` | `failure` | exact observation recorded not green |
+| `ad7577eb290b9a1e1e4192af147d3affbf53557e` | `47742979919` | `failure` | exact observation recorded not green |
+| `31621bc7fcee6dce76661e0eabab9afa8650c9e0` | `47743655282` | `failure` | exact observation recorded not green |
+| `9245413ff4204be69e48b49b082c70c8e332d276` | `47746173541` | `failure` | exact observation recorded not green |
+
+## 18. Two sets of selective-prediction figures (D050, D068, D081, D099, D109, D227) (not filed on GitHub)
+
 - **What was wrong:** `score_predictions` (`src/contabench/eval/loss.py`) gave an answer with no confidence the value 0.5, priced a self-abstention as a zero declaration in the never-abstain reference, broke confidence ties by item order in the risk-coverage area, and put abstentions in `sef_count`. `src/contabench/analysis/selective.py` did none of these, and the committed floor artifacts came from the first.
 - **Done (D068):** the definitions of `analysis/selective.py` are the registered ones and the only ones. `score_predictions` calls them; `risk_coverage_aurc` and `net_economic_value` are deleted; the Chow fit imputes nothing; `sef_count` leaves abstentions out. `PRE-REGISTRATION.md` H4 names the test and the abstention rule. `make baselines` was rerun: no cell of the README floor table moved, and the card gained a `selective` block per arm, shown in a README table that `tests/test_claims.py` holds cell by cell. `data/manifests/selective_figures.json` (`make selective-figures`) lists every figure, its status and its carriers, and fails on a result file with a key of the deleted functions.
 - **Still open:** (1) The reading of "zero-shot verbalized confidence" in H4 as the answers as given is a choice made in D068; the operator confirms it or replaces it before the tag. (2) No `contabench` command writes `selective_report` or the H4 reading for a model run; `h4_model_reading` and `h4_reading` are functions and tests on scripted answers, and no model has a selective-prediction figure. (3) The stale-law denominator of `slp_rate` still counts abstentions (as not stale); that is the registered reading, kept so that H1's figure does not move, with the range in `slp_under_abstention` as the diagnostic.
