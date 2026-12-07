@@ -737,6 +737,16 @@ strict-json-signoff-check: ## Fail if data/manifests/strict_json_signoff.json is
 strict-json-signoff-template: ## Print the record and the DECISIONS.md line a signature would be: make strict-json-signoff-template ARGS="--amount-type string_only --t1-real-envelope one_object_bare_or_fenced". Writes nothing and signs nothing.
 	PYTHONPATH=src $(PYTHON) scripts/strict_json_migration.py signoff-template $(ARGS)
 
+.PHONY: evidence-completion-matrix evidence-completion-matrix-check evidence-completion-matrix-status
+evidence-completion-matrix: ## Cross-domain conservative completion matrix and execution rehearsal map for professional review/minimum-blind, legal evidence, strict parsing and H4; writes data/manifests/evidence_completion_matrix.json and the generated block of docs/EVIDENCE_COMPLETION_MATRIX.md (DECISIONS.md D258). Reads committed files; chooses, signs, enrolls, fetches, contacts and authorizes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/evidence_completion_matrix.py build --write
+
+evidence-completion-matrix-check: ## The committed evidence-completion matrix and document are what this tree gives, every tri-state completion control holds, and no open state is recolored (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/evidence_completion_matrix.py build
+
+evidence-completion-matrix-status: ## Print the blocked completion predicates by domain; exits 2 while any domain is incomplete. Performs nothing.
+	PYTHONPATH=src $(PYTHON) scripts/evidence_completion_matrix.py status
+
 .PHONY: evidence-provenance evidence-provenance-check evidence-provenance-status review-kind-plantings-repeat
 evidence-provenance: ## Label the committed records that are a stand-in, a planting record, a scripted control, an offline check or a live recheck, from the facts in each; writes data/manifests/evidence_provenance.json and the generated block of docs/EVIDENCE_PROVENANCE.md (D153). Committed files only; repeats no run. Rerun after any labelled record, the closure specification or a file under data/manifests changes.
 	PYTHONPATH=src $(PYTHON) scripts/evidence_provenance.py build --write

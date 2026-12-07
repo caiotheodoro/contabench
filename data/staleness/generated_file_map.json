@@ -882,6 +882,37 @@
    "reads_history": true
   },
   {
+   "id": "evidence-completion-matrix",
+   "check": "evidence-completion-matrix-check",
+   "build": "evidence-completion-matrix",
+   "outputs": [
+    "data/manifests/evidence_completion_matrix.json",
+    "docs/EVIDENCE_COMPLETION_MATRIX.md"
+   ],
+   "inputs": [
+    "Makefile",
+    "data/legal_archive/acquisition_ledger.json",
+    "data/legal_archive/acquisition_plan.json",
+    "data/legal_archive/answer_ledger.json",
+    "data/manifests/h4_operator_key.json",
+    "data/manifests/h4_signoff.json",
+    "data/manifests/h4_signoff_packet.json",
+    "data/manifests/h4_signoff_rehearsal.json",
+    "data/manifests/legal_l234_prototype_tests.json",
+    "data/manifests/review_blind_minimum.json",
+    "data/manifests/review_operator_packet.json",
+    "data/manifests/review_production_path.json",
+    "data/manifests/reviewer_answer_intake.json",
+    "data/manifests/strict_json_decision_evidence.json",
+    "data/manifests/strict_json_migration_rehearsal.json",
+    "data/manifests/strict_json_signoff.json",
+    "data/manifests/strict_json_unwalked_pair_execution_readiness.json",
+    "docs/EVIDENCE_COMPLETION_MATRIX.md",
+    "scripts/evidence_completion_matrix.py",
+    "tests/test_evidence_completion_matrix.py"
+   ]
+  },
+  {
    "id": "evidence-provenance",
    "check": "evidence-provenance-check",
    "build": "evidence-provenance",

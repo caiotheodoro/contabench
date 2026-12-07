@@ -68,13 +68,10 @@ NAMED_INCOMPLETE_REL = "data/manifests/named_defects_98fff1a_wave9_incomplete.jo
 NAMED_RESUMED_JOURNAL_REL = "data/manifests/named_defects_98fff1a_wave10_resumed_run.journal.jsonl"
 NAMED_RESUMED_REPORT_REL = "data/manifests/named_defects_98fff1a_wave10_resumed_run.json"
 NAMED_RESUMED_RECORD_REL = "data/manifests/named_defects_98fff1a_wave10_resumed_run.record.json"
-NAMED_W15_BASELINE_JOURNAL_REL = (
-    "data/manifests/named_defects_8bf0f56_wave15_baseline_exit1.journal.jsonl"
-)
-NAMED_W15_BASELINE_LOG_REL = "data/manifests/named_defects_8bf0f56_wave15_baseline_exit1.log"
 NAMED_RUN_RECORD_REL = "data/manifests/named_defects_run.json"
 REVIEWER_INTAKE_REL = "data/manifests/reviewer_answer_intake.json"
 REVIEWER_LEDGER_REL = "data/legal_archive/answer_ledger.json"
+EVIDENCE_COMPLETION_REL = "data/manifests/evidence_completion_matrix.json"
 
 CLASSES = {
     "stand_in_exercise": (
@@ -106,12 +103,6 @@ CLASSES = {
         "evidence about which copies ran or were reused and what each returned, of the clone "
         "head named in its headers only, never this tree's matrix, report, verdict, count "
         "or adoption"
-    ),
-    "baseline_failure_run_journal": (
-        "the durable baseline row and end record of a named-defect run that stopped before "
-        "any neutral or defect copy; evidence about the unmodified copy of the clone head "
-        "named in its header only, never a matrix, report, verdict, count, adoption or "
-        "current-tree failure"
     ),
 }
 PRODUCTION_MEANS = (
@@ -850,160 +841,86 @@ def named_defect_resumed_journal(root: Path) -> dict[str, Any]:
     }
 
 
-def named_defect_wave15_baseline_failure(root: Path) -> dict[str, Any]:
-    """Label the wave-15 journal/log that ended at the unmodified copy, without promotion."""
-    journal_path = root / NAMED_W15_BASELINE_JOURNAL_REL
-    log_path = root / NAMED_W15_BASELINE_LOG_REL
-    lines = journal_path.read_text(encoding="utf-8").splitlines()
-    entries = []
-    malformed = []
-    for number, line in enumerate(lines, 1):
-        try:
-            entries.append(json.loads(line))
-        except json.JSONDecodeError:
-            malformed.append(number)
-    module = _named_journal_module(root)
-    headers = [row for row in entries if row.get("event") == "header"]
-    ids = headers[-1].get("copies_of_a_full_run", []) if headers else []
-    well_formed_ids = isinstance(ids, list) and all(isinstance(x, str) for x in ids)
-    state = (
-        module.journal_state(entries, ids)
-        if well_formed_ids
-        else {
-            "copies_of_a_full_run": 0,
-            "copies_with_a_row": [],
-            "copies_started_without_a_row": [],
-            "copies_not_started": [],
-            "headers": len(headers),
-            "reused_rows": [],
-            "end": None,
-        }
-    )
-    rows = module.rows_of(entries)
-    baseline = rows.get("unmodified", {})
-    baseline_failures = baseline.get("prior_suite_failing_tests", [])
-    log_lines = log_path.read_text(encoding="utf-8").splitlines()
-    rc_lines = [line for line in log_lines if line.startswith("rc=")]
-    header_identity = {
-        key: sorted({str(row.get(key)) for row in headers})
-        for key in ("script_sha256", "clone_head", "python", "launcher_sha256")
-    }
-    copy_lists = {json.dumps(row.get("copies_of_a_full_run"), sort_keys=True) for row in headers}
-    started_ids = [row.get("id") for row in entries if row.get("event") == "start"]
-    problems = []
-    if malformed:
-        problems.append(
-            f"{NAMED_W15_BASELINE_JOURNAL_REL}: lines not whole JSON objects: {malformed}"
-        )
-    if not headers or not well_formed_ids or not ids:
-        problems.append(f"{NAMED_W15_BASELINE_JOURNAL_REL}: the last header names no copy list")
-    if state["headers"] != 1 or any(row.get("resume") for row in headers):
-        problems.append(
-            f"{NAMED_W15_BASELINE_JOURNAL_REL}: not one non-resume header of one fresh run"
-        )
-    if len(copy_lists) != 1:
-        problems.append(f"{NAMED_W15_BASELINE_JOURNAL_REL}: its headers do not name one copy list")
-    for key, values in header_identity.items():
-        if len(values) != 1:
-            problems.append(f"{NAMED_W15_BASELINE_JOURNAL_REL}: more than one {key} in its headers")
-    unknown = sorted(set(rows) - set(ids))
-    if unknown:
-        problems.append(
-            f"{NAMED_W15_BASELINE_JOURNAL_REL}: rows of copies the full run does not make: {unknown}"
-        )
-    if state["copies_with_a_row"] != ["unmodified"]:
-        problems.append(
-            f"{NAMED_W15_BASELINE_JOURNAL_REL}: rows beyond the unmodified copy: "
-            f"{state['copies_with_a_row']}"
-        )
-    if started_ids != ["unmodified"] or state["copies_started_without_a_row"]:
-        problems.append(
-            f"{NAMED_W15_BASELINE_JOURNAL_REL}: a neutral or defect copy started, or the "
-            "unmodified copy did not return"
-        )
-    if state["end"] is None or state["end"].get("rc") != 1:
-        problems.append(
-            f"{NAMED_W15_BASELINE_JOURNAL_REL}: it does not end with the baseline-refusal rc 1"
-        )
-    if not baseline.get("prior_suite_fails") or baseline.get("new_tests_fail"):
-        problems.append(
-            f"{NAMED_W15_BASELINE_JOURNAL_REL}: its unmodified row is not the expected "
-            "prior-suite baseline failure"
-        )
-    if not baseline_failures:
-        problems.append(f"{NAMED_W15_BASELINE_JOURNAL_REL}: the baseline row names no failing test")
-    if rc_lines != ["rc=1"]:
-        problems.append(f"{NAMED_W15_BASELINE_LOG_REL}: rc lines are not exactly ['rc=1']")
-    if not any(line.startswith("unmodified tree does not pass:") for line in log_lines):
-        problems.append(f"{NAMED_W15_BASELINE_LOG_REL}: no baseline-failure line")
-    if any(line.startswith("wrote ") for line in log_lines):
-        problems.append(f"{NAMED_W15_BASELINE_LOG_REL}: it claims a report was written")
-    missing_in_log = [name for name in baseline_failures if name not in "\n".join(log_lines)]
-    if missing_in_log:
-        problems.append(
-            f"{NAMED_W15_BASELINE_LOG_REL}: failing tests absent from the log: {missing_in_log}"
-        )
+def evidence_completion_matrix(root: Path) -> dict[str, Any]:
+    """Label the cross-domain completion matrix without promoting its controls to evidence."""
+    artifact = _json(root, EVIDENCE_COMPLETION_REL)
+    overall = artifact.get("overall", {})
+    controls = artifact.get("scripted_completion_controls", [])
+    domains = artifact.get("domains", [])
     facts = {
-        "journal_sha256": _sha(journal_path),
-        "log_sha256": _sha(log_path),
-        "journal_bytes": journal_path.stat().st_size,
-        "log_bytes": log_path.stat().st_size,
-        "lines": len(lines),
-        "whole_json_rows": len(entries),
-        "malformed_lines": malformed,
-        "headers": state["headers"],
-        "header_identity": header_identity,
-        "workers": sorted({row.get("workers") for row in headers}),
-        "pids_in_the_headers": sorted({row.get("pid") for row in headers}),
-        "process_liveness": "not read; this label reads committed bytes only",
-        "copies_of_a_full_run": state["copies_of_a_full_run"],
-        "copies_with_a_row": state["copies_with_a_row"],
-        "copies_started_without_a_row": state["copies_started_without_a_row"],
-        "copies_not_started": state["copies_not_started"],
-        "reused_rows": state["reused_rows"],
-        "end_event": state["end"],
-        "first_event_at": entries[0].get("at") if entries else None,
-        "last_event_at": entries[-1].get("at") if entries else None,
-        "baseline_prior_suite_failing_tests": baseline_failures,
-        "baseline_new_tests_fail": baseline.get("new_tests_fail"),
-        "unmodified_copy_seconds": next(
-            (
-                row.get("seconds")
-                for row in entries
-                if row.get("event") == "row" and row.get("id") == "unmodified"
-            ),
-            None,
-        ),
-        "log_rc_lines": rc_lines,
-        "run_adoption_record_in_the_tree": (root / NAMED_RUN_RECORD_REL).exists(),
+        "sha256": _sha(root / EVIDENCE_COMPLETION_REL),
+        "the_artifact_says_it_is_not_production_evidence": artifact.get("production_evidence")
+        is False,
+        "the_artifact_says_no_professional_was_contacted": artifact.get(
+            "no_professional_contacted"
+        )
+        is True,
+        "the_artifact_says_no_legal_source_was_fetched": artifact.get("no_legal_source_fetched")
+        is True,
+        "the_artifact_says_nothing_was_signed": artifact.get("nothing_signed") is True,
+        "the_artifact_says_no_key_was_enrolled": artifact.get("no_key_enrolled") is True,
+        "unknown_not_in_tree_blocks_completion": artifact.get(
+            "unknown_not_in_tree_blocks_completion"
+        )
+        is True,
+        "overall_complete": overall.get("complete"),
+        "open_domains": overall.get("open_domains"),
+        "n_open_domains": overall.get("n_open_domains"),
+        "domains": sorted(row.get("id") for row in domains),
+        "every_domain_incomplete": bool(domains)
+        and all(row.get("complete") is False for row in domains),
+        "scripted_completion_controls": len(controls),
+        "scripted_completion_controls_held": sum(row.get("held") is True for row in controls),
+        "matrix_problems": artifact.get("problems"),
     }
+    problems = []
+    for key in (
+        "the_artifact_says_it_is_not_production_evidence",
+        "the_artifact_says_no_professional_was_contacted",
+        "the_artifact_says_no_legal_source_was_fetched",
+        "the_artifact_says_nothing_was_signed",
+        "the_artifact_says_no_key_was_enrolled",
+        "unknown_not_in_tree_blocks_completion",
+    ):
+        if facts[key] is not True:
+            problems.append(f"{EVIDENCE_COMPLETION_REL}: {key} no longer holds")
+    if facts["overall_complete"] is not False or facts["every_domain_incomplete"] is not True:
+        problems.append(
+            f"{EVIDENCE_COMPLETION_REL}: the open-state label is stale because a domain is complete"
+        )
+    if facts["n_open_domains"] != 4:
+        problems.append(
+            f"{EVIDENCE_COMPLETION_REL}: the label expected four open domains, not {facts['n_open_domains']}"
+        )
+    if not facts["scripted_completion_controls"] or facts[
+        "scripted_completion_controls"
+    ] != facts["scripted_completion_controls_held"]:
+        problems.append(f"{EVIDENCE_COMPLETION_REL}: a scripted completion control is missing or unheld")
+    if artifact.get("problems"):
+        problems.append(f"{EVIDENCE_COMPLETION_REL}: the matrix itself reports problems")
     return {
-        "class": "baseline_failure_run_journal",
-        "labelled_files": [NAMED_W15_BASELINE_JOURNAL_REL, NAMED_W15_BASELINE_LOG_REL],
+        "class": "scripted_control",
+        "labelled_files": [EVIDENCE_COMPLETION_REL],
         "production_evidence": False,
         "production_counterpart": {
-            "path": NAMED_RUN_RECORD_REL,
+            "path": "the domain-specific professional, legal, strict-parsing and H4 evidence records named by the matrix",
             "command": (
-                "after exact validation repair and explicit heavyweight authorization, rerun "
-                "the focused gate-check on the current tree; when it exits 0 unchanged, start "
-                "a fresh journaled full matrix under docs/NAMED_DEFECTS_RERUN.md in a new "
-                "journal, then record, compare and adopt it only through make "
-                "named-defects-record/harvest/adopt as applicable"
+                "perform the operator/professional/outside-evidence steps named in each owning "
+                "packet and decision entry; the matrix itself can never become that evidence"
             ),
-            "in_the_tree": (root / NAMED_RUN_RECORD_REL).exists(),
+            "in_the_tree": False,
             "can_exist_when": (
-                "a full run of the then-current tree has ended and its rows, script, commit, "
-                "exit code and gate lists have passed the record or harvest controls"
+                "the owning artifacts record real professional review, legal source/answer, "
+                "strict-parsing and H4 signature evidence; even then this matrix remains a reader"
             ),
         },
         "facts": facts,
         "not_evidence_of": [
-            "this tree or the integrated head: the only row is of the lane clone head named in the journal header",
-            "a named-defect matrix, neutral-control matrix, report, verdict, count or adoption of any tree",
-            "a current-tree baseline failure or validation failure; no neutral or defect copy started",
-            "the behaviour of any planted defect or neutral edit",
-            "exact validation, hosted validation, or the cause of the lane tree's baseline failures beyond what the row records",
-            "resumable rows for a later tree: the unmodified row is always rerun, the clone identity differs, and no other copy returned",
+            "a professional review, a sent review kit, a blind answer, adjudication or gold-error bound",
+            "a fetched legal source, a professional legal answer or the legal correctness of an L2/L3/L4 policy",
+            "an unwalked strict-parsing pair rehearsal, pair selection or strict-parsing signature",
+            "H4 model evidence, operator-key enrollment, operator attestation or an H4 signature",
+            "validation, CI conversion, RFB agreement, Guard G-b renewal, statute-mutant measurement or a named-defect matrix",
         ],
         "problems": problems,
     }
@@ -1018,8 +935,8 @@ RECORDS = {
     "closure_controls": closure_controls,
     "named_defect_wave9_incomplete_journal": named_defect_incomplete_journal,
     "reviewer_answer_intake": reviewer_answer_intake,
+    "evidence_completion_matrix": evidence_completion_matrix,
     "named_defect_wave10_resumed_journal": named_defect_resumed_journal,
-    "named_defect_wave15_baseline_failure": named_defect_wave15_baseline_failure,
 }
 
 

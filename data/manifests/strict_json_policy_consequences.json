@@ -1598,6 +1598,8 @@
         "files_holding_a_hash_that_moves": [
           "data/manifests/ci_receipt.json",
           "data/manifests/decision_scope.json",
+          "data/manifests/evidence_completion_matrix.json",
+          "data/manifests/evidence_provenance.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/operator_execution_runbook.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1634,6 +1636,8 @@
           "data/manifests/ci_receipt.json",
           "data/manifests/claims_gate_mutation.json",
           "data/manifests/decision_scope.json",
+          "data/manifests/evidence_completion_matrix.json",
+          "data/manifests/evidence_provenance.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/operator_execution_runbook.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1672,6 +1676,8 @@
           "data/manifests/ci_receipt.json",
           "data/manifests/claims_gate_mutation.json",
           "data/manifests/decision_scope.json",
+          "data/manifests/evidence_completion_matrix.json",
+          "data/manifests/evidence_provenance.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/operator_execution_runbook.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1709,6 +1715,8 @@
         "files_holding_a_hash_that_moves": [
           "data/manifests/ci_receipt.json",
           "data/manifests/decision_scope.json",
+          "data/manifests/evidence_completion_matrix.json",
+          "data/manifests/evidence_provenance.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/operator_execution_runbook.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1745,6 +1753,8 @@
         "files_holding_a_hash_that_moves": [
           "data/manifests/ci_receipt.json",
           "data/manifests/decision_scope.json",
+          "data/manifests/evidence_completion_matrix.json",
+          "data/manifests/evidence_provenance.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/operator_execution_runbook.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1782,6 +1792,8 @@
           "data/manifests/ci_receipt.json",
           "data/manifests/claims_gate_mutation.json",
           "data/manifests/decision_scope.json",
+          "data/manifests/evidence_completion_matrix.json",
+          "data/manifests/evidence_provenance.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/operator_execution_runbook.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1821,6 +1833,8 @@
           "data/manifests/ci_receipt.json",
           "data/manifests/claims_gate_mutation.json",
           "data/manifests/decision_scope.json",
+          "data/manifests/evidence_completion_matrix.json",
+          "data/manifests/evidence_provenance.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/operator_execution_runbook.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1858,6 +1872,8 @@
         "files_holding_a_hash_that_moves": [
           "data/manifests/ci_receipt.json",
           "data/manifests/decision_scope.json",
+          "data/manifests/evidence_completion_matrix.json",
+          "data/manifests/evidence_provenance.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/operator_execution_runbook.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1894,6 +1910,8 @@
         "files_holding_a_hash_that_moves": [
           "data/manifests/ci_receipt.json",
           "data/manifests/decision_scope.json",
+          "data/manifests/evidence_completion_matrix.json",
+          "data/manifests/evidence_provenance.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/operator_execution_runbook.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1931,6 +1949,8 @@
           "data/manifests/ci_receipt.json",
           "data/manifests/claims_gate_mutation.json",
           "data/manifests/decision_scope.json",
+          "data/manifests/evidence_completion_matrix.json",
+          "data/manifests/evidence_provenance.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/operator_execution_runbook.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -1970,6 +1990,8 @@
           "data/manifests/ci_receipt.json",
           "data/manifests/claims_gate_mutation.json",
           "data/manifests/decision_scope.json",
+          "data/manifests/evidence_completion_matrix.json",
+          "data/manifests/evidence_provenance.json",
           "data/manifests/gold_hashes.json",
           "data/manifests/operator_execution_runbook.json",
           "data/manifests/pilot_pending_amendments.json",
@@ -2148,6 +2170,28 @@
           "through": "the hash itself",
           "level": 1,
           "written_by": "make decision-scope; it names the trees of past entries and follows the fingerprint when an entry is next written on the line"
+        },
+        "data/manifests/evidence_completion_matrix.json": {
+          "follows": [
+            "amount_parser_file",
+            "envelope_parser_file",
+            "t1_real_rows",
+            "t1_real_summaries"
+          ],
+          "through": "the hash of a file that holds it",
+          "level": 2,
+          "written_by": "make evidence-completion-matrix"
+        },
+        "data/manifests/evidence_provenance.json": {
+          "follows": [
+            "amount_parser_file",
+            "envelope_parser_file",
+            "t1_real_rows",
+            "t1_real_summaries"
+          ],
+          "through": "the hash of a file that holds it",
+          "level": 3,
+          "written_by": "make evidence-provenance"
         },
         "data/manifests/gold_hashes.json": {
           "follows": [
