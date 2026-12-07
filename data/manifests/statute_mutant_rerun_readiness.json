@@ -744,7 +744,7 @@
    "starts_mutants": "all",
    "execution_role": "initial measurement attempt; use this unless resuming an interrupted same-tree journal",
    "alternative_group": "exactly-one-measurement-path",
-   "command": "# The only refresh path that can restore byte identity. Do not run it under `set -e`:\n# its exit code is evidence and is preserved before the shell stops.\nattempt=\"$STATUTE_MUTANT_LOG_ROOT/$(date -u +%Y%m%dT%H%M%SZ)-full-run-fresh\"\nset +e\nenv PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py --fresh --jobs 1 2>&1 | tee \"$attempt.console.log\"\nrc=\"${PIPESTATUS[0]}\"\nprintf '%s\\n' \"$rc\" | tee \"$attempt.exit-code\"\nset -e\n# Zero means the measurement completed and wrote a report, not that every mutant was killed.\ntest \"$rc\" -eq 0",
+   "command": "# The only refresh path that can restore byte identity. Do not run it under `set -e`:\n# its exit code is evidence and is preserved before the shell stops.\nattempt=\"$STATUTE_MUTANT_LOG_ROOT/$(date -u +%Y%m%dT%H%M%SZ)-full-run-fresh\"\nset +e\nenv PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py --fresh --jobs 1 --pytest-timeout-seconds 14400 2>&1 | tee \"$attempt.console.log\"\nrc=\"${PIPESTATUS[0]}\"\nprintf '%s\\n' \"$rc\" | tee \"$attempt.exit-code\"\nset -e\n# Zero means the measurement completed and wrote a report, not that every mutant was killed.\ntest \"$rc\" -eq 0",
    "must_hold_before_full_run": false
   },
   {
@@ -754,7 +754,7 @@
    "starts_mutants": "the rows absent from the same content-keyed journal, then every row not already there",
    "execution_role": "conditional continuation of an interrupted measurement on the same content-keyed tree; not a second measurement and not a block to run after fresh",
    "alternative_group": "exactly-one-measurement-path",
-   "command": "# The only refresh path that can restore byte identity. Do not run it under `set -e`:\n# its exit code is evidence and is preserved before the shell stops.\nattempt=\"$STATUTE_MUTANT_LOG_ROOT/$(date -u +%Y%m%dT%H%M%SZ)-full-run-resume\"\nset +e\nenv PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py --jobs 1 2>&1 | tee \"$attempt.console.log\"\nrc=\"${PIPESTATUS[0]}\"\nprintf '%s\\n' \"$rc\" | tee \"$attempt.exit-code\"\nset -e\n# Zero means the measurement completed and wrote a report, not that every mutant was killed.\ntest \"$rc\" -eq 0",
+   "command": "# The only refresh path that can restore byte identity. Do not run it under `set -e`:\n# its exit code is evidence and is preserved before the shell stops.\nattempt=\"$STATUTE_MUTANT_LOG_ROOT/$(date -u +%Y%m%dT%H%M%SZ)-full-run-resume\"\nset +e\nenv PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py --jobs 1 --pytest-timeout-seconds 14400 --require-journal 2>&1 | tee \"$attempt.console.log\"\nrc=\"${PIPESTATUS[0]}\"\nprintf '%s\\n' \"$rc\" | tee \"$attempt.exit-code\"\nset -e\n# Zero means the measurement completed and wrote a report, not that every mutant was killed.\ntest \"$rc\" -eq 0",
    "must_hold_before_full_run": false
   },
   {
@@ -807,19 +807,27 @@
    "check": "mutant_list_matches_committed_report",
    "proves": "the committed report rows and this script name the same mutant list",
    "does_not_prove": "that the report is current; on this tree the report is not byte-fresh"
+  },
+  {
+   "check": "no_live_statute_mutant_runner",
+   "proves": "no live process holds this content key's statute-mutant journal lock in the configured mirror location",
+   "does_not_prove": "that no independently improvised runner exists outside the lock discipline, or that a dead process finished a row"
   }
  ],
  "refusal_rules": [
   "do not use --only, --recheck, --regeneration-only or --summarise as a freshness substitute",
   "do not edit a report row, survivor list, control list or suite hash by hand",
   "do not copy a journal across trees; a journal resumes only the content-keyed run that wrote it, and an interrupted run is resumed rather than restarted or hidden",
+  "do not start a parallel runner of the same content key while its live-process lock is held, and do not delete a journal or mirror to make a timeout disappear",
+  "do not use the resume block without --require-journal or treat its refusal as a measurement outcome; refusal means no lawful same-content resume state was found",
   "do not delete or rerun away a survivor or control failure because it is unflattering",
   "do not quote kills_supported with wording reserved for identical byte identity",
   "do not run the long block in a dirty tracked tree or before the preflight passes"
  ],
  "limits": [
   "a readiness package only: no mutant was planted and no pytest process was started for it",
-  "the exact commands are fixed for Python 3.12 and one mutant worker; they are not a claim that other environments are invalid",
+  "the exact commands are fixed for Python 3.12, one mutant worker and a 14400-second resource bound for each pytest process; they are not a claim that other environments are invalid",
+  "a pytest timeout remains interruption evidence rather than a verdict; lifecycle journal entries and mirrors make it visible but do not create partial mutant rows",
   "scripts, data files and documents tests read remain outside the report hash, as the adoption record already states",
   "the target commit is deliberately not hardcoded: choosing it is integration or owner context",
   "a completed full run supersedes this package's state rows but does not decide the owner's adoption policy"

@@ -698,7 +698,9 @@ def command_rows() -> list[dict[str, Any]]:
                 "set +e",
                 "env PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py"
                 + flag
-                + ' --jobs 1 2>&1 | tee "$attempt.console.log"',
+                + ' --jobs 1 --pytest-timeout-seconds 14400'
+                + ("" if fresh else " --require-journal")
+                + ' 2>&1 | tee "$attempt.console.log"',
                 'rc="${PIPESTATUS[0]}"',
                 'printf \'%s\\n\' "$rc" | tee "$attempt.exit-code"',
                 "set -e",
@@ -1003,18 +1005,26 @@ def build() -> dict[str, Any]:
                 "proves": "the committed report rows and this script name the same mutant list",
                 "does_not_prove": f"that the report is current; {mutant_currency_note}",
             },
+            {
+                "check": "no_live_statute_mutant_runner",
+                "proves": "no live process holds this content key's statute-mutant journal lock in the configured mirror location",
+                "does_not_prove": "that no independently improvised runner exists outside the lock discipline, or that a dead process finished a row",
+            },
         ],
         "refusal_rules": [
             "do not use --only, --recheck, --regeneration-only or --summarise as a freshness substitute",
             "do not edit a report row, survivor list, control list or suite hash by hand",
             "do not copy a journal across trees; a journal resumes only the content-keyed run that wrote it, and an interrupted run is resumed rather than restarted or hidden",
+            "do not start a parallel runner of the same content key while its live-process lock is held, and do not delete a journal or mirror to make a timeout disappear",
+            "do not use the resume block without --require-journal or treat its refusal as a measurement outcome; refusal means no lawful same-content resume state was found",
             "do not delete or rerun away a survivor or control failure because it is unflattering",
             "do not quote kills_supported with wording reserved for identical byte identity",
             "do not run the long block in a dirty tracked tree or before the preflight passes",
         ],
         "limits": [
             "a readiness package only: no mutant was planted and no pytest process was started for it",
-            "the exact commands are fixed for Python 3.12 and one mutant worker; they are not a claim that other environments are invalid",
+            "the exact commands are fixed for Python 3.12, one mutant worker and a 14400-second resource bound for each pytest process; they are not a claim that other environments are invalid",
+            "a pytest timeout remains interruption evidence rather than a verdict; lifecycle journal entries and mirrors make it visible but do not create partial mutant rows",
             "scripts, data files and documents tests read remain outside the report hash, as the adoption record already states",
             "the target commit is deliberately not hardcoded: choosing it is integration or owner context",
             "a completed full run supersedes this package's state rows but does not decide the owner's adoption policy",
@@ -1282,6 +1292,7 @@ def evaluate_preflight(observed: dict[str, Any]) -> dict[str, Any]:
         "locked_environment_python_3_12": bool(observed.get("venv_python_3_12")),
         "mutant_anchors_apply": observed.get("anchors_bad") == [],
         "mutant_list_matches_committed_report": bool(observed.get("mutant_list_matches")),
+        "no_live_statute_mutant_runner": not bool(observed.get("live_statute_mutant_runner")),
     }
     rows = [
         {"check": name, "held": held, "observed": observed.get(observed_key)}
@@ -1293,6 +1304,7 @@ def evaluate_preflight(observed: dict[str, Any]) -> dict[str, Any]:
                 "venv_python_version",
                 "anchors_bad",
                 "mutant_list_matches",
+                "live_statute_mutant_runner",
             ],
             strict=True,
         )
@@ -1338,6 +1350,12 @@ def observe_preflight(root: Path = ROOT) -> dict[str, Any]:
         anchors_bad = sm.anchors_apply(root)
     except (OSError, ValueError):
         anchors_bad = ["anchors could not be read"]
+    try:
+        tree_key = sm._tree_key()
+        lock_path = sm._mirror_key_dir(tree_key) / "active-lock.json"
+        live_lock = sm._live_lock(lock_path)
+    except (OSError, ValueError):
+        live_lock = {"error": "the journal lock could not be read"}
     return {
         "inside_work_tree": inside.returncode == 0 and inside.stdout.strip() == "true",
         "head": (_git(root, "rev-parse", "HEAD").stdout.strip() or None),
@@ -1346,6 +1364,8 @@ def observe_preflight(root: Path = ROOT) -> dict[str, Any]:
         "venv_python_3_12": venv_ok,
         "anchors_bad": anchors_bad,
         "mutant_list_matches": mutant_list_matches,
+        "live_statute_mutant_runner": live_lock is not None,
+        "live_statute_mutant_lock": live_lock,
         "python_running_preflight": platform.python_version(),
         "pid": os.getpid(),
     }

@@ -21,7 +21,13 @@ Stage 2 also runs on a mutant that failed nothing in stage 1 except a regenerati
 The full run starts one pytest process at a time (`--jobs` raises that) and is not part of
 `make validate`. Every decided mutant is appended to a journal outside the tree, keyed by the
 content of the tracked files, so a run that is stopped resumes where it was as long as no
-tracked file changed; `--fresh` ignores the journal.
+tracked file changed. Lifecycle entries before and after each pytest process make a timeout or
+killed process visible even when no measurement row completed; the same bytes are mirrored under
+the machine's durable contabench journal directory, and a live-process lock refuses a parallel
+runner of the same content key. `--fresh` starts a new measurement by moving an old same-key
+journal aside, never by deleting it. A pytest timeout is interruption evidence, never a mutant
+verdict or completion. The bound is `--pytest-timeout-seconds` (default 3600) and a completed
+report records the bound it used.
 
 Some tests are never run on a mutant and so can never count as a kill: the anchor test, which
 fails on every mutant by construction; the Guard G-b test that generated `test_frozen` items
@@ -108,13 +114,16 @@ from __future__ import annotations
 
 import argparse
 import ast
+import datetime
 import hashlib
 import json
+import os
 import platform
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -274,6 +283,22 @@ NOT_COMPARED = (
     "a row and --check does not see it"
 )
 PYTEST_TIMEOUT_S = 3600
+RUN_META_KEY = "_run_meta"
+LAST_INTERRUPTION_KEY = "_last_interruption"
+JOURNAL_META_SCHEMA = "contabench.statute_mutant_run_journal_meta.v1"
+JOURNAL_ATTEMPT_SCHEMA = "contabench.statute_mutant_pytest_attempt.v1"
+MIRROR_ENV = "CONTABENCH_STATUTE_MUTANT_JOURNAL_MIRROR_DIR"
+
+
+class PytestTimeout(TimeoutError):
+    """A pytest invocation hit its resource bound. This is never a test verdict."""
+
+    def __init__(self, tree: Path, timeout_seconds: int):
+        self.tree = tree
+        self.timeout_seconds = timeout_seconds
+        super().__init__(
+            f"pytest did not finish in {timeout_seconds}s in {tree}; rerun to resume"
+        )
 # Compare a committed file with what the tree regenerates; fail on any change of generated output.
 # The first two are in the engine-facing files and decide which mutants go to stage 2. The rest
 # are outside those files and were read after the full run that first reached them: on every
@@ -374,7 +399,12 @@ def _copy_tree(dest: Path) -> None:
             shutil.copyfile(ROOT / own_test, dest / own_test)
 
 
-def _pytest(tree: Path, targets: tuple[str, ...], skip: tuple[str, ...] = ()) -> list[str]:
+def _pytest(
+    tree: Path,
+    targets: tuple[str, ...],
+    skip: tuple[str, ...] = (),
+    timeout_seconds: int = PYTEST_TIMEOUT_S,
+) -> list[str]:
     """Node ids that fail or error in `tree`. Tests in `skip` are deselected."""
     present = tuple(t for t in targets if (tree / t).exists()) if targets else ()
     deselect = [arg for test in (*TESTS_NOT_RUN, *skip) for arg in ("--deselect", test)]
@@ -384,14 +414,12 @@ def _pytest(tree: Path, targets: tuple[str, ...], skip: tuple[str, ...] = ()) ->
             cwd=tree,
             capture_output=True,
             text=True,
-            timeout=PYTEST_TIMEOUT_S,
+            timeout=timeout_seconds,
             env={"PYTHONPATH": str(tree / "src"), "PATH": "/usr/bin:/bin", "HOME": str(tree)},
         )
     except subprocess.TimeoutExpired:
         # Not a verdict: a hang and a loaded machine look the same from here.
-        raise SystemExit(
-            f"pytest did not finish in {PYTEST_TIMEOUT_S}s in {tree}; rerun to resume"
-        ) from None
+        raise PytestTimeout(tree, timeout_seconds) from None
     failed = []
     for line in proc.stdout.splitlines():
         if line.startswith(("FAILED ", "ERROR ")):
@@ -425,11 +453,12 @@ def _run(
     targets: tuple[str, ...],
     skip: tuple[str, ...] = (),
     without: tuple[str, ...] = (),
+    timeout_seconds: int = PYTEST_TIMEOUT_S,
 ) -> list[str]:
     with tempfile.TemporaryDirectory(prefix="statute-mutant-") as tmp:
         tree = Path(tmp)
         _prepare(tree, mutant, without)
-        return _pytest(tree, targets, skip)
+        return _pytest(tree, targets, skip, timeout_seconds)
 
 
 def _sha256(path: Path) -> str:
@@ -973,6 +1002,166 @@ def _tree_key() -> str:
     return digest.hexdigest()
 
 
+def _utc_now() -> str:
+    return datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds").replace(
+        "+00:00", "Z"
+    )
+
+
+def measurement_journal_rows(done: dict[str, object]) -> dict[str, object]:
+    """Control and mutant rows of a journal; lifecycle entries are not measurement rows."""
+    return {key: value for key, value in done.items() if not key.startswith("_")}
+
+
+def _mirror_root() -> Path:
+    configured = os.environ.get(MIRROR_ENV)
+    if configured:
+        return Path(configured)
+    return Path.home() / "contabench-durable" / "statute-mutant-journals"
+
+
+def _mirror_key_dir(tree_key: str) -> Path:
+    return _mirror_root() / tree_key[:16]
+
+
+def _write_json_atomic(path: Path, value: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.tmp-{os.getpid()}")
+    tmp.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _mirror_write(journal: Path, mirror_file: Path, tree_key: str, run_id: str) -> None:
+    """Atomically mirror every journal byte written so far outside the tree and outside /tmp."""
+    mirror_file.parent.mkdir(parents=True, exist_ok=True)
+    tmp = mirror_file.with_name(f"{mirror_file.name}.tmp-{os.getpid()}")
+    tmp.write_bytes(journal.read_bytes())
+    os.replace(tmp, mirror_file)
+    _write_json_atomic(
+        mirror_file.parent / "latest.json",
+        {
+            "schema": "contabench.statute_mutant_journal_mirror_index.v1",
+            "tree_key": tree_key,
+            "tree_key16": tree_key[:16],
+            "run_id": run_id,
+            "journal_file": mirror_file.name,
+            "mirrored_at": _utc_now(),
+        },
+    )
+
+
+def _journal_add(
+    path: Path,
+    key: str,
+    value: object,
+    mirror_file: Path | None = None,
+    tree_key: str = "",
+    run_id: str = "",
+) -> None:
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps({"key": key, "value": value}, ensure_ascii=False) + "\n")
+        handle.flush()
+    if mirror_file is not None:
+        _mirror_write(path, mirror_file, tree_key, run_id)
+
+
+def _restore_journal_from_mirror(journal: Path, tree_key: str) -> Path | None:
+    """Restore the newest mirrored journal of exactly this content key, or None.
+
+    The mirror is operational insurance, never evidence by itself. The content key is in its
+    directory name and is checked again in the journal metadata when metadata exists.
+    """
+    key_dir = _mirror_key_dir(tree_key)
+    latest_path = key_dir / "latest.json"
+    try:
+        latest = json.loads(latest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if latest.get("tree_key") != tree_key or latest.get("tree_key16") != tree_key[:16]:
+        return None
+    name = latest.get("journal_file")
+    if not isinstance(name, str) or Path(name).name != name:
+        return None
+    source = key_dir / name
+    if not source.is_file():
+        return None
+    entries = _journal_read(source)
+    meta = entries.get(RUN_META_KEY)
+    if not isinstance(meta, dict) or meta.get("tree_key") != tree_key:
+        return None
+    journal.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, journal)
+    return source
+
+
+def _preserve_journal(path: Path) -> Path | None:
+    """Move an old journal aside without deleting or overwriting a byte of it."""
+    if not path.exists():
+        return None
+    stamp = _utc_now().replace("-", "").replace(":", "").replace("Z", "Z")
+    target = path.with_name(f"{path.name}.preserved-{stamp}-{os.getpid()}")
+    path.rename(target)
+    return target
+
+
+def _pid_is_live_runner(pid: object) -> bool:
+    """Conservative local liveness check for the process a lock names."""
+    if not isinstance(pid, int) or pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    try:
+        cmdline = Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        # Without procfs, a live pid is treated as live: refusing is safer than corrupting a journal.
+        return True
+    return b"statute_mutants.py" in cmdline
+
+
+def _live_lock(lock_path: Path) -> dict[str, object] | None:
+    try:
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if _pid_is_live_runner(lock.get("pid")):
+        return lock
+    return None
+
+
+
+def _acquire_lock(lock_path: Path, token: dict[str, object]) -> dict[str, object] | None:
+    """Atomically create the live lock, or return the live lock that refuses this run.
+
+    A stale or unreadable lock file is removed only after the liveness check has refused it.
+    Creation uses O_EXCL: two runners that race cannot both treat the same replace-write as
+    their own acquisition.
+    """
+    body = (json.dumps(token, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    for _ in range(100):
+        try:
+            fd = os.open(lock_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            live = _live_lock(lock_path)
+            if live is not None:
+                return live
+            try:
+                lock_path.unlink()
+            except FileNotFoundError:
+                pass
+            except OSError:
+                return {"error": f"could not clear stale statute-mutant lock {lock_path}"}
+            continue
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(body)
+            handle.flush()
+        return None
+    return {"error": f"could not acquire statute-mutant lock {lock_path}"}
+
 def _journal_read(path: Path) -> dict[str, object]:
     if not path.exists():
         return {}
@@ -986,18 +1175,17 @@ def _journal_read(path: Path) -> dict[str, object]:
     return out
 
 
-def _journal_add(path: Path, key: str, value: object) -> None:
-    with path.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps({"key": key, "value": value}, ensure_ascii=False) + "\n")
-        handle.flush()
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="anchors and report staleness only")
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--only", default="", help="comma-separated ids; engine tests only")
-    parser.add_argument("--fresh", action="store_true", help="ignore the journal of a stopped run")
+    parser.add_argument("--fresh", action="store_true", help="preserve the journal of a stopped run and start a new measurement")
+    parser.add_argument(
+        "--require-journal",
+        action="store_true",
+        help="refuse to start when no same-content journal or mirror exists; for controlled resumes",
+    )
     parser.add_argument("--recheck", action="store_true", help="replant the report's survivors")
     parser.add_argument(
         "--regeneration-only",
@@ -1010,7 +1198,20 @@ def main() -> int:
     parser.add_argument(
         "--freshness", action="store_true", help="write the freshness file; no test run"
     )
+    parser.add_argument(
+        "--pytest-timeout-seconds",
+        type=int,
+        default=PYTEST_TIMEOUT_S,
+        help="resource bound for one pytest process; hitting it is interruption, never a verdict",
+    )
     args = parser.parse_args()
+
+    if args.pytest_timeout_seconds < 1:
+        print("--pytest-timeout-seconds must be positive", file=sys.stderr)
+        return 2
+    if args.fresh and args.require_journal:
+        print("--fresh and --require-journal name opposite measurement paths", file=sys.stderr)
+        return 2
 
     bad = anchors_apply()
     if bad:
@@ -1075,83 +1276,272 @@ def main() -> int:
         wanted = set(args.only.split(","))
         for mutant in MUTANTS:
             if mutant[0] in wanted:
-                print(mutant[0], mutant[3], json.dumps(_run(mutant, ENGINE_TESTS)), flush=True)
+                print(
+                    mutant[0],
+                    mutant[3],
+                    json.dumps(
+                        _run(
+                            mutant,
+                            ENGINE_TESTS,
+                            timeout_seconds=args.pytest_timeout_seconds,
+                        )
+                    ),
+                    flush=True,
+                )
         return 0
 
     started_on = _git_state()
     suite_at_start = suite_file_sha256()
-    journal = Path(tempfile.gettempdir()) / f"statute_mutants_{_tree_key()[:16]}.jsonl"
-    if args.fresh and journal.exists():
-        journal.unlink()
-    done = _journal_read(journal)
-    if done:
-        print(f"resuming from {journal}: {len(done)} entries", flush=True)
+    tree_key = _tree_key()
+    key16 = tree_key[:16]
+    journal = Path(tempfile.gettempdir()) / f"statute_mutants_{key16}.jsonl"
+    key_dir = _mirror_key_dir(tree_key)
+    lock_path = key_dir / "active-lock.json"
 
-    if "control" in done:
-        byte_gates = list(done["control"])
+    live_lock = _live_lock(lock_path)
+    if live_lock is not None:
+        print(
+            "a live statute_mutants.py process already holds this content-keyed journal; "
+            f"refusing a parallel measurement: {live_lock}",
+            file=sys.stderr,
+        )
+        return 2
+
+    restored_from = None
+    if not args.fresh and not journal.exists():
+        restored_from = _restore_journal_from_mirror(journal, tree_key)
+        if restored_from is not None:
+            print(f"restored content-keyed journal mirror {restored_from} to {journal}", flush=True)
+
+    preserved = None
+    if args.fresh:
+        preserved = _preserve_journal(journal)
+        if preserved is not None:
+            print(f"preserved prior journal as {preserved}; starting a new measurement", flush=True)
+
+    done = _journal_read(journal) if journal.exists() else {}
+    if args.require_journal and not done:
+        print(
+            f"no usable same-content journal or mirror exists at {journal}; refusing to call a new measurement a resume",
+            file=sys.stderr,
+        )
+        return 2
+
+    rows_done = measurement_journal_rows(done)
+    prior_meta = done.get(RUN_META_KEY)
+    if prior_meta is not None and not isinstance(prior_meta, dict):
+        print(f"{journal}: malformed {RUN_META_KEY} entry", file=sys.stderr)
+        return 2
+    if isinstance(prior_meta, dict) and prior_meta.get("tree_key") not in (None, tree_key):
+        print(f"{journal}: journal metadata names another content key", file=sys.stderr)
+        return 2
+    if rows_done:
+        print(f"resuming from {journal}: {len(rows_done)} measurement entries", flush=True)
+
+    if args.fresh or not isinstance(prior_meta, dict):
+        if isinstance(prior_meta, dict):
+            run_id = f"run-{_utc_now().replace('-', '').replace(':', '').replace('Z', 'Z')}-{os.getpid()}"
+        elif rows_done:
+            # A pre-lifecycle journal is still lawful same-content evidence. Adopt one stable
+            # continuation identity rather than inventing facts about its original process.
+            run_id = f"legacy-content-key-{key16}"
+        else:
+            run_id = f"run-{_utc_now().replace('-', '').replace(':', '').replace('Z', 'Z')}-{os.getpid()}"
     else:
-        byte_gates = _run(None, ())
-        _journal_add(journal, "control", byte_gates)
-    print(f"control: {len(byte_gates)} tests fail without a behaviour change", flush=True)
+        run_id = prior_meta.get("run_id")
+    if not isinstance(run_id, str) or not run_id or Path(run_id).name != run_id:
+        print(f"{journal}: malformed run_id in journal metadata", file=sys.stderr)
+        return 2
+    mirror_file = key_dir / f"{run_id}.jsonl"
 
-    def one(mutant: tuple[str, str, str, str, str, str]) -> dict:
-        if mutant[0] in done:
-            row = dict(done[mutant[0]])
-            print(row["id"], "killed" if row["killed_by_behaviour_test"] else "SURVIVED", "(journal)", flush=True)
-            return row
-        failed = _run(mutant, ENGINE_TESTS)
-        behaviour = [t for t in failed if t not in byte_gates]
-        stage = "engine_tests"
-        if all(t in REGENERATION_GATES for t in behaviour):
-            # Nothing failed, or only a regeneration gate did: the whole suite decides.
-            failed = _run(mutant, ())
-            behaviour = [t for t in failed if t not in byte_gates]
-            stage = "full_suite"
-        row = {
-            "id": mutant[0],
-            "file": mutant[1],
-            "kind": mutant[2],
-            "mutant": mutant[3],
-            "killed_by_behaviour_test": bool(behaviour),
-            "decided_at": stage,
-            "behaviour_tests_failing": behaviour,
-            "byte_gates_failing": [t for t in failed if t in byte_gates],
-        }
-        _journal_add(journal, row["id"], row)
-        print(row["id"], "killed" if behaviour else "SURVIVED", flush=True)
-        return row
-
-    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        rows = list(pool.map(one, MUTANTS))
-
-    if suite_file_sha256() != suite_at_start or _git_state() != started_on:
-        # The copies were made at different times from a tree that moved: not one run.
-        print("a tracked file changed during the run; no report written", file=sys.stderr)
-        return 1
-
-    report = {
-        "what": "one statutory error planted at a time; which tests fail on behaviour",
-        "mutants_sha256": mutants_sha256(),
-        "mutated_file_sha256": mutated_file_sha256(),
-        "suite_file_sha256": suite_at_start,
-        "not_compared_by_check": NOT_COMPARED,
-        "run_on": started_on,
-        "splits_generated_by_the_tests_run": ["dev", "val_cal"],
-        "tests_not_run": dict(TESTS_NOT_RUN_WHY),
-        "python": platform.python_version(),
-        "pytest_processes_at_a_time": args.jobs,
-        "control_failures_not_counted_as_kills": byte_gates,
-        "full_suite_run_on": "every mutant that failed no engine test file on behaviour, or only a regeneration gate",
-        "rows": rows,
+    lock_token = {
+        "schema": "contabench.statute_mutant_journal_lock.v1",
+        "tree_key": tree_key,
+        "tree_key16": key16,
+        "run_id": run_id,
+        "pid": os.getpid(),
+        "started_at": _utc_now(),
     }
-    _write(report)
-    print(f"{report['n_mutants']} mutants, {report['n_survived']} survived: {report['survivors']}")
-    if ORIGIN.exists():
-        # The file describes a report that was copied in; this run wrote its own.
-        ORIGIN.unlink()
-        print(f"deleted {ORIGIN.relative_to(ROOT)}: it described the report this run replaced")
-    FRESHNESS.write_text(json.dumps(freshness(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return 0
+    key_dir.mkdir(parents=True, exist_ok=True)
+    held_by = _acquire_lock(lock_path, lock_token)
+    if held_by is not None:
+        print(
+            "a live statute_mutants.py process already holds this content-keyed journal; "
+            f"refusing a parallel measurement: {held_by}",
+            file=sys.stderr,
+        )
+        return 2
+    journal_write_lock = threading.Lock()
+
+    def add_journal(key: str, value: object) -> None:
+        with journal_write_lock:
+            _journal_add(journal, key, value, mirror_file, tree_key, run_id)
+
+    meta_state = dict(prior_meta) if isinstance(prior_meta, dict) else {}
+    meta_state.update(
+        {
+            "schema": JOURNAL_META_SCHEMA,
+            "tree_key": tree_key,
+            "tree_key16": key16,
+            "run_id": run_id,
+            "journal_path": str(journal),
+            "mirror_path": str(mirror_file),
+            "pytest_timeout_seconds": args.pytest_timeout_seconds,
+            "pytest_processes_at_a_time": args.jobs,
+            "python": platform.python_version(),
+        }
+    )
+    if "measurement_started_at" not in meta_state:
+        meta_state["measurement_started_at"] = None if rows_done else _utc_now()
+        if rows_done:
+            meta_state["measurement_started_at_unknown"] = "pre-lifecycle journal adopted"
+
+    def write_meta(state: str, **updates: object) -> None:
+        meta_state.update(
+            {
+                "measurement_state": state,
+                "process_id": os.getpid(),
+                "state_written_at": _utc_now(),
+            }
+        )
+        meta_state.update(updates)
+        add_journal(RUN_META_KEY, dict(meta_state))
+
+    def pytest_attempt(phase: str, operation) -> list[str]:
+        attempt = {
+            "schema": JOURNAL_ATTEMPT_SCHEMA,
+            "phase": phase,
+            "state": "running",
+            "process_id": os.getpid(),
+            "started_at": _utc_now(),
+            "timeout_seconds": args.pytest_timeout_seconds,
+        }
+        key = f"_attempt:{phase}"
+        add_journal(key, attempt)
+        try:
+            result = operation()
+        except PytestTimeout:
+            attempt.update({"state": "timeout", "ended_at": _utc_now()})
+            add_journal(key, attempt)
+            raise
+        attempt.update({"state": "completed", "ended_at": _utc_now()})
+        add_journal(key, attempt)
+        return result
+
+    try:
+        write_meta("in_progress", process_started_at=_utc_now())
+        try:
+            if "control" in rows_done:
+                byte_gates = list(rows_done["control"])
+            else:
+                byte_gates = pytest_attempt(
+                    "control",
+                    lambda: _run(None, (), timeout_seconds=args.pytest_timeout_seconds),
+                )
+                add_journal("control", byte_gates)
+            print(f"control: {len(byte_gates)} tests fail without a behaviour change", flush=True)
+
+            def one(mutant: tuple[str, str, str, str, str, str]) -> dict:
+                if mutant[0] in rows_done:
+                    row = dict(rows_done[mutant[0]])
+                    print(
+                        row["id"],
+                        "killed" if row["killed_by_behaviour_test"] else "SURVIVED",
+                        "(journal)",
+                        flush=True,
+                    )
+                    return row
+                failed = pytest_attempt(
+                    f"mutant:{mutant[0]}:engine_tests",
+                    lambda: _run(
+                        mutant, ENGINE_TESTS, timeout_seconds=args.pytest_timeout_seconds
+                    ),
+                )
+                behaviour = [t for t in failed if t not in byte_gates]
+                stage = "engine_tests"
+                if all(t in REGENERATION_GATES for t in behaviour):
+                    # Nothing failed, or only a regeneration gate did: the whole suite decides.
+                    failed = pytest_attempt(
+                        f"mutant:{mutant[0]}:full_suite",
+                        lambda: _run(mutant, (), timeout_seconds=args.pytest_timeout_seconds),
+                    )
+                    behaviour = [t for t in failed if t not in byte_gates]
+                    stage = "full_suite"
+                row = {
+                    "id": mutant[0],
+                    "file": mutant[1],
+                    "kind": mutant[2],
+                    "mutant": mutant[3],
+                    "killed_by_behaviour_test": bool(behaviour),
+                    "decided_at": stage,
+                    "behaviour_tests_failing": behaviour,
+                    "byte_gates_failing": [t for t in failed if t in byte_gates],
+                }
+                add_journal(row["id"], row)
+                print(row["id"], "killed" if behaviour else "SURVIVED", flush=True)
+                return row
+
+            with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+                rows = list(pool.map(one, MUTANTS))
+        except PytestTimeout as exc:
+            interruption = {
+                "schema": "contabench.statute_mutant_interruption.v1",
+                "kind": "pytest_timeout",
+                "tree": str(exc.tree),
+                "timeout_seconds": exc.timeout_seconds,
+                "interrupted_at": _utc_now(),
+                "is_a_mutant_verdict": False,
+                "is_measurement_completion": False,
+            }
+            add_journal(LAST_INTERRUPTION_KEY, interruption)
+            write_meta("interrupted_timeout", last_interruption=interruption)
+            print(
+                f"{exc}; interrupted measurement journal preserved at {journal} "
+                f"with mirror {mirror_file}",
+                file=sys.stderr,
+            )
+            return 1
+
+        if suite_file_sha256() != suite_at_start or _git_state() != started_on:
+            # The copies were made at different times from a tree that moved: not one run.
+            write_meta("interrupted_tree_changed", interrupted_at=_utc_now())
+            print("a tracked file changed during the run; no report written", file=sys.stderr)
+            return 1
+
+        report = {
+            "what": "one statutory error planted at a time; which tests fail on behaviour",
+            "mutants_sha256": mutants_sha256(),
+            "mutated_file_sha256": mutated_file_sha256(),
+            "suite_file_sha256": suite_at_start,
+            "not_compared_by_check": NOT_COMPARED,
+            "run_on": started_on,
+            "splits_generated_by_the_tests_run": ["dev", "val_cal"],
+            "tests_not_run": dict(TESTS_NOT_RUN_WHY),
+            "python": platform.python_version(),
+            "pytest_processes_at_a_time": args.jobs,
+            "pytest_timeout_seconds_per_pytest_process": args.pytest_timeout_seconds,
+            "measurement_journal_run_id": run_id,
+            "control_failures_not_counted_as_kills": byte_gates,
+            "full_suite_run_on": "every mutant that failed no engine test file on behaviour, or only a regeneration gate",
+            "rows": rows,
+        }
+        _write(report)
+        print(f"{report['n_mutants']} mutants, {report['n_survived']} survived: {report['survivors']}")
+        if ORIGIN.exists():
+            # The file describes a report that was copied in; this run wrote its own.
+            ORIGIN.unlink()
+            print(f"deleted {ORIGIN.relative_to(ROOT)}: it described the report this run replaced")
+        FRESHNESS.write_text(json.dumps(freshness(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_meta("completed", completed_at=_utc_now())
+        return 0
+    finally:
+        try:
+            if lock_path.exists():
+                current = json.loads(lock_path.read_text(encoding="utf-8"))
+                if current.get("run_id") == run_id and current.get("pid") == os.getpid():
+                    lock_path.unlink()
+        except (OSError, ValueError):
+            pass
 
 
 if __name__ == "__main__":
