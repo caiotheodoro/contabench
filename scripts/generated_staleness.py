@@ -47,6 +47,9 @@ and the tracked files it opened that no pattern covers are recorded as `undeclar
                                                         first measured outside generated blocks
     generated_staleness.py retirement [--write]         the open retirement of the exact unread
                                                         history scope; disclosure, not coverage
+    generated_staleness.py coverage-boundary [--write]  scoped current-tree prose byte surveillance
+                                                        and the permanent unread-history limitation
+    generated_staleness.py coverage-boundary-check      that boundary is exact and stays narrow
     generated_staleness.py retirement-check             that retirement and supplement are exact;
                                                         reruns nothing
     generated_staleness.py controls [--write]           planted cases on a scripted repository
@@ -79,6 +82,23 @@ DEBT_REL = "data/manifests/generated_staleness_debt.json"
 SUPP_TRACE_REL = "data/manifests/generated_file_trace_supplementary_wave14.json"
 RETIREMENT_REL = "data/manifests/generated_staleness_retirement.json"
 TARGETED_BLOCK_REL = "data/manifests/generated_staleness_targeted_block_controls.json"
+COVERAGE_BOUNDARY_REL = "data/manifests/generated_staleness_coverage_boundary.json"
+COVERAGE_DECISION_ID = "D261"
+PROSE_COVERAGE_DECLARATION = (
+    "generated-staleness-coverage-boundary "
+    "handwritten-prose=scoped-current-tree-byte-surveillance-closed"
+)
+UNREAD_LIMITATION_DECLARATION = (
+    "generated-staleness-coverage-boundary "
+    "retired-unread-history=permanently-unread-not-coverage"
+)
+COVERAGE_REVERSAL_REQUIRED_PHRASES = (
+    "must not erase or recolor the measured fact",
+    "must not treat scoped byte surveillance as semantic review",
+    "must not describe the retired interval as executed or as coverage",
+    "must not count workload as outcomes",
+    "must state how prose surveillance and the missing-history limitation are otherwise bounded",
+)
 _RETIREMENT_DOCUMENT_CACHE: dict[tuple[str, ...], dict] = {}
 DOC_REL = "docs/GENERATED_STALENESS.md"
 BEGIN = "<!-- BEGIN GENERATED: generated_staleness {name} -->"
@@ -1225,9 +1245,10 @@ def retirement_block(doc: dict) -> str:
             f"{dsum.get('documentation_outputs_not_noticed')} measured documentation probes were "
             f"not noticed, {dsum.get('probes_inside_generated_blocks')} altered a byte inside a "
             f"generated block and {dsum.get('probes_outside_generated_blocks')} altered bytes "
-            "outside every generated block. Every outside-block probe remains an unclosed "
-            "whole-file prose-surveillance gap; standing alone, it was not evidence either way "
-            "about whether the generated block itself was held.",
+            "outside every generated block. Every outside-block probe remains a historical "
+            "whole-file prose-surveillance miss at that endpoint; standing alone, it was not "
+            "evidence either way about whether the generated block itself was held. D261 does "
+            "not reverse those probes: it scopes current-tree prose byte surveillance separately.",
             "",
             "| entry | output | byte | line | measured position |",
             "|---|---|---:|---:|---|",
@@ -1248,10 +1269,11 @@ def retirement_block(doc: dict) -> str:
                 f"owning check noticed {targeted.get('controls_noticed')} of "
                 f"{targeted.get('controls')} controls. This closes only the prior ambiguity "
                 "about generated-content byte sensitivity for those scoped probes. It does not "
-                "close whole-file prose surveillance: hand-written prose outside the generated "
-                "blocks remains undigested by the owning checks, and the original outside-block "
-                "probes remain open gaps on that narrower question. It is not a regenerated "
-                "supplementary trace, not history, and not a current-head validation measurement.",
+                "close whole-file prose surveillance by itself: hand-written prose outside the "
+                "generated blocks remains undigested by the owning checks. The separate D261 "
+                "coverage-boundary artifact is the scoped current-tree byte-surveillance control; "
+                "this measurement is not a regenerated supplementary trace, not history, and not "
+                "a current-head validation measurement.",
             ]
         else:
             lines += [
@@ -1279,8 +1301,9 @@ def retirement_block(doc: dict) -> str:
             "The retired interval itself remains "
             f"`{unread.get('state')}`: {unread.get('commits')} commits and "
             f"{unread.get('distinct_key_check_executions')} distinct keys bound the omitted "
-            "workload, while no commit-chain state is inferred. Only an actual post hoc history "
-            "run or a dated reversal or replacement of the retirement can move that boundary.",
+            "workload, while no commit-chain state is inferred. D261 makes that exact missing "
+            "interval a machine-explicit permanent limitation of the evidence base: it is not "
+            "coverage closure, erasure, reconstruction, or a state of any commit.",
         ]
     return "\n".join(lines) + "\n"
 
@@ -1326,6 +1349,7 @@ def doc_with_blocks(repo: Path) -> str:
         ("trace", TRACE_REL, trace_block),
         ("supplementary_trace", SUPP_TRACE_REL, supplementary_trace_block),
         ("retirement", RETIREMENT_REL, retirement_block),
+        ("coverage_boundary", COVERAGE_BOUNDARY_REL, coverage_boundary_block),
     ):
         path = repo / rel
         body = fn(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else (
@@ -1940,6 +1964,365 @@ def targeted_block_control_problems(repo: Path) -> list[str]:
     return problems
 
 
+# ---------------------------------------------------- scoped coverage boundary and permanent limitation
+
+
+def _decision_entry(repo: Path, decision_id: str) -> tuple[str, str]:
+    """The heading and body of one DECISIONS.md entry, or a control error."""
+    text = (repo / "DECISIONS.md").read_text(encoding="utf-8")
+    match = re.search(rf"^## .+ — {re.escape(decision_id)}: .+$", text, re.MULTILINE)
+    if not match:
+        raise MapError(f"DECISIONS.md: no entry {decision_id} with a titled heading")
+    rest = text[match.end():]
+    following = re.search(r"^## ", rest, re.MULTILINE)
+    body = rest[: following.start()] if following else rest
+    return match.group(0), body
+
+
+def coverage_boundary_decision(repo: Path) -> dict:
+    """The machine-readable declarations of D261 as lines of the entry itself.
+
+    This is deliberately narrow: the control reads exact declaration lines, not the intent of
+    surrounding prose.  The lines make the two dispositions explicit to a machine; they are not
+    signatures, evidence, or permission for any other action.
+    """
+    heading, body = _decision_entry(repo, COVERAGE_DECISION_ID)
+    lines = [line.strip() for line in body.splitlines()]
+    prefix = "- **Machine declaration:** "
+    prose_lines = [
+        line for line in lines if line == prefix + PROSE_COVERAGE_DECLARATION + "."
+    ]
+    unread_lines = [
+        line for line in lines if line == prefix + UNREAD_LIMITATION_DECLARATION + "."
+    ]
+    if len(prose_lines) != 1 or len(unread_lines) != 1:
+        raise MapError(
+            f"DECISIONS.md {COVERAGE_DECISION_ID}: exactly one prose-coverage declaration line "
+            "and exactly one retired-unread-history declaration line are required"
+        )
+    reversal_lines = [line for line in lines if line.startswith("- **Reversal clause:**")]
+    if len(reversal_lines) != 1:
+        raise MapError(
+            f"DECISIONS.md {COVERAGE_DECISION_ID}: exactly one reversal-clause line is required"
+        )
+    missing_reversal_phrases = [
+        phrase for phrase in COVERAGE_REVERSAL_REQUIRED_PHRASES if phrase not in reversal_lines[0]
+    ]
+    if missing_reversal_phrases:
+        raise MapError(
+            f"DECISIONS.md {COVERAGE_DECISION_ID}: reversal clause lacks: "
+            + "; ".join(missing_reversal_phrases)
+        )
+    canonical = "\n".join([PROSE_COVERAGE_DECLARATION, UNREAD_LIMITATION_DECLARATION])
+    return {
+        "id": COVERAGE_DECISION_ID,
+        "heading": heading,
+        "declarations": {
+            "handwritten_prose": PROSE_COVERAGE_DECLARATION,
+            "retired_unread_history": UNREAD_LIMITATION_DECLARATION,
+        },
+        "declaration_lines": [prose_lines[0], unread_lines[0]],
+        "declarations_sha256": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+        "reversal_clause_sha256": hashlib.sha256(reversal_lines[0].encode("utf-8")).hexdigest(),
+        "reversal_clause_required_phrases": list(COVERAGE_REVERSAL_REQUIRED_PHRASES),
+        "machine_meaning_only": True,
+    }
+
+
+def prose_segments_outside_generated_blocks(data: bytes, label: str) -> list[dict]:
+    """Byte hashes of the document segments outside complete generated blocks.
+
+    The rows are keyed by position relative to neighbouring block names rather than absolute
+    offsets.  Generated content can therefore move inside its own blocks without making this
+    surveillance stale, while deletion, insertion or alteration of bytes outside every block is
+    byte-visible.  This is surveillance only: it says nothing about whether the prose is true.
+    """
+    spans = generated_block_spans(data)
+    if not spans:
+        raise MapError(f"{label}: no generated block; prose surveillance scope is ambiguous")
+    incomplete = [s["name"] for s in spans if s.get("end_byte") is None]
+    if incomplete:
+        raise MapError(f"{label}: generated block has no end marker: {', '.join(incomplete)}")
+    rows = []
+    cursor = 0
+    previous_name = None
+    for index, span in enumerate(spans):
+        begin, end = int(span["begin_byte"]), int(span["end_byte"])
+        if cursor < begin:
+            if previous_name is None:
+                relation = "before_first_generated_block"
+            else:
+                relation = "between_generated_blocks"
+            segment = data[cursor:begin]
+            rows.append({
+                "sequence": len(rows),
+                "relation": relation,
+                "preceding_block": previous_name,
+                "following_block": span["name"],
+                "byte_length": len(segment),
+                "sha256": hashlib.sha256(segment).hexdigest(),
+            })
+        if begin < cursor:
+            raise MapError(f"{label}: generated blocks overlap; surveillance is ambiguous")
+        cursor = end
+        previous_name = span["name"]
+    if cursor < len(data):
+        segment = data[cursor:]
+        rows.append({
+            "sequence": len(rows),
+            "relation": "after_last_generated_block",
+            "preceding_block": previous_name,
+            "following_block": None,
+            "byte_length": len(segment),
+            "sha256": hashlib.sha256(segment).hexdigest(),
+        })
+    if not rows:
+        raise MapError(f"{label}: no bytes outside generated blocks to surveil")
+    return rows
+
+
+def _retirement_json(repo: Path) -> dict:
+    path = repo / RETIREMENT_REL
+    if not path.exists():
+        raise MapError(f"{RETIREMENT_REL}: not in the tree")
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise MapError(f"{RETIREMENT_REL}: not JSON: {exc}") from exc
+
+
+def coverage_boundary_document(repo: Path) -> dict:
+    """The scoped prose-byte surveillance closure plus the permanent unread-history limitation.
+
+    The first part closes only a narrow surveillance question on the current tree: for exactly
+    the documentation outputs whose fixed-endpoint probes fell outside generated blocks, every
+    byte outside complete generated blocks is hashed by position relative to block names.  The
+    second part does not close history.  It makes the existing retirement a permanent project
+    limitation while preserving every count as work not done.
+    """
+    retirement = _retirement_json(repo)
+    decision = coverage_boundary_decision(repo)
+    disp = retirement.get("measured_control_gap_disposition") or {}
+    gaps = [
+        row for row in disp.get("documentation_output_alterations_not_noticed", [])
+        if row.get("gap_class") == "whole_file_probe_outside_generated_spans"
+    ]
+    if not gaps:
+        raise MapError(f"{RETIREMENT_REL}: no outside-generated-block documentation probes are bound")
+    rows = []
+    for gap in gaps:
+        out = gap.get("output")
+        label = f"{gap.get('entry')}: {out}"
+        path = repo / str(out)
+        if not path.exists():
+            raise MapError(f"{label}: current-tree output is missing")
+        data = path.read_bytes()
+        segments = prose_segments_outside_generated_blocks(data, label)
+        rows.append({
+            "entry": gap.get("entry"),
+            "output": out,
+            "fixed_endpoint_probe": {
+                "byte_altered_at": gap.get("byte_altered_at"),
+                "line_at_endpoint": gap.get("line_at_endpoint"),
+                "output_sha256_at_endpoint": gap.get("output_sha256_at_endpoint"),
+                "position_relative_to_generated_blocks": gap.get(
+                    "position_relative_to_generated_blocks"
+                ),
+                "noticed": False,
+                "historical_fact_not_reversed": True,
+            },
+            "current_tree_surveillance": {
+                "generated_block_names": [s["name"] for s in generated_block_spans(data)],
+                "prose_segments": segments,
+                "prose_segment_bytes": sum(row["byte_length"] for row in segments),
+                "byte_identity_required_outside_generated_blocks": True,
+                "semantic_review": False,
+                "owning_check_rewritten": False,
+            },
+        })
+    unread = disp.get("unread_history_disposition") or {}
+    interval = ((retirement.get("retirement") or {}).get("history_interval") or {})
+    entries = (retirement.get("retirement") or {}).get("entries") or []
+    workload = (retirement.get("workload_measurement") or {}).get("retired_interval") or {}
+    long_entries = disp.get("long_entries_not_run") or []
+    return {
+        "schema": "contabench.generated_staleness_coverage_boundary.v1",
+        "what_this_is": (
+            "A machine-readable coverage-boundary record for the generated-staleness audit. "
+            "It closes hand-written-prose surveillance only in a scoped, reversible, current-tree "
+            "byte-identity sense for exactly the measured documentation outputs, and it makes the "
+            "retired commit-chain interval a permanent limitation rather than evidence. It runs no "
+            "owning check, alters no output, reconstructs no history, reviews no prose semantically, "
+            "and validates no current head."
+        ),
+        "decision": decision,
+        "handwritten_prose_surveillance": {
+            "disposition": "scoped_current_tree_byte_surveillance_closed_reversibly",
+            "documents": len(rows),
+            "scope": rows,
+            "scope_is_exactly_the_measured_outside_block_probe_outputs": True,
+            "byte_surveillance_closed_for_current_tree": True,
+            "semantic_correctness_closed": False,
+            "fixed_endpoint_probe_results_reversed": False,
+            "owning_generated_output_checks_now_digest_prose": False,
+            "retroactive_endpoint_coverage": False,
+            "meaning": (
+                "an unaccompanied change to bytes outside complete generated blocks makes this "
+                "artifact stale; regeneration is the explicit acknowledgement control. This is a "
+                "tripwire over bytes, not a judgment that the prose is correct"
+            ),
+        },
+        "retired_unread_history": {
+            "disposition": "permanently_unread_not_coverage",
+            "permanent_limitation": True,
+            "entries": entries,
+            "history_interval": interval,
+            "commits": workload.get("commits"),
+            "entry_commit_rows": workload.get("entry_commit_rows"),
+            "distinct_key_check_executions": workload.get("distinct_key_check_executions"),
+            "long_entry_distinct_key_check_executions": workload.get(
+                "long_entry_distinct_key_check_executions"
+            ),
+            "non_long_distinct_key_check_executions": workload.get(
+                "non_long_distinct_key_check_executions"
+            ),
+            "prior_disposition": unread.get("state"),
+            "rows_remain_labelled": "retired_unread_not_evidence",
+            "missingness_preserved": True,
+            "interval_was_executed_as_history": False,
+            "commit_chain_state_inferred": False,
+            "workload_counts_are_outcomes": False,
+            "erased_or_rewritten": False,
+            "meaning": (
+                "the project permanently accepts this exact missing interval as a disclosed "
+                "limitation of the generated-staleness evidence base; no pass, failure, current "
+                "state or repair is inferred for it"
+            ),
+        },
+        "residual_boundaries_not_closed": {
+            "long_endpoint_entries_remain_unmeasured": [
+                row.get("entry") for row in long_entries
+            ],
+            "supplementary_trace_remains_endpoint_only_not_history": True,
+            "targeted_generated_content_controls_remain_fixed_endpoint_measurements": True,
+            "merge_staleness_audit_is_not_enforced_on_a_branch": True,
+            "integration_recording_unit_remains_an_operator_question": True,
+            "semantic_truth_of_handwritten_prose": False,
+        },
+        "controls": {
+            "scope_is_derived_from_the_committed_retirement_record": True,
+            "the_exact_decision_declaration_lines_are_required": True,
+            "prose_closure_is_byte_identity_not_semantic_validation": True,
+            "prose_closure_is_current_tree_and_reversible_not_retroactive": True,
+            "original_unnoticed_endpoint_probes_remain_historical_facts": True,
+            "retired_interval_is_permanently_limited_not_closed_as_coverage": True,
+            "unread_interval_counts_remain_work_not_done": True,
+            "no_long_entry_is_driven_by_this_control": True,
+            "no_check_is_run_by_writing_or_checking_this_file": True,
+            "no_test_frozen_item_model_probe_network_or_secret_is_involved": True,
+        },
+    }
+
+
+def coverage_boundary_block(doc: dict) -> str:
+    prose = doc.get("handwritten_prose_surveillance") or {}
+    unread = doc.get("retired_unread_history") or {}
+    residual = doc.get("residual_boundaries_not_closed") or {}
+    lines = [
+        "D261 adds a scoped coverage boundary, not new measurement evidence. Hand-written prose "
+        f"surveillance is closed only as current-tree byte identity for {prose.get('documents')} "
+        "documentation outputs whose fixed-endpoint probes lay outside generated blocks. The "
+        "control hashes prose segments by their neighbouring generated-block names; it does not "
+        "review the prose semantically, rewrite the owning checks, reverse the unnoticed endpoint "
+        "probes, or reach back to the fixed endpoint.",
+        "",
+        "The retired first-parent interval is now a machine-explicit permanent limitation: "
+        f"{len(unread.get('entries') or [])} entries, {unread.get('commits')} commits, "
+        f"{unread.get('entry_commit_rows')} entry/commit rows and "
+        f"{unread.get('distinct_key_check_executions')} distinct keys remain workload not done. "
+        "The interval was not executed as a history, no state is inferred, and this is not "
+        "coverage closure.",
+    ]
+    long_entries = residual.get("long_endpoint_entries_remain_unmeasured") or []
+    if long_entries:
+        lines += [
+            "",
+            "Still not closed: " + ", ".join(f"`{x}`" for x in long_entries)
+            + " remains unmeasured at the endpoint; the merge audit is not self-enforcing on a "
+            "branch; and the integration recording unit remains an operator question.",
+        ]
+    return "\n".join(lines) + "\n"
+
+
+def coverage_boundary_problems(repo: Path) -> list[str]:
+    """Whether the coverage-boundary artifact is exact and its claims remain narrow."""
+    path = repo / COVERAGE_BOUNDARY_REL
+    problems: list[str] = []
+    if not path.exists():
+        return [
+            f"{COVERAGE_BOUNDARY_REL}: not in the tree; run make generated-staleness-coverage-boundary"
+        ]
+    try:
+        committed = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"{COVERAGE_BOUNDARY_REL}: not JSON: {exc}"]
+    try:
+        expected_doc = coverage_boundary_document(repo)
+    except MapError as exc:
+        problems.append(str(exc))
+    else:
+        if committed.get("schema") != "contabench.generated_staleness_coverage_boundary.v1":
+            problems.append(f"{COVERAGE_BOUNDARY_REL}: schema is not the coverage-boundary schema")
+        prose = committed.get("handwritten_prose_surveillance") or {}
+        unread = committed.get("retired_unread_history") or {}
+        if prose.get("disposition") != "scoped_current_tree_byte_surveillance_closed_reversibly":
+            problems.append(f"{COVERAGE_BOUNDARY_REL}: prose disposition is not the scoped reversible byte control")
+        if prose.get("byte_surveillance_closed_for_current_tree") is not True:
+            problems.append(f"{COVERAGE_BOUNDARY_REL}: does not carry the scoped current-tree byte closure")
+        if prose.get("semantic_correctness_closed") is not False:
+            problems.append(f"{COVERAGE_BOUNDARY_REL}: claims semantic prose closure")
+        if prose.get("retroactive_endpoint_coverage") is not False:
+            problems.append(f"{COVERAGE_BOUNDARY_REL}: claims retroactive endpoint coverage")
+        if prose.get("owning_generated_output_checks_now_digest_prose") is not False:
+            problems.append(f"{COVERAGE_BOUNDARY_REL}: claims the owning checks were rewritten")
+        if unread.get("disposition") != "permanently_unread_not_coverage":
+            problems.append(f"{COVERAGE_BOUNDARY_REL}: unread-history disposition is not the permanent limitation")
+        for field, wanted in (
+            ("permanent_limitation", True),
+            ("missingness_preserved", True),
+            ("interval_was_executed_as_history", False),
+            ("commit_chain_state_inferred", False),
+            ("workload_counts_are_outcomes", False),
+            ("erased_or_rewritten", False),
+        ):
+            if unread.get(field) is not wanted:
+                problems.append(f"{COVERAGE_BOUNDARY_REL}: unread-history field {field} is not {wanted}")
+        if unread.get("rows_remain_labelled") != "retired_unread_not_evidence":
+            problems.append(f"{COVERAGE_BOUNDARY_REL}: unread rows are not kept under their retired label")
+        rows = prose.get("scope") or []
+        for row in rows:
+            label = f"{row.get('entry')}: {row.get('output')}"
+            surveillance = row.get("current_tree_surveillance") or {}
+            if surveillance.get("byte_identity_required_outside_generated_blocks") is not True:
+                problems.append(f"{COVERAGE_BOUNDARY_REL}: {label} lacks byte-identity surveillance")
+            if surveillance.get("semantic_review") is not False:
+                problems.append(f"{COVERAGE_BOUNDARY_REL}: {label} claims semantic review")
+            segments = surveillance.get("prose_segments") or []
+            if not segments or any(
+                not re.fullmatch(r"[0-9a-f]{64}", str(segment.get("sha256", "")))
+                for segment in segments
+            ):
+                problems.append(f"{COVERAGE_BOUNDARY_REL}: {label} has no complete prose-segment hashes")
+            probe = row.get("fixed_endpoint_probe") or {}
+            if probe.get("noticed") is not False or probe.get("historical_fact_not_reversed") is not True:
+                problems.append(f"{COVERAGE_BOUNDARY_REL}: {label} does not preserve the endpoint probe fact")
+        if path.read_text(encoding="utf-8") != render_json(expected_doc):
+            problems.append(
+                f"{COVERAGE_BOUNDARY_REL}: not what this tree gives; run make generated-staleness-coverage-boundary"
+            )
+    return problems
+
+
 def measured_control_gap_disposition(
     repo: Path,
     supp: dict | None,
@@ -2011,10 +2394,11 @@ def measured_control_gap_disposition(
                         "a byte inside the generated block"
                     )
                     detail["closure_condition"] = (
-                        "the owning check must digest the hand-written prose, or a dated "
-                        "decision must accept that prose surveillance is out of scope; "
-                        "generated-content byte sensitivity is a separate measurement and "
-                        "does not close this prose gap"
+                        "prose surveillance can be closed only by an explicit byte-digest or "
+                        "owning-check control, or accepted as out of scope by a dated decision; "
+                        "D261 chooses scoped current-tree byte surveillance. Generated-content "
+                        "byte sensitivity is a separate measurement and neither reverses nor "
+                        "performs that prose control"
                     )
                 elif detail["output_kind"] == "markdown_document":
                     detail["gap_class"] = "generated_span_probe_not_noticed"
@@ -2095,9 +2479,13 @@ def measured_control_gap_disposition(
                 r for r in documentation_rows
                 if r.get("position_relative_to_generated_blocks") == "before_first_generated_block"
             ]),
-            "whole_file_prose_surveillance_gaps_still_unclosed": len([
+            "whole_file_prose_surveillance_endpoint_misses": len([
                 r for r in documentation_rows if r.get("gap_class") == "whole_file_probe_outside_generated_spans"
             ]),
+            "current_tree_prose_byte_surveillance": (
+                "scoped separately by the D261 coverage boundary; this disposition remains a "
+                "fixed-endpoint positional measurement and does not itself close or keep open that control"
+            ),
             "generated_block_control_failures": len(inside),
             "no_gap_is_erased_or_passed": True,
         },
@@ -2113,9 +2501,10 @@ def measured_control_gap_disposition(
                 "work not done under key inheritance and are not states"
             ),
             "closure_condition": (
-                "only an actual post hoc history run, or a dated reversal or replacement of the "
-                "retirement that says what happens to the missing coverage, can move this boundary; "
-                "this disposition does neither"
+                "D261 replaces the open retirement boundary with a machine-explicit permanent "
+                "limitation for project closure; only a later dated reversal or replacement can "
+                "move that boundary, and any actual post hoc history would still be new measurement "
+                "rather than something this disposition performed"
             ),
         },
     }
@@ -2130,7 +2519,7 @@ def retirement_document(repo: Path) -> dict:
     scoped = retirement_entries(gmap)
     cache_key = tuple(
         hashlib.sha256((repo / rel).read_bytes()).hexdigest() if (repo / rel).exists() else "-"
-        for rel in (MAP_REL, HISTORY_REL, TRACE_REL, SUPP_TRACE_REL, TARGETED_BLOCK_REL)
+        for rel in (MAP_REL, HISTORY_REL, TRACE_REL, SUPP_TRACE_REL, TARGETED_BLOCK_REL, "DECISIONS.md")
     )
     if cache_key in _RETIREMENT_DOCUMENT_CACHE:
         return _RETIREMENT_DOCUMENT_CACHE[cache_key]
@@ -2210,6 +2599,7 @@ def retirement_document(repo: Path) -> dict:
                 "non_long_distinct_key_check_executions"
             ),
         })
+    boundary_decision = coverage_boundary_decision(repo)
     doc = {
         "schema": "contabench.generated_record_retirement.v1",
         "what_this_is": (
@@ -2255,6 +2645,23 @@ def retirement_document(repo: Path) -> dict:
             if supp else None
         ),
         "measured_control_gap_disposition": gap_disposition,
+        "coverage_boundary_decision": boundary_decision,
+        "permanent_limitations": {
+            "handwritten_prose_surveillance": {
+                "disposition": "scoped_current_tree_byte_surveillance_closed_reversibly",
+                "artifact": COVERAGE_BOUNDARY_REL,
+                "semantic_correctness_closed": False,
+                "retroactive_endpoint_coverage": False,
+                "owning_checks_rewritten": False,
+            },
+            "retired_unread_history": {
+                "disposition": "permanently_unread_not_coverage",
+                "artifact": COVERAGE_BOUNDARY_REL,
+                "missingness_preserved": True,
+                "interval_was_executed_as_history": False,
+                "commit_chain_state_inferred": False,
+            },
+        },
         "targeted_generated_block_control_summary": (
             {
                 "path": TARGETED_BLOCK_REL,
@@ -2285,6 +2692,8 @@ def retirement_document(repo: Path) -> dict:
             "measured_control_gaps_are_positionally_bounded_not_erased": True,
             "documentation_probe_positions_are_measured_against_generated_blocks": True,
             "targeted_generated_content_controls_do_not_close_prose_surveillance": True,
+            "handwritten_prose_byte_surveillance_is_scoped_current_tree_not_semantic": True,
+            "retired_unread_history_is_permanent_limitation_not_coverage": True,
             "long_entry_key_counts_are_workload_not_executions": True,
             "no_current_failing_or_repaired_state_is_inferred_for_the_retired_interval": True,
         },
@@ -2848,6 +3257,7 @@ def retirement_problems(repo: Path) -> list[str]:
             )
     problems.extend(supplementary_trace_problems(repo, gmap))
     problems.extend(targeted_block_control_problems(repo))
+    problems.extend(coverage_boundary_problems(repo))
     rules = makefile_targets((repo / "Makefile").read_text(encoding="utf-8"))
     step = rules.get("integration-step", "")
     if not step:
@@ -2945,7 +3355,7 @@ def cmd_targeted_block_controls(args) -> int:
         (ROOT / TARGETED_BLOCK_REL).write_text(text, encoding="utf-8")
         print(
             f"wrote {TARGETED_BLOCK_REL}: {doc['controls_noticed']} of {doc['controls']} "
-            "targeted generated-content controls noticed; hand-written prose remains open"
+            "targeted generated-content controls noticed; prose surveillance is outside this measurement"
         )
     else:
         print(text, end="")
@@ -2964,7 +3374,38 @@ def cmd_targeted_block_controls_check(args) -> int:
     if not problems:
         print(
             f"{TARGETED_BLOCK_REL}: targeted generated-content controls are exactly scoped, "
-            "noticed, and do not close hand-written-prose surveillance"
+            "noticed, and do not themselves close hand-written-prose surveillance"
+        )
+    return 1 if problems else 0
+
+
+def cmd_coverage_boundary(args) -> int:
+    try:
+        doc = coverage_boundary_document(ROOT)
+    except MapError as exc:
+        print(exc)
+        return 1
+    text = render_json(doc)
+    if args.write:
+        (ROOT / COVERAGE_BOUNDARY_REL).write_text(text, encoding="utf-8")
+        (ROOT / DOC_REL).write_text(doc_with_blocks(ROOT), encoding="utf-8")
+        print(
+            f"wrote {COVERAGE_BOUNDARY_REL} and its block of {DOC_REL}: scoped prose byte "
+            "surveillance plus permanent unread-history limitation; no check run"
+        )
+    else:
+        print(text, end="")
+    return 0
+
+
+def cmd_coverage_boundary_check(args) -> int:
+    problems = coverage_boundary_problems(ROOT)
+    for p in problems:
+        print(p)
+    if not problems:
+        print(
+            f"{COVERAGE_BOUNDARY_REL}: scoped current-tree prose byte surveillance is exact; "
+            "the retired interval is a permanent unread limitation, not coverage"
         )
     return 1 if problems else 0
 
@@ -3046,6 +3487,10 @@ def main(argv: list[str] | None = None) -> int:
     tb.add_argument("--write", action="store_true")
     tb.set_defaults(fn=cmd_targeted_block_controls)
     sub.add_parser("targeted-block-controls-check").set_defaults(fn=cmd_targeted_block_controls_check)
+    cb = sub.add_parser("coverage-boundary")
+    cb.add_argument("--write", action="store_true")
+    cb.set_defaults(fn=cmd_coverage_boundary)
+    sub.add_parser("coverage-boundary-check").set_defaults(fn=cmd_coverage_boundary_check)
     r = sub.add_parser("retirement")
     r.add_argument("--write", action="store_true")
     r.set_defaults(fn=cmd_retirement)

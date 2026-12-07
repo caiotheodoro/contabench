@@ -158,7 +158,8 @@ correctly refused to conflate:
    record endpoint to the wave-13 endpoint remains explicitly unread for those entries. The
    machine-readable retirement is `data/manifests/generated_staleness_retirement.json`; every row
    says `retired_unread_not_evidence`. The artifact carries the immutable git-only workload counts
-   as a cost measure of what was not done, never as evidence that a check passed.
+   as a cost measure of what was not done, never as evidence that a check passed. D261 makes that
+   exact missing interval a permanent evidence-base limitation; this is not coverage closure.
 
 The control is deliberately narrower than a rewrite and stricter than silent absence. The scope is
 hand-written in the map and anchored in tests; the original records must still lack exactly those
@@ -219,7 +220,7 @@ The supplementary endpoint trace is real trace coverage only at its commit: 19 e
 
 The git-only workload bound of the retired interval is 93 commits, 1767 entry/commit rows and 878 distinct keys under the audit's inheritance discipline. These counts measure the work not done; they are not states and are not evidence that any check passed.
 
-The unnoticed documentation-output controls are bounded byte for byte, not erased: 9 measured documentation probes were not noticed, 0 altered a byte inside a generated block and 9 altered bytes outside every generated block. Every outside-block probe remains an unclosed whole-file prose-surveillance gap; standing alone, it was not evidence either way about whether the generated block itself was held.
+The unnoticed documentation-output controls are bounded byte for byte, not erased: 9 measured documentation probes were not noticed, 0 altered a byte inside a generated block and 9 altered bytes outside every generated block. Every outside-block probe remains a historical whole-file prose-surveillance miss at that endpoint; standing alone, it was not evidence either way about whether the generated block itself was held. D261 does not reverse those probes: it scopes current-tree prose byte surveillance separately.
 
 | entry | output | byte | line | measured position |
 |---|---|---:|---:|---|
@@ -233,13 +234,23 @@ The unnoticed documentation-output controls are bounded byte for byte, not erase
 | `merge-validation-backfill` | `docs/MERGE_VALIDATION_BACKFILL.md` | 138 | 4 | before first generated block |
 | `merge-validation-structural-barrier` | `docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md` | 409 | 10 | before first generated block |
 
-The scoped generated-content follow-up measurement is `data/manifests/generated_staleness_targeted_block_controls.json`: at the same immutable endpoint it altered one byte inside generated content for each of those documentation outputs and the owning check noticed 9 of 9 controls. This closes only the prior ambiguity about generated-content byte sensitivity for those scoped probes. It does not close whole-file prose surveillance: hand-written prose outside the generated blocks remains undigested by the owning checks, and the original outside-block probes remain open gaps on that narrower question. It is not a regenerated supplementary trace, not history, and not a current-head validation measurement.
+The scoped generated-content follow-up measurement is `data/manifests/generated_staleness_targeted_block_controls.json`: at the same immutable endpoint it altered one byte inside generated content for each of those documentation outputs and the owning check noticed 9 of 9 controls. This closes only the prior ambiguity about generated-content byte sensitivity for those scoped probes. It does not close whole-file prose surveillance by itself: hand-written prose outside the generated blocks remains undigested by the owning checks. The separate D261 coverage-boundary artifact is the scoped current-tree byte-surveillance control; this measurement is not a regenerated supplementary trace, not history, and not a current-head validation measurement.
 
 Long entries remain explicitly unmeasured at the endpoint:
 - `number-channel-loss-sensitivity` is `not_run_long`, with 0 endpoint output controls. The fixed/retired workload counts of 3 and 5 key executions are work not done, not executions or outcomes.
 
-The retired interval itself remains `bounded_unread_by_open_retirement_not_closed_as_coverage`: 93 commits and 878 distinct keys bound the omitted workload, while no commit-chain state is inferred. Only an actual post hoc history run or a dated reversal or replacement of the retirement can move that boundary.
+The retired interval itself remains `bounded_unread_by_open_retirement_not_closed_as_coverage`: 93 commits and 878 distinct keys bound the omitted workload, while no commit-chain state is inferred. D261 makes that exact missing interval a machine-explicit permanent limitation of the evidence base: it is not coverage closure, erasure, reconstruction, or a state of any commit.
 <!-- END GENERATED: generated_staleness retirement -->
+
+## Scoped coverage boundary and permanent limitation
+
+<!-- BEGIN GENERATED: generated_staleness coverage_boundary -->
+D261 adds a scoped coverage boundary, not new measurement evidence. Hand-written prose surveillance is closed only as current-tree byte identity for 9 documentation outputs whose fixed-endpoint probes lay outside generated blocks. The control hashes prose segments by their neighbouring generated-block names; it does not review the prose semantically, rewrite the owning checks, reverse the unnoticed endpoint probes, or reach back to the fixed endpoint.
+
+The retired first-parent interval is now a machine-explicit permanent limitation: 19 entries, 93 commits, 1767 entry/commit rows and 878 distinct keys remain workload not done. The interval was not executed as a history, no state is inferred, and this is not coverage closure.
+
+Still not closed: `number-channel-loss-sensitivity` remains unmeasured at the endpoint; the merge audit is not self-enforcing on a branch; and the integration recording unit remains an operator question.
+<!-- END GENERATED: generated_staleness coverage_boundary -->
 
 ## Planted cases
 
@@ -273,7 +284,9 @@ are not evidence about this repository.
   byte when it holds none. In a document that byte can lie in the title or in hand-written
   text outside the block a generator writes, and in a manifest it can lie in a field the check
   does not compare. An output listed as not noticed is a place to look; it is not a finding
-  that its check holds nothing of that file.
+  that its check holds nothing of that file. For the nine documentation outputs measured that
+  way, D261 adds only a current-tree byte-identity tripwire over prose outside complete generated
+  blocks; it is not semantic review and does not reverse the endpoint measurements.
 - **The trace was read on the commit before the records were committed, and one check it
   names is still failing.** It says the planted cases of the closure matrix fail there. That
   commit added a decision entry, and `data/closure/closure_spec.json` does not account for an
@@ -281,9 +294,8 @@ are not evidence about this repository.
   then do not hold. The spec was not extended in this lane and `closure-controls-check` fails on
   this tree until the integration, which renumbers the entry, accounts for it. The trace was
   not read again.
-- **The bounded debt file is not evidence of state.** It is a machine control around missing
-  coverage, not a supplementary history or trace. Its commit-boundary rows establish only when an
-  entry, target and outputs first appeared together; its fixed-interval rows count presence and
-  distinct audit keys on one closed interval. Neither says whether any output was current, and the
-  strict records check still names the missing entries.
+- **The retirement and coverage-boundary artifacts are not evidence of state.** They are machine
+  controls around missing coverage and current-tree prose bytes, not a supplementary history or a
+  semantic review. Their interval rows count presence and distinct audit keys on one closed
+  interval. Neither says whether any output was current inside the retired interval.
 - **Nothing is enforced on a branch.** No hook and no hosted job runs the merge check.
