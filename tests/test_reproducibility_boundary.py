@@ -125,6 +125,8 @@ def test_a_receipt_bound_file_move_is_classified_as_receipt_invalidating(tmp_pat
 def test_runbooks_are_exact_boundaries_not_permissions(boundary: dict) -> None:
     rfb_steps = boundary["rfb_guard_g_a"]["operator_runbook"]["steps"]
     gb_steps = boundary["leak_guard_g_b"]["operator_runbook"]["steps"]
+    assert [step["step"] for step in rfb_steps] == [str(n) for n in range(1, 9)]
+    assert [step["step"] for step in gb_steps] == [str(n) for n in range(1, 9)]
     assert [step["command"] for step in rfb_steps][3:6] == [
         "PORT=18080 scripts/run_rfb_regular.sh",
         "make diff-fuzz-live",
@@ -147,6 +149,119 @@ def test_runbooks_are_exact_boundaries_not_permissions(boundary: dict) -> None:
         "data/manifests/leak_probe.json and data/manifests/leak_probe_access.json"
     )
     assert "never an item" in gb_steps[5]["boundary"]
+
+
+def test_measurement_steps_carry_exact_operator_only_controls(boundary: dict) -> None:
+    rfb_steps = boundary["rfb_guard_g_a"]["operator_runbook"]["steps"]
+    gb_steps = boundary["leak_guard_g_b"]["operator_runbook"]["steps"]
+    rfb_live = rfb_steps[4]["control"]
+    assert rfb_live == {
+        "sequence_role": "live_measurement",
+        "measurement_effect": "live_rfb_comparison_and_receipt_write",
+        "permission_required": "operator_refresh_decision",
+        "agent_unilateral_execution": "forbidden",
+        "writes_committed_measurement_evidence": True,
+        "builds_test_frozen": False,
+        "requires_standing_test_frozen_grant": False,
+        "operator_decision_step": False,
+    }
+    gb_probe = gb_steps[5]["control"]
+    assert gb_probe == {
+        "sequence_role": "single_authorized_probe",
+        "measurement_effect": "test_frozen_access_probe_and_evidence_write",
+        "permission_required": "operator_renewal_record_and_standing_grant",
+        "agent_unilateral_execution": "forbidden",
+        "writes_committed_measurement_evidence": True,
+        "builds_test_frozen": True,
+        "requires_standing_test_frozen_grant": True,
+        "operator_decision_step": False,
+    }
+    assert gb_steps[2]["control"]["operator_decision_step"] is True
+    assert gb_steps[2]["control"]["agent_unilateral_execution"] == "forbidden"
+    assert all(set(step["control"]) == rb.CONTROL_KEYS for step in rfb_steps + gb_steps)
+
+
+def test_static_control_validation_passes_on_this_tree(boundary: dict) -> None:
+    validation = boundary["static_control_validation"]
+    assert validation["schema"] == rb.CONTROL_VALIDATION_SCHEMA
+    assert validation["all_passed"] is True
+    assert "does not execute, authorize, refresh or validate" in validation["reading"]
+    assert [check["id"] for check in validation["checks"]] == [
+        "runbook_steps_have_exact_control_metadata",
+        "rfb_exactly_one_live_receipt_step",
+        "rfb_live_step_is_operator_controlled",
+        "rfb_runbook_has_no_probe_or_frozen_step",
+        "gb_exactly_one_probe_step",
+        "gb_probe_step_is_grant_and_operator_controlled",
+        "gb_operator_decision_precedes_probe",
+        "gb_runbook_has_no_live_rfb_step",
+        "validate_excludes_live_rfb",
+        "validate_excludes_test_frozen_probe",
+        "probe_target_requires_decision",
+        "static_boundary_targets_are_separate",
+        "no_composite_rfb_refresh_target",
+        "no_composite_probe_renewal_target",
+        "script_has_no_measurement_execution_path",
+        "boundary_writes_are_allowlisted",
+    ]
+    assert all(check["passed"] is True for check in validation["checks"])
+
+
+def _static_control_root(tmp_path: Path, makefile_text: str) -> Path:
+    root = tmp_path / "tree"
+    (root / "scripts").mkdir(parents=True)
+    shutil.copy(ROOT / "scripts" / "reproducibility_boundary.py", root / "scripts")
+    (root / "Makefile").write_text(makefile_text, encoding="utf-8")
+    return root
+
+
+def _control(validation: dict, check_id: str) -> dict:
+    return next(check for check in validation["checks"] if check["id"] == check_id)
+
+
+def test_static_validation_refuses_a_composite_rfb_refresh_target(
+    tmp_path: Path, boundary: dict
+) -> None:
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8") + (
+        "\nrfb-refresh-automation:\n"
+        "\tPORT=18080 scripts/run_rfb_regular.sh && make diff-fuzz-live\n"
+    )
+    root = _static_control_root(tmp_path, makefile)
+    validation = rb.validate_static_controls(root, boundary)
+    check = _control(validation, "no_composite_rfb_refresh_target")
+    assert check["passed"] is False
+    assert "run_rfb_regular.sh" in check["detail"]
+    assert validation["all_passed"] is False
+
+
+def test_static_validation_refuses_a_composite_probe_renewal_target(
+    tmp_path: Path, boundary: dict
+) -> None:
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8") + (
+        "\nprobe-renewal-automation:\n"
+        "\tmake leak-probe-preflight DECISION=D0NN && make leak-probe DECISION=D0NN\n"
+    )
+    root = _static_control_root(tmp_path, makefile)
+    validation = rb.validate_static_controls(root, boundary)
+    check = _control(validation, "no_composite_probe_renewal_target")
+    assert check["passed"] is False
+    assert "leak-probe-preflight" in check["detail"]
+    assert validation["all_passed"] is False
+
+
+def test_static_validation_refuses_an_unguarded_probe_target(
+    tmp_path: Path, boundary: dict
+) -> None:
+    makefile = (
+        (ROOT / "Makefile")
+        .read_text(encoding="utf-8")
+        .replace('[ -z "$(DECISION)" ]', '[ -n "$(DECISION)" ]', 1)
+    )
+    root = _static_control_root(tmp_path, makefile)
+    validation = rb.validate_static_controls(root, boundary)
+    check = _control(validation, "probe_target_requires_decision")
+    assert check["passed"] is False
+    assert validation["all_passed"] is False
 
 
 def test_the_script_has_no_measurement_or_network_execution_path() -> None:
@@ -175,3 +290,30 @@ def test_document_states_the_hard_boundaries() -> None:
     generated = doc[doc.index(rb.BEGIN) : doc.index(rb.END) + len(rb.END)]
     assert "live comparison run by this artifact | no" in generated
     assert "test_frozen items built by this artifact | no" in generated
+
+
+def test_document_probe_runbook_has_the_machine_sequence_in_the_same_order() -> None:
+    doc = (ROOT / rb.DOC_REL).read_text(encoding="utf-8")
+    section = doc[doc.index("### Exact operator runbook for the one probe") :]
+    headings = [
+        "1. Finish planned generator/engine work",
+        "2. Refresh the renewal design",
+        "3. The operator, not an agent, records",
+        "4. Check the operator record:",
+        "5. Preflight the one authorized probe",
+        "6. Run the probe exactly once",
+        "7. Commit the evidence and access ledger",
+        "8. Rebuild this boundary and inspect",
+    ]
+    positions = [section.index(heading) for heading in headings]
+    assert positions == sorted(positions)
+    assert "   make gb-renewal-record-check\n   ```" in section
+    assert (
+        "PYTHONPATH=src .venv/bin/python scripts/reproducibility_boundary.py --write && "
+        "make leak-probe-check && make freeze-check"
+    ) in section
+    rfb_section = doc[doc.index("### Exact operator runbook for a receipt refresh") :]
+    assert (
+        "git diff --check && git status --short && git diff -- "
+        "data/manifests/rfb_diff_fuzz_receipt.json data/manifests/rfb_repos_manifest.json"
+    ) in rfb_section

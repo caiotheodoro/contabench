@@ -19,8 +19,10 @@ except by the authorized probe.
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -63,9 +65,183 @@ def rfb_engine_fingerprint_at(root: Path) -> str:
     return digest.hexdigest()
 
 
-def _rfb_runbook(pinned_sha: str) -> list[dict[str, str]]:
+def _step_control(
+    *,
+    sequence_role: str,
+    measurement_effect: str,
+    permission_required: str,
+    agent_unilateral_execution: str,
+    writes_committed_measurement_evidence: bool = False,
+    builds_test_frozen: bool = False,
+    requires_standing_test_frozen_grant: bool = False,
+    operator_decision_step: bool = False,
+) -> dict[str, Any]:
+    """Machine-readable authority metadata for one runbook step.
+
+    `agent_unilateral_execution == "allowed_static_check"` means only that the isolated step cannot
+    create measurement evidence or a `test_frozen` access. It does not make an end-to-end evidence
+    refresh agent-authorized; that authority remains with the operator trigger named by the runbook.
+    """
+    return {
+        "sequence_role": sequence_role,
+        "measurement_effect": measurement_effect,
+        "permission_required": permission_required,
+        "agent_unilateral_execution": agent_unilateral_execution,
+        "writes_committed_measurement_evidence": writes_committed_measurement_evidence,
+        "builds_test_frozen": builds_test_frozen,
+        "requires_standing_test_frozen_grant": requires_standing_test_frozen_grant,
+        "operator_decision_step": operator_decision_step,
+    }
+
+
+def _with_controls(
+    steps: list[dict[str, str]], controls: dict[str, dict[str, Any]]
+) -> list[dict[str, Any]]:
+    if sorted(controls, key=int) != [str(n) for n in range(1, len(steps) + 1)]:
+        raise ValueError("runbook control metadata does not cover every step exactly once")
+    return [{**step, "control": controls[step["step"]]} for step in steps]
+
+
+def _rfb_controls() -> dict[str, dict[str, Any]]:
+    def control(step: str, **kwargs: Any) -> tuple[str, dict[str, Any]]:
+        return step, _step_control(**kwargs)
+
+    return dict(
+        [
+            control(
+                "1",
+                sequence_role="static_boundary_check",
+                measurement_effect="none",
+                permission_required="none_static_check",
+                agent_unilateral_execution="allowed_static_check",
+            ),
+            control(
+                "2",
+                sequence_role="external_clone_preparation",
+                measurement_effect="external_environment_only",
+                permission_required="operator_refresh_decision",
+                agent_unilateral_execution="forbidden",
+            ),
+            control(
+                "3",
+                sequence_role="pinned_commit_checkout",
+                measurement_effect="external_environment_only",
+                permission_required="operator_refresh_decision",
+                agent_unilateral_execution="forbidden",
+            ),
+            control(
+                "4",
+                sequence_role="calculator_start",
+                measurement_effect="external_service_start_no_comparison",
+                permission_required="operator_refresh_decision",
+                agent_unilateral_execution="forbidden",
+            ),
+            control(
+                "5",
+                sequence_role="live_measurement",
+                measurement_effect="live_rfb_comparison_and_receipt_write",
+                permission_required="operator_refresh_decision",
+                agent_unilateral_execution="forbidden",
+                writes_committed_measurement_evidence=True,
+            ),
+            control(
+                "6",
+                sequence_role="service_cleanup",
+                measurement_effect="external_environment_only",
+                permission_required="operator_refresh_decision",
+                agent_unilateral_execution="forbidden",
+            ),
+            control(
+                "7",
+                sequence_role="dependent_generated_records",
+                measurement_effect="none",
+                permission_required="operator_refresh_decision",
+                agent_unilateral_execution="forbidden",
+            ),
+            control(
+                "8",
+                sequence_role="inspect_and_commit",
+                measurement_effect="none",
+                permission_required="operator_refresh_decision",
+                agent_unilateral_execution="forbidden",
+            ),
+        ]
+    )
+
+
+def _gb_controls() -> dict[str, dict[str, Any]]:
+    def control(step: str, **kwargs: Any) -> tuple[str, dict[str, Any]]:
+        return step, _step_control(**kwargs)
+
+    return dict(
+        [
+            control(
+                "1",
+                sequence_role="ordinary_manifest_preparation",
+                measurement_effect="none",
+                permission_required="none_public_split_generation",
+                agent_unilateral_execution="allowed_static_check",
+            ),
+            control(
+                "2",
+                sequence_role="renewal_design_refresh",
+                measurement_effect="none",
+                permission_required="none_public_split_generation",
+                agent_unilateral_execution="allowed_static_check",
+            ),
+            control(
+                "3",
+                sequence_role="operator_decision_and_grant_composition",
+                measurement_effect="none",
+                permission_required="operator_renewal_decision",
+                agent_unilateral_execution="forbidden",
+                operator_decision_step=True,
+            ),
+            control(
+                "4",
+                sequence_role="operator_record_static_check",
+                measurement_effect="none",
+                permission_required="none_static_check",
+                agent_unilateral_execution="allowed_static_check",
+            ),
+            control(
+                "5",
+                sequence_role="probe_preflight_without_access",
+                measurement_effect="none",
+                permission_required="none_static_check",
+                agent_unilateral_execution="allowed_static_check",
+            ),
+            control(
+                "6",
+                sequence_role="single_authorized_probe",
+                measurement_effect="test_frozen_access_probe_and_evidence_write",
+                permission_required="operator_renewal_record_and_standing_grant",
+                agent_unilateral_execution="forbidden",
+                writes_committed_measurement_evidence=True,
+                builds_test_frozen=True,
+                requires_standing_test_frozen_grant=True,
+            ),
+            control(
+                "7",
+                sequence_role="evidence_commit_and_measured_record",
+                measurement_effect="none",
+                permission_required="operator_renewal_decision",
+                agent_unilateral_execution="forbidden",
+            ),
+            control(
+                "8",
+                sequence_role="post_measurement_static_checks",
+                measurement_effect="none",
+                permission_required="none_static_check",
+                agent_unilateral_execution="allowed_static_check",
+            ),
+        ]
+    )
+
+
+def _rfb_runbook(pinned_sha: str) -> list[dict[str, Any]]:
     clone = "external/rfb-calculators/calculadora-rtc-regime-regular"
-    return [
+    steps = [
         {
             "step": "1",
             "action": "Confirm that refresh is lawful and necessary",
@@ -136,7 +312,10 @@ def _rfb_runbook(pinned_sha: str) -> list[dict[str, str]]:
         {
             "step": "8",
             "action": "Inspect and commit the complete delta with a dated decision entry",
-            "command": "git diff --check && git status --short",
+            "command": (
+                "git diff --check && git status --short && git diff -- "
+                "data/manifests/rfb_diff_fuzz_receipt.json data/manifests/rfb_repos_manifest.json"
+            ),
             "writes": "nothing",
             "boundary": (
                 "the commit names whether the pin changed; no green validation is claimed "
@@ -144,6 +323,7 @@ def _rfb_runbook(pinned_sha: str) -> list[dict[str, str]]:
             ),
         },
     ]
+    return _with_controls(steps, _rfb_controls())
 
 
 def rfb_boundary(root: Path) -> dict[str, Any]:
@@ -248,8 +428,8 @@ def rfb_boundary(root: Path) -> dict[str, Any]:
     }
 
 
-def _gb_runbook() -> list[dict[str, str]]:
-    return [
+def _gb_runbook() -> list[dict[str, Any]]:
+    steps = [
         {
             "step": "1",
             "action": "Finish every generator change planned before the tag and rebuild the ordinary manifests",
@@ -316,6 +496,7 @@ def _gb_runbook() -> list[dict[str, str]]:
             "boundary": "the checks build no test_frozen item and do not authorize another access",
         },
     ]
+    return _with_controls(steps, _gb_controls())
 
 
 def gb_boundary(root: Path) -> dict[str, Any]:
@@ -326,17 +507,11 @@ def gb_boundary(root: Path) -> dict[str, Any]:
     structural_problems = lp.access_log_problems(log, decisions_text)
     last = log["accesses"][-1] if log.get("accesses") else {}
     readable = isinstance(last.get("binding"), dict) and set(last["binding"]) == lp.BINDING_KEYS
-    moved = (
-        lp.moved_since(last["binding"], lp.current_binding(root))
-        if readable
-        else None
-    )
+    moved = lp.moved_since(last["binding"], lp.current_binding(root)) if readable else None
     reading = frozen.read_decisions(decisions_text)
     revoked_by = reading.revocations.get((last.get("authorized_by"), "leak_probe"))
     fresh = lp.freshness(last, evidence, moved, revoked_by)
-    grants = sorted(
-        entry for entry, purpose in reading.grants if purpose == "leak_probe"
-    )
+    grants = sorted(entry for entry, purpose in reading.grants if purpose == "leak_probe")
     evidence_class = (
         ("authorized" if last.get("kind") == "authorized" else "adopted")
         + f"_{fresh['state']}"
@@ -409,8 +584,298 @@ def gb_boundary(root: Path) -> dict[str, Any]:
     }
 
 
-def build_boundary(root: Path = ROOT) -> dict[str, Any]:
+CONTROL_KEYS = {
+    "sequence_role",
+    "measurement_effect",
+    "permission_required",
+    "agent_unilateral_execution",
+    "writes_committed_measurement_evidence",
+    "builds_test_frozen",
+    "requires_standing_test_frozen_grant",
+    "operator_decision_step",
+}
+CONTROL_VALIDATION_SCHEMA = "contabench.reproducibility_boundary_controls.v1"
+
+
+def _target_block(makefile_text: str, target: str) -> list[str]:
+    """Recipe lines of one simple Makefile target, without interpreting make."""
+    block: list[str] = []
+    inside = False
+    target_start = re.compile(rf"^{re.escape(target)}\s*:")
+    another_target = re.compile(r"^[A-Za-z0-9_.-]+\s*:")
+    for line in makefile_text.splitlines():
+        if target_start.match(line):
+            inside = True
+            continue
+        if inside and another_target.match(line):
+            break
+        if inside:
+            block.append(line)
+    return block
+
+
+def _probe_invocation(line: str) -> bool:
+    return (
+        re.search(r"(?:\$\(MAKE\)\s+|\bmake\s+)leak-probe(?=\s|$)", line) is not None
+        or re.search(r"\brun\s+leak-probe(?=\s|$)", line) is not None
+    )
+
+
+def _live_rfb_invocation(line: str) -> bool:
+    return "diff-fuzz-live" in line or "--mode live" in line
+
+
+def _script_execution_problems(source: str) -> list[str]:
+    """AST-visible measurement/network execution seams of the boundary script itself."""
+    tree = ast.parse(source)
+    forbidden_imports = {"subprocess", "urllib", "requests", "docker", "socket"}
+    forbidden_calls = {
+        "urlopen",
+        "run_authorized_probe",
+        "generate_full_split",
+        "run_diff_fuzz",
+        "probe_session",
+        "Popen",
+    }
+    problems: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.split(".")[0] in forbidden_imports:
+                    problems.append(f"imports {alias.name}")
+        elif isinstance(node, ast.ImportFrom):
+            module = node.module or ""
+            if module.split(".")[0] in forbidden_imports:
+                problems.append(f"imports from {module}")
+        elif isinstance(node, ast.Call):
+            func = node.func
+            if isinstance(func, ast.Name):
+                name = func.id
+            elif isinstance(func, ast.Attribute):
+                name = func.attr
+            else:
+                name = ""
+            if name in forbidden_calls:
+                problems.append(f"calls {name}")
+    return sorted(set(problems))
+
+
+def validate_static_controls(root: Path, boundary: dict[str, Any]) -> dict[str, Any]:
+    """Validate the non-automation and authority boundaries without executing any runbook step."""
+    checks: list[dict[str, Any]] = []
+
+    def add(check_id: str, passed: bool, detail: str) -> None:
+        checks.append({"id": check_id, "passed": bool(passed), "detail": detail})
+
+    rfb_steps = boundary["rfb_guard_g_a"]["operator_runbook"]["steps"]
+    gb_steps = boundary["leak_guard_g_b"]["operator_runbook"]["steps"]
+    metadata_problems = []
+    for label, steps in (("rfb", rfb_steps), ("gb", gb_steps)):
+        for step in steps:
+            control = step.get("control")
+            if not isinstance(control, dict):
+                metadata_problems.append(f"{label} step {step.get('step')}: no control")
+            elif set(control) != CONTROL_KEYS:
+                metadata_problems.append(
+                    f"{label} step {step.get('step')}: control keys are not the registered set"
+                )
+    add(
+        "runbook_steps_have_exact_control_metadata",
+        not metadata_problems,
+        "; ".join(metadata_problems)
+        or "every runbook step has exactly the registered control keys",
+    )
+
+    rfb_receipt_steps = [
+        step
+        for step in rfb_steps
+        if step.get("control", {}).get("writes_committed_measurement_evidence") is True
+    ]
+    add(
+        "rfb_exactly_one_live_receipt_step",
+        len(rfb_receipt_steps) == 1
+        and rfb_receipt_steps[0].get("command") == "make diff-fuzz-live"
+        and rfb_receipt_steps[0].get("control", {}).get("measurement_effect")
+        == "live_rfb_comparison_and_receipt_write",
+        "exactly one runbook step writes the RFB receipt: make diff-fuzz-live",
+    )
+    rfb_live_control = (
+        rfb_receipt_steps[0].get("control", {}) if len(rfb_receipt_steps) == 1 else {}
+    )
+    add(
+        "rfb_live_step_is_operator_controlled",
+        rfb_live_control.get("permission_required") == "operator_refresh_decision"
+        and rfb_live_control.get("agent_unilateral_execution") == "forbidden"
+        and rfb_live_control.get("builds_test_frozen") is False,
+        "the live RFB step requires an operator refresh decision and is forbidden as a unilateral agent action",
+    )
+    add(
+        "rfb_runbook_has_no_probe_or_frozen_step",
+        not any(
+            step.get("control", {}).get("builds_test_frozen") is True
+            or _probe_invocation(step.get("command", ""))
+            for step in rfb_steps
+        ),
+        "no RFB refresh step invokes the leak probe or builds test_frozen",
+    )
+
+    gb_probe_steps = [
+        step
+        for step in gb_steps
+        if step.get("control", {}).get("writes_committed_measurement_evidence") is True
+    ]
+    add(
+        "gb_exactly_one_probe_step",
+        len(gb_probe_steps) == 1
+        and gb_probe_steps[0].get("command") == "make leak-probe DECISION=D0NN"
+        and gb_probe_steps[0].get("control", {}).get("measurement_effect")
+        == "test_frozen_access_probe_and_evidence_write",
+        "exactly one renewal step writes Guard G-b evidence: make leak-probe DECISION=D0NN",
+    )
+    gb_probe_control = gb_probe_steps[0].get("control", {}) if len(gb_probe_steps) == 1 else {}
+    add(
+        "gb_probe_step_is_grant_and_operator_controlled",
+        gb_probe_control.get("permission_required") == "operator_renewal_record_and_standing_grant"
+        and gb_probe_control.get("agent_unilateral_execution") == "forbidden"
+        and gb_probe_control.get("requires_standing_test_frozen_grant") is True
+        and gb_probe_control.get("builds_test_frozen") is True,
+        "the probe step requires the operator renewal record and a standing grant, and is forbidden as a unilateral agent action",
+    )
+    decision_steps = [
+        step for step in gb_steps if step.get("control", {}).get("operator_decision_step") is True
+    ]
+    add(
+        "gb_operator_decision_precedes_probe",
+        len(decision_steps) == 1
+        and len(gb_probe_steps) == 1
+        and int(decision_steps[0].get("step", "0")) < int(gb_probe_steps[0].get("step", "0"))
+        and decision_steps[0].get("control", {}).get("permission_required")
+        == "operator_renewal_decision",
+        "the operator decision and grant-composition step is unique and precedes the probe step",
+    )
+    add(
+        "gb_runbook_has_no_live_rfb_step",
+        not any(
+            step.get("control", {}).get("measurement_effect")
+            == "live_rfb_comparison_and_receipt_write"
+            or _live_rfb_invocation(step.get("command", ""))
+            for step in gb_steps
+        ),
+        "no Guard G-b renewal step invokes the live RFB comparison",
+    )
+
+    makefile_path = root / "Makefile"
+    if not makefile_path.exists():
+        add("validate_excludes_live_rfb", False, "Makefile is missing")
+        add("validate_excludes_test_frozen_probe", False, "Makefile is missing")
+        add("probe_target_requires_decision", False, "Makefile is missing")
+        add("static_boundary_targets_are_separate", False, "Makefile is missing")
+        add("no_composite_rfb_refresh_target", False, "Makefile is missing")
+        add("no_composite_probe_renewal_target", False, "Makefile is missing")
+    else:
+        makefile_text = makefile_path.read_text(encoding="utf-8")
+        validate_recipe = _target_block(makefile_text, "validate")
+        live_in_validate = [line for line in validate_recipe if _live_rfb_invocation(line)]
+        probe_in_validate = [line for line in validate_recipe if _probe_invocation(line)]
+        add(
+            "validate_excludes_live_rfb",
+            bool(validate_recipe) and not live_in_validate,
+            "make validate has no live RFB invocation"
+            if not live_in_validate
+            else "; ".join(live_in_validate),
+        )
+        add(
+            "validate_excludes_test_frozen_probe",
+            bool(validate_recipe) and not probe_in_validate,
+            "make validate has leak-probe-check but no probe invocation"
+            if not probe_in_validate
+            else "; ".join(probe_in_validate),
+        )
+        probe_recipe_text = "\n".join(_target_block(makefile_text, "leak-probe"))
+        add(
+            "probe_target_requires_decision",
+            '[ -z "$(DECISION)" ]' in probe_recipe_text
+            and "exit 2" in probe_recipe_text
+            and "--frozen-access-decision $(DECISION)" in probe_recipe_text,
+            "the leak-probe target refuses without DECISION and passes that decision to the guard",
+        )
+        boundary_write_text = "\n".join(_target_block(makefile_text, "reproducibility-boundary"))
+        boundary_check_text = "\n".join(
+            _target_block(makefile_text, "reproducibility-boundary-check")
+        )
+        add(
+            "static_boundary_targets_are_separate",
+            "scripts/reproducibility_boundary.py --write" in boundary_write_text
+            and "scripts/reproducibility_boundary.py --check" in boundary_check_text
+            and "--write" not in boundary_check_text
+            and not any(
+                _live_rfb_invocation(line) or _probe_invocation(line)
+                for line in boundary_write_text.splitlines()
+            )
+            and not any(
+                _live_rfb_invocation(line) or _probe_invocation(line)
+                for line in boundary_check_text.splitlines()
+            ),
+            "the boundary writer and checker are separate Makefile targets and neither invokes a measurement",
+        )
+        recipes = [line for line in makefile_text.splitlines() if line.startswith("\t")]
+        composite_rfb = [
+            line.strip()
+            for line in recipes
+            if "run_rfb_regular.sh" in line and _live_rfb_invocation(line)
+        ]
+        composite_probe = [
+            line.strip()
+            for line in recipes
+            if "leak-probe-preflight" in line and _probe_invocation(line)
+        ]
+        add(
+            "no_composite_rfb_refresh_target",
+            not composite_rfb,
+            "no Makefile recipe chains calculator startup directly into the live fuzz"
+            if not composite_rfb
+            else "; ".join(composite_rfb),
+        )
+        add(
+            "no_composite_probe_renewal_target",
+            not composite_probe,
+            "no Makefile recipe chains preflight directly into the probe"
+            if not composite_probe
+            else "; ".join(composite_probe),
+        )
+
+    script_path = root / "scripts" / "reproducibility_boundary.py"
+    if not script_path.exists():
+        add("script_has_no_measurement_execution_path", False, "script is missing")
+    else:
+        execution_problems = _script_execution_problems(script_path.read_text(encoding="utf-8"))
+        add(
+            "script_has_no_measurement_execution_path",
+            not execution_problems,
+            "the static boundary script has no AST-visible subprocess, network, probe, split-generation or fuzz call"
+            if not execution_problems
+            else "; ".join(execution_problems),
+        )
+    add(
+        "boundary_writes_are_allowlisted",
+        boundary["generation"].get("writes_only_when_invoked_with_write")
+        == [MANIFEST_REL, DOC_REL],
+        "generation is declared to write only the boundary manifest and document",
+    )
+
     return {
+        "schema": CONTROL_VALIDATION_SCHEMA,
+        "all_passed": all(check["passed"] for check in checks),
+        "reading": (
+            "A pass is a static non-automation boundary only: it does not execute, authorize, "
+            "refresh or validate either measurement."
+        ),
+        "checks": checks,
+    }
+
+
+def build_boundary(root: Path = ROOT) -> dict[str, Any]:
+    boundary = {
         "schema": SCHEMA,
         "what_this_is": (
             "A static machine-readable boundary between file-bound historical evidence, fresh "
@@ -436,6 +901,7 @@ def build_boundary(root: Path = ROOT) -> dict[str, Any]:
                 lp.ACCESS_LOG_REL,
                 lp.GOLD_MANIFEST_REL,
                 "DECISIONS.md",
+                "Makefile",
                 "scripts/reproducibility_boundary.py",
             )
         },
@@ -449,6 +915,8 @@ def build_boundary(root: Path = ROOT) -> dict[str, Any]:
             "an operator runbook step that writes evidence must be followed by an honest commit of failure as well as success",
         ],
     }
+    boundary["static_control_validation"] = validate_static_controls(root, boundary)
+    return boundary
 
 
 def _money(value: Any) -> str:
@@ -486,9 +954,7 @@ def render_generated_block(boundary: dict[str, Any]) -> str:
         "| File | SHA-256 |",
         "|---|---|",
     ]
-    lines += [
-        f"| `{row['path']}` | `{row['sha256']}` |" for row in rfb["bound_files"]
-    ]
+    lines += [f"| `{row['path']}` | `{row['sha256']}` |" for row in rfb["bound_files"]]
     lines += [
         "",
         "### Machine-visible Guard G-b boundary",
@@ -506,6 +972,19 @@ def render_generated_block(boundary: dict[str, Any]) -> str:
         f"| reference item cells moved | `{len(moved.get('reference_items') or [])}` |",
         f"| engine moved since measurement | {_money(moved.get('engine'))} |",
         "| test_frozen items built by this artifact | no |",
+        "",
+        "### Static control validation",
+        "",
+        f"| all controls pass | {str(boundary['static_control_validation']['all_passed']).lower()} |",
+        "",
+        "| Control | Pass | Reading |",
+        "|---|---|---|",
+    ]
+    lines += [
+        f"| `{check['id']}` | {str(check['passed']).lower()} | {check['detail']} |"
+        for check in boundary["static_control_validation"]["checks"]
+    ]
+    lines += [
         "",
         "### Exact operator command sequence index",
         "",
@@ -540,7 +1019,9 @@ def problems(root: Path = ROOT) -> list[str]:
     if not path.exists():
         found.append(f"{MANIFEST_REL}: missing; run scripts/reproducibility_boundary.py --write")
     elif path.read_text(encoding="utf-8") != render_json(expected):
-        found.append(f"{MANIFEST_REL}: not what this tree gives; run scripts/reproducibility_boundary.py --write")
+        found.append(
+            f"{MANIFEST_REL}: not what this tree gives; run scripts/reproducibility_boundary.py --write"
+        )
     doc = root / DOC_REL
     if not doc.exists():
         found.append(f"{DOC_REL}: missing")
@@ -553,7 +1034,12 @@ def problems(root: Path = ROOT) -> list[str]:
             found.append(f"{DOC_REL}: generated block markers are missing")
         else:
             if doc.read_text(encoding="utf-8") != expected_doc:
-                found.append(f"{DOC_REL}: generated block is stale; run scripts/reproducibility_boundary.py --write")
+                found.append(
+                    f"{DOC_REL}: generated block is stale; run scripts/reproducibility_boundary.py --write"
+                )
+    for check in expected["static_control_validation"]["checks"]:
+        if not check["passed"]:
+            found.append(f"static control {check['id']}: {check['detail']}")
     return found
 
 

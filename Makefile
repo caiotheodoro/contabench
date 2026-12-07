@@ -274,6 +274,13 @@ h4-signoff-anchor-check: ## NETWORK. Ask the operator's GitHub account whether i
 selective-planted: ## Rebuild the planted-effect check of the selective-prediction readings (no model data, no benchmark item; minutes; not part of validate).
 	PYTHONPATH=src $(PYTHON) -m contabench.analysis.selective_planted --out data/manifests/selective_planted_effects.json
 
+.PHONY: reproducibility-boundary reproducibility-boundary-check
+reproducibility-boundary: ## Rewrite the static RFB/Guard G-b evidence boundary and operator-control validation. Runs no live RFB comparison, no probe, no model and no test_frozen construction.
+	PYTHONPATH=src $(PYTHON) scripts/reproducibility_boundary.py --write
+
+reproducibility-boundary-check: ## Static byte and operator-control check of the RFB/Guard G-b evidence boundary. Writes nothing and runs neither measurement; the byte equality is also held inside make test.
+	PYTHONPATH=src $(PYTHON) scripts/reproducibility_boundary.py --check
+
 validate: ## Exit condition.
 	$(MAKE) lint
 	$(MAKE) test
