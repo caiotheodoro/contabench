@@ -29,7 +29,7 @@ OUT_REL = "data/manifests/operator_evidence_execution_matrix.json"
 DOC_REL = "docs/OPERATOR_EVIDENCE_EXECUTION_MATRIX.md"
 BEGIN = "<!-- BEGIN GENERATED: operator-evidence-execution-matrix -->"
 END = "<!-- END GENERATED: operator-evidence-execution-matrix -->"
-DECISION = "DECISIONS.md D261"
+DECISION = "DECISIONS.md D267"
 
 INPUTS = {
     "evidence_completion_matrix": "data/manifests/evidence_completion_matrix.json",

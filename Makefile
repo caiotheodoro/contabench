@@ -755,7 +755,7 @@ evidence-completion-matrix-status: ## Print the blocked completion predicates by
 	PYTHONPATH=src $(PYTHON) scripts/evidence_completion_matrix.py status
 
 .PHONY: operator-evidence-execution-matrix operator-evidence-execution-matrix-check operator-evidence-execution-matrix-status
-operator-evidence-execution-matrix: ## Consolidated open-state execution matrix for professional-review, legal, strict-parsing, loss-profile and H4 obligations: executable packets, exact asks, acceptance criteria, consequence pricing, missing evidence and rehearsal gaps; writes data/manifests/operator_evidence_execution_matrix.json and the generated block of docs/OPERATOR_EVIDENCE_EXECUTION_MATRIX.md (DECISIONS.md D261). Reads committed files; executes, contacts, fetches, signs, enrolls and decides nothing.
+operator-evidence-execution-matrix: ## Consolidated open-state execution matrix for professional-review, legal, strict-parsing, loss-profile and H4 obligations: executable packets, exact asks, acceptance criteria, consequence pricing, missing evidence and rehearsal gaps; writes data/manifests/operator_evidence_execution_matrix.json and the generated block of docs/OPERATOR_EVIDENCE_EXECUTION_MATRIX.md (DECISIONS.md D267). Reads committed files; executes, contacts, fetches, signs, enrolls and decides nothing.
 	PYTHONPATH=src $(PYTHON) scripts/operator_evidence_execution_matrix.py build --write
 
 operator-evidence-execution-matrix-check: ## The consolidated operator/professional evidence execution matrix is what this tree gives, with no open state recolored as evidence (also a test). Writes nothing.
@@ -963,10 +963,10 @@ operator-decision-agenda-status: ## Print the agenda counts and per-milestone de
 	PYTHONPATH=src $(PYTHON) scripts/operator_decision_agenda.py status
 
 .PHONY: operator-execution-runbook operator-execution-runbook-check operator-execution-runbook-status
-operator-execution-runbook: ## Rewrite data/manifests/operator_execution_runbook.json and docs/OPERATOR_EXECUTION_RUNBOOK.md from the committed professional, legal, strict, signing, H4, loss-profile, push-gate/merge-chain policy, paper-choice and operator packages (DECISIONS.md D197, D227). Reads committed files; decides, signs, authorizes and fetches nothing.
+operator-execution-runbook: ## Rewrite data/manifests/operator_execution_runbook.json and docs/OPERATOR_EXECUTION_RUNBOOK.md from the committed professional, legal, strict, signing, H4, loss-profile, push-gate/merge-chain policy, paper-choice, closure-matrix and operator packages, including the unified machine-checked dependency agenda (DECISIONS.md D197, D227, D268). Reads committed files; decides, signs, authorizes and fetches nothing.
 	PYTHONPATH=src $(PYTHON) scripts/operator_execution_runbook.py build --write
 
-operator-execution-runbook-check: ## The consolidated operator execution runbook is what this tree gives: dependencies, blockers, hashes, commands and consequences; nothing decided (also a test). Writes nothing.
+operator-execution-runbook-check: ## The consolidated operator execution runbook is what this tree gives: dependencies, blockers, hashes, commands, exact evidence, deferral consequences and machine-checked closure/operator rows; nothing decided (also a test). Writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/operator_execution_runbook.py build
 
 operator-execution-runbook-status: ## Print the consolidated runbook's current blockers; exits 2 while execution is blocked. Writes nothing and performs nothing.

@@ -323,3 +323,114 @@ def test_attestation_paths_are_exact_current_agenda_and_not_stale_completed_work
     assert "legal professional answer intake machinery" in not_reopened
     assert "base strict-json migration rehearsal" in not_reopened
     assert "H4 rehearsal and forgery controls" in not_reopened
+
+
+def test_unified_closure_operator_agenda_covers_open_gates_and_undecided_rows_once():
+    _, m = _built()
+    unified = m["closure_operator_agenda"]
+    closure = json.loads((ROOT / "data/manifests/closure_matrix.json").read_text())
+    register = json.loads((ROOT / "data/manifests/operator_decision_register.json").read_text())
+    agenda = json.loads((ROOT / "data/manifests/operator_decision_agenda.json").read_text())
+
+    rows = unified["rows"]
+    open_gates = {g["id"] for g in closure["gates"] if g["state"] == "open"}
+    represented_gates = [r["closure_gate"] for r in rows if r["closure_gate"]]
+    assert len(represented_gates) == len(set(represented_gates))
+    assert set(represented_gates) == open_gates
+
+    undecided = {r["id"] for r in register["rows"] if r["decision"] is None}
+    represented_rows = [rid for row in rows for rid in row["register_rows"]]
+    assert len(represented_rows) == len(set(represented_rows))
+    assert set(represented_rows) == undecided
+
+    unrowed = {r["gate"] for r in agenda["unrowed_decision_gate_items"]}
+    assert {r["closure_gate"] for r in rows if r["unrowed_decision_gate"]} == unrowed
+    assert unified["counts"] == {
+        "open_closure_gates": len(open_gates),
+        "open_closure_gates_needed_before_tag": closure["n_open_needed_before_tag"],
+        "undecided_register_rows": register["n_undecided"],
+        "unrowed_open_owner_operator_decision_gates": agenda["counts"][
+            "open_decision_gates_without_register_rows"
+        ],
+        "unified_rows": len(rows),
+        "unified_rows_needed_before_tag_or_in_tag_decision_subset": sum(
+            bool(r["needed_before_tag"] or r["tag_decision_subset"]) for r in rows
+        ),
+        "represented_register_rows": len(represented_rows),
+        "rows_without_exact_evidence": 0,
+        "rows_without_deferral_consequence": 0,
+        "rows_without_machine_check": 0,
+    }
+
+
+def test_unified_closure_operator_agenda_order_evidence_consequences_and_machine_rows():
+    _, m = _built()
+    rows = m["closure_operator_agenda"]["rows"]
+    by_id = {r["id"]: r for r in rows}
+    assert [r["sequence"] for r in rows] == list(range(1, len(rows) + 1))
+    layer = 0
+    for row in rows:
+        assert row["layer"] >= layer
+        layer = row["layer"]
+        assert row["evidence_required_summary"], row["id"]
+        assert row["consequence_of_deferral_summary"], row["id"]
+        assert row["machine_checks"], row["id"]
+        assert row["ordering_is_dependency_only_not_a_recommendation"] is True
+        for dep in row["depends_on"]:
+            assert dep in by_id
+            assert by_id[dep]["sequence"] < row["sequence"], (dep, row["id"])
+        for check in row["machine_checks"]:
+            assert check["artifact"].startswith(("data/manifests/", "docs/"))
+            assert check["check_command"].startswith("make ")
+            assert check["selector"]
+    assert all("decides" not in r or r["decides"] == [] for r in rows)
+
+    # A dependency-sensitive pair fixed by the committed closure graph: strict rehearsal must
+    # precede both strict decision gates, and probe authorization must follow its four rule gates.
+    assert (
+        by_id["gate:issue-25-strict-json-rehearsal"]["sequence"]
+        < by_id["gate:issue-25-amount-type"]["sequence"]
+    )
+    assert (
+        by_id["gate:issue-25-strict-json-rehearsal"]["sequence"]
+        < by_id["gate:issue-25-t1real-envelope"]["sequence"]
+    )
+    probe = by_id["gate:issue-22-probe-authorization"]
+    for dep in (
+        "gate:freeze:seed-decision",
+        "gate:issue-22-failed-probe-rule",
+        "gate:issue-22-grant-label-rules",
+        "gate:issue-22-prior-accesses",
+        "row:gb-commit-and-clean-tree-in-the-record",
+        "row:gb-generator-changes-before-the-tag",
+        "row:gb-one-entry-one-probe",
+    ):
+        assert dep in probe["depends_on"]
+        assert by_id[dep]["sequence"] < probe["sequence"]
+
+    review_rows = [
+        "row:review-q1",
+        "row:review-q2",
+        "row:review-q3",
+        "row:review-q5",
+        "row:review-q6",
+    ]
+    assert all(
+        by_id[row]["sequence"] < by_id["gate:review-reviewers-engaged"]["sequence"]
+        for row in review_rows
+    )
+
+
+def test_unified_closure_operator_agenda_document_section_is_generated():
+    text = (ROOT / "docs/OPERATOR_EXECUTION_RUNBOOK.md").read_text(encoding="utf-8")
+    for needle in (
+        "## Machine-checked closure/operator agenda",
+        "open closure gates needed before the tag",
+        "unified executable rows",
+        "#### 1. `gate:freeze:interval-coverage`",
+        "Exact evidence required:",
+        "Consequence of deferral:",
+        "Machine-checked rows/surfaces:",
+        "Ordering rule: dependency layers first; lexical node id inside one layer",
+    ):
+        assert needle in text

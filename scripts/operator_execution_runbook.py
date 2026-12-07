@@ -1,9 +1,10 @@
-"""Dependency-correct operator execution runbook for the wave-9 evidence packages.
+"""Dependency-correct operator execution runbook for the wave-9 evidence packages and closure matrix.
 
 This consolidates committed artifacts; it does not execute them. It writes
 `data/manifests/operator_execution_runbook.json` and `docs/OPERATOR_EXECUTION_RUNBOOK.md`.
-It decides nothing, recommends nothing, signs nothing, authorizes nothing, fetches nothing,
-calls no model and builds no `test_frozen` item.
+D268 adds the unified machine-checked closure/operator execution agenda. It decides nothing,
+recommends nothing, signs nothing, authorizes nothing, fetches nothing, calls no model and
+builds no `test_frozen` item.
 
     build [--write]   compare (or rewrite) the manifest and document
     status            print the blockers and exit 2 while execution is blocked
@@ -25,7 +26,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 OUT_REL = "data/manifests/operator_execution_runbook.json"
 DOC_REL = "docs/OPERATOR_EXECUTION_RUNBOOK.md"
-ENTRY = "D197"
+ENTRY = "D197, D227 and D268"
 BEGIN = "<!-- BEGIN GENERATED: operator-execution-runbook -->"
 END = "<!-- END GENERATED: operator-execution-runbook -->"
 
@@ -252,9 +253,440 @@ def validation_receipt_state(root: Path) -> dict[str, Any]:
     }
 
 
+def _closure_gate_ref(row_gate: Any) -> str:
+    return row_gate["gate"] if isinstance(row_gate, dict) else row_gate
+
+
+def _evidence_sentence(row_id: str, item: dict[str, Any]) -> str:
+    exact = item.get("exact")
+    if isinstance(exact, str):
+        return f"{row_id}: {exact}"
+    if isinstance(exact, list):
+        if all(isinstance(state, str) for state in exact):
+            return f"{row_id}: " + "; ".join(exact)
+        states = []
+        for state in exact:
+            where = (
+                state.get("artifact") or state.get("path") or state.get("kind") or "committed state"
+            )
+            pointer = state.get("pointer") or state.get("quote") or ""
+            states.append(f"{where} {pointer} is {state.get('observed')!r}")
+        return f"{row_id}: open states move: " + "; ".join(states)
+    return f"{row_id}: {item.get('kind', 'evidence')} evidence is required"
+
+
+def closure_operator_agenda(
+    register: dict[str, Any], agenda: dict[str, Any], closure: dict[str, Any]
+) -> dict[str, Any]:
+    """One deterministic work list joining open closure gates and undecided register rows.
+
+    A register row that names a closure gate is carried on that gate's row, so one decision is
+    not listed twice. Rows sharing a gate stay together because the gate cannot be signed until
+    every row it represents is answered. Rows without a gate remain rows of their own. The
+    ordering is only a dependency-respecting execution order: inside one dependency layer the
+    sort is lexical and is not a substantive priority or recommendation.
+    """
+    register_rows = {r["id"]: r for r in register["rows"]}
+    decision_items = {r["id"]: r for r in agenda["decision_items"]}
+    unrowed_items = {r["gate"]: r for r in agenda["unrowed_decision_gate_items"]}
+    open_gates = {g["id"]: g for g in closure["gates"] if g["state"] == "open"}
+    tag_subset = agenda["minimum_sufficient_decision_subsets"]["tag"]
+    tag_rows = set(tag_subset["register_rows"])
+    tag_gates = set(tag_subset["unrowed_decision_gates"])
+
+    row_gate: dict[str, str] = {}
+    gate_rows: dict[str, list[str]] = {}
+    for rid, row in register_rows.items():
+        gates = [_closure_gate_ref(g) for g in row.get("closure_gates", [])]
+        if len(gates) > 1:
+            raise RunbookError(f"register row {rid} names more than one closure gate")
+        if gates:
+            row_gate[rid] = gates[0]
+            gate_rows.setdefault(gates[0], []).append(rid)
+
+    nodes: dict[str, dict[str, Any]] = {}
+
+    def new_node(node_id: str) -> dict[str, Any]:
+        return {
+            "id": node_id,
+            "sequence": None,
+            "layer": None,
+            "closure_gate": None,
+            "register_rows": [],
+            "unrowed_decision_gate": False,
+            "packages": [],
+            "package_dependencies": [],
+            "dependency_overlays": [],
+            "depends_on_closure_gates": [],
+            "depends_on_register_rows": [],
+            "depends_on": [],
+            "options": [],
+            "exact_evidence_required": {
+                "closure_gate_evidence_missing": [],
+                "register_row_evidence": {},
+                "unrowed_gate_exact_evidence": [],
+            },
+            "package_evidence_context": {},
+            "evidence_required_summary": [],
+            "consequence_of_deferral": {},
+            "consequence_of_deferral_summary": [],
+            "machine_checks": [],
+            "ordering_is_dependency_only_not_a_recommendation": True,
+        }
+
+    for gid, gate in open_gates.items():
+        node_id = f"gate:{gid}"
+        node = new_node(node_id)
+        attached = sorted(gate_rows.get(gid, []))
+        node.update(
+            {
+                "kind": (
+                    f"joint_register_and_closure_{gate['kind']}"
+                    if attached
+                    else f"closure_{gate['kind']}"
+                ),
+                "title": gate["title"],
+                "owner": gate["owner"],
+                "actor": gate["owner"],
+                "issue": gate["issue"],
+                "closure_gate": gid,
+                "register_rows": attached,
+                "unrowed_decision_gate": gid in unrowed_items,
+                "state": gate["state"],
+                "binding_stage": gate["binding_stage"],
+                "effective_stage": gate["effective_stage"],
+                "needed_before_tag": gate["needed_before_tag"],
+                "workable_now": gate["workable_now"],
+                "next_step": gate["next_step"],
+                "open_dependencies": list(gate["open_dependencies"]),
+                "blocks": list(gate["blocks"]),
+                "options": list(gate["options"]),
+                "tag_decision_subset": gid in tag_gates or bool(set(attached) & tag_rows),
+            }
+        )
+        node["exact_evidence_required"]["closure_gate_evidence_missing"] = list(
+            gate["evidence_missing"]
+        )
+        node["evidence_required_summary"] += [
+            f"closure gate {gid}: {x}" for x in gate["evidence_missing"]
+        ]
+        node["depends_on_closure_gates"] = list(gate["open_dependencies"])
+        if gid in unrowed_items:
+            unrowed = unrowed_items[gid]
+            node["exact_evidence_required"]["unrowed_gate_exact_evidence"] = list(
+                unrowed["exact_evidence_needed"]
+            )
+            node["evidence_required_summary"] += [
+                f"unrowed closure decision {gid}: {x}" for x in unrowed["exact_evidence_needed"]
+            ]
+        nodes[node_id] = node
+
+    for rid, row in register_rows.items():
+        if row["decision"] is not None:
+            continue
+        gid = row_gate.get(rid)
+        if gid in open_gates:
+            continue
+        node_id = f"row:{rid}"
+        node = new_node(node_id)
+        item = decision_items[rid]
+        node.update(
+            {
+                "kind": "register_decision_without_open_closure_gate",
+                "title": row["question"],
+                "owner": row["owner"],
+                "actor": row["owner"],
+                "issue": row["issue"],
+                "closure_gate": None,
+                "register_rows": [rid],
+                "state": "undecided",
+                "binding_stage": "not_closure_staged",
+                "effective_stage": "not_closure_staged",
+                "needed_before_tag": rid in tag_rows,
+                "workable_now": item["workable_now"],
+                "next_step": "write the dated owner/operator decision the row's recording rule requires",
+                "open_dependencies": [],
+                "blocks": [],
+                "options": list(row["options"]),
+                "tag_decision_subset": rid in tag_rows,
+                "no_gate_because": row.get("no_gate_because"),
+                "packages": list(item["packages"]),
+            }
+        )
+        nodes[node_id] = node
+
+    def node_for_row(rid: str) -> str | None:
+        row = register_rows.get(rid)
+        if row is None or row["decision"] is not None:
+            return None
+        gid = row_gate.get(rid)
+        if gid in open_gates:
+            return f"gate:{gid}"
+        return f"row:{rid}"
+
+    def node_for_gate(gid: str) -> str | None:
+        return f"gate:{gid}" if gid in open_gates else None
+
+    action_refusals: dict[str, list[dict[str, Any]]] = {}
+    for action, result in closure["actions"].items():
+        for reason in result["reasons"]:
+            action_refusals.setdefault(reason["gate"], []).append(
+                {
+                    "action": action,
+                    "class": reason["class"],
+                    "via": reason["via"],
+                    "why": reason["why"],
+                }
+            )
+
+    for node in nodes.values():
+        row_ids = list(node["register_rows"])
+        dep_nodes: set[str] = set()
+        for gid in node["depends_on_closure_gates"]:
+            dep = node_for_gate(gid)
+            if dep and dep != node["id"]:
+                dep_nodes.add(dep)
+        packages: set[str] = set(node["packages"])
+        row_consequences: dict[str, Any] = {}
+        for rid in row_ids:
+            item = decision_items[rid]
+            packages.update(item["packages"])
+            node["exact_evidence_required"]["register_row_evidence"][rid] = list(
+                item["exact_evidence_needed"]
+            )
+            node["evidence_required_summary"] += [
+                _evidence_sentence(rid, x) for x in item["exact_evidence_needed"]
+            ]
+            row_consequences[rid] = item["consequences_of_no_decision"]
+            for dep_row in item["comes_after_register_rows"]:
+                dep = node_for_row(dep_row["row"])
+                if dep and dep != node["id"]:
+                    dep_nodes.add(dep)
+                    node["depends_on_register_rows"].append(dep_row["row"])
+            for pre in item["prerequisite_gates"]:
+                dep = node_for_gate(pre["gate"])
+                if dep and dep != node["id"]:
+                    dep_nodes.add(dep)
+                    if pre["gate"] not in node["depends_on_closure_gates"]:
+                        node["depends_on_closure_gates"].append(pre["gate"])
+        node["packages"] = sorted(packages)
+        package_dependencies: set[str] = set()
+        for pid in node["packages"]:
+            package = next((p for p in agenda["packages"] if p["id"] == pid), None)
+            if package is None:
+                continue
+            node["package_evidence_context"][pid] = list(package["exact_evidence_needed"])
+            for parent_id in package.get("depends_on_packages", []):
+                parent = next((p for p in agenda["packages"] if p["id"] == parent_id), None)
+                if parent is None:
+                    raise RunbookError(f"package {pid} depends on unknown package {parent_id}")
+                child_only = set(package["register_rows"]) - set(parent["register_rows"])
+                # A row already inside the parent package is a prerequisite, not the part of
+                # the child package that waits on the parent's completion. Adding the edge there
+                # would make overlapping prerequisite rows wait on one another in a cycle. Where
+                # the package has a same-named terminal row, as the probe-authorization package
+                # does, that terminal row is the part that waits; the package's own prerequisite
+                # rule rows keep only their closure-graph dependencies.
+                terminal_rows = {pid} if pid in package["register_rows"] else child_only
+                if not set(row_ids) & terminal_rows:
+                    continue
+                package_dependencies.add(parent_id)
+                for dep_rid in parent["register_rows"]:
+                    dep = node_for_row(dep_rid)
+                    if dep and dep != node["id"]:
+                        dep_nodes.add(dep)
+                        node["depends_on_register_rows"].append(dep_rid)
+                for dep_gid in parent.get("unrowed_decision_gates", []):
+                    dep = node_for_gate(dep_gid)
+                    if dep and dep != node["id"]:
+                        dep_nodes.add(dep)
+                        if dep_gid not in node["depends_on_closure_gates"]:
+                            node["depends_on_closure_gates"].append(dep_gid)
+        if node["closure_gate"] == "review-reviewers-engaged":
+            # The production path's first operator checklist step requires every review-rule
+            # answer before a kit is sent. This gate closes on response files, so its executable
+            # row waits on the professional-review package even though the closure graph only
+            # records the downstream gold-review dependency. This is an ordering overlay, not a
+            # new closure dependency or a review-rule decision.
+            package = next(
+                p for p in agenda["packages"] if p["id"] == "professional-review-before-kit"
+            )
+            for dep_rid in package["register_rows"]:
+                dep = node_for_row(dep_rid)
+                if dep and dep != node["id"]:
+                    dep_nodes.add(dep)
+                    node["depends_on_register_rows"].append(dep_rid)
+            for dep_gid in package["unrowed_decision_gates"]:
+                dep = node_for_gate(dep_gid)
+                if dep and dep != node["id"]:
+                    dep_nodes.add(dep)
+                    if dep_gid not in node["depends_on_closure_gates"]:
+                        node["depends_on_closure_gates"].append(dep_gid)
+            node["dependency_overlays"].append(
+                {
+                    "dependent_gate": "review-reviewers-engaged",
+                    "package": "professional-review-before-kit",
+                    "basis": "data/manifests/review_production_path.json /operator_checklist/0: every listed question is answered before a kit is sent",
+                    "means": "response-file closure work is ordered after the review-rule decisions; no gate text or rule is changed",
+                }
+            )
+        node["package_dependencies"] = sorted(package_dependencies)
+        node["depends_on_register_rows"] = sorted(set(node["depends_on_register_rows"]))
+        node["depends_on_closure_gates"] = sorted(set(node["depends_on_closure_gates"]))
+        node["evidence_required_summary"] = list(dict.fromkeys(node["evidence_required_summary"]))
+        node["depends_on"] = sorted(dep_nodes)
+
+        gid = node["closure_gate"]
+        closure_consequence: dict[str, Any] = {}
+        if gid is not None:
+            closure_consequence = {
+                "closure_gate_stays_open": gid,
+                "binding_stage": node["binding_stage"],
+                "needed_before_tag": node["needed_before_tag"],
+                "blocks": list(node["blocks"]),
+                "action_refusals": action_refusals.get(gid, []),
+            }
+        node["consequence_of_deferral"] = {
+            "register_rows_stay_undecided": row_ids,
+            "closure": closure_consequence,
+            "register_row_consequences": row_consequences,
+            "unrowed_gate_consequences": (
+                unrowed_items[gid]["consequences_of_no_decision"] if gid in unrowed_items else {}
+            ),
+            "minimum_sufficient_tag_subset_membership": {
+                "register_rows": sorted(set(row_ids) & tag_rows),
+                "unrowed_gate": bool(gid in tag_gates),
+            },
+        }
+        summary = []
+        if gid is not None:
+            summary.append(
+                f"closure gate {gid} stays open at binding stage {node['binding_stage']}"
+            )
+            if node["blocks"]:
+                summary.append("dependent gates stay blocked: " + ", ".join(node["blocks"]))
+            for refusal in action_refusals.get(gid, []):
+                via = f" through {refusal['via']}" if refusal["via"] else ""
+                summary.append(f"{refusal['action']} remains refused as {refusal['class']}{via}")
+        if row_ids:
+            summary.append("register rows remain undecided: " + ", ".join(row_ids))
+        for rid in row_ids:
+            for item in row_consequences[rid]["machine_visible"]:
+                exact = item.get("exact") or item.get("gate") or item.get("kind")
+                summary.append(f"{rid}: {exact}")
+            for item in row_consequences[rid]["artifact_consequences"]:
+                where = item.get("path") or "committed artifact"
+                pointer = item.get("pointer")
+                at = f" {pointer}" if pointer else ""
+                summary.append(f"{rid}: {item['what']} ({where}{at})")
+        node["consequence_of_deferral_summary"] = list(dict.fromkeys(summary))
+
+        checks = []
+        if gid is not None:
+            checks.append(
+                {
+                    "surface": "closure_matrix",
+                    "artifact": "data/manifests/closure_matrix.json",
+                    "selector": f"gates[id={gid}].state",
+                    "observed": "open",
+                    "check_command": "make closure-matrix-check",
+                    "after_execution_reading": "the same selector is read again; open remains a refusal",
+                }
+            )
+        for rid in row_ids:
+            checks.append(
+                {
+                    "surface": "operator_decision_register",
+                    "artifact": "data/manifests/operator_decision_register.json",
+                    "selector": f"rows[id={rid}].decision",
+                    "observed": register_rows[rid]["decision"],
+                    "check_command": "make operator-decisions-check",
+                    "after_execution_reading": "a non-null decision is valid only with the moved state the register check enforces",
+                }
+            )
+        checks.append(
+            {
+                "surface": "operator_execution_runbook",
+                "artifact": "data/manifests/operator_execution_runbook.json",
+                "selector": f"closure_operator_agenda.rows[id={node['id']}]",
+                "observed": "present",
+                "check_command": "make operator-execution-runbook-check",
+                "after_execution_reading": "the row is regenerated from the moved inputs rather than edited by hand",
+            }
+        )
+        node["machine_checks"] = checks
+
+    remaining = {nid: set(n["depends_on"]) for nid, n in nodes.items()}
+    layers: list[list[str]] = []
+    done: set[str] = set()
+    while remaining:
+        ready = sorted(nid for nid, deps in remaining.items() if not deps)
+        if not ready:
+            raise RunbookError("the unified closure/operator agenda has a dependency cycle")
+        layers.append(ready)
+        done.update(ready)
+        remaining = {
+            nid: deps - done
+            for nid, deps in remaining.items()
+            if nid not in ready and nid not in done
+        }
+    sequence = 0
+    ordered = []
+    for layer, ids in enumerate(layers):
+        for nid in ids:
+            sequence += 1
+            nodes[nid]["sequence"] = sequence
+            nodes[nid]["layer"] = layer
+            ordered.append(nodes[nid])
+    represented_rows = [rid for n in ordered for rid in n["register_rows"]]
+    counts = {
+        "open_closure_gates": len(open_gates),
+        "open_closure_gates_needed_before_tag": closure["n_open_needed_before_tag"],
+        "undecided_register_rows": register["n_undecided"],
+        "unrowed_open_owner_operator_decision_gates": agenda["counts"][
+            "open_decision_gates_without_register_rows"
+        ],
+        "unified_rows": len(ordered),
+        "unified_rows_needed_before_tag_or_in_tag_decision_subset": sum(
+            bool(n["needed_before_tag"] or n["tag_decision_subset"]) for n in ordered
+        ),
+        "represented_register_rows": len(represented_rows),
+        "rows_without_exact_evidence": sum(not n["evidence_required_summary"] for n in ordered),
+        "rows_without_deferral_consequence": sum(
+            not n["consequence_of_deferral_summary"] for n in ordered
+        ),
+        "rows_without_machine_check": sum(not n["machine_checks"] for n in ordered),
+    }
+    return {
+        "what": (
+            "the unified dependency-respecting owner/operator execution agenda over every "
+            "open closure gate and every undecided register row; generated and machine-checked, "
+            "with exact evidence and deferral consequences carried from committed artifacts"
+        ),
+        "ordering_rule": (
+            "dependency layers first; lexical node id inside one layer. The lexical order is "
+            "deterministic executability bookkeeping, not a substantive priority, waiver or recommendation."
+        ),
+        "relation_to_phase_order": (
+            "these rows are the canonical row-level owner/operator work agenda; the later phases "
+            "group detailed commands and evidence by package and must not be read as a competing order"
+        ),
+        "counts": counts,
+        "layers": [{"layer": n, "rows": ids} for n, ids in enumerate(layers)],
+        "rows": ordered,
+        "does_not_include": [
+            "closed closure gates, except as satisfied dependencies already enforced by their probes or signatures",
+            "register rows already decided under the register's own recording rules",
+            "professional, reviewer, legal, model, probe or frozen-split evidence that does not exist",
+        ],
+    }
+
+
 def build_manifest(root: Path) -> dict[str, Any]:
     register = load_json(root, "data/manifests/operator_decision_register.json")
     agenda = load_json(root, "data/manifests/operator_decision_agenda.json")
+    closure = load_json(root, "data/manifests/closure_matrix.json")
+    unified_closure_agenda = closure_operator_agenda(register, agenda, closure)
     freeze = load_json(root, "data/manifests/freeze_readiness.json")
     review = load_json(root, "data/manifests/review_operator_packet.json")
     review_path = load_json(root, "data/manifests/review_production_path.json")
@@ -1414,12 +1846,12 @@ def build_manifest(root: Path) -> dict[str, Any]:
             dependency_edges.append({"from": dep, "to": phase["id"], "kind": "hard"})
 
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "what": (
             "Dependency-correct execution runbook consolidating the committed professional-review, "
             "legal-source, strict-parsing, signing-reader, H4, loss-profile, push-gate/merge-chain "
-            "policy, paper-choice and owner/operator packages. It reads committed artifacts, binds "
-            "them by SHA-256, and decides nothing."
+            "policy, paper-choice and owner/operator packages, plus the unified machine-checked closure/operator "
+            "execution agenda. It reads committed artifacts, binds them by SHA-256, and decides nothing."
         ),
         "decision": f"DECISIONS.md {ENTRY}",
         "calls_no_model": True,
@@ -1435,6 +1867,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
         "inputs": input_rows(root),
         "current_state": current_state,
         "attestation_paths": attestation_paths,
+        "closure_operator_agenda": unified_closure_agenda,
         "execution_order_reading": [
             "p00 is first.",
             "p01, p02 and the evidence-oriented tracks are parallel only where their dependencies say so.",
@@ -1625,6 +2058,117 @@ def render_block(m: dict[str, Any]) -> str:
                 ],
             )
         )
+    lines.append("")
+    lines.append("## Machine-checked closure/operator agenda")
+    lines.append("")
+    ua = m["closure_operator_agenda"]
+    uc = ua["counts"]
+    lines.append(ua["what"].capitalize() + ".")
+    lines.append("")
+    lines.append(f"Ordering rule: {ua['ordering_rule']}")
+    lines.append("")
+    lines.append(f"Relation to the package phases below: {ua['relation_to_phase_order']}.")
+    lines.append("")
+    lines.extend(
+        _table(
+            ["Measure", "Rows"],
+            [
+                ["open closure gates", str(uc["open_closure_gates"])],
+                [
+                    "open closure gates needed before the tag",
+                    str(uc["open_closure_gates_needed_before_tag"]),
+                ],
+                ["undecided register rows", str(uc["undecided_register_rows"])],
+                [
+                    "unrowed open owner/operator decision gates",
+                    str(uc["unrowed_open_owner_operator_decision_gates"]),
+                ],
+                ["unified executable rows", str(uc["unified_rows"])],
+                ["rows missing exact evidence", str(uc["rows_without_exact_evidence"])],
+                [
+                    "rows missing a deferral consequence",
+                    str(uc["rows_without_deferral_consequence"]),
+                ],
+                ["rows missing a machine check", str(uc["rows_without_machine_check"])],
+            ],
+        )
+    )
+    lines.append("")
+    lines.extend(
+        _table(
+            [
+                "Seq",
+                "Layer",
+                "Executable row",
+                "Actor",
+                "Stage/relevance",
+                "Depends on",
+                "Workable now",
+            ],
+            [
+                [
+                    str(r["sequence"]),
+                    str(r["layer"]),
+                    f"`{r['id']}`",
+                    r["actor"],
+                    f"{r['binding_stage']}; before-tag `{str(r['needed_before_tag']).lower()}`; tag subset `{str(r['tag_decision_subset']).lower()}`",
+                    "<br>".join(f"`{d}`" for d in r["depends_on"]) or "—",
+                    str(r["workable_now"]).lower(),
+                ]
+                for r in ua["rows"]
+            ],
+        )
+    )
+    for layer in ua["layers"]:
+        lines.append("")
+        lines.append(f"### Dependency layer {layer['layer']}")
+        for row_id in layer["rows"]:
+            r = next(x for x in ua["rows"] if x["id"] == row_id)
+            lines.append("")
+            lines.append(f"#### {r['sequence']}. `{r['id']}`")
+            lines.append("")
+            lines.append(f"- Open work requirement — {r['title']}")
+            lines.append(f"- Actor/owner: {r['actor']}; kind `{r['kind']}`.")
+            if r["closure_gate"]:
+                lines.append(f"- Closure gate: `{r['closure_gate']}`; next step: {r['next_step']}")
+            else:
+                lines.append(
+                    f"- Closure gate: none; {r.get('no_gate_because') or 'the register row is still a decision work item'}"
+                )
+            if r["register_rows"]:
+                lines.append(
+                    "- Register rows decided or evidenced together here: "
+                    + ", ".join(f"`{x}`" for x in r["register_rows"])
+                    + "."
+                )
+            if r["unrowed_decision_gate"]:
+                lines.append(
+                    "- This is one of the open owner/operator closure decision gates with no register row."
+                )
+            if r["depends_on"]:
+                lines.append(
+                    "- Must come after: " + ", ".join(f"`{x}`" for x in r["depends_on"]) + "."
+                )
+            else:
+                lines.append("- Must come after: nothing in the open work graph.")
+            lines.append("- Exact evidence required:")
+            for item in r["evidence_required_summary"]:
+                lines.append(f"  - {item}")
+            if r["package_evidence_context"]:
+                lines.append(
+                    "- Package evidence context, not automatically a prerequisite of this row:"
+                )
+                for pid, items in r["package_evidence_context"].items():
+                    for item in items:
+                        lines.append(f"  - package `{pid}`: {item}")
+            lines.append("- Consequence of deferral:")
+            for item in r["consequence_of_deferral_summary"]:
+                lines.append(f"  - {item}")
+            lines.append("- Machine-checked rows/surfaces:")
+            for check in r["machine_checks"]:
+                lines.append(
+                    f"  - `{check['artifact']}` selector `{check['selector']}`; check `{check['check_command']}`; {check['after_execution_reading']}"
+                )
     lines.append("")
     lines.append("## Dependency order")
     lines.append("")
@@ -1853,7 +2397,8 @@ def render_doc(block: str) -> str:
         "**Consolidated runbook, not evidence and not a decision.** "
         + NO_DECISION_SENTENCE
         + "\n\n"
-        "The wave-9 packages already contain detailed commands and controls. This document orders "
+        "The wave-9 packages, closure matrix and owner/operator decision artifacts already contain "
+        "detailed commands, controls, evidence requirements and gate states. This document orders "
         "those packages against each other, binds their current bytes by hash, names the blockers, "
         "and states the consequences of executing or not executing each track. Where text differs, "
         "the domain packet named in the cross-reference is authoritative for its own details and this "
