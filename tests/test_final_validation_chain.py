@@ -108,6 +108,8 @@ def test_the_recursive_order_names_the_red_evidence_and_follower_fixed_point() -
     assert "--green-evidence <ancestor-sha>:<run>" in batch["command"]
     assert "without being called red debt" in batch["rule"]
     assert "never collapses" in batch["rule"]
+    assert "local validation receipt" in batch["rule"]
+    assert "hosted success is not a substitute" in batch["rule"]
     assert "cannot observe itself" in batch["rule"]
     followers = by_id["recording_commit_rebuilds_derived_followers"]
     assert "make ci-receipt" in followers["command"]

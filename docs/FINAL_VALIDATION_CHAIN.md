@@ -43,13 +43,15 @@ nothing, so an unfinished run can be inspected without being turned into evidenc
    the concluded wave-14 rows, keeps a pending row out of red input, and prints the exact batch
    command without evidence only when no unresolved pending ancestor would be omitted. The executable batch form is
    `python scripts/ci_receipt.py conversion-fetch --red <red-commit>:<red-run> [--red <red-commit>:<red-run> ...] [--green-evidence <ancestor-green-commit>:<green-run> ...] --green-sha <green> --green-run-id <run>`
-   with `HEAD` exactly at the green commit and a clean tree. It requires the exact green run id,
+   with `HEAD` exactly at the green commit, a clean tree, and a faithful green local validation
+   receipt of that exact commit. It requires the exact green run id,
    reads every red run record/job/log in ascending run-id order, then every ancestor green evidence
    run record/job/log, then the answering green run
    record/job/log, then the ledger; only after every read does it write the evidence directories,
    same-commit supplementary evidence and `runs_ledger.json`. It refuses an unfinished run, a red
    success, a not-green ancestor green evidence run, an answering green non-success, a non-descendant green commit, the wrong HEAD, a dirty tree, a
-   repeated or mismatched run id, self-evidence, or a missing latest same-commit run. The latest
+   repeated or mismatched run id, self-evidence, a missing or unfaithful local validation receipt,
+   or a missing latest same-commit run. The latest
    listed run is canonical; an earlier exact run of that commit is stored under
    `runs/<run-id>/` and is never rewritten as it. `conversion-plan` prints this order and
    `conversion-rehearsal` exercises it in memory; neither writes evidence. The one-red

@@ -922,6 +922,32 @@ def _git(repo: Path, *args: str) -> str:
     return done.stdout.strip()
 
 
+def _write_synthetic_validate_receipt(repo: Path, sha: str) -> None:
+    """The receipt a correct operator order would have for a synthetic test commit.
+
+    These tests do not run `make validate`; the file is fixture data outside the tree, used to
+    test what conversion enforces. It is never committed and never evidence about this repository.
+    """
+    gate_path = repo / "data/integration/push_gate.json"
+    if not gate_path.is_file():
+        return
+    command = json.loads(gate_path.read_text(encoding="utf-8"))["required_command"]
+    receipt = {
+        "schema": "contabench.validate_receipt.v1",
+        "what": "synthetic fixture receipt for a conversion-order test; not a validation run",
+        "commit": sha,
+        "tree": _git(repo, "rev-parse", f"{sha}^{{tree}}"),
+        "command": command,
+        "rc": 0,
+        "mode": "in_place",
+        "clean_before": True,
+        "clean_after": True,
+    }
+    out = repo / ".git" / "contabench" / "validate_receipts"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{sha}.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+
+
 def _commit(repo: Path, files: dict[str, str | None], message: str) -> str:
     for rel, text in files.items():
         path = repo / rel
@@ -932,7 +958,9 @@ def _commit(repo: Path, files: dict[str, str | None], message: str) -> str:
             path.write_text(text, encoding="utf-8")
     _git(repo, "add", "-A")
     _git(repo, "commit", "-q", "--allow-empty", "-m", message)
-    return _git(repo, "rev-parse", "HEAD")
+    sha = _git(repo, "rev-parse", "HEAD")
+    _write_synthetic_validate_receipt(repo, sha)
+    return sha
 
 
 def _receipt(*observed: tuple[str, bool]) -> dict:

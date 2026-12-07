@@ -219,7 +219,9 @@ def recursive_order(timeout_minutes: int | None) -> list[dict[str, Any]]:
                 "A batch conversion never collapses two runs of one commit: the latest listed "
                 "run is canonical and every earlier exact run is supplementary evidence. Exact "
                 "green evidence of a strict ancestor is recorded beside red rows without being "
-                "called red debt. A green commit still cannot observe itself; only the descendant "
+                "called red debt. Conversion is refused unless the answering green commit also "
+                "has a faithful green local validation receipt; hosted success is not a substitute. "
+                "A green commit still cannot observe itself; only the descendant "
                 "recording commit contains the fetched bytes."
             ),
         },

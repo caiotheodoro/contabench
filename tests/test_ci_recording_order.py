@@ -36,7 +36,8 @@ WORKFLOW = 'jobs:\n  validate:\n    strategy:\n      matrix:\n        python: ["
 
 
 @pytest.fixture
-def repo(tmp_path: Path) -> Path:
+def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.delenv("CONTABENCH_VALIDATE_RECEIPTS", raising=False)
     path = tmp_path / "repo"
     path.mkdir()
     _git(path, "init", "-q", "-b", "main")
@@ -143,6 +144,9 @@ def _pushed(repo: Path) -> str:
         {
             "Makefile": MAKEFILE,
             ci.WORKFLOW_PATH: WORKFLOW,
+            "data/integration/push_gate.json": ci.dump(
+                {"schema": "contabench.push_gate.v1", "required_command": "make validate"}
+            ),
             ci.LEDGER: ci.dump({"fetched_at": "2026-01-01T00:00:00Z", "runs": []}),
             ci.PROSE_CLAIMS: ci.dump({"claims": []}),
         },
@@ -353,6 +357,10 @@ def _conversion_repo(repo: Path) -> tuple[str, str, str]:
     return red1, red2, green
 
 
+def _local_validate_receipt(repo: Path, sha: str) -> Path:
+    return repo / ".git" / "contabench" / "validate_receipts" / f"{sha}.json"
+
+
 def test_conversion_fetch_reads_every_run_and_the_ledger_before_any_write(
     repo: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -375,6 +383,7 @@ def test_conversion_fetch_reads_every_run_and_the_ledger_before_any_write(
         return api(path)
 
     monkeypatch.setattr(ci, "_gh", no_write_yet)
+    assert ci.conversion_validation_receipt_refusal(repo, green) is None
     result = ci.fetch_conversion(repo, [(red1, 7), (red2, 8)], green, green_run_id=9)
     assert [row["run_id"] for row in result["red"]] == [7, 8]
     assert [row["storage"] for row in result["red"]] == ["canonical", "canonical"]
@@ -544,6 +553,71 @@ def test_conversion_fetch_refuses_an_earlier_same_commit_run_without_the_latest(
     assert _tree_files(repo) == before
 
 
+def test_conversion_fetch_refuses_a_green_head_without_a_local_validation_receipt_first(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    red, _red2, green = _conversion_repo(repo)
+    _local_validate_receipt(repo, green).unlink()
+    api = Api([], {})
+    monkeypatch.setattr(ci, "_gh", api)
+    before = _tree_files(repo)
+    with pytest.raises(ci.EvidenceError, match="no faithful green local validation receipt"):
+        ci.fetch_conversion(repo, [(red, 7)], green, green_run_id=9)
+    assert api.asked == []
+    assert _tree_files(repo) == before
+
+
+@pytest.mark.parametrize(
+    "field,value,fragment",
+    [
+        ("commit", "0" * 40, "names another commit"),
+        ("tree", "0" * 40, "names another tree"),
+        ("command", "make test", "of `make test`"),
+        ("rc", 2, "exit code 2"),
+        ("clean_before", False, "not clean when the run started"),
+        ("clean_after", False, "left the tree changed"),
+    ],
+)
+def test_conversion_fetch_refuses_a_local_validation_receipt_that_is_not_faithful(
+    repo: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    field: str,
+    value,
+    fragment: str,
+) -> None:
+    red, _red2, green = _conversion_repo(repo)
+    path = _local_validate_receipt(repo, green)
+    receipt = json.loads(path.read_text(encoding="utf-8"))
+    receipt[field] = value
+    path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    api = Api([], {})
+    monkeypatch.setattr(ci, "_gh", api)
+    before = _tree_files(repo)
+    with pytest.raises(ci.EvidenceError, match=fragment):
+        ci.fetch_conversion(repo, [(red, 7)], green, green_run_id=9)
+    assert api.asked == []
+    assert _tree_files(repo) == before
+
+
+def test_conversion_wrong_head_and_dirty_tree_refusals_still_precede_the_receipt_check(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    red, _red2, green = _conversion_repo(repo)
+    _local_validate_receipt(repo, green).unlink()
+    api = Api([], {})
+    monkeypatch.setattr(ci, "_gh", api)
+
+    (repo / "src/uncommitted.py").write_text("dirty\n", encoding="utf-8")
+    with pytest.raises(ci.EvidenceError, match="worktree is not clean"):
+        ci.fetch_conversion(repo, [(red, 7)], green, green_run_id=9)
+    (repo / "src/uncommitted.py").unlink()
+
+    _commit(repo, {"src/later.py": "later\n"}, "unvalidated later content")
+    with pytest.raises(ci.EvidenceError, match="not the green commit"):
+        ci.fetch_conversion(repo, [(red, 7)], green, green_run_id=9)
+    assert api.asked == []
+
+
 def test_conversion_fetch_requires_the_exact_green_run_before_touching_the_network(
     repo: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -602,6 +676,7 @@ def test_conversion_rehearsal_and_plan_keep_batch_identity_and_self_evidence_apa
         "green_failure_answers_nothing",
         "non_descendant_green_answers_nothing",
         "acquisition_at_another_head_would_hide_content",
+        "green_head_without_local_validation_receipt_is_not_converted",
     }
     specs = [("a" * 40, 47641496560), ("b" * 40, 47656872124)]
     plan = ci.conversion_recording_plan(specs, "c" * 40, 47666025729)
@@ -611,6 +686,11 @@ def test_conversion_rehearsal_and_plan_keep_batch_identity_and_self_evidence_apa
     assert "--green-run-id 47666025729" in plan["acquisition_command"]
     assert "runs/<run-id>/" in plan["same_commit_rule"]
     assert "observed itself" in plan["self_evidence_rule"]
+    assert any("local validation receipt" in row for row in plan["preflight"])
+    assert (
+        "the answering green commit has no faithful green local validation receipt"
+        in plan["refusals_before_any_write"]
+    )
     with_ancestor = ci.conversion_recording_plan(
         specs,
         "c" * 40,

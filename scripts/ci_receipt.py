@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import re
 import subprocess
@@ -1968,6 +1969,52 @@ def parse_red_spec(text: str) -> tuple[str, int]:
     return sha, run_id
 
 
+def _integration_gate_module():
+    """Load the local validation-receipt machinery beside this script.
+
+    The module is loaded by path because tests load this script by path too: relying on the
+    script directory being on ``sys.path`` would make the same conversion command depend on
+    how it was imported.
+    """
+    module = sys.modules.get("integration_gate")
+    if module is not None:
+        return module
+    path = Path(__file__).with_name("integration_gate.py")
+    spec = importlib.util.spec_from_file_location("integration_gate", path)
+    if spec is None or spec.loader is None:
+        raise EvidenceError("scripts/integration_gate.py is not readable: nothing written")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["integration_gate"] = module
+    try:
+        spec.loader.exec_module(module)
+    except Exception:
+        sys.modules.pop("integration_gate", None)
+        raise
+    return module
+
+
+def conversion_validation_receipt_refusal(root: Path, green_sha: str) -> str | None:
+    """Why the answering green commit lacks a faithful green local validation receipt.
+
+    This deliberately uses the same receipt schema and receipt directory as the push gate. It
+    never runs validation and never treats hosted success as a substitute for it.
+    """
+    gate = _integration_gate_module()
+    try:
+        cfg = gate.gate_config(root)
+        command = cfg["required_command"]
+    except (OSError, ValueError, KeyError) as exc:
+        return f"the push-gate configuration cannot be read ({exc})"
+    why = gate.receipt_refusal(root, green_sha, gate.receipts_dir(root), command)
+    if why is None:
+        return None
+    return (
+        f"the answering green commit has no faithful green local validation receipt: {why}; "
+        f"run `make validate-receipt` on that exact commit before conversion; "
+        f"the receipt must be of `{command}`"
+    )
+
+
 def conversion_preflight(
     root: Path,
     red_specs: list[tuple[str, int]],
@@ -2019,6 +2066,9 @@ def conversion_preflight(
         raise EvidenceError(
             "the worktree is not clean before conversion acquisition: nothing written"
         )
+    receipt_why = conversion_validation_receipt_refusal(root, green)
+    if receipt_why is not None:
+        raise EvidenceError(f"{receipt_why}: nothing written")
     return rows, green_rows, green
 
 
@@ -2055,6 +2105,7 @@ def conversion_recording_plan(
         "preflight": [
             "every red commit and every ancestor green evidence commit is a strict ancestor of the answering green commit",
             "HEAD is exactly the answering green commit and the worktree is clean before acquisition",
+            "the answering green commit has a faithful local validation receipt of the required command with exit code 0",
             "every red run is completed and did not conclude success",
             "every ancestor green evidence run is completed and concluded success",
             "the answering green run is completed and concluded success",
@@ -2084,6 +2135,7 @@ def conversion_recording_plan(
             "a run id belongs to another commit or another workflow",
             "the green commit is not a descendant of every red commit",
             "HEAD is not the green commit, or the worktree is not clean",
+            "the answering green commit has no faithful green local validation receipt",
             "the ledger lists a later run of the green commit",
             "a red run is not the latest listed run of its commit and that later run is neither in the conversion nor already exactly observed",
             "any API request fails",
@@ -2177,6 +2229,16 @@ def conversion_rehearsal() -> dict[str, Any]:
             "latest_included": True,
             "may_acquire": False,
         },
+        {
+            "name": "green_head_without_local_validation_receipt_is_not_converted",
+            "red_conclusions": ["failure"],
+            "green_conclusion": "success",
+            "red_is_ancestor": True,
+            "head_is_green": True,
+            "latest_included": True,
+            "local_validation_receipt": False,
+            "may_acquire": False,
+        },
     ]
     rows = []
     for row in scenarios:
@@ -2186,6 +2248,7 @@ def conversion_rehearsal() -> dict[str, Any]:
             and row["red_is_ancestor"]
             and row["head_is_green"]
             and row["latest_included"]
+            and row.get("local_validation_receipt", True)
         )
         rows.append({**row, "held": may is row["may_acquire"]})
     order = conversion_recording_plan([(("<red-sha>" + "0" * 33)[:40], 0)])[
