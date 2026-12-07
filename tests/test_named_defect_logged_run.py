@@ -292,3 +292,57 @@ def test_the_archived_log_of_756faac_says_what_its_journal_says() -> None:
     # The shell's `git status --short` after the run printed nothing: the last line is the end.
     assert lines[-1].startswith("end=")
     assert lines[0] == "start=" + entries[1]["at"] and lines[-1] == "end=" + entries[-1]["at"]
+
+
+# --- Section 3: the wave-15 lane run on `8bf0f56` ended at its unmodified copy (D255) ----------
+
+W15_BASELINE_JOURNAL = MANIFESTS / "named_defects_8bf0f56_wave15_baseline_exit1.journal.jsonl"
+W15_BASELINE_LOG = MANIFESTS / "named_defects_8bf0f56_wave15_baseline_exit1.log"
+W15_RUN_COMMIT = "8bf0f56a6d0c558184679cbdb9839abe13d25389"
+W15_JOURNAL_SHA256 = "76b23edb723f92152c62e5a208f29429b73964c1dbc055375f64b06444197a4e"
+W15_LOG_SHA256 = "e9649e5732b6089946757d1b2356e03545c3e02b253455fb98dad9dae1a4cbf4"
+W15_LAUNCHER_SHA256 = "3067d575f45b052f8125d8233ce2c895850c12f404f5598d7e8aff02b660291d"
+
+
+def test_the_wave15_baseline_journal_is_byte_immutable_and_has_only_the_unmodified_row() -> None:
+    assert hashlib.sha256(W15_BASELINE_JOURNAL.read_bytes()).hexdigest() == W15_JOURNAL_SHA256
+    entries = lr.read_journal(W15_BASELINE_JOURNAL)
+    headers = [e for e in entries if e["event"] == "header"]
+    assert len(headers) == 1
+    header = headers[0]
+    assert header["clone_head"] == W15_RUN_COMMIT
+    assert header["clone_status"] == [] and header["resume"] is False
+    assert header["launcher_sha256"] == W15_LAUNCHER_SHA256
+    assert header["workers"] == 3 and header["python"] == "3.12.16"
+    state = lr.journal_state(entries, header["copies_of_a_full_run"])
+    assert len(header["copies_of_a_full_run"]) == 29
+    assert state["copies_with_a_row"] == ["unmodified"]
+    assert state["copies_started_without_a_row"] == []
+    assert state["copies_not_started"] == header["copies_of_a_full_run"][1:]
+    assert state["reused_rows"] == [] and state["end"]["rc"] == 1
+    rows = lr.rows_of(entries)
+    assert sorted(rows) == ["unmodified"]
+    row = rows["unmodified"]
+    assert row["prior_suite_fails"] is True
+    assert len(row["prior_suite_failing_tests"]) == 10
+    assert row["new_tests_fail"] is False and row["new_failing_tests"] == []
+    # The run cannot supply a later tree any reusable copy row: its only row is the baseline,
+    # which the launcher always runs again, and no neutral or defect copy ever started.
+    problems = lr.journal_against_report(
+        entries, {"neutral_controls": [], "defects": []}, header["copies_of_a_full_run"]
+    )
+    assert any("the unmodified copy failed in the journal" in p for p in problems)
+    assert any("the journal ends with rc 1: no report was written" in p for p in problems)
+
+
+def test_the_wave15_baseline_log_is_byte_immutable_and_agrees_with_the_journal() -> None:
+    assert hashlib.sha256(W15_BASELINE_LOG.read_bytes()).hexdigest() == W15_LOG_SHA256
+    text = W15_BASELINE_LOG.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    entries = lr.read_journal(W15_BASELINE_JOURNAL)
+    row = lr.rows_of(entries)["unmodified"]
+    assert [ln for ln in lines if ln.startswith("rc=")] == ["rc=1"]
+    assert lines[0].startswith("unmodified tree does not pass:")
+    assert not any(ln.startswith("wrote ") for ln in lines)
+    for name in row["prior_suite_failing_tests"]:
+        assert name in text
