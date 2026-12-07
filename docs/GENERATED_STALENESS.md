@@ -219,7 +219,7 @@ The supplementary endpoint trace is real trace coverage only at its commit: 19 e
 
 The git-only workload bound of the retired interval is 93 commits, 1767 entry/commit rows and 878 distinct keys under the audit's inheritance discipline. These counts measure the work not done; they are not states and are not evidence that any check passed.
 
-The unnoticed documentation-output controls are bounded byte for byte, not erased: 9 measured documentation probes were not noticed, 0 altered a byte inside a generated block and 9 altered bytes outside every generated block. Every outside-block probe remains an unclosed whole-file prose-surveillance gap; it is not evidence either way about whether the generated block itself is held.
+The unnoticed documentation-output controls are bounded byte for byte, not erased: 9 measured documentation probes were not noticed, 0 altered a byte inside a generated block and 9 altered bytes outside every generated block. Every outside-block probe remains an unclosed whole-file prose-surveillance gap; standing alone, it was not evidence either way about whether the generated block itself was held.
 
 | entry | output | byte | line | measured position |
 |---|---|---:|---:|---|
@@ -233,7 +233,7 @@ The unnoticed documentation-output controls are bounded byte for byte, not erase
 | `merge-validation-backfill` | `docs/MERGE_VALIDATION_BACKFILL.md` | 138 | 4 | before first generated block |
 | `merge-validation-structural-barrier` | `docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md` | 409 | 10 | before first generated block |
 
-Closure of such a probe requires a future traced alteration inside a generated block or an owning check that digests the hand-written prose. This record performs neither and passes none of the gaps by assertion.
+The scoped generated-content follow-up measurement is `data/manifests/generated_staleness_targeted_block_controls.json`: at the same immutable endpoint it altered one byte inside generated content for each of those documentation outputs and the owning check noticed 9 of 9 controls. This closes only the prior ambiguity about generated-content byte sensitivity for those scoped probes. It does not close whole-file prose surveillance: hand-written prose outside the generated blocks remains undigested by the owning checks, and the original outside-block probes remain open gaps on that narrower question. It is not a regenerated supplementary trace, not history, and not a current-head validation measurement.
 
 Long entries remain explicitly unmeasured at the endpoint:
 - `number-channel-loss-sensitivity` is `not_run_long`, with 0 endpoint output controls. The fixed/retired workload counts of 3 and 5 key executions are work not done, not executions or outcomes.

@@ -41,6 +41,10 @@ and the tracked files it opened that no pattern covers are recorded as `undeclar
                                                         the ordinary traced audit, only for the
                                                         hand-written retired scope at its fixed
                                                         endpoint; never a commit-chain history
+    generated_staleness.py targeted-block-controls [--write]
+                                                        the scoped measured alteration of one
+                                                        generated-content byte for each probe
+                                                        first measured outside generated blocks
     generated_staleness.py retirement [--write]         the open retirement of the exact unread
                                                         history scope; disclosure, not coverage
     generated_staleness.py retirement-check             that retirement and supplement are exact;
@@ -74,6 +78,7 @@ CONTROLS_REL = "data/manifests/generated_staleness_controls.json"
 DEBT_REL = "data/manifests/generated_staleness_debt.json"
 SUPP_TRACE_REL = "data/manifests/generated_file_trace_supplementary_wave14.json"
 RETIREMENT_REL = "data/manifests/generated_staleness_retirement.json"
+TARGETED_BLOCK_REL = "data/manifests/generated_staleness_targeted_block_controls.json"
 _RETIREMENT_DOCUMENT_CACHE: dict[tuple[str, ...], dict] = {}
 DOC_REL = "docs/GENERATED_STALENESS.md"
 BEGIN = "<!-- BEGIN GENERATED: generated_staleness {name} -->"
@@ -1221,8 +1226,8 @@ def retirement_block(doc: dict) -> str:
             f"not noticed, {dsum.get('probes_inside_generated_blocks')} altered a byte inside a "
             f"generated block and {dsum.get('probes_outside_generated_blocks')} altered bytes "
             "outside every generated block. Every outside-block probe remains an unclosed "
-            "whole-file prose-surveillance gap; it is not evidence either way about whether the "
-            "generated block itself is held.",
+            "whole-file prose-surveillance gap; standing alone, it was not evidence either way "
+            "about whether the generated block itself was held.",
             "",
             "| entry | output | byte | line | measured position |",
             "|---|---|---:|---:|---|",
@@ -1233,12 +1238,28 @@ def retirement_block(doc: dict) -> str:
                 f"{gap.get('byte_altered_at')} | {gap.get('line_at_endpoint')} | "
                 f"{str(gap.get('position_relative_to_generated_blocks')).replace('_', ' ')} |"
             )
-        lines += [
-            "",
-            "Closure of such a probe requires a future traced alteration inside a generated "
-            "block or an owning check that digests the hand-written prose. This record performs "
-            "neither and passes none of the gaps by assertion.",
-        ]
+        targeted = doc.get("targeted_generated_block_control_summary")
+        if targeted:
+            lines += [
+                "",
+                "The scoped generated-content follow-up measurement is "
+                f"`{targeted.get('path')}`: at the same immutable endpoint it altered one byte "
+                "inside generated content for each of those documentation outputs and the "
+                f"owning check noticed {targeted.get('controls_noticed')} of "
+                f"{targeted.get('controls')} controls. This closes only the prior ambiguity "
+                "about generated-content byte sensitivity for those scoped probes. It does not "
+                "close whole-file prose surveillance: hand-written prose outside the generated "
+                "blocks remains undigested by the owning checks, and the original outside-block "
+                "probes remain open gaps on that narrower question. It is not a regenerated "
+                "supplementary trace, not history, and not a current-head validation measurement.",
+            ]
+        else:
+            lines += [
+                "",
+                "Closure of such a probe requires a future traced alteration inside a generated "
+                "block or an owning check that digests the hand-written prose. This record performs "
+                "neither and passes none of the gaps by assertion.",
+            ]
     long_rows = disp.get("long_entries_not_run") or []
     if long_rows:
         lines += ["", "Long entries remain explicitly unmeasured at the endpoint:"]
@@ -1628,6 +1649,297 @@ def byte_position_in_generated_spans(data: bytes, position: int, spans: list[dic
     return "between_generated_blocks_or_inside_an_unterminated_block", None
 
 
+def _altered_byte(original: int) -> int:
+    """The same length-preserving one-byte alteration the trace machinery uses."""
+    return 48 + (original - 48 + 1) % 10 if 48 <= original <= 57 else (
+        120 if original == 32 else 32
+    )
+
+
+def _generated_content_spans(data: bytes) -> list[tuple[str, int, int, int, int]]:
+    """Complete generated blocks as (name, block begin, content begin, content end, block end)."""
+    rows = []
+    for span in generated_block_spans(data):
+        if span.get("end_byte") is None:
+            continue
+        begin = int(span["begin_byte"])
+        content_begin = data.find(b"-->", begin) + 3
+        marker = b"<!-- END GENERATED: " + str(span["name"]).encode() + b" -->"
+        content_end = data.find(marker, content_begin)
+        if content_begin >= 3 and content_end != -1:
+            rows.append((str(span["name"]), begin, content_begin, content_end, int(span["end_byte"])))
+    return rows
+
+
+def _byte_inside_generated_content(data: bytes) -> tuple[int, str]:
+    """A byte inside generated content, preferring a digit so the edit preserves line shape."""
+    spans = _generated_content_spans(data)
+    if not spans:
+        raise MapError("the documentation output has no complete generated block")
+    name, _begin, start, end, _block_end = spans[0]
+    if end <= start:
+        raise MapError("the first generated block has no content bytes")
+    for pos in range(start, end):
+        if 48 <= data[pos] <= 57:
+            return pos, name
+    for pos in range(start, end):
+        if data[pos] not in b"\r\n\t":
+            return pos, name
+    raise MapError("the first generated block has no alterable content byte")
+
+
+def targeted_generated_block_controls(repo: Path, python: str, timeout: int, log=None) -> dict:
+    """Measure the nine outside-block probes' unanswered generated-block question.
+
+    This is a scoped follow-up measurement at the immutable supplementary endpoint, not a
+    regeneration of the supplementary trace.  For each documentation output whose original
+    one-byte probe was outside every generated block and was not noticed, it alters one byte
+    inside generated content in a scratch clone and runs exactly that entry's owning check.
+    The paired unaltered evidence is the already committed supplementary endpoint trace.  It
+    does not digest hand-written prose, run the long entry, or read the retired interval.
+    """
+    log = log or (lambda msg: None)
+    retirement_path = repo / RETIREMENT_REL
+    supp_path = repo / SUPP_TRACE_REL
+    if not retirement_path.exists() or not supp_path.exists():
+        raise MapError("the retirement and supplementary trace records must be committed first")
+    retirement = json.loads(retirement_path.read_text(encoding="utf-8"))
+    supp = json.loads(supp_path.read_text(encoding="utf-8"))
+    endpoint = (
+        ((retirement.get("retirement") or {}).get("history_interval") or {}).get("end")
+        or supp.get("endpoint")
+    )
+    if not re.fullmatch(r"[0-9a-f]{40}", str(endpoint or "")):
+        raise MapError("the targeted control has no immutable full-commit endpoint")
+    endpoint = _git(repo, "rev-parse", endpoint).strip()
+    disp = retirement.get("measured_control_gap_disposition") or {}
+    gaps = [
+        row for row in disp.get("documentation_output_alterations_not_noticed", [])
+        if row.get("gap_class") == "whole_file_probe_outside_generated_spans"
+    ]
+    if not gaps:
+        raise MapError("the retirement record names no outside-generated-block probes")
+    endpoint_map = load_map(repo, commit=endpoint)
+    entries = {e["id"]: e for e in endpoint_map["entries"]}
+    supp_rows = {r.get("id"): r for r in (supp.get("trace") or {}).get("rows", [])}
+    blobs = tree_blobs(repo, endpoint)
+    scratch = Scratch(repo, python)
+    rows = []
+    try:
+        scratch.checkout(endpoint)
+        for gap in gaps:
+            ident, out = gap.get("entry"), gap.get("output")
+            entry = entries.get(ident)
+            if entry is None:
+                raise MapError(f"{ident}: not an entry of the endpoint map")
+            if out not in entry.get("outputs", []):
+                raise MapError(f"{ident}: {out} is not an output of its endpoint map entry")
+            base_row = supp_rows.get(ident) or {}
+            if base_row.get("state") != "current":
+                raise MapError(f"{ident}: the paired supplementary endpoint state is not current")
+            path = scratch.tree / out
+            data = path.read_bytes()
+            sha = hashlib.sha256(data).hexdigest()
+            if sha != gap.get("output_sha256_at_endpoint"):
+                raise MapError(f"{out}: endpoint bytes are not those bound in the retirement record")
+            pos, block_name = _byte_inside_generated_content(data)
+            original = data[pos]
+            altered = _altered_byte(original)
+            line = data.count(b"\n", 0, pos) + 1
+            line_start = data.rfind(b"\n", 0, pos) + 1
+            path.write_bytes(data[:pos] + bytes([altered]) + data[pos + 1:])
+            log(f"  targeted {ident}: {out} byte {pos}")
+            run = scratch.run(entry["check"], entry.get("timeout", timeout))
+            scratch.restore()
+            patterns = list(entry["inputs"]) + list(entry["outputs"])
+            undeclared = sorted(
+                p for p in run["reads"] if p in blobs and not covered(p, patterns)
+            )
+            rows.append({
+                "entry": ident,
+                "check": entry["check"],
+                "output": out,
+                "paired_unaltered_endpoint_state": base_row.get("state"),
+                "original_outside_block_probe": {
+                    "byte_altered_at": gap.get("byte_altered_at"),
+                    "noticed": False,
+                    "position_relative_to_generated_blocks": gap.get(
+                        "position_relative_to_generated_blocks"
+                    ),
+                },
+                "output_sha256_at_endpoint": sha,
+                "generated_block_name": block_name,
+                "byte_altered_at": pos,
+                "line_at_endpoint": line,
+                "column_at_endpoint": pos - line_start + 1,
+                "original_byte_ascii": chr(original) if 32 <= original <= 126 else None,
+                "altered_byte_ascii": chr(altered) if 32 <= altered <= 126 else None,
+                "inside_generated_content": True,
+                "rc": run["rc"],
+                "noticed": run["rc"] != 0,
+                "seconds": run["seconds"],
+                "tail": run["tail"],
+                "undeclared_reads": undeclared,
+                "wrote_in_tree": sorted(p for p in run["writes"] if p in blobs),
+                "git_calls": sorted(run["git_calls"]),
+            })
+    finally:
+        scratch.close()
+    noticed = len([r for r in rows if r["noticed"]])
+    return {
+        "schema": "contabench.generated_staleness_targeted_block_controls.v1",
+        "what_this_is": (
+            "A scoped traced follow-up measurement at the immutable supplementary endpoint. "
+            "For each documentation output whose original one-byte probe lay in hand-written "
+            "prose outside every generated block and was not noticed, one byte inside generated "
+            "content was altered in a scratch clone and the owning check was run once. The "
+            "paired unaltered endpoint evidence is the committed supplementary trace. This "
+            "measures generated-content byte sensitivity only. It does not digest or surveil "
+            "hand-written prose, does not rerun the whole supplementary trace, does not run "
+            "the long number-channel entry, does not read the retired interval, and is not a "
+            "current-head validation measurement."
+        ),
+        "endpoint": endpoint,
+        "endpoint_map_sha256": hashlib.sha256(
+            _git(repo, "show", f"{endpoint}:{MAP_REL}").encode()
+        ).hexdigest(),
+        "supplementary_trace_reference": {
+            "path": SUPP_TRACE_REL,
+            "sha256": hashlib.sha256(supp_path.read_bytes()).hexdigest(),
+            "endpoint": supp.get("endpoint"),
+            "paired_unaltered_checks": "the row state of each entry in that trace",
+        },
+        "controls": len(rows),
+        "controls_noticed": noticed,
+        "all_controls_noticed": noticed == len(rows),
+        "entries_with_undeclared_reads": sorted({r["entry"] for r in rows if r["undeclared_reads"]}),
+        "entries_that_wrote_in_the_tree": sorted({r["entry"] for r in rows if r["wrote_in_tree"]}),
+        "whole_file_prose_surveillance_closed": False,
+        "residual_boundary": (
+            "hand-written prose outside generated blocks remains undigested by the owning "
+            "checks; the original outside-block probes remain unclosed whole-file prose-"
+            "surveillance gaps even when generated-content bytes are noticed"
+        ),
+        "rows": rows,
+    }
+
+
+def targeted_block_control_problems(repo: Path) -> list[str]:
+    """Structural controls of the committed targeted generated-content measurement."""
+    path = repo / TARGETED_BLOCK_REL
+    if not path.exists():
+        return [f"{TARGETED_BLOCK_REL}: not in the tree; run scripts/generated_staleness.py targeted-block-controls --write"]
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"{TARGETED_BLOCK_REL}: not JSON: {exc}"]
+    problems: list[str] = []
+    if doc.get("schema") != "contabench.generated_staleness_targeted_block_controls.v1":
+        problems.append(f"{TARGETED_BLOCK_REL}: schema is not the targeted-control schema")
+    retirement_path = repo / RETIREMENT_REL
+    supp_path = repo / SUPP_TRACE_REL
+    if not retirement_path.exists() or not supp_path.exists():
+        problems.append(f"{TARGETED_BLOCK_REL}: retirement or supplementary trace input is absent")
+        return problems
+    retirement = json.loads(retirement_path.read_text(encoding="utf-8"))
+    supp = json.loads(supp_path.read_text(encoding="utf-8"))
+    endpoint = ((retirement.get("retirement") or {}).get("history_interval") or {}).get("end")
+    if doc.get("endpoint") != endpoint:
+        problems.append(f"{TARGETED_BLOCK_REL}: endpoint is not the fixed retired-interval end")
+    if isinstance(endpoint, str) and re.fullmatch(r"[0-9a-f]{40}", endpoint):
+        try:
+            endpoint_map_bytes = _git(repo, "show", f"{endpoint}:{MAP_REL}").encode()
+        except RuntimeError as exc:
+            problems.append(f"{TARGETED_BLOCK_REL}: endpoint map cannot be read: {exc}")
+        else:
+            if doc.get("endpoint_map_sha256") != hashlib.sha256(endpoint_map_bytes).hexdigest():
+                problems.append(f"{TARGETED_BLOCK_REL}: endpoint map hash is not the map at the endpoint")
+    else:
+        problems.append(f"{TARGETED_BLOCK_REL}: the retirement record has no immutable full-commit endpoint")
+    supplement_reference = doc.get("supplementary_trace_reference") or {}
+    if supplement_reference.get("path") != SUPP_TRACE_REL:
+        problems.append(f"{TARGETED_BLOCK_REL}: supplementary reference path is not the controlled trace")
+    if supplement_reference.get("sha256") != hashlib.sha256(supp_path.read_bytes()).hexdigest():
+        problems.append(f"{TARGETED_BLOCK_REL}: supplementary reference hash is not the committed trace")
+    if supplement_reference.get("endpoint") != supp.get("endpoint"):
+        problems.append(f"{TARGETED_BLOCK_REL}: supplementary reference endpoint is not the trace endpoint")
+    disp = retirement.get("measured_control_gap_disposition") or {}
+    gaps = [
+        row for row in disp.get("documentation_output_alterations_not_noticed", [])
+        if row.get("gap_class") == "whole_file_probe_outside_generated_spans"
+    ]
+    expected = [(r.get("entry"), r.get("output")) for r in gaps]
+    rows = doc.get("rows") or []
+    found = [(r.get("entry"), r.get("output")) for r in rows]
+    if found != expected:
+        problems.append(f"{TARGETED_BLOCK_REL}: rows are not exactly the outside-block probe scope")
+    if doc.get("controls") != len(rows) or doc.get("controls_noticed") != len([
+        r for r in rows if r.get("noticed")
+    ]):
+        problems.append(f"{TARGETED_BLOCK_REL}: control counts do not match their rows")
+    if doc.get("all_controls_noticed") is not (len(rows) == len([r for r in rows if r.get("noticed")])):
+        problems.append(f"{TARGETED_BLOCK_REL}: all-noticed summary does not match its rows")
+    if doc.get("whole_file_prose_surveillance_closed") is not False:
+        problems.append(f"{TARGETED_BLOCK_REL}: does not preserve the hand-written-prose boundary")
+    supp_rows = {r.get("id"): r for r in (supp.get("trace") or {}).get("rows", [])}
+    gap_by_key = {(r.get("entry"), r.get("output")): r for r in gaps}
+    for row in rows:
+        key = (row.get("entry"), row.get("output"))
+        gap = gap_by_key.get(key, {})
+        label = f"{key[0]}: {key[1]}"
+        if row.get("inside_generated_content") is not True:
+            problems.append(f"{TARGETED_BLOCK_REL}: {label} does not say its byte is inside generated content")
+        if row.get("output_sha256_at_endpoint") != gap.get("output_sha256_at_endpoint"):
+            problems.append(f"{TARGETED_BLOCK_REL}: {label} output hash is not the endpoint hash bound in retirement")
+        original_probe = row.get("original_outside_block_probe") or {}
+        if original_probe.get("byte_altered_at") != gap.get("byte_altered_at"):
+            problems.append(f"{TARGETED_BLOCK_REL}: {label} original probe byte is not the retirement row's")
+        if original_probe.get("noticed") is not False:
+            problems.append(f"{TARGETED_BLOCK_REL}: {label} does not preserve the original unnoticed result")
+        if original_probe.get("position_relative_to_generated_blocks") != gap.get(
+            "position_relative_to_generated_blocks"
+        ):
+            problems.append(f"{TARGETED_BLOCK_REL}: {label} original probe position is not the retirement row's")
+        try:
+            endpoint_bytes = _git(repo, "show", f"{endpoint}:{key[1]}").encode()
+        except RuntimeError as exc:
+            endpoint_bytes = b""
+            problems.append(f"{TARGETED_BLOCK_REL}: {label} endpoint output cannot be read: {exc}")
+        if endpoint_bytes:
+            if hashlib.sha256(endpoint_bytes).hexdigest() != row.get("output_sha256_at_endpoint"):
+                problems.append(f"{TARGETED_BLOCK_REL}: {label} output hash is not the endpoint bytes")
+            pos = row.get("byte_altered_at")
+            spans = _generated_content_spans(endpoint_bytes)
+            if not isinstance(pos, int) or not any(
+                name == row.get("generated_block_name") and start <= pos < end
+                for name, _begin, start, end, _block_end in spans
+            ):
+                problems.append(f"{TARGETED_BLOCK_REL}: {label} altered byte is not inside the named generated content")
+            elif 0 <= pos < len(endpoint_bytes):
+                original = endpoint_bytes[pos]
+                altered = _altered_byte(original)
+                printable = lambda byte: chr(byte) if 32 <= byte <= 126 else None
+                if row.get("original_byte_ascii") != printable(original):
+                    problems.append(f"{TARGETED_BLOCK_REL}: {label} original byte is not the endpoint byte")
+                if row.get("altered_byte_ascii") != printable(altered):
+                    problems.append(f"{TARGETED_BLOCK_REL}: {label} altered byte is not the trace alteration")
+                line = endpoint_bytes.count(b"\n", 0, pos) + 1
+                line_start = endpoint_bytes.rfind(b"\n", 0, pos) + 1
+                if row.get("line_at_endpoint") != line or row.get("column_at_endpoint") != pos - line_start + 1:
+                    problems.append(f"{TARGETED_BLOCK_REL}: {label} line or column is not the endpoint byte's")
+        if row.get("noticed") is not True or not row.get("rc") or row.get("rc") == 124:
+            problems.append(f"{TARGETED_BLOCK_REL}: {label} generated-content alteration was not noticed")
+        if row.get("undeclared_reads"):
+            problems.append(f"{TARGETED_BLOCK_REL}: {label} has undeclared reads")
+        if row.get("wrote_in_tree"):
+            problems.append(f"{TARGETED_BLOCK_REL}: {label} wrote tracked files in the scratch tree")
+        if row.get("paired_unaltered_endpoint_state") != (supp_rows.get(key[0]) or {}).get("state"):
+            problems.append(f"{TARGETED_BLOCK_REL}: {label} paired baseline is not the supplementary row state")
+        if row.get("paired_unaltered_endpoint_state") != "current":
+            problems.append(f"{TARGETED_BLOCK_REL}: {label} paired unaltered endpoint state is not current")
+    return problems
+
+
 def measured_control_gap_disposition(
     repo: Path,
     supp: dict | None,
@@ -1689,9 +2001,9 @@ def measured_control_gap_disposition(
                     detail["gap_class"] = "whole_file_probe_outside_generated_spans"
                     detail["bounded_meaning"] = (
                         "the measured alteration touched bytes outside every generated block of "
-                        "the document; the unnoticed result is evidence about whole-file prose "
-                        "surveillance only, not evidence either way about whether generated-block "
-                        "bytes are held"
+                        "the document; standing alone, the unnoticed result is evidence about "
+                        "whole-file prose surveillance only, not evidence either way about "
+                        "whether generated-block bytes are held"
                     )
                     detail["residual_gap"] = (
                         "hand-written prose in a file the map calls an output can move without "
@@ -1699,9 +2011,10 @@ def measured_control_gap_disposition(
                         "a byte inside the generated block"
                     )
                     detail["closure_condition"] = (
-                        "a future traced control must alter a byte inside a generated block, or "
-                        "the owning check must digest the hand-written prose; this disposition "
-                        "performs neither and closes neither measurement by assertion"
+                        "the owning check must digest the hand-written prose, or a dated "
+                        "decision must accept that prose surveillance is out of scope; "
+                        "generated-content byte sensitivity is a separate measurement and "
+                        "does not close this prose gap"
                     )
                 elif detail["output_kind"] == "markdown_document":
                     detail["gap_class"] = "generated_span_probe_not_noticed"
@@ -1757,9 +2070,11 @@ def measured_control_gap_disposition(
                 "executions and not outcomes"
             ),
             "closure_condition": (
-                "run the scoped supplementary trace with --long at the fixed endpoint, or run the "
-                "owning long generated check under an explicitly authorized heavy-evidence pass; "
-                "static consistency of the committed artifact is not either measurement"
+                "only the scoped supplementary trace run with --long at the fixed endpoint, or "
+                "an explicitly authorized heavy-evidence pass measuring that same endpoint, can "
+                "close the endpoint-trace gap; running the owning long generated check on a "
+                "later tree is not that measurement, static consistency of the committed "
+                "artifact is not either measurement, and neither one reads the retired interval"
             ),
         })
     return {
@@ -1815,7 +2130,7 @@ def retirement_document(repo: Path) -> dict:
     scoped = retirement_entries(gmap)
     cache_key = tuple(
         hashlib.sha256((repo / rel).read_bytes()).hexdigest() if (repo / rel).exists() else "-"
-        for rel in (MAP_REL, HISTORY_REL, TRACE_REL, SUPP_TRACE_REL)
+        for rel in (MAP_REL, HISTORY_REL, TRACE_REL, SUPP_TRACE_REL, TARGETED_BLOCK_REL)
     )
     if cache_key in _RETIREMENT_DOCUMENT_CACHE:
         return _RETIREMENT_DOCUMENT_CACHE[cache_key]
@@ -1874,6 +2189,11 @@ def retirement_document(repo: Path) -> dict:
             ),
         })
     supp_sha = hashlib.sha256(supp_path.read_bytes()).hexdigest() if supp_path.exists() else None
+    targeted_path = repo / TARGETED_BLOCK_REL
+    targeted = (
+        json.loads(targeted_path.read_text(encoding="utf-8")) if targeted_path.exists() else None
+    )
+    targeted_sha = hashlib.sha256(targeted_path.read_bytes()).hexdigest() if targeted else None
     gap_disposition = measured_control_gap_disposition(
         repo, supp, end, scoped, per_workload, per_retired
     )
@@ -1935,6 +2255,22 @@ def retirement_document(repo: Path) -> dict:
             if supp else None
         ),
         "measured_control_gap_disposition": gap_disposition,
+        "targeted_generated_block_control_summary": (
+            {
+                "path": TARGETED_BLOCK_REL,
+                "sha256": targeted_sha,
+                "endpoint": targeted.get("endpoint"),
+                "controls": targeted.get("controls"),
+                "controls_noticed": targeted.get("controls_noticed"),
+                "all_controls_noticed": targeted.get("all_controls_noticed"),
+                "whole_file_prose_surveillance_closed": targeted.get(
+                    "whole_file_prose_surveillance_closed"
+                ),
+                "entries_with_undeclared_reads": targeted.get("entries_with_undeclared_reads"),
+                "entries_that_wrote_in_the_tree": targeted.get("entries_that_wrote_in_the_tree"),
+            }
+            if targeted else None
+        ),
         "controls": {
             "scope_is_frozen_in_the_hand_written_map": True,
             "scope_is_anchored_in_tests": True,
@@ -1948,6 +2284,7 @@ def retirement_document(repo: Path) -> dict:
             "long_entries_remain_explicitly_unrun_unless_the_trace_is_run_with_long": True,
             "measured_control_gaps_are_positionally_bounded_not_erased": True,
             "documentation_probe_positions_are_measured_against_generated_blocks": True,
+            "targeted_generated_content_controls_do_not_close_prose_surveillance": True,
             "long_entry_key_counts_are_workload_not_executions": True,
             "no_current_failing_or_repaired_state_is_inferred_for_the_retired_interval": True,
         },
@@ -2510,6 +2847,7 @@ def retirement_problems(repo: Path) -> list[str]:
                 f"missing: {', '.join(row['missing_entries']) or 'none'}"
             )
     problems.extend(supplementary_trace_problems(repo, gmap))
+    problems.extend(targeted_block_control_problems(repo))
     rules = makefile_targets((repo / "Makefile").read_text(encoding="utf-8"))
     step = rules.get("integration-step", "")
     if not step:
@@ -2596,6 +2934,41 @@ def cmd_supplementary_trace(args) -> int:
     return 2 if bad else 0
 
 
+def cmd_targeted_block_controls(args) -> int:
+    try:
+        doc = targeted_generated_block_controls(ROOT, args.python, args.timeout, _log)
+    except (MapError, RuntimeError) as exc:
+        print(exc)
+        return 1
+    text = render_json(doc)
+    if args.write:
+        (ROOT / TARGETED_BLOCK_REL).write_text(text, encoding="utf-8")
+        print(
+            f"wrote {TARGETED_BLOCK_REL}: {doc['controls_noticed']} of {doc['controls']} "
+            "targeted generated-content controls noticed; hand-written prose remains open"
+        )
+    else:
+        print(text, end="")
+    bad = (
+        not doc["all_controls_noticed"]
+        or doc["entries_with_undeclared_reads"]
+        or doc["entries_that_wrote_in_the_tree"]
+    )
+    return 2 if bad else 0
+
+
+def cmd_targeted_block_controls_check(args) -> int:
+    problems = targeted_block_control_problems(ROOT)
+    for p in problems:
+        print(p)
+    if not problems:
+        print(
+            f"{TARGETED_BLOCK_REL}: targeted generated-content controls are exactly scoped, "
+            "noticed, and do not close hand-written-prose surveillance"
+        )
+    return 1 if problems else 0
+
+
 def cmd_retirement(args) -> int:
     try:
         doc = retirement_document(ROOT)
@@ -2669,6 +3042,10 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("--commit", required=True)
     st.add_argument("--write", action="store_true")
     st.set_defaults(fn=cmd_supplementary_trace)
+    tb = sub.add_parser("targeted-block-controls")
+    tb.add_argument("--write", action="store_true")
+    tb.set_defaults(fn=cmd_targeted_block_controls)
+    sub.add_parser("targeted-block-controls-check").set_defaults(fn=cmd_targeted_block_controls_check)
     r = sub.add_parser("retirement")
     r.add_argument("--write", action="store_true")
     r.set_defaults(fn=cmd_retirement)
