@@ -1103,7 +1103,13 @@ def test_the_roadmap_provenance_schema_refuses_blurring_edits(tmp_path: Path) ->
         (lambda p: p.pop("provenance"), "a superseded row carries provenance"),
         wrong_schema_case,
         (
-            lambda p: p["provenance"].update(differing_files="no_differing_hashed_files"),
+            lambda p: p["provenance"].update(
+                differing_files=(
+                    "only_files_never_run"
+                    if adoption_now["evidence_class"] == "identical"
+                    else "no_differing_hashed_files"
+                )
+            ),
             "differing_files does not match evidence_class_equals",
         ),
         (
@@ -1157,6 +1163,21 @@ def test_the_adoption_record_cannot_drift_from_the_provenance_schema(tmp_path: P
         if adoption_now["evidence_class"] == "identical_but_for_files_never_run"
         else "defeat byte identity"
     )
+    wrong_class = (
+        "identical_but_for_files_never_run"
+        if adoption_now["evidence_class"] == "identical"
+        else "identical"
+    )
+    wrong_files = (
+        [{"path": "tests/planted.py", "effect": "survivors"}]
+        if adoption_now["evidence_class"] == "identical"
+        else []
+    )
+    wrong_files_needle = (
+        "cannot be read as bytes"
+        if adoption_now["evidence_class"] == "identical"
+        else empty_diff_needle
+    )
     cases = [
         (lambda a: a["report"].update(path="data/manifests/other.json"), "not the report artifact"),
         (lambda a: a["report"].update(sha256="0" * 64), "same report bytes are required"),
@@ -1168,8 +1189,8 @@ def test_the_adoption_record_cannot_drift_from_the_provenance_schema(tmp_path: P
             lambda a: a["report"]["run_on"].update(tracked_files_changed=["tests/x.py"]),
             "the run was not clean",
         ),
-        (lambda a: a.update(evidence_class="identical"), "the adoption class is"),
-        (lambda a: a.update(files_that_differ=[]), empty_diff_needle),
+        (lambda a, cls=wrong_class: a.update(evidence_class=cls), "the adoption class is"),
+        (lambda a, files=wrong_files: a.update(files_that_differ=files), wrong_files_needle),
     ]
     for mutate, needle in cases:
         _edit_json_at(box, rel, mutate)
