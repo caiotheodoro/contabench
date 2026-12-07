@@ -9,7 +9,9 @@ Those are not interchangeable. In particular, `kills_supported` is not `identica
 
 This document and `data/manifests/statute_mutant_rerun_readiness.json` are the exact-rerun readiness and owner-policy package. They state why `--only`, `--recheck`, `--regeneration-only`, `--summarise` and manifest edits cannot refresh a behind report, and they fix the controlled full-run path that can restore byte identity on a later clean tree. They also separate four questions that are easy to blur: whether a measurement completed, what its rows measured, how fresh that measurement is on later bytes, and what evidence the owner will accept. The package starts no pytest process, plants no mutant, calls no model, uses no network and builds no `test_frozen` item.
 
-The command blocks are written down so a later operator or integration lane does not improvise the controls. They are readiness, not authorization. The target commit is deliberately not hardcoded: that choice belongs to the integration or owner context in which the run is made. The conservative command uses one mutant worker; a real report records the worker count it actually used. An exit status of zero for that measurement means completion and report write, not that every mutant was killed and not owner acceptance.
+The command blocks are written down so a later operator or integration lane does not improvise the controls. They are readiness, not authorization. The target commit is deliberately not hardcoded: that choice belongs to the integration or owner context in which the run is made. The conservative command uses one mutant worker and names the pytest resource bound explicitly; a real report records the worker count and resource bound it actually used. An exit status of zero for that measurement means completion and report write, not that every mutant was killed and not owner acceptance.
+
+The runner writes lifecycle entries beside measurement rows in the same content-keyed journal, mirrors those bytes outside `/tmp`, and holds a same-content live-process lock. Those controls preserve and discriminate interrupted state; they do not create partial mutant rows, make a timeout a verdict, or prove that no improvised runner bypassed the lock. The controlled resume command carries `--require-journal`, so absence of same-content journal state is a refusal rather than a silent new measurement.
 
 Before a fresh full control-plus-every-mutant run exists on the integration target, the quotation boundary below is deliberately conservative: integration may cite the historical report and the current `behind`/`kills_supported` artifacts as provenance and limitation, but may not turn them into current-tree mutation evidence, byte identity, validation, closure or owner acceptance. The owner-policy section prices decision axes without recommending or selecting any option.
 
@@ -94,7 +96,7 @@ env PYTHONPATH=src .venv/bin/python scripts/statute_mutant_rerun_readiness.py pr
 # its exit code is evidence and is preserved before the shell stops.
 attempt="$STATUTE_MUTANT_LOG_ROOT/$(date -u +%Y%m%dT%H%M%SZ)-full-run-fresh"
 set +e
-env PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py --fresh --jobs 1 2>&1 | tee "$attempt.console.log"
+env PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py --fresh --jobs 1 --pytest-timeout-seconds 14400 2>&1 | tee "$attempt.console.log"
 rc="${PIPESTATUS[0]}"
 printf '%s\n' "$rc" | tee "$attempt.exit-code"
 set -e
@@ -109,7 +111,7 @@ test "$rc" -eq 0
 # its exit code is evidence and is preserved before the shell stops.
 attempt="$STATUTE_MUTANT_LOG_ROOT/$(date -u +%Y%m%dT%H%M%SZ)-full-run-resume"
 set +e
-env PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py --jobs 1 2>&1 | tee "$attempt.console.log"
+env PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py --jobs 1 --pytest-timeout-seconds 14400 --require-journal 2>&1 | tee "$attempt.console.log"
 rc="${PIPESTATUS[0]}"
 printf '%s\n' "$rc" | tee "$attempt.exit-code"
 set -e
@@ -151,6 +153,7 @@ git diff -- data/manifests/statute_mutants_report.json data/manifests/statute_mu
 | `locked_environment_python_3_12` | .venv/bin/python exists and is Python 3.12 | that this interpreter choice validates every supported interpreter |
 | `mutant_anchors_apply` | every planted replacement can be placed exactly once on this tree | that any mutant is killed or survives |
 | `mutant_list_matches_committed_report` | the committed report rows and this script name the same mutant list | that the report is current; on this tree the report is not byte-fresh |
+| `no_live_statute_mutant_runner` | no live process holds this content key's statute-mutant journal lock in the configured mirror location | that no independently improvised runner exists outside the lock discipline, or that a dead process finished a row |
 
 ### 7. Measurement, adoption and owner acceptance are different questions
 
@@ -299,6 +302,8 @@ Post-run word boundary: after such a run, integration may call it a full control
 - do not use --only, --recheck, --regeneration-only or --summarise as a freshness substitute
 - do not edit a report row, survivor list, control list or suite hash by hand
 - do not copy a journal across trees; a journal resumes only the content-keyed run that wrote it, and an interrupted run is resumed rather than restarted or hidden
+- do not start a parallel runner of the same content key while its live-process lock is held, and do not delete a journal or mirror to make a timeout disappear
+- do not use the resume block without --require-journal or treat its refusal as a measurement outcome; refusal means no lawful same-content resume state was found
 - do not delete or rerun away a survivor or control failure because it is unflattering
 - do not quote kills_supported with wording reserved for identical byte identity
 - do not run the long block in a dirty tracked tree or before the preflight passes
@@ -306,7 +311,8 @@ Post-run word boundary: after such a run, integration may call it a full control
 ### 13. Limits
 
 - a readiness package only: no mutant was planted and no pytest process was started for it
-- the exact commands are fixed for Python 3.12 and one mutant worker; they are not a claim that other environments are invalid
+- the exact commands are fixed for Python 3.12, one mutant worker and a 14400-second resource bound for each pytest process; they are not a claim that other environments are invalid
+- a pytest timeout remains interruption evidence rather than a verdict; lifecycle journal entries and mirrors make it visible but do not create partial mutant rows
 - scripts, data files and documents tests read remain outside the report hash, as the adoption record already states
 - the target commit is deliberately not hardcoded: choosing it is integration or owner context
 - a completed full run supersedes this package's state rows but does not decide the owner's adoption policy

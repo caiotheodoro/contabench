@@ -32,10 +32,12 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from history import missing_history
@@ -1292,6 +1294,10 @@ def test_rerun_readiness_commands_parse_and_only_the_full_block_plants_mutants()
     assert "not a second measurement" in resume["execution_role"]
     assert "scripts/statute_mutants.py --jobs 1" in resume["command"]
     assert "scripts/statute_mutants.py --fresh" not in resume["command"]
+    assert "--require-journal" in resume["command"]
+    assert "--require-journal" not in full["command"]
+    assert "--pytest-timeout-seconds 14400" in resume["command"]
+    assert "--pytest-timeout-seconds 14400" in full["command"]
     assert "-full-run-resume" in resume["command"] and "-full-run-fresh" in full["command"]
     for forbidden in ("--only", "--recheck", "--regeneration-only", "--summarise"):
         assert forbidden not in full["command"]
@@ -1311,6 +1317,7 @@ def test_rerun_preflight_is_a_control_not_a_run_or_decision() -> None:
         "venv_python_version": "3.12",
         "anchors_bad": [],
         "mutant_list_matches": True,
+        "live_statute_mutant_runner": False,
     }
     assert readiness.evaluate_preflight(good)["ready"] is True
     for key, value in (
@@ -1319,6 +1326,7 @@ def test_rerun_preflight_is_a_control_not_a_run_or_decision() -> None:
         ("venv_python_3_12", False),
         ("anchors_bad", ["M01"]),
         ("mutant_list_matches", False),
+        ("live_statute_mutant_runner", True),
     ):
         hostile = dict(good, **{key: value})
         report = readiness.evaluate_preflight(hostile)
@@ -1492,3 +1500,131 @@ def test_generated_document_carries_the_deepened_boundary_and_no_decision() -> N
     assert "not an owner acceptance policy" in text
     assert "every option below is undecided" in text
     assert "the mutants are killed on this tree" in text  # named only as forbidden wording
+
+
+# --- timeout, journal and resume controls (D241) -------------------------------------------------
+
+
+def test_pytest_timeout_is_interruption_never_a_verdict(monkeypatch, tmp_path: Path) -> None:
+    script = _script()
+
+    def times_out(*args, **kwargs):
+        raise subprocess.TimeoutExpired(cmd=["pytest"], timeout=1)
+
+    monkeypatch.setattr(script.subprocess, "run", times_out)
+    try:
+        script._pytest(tmp_path, (), timeout_seconds=1)
+    except script.PytestTimeout as exc:
+        assert exc.timeout_seconds == 1
+        assert "rerun to resume" in str(exc)
+    else:  # pragma: no cover - the negative control is the absence of the exception
+        raise AssertionError("a pytest timeout reached measurement code as a verdict")
+
+
+def test_journal_mirror_restore_rows_and_preservation_controls(tmp_path: Path, monkeypatch) -> None:
+    script = _script()
+    mirror_root = tmp_path / "mirrors"
+    monkeypatch.setenv(script.MIRROR_ENV, str(mirror_root))
+    journal = tmp_path / "journal.jsonl"
+    tree_key = "a" * 64
+    run_id = "run-unit-test"
+    mirror = mirror_root / tree_key[:16] / f"{run_id}.jsonl"
+
+    script._journal_add(
+        journal,
+        script.RUN_META_KEY,
+        {"tree_key": tree_key, "run_id": run_id},
+        mirror,
+        tree_key,
+        run_id,
+    )
+    script._journal_add(journal, "control", ["tests/example.py::test_x"], mirror, tree_key, run_id)
+    assert mirror.read_bytes() == journal.read_bytes()
+    latest = json.loads((mirror.parent / "latest.json").read_text(encoding="utf-8"))
+    assert latest["tree_key"] == tree_key
+    assert latest["journal_file"] == mirror.name
+
+    mirrored_bytes = mirror.read_bytes()
+    with journal.open("a", encoding="utf-8") as handle:
+        handle.write("{cut short\n")
+    done = script._journal_read(journal)
+    assert script.measurement_journal_rows(done) == {"control": ["tests/example.py::test_x"]}
+    assert done[script.RUN_META_KEY]["run_id"] == run_id
+
+    journal.unlink()
+    restored = script._restore_journal_from_mirror(journal, tree_key)
+    assert restored == mirror
+    assert journal.read_bytes() == mirrored_bytes
+    journal.unlink()
+    assert script._restore_journal_from_mirror(journal, "b" * 64) is None
+    assert not journal.exists()
+    journal.write_bytes(mirrored_bytes)
+
+    preserved = script._preserve_journal(journal)
+    assert preserved is not None and preserved.read_bytes() == mirrored_bytes
+    assert not journal.exists()
+
+
+def test_journal_lock_liveness_is_conservative_and_not_a_measurement(tmp_path: Path) -> None:
+    script = _script()
+    lock = tmp_path / "active-lock.json"
+    assert script._live_lock(lock) is None
+    script._write_json_atomic(lock, {"pid": 99999999, "run_id": "dead"})
+    assert script._live_lock(lock) is None
+
+    proc = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(30)", "statute_mutants.py"]
+    )
+    try:
+        deadline = time.monotonic() + 2
+        while not script._pid_is_live_runner(proc.pid) and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert script._pid_is_live_runner(proc.pid) is True
+        token = {"pid": proc.pid, "run_id": "live"}
+        assert script._acquire_lock(lock, token) is None
+        held_by = script._acquire_lock(lock, {"pid": proc.pid, "run_id": "other"})
+        assert held_by is not None and held_by["pid"] == proc.pid
+    finally:
+        proc.kill()
+        proc.wait()
+    assert script._pid_is_live_runner(proc.pid) is False
+
+
+def test_controlled_resume_refuses_when_no_same_content_journal_exists(tmp_path: Path) -> None:
+    env = {
+        "PATH": os.environ.get("PATH", ""),
+        "HOME": str(tmp_path / "home"),
+        "TMPDIR": str(tmp_path / "tmp"),
+        "PYTHONPATH": "src",
+        "CONTABENCH_STATUTE_MUTANT_JOURNAL_MIRROR_DIR": str(tmp_path / "mirrors"),
+    }
+    (tmp_path / "tmp").mkdir()
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "scripts/statute_mutants.py",
+            "--pytest-timeout-seconds",
+            "14400",
+            "--require-journal",
+        ],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert proc.returncode == 2
+    assert "no usable same-content journal or mirror exists" in proc.stderr
+    assert "control:" not in proc.stdout
+
+
+def test_readiness_resume_controls_are_generated_and_preflight_rejects_a_live_lock() -> None:
+    readiness = _rerun_readiness_script()
+    built = readiness.build()
+    commands = {row["id"]: row["command"] for row in built["commands"]}
+    assert "--require-journal" in commands["full-mutant-run-resume"]
+    assert "--pytest-timeout-seconds 14400" in commands["full-mutant-run-fresh"]
+    assert "interruption evidence rather than a verdict" in "\n".join(built["limits"])
+    assert any("live-process lock" in row for row in built["refusal_rules"])
+    checks = {row["check"] for row in built["preflight_checks"]}
+    assert "no_live_statute_mutant_runner" in checks
