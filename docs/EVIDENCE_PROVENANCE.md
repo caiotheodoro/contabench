@@ -139,6 +139,7 @@ Records that carry a marker word and are not labelled here (a list only):
 - `data/manifests/generated_file_trace.json`: scratch, one run
 - `data/manifests/generated_staleness_controls.json`: scripted, planted
 - `data/manifests/generated_staleness_history.json`: scratch, one run
+- `data/manifests/generated_staleness_targeted_block_controls.json`: scratch
 - `data/manifests/h4_sensitivity_matrix.json`: scripted, planted
 - `data/manifests/h4_signoff_packet.json`: scripted, planted
 - `data/manifests/h4_signoff_rehearsal.json`: scratch, rehears, planted

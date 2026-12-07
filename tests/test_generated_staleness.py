@@ -403,7 +403,7 @@ def test_the_control_gap_disposition_bounds_the_nine_documentation_probes_byte_f
         assert row["generated_block_spans"], row["output"]
         assert row["byte_altered_at"] < row["generated_block_spans"][0]["begin_byte"]
         assert "not evidence either way" in row["bounded_meaning"]
-        assert "performs neither" in row["closure_condition"]
+        assert "separate measurement" in row["closure_condition"]
     summary = disp["documentation_output_summary"]
     assert summary == {
         "documentation_outputs_not_noticed": 9,
@@ -546,6 +546,62 @@ def test_the_retirement_control_is_strict_and_the_records_reader_passes_only_thr
     assert "--no-staleness" not in (ROOT / "scripts" / "integration_gate.py").read_text(
         encoding="utf-8"
     )
+
+
+def test_the_targeted_generated_content_controls_are_exactly_scoped_and_keep_the_prose_boundary() -> (
+    None
+):
+    """D257's scoped measurement answers only the generated-content question of D247.
+
+    The original probes remain whole-file prose-surveillance gaps: a noticed byte inside a
+    generated block does not digest or surveil the hand-written prose outside it.
+    """
+    assert gs.targeted_block_control_problems(ROOT) == []
+    doc = json.loads((ROOT / gs.TARGETED_BLOCK_REL).read_text(encoding="utf-8"))
+    retirement = json.loads((ROOT / gs.RETIREMENT_REL).read_text(encoding="utf-8"))
+    gaps = [
+        row
+        for row in retirement["measured_control_gap_disposition"][
+            "documentation_output_alterations_not_noticed"
+        ]
+        if row["gap_class"] == "whole_file_probe_outside_generated_spans"
+    ]
+    assert [(r["entry"], r["output"]) for r in doc["rows"]] == [
+        (r["entry"], r["output"]) for r in gaps
+    ]
+    assert doc["endpoint"] == retirement["retirement"]["history_interval"]["end"]
+    assert (
+        doc["controls"]
+        == len(gaps)
+        == doc["controls_noticed"]
+        == len(EXPECTED_UNNOTICED_OUTPUT_CONTROLS)
+    )
+    assert doc["all_controls_noticed"] is True
+    assert doc["whole_file_prose_surveillance_closed"] is False
+    assert not doc["entries_with_undeclared_reads"]
+    assert not doc["entries_that_wrote_in_the_tree"]
+    for row in doc["rows"]:
+        assert row["inside_generated_content"] is True
+        assert row["noticed"] is True and row["rc"] != 0
+        assert row["paired_unaltered_endpoint_state"] == "current"
+
+
+def test_the_targeted_byte_choice_is_inside_generated_content_not_its_markers() -> None:
+    data = (
+        b"hand-written prose\n"
+        b"<!-- BEGIN GENERATED: toy -->\nabc 123\n<!-- END GENERATED: toy -->\n"
+        b"afterwards\n"
+    )
+    pos, name = gs._byte_inside_generated_content(data)
+    assert name == "toy"
+    assert 48 <= data[pos] <= 57
+    assert gs.byte_position_in_generated_spans(data, pos, gs.generated_block_spans(data))[0] == (
+        "inside_generated_block"
+    )
+    begin = data.index(b"<!-- BEGIN GENERATED: toy -->")
+    end = data.index(b"<!-- END GENERATED: toy -->")
+    assert pos > begin + len(b"<!-- BEGIN GENERATED: toy -->")
+    assert pos < end
 
 
 def test_the_retirement_spec_is_required_and_explicitly_not_coverage(monkeypatch) -> None:
