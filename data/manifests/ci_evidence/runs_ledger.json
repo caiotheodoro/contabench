@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget and failed_tests are read from the log of a job that did not succeed, which is not stored; for a cancelled job failed_subtarget is the sub-target that was running when the job was cancelled, not one that failed.",
-  "fetched_at": "2026-12-07T05:05:25Z",
+  "fetched_at": "2026-12-07T07:03:13Z",
   "runs": [
     {
       "id": 46576852079,
@@ -12778,9 +12778,12 @@
           "failed_steps": [
             "make validate"
           ],
-          "failed_subtarget": null,
-          "failed_tests": [],
-          "log_unavailable": "gh api repos/caiotheodoro/contabench/actions/jobs/146262582672/logs: error connecting to productionresultssa1.blob.core.windows.net\ncheck your internet connection or https://githubstatus.com"
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives",
+            "tests/test_statute_mutants_report.py::test_m15_prose_distinguishes_superseded_survivor_reports_from_the_committed_report",
+            "tests/test_wave4_residual_audit.py::test_what_d102_says_of_d095_and_d101_holds_on_this_tree"
+          ]
         },
         {
           "id": 146262582401,
@@ -14486,6 +14489,38 @@
             "tests/test_ci_ledger_freshness.py::test_the_ledger_was_fetched_after_every_merge_of_the_history_of_head",
             "tests/test_generated_staleness.py::test_the_retirement_control_is_strict_and_the_records_reader_passes_only_through_it"
           ]
+        }
+      ]
+    },
+    {
+      "id": 47754479990,
+      "run_number": 273,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave16-integrated",
+      "head_sha": "09504a5c420927b59f2000d2eb93161a2885635e",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T05:11:49Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47754479990",
+      "jobs": [
+        {
+          "id": 146414601768,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 146414601238,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
         }
       ]
     }

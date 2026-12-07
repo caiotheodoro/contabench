@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -35,6 +36,8 @@ WAVE14_SPEC = "data/integration/ci_conversion_execution_wave14.json"
 # Kept for compatibility with callers that imported the original wave-13 input path.
 SPEC = WAVE13_SPEC
 WAVE12_GREEN_RUN_ID = 47666025729
+WAVE16_PRE_CONVERSION_COMMIT = "09504a5c420927b59f2000d2eb93161a2885635e"
+WAVE16_GREEN_RUN_ID = 47754479990
 WAVE13_FIRST_PUSH_RUN_ID = 47684270508
 WAVE13_FINAL_RUN_ID = 47684497671
 _SYNTHETIC_GREEN_RUN_ID = 99999999999
@@ -156,12 +159,46 @@ def _ancestry_cache(root: Path):
     return merged_into
 
 
+def wave16_pre_conversion_state(root: Path) -> dict[str, Any]:
+    """The immutable ledger/receipt/justification/claim input immediately before conversion.
+
+    This is read from the wave-16 content commit itself, never reconstructed by hand. The
+    successful hosted run of that commit was not yet ledgered there; its completion is an
+    external precondition of the execution regression, exactly as the protocol requires.
+    """
+    state: dict[str, Any] = {}
+    for key, rel in (
+        ("ledger", merged_runs.LEDGER),
+        ("receipt", merged_runs.RECEIPT),
+        ("justifications", merged_runs.JUSTIFICATIONS),
+        ("claims", merged_runs.PROSE_CLAIMS),
+    ):
+        done = subprocess.run(
+            ["git", "show", f"{WAVE16_PRE_CONVERSION_COMMIT}:{rel}"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if done.returncode != 0:
+            raise PlanError(
+                f"{WAVE16_PRE_CONVERSION_COMMIT}:{rel} is not readable in this clone: "
+                "the fixed pre-conversion regression cannot run"
+            )
+        try:
+            state[key] = json.loads(done.stdout)
+        except ValueError as exc:
+            raise PlanError(f"{WAVE16_PRE_CONVERSION_COMMIT}:{rel}: {exc}") from exc
+    return state
+
+
 def build_execution_plan(
     root: Path,
     green_sha: str,
     green_run_id: int,
     *,
     synthetic_green_ancestors: set[str] | None = None,
+    state: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """The exact conversion execution rows for one completed-green candidate, offline."""
     spec = load_spec(root)
@@ -178,10 +215,19 @@ def build_execution_plan(
         def merged_into(sha: str) -> set[str]:
             return synthetic if sha == green else real_merged_into(sha)
 
-    ledger = _load(root, merged_runs.LEDGER)
-    receipt = _load(root, merged_runs.RECEIPT)
-    justifications = _load(root, merged_runs.JUSTIFICATIONS)
-    claims = _load(root, merged_runs.PROSE_CLAIMS)
+    if state is None:
+        ledger = _load(root, merged_runs.LEDGER)
+        receipt = _load(root, merged_runs.RECEIPT)
+        justifications = _load(root, merged_runs.JUSTIFICATIONS)
+        claims = _load(root, merged_runs.PROSE_CLAIMS)
+    else:
+        try:
+            ledger = state["ledger"]
+            receipt = state["receipt"]
+            justifications = state["justifications"]
+            claims = state["claims"]
+        except KeyError as exc:
+            raise PlanError(f"an injected conversion state lacks {exc.args[0]}") from exc
     history_of_head = merged_into("HEAD")
     base = merged_runs.conversion_candidates(
         ledger,
@@ -398,13 +444,15 @@ def build_execution_plan(
 
 
 def self_check(root: Path) -> dict[str, Any]:
-    """Structural check over a synthetic descendant shape; no evidence is written."""
+    """Regression-check the fixed pre-conversion input over a synthetic descendant shape."""
     head_ancestors = merged_runs.ancestors(root, "HEAD")
+    state = wave16_pre_conversion_state(root)
     plan = build_execution_plan(
         root,
         _SYNTHETIC_GREEN_SHA,
         _SYNTHETIC_GREEN_RUN_ID,
         synthetic_green_ancestors=head_ancestors,
+        state=state,
     )
     command = plan["execution_command"] or ""
     problems: list[str] = []
@@ -491,11 +539,17 @@ def self_check(root: Path) -> dict[str, Any]:
     if plan["green_candidate"]["sha"] != _SYNTHETIC_GREEN_SHA:
         problems.append("the synthetic green candidate shape is not the one checked")
     return {
-        "schema": "contabench.ci_conversion_execution_check.v3",
+        "schema": "contabench.ci_conversion_execution_check.v4",
         "what": (
-            "Offline structural self-check of the conversion execution machinery over a "
-            "synthetic descendant shape; nothing here calls HEAD green or validated."
+            "Offline structural regression check of the conversion execution machinery over the "
+            "fixed pre-conversion input of the wave-16 content commit and a synthetic descendant "
+            "shape; nothing here calls HEAD green or validated."
         ),
+        "fixed_pre_conversion_input": {
+            "commit": WAVE16_PRE_CONVERSION_COMMIT,
+            "read_from_git_object": True,
+            "not_reconstructed_by_hand": True,
+        },
         "problems": problems,
         "passed": not problems,
         "n_red_fetch_rows": plan["n_red_fetch_rows"],

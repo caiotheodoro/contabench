@@ -44,6 +44,7 @@ ci = _load("ci_receipt")
 RECEIPT_TEXT = (ROOT / ci.RECEIPT).read_text(encoding="utf-8")
 RECEIPT = json.loads(RECEIPT_TEXT)
 OBSERVATIONS = {o["commit"]: o for o in RECEIPT["observations"]}
+RUN_OBSERVATIONS = [run for obs in RECEIPT["observations"] for run in ci.iter_run_observations(obs)]
 
 
 def _copy(tmp_path: Path) -> Path:
@@ -87,7 +88,7 @@ def test_committed_receipt_is_what_the_committed_evidence_gives() -> None:
 
 def test_evidence_files_have_the_recorded_hashes_and_none_is_unlisted() -> None:
     listed: set[str] = set()
-    for obs in RECEIPT["observations"]:
+    for obs in RUN_OBSERVATIONS:
         for rel, digest in obs["evidence_sha256"].items():
             assert ci.sha256_bytes((ROOT / rel).read_bytes()) == digest, rel
             listed.add(rel)
@@ -119,11 +120,11 @@ def test_wave1_head_is_observed_green_on_both_interpreters_with_a_clean_tree() -
 def test_all_observations_green_is_the_conjunction_and_a_red_run_makes_it_false() -> None:
     """Up to D087 this test required the field to be true, and it was true because the one run
     that failed was left out. The field is now what its name says, over every stored run."""
-    verdicts = [o["green_on_every_matrix_interpreter"] for o in RECEIPT["observations"]]
+    verdicts = [o["green_on_every_matrix_interpreter"] for o in RUN_OBSERVATIONS]
     assert RECEIPT["all_observations_green"] is all(verdicts)
     assert OBSERVATIONS[RED_HEAD]["green_on_every_matrix_interpreter"] is False
     assert RECEIPT["all_observations_green"] is False
-    for obs in RECEIPT["observations"]:
+    for obs in RUN_OBSERVATIONS:
         assert obs["green_on_every_matrix_interpreter"] is (obs["checks_not_passed"] == [])
         assert obs["green_on_every_matrix_interpreter"] is (
             all(obs["checks"].values()) and all(j["green"] for j in obs["jobs"])
@@ -133,7 +134,7 @@ def test_all_observations_green_is_the_conjunction_and_a_red_run_makes_it_false(
     assert cov["n_green"] == sum(verdicts)
     assert cov["n_not_green"] == len(verdicts) - sum(verdicts)
     assert [r["commit"] for r in cov["not_green"]] == [
-        o["commit"] for o in RECEIPT["observations"] if not o["green_on_every_matrix_interpreter"]
+        o["commit"] for o in RUN_OBSERVATIONS if not o["green_on_every_matrix_interpreter"]
     ]
     assert "ledger row" in RECEIPT["all_observations_green_scope"]
     assert "commit that holds this file" in RECEIPT["all_observations_green_scope"]
@@ -429,7 +430,8 @@ def test_issue_16_names_the_receipt_the_table_and_every_run_that_is_not_green() 
     assert ci.RECEIPT in section
     assert ci.OBSERVATIONS_DOC in section
     doc = (ROOT / ci.OBSERVATIONS_DOC).read_text(encoding="utf-8")
-    for sha, obs in OBSERVATIONS.items():
+    for obs in RUN_OBSERVATIONS:
+        sha = obs["commit"]
         assert f"`{sha}`" in doc and f"`{obs['run']['id']}`" in doc
         if not obs["green_on_every_matrix_interpreter"]:
             assert sha[:7] in section, sha
@@ -511,13 +513,11 @@ def test_committed_ledger_is_consistent_with_every_observation() -> None:
     assert _ledger_failures(RECEIPT) == set()
     assert RECEIPT["ledger"]["consistent_with_the_observations"] is True
     ledger = RECEIPT["ledger"]
-    assert ledger["n_runs_observed"] == len(OBSERVATIONS)
+    assert ledger["n_runs_observed"] == len(RUN_OBSERVATIONS)
     assert ledger["n_runs_observed"] + ledger["n_runs_ledger_only"] == ledger["n_runs"]
     observed = {r["run_id"] for r in ledger["runs_not_success"] if r["observed"]}
     assert observed == {
-        o["run"]["id"]
-        for o in RECEIPT["observations"]
-        if not o["green_on_every_matrix_interpreter"]
+        o["run"]["id"] for o in RUN_OBSERVATIONS if not o["green_on_every_matrix_interpreter"]
     }
     assert RECEIPT["coverage"]["ledger_rows_only"]["n_not_success"] == sum(
         1 for r in ledger["runs_not_success"] if not r["observed"]
@@ -787,7 +787,7 @@ def test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim
     """A run named in a decision, an issue or the README with nothing in the tree behind it is
     what D087 was until D091. It must at least be a row of `prose_claims.json`, where the
     receipt counts it as said and not seen."""
-    known = {o["run"]["id"] for o in RECEIPT["observations"]}
+    known = {o["run"]["id"] for o in RUN_OBSERVATIONS}
     known |= {r["id"] for r in json.loads((ROOT / ci.LEDGER).read_text(encoding="utf-8"))["runs"]}
     known |= {c["run_id"] for c in RECEIPT["prose_claims"]["claims"]}
     found: set[int] = set()

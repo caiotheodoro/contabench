@@ -134,15 +134,23 @@ def test_the_current_committed_post_refresh_justifications_are_read_exactly() ->
         47734172214,
         47734792995,
     }
+    permanent = {47721237363, 47723097040, 47734172214}
+    exact = integrated - permanent
     assert {
         run_id
         for run_id, row in by_id.items()
         if row["recording_state"] == "justification_committed"
-    } == integrated
-    for run_id in (47721237363, 47723097040, 47734172214):
+    } == permanent
+    assert {
+        run_id
+        for run_id, row in by_id.items()
+        if row["recording_state"] == "exact_observation_present"
+    } == exact
+    for run_id in permanent:
         assert by_id[run_id]["justification_kind"] == "cancelled_before_any_job_failed"
-    for run_id in integrated - {47721237363, 47723097040, 47734172214}:
-        assert by_id[run_id]["justification_kind"] == "disclosed_until_first_green_descendant"
+    for run_id in exact:
+        assert "justification_kind" not in by_id[run_id]
+        assert "exact evidence controls the run" in by_id[run_id]["action"]
     assert by_id[47717606596]["recording_state"] == "outside_integrated_history"
     assert by_id[47721289855]["recording_state"] == "outside_integrated_history"
     assert report["prepared_justification_rows"] == []

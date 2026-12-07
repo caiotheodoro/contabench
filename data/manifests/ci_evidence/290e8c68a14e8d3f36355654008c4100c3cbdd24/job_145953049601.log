@@ -1,0 +1,1462 @@
+﻿2026-12-06T04:31:55.1611082Z Current runner version: '2.338.2'
+2026-12-06T04:31:55.1630859Z ##[group]Runner Image Provisioner
+2026-12-06T04:31:55.1631538Z Hosted Compute Agent
+2026-12-06T04:31:55.1631943Z Version: 20261111.635
+2026-12-06T04:31:55.1632422Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-06T04:31:55.1632951Z Build Date: 2026-11-11T01:49:01Z
+2026-12-06T04:31:55.1633466Z Worker ID: {545d474b-2fb3-4878-842c-fd552701ef65}
+2026-12-06T04:31:55.1633977Z Region: us-west-2
+2026-12-06T04:31:55.1634390Z Cloud: AWS
+2026-12-06T04:31:55.1634792Z ##[endgroup]
+2026-12-06T04:31:55.1636180Z ##[group]Operating System
+2026-12-06T04:31:55.1636645Z Ubuntu
+2026-12-06T04:31:55.1637024Z 24.04.5
+2026-12-06T04:31:55.1637389Z LTS
+2026-12-06T04:31:55.1637762Z ##[endgroup]
+2026-12-06T04:31:55.1638150Z ##[group]Runner Image
+2026-12-06T04:31:55.1638571Z Image: ubuntu-24.04
+2026-12-06T04:31:55.1639022Z Version: 20261129.29.1
+2026-12-06T04:31:55.1640212Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-06T04:31:55.1641320Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-06T04:31:55.1641993Z ##[endgroup]
+2026-12-06T04:31:55.1642802Z ##[group]GITHUB_TOKEN Permissions
+2026-12-06T04:31:55.1644534Z Contents: read
+2026-12-06T04:31:55.1644943Z Metadata: read
+2026-12-06T04:31:55.1645348Z ##[endgroup]
+2026-12-06T04:31:55.1647293Z Secret source: Actions
+2026-12-06T04:31:55.1648087Z Cache mode: write
+2026-12-06T04:31:55.1648768Z Prepare workflow directory
+2026-12-06T04:31:55.2005325Z Prepare all required actions
+2026-12-06T04:31:55.2080447Z Getting action download info
+2026-12-06T04:31:55.5383645Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-06T04:31:57.3807761Z Download action repository 'astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9' (SHA:c771a70e6277c0a99b617c7a806ffedaca235ff9)
+2026-12-06T04:31:57.8839522Z Complete job name: validate (3.15)
+2026-12-06T04:31:57.9439268Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-06T04:31:57.9440115Z with:
+2026-12-06T04:31:57.9440574Z   persist-credentials: false
+2026-12-06T04:31:57.9441261Z   fetch-depth: 0
+2026-12-06T04:31:57.9441674Z   repository: caiotheodoro/contabench
+2026-12-06T04:31:57.9445016Z   token: ***
+2026-12-06T04:31:57.9445387Z   ssh-strict: true
+2026-12-06T04:31:57.9446016Z   ssh-user: git
+2026-12-06T04:31:57.9446407Z   clean: true
+2026-12-06T04:31:57.9446798Z   sparse-checkout-cone-mode: true
+2026-12-06T04:31:57.9447346Z   fetch-tags: false
+2026-12-06T04:31:57.9447775Z   show-progress: true
+2026-12-06T04:31:57.9448179Z   lfs: false
+2026-12-06T04:31:57.9448605Z   submodules: false
+2026-12-06T04:31:57.9448998Z   set-safe-directory: true
+2026-12-06T04:31:57.9449458Z   allow-unsafe-pr-checkout: false
+2026-12-06T04:31:57.9450115Z env:
+2026-12-06T04:31:57.9450479Z   UV_PYTHON: 3.15
+2026-12-06T04:31:57.9450874Z ##[endgroup]
+2026-12-06T04:32:01.8239268Z Syncing repository: caiotheodoro/contabench
+2026-12-06T04:32:01.8240728Z ##[group]Getting Git version info
+2026-12-06T04:32:01.8241149Z Working directory is '/home/runner/work/contabench/contabench'
+2026-12-06T04:32:01.8241744Z [command]/usr/bin/git version
+2026-12-06T04:32:02.1606285Z git version 2.56.1
+2026-12-06T04:32:02.1622342Z ##[endgroup]
+2026-12-06T04:32:02.1631851Z Temporarily overriding HOME='/home/runner/work/_temp/bb0b9846-f4c9-4fd3-bb74-59759155985a' before making global git config changes
+2026-12-06T04:32:02.1632619Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T04:32:02.1635976Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/contabench/contabench
+2026-12-06T04:32:02.1998572Z Deleting the contents of '/home/runner/work/contabench/contabench'
+2026-12-06T04:32:02.2001431Z ##[group]Determining repository object format
+2026-12-06T04:32:02.2002700Z ##[endgroup]
+2026-12-06T04:32:02.2003253Z ##[group]Initializing the repository
+2026-12-06T04:32:02.2006724Z [command]/usr/bin/git init /home/runner/work/contabench/contabench
+2026-12-06T04:32:02.3091797Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-06T04:32:02.3092471Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-06T04:32:02.3093176Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-06T04:32:02.3093608Z hint: call:
+2026-12-06T04:32:02.3093869Z hint:
+2026-12-06T04:32:02.3094217Z hint: 	git config --global init.defaultBranch <name>
+2026-12-06T04:32:02.3094527Z hint:
+2026-12-06T04:32:02.3094828Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-06T04:32:02.3095630Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-06T04:32:02.3096211Z hint:
+2026-12-06T04:32:02.3096560Z hint: 	git branch -m <name>
+2026-12-06T04:32:02.3096976Z hint:
+2026-12-06T04:32:02.3097508Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-06T04:32:02.3098221Z Initialized empty Git repository in /home/runner/work/contabench/contabench/.git/
+2026-12-06T04:32:02.3106637Z [command]/usr/bin/git remote add origin https://github.com/caiotheodoro/contabench
+2026-12-06T04:32:02.3154521Z ##[endgroup]
+2026-12-06T04:32:02.3155075Z ##[group]Disabling automatic garbage collection
+2026-12-06T04:32:02.3156282Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-06T04:32:02.3181490Z ##[endgroup]
+2026-12-06T04:32:02.3182115Z ##[group]Setting up auth
+2026-12-06T04:32:02.3182465Z Removing SSH command configuration
+2026-12-06T04:32:02.3185165Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T04:32:02.3212365Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T04:32:02.7817341Z Removing HTTP extra header
+2026-12-06T04:32:02.7822083Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T04:32:02.7856025Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T04:32:02.8003448Z Removing includeIf entries pointing to credentials config files
+2026-12-06T04:32:02.8009063Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T04:32:02.8042033Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T04:32:02.8195705Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-7e831e3b-7794-4f9d-a778-845bdca75f3c.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-06T04:32:02.8225232Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/contabench/contabench/.git.path /home/runner/work/_temp/git-credentials-7e831e3b-7794-4f9d-a778-845bdca75f3c.config
+2026-12-06T04:32:02.8251351Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-7e831e3b-7794-4f9d-a778-845bdca75f3c.config
+2026-12-06T04:32:02.8275674Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-7e831e3b-7794-4f9d-a778-845bdca75f3c.config
+2026-12-06T04:32:02.8298863Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-7e831e3b-7794-4f9d-a778-845bdca75f3c.config
+2026-12-06T04:32:02.8320277Z ##[endgroup]
+2026-12-06T04:32:02.8320812Z ##[group]Fetching the repository
+2026-12-06T04:32:02.8326363Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-06T04:32:05.1130148Z From https://github.com/caiotheodoro/contabench
+2026-12-06T04:32:05.1130657Z  * [new branch]      contabench-wave0-closure -> origin/contabench-wave0-closure
+2026-12-06T04:32:05.1131191Z  * [new branch]      contabench-wave0-goldfix-base -> origin/contabench-wave0-goldfix-base
+2026-12-06T04:32:05.1131680Z  * [new branch]      contabench-wave0-integrated -> origin/contabench-wave0-integrated
+2026-12-06T04:32:05.1132256Z  * [new branch]      contabench-wave0/adversarial-validation -> origin/contabench-wave0/adversarial-validation
+2026-12-06T04:32:05.1132827Z  * [new branch]      contabench-wave0/analysis-decision -> origin/contabench-wave0/analysis-decision
+2026-12-06T04:32:05.1133364Z  * [new branch]      contabench-wave0/component-gold -> origin/contabench-wave0/component-gold
+2026-12-06T04:32:05.1133898Z  * [new branch]      contabench-wave0/contracts-conventions -> origin/contabench-wave0/contracts-conventions
+2026-12-06T04:32:05.1134473Z  * [new branch]      contabench-wave0/directional-endpoint -> origin/contabench-wave0/directional-endpoint
+2026-12-06T04:32:05.1135049Z  * [new branch]      contabench-wave0/docs-disclosure -> origin/contabench-wave0/docs-disclosure
+2026-12-06T04:32:05.1135940Z  * [new branch]      contabench-wave0/gold-is-icms-base -> origin/contabench-wave0/gold-is-icms-base
+2026-12-06T04:32:05.1136601Z  * [new branch]      contabench-wave0/gold-t2-stepdown -> origin/contabench-wave0/gold-t2-stepdown
+2026-12-06T04:32:05.1137403Z  * [new branch]      contabench-wave0/infra-ci-replay -> origin/contabench-wave0/infra-ci-replay
+2026-12-06T04:32:05.1138162Z  * [new branch]      contabench-wave0/measurement-design -> origin/contabench-wave0/measurement-design
+2026-12-06T04:32:05.1138842Z  * [new branch]      contabench-wave0/merge-is-gold -> origin/contabench-wave0/merge-is-gold
+2026-12-06T04:32:05.1139702Z  * [new branch]      contabench-wave0/merge-t2-gold -> origin/contabench-wave0/merge-t2-gold
+2026-12-06T04:32:05.1140969Z  * [new branch]      contabench-wave0/paper-position-prep -> origin/contabench-wave0/paper-position-prep
+2026-12-06T04:32:05.1141575Z  * [new branch]      contabench-wave0/provider-provenance -> origin/contabench-wave0/provider-provenance
+2026-12-06T04:32:05.1142117Z  * [new branch]      contabench-wave0/rate-consistency -> origin/contabench-wave0/rate-consistency
+2026-12-06T04:32:05.1142659Z  * [new branch]      contabench-wave0/recollect-deepseek -> origin/contabench-wave0/recollect-deepseek
+2026-12-06T04:32:05.1143181Z  * [new branch]      contabench-wave0/recollect-glm -> origin/contabench-wave0/recollect-glm
+2026-12-06T04:32:05.1143688Z  * [new branch]      contabench-wave0/recollect-qwen -> origin/contabench-wave0/recollect-qwen
+2026-12-06T04:32:05.1144213Z  * [new branch]      contabench-wave0/sampler-nulls -> origin/contabench-wave0/sampler-nulls
+2026-12-06T04:32:05.1144702Z  * [new branch]      contabench-wave0/withdraw-pilot -> origin/contabench-wave0/withdraw-pilot
+2026-12-06T04:32:05.1145165Z  * [new branch]      contabench-wave1-integrated -> origin/contabench-wave1-integrated
+2026-12-06T04:32:05.1145929Z  * [new branch]      contabench-wave1/adversarial-statute-validation -> origin/contabench-wave1/adversarial-statute-validation
+2026-12-06T04:32:05.1146571Z  * [new branch]      contabench-wave1/cst-official-source-audit -> origin/contabench-wave1/cst-official-source-audit
+2026-12-06T04:32:05.1147262Z  * [new branch]      contabench-wave1/freeze-paper-repro-infrastructure -> origin/contabench-wave1/freeze-paper-repro-infrastructure
+2026-12-06T04:32:05.1147908Z  * [new branch]      contabench-wave1/ipi-tipi-dated-rates -> origin/contabench-wave1/ipi-tipi-dated-rates
+2026-12-06T04:32:05.1148462Z  * [new branch]      contabench-wave1/missing-arm-harnesses -> origin/contabench-wave1/missing-arm-harnesses
+2026-12-06T04:32:05.1149138Z  * [new branch]      contabench-wave1/reviewer-pack-infrastructure -> origin/contabench-wave1/reviewer-pack-infrastructure
+2026-12-06T04:32:05.1149767Z  * [new branch]      contabench-wave1/sampling-leakage-heldout -> origin/contabench-wave1/sampling-leakage-heldout
+2026-12-06T04:32:05.1150442Z  * [new branch]      contabench-wave1/selective-abstention-slp -> origin/contabench-wave1/selective-abstention-slp
+2026-12-06T04:32:05.1151127Z  * [new branch]      contabench-wave1/simples-resolution-corpus -> origin/contabench-wave1/simples-resolution-corpus
+2026-12-06T04:32:05.1151789Z  * [new branch]      contabench-wave1/t1-lc214-citation -> origin/contabench-wave1/t1-lc214-citation
+2026-12-06T04:32:05.1152347Z  * [new branch]      contabench-wave1/t2-difal-rate-citation -> origin/contabench-wave1/t2-difal-rate-citation
+2026-12-06T04:32:05.1152943Z  * [new branch]      contabench-wave1/validation-closure-hygiene -> origin/contabench-wave1/validation-closure-hygiene
+2026-12-06T04:32:05.1153593Z  * [new branch]      contabench-wave1/wave2-rehearsal-infrastructure -> origin/contabench-wave1/wave2-rehearsal-infrastructure
+2026-12-06T04:32:05.1154183Z  * [new branch]      contabench-wave2-integrated -> origin/contabench-wave2-integrated
+2026-12-06T04:32:05.1154756Z  * [new branch]      contabench-wave2/adversarial-wave1-integration-audit -> origin/contabench-wave2/adversarial-wave1-integration-audit
+2026-12-06T04:32:05.1155664Z  * [new branch]      contabench-wave2/arm-harness-adversarial-hardening -> origin/contabench-wave2/arm-harness-adversarial-hardening
+2026-12-06T04:32:05.1156338Z  * [new branch]      contabench-wave2/ci-observation-receipt-closure -> origin/contabench-wave2/ci-observation-receipt-closure
+2026-12-06T04:32:05.1157069Z  * [new branch]      contabench-wave2/contracts-wording-consistency -> origin/contabench-wave2/contracts-wording-consistency
+2026-12-06T04:32:05.1157739Z  * [new branch]      contabench-wave2/documentation-count-corrections -> origin/contabench-wave2/documentation-count-corrections
+2026-12-06T04:32:05.1158392Z  * [new branch]      contabench-wave2/iss-floor-bug-investigation -> origin/contabench-wave2/iss-floor-bug-investigation
+2026-12-06T04:32:05.1159087Z  * [new branch]      contabench-wave2/mutation-evidence-completion -> origin/contabench-wave2/mutation-evidence-completion
+2026-12-06T04:32:05.1159779Z  * [new branch]      contabench-wave2/operator-testfrozen-leakprobe-decision -> origin/contabench-wave2/operator-testfrozen-leakprobe-decision
+2026-12-06T04:32:05.1160517Z  * [new branch]      contabench-wave2/planalto-normalized-source-hashes -> origin/contabench-wave2/planalto-normalized-source-hashes
+2026-12-06T04:32:05.1161209Z  * [new branch]      contabench-wave2/professional-review-hardening -> origin/contabench-wave2/professional-review-hardening
+2026-12-06T04:32:05.1161857Z  * [new branch]      contabench-wave2/prompt-split-leakage-redesign -> origin/contabench-wave2/prompt-split-leakage-redesign
+2026-12-06T04:32:05.1162534Z  * [new branch]      contabench-wave2/selective-figures-unification -> origin/contabench-wave2/selective-figures-unification
+2026-12-06T04:32:05.1163179Z  * [new branch]      contabench-wave2/wave2-directional-rehearsal -> origin/contabench-wave2/wave2-directional-rehearsal
+2026-12-06T04:32:05.1163717Z  * [new branch]      contabench-wave3-integrated -> origin/contabench-wave3-integrated
+2026-12-06T04:32:05.1164307Z  * [new branch]      contabench-wave3/adversarial-wave2-integration-audit -> origin/contabench-wave3/adversarial-wave2-integration-audit
+2026-12-06T04:32:05.1164976Z  * [new branch]      contabench-wave3/h4-reading-sensitivity-matrix -> origin/contabench-wave3/h4-reading-sensitivity-matrix
+2026-12-06T04:32:05.1165767Z  * [new branch]      contabench-wave3/index-leak-numberonly-floor -> origin/contabench-wave3/index-leak-numberonly-floor
+2026-12-06T04:32:05.1166412Z  * [new branch]      contabench-wave3/leakprobe-access-rehearsal -> origin/contabench-wave3/leakprobe-access-rehearsal
+2026-12-06T04:32:05.1167058Z  * [new branch]      contabench-wave3/paper-provenance-infrastructure -> origin/contabench-wave3/paper-provenance-infrastructure
+2026-12-06T04:32:05.1167796Z  * [new branch]      contabench-wave3/planalto-s19-s21-source-pinning -> origin/contabench-wave3/planalto-s19-s21-source-pinning
+2026-12-06T04:32:05.1168579Z  * [new branch]      contabench-wave3/professional-review-negative-controls -> origin/contabench-wave3/professional-review-negative-controls
+2026-12-06T04:32:05.1169320Z  * [new branch]      contabench-wave3/prompt-frame-shadow-validation -> origin/contabench-wave3/prompt-frame-shadow-validation
+2026-12-06T04:32:05.1170190Z  * [new branch]      contabench-wave3/recollection-infrastructure-validation -> origin/contabench-wave3/recollection-infrastructure-validation
+2026-12-06T04:32:05.1170972Z  * [new branch]      contabench-wave3/regeneration-only-mutant-behavior-tests -> origin/contabench-wave3/regeneration-only-mutant-behavior-tests
+2026-12-06T04:32:05.1171741Z  * [new branch]      contabench-wave3/s12-missing-prediction-behavioral-gate -> origin/contabench-wave3/s12-missing-prediction-behavioral-gate
+2026-12-06T04:32:05.1172470Z  * [new branch]      contabench-wave3/statute-mutant-report-refresh -> origin/contabench-wave3/statute-mutant-report-refresh
+2026-12-06T04:32:05.1173145Z  * [new branch]      contabench-wave3/strict-json-residual-hardening -> origin/contabench-wave3/strict-json-residual-hardening
+2026-12-06T04:32:05.1173725Z  * [new branch]      contabench-wave4-integrated -> origin/contabench-wave4-integrated
+2026-12-06T04:32:05.1174396Z  * [new branch]      contabench-wave4/adversarial-wave3-verifier-residual-audit -> origin/contabench-wave4/adversarial-wave3-verifier-residual-audit
+2026-12-06T04:32:05.1175183Z  * [new branch]      contabench-wave4/ci-receipt-ledger-truthfulness -> origin/contabench-wave4/ci-receipt-ledger-truthfulness
+2026-12-06T04:32:05.1176026Z  * [new branch]      contabench-wave4/frozen-authorization-context-strictness -> origin/contabench-wave4/frozen-authorization-context-strictness
+2026-12-06T04:32:05.1176794Z  * [new branch]      contabench-wave4/guard-gb-generator-evidence-staleness -> origin/contabench-wave4/guard-gb-generator-evidence-staleness
+2026-12-06T04:32:05.1177587Z  * [new branch]      contabench-wave4/h4-choice-signoff-infrastructure -> origin/contabench-wave4/h4-choice-signoff-infrastructure
+2026-12-06T04:32:05.1178360Z  * [new branch]      contabench-wave4/itemnumber-prereg-floor-positioning -> origin/contabench-wave4/itemnumber-prereg-floor-positioning
+2026-12-06T04:32:05.1179065Z  * [new branch]      contabench-wave4/named-defect-gate-list-correction -> origin/contabench-wave4/named-defect-gate-list-correction
+2026-12-06T04:32:05.1179809Z  * [new branch]      contabench-wave4/paper-scaffold-deepening-submission-gate -> origin/contabench-wave4/paper-scaffold-deepening-submission-gate
+2026-12-06T04:32:05.1180773Z  * [new branch]      contabench-wave4/planalto-raw-archive-live-robustness -> origin/contabench-wave4/planalto-raw-archive-live-robustness
+2026-12-06T04:32:05.1181484Z  * [new branch]      contabench-wave4/regeneration-only-selfreference-fix -> origin/contabench-wave4/regeneration-only-selfreference-fix
+2026-12-06T04:32:05.1182359Z  * [new branch]      contabench-wave4/review-score-professional-comparison-gate -> origin/contabench-wave4/review-score-professional-comparison-gate
+2026-12-06T04:32:05.1183163Z  * [new branch]      contabench-wave4/statute-mutant-full-report-commit -> origin/contabench-wave4/statute-mutant-full-report-commit
+2026-12-06T04:32:05.1183870Z  * [new branch]      contabench-wave4/strict-json-operator-decision-packages -> origin/contabench-wave4/strict-json-operator-decision-packages
+2026-12-06T04:32:05.1184490Z  * [new branch]      contabench-wave5-integrated -> origin/contabench-wave5-integrated
+2026-12-06T04:32:05.1185106Z  * [new branch]      contabench-wave5/adversarial-wave4-verifier-residual-audit -> origin/contabench-wave5/adversarial-wave4-verifier-residual-audit
+2026-12-06T04:32:05.1185997Z  * [new branch]      contabench-wave5/ci-final-head-receipt-close -> origin/contabench-wave5/ci-final-head-receipt-close
+2026-12-06T04:32:05.1186754Z  * [new branch]      contabench-wave5/freeze-prereg-gap-closure-infrastructure -> origin/contabench-wave5/freeze-prereg-gap-closure-infrastructure
+2026-12-06T04:32:05.1187677Z  * [new branch]      contabench-wave5/frozen-auth-markdown-context-residuals -> origin/contabench-wave5/frozen-auth-markdown-context-residuals
+2026-12-06T04:32:05.1188393Z  * [new branch]      contabench-wave5/h4-signoff-operator-rehearsal -> origin/contabench-wave5/h4-signoff-operator-rehearsal
+2026-12-06T04:32:05.1189021Z  * [new branch]      contabench-wave5/loss-profile-derivation-audit -> origin/contabench-wave5/loss-profile-derivation-audit
+2026-12-06T04:32:05.1189634Z  * [new branch]      contabench-wave5/named-defect-full-run-commit -> origin/contabench-wave5/named-defect-full-run-commit
+2026-12-06T04:32:05.1190293Z  * [new branch]      contabench-wave5/number-only-redesign-prototype -> origin/contabench-wave5/number-only-redesign-prototype
+2026-12-06T04:32:05.1191041Z  * [new branch]      contabench-wave5/paper-submission-choice-gate-strengthening -> origin/contabench-wave5/paper-submission-choice-gate-strengthening
+2026-12-06T04:32:05.1191808Z  * [new branch]      contabench-wave5/planalto-pdf-word-source-archive -> origin/contabench-wave5/planalto-pdf-word-source-archive
+2026-12-06T04:32:05.1192512Z  * [new branch]      contabench-wave5/regeneration-only-hardening-remerge -> origin/contabench-wave5/regeneration-only-hardening-remerge
+2026-12-06T04:32:05.1193176Z  * [new branch]      contabench-wave5/reviewer-rule-behavior-tests -> origin/contabench-wave5/reviewer-rule-behavior-tests
+2026-12-06T04:32:05.1193890Z  * [new branch]      contabench-wave5/statute-corpus-independent-legal-audit -> origin/contabench-wave5/statute-corpus-independent-legal-audit
+2026-12-06T04:32:05.1194645Z  * [new branch]      contabench-wave5/statute-mutant-head-report-commit -> origin/contabench-wave5/statute-mutant-head-report-commit
+2026-12-06T04:32:05.1195328Z  * [new branch]      contabench-wave5/strict-json-migration-rehearsal -> origin/contabench-wave5/strict-json-migration-rehearsal
+2026-12-06T04:32:05.1196150Z  * [new branch]      contabench-wave6-integrated -> origin/contabench-wave6-integrated
+2026-12-06T04:32:05.1196777Z  * [new branch]      contabench-wave6/adversarial-wave5-verifier-residual-audit -> origin/contabench-wave6/adversarial-wave5-verifier-residual-audit
+2026-12-06T04:32:05.1197543Z  * [new branch]      contabench-wave6/ci-head-run-47058479172-receipt -> origin/contabench-wave6/ci-head-run-47058479172-receipt
+2026-12-06T04:32:05.1198233Z  * [new branch]      contabench-wave6/closure-matrix-staging-inheritance -> origin/contabench-wave6/closure-matrix-staging-inheritance
+2026-12-06T04:32:05.1198895Z  * [new branch]      contabench-wave6/legal-l1-struck-note-parser -> origin/contabench-wave6/legal-l1-struck-note-parser
+2026-12-06T04:32:05.1199613Z  * [new branch]      contabench-wave6/legal-l23-selective-export-decision-prototype -> origin/contabench-wave6/legal-l23-selective-export-decision-prototype
+2026-12-06T04:32:05.1200313Z  * [new branch]      contabench-wave6/legal-l4-t6-credit-evidence -> origin/contabench-wave6/legal-l4-t6-credit-evidence
+2026-12-06T04:32:05.1200938Z  * [new branch]      contabench-wave6/legal-l5-citation-narrowing -> origin/contabench-wave6/legal-l5-citation-narrowing
+2026-12-06T04:32:05.1201688Z  * [new branch]      contabench-wave6/loss-profile-coefficient-decision-experiment -> origin/contabench-wave6/loss-profile-coefficient-decision-experiment
+2026-12-06T04:32:05.1202448Z  * [new branch]      contabench-wave6/named-defect-run-record-hardening -> origin/contabench-wave6/named-defect-run-record-hardening
+2026-12-06T04:32:05.1203110Z  * [new branch]      contabench-wave6/named-defects-nogit-harness-fix -> origin/contabench-wave6/named-defects-nogit-harness-fix
+2026-12-06T04:32:05.1203812Z  * [new branch]      contabench-wave6/paper-scaffold-980-roadmap-infrastructure -> origin/contabench-wave6/paper-scaffold-980-roadmap-infrastructure
+2026-12-06T04:32:05.1204578Z  * [new branch]      contabench-wave6/professional-review-packet-deepening -> origin/contabench-wave6/professional-review-packet-deepening
+2026-12-06T04:32:05.1205443Z  * [new branch]      contabench-wave6/regeneration-only-real-mode-negative-control -> origin/contabench-wave6/regeneration-only-real-mode-negative-control
+2026-12-06T04:32:05.1206401Z  * [new branch]      contabench-wave6/strict-json-policy-comparison-deepening -> origin/contabench-wave6/strict-json-policy-comparison-deepening
+2026-12-06T04:32:05.1207273Z  * [new branch]      contabench-wave6/strict-json-rehearsal-completion-harness -> origin/contabench-wave6/strict-json-rehearsal-completion-harness
+2026-12-06T04:32:05.1207936Z  * [new branch]      contabench-wave7-integrated -> origin/contabench-wave7-integrated
+2026-12-06T04:32:05.1208712Z  * [new branch]      contabench-wave7/adversarial-wave6-verifier-integration-audit -> origin/contabench-wave7/adversarial-wave6-verifier-integration-audit
+2026-12-06T04:32:05.1209486Z  * [new branch]      contabench-wave7/ci-head-recursive-recording-design -> origin/contabench-wave7/ci-head-recursive-recording-design
+2026-12-06T04:32:05.1210335Z  * [new branch]      contabench-wave7/decision-entry-reading-hazard-index -> origin/contabench-wave7/decision-entry-reading-hazard-index
+2026-12-06T04:32:05.1211065Z  * [new branch]      contabench-wave7/evidence-standin-single-run-hardening -> origin/contabench-wave7/evidence-standin-single-run-hardening
+2026-12-06T04:32:05.1211857Z  * [new branch]      contabench-wave7/gb-measurement-staleness-renewal-design -> origin/contabench-wave7/gb-measurement-staleness-renewal-design
+2026-12-06T04:32:05.1212660Z  * [new branch]      contabench-wave7/integration-stale-generated-file-harness -> origin/contabench-wave7/integration-stale-generated-file-harness
+2026-12-06T04:32:05.1213501Z  * [new branch]      contabench-wave7/legal-l234-review-evidence-deepening -> origin/contabench-wave7/legal-l234-review-evidence-deepening
+2026-12-06T04:32:05.1214268Z  * [new branch]      contabench-wave7/loss-coefficient-decision-deepening -> origin/contabench-wave7/loss-coefficient-decision-deepening
+2026-12-06T04:32:05.1215057Z  * [new branch]      contabench-wave7/named-defect-5986e38-harvest-adoption -> origin/contabench-wave7/named-defect-5986e38-harvest-adoption
+2026-12-06T04:32:05.1215959Z  * [new branch]      contabench-wave7/named-defect-gate-list-specificity-repair -> origin/contabench-wave7/named-defect-gate-list-specificity-repair
+2026-12-06T04:32:05.1216794Z  * [new branch]      contabench-wave7/professional-review-blind-minimum-packet -> origin/contabench-wave7/professional-review-blind-minimum-packet
+2026-12-06T04:32:05.1217555Z  * [new branch]      contabench-wave7/signing-reader-nbsp-crlf-harmonization -> origin/contabench-wave7/signing-reader-nbsp-crlf-harmonization
+2026-12-06T04:32:05.1218326Z  * [new branch]      contabench-wave7/statute-mutant-5986e38-report-adoption -> origin/contabench-wave7/statute-mutant-5986e38-report-adoption
+2026-12-06T04:32:05.1219091Z  * [new branch]      contabench-wave7/strict-parsing-operator-decision-packet -> origin/contabench-wave7/strict-parsing-operator-decision-packet
+2026-12-06T04:32:05.1219790Z  * [new branch]      contabench-wave7/wave6-red-lane-run-observations -> origin/contabench-wave7/wave6-red-lane-run-observations
+2026-12-06T04:32:05.1220392Z  * [new branch]      contabench-wave8-integrated -> origin/contabench-wave8-integrated
+2026-12-06T04:32:05.1221033Z  * [new branch]      contabench-wave8/adversarial-wave7-verifier-integration-audit -> origin/contabench-wave8/adversarial-wave7-verifier-integration-audit
+2026-12-06T04:32:05.1221849Z  * [new branch]      contabench-wave8/ci-head-recursive-recording-next-step -> origin/contabench-wave8/ci-head-recursive-recording-next-step
+2026-12-06T04:32:05.1222548Z  * [new branch]      contabench-wave8/full-named-defect-run-756faac -> origin/contabench-wave8/full-named-defect-run-756faac
+2026-12-06T04:32:05.1223275Z  * [new branch]      contabench-wave8/legal-l234-archive-and-professional-packet -> origin/contabench-wave8/legal-l234-archive-and-professional-packet
+2026-12-06T04:32:05.1224118Z  * [new branch]      contabench-wave8/merge-bisectability-validation-order-hardening -> origin/contabench-wave8/merge-bisectability-validation-order-hardening
+2026-12-06T04:32:05.1224967Z  * [new branch]      contabench-wave8/operator-decision-consolidation-packet -> origin/contabench-wave8/operator-decision-consolidation-packet
+2026-12-06T04:32:05.1226050Z  * [new branch]      contabench-wave8/professional-review-production-evidence-path -> origin/contabench-wave8/professional-review-production-evidence-path
+2026-12-06T04:32:05.1227093Z  * [new branch]      contabench-wave8/red-lane-run-ledger-refetch-observations -> origin/contabench-wave8/red-lane-run-ledger-refetch-observations
+2026-12-06T04:32:05.1228073Z  * [new branch]      contabench-wave8/signing-reader-residual-harmonization-design -> origin/contabench-wave8/signing-reader-residual-harmonization-design
+2026-12-06T04:32:05.1229106Z  * [new branch]      contabench-wave8/statute-mutant-m15-kill-or-legal-decision-package -> origin/contabench-wave8/statute-mutant-m15-kill-or-legal-decision-package
+2026-12-06T04:32:05.1229953Z  * [new branch]      contabench-wave8/statute-report-freshness-policy-automation -> origin/contabench-wave8/statute-report-freshness-policy-automation
+2026-12-06T04:32:05.1231157Z  * [new branch]      contabench-wave8/strict-json-unwalked-pair-rehearsal-design -> origin/contabench-wave8/strict-json-unwalked-pair-rehearsal-design
+2026-12-06T04:32:05.1231867Z  * [new branch]      contabench-wave9-integrated -> origin/contabench-wave9-integrated
+2026-12-06T04:32:05.1232506Z  * [new branch]      contabench-wave9/adversarial-wave8-verifier-integration-audit -> origin/contabench-wave9/adversarial-wave8-verifier-integration-audit
+2026-12-06T04:32:05.1233295Z  * [new branch]      contabench-wave9/ci-typed-claims-conversion-descendant -> origin/contabench-wave9/ci-typed-claims-conversion-descendant
+2026-12-06T04:32:05.1234028Z  * [new branch]      contabench-wave9/full-local-pytest-completion-evidence -> origin/contabench-wave9/full-local-pytest-completion-evidence
+2026-12-06T04:32:05.1234835Z  * [new branch]      contabench-wave9/full-named-defect-run-wave8-head -> origin/contabench-wave9/full-named-defect-run-wave8-head
+2026-12-06T04:32:05.1235806Z  * [new branch]      contabench-wave9/legal-source-acquisition-execution-packet -> origin/contabench-wave9/legal-source-acquisition-execution-packet
+2026-12-06T04:32:05.1236532Z  * [new branch]      contabench-wave9/merge-chain-strong-bisectability -> origin/contabench-wave9/merge-chain-strong-bisectability
+2026-12-06T04:32:05.1237247Z  * [new branch]      contabench-wave9/mutant-adoption-ancestry-precision -> origin/contabench-wave9/mutant-adoption-ancestry-precision
+2026-12-06T04:32:05.1238038Z  * [new branch]      contabench-wave9/operator-decision-register-execution-sharpening -> origin/contabench-wave9/operator-decision-register-execution-sharpening
+2026-12-06T04:32:05.1238895Z  * [new branch]      contabench-wave9/professional-review-real-evidence-operator-path -> origin/contabench-wave9/professional-review-real-evidence-operator-path
+2026-12-06T04:32:05.1239742Z  * [new branch]      contabench-wave9/signing-reader-hazard-repair-package -> origin/contabench-wave9/signing-reader-hazard-repair-package
+2026-12-06T04:32:05.1240395Z  * [new branch]      contabench-wave9/stale-m15-prose-repair -> origin/contabench-wave9/stale-m15-prose-repair
+2026-12-06T04:32:05.1241121Z  * [new branch]      contabench-wave9/strict-json-unwalked-pair-execution-readiness -> origin/contabench-wave9/strict-json-unwalked-pair-execution-readiness
+2026-12-06T04:32:05.1241691Z  * [new branch]      main       -> origin/main
+2026-12-06T04:32:05.1242869Z [command]/usr/bin/git branch --list --remote origin/contabench-wave9-integrated
+2026-12-06T04:32:05.1243252Z   origin/contabench-wave9-integrated
+2026-12-06T04:32:05.1243917Z [command]/usr/bin/git rev-parse refs/remotes/origin/contabench-wave9-integrated
+2026-12-06T04:32:05.1244278Z 290e8c68a14e8d3f36355654008c4100c3cbdd24
+2026-12-06T04:32:05.1245053Z ##[endgroup]
+2026-12-06T04:32:05.1245419Z ##[group]Determining the checkout info
+2026-12-06T04:32:05.1246082Z ##[endgroup]
+2026-12-06T04:32:05.1246326Z [command]/usr/bin/git sparse-checkout disable
+2026-12-06T04:32:05.1267559Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-06T04:32:05.1290549Z ##[group]Checking out the ref
+2026-12-06T04:32:05.1292612Z [command]/usr/bin/git checkout --progress --force -B contabench-wave9-integrated refs/remotes/origin/contabench-wave9-integrated
+2026-12-06T04:32:05.2930731Z Switched to a new branch 'contabench-wave9-integrated'
+2026-12-06T04:32:05.2948469Z branch 'contabench-wave9-integrated' set up to track 'origin/contabench-wave9-integrated'.
+2026-12-06T04:32:05.2966409Z ##[endgroup]
+2026-12-06T04:32:05.3010273Z [command]/usr/bin/git log -1 --format=%H
+2026-12-06T04:32:05.3030172Z 290e8c68a14e8d3f36355654008c4100c3cbdd24
+2026-12-06T04:32:05.3041214Z ##[group]Removing auth
+2026-12-06T04:32:05.3041560Z Removing SSH command configuration
+2026-12-06T04:32:05.3042797Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T04:32:05.3068911Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T04:32:05.3226819Z Removing HTTP extra header
+2026-12-06T04:32:05.3228539Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T04:32:05.3252446Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T04:32:05.3413823Z Removing includeIf entries pointing to credentials config files
+2026-12-06T04:32:05.3416557Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T04:32:05.3439250Z includeif.gitdir:/home/runner/work/contabench/contabench/.git.path
+2026-12-06T04:32:05.3440266Z includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path
+2026-12-06T04:32:05.3440975Z includeif.gitdir:/github/workspace/.git.path
+2026-12-06T04:32:05.3441471Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-06T04:32:05.3445407Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/contabench/contabench/.git.path
+2026-12-06T04:32:05.3462331Z /home/runner/work/_temp/git-credentials-7e831e3b-7794-4f9d-a778-845bdca75f3c.config
+2026-12-06T04:32:05.3475827Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/contabench/contabench/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-7e831e3b\-7794\-4f9d\-a778\-845bdca75f3c\.config
+2026-12-06T04:32:05.3500677Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path
+2026-12-06T04:32:05.3517382Z /home/runner/work/_temp/git-credentials-7e831e3b-7794-4f9d-a778-845bdca75f3c.config
+2026-12-06T04:32:05.3522961Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/contabench/contabench/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-7e831e3b\-7794\-4f9d\-a778\-845bdca75f3c\.config
+2026-12-06T04:32:05.3556583Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-06T04:32:05.3576910Z /github/runner_temp/git-credentials-7e831e3b-7794-4f9d-a778-845bdca75f3c.config
+2026-12-06T04:32:05.3579817Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-7e831e3b\-7794\-4f9d\-a778\-845bdca75f3c\.config
+2026-12-06T04:32:05.3601457Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-06T04:32:05.3617907Z /github/runner_temp/git-credentials-7e831e3b-7794-4f9d-a778-845bdca75f3c.config
+2026-12-06T04:32:05.3622618Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-7e831e3b\-7794\-4f9d\-a778\-845bdca75f3c\.config
+2026-12-06T04:32:05.3646005Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T04:32:05.3799293Z Removing credentials config '/home/runner/work/_temp/git-credentials-7e831e3b-7794-4f9d-a778-845bdca75f3c.config'
+2026-12-06T04:32:05.3806905Z ##[endgroup]
+2026-12-06T04:32:05.4016529Z ##[group]Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+2026-12-06T04:32:05.4016890Z with:
+2026-12-06T04:32:05.4017110Z   version: 0.13.10
+2026-12-06T04:32:05.4017345Z   enable-cache: false
+2026-12-06T04:32:05.4017591Z   activate-environment: false
+2026-12-06T04:32:05.4017866Z   no-project: false
+2026-12-06T04:32:05.4018150Z   working-directory: /home/runner/work/contabench/contabench
+2026-12-06T04:32:05.4020339Z   github-token: ***
+2026-12-06T04:32:05.4020829Z   cache-dependency-glob: **/*requirements*.txt
+**/*requirements*.in
+**/*constraints*.txt
+**/*constraints*.in
+**/pyproject.toml
+**/uv.lock
+**/*.py.lock
+
+2026-12-06T04:32:05.4021340Z   restore-cache: true
+2026-12-06T04:32:05.4021591Z   save-cache: true
+2026-12-06T04:32:05.4021810Z   prune-cache: false
+2026-12-06T04:32:05.4022024Z   cache-python: false
+2026-12-06T04:32:05.4022280Z   ignore-nothing-to-cache: false
+2026-12-06T04:32:05.4022572Z   ignore-empty-workdir: false
+2026-12-06T04:32:05.4022918Z   download-from-astral-mirror: true
+2026-12-06T04:32:05.4023222Z   add-problem-matchers: true
+2026-12-06T04:32:05.4023479Z   quiet: false
+2026-12-06T04:32:05.4023707Z   resolution-strategy: highest
+2026-12-06T04:32:05.4023936Z env:
+2026-12-06T04:32:05.4024178Z   UV_PYTHON: 3.15
+2026-12-06T04:32:05.4024392Z ##[endgroup]
+2026-12-06T04:32:05.6098509Z Fetching manifest data from https://raw.githubusercontent.com/astral-sh/versions/main/v1/uv.ndjson ...
+2026-12-06T04:32:05.7171168Z Downloading uv from "https://releases.astral.sh/github/uv/releases/download/0.13.10/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+2026-12-06T04:32:05.8417761Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/71195f70-ed8d-4ebc-9a21-e9e4b1eb61a7 -f /home/runner/work/_temp/4f06af1b-293b-4d00-9286-4aa1d8b23890
+2026-12-06T04:32:06.1189191Z Added /home/runner/.local/bin to the path
+2026-12-06T04:32:06.1189902Z Added /opt/hostedtoolcache/uv/0.13.10/x86_64 to the path
+2026-12-06T04:32:06.1190512Z Set UV_PYTHON_INSTALL_DIR to /home/runner/work/_temp/uv-python-dir
+2026-12-06T04:32:06.1191061Z Added /home/runner/work/_temp/uv-python-dir to the path
+2026-12-06T04:32:06.1212695Z Successfully installed uv version 0.13.10
+2026-12-06T04:32:06.2860767Z ##[group]Run uv sync --locked --extra dev
+2026-12-06T04:32:06.2861168Z [36;1muv sync --locked --extra dev[0m
+2026-12-06T04:32:06.8505878Z shell: /usr/bin/bash -e {0}
+2026-12-06T04:32:06.8506233Z env:
+2026-12-06T04:32:06.8506520Z   UV_PYTHON: 3.15
+2026-12-06T04:32:06.8506835Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-06T04:32:06.8507195Z ##[endgroup]
+2026-12-06T04:32:07.0051038Z Downloading cpython-3.15.2-linux-x86_64-gnu (download) (36.5MiB)
+2026-12-06T04:32:07.4640623Z  Downloaded cpython-3.15.2-linux-x86_64-gnu (download)
+2026-12-06T04:32:07.6085905Z Using CPython 3.15.2
+2026-12-06T04:32:07.6086491Z Creating virtual environment at: .venv
+2026-12-06T04:32:07.6099931Z Resolved 32 packages in 0.60ms
+2026-12-06T04:32:07.6130476Z    Building contabench @ file:///home/runner/work/contabench/contabench
+2026-12-06T04:32:07.6496602Z Downloading ruff (10.2MiB)
+2026-12-06T04:32:07.6497232Z Downloading pygments (1.2MiB)
+2026-12-06T04:32:07.6499816Z Downloading pydantic-core (2.2MiB)
+2026-12-06T04:32:07.6987770Z  Downloaded pygments
+2026-12-06T04:32:07.7453079Z  Downloaded pydantic-core
+2026-12-06T04:32:07.7860987Z  Downloaded ruff
+2026-12-06T04:32:08.1973161Z       Built contabench @ file:///home/runner/work/contabench/contabench
+2026-12-06T04:32:08.1981163Z Prepared 18 packages in 587ms
+2026-12-06T04:32:08.2039348Z Installed 18 packages in 5ms
+2026-12-06T04:32:08.2040087Z  + annotated-doc==0.0.7
+2026-12-06T04:32:08.2040418Z  + annotated-types==0.8.0
+2026-12-06T04:32:08.2040882Z  + contabench==0.1.0 (from file:///home/runner/work/contabench/contabench)
+2026-12-06T04:32:08.2041317Z  + iniconfig==2.3.1
+2026-12-06T04:32:08.2041644Z  + markdown-it-py==4.3.0
+2026-12-06T04:32:08.2041932Z  + mdurl==0.1.2
+2026-12-06T04:32:08.2042175Z  + packaging==26.4
+2026-12-06T04:32:08.2042432Z  + pluggy==1.7.0
+2026-12-06T04:32:08.2042693Z  + pydantic==2.14.4
+2026-12-06T04:32:08.2042941Z  + pydantic-core==2.50.5
+2026-12-06T04:32:08.2043203Z  + pygments==2.21.0
+2026-12-06T04:32:08.2043441Z  + pytest==9.2.0
+2026-12-06T04:32:08.2043654Z  + rich==15.0.0
+2026-12-06T04:32:08.2043942Z  + ruff==0.17.6
+2026-12-06T04:32:08.2044172Z  + shellingham==1.5.4
+2026-12-06T04:32:08.2044428Z  + typer==0.29.3
+2026-12-06T04:32:08.2044665Z  + typing-extensions==4.16.0
+2026-12-06T04:32:08.2044951Z  + typing-inspection==0.4.5
+2026-12-06T04:32:08.2124269Z ##[group]Run .venv/bin/python -VV
+2026-12-06T04:32:08.2124618Z [36;1m.venv/bin/python -VV[0m
+2026-12-06T04:32:08.2153997Z shell: /usr/bin/bash -e {0}
+2026-12-06T04:32:08.2154260Z env:
+2026-12-06T04:32:08.2154556Z   UV_PYTHON: 3.15
+2026-12-06T04:32:08.2154843Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-06T04:32:08.2155184Z ##[endgroup]
+2026-12-06T04:32:08.2214608Z Python 3.15.2 (main, Nov 24 2026, 17:00:04) [Clang 23.1.3 ]
+2026-12-06T04:32:08.2240204Z ##[group]Run make validate
+2026-12-06T04:32:08.2240517Z [36;1mmake validate[0m
+2026-12-06T04:32:08.2265644Z shell: /usr/bin/bash -e {0}
+2026-12-06T04:32:08.2265982Z env:
+2026-12-06T04:32:08.2266224Z   UV_PYTHON: 3.15
+2026-12-06T04:32:08.2266535Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-06T04:32:08.2266876Z ##[endgroup]
+2026-12-06T04:32:08.2630402Z make lint
+2026-12-06T04:32:08.2643969Z make[1]: Entering directory '/home/runner/work/contabench/contabench'
+2026-12-06T04:32:08.2657033Z .venv/bin/ruff check src tests
+2026-12-06T04:32:08.3003007Z All checks passed!
+2026-12-06T04:32:08.3009832Z .venv/bin/ruff format --check src tests
+2026-12-06T04:32:08.3457754Z 205 files already formatted
+2026-12-06T04:32:08.3465303Z make[1]: Leaving directory '/home/runner/work/contabench/contabench'
+2026-12-06T04:32:08.3467225Z make test
+2026-12-06T04:32:08.3482831Z make[1]: Entering directory '/home/runner/work/contabench/contabench'
+2026-12-06T04:32:08.3489239Z PYTHONPATH=src .venv/bin/pytest -q
+2026-12-06T04:32:14.1811558Z ........................................................................ [  2%]
+2026-12-06T04:32:25.4010081Z ........................................................................ [  4%]
+2026-12-06T04:33:56.5818106Z ........................................................................ [  6%]
+2026-12-06T04:34:02.9284740Z ........................................................................ [  8%]
+2026-12-06T04:34:31.0531021Z ........................................................................ [ 10%]
+2026-12-06T04:35:49.5820923Z ........................................................................ [ 12%]
+2026-12-06T04:38:22.4962266Z ........................................................................ [ 15%]
+2026-12-06T04:38:28.7154788Z ........................................................................ [ 17%]
+2026-12-06T04:38:36.3573884Z ........................................................................ [ 19%]
+2026-12-06T04:38:36.4199653Z ........................................................................ [ 21%]
+2026-12-06T04:39:48.9881418Z ........................................................................ [ 23%]
+2026-12-06T04:40:25.1730733Z ........................................................................ [ 25%]
+2026-12-06T04:42:33.5900585Z ........................................................................ [ 28%]
+2026-12-06T04:42:52.3238684Z ........................................................................ [ 30%]
+2026-12-06T04:42:52.3527142Z ........................................................................ [ 32%]
+2026-12-06T04:42:52.7253327Z ........................................................................ [ 34%]
+2026-12-06T04:43:49.3347035Z ........................................................................ [ 36%]
+2026-12-06T04:44:27.2527271Z ........................................................................ [ 38%]
+2026-12-06T04:44:30.6092763Z ........................................................................ [ 41%]
+2026-12-06T04:45:04.2198255Z ........................................................................ [ 43%]
+2026-12-06T04:49:33.1541348Z ........................................................................ [ 45%]
+2026-12-06T04:51:22.8051831Z .........s.............................................................. [ 47%]
+2026-12-06T04:52:20.6775371Z ........................................................................ [ 49%]
+2026-12-06T04:52:45.4843806Z .....................................s..............s................s.. [ 51%]
+2026-12-06T04:52:46.7806434Z ........................................................................ [ 54%]
+2026-12-06T04:52:47.0904127Z ........................................................................ [ 56%]
+2026-12-06T04:52:58.9452490Z ....................................s......sss.......................... [ 58%]
+2026-12-06T04:53:15.9093709Z ........................................................................ [ 60%]
+2026-12-06T04:54:12.6934560Z ........................................................................ [ 62%]
+2026-12-06T04:54:24.6344373Z .................xx..................................................... [ 64%]
+2026-12-06T04:54:43.2867185Z ........................................................................ [ 66%]
+2026-12-06T04:54:46.1762824Z ........................................................................ [ 69%]
+2026-12-06T04:55:11.3710459Z ........................................................................ [ 71%]
+2026-12-06T04:55:12.9970420Z ........................................................................ [ 73%]
+2026-12-06T04:55:13.0526677Z ........................................................................ [ 75%]
+2026-12-06T04:55:13.0937019Z ........................................................................ [ 77%]
+2026-12-06T04:55:24.2751540Z .....................F.................................................. [ 79%]
+2026-12-06T04:55:34.9383019Z ..............................................s......................... [ 82%]
+2026-12-06T04:56:32.1545754Z ........................................................................ [ 84%]
+2026-12-06T04:56:37.1529264Z ........................................................................ [ 86%]
+2026-12-06T04:56:54.6929299Z ........................................................................ [ 88%]
+2026-12-06T04:56:54.7847671Z ........................................................................ [ 90%]
+2026-12-06T04:56:59.1128906Z ........................................................................ [ 92%]
+2026-12-06T04:57:09.3588942Z ........................................................................ [ 95%]
+2026-12-06T04:59:32.5587745Z ........................................................................ [ 97%]
+2026-12-06T04:59:49.3299466Z ........................................................................ [ 99%]
+2026-12-06T04:59:49.7841864Z ....................                                                     [100%]
+2026-12-06T04:59:49.7842690Z =================================== FAILURES ===================================
+2026-12-06T04:59:49.7843614Z ________ test_the_committed_manifest_and_block_are_what_the_tree_gives _________
+2026-12-06T04:59:49.7844202Z 
+2026-12-06T04:59:49.7844733Z srp = <module '_srp' from '/home/runner/work/contabench/contabench/scripts/signing_reader_parity.py'>
+2026-12-06T04:59:49.7847395Z report = {'schema_version': 1, 'decision': 'DECISIONS.md D167, D181', 'what': 'the four signing readers of DECISIONS.md on host... moves; the H4 repair applied by D181. Decides nothing, signs nothing, authorizes nothing', 'no_model_call': True, ...}
+2026-12-06T04:59:49.7849346Z 
+2026-12-06T04:59:49.7849862Z     def test_the_committed_manifest_and_block_are_what_the_tree_gives(srp, report) -> None:
+2026-12-06T04:59:49.7850990Z >       assert (ROOT / srp.OUT_REL).read_text(encoding="utf-8") == srp.render(report)
+2026-12-06T04:59:49.7851874Z E       assert '{\n  "schema...  }\n  }\n}\n' == '{\n  "schema...  }\n  }\n}\n'
+2026-12-06T04:59:49.7852522Z E         
+2026-12-06T04:59:49.7853139Z E         Skipping 26728 identical leading characters in diff, use -v to show
+2026-12-06T04:59:49.7854054Z E         + _evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435094804.log": {
+2026-12-06T04:59:49.7855043Z E         - _evidence/283c4b886121021da4f0e6e84bcacd34258c4e68/job_145935093814.log": {
+2026-12-06T04:59:49.7855950Z E         -           "level": 1,
+2026-12-06T04:59:49.7856443Z E         -           "through": [
+2026-12-06T04:59:49.7857019Z E         -             "engine_fingerprint"
+2026-12-06T04:59:49.7857543Z E         -           ]
+2026-12-06T04:59:49.7857949Z E         -         },
+2026-12-06T04:59:49.7858751Z E         -         "data/manifests/ci_evidence/283c4b886121021da4f0e6e84bcacd34258c4e68/job_145935095327.log": {
+2026-12-06T04:59:49.7859627Z E         -           "level": 1,
+2026-12-06T04:59:49.7860179Z E         -           "through": [
+2026-12-06T04:59:49.7860866Z E         -             "engine_fingerprint"
+2026-12-06T04:59:49.7861370Z E         -           ]
+2026-12-06T04:59:49.7861818Z E         -         },
+2026-12-06T04:59:49.7862605Z E         -         "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435094804.log": {
+2026-12-06T04:59:49.7863489Z E                     "level": 1,
+2026-12-06T04:59:49.7863977Z E                     "through": [
+2026-12-06T04:59:49.7864476Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7865007Z E                     ]
+2026-12-06T04:59:49.7865628Z E                   },
+2026-12-06T04:59:49.7866433Z E                   "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435095067.log": {
+2026-12-06T04:59:49.7867310Z E                     "level": 1,
+2026-12-06T04:59:49.7867783Z E                     "through": [
+2026-12-06T04:59:49.7868307Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7868838Z E                     ]
+2026-12-06T04:59:49.7869246Z E                   },
+2026-12-06T04:59:49.7870051Z E                   "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941662793.log": {
+2026-12-06T04:59:49.7870961Z E                     "level": 1,
+2026-12-06T04:59:49.7871450Z E                     "through": [
+2026-12-06T04:59:49.7871963Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7872450Z E                     ]
+2026-12-06T04:59:49.7872897Z E                   },
+2026-12-06T04:59:49.7873911Z E                   "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941663172.log": {
+2026-12-06T04:59:49.7874823Z E                     "level": 1,
+2026-12-06T04:59:49.7875316Z E                     "through": [
+2026-12-06T04:59:49.7876016Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7876522Z E                     ]
+2026-12-06T04:59:49.7876919Z E                   },
+2026-12-06T04:59:49.7877732Z E                   "data/manifests/ci_evidence/79df482e6a9d7cd9b9cc5f65ec82ba0ada68a7de/job_145004951953.log": {
+2026-12-06T04:59:49.7878634Z E                     "level": 1,
+2026-12-06T04:59:49.7879118Z E                     "through": [
+2026-12-06T04:59:49.7879620Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7880135Z E                     ]
+2026-12-06T04:59:49.7880571Z E                   },
+2026-12-06T04:59:49.7881404Z E                   "data/manifests/ci_evidence/7dd36ef3e4bb3dfdec91d1cfb4d5ad4bae4fbf8b/job_145004882598.log": {
+2026-12-06T04:59:49.7882301Z E                     "level": 1,
+2026-12-06T04:59:49.7882784Z E                     "through": [
+2026-12-06T04:59:49.7883439Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7883996Z E                     ]
+2026-12-06T04:59:49.7884416Z E                   },
+2026-12-06T04:59:49.7885168Z E                   "data/manifests/ci_evidence/7e8b1a92e015dbd9a20ce5b8c5d5c141dbcb84c0/job_145005172151.log": {
+2026-12-06T04:59:49.7886225Z E                     "level": 1,
+2026-12-06T04:59:49.7886726Z E                     "through": [
+2026-12-06T04:59:49.7887265Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7887770Z E                     ]
+2026-12-06T04:59:49.7888201Z E                   },
+2026-12-06T04:59:49.7888981Z E                   "data/manifests/ci_evidence/98fff1a9e2720afa936178eb85386b2e40c16b3e/job_145832622891.log": {
+2026-12-06T04:59:49.7889843Z E                     "level": 1,
+2026-12-06T04:59:49.7890423Z E                     "through": [
+2026-12-06T04:59:49.7890930Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7891438Z E                     ]
+2026-12-06T04:59:49.7891922Z E                   },
+2026-12-06T04:59:49.7892678Z E                   "data/manifests/ci_evidence/98fff1a9e2720afa936178eb85386b2e40c16b3e/job_145832623296.log": {
+2026-12-06T04:59:49.7893581Z E                     "level": 1,
+2026-12-06T04:59:49.7894064Z E                     "through": [
+2026-12-06T04:59:49.7894554Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7895235Z E                     ]
+2026-12-06T04:59:49.7895792Z E                   },
+2026-12-06T04:59:49.7896569Z E                   "data/manifests/ci_evidence/b49374f1eb180fc448d5b31dc7d1046c5a8ae835/job_144267244370.log": {
+2026-12-06T04:59:49.7897510Z E                     "level": 1,
+2026-12-06T04:59:49.7897980Z E                     "through": [
+2026-12-06T04:59:49.7898505Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7899012Z E                     ]
+2026-12-06T04:59:49.7899463Z E                   },
+2026-12-06T04:59:49.7900267Z E                   "data/manifests/ci_evidence/e39bd3501a1d58db1b140660cf1a93a17009b802/job_145004958920.log": {
+2026-12-06T04:59:49.7901142Z E                     "level": 1,
+2026-12-06T04:59:49.7901629Z E                     "through": [
+2026-12-06T04:59:49.7902134Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7902683Z E                     ]
+2026-12-06T04:59:49.7903138Z E                   },
+2026-12-06T04:59:49.7903903Z E                   "data/manifests/ci_evidence/e39bd3501a1d58db1b140660cf1a93a17009b802/job_145004959361.log": {
+2026-12-06T04:59:49.7904778Z E                     "level": 1,
+2026-12-06T04:59:49.7905265Z E                     "through": [
+2026-12-06T04:59:49.7905975Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7906524Z E                     ]
+2026-12-06T04:59:49.7906936Z E                   },
+2026-12-06T04:59:49.7907732Z E                   "data/manifests/ci_evidence/fc9839ae4b7f4f084e4c7559e7bf67f51c1eafc4/job_145024728867.log": {
+2026-12-06T04:59:49.7908619Z E         -           "level": 1,
+2026-12-06T04:59:49.7909124Z E         -           "through": [
+2026-12-06T04:59:49.7909640Z E         -             "engine_fingerprint"
+2026-12-06T04:59:49.7910140Z E         -           ]
+2026-12-06T04:59:49.7910550Z E         -         },
+2026-12-06T04:59:49.7911364Z E         -         "data/manifests/ci_evidence/ffb8ed3e68e3e70fe71abadf056d50c243ced08d/job_145841667656.log": {
+2026-12-06T04:59:49.7912278Z E                     "level": 1,
+2026-12-06T04:59:49.7912752Z E                     "through": [
+2026-12-06T04:59:49.7913290Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7913781Z E                     ]
+2026-12-06T04:59:49.7914225Z E                   },
+2026-12-06T04:59:49.7915004Z E                   "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839134875.log": {
+2026-12-06T04:59:49.7916024Z E                     "level": 1,
+2026-12-06T04:59:49.7916507Z E                     "through": [
+2026-12-06T04:59:49.7916990Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7917699Z E                     ]
+2026-12-06T04:59:49.7918155Z E                   },
+2026-12-06T04:59:49.7918929Z E                   "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839135106.log": {
+2026-12-06T04:59:49.7919809Z E                     "level": 1,
+2026-12-06T04:59:49.7920286Z E                     "through": [
+2026-12-06T04:59:49.7920819Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7921321Z E                     ]
+2026-12-06T04:59:49.7921720Z E                   },
+2026-12-06T04:59:49.7922230Z E                   "data/manifests/ci_receipt.json": {
+2026-12-06T04:59:49.7922779Z E                     "level": 1,
+2026-12-06T04:59:49.7923333Z E                     "through": [
+2026-12-06T04:59:49.7923828Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7924317Z E                     ]
+2026-12-06T04:59:49.7924768Z E                   },
+2026-12-06T04:59:49.7925253Z E                   "data/manifests/decision_scope.json": {
+2026-12-06T04:59:49.7926033Z E                     "level": 1,
+2026-12-06T04:59:49.7926514Z E                     "through": [
+2026-12-06T04:59:49.7927114Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7927926Z E                     ]
+2026-12-06T04:59:49.7928330Z E                   },
+2026-12-06T04:59:49.7928973Z E                   "data/manifests/gold_hashes.json": {
+2026-12-06T04:59:49.7929538Z E                     "level": 1,
+2026-12-06T04:59:49.7930097Z E                     "through": [
+2026-12-06T04:59:49.7930663Z E                       "engine_fingerprint",
+2026-12-06T04:59:49.7931212Z E                       "src/contabench/frozen.py"
+2026-12-06T04:59:49.7931785Z E                     ]
+2026-12-06T04:59:49.7932205Z E                   },
+2026-12-06T04:59:49.7932893Z E                   "data/manifests/leak_probe_rehearsal.json": {
+2026-12-06T04:59:49.7933519Z E                     "level": 1,
+2026-12-06T04:59:49.7933975Z E                     "through": [
+2026-12-06T04:59:49.7934499Z E                       "src/contabench/frozen.py"
+2026-12-06T04:59:49.7935061Z E                     ]
+2026-12-06T04:59:49.7935652Z E                   },
+2026-12-06T04:59:49.7936201Z E                   "data/manifests/pilot_pending_amendments.json": {
+2026-12-06T04:59:49.7936805Z E                     "level": 1,
+2026-12-06T04:59:49.7937289Z E                     "through": [
+2026-12-06T04:59:49.7937807Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7938301Z E                     ]
+2026-12-06T04:59:49.7938721Z E                   },
+2026-12-06T04:59:49.7939203Z E                   "data/manifests/recollection_plan.json": {
+2026-12-06T04:59:49.7939788Z E                     "level": 1,
+2026-12-06T04:59:49.7940281Z E                     "through": [
+2026-12-06T04:59:49.7940750Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7941262Z E                     ]
+2026-12-06T04:59:49.7941677Z E                   },
+2026-12-06T04:59:49.7942171Z E                   "data/manifests/replay_receipt.json": {
+2026-12-06T04:59:49.7942748Z E                     "level": 1,
+2026-12-06T04:59:49.7943590Z E                     "through": [
+2026-12-06T04:59:49.7944049Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7944563Z E                     ]
+2026-12-06T04:59:49.7945013Z E                   },
+2026-12-06T04:59:49.7945720Z E                   "data/manifests/statute_mutants_freshness.json": {
+2026-12-06T04:59:49.7946338Z E                     "level": 2,
+2026-12-06T04:59:49.7946769Z E                     "through": [
+2026-12-06T04:59:49.7947574Z E                       "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.7948142Z E                     ]
+2026-12-06T04:59:49.7948551Z E                   },
+2026-12-06T04:59:49.7949067Z E                   "data/manifests/statute_mutants_report.json": {
+2026-12-06T04:59:49.7949665Z E                     "level": 1,
+2026-12-06T04:59:49.7950185Z E                     "through": [
+2026-12-06T04:59:49.7950848Z E                       "src/contabench/frozen.py"
+2026-12-06T04:59:49.7951379Z E                     ]
+2026-12-06T04:59:49.7951800Z E                   },
+2026-12-06T04:59:49.7952299Z E                   "data/manifests/statute_report_adoption.json": {
+2026-12-06T04:59:49.7952964Z E                     "level": 2,
+2026-12-06T04:59:49.7953435Z E                     "through": [
+2026-12-06T04:59:49.7953971Z E                       "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.7954625Z E                     ]
+2026-12-06T04:59:49.7955035Z E                   },
+2026-12-06T04:59:49.7955838Z E                   "data/manifests/statute_report_adoption_history.json": {
+2026-12-06T04:59:49.7956499Z E                     "level": 2,
+2026-12-06T04:59:49.7956959Z E                     "through": [
+2026-12-06T04:59:49.7957549Z E                       "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.7958131Z E                     ]
+2026-12-06T04:59:49.7958577Z E                   },
+2026-12-06T04:59:49.7959057Z E                   "docs/DECISION_SCOPE.md": {
+2026-12-06T04:59:49.7959614Z E                     "level": 1,
+2026-12-06T04:59:49.7960117Z E                     "through": [
+2026-12-06T04:59:49.7960605Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7961142Z E                     ]
+2026-12-06T04:59:49.7961702Z E                   },
+2026-12-06T04:59:49.7962198Z E                   "paper/generated/tab-provenance.tex": {
+2026-12-06T04:59:49.7962790Z E                     "level": 2,
+2026-12-06T04:59:49.7963253Z E                     "through": [
+2026-12-06T04:59:49.7963845Z E                       "data/manifests/ci_receipt.json",
+2026-12-06T04:59:49.7964469Z E                       "data/manifests/gold_hashes.json",
+2026-12-06T04:59:49.7965122Z E                       "data/manifests/pilot_pending_amendments.json",
+2026-12-06T04:59:49.7966699Z E                       "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.7967276Z E                     ]
+2026-12-06T04:59:49.7967704Z E                   },
+2026-12-06T04:59:49.7968211Z E                   "tests/test_ci_recording_derived.py": {
+2026-12-06T04:59:49.7968773Z E                     "level": 2,
+2026-12-06T04:59:49.7969242Z E                     "through": [
+2026-12-06T04:59:49.7969825Z E                       "data/manifests/gold_hashes.json"
+2026-12-06T04:59:49.7970434Z E                     ]
+2026-12-06T04:59:49.7970894Z E                   }
+2026-12-06T04:59:49.7971301Z E                 },
+2026-12-06T04:59:49.7971725Z E                 "bound_by_name": []
+2026-12-06T04:59:49.7972195Z E               },
+2026-12-06T04:59:49.7972692Z E               "authorization_withdrawal_any_white_space": {
+2026-12-06T04:59:49.7973330Z E                 "in_the_engine_fingerprint": [
+2026-12-06T04:59:49.7973887Z E                   "src/contabench/frozen.py"
+2026-12-06T04:59:49.7974449Z E                 ],
+2026-12-06T04:59:49.7974930Z E                 "in_the_rfb_receipt_files": [],
+2026-12-06T04:59:49.7975665Z E                 "files_holding_a_moved_hash": {
+2026-12-06T04:59:49.7976591Z E                   "data/manifests/ci_evidence/222641ceed47e0d7b85b2633e754fc0793f21937/job_144391577633.log": {
+2026-12-06T04:59:49.7977460Z E                     "level": 1,
+2026-12-06T04:59:49.7977909Z E                     "through": [
+2026-12-06T04:59:49.7978441Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7978980Z E                     ]
+2026-12-06T04:59:49.7979441Z E                   },
+2026-12-06T04:59:49.7980194Z E                   "data/manifests/ci_evidence/222641ceed47e0d7b85b2633e754fc0793f21937/job_144391578054.log": {
+2026-12-06T04:59:49.7981044Z E                     "level": 1,
+2026-12-06T04:59:49.7981569Z E                     "through": [
+2026-12-06T04:59:49.7982064Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7982570Z E                     ]
+2026-12-06T04:59:49.7982994Z E                   },
+2026-12-06T04:59:49.7983757Z E         -         "data/manifests/ci_evidence/283c4b886121021da4f0e6e84bcacd34258c4e68/job_145935093814.log": {
+2026-12-06T04:59:49.7984846Z E         -           "level": 1,
+2026-12-06T04:59:49.7985310Z E         -           "through": [
+2026-12-06T04:59:49.7985988Z E         -             "engine_fingerprint"
+2026-12-06T04:59:49.7986510Z E         -           ]
+2026-12-06T04:59:49.7986925Z E         -         },
+2026-12-06T04:59:49.7987740Z E         -         "data/manifests/ci_evidence/283c4b886121021da4f0e6e84bcacd34258c4e68/job_145935095327.log": {
+2026-12-06T04:59:49.7988618Z E         -           "level": 1,
+2026-12-06T04:59:49.7989075Z E         -           "through": [
+2026-12-06T04:59:49.7989615Z E         -             "engine_fingerprint"
+2026-12-06T04:59:49.7990155Z E         -           ]
+2026-12-06T04:59:49.7990607Z E         -         },
+2026-12-06T04:59:49.7991372Z E                   "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435094804.log": {
+2026-12-06T04:59:49.7992230Z E                     "level": 1,
+2026-12-06T04:59:49.7992731Z E                     "through": [
+2026-12-06T04:59:49.7993221Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7993770Z E                     ]
+2026-12-06T04:59:49.7994191Z E                   },
+2026-12-06T04:59:49.7995085Z E                   "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435095067.log": {
+2026-12-06T04:59:49.7996197Z E                     "level": 1,
+2026-12-06T04:59:49.7996663Z E                     "through": [
+2026-12-06T04:59:49.7997174Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.7997687Z E                     ]
+2026-12-06T04:59:49.7998100Z E                   },
+2026-12-06T04:59:49.7998871Z E                   "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941662793.log": {
+2026-12-06T04:59:49.7999743Z E                     "level": 1,
+2026-12-06T04:59:49.8000222Z E                     "through": [
+2026-12-06T04:59:49.8000788Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8001298Z E                     ]
+2026-12-06T04:59:49.8001738Z E                   },
+2026-12-06T04:59:49.8002501Z E                   "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941663172.log": {
+2026-12-06T04:59:49.8003368Z E                     "level": 1,
+2026-12-06T04:59:49.8003876Z E                     "through": [
+2026-12-06T04:59:49.8004369Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8004884Z E                     ]
+2026-12-06T04:59:49.8005297Z E                   },
+2026-12-06T04:59:49.8006277Z E                   "data/manifests/ci_evidence/79df482e6a9d7cd9b9cc5f65ec82ba0ada68a7de/job_145004951953.log": {
+2026-12-06T04:59:49.8007183Z E                     "level": 1,
+2026-12-06T04:59:49.8007643Z E                     "through": [
+2026-12-06T04:59:49.8008146Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8008646Z E                     ]
+2026-12-06T04:59:49.8009086Z E                   },
+2026-12-06T04:59:49.8009882Z E                   "data/manifests/ci_evidence/7dd36ef3e4bb3dfdec91d1cfb4d5ad4bae4fbf8b/job_145004882598.log": {
+2026-12-06T04:59:49.8010837Z E                     "level": 1,
+2026-12-06T04:59:49.8011346Z E                     "through": [
+2026-12-06T04:59:49.8011871Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8012366Z E                     ]
+2026-12-06T04:59:49.8012807Z E                   },
+2026-12-06T04:59:49.8013574Z E                   "data/manifests/ci_evidence/7e8b1a92e015dbd9a20ce5b8c5d5c141dbcb84c0/job_145005172151.log": {
+2026-12-06T04:59:49.8014429Z E                     "level": 1,
+2026-12-06T04:59:49.8016045Z E                     "through": [
+2026-12-06T04:59:49.8016555Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8017117Z E                     ]
+2026-12-06T04:59:49.8017524Z E                   },
+2026-12-06T04:59:49.8018265Z E                   "data/manifests/ci_evidence/98fff1a9e2720afa936178eb85386b2e40c16b3e/job_145832622891.log": {
+2026-12-06T04:59:49.8019332Z E                     "level": 1,
+2026-12-06T04:59:49.8019795Z E                     "through": [
+2026-12-06T04:59:49.8020289Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8020791Z E                     ]
+2026-12-06T04:59:49.8021203Z E                   },
+2026-12-06T04:59:49.8022009Z E                   "data/manifests/ci_evidence/98fff1a9e2720afa936178eb85386b2e40c16b3e/job_145832623296.log": {
+2026-12-06T04:59:49.8022904Z E                     "level": 1,
+2026-12-06T04:59:49.8023376Z E                     "through": [
+2026-12-06T04:59:49.8023878Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8024376Z E                     ]
+2026-12-06T04:59:49.8024820Z E                   },
+2026-12-06T04:59:49.8025727Z E                   "data/manifests/ci_evidence/b49374f1eb180fc448d5b31dc7d1046c5a8ae835/job_144267244370.log": {
+2026-12-06T04:59:49.8026582Z E                     "level": 1,
+2026-12-06T04:59:49.8027090Z E                     "through": [
+2026-12-06T04:59:49.8027616Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8028163Z E                     ]
+2026-12-06T04:59:49.8028580Z E                   },
+2026-12-06T04:59:49.8029318Z E                   "data/manifests/ci_evidence/e39bd3501a1d58db1b140660cf1a93a17009b802/job_145004958920.log": {
+2026-12-06T04:59:49.8030354Z E                     "level": 1,
+2026-12-06T04:59:49.8030821Z E                     "through": [
+2026-12-06T04:59:49.8031340Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8031845Z E                     ]
+2026-12-06T04:59:49.8032266Z E                   },
+2026-12-06T04:59:49.8033075Z E                   "data/manifests/ci_evidence/e39bd3501a1d58db1b140660cf1a93a17009b802/job_145004959361.log": {
+2026-12-06T04:59:49.8033940Z E                     "level": 1,
+2026-12-06T04:59:49.8034439Z E                     "through": [
+2026-12-06T04:59:49.8034934Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8035443Z E                     ]
+2026-12-06T04:59:49.8036048Z E                   },
+2026-12-06T04:59:49.8036803Z E                   "data/manifests/ci_evidence/fc9839ae4b7f4f084e4c7559e7bf67f51c1eafc4/job_145024728867.log": {
+2026-12-06T04:59:49.8037692Z E         -           "level": 1,
+2026-12-06T04:59:49.8038233Z E         -           "through": [
+2026-12-06T04:59:49.8038741Z E         -             "engine_fingerprint"
+2026-12-06T04:59:49.8039272Z E         -           ]
+2026-12-06T04:59:49.8039689Z E         -         },
+2026-12-06T04:59:49.8040471Z E         -         "data/manifests/ci_evidence/ffb8ed3e68e3e70fe71abadf056d50c243ced08d/job_145841667656.log": {
+2026-12-06T04:59:49.8041378Z E                     "level": 1,
+2026-12-06T04:59:49.8041829Z E                     "through": [
+2026-12-06T04:59:49.8042327Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8042839Z E                     ]
+2026-12-06T04:59:49.8043290Z E                   },
+2026-12-06T04:59:49.8044069Z E                   "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839134875.log": {
+2026-12-06T04:59:49.8044935Z E                     "level": 1,
+2026-12-06T04:59:49.8045412Z E                     "through": [
+2026-12-06T04:59:49.8046076Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8046600Z E                     ]
+2026-12-06T04:59:49.8047155Z E                   },
+2026-12-06T04:59:49.8047908Z E                   "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839135106.log": {
+2026-12-06T04:59:49.8048796Z E                     "level": 1,
+2026-12-06T04:59:49.8049162Z E                     "through": [
+2026-12-06T04:59:49.8049459Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8049772Z E                     ]
+2026-12-06T04:59:49.8050119Z E                   },
+2026-12-06T04:59:49.8050399Z E                   "data/manifests/ci_receipt.json": {
+2026-12-06T04:59:49.8050784Z E                     "level": 1,
+2026-12-06T04:59:49.8051255Z E                     "through": [
+2026-12-06T04:59:49.8051553Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8051890Z E                     ]
+2026-12-06T04:59:49.8052137Z E                   },
+2026-12-06T04:59:49.8052484Z E                   "data/manifests/decision_scope.json": {
+2026-12-06T04:59:49.8052810Z E                     "level": 1,
+2026-12-06T04:59:49.8053096Z E                     "through": [
+2026-12-06T04:59:49.8053404Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8053688Z E                     ]
+2026-12-06T04:59:49.8053980Z E                   },
+2026-12-06T04:59:49.8054273Z E                   "data/manifests/gold_hashes.json": {
+2026-12-06T04:59:49.8054627Z E                     "level": 1,
+2026-12-06T04:59:49.8054920Z E                     "through": [
+2026-12-06T04:59:49.8055223Z E                       "engine_fingerprint",
+2026-12-06T04:59:49.8055779Z E                       "src/contabench/frozen.py"
+2026-12-06T04:59:49.8056106Z E                     ]
+2026-12-06T04:59:49.8056362Z E                   },
+2026-12-06T04:59:49.8056724Z E                   "data/manifests/leak_probe_rehearsal.json": {
+2026-12-06T04:59:49.8057052Z E                     "level": 1,
+2026-12-06T04:59:49.8057359Z E                     "through": [
+2026-12-06T04:59:49.8057712Z E                       "src/contabench/frozen.py"
+2026-12-06T04:59:49.8058139Z E                     ]
+2026-12-06T04:59:49.8058446Z E                   },
+2026-12-06T04:59:49.8058757Z E                   "data/manifests/pilot_pending_amendments.json": {
+2026-12-06T04:59:49.8059120Z E                     "level": 1,
+2026-12-06T04:59:49.8059402Z E                     "through": [
+2026-12-06T04:59:49.8059691Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8059992Z E                     ]
+2026-12-06T04:59:49.8060245Z E                   },
+2026-12-06T04:59:49.8060602Z E                   "data/manifests/recollection_plan.json": {
+2026-12-06T04:59:49.8060939Z E                     "level": 1,
+2026-12-06T04:59:49.8061226Z E                     "through": [
+2026-12-06T04:59:49.8061558Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8061867Z E                     ]
+2026-12-06T04:59:49.8062129Z E                   },
+2026-12-06T04:59:49.8062478Z E                   "data/manifests/replay_receipt.json": {
+2026-12-06T04:59:49.8062838Z E                     "level": 1,
+2026-12-06T04:59:49.8063195Z E                     "through": [
+2026-12-06T04:59:49.8063501Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8063797Z E                     ]
+2026-12-06T04:59:49.8064094Z E                   },
+2026-12-06T04:59:49.8064412Z E                   "data/manifests/statute_mutants_freshness.json": {
+2026-12-06T04:59:49.8064779Z E                     "level": 2,
+2026-12-06T04:59:49.8065062Z E                     "through": [
+2026-12-06T04:59:49.8065424Z E                       "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.8066005Z E                     ]
+2026-12-06T04:59:49.8066317Z E                   },
+2026-12-06T04:59:49.8066793Z E                   "data/manifests/statute_mutants_report.json": {
+2026-12-06T04:59:49.8067165Z E                     "level": 1,
+2026-12-06T04:59:49.8067444Z E                     "through": [
+2026-12-06T04:59:49.8067780Z E                       "src/contabench/frozen.py"
+2026-12-06T04:59:49.8068113Z E                     ]
+2026-12-06T04:59:49.8068367Z E                   },
+2026-12-06T04:59:49.8068721Z E                   "data/manifests/statute_report_adoption.json": {
+2026-12-06T04:59:49.8069079Z E                     "level": 2,
+2026-12-06T04:59:49.8069417Z E                     "through": [
+2026-12-06T04:59:49.8069745Z E                       "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.8070091Z E                     ]
+2026-12-06T04:59:49.8070372Z E                   },
+2026-12-06T04:59:49.8070703Z E                   "data/manifests/statute_report_adoption_history.json": {
+2026-12-06T04:59:49.8071249Z E                     "level": 2,
+2026-12-06T04:59:49.8071525Z E                     "through": [
+2026-12-06T04:59:49.8071837Z E                       "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.8072283Z E                     ]
+2026-12-06T04:59:49.8072535Z E                   },
+2026-12-06T04:59:49.8072827Z E                   "docs/DECISION_SCOPE.md": {
+2026-12-06T04:59:49.8073168Z E                     "level": 1,
+2026-12-06T04:59:49.8073428Z E                     "through": [
+2026-12-06T04:59:49.8073769Z E                       "engine_fingerprint"
+2026-12-06T04:59:49.8074093Z E                     ]
+2026-12-06T04:59:49.8074365Z E                   },
+2026-12-06T04:59:49.8074685Z E                   "paper/generated/tab-provenance.tex": {
+2026-12-06T04:59:49.8075049Z E                     "level": 2,
+2026-12-06T04:59:49.8075378Z E                     "through": [
+2026-12-06T04:59:49.8075898Z E                       "data/manifests/ci_receipt.json",
+2026-12-06T04:59:49.8076266Z E                       "data/manifests/gold_hashes.json",
+2026-12-06T04:59:49.8076658Z E                       "data/manifests/pilot_pending_amendments.json",
+2026-12-06T04:59:49.8077075Z E                       "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.8077487Z E                     ]
+2026-12-06T04:59:49.8077749Z E                   },
+2026-12-06T04:59:49.8078179Z E                   "tests/test_ci_recording_derived.py": {
+2026-12-06T04:59:49.8078572Z E                     "level": 2,
+2026-12-06T04:59:49.8078881Z E                     "through": [
+2026-12-06T04:59:49.8079200Z E                       "data/manifests/gold_hashes.json"
+2026-12-06T04:59:49.8079520Z E                     ]
+2026-12-06T04:59:49.8079775Z E                   }
+2026-12-06T04:59:49.8080047Z E                 },
+2026-12-06T04:59:49.8080318Z E                 "bound_by_name": []
+2026-12-06T04:59:49.8080634Z E               },
+2026-12-06T04:59:49.8080937Z E               "strict_withdrawal_any_white_space": {
+2026-12-06T04:59:49.8081286Z E                 "in_the_engine_fingerprint": [],
+2026-12-06T04:59:49.8081642Z E                 "in_the_rfb_receipt_files": [],
+2026-12-06T04:59:49.8082006Z E                 "files_holding_a_moved_hash": {
+2026-12-06T04:59:49.8082399Z E                   "data/manifests/strict_json_migration_rehearsal.json": {
+2026-12-06T04:59:49.8082799Z E                     "level": 1,
+2026-12-06T04:59:49.8083089Z E                     "through": [
+2026-12-06T04:59:49.8083407Z E                       "scripts/strict_json_migration.py"
+2026-12-06T04:59:49.8083721Z E                     ]
+2026-12-06T04:59:49.8084035Z E                   },
+2026-12-06T04:59:49.8086382Z E                   "data/manifests/strict_json_migration_rehearsal_progress.jsonl": {
+2026-12-06T04:59:49.8086803Z E                     "level": 2,
+2026-12-06T04:59:49.8087134Z E                     "through": [
+2026-12-06T04:59:49.8087498Z E                       "data/manifests/strict_json_migration_rehearsal.json"
+2026-12-06T04:59:49.8087849Z E                     ]
+2026-12-06T04:59:49.8088130Z E                   },
+2026-12-06T04:59:49.8088448Z E                   "data/manifests/strict_json_migration_rehearsal_run.json": {
+2026-12-06T04:59:49.8088860Z E                     "level": 2,
+2026-12-06T04:59:49.8089159Z E                     "through": [
+2026-12-06T04:59:49.8089500Z E                       "data/manifests/strict_json_migration_rehearsal.json"
+2026-12-06T04:59:49.8089874Z E                     ]
+2026-12-06T04:59:49.8090222Z E                   },
+2026-12-06T04:59:49.8090554Z E                   "data/manifests/strict_json_rehearsal_dry_run.json": {
+2026-12-06T04:59:49.8090960Z E                     "level": 1,
+2026-12-06T04:59:49.8091237Z E                     "through": [
+2026-12-06T04:59:49.8091552Z E                       "scripts/strict_json_migration.py"
+2026-12-06T04:59:49.8091904Z E                     ]
+2026-12-06T04:59:49.8092157Z E                   }
+2026-12-06T04:59:49.8092442Z E                 },
+2026-12-06T04:59:49.8092844Z E                 "bound_by_name": [
+2026-12-06T04:59:49.8093267Z E                   "scripts/strict_json_migration.py BOUND_FILES (the rehearsal manifest)",
+2026-12-06T04:59:49.8093778Z E                   "scripts/strict_json_migration.py DRY_BOUND_FILES (the dry run)"
+2026-12-06T04:59:49.8094144Z E                 ]
+2026-12-06T04:59:49.8094450Z E               },
+2026-12-06T04:59:49.8094735Z E               "strict_line_names_a_packet_policy": {
+2026-12-06T04:59:49.8095125Z E                 "in_the_engine_fingerprint": [],
+2026-12-06T04:59:49.8095627Z E                 "in_the_rfb_receipt_files": [],
+2026-12-06T04:59:49.8095970Z E                 "files_holding_a_moved_hash": {
+2026-12-06T04:59:49.8096394Z E                   "data/manifests/strict_json_migration_rehearsal.json": {
+2026-12-06T04:59:49.8096775Z E                     "level": 1,
+2026-12-06T04:59:49.8097068Z E                     "through": [
+2026-12-06T04:59:49.8097395Z E                       "scripts/strict_json_migration.py"
+2026-12-06T04:59:49.8097732Z E                     ]
+2026-12-06T04:59:49.8098052Z E                   },
+2026-12-06T04:59:49.8098411Z E                   "data/manifests/strict_json_migration_rehearsal_progress.jsonl": {
+2026-12-06T04:59:49.8098814Z E                     "level": 2,
+2026-12-06T04:59:49.8099107Z E                     "through": [
+2026-12-06T04:59:49.8099578Z E                       "data/manifests/strict_json_migration_rehearsal.json"
+2026-12-06T04:59:49.8099971Z E                     ]
+2026-12-06T04:59:49.8100228Z E                   },
+2026-12-06T04:59:49.8100536Z E                   "data/manifests/strict_json_migration_rehearsal_run.json": {
+2026-12-06T04:59:49.8100961Z E                     "level": 2,
+2026-12-06T04:59:49.8101251Z E                     "through": [
+2026-12-06T04:59:49.8101595Z E                       "data/manifests/strict_json_migration_rehearsal.json"
+2026-12-06T04:59:49.8101939Z E                     ]
+2026-12-06T04:59:49.8102175Z E                   },
+2026-12-06T04:59:49.8102530Z E                   "data/manifests/strict_json_rehearsal_dry_run.json": {
+2026-12-06T04:59:49.8102918Z E                     "level": 1,
+2026-12-06T04:59:49.8103231Z E                     "through": [
+2026-12-06T04:59:49.8103561Z E                       "scripts/strict_json_migration.py"
+2026-12-06T04:59:49.8103897Z E                     ]
+2026-12-06T04:59:49.8104185Z E                   }
+2026-12-06T04:59:49.8104450Z E                 },
+2026-12-06T04:59:49.8104724Z E                 "bound_by_name": [
+2026-12-06T04:59:49.8105120Z E                   "scripts/strict_json_migration.py BOUND_FILES (the rehearsal manifest)",
+2026-12-06T04:59:49.8105785Z E                   "scripts/strict_json_migration.py DRY_BOUND_FILES (the dry run)"
+2026-12-06T04:59:49.8106351Z E                 ]
+2026-12-06T04:59:49.8106641Z E               }
+2026-12-06T04:59:49.8106881Z E             }
+2026-12-06T04:59:49.8107185Z E           }
+2026-12-06T04:59:49.8107311Z 
+2026-12-06T04:59:49.8107501Z tests/test_signing_reader_parity.py:36: AssertionError
+2026-12-06T04:59:49.8107925Z =========================== short test summary info ============================
+2026-12-06T04:59:49.8108758Z FAILED tests/test_signing_reader_parity.py::test_the_committed_manifest_and_block_are_what_the_tree_gives - assert '{\n  "schema...  }\n  }\n}\n' == '{\n  "schema...  }\n  }\n}\n'
+2026-12-06T04:59:49.8109428Z   
+2026-12-06T04:59:49.8109782Z   Skipping 26728 identical leading characters in diff, use -v to show
+2026-12-06T04:59:49.8110286Z   + _evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435094804.log": {
+2026-12-06T04:59:49.8110828Z   - _evidence/283c4b886121021da4f0e6e84bcacd34258c4e68/job_145935093814.log": {
+2026-12-06T04:59:49.8111285Z   -           "level": 1,
+2026-12-06T04:59:49.8111541Z   -           "through": [
+2026-12-06T04:59:49.8111867Z   -             "engine_fingerprint"
+2026-12-06T04:59:49.8112178Z   -           ]
+2026-12-06T04:59:49.8112434Z   -         },
+2026-12-06T04:59:49.8112887Z   -         "data/manifests/ci_evidence/283c4b886121021da4f0e6e84bcacd34258c4e68/job_145935095327.log": {
+2026-12-06T04:59:49.8113518Z   -           "level": 1,
+2026-12-06T04:59:49.8113801Z   -           "through": [
+2026-12-06T04:59:49.8114101Z   -             "engine_fingerprint"
+2026-12-06T04:59:49.8114385Z   -           ]
+2026-12-06T04:59:49.8114663Z   -         },
+2026-12-06T04:59:49.8115066Z   -         "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435094804.log": {
+2026-12-06T04:59:49.8115745Z               "level": 1,
+2026-12-06T04:59:49.8116030Z               "through": [
+2026-12-06T04:59:49.8116275Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8116613Z               ]
+2026-12-06T04:59:49.8116849Z             },
+2026-12-06T04:59:49.8117307Z             "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435095067.log": {
+2026-12-06T04:59:49.8117785Z               "level": 1,
+2026-12-06T04:59:49.8118040Z               "through": [
+2026-12-06T04:59:49.8118383Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8118682Z               ]
+2026-12-06T04:59:49.8118916Z             },
+2026-12-06T04:59:49.8119337Z             "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941662793.log": {
+2026-12-06T04:59:49.8119781Z               "level": 1,
+2026-12-06T04:59:49.8120115Z               "through": [
+2026-12-06T04:59:49.8120521Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8120821Z               ]
+2026-12-06T04:59:49.8121067Z             },
+2026-12-06T04:59:49.8121512Z             "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941663172.log": {
+2026-12-06T04:59:49.8121983Z               "level": 1,
+2026-12-06T04:59:49.8122242Z               "through": [
+2026-12-06T04:59:49.8122496Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8122799Z               ]
+2026-12-06T04:59:49.8123034Z             },
+2026-12-06T04:59:49.8123518Z             "data/manifests/ci_evidence/79df482e6a9d7cd9b9cc5f65ec82ba0ada68a7de/job_145004951953.log": {
+2026-12-06T04:59:49.8123969Z               "level": 1,
+2026-12-06T04:59:49.8124222Z               "through": [
+2026-12-06T04:59:49.8124519Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8124817Z               ]
+2026-12-06T04:59:49.8125055Z             },
+2026-12-06T04:59:49.8125678Z             "data/manifests/ci_evidence/7dd36ef3e4bb3dfdec91d1cfb4d5ad4bae4fbf8b/job_145004882598.log": {
+2026-12-06T04:59:49.8126166Z               "level": 1,
+2026-12-06T04:59:49.8126494Z               "through": [
+2026-12-06T04:59:49.8126784Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8127071Z               ]
+2026-12-06T04:59:49.8127306Z             },
+2026-12-06T04:59:49.8127725Z             "data/manifests/ci_evidence/7e8b1a92e015dbd9a20ce5b8c5d5c141dbcb84c0/job_145005172151.log": {
+2026-12-06T04:59:49.8128225Z               "level": 1,
+2026-12-06T04:59:49.8128500Z               "through": [
+2026-12-06T04:59:49.8128756Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8129086Z               ]
+2026-12-06T04:59:49.8129366Z             },
+2026-12-06T04:59:49.8129794Z             "data/manifests/ci_evidence/98fff1a9e2720afa936178eb85386b2e40c16b3e/job_145832622891.log": {
+2026-12-06T04:59:49.8130397Z               "level": 1,
+2026-12-06T04:59:49.8130645Z               "through": [
+2026-12-06T04:59:49.8130959Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8131250Z               ]
+2026-12-06T04:59:49.8131487Z             },
+2026-12-06T04:59:49.8131912Z             "data/manifests/ci_evidence/98fff1a9e2720afa936178eb85386b2e40c16b3e/job_145832623296.log": {
+2026-12-06T04:59:49.8132385Z               "level": 1,
+2026-12-06T04:59:49.8132715Z               "through": [
+2026-12-06T04:59:49.8132990Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8133266Z               ]
+2026-12-06T04:59:49.8133530Z             },
+2026-12-06T04:59:49.8133919Z             "data/manifests/ci_evidence/b49374f1eb180fc448d5b31dc7d1046c5a8ae835/job_144267244370.log": {
+2026-12-06T04:59:49.8134507Z               "level": 1,
+2026-12-06T04:59:49.8134771Z               "through": [
+2026-12-06T04:59:49.8135030Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8135373Z               ]
+2026-12-06T04:59:49.8135819Z             },
+2026-12-06T04:59:49.8136266Z             "data/manifests/ci_evidence/e39bd3501a1d58db1b140660cf1a93a17009b802/job_145004958920.log": {
+2026-12-06T04:59:49.8136720Z               "level": 1,
+2026-12-06T04:59:49.8136982Z               "through": [
+2026-12-06T04:59:49.8137327Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8137607Z               ]
+2026-12-06T04:59:49.8137845Z             },
+2026-12-06T04:59:49.8138272Z             "data/manifests/ci_evidence/e39bd3501a1d58db1b140660cf1a93a17009b802/job_145004959361.log": {
+2026-12-06T04:59:49.8138717Z               "level": 1,
+2026-12-06T04:59:49.8139037Z               "through": [
+2026-12-06T04:59:49.8139300Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8139582Z               ]
+2026-12-06T04:59:49.8139830Z             },
+2026-12-06T04:59:49.8140217Z             "data/manifests/ci_evidence/fc9839ae4b7f4f084e4c7559e7bf67f51c1eafc4/job_145024728867.log": {
+2026-12-06T04:59:49.8140707Z   -           "level": 1,
+2026-12-06T04:59:49.8140981Z   -           "through": [
+2026-12-06T04:59:49.8141238Z   -             "engine_fingerprint"
+2026-12-06T04:59:49.8141543Z   -           ]
+2026-12-06T04:59:49.8141929Z   -         },
+2026-12-06T04:59:49.8142345Z   -         "data/manifests/ci_evidence/ffb8ed3e68e3e70fe71abadf056d50c243ced08d/job_145841667656.log": {
+2026-12-06T04:59:49.8142779Z               "level": 1,
+2026-12-06T04:59:49.8143016Z               "through": [
+2026-12-06T04:59:49.8143301Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8143578Z               ]
+2026-12-06T04:59:49.8143835Z             },
+2026-12-06T04:59:49.8144236Z             "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839134875.log": {
+2026-12-06T04:59:49.8144677Z               "level": 1,
+2026-12-06T04:59:49.8144989Z               "through": [
+2026-12-06T04:59:49.8145265Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8145777Z               ]
+2026-12-06T04:59:49.8146037Z             },
+2026-12-06T04:59:49.8146422Z             "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839135106.log": {
+2026-12-06T04:59:49.8146872Z               "level": 1,
+2026-12-06T04:59:49.8147128Z               "through": [
+2026-12-06T04:59:49.8147393Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8147692Z               ]
+2026-12-06T04:59:49.8147956Z             },
+2026-12-06T04:59:49.8148226Z             "data/manifests/ci_receipt.json": {
+2026-12-06T04:59:49.8148566Z               "level": 1,
+2026-12-06T04:59:49.8148806Z               "through": [
+2026-12-06T04:59:49.8149128Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8149408Z               ]
+2026-12-06T04:59:49.8149634Z             },
+2026-12-06T04:59:49.8149923Z             "data/manifests/decision_scope.json": {
+2026-12-06T04:59:49.8150262Z               "level": 1,
+2026-12-06T04:59:49.8150575Z               "through": [
+2026-12-06T04:59:49.8150841Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8151131Z               ]
+2026-12-06T04:59:49.8151390Z             },
+2026-12-06T04:59:49.8151653Z             "data/manifests/gold_hashes.json": {
+2026-12-06T04:59:49.8151992Z               "level": 1,
+2026-12-06T04:59:49.8152252Z               "through": [
+2026-12-06T04:59:49.8152511Z                 "engine_fingerprint",
+2026-12-06T04:59:49.8152837Z                 "src/contabench/frozen.py"
+2026-12-06T04:59:49.8153143Z               ]
+2026-12-06T04:59:49.8153420Z             },
+2026-12-06T04:59:49.8153701Z             "data/manifests/leak_probe_rehearsal.json": {
+2026-12-06T04:59:49.8154010Z               "level": 1,
+2026-12-06T04:59:49.8154310Z               "through": [
+2026-12-06T04:59:49.8154585Z                 "src/contabench/frozen.py"
+2026-12-06T04:59:49.8154878Z               ]
+2026-12-06T04:59:49.8155253Z             },
+2026-12-06T04:59:49.8155735Z             "data/manifests/pilot_pending_amendments.json": {
+2026-12-06T04:59:49.8156141Z               "level": 1,
+2026-12-06T04:59:49.8156428Z               "through": [
+2026-12-06T04:59:49.8156711Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8156993Z               ]
+2026-12-06T04:59:49.8157220Z             },
+2026-12-06T04:59:49.8157531Z             "data/manifests/recollection_plan.json": {
+2026-12-06T04:59:49.8157845Z               "level": 1,
+2026-12-06T04:59:49.8158090Z               "through": [
+2026-12-06T04:59:49.8158381Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8158656Z               ]
+2026-12-06T04:59:49.8158950Z             },
+2026-12-06T04:59:49.8159216Z             "data/manifests/replay_receipt.json": {
+2026-12-06T04:59:49.8159519Z               "level": 1,
+2026-12-06T04:59:49.8159808Z               "through": [
+2026-12-06T04:59:49.8160080Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8160391Z               ]
+2026-12-06T04:59:49.8160631Z             },
+2026-12-06T04:59:49.8160919Z             "data/manifests/statute_mutants_freshness.json": {
+2026-12-06T04:59:49.8161280Z               "level": 2,
+2026-12-06T04:59:49.8161534Z               "through": [
+2026-12-06T04:59:49.8161968Z                 "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.8162411Z               ]
+2026-12-06T04:59:49.8162658Z             },
+2026-12-06T04:59:49.8162968Z             "data/manifests/statute_mutants_report.json": {
+2026-12-06T04:59:49.8163307Z               "level": 1,
+2026-12-06T04:59:49.8163570Z               "through": [
+2026-12-06T04:59:49.8163875Z                 "src/contabench/frozen.py"
+2026-12-06T04:59:49.8164158Z               ]
+2026-12-06T04:59:49.8164393Z             },
+2026-12-06T04:59:49.8164716Z             "data/manifests/statute_report_adoption.json": {
+2026-12-06T04:59:49.8165052Z               "level": 2,
+2026-12-06T04:59:49.8165335Z               "through": [
+2026-12-06T04:59:49.8165852Z                 "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.8166175Z               ]
+2026-12-06T04:59:49.8166416Z             },
+2026-12-06T04:59:49.8166730Z             "data/manifests/statute_report_adoption_history.json": {
+2026-12-06T04:59:49.8167086Z               "level": 2,
+2026-12-06T04:59:49.8167340Z               "through": [
+2026-12-06T04:59:49.8167682Z                 "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.8168011Z               ]
+2026-12-06T04:59:49.8168254Z             },
+2026-12-06T04:59:49.8168525Z             "docs/DECISION_SCOPE.md": {
+2026-12-06T04:59:49.8168812Z               "level": 1,
+2026-12-06T04:59:49.8169047Z               "through": [
+2026-12-06T04:59:49.8169336Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8169620Z               ]
+2026-12-06T04:59:49.8169851Z             },
+2026-12-06T04:59:49.8170269Z             "paper/generated/tab-provenance.tex": {
+2026-12-06T04:59:49.8170574Z               "level": 2,
+2026-12-06T04:59:49.8170870Z               "through": [
+2026-12-06T04:59:49.8171188Z                 "data/manifests/ci_receipt.json",
+2026-12-06T04:59:49.8171537Z                 "data/manifests/gold_hashes.json",
+2026-12-06T04:59:49.8171910Z                 "data/manifests/pilot_pending_amendments.json",
+2026-12-06T04:59:49.8172281Z                 "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.8172641Z               ]
+2026-12-06T04:59:49.8172897Z             },
+2026-12-06T04:59:49.8173200Z             "tests/test_ci_recording_derived.py": {
+2026-12-06T04:59:49.8173520Z               "level": 2,
+2026-12-06T04:59:49.8173790Z               "through": [
+2026-12-06T04:59:49.8174085Z                 "data/manifests/gold_hashes.json"
+2026-12-06T04:59:49.8174415Z               ]
+2026-12-06T04:59:49.8174627Z             }
+2026-12-06T04:59:49.8174878Z           },
+2026-12-06T04:59:49.8175116Z           "bound_by_name": []
+2026-12-06T04:59:49.8175382Z         },
+2026-12-06T04:59:49.8175869Z         "authorization_withdrawal_any_white_space": {
+2026-12-06T04:59:49.8176364Z           "in_the_engine_fingerprint": [
+2026-12-06T04:59:49.8176711Z             "src/contabench/frozen.py"
+2026-12-06T04:59:49.8176983Z           ],
+2026-12-06T04:59:49.8177254Z           "in_the_rfb_receipt_files": [],
+2026-12-06T04:59:49.8177577Z           "files_holding_a_moved_hash": {
+2026-12-06T04:59:49.8178046Z             "data/manifests/ci_evidence/222641ceed47e0d7b85b2633e754fc0793f21937/job_144391577633.log": {
+2026-12-06T04:59:49.8178504Z               "level": 1,
+2026-12-06T04:59:49.8178758Z               "through": [
+2026-12-06T04:59:49.8179077Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8179366Z               ]
+2026-12-06T04:59:49.8179596Z             },
+2026-12-06T04:59:49.8180010Z             "data/manifests/ci_evidence/222641ceed47e0d7b85b2633e754fc0793f21937/job_144391578054.log": {
+2026-12-06T04:59:49.8180449Z               "level": 1,
+2026-12-06T04:59:49.8180714Z               "through": [
+2026-12-06T04:59:49.8181025Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8181295Z               ]
+2026-12-06T04:59:49.8181527Z             },
+2026-12-06T04:59:49.8181977Z   -         "data/manifests/ci_evidence/283c4b886121021da4f0e6e84bcacd34258c4e68/job_145935093814.log": {
+2026-12-06T04:59:49.8182438Z   -           "level": 1,
+2026-12-06T04:59:49.8182725Z   -           "through": [
+2026-12-06T04:59:49.8183085Z   -             "engine_fingerprint"
+2026-12-06T04:59:49.8183384Z   -           ]
+2026-12-06T04:59:49.8183639Z   -         },
+2026-12-06T04:59:49.8184057Z   -         "data/manifests/ci_evidence/283c4b886121021da4f0e6e84bcacd34258c4e68/job_145935095327.log": {
+2026-12-06T04:59:49.8184516Z   -           "level": 1,
+2026-12-06T04:59:49.8184776Z   -           "through": [
+2026-12-06T04:59:49.8185088Z   -             "engine_fingerprint"
+2026-12-06T04:59:49.8185370Z   -           ]
+2026-12-06T04:59:49.8185818Z   -         },
+2026-12-06T04:59:49.8186242Z             "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435094804.log": {
+2026-12-06T04:59:49.8186681Z               "level": 1,
+2026-12-06T04:59:49.8186929Z               "through": [
+2026-12-06T04:59:49.8187226Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8187520Z               ]
+2026-12-06T04:59:49.8187758Z             },
+2026-12-06T04:59:49.8188201Z             "data/manifests/ci_evidence/5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a/job_144435095067.log": {
+2026-12-06T04:59:49.8188642Z               "level": 1,
+2026-12-06T04:59:49.8188938Z               "through": [
+2026-12-06T04:59:49.8189226Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8189504Z               ]
+2026-12-06T04:59:49.8189749Z             },
+2026-12-06T04:59:49.8190147Z             "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941662793.log": {
+2026-12-06T04:59:49.8190605Z               "level": 1,
+2026-12-06T04:59:49.8190873Z               "through": [
+2026-12-06T04:59:49.8191181Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8191479Z               ]
+2026-12-06T04:59:49.8191711Z             },
+2026-12-06T04:59:49.8192128Z             "data/manifests/ci_evidence/756faac4811a7f50c4f8a530f607fba6e2d7526e/job_144941663172.log": {
+2026-12-06T04:59:49.8192575Z               "level": 1,
+2026-12-06T04:59:49.8192823Z               "through": [
+2026-12-06T04:59:49.8193122Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8193400Z               ]
+2026-12-06T04:59:49.8193629Z             },
+2026-12-06T04:59:49.8194085Z             "data/manifests/ci_evidence/79df482e6a9d7cd9b9cc5f65ec82ba0ada68a7de/job_145004951953.log": {
+2026-12-06T04:59:49.8194522Z               "level": 1,
+2026-12-06T04:59:49.8196747Z               "through": [
+2026-12-06T04:59:49.8197029Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8197341Z               ]
+2026-12-06T04:59:49.8197594Z             },
+2026-12-06T04:59:49.8197980Z             "data/manifests/ci_evidence/7dd36ef3e4bb3dfdec91d1cfb4d5ad4bae4fbf8b/job_145004882598.log": {
+2026-12-06T04:59:49.8198559Z               "level": 1,
+2026-12-06T04:59:49.8198813Z               "through": [
+2026-12-06T04:59:49.8199129Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8199411Z               ]
+2026-12-06T04:59:49.8199634Z             },
+2026-12-06T04:59:49.8200053Z             "data/manifests/ci_evidence/7e8b1a92e015dbd9a20ce5b8c5d5c141dbcb84c0/job_145005172151.log": {
+2026-12-06T04:59:49.8200507Z               "level": 1,
+2026-12-06T04:59:49.8200750Z               "through": [
+2026-12-06T04:59:49.8201063Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8201342Z               ]
+2026-12-06T04:59:49.8201567Z             },
+2026-12-06T04:59:49.8201996Z             "data/manifests/ci_evidence/98fff1a9e2720afa936178eb85386b2e40c16b3e/job_145832622891.log": {
+2026-12-06T04:59:49.8202452Z               "level": 1,
+2026-12-06T04:59:49.8202736Z               "through": [
+2026-12-06T04:59:49.8203011Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8203298Z               ]
+2026-12-06T04:59:49.8203541Z             },
+2026-12-06T04:59:49.8203958Z             "data/manifests/ci_evidence/98fff1a9e2720afa936178eb85386b2e40c16b3e/job_145832623296.log": {
+2026-12-06T04:59:49.8204425Z               "level": 1,
+2026-12-06T04:59:49.8204703Z               "through": [
+2026-12-06T04:59:49.8204967Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8205351Z               ]
+2026-12-06T04:59:49.8205796Z             },
+2026-12-06T04:59:49.8206213Z             "data/manifests/ci_evidence/b49374f1eb180fc448d5b31dc7d1046c5a8ae835/job_144267244370.log": {
+2026-12-06T04:59:49.8206647Z               "level": 1,
+2026-12-06T04:59:49.8206882Z               "through": [
+2026-12-06T04:59:49.8207179Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8207485Z               ]
+2026-12-06T04:59:49.8207765Z             },
+2026-12-06T04:59:49.8208137Z             "data/manifests/ci_evidence/e39bd3501a1d58db1b140660cf1a93a17009b802/job_145004958920.log": {
+2026-12-06T04:59:49.8208555Z               "level": 1,
+2026-12-06T04:59:49.8208833Z               "through": [
+2026-12-06T04:59:49.8209109Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8209371Z               ]
+2026-12-06T04:59:49.8209604Z             },
+2026-12-06T04:59:49.8210120Z             "data/manifests/ci_evidence/e39bd3501a1d58db1b140660cf1a93a17009b802/job_145004959361.log": {
+2026-12-06T04:59:49.8210616Z               "level": 1,
+2026-12-06T04:59:49.8210927Z               "through": [
+2026-12-06T04:59:49.8211209Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8211496Z               ]
+2026-12-06T04:59:49.8211735Z             },
+2026-12-06T04:59:49.8212149Z             "data/manifests/ci_evidence/fc9839ae4b7f4f084e4c7559e7bf67f51c1eafc4/job_145024728867.log": {
+2026-12-06T04:59:49.8212617Z   -           "level": 1,
+2026-12-06T04:59:49.8212867Z   -           "through": [
+2026-12-06T04:59:49.8213160Z   -             "engine_fingerprint"
+2026-12-06T04:59:49.8213437Z   -           ]
+2026-12-06T04:59:49.8213722Z   -         },
+2026-12-06T04:59:49.8214138Z   -         "data/manifests/ci_evidence/ffb8ed3e68e3e70fe71abadf056d50c243ced08d/job_145841667656.log": {
+2026-12-06T04:59:49.8214575Z               "level": 1,
+2026-12-06T04:59:49.8214864Z               "through": [
+2026-12-06T04:59:49.8215134Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8215415Z               ]
+2026-12-06T04:59:49.8215880Z             },
+2026-12-06T04:59:49.8216291Z             "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839134875.log": {
+2026-12-06T04:59:49.8216761Z               "level": 1,
+2026-12-06T04:59:49.8217056Z               "through": [
+2026-12-06T04:59:49.8217329Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8217625Z               ]
+2026-12-06T04:59:49.8217858Z             },
+2026-12-06T04:59:49.8478671Z             "data/manifests/ci_evidence/ffc66244056cf470ba1011d9996c5dd34693532b/job_144839135106.log": {
+2026-12-06T04:59:49.8479358Z               "level": 1,
+2026-12-06T04:59:49.8479948Z               "through": [
+2026-12-06T04:59:49.8480136Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8480330Z               ]
+2026-12-06T04:59:49.8480513Z             },
+2026-12-06T04:59:49.8480696Z             "data/manifests/ci_receipt.json": {
+2026-12-06T04:59:49.8480913Z               "level": 1,
+2026-12-06T04:59:49.8481086Z               "through": [
+2026-12-06T04:59:49.8481274Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8481461Z               ]
+2026-12-06T04:59:49.8481606Z             },
+2026-12-06T04:59:49.8481779Z             "data/manifests/decision_scope.json": {
+2026-12-06T04:59:49.8481996Z               "level": 1,
+2026-12-06T04:59:49.8482160Z               "through": [
+2026-12-06T04:59:49.8482347Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8482539Z               ]
+2026-12-06T04:59:49.8482682Z             },
+2026-12-06T04:59:49.8482853Z             "data/manifests/gold_hashes.json": {
+2026-12-06T04:59:49.8483059Z               "level": 1,
+2026-12-06T04:59:49.8483225Z               "through": [
+2026-12-06T04:59:49.8483404Z                 "engine_fingerprint",
+2026-12-06T04:59:49.8483632Z                 "src/contabench/frozen.py"
+2026-12-06T04:59:49.8483825Z               ]
+2026-12-06T04:59:49.8483969Z             },
+2026-12-06T04:59:49.8484154Z             "data/manifests/leak_probe_rehearsal.json": {
+2026-12-06T04:59:49.8484464Z               "level": 1,
+2026-12-06T04:59:49.8484638Z               "through": [
+2026-12-06T04:59:49.8484819Z                 "src/contabench/frozen.py"
+2026-12-06T04:59:49.8485007Z               ]
+2026-12-06T04:59:49.8485151Z             },
+2026-12-06T04:59:49.8485341Z             "data/manifests/pilot_pending_amendments.json": {
+2026-12-06T04:59:49.8485782Z               "level": 1,
+2026-12-06T04:59:49.8485969Z               "through": [
+2026-12-06T04:59:49.8486146Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8486330Z               ]
+2026-12-06T04:59:49.8486504Z             },
+2026-12-06T04:59:49.8486697Z             "data/manifests/recollection_plan.json": {
+2026-12-06T04:59:49.8486931Z               "level": 1,
+2026-12-06T04:59:49.8487120Z               "through": [
+2026-12-06T04:59:49.8487306Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8487486Z               ]
+2026-12-06T04:59:49.8487632Z             },
+2026-12-06T04:59:49.8487806Z             "data/manifests/replay_receipt.json": {
+2026-12-06T04:59:49.8488021Z               "level": 1,
+2026-12-06T04:59:49.8488186Z               "through": [
+2026-12-06T04:59:49.8488360Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8488542Z               ]
+2026-12-06T04:59:49.8488693Z             },
+2026-12-06T04:59:49.8488883Z             "data/manifests/statute_mutants_freshness.json": {
+2026-12-06T04:59:49.8489114Z               "level": 2,
+2026-12-06T04:59:49.8489277Z               "through": [
+2026-12-06T04:59:49.8489481Z                 "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.8489690Z               ]
+2026-12-06T04:59:49.8489835Z             },
+2026-12-06T04:59:49.8490138Z             "data/manifests/statute_mutants_report.json": {
+2026-12-06T04:59:49.8490367Z               "level": 1,
+2026-12-06T04:59:49.8490531Z               "through": [
+2026-12-06T04:59:49.8490722Z                 "src/contabench/frozen.py"
+2026-12-06T04:59:49.8490912Z               ]
+2026-12-06T04:59:49.8491050Z             },
+2026-12-06T04:59:49.8491241Z             "data/manifests/statute_report_adoption.json": {
+2026-12-06T04:59:49.8491461Z               "level": 2,
+2026-12-06T04:59:49.8491620Z               "through": [
+2026-12-06T04:59:49.8491814Z                 "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.8492020Z               ]
+2026-12-06T04:59:49.8492156Z             },
+2026-12-06T04:59:49.8492352Z             "data/manifests/statute_report_adoption_history.json": {
+2026-12-06T04:59:49.8492599Z               "level": 2,
+2026-12-06T04:59:49.8492756Z               "through": [
+2026-12-06T04:59:49.8492946Z                 "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.8493240Z               ]
+2026-12-06T04:59:49.8493381Z             },
+2026-12-06T04:59:49.8493543Z             "docs/DECISION_SCOPE.md": {
+2026-12-06T04:59:49.8493738Z               "level": 1,
+2026-12-06T04:59:49.8494044Z               "through": [
+2026-12-06T04:59:49.8494209Z                 "engine_fingerprint"
+2026-12-06T04:59:49.8494394Z               ]
+2026-12-06T04:59:49.8494534Z             },
+2026-12-06T04:59:49.8494702Z             "paper/generated/tab-provenance.tex": {
+2026-12-06T04:59:49.8494909Z               "level": 2,
+2026-12-06T04:59:49.8495063Z               "through": [
+2026-12-06T04:59:49.8495245Z                 "data/manifests/ci_receipt.json",
+2026-12-06T04:59:49.8495624Z                 "data/manifests/gold_hashes.json",
+2026-12-06T04:59:49.8495875Z                 "data/manifests/pilot_pending_amendments.json",
+2026-12-06T04:59:49.8496127Z                 "data/manifests/statute_mutants_report.json"
+2026-12-06T04:59:49.8496332Z               ]
+2026-12-06T04:59:49.8496467Z             },
+2026-12-06T04:59:49.8496628Z             "tests/test_ci_recording_derived.py": {
+2026-12-06T04:59:49.8496828Z               "level": 2,
+2026-12-06T04:59:49.8496980Z               "through": [
+2026-12-06T04:59:49.8497160Z                 "data/manifests/gold_hashes.json"
+2026-12-06T04:59:49.8497358Z               ]
+2026-12-06T04:59:49.8497556Z             }
+2026-12-06T04:59:49.8497692Z           },
+2026-12-06T04:59:49.8497834Z           "bound_by_name": []
+2026-12-06T04:59:49.8497998Z         },
+2026-12-06T04:59:49.8498152Z         "strict_withdrawal_any_white_space": {
+2026-12-06T04:59:49.8498361Z           "in_the_engine_fingerprint": [],
+2026-12-06T04:59:49.8498559Z           "in_the_rfb_receipt_files": [],
+2026-12-06T04:59:49.8498760Z           "files_holding_a_moved_hash": {
+2026-12-06T04:59:49.8499003Z             "data/manifests/strict_json_migration_rehearsal.json": {
+2026-12-06T04:59:49.8499237Z               "level": 1,
+2026-12-06T04:59:49.8499409Z               "through": [
+2026-12-06T04:59:49.8499613Z                 "scripts/strict_json_migration.py"
+2026-12-06T04:59:49.8499817Z               ]
+2026-12-06T04:59:49.8499957Z             },
+2026-12-06T04:59:49.8500174Z             "data/manifests/strict_json_migration_rehearsal_progress.jsonl": {
+2026-12-06T04:59:49.8500438Z               "level": 2,
+2026-12-06T04:59:49.8500596Z               "through": [
+2026-12-06T04:59:49.8500807Z                 "data/manifests/strict_json_migration_rehearsal.json"
+2026-12-06T04:59:49.8501027Z               ]
+2026-12-06T04:59:49.8501162Z             },
+2026-12-06T04:59:49.8501371Z             "data/manifests/strict_json_migration_rehearsal_run.json": {
+2026-12-06T04:59:49.8501619Z               "level": 2,
+2026-12-06T04:59:49.8501778Z               "through": [
+2026-12-06T04:59:49.8501993Z                 "data/manifests/strict_json_migration_rehearsal.json"
+2026-12-06T04:59:49.8502216Z               ]
+2026-12-06T04:59:49.8502354Z             },
+2026-12-06T04:59:49.8502543Z             "data/manifests/strict_json_rehearsal_dry_run.json": {
+2026-12-06T04:59:49.8502768Z               "level": 1,
+2026-12-06T04:59:49.8502925Z               "through": [
+2026-12-06T04:59:49.8503106Z                 "scripts/strict_json_migration.py"
+2026-12-06T04:59:49.8503307Z               ]
+2026-12-06T04:59:49.8503444Z             }
+2026-12-06T04:59:49.8503581Z           },
+2026-12-06T04:59:49.8503723Z           "bound_by_name": [
+2026-12-06T04:59:49.8503979Z             "scripts/strict_json_migration.py BOUND_FILES (the rehearsal manifest)",
+2026-12-06T04:59:49.8504326Z             "scripts/strict_json_migration.py DRY_BOUND_FILES (the dry run)"
+2026-12-06T04:59:49.8504589Z           ]
+2026-12-06T04:59:49.8504723Z         },
+2026-12-06T04:59:49.8504902Z         "strict_line_names_a_packet_policy": {
+2026-12-06T04:59:49.8505118Z           "in_the_engine_fingerprint": [],
+2026-12-06T04:59:49.8505326Z           "in_the_rfb_receipt_files": [],
+2026-12-06T04:59:49.8505683Z           "files_holding_a_moved_hash": {
+2026-12-06T04:59:49.8505991Z             "data/manifests/strict_json_migration_rehearsal.json": {
+2026-12-06T04:59:49.8506221Z               "level": 1,
+2026-12-06T04:59:49.8506379Z               "through": [
+2026-12-06T04:59:49.8506559Z                 "scripts/strict_json_migration.py"
+2026-12-06T04:59:49.8506797Z               ]
+2026-12-06T04:59:49.8506933Z             },
+2026-12-06T04:59:49.8507156Z             "data/manifests/strict_json_migration_rehearsal_progress.jsonl": {
+2026-12-06T04:59:49.8507414Z               "level": 2,
+2026-12-06T04:59:49.8507581Z               "through": [
+2026-12-06T04:59:49.8507793Z                 "data/manifests/strict_json_migration_rehearsal.json"
+2026-12-06T04:59:49.8508020Z               ]
+2026-12-06T04:59:49.8508155Z             },
+2026-12-06T04:59:49.8508352Z             "data/manifests/strict_json_migration_rehearsal_run.json": {
+2026-12-06T04:59:49.8508592Z               "level": 2,
+2026-12-06T04:59:49.8508747Z               "through": [
+2026-12-06T04:59:49.8508963Z                 "data/manifests/strict_json_migration_rehearsal.json"
+2026-12-06T04:59:49.8509183Z               ]
+2026-12-06T04:59:49.8509319Z             },
+2026-12-06T04:59:49.8509515Z             "data/manifests/strict_json_rehearsal_dry_run.json": {
+2026-12-06T04:59:49.8509736Z               "level": 1,
+2026-12-06T04:59:49.8509945Z               "through": [
+2026-12-06T04:59:49.8510133Z                 "scripts/strict_json_migration.py"
+2026-12-06T04:59:49.8510337Z               ]
+2026-12-06T04:59:49.8510477Z             }
+2026-12-06T04:59:49.8510618Z           },
+2026-12-06T04:59:49.8510764Z           "bound_by_name": [
+2026-12-06T04:59:49.8511019Z             "scripts/strict_json_migration.py BOUND_FILES (the rehearsal manifest)",
+2026-12-06T04:59:49.8511365Z             "scripts/strict_json_migration.py DRY_BOUND_FILES (the dry run)"
+2026-12-06T04:59:49.8511627Z           ]
+2026-12-06T04:59:49.8511763Z         }
+2026-12-06T04:59:49.8511900Z       }
+2026-12-06T04:59:49.8512035Z     }
+2026-12-06T04:59:50.1820132Z make[1]: *** [Makefile:19: test] Error 1
+2026-12-06T04:59:50.1820545Z make[1]: Leaving directory '/home/runner/work/contabench/contabench'
+2026-12-06T04:59:50.1820872Z make: *** [Makefile:264: validate] Error 2
+2026-12-06T04:59:50.1834121Z ##[error]Process completed with exit code 2.
+2026-12-06T04:59:50.1939857Z Post job cleanup.
+2026-12-06T04:59:50.2600968Z [command]/usr/bin/git version
+2026-12-06T04:59:50.2639166Z git version 2.56.1
+2026-12-06T04:59:50.2669071Z Temporarily overriding HOME='/home/runner/work/_temp/f9246fed-0359-4a16-99bb-7ec4f06cfda2' before making global git config changes
+2026-12-06T04:59:50.2669863Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T04:59:50.2673716Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/contabench/contabench
+2026-12-06T04:59:50.2701443Z Removing SSH command configuration
+2026-12-06T04:59:50.2706904Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T04:59:50.2733050Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T04:59:50.2907357Z Removing HTTP extra header
+2026-12-06T04:59:50.2914454Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T04:59:50.2940046Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T04:59:50.3112004Z Removing includeIf entries pointing to credentials config files
+2026-12-06T04:59:50.3116132Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T04:59:50.3140246Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T04:59:50.3464731Z Cleaning up orphan processes
