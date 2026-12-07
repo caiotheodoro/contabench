@@ -31,14 +31,19 @@ classes that are kept apart (DECISIONS.md D091):
   observed commit HEAD descends from and whether anything but the receipt's own files changed
   since. That is a statement about a difference of trees, never an observation of HEAD.
 
-`all_observations_green` is about the first class only. No command here calls a model, reads a
-key from the tree, or generates a split.
+`all_observations_green` is about the first class only. Red/green evidence acquisition has one
+further precondition before its first network request: the answering green commit carries a
+faithful green local validate receipt under the receipt directory `scripts/integration_gate.py`
+reads. That receipt is limited local evidence, never a hosted observation. No command here calls
+a model, reads a key from the tree, or generates a split.
 """
 
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
+import importlib.util
 import json
 import re
 import subprocess
@@ -84,6 +89,46 @@ _SHA = re.compile(r"^[0-9a-f]{40}$")
 
 class EvidenceError(RuntimeError):
     """The evidence is missing, or is not what the receipt says it is."""
+
+
+@functools.lru_cache(maxsize=1)
+def _integration_gate_module():
+    """The validate-receipt reader beside this script, loaded without a package dependency."""
+    spec = importlib.util.spec_from_file_location(
+        "_ci_receipt_integration_gate", Path(__file__).with_name("integration_gate.py")
+    )
+    if spec is None or spec.loader is None:
+        raise EvidenceError("scripts/integration_gate.py cannot be loaded")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def validate_receipt_refusal(root: Path, sha: str) -> str | None:
+    """Why the exact green commit lacks a faithful green local validate receipt.
+
+    This fails closed: a missing or unreadable push-gate configuration, receipt directory or
+    git object is a refusal, never a missing check. The receipt remains the limited local
+    evidence `integration_gate.py` defines; this function only applies that existing rule.
+    """
+    try:
+        gate = _integration_gate_module()
+        config = gate.gate_config(root)
+        return gate.receipt_refusal(
+            root, sha, gate.receipts_dir(root), config["required_command"], require_green=True
+        )
+    except Exception as exc:
+        return f"the validate-receipt reader failed closed: {exc}"
+
+
+def require_green_validate_receipt(root: Path, green: str) -> None:
+    """Refuse hosted-evidence acquisition at a green head that was not locally validated."""
+    why = validate_receipt_refusal(root, green)
+    if why is not None:
+        raise EvidenceError(
+            "the answering green commit has no faithful green local validation receipt: "
+            f"{why}; nothing written"
+        )
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -1705,6 +1750,7 @@ def pair_recording_plan(
         "preflight": [
             "the red commit is a strict ancestor of the green commit",
             "HEAD is exactly the green commit and the worktree is clean before acquisition",
+            "the answering green commit has a faithful local validate receipt with exit code 0",
             "the red run is completed and did not conclude success",
             "the green run is completed and concluded success",
             "both run ids are runs of the commits they are claimed to be of",
@@ -1745,6 +1791,7 @@ def pair_recording_plan(
             "a run id belongs to another commit or another workflow",
             "the green commit is not a descendant of the red commit",
             "HEAD is not the green commit, or the worktree is not clean",
+            "the answering green commit has no faithful green local validation receipt",
             "the ledger lists a later run of either commit",
             "any API request fails",
         ],
@@ -1827,13 +1874,26 @@ def pair_rehearsal() -> dict[str, Any]:
             "may_acquire": False,
         },
     ]
+    scenarios.append(
+        {
+            "name": "green_without_local_validation_receipt_is_refused",
+            "red_conclusion": "failure",
+            "green_conclusion": "success",
+            "red_is_ancestor": True,
+            "head_is_green": True,
+            "local_validation_receipt": False,
+            "may_acquire": False,
+        }
+    )
     rows = []
     for row in scenarios:
+        row.setdefault("local_validation_receipt", True)
         may = (
             row["red_conclusion"] not in (None, "success")
             and row["green_conclusion"] == "success"
             and row["red_is_ancestor"]
             and row["head_is_green"]
+            and row["local_validation_receipt"]
         )
         rows.append({**row, "held": may is row["may_acquire"]})
     order = pair_recording_plan("<red-sha>", 0)["network_before_write_order"]
@@ -1862,7 +1922,7 @@ def _clean_worktree(root: Path) -> bool:
 
 
 def pair_preflight(root: Path, red_sha: str, green_sha: str) -> tuple[str, str]:
-    """Git-only pair preconditions. Returns the resolved commit ids."""
+    """Pair preconditions before any network read. Returns the resolved commit ids."""
     red = _git(root, "rev-parse", "--verify", f"{red_sha}^{{commit}}").strip()
     green = _git(root, "rev-parse", "--verify", f"{green_sha}^{{commit}}").strip()
     if red == green:
@@ -1879,6 +1939,7 @@ def pair_preflight(root: Path, red_sha: str, green_sha: str) -> tuple[str, str]:
         )
     if not _clean_worktree(root):
         raise EvidenceError("the worktree is not clean before pair acquisition: nothing written")
+    require_green_validate_receipt(root, green)
     return red, green
 
 
@@ -1907,8 +1968,9 @@ def fetch_pair(
 
     Every API object of both runs — run records, job records and logs of the observed attempts
     — is read before the ledger, and the ledger is read before the first byte is written. A
-    refusal or failed request therefore leaves the tree as it was. The write itself is small and
-    deterministic; it is not a commit, and it is never a receipt.
+    refusal or failed request therefore leaves the tree as it was. Acquisition is refused before
+    the network unless the green head carries a faithful green local validate receipt. The write
+    itself is small and deterministic; it is not a commit, and it is never a receipt.
     """
     red_sha, green_sha = pair_preflight(root, red_sha, green_sha)
     red = collect_run(root, red_sha, run_id=red_run_id)
@@ -1974,7 +2036,7 @@ def conversion_preflight(
     green_sha: str,
     green_evidence_specs: list[tuple[str, int]] | None = None,
 ) -> tuple[list[tuple[str, int]], list[tuple[str, int]], str]:
-    """Git-only conversion preconditions. Returns resolved red and ancestor-green rows."""
+    """Conversion preconditions before any network read. Returns resolved red and ancestor-green rows."""
     if not red_specs:
         raise EvidenceError("conversion-fetch needs at least one exact red run: nothing written")
     green = _git(root, "rev-parse", "--verify", f"{green_sha}^{{commit}}").strip()
@@ -2019,6 +2081,7 @@ def conversion_preflight(
         raise EvidenceError(
             "the worktree is not clean before conversion acquisition: nothing written"
         )
+    require_green_validate_receipt(root, green)
     return rows, green_rows, green
 
 
@@ -2055,6 +2118,7 @@ def conversion_recording_plan(
         "preflight": [
             "every red commit and every ancestor green evidence commit is a strict ancestor of the answering green commit",
             "HEAD is exactly the answering green commit and the worktree is clean before acquisition",
+            "the answering green commit has a faithful local validate receipt with exit code 0",
             "every red run is completed and did not conclude success",
             "every ancestor green evidence run is completed and concluded success",
             "the answering green run is completed and concluded success",
@@ -2084,6 +2148,7 @@ def conversion_recording_plan(
             "a run id belongs to another commit or another workflow",
             "the green commit is not a descendant of every red commit",
             "HEAD is not the green commit, or the worktree is not clean",
+            "the answering green commit has no faithful green local validation receipt",
             "the ledger lists a later run of the green commit",
             "a red run is not the latest listed run of its commit and that later run is neither in the conversion nor already exactly observed",
             "any API request fails",
@@ -2178,14 +2243,28 @@ def conversion_rehearsal() -> dict[str, Any]:
             "may_acquire": False,
         },
     ]
+    scenarios.append(
+        {
+            "name": "green_without_local_validation_receipt_is_refused",
+            "red_conclusions": ["failure"],
+            "green_conclusion": "success",
+            "red_is_ancestor": True,
+            "head_is_green": True,
+            "latest_included": True,
+            "local_validation_receipt": False,
+            "may_acquire": False,
+        }
+    )
     rows = []
     for row in scenarios:
+        row.setdefault("local_validation_receipt", True)
         may = (
             all(c not in (None, "success") for c in row["red_conclusions"])
             and row["green_conclusion"] == "success"
             and row["red_is_ancestor"]
             and row["head_is_green"]
             and row["latest_included"]
+            and row["local_validation_receipt"]
         )
         rows.append({**row, "held": may is row["may_acquire"]})
     order = conversion_recording_plan([(("<red-sha>" + "0" * 33)[:40], 0)])[
@@ -2285,8 +2364,10 @@ def fetch_conversion(
 
     Every API object of every run — run records, job records and logs of the observed attempts
     — is read before the ledger, and the ledger is read before the first byte is written. A
-    refusal or failed request therefore leaves the tree as it was. Same-commit runs are not
-    collapsed: the latest listed run is canonical and earlier exact runs are supplementary.
+    refusal or failed request therefore leaves the tree as it was. Acquisition is refused before
+    the network unless the answering green head carries a faithful green local validate receipt.
+    Same-commit runs are not collapsed: the latest listed run is canonical and earlier exact
+    runs are supplementary.
     """
     if green_run_id is None:
         raise EvidenceError(

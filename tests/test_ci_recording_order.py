@@ -143,11 +143,32 @@ def _pushed(repo: Path) -> str:
         {
             "Makefile": MAKEFILE,
             ci.WORKFLOW_PATH: WORKFLOW,
+            "data/integration/push_gate.json": json.dumps({"required_command": "make validate"}),
             ci.LEDGER: ci.dump({"fetched_at": "2026-01-01T00:00:00Z", "runs": []}),
             ci.PROSE_CLAIMS: ci.dump({"claims": []}),
         },
         "content",
     )
+
+
+def _write_green_validate_receipt(repo: Path, sha: str, *, rc: int = 0) -> Path:
+    """A faithful-shaped local receipt outside the worktree, as `make validate-receipt` writes."""
+    tree = _git(repo, "rev-parse", f"{sha}^{{tree}}").strip()
+    common = _git(repo, "rev-parse", "--git-common-dir").strip()
+    directory = (repo / common).resolve() / "contabench" / "validate_receipts"
+    directory.mkdir(parents=True, exist_ok=True)
+    receipt = {
+        "schema": "contabench.validate_receipt.v1",
+        "commit": sha,
+        "tree": tree,
+        "command": "make validate",
+        "rc": rc,
+        "clean_before": True,
+        "clean_after": True,
+    }
+    path = directory / f"{sha}.json"
+    path.write_text(json.dumps(receipt), encoding="utf-8")
+    return path
 
 
 def _stored_run(repo: Path, sha: str) -> dict:
@@ -191,9 +212,10 @@ def test_fetch_stores_the_run_its_jobs_their_logs_and_the_ledger(
 
 
 def _pair_repo(repo: Path) -> tuple[str, str]:
-    """A red content commit and its repair, with HEAD exactly on the repair."""
+    """A red content commit and its locally validated repair, HEAD exactly on the repair."""
     red = _pushed(repo)
     green = _commit(repo, {"src/repair.py": "repair\n"}, "repair")
+    _write_green_validate_receipt(repo, green)
     return red, green
 
 
@@ -320,6 +342,35 @@ def test_pair_fetch_refuses_another_head_before_touching_the_network(
     assert _tree_files(repo) == before
 
 
+def test_pair_fetch_refuses_a_green_head_without_a_green_local_receipt_before_the_network(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    red = _pushed(repo)
+    green = _commit(repo, {"src/repair.py": "repair\n"}, "repair")
+    api = Api([], {})
+    monkeypatch.setattr(ci, "_gh", api)
+    before = _tree_files(repo)
+    with pytest.raises(ci.EvidenceError, match="no faithful green local validation receipt"):
+        ci.fetch_pair(repo, red, 7, green, green_run_id=9)
+    assert api.asked == []
+    assert _tree_files(repo) == before
+
+
+def test_pair_fetch_refuses_a_red_local_receipt_before_the_network(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    red = _pushed(repo)
+    green = _commit(repo, {"src/repair.py": "repair\n"}, "repair")
+    _write_green_validate_receipt(repo, green, rc=2)
+    api = Api([], {})
+    monkeypatch.setattr(ci, "_gh", api)
+    before = _tree_files(repo)
+    with pytest.raises(ci.EvidenceError, match="exit code 2"):
+        ci.fetch_pair(repo, red, 7, green, green_run_id=9)
+    assert api.asked == []
+    assert _tree_files(repo) == before
+
+
 def test_pair_rehearsal_and_plan_keep_exact_red_identity_cancellation_and_self_evidence_apart() -> (
     None
 ):
@@ -333,12 +384,15 @@ def test_pair_rehearsal_and_plan_keep_exact_red_identity_cancellation_and_self_e
         "green_failure_answers_nothing",
         "non_descendant_green_answers_nothing",
         "acquisition_at_another_head_would_hide_content",
+        "green_without_local_validation_receipt_is_refused",
     }
     plan = ci.pair_recording_plan("a" * 40, 47641496560, "b" * 40, 99)
     assert plan["red"] == {"sha": "a" * 40, "run_id": 47641496560}
     assert plan["green"] == {"sha": "b" * 40, "run_id": 99}
     assert "--red-run-id 47641496560" in plan["acquisition_command"]
     assert "--green-run-id 99" in plan["acquisition_command"]
+    assert any("faithful local validate receipt with exit code 0" in row for row in plan["preflight"])
+    assert any("no faithful green local validation receipt" in row for row in plan["refusals_before_any_write"])
     assert "read last" in plan["network_before_write_order"][-2]
     assert plan["network_before_write_order"][-1].startswith("only then: write both evidence")
     assert "not rewritten as a failure" in plan["cancellation_rule"]
@@ -346,10 +400,11 @@ def test_pair_rehearsal_and_plan_keep_exact_red_identity_cancellation_and_self_e
 
 
 def _conversion_repo(repo: Path) -> tuple[str, str, str]:
-    """Two red content commits and their repair, with HEAD exactly on the repair."""
+    """Two red content commits and their locally validated repair, HEAD exactly on it."""
     red1 = _pushed(repo)
     red2 = _commit(repo, {"src/second.py": "second\n"}, "second red content")
     green = _commit(repo, {"src/repair.py": "repair\n"}, "repair")
+    _write_green_validate_receipt(repo, green)
     return red1, red2, green
 
 
@@ -394,6 +449,7 @@ def test_conversion_fetch_stores_two_runs_of_one_commit_without_collapsing_eithe
 ) -> None:
     red = _pushed(repo)
     green = _commit(repo, {"src/repair.py": "repair\n"}, "repair")
+    _write_green_validate_receipt(repo, green)
     earlier = _run(7, red, "2026-01-02T00:00:00Z", conclusion="failure")
     latest = _run(8, red, "2026-01-03T00:00:00Z", conclusion="failure")
     green_run = _run(9, green, "2026-01-04T00:00:00Z")
@@ -526,6 +582,7 @@ def test_conversion_fetch_refuses_an_earlier_same_commit_run_without_the_latest(
 ) -> None:
     red = _pushed(repo)
     green = _commit(repo, {"src/repair.py": "repair\n"}, "repair")
+    _write_green_validate_receipt(repo, green)
     earlier = _run(7, red, "2026-01-02T00:00:00Z", conclusion="failure")
     latest = _run(8, red, "2026-01-03T00:00:00Z", conclusion="failure")
     green_run = _run(9, green, "2026-01-04T00:00:00Z")
@@ -570,6 +627,20 @@ def test_conversion_fetch_refuses_red_self_evidence_before_touching_the_network(
     assert _tree_files(repo) == before
 
 
+def test_conversion_fetch_refuses_a_green_head_without_a_green_local_receipt_before_the_network(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    red = _pushed(repo)
+    green = _commit(repo, {"src/repair.py": "repair\n"}, "repair")
+    api = Api([], {})
+    monkeypatch.setattr(ci, "_gh", api)
+    before = _tree_files(repo)
+    with pytest.raises(ci.EvidenceError, match="no faithful green local validation receipt"):
+        ci.fetch_conversion(repo, [(red, 7)], green, green_run_id=9)
+    assert api.asked == []
+    assert _tree_files(repo) == before
+
+
 @pytest.mark.parametrize(
     "text",
     [
@@ -602,6 +673,7 @@ def test_conversion_rehearsal_and_plan_keep_batch_identity_and_self_evidence_apa
         "green_failure_answers_nothing",
         "non_descendant_green_answers_nothing",
         "acquisition_at_another_head_would_hide_content",
+        "green_without_local_validation_receipt_is_refused",
     }
     specs = [("a" * 40, 47641496560), ("b" * 40, 47656872124)]
     plan = ci.conversion_recording_plan(specs, "c" * 40, 47666025729)
@@ -609,6 +681,8 @@ def test_conversion_rehearsal_and_plan_keep_batch_identity_and_self_evidence_apa
     assert "--red " + "a" * 40 + ":47641496560" in plan["acquisition_command"]
     assert "--red " + "b" * 40 + ":47656872124" in plan["acquisition_command"]
     assert "--green-run-id 47666025729" in plan["acquisition_command"]
+    assert any("faithful local validate receipt with exit code 0" in row for row in plan["preflight"])
+    assert any("no faithful green local validation receipt" in row for row in plan["refusals_before_any_write"])
     assert "runs/<run-id>/" in plan["same_commit_rule"]
     assert "observed itself" in plan["self_evidence_rule"]
     with_ancestor = ci.conversion_recording_plan(
