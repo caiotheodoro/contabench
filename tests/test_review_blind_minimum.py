@@ -104,6 +104,144 @@ def test_nothing_is_decided_and_nothing_was_answered(fresh, decisions) -> None:
         assert q["options"][0].startswith("leave as registered")
 
 
+def test_owner_professional_decision_packet_is_machine_readable_and_decides_nothing(
+    fresh, by_name
+) -> None:
+    packet = fresh["owner_professional_decision_packet"]
+    assert packet["schema"] == "contabench.review_minimum_blind_decision_packet.v1"
+    assert packet["status"] == "undecided_no_professional_answer_exists"
+    assert packet["decision"] is None
+    assert packet["evidence_class"] == "scripted_negative_controls_not_professional_evidence"
+    assert packet["terminology"]["not_decision_makers"] == [
+        "the professional reviewer",
+        "an AI session",
+        "the scorer",
+    ]
+    surfaces = packet["professional_text_surfaces"]
+    assert surfaces["committed_inside_kit"]["path"] == "docs/review/INSTRUCOES_REVISOR.md"
+    assert (
+        surfaces["committed_inside_kit"]["hash_binding"] == "data/manifests/review_pack/kits.json"
+    )
+    assert surfaces["separate_resolution_cover_text"]["exists_in_the_repository"] is False
+    assert "does not choose" in surfaces["separate_resolution_cover_text"]["consequence"]
+
+    weakness = packet["registered_weakness"]
+    core = by_name[bm.CORE_ZERO_BLIND_SCENARIO]
+    assert weakness["exact_scripted_demonstration"] == bm.CORE_ZERO_BLIND_SCENARIO
+    assert weakness["registered_gate_passed_in_demonstration"] is True
+    assert weakness["random_items_not_concordant_blind"] == 200
+    assert weakness["random_items"] == 200
+    assert weakness["pack_items_not_concordant_blind"] == 236
+    assert weakness["pack_items_cleared_by_resolution"] == 236
+    assert weakness["not_professional_evidence"] is True
+    assert core["registered"]["gate_passed"] is True
+
+    assert [u["id"] for u in packet["decision_units"]] == [q["id"] for q in fresh["questions"]]
+    for unit in packet["decision_units"]:
+        assert unit["decision_owner"] == "operator"
+        assert unit["current_decision"] is None
+        if unit["id"] == "Q6":
+            assert unit["candidate_rules"] == []
+            assert unit["candidate_reporting_option"]["gates_nothing"] is True
+        else:
+            assert unit["candidate_rules"]
+            assert unit["candidate_reporting_option"] is None
+        assert unit["adoption_proof_obligations"] == packet["adoption_proof_obligations"]
+        assert unit["report_proof_obligations"]
+        assert "professional_role" in unit and "does not decide" in unit["professional_role"]
+
+    assert [row["phase"] for row in packet["rollback_phases"]] == [
+        "before_kit_sent",
+        "after_kit_sent_before_response_import",
+        "after_response_import_before_gold_shown",
+        "after_gold_shown_before_report",
+        "after_report_committed",
+    ]
+    assert any("showing gold ends blindness" in event for event in packet["irreversible_events"])
+    assert any(
+        "delete or recolor evidence" in item
+        for row in packet["rollback_phases"]
+        for item in row["cannot_do"]
+    )
+
+
+def test_decision_packet_rule_consequences_are_the_scripted_outcomes(fresh, by_name) -> None:
+    packet = fresh["owner_professional_decision_packet"]
+    core = by_name[bm.CORE_ZERO_BLIND_SCENARIO]
+    clean = by_name[bm.CLEAN_COPY_SCENARIO]
+    assert sorted(packet["candidate_rules"]) == sorted(bm.RULES)
+    for name, rule in packet["candidate_rules"].items():
+        assert rule["statement"] == bm.RULES[name]["statement"]
+        assert rule["parameter_schema"] == bm.PARAMETER_SCHEMAS[name]
+        assert rule["implementation_surfaces"]["primary"]
+        assert rule["professional_effect_of_this_rule"] == bm.RULE_PROFESSIONAL_EFFECT[name]
+        assert rule["proof_obligations"]
+        assert "after_reliance_or_evidence" in rule["rollback"]
+        surface = rule["rollback"]["adoption_surface_to_reverse"]
+        assert surface["contract_rows"] == next(
+            q["contract_rows"] for q in fresh["questions"] if q["id"] == rule["question"]
+        )
+        assert "src/contabench/validators/review_score.py" in surface["implementation_files"]
+        assert surface["generated_follower_rebuild_targets"]
+        variants = rule["scripted_variants"]
+        assert variants
+        for variant in variants:
+            label = variant["label"]
+            assert variant["outcome_in_zero_blind_well_formed_resolution"] == (
+                "closes" if not core["candidate_rules"][label] else "holds"
+            )
+            assert variant["constrains_zero_blind_clearance"] is name.startswith("A")
+            expected = (
+                "holds" if clean["candidate_rules"][label] else "closes_two_correct_reviews_defect"
+            )
+            assert rule["clean_copy_control"][label] == expected
+            for scenario, outcome in variant["scenario_outcomes"].items():
+                row = by_name[scenario]
+                assert outcome == ("holds" if row["candidate_rules"][label] else "closes")
+        assert rule["constrains_zero_blind_clearance"] is name.startswith("A")
+        assert rule["closes_zero_blind_well_formed_resolution_at_any_printed_variant"] is any(
+            not core["candidate_rules"][v["label"]] for v in variants
+        )
+    # B2 is the exact orthogonal case: it closes the dressed demonstration because no outside
+    # adjudicator is named, yet it imposes no minimum on blind agreement itself.
+    b2 = packet["candidate_rules"]["B2_an_adjudicator_outside_the_reviewers"]
+    assert b2["closes_zero_blind_well_formed_resolution_at_any_printed_variant"] is True
+    assert b2["constrains_zero_blind_clearance"] is False
+
+    for set_name, members in bm.RULE_SETS.items():
+        consequence = packet["rule_set_consequences"][set_name]
+        assert [m["rule"] for m in consequence["members"]] == [m[0] for m in members]
+        assert consequence["passes_clean_copy_control"] is clean["gate_with_rule_set"][set_name]
+        assert consequence["closes_zero_blind_well_formed_resolution"] is (
+            not core["gate_with_rule_set"][set_name]
+        )
+        assert consequence["includes_zero_blind_constraint"] is any(
+            rule_name.startswith("A") for rule_name, _params in members
+        )
+
+
+def test_adoption_and_report_proof_obligations_keep_their_boundaries(fresh) -> None:
+    packet = fresh["owner_professional_decision_packet"]
+    adoption = {row["id"]: row for row in packet["adoption_proof_obligations"]}
+    assert sorted(adoption) == [
+        "contract_rows_changed_together",
+        "decision_before_reliance",
+        "generated_followers",
+        "implementation_controls",
+        "instructions_before_kit",
+        "no_retroactive_governance",
+    ]
+    assert "before any kit is sent" in adoption["decision_before_reliance"]["when"]
+    assert "cannot decide" in adoption["no_retroactive_governance"]["obligation"]
+    q1 = packet["candidate_rules"]["A1_each_reviewer_answers_blind"]
+    assert q1["professional_consequences"]["changes_blind_pass_instructions"] is True
+    assert any(row["id"] == "a1_instruction_hash" for row in q1["proof_obligations"])
+    q4 = packet["candidate_rules"]["B2_an_adjudicator_outside_the_reviewers"]
+    assert any(row["id"] == "b_outsider_limit" for row in q4["proof_obligations"])
+    q6 = packet["candidate_rules"]["C3_entry_names_the_response_hashes"]
+    assert any(row["id"] == "c_hash_ordering_limit" for row in q6["proof_obligations"])
+
+
 def test_the_scorer_knows_no_candidate_rule(pack, population, decisions) -> None:
     """The prototype stands beside the gate. The scorer's checks are the registered ones and
     its source names no candidate, so a report's `passed` is what section 10 says."""

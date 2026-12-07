@@ -683,6 +683,20 @@ def build() -> dict[str, Any]:
             "record": BLIND_REL,
             "decided": blind["decided"],
             "evidence_status": blind["evidence_status"],
+            "decision_packet": {
+                "json_pointer": "/owner_professional_decision_packet",
+                "schema": blind["owner_professional_decision_packet"]["schema"],
+                "status": blind["owner_professional_decision_packet"]["status"],
+                "decision": blind["owner_professional_decision_packet"]["decision"],
+                "contains": [
+                    "candidate_rules",
+                    "rule_set_consequences",
+                    "professional_consequences",
+                    "adoption_proof_obligations",
+                    "report_proof_obligations",
+                    "rollback_phases",
+                ],
+            },
             "questions": blind["questions"],
             "rules": blind["rules"],
             "rule_sets": blind["rule_sets"],
@@ -890,8 +904,11 @@ def render_doc(record: dict[str, Any]) -> str:
         "## Blind-minimum controls and open choices",
         "",
         "These controls are the D148 scripted scenarios, reproduced here so the operator does "
-        "not have to assemble the policy packet from two places. They decide nothing: "
-        f"`decided` is `null` and the evidence status "
+        "not have to assemble the policy packet from two places. The exact owner/professional "
+        "decision packet is not copied into this file: it is the JSON pointer "
+        f"`{record['blind_minimum_controls']['decision_packet']['json_pointer']}` of "
+        f"`{BLIND_REL}`, schema `{record['blind_minimum_controls']['decision_packet']['schema']}`. "
+        "They decide nothing: `decided` is `null` and the evidence status "
         f"is `{record['blind_minimum_controls']['evidence_status']}`.",
         "",
         "| Question | Options the tree lists | Contract rows an answer touches |",
