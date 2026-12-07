@@ -77,6 +77,14 @@ Receipt-bound files, with the hashes this boundary reads now:
 | `rfb_exactly_one_live_receipt_step` | true | exactly one runbook step writes the RFB receipt: make diff-fuzz-live |
 | `rfb_live_step_is_operator_controlled` | true | the live RFB step requires an operator refresh decision and is forbidden as a unilateral agent action |
 | `rfb_runbook_has_no_probe_or_frozen_step` | true | no RFB refresh step invokes the leak probe or builds test_frozen |
+| `rfb_steps_carry_provenance_failure_rollback` | true | every RFB runbook step carries provenance capture, failure capture and rollback instructions |
+| `rfb_refresh_packet_is_static_not_measurement` | true | the RFB refresh packet is explicitly static, non-executing and no substitute for operator authority |
+| `rfb_refresh_provenance_covers_before_at_after_live` | true | the packet names minimum provenance before, during and after the live measurement |
+| `rfb_failure_artifact_convention_is_exact` | true | overwriting a failing receipt requires byte-exact failure capture and decision-entry provenance; same-input rollback is not licensed |
+| `rfb_failure_classes_cover_the_refresh_lifecycle` | true | the packet distinguishes preparation failure, interruption, operational failure, measured failure, pass, post-measurement failure and capture defects |
+| `rfb_attempt_classifier_rehearsal_holds` | true | fixed in-memory rows classify interruption, pre-write failure, operational failure, measured failure, pass and capture defect exactly |
+| `rfb_invalidation_rehearsal_covers_static_classes` | true | copied-input rehearsals cover file, pin, verdict and negative-control invalidation without executing a measurement |
+| `rfb_rollback_forbids_passing_receipt_backfill` | true | rollback rules separate pre-measurement cleanup from incomplete attempts and forbid backfilling a passing receipt |
 | `gb_exactly_one_probe_step` | true | exactly one renewal step writes Guard G-b evidence: make leak-probe DECISION=D0NN |
 | `gb_probe_step_is_grant_and_operator_controlled` | true | the probe step requires the operator renewal record and a standing grant, and is forbidden as a unilateral agent action |
 | `gb_operator_decision_precedes_probe` | true | the operator decision and grant-composition step is unique and precedes the probe step |
@@ -188,8 +196,11 @@ They do not authorize a probe and have nothing to do with `test_frozen`.
    ```
 
    The command writes `data/manifests/rfb_diff_fuzz_receipt.json`; never edit that file by hand.
-   If the comparison or negative control fails, the failure is the measurement outcome. Preserve it,
-   stop the refresh, and record the failure honestly rather than copying back an older passing receipt.
+   If the comparison reaches a measured disagreement or the negative control fails, that failure is
+   the measurement outcome. If the endpoint or service fails, the written error is operational failure,
+   not agreement evidence; because the current error receipt does not prove whether any vector comparison
+   had already occurred, it still may not be rolled back into the older passing receipt on the same input.
+   Preserve the bytes and record the outcome honestly under the matrix below.
 
 6. Stop the service:
 
@@ -213,6 +224,107 @@ They do not authorize a probe and have nothing to do with `test_frozen`.
    Commit the receipt, any required manifests, this boundary and the dated `DECISIONS.md` entry
    together. If validation is run, report exactly what completed. If it is interrupted, that is not
    a pass and not a failure of the suite; it is incomplete evidence.
+
+### Provenance record for one operator attempt
+
+`rfb_guard_g_a.operator_refresh_packet` in the manifest is the machine-readable lifecycle packet.
+It is a static rehearsal package only: generating it ran none of these commands, contacted neither
+the network nor Docker, wrote no measurement evidence and gave no agent the operator's authority.
+Every runbook step also carries `provenance_capture`, `failure_capture` and `rollback` fields in the
+manifest. Those fields are part of the operator boundary, not decoration.
+
+The operator's durable log belongs outside the tracked tree unless a dated decision says otherwise.
+At minimum it must preserve, before the live step, the local HEAD and worktree status, the operator's
+reason or decision reference, the receipt hash, and the external clone's origin, expected pin, actual
+HEAD and dirty state. A read-only capture of that state can be taken as follows:
+
+```bash
+LOGDIR=$(mktemp -d /tmp/contabench-rfb-refresh.XXXXXX)
+{
+  date -u +%Y-%m-%dT%H:%M:%SZ
+  git rev-parse HEAD
+  git status --short
+  sha256sum data/manifests/rfb_diff_fuzz_receipt.json
+  git -C external/rfb-calculators/calculadora-rtc-regime-regular remote get-url origin
+  git -C external/rfb-calculators/calculadora-rtc-regime-regular rev-parse HEAD
+  git -C external/rfb-calculators/calculadora-rtc-regime-regular status --short
+} | tee "$LOGDIR/before.txt"
+```
+
+At the live step the shell status and the before/after receipt hashes are mandatory provenance. One
+exact capture shape is:
+
+```bash
+set +e
+make diff-fuzz-live >"$LOGDIR/live.log" 2>&1
+RC=$?
+set -e
+sha256sum data/manifests/rfb_diff_fuzz_receipt.json | tee "$LOGDIR/receipt-after.sha256"
+printf 'make diff-fuzz-live rc=%s\n' "$RC" | tee "$LOGDIR/live.rc"
+```
+
+This capture shape is not a Makefile target deliberately. It is an operator transcript pattern, not
+automation an agent may invoke. The receipt remains the measurement artifact; the log explains process
+provenance. Do not commit local paths, environment details or raw logs that the operator has not
+inspected.
+
+### Failure capture and rollback matrix
+
+Rollback is not erasure. The only clean rollback is before measurement starts. Once the live command
+starts, the attempt exists even if the honest evidentiary classification is "incomplete".
+
+| Runtime state | Classification | Receipt hash | Required capture | Rollback boundary |
+|---|---|---|---|---|
+| static refusal or operator stop before preparation | no attempt | unchanged | checker output and stop reason | nothing to roll back |
+| clone or pin preparation failure | no attempt | unchanged | clone/fetch/checkout error, expected and actual HEAD | repair or remove only the external clone; never move the tracked pin to fit it |
+| service build/start failure | no attempt | unchanged | build, Docker, readiness or container-log error | stop or remove the container if present; leave the receipt untouched |
+| live process interrupted before the receipt write | incomplete, not a measurement | unchanged | shell status, interruption marker and unchanged hash | the prior bytes are already present; do not call the attempt a run or retry merely to seek a preferred outcome |
+| live process exits before the receipt write | operational failure before receipt write, not agreement evidence | unchanged | shell status, stderr/stdout capture and unchanged hash | no measurement bytes moved; disclose the failed attempt and do not retry automatically |
+| live process ends after writing an endpoint or service failure | completed operational failure, not agreement evidence | changed to failing bytes | exact failing receipt bytes, shell status and error field | no same-input rollback to prior passing bytes: the current error receipt does not prove whether the endpoint failed before or after vector comparisons; preserve the failing bytes before any later overwrite |
+| live process completes a disagreement or negative-control failure | completed measurement failure | changed to failing bytes | exact failing receipt bytes, discrepancy and negative-control fields | none: a completed measurement failure is never rolled back into a passing receipt |
+| live process completes and passes | completed measurement pass | changed to passing bytes | receipt, pin, database version and process provenance | none as evidence; later source or pin movement invalidates forward rather than rewriting the past |
+| capture is inconsistent or incomplete | capture defect, not evidence | inconsistent with process state or unreadable | every hash, shell status, log and byte artifact that exists, with missing fields named missing | no automatic rollback; disclose and repair the operator incident rather than erasing it |
+| regeneration or validation fails after measurement | measurement outcome already fixed by the receipt | whatever the live step wrote | first failing generated target, exact validation receipt or interruption state | repair or record the follow-on failure; never edit the receipt or a generated follower by hand |
+
+When the live command has written a failing receipt and any later action would overwrite, remove or
+supersede those bytes on changed inputs, first preserve the exact bytes as an operator-labelled failure
+artifact:
+
+```bash
+mkdir -p data/manifests/rfb_refresh_failures
+cp data/manifests/rfb_diff_fuzz_receipt.json \
+  data/manifests/rfb_refresh_failures/<operator-attempt-label>.receipt.json
+sha256sum data/manifests/rfb_refresh_failures/<operator-attempt-label>.receipt.json
+```
+
+The copy is not a hand-written receipt and must not be corrected, summarized or reconstructed. The
+dated decision entry must carry the outcome class, shell exit status, before/after receipt hashes,
+whether any vector comparison or negative-control outcome exists, and why the failing bytes were
+committed, preserved or overwritten on changed inputs. This preservation does not license same-input
+rollback to the prior passing receipt. It exists so a later repair on changed inputs does not erase
+the fact and bytes of the failure.
+
+One refresh decision is not a license to keep running the comparison until a liked answer appears.
+An interrupted process is incomplete evidence, a completed operational failure is not disagreement
+evidence, and neither may be recolored as a pass. A completed disagreement or negative-control failure
+is measurement evidence even when it blocks the tree.
+
+### Copied-input invalidation and in-memory outcome rehearsal
+
+Two rehearsals are static and local. Pytest copies the committed receipt, pin manifest and
+receipt-bound sources into a temporary directory, mutates one input at a time, and checks that the
+classifier stops calling the result a current valid receipt. The rehearsed invalidations are a
+receipt-bound file move, an upstream-pin mismatch, a non-passing verdict and an uncaught negative
+control. They prove only that the static classifier notices those exact copied-input moves.
+
+Separately, `classify_rfb_attempt` is applied to fixed in-memory rows for interruption before write,
+process failure before write, operational error after write, measured failure, pass and inconsistent
+capture. Those rows are synthetic transcripts, not measurement outcomes. They exist so the conservative
+rollback boundary is executable instead of only prose: once a receipt hash moves, an error receipt that
+lacks comparison fields still cannot be rolled back on the same input because the schema cannot prove
+when the endpoint failed.
+
+Neither rehearsal proves that a live comparison ran, would pass, or may be executed by an agent.
 
 ## Guard G-b: leak-probe evidence
 

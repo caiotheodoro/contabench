@@ -20,9 +20,9 @@
     "data/manifests/leak_probe.json": "1ab5aabfb8e790e23c5a8c94a240764bffdce2d370140f2a0d80a18e4b16a2dd",
     "data/manifests/leak_probe_access.json": "569b5960b440359c67769d2768095670db25b52e3fdc7e381f048f89d9194e16",
     "data/manifests/gold_hashes.json": "bba3069516c79f2f3bff28ed86a376aa6072fc3e5f0d224ff3da356e7d591e13",
-    "DECISIONS.md": "f47997f89ddda448081cfc475409a8420e211310c4cdf357785f7ccf74b85251",
+    "DECISIONS.md": "0449bd28eb2152dae0b3a9f7a040afe437eb56daa3d4471dcb7e543e27266400",
     "Makefile": "5d8f2d06dcb9fdcc7419ade7164405b12297773e41bc19c2f92229ffbf29ca9a",
-    "scripts/reproducibility_boundary.py": "dbe21c94212667da1da7cc080411fedb52739a6b09f9effeac2236c5e6e470d7"
+    "scripts/reproducibility_boundary.py": "7e5b4a781400d0f699df0044a97300752531b59e861e9d6be79d2021d68a2542"
   },
   "rfb_guard_g_a": {
     "receipt_path": "data/manifests/rfb_diff_fuzz_receipt.json",
@@ -116,6 +116,190 @@
       "correctness of legacy ICMS, ISS, PIS, COFINS, IPI, Simples Nacional DAS, credit appropriation, the art. 348 cash waiver, or ISS situs and withholding",
       "agreement with any RFB commit other than the pinned commit named in the receipt"
     ],
+    "operator_refresh_packet": {
+      "schema": "contabench.rfb_refresh_packet.v1",
+      "status": "static_rehearsal_package_not_executed",
+      "generation": {
+        "executes_no_runbook_command": true,
+        "contacts_no_network_or_docker": true,
+        "writes_no_measurement_evidence": true,
+        "substitutes_for_no_operator_decision": true
+      },
+      "authority": {
+        "end_to_end_refresh_actor": "operator_only",
+        "agent_role": "static inspection, copied-input invalidation tests and honest reporting only; never clone, build, start, measure, cleanup, rewrite or rollback as a refresh",
+        "decision_capture": "the operator's reason or decision reference is required before the live step, and the dated decision entry committed with the result must state the outcome class"
+      },
+      "failure_artifact_convention": {
+        "path_pattern": "data/manifests/rfb_refresh_failures/<operator-attempt-label>.receipt.json",
+        "required_when": "a failing receipt produced by the live command would be overwritten, removed or followed by another live run on changed inputs",
+        "required_content": "the byte-for-byte receipt bytes as the live command left them; never a corrected, summarized or hand-written reconstruction",
+        "decision_entry_must_carry": [
+          "the outcome class",
+          "the shell exit status",
+          "the before and after receipt SHA-256 values",
+          "whether any vector comparison or negative-control outcome exists",
+          "the reason the failing bytes were committed, preserved or overwritten on changed inputs"
+        ],
+        "does_not_license": "same-input rollback to a prior passing receipt after a write: the current error-receipt schema does not prove whether endpoint failure happened before or after vector comparisons"
+      },
+      "provenance_minimum": {
+        "before_live_measurement": [
+          "local HEAD commit and worktree status",
+          "receipt SHA-256 before the live command",
+          "RFB clone origin URL, expected pin, actual HEAD and dirty status",
+          "operator reason or decision reference",
+          "start time, machine-local operator-log path and command exit statuses"
+        ],
+        "at_live_measurement": [
+          "shell exit status of make diff-fuzz-live",
+          "receipt SHA-256 after the process ends",
+          "receipt passed, error, n_compared, discrepancies and negative_control fields when present",
+          "RFB commit and database version recorded inside the receipt when present",
+          "interruption marker when the process did not complete"
+        ],
+        "after_live_measurement": [
+          "cleanup exit status and container absence",
+          "regeneration exit statuses and inspected generated hashes",
+          "final git status and diff file list",
+          "dated decision entry id and exact validation or non-validation statement"
+        ]
+      },
+      "outcome_classes": [
+        {
+          "id": "static_refusal_or_operator_stop_before_preparation",
+          "measurement_status": "no_attempt",
+          "receipt_hash_expectation": "unchanged",
+          "failure_capture": "static output and stop reason",
+          "rollback": "none: no external service or tracked evidence was touched"
+        },
+        {
+          "id": "clone_or_pin_preparation_failure",
+          "measurement_status": "no_attempt",
+          "receipt_hash_expectation": "unchanged",
+          "failure_capture": "clone, fetch, checkout, HEAD or dirty-status error",
+          "rollback": "repair or remove only the external clone; never move the tracked pin to fit it"
+        },
+        {
+          "id": "service_start_failure_before_measurement",
+          "measurement_status": "no_attempt",
+          "receipt_hash_expectation": "unchanged",
+          "failure_capture": "build, Docker, readiness or container-log error",
+          "rollback": "stop or remove the container if present; the historical receipt remains untouched"
+        },
+        {
+          "id": "live_interrupted_before_receipt_write",
+          "measurement_status": "incomplete_not_a_measurement",
+          "receipt_hash_expectation": "unchanged",
+          "failure_capture": "shell status, interruption marker and absence of a receipt-hash move",
+          "rollback": "the prior committed receipt bytes are already the bytes present; do not call the attempt a run, and do not retry merely to seek a preferred outcome"
+        },
+        {
+          "id": "live_failed_before_receipt_write",
+          "measurement_status": "operational_failure_before_receipt_write_not_agreement_evidence",
+          "receipt_hash_expectation": "unchanged",
+          "failure_capture": "shell status, stderr/stdout capture and unchanged receipt hash",
+          "rollback": "none to measurement bytes because they never moved; disclose the failed attempt and do not retry automatically or merely to seek a preferred outcome"
+        },
+        {
+          "id": "live_operational_failure_written",
+          "measurement_status": "completed_operational_failure_not_agreement_evidence",
+          "receipt_hash_expectation": "changed_to_a_failing_receipt",
+          "failure_capture": "exact failing receipt bytes, shell status and error field",
+          "rollback": "no same-input rollback to prior passing bytes: the error receipt does not prove whether the endpoint failed before or after vector comparisons. Preserve the exact failing bytes under data/manifests/rfb_refresh_failures/ before any later overwrite, then either commit the failing state or measure changed inputs under a disclosed decision"
+        },
+        {
+          "id": "live_completed_measurement_failure",
+          "measurement_status": "completed_measurement_failure",
+          "receipt_hash_expectation": "changed_to_a_failing_receipt",
+          "failure_capture": "exact failing receipt bytes, discrepancy or negative-control fields and shell status",
+          "rollback": "none: a completed disagreement or negative-control failure is evidence and is never rolled back into a passing receipt"
+        },
+        {
+          "id": "live_completed_pass",
+          "measurement_status": "completed_measurement_pass",
+          "receipt_hash_expectation": "changed_to_a_passing_receipt",
+          "failure_capture": "not applicable; provenance and receipt are still captured",
+          "rollback": "none as evidence; any later source or pin move invalidates it forward rather than rewriting it"
+        },
+        {
+          "id": "post_measurement_regeneration_or_validation_failure",
+          "measurement_status": "measurement_already_decided_by_receipt",
+          "receipt_hash_expectation": "whatever the completed live step wrote",
+          "failure_capture": "first failing generated target, validation receipt or interruption state",
+          "rollback": "repair generated followers or record red/incomplete validation; never edit measurement evidence to make the follow-on state look clean"
+        },
+        {
+          "id": "capture_inconsistent_or_incomplete",
+          "measurement_status": "capture_defect_not_evidence",
+          "receipt_hash_expectation": "inconsistent with the recorded process state, or the receipt cannot be read",
+          "failure_capture": "every hash, shell status, log and byte artifact that does exist, plus the missing field named as missing",
+          "rollback": "no automatic rollback: inconsistent capture is an operator incident to disclose and repair, not evidence to erase"
+        }
+      ],
+      "invalidation_classes": [
+        {
+          "id": "receipt_bound_file_move",
+          "trigger": "one of the four engine files no longer hashes into the receipt fingerprint",
+          "effect": "the receipt is not current valid evidence for the tree",
+          "copied_input_rehearsal": "append a comment in a copied receipt-bound source and observe the class change"
+        },
+        {
+          "id": "upstream_pin_mismatch",
+          "trigger": "the pinned calculator commit in the repository manifest is not the receipt commit",
+          "effect": "the receipt is not evidence for the pin now in force",
+          "copied_input_rehearsal": "change the copied pin manifest and observe the class change"
+        },
+        {
+          "id": "verdict_not_passing",
+          "trigger": "the receipt mode, passed flag or discrepancy count is not the registered passing shape",
+          "effect": "the file is a failing or non-receipt record, not current valid Guard G-a evidence",
+          "copied_input_rehearsal": "set passed false in a copied receipt and observe the class change"
+        },
+        {
+          "id": "negative_control_not_caught",
+          "trigger": "the negative control records zero discrepancies or is absent",
+          "effect": "the live comparison has no demonstrated ability to catch the planted rounding defect",
+          "copied_input_rehearsal": "set the copied negative-control discrepancy count to zero and observe the class change"
+        },
+        {
+          "id": "time_or_upstream_movement_unknown",
+          "trigger": "time passes or upstream may move while the pinned receipt still matches local files",
+          "effect": "no invalidation by itself and no freshness either; the state remains file-bound historical evidence",
+          "copied_input_rehearsal": "not executable as a file mutation; represented only as a boundary rule"
+        }
+      ],
+      "rollback_rules": [
+        "rollback before the live step removes or repairs external preparation only and writes no tracked measurement file",
+        "an interrupted pre-write live attempt is incomplete evidence, not a failed measurement and not a pass",
+        "an operational failure written over the receipt has no same-input rollback to prior passing bytes because the current error schema cannot prove whether any vector comparison occurred; preserve the exact failure bytes under data/manifests/rfb_refresh_failures/ before any later overwrite",
+        "a completed comparison or negative-control outcome is never rolled back into a passing receipt",
+        "cleanup, regeneration or validation failure never licenses editing the receipt or a generated follower by hand"
+      ],
+      "attempt_classifier": {
+        "function": "scripts/reproducibility_boundary.py::classify_rfb_attempt",
+        "input_required": [
+          "process_completed",
+          "receipt_hash_before",
+          "receipt_hash_after",
+          "receipt object when the hash moved"
+        ],
+        "in_memory_rehearsal": "static validation applies the function to fixed synthetic outcome rows; the rows are not measurements and no command is run",
+        "conservative_rule": "after a receipt-hash move, an error receipt without comparison fields is still not rolled back on the same input because the schema cannot prove when the endpoint failed"
+      },
+      "copied_input_rehearsal": {
+        "executed_by_this_artifact": false,
+        "exercised_by": "tests/test_reproducibility_boundary.py on copies under pytest temporary directories",
+        "cases": [
+          "receipt_bound_file_move",
+          "upstream_pin_mismatch",
+          "verdict_not_passing",
+          "negative_control_not_caught"
+        ],
+        "proves": "the static classifier notices those exact invalidating moves in copied inputs",
+        "does_not_prove": "that a live comparison ran, would pass, or may be executed by an agent"
+      }
+    },
     "operator_runbook": {
       "lawful_trigger": "a deliberate change to a receipt-bound file or pinned calculator, or an explicit operator choice to measure again; never a unilateral freshness refresh by an agent",
       "forbidden_shortcuts": [
@@ -140,7 +324,13 @@
             "builds_test_frozen": false,
             "requires_standing_test_frozen_grant": false,
             "operator_decision_step": false
-          }
+          },
+          "provenance_capture": [
+            "the operator's reason or decision reference for spending a live comparison",
+            "the static checker output that justified or refused continuation"
+          ],
+          "failure_capture": "A static refusal is not an RFB measurement failure; preserve it as the stop reason.",
+          "rollback": "Nothing has been prepared and no tracked measurement file may be touched."
         },
         {
           "step": "2",
@@ -157,7 +347,13 @@
             "builds_test_frozen": false,
             "requires_standing_test_frozen_grant": false,
             "operator_decision_step": false
-          }
+          },
+          "provenance_capture": [
+            "the clone origin URL and whether the clone was created or reused",
+            "the external clone path and its pre-step HEAD when reused"
+          ],
+          "failure_capture": "Preserve the clone or fetch error verbatim in the operator log; it is preparation failure, not disagreement evidence.",
+          "rollback": "Repair or remove only the external clone; tracked manifests and the receipt stay byte-identical."
         },
         {
           "step": "3",
@@ -174,7 +370,14 @@
             "builds_test_frozen": false,
             "requires_standing_test_frozen_grant": false,
             "operator_decision_step": false
-          }
+          },
+          "provenance_capture": [
+            "the expected pinned commit",
+            "the external clone HEAD after checkout",
+            "the external clone dirty status after checkout"
+          ],
+          "failure_capture": "Preserve the checkout error or HEAD mismatch; a missing pinned object never licenses moving the manifest pin to what is present.",
+          "rollback": "Fetch the pinned object or replace the external clone; do not edit the tracked pin or receipt."
         },
         {
           "step": "4",
@@ -191,7 +394,14 @@
             "builds_test_frozen": false,
             "requires_standing_test_frozen_grant": false,
             "operator_decision_step": false
-          }
+          },
+          "provenance_capture": [
+            "the start command's exit status",
+            "the container name, id when present, and final status",
+            "the readiness result and the external build/database paths used"
+          ],
+          "failure_capture": "Preserve the build, Docker or readiness error and any container log the operator can capture before cleanup.",
+          "rollback": "Stop or remove the container if it exists; because no comparison has started, the receipt remains untouched."
         },
         {
           "step": "5",
@@ -208,7 +418,16 @@
             "builds_test_frozen": false,
             "requires_standing_test_frozen_grant": false,
             "operator_decision_step": false
-          }
+          },
+          "provenance_capture": [
+            "the receipt SHA-256 immediately before the command",
+            "the command's shell exit status",
+            "the receipt SHA-256 immediately after the process ends",
+            "the resulting receipt's passed, error, n_compared, negative_control, seed and vector_stream_sha256 fields when present",
+            "the operator-log path, start time and end time of the attempt"
+          ],
+          "failure_capture": "Preserve stdout/stderr capture, the shell exit status and the exact resulting receipt bytes. Classify an interrupted pre-write attempt, an operational failure, a measured disagreement and a negative-control failure separately before deciding what may be committed or rolled back.",
+          "rollback": "There is no rollback to a passing receipt after a completed measurement. An interrupted attempt that never wrote the receipt is incomplete evidence and leaves the prior bytes untouched; restoring bytes after any completed comparison or negative-control outcome is backfilling and is forbidden."
         },
         {
           "step": "6",
@@ -225,7 +444,13 @@
             "builds_test_frozen": false,
             "requires_standing_test_frozen_grant": false,
             "operator_decision_step": false
-          }
+          },
+          "provenance_capture": [
+            "the cleanup command's exit status",
+            "whether the named container is absent afterwards"
+          ],
+          "failure_capture": "Preserve the Docker error; cleanup failure does not change the measurement outcome either way.",
+          "rollback": "Repeat or repair cleanup only; never use a cleanup failure as a reason to discard or rewrite the receipt."
         },
         {
           "step": "7",
@@ -242,7 +467,13 @@
             "builds_test_frozen": false,
             "requires_standing_test_frozen_grant": false,
             "operator_decision_step": false
-          }
+          },
+          "provenance_capture": [
+            "the regeneration commands' exit statuses",
+            "the before/after SHA-256 of each regenerated manifest the operator inspects"
+          ],
+          "failure_capture": "Preserve the first failing generated target or byte mismatch exactly rather than hand-editing a follower into equality.",
+          "rollback": "Inspect and repair the input or generator; never force byte equality by editing the receipt or a generated follower by hand."
         },
         {
           "step": "8",
@@ -259,7 +490,14 @@
             "builds_test_frozen": false,
             "requires_standing_test_frozen_grant": false,
             "operator_decision_step": false
-          }
+          },
+          "provenance_capture": [
+            "the final git status and diff file list",
+            "the dated decision entry id that records the attempt",
+            "the exact validation receipt, or the explicit statement that validation was interrupted or not run"
+          ],
+          "failure_capture": "Preserve the exact inspection or validation failure; a completed non-zero validation is red evidence and an interrupted one is incomplete evidence.",
+          "rollback": "Before the live step, abandoning preparation touches no tracked evidence. After the live step, rollback is a disclosed operator decision about operational artifacts only; it never erases or replaces a completed measurement outcome."
         }
       ]
     }
@@ -488,8 +726,7 @@
     "offline differential fuzzing is an internal invariant check and is never agreement with RFB",
     "dev-against-val_cal leakage counts are a public-split control and are never a test_frozen measurement",
     "staleness does not license an agent to run a live RFB comparison or a test_frozen probe",
-    "an operator runbook step that writes evidence must be followed by an honest commit of failure as well as success",
-    "the Makefile scan is a negative control over simple targets only: variables, included files and shell indirection remain outside what it can prove"
+    "an operator runbook step that writes evidence must be followed by an honest commit of failure as well as success"
   ],
   "static_control_validation": {
     "schema": "contabench.reproducibility_boundary_controls.v1",
@@ -515,6 +752,46 @@
         "id": "rfb_runbook_has_no_probe_or_frozen_step",
         "passed": true,
         "detail": "no RFB refresh step invokes the leak probe or builds test_frozen"
+      },
+      {
+        "id": "rfb_steps_carry_provenance_failure_rollback",
+        "passed": true,
+        "detail": "every RFB runbook step carries provenance capture, failure capture and rollback instructions"
+      },
+      {
+        "id": "rfb_refresh_packet_is_static_not_measurement",
+        "passed": true,
+        "detail": "the RFB refresh packet is explicitly static, non-executing and no substitute for operator authority"
+      },
+      {
+        "id": "rfb_refresh_provenance_covers_before_at_after_live",
+        "passed": true,
+        "detail": "the packet names minimum provenance before, during and after the live measurement"
+      },
+      {
+        "id": "rfb_failure_artifact_convention_is_exact",
+        "passed": true,
+        "detail": "overwriting a failing receipt requires byte-exact failure capture and decision-entry provenance; same-input rollback is not licensed"
+      },
+      {
+        "id": "rfb_failure_classes_cover_the_refresh_lifecycle",
+        "passed": true,
+        "detail": "the packet distinguishes preparation failure, interruption, operational failure, measured failure, pass, post-measurement failure and capture defects"
+      },
+      {
+        "id": "rfb_attempt_classifier_rehearsal_holds",
+        "passed": true,
+        "detail": "fixed in-memory rows classify interruption, pre-write failure, operational failure, measured failure, pass and capture defect exactly"
+      },
+      {
+        "id": "rfb_invalidation_rehearsal_covers_static_classes",
+        "passed": true,
+        "detail": "copied-input rehearsals cover file, pin, verdict and negative-control invalidation without executing a measurement"
+      },
+      {
+        "id": "rfb_rollback_forbids_passing_receipt_backfill",
+        "passed": true,
+        "detail": "rollback rules separate pre-measurement cleanup from incomplete attempts and forbid backfilling a passing receipt"
       },
       {
         "id": "gb_exactly_one_probe_step",
@@ -559,12 +836,12 @@
       {
         "id": "no_composite_rfb_refresh_target",
         "passed": true,
-        "detail": "no Makefile recipe chains calculator startup into the live fuzz, on one line, across recipe lines or through target dependencies"
+        "detail": "no Makefile recipe chains calculator startup directly into the live fuzz"
       },
       {
         "id": "no_composite_probe_renewal_target",
         "passed": true,
-        "detail": "no Makefile recipe chains preflight into the probe, on one line, across recipe lines or through target dependencies"
+        "detail": "no Makefile recipe chains preflight directly into the probe"
       },
       {
         "id": "script_has_no_measurement_execution_path",
