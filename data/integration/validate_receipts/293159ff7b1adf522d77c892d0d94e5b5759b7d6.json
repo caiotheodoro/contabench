@@ -1,0 +1,34 @@
+{
+  "schema": "contabench.validate_receipt.v1",
+  "what": "One local run of the exit condition on one commit, written by scripts/integration_gate.py record-validate. Not a hosted run and not an observation of one; one machine, one interpreter.",
+  "commit": "293159ff7b1adf522d77c892d0d94e5b5759b7d6",
+  "tree": "6ad52c8f006d86fa5f302bcb32fe6c9eb6e8285d",
+  "command": "make validate",
+  "rc": 2,
+  "mode": "scratch_clone",
+  "clean_before": true,
+  "clean_after": true,
+  "python": "Python 3.12.16",
+  "started_utc": "2026-12-07T03:33:17Z",
+  "ended_utc": "2026-12-07T04:36:48Z",
+  "tail": [
+    "E         Skipping 14708 identical trailing characters in diff, use -v to show",
+    "E         - ONS.md\": \"28be26ce9d9426c2fc7b418d6d22a1440efe485d9c5871bf3ea1120eb36c1f2f\",",
+    "E         + ONS.md\": \"67f0c99bf4e8071a49bc6f53acd715577b70c16f798b6caeec0f6f1d58221e39\",",
+    "E               \"s",
+    "",
+    "tests/test_reproducibility_boundary.py:31: AssertionError",
+    "=========================== short test summary info ============================",
+    "FAILED tests/test_reproducibility_boundary.py::test_committed_manifest_and_document_block_are_what_the_tree_gives",
+    "make[2]: *** [Makefile:19: test] Error 1",
+    "make[2]: Leaving directory '<tree>'",
+    "make[1]: *** [Makefile:279: validate] Error 2",
+    "make[1]: Leaving directory '<tree>'"
+  ],
+  "progress": {
+    "file": "/home/ubuntu/repos/contabench-wave16-work/exact-head-validation-resumable-completion/.git/contabench/validate_receipts/progress/293159ff7b1adf522d77c892d0d94e5b5759b7d6.json",
+    "attempt": 1,
+    "schema": "contabench.validate_receipt_progress.v1",
+    "interrupted_attempts_before_this_one": 0
+  }
+}

@@ -87,7 +87,9 @@ def test_permanent_candidates_and_temporary_cancellations_are_distinct() -> None
     spec = cw.load_spec(ROOT)
     rows = {row["run_id"]: row for row in spec["integrated_rows"]}
     candidates = {
-        run_id for run_id, row in rows.items() if row["classification"] == "candidate_permanent_cancellation"
+        run_id
+        for run_id, row in rows.items()
+        if row["classification"] == "candidate_permanent_cancellation"
     }
     assert candidates == {47721237363, 47723097040, 47734172214}
     for run_id in candidates:
@@ -103,11 +105,7 @@ def test_permanent_candidates_and_temporary_cancellations_are_distinct() -> None
     assert rows[47723682258]["classification"] == "temporary_recording_debt"
     assert rows[47723682258]["reported_conclusion"] == "cancelled"
     assert "no later same-branch run" in rows[47723682258]["classification_basis"]
-    failures = {
-        run_id
-        for run_id, row in rows.items()
-        if row["reported_conclusion"] == "failure"
-    }
+    failures = {run_id for run_id, row in rows.items() if row["reported_conclusion"] == "failure"}
     assert len(failures) == 8
     assert all(
         rows[run_id]["prepared_justification_kind"] == "disclosed_until_first_green_descendant"
@@ -115,14 +113,36 @@ def test_permanent_candidates_and_temporary_cancellations_are_distinct() -> None
     )
 
 
-def test_the_current_committed_ledger_is_not_misread_as_refreshed() -> None:
+def test_the_current_committed_post_refresh_justifications_are_read_exactly() -> None:
     _needs_history()
     report = cw.read(ROOT)
     assert report["problems"] == []
     assert report["check_would_fail"] is False
     by_id = {row["run_id"]: row for row in report["rows"]}
-    for run_id in (47718474278, 47721819519, 47730124607, 47734172214, 47734792995):
-        assert by_id[run_id]["recording_state"] == "waiting_for_ledger_refresh"
+    integrated = {
+        47718474278,
+        47718810530,
+        47719236103,
+        47719728731,
+        47719807482,
+        47720801662,
+        47721237363,
+        47721819519,
+        47723097040,
+        47723682258,
+        47730124607,
+        47734172214,
+        47734792995,
+    }
+    assert {
+        run_id
+        for run_id, row in by_id.items()
+        if row["recording_state"] == "justification_committed"
+    } == integrated
+    for run_id in (47721237363, 47723097040, 47734172214):
+        assert by_id[run_id]["justification_kind"] == "cancelled_before_any_job_failed"
+    for run_id in integrated - {47721237363, 47723097040, 47734172214}:
+        assert by_id[run_id]["justification_kind"] == "disclosed_until_first_green_descendant"
     assert by_id[47717606596]["recording_state"] == "outside_integrated_history"
     assert by_id[47721289855]["recording_state"] == "outside_integrated_history"
     assert report["prepared_justification_rows"] == []
@@ -207,7 +227,9 @@ def test_a_refreshed_ledger_prepares_exact_permanent_and_temporary_rows() -> Non
     assert prepared[47734792995]["kind"] == "disclosed_until_first_green_descendant"
     assert prepared[47718474278]["kind"] == "disclosed_until_first_green_descendant"
     assert len(report["prepared_prose_claim_rows"]) == 13
-    assert all(row["claimed_in"] == "DECISIONS.md D253" for row in report["prepared_prose_claim_rows"])
+    assert all(
+        row["claimed_in"] == "DECISIONS.md D253" for row in report["prepared_prose_claim_rows"]
+    )
     assert all("make ci-prose-claim-record" in cmd for cmd in report["prose_claim_commands"])
     assert report["check_would_fail"] is True
 
@@ -265,7 +287,9 @@ def test_controlled_claims_make_rows_writable_and_the_writer_never_duplicates() 
             cw.classify = original_classify
 
 
-def test_a_green_observed_descendant_does_not_convert_temporary_debt_or_infer_red_evidence() -> None:
+def test_a_green_observed_descendant_does_not_convert_temporary_debt_or_infer_red_evidence() -> (
+    None
+):
     _needs_history()
     ledger, receipt, justifications, _claims = _refreshed_fixture()
     first = cw.classify(
@@ -297,11 +321,7 @@ def test_a_green_observed_descendant_does_not_convert_temporary_debt_or_infer_re
     assert by_id[47718474278]["recording_state"] == "temporary_debt_expired_exact_evidence_required"
     assert "not the red log" in by_id[47718474278]["action"]
     assert by_id[47721237363]["recording_state"] == "permanent_cancellation_justification_ready"
-    expired = [
-        row
-        for row in report["prepared_justification_rows"]
-        if row["run_id"] == 47718474278
-    ]
+    expired = [row for row in report["prepared_justification_rows"] if row["run_id"] == 47718474278]
     assert expired == []
 
 
@@ -313,9 +333,7 @@ def test_a_successful_ledger_row_cannot_recolor_the_typed_failure_or_become_red_
     assert by_id[47734792995]["ledger_conclusion"] == "success"
     assert "exact run record control" in by_id[47734792995]["action"]
     assert report["problems"]
-    assert all(
-        row["run_id"] != 47734792995 for row in report["prepared_justification_rows"]
-    )
+    assert all(row["run_id"] != 47734792995 for row in report["prepared_justification_rows"])
     assert all(row["run_id"] != 47734792995 for row in report["prepared_prose_claim_rows"])
 
 
@@ -346,9 +364,7 @@ def test_a_pending_input_is_classified_only_from_the_refreshed_ledger(
     assert by_id[47734792995]["recording_state"] == "temporary_justification_ready"
 
     report_success = _classify_with(_refreshed_fixture(final_conclusion="success"))
-    success_row = {
-        row["run_id"]: row for row in report_success["rows"]
-    }[47734792995]
+    success_row = {row["run_id"]: row for row in report_success["rows"]}[47734792995]
     assert success_row["recording_state"] == "ledger_reports_success_no_red_debt"
     assert "never validation evidence" in success_row["action"]
     assert all(

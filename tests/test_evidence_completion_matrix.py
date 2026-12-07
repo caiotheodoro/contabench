@@ -110,10 +110,7 @@ def test_strict_hash_follower_registry_and_operator_runbook_carry_the_matrix():
     assert state["complete"] is False
     assert state["production_evidence"] is False
     assert len(state["open_domains"]) == 4
-    assert state["scripted_completion_controls_held"] == state[
-        "scripted_completion_controls"
-    ]
+    assert state["scripted_completion_controls_held"] == state["scripted_completion_controls"]
     assert any(
-        row["path"] == "data/manifests/evidence_completion_matrix.json"
-        for row in runbook["inputs"]
+        row["path"] == "data/manifests/evidence_completion_matrix.json" for row in runbook["inputs"]
     )

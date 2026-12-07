@@ -408,17 +408,17 @@ def self_check(root: Path) -> dict[str, Any]:
     )
     command = plan["execution_command"] or ""
     problems: list[str] = []
-    if plan["base_conversion_rows"]["n_rows"] != 59:
+    if plan["base_conversion_rows"]["n_rows"] != 67:
         problems.append(
-            f"base conversion rows are {plan['base_conversion_rows']['n_rows']}, not 59"
+            f"base conversion rows are {plan['base_conversion_rows']['n_rows']}, not 67"
         )
-    if plan["base_conversion_rows"]["n_exact_fetch_required"] != 59:
+    if plan["base_conversion_rows"]["n_exact_fetch_required"] != 67:
         problems.append(
             "base exact-fetch rows are "
-            f"{plan['base_conversion_rows']['n_exact_fetch_required']}, not 59"
+            f"{plan['base_conversion_rows']['n_exact_fetch_required']}, not 67"
         )
-    if plan["n_red_fetch_rows"] != 59:
-        problems.append(f"red fetch rows are {plan['n_red_fetch_rows']}, not 59")
+    if plan["n_red_fetch_rows"] != 67:
+        problems.append(f"red fetch rows are {plan['n_red_fetch_rows']}, not 67")
     green_ids = {row["run_id"] for row in plan["ancestor_green_fetch_rows"]}
     if WAVE12_GREEN_RUN_ID not in green_ids:
         problems.append("wave-12 green candidate 47666025729 is not exact ancestor green evidence")
