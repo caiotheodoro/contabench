@@ -249,6 +249,80 @@ def test_static_validation_refuses_a_composite_probe_renewal_target(
     assert validation["all_passed"] is False
 
 
+@pytest.mark.parametrize(
+    "extra,check_id,target_name",
+    [
+        (
+            "\nrfb-refresh-automation:\n"
+            "\tPORT=18080 scripts/run_rfb_regular.sh\n"
+            "\tmake diff-fuzz-live\n",
+            "no_composite_rfb_refresh_target",
+            "rfb-refresh-automation",
+        ),
+        (
+            "\nrfb-refresh-automation: run-rfb-regular diff-fuzz-live\n"
+            "\t@true\n"
+            "\nrun-rfb-regular:\n"
+            "\tPORT=18080 scripts/run_rfb_regular.sh\n",
+            "no_composite_rfb_refresh_target",
+            "rfb-refresh-automation",
+        ),
+        (
+            "\nprobe-renewal-automation:\n"
+            "\tmake leak-probe-preflight DECISION=D0NN\n"
+            "\tmake leak-probe DECISION=D0NN\n",
+            "no_composite_probe_renewal_target",
+            "probe-renewal-automation",
+        ),
+        (
+            "\nprobe-renewal-automation: leak-probe-preflight leak-probe\n\t@true\n",
+            "no_composite_probe_renewal_target",
+            "probe-renewal-automation",
+        ),
+    ],
+)
+def test_static_validation_refuses_composites_across_lines_or_dependencies(
+    tmp_path: Path, boundary: dict, extra: str, check_id: str, target_name: str
+) -> None:
+    """A chain does not become operator-controlled by splitting it across recipe lines."""
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8") + extra
+    root = _static_control_root(tmp_path, makefile)
+    validation = rb.validate_static_controls(root, boundary)
+    check = _control(validation, check_id)
+    assert check["passed"] is False
+    assert target_name in check["detail"]
+    assert validation["all_passed"] is False
+
+
+def test_static_validation_still_allows_the_separate_canonical_targets(boundary: dict) -> None:
+    entries = rb._target_entries((ROOT / "Makefile").read_text(encoding="utf-8"))
+    assert "leak-probe" in entries and "leak-probe-preflight" in entries
+    assert "diff-fuzz-live" in entries
+    probe_text = "\n".join([entries["leak-probe"]["deps"], *entries["leak-probe"]["recipe"]])
+    assert rb._probe_invocation(probe_text) or "run leak-probe" in probe_text
+    assert "leak-probe-preflight" not in probe_text
+
+
+def test_make_variable_indirection_is_a_disclosed_scan_limit_not_detected(
+    tmp_path: Path, boundary: dict
+) -> None:
+    """The hostile case is written down as a limit, not mistaken for a proof of absence."""
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8") + (
+        "\nPROBE_GOAL = leak-probe\n"
+        "probe-renewal-automation:\n"
+        "\tmake leak-probe-preflight DECISION=D0NN\n"
+        "\tmake $(PROBE_GOAL) DECISION=D0NN\n"
+    )
+    root = _static_control_root(tmp_path, makefile)
+    validation = rb.validate_static_controls(root, boundary)
+    check = _control(validation, "no_composite_probe_renewal_target")
+    assert check["passed"] is True
+    assert any(
+        "variables, included files and shell indirection" in rule
+        for rule in boundary["combined_rules"]
+    )
+
+
 def test_static_validation_refuses_an_unguarded_probe_target(
     tmp_path: Path, boundary: dict
 ) -> None:

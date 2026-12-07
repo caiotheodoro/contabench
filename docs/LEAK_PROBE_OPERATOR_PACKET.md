@@ -69,6 +69,13 @@ it withdraws wherever it stands outside a fenced block and a block quote, a comm
 an access. After it, the record stays, the evidence reads `revoked`, and the freeze item fails.
 A withdrawal is not undone; a new access needs a new entry.
 
+The spelling is deliberately ASCII-strict for both markers. Use single ordinary spaces exactly
+where the forms above show them. A no-break space, a tab inside the marker form, a full-width
+colon, an invisible Unicode character or trailing prose makes the line no grant and no
+withdrawal. This cuts both ways: a malformed withdrawal leaves the grant standing. The strict
+boundary is pinned by `tests/test_gb_grant_strict_boundaries.py`; describing that boundary is
+not a decision to broaden it.
+
 If the probe is interrupted after the evidence file is written and before the ledger is, the
 check fails on an evidence file no record names and the next probe is refused. No command
 repairs that state: the access took place, and how it is recorded is for an entry to say.

@@ -614,15 +614,68 @@ def _target_block(makefile_text: str, target: str) -> list[str]:
     return block
 
 
+_TARGET_HEADER = re.compile(
+    r"^(?P<names>[A-Za-z0-9_.-]+(?:[ \t]+[A-Za-z0-9_.-]+)*)\s*:(?P<deps>[^#]*)"
+)
+
+
+def _target_entries(makefile_text: str) -> dict[str, dict[str, Any]]:
+    """A conservative target-oriented reading of a Makefile, without interpreting make.
+
+    It exists for a negative control only: whether one simple target puts the two sides of a
+    measurement sequence together, either as dependencies or in separate recipe lines. It is
+    not a Make parser; variables and included files remain outside what the scan can prove.
+    """
+    entries: dict[str, dict[str, Any]] = {}
+    current: list[str] = []
+    for line in makefile_text.splitlines():
+        if line.startswith("\t"):
+            for name in current:
+                entries[name]["recipe"].append(line)
+            continue
+        header = _TARGET_HEADER.match(line)
+        if header and not line.startswith("."):
+            current = header["names"].split()
+            for name in current:
+                entries.setdefault(name, {"deps": "", "recipe": []})
+                entries[name]["deps"] += " " + header["deps"].strip()
+        elif line.strip():
+            current = []
+    return entries
+
+
+_TARGET_WORD = r"[A-Za-z0-9_.-]"
+_PROBE_TOKEN = rf"(?<!{_TARGET_WORD})leak-probe(?!{_TARGET_WORD})"
+_PROBE_PREFLIGHT_TOKEN = rf"(?<!{_TARGET_WORD})leak-probe-preflight(?!{_TARGET_WORD})"
+_LIVE_FUZZ_TOKEN = rf"(?<!{_TARGET_WORD})diff-fuzz-live(?!{_TARGET_WORD})"
+
+
+def _target_text_closure(
+    entries: dict[str, dict[str, Any]],
+    name: str,
+    depth: int = 4,
+    seen: frozenset[str] = frozenset(),
+) -> str:
+    """The text of one target plus its simple target dependencies, for a negative scan only."""
+    if name not in entries or name in seen or depth < 0:
+        return ""
+    entry = entries[name]
+    parts = [entry["deps"], *entry["recipe"]]
+    for dep in entry["deps"].split():
+        if dep in entries:
+            parts.append(_target_text_closure(entries, dep, depth - 1, seen | {name}))
+    return "\n".join(parts)
+
+
 def _probe_invocation(line: str) -> bool:
     return (
-        re.search(r"(?:\$\(MAKE\)\s+|\bmake\s+)leak-probe(?=\s|$)", line) is not None
-        or re.search(r"\brun\s+leak-probe(?=\s|$)", line) is not None
+        re.search(rf"(?:\$\(MAKE\)\s+|\bmake\s+|\brun\s+){_PROBE_TOKEN}", line) is not None
+        or re.search(rf"^\s*{_PROBE_TOKEN}(?=\s|$)", line) is not None
     )
 
 
 def _live_rfb_invocation(line: str) -> bool:
-    return "diff-fuzz-live" in line or "--mode live" in line
+    return re.search(_LIVE_FUZZ_TOKEN, line) is not None or "--mode live" in line
 
 
 def _script_execution_problems(source: str) -> list[str]:
@@ -819,27 +872,42 @@ def validate_static_controls(root: Path, boundary: dict[str, Any]) -> dict[str, 
             "the boundary writer and checker are separate Makefile targets and neither invokes a measurement",
         )
         recipes = [line for line in makefile_text.splitlines() if line.startswith("\t")]
-        composite_rfb = [
+        composite_rfb_lines = [
             line.strip()
             for line in recipes
             if "run_rfb_regular.sh" in line and _live_rfb_invocation(line)
         ]
-        composite_probe = [
+        composite_probe_lines = [
             line.strip()
             for line in recipes
-            if "leak-probe-preflight" in line and _probe_invocation(line)
+            if re.search(_PROBE_PREFLIGHT_TOKEN, line) and _probe_invocation(line)
         ]
+        target_entries = _target_entries(makefile_text)
+        composite_rfb_targets = []
+        composite_probe_targets = []
+        for name in sorted(target_entries):
+            target_text = _target_text_closure(target_entries, name)
+            if "run_rfb_regular.sh" in target_text and _live_rfb_invocation(target_text):
+                composite_rfb_targets.append(name)
+            if re.search(_PROBE_PREFLIGHT_TOKEN, target_text) and re.search(
+                _PROBE_TOKEN, target_text
+            ):
+                composite_probe_targets.append(name)
+        composite_rfb = [*composite_rfb_lines, *composite_rfb_targets]
+        composite_probe = [*composite_probe_lines, *composite_probe_targets]
         add(
             "no_composite_rfb_refresh_target",
             not composite_rfb,
-            "no Makefile recipe chains calculator startup directly into the live fuzz"
+            "no Makefile recipe chains calculator startup into the live fuzz, on one line, "
+            "across recipe lines or through target dependencies"
             if not composite_rfb
             else "; ".join(composite_rfb),
         )
         add(
             "no_composite_probe_renewal_target",
             not composite_probe,
-            "no Makefile recipe chains preflight directly into the probe"
+            "no Makefile recipe chains preflight into the probe, on one line, across recipe "
+            "lines or through target dependencies"
             if not composite_probe
             else "; ".join(composite_probe),
         )
@@ -913,6 +981,7 @@ def build_boundary(root: Path = ROOT) -> dict[str, Any]:
             "dev-against-val_cal leakage counts are a public-split control and are never a test_frozen measurement",
             "staleness does not license an agent to run a live RFB comparison or a test_frozen probe",
             "an operator runbook step that writes evidence must be followed by an honest commit of failure as well as success",
+            "the Makefile scan is a negative control over simple targets only: variables, included files and shell indirection remain outside what it can prove",
         ],
     }
     boundary["static_control_validation"] = validate_static_controls(root, boundary)
