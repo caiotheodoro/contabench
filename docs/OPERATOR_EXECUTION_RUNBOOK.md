@@ -2,7 +2,7 @@
 
 **Consolidated runbook, not evidence and not a decision.** Nothing in this runbook decides, recommends, signs, authorizes, fetches, imports, enrolls a key, writes an intake line or invents professional evidence.
 
-The wave-9 packages already contain detailed commands and controls. This document orders those packages against each other, binds their current bytes by hash, names the blockers, and states the consequences of executing or not executing each track. Where text differs, the domain packet named in the cross-reference is authoritative for its own details and this runbook is authoritative only for the consolidation it actually reads.
+The wave-9 packages, closure matrix and owner/operator decision artifacts already contain detailed commands, controls, evidence requirements and gate states. This document orders those packages against each other, binds their current bytes by hash, names the blockers, and states the consequences of executing or not executing each track. Where text differs, the domain packet named in the cross-reference is authoritative for its own details and this runbook is authoritative only for the consolidation it actually reads.
 
 Do not execute heavyweight, network, professional-evidence, signing, probe or validation steps merely because they are printed here. They are dependency instructions for a later authorized operator/state, not permission.
 
@@ -139,6 +139,2238 @@ Only unresolved work appears as an active path. Completed packets, rehearsals an
 | `DECISIONS.md SIGNS-H4-READING line and key-enrollment fingerprint entry` | the operator's own dated attestation path on the rendered page | false |
 | `attestation.signature inside data/manifests/h4_signoff.json` | OpenSSH signature of the canonical record payload under the enrolled key | false |
 
+## Machine-checked closure/operator agenda
+
+The unified dependency-respecting owner/operator execution agenda over every open closure gate and every undecided register row; generated and machine-checked, with exact evidence and deferral consequences carried from committed artifacts.
+
+Ordering rule: dependency layers first; lexical node id inside one layer. The lexical order is deterministic executability bookkeeping, not a substantive priority, waiver or recommendation.
+
+Relation to the package phases below: these rows are the canonical row-level owner/operator work agenda; the later phases group detailed commands and evidence by package and must not be read as a competing order.
+
+| Measure | Rows |
+|---|---|
+| open closure gates | 79 |
+| open closure gates needed before the tag | 50 |
+| undecided register rows | 36 |
+| unrowed open owner/operator decision gates | 20 |
+| unified executable rows | 91 |
+| rows missing exact evidence | 0 |
+| rows missing a deferral consequence | 0 |
+| rows missing a machine check | 0 |
+
+| Seq | Layer | Executable row | Actor | Stage/relevance | Depends on | Workable now |
+|---|---|---|---|---|---|---|
+| 1 | 0 | `gate:freeze:interval-coverage` | operator | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 2 | 0 | `gate:freeze:seed-decision` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 3 | 0 | `gate:freeze:temporal-endpoint-ignores-date-blind-policies` | session | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 4 | 0 | `gate:issue-12-history` | operator | unstaged; before-tag `false`; tag subset `true` | — | true |
+| 5 | 0 | `gate:issue-13-regimes-rule` | session | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 6 | 0 | `gate:issue-14-pilot-path` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 7 | 0 | `gate:issue-16-ci-head-check-rule` | operator | unstaged; before-tag `false`; tag subset `true` | — | true |
+| 8 | 0 | `gate:issue-16-reattempt-rule` | operator | unstaged; before-tag `false`; tag subset `true` | — | true |
+| 9 | 0 | `gate:issue-16-tag-commit-rule` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 10 | 0 | `gate:issue-17-t1-chain-level` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 11 | 0 | `gate:issue-18-h4-operator-key` | operator | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 12 | 0 | `gate:issue-19-frame` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 13 | 0 | `gate:issue-2-anchor-a` | operator | unstaged; before-tag `false`; tag subset `true` | — | true |
+| 14 | 0 | `gate:issue-20-rehearsal-config` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 15 | 0 | `gate:issue-21-mutant-report-policy` | owner | unstaged; before-tag `false`; tag subset `true` | — | true |
+| 16 | 0 | `gate:issue-21-t5-design` | session | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 17 | 0 | `gate:issue-22-failed-probe-rule` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 18 | 0 | `gate:issue-22-grant-label-rules` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 19 | 0 | `gate:issue-22-other-frozen-paths` | session | unstaged; before-tag `false`; tag subset `false` | — | true |
+| 20 | 0 | `gate:issue-22-prior-accesses` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 21 | 0 | `gate:issue-23-arm-name` | operator | unstaged; before-tag `false`; tag subset `true` | — | true |
+| 22 | 0 | `gate:issue-23-component-reading` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 23 | 0 | `gate:issue-23-schema-comment` | session | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 24 | 0 | `gate:issue-24-live-recheck-procedure` | operator | unstaged; before-tag `false`; tag subset `true` | — | true |
+| 25 | 0 | `gate:issue-24-planalto-archive` | operator | unstaged; before-tag `false`; tag subset `true` | — | true |
+| 26 | 0 | `gate:issue-24-struck-ordinal-sign` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 27 | 0 | `gate:issue-24-tipi-fetch-date` | session | unstaged; before-tag `false`; tag subset `false` | — | true |
+| 28 | 0 | `gate:issue-25-adversarial-only-catch` | operator | unstaged; before-tag `false`; tag subset `true` | — | true |
+| 29 | 0 | `gate:issue-25-flagged-token-rule` | operator | unstaged; before-tag `false`; tag subset `true` | — | true |
+| 30 | 0 | `gate:issue-25-strict-json-rehearsal` | session | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 31 | 0 | `gate:issue-25-strict-provenance` | session | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 32 | 0 | `gate:issue-26-number-channel` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 33 | 0 | `gate:issue-27-fields-contract` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 34 | 0 | `gate:issue-28-claims-masks` | operator | unstaged; before-tag `false`; tag subset `true` | — | true |
+| 35 | 0 | `gate:issue-29-simples-edges` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 36 | 0 | `gate:issue-30-paper-choice` | operator | before_paper; before-tag `false`; tag subset `false` | — | true |
+| 37 | 0 | `gate:issue-31-loss-profiles` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 38 | 0 | `gate:issue-32-l1-struck-notes` | session | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 39 | 0 | `gate:issue-32-l4-personal-consumption-credit` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 40 | 0 | `gate:issue-32-l5-registry-wording` | session | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 41 | 0 | `gate:issue-32-legal-scope` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 42 | 0 | `gate:issue-4-simples-refusals` | session | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 43 | 0 | `gate:issue-5-cigarette-ipi-field` | session | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 44 | 0 | `gate:issue-6-tipi-acts` | session | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 45 | 0 | `gate:issue-9-t1real-post-cutoff` | operator | unstaged; before-tag `false`; tag subset `false` | — | true |
+| 46 | 0 | `gate:review-adjudicator` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 47 | 0 | `gate:review-minimum-files-rule` | operator | unstaged; before-tag `false`; tag subset `true` | — | true |
+| 48 | 0 | `gate:review-not-gated-report-rule` | operator | before_tag; before-tag `true`; tag subset `true` | — | true |
+| 49 | 0 | `gate:review-t7-bound` | operator | unstaged; before-tag `false`; tag subset `true` | — | true |
+| 50 | 0 | `gate:verifier5-n1-suite-in-export` | session | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 51 | 0 | `gate:verifier5-n2-gate-lists-known-gap` | session | before_tag; before-tag `true`; tag subset `false` | — | true |
+| 52 | 0 | `gate:verifier5-n4-zero-base-on-frozen` | session | unstaged; before-tag `false`; tag subset `false` | — | true |
+| 53 | 0 | `gate:verifier5-n8-regeneration-only-real-run` | session | unstaged; before-tag `false`; tag subset `false` | — | true |
+| 54 | 0 | `row:ci-recording-and-derived-state` | operator | not_closure_staged; before-tag `false`; tag subset `false` | — | true |
+| 55 | 0 | `row:gb-commit-and-clean-tree-in-the-record` | operator | not_closure_staged; before-tag `true`; tag subset `true` | — | true |
+| 56 | 0 | `row:gb-frozen-seed-call` | operator | not_closure_staged; before-tag `false`; tag subset `false` | — | true |
+| 57 | 0 | `row:gb-generator-changes-before-the-tag` | operator | not_closure_staged; before-tag `true`; tag subset `true` | — | true |
+| 58 | 0 | `row:gb-one-entry-one-probe` | operator | not_closure_staged; before-tag `true`; tag subset `true` | — | true |
+| 59 | 0 | `row:merge-chain-validation-policy` | owner | not_closure_staged; before-tag `false`; tag subset `false` | — | true |
+| 60 | 0 | `row:push-gate-installation-policy` | owner | not_closure_staged; before-tag `false`; tag subset `false` | — | true |
+| 61 | 0 | `row:review-q1` | operator | not_closure_staged; before-tag `true`; tag subset `true` | — | true |
+| 62 | 0 | `row:review-q2` | operator | not_closure_staged; before-tag `true`; tag subset `true` | — | true |
+| 63 | 0 | `row:review-q3` | operator | not_closure_staged; before-tag `true`; tag subset `true` | — | true |
+| 64 | 0 | `row:review-q5` | operator | not_closure_staged; before-tag `true`; tag subset `true` | — | true |
+| 65 | 0 | `row:review-q6` | operator | not_closure_staged; before-tag `true`; tag subset `true` | — | true |
+| 66 | 1 | `gate:freeze:h4-reading-signed` | operator | before_tag; before-tag `true`; tag subset `false` | `gate:issue-18-h4-operator-key` | false |
+| 67 | 1 | `gate:freeze:model-arm-summary-on-current-gold` | operator | before_tag; before-tag `true`; tag subset `false` | `gate:issue-14-pilot-path` | false |
+| 68 | 1 | `gate:freeze:prereg-one-claim-both-outcomes` | operator | before_tag; before-tag `true`; tag subset `false` | `gate:issue-19-frame` | false |
+| 69 | 1 | `gate:freeze:seed-commitment` | operator | before_tag; before-tag `true`; tag subset `false` | `gate:freeze:seed-decision` | false |
+| 70 | 1 | `gate:issue-22-probe-authorization` | operator | before_tag; before-tag `true`; tag subset `true` | `gate:freeze:seed-decision`<br>`gate:issue-22-failed-probe-rule`<br>`gate:issue-22-grant-label-rules`<br>`gate:issue-22-prior-accesses`<br>`row:gb-commit-and-clean-tree-in-the-record`<br>`row:gb-generator-changes-before-the-tag`<br>`row:gb-one-entry-one-probe` | false |
+| 71 | 1 | `gate:issue-25-amount-type` | operator | before_tag; before-tag `true`; tag subset `true` | `gate:issue-25-strict-json-rehearsal` | false |
+| 72 | 1 | `gate:issue-25-t1real-envelope` | operator | before_tag; before-tag `true`; tag subset `true` | `gate:issue-25-strict-json-rehearsal` | false |
+| 73 | 1 | `gate:issue-26-floor-registration` | operator | unstaged; before-tag `false`; tag subset `true` | `gate:issue-26-number-channel` | false |
+| 74 | 1 | `gate:review-reviewers-engaged` | operator | before_tag; before-tag `true`; tag subset `false` | `gate:review-adjudicator`<br>`gate:review-minimum-files-rule`<br>`gate:review-not-gated-report-rule`<br>`gate:review-t7-bound`<br>`row:review-q1`<br>`row:review-q2`<br>`row:review-q3`<br>`row:review-q5`<br>`row:review-q6` | true |
+| 75 | 1 | `gate:verifier-ci-head-recorded` | session | unstaged; before-tag `false`; tag subset `false` | `gate:issue-16-tag-commit-rule` | false |
+| 76 | 2 | `gate:freeze:gold-review-bound` | reviewers | before_tag; before-tag `true`; tag subset `false` | `gate:review-adjudicator`<br>`gate:review-not-gated-report-rule`<br>`gate:review-reviewers-engaged` | false |
+| 77 | 2 | `gate:freeze:prereg-not-a-draft` | operator | before_tag; before-tag `true`; tag subset `false` | `gate:freeze:h4-reading-signed`<br>`gate:freeze:prereg-one-claim-both-outcomes`<br>`gate:freeze:seed-decision`<br>`gate:issue-23-component-reading`<br>`gate:issue-25-amount-type`<br>`gate:issue-26-number-channel`<br>`gate:issue-27-fields-contract`<br>`gate:issue-31-loss-profiles` | false |
+| 78 | 2 | `gate:freeze:rehearsal-decision` | operator | before_tag; before-tag `true`; tag subset `false` | `gate:freeze:model-arm-summary-on-current-gold`<br>`gate:issue-20-rehearsal-config` | false |
+| 79 | 2 | `gate:issue-15-t2-post-d040` | reviewers | unstaged; before-tag `false`; tag subset `false` | `gate:issue-14-pilot-path`<br>`gate:review-reviewers-engaged` | false |
+| 80 | 2 | `gate:issue-18-h4-command` | session | before_tag; before-tag `true`; tag subset `false` | `gate:freeze:h4-reading-signed` | false |
+| 81 | 2 | `gate:issue-21-iss-readings` | reviewers | before_tag; before-tag `true`; tag subset `false` | `gate:review-reviewers-engaged` | false |
+| 82 | 2 | `gate:issue-7-cst-questions` | reviewers | before_tag; before-tag `true`; tag subset `false` | `gate:review-reviewers-engaged` | false |
+| 83 | 3 | `gate:freeze:leak-evidence-current` | operator | before_tag; before-tag `true`; tag subset `false` | `gate:issue-13-regimes-rule`<br>`gate:issue-17-t1-chain-level`<br>`gate:issue-18-h4-command`<br>`gate:issue-19-frame`<br>`gate:issue-21-iss-readings`<br>`gate:issue-21-t5-design`<br>`gate:issue-22-probe-authorization`<br>`gate:issue-23-schema-comment`<br>`gate:issue-24-struck-ordinal-sign`<br>`gate:issue-25-amount-type`<br>`gate:issue-25-strict-provenance`<br>`gate:issue-25-t1real-envelope`<br>`gate:issue-26-number-channel`<br>`gate:issue-27-fields-contract`<br>`gate:issue-29-simples-edges`<br>`gate:issue-31-loss-profiles`<br>`gate:issue-32-l1-struck-notes`<br>`gate:issue-32-l4-personal-consumption-credit`<br>`gate:issue-32-l5-registry-wording`<br>`gate:issue-32-legal-scope`<br>`gate:issue-4-simples-refusals`<br>`gate:issue-5-cigarette-ipi-field`<br>`gate:issue-6-tipi-acts`<br>`gate:issue-7-cst-questions` | false |
+| 84 | 3 | `gate:issue-10-pilot-width` | operator | unstaged; before-tag `false`; tag subset `false` | `gate:freeze:rehearsal-decision` | false |
+| 85 | 3 | `gate:issue-25-named-defects-full-run` | session | before_tag; before-tag `true`; tag subset `false` | `gate:issue-13-regimes-rule`<br>`gate:issue-17-t1-chain-level`<br>`gate:issue-18-h4-command`<br>`gate:issue-19-frame`<br>`gate:issue-21-iss-readings`<br>`gate:issue-21-t5-design`<br>`gate:issue-23-schema-comment`<br>`gate:issue-24-struck-ordinal-sign`<br>`gate:issue-25-amount-type`<br>`gate:issue-25-strict-provenance`<br>`gate:issue-25-t1real-envelope`<br>`gate:issue-26-number-channel`<br>`gate:issue-27-fields-contract`<br>`gate:issue-29-simples-edges`<br>`gate:issue-31-loss-profiles`<br>`gate:issue-32-l1-struck-notes`<br>`gate:issue-32-l4-personal-consumption-credit`<br>`gate:issue-32-l5-registry-wording`<br>`gate:issue-32-legal-scope`<br>`gate:issue-4-simples-refusals`<br>`gate:issue-5-cigarette-ipi-field`<br>`gate:issue-6-tipi-acts`<br>`gate:issue-7-cst-questions`<br>`gate:verifier5-n1-suite-in-export`<br>`gate:verifier5-n2-gate-lists-known-gap` | false |
+| 86 | 3 | `gate:verifier-statute-report-fresh` | session | unstaged; before-tag `false`; tag subset `false` | `gate:issue-13-regimes-rule`<br>`gate:issue-17-t1-chain-level`<br>`gate:issue-18-h4-command`<br>`gate:issue-19-frame`<br>`gate:issue-21-iss-readings`<br>`gate:issue-21-t5-design`<br>`gate:issue-23-schema-comment`<br>`gate:issue-24-struck-ordinal-sign`<br>`gate:issue-25-amount-type`<br>`gate:issue-25-strict-provenance`<br>`gate:issue-25-t1real-envelope`<br>`gate:issue-26-number-channel`<br>`gate:issue-27-fields-contract`<br>`gate:issue-29-simples-edges`<br>`gate:issue-31-loss-profiles`<br>`gate:issue-32-l1-struck-notes`<br>`gate:issue-32-l4-personal-consumption-credit`<br>`gate:issue-32-l5-registry-wording`<br>`gate:issue-32-legal-scope`<br>`gate:issue-4-simples-refusals`<br>`gate:issue-5-cigarette-ipi-field`<br>`gate:issue-6-tipi-acts`<br>`gate:issue-7-cst-questions` | false |
+| 87 | 4 | `gate:action:tag` | operator | before_run; before-tag `false`; tag subset `false` | `gate:freeze:gold-review-bound`<br>`gate:freeze:h4-reading-signed`<br>`gate:freeze:interval-coverage`<br>`gate:freeze:leak-evidence-current`<br>`gate:freeze:model-arm-summary-on-current-gold`<br>`gate:freeze:prereg-not-a-draft`<br>`gate:freeze:prereg-one-claim-both-outcomes`<br>`gate:freeze:rehearsal-decision`<br>`gate:freeze:seed-commitment`<br>`gate:freeze:seed-decision`<br>`gate:freeze:temporal-endpoint-ignores-date-blind-policies`<br>`gate:issue-16-tag-commit-rule`<br>`gate:issue-22-probe-authorization`<br>`gate:issue-23-component-reading`<br>`gate:issue-25-amount-type`<br>`gate:issue-25-named-defects-full-run`<br>`gate:issue-26-number-channel`<br>`gate:issue-27-fields-contract`<br>`gate:issue-31-loss-profiles`<br>`gate:review-reviewers-engaged` | false |
+| 88 | 5 | `gate:freeze:frozen-split-hashed` | operator | before_run; before-tag `false`; tag subset `false` | `gate:action:tag` | false |
+| 89 | 5 | `gate:freeze:replay-admits-frozen-split` | session | before_run; before-tag `false`; tag subset `false` | `gate:action:tag` | false |
+| 90 | 6 | `gate:freeze:outside-reproduction` | outside_party | before_paper; before-tag `false`; tag subset `false` | `gate:freeze:frozen-split-hashed`<br>`gate:freeze:replay-admits-frozen-split` | false |
+| 91 | 7 | `gate:issue-30-paper-sections` | session | before_paper; before-tag `false`; tag subset `false` | `gate:freeze:outside-reproduction`<br>`gate:issue-30-paper-choice` | false |
+
+### Dependency layer 0
+
+#### 1. `gate:freeze:interval-coverage`
+
+- Open work requirement — The registered interval covers within the stated bounds in every planted coverage cell.
+- Actor/owner: operator; kind `closure_evidence`.
+- Closure gate: `freeze:interval-coverage`; next step: operator: closes when freeze item interval-coverage of make freeze-check passes. Read docs/FREEZE.md.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate freeze:interval-coverage: every planted coverage cell of data/manifests/confirmatory_planted_effects.json inside the bounds, or a dated entry that changes the interval or the bounds
+- Consequence of deferral:
+  - closure gate freeze:interval-coverage stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag
+  - tag remains refused as staged
+  - freeze_generation remains refused as staged
+  - confirmatory_run remains refused as staged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=freeze:interval-coverage].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:freeze:interval-coverage]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 2. `gate:freeze:seed-decision`
+
+- Open work requirement — A dated entry says whether the confirmatory split keeps the seed published in the tree or takes a committed private one.
+- Actor/owner: operator; kind `joint_register_and_closure_evidence`.
+- Closure gate: `freeze:seed-decision`; next step: operator: closes when freeze item seed-decision of make freeze-check passes. Read docs/FREEZE.md.
+- Register rows decided or evidenced together here: `gb-seed`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate freeze:seed-decision: a dated entry: the published seed is kept, or a private one is committed
+  - gb-seed: a dated entry, and data/manifests/gb_renewal_record.json filled in and held by make gb-renewal-record-check (docs/GB_RENEWAL_PROTOCOL.md); the record grants nothing
+  - gb-seed: open states move: data/manifests/gb_renewal_record.json /choices/seed is None; data/manifests/gb_renewal_record.json /status is 'not_decided'
+  - gb-seed: docs/GB_RENEWAL_PROTOCOL.md
+  - gb-seed: a dated entry: the published seed is kept, or a private one is committed
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `gb-probe-authorization`: an entry carrying the authorization line for leak_probe, written by the operator after every gate that can move the engine is closed
+  - package `gb-probe-authorization`: the authorization line in the form docs/LEAK_PROBE_OPERATOR_PACKET.md specifies, written by the operator
+  - package `gb-probe-authorization`: make leak-probe-preflight DECISION=<id> listing nothing before the one probe is run
+  - package `gb-renewal-record`: status decided in data/manifests/gb_renewal_record.json with every choice filled
+  - package `gb-renewal-record`: the dated entry, engine fingerprint, design-manifest hash and date the record schema requires
+  - package `gb-renewal-record`: make gb-renewal-record-check passing before leak-probe-preflight is expected to be clean
+- Consequence of deferral:
+  - closure gate freeze:seed-decision stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag, freeze:prereg-not-a-draft, freeze:seed-commitment, issue-22-probe-authorization
+  - tag remains refused as dependency through issue-22-probe-authorization
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-22-probe-authorization
+  - confirmatory_run remains refused as dependency through issue-22-probe-authorization
+  - register rows remain undecided: gb-seed
+  - gb-seed: freeze:seed-decision
+  - gb-seed: data/manifests/gb_renewal_record.json remains not_decided or partly empty, and the renewal procedure stops before its grant step
+  - gb-seed: the record the probe is bound to; it grants nothing (data/manifests/gb_renewal_record.json)
+  - gb-seed: the scripted records the record check must refuse (data/manifests/gb_renewal_design.json /decision_record/controls)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=freeze:seed-decision].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=gb-seed].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:freeze:seed-decision]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 3. `gate:freeze:temporal-endpoint-ignores-date-blind-policies`
+
+- Open work requirement — The temporal endpoint is zero for every scripted policy that ignores the date.
+- Actor/owner: session; kind `closure_evidence`.
+- Closure gate: `freeze:temporal-endpoint-ignores-date-blind-policies`; next step: session: closes when freeze item temporal-endpoint-ignores-date-blind-policies of make freeze-check passes. Read docs/FREEZE.md.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate freeze:temporal-endpoint-ignores-date-blind-policies: claim C-ENDPOINT-DIRECTIONAL supported in data/claims/claims.json
+- Consequence of deferral:
+  - closure gate freeze:temporal-endpoint-ignores-date-blind-policies stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag
+  - tag remains refused as staged
+  - freeze_generation remains refused as staged
+  - confirmatory_run remains refused as staged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=freeze:temporal-endpoint-ignores-date-blind-policies].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:freeze:temporal-endpoint-ignores-date-blind-policies]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 4. `gate:issue-12-history`
+
+- Open work requirement — Partial run files remain in pushed history
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-12-history`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-12-history=<rewrite_history|leave>.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-12-history: a dated entry
+  - unrowed closure decision issue-12-history: a dated entry
+- Consequence of deferral:
+  - closure gate issue-12-history stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-12-history].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-12-history]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 5. `gate:issue-13-regimes-rule`
+
+- Open work requirement — The regimes D047 left without a rule, and the IBS proportion, get a rule and source or a line in CONTRACTS.md
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `issue-13-regimes-rule`; next step: session: no program checks it. Supply: registry rules and corpus text for the IPI rate and the single-phase, substitution and zero-rate regimes, or their declaration in CONTRACTS.md; a source or a convention line for the IBS proportion of 2029 to 2032. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-13-regimes-rule=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-13-regimes-rule: registry rules and corpus text for the IPI rate and the single-phase, substitution and zero-rate regimes, or their declaration in CONTRACTS.md
+  - closure gate issue-13-regimes-rule: a source or a convention line for the IBS proportion of 2029 to 2032
+- Consequence of deferral:
+  - closure gate issue-13-regimes-rule stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-13-regimes-rule].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-13-regimes-rule]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 6. `gate:issue-14-pilot-path`
+
+- Open work requirement — The withdrawn pilot is collected again, or a new run design replaces it
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-14-pilot-path`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-14-pilot-path=<recollect|replace_design>. Read docs/RECOLLECTION.md.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-14-pilot-path: a dated entry; under recollect: the unit, the provider, the quota, the budget and the approval, then make recollection-gate DECISION=<entry> passing
+  - unrowed closure decision issue-14-pilot-path: a dated entry; under recollect: the unit, the provider, the quota, the budget and the approval, then make recollection-gate DECISION=<entry> passing
+- Consequence of deferral:
+  - closure gate issue-14-pilot-path stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:model-arm-summary-on-current-gold, issue-15-t2-post-d040
+  - tag remains refused as dependency through freeze:model-arm-summary-on-current-gold
+  - freeze_generation remains refused as dependency through freeze:model-arm-summary-on-current-gold
+  - confirmatory_run remains refused as dependency through freeze:model-arm-summary-on-current-gold
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-14-pilot-path].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-14-pilot-path]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 7. `gate:issue-16-ci-head-check-rule`
+
+- Open work requirement — Whether recording_only_since_green is accepted by make ci-head-check, and whether that check is a condition of the freeze
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-16-ci-head-check-rule`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-16-ci-head-check-rule=<decided>. Read docs/CI_RECEIPT.md.
+- Register rows decided or evidenced together here: `ci-ci-head-check-rule`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-16-ci-head-check-rule: a dated entry
+  - ci-ci-head-check-rule: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - ci-ci-head-check-rule: open states move: docs/CI_RECEIPT.md What a tag or a held-out run should require is the operator's to decide, and no entry decides it is 'sentence present'
+  - ci-ci-head-check-rule: docs/CI_RECEIPT.md
+  - ci-ci-head-check-rule: a dated entry
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `ci-recording-rules`: a dated entry and SIGNS-CLOSURE-GATE line for each of the three gated rules
+  - package `ci-recording-rules`: for the adjacent ungated question, a dated entry in words if the operator takes it up
+- Consequence of deferral:
+  - closure gate issue-16-ci-head-check-rule stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+  - register rows remain undecided: ci-ci-head-check-rule
+  - ci-ci-head-check-rule: issue-16-ci-head-check-rule
+  - ci-ci-head-check-rule: the states the head gate accepts by default (scripts/ci_receipt.py)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-16-ci-head-check-rule].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=ci-ci-head-check-rule].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-16-ci-head-check-rule]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 8. `gate:issue-16-reattempt-rule`
+
+- Open work requirement — Whether a green attempt after a red attempt of the same commit counts as green for a tag
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-16-reattempt-rule`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-16-reattempt-rule=<decided>. Read docs/CI_RECEIPT.md.
+- Register rows decided or evidenced together here: `ci-reattempt-rule`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-16-reattempt-rule: a dated entry
+  - ci-reattempt-rule: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - ci-reattempt-rule: open states move: docs/CI_RECEIPT.md What a tag or a held-out run should require is the operator's to decide, and no entry decides it is 'sentence present'
+  - ci-reattempt-rule: docs/CI_RECEIPT.md
+  - ci-reattempt-rule: a dated entry
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `ci-recording-rules`: a dated entry and SIGNS-CLOSURE-GATE line for each of the three gated rules
+  - package `ci-recording-rules`: for the adjacent ungated question, a dated entry in words if the operator takes it up
+- Consequence of deferral:
+  - closure gate issue-16-reattempt-rule stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+  - register rows remain undecided: ci-reattempt-rule
+  - ci-reattempt-rule: issue-16-reattempt-rule
+  - ci-reattempt-rule: the states the head gate accepts by default (scripts/ci_receipt.py)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-16-reattempt-rule].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=ci-reattempt-rule].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-16-reattempt-rule]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 9. `gate:issue-16-tag-commit-rule`
+
+- Open work requirement — Whether the tag goes on the content commit that was observed or on the recording commit after it
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-16-tag-commit-rule`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-16-tag-commit-rule=<content_commit|recording_commit>. Read docs/CI_RECEIPT.md.
+- Register rows decided or evidenced together here: `ci-tag-commit-rule`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-16-tag-commit-rule: a dated entry
+  - ci-tag-commit-rule: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - ci-tag-commit-rule: open states move: docs/CI_RECEIPT.md What a tag or a held-out run should require is the operator's to decide, and no entry decides it is 'sentence present'
+  - ci-tag-commit-rule: docs/CI_RECEIPT.md
+  - ci-tag-commit-rule: a dated entry
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `ci-recording-rules`: a dated entry and SIGNS-CLOSURE-GATE line for each of the three gated rules
+  - package `ci-recording-rules`: for the adjacent ungated question, a dated entry in words if the operator takes it up
+- Consequence of deferral:
+  - closure gate issue-16-tag-commit-rule stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag, verifier-ci-head-recorded
+  - tag remains refused as staged
+  - freeze_generation remains refused as staged
+  - confirmatory_run remains refused as staged
+  - register rows remain undecided: ci-tag-commit-rule
+  - ci-tag-commit-rule: issue-16-tag-commit-rule
+  - ci-tag-commit-rule: the states the head gate accepts by default (scripts/ci_receipt.py)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-16-tag-commit-rule].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=ci-tag-commit-rule].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-16-tag-commit-rule]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 10. `gate:issue-17-t1-chain-level`
+
+- Open work requirement — The T1 2025 target mixes two levels of the chain
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-17-t1-chain-level`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-17-t1-chain-level=<fix_entity|declare_convention>.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-17-t1-chain-level: a dated entry; under fix_entity the concentrated rates from their statutes
+  - unrowed closure decision issue-17-t1-chain-level: a dated entry; under fix_entity the concentrated rates from their statutes
+- Consequence of deferral:
+  - closure gate issue-17-t1-chain-level stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-17-t1-chain-level].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-17-t1-chain-level]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 11. `gate:issue-18-h4-operator-key`
+
+- Open work requirement — The operator's signing key for the H4 record is enrolled
+- Actor/owner: operator; kind `closure_evidence`.
+- Closure gate: `issue-18-h4-operator-key`; next step: operator: closes when data/manifests/h4_operator_key.json /public_key is not null. Run: make h4-signoff-check, make h4-signoff-anchor-check. Read docs/H4_SIGNOFF_PACKET.md.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-18-h4-operator-key: a key in data/manifests/h4_operator_key.json, enrolled in a dated entry
+  - closure gate issue-18-h4-operator-key: make h4-signoff-anchor-check (network, run by a person at the tag) finding that key listed
+- Consequence of deferral:
+  - closure gate issue-18-h4-operator-key stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:h4-reading-signed
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-18-h4-operator-key].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-18-h4-operator-key]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 12. `gate:issue-19-frame`
+
+- Open work requirement — The prompt frame is unified across splits or declared kept
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-19-frame`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-19-frame=<unify_frame|keep_frame>. Read docs/PROMPT_FRAME_SHADOW.md.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-19-frame: a dated entry; under unify_frame every input hash moves and the G-b evidence needs an authorized probe; under keep_frame the pre-registration draft says so
+  - closure gate issue-19-frame: dev against val_cal gated, or G-b's scope stated to exclude it
+  - closure gate issue-19-frame: the held-out measurement of test_frozen in the freeze procedure
+  - unrowed closure decision issue-19-frame: a dated entry; under unify_frame every input hash moves and the G-b evidence needs an authorized probe; under keep_frame the pre-registration draft says so
+  - unrowed closure decision issue-19-frame: dev against val_cal gated, or G-b's scope stated to exclude it
+  - unrowed closure decision issue-19-frame: the held-out measurement of test_frozen in the freeze procedure
+- Consequence of deferral:
+  - closure gate issue-19-frame stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, freeze:prereg-one-claim-both-outcomes, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-19-frame].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-19-frame]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 13. `gate:issue-2-anchor-a`
+
+- Open work requirement — Anchor A: real CFC items are ingested or H6 leaves the draft
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-2-anchor-a`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-2-anchor-a=<ingest_items|remove_h6>.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-2-anchor-a: real items with source and licence under data/anchor/, or the draft without H6
+  - unrowed closure decision issue-2-anchor-a: real items with source and licence under data/anchor/, or the draft without H6
+- Consequence of deferral:
+  - closure gate issue-2-anchor-a stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-2-anchor-a].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-2-anchor-a]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 14. `gate:issue-20-rehearsal-config`
+
+- Open work requirement — The wave-2 rehearsal has recorded frontier models, prices, a budget and approved wording
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-20-rehearsal-config`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-20-rehearsal-config=<decided>.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-20-rehearsal-config: at least two frontier models with prices and a budget in data/rehearsal/wave2_config.json
+  - closure gate issue-20-rehearsal-config: approved Portuguese wording for C1, C2, C3, the component system prompt and the S0 second turn
+  - closure gate issue-20-rehearsal-config: a transport that sends a second turn, its rows passing audit_rehearsal_rows
+  - unrowed closure decision issue-20-rehearsal-config: at least two frontier models with prices and a budget in data/rehearsal/wave2_config.json
+  - unrowed closure decision issue-20-rehearsal-config: approved Portuguese wording for C1, C2, C3, the component system prompt and the S0 second turn
+  - unrowed closure decision issue-20-rehearsal-config: a transport that sends a second turn, its rows passing audit_rehearsal_rows
+- Consequence of deferral:
+  - closure gate issue-20-rehearsal-config stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:rehearsal-decision
+  - tag remains refused as dependency through freeze:rehearsal-decision
+  - freeze_generation remains refused as dependency through freeze:rehearsal-decision
+  - confirmatory_run remains refused as dependency through freeze:rehearsal-decision
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-20-rehearsal-config].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-20-rehearsal-config]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 15. `gate:issue-21-mutant-report-policy`
+
+- Open work requirement — What keeps the mutation report from falling behind the suite
+- Actor/owner: owner; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-21-mutant-report-policy`; next step: owner: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-21-mutant-report-policy=<decided>.
+- Register rows decided or evidenced together here: `mutants-report-policy`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-21-mutant-report-policy: a dated entry: how far behind a report may be, or a run cheap enough to gate
+  - mutants-report-policy: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - mutants-report-policy: open states move: ISSUES.md **Open:** issue-21-mutant-report-policy, as before. is 'sentence present'
+  - mutants-report-policy: a dated entry: how far behind a report may be, or a run cheap enough to gate
+- Consequence of deferral:
+  - closure gate issue-21-mutant-report-policy stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+  - register rows remain undecided: mutants-report-policy
+  - mutants-report-policy: issue-21-mutant-report-policy
+  - mutants-report-policy: the freshness file, which make validate does not check (data/manifests/statute_mutants_freshness.json /state)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-21-mutant-report-policy].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=mutants-report-policy].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-21-mutant-report-policy]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 16. `gate:issue-21-t5-design`
+
+- Open work requirement — T5 gold exercises every defect code or the unused codes leave the task, and a copy-vISS floor is reported
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `issue-21-t5-design`; next step: session: no program checks it. Supply: T5 items for the three defect codes that never occur, or their removal; a copy-vISS floor arm beside the others. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-21-t5-design=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-21-t5-design: T5 items for the three defect codes that never occur, or their removal
+  - closure gate issue-21-t5-design: a copy-vISS floor arm beside the others
+- Consequence of deferral:
+  - closure gate issue-21-t5-design stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-21-t5-design].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-21-t5-design]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 17. `gate:issue-22-failed-probe-rule`
+
+- Open work requirement — What follows a failed probe, and whether freeze_generation and confirmatory_run get a ledger
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-22-failed-probe-rule`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-22-failed-probe-rule=<decided>. Read docs/LEAK_PROBE_OPERATOR_PACKET.md.
+- Register rows decided or evidenced together here: `gb-if-the-probe-fails`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-22-failed-probe-rule: a dated entry
+  - gb-if-the-probe-fails: a dated entry, and data/manifests/gb_renewal_record.json filled in and held by make gb-renewal-record-check (docs/GB_RENEWAL_PROTOCOL.md); the record grants nothing
+  - gb-if-the-probe-fails: open states move: data/manifests/gb_renewal_record.json /choices/if_the_probe_fails is None; data/manifests/gb_renewal_record.json /status is 'not_decided'
+  - gb-if-the-probe-fails: docs/GB_RENEWAL_PROTOCOL.md
+  - gb-if-the-probe-fails: a dated entry
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `gb-probe-authorization`: an entry carrying the authorization line for leak_probe, written by the operator after every gate that can move the engine is closed
+  - package `gb-probe-authorization`: the authorization line in the form docs/LEAK_PROBE_OPERATOR_PACKET.md specifies, written by the operator
+  - package `gb-probe-authorization`: make leak-probe-preflight DECISION=<id> listing nothing before the one probe is run
+  - package `gb-renewal-record`: status decided in data/manifests/gb_renewal_record.json with every choice filled
+  - package `gb-renewal-record`: the dated entry, engine fingerprint, design-manifest hash and date the record schema requires
+  - package `gb-renewal-record`: make gb-renewal-record-check passing before leak-probe-preflight is expected to be clean
+- Consequence of deferral:
+  - closure gate issue-22-failed-probe-rule stays open at binding stage before_tag
+  - dependent gates stay blocked: issue-22-probe-authorization
+  - tag remains refused as dependency through issue-22-probe-authorization
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-22-probe-authorization
+  - confirmatory_run remains refused as dependency through issue-22-probe-authorization
+  - register rows remain undecided: gb-if-the-probe-fails
+  - gb-if-the-probe-fails: issue-22-failed-probe-rule
+  - gb-if-the-probe-fails: data/manifests/gb_renewal_record.json remains not_decided or partly empty, and the renewal procedure stops before its grant step
+  - gb-if-the-probe-fails: the record the probe is bound to; it grants nothing (data/manifests/gb_renewal_record.json)
+  - gb-if-the-probe-fails: the scripted records the record check must refuse (data/manifests/gb_renewal_design.json /decision_record/controls)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-22-failed-probe-rule].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=gb-if-the-probe-fails].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-22-failed-probe-rule]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 18. `gate:issue-22-grant-label-rules`
+
+- Open work requirement — Whether the label and placement rules of a grant are the wanted ones, and whether a hidden withdrawal keeps withdrawing
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-22-grant-label-rules`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-22-grant-label-rules=<decided>. Read docs/LEAK_PROBE_OPERATOR_PACKET.md.
+- Register rows decided or evidenced together here: `gb-grant-label-rules`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-22-grant-label-rules: a dated entry
+  - closure gate issue-22-grant-label-rules: the render evidence behind D107 is four texts from one endpoint; the entry says whether that is enough
+  - gb-grant-label-rules: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - gb-grant-label-rules: open states move: ISSUES.md Left to the operator: whether the label `**Access:**` and the placement rules are the wanted ones is 'sentence present'
+  - gb-grant-label-rules: docs/LEAK_PROBE_OPERATOR_PACKET.md
+  - gb-grant-label-rules: a dated entry; the render evidence behind D107 is four texts from one endpoint; the entry says whether that is enough
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `gb-probe-authorization`: an entry carrying the authorization line for leak_probe, written by the operator after every gate that can move the engine is closed
+  - package `gb-probe-authorization`: the authorization line in the form docs/LEAK_PROBE_OPERATOR_PACKET.md specifies, written by the operator
+  - package `gb-probe-authorization`: make leak-probe-preflight DECISION=<id> listing nothing before the one probe is run
+- Consequence of deferral:
+  - closure gate issue-22-grant-label-rules stays open at binding stage before_tag
+  - dependent gates stay blocked: issue-22-probe-authorization
+  - tag remains refused as dependency through issue-22-probe-authorization
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-22-probe-authorization
+  - confirmatory_run remains refused as dependency through issue-22-probe-authorization
+  - register rows remain undecided: gb-grant-label-rules
+  - gb-grant-label-rules: issue-22-grant-label-rules
+  - gb-grant-label-rules: the reader of the authorization line (src/contabench/frozen.py)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-22-grant-label-rules].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=gb-grant-label-rules].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-22-grant-label-rules]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 19. `gate:issue-22-other-frozen-paths`
+
+- Open work requirement — eval-t1-real on the split and the T1 amount grid drawn by a test are outside the guard
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `issue-22-other-frozen-paths`; next step: session: no program checks it. Supply: a decision entry or a guard for eval-t1-real --split test_frozen; the same for the T1 grid of tests/test_tipi_ipi_check.py. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-22-other-frozen-paths=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-22-other-frozen-paths: a decision entry or a guard for eval-t1-real --split test_frozen
+  - closure gate issue-22-other-frozen-paths: the same for the T1 grid of tests/test_tipi_ipi_check.py
+- Consequence of deferral:
+  - closure gate issue-22-other-frozen-paths stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-22-other-frozen-paths].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-22-other-frozen-paths]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 20. `gate:issue-22-prior-accesses`
+
+- Open work requirement — Whether the accesses to test_frozen before D058 are accepted as they stand
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-22-prior-accesses`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-22-prior-accesses=<accepted|not_accepted>. Read docs/LEAK_PROBE_OPERATOR_PACKET.md.
+- Register rows decided or evidenced together here: `gb-accesses-before-d058`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-22-prior-accesses: a dated entry
+  - gb-accesses-before-d058: a dated entry, and data/manifests/gb_renewal_record.json filled in and held by make gb-renewal-record-check (docs/GB_RENEWAL_PROTOCOL.md); the record grants nothing
+  - gb-accesses-before-d058: open states move: data/manifests/gb_renewal_record.json /choices/accesses_before_d058 is None; data/manifests/gb_renewal_record.json /status is 'not_decided'
+  - gb-accesses-before-d058: docs/GB_RENEWAL_PROTOCOL.md
+  - gb-accesses-before-d058: a dated entry
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `gb-probe-authorization`: an entry carrying the authorization line for leak_probe, written by the operator after every gate that can move the engine is closed
+  - package `gb-probe-authorization`: the authorization line in the form docs/LEAK_PROBE_OPERATOR_PACKET.md specifies, written by the operator
+  - package `gb-probe-authorization`: make leak-probe-preflight DECISION=<id> listing nothing before the one probe is run
+  - package `gb-renewal-record`: status decided in data/manifests/gb_renewal_record.json with every choice filled
+  - package `gb-renewal-record`: the dated entry, engine fingerprint, design-manifest hash and date the record schema requires
+  - package `gb-renewal-record`: make gb-renewal-record-check passing before leak-probe-preflight is expected to be clean
+- Consequence of deferral:
+  - closure gate issue-22-prior-accesses stays open at binding stage before_tag
+  - dependent gates stay blocked: issue-22-probe-authorization
+  - tag remains refused as dependency through issue-22-probe-authorization
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-22-probe-authorization
+  - confirmatory_run remains refused as dependency through issue-22-probe-authorization
+  - register rows remain undecided: gb-accesses-before-d058
+  - gb-accesses-before-d058: issue-22-prior-accesses
+  - gb-accesses-before-d058: data/manifests/gb_renewal_record.json remains not_decided or partly empty, and the renewal procedure stops before its grant step
+  - gb-accesses-before-d058: the record the probe is bound to; it grants nothing (data/manifests/gb_renewal_record.json)
+  - gb-accesses-before-d058: the scripted records the record check must refuse (data/manifests/gb_renewal_design.json /decision_record/controls)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-22-prior-accesses].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=gb-accesses-before-d058].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-22-prior-accesses]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 21. `gate:issue-23-arm-name`
+
+- Open work requirement — The arm name arm2_code_tool names a tool that does not exist
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-23-arm-name`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-23-arm-name=<rename|keep_label>.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-23-arm-name: a dated entry that regenerates the arm manifest
+  - unrowed closure decision issue-23-arm-name: a dated entry that regenerates the arm manifest
+- Consequence of deferral:
+  - closure gate issue-23-arm-name stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-23-arm-name].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-23-arm-name]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 22. `gate:issue-23-component-reading`
+
+- Open work requirement — The T7 component reading is registered with its prompt or called exploratory, and the tool budget of the one arm that has one is stated
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-23-component-reading`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-23-component-reading=<register|exploratory>.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-23-component-reading: the pre-registration draft edited under a dated entry
+  - unrowed closure decision issue-23-component-reading: the pre-registration draft edited under a dated entry
+- Consequence of deferral:
+  - closure gate issue-23-component-reading stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag, freeze:prereg-not-a-draft
+  - tag remains refused as staged
+  - freeze_generation remains refused as staged
+  - confirmatory_run remains refused as staged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-23-component-reading].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-23-component-reading]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 23. `gate:issue-23-schema-comment`
+
+- Open work requirement — The comment above TRANSITION_COMPONENT_FIELDS omits the D033 reading
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `issue-23-schema-comment`; next step: session: no program checks it. Supply: the corrected comment in src/contabench/schema.py; a new RFB receipt from make diff-fuzz-live, since the edit invalidates the committed one. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-23-schema-comment=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-23-schema-comment: the corrected comment in src/contabench/schema.py
+  - closure gate issue-23-schema-comment: a new RFB receipt from make diff-fuzz-live, since the edit invalidates the committed one
+- Consequence of deferral:
+  - closure gate issue-23-schema-comment stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-23-schema-comment].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-23-schema-comment]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 24. `gate:issue-24-live-recheck-procedure`
+
+- Open work requirement — How a changed Planalto page is noticed
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-24-live-recheck-procedure`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-24-live-recheck-procedure=<ci_schedule|manual_before_release>.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-24-live-recheck-procedure: a dated entry
+  - closure gate issue-24-live-recheck-procedure: make source-archive-live named in the procedure; its committed recheck is one run
+  - unrowed closure decision issue-24-live-recheck-procedure: a dated entry
+  - unrowed closure decision issue-24-live-recheck-procedure: make source-archive-live named in the procedure; its committed recheck is one run
+- Consequence of deferral:
+  - closure gate issue-24-live-recheck-procedure stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-24-live-recheck-procedure].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-24-live-recheck-procedure]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 25. `gate:issue-24-planalto-archive`
+
+- Open work requirement — The Planalto archive (D097) and the archive of the other sources (D114) stay in the repository or are taken out
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-24-planalto-archive`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-24-planalto-archive=<keep|remove>.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-24-planalto-archive: a dated entry
+  - closure gate issue-24-planalto-archive: the entry names both archives; committing the PDF, Word and spreadsheet files beside the extractions is a separate choice of the same entry (issue 24 still open (9))
+  - unrowed closure decision issue-24-planalto-archive: a dated entry
+  - unrowed closure decision issue-24-planalto-archive: the entry names both archives; committing the PDF, Word and spreadsheet files beside the extractions is a separate choice of the same entry (issue 24 still open (9))
+- Consequence of deferral:
+  - closure gate issue-24-planalto-archive stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-24-planalto-archive].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-24-planalto-archive]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 26. `gate:issue-24-struck-ordinal-sign`
+
+- Open work requirement — Whether the statute builder keeps an ordinal sign the page strikes through inside a sentence in force
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-24-struck-ordinal-sign`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-24-struck-ordinal-sign=<keep_dropped|keep_sign>.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-24-struck-ordinal-sign: a dated entry; under keep_sign the change to scripts/statute_text.py, the corpus and every excerpt hash it moves rebuilt
+  - unrowed closure decision issue-24-struck-ordinal-sign: a dated entry; under keep_sign the change to scripts/statute_text.py, the corpus and every excerpt hash it moves rebuilt
+- Consequence of deferral:
+  - closure gate issue-24-struck-ordinal-sign stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-24-struck-ordinal-sign].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-24-struck-ordinal-sign]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 27. `gate:issue-24-tipi-fetch-date`
+
+- Open work requirement — data/tipi/tipi_rates.json records no fetch date for its pages
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `issue-24-tipi-fetch-date`; next step: session: no program checks it. Supply: a fetch date for the pages of data/tipi/tipi_rates.json, written by its builder. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-24-tipi-fetch-date=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-24-tipi-fetch-date: a fetch date for the pages of data/tipi/tipi_rates.json, written by its builder
+- Consequence of deferral:
+  - closure gate issue-24-tipi-fetch-date stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-24-tipi-fetch-date].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-24-tipi-fetch-date]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 28. `gate:issue-25-adversarial-only-catch`
+
+- Open work requirement — Whether a defect caught as a wrong result only by the adversarial tests is caught well enough
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-25-adversarial-only-catch`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-25-adversarial-only-catch=<decided>. Read docs/NAMED_DEFECTS_RERUN.md.
+- Register rows decided or evidenced together here: `defects-adversarial-only-catch`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-25-adversarial-only-catch: a dated entry
+  - defects-adversarial-only-catch: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - defects-adversarial-only-catch: open states move: ISSUES.md what to do with a test that fails on the neutral edit alone is 'sentence present'
+  - defects-adversarial-only-catch: a dated entry
+- Consequence of deferral:
+  - closure gate issue-25-adversarial-only-catch stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+  - register rows remain undecided: defects-adversarial-only-catch
+  - defects-adversarial-only-catch: issue-25-adversarial-only-catch
+  - defects-adversarial-only-catch: the closing condition of issue 25 (ISSUES.md)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-25-adversarial-only-catch].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=defects-adversarial-only-catch].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-25-adversarial-only-catch]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 29. `gate:issue-25-flagged-token-rule`
+
+- Open work requirement — What a flagged token report does to a run
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-25-flagged-token-rule`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-25-flagged-token-rule=<decided>.
+- Register rows decided or evidenced together here: `strict-flagged-token-rule`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-25-flagged-token-rule: a dated entry stating whether a flagged run is admitted
+  - strict-flagged-token-rule: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - strict-flagged-token-rule: open states move: ISSUES.md a rule states what a flagged token report does to a run is 'sentence present'
+  - strict-flagged-token-rule: a dated entry stating whether a flagged run is admitted
+- Consequence of deferral:
+  - closure gate issue-25-flagged-token-rule stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+  - register rows remain undecided: strict-flagged-token-rule
+  - strict-flagged-token-rule: issue-25-flagged-token-rule
+  - strict-flagged-token-rule: the closing condition of issue 25 (ISSUES.md)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-25-flagged-token-rule].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=strict-flagged-token-rule].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-25-flagged-token-rule]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 30. `gate:issue-25-strict-json-rehearsal`
+
+- Open work requirement — A completed rehearsal of the strict-parsing migrations is committed and is of the tree
+- Actor/owner: session; kind `closure_evidence`.
+- Closure gate: `issue-25-strict-json-rehearsal`; next step: session: closes when a file matches data/manifests/strict_json_migration_rehearsal.json and python scripts/strict_json_migration.py check exits 0 on the clone. Run: make strict-json-rehearsal, make strict-json-rehearsal-check. Read docs/STRICT_JSON_MIGRATION.md.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-25-strict-json-rehearsal: data/manifests/strict_json_migration_rehearsal.json from make strict-json-rehearsal (one long process), with make strict-json-rehearsal-check exiting zero
+- Consequence of deferral:
+  - closure gate issue-25-strict-json-rehearsal stays open at binding stage before_tag
+  - dependent gates stay blocked: issue-25-amount-type, issue-25-t1real-envelope
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-25-strict-json-rehearsal].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-25-strict-json-rehearsal]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 31. `gate:issue-25-strict-provenance`
+
+- Open work requirement — Strict provenance is required for every model run under results/llm_runs
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `issue-25-strict-provenance`; next step: session: no program checks it. Supply: the requirement in the audit and a test that a scripted row under a model's name is refused. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-25-strict-provenance=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-25-strict-provenance: the requirement in the audit and a test that a scripted row under a model's name is refused
+- Consequence of deferral:
+  - closure gate issue-25-strict-provenance stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-25-strict-provenance].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-25-strict-provenance]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 32. `gate:issue-26-number-channel`
+
+- Open work requirement — The item number printed in a prompt: redesign the prompts or keep the number and register the floor
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-26-number-channel`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-26-number-channel=<redesign_prompts|keep_and_register>. Read docs/NUMBER_ONLY_POSITIONING.md.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-26-number-channel: a dated entry; under redesign_prompts the hashes that moved and the audit's same-number counts at the number-blind level; under keep_and_register the pre-registration draft naming the arm
+  - closure gate issue-26-number-channel: under redesign_prompts an acceptance rule chosen with its false-alarm rate in view: the wording of D098 E1 held on none of the keys D115 tried (docs/NUMBER_CHANNEL_REDESIGN.md)
+  - unrowed closure decision issue-26-number-channel: a dated entry; under redesign_prompts the hashes that moved and the audit's same-number counts at the number-blind level; under keep_and_register the pre-registration draft naming the arm
+  - unrowed closure decision issue-26-number-channel: under redesign_prompts an acceptance rule chosen with its false-alarm rate in view: the wording of D098 E1 held on none of the keys D115 tried (docs/NUMBER_CHANNEL_REDESIGN.md)
+- Consequence of deferral:
+  - closure gate issue-26-number-channel stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag, freeze:leak-evidence-current, freeze:prereg-not-a-draft, issue-25-named-defects-full-run, issue-26-floor-registration, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-26-number-channel].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-26-number-channel]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 33. `gate:issue-27-fields-contract`
+
+- Open work requirement — Which equivalences the fields comparison accepts
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-27-fields-contract`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-27-fields-contract=<fix_types|declare_present>.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-27-fields-contract: a dated entry with a test for each equivalence kept and each refused
+  - unrowed closure decision issue-27-fields-contract: a dated entry with a test for each equivalence kept and each refused
+- Consequence of deferral:
+  - closure gate issue-27-fields-contract stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag, freeze:leak-evidence-current, freeze:prereg-not-a-draft, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-27-fields-contract].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-27-fields-contract]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 34. `gate:issue-28-claims-masks`
+
+- Open work requirement — The claims gate does not see some ways of writing a number
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-28-claims-masks`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-28-claims-masks=<state_forms|narrow_masks>.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-28-claims-masks: a dated entry
+  - unrowed closure decision issue-28-claims-masks: a dated entry
+- Consequence of deferral:
+  - closure gate issue-28-claims-masks stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-28-claims-masks].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-28-claims-masks]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 35. `gate:issue-29-simples-edges`
+
+- Open work requirement — Two edges of the Simples engine and the T3 target sentence are decided by an entry that cites the text
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-29-simples-edges`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-29-simples-edges=<decided>.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-29-simples-edges: a dated entry citing the primary text for the Fator R comparison and the revenue above the limit
+  - closure gate issue-29-simples-edges: the T3 target sentence changed or declared kept
+  - unrowed closure decision issue-29-simples-edges: a dated entry citing the primary text for the Fator R comparison and the revenue above the limit
+  - unrowed closure decision issue-29-simples-edges: the T3 target sentence changed or declared kept
+- Consequence of deferral:
+  - closure gate issue-29-simples-edges stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-29-simples-edges].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-29-simples-edges]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 36. `gate:issue-30-paper-choice`
+
+- Open work requirement — Which paper is written
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-30-paper-choice`; next step: operator: closes when data/paper/paper_values.json /submission/paper_choice is not null. Read docs/PAPER.md.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-30-paper-choice: a dated entry and /submission/paper_choice set in data/paper/paper_values.json
+  - closure gate issue-30-paper-choice: the entry carries the recording line scripts/paper_choice.py reads; make paper-choice-check
+  - unrowed closure decision issue-30-paper-choice: a dated entry and /submission/paper_choice set in data/paper/paper_values.json
+  - unrowed closure decision issue-30-paper-choice: the entry carries the recording line scripts/paper_choice.py reads; make paper-choice-check
+- Consequence of deferral:
+  - closure gate issue-30-paper-choice stays open at binding stage before_paper
+  - dependent gates stay blocked: issue-30-paper-sections
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-30-paper-choice].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-30-paper-choice]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 37. `gate:issue-31-loss-profiles`
+
+- Open work requirement — Each loss-profile coefficient has its arithmetic and source, or the profile is called a convention
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-31-loss-profiles`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-31-loss-profiles=<derive|declare_convention>. Read docs/LOSS_PROFILES.md.
+- Register rows decided or evidenced together here: `loss-c-over-friction`, `loss-h5-lists-risk-adjusted`, `loss-h5-wording`, `loss-principal`, `loss-risk-adjusted-c-under`, `loss-self-correction-charge`, `loss-selic-interest`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-31-loss-profiles: a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4
+  - closure gate issue-31-loss-profiles: the citation strings and the registered value made to agree with it
+  - closure gate issue-31-loss-profiles: an answer to each of (1) to (6) of issue 31 as D110 lists them, with make loss-profile-derivation rerun
+  - loss-c-over-friction: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - loss-c-over-friction: open states move: data/manifests/loss_profile_sensitivity.json /registered_scenario/c_over_friction is 'registered'; data/manifests/loss_profile_decision_deepening.json /decides is []; ISSUES.md - **Open, each the operator's, each with what it moves in the document:** is 'sentence present'
+  - loss-c-over-friction: docs/LOSS_PROFILE_DECISION_DEEPENING.md
+  - loss-c-over-friction: a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4; the citation strings and the registered value made to agree with it; an answer to each of (1) to (6) of issue 31 as D110 lists them, with make loss-profile-derivation rerun
+  - loss-h5-lists-risk-adjusted: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - loss-h5-lists-risk-adjusted: open states move: data/manifests/loss_profile_sensitivity.json /registered_scenario/h5_lists_risk_adjusted is 'left_out'; data/manifests/loss_profile_decision_deepening.json /decides is []; ISSUES.md - **Open, each the operator's, each with what it moves in the document:** is 'sentence present'
+  - loss-h5-lists-risk-adjusted: docs/LOSS_PROFILE_DECISION_DEEPENING.md
+  - loss-h5-lists-risk-adjusted: a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4; the citation strings and the registered value made to agree with it; an answer to each of (1) to (6) of issue 31 as D110 lists them, with make loss-profile-derivation rerun
+  - loss-h5-wording: a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry
+  - loss-h5-wording: open states move: ISSUES.md It also lists three questions about the wording of H5 is 'sentence present'; data/manifests/loss_profile_decision_deepening.json /recommends is []
+  - loss-h5-wording: docs/LOSS_PROFILE_DECISION_DEEPENING.md
+  - loss-h5-wording: a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4; the citation strings and the registered value made to agree with it; an answer to each of (1) to (6) of issue 31 as D110 lists them, with make loss-profile-derivation rerun
+  - loss-principal: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - loss-principal: open states move: data/manifests/loss_profile_sensitivity.json /registered_scenario/principal is 'counted'; data/manifests/loss_profile_decision_deepening.json /decides is []; ISSUES.md - **Open, each the operator's, each with what it moves in the document:** is 'sentence present'
+  - loss-principal: docs/LOSS_PROFILE_DECISION_DEEPENING.md
+  - loss-principal: a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4; the citation strings and the registered value made to agree with it; an answer to each of (1) to (6) of issue 31 as D110 lists them, with make loss-profile-derivation rerun
+  - loss-risk-adjusted-c-under: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - loss-risk-adjusted-c-under: open states move: data/manifests/loss_profile_sensitivity.json /registered_scenario/risk_adjusted_c_under is 'registered'; data/manifests/loss_profile_decision_deepening.json /decides is []; ISSUES.md - **Open, each the operator's, each with what it moves in the document:** is 'sentence present'
+  - loss-risk-adjusted-c-under: docs/LOSS_PROFILE_DECISION_DEEPENING.md
+  - loss-risk-adjusted-c-under: a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4; the citation strings and the registered value made to agree with it; an answer to each of (1) to (6) of issue 31 as D110 lists them, with make loss-profile-derivation rerun
+  - loss-self-correction-charge: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - loss-self-correction-charge: open states move: data/manifests/loss_profile_sensitivity.json /registered_scenario/self_correction_charge is 'late_fine_only'; data/manifests/loss_profile_decision_deepening.json /decides is []; ISSUES.md - **Open, each the operator's, each with what it moves in the document:** is 'sentence present'
+  - loss-self-correction-charge: docs/LOSS_PROFILE_DECISION_DEEPENING.md
+  - loss-self-correction-charge: a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4; the citation strings and the registered value made to agree with it; an answer to each of (1) to (6) of issue 31 as D110 lists them, with make loss-profile-derivation rerun
+  - loss-selic-interest: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - loss-selic-interest: open states move: data/manifests/loss_profile_sensitivity.json /registered_scenario/selic_interest is 'registered'; data/manifests/loss_profile_decision_deepening.json /decides is []; ISSUES.md - **Open, each the operator's, each with what it moves in the document:** is 'sentence present'
+  - loss-selic-interest: docs/LOSS_PROFILE_DECISION_DEEPENING.md
+  - loss-selic-interest: a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4; the citation strings and the registered value made to agree with it; an answer to each of (1) to (6) of issue 31 as D110 lists them, with make loss-profile-derivation rerun
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `loss-profile-gate`: a dated entry with the SELIC period and the audit probability stated with a source, or the convention line in CONTRACTS.md section 4
+  - package `loss-profile-gate`: the citation strings and the registered value made to agree with it
+  - package `loss-profile-gate`: an answer to each of (1) to (6) of issue 31 as D110 lists them, with make loss-profile-derivation rerun
+- Consequence of deferral:
+  - closure gate issue-31-loss-profiles stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag, freeze:leak-evidence-current, freeze:prereg-not-a-draft, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+  - register rows remain undecided: loss-c-over-friction, loss-h5-lists-risk-adjusted, loss-h5-wording, loss-principal, loss-risk-adjusted-c-under, loss-self-correction-charge, loss-selic-interest
+  - loss-c-over-friction: issue-31-loss-profiles
+  - loss-c-over-friction: the files, lines and figures adopting a level touches, and what taking it back means (data/manifests/loss_profile_decision_deepening.json /adoption)
+  - loss-c-over-friction: the citation strings and coefficients of the profiles (src/contabench/eval/loss.py)
+  - loss-c-over-friction: the profile table of the contract (CONTRACTS.md)
+  - loss-h5-lists-risk-adjusted: issue-31-loss-profiles
+  - loss-h5-lists-risk-adjusted: the files, lines and figures adopting a level touches, and what taking it back means (data/manifests/loss_profile_decision_deepening.json /adoption)
+  - loss-h5-lists-risk-adjusted: the citation strings and coefficients of the profiles (src/contabench/eval/loss.py)
+  - loss-h5-lists-risk-adjusted: the profile table of the contract (CONTRACTS.md)
+  - loss-h5-wording: issue-31-loss-profiles
+  - loss-h5-wording: the hypothesis text of the draft (PRE-REGISTRATION.md)
+  - loss-h5-wording: the readings of H5 counted (data/manifests/loss_profile_decision_deepening.json /significance_readings)
+  - loss-principal: issue-31-loss-profiles
+  - loss-principal: the files, lines and figures adopting a level touches, and what taking it back means (data/manifests/loss_profile_decision_deepening.json /adoption)
+  - loss-principal: the citation strings and coefficients of the profiles (src/contabench/eval/loss.py)
+  - loss-principal: the profile table of the contract (CONTRACTS.md)
+  - loss-risk-adjusted-c-under: issue-31-loss-profiles
+  - loss-risk-adjusted-c-under: the files, lines and figures adopting a level touches, and what taking it back means (data/manifests/loss_profile_decision_deepening.json /adoption)
+  - loss-risk-adjusted-c-under: the citation strings and coefficients of the profiles (src/contabench/eval/loss.py)
+  - loss-risk-adjusted-c-under: the profile table of the contract (CONTRACTS.md)
+  - loss-self-correction-charge: issue-31-loss-profiles
+  - loss-self-correction-charge: the files, lines and figures adopting a level touches, and what taking it back means (data/manifests/loss_profile_decision_deepening.json /adoption)
+  - loss-self-correction-charge: the citation strings and coefficients of the profiles (src/contabench/eval/loss.py)
+  - loss-self-correction-charge: the profile table of the contract (CONTRACTS.md)
+  - loss-selic-interest: issue-31-loss-profiles
+  - loss-selic-interest: the files, lines and figures adopting a level touches, and what taking it back means (data/manifests/loss_profile_decision_deepening.json /adoption)
+  - loss-selic-interest: the citation strings and coefficients of the profiles (src/contabench/eval/loss.py)
+  - loss-selic-interest: the profile table of the contract (CONTRACTS.md)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-31-loss-profiles].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=loss-c-over-friction].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_decision_register.json` selector `rows[id=loss-h5-lists-risk-adjusted].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_decision_register.json` selector `rows[id=loss-h5-wording].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_decision_register.json` selector `rows[id=loss-principal].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_decision_register.json` selector `rows[id=loss-risk-adjusted-c-under].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_decision_register.json` selector `rows[id=loss-self-correction-charge].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_decision_register.json` selector `rows[id=loss-selic-interest].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-31-loss-profiles]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 38. `gate:issue-32-l1-struck-notes`
+
+- Open work requirement — L1: a note of struck wording is printed alone above wording in force in an excerpt
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `issue-32-l1-struck-notes`; next step: session: closes when data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/l10637 equals 0 and data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/l10833 equals 0 and data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/l9718 equals 0 and data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/lc116 equals 0 and data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/lc123 equals 0 and data/manifests/statute_legal_audit.json /note_only_lines/vigencia_encerrada_lines_by_source/lc214 equals 0. Run: make statute-legal-audit-check. Read docs/STATUTE_LEGAL_AUDIT.md.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-32-l1-struck-notes: a reviewer's or the operator's confirmation that leaving out the note of a struck wording is the right reading (D116 left the removal to them; D130 made it as a reversible engineering change from the committed archives)
+- Consequence of deferral:
+  - closure gate issue-32-l1-struck-notes stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-32-l1-struck-notes].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-32-l1-struck-notes]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 39. `gate:issue-32-l4-personal-consumption-credit`
+
+- Open work requirement — L4: through 2026 is_personal_consumption zeroes the legacy credit in T6 gold and no proof step cites a rule
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-32-l4-personal-consumption-credit`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-32-l4-personal-consumption-credit=<cite_source|send_to_review>. Read docs/L4_REVIEW_PACKET.md.
+- Register rows decided or evidenced together here: `legal-l4`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-32-l4-personal-consumption-credit: a dated entry; under cite_source the rule and its excerpt in the corpus and the proof step that cites it; under send_to_review the item ids in the reviewers' kit and their answer (issue 1); gold regenerated if the answer moves it
+  - legal-l4: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - legal-l4: open states move: data/manifests/l4_credit_evidence.json /correction_made is False; data/manifests/legal_l234_review_evidence.json /questions/an_answer_is_in_the_tree is False
+  - legal-l4: docs/L4_REVIEW_PACKET.md
+  - legal-l4: a dated entry; under cite_source the rule and its excerpt in the corpus and the proof step that cites it; under send_to_review the item ids in the reviewers' kit and their answer (issue 1); gold regenerated if the answer moves it
+  - legal-l4: professional
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `legal-scope-and-source-input`: the source records required by the acquisition plan for the policy an answer relies on
+  - package `legal-scope-and-source-input`: a professional answer to the committed Portuguese questions when the policy relies on professional interpretation
+  - package `legal-scope-and-source-input`: the closure signing line and any engine/corpus/proof edits the chosen policy names, with the RFB receipt path when rules/transition.py changes
+- Consequence of deferral:
+  - closure gate issue-32-l4-personal-consumption-credit stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+  - register rows remain undecided: legal-l4
+  - legal-l4: issue-32-l4-personal-consumption-credit
+  - legal-l4: the dev and val_cal items whose gold an option moves (data/manifests/l4_credit_evidence.json /affected_items)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-32-l4-personal-consumption-credit].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=legal-l4].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-32-l4-personal-consumption-credit]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 40. `gate:issue-32-l5-registry-wording`
+
+- Open work requirement — L5: one registry summary and two citations are wider than their excerpts
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `issue-32-l5-registry-wording`; next step: session: closes when data/manifests/statute_legal_audit.json /registry_against_excerpts/EC132_ADCT128_STEPDOWN_2029_2032/summary_names_an_ibs_ramp equals false and data/manifests/statute_legal_audit.json /registry_against_excerpts/EC132_2033_FULL_DUAL_VAT/citation_names_a_law_without_an_article equals false and data/manifests/statute_legal_audit.json /registry_against_excerpts/LC214_REDUCED_RATES_ANNEXES/annexes_I_to_XV_not_in_corpus is empty. Run: make statute-legal-audit-check. Read docs/STATUTE_LEGAL_AUDIT.md.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-32-l5-registry-wording: the four rules outside the transition whose citation names text no excerpt holds read against their excerpts, and the 2033 step of T6 and T7 citing the rule that states its base, with the RFB receipt rerun (what D131 left of L5)
+- Consequence of deferral:
+  - closure gate issue-32-l5-registry-wording stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-32-l5-registry-wording].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-32-l5-registry-wording]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 41. `gate:issue-32-legal-scope`
+
+- Open work requirement — L2 and L3 of the legal reading: two engine cases no generated item reaches are priced or refused with a cited text, or declared out of scope
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-32-legal-scope`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> issue-32-legal-scope=<price_or_refuse|out_of_scope>. Read docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md.
+- Register rows decided or evidenced together here: `legal-l2`, `legal-l3`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-32-legal-scope: a dated entry for L2 and L3 of docs/STATUTE_LEGAL_AUDIT.md; the RFB receipt path if rules/transition.py changes
+  - legal-l2: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - legal-l2: open states move: data/manifests/legal_l234_review_evidence.json /questions/an_answer_is_in_the_tree is False; data/manifests/selective_pair_decision_packages.json /decides_nothing is True
+  - legal-l2: docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md
+  - legal-l2: a dated entry for L2 and L3 of docs/STATUTE_LEGAL_AUDIT.md; the RFB receipt path if rules/transition.py changes
+  - legal-l2: professional
+  - legal-l3: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - legal-l3: open states move: data/manifests/legal_l234_review_evidence.json /questions/an_answer_is_in_the_tree is False; data/manifests/selective_pair_decision_packages.json /decides_nothing is True
+  - legal-l3: docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md
+  - legal-l3: a dated entry for L2 and L3 of docs/STATUTE_LEGAL_AUDIT.md; the RFB receipt path if rules/transition.py changes
+  - legal-l3: professional
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `legal-scope-and-source-input`: the source records required by the acquisition plan for the policy an answer relies on
+  - package `legal-scope-and-source-input`: a professional answer to the committed Portuguese questions when the policy relies on professional interpretation
+  - package `legal-scope-and-source-input`: the closure signing line and any engine/corpus/proof edits the chosen policy names, with the RFB receipt path when rules/transition.py changes
+- Consequence of deferral:
+  - closure gate issue-32-legal-scope stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+  - register rows remain undecided: legal-l2, legal-l3
+  - legal-l2: issue-32-legal-scope
+  - legal-l2: what each policy needs (engine edits move the RFB receipt and the fingerprint) (data/manifests/selective_pair_decision_packages.json /options/L2)
+  - legal-l2: the prototyped patches and the items they move (data/manifests/legal_l234_review_evidence.json /prototypes/prototypes)
+  - legal-l3: issue-32-legal-scope
+  - legal-l3: what each policy needs (engine edits move the RFB receipt and the fingerprint) (data/manifests/selective_pair_decision_packages.json /options/L3)
+  - legal-l3: the prototyped patches and the items they move (data/manifests/legal_l234_review_evidence.json /prototypes/prototypes)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-32-legal-scope].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=legal-l2].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_decision_register.json` selector `rows[id=legal-l3].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-32-legal-scope]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 42. `gate:issue-4-simples-refusals`
+
+- Open work requirement — Simples cases the engine refuses each get a source, a test and a path, and one official 2027 worked example is reproduced
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `issue-4-simples-refusals`; next step: session: no program checks it. Supply: a corpus source and a test for each refusal listed in issue 4; one official worked example on the 2027 annexes. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-4-simples-refusals=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-4-simples-refusals: a corpus source and a test for each refusal listed in issue 4
+  - closure gate issue-4-simples-refusals: one official worked example on the 2027 annexes
+- Consequence of deferral:
+  - closure gate issue-4-simples-refusals stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-4-simples-refusals].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-4-simples-refusals]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 43. `gate:issue-5-cigarette-ipi-field`
+
+- Open work requirement — The ipi_rate field leaves NcmTaxProfile in a change that regenerates the RFB receipt
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `issue-5-cigarette-ipi-field`; next step: session: closes when data/manifests/tipi_ipi_check.json /n_assumed equals 0.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-5-cigarette-ipi-field: the edit of rules/tables.py
+  - closure gate issue-5-cigarette-ipi-field: a new data/manifests/rfb_diff_fuzz_receipt.json from make diff-fuzz-live
+  - closure gate issue-5-cigarette-ipi-field: scripts/verify_ipi_tipi.py without its ASSUMED entry
+- Consequence of deferral:
+  - closure gate issue-5-cigarette-ipi-field stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-5-cigarette-ipi-field].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-5-cigarette-ipi-field]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 44. `gate:issue-6-tipi-acts`
+
+- Open work requirement — The two unread TIPI acts are read into the builder and the Ex-row sampling is settled
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `issue-6-tipi-acts`; next step: session: no program checks it. Supply: ADE RFB 3/2025 and ADE RFB 1/2026 read by the builder; T1 samples Ex rows with descriptions that select them, or the benchmark says it will not. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-6-tipi-acts=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-6-tipi-acts: ADE RFB 3/2025 and ADE RFB 1/2026 read by the builder
+  - closure gate issue-6-tipi-acts: T1 samples Ex rows with descriptions that select them, or the benchmark says it will not
+- Consequence of deferral:
+  - closure gate issue-6-tipi-acts stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-6-tipi-acts].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-6-tipi-acts]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 45. `gate:issue-9-t1real-post-cutoff`
+
+- Open work requirement — T1-Real has no ruling after any model's training cutoff
+- Actor/owner: operator; kind `closure_external`.
+- Closure gate: `issue-9-t1real-post-cutoff`; next step: operator: no program checks it. Supply: rulings with publication dates after a tested model's cutoff; T1-Real proposed as a hypothesis in a new pre-registration version. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> issue-9-t1real-post-cutoff=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate issue-9-t1real-post-cutoff: rulings with publication dates after a tested model's cutoff
+  - closure gate issue-9-t1real-post-cutoff: T1-Real proposed as a hypothesis in a new pre-registration version
+- Consequence of deferral:
+  - closure gate issue-9-t1real-post-cutoff stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-9-t1real-post-cutoff].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-9-t1real-post-cutoff]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 46. `gate:review-adjudicator`
+
+- Open work requirement — Who adjudicates when the two reviewers do not agree after seeing the gold
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `review-adjudicator`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> review-adjudicator=<decided>. Read docs/REVIEW_PROTOCOL.md.
+- Register rows decided or evidenced together here: `review-q4`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate review-adjudicator: a dated entry naming the adjudication rule
+  - review-q4: a dated entry of DECISIONS.md carrying the signing line of the closure matrix for the gate (docs/CLOSURE_SIGNOFF_PACKETS.md)
+  - review-q4: open states move: data/manifests/review_blind_minimum.json /decided is None; data/manifests/review_blind_minimum.json /review_status/stage is 'designed_not_run'
+  - review-q4: docs/REVIEW_BLIND_MINIMUM_PACKET.md
+  - review-q4: a dated entry naming the adjudication rule
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `professional-review-before-kit`: a dated DECISIONS.md entry answering each listed question; `leave as registered` is an answer
+  - package `professional-review-before-kit`: the scorer and CONTRACTS.md section 10 changed in the same commit when an answer changes a rule
+  - package `professional-review-before-kit`: the operator decision register row updated in the same change for each register row
+- Consequence of deferral:
+  - closure gate review-adjudicator stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:gold-review-bound
+  - tag remains refused as dependency through freeze:gold-review-bound
+  - freeze_generation remains refused as dependency through freeze:gold-review-bound
+  - confirmatory_run remains refused as dependency through freeze:gold-review-bound
+  - register rows remain undecided: review-q4
+  - review-q4: review-adjudicator
+  - review-q4: operator_decision_open remains a refusal of the professional-review production path
+  - review-q4: the rows of CONTRACTS.md section 10 the question names (data/manifests/review_blind_minimum.json /questions/3/contract_rows)
+  - review-q4: registering a rule is an edit to the scorer before any answer, which moves the engine fingerprint (D148 limit 2) (src/contabench/validators/review_score.py)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=review-adjudicator].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=review-q4].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:review-adjudicator]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 47. `gate:review-minimum-files-rule`
+
+- Open work requirement — Whether the review scorer refuses fewer response files than the minimum instead of writing a report marked not_a_professional_review
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `review-minimum-files-rule`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> review-minimum-files-rule=<refuse_below_minimum|keep_report>. Read docs/REVIEW_PROTOCOL.md.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate review-minimum-files-rule: a dated entry; under refuse_below_minimum the change to the scorer with a test
+  - unrowed closure decision review-minimum-files-rule: a dated entry; under refuse_below_minimum the change to the scorer with a test
+- Consequence of deferral:
+  - closure gate review-minimum-files-rule stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=review-minimum-files-rule].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:review-minimum-files-rule]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 48. `gate:review-not-gated-report-rule`
+
+- Open work requirement — Whether a report that passes with a gold fix owed or a split counted under gate.not_gated may be called passed
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `review-not-gated-report-rule`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> review-not-gated-report-rule=<decided>. Read docs/REVIEW_PROTOCOL.md.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate review-not-gated-report-rule: a dated entry; data/manifests/review_dry_run.json limits_demonstrated holds what was observed
+  - unrowed closure decision review-not-gated-report-rule: a dated entry; data/manifests/review_dry_run.json limits_demonstrated holds what was observed
+- Consequence of deferral:
+  - closure gate review-not-gated-report-rule stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:gold-review-bound
+  - tag remains refused as dependency through freeze:gold-review-bound
+  - freeze_generation remains refused as dependency through freeze:gold-review-bound
+  - confirmatory_run remains refused as dependency through freeze:gold-review-bound
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=review-not-gated-report-rule].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:review-not-gated-report-rule]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 49. `gate:review-t7-bound`
+
+- Open work requirement — Whether a bound is registered for T7 alone
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `review-t7-bound`; next step: operator: in a dated DECISIONS.md entry, alone between blank lines, write SIGNS-CLOSURE-GATE: <entry id> review-t7-bound=<register_t7_bound|no_t7_bound>. Read docs/REVIEW_PROTOCOL.md.
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate review-t7-bound: a dated entry; data/manifests/review_pack/manifest.json error_bound_design shows the random part cannot give one under the registered value
+  - unrowed closure decision review-t7-bound: a dated entry; data/manifests/review_pack/manifest.json error_bound_design shows the random part cannot give one under the registered value
+- Consequence of deferral:
+  - closure gate review-t7-bound stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=review-t7-bound].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:review-t7-bound]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 50. `gate:verifier5-n1-suite-in-export`
+
+- Open work requirement — The suite passes in a copy of the tree without .git, which is where make named-defects runs it
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `verifier5-n1-suite-in-export`; next step: session: closes when these tests pass in a git archive export of HEAD: tests/test_strict_json_migration.py::test_the_tree_needs_no_migration_and_a_parser_change_is_refused_without_a_signature. Run: make closure-status.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate verifier5-n1-suite-in-export: the named test passing in a git archive export of the tree: by a change to the test, to how scripts/strict_json_migration.py tells a scratch copy, or to the copy scripts/named_defects.py makes, in a dated entry that says which
+- Consequence of deferral:
+  - closure gate verifier5-n1-suite-in-export stays open at binding stage before_tag
+  - dependent gates stay blocked: issue-25-named-defects-full-run
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=verifier5-n1-suite-in-export].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:verifier5-n1-suite-in-export]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 51. `gate:verifier5-n2-gate-lists-known-gap`
+
+- Open work requirement — The wave-4 line-shift test and the byte-comparison gates observed on 98fff1a are listed; tests added or changed after 98fff1a are unplaced, and no neutral row of this tree holds the lists
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `verifier5-n2-gate-lists-known-gap`; next step: session: closes when data/manifests/named_defects_report.json /gate_list_held_by_neutral_edits equals true. Run: make named-defects-gate-check.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate verifier5-n2-gate-lists-known-gap: the neutral rows of a full run on this tree failing exactly the listed gates of both kinds
+  - closure gate verifier5-n2-gate-lists-known-gap: placement or exclusion evidence for byte-comparison tests added or changed after 98fff1a
+- Consequence of deferral:
+  - closure gate verifier5-n2-gate-lists-known-gap stays open at binding stage before_tag
+  - dependent gates stay blocked: issue-25-named-defects-full-run
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=verifier5-n2-gate-lists-known-gap].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:verifier5-n2-gate-lists-known-gap]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 52. `gate:verifier5-n4-zero-base-on-frozen`
+
+- Open work requirement — Since D110 a transaction value of zero or less raises at scoring; whether a test_frozen item can carry one is unmeasured
+- Actor/owner: session; kind `closure_evidence`.
+- Closure gate: `verifier5-n4-zero-base-on-frozen`; next step: session: no program checks it. Supply: a generator refusal or a test that no generated item of any split can carry a transaction value of zero or less (dev and val_cal are held by a test), or a count recorded at the freeze generation; the integration record saying that D110 changed scoring behaviour and not only the fingerprint. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> verifier5-n4-zero-base-on-frozen=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate verifier5-n4-zero-base-on-frozen: a generator refusal or a test that no generated item of any split can carry a transaction value of zero or less (dev and val_cal are held by a test), or a count recorded at the freeze generation
+  - closure gate verifier5-n4-zero-base-on-frozen: the integration record saying that D110 changed scoring behaviour and not only the fingerprint
+- Consequence of deferral:
+  - closure gate verifier5-n4-zero-base-on-frozen stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=verifier5-n4-zero-base-on-frozen].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:verifier5-n4-zero-base-on-frozen]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 53. `gate:verifier5-n8-regeneration-only-real-run`
+
+- Open work requirement — The hardened regeneration-only mode has never run on a real mutant
+- Actor/owner: session; kind `closure_evidence`.
+- Closure gate: `verifier5-n8-regeneration-only-real-run`; next step: session: no program checks it. Supply: a recheck run of scripts/statute_mutants.py --regeneration-only on a mutant that a full run lists under killed_only_by_regeneration_gate; the committed report lists none, so no such run can be made today and the gate leaves the matrix only by the operator's line or by a later report that lists one. It leaves the matrix by a probe added in a decision entry or by the operator's line SIGNS-CLOSURE-GATE: <entry id> verifier5-n8-regeneration-only-real-run=<stage_before_tag|defer_before_run|defer_before_paper|not_blocking|waive>.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - closure gate verifier5-n8-regeneration-only-real-run: a recheck run of scripts/statute_mutants.py --regeneration-only on a mutant that a full run lists under killed_only_by_regeneration_gate; the committed report lists none, so no such run can be made today and the gate leaves the matrix only by the operator's line or by a later report that lists one
+- Consequence of deferral:
+  - closure gate verifier5-n8-regeneration-only-real-run stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=verifier5-n8-regeneration-only-real-run].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:verifier5-n8-regeneration-only-real-run]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 54. `row:ci-recording-and-derived-state`
+
+- Open work requirement — Whether recording_and_derived_since_green becomes an accepted state of make ci-head-check
+- Actor/owner: operator; kind `register_decision_without_open_closure_gate`.
+- Closure gate: none; the closure gate issue-16-ci-head-check-rule names recording_only_since_green only; D144 asks this of a third state, and the register adds no gate
+- Register rows decided or evidenced together here: `ci-recording-and-derived-state`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - ci-recording-and-derived-state: a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry
+  - ci-recording-and-derived-state: open states move: docs/CI_RECEIPT.md whether `recording_and_derived_since_green` should become one (D144) is 'sentence present'; scripts/ci_receipt.py HEAD_STATES_ACCEPTED = ("observed_green", "recording_only_since_green") is 'sentence present'
+  - ci-recording-and-derived-state: docs/CI_RECEIPT.md
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `ci-recording-rules`: a dated entry and SIGNS-CLOSURE-GATE line for each of the three gated rules
+  - package `ci-recording-rules`: for the adjacent ungated question, a dated entry in words if the operator takes it up
+- Consequence of deferral:
+  - register rows remain undecided: ci-recording-and-derived-state
+  - ci-recording-and-derived-state: the closure gate issue-16-ci-head-check-rule names recording_only_since_green only; D144 asks this of a third state, and the register adds no gate
+  - ci-recording-and-derived-state: the table of options and their costs (docs/CI_RECEIPT.md)
+- Machine-checked rows/surfaces:
+  - `data/manifests/operator_decision_register.json` selector `rows[id=ci-recording-and-derived-state].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=row:ci-recording-and-derived-state]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 55. `row:gb-commit-and-clean-tree-in-the-record`
+
+- Open work requirement — The choice `commit_and_clean_tree_in_the_record` of the G-b renewal record
+- Actor/owner: operator; kind `register_decision_without_open_closure_gate`.
+- Closure gate: none; the choice is a field of the renewal record (D152) and has no gate of its own in the closure spec
+- Register rows decided or evidenced together here: `gb-commit-and-clean-tree-in-the-record`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - gb-commit-and-clean-tree-in-the-record: a dated entry, and data/manifests/gb_renewal_record.json filled in and held by make gb-renewal-record-check (docs/GB_RENEWAL_PROTOCOL.md); the record grants nothing
+  - gb-commit-and-clean-tree-in-the-record: open states move: data/manifests/gb_renewal_record.json /choices/commit_and_clean_tree_in_the_record is None; data/manifests/gb_renewal_record.json /status is 'not_decided'
+  - gb-commit-and-clean-tree-in-the-record: docs/GB_RENEWAL_PROTOCOL.md
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `gb-probe-authorization`: an entry carrying the authorization line for leak_probe, written by the operator after every gate that can move the engine is closed
+  - package `gb-probe-authorization`: the authorization line in the form docs/LEAK_PROBE_OPERATOR_PACKET.md specifies, written by the operator
+  - package `gb-probe-authorization`: make leak-probe-preflight DECISION=<id> listing nothing before the one probe is run
+  - package `gb-renewal-record`: status decided in data/manifests/gb_renewal_record.json with every choice filled
+  - package `gb-renewal-record`: the dated entry, engine fingerprint, design-manifest hash and date the record schema requires
+  - package `gb-renewal-record`: make gb-renewal-record-check passing before leak-probe-preflight is expected to be clean
+- Consequence of deferral:
+  - register rows remain undecided: gb-commit-and-clean-tree-in-the-record
+  - gb-commit-and-clean-tree-in-the-record: the choice is a field of the renewal record (D152) and has no gate of its own in the closure spec
+  - gb-commit-and-clean-tree-in-the-record: data/manifests/gb_renewal_record.json remains not_decided or partly empty, and the renewal procedure stops before its grant step
+  - gb-commit-and-clean-tree-in-the-record: the record the probe is bound to; it grants nothing (data/manifests/gb_renewal_record.json)
+  - gb-commit-and-clean-tree-in-the-record: the scripted records the record check must refuse (data/manifests/gb_renewal_design.json /decision_record/controls)
+- Machine-checked rows/surfaces:
+  - `data/manifests/operator_decision_register.json` selector `rows[id=gb-commit-and-clean-tree-in-the-record].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=row:gb-commit-and-clean-tree-in-the-record]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 56. `row:gb-frozen-seed-call`
+
+- Open work requirement — Whether a public generator run at the seed of test_frozen is an access under D058, and whether generate_full_split should refuse it
+- Actor/owner: operator; kind `register_decision_without_open_closure_gate`.
+- Closure gate: none; D152 names the question and the closure spec has no gate for it; issue-22-other-frozen-paths is an engineering gate of the session
+- Register rows decided or evidenced together here: `gb-frozen-seed-call`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - gb-frozen-seed-call: a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry
+  - gb-frozen-seed-call: open states move: DECISIONS.md whether a public generator run at the seed of `test_frozen` is an access under D058 and whether `generate_full_split` should refuse it (it does not; is 'sentence present'
+  - gb-frozen-seed-call: docs/GB_RENEWAL_PROTOCOL.md
+- Consequence of deferral:
+  - register rows remain undecided: gb-frozen-seed-call
+  - gb-frozen-seed-call: D152 names the question and the closure spec has no gate for it; issue-22-other-frozen-paths is an engineering gate of the session
+  - gb-frozen-seed-call: a refusal there moves the engine fingerprint (make manifests) (src/contabench/generators/suite.py)
+- Machine-checked rows/surfaces:
+  - `data/manifests/operator_decision_register.json` selector `rows[id=gb-frozen-seed-call].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=row:gb-frozen-seed-call]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 57. `row:gb-generator-changes-before-the-tag`
+
+- Open work requirement — The choice `generator_changes_before_the_tag` of the G-b renewal record
+- Actor/owner: operator; kind `register_decision_without_open_closure_gate`.
+- Closure gate: none; the choice is a field of the renewal record (D152) and has no gate of its own in the closure spec
+- Register rows decided or evidenced together here: `gb-generator-changes-before-the-tag`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - gb-generator-changes-before-the-tag: a dated entry, and data/manifests/gb_renewal_record.json filled in and held by make gb-renewal-record-check (docs/GB_RENEWAL_PROTOCOL.md); the record grants nothing
+  - gb-generator-changes-before-the-tag: open states move: data/manifests/gb_renewal_record.json /choices/generator_changes_before_the_tag is None; data/manifests/gb_renewal_record.json /status is 'not_decided'
+  - gb-generator-changes-before-the-tag: docs/GB_RENEWAL_PROTOCOL.md
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `gb-probe-authorization`: an entry carrying the authorization line for leak_probe, written by the operator after every gate that can move the engine is closed
+  - package `gb-probe-authorization`: the authorization line in the form docs/LEAK_PROBE_OPERATOR_PACKET.md specifies, written by the operator
+  - package `gb-probe-authorization`: make leak-probe-preflight DECISION=<id> listing nothing before the one probe is run
+  - package `gb-renewal-record`: status decided in data/manifests/gb_renewal_record.json with every choice filled
+  - package `gb-renewal-record`: the dated entry, engine fingerprint, design-manifest hash and date the record schema requires
+  - package `gb-renewal-record`: make gb-renewal-record-check passing before leak-probe-preflight is expected to be clean
+- Consequence of deferral:
+  - register rows remain undecided: gb-generator-changes-before-the-tag
+  - gb-generator-changes-before-the-tag: the choice is a field of the renewal record (D152) and has no gate of its own in the closure spec
+  - gb-generator-changes-before-the-tag: data/manifests/gb_renewal_record.json remains not_decided or partly empty, and the renewal procedure stops before its grant step
+  - gb-generator-changes-before-the-tag: the record the probe is bound to; it grants nothing (data/manifests/gb_renewal_record.json)
+  - gb-generator-changes-before-the-tag: the scripted records the record check must refuse (data/manifests/gb_renewal_design.json /decision_record/controls)
+- Machine-checked rows/surfaces:
+  - `data/manifests/operator_decision_register.json` selector `rows[id=gb-generator-changes-before-the-tag].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=row:gb-generator-changes-before-the-tag]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 58. `row:gb-one-entry-one-probe`
+
+- Open work requirement — The choice `one_entry_one_probe` of the G-b renewal record
+- Actor/owner: operator; kind `register_decision_without_open_closure_gate`.
+- Closure gate: none; the choice is a field of the renewal record (D152) and has no gate of its own in the closure spec
+- Register rows decided or evidenced together here: `gb-one-entry-one-probe`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - gb-one-entry-one-probe: a dated entry, and data/manifests/gb_renewal_record.json filled in and held by make gb-renewal-record-check (docs/GB_RENEWAL_PROTOCOL.md); the record grants nothing
+  - gb-one-entry-one-probe: open states move: data/manifests/gb_renewal_record.json /choices/one_entry_one_probe is None; data/manifests/gb_renewal_record.json /status is 'not_decided'
+  - gb-one-entry-one-probe: docs/GB_RENEWAL_PROTOCOL.md
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `gb-probe-authorization`: an entry carrying the authorization line for leak_probe, written by the operator after every gate that can move the engine is closed
+  - package `gb-probe-authorization`: the authorization line in the form docs/LEAK_PROBE_OPERATOR_PACKET.md specifies, written by the operator
+  - package `gb-probe-authorization`: make leak-probe-preflight DECISION=<id> listing nothing before the one probe is run
+  - package `gb-renewal-record`: status decided in data/manifests/gb_renewal_record.json with every choice filled
+  - package `gb-renewal-record`: the dated entry, engine fingerprint, design-manifest hash and date the record schema requires
+  - package `gb-renewal-record`: make gb-renewal-record-check passing before leak-probe-preflight is expected to be clean
+- Consequence of deferral:
+  - register rows remain undecided: gb-one-entry-one-probe
+  - gb-one-entry-one-probe: the choice is a field of the renewal record (D152) and has no gate of its own in the closure spec
+  - gb-one-entry-one-probe: data/manifests/gb_renewal_record.json remains not_decided or partly empty, and the renewal procedure stops before its grant step
+  - gb-one-entry-one-probe: the record the probe is bound to; it grants nothing (data/manifests/gb_renewal_record.json)
+  - gb-one-entry-one-probe: the scripted records the record check must refuse (data/manifests/gb_renewal_design.json /decision_record/controls)
+- Machine-checked rows/surfaces:
+  - `data/manifests/operator_decision_register.json` selector `rows[id=gb-one-entry-one-probe].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=row:gb-one-entry-one-probe]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 59. `row:merge-chain-validation-policy`
+
+- Open work requirement — Whether future integration validation keeps the recursive decision-scope representation and collects exact red receipts, redesigns that representation, changes future integration order, or combines the redesigns while historical red and missing evidence remains unchanged
+- Actor/owner: owner; kind `register_decision_without_open_closure_gate`.
+- Closure gate: none; D208 explicitly adds no closure gate: the question changes prospective integration design and evidence collection, not the registered validation standard
+- Register rows decided or evidenced together here: `merge-chain-validation-policy`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - merge-chain-validation-policy: a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry
+  - merge-chain-validation-policy: open states move: data/integration/push_gate_merge_chain_policy_state.json /merge_chain_validation/decision is None; data/integration/merge_validation_structural_barrier/wave9-integrated.json /owner_or_operator_question/status is 'open_not_decided'
+  - merge-chain-validation-policy: docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `push-gate-and-merge-chain-policy`: one dated owner entry for each row, naming a controlled option and carrying a reversal clause
+  - package `push-gate-and-merge-chain-policy`: data/integration/push_gate_merge_chain_policy_state.json moved in the same change to the controlled decision and entry id
+  - package `push-gate-and-merge-chain-policy`: for a hook-installation answer, machine-local installation or disclosure evidence exactly scoped to that answer, with no claim of hosted enforcement unless owner evidence exists
+  - package `push-gate-and-merge-chain-policy`: for a merge-chain answer, the supplementary-record, backfill, regeneration and exact-validation consequences stated in the same entry
+- Consequence of deferral:
+  - register rows remain undecided: merge-chain-validation-policy
+  - merge-chain-validation-policy: D208 explicitly adds no closure gate: the question changes prospective integration design and evidence collection, not the registered validation standard
+  - merge-chain-validation-policy: the controlled merge-chain policy choices and what each cannot repair (data/integration/merge_validation_structural_barrier/wave9-integrated.json /merge_chain_policy_options_not_chosen)
+  - merge-chain-validation-policy: the wave-9 merge heads whose historical not_validated state no prospective policy may rewrite (data/integration/merge_validation_structural_barrier/wave9-integrated.json /source_state/rows)
+  - merge-chain-validation-policy: the exact merge-head receipts and immutable red history any policy must preserve (docs/MERGE_VALIDATION_BACKFILL.md)
+- Machine-checked rows/surfaces:
+  - `data/manifests/operator_decision_register.json` selector `rows[id=merge-chain-validation-policy].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=row:merge-chain-validation-policy]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 60. `row:push-gate-installation-policy`
+
+- Open work requirement — Whether integration clones must install the local pre-push hook, whether installation stays optional with unproven pushes disclosed, or whether local installation is required while owner-hosted enforcement is sought
+- Actor/owner: owner; kind `register_decision_without_open_closure_gate`.
+- Closure gate: none; D160 and D208 leave hook installation and any project-level gate outside the closure spec; this row packages that policy question without adding a gate or weakening validation
+- Register rows decided or evidenced together here: `push-gate-installation-policy`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - push-gate-installation-policy: a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry
+  - push-gate-installation-policy: open states move: data/integration/push_gate_merge_chain_policy_state.json /push_gate_installation/decision is None; data/integration/merge_validation_structural_barrier/wave9-integrated.json /push_gate_installation/decision/status is 'open_not_decided'
+  - push-gate-installation-policy: docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `push-gate-and-merge-chain-policy`: one dated owner entry for each row, naming a controlled option and carrying a reversal clause
+  - package `push-gate-and-merge-chain-policy`: data/integration/push_gate_merge_chain_policy_state.json moved in the same change to the controlled decision and entry id
+  - package `push-gate-and-merge-chain-policy`: for a hook-installation answer, machine-local installation or disclosure evidence exactly scoped to that answer, with no claim of hosted enforcement unless owner evidence exists
+  - package `push-gate-and-merge-chain-policy`: for a merge-chain answer, the supplementary-record, backfill, regeneration and exact-validation consequences stated in the same entry
+- Consequence of deferral:
+  - register rows remain undecided: push-gate-installation-policy
+  - push-gate-installation-policy: D160 and D208 leave hook installation and any project-level gate outside the closure spec; this row packages that policy question without adding a gate or weakening validation
+  - push-gate-installation-policy: the installation choices, the machine-local boundary and the scripted rehearsal rows (data/integration/merge_validation_structural_barrier/wave9-integrated.json /push_gate_installation)
+  - push-gate-installation-policy: which refs and merge-chain policy the hook would enforce if installed (data/integration/push_gate.json)
+  - push-gate-installation-policy: the operator-facing integration order and its disclosure that the hook is local (docs/INTEGRATION_ORDER.md)
+- Machine-checked rows/surfaces:
+  - `data/manifests/operator_decision_register.json` selector `rows[id=push-gate-installation-policy].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=row:push-gate-installation-policy]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 61. `row:review-q1`
+
+- Open work requirement — Must each reviewer answer a smallest share of the items blind?
+- Actor/owner: operator; kind `register_decision_without_open_closure_gate`.
+- Closure gate: none; D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one
+- Register rows decided or evidenced together here: `review-q1`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - review-q1: a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry
+  - review-q1: open states move: data/manifests/review_blind_minimum.json /decided is None; data/manifests/review_blind_minimum.json /review_status/stage is 'designed_not_run'
+  - review-q1: docs/REVIEW_BLIND_MINIMUM_PACKET.md
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `professional-review-before-kit`: a dated DECISIONS.md entry answering each listed question; `leave as registered` is an answer
+  - package `professional-review-before-kit`: the scorer and CONTRACTS.md section 10 changed in the same commit when an answer changes a rule
+  - package `professional-review-before-kit`: the operator decision register row updated in the same change for each register row
+- Consequence of deferral:
+  - register rows remain undecided: review-q1
+  - review-q1: D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one
+  - review-q1: operator_decision_open remains a refusal of the professional-review production path
+  - review-q1: the rows of CONTRACTS.md section 10 the question names (data/manifests/review_blind_minimum.json /questions/0/contract_rows)
+  - review-q1: registering a rule is an edit to the scorer before any answer, which moves the engine fingerprint (D148 limit 2) (src/contabench/validators/review_score.py)
+- Machine-checked rows/surfaces:
+  - `data/manifests/operator_decision_register.json` selector `rows[id=review-q1].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=row:review-q1]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 62. `row:review-q2`
+
+- Open work requirement — How many items may owe their clearance to the unblinded resolution?
+- Actor/owner: operator; kind `register_decision_without_open_closure_gate`.
+- Closure gate: none; D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one
+- Register rows decided or evidenced together here: `review-q2`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - review-q2: a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry
+  - review-q2: open states move: data/manifests/review_blind_minimum.json /decided is None; data/manifests/review_blind_minimum.json /review_status/stage is 'designed_not_run'
+  - review-q2: docs/REVIEW_BLIND_MINIMUM_PACKET.md
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `professional-review-before-kit`: a dated DECISIONS.md entry answering each listed question; `leave as registered` is an answer
+  - package `professional-review-before-kit`: the scorer and CONTRACTS.md section 10 changed in the same commit when an answer changes a rule
+  - package `professional-review-before-kit`: the operator decision register row updated in the same change for each register row
+- Consequence of deferral:
+  - register rows remain undecided: review-q2
+  - review-q2: D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one
+  - review-q2: operator_decision_open remains a refusal of the professional-review production path
+  - review-q2: the rows of CONTRACTS.md section 10 the question names (data/manifests/review_blind_minimum.json /questions/1/contract_rows)
+  - review-q2: registering a rule is an edit to the scorer before any answer, which moves the engine fingerprint (D148 limit 2) (src/contabench/validators/review_score.py)
+- Machine-checked rows/surfaces:
+  - `data/manifests/operator_decision_register.json` selector `rows[id=review-q2].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=row:review-q2]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 63. `row:review-q3`
+
+- Open work requirement — May an item be cleared when no blind answer agreed with the gold on it?
+- Actor/owner: operator; kind `register_decision_without_open_closure_gate`.
+- Closure gate: none; D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one
+- Register rows decided or evidenced together here: `review-q3`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - review-q3: a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry
+  - review-q3: open states move: data/manifests/review_blind_minimum.json /decided is None; data/manifests/review_blind_minimum.json /review_status/stage is 'designed_not_run'
+  - review-q3: docs/REVIEW_BLIND_MINIMUM_PACKET.md
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `professional-review-before-kit`: a dated DECISIONS.md entry answering each listed question; `leave as registered` is an answer
+  - package `professional-review-before-kit`: the scorer and CONTRACTS.md section 10 changed in the same commit when an answer changes a rule
+  - package `professional-review-before-kit`: the operator decision register row updated in the same change for each register row
+- Consequence of deferral:
+  - register rows remain undecided: review-q3
+  - review-q3: D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one
+  - review-q3: operator_decision_open remains a refusal of the professional-review production path
+  - review-q3: the rows of CONTRACTS.md section 10 the question names (data/manifests/review_blind_minimum.json /questions/2/contract_rows)
+  - review-q3: registering a rule is an edit to the scorer before any answer, which moves the engine fingerprint (D148 limit 2) (src/contabench/validators/review_score.py)
+- Machine-checked rows/surfaces:
+  - `data/manifests/operator_decision_register.json` selector `rows[id=review-q3].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=row:review-q3]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 64. `row:review-q5`
+
+- Open work requirement — What must a decision entry a verdict cites show?
+- Actor/owner: operator; kind `register_decision_without_open_closure_gate`.
+- Closure gate: none; D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one
+- Register rows decided or evidenced together here: `review-q5`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - review-q5: a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry
+  - review-q5: open states move: data/manifests/review_blind_minimum.json /decided is None; data/manifests/review_blind_minimum.json /review_status/stage is 'designed_not_run'
+  - review-q5: docs/REVIEW_BLIND_MINIMUM_PACKET.md
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `professional-review-before-kit`: a dated DECISIONS.md entry answering each listed question; `leave as registered` is an answer
+  - package `professional-review-before-kit`: the scorer and CONTRACTS.md section 10 changed in the same commit when an answer changes a rule
+  - package `professional-review-before-kit`: the operator decision register row updated in the same change for each register row
+- Consequence of deferral:
+  - register rows remain undecided: review-q5
+  - review-q5: D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one
+  - review-q5: operator_decision_open remains a refusal of the professional-review production path
+  - review-q5: the rows of CONTRACTS.md section 10 the question names (data/manifests/review_blind_minimum.json /questions/4/contract_rows)
+  - review-q5: registering a rule is an edit to the scorer before any answer, which moves the engine fingerprint (D148 limit 2) (src/contabench/validators/review_score.py)
+- Machine-checked rows/surfaces:
+  - `data/manifests/operator_decision_register.json` selector `rows[id=review-q5].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=row:review-q5]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 65. `row:review-q6`
+
+- Open work requirement — Should `evidence_status` say how much of a passing report rests on the unblinded step?
+- Actor/owner: operator; kind `register_decision_without_open_closure_gate`.
+- Closure gate: none; D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one
+- Register rows decided or evidenced together here: `review-q6`.
+- Must come after: nothing in the open work graph.
+- Exact evidence required:
+  - review-q6: a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry
+  - review-q6: open states move: data/manifests/review_blind_minimum.json /decided is None; data/manifests/review_blind_minimum.json /review_status/stage is 'designed_not_run'
+  - review-q6: docs/REVIEW_BLIND_MINIMUM_PACKET.md
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `professional-review-before-kit`: a dated DECISIONS.md entry answering each listed question; `leave as registered` is an answer
+  - package `professional-review-before-kit`: the scorer and CONTRACTS.md section 10 changed in the same commit when an answer changes a rule
+  - package `professional-review-before-kit`: the operator decision register row updated in the same change for each register row
+- Consequence of deferral:
+  - register rows remain undecided: review-q6
+  - review-q6: D148 limit (5): only the fourth question bears on a gate of the closure spec; the other five have none, and this register does not add one
+  - review-q6: operator_decision_open remains a refusal of the professional-review production path
+  - review-q6: the rows of CONTRACTS.md section 10 the question names (data/manifests/review_blind_minimum.json /questions/5/contract_rows)
+  - review-q6: registering a rule is an edit to the scorer before any answer, which moves the engine fingerprint (D148 limit 2) (src/contabench/validators/review_score.py)
+- Machine-checked rows/surfaces:
+  - `data/manifests/operator_decision_register.json` selector `rows[id=review-q6].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=row:review-q6]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+### Dependency layer 1
+
+#### 66. `gate:freeze:h4-reading-signed`
+
+- Open work requirement — The operator signed the reading of H4: one level for each choice D068 left open and a disposition of the confidence control, consistent with the sensitivity matrix.
+- Actor/owner: operator; kind `closure_evidence`.
+- Closure gate: `freeze:h4-reading-signed`; next step: wait: 1 open gates come first (issue-18-h4-operator-key).
+- Must come after: `gate:issue-18-h4-operator-key`.
+- Exact evidence required:
+  - closure gate freeze:h4-reading-signed: a signing line for the H4 reading in a dated entry and a record that make h4-signoff-check passes
+  - closure gate freeze:h4-reading-signed: the operator's SSH signature of the record under the enrolled key, and a disposition of the control (D109)
+- Consequence of deferral:
+  - closure gate freeze:h4-reading-signed stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag, freeze:prereg-not-a-draft, issue-18-h4-command
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=freeze:h4-reading-signed].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:freeze:h4-reading-signed]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 67. `gate:freeze:model-arm-summary-on-current-gold`
+
+- Open work requirement — The pipeline has produced a committed val_cal model-arm summary on the current gold.
+- Actor/owner: operator; kind `closure_evidence`.
+- Closure gate: `freeze:model-arm-summary-on-current-gold`; next step: wait: 1 open gates come first (issue-14-pilot-path).
+- Must come after: `gate:issue-14-pilot-path`.
+- Exact evidence required:
+  - closure gate freeze:model-arm-summary-on-current-gold: a val_cal model-arm summary under results/llm_runs that make replay rebuilds
+- Consequence of deferral:
+  - closure gate freeze:model-arm-summary-on-current-gold stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag, freeze:rehearsal-decision
+  - tag remains refused as staged
+  - freeze_generation remains refused as staged
+  - confirmatory_run remains refused as staged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=freeze:model-arm-summary-on-current-gold].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:freeze:model-arm-summary-on-current-gold]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 68. `gate:freeze:prereg-one-claim-both-outcomes`
+
+- Open work requirement — The registration states one claim, the population, what is written under each outcome, and what held-out means given that all prompts share a template.
+- Actor/owner: operator; kind `closure_evidence`.
+- Closure gate: `freeze:prereg-one-claim-both-outcomes`; next step: wait: 1 open gates come first (issue-19-frame).
+- Must come after: `gate:issue-19-frame`.
+- Exact evidence required:
+  - closure gate freeze:prereg-one-claim-both-outcomes: a dated entry in which an outside reader confirms no hypothesis is true by construction
+- Consequence of deferral:
+  - closure gate freeze:prereg-one-claim-both-outcomes stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag, freeze:prereg-not-a-draft
+  - tag remains refused as dependency through freeze:prereg-not-a-draft
+  - freeze_generation remains refused as dependency through freeze:prereg-not-a-draft
+  - confirmatory_run remains refused as dependency through freeze:prereg-not-a-draft
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=freeze:prereg-one-claim-both-outcomes].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:freeze:prereg-one-claim-both-outcomes]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 69. `gate:freeze:seed-commitment`
+
+- Open work requirement — If the seed is private, its commitment is in the tree and the seed is not.
+- Actor/owner: operator; kind `closure_evidence`.
+- Closure gate: `freeze:seed-commitment`; next step: wait: 1 open gates come first (freeze:seed-decision).
+- Must come after: `gate:freeze:seed-decision`.
+- Exact evidence required:
+  - closure gate freeze:seed-commitment: data/manifests/frozen_seed_commitment.json, if the seed is private
+- Consequence of deferral:
+  - closure gate freeze:seed-commitment stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag
+  - tag remains refused as staged
+  - freeze_generation remains refused as staged
+  - confirmatory_run remains refused as staged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=freeze:seed-commitment].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:freeze:seed-commitment]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 70. `gate:issue-22-probe-authorization`
+
+- Open work requirement — One probe of test_frozen is authorized on the final engine
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-22-probe-authorization`; next step: wait: 4 open gates come first (freeze:seed-decision, issue-22-failed-probe-rule, issue-22-grant-label-rules, issue-22-prior-accesses).
+- Register rows decided or evidenced together here: `gb-probe-authorization`.
+- Must come after: `gate:freeze:seed-decision`, `gate:issue-22-failed-probe-rule`, `gate:issue-22-grant-label-rules`, `gate:issue-22-prior-accesses`, `row:gb-commit-and-clean-tree-in-the-record`, `row:gb-generator-changes-before-the-tag`, `row:gb-one-entry-one-probe`.
+- Exact evidence required:
+  - closure gate issue-22-probe-authorization: an entry carrying the authorization line for leak_probe, written by the operator after every gate that can move the engine is closed
+  - gb-probe-authorization: a dated entry carrying the authorization line read by contabench.frozen (docs/LEAK_PROBE_OPERATOR_PACKET.md)
+  - gb-probe-authorization: open states move: data/manifests/leak_probe_access.json /accesses/0/authorized_by is None; data/manifests/leak_probe_access.json /accesses/1 is 'absent'; data/manifests/gb_renewal_record.json /measured is None
+  - gb-probe-authorization: docs/LEAK_PROBE_OPERATOR_PACKET.md
+  - gb-probe-authorization: an entry carrying the authorization line for leak_probe, written by the operator after every gate that can move the engine is closed
+  - gb-probe-authorization: a dated entry: the published seed is kept, or a private one is committed
+  - gb-probe-authorization: a dated entry
+  - gb-probe-authorization: a dated entry; the render evidence behind D107 is four texts from one endpoint; the entry says whether that is enough
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `gb-probe-authorization`: an entry carrying the authorization line for leak_probe, written by the operator after every gate that can move the engine is closed
+  - package `gb-probe-authorization`: the authorization line in the form docs/LEAK_PROBE_OPERATOR_PACKET.md specifies, written by the operator
+  - package `gb-probe-authorization`: make leak-probe-preflight DECISION=<id> listing nothing before the one probe is run
+- Consequence of deferral:
+  - closure gate issue-22-probe-authorization stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag, freeze:leak-evidence-current
+  - tag remains refused as staged
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as staged
+  - confirmatory_run remains refused as staged
+  - register rows remain undecided: gb-probe-authorization
+  - gb-probe-authorization: issue-22-probe-authorization
+  - gb-probe-authorization: the access ledger the probe appends to (data/manifests/leak_probe_access.json)
+  - gb-probe-authorization: the record the probe fills (data/manifests/gb_renewal_record.json /measured)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-22-probe-authorization].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=gb-probe-authorization].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-22-probe-authorization]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 71. `gate:issue-25-amount-type`
+
+- Open work requirement — The type of an amount in a model answer
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-25-amount-type`; next step: wait: 1 open gates come first (issue-25-strict-json-rehearsal).
+- Register rows decided or evidenced together here: `strict-amount-type`.
+- Must come after: `gate:issue-25-strict-json-rehearsal`.
+- Exact evidence required:
+  - closure gate issue-25-amount-type: the signature record of D113 (data/manifests/strict_json_signoff.json) signed with /choices/amount_type one of: any_json_number, number_without_exponent, string_only; make strict-json-signoff-check passing; a closure signing line does not close this gate
+  - closure gate issue-25-amount-type: the rehearsal dependency is this lane's reading: the signature gate refuses a choice that moves a parser until a rehearsal is committed, and does not refuse one that keeps the tree's parsers
+  - closure gate issue-25-amount-type: a dated entry; under a policy other than the tree's, the parser change and its effect on the withdrawn rows
+  - strict-amount-type: a dated entry carrying the strict-parsing signing line, and data/manifests/strict_json_signoff.json filled in by its own tool (docs/STRICT_JSON_MIGRATION.md)
+  - strict-amount-type: open states move: data/manifests/strict_json_signoff.json /choices/amount_type is None; data/manifests/strict_json_signoff.json /status is 'unsigned'
+  - strict-amount-type: docs/STRICT_JSON_OPERATOR_PACKET.md
+  - strict-amount-type: the signature record of D113 (data/manifests/strict_json_signoff.json) signed with /choices/amount_type one of: any_json_number, number_without_exponent, string_only; make strict-json-signoff-check passing; a closure signing line does not close this gate; the rehearsal dependency is this lane's reading: the signature gate refuses a choice that moves a parser until a rehearsal is committed, and does not refuse one that keeps the tree's parsers; a dated entry; under a policy other than the tree's, the parser change and its effect on the withdrawn rows
+  - strict-amount-type: data/manifests/strict_json_migration_rehearsal.json from make strict-json-rehearsal (one long process), with make strict-json-rehearsal-check exiting zero
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `strict-json-signoff`: data/manifests/strict_json_signoff.json filled by its own tool with both choices, consequences, binding and decision
+  - package `strict-json-signoff`: a SIGNS-STRICT-JSON line in the dated entry named by the record
+  - package `strict-json-signoff`: for the pair chosen, a rehearsal scenario walked or a new rehearsal under the unwalked-pair protocol
+- Consequence of deferral:
+  - closure gate issue-25-amount-type stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag, freeze:leak-evidence-current, freeze:prereg-not-a-draft, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+  - register rows remain undecided: strict-amount-type
+  - strict-amount-type: issue-25-amount-type
+  - strict-amount-type: what the walk of each pair moved against the prediction (data/manifests/strict_json_decision_evidence.json /prediction_against_walk)
+  - strict-amount-type: the files holding a hash a parser change moves (data/manifests/strict_json_policy_consequences.json)
+  - strict-amount-type: a pair no scenario walked needs a scenario and a new rehearsal before it can be signed (ISSUES.md)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-25-amount-type].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=strict-amount-type].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-25-amount-type]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 72. `gate:issue-25-t1real-envelope`
+
+- Open work requirement — How T1-Real reads an object inside prose
+- Actor/owner: operator; kind `joint_register_and_closure_decision`.
+- Closure gate: `issue-25-t1real-envelope`; next step: wait: 1 open gates come first (issue-25-strict-json-rehearsal).
+- Register rows decided or evidenced together here: `strict-t1-real-envelope`.
+- Must come after: `gate:issue-25-strict-json-rehearsal`.
+- Exact evidence required:
+  - closure gate issue-25-t1real-envelope: the signature record of D113 (data/manifests/strict_json_signoff.json) signed with /choices/t1_real_envelope one of: first_to_last_brace, opening_object, arms_envelope, bare_object; make strict-json-signoff-check passing; a closure signing line does not close this gate
+  - closure gate issue-25-t1real-envelope: the rehearsal dependency is this lane's reading: the signature gate refuses a choice that moves a parser until a rehearsal is committed, and does not refuse one that keeps the tree's parsers
+  - closure gate issue-25-t1real-envelope: a dated entry; a policy other than the tree's moves committed T1-Real results
+  - strict-t1-real-envelope: a dated entry carrying the strict-parsing signing line, and data/manifests/strict_json_signoff.json filled in by its own tool (docs/STRICT_JSON_MIGRATION.md)
+  - strict-t1-real-envelope: open states move: data/manifests/strict_json_signoff.json /choices/t1_real_envelope is None; data/manifests/strict_json_signoff.json /status is 'unsigned'
+  - strict-t1-real-envelope: docs/STRICT_JSON_OPERATOR_PACKET.md
+  - strict-t1-real-envelope: the signature record of D113 (data/manifests/strict_json_signoff.json) signed with /choices/t1_real_envelope one of: first_to_last_brace, opening_object, arms_envelope, bare_object; make strict-json-signoff-check passing; a closure signing line does not close this gate; the rehearsal dependency is this lane's reading: the signature gate refuses a choice that moves a parser until a rehearsal is committed, and does not refuse one that keeps the tree's parsers; a dated entry; a policy other than the tree's moves committed T1-Real results
+  - strict-t1-real-envelope: data/manifests/strict_json_migration_rehearsal.json from make strict-json-rehearsal (one long process), with make strict-json-rehearsal-check exiting zero
+- Package evidence context, not automatically a prerequisite of this row:
+  - package `strict-json-signoff`: data/manifests/strict_json_signoff.json filled by its own tool with both choices, consequences, binding and decision
+  - package `strict-json-signoff`: a SIGNS-STRICT-JSON line in the dated entry named by the record
+  - package `strict-json-signoff`: for the pair chosen, a rehearsal scenario walked or a new rehearsal under the unwalked-pair protocol
+- Consequence of deferral:
+  - closure gate issue-25-t1real-envelope stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+  - register rows remain undecided: strict-t1-real-envelope
+  - strict-t1-real-envelope: issue-25-t1real-envelope
+  - strict-t1-real-envelope: what the walk of each pair moved against the prediction (data/manifests/strict_json_decision_evidence.json /prediction_against_walk)
+  - strict-t1-real-envelope: the files holding a hash a parser change moves (data/manifests/strict_json_policy_consequences.json)
+  - strict-t1-real-envelope: a pair no scenario walked needs a scenario and a new rehearsal before it can be signed (ISSUES.md)
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-25-t1real-envelope].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_decision_register.json` selector `rows[id=strict-t1-real-envelope].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-25-t1real-envelope]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 73. `gate:issue-26-floor-registration`
+
+- Open work requirement — If the number is kept: which arm, the reference split on test_frozen, and comparison or gate
+- Actor/owner: operator; kind `closure_decision`.
+- Closure gate: `issue-26-floor-registration`; next step: wait: 1 open gates come first (issue-26-number-channel).
+- This is one of the open owner/operator closure decision gates with no register row.
+- Must come after: `gate:issue-26-number-channel`.
+- Exact evidence required:
+  - closure gate issue-26-floor-registration: a dated entry fixing the parameters docs/NUMBER_ONLY_POSITIONING.md lists; not needed under redesign_prompts
+  - unrowed closure decision issue-26-floor-registration: a dated entry fixing the parameters docs/NUMBER_ONLY_POSITIONING.md lists; not needed under redesign_prompts
+- Consequence of deferral:
+  - closure gate issue-26-floor-registration stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-26-floor-registration].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-26-floor-registration]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 74. `gate:review-reviewers-engaged`
+
+- Open work requirement — Two reviewers are engaged and their response files are in the tree
+- Actor/owner: operator; kind `closure_external`.
+- Closure gate: `review-reviewers-engaged`; next step: operator: closes when a file matches data/review/*.json. Read docs/REVIEW_PROTOCOL.md.
+- Must come after: `gate:review-adjudicator`, `gate:review-minimum-files-rule`, `gate:review-not-gated-report-rule`, `gate:review-t7-bound`, `row:review-q1`, `row:review-q2`, `row:review-q3`, `row:review-q5`, `row:review-q6`.
+- Exact evidence required:
+  - closure gate review-reviewers-engaged: two response files under data/review/, taken in by make review-import from kits built on the commit whose pack is current
+  - closure gate review-reviewers-engaged: how the operator records who each reviewer is
+- Consequence of deferral:
+  - closure gate review-reviewers-engaged stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag, freeze:gold-review-bound, issue-15-t2-post-d040, issue-21-iss-readings, issue-7-cst-questions
+  - tag remains refused as staged
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as staged
+  - confirmatory_run remains refused as staged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=review-reviewers-engaged].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:review-reviewers-engaged]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 75. `gate:verifier-ci-head-recorded`
+
+- Open work requirement — The hosted run of the head to be tagged is recorded by a later commit
+- Actor/owner: session; kind `closure_evidence`.
+- Closure gate: `verifier-ci-head-recorded`; next step: wait: 1 open gates come first (issue-16-tag-commit-rule).
+- Must come after: `gate:issue-16-tag-commit-rule`.
+- Exact evidence required:
+  - closure gate verifier-ci-head-recorded: make ci-receipt-fetch SHA=<head> committed, green or not
+  - closure gate verifier-ci-head-recorded: make ci-head-check passing on the commit to be tagged
+- Consequence of deferral:
+  - closure gate verifier-ci-head-recorded stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=verifier-ci-head-recorded].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:verifier-ci-head-recorded]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+### Dependency layer 2
+
+#### 76. `gate:freeze:gold-review-bound`
+
+- Open work requirement — Independent professional review bounds the gold error at or below a value stated first.
+- Actor/owner: reviewers; kind `closure_evidence`.
+- Closure gate: `freeze:gold-review-bound`; next step: wait: 3 open gates come first (review-adjudicator, review-not-gated-report-rule, review-reviewers-engaged).
+- Must come after: `gate:review-adjudicator`, `gate:review-not-gated-report-rule`, `gate:review-reviewers-engaged`.
+- Exact evidence required:
+  - closure gate freeze:gold-review-bound: the adjudication file and the report of make review-score under data/review/
+  - closure gate freeze:gold-review-bound: claim C-GOLD-REVIEW supported
+- Consequence of deferral:
+  - closure gate freeze:gold-review-bound stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag
+  - tag remains refused as staged
+  - freeze_generation remains refused as staged
+  - confirmatory_run remains refused as staged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=freeze:gold-review-bound].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:freeze:gold-review-bound]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 77. `gate:freeze:prereg-not-a-draft`
+
+- Open work requirement — PRE-REGISTRATION.md no longer calls itself a draft.
+- Actor/owner: operator; kind `closure_evidence`.
+- Closure gate: `freeze:prereg-not-a-draft`; next step: wait: 8 open gates come first (freeze:h4-reading-signed, freeze:prereg-one-claim-both-outcomes, freeze:seed-decision, issue-23-component-reading, and 4 more).
+- Must come after: `gate:freeze:h4-reading-signed`, `gate:freeze:prereg-one-claim-both-outcomes`, `gate:freeze:seed-decision`, `gate:issue-23-component-reading`, `gate:issue-25-amount-type`, `gate:issue-26-number-channel`, `gate:issue-27-fields-contract`, `gate:issue-31-loss-profiles`.
+- Exact evidence required:
+  - closure gate freeze:prereg-not-a-draft: PRE-REGISTRATION.md without the word draft, in the commit to be tagged
+- Consequence of deferral:
+  - closure gate freeze:prereg-not-a-draft stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag
+  - tag remains refused as staged
+  - freeze_generation remains refused as staged
+  - confirmatory_run remains refused as staged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=freeze:prereg-not-a-draft].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:freeze:prereg-not-a-draft]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 78. `gate:freeze:rehearsal-decision`
+
+- Open work requirement — A rehearsal on val_cal with at least two frontier models ended in a decision entry in the wording fixed in advance.
+- Actor/owner: operator; kind `closure_evidence`.
+- Closure gate: `freeze:rehearsal-decision`; next step: wait: 2 open gates come first (freeze:model-arm-summary-on-current-gold, issue-20-rehearsal-config).
+- Must come after: `gate:freeze:model-arm-summary-on-current-gold`, `gate:issue-20-rehearsal-config`.
+- Exact evidence required:
+  - closure gate freeze:rehearsal-decision: the rehearsal summaries of at least two frontier models
+  - closure gate freeze:rehearsal-decision: the dated entry in the wording fixed in advance
+- Consequence of deferral:
+  - closure gate freeze:rehearsal-decision stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag, issue-10-pilot-width
+  - tag remains refused as staged
+  - freeze_generation remains refused as staged
+  - confirmatory_run remains refused as staged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=freeze:rehearsal-decision].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:freeze:rehearsal-decision]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 79. `gate:issue-15-t2-post-d040`
+
+- Open work requirement — A run collected after D040 exists and the review covers T2 items dated 2030
+- Actor/owner: reviewers; kind `closure_evidence`.
+- Closure gate: `issue-15-t2-post-d040`; next step: wait: 2 open gates come first (issue-14-pilot-path, review-reviewers-engaged).
+- Must come after: `gate:issue-14-pilot-path`, `gate:review-reviewers-engaged`.
+- Exact evidence required:
+  - closure gate issue-15-t2-post-d040: a model run collected after D040
+  - closure gate issue-15-t2-post-d040: the review's statement on the T2 stake and on the step-down reading
+- Consequence of deferral:
+  - closure gate issue-15-t2-post-d040 stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-15-t2-post-d040].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-15-t2-post-d040]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 80. `gate:issue-18-h4-command`
+
+- Open work requirement — A command writes the H4 reading from committed rows with a replay rule
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `issue-18-h4-command`; next step: wait: 1 open gates come first (freeze:h4-reading-signed).
+- Must come after: `gate:freeze:h4-reading-signed`.
+- Exact evidence required:
+  - closure gate issue-18-h4-command: the command
+  - closure gate issue-18-h4-command: its replay rule in CONTRACTS.md section 8 terms
+- Consequence of deferral:
+  - closure gate issue-18-h4-command stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-18-h4-command].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-18-h4-command]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 81. `gate:issue-21-iss-readings`
+
+- Open work requirement — The ISS readings A1, A2 and the open points of A3 have a source or the review's answer
+- Actor/owner: reviewers; kind `closure_external`.
+- Closure gate: `issue-21-iss-readings`; next step: wait: 1 open gates come first (review-reviewers-engaged).
+- Must come after: `gate:review-reviewers-engaged`.
+- Exact evidence required:
+  - closure gate issue-21-iss-readings: a corpus source or a reviewer's answer for the situs of subitem 4.22, the Simples provider without withholding, and the points D064 left open
+- Consequence of deferral:
+  - closure gate issue-21-iss-readings stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-21-iss-readings].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-21-iss-readings]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 82. `gate:issue-7-cst-questions`
+
+- Open work requirement — Q1 to Q9 of the PIS/COFINS code review are answered
+- Actor/owner: reviewers; kind `closure_external`.
+- Closure gate: `issue-7-cst-questions`; next step: wait: 1 open gates come first (review-reviewers-engaged).
+- Must come after: `gate:review-reviewers-engaged`.
+- Exact evidence required:
+  - closure gate issue-7-cst-questions: an answer to each of Q1 to Q9 from the professional review or an official source, each recorded in DECISIONS.md
+  - closure gate issue-7-cst-questions: gold regenerated where an answer changes it
+- Consequence of deferral:
+  - closure gate issue-7-cst-questions stays open at binding stage before_tag
+  - dependent gates stay blocked: freeze:leak-evidence-current, issue-25-named-defects-full-run, verifier-statute-report-fresh
+  - tag remains refused as dependency through issue-25-named-defects-full-run
+  - leak_probe remains refused as dependency through freeze:leak-evidence-current
+  - freeze_generation remains refused as dependency through issue-25-named-defects-full-run
+  - confirmatory_run remains refused as dependency through issue-25-named-defects-full-run
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-7-cst-questions].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-7-cst-questions]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+### Dependency layer 3
+
+#### 83. `gate:freeze:leak-evidence-current`
+
+- Open work requirement — The Guard G-b counts in the tree were measured on the engine being tagged, by an access a decision entry authorized.
+- Actor/owner: operator; kind `closure_evidence`.
+- Closure gate: `freeze:leak-evidence-current`; next step: wait: 24 open gates come first (issue-13-regimes-rule, issue-17-t1-chain-level, issue-18-h4-command, issue-19-frame, and 20 more).
+- Must come after: `gate:issue-13-regimes-rule`, `gate:issue-17-t1-chain-level`, `gate:issue-18-h4-command`, `gate:issue-19-frame`, `gate:issue-21-iss-readings`, `gate:issue-21-t5-design`, `gate:issue-22-probe-authorization`, `gate:issue-23-schema-comment`, `gate:issue-24-struck-ordinal-sign`, `gate:issue-25-amount-type`, `gate:issue-25-strict-provenance`, `gate:issue-25-t1real-envelope`, `gate:issue-26-number-channel`, `gate:issue-27-fields-contract`, `gate:issue-29-simples-edges`, `gate:issue-31-loss-profiles`, `gate:issue-32-l1-struck-notes`, `gate:issue-32-l4-personal-consumption-credit`, `gate:issue-32-l5-registry-wording`, `gate:issue-32-legal-scope`, `gate:issue-4-simples-refusals`, `gate:issue-5-cigarette-ipi-field`, `gate:issue-6-tipi-acts`, `gate:issue-7-cst-questions`.
+- Exact evidence required:
+  - closure gate freeze:leak-evidence-current: a record of an authorized probe in data/manifests/leak_probe_access.json, made on the engine to be tagged, with no engine change after it
+- Consequence of deferral:
+  - closure gate freeze:leak-evidence-current stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag
+  - tag remains refused as staged
+  - freeze_generation remains refused as staged
+  - confirmatory_run remains refused as staged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=freeze:leak-evidence-current].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:freeze:leak-evidence-current]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 84. `gate:issue-10-pilot-width`
+
+- Open work requirement — A frontier model and the remaining arms have a val_cal run, and a run on a replicate other than first10 exists
+- Actor/owner: operator; kind `closure_evidence`.
+- Closure gate: `issue-10-pilot-width`; next step: wait: 1 open gates come first (freeze:rehearsal-decision).
+- Must come after: `gate:freeze:rehearsal-decision`.
+- Exact evidence required:
+  - closure gate issue-10-pilot-width: a val_cal run of at least one frontier model
+  - closure gate issue-10-pilot-width: a val_cal run of arm1a_rag, arm2_code_tool and arm3_neuro_symbolic
+  - closure gate issue-10-pilot-width: a model-arm run on a replicate other than first10
+- Consequence of deferral:
+  - closure gate issue-10-pilot-width stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-10-pilot-width].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-10-pilot-width]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 85. `gate:issue-25-named-defects-full-run`
+
+- Open work requirement — A full named-defects run on the tree to be tagged, with neutral rows that hold the gate lists
+- Actor/owner: session; kind `closure_evidence`.
+- Closure gate: `issue-25-named-defects-full-run`; next step: wait: 25 open gates come first (issue-13-regimes-rule, issue-17-t1-chain-level, issue-18-h4-command, issue-19-frame, and 21 more).
+- Must come after: `gate:issue-13-regimes-rule`, `gate:issue-17-t1-chain-level`, `gate:issue-18-h4-command`, `gate:issue-19-frame`, `gate:issue-21-iss-readings`, `gate:issue-21-t5-design`, `gate:issue-23-schema-comment`, `gate:issue-24-struck-ordinal-sign`, `gate:issue-25-amount-type`, `gate:issue-25-strict-provenance`, `gate:issue-25-t1real-envelope`, `gate:issue-26-number-channel`, `gate:issue-27-fields-contract`, `gate:issue-29-simples-edges`, `gate:issue-31-loss-profiles`, `gate:issue-32-l1-struck-notes`, `gate:issue-32-l4-personal-consumption-credit`, `gate:issue-32-l5-registry-wording`, `gate:issue-32-legal-scope`, `gate:issue-4-simples-refusals`, `gate:issue-5-cigarette-ipi-field`, `gate:issue-6-tipi-acts`, `gate:issue-7-cst-questions`, `gate:verifier5-n1-suite-in-export`, `gate:verifier5-n2-gate-lists-known-gap`.
+- Exact evidence required:
+  - closure gate issue-25-named-defects-full-run: a full make named-defects run of the unpatched script on the tree to be tagged, committed with gate_list_held_by_neutral_edits true and a neutral row for each defect file
+  - closure gate issue-25-named-defects-full-run: data/manifests/named_defects_run.json from make named-defects-record, with make named-defects-check exiting zero
+- Consequence of deferral:
+  - closure gate issue-25-named-defects-full-run stays open at binding stage before_tag
+  - dependent gates stay blocked: action:tag
+  - tag remains refused as staged
+  - freeze_generation remains refused as staged
+  - confirmatory_run remains refused as staged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-25-named-defects-full-run].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-25-named-defects-full-run]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 86. `gate:verifier-statute-report-fresh`
+
+- Open work requirement — The committed statute-mutants report is of the tree it sits in
+- Actor/owner: session; kind `closure_evidence`.
+- Closure gate: `verifier-statute-report-fresh`; next step: wait: 23 open gates come first (issue-13-regimes-rule, issue-17-t1-chain-level, issue-18-h4-command, issue-19-frame, and 19 more).
+- Must come after: `gate:issue-13-regimes-rule`, `gate:issue-17-t1-chain-level`, `gate:issue-18-h4-command`, `gate:issue-19-frame`, `gate:issue-21-iss-readings`, `gate:issue-21-t5-design`, `gate:issue-23-schema-comment`, `gate:issue-24-struck-ordinal-sign`, `gate:issue-25-amount-type`, `gate:issue-25-strict-provenance`, `gate:issue-25-t1real-envelope`, `gate:issue-26-number-channel`, `gate:issue-27-fields-contract`, `gate:issue-29-simples-edges`, `gate:issue-31-loss-profiles`, `gate:issue-32-l1-struck-notes`, `gate:issue-32-l4-personal-consumption-credit`, `gate:issue-32-l5-registry-wording`, `gate:issue-32-legal-scope`, `gate:issue-4-simples-refusals`, `gate:issue-5-cigarette-ipi-field`, `gate:issue-6-tipi-acts`, `gate:issue-7-cst-questions`.
+- Exact evidence required:
+  - closure gate verifier-statute-report-fresh: a full make statute-mutants run on the tree to be tagged, committed; make statute-mutants-check exiting zero
+- Consequence of deferral:
+  - closure gate verifier-statute-report-fresh stays open at binding stage unstaged
+  - tag remains refused as unstaged
+  - freeze_generation remains refused as unstaged
+  - confirmatory_run remains refused as unstaged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=verifier-statute-report-fresh].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:verifier-statute-report-fresh]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+### Dependency layer 4
+
+#### 87. `gate:action:tag`
+
+- Open work requirement — The tag prereg-v1 exists on the commit whose before-tag gates all hold
+- Actor/owner: operator; kind `closure_evidence`.
+- Closure gate: `action:tag`; next step: wait: 20 open gates come first (freeze:gold-review-bound, freeze:h4-reading-signed, freeze:interval-coverage, freeze:leak-evidence-current, and 16 more).
+- Must come after: `gate:freeze:gold-review-bound`, `gate:freeze:h4-reading-signed`, `gate:freeze:interval-coverage`, `gate:freeze:leak-evidence-current`, `gate:freeze:model-arm-summary-on-current-gold`, `gate:freeze:prereg-not-a-draft`, `gate:freeze:prereg-one-claim-both-outcomes`, `gate:freeze:rehearsal-decision`, `gate:freeze:seed-commitment`, `gate:freeze:seed-decision`, `gate:freeze:temporal-endpoint-ignores-date-blind-policies`, `gate:issue-16-tag-commit-rule`, `gate:issue-22-probe-authorization`, `gate:issue-23-component-reading`, `gate:issue-25-amount-type`, `gate:issue-25-named-defects-full-run`, `gate:issue-26-number-channel`, `gate:issue-27-fields-contract`, `gate:issue-31-loss-profiles`, `gate:review-reviewers-engaged`.
+- Exact evidence required:
+  - closure gate action:tag: the tag prereg-v1, local and on origin
+- Consequence of deferral:
+  - closure gate action:tag stays open at binding stage before_run
+  - dependent gates stay blocked: freeze:frozen-split-hashed, freeze:replay-admits-frozen-split
+  - confirmatory_run remains refused as dependency through freeze:frozen-split-hashed
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=action:tag].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:action:tag]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+### Dependency layer 5
+
+#### 88. `gate:freeze:frozen-split-hashed`
+
+- Open work requirement — Hashes of the confirmatory split are committed before any model is scored on it.
+- Actor/owner: operator; kind `closure_evidence`.
+- Closure gate: `freeze:frozen-split-hashed`; next step: wait: 1 open gates come first (action:tag).
+- Must come after: `gate:action:tag`.
+- Exact evidence required:
+  - closure gate freeze:frozen-split-hashed: an entry that authorizes freeze_generation
+  - closure gate freeze:frozen-split-hashed: hashes of the split in data/manifests/gold_hashes.json, keyed if the seed is private
+- Consequence of deferral:
+  - closure gate freeze:frozen-split-hashed stays open at binding stage before_run
+  - dependent gates stay blocked: freeze:outside-reproduction
+  - confirmatory_run remains refused as staged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=freeze:frozen-split-hashed].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:freeze:frozen-split-hashed]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+#### 89. `gate:freeze:replay-admits-frozen-split`
+
+- Open work requirement — Replay can rebuild a test_frozen summary, so a second party can re-score the run.
+- Actor/owner: session; kind `closure_evidence`.
+- Closure gate: `freeze:replay-admits-frozen-split`; next step: wait: 1 open gates come first (action:tag).
+- Must come after: `gate:action:tag`.
+- Exact evidence required:
+  - closure gate freeze:replay-admits-frozen-split: test_frozen among REPLAYABLE_SPLITS of src/contabench/audit/replay.py
+- Consequence of deferral:
+  - closure gate freeze:replay-admits-frozen-split stays open at binding stage before_run
+  - dependent gates stay blocked: freeze:outside-reproduction
+  - confirmatory_run remains refused as staged
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=freeze:replay-admits-frozen-split].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:freeze:replay-admits-frozen-split]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+### Dependency layer 6
+
+#### 90. `gate:freeze:outside-reproduction`
+
+- Open work requirement — A party outside the project re-scored from raw rows on a clean export and the report is committed.
+- Actor/owner: outside_party; kind `closure_evidence`.
+- Closure gate: `freeze:outside-reproduction`; next step: wait: 2 open gates come first (freeze:frozen-split-hashed, freeze:replay-admits-frozen-split).
+- Must come after: `gate:freeze:frozen-split-hashed`, `gate:freeze:replay-admits-frozen-split`.
+- Exact evidence required:
+  - closure gate freeze:outside-reproduction: a report under data/reproductions/ that passed and is not a rehearsal
+- Consequence of deferral:
+  - closure gate freeze:outside-reproduction stays open at binding stage before_paper
+  - dependent gates stay blocked: issue-30-paper-sections
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=freeze:outside-reproduction].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:freeze:outside-reproduction]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
+### Dependency layer 7
+
+#### 91. `gate:issue-30-paper-sections`
+
+- Open work requirement — The sections of the chosen outline are drafted through the value specification and the submission check passes or names its failures
+- Actor/owner: session; kind `closure_engineering`.
+- Closure gate: `issue-30-paper-sections`; next step: wait: 2 open gates come first (freeze:outside-reproduction, issue-30-paper-choice).
+- Must come after: `gate:freeze:outside-reproduction`, `gate:issue-30-paper-choice`.
+- Exact evidence required:
+  - closure gate issue-30-paper-sections: make paper-submission-check exiting zero, or each remaining failure named in the paper's limitations
+- Consequence of deferral:
+  - closure gate issue-30-paper-sections stays open at binding stage before_paper
+- Machine-checked rows/surfaces:
+  - `data/manifests/closure_matrix.json` selector `gates[id=issue-30-paper-sections].state`; check `make closure-matrix-check`; the same selector is read again; open remains a refusal
+  - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=gate:issue-30-paper-sections]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
+
 ## Dependency order
 
 - p00 is first.
@@ -179,7 +2411,7 @@ Only unresolved work appears as an active path. Completed packets, rehearsals an
 |---|---|---|---|
 | data/manifests/operator_decision_register.json | owner/operator decision inventory | `6c7f2f65925f5e8ad25c3d63f88fba968e5e8aabb1646fe1564602ad386bcd04` | 90905 |
 | data/manifests/operator_decision_agenda.json | mechanically minimum decision subsets | `1db281ad20756936e915dc7c11888f18387516dc65e2fca063f5fbe29aee3233` | 309695 |
-| data/manifests/closure_matrix.json | open gates and action refusals | `f2cf2079f399c4351b97a05612aa4b0fc55eefc4ab3ea7d729f91d174ca8b024` | 415786 |
+| data/manifests/closure_matrix.json | open gates and action refusals | `91a7a0f3ea87456a48e730f10cecbc1faa057bd87ad83cd9175e305773aadb0d` | 416310 |
 | data/manifests/freeze_readiness.json | freeze and paper readiness items | `9b61b90d8822b2ccd4a2f4be67853f583627c6be77fa9c74e3529e4af8c73998` | 7781 |
 | data/manifests/review_operator_packet.json | professional-review operator packet | `663e75b167e93a490fa30035ae962b52d86ada698b98653e7942f40187a842e2` | 60093 |
 | data/manifests/review_production_path.json | professional-review refusal state | `cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd` | 41907 |
@@ -211,7 +2443,7 @@ Only unresolved work appears as an active path. Completed packets, rehearsals an
 | data/manifests/named_defects_report.json | old named-defect report state | `0bf9ebc1be2f3989735c9165303432ff5230b7aebfcbfd66d353736af410a099` | 45162 |
 | data/manifests/gb_renewal_record.json | G-b renewal decision state | `342a4f7c6cd947cd66b7d82f31dc91a819b6ce17a517eb621d39515732aea973` | 646 |
 | data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `8d772112ea7a46a1efd61c47192f14541d079e557cb3e22146f8cf846b58f16c` | 48861 |
-| scripts/operator_execution_runbook.py | this generator | `b1dfe4edb21dfbede5e909755252d0b3c4f8f891e2ac87c6e1572f87c1fe1442` | 99128 |
+| scripts/operator_execution_runbook.py | this generator | `a208059c031d677392fe306cac1e81475e062743eafc6e3f52e2b460c87d4b9c` | 124910 |
 | data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json | commit-scoped local validation receipt inventory | `16ee0f2524d15b69d1c4cf1659d4fb63edb1b7848f28b5a908e86dc40605f490` | 1317 |
 | data/integration/validate_receipts/293159ff7b1adf522d77c892d0d94e5b5759b7d6.json | commit-scoped local validation receipt inventory | `c03d7508147b605bf69be87b0d9f930b305a6e1c0b9cab8719410cdfdef3e780` | 1709 |
 | data/integration/validate_receipts/5d918c3496899aa0d475a1f4fc57a1747353a204.json | commit-scoped local validation receipt inventory | `c24c3984f5493a7abbedd998623a3e838a44a5a96ee4d9b24d4fe665857e04bf` | 1208 |
