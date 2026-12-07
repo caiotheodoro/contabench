@@ -154,6 +154,8 @@ def test_the_execution_plan_names_every_exact_row_and_preserves_cancellation() -
     assert "cancelled run or job" in plan["preservation_rule"]
     assert "failure remains a failure" in plan["preservation_rule"]
     assert "successful run is never passed as red debt" in plan["preservation_rule"]
+    assert "wave-14 content" not in plan["blocked_today_because"]
+    assert "integrated content head" in plan["blocked_today_because"]
 
 
 def test_a_pending_row_blocks_another_descendant_but_not_the_exact_candidate_shape(
