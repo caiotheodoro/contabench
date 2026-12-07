@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import stat
 import sys
 from pathlib import Path
@@ -32,6 +33,37 @@ def test_committed_readiness_is_current_and_says_not_ready() -> None:
     assert all(
         i["status"] != "pass" for i in report["items"] if i["detail"].startswith("no machine")
     )
+
+
+def test_rfb_readiness_is_file_bound_and_never_claims_a_fresh_run(tmp_path: Path) -> None:
+    item = next(i for i in ft.readiness()["items"] if i["id"] == "rfb-receipt")
+    assert item["status"] == "pass"
+    assert "receipt-bound files=unmoved" in item["detail"]
+    assert "pin=matches" in item["detail"]
+    assert "fresh_live_comparison_run=false" in item["detail"]
+
+    from contabench.validators.rfb_diff_fuzz import ENGINE_FILES
+
+    copied = tmp_path / "tree"
+    for rel in (
+        "data/manifests/rfb_diff_fuzz_receipt.json",
+        "data/manifests/rfb_repos_manifest.json",
+    ):
+        (copied / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / rel, copied / rel)
+    for rel in ENGINE_FILES:
+        full = "src/contabench/" + rel
+        (copied / full).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / full, copied / full)
+    assert ft._c_rfb(copied)[0] is True
+    target = copied / "src/contabench/rules/tables.py"
+    target.write_text(
+        target.read_text(encoding="utf-8") + "\n# copied boundary mutation\n", "utf-8"
+    )
+    passed, detail = ft._c_rfb(copied)
+    assert passed is False
+    assert "receipt-bound files=moved" in detail
+    assert "fresh_live_comparison_run=false" in detail
 
 
 def test_a_manual_item_never_counts_as_passed(monkeypatch: pytest.MonkeyPatch) -> None:
