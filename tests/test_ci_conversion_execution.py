@@ -112,7 +112,7 @@ def test_the_execution_plan_names_every_exact_row_and_preserves_cancellation() -
         47692152008,
         47700441223,
         47706642379,
-        47711141770,
+        47713778590,
     ):
         assert f":{run_id}" in command
     assert ":47684270508" not in command

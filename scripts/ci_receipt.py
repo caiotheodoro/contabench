@@ -11,6 +11,8 @@ failures included. `build` reads only those files and writes `data/manifests/ci_
 `docs/CI_OBSERVATIONS.md`; `check` rebuilds both in memory and compares bytes, so neither is typed.
 
     python scripts/ci_receipt.py fetch --sha <commit>   # network: `gh api`, GET only
+    python scripts/ci_receipt.py refresh-ledger         # network: projection only, no exact evidence
+    python scripts/ci_receipt.py record-prose-claim     # network: one typed claim, never evidence
     python scripts/ci_receipt.py build                  # offline: evidence -> receipt
     python scripts/ci_receipt.py check                  # offline: receipt is what evidence gives
     python scripts/ci_receipt.py head-status            # offline, git: where HEAD stands
@@ -679,9 +681,10 @@ def read_prose_claims(
 ) -> dict[str, Any]:
     """Statements about a hosted run that were typed, each set beside what the tree records.
 
-    `prose_claims.json` is written by hand. A row in it is a claim and never evidence: it adds
-    no observation and no ledger row, and it is reported `contradicted` as soon as a record of
-    the run exists that says otherwise.
+    `prose_claims.json` is typed by hand or appended by the narrow `record-prose-claim`
+    command after a read-only completed-run check. A row in it is a claim and never evidence:
+    it adds no observation and no ledger row, and it is reported `contradicted` as soon as a
+    record of the run exists that says otherwise.
     """
     raw = _read(root, PROSE_CLAIMS)
     try:
@@ -1549,6 +1552,137 @@ def fetch(root: Path, sha: str, *, with_ledger: bool = True, run_id: int | None 
         (root / LEDGER).write_text(dump(ledger), encoding="utf-8")
 
 
+def unfinished_merged_ledger_rows(
+    root: Path, ledger: dict[str, Any], rev: str = "HEAD"
+) -> list[dict[str, Any]]:
+    """Rows of commits in ``rev`` whose run had no conclusion in this ledger snapshot."""
+    merged = set(_git(root, "rev-list", rev).split())
+    return [
+        {
+            "run_id": run.get("id"),
+            "head_sha": run.get("head_sha"),
+            "status": run.get("status"),
+            "conclusion": run.get("conclusion"),
+        }
+        for run in ledger.get("runs", [])
+        if run.get("head_sha") in merged and run.get("conclusion") is None
+    ]
+
+
+def refresh_ledger_only(root: Path) -> dict[str, Any]:
+    """Refresh only the run ledger, writing no run record, job record or log.
+
+    The ordinary ``fetch`` is exact-run acquisition: it writes evidence of one commit and then
+    refreshes the ledger. That is the wrong tool when the only lawful act is to update the
+    projection and typed-debt coverage — for example when a successful head is still only a
+    candidate and exact conversion is not yet lawful, or when a red run must wait for its green
+    descendant. Here every network read still precedes the single write. The write is refused
+    when the snapshot itself shows an unconcluded run of a commit in HEAD's history, because
+    committing that projection would be stale under the ledger-freshness rule on arrival.
+    """
+    ledger = fetch_ledger(root)
+    unfinished = unfinished_merged_ledger_rows(root, ledger)
+    if unfinished:
+        ids = ", ".join(str(row["run_id"]) for row in unfinished[:10])
+        raise EvidenceError(
+            "ledger refresh would record unconcluded run(s) of merged history "
+            f"({ids}): nothing written; wait and inspect read-only"
+        )
+    (root / LEDGER).write_text(dump(ledger), encoding="utf-8")
+    return {
+        "schema": "contabench.ci_ledger_refresh.v1",
+        "what": (
+            "A ledger-only refresh. It writes no exact hosted evidence and does not make any "
+            "row green, red, cancelled, permanent, converted or validated."
+        ),
+        "path": LEDGER,
+        "fetched_at": ledger.get("fetched_at"),
+        "n_runs": len(ledger.get("runs", [])),
+        "n_not_success": sum(
+            1 for run in ledger.get("runs", []) if run.get("conclusion") not in (None, "success")
+        ),
+        "unfinished_merged_runs": unfinished,
+        "files_written": [LEDGER],
+        "exact_evidence_written": False,
+    }
+
+
+def completed_run_for_prose_claim(root: Path, sha: str, run_id: int) -> dict[str, Any]:
+    """Read exactly one run for a typed claim, refusing every unfinished or other-kind state."""
+    resolved = _git(root, "rev-parse", "--verify", f"{sha}^{{commit}}").strip()
+    run = json.loads(_gh(f"repos/{REPOSITORY}/actions/runs/{run_id}"))
+    if run.get("head_sha") != resolved or run.get("path") != WORKFLOW_PATH:
+        raise EvidenceError(
+            f"run {run_id} is of {run.get('head_sha')} and {run.get('path')}, "
+            f"not {resolved} and {WORKFLOW_PATH}: no claim written"
+        )
+    if run.get("status") != "completed":
+        raise EvidenceError(
+            f"run {run_id} of {resolved} is {run.get('status')}: no conclusion may be claimed"
+        )
+    conclusion = run.get("conclusion")
+    if conclusion not in _CLAIM_CONCLUSIONS:
+        raise EvidenceError(
+            f"run {run_id} completed with conclusion {conclusion!r}, which the prose-claim "
+            "schema does not carry: no claim written"
+        )
+    return {"sha": resolved, "run": run}
+
+
+def record_prose_claim(root: Path, sha: str, run_id: int, claimed_in: str) -> dict[str, Any]:
+    """Append one API-checked typed claim without turning it into evidence.
+
+    The only hosted fact written is the completed run-level conclusion, because that is all the
+    prose-claim schema can carry. Job boundaries belong in the decision prose or in exact
+    evidence acquired under the red/green conversion protocol. All API reads finish before the
+    claims file is written; no evidence directory and no ledger row is touched.
+    """
+    checked = completed_run_for_prose_claim(root, sha, run_id)
+    resolved = checked["sha"]
+    run = checked["run"]
+    conclusion = run["conclusion"]
+    decision_refs = re.findall(r"\bD\d{3}\b", claimed_in)
+    decisions_text = (root / "DECISIONS.md").read_text(encoding="utf-8")
+    missing = [
+        ref
+        for ref in decision_refs
+        if not re.search(rf"(?m)^## \d{{4}}-\d{{2}}-\d{{2}} — {ref}:", decisions_text)
+    ]
+    if not decision_refs or missing:
+        raise EvidenceError(
+            "claimed_in must name at least one decision entry already present in DECISIONS.md"
+        )
+    path = root / PROSE_CLAIMS
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    claims = doc.get("claims")
+    if not isinstance(claims, list):
+        raise EvidenceError(f"{PROSE_CLAIMS}: claims is not a list")
+    for claim in claims:
+        if claim.get("run_id") == run_id:
+            raise EvidenceError(f"run {run_id} already has a prose claim: nothing written")
+    row = {
+        "run_id": run_id,
+        "head_sha": resolved,
+        "claimed_conclusion": conclusion,
+        "claimed_in": claimed_in,
+    }
+    doc["claims"] = sorted([*claims, row], key=lambda claim: claim["run_id"])
+    path.write_text(dump(doc), encoding="utf-8")
+    return {
+        "schema": "contabench.ci_prose_claim_record.v1",
+        "what": (
+            "One typed prose claim appended after read-only inspection of the completed run. "
+            "It is disclosure only, never a ledger row, exact observation or validation."
+        ),
+        "claim": row,
+        "run_status": run.get("status"),
+        "run_conclusion": conclusion,
+        "files_written": [PROSE_CLAIMS],
+        "exact_evidence_written": False,
+        "ledger_touched": False,
+    }
+
+
 def pair_recording_plan(
     red_sha: str,
     red_run_id: int,
@@ -2306,6 +2440,23 @@ def main(argv: list[str] | None = None) -> int:
         "conversion-rehearsal",
         help="rehearse controlled multi-red conversion in memory; writes nothing",
     )
+    sub.add_parser(
+        "refresh-ledger",
+        help=(
+            "refresh only runs_ledger.json after every merged run has concluded "
+            "(network, GET only); writes no exact evidence"
+        ),
+    )
+    claim = sub.add_parser(
+        "record-prose-claim",
+        help=(
+            "append one typed claim after read-only inspection of a completed run; "
+            "writes no ledger row or exact evidence"
+        ),
+    )
+    claim.add_argument("--sha", required=True)
+    claim.add_argument("--run-id", type=int, required=True)
+    claim.add_argument("--claimed-in", required=True)
     sub.add_parser("build", help="write the receipt from the committed evidence (offline)")
     sub.add_parser("check", help="the committed receipt is what the evidence gives (offline)")
     for name, text in (
@@ -2386,6 +2537,15 @@ def main(argv: list[str] | None = None) -> int:
             if not result["all_held"]:
                 print("ci-receipt: a conversion rehearsal invariant did not hold", file=sys.stderr)
                 return 1
+            return 0
+        elif args.command == "refresh-ledger":
+            print(dump(refresh_ledger_only(ROOT)), end="")
+            return 0
+        elif args.command == "record-prose-claim":
+            print(
+                dump(record_prose_claim(ROOT, args.sha, args.run_id, args.claimed_in)),
+                end="",
+            )
             return 0
         receipt = build_receipt(ROOT)
         text = dump(receipt)

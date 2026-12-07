@@ -77,7 +77,7 @@ A run whose job records and logs are in the tree. One row per commit.
 
 ## Ledger rows that are not observations
 
-`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-06T21:45:45Z and lists `244` runs of the workflow; `64` are the observations above and `180` are rows only, of which `72` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
+`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-06T23:56:11Z and lists `249` runs of the workflow; `64` are the observations above and `185` are rows only, of which `76` did not conclude `success` and `1` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
 
 | Run | Branch | Commit | Created | Conclusion | Sub-target running | Observed |
 |---|---|---|---|---|---|---|
@@ -194,6 +194,10 @@ A run whose job records and logs are in the tree. One row per commit.
 | `47693162401` | `contabench-wave14/full-validation-red-scope-harvest-repair` | `76967dcc08a0a578a35890da6a442b9db352d819` | 2026-12-06T19:43:14Z | cancelled | `test` | no |
 | `47694063907` | `contabench-wave14/full-validation-red-scope-harvest-repair` | `f48b94224ccef17c588afe4559404ebbb26858a7` | 2026-12-06T19:52:10Z | cancelled | `test` | no |
 | `47700441223` | `contabench-wave14/named-defect-current-tree-matrix-completion` | `8824fd98308a3cf393b5707065684806c7ae9c53` | 2026-12-06T20:53:37Z | failure | `test` | no |
+| `47706642379` | `contabench-wave14-integrated` | `aadeeee9aa342be125540ff5e3b042f0f8c71706` | 2026-12-06T21:53:14Z | failure | `test` | no |
+| `47711141770` | `contabench-wave14-integrated` | `7f31c489fd79b9d126affe2240fa9790232a950e` | 2026-12-06T22:36:34Z | cancelled | `test` | no |
+| `47712690157` | `contabench-wave14-integrated` | `0c9986f856a2845966bca1be930ed223bc525fe9` | 2026-12-06T22:52:04Z | cancelled | `test` | no |
+| `47713778590` | `contabench-wave14-integrated` | `3619555ef9e5d2508b655d48f6c4734f181ecadf` | 2026-12-06T23:02:58Z | cancelled | `test` | no |
 
 Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_creation` holds; `every_observed_run_is_listed_once` holds; `every_listed_row_agrees_with_the_observed_run` holds; `every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something` holds; `fetched_no_earlier_than_every_observed_run_ended` holds.
 
@@ -293,8 +297,10 @@ Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_c
 | `47691602468` | `c47a33f81b13b451ea8445072412404557373d7a` | failure | DECISIONS.md D238 | `ledger_row_only` | no |
 | `47692152008` | `8d27040dd05dce7abf97f606ce0cb2bf19040204` | cancelled | DECISIONS.md D238 | `ledger_row_only` | no |
 | `47700441223` | `8824fd98308a3cf393b5707065684806c7ae9c53` | failure | DECISIONS.md D238 | `ledger_row_only` | no |
-| `47706642379` | `aadeeee9aa342be125540ff5e3b042f0f8c71706` | failure | DECISIONS.md D239 | `not_recorded` | no record to compare |
-| `47711141770` | `7f31c489fd79b9d126affe2240fa9790232a950e` | cancelled | DECISIONS.md D239 | `not_recorded` | no record to compare |
+| `47706642379` | `aadeeee9aa342be125540ff5e3b042f0f8c71706` | failure | DECISIONS.md D239 | `ledger_row_only` | no |
+| `47711141770` | `7f31c489fd79b9d126affe2240fa9790232a950e` | cancelled | DECISIONS.md D239 | `ledger_row_only` | no |
+| `47712690157` | `0c9986f856a2845966bca1be930ed223bc525fe9` | cancelled | DECISIONS.md D242 | `ledger_row_only` | no |
+| `47713778590` | `3619555ef9e5d2508b655d48f6c4734f181ecadf` | cancelled | DECISIONS.md D242 | `ledger_row_only` | no |
 
 ## The commit that holds this file
 

@@ -479,7 +479,7 @@ planalto-tipi-hashes-live: ## Fetch those pages twice and compare with their man
 planalto-text-interpreters: ## Hash the cached pages of both manifests under each interpreter in PYTHONS="path path ..."; writes data/manifests/planalto_text_hash_interpreters.json. Needs both raw caches; not part of validate.
 	$(PYTHON) scripts/planalto_source_hashes.py --interpreters $(PYTHONS)
 
-.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-red-green-pair-plan ci-red-green-pair-rehearsal ci-red-green-pair-fetch ci-red-green-conversion-candidates ci-red-green-conversion-plan ci-red-green-conversion-rehearsal ci-red-green-conversion-fetch ci-conversion-execution-plan ci-conversion-execution-check ci-conversion-rewrite ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
+.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-ledger-refresh ci-prose-claim-record ci-red-green-pair-plan ci-red-green-pair-rehearsal ci-red-green-pair-fetch ci-red-green-conversion-candidates ci-red-green-conversion-plan ci-red-green-conversion-rehearsal ci-red-green-conversion-fetch ci-conversion-execution-plan ci-conversion-execution-check ci-conversion-rewrite ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
 ci-receipt: ## Rebuild data/manifests/ci_receipt.json and docs/CI_OBSERVATIONS.md from the committed CI evidence (offline; make test checks both are current).
 	$(PYTHON) scripts/ci_receipt.py build
 
@@ -488,6 +488,13 @@ ci-recording-followers: ## After CI evidence moves: rebuild the receipt first, t
 
 ci-receipt-fetch: ## Record the GitHub Actions run of one pushed commit, green or not: make ci-receipt-fetch SHA=<commit> [RUN_ID=<run>] [NO_LEDGER=1]. Read-only `gh api`; needs network. Not part of validate.
 	$(PYTHON) scripts/ci_receipt.py fetch --sha $(SHA) $(if $(RUN_ID),--run-id $(RUN_ID),) $(if $(NO_LEDGER),--no-ledger,)
+
+ci-ledger-refresh: ## Refresh only the CI run ledger after every merged run has concluded; writes no exact evidence. Read-only `gh api` before one write; needs network. Not part of validate.
+	$(PYTHON) scripts/ci_receipt.py refresh-ledger
+
+ci-prose-claim-record: ## Append one typed completed-run claim: make ci-prose-claim-record SHA=<commit> RUN_ID=<run> CLAIMED_IN='DECISIONS.md D0NN'. Writes no ledger row or exact evidence; not part of validate.
+	@if [ -z "$(SHA)" ] || [ -z "$(RUN_ID)" ] || [ -z "$(CLAIMED_IN)" ]; then echo "ci-prose-claim-record needs SHA=<commit> RUN_ID=<run> CLAIMED_IN='DECISIONS.md D0NN'" >&2; exit 2; fi
+	$(PYTHON) scripts/ci_receipt.py record-prose-claim --sha $(SHA) --run-id $(RUN_ID) --claimed-in "$(CLAIMED_IN)"
 
 ci-red-green-pair-plan: ## Print the exact acquisition/recording order of RED_SHA+RED_RUN_ID and GREEN_SHA [GREEN_RUN_ID]; writes nothing, never evidence.
 	@if [ -z "$(RED_SHA)" ] || [ -z "$(RED_RUN_ID)" ]; then echo "ci-red-green-pair-plan needs RED_SHA=<commit> RED_RUN_ID=<run> [GREEN_SHA=<commit>] [GREEN_RUN_ID=<run>]" >&2; exit 2; fi

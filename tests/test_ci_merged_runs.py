@@ -654,7 +654,7 @@ def test_the_wave12_green_candidate_conversion_plan_covers_every_temporary_row_e
         47692152008,
         47700441223,
         47706642379,
-        47711141770,
+        47713778590,
     }
     states_by_id = {row["run_id"]: row["state"] for row in result["rows"]}
     assert {run_id: states_by_id[run_id] for run_id in sorted(later_not_answered)} == {

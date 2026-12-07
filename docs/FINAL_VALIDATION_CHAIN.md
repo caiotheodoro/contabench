@@ -30,7 +30,13 @@ nothing, so an unfinished run can be inspected without being turned into evidenc
      infer the cancellation's cause from those facts.
 4. **Repair a red content head in a new content commit.** Return to step 1. Do not weaken a gate
    to make the chain shorter.
-5. **Fetch every due red run and the green answer together.** Once a descendant's exact hosted
+5. **When exact acquisition is not yet lawful, keep ledger and prose apart from evidence.**
+   `make ci-ledger-refresh` refreshes only `runs_ledger.json` after every merged run visible in
+   the snapshot has concluded; it writes no run record, job record or log. `make
+   ci-prose-claim-record SHA=<commit> RUN_ID=<run> CLAIMED_IN='DECISIONS.md D0NN'` appends only
+   an API-checked typed claim of a completed `success`/`failure`/`cancelled` run. Neither
+   command is evidence, validation, conversion or a green inference.
+6. **Fetch every due red run and the green answer together.** Once a descendant's exact hosted
    run has completed green, `python scripts/ci_conversion_execution.py plan --green-sha
    <green> --green-run-id <run>` is the offline wave-13 execution planner: it classifies the 40
    temporary rows, exact ancestor green evidence and the reconciled wave-13 rows, and prints the
@@ -48,14 +54,14 @@ nothing, so an unfinished run can be inspected without being turned into evidenc
    `conversion-rehearsal` exercises it in memory; neither writes evidence. The one-red
    `pair-fetch` remains as the simple historical form, not as a loop that dirties the tree
    between acquisitions.
-6. **Rebuild derived followers in the recording commit.** At minimum `make ci-receipt`, then
+7. **Rebuild derived followers in the recording commit.** At minimum `make ci-receipt`, then
    `python scripts/ci_merged_runs.py conversion-rewrite --write`, then the merged-run controls
    and `make paper`; other generated followers are rebuilt in dependency order when their inputs
    moved. The rewrite removes an expired temporary row only for exact same-run evidence or
    replaces it by the permanent cancellation kind when that checked condition holds; it refuses
    and writes nothing when an expired row is still missing. The recording commit is itself
    unobserved even when this fixed point is green.
-7. **Validate and push the recording commit as the next head.** No commit can carry the receipt
+8. **Validate and push the recording commit as the next head.** No commit can carry the receipt
    of its own future run. The chain therefore never closes inside one commit; it advances one
    link at a time.
 
