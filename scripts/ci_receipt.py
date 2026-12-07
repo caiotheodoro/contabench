@@ -1464,7 +1464,21 @@ def fetch_ledger(root: Path, log_cache: dict[int, bytes] | None = None) -> dict[
 
     `log_cache` is exact evidence already read for this recording. The ledger's diagnosis may
     use it for the same job id, but the cached bytes are never written as ledger rows.
+    When no cache is passed, committed exact evidence logs are used the same way. For an
+    unchanged completed job already diagnosed in the committed ledger, the prior diagnosis is
+    carried forward rather than fetched again: the run/job metadata is still read from the
+    API, and the reuse is accepted only when run attempt, commit, job id, name, status,
+    conclusion and failed-step list all match exactly.
     """
+    if log_cache is None:
+        log_cache = _committed_evidence_log_cache(root)
+    try:
+        prior_ledger = json.loads((root / LEDGER).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        prior_ledger = {}
+    prior_runs = {
+        run.get("id"): run for run in prior_ledger.get("runs", []) if type(run.get("id")) is int
+    }
     runs: list[dict[str, Any]] = []
     page = 1
     while True:
@@ -1478,33 +1492,72 @@ def fetch_ledger(root: Path, log_cache: dict[int, bytes] | None = None) -> dict[
     for r in sorted(runs, key=lambda r: (r["created_at"], r["id"])):
         if r.get("path") != WORKFLOW_PATH:
             continue
-        jobs = json.loads(
-            _gh(f"repos/{REPOSITORY}/actions/runs/{r['id']}/jobs?filter=latest&per_page=100")
-        )["jobs"]
-        job_rows = []
-        for j in sorted(jobs, key=lambda j: str(j["name"])):
-            row = {
-                "id": j["id"],
-                "name": j["name"],
-                "status": j["status"],
-                "conclusion": j["conclusion"],
-                "failed_steps": [
-                    s["name"]
-                    for s in j.get("steps") or []
-                    if s.get("conclusion") not in ("success", "skipped", None)
-                ],
-                "failed_subtarget": None,
-                "failed_tests": [],
-            }
-            if j["status"] == "completed" and j["conclusion"] not in ("success", "skipped"):
-                try:
-                    raw_log = (log_cache or {}).get(j["id"])
-                    if raw_log is None:
-                        raw_log = _gh(f"repos/{REPOSITORY}/actions/jobs/{j['id']}/logs")
-                    row.update(diagnose_failed_log(raw_log))
-                except EvidenceError as exc:
-                    row["log_unavailable"] = str(exc)
-            job_rows.append(row)
+        prior_run = prior_runs.get(r["id"])
+        reusable = (
+            prior_run is not None
+            and prior_run.get("run_attempt") == r.get("run_attempt")
+            and prior_run.get("head_sha") == r.get("head_sha")
+            and prior_run.get("status") == r.get("status")
+            and prior_run.get("conclusion") == r.get("conclusion")
+            and prior_run.get("created_at") == r.get("created_at")
+            and isinstance(prior_run.get("jobs"), list)
+            and bool(prior_run.get("jobs"))
+        )
+        if reusable:
+            # A completed run attempt is immutable. The current run-list row above is still
+            # the freshness/conclusion read; this reuse avoids repeating one immutable jobs
+            # read (and immutable log diagnosis) for every historical run on every refresh.
+            job_rows = prior_run["jobs"]
+        else:
+            jobs = json.loads(
+                _gh(f"repos/{REPOSITORY}/actions/runs/{r['id']}/jobs?filter=latest&per_page=100")
+            )["jobs"]
+            job_rows = []
+            for j in sorted(jobs, key=lambda j: str(j["name"])):
+                row = {
+                    "id": j["id"],
+                    "name": j["name"],
+                    "status": j["status"],
+                    "conclusion": j["conclusion"],
+                    "failed_steps": [
+                        s["name"]
+                        for s in j.get("steps") or []
+                        if s.get("conclusion") not in ("success", "skipped", None)
+                    ],
+                    "failed_subtarget": None,
+                    "failed_tests": [],
+                }
+                if j["status"] == "completed" and j["conclusion"] not in ("success", "skipped"):
+                    prior_job = None
+                    if prior_run is not None:
+                        prior_job = next(
+                            (
+                                old
+                                for old in prior_run.get("jobs", [])
+                                if old.get("id") == j["id"]
+                                and old.get("name") == row["name"]
+                                and old.get("status") == row["status"]
+                                and old.get("conclusion") == row["conclusion"]
+                                and old.get("failed_steps") == row["failed_steps"]
+                            ),
+                            None,
+                        )
+                    if prior_job is not None and (
+                        "failed_subtarget" in prior_job or "log_unavailable" in prior_job
+                    ):
+                        row["failed_subtarget"] = prior_job.get("failed_subtarget")
+                        row["failed_tests"] = prior_job.get("failed_tests", [])
+                        if "log_unavailable" in prior_job:
+                            row["log_unavailable"] = prior_job["log_unavailable"]
+                    else:
+                        try:
+                            raw_log = (log_cache or {}).get(j["id"])
+                            if raw_log is None:
+                                raw_log = _gh(f"repos/{REPOSITORY}/actions/jobs/{j['id']}/logs")
+                            row.update(diagnose_failed_log(raw_log))
+                        except EvidenceError as exc:
+                            row["log_unavailable"] = str(exc)
+                job_rows.append(row)
         out.append(
             {
                 "id": r["id"],
@@ -1684,6 +1737,30 @@ def unfinished_merged_ledger_rows(
         for run in ledger.get("runs", [])
         if run.get("head_sha") in merged and run.get("conclusion") is None
     ]
+
+
+def _committed_evidence_log_cache(root: Path) -> dict[int, bytes]:
+    """Committed exact job-log bytes, keyed by job id, for ledger failure diagnosis.
+
+    The ledger is only a projection: these bytes are not written again and no row becomes
+    exact evidence by being read here. Reusing the committed bytes simply avoids another
+    network read of an immutable log this repository already acquired under the evidence
+    protocol. A missing or malformed file name is ignored; the uncached job is fetched.
+    """
+    cache: dict[int, bytes] = {}
+    evidence = root / EVIDENCE
+    if not evidence.is_dir():
+        return cache
+    for path in evidence.rglob("job_*.log"):
+        try:
+            job_id = int(path.name.removeprefix("job_").removesuffix(".log"))
+        except ValueError:
+            continue
+        try:
+            cache[job_id] = path.read_bytes()
+        except OSError:
+            continue
+    return cache
 
 
 def refresh_ledger_only(root: Path) -> dict[str, Any]:

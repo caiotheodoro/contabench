@@ -418,6 +418,36 @@ def test_a_disclosed_failure_is_only_a_temporary_row_until_a_green_descendant() 
     assert any("not disclosed in prose_claims.json" in p for p in result["problems"])
 
 
+def test_a_green_run_of_the_same_commit_is_not_a_descendant_answer() -> None:
+    """The strict red/green rule does not let one commit answer its own red run."""
+    ledger, receipt, given, history = copy.deepcopy(_fixture())
+    receipt["observations"] = [
+        {
+            "commit": "d",
+            "green_on_every_matrix_interpreter": True,
+            "run": {"id": 5, "created_at": "2026-01-05T00:00:00Z"},
+        }
+    ]
+    given["justifications"].append(
+        {
+            "run_id": 4,
+            "head_sha": "d",
+            "conclusion": "failure",
+            "kind": "disclosed_until_first_green_descendant",
+            "stated_in": "D001",
+        }
+    )
+    claims = {"claims": [{"run_id": 4, "head_sha": "d", "claimed_conclusion": "failure"}]}
+    args = (ledger, receipt, given, history["d"], history.__getitem__, {"D001"})
+    result = mr.coverage(*args, claims=claims)
+    assert result["problems"] == []
+
+    rewritten = mr.rewrite_temporary_justifications(
+        ledger, receipt, given, history.__getitem__, claims
+    )
+    assert rewritten["problems"] == []
+
+
 def test_a_run_that_has_not_concluded_and_a_commit_that_is_not_merged_are_not_rows() -> None:
     ledger, receipt, given, history = _fixture()
     ledger["runs"].append(

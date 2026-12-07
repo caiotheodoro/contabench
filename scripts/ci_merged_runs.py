@@ -112,6 +112,16 @@ def run_observations(receipt: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
+def _strictly_reaches(red_sha: str, green_sha: str, merged_into: Any) -> bool:
+    """Whether `green_sha` is a strict descendant of `red_sha` under the ancestry reader.
+
+    `merged_into(commit)` includes `commit` itself because it is the `git rev-list` set.
+    The red/green protocol is stricter: a run of the green commit cannot answer that same
+    commit, so equality is never a descendant answer here.
+    """
+    return red_sha != green_sha and red_sha in merged_into(green_sha)
+
+
 def _kind_holds(
     kind: str,
     run: dict[str, Any],
@@ -160,8 +170,8 @@ def _kind_holds(
         if not claimed:
             return "the run is not disclosed in prose_claims.json"
         for obs in observations:
-            if obs["green_on_every_matrix_interpreter"] and run["head_sha"] in merged_into(
-                obs["commit"]
+            if obs["green_on_every_matrix_interpreter"] and _strictly_reaches(
+                run["head_sha"], obs["commit"], merged_into
             ):
                 return "a green observed descendant exists; the run must be observed"
         return None
@@ -316,7 +326,7 @@ def conversion_plan(
                     obs
                     for obs in observations
                     if obs["green_on_every_matrix_interpreter"]
-                    and run["head_sha"] in merged_into(obs["commit"])
+                    and _strictly_reaches(run["head_sha"], obs["commit"], merged_into)
                 ),
                 None,
             )
@@ -396,7 +406,8 @@ def conversion_plan(
             (
                 obs
                 for obs in observations
-                if obs["green_on_every_matrix_interpreter"] and sha in merged_into(obs["commit"])
+                if obs["green_on_every_matrix_interpreter"]
+                and _strictly_reaches(sha, obs["commit"], merged_into)
             ),
             None,
         )
@@ -456,7 +467,8 @@ def conversion_plan(
             (
                 obs
                 for obs in observations
-                if obs["green_on_every_matrix_interpreter"] and sha in merged_into(obs["commit"])
+                if obs["green_on_every_matrix_interpreter"]
+                and _strictly_reaches(sha, obs["commit"], merged_into)
             ),
             None,
         )
@@ -775,7 +787,7 @@ def rewrite_temporary_justifications(
                     obs
                     for obs in observations
                     if obs["green_on_every_matrix_interpreter"]
-                    and run["head_sha"] in merged_into(obs["commit"])
+                    and _strictly_reaches(run["head_sha"], obs["commit"], merged_into)
                 ),
                 None,
             )
