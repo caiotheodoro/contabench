@@ -754,6 +754,16 @@ evidence-completion-matrix-check: ## The committed evidence-completion matrix an
 evidence-completion-matrix-status: ## Print the blocked completion predicates by domain; exits 2 while any domain is incomplete. Performs nothing.
 	PYTHONPATH=src $(PYTHON) scripts/evidence_completion_matrix.py status
 
+.PHONY: operator-evidence-execution-matrix operator-evidence-execution-matrix-check operator-evidence-execution-matrix-status
+operator-evidence-execution-matrix: ## Consolidated open-state execution matrix for professional-review, legal, strict-parsing, loss-profile and H4 obligations: executable packets, exact asks, acceptance criteria, consequence pricing, missing evidence and rehearsal gaps; writes data/manifests/operator_evidence_execution_matrix.json and the generated block of docs/OPERATOR_EVIDENCE_EXECUTION_MATRIX.md (DECISIONS.md D261). Reads committed files; executes, contacts, fetches, signs, enrolls and decides nothing.
+	PYTHONPATH=src $(PYTHON) scripts/operator_evidence_execution_matrix.py build --write
+
+operator-evidence-execution-matrix-check: ## The consolidated operator/professional evidence execution matrix is what this tree gives, with no open state recolored as evidence (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/operator_evidence_execution_matrix.py build
+
+operator-evidence-execution-matrix-status: ## Print the indexed open asks; exits 2 while evidence and decisions remain open. Performs nothing and authorizes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/operator_evidence_execution_matrix.py status
+
 .PHONY: evidence-provenance evidence-provenance-check evidence-provenance-status review-kind-plantings-repeat
 evidence-provenance: ## Label the committed records that are a stand-in, a planting record, a scripted control, an offline check or a live recheck, from the facts in each; writes data/manifests/evidence_provenance.json and the generated block of docs/EVIDENCE_PROVENANCE.md (D153). Committed files only; repeats no run. Rerun after any labelled record, the closure specification or a file under data/manifests changes.
 	PYTHONPATH=src $(PYTHON) scripts/evidence_provenance.py build --write

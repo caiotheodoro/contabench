@@ -623,3 +623,40 @@ def test_the_wave15_baseline_label_refuses_a_row_beyond_the_baseline(tree: Path)
             '"new_tests_fail":false,"new_failing_tests":[]}}\n'
         )
     assert "rows beyond the unmodified copy" in _problems(tree)
+
+
+def test_operator_execution_matrix_is_labelled_as_an_offline_check_not_evidence() -> None:
+    record = MANIFEST["records"]["operator_evidence_execution_matrix"]
+    assert record["class"] == "offline_check"
+    assert record["labelled_files"] == [EP.OPERATOR_EVIDENCE_EXECUTION_REL]
+    assert record["production_evidence"] is False
+    assert record["problems"] == []
+    facts = record["facts"]
+    assert facts["the_artifact_says_it_decides_nothing"] is True
+    assert facts["the_artifact_says_it_authorizes_nothing"] is True
+    assert facts["the_artifact_says_no_professional_was_contacted"] is True
+    assert facts["complete"] is False
+    assert facts["open_state_matrix"] is True
+    assert facts["track_ids"] == [
+        "professional_review_minimum_blind",
+        "legal_l234_sources_and_answers",
+        "strict_parsing_unwalked_pairs_and_signoff",
+        "loss_profile_choices",
+        "h4_reading_signoff",
+    ]
+
+
+def test_operator_execution_matrix_label_refuses_a_completed_or_promoted_recording(
+    tree: Path,
+) -> None:
+    def complete(data):
+        data["overall"]["complete"] = True
+
+    _edit(tree, EP.OPERATOR_EVIDENCE_EXECUTION_REL, complete)
+    assert "open-state label is stale" in _problems(tree)
+
+    def promote(data):
+        data["production_evidence"] = True
+
+    _edit(tree, EP.OPERATOR_EVIDENCE_EXECUTION_REL, promote)
+    assert "the_artifact_says_it_is_not_production_evidence no longer holds" in _problems(tree)

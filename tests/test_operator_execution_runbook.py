@@ -66,6 +66,7 @@ def test_input_hashes_are_exact_and_cover_the_wave9_packages():
         "data/legal_archive/answer_ledger.json",
         "data/manifests/strict_json_migration_rehearsal.json",
         "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+        "data/manifests/operator_evidence_execution_matrix.json",
     }
     assert required <= set(rows)
     for rel in required:
@@ -126,6 +127,17 @@ def test_current_blockers_are_read_from_committed_state_not_invented():
     assert state["legal_sources"]["ledger_records"] == len(ledger["records"])
     assert state["h4"]["signoff_status"] == "unsigned"
     assert state["paper"]["paper_choice"] is None
+    execution = json.loads(
+        (ROOT / "data/manifests/operator_evidence_execution_matrix.json").read_text()
+    )
+    indexed = state["operator_evidence_execution"]
+    assert indexed["complete"] is False
+    assert indexed["open_state_matrix"] is True
+    assert indexed["n_open_asks"] == execution["overall"]["n_asks"]
+    assert indexed["counts_by_track"] == execution["overall"]["counts_by_track"]
+    assert indexed["production_evidence"] is False
+    assert indexed["decides_nothing"] is True
+    assert indexed["authorizes_nothing"] is True
 
 
 def test_execution_phases_carry_commands_consequences_and_hard_stops():
