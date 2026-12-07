@@ -403,6 +403,7 @@ def test_the_control_gap_disposition_bounds_the_nine_documentation_probes_byte_f
         assert row["generated_block_spans"], row["output"]
         assert row["byte_altered_at"] < row["generated_block_spans"][0]["begin_byte"]
         assert "not evidence either way" in row["bounded_meaning"]
+        assert "D261 chooses scoped current-tree byte surveillance" in row["closure_condition"]
         assert "separate measurement" in row["closure_condition"]
     summary = disp["documentation_output_summary"]
     assert summary == {
@@ -410,7 +411,11 @@ def test_the_control_gap_disposition_bounds_the_nine_documentation_probes_byte_f
         "probes_inside_generated_blocks": 0,
         "probes_outside_generated_blocks": 9,
         "probes_before_first_generated_block": 9,
-        "whole_file_prose_surveillance_gaps_still_unclosed": 9,
+        "whole_file_prose_surveillance_endpoint_misses": 9,
+        "current_tree_prose_byte_surveillance": (
+            "scoped separately by the D261 coverage boundary; this disposition remains a "
+            "fixed-endpoint positional measurement and does not itself close or keep open that control"
+        ),
         "generated_block_control_failures": 0,
         "no_gap_is_erased_or_passed": True,
     }
@@ -438,7 +443,8 @@ def test_the_long_entry_and_unread_interval_are_bounded_as_missing_measurement_n
     assert unread["long_entry_distinct_key_check_executions"] == 5
     assert unread["non_long_distinct_key_check_executions"] == 873
     assert "not states" in unread["bounded_meaning"]
-    assert "this disposition does neither" in unread["closure_condition"]
+    assert "machine-explicit permanent limitation" in unread["closure_condition"]
+    assert "new measurement" in unread["closure_condition"]
 
 
 def test_generated_block_position_classification_is_positional_only() -> None:
@@ -553,8 +559,9 @@ def test_the_targeted_generated_content_controls_are_exactly_scoped_and_keep_the
 ):
     """D257's scoped measurement answers only the generated-content question of D247.
 
-    The original probes remain whole-file prose-surveillance gaps: a noticed byte inside a
-    generated block does not digest or surveil the hand-written prose outside it.
+    The original probes remain fixed-endpoint prose-surveillance misses: a noticed byte inside
+    a generated block does not digest or surveil the hand-written prose outside it. D261's
+    separate byte-identity control is outside this measurement record.
     """
     assert gs.targeted_block_control_problems(ROOT) == []
     doc = json.loads((ROOT / gs.TARGETED_BLOCK_REL).read_text(encoding="utf-8"))
@@ -602,6 +609,152 @@ def test_the_targeted_byte_choice_is_inside_generated_content_not_its_markers() 
     end = data.index(b"<!-- END GENERATED: toy -->")
     assert pos > begin + len(b"<!-- BEGIN GENERATED: toy -->")
     assert pos < end
+
+
+def _coverage_boundary_doc() -> dict:
+    return json.loads((ROOT / gs.COVERAGE_BOUNDARY_REL).read_text(encoding="utf-8"))
+
+
+def test_the_coverage_boundary_is_exact_scoped_byte_surveillance_and_no_semantic_or_retroactive_closure() -> (
+    None
+):
+    """D261 closes only current-tree prose byte surveillance for the nine measured documents."""
+    assert gs.coverage_boundary_problems(ROOT) == []
+    doc = _coverage_boundary_doc()
+    assert doc["schema"] == "contabench.generated_staleness_coverage_boundary.v1"
+    assert doc["decision"]["id"] == "D261"
+    assert doc["decision"]["declarations"] == {
+        "handwritten_prose": gs.PROSE_COVERAGE_DECLARATION,
+        "retired_unread_history": gs.UNREAD_LIMITATION_DECLARATION,
+    }
+    prose = doc["handwritten_prose_surveillance"]
+    assert prose["disposition"] == "scoped_current_tree_byte_surveillance_closed_reversibly"
+    assert prose["documents"] == len(EXPECTED_UNNOTICED_OUTPUT_CONTROLS) == 9
+    assert [
+        f"{row['entry']}: {row['output']}" for row in prose["scope"]
+    ] == EXPECTED_UNNOTICED_OUTPUT_CONTROLS
+    assert prose["byte_surveillance_closed_for_current_tree"] is True
+    assert prose["semantic_correctness_closed"] is False
+    assert prose["fixed_endpoint_probe_results_reversed"] is False
+    assert prose["owning_generated_output_checks_now_digest_prose"] is False
+    assert prose["retroactive_endpoint_coverage"] is False
+    retirement_gaps = {
+        (row["entry"], row["output"]): row
+        for row in _retirement_doc()["measured_control_gap_disposition"][
+            "documentation_output_alterations_not_noticed"
+        ]
+        if row["gap_class"] == "whole_file_probe_outside_generated_spans"
+    }
+    for row in prose["scope"]:
+        key = (row["entry"], row["output"])
+        endpoint = retirement_gaps[key]
+        probe = row["fixed_endpoint_probe"]
+        assert probe["byte_altered_at"] == endpoint["byte_altered_at"]
+        assert probe["line_at_endpoint"] == endpoint["line_at_endpoint"]
+        assert probe["output_sha256_at_endpoint"] == endpoint["output_sha256_at_endpoint"]
+        assert probe["noticed"] is False
+        assert probe["historical_fact_not_reversed"] is True
+        surveillance = row["current_tree_surveillance"]
+        assert surveillance["byte_identity_required_outside_generated_blocks"] is True
+        assert surveillance["semantic_review"] is False
+        assert surveillance["owning_check_rewritten"] is False
+        assert surveillance["generated_block_names"]
+        segments = surveillance["prose_segments"]
+        assert segments
+        assert surveillance["prose_segment_bytes"] == sum(s["byte_length"] for s in segments)
+        assert all(len(s["sha256"]) == 64 for s in segments)
+        assert segments[0]["relation"] == "before_first_generated_block"
+        assert segments[-1]["relation"] == "after_last_generated_block"
+    residual = doc["residual_boundaries_not_closed"]
+    assert residual["long_endpoint_entries_remain_unmeasured"] == [
+        "number-channel-loss-sensitivity"
+    ]
+    assert residual["semantic_truth_of_handwritten_prose"] is False
+
+
+def test_the_coverage_boundary_makes_unread_history_a_permanent_limitation_without_erasure() -> (
+    None
+):
+    doc = _coverage_boundary_doc()
+    unread = doc["retired_unread_history"]
+    assert unread["disposition"] == "permanently_unread_not_coverage"
+    assert unread["permanent_limitation"] is True
+    assert unread["entries"] == RETIRED_SCOPE_IDS
+    assert unread["commits"] == 93
+    assert unread["entry_commit_rows"] == 1767
+    assert unread["distinct_key_check_executions"] == 878
+    assert unread["long_entry_distinct_key_check_executions"] == 5
+    assert unread["non_long_distinct_key_check_executions"] == 873
+    assert unread["rows_remain_labelled"] == "retired_unread_not_evidence"
+    assert unread["missingness_preserved"] is True
+    assert unread["interval_was_executed_as_history"] is False
+    assert unread["commit_chain_state_inferred"] is False
+    assert unread["workload_counts_are_outcomes"] is False
+    assert unread["erased_or_rewritten"] is False
+    retirement = _retirement_doc()
+    assert {row["history_coverage_on_retired_interval"] for row in retirement["entries"]} == {
+        "retired_unread_not_evidence"
+    }
+    assert (
+        retirement["permanent_limitations"]["retired_unread_history"]["missingness_preserved"]
+        is True
+    )
+
+
+def test_prose_segment_surveillance_sees_handwritten_bytes_not_generated_block_content() -> None:
+    def document(prose: bytes, generated: bytes, tail: bytes = b"tail\n") -> bytes:
+        return (
+            prose
+            + b"<!-- BEGIN GENERATED: toy -->\n"
+            + generated
+            + b"\n<!-- END GENERATED: toy -->\n"
+            + tail
+        )
+
+    base = document(b"hand-written prose\n", b"abc 123")
+    same_prose = document(b"hand-written prose\n", b"abc 124")
+    changed_prose = document(b"hand-written prose?\n", b"abc 123")
+    base_segments = gs.prose_segments_outside_generated_blocks(base, "toy")
+    assert gs.prose_segments_outside_generated_blocks(same_prose, "toy") == base_segments
+    changed_segments = gs.prose_segments_outside_generated_blocks(changed_prose, "toy")
+    assert changed_segments[0]["sha256"] != base_segments[0]["sha256"]
+    assert changed_segments[0]["following_block"] == "toy"
+    assert base_segments[-1]["preceding_block"] == "toy"
+
+
+def test_the_coverage_boundary_requires_both_machine_declaration_lines(tmp_path) -> None:
+    heading = "## 2026-12-07 — D261: Test boundary\n"
+    (tmp_path / "DECISIONS.md").write_text("# no decision\n", encoding="utf-8")
+    with pytest.raises(gs.MapError, match="no entry"):
+        gs.coverage_boundary_decision(tmp_path)
+    (tmp_path / "DECISIONS.md").write_text(
+        heading + "\n- **Machine declaration:** " + gs.PROSE_COVERAGE_DECLARATION + ".\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(gs.MapError, match="exactly one"):
+        gs.coverage_boundary_decision(tmp_path)
+    declarations = (
+        "\n- **Machine declaration:** "
+        + gs.PROSE_COVERAGE_DECLARATION
+        + ".\n"
+        + "- **Machine declaration:** "
+        + gs.UNREAD_LIMITATION_DECLARATION
+        + ".\n"
+    )
+    (tmp_path / "DECISIONS.md").write_text(heading + declarations, encoding="utf-8")
+    with pytest.raises(gs.MapError, match="reversal-clause"):
+        gs.coverage_boundary_decision(tmp_path)
+    reversal = "- **Reversal clause:** " + "; ".join(gs.COVERAGE_REVERSAL_REQUIRED_PHRASES) + ".\n"
+    (tmp_path / "DECISIONS.md").write_text(
+        heading + declarations + reversal,
+        encoding="utf-8",
+    )
+    found = gs.coverage_boundary_decision(tmp_path)
+    assert found["id"] == "D261"
+    assert len(found["declaration_lines"]) == 2
+    assert len(found["declarations_sha256"]) == 64
+    assert len(found["reversal_clause_sha256"]) == 64
+    assert found["reversal_clause_required_phrases"] == list(gs.COVERAGE_REVERSAL_REQUIRED_PHRASES)
 
 
 def test_the_retirement_spec_is_required_and_explicitly_not_coverage(monkeypatch) -> None:
