@@ -98,8 +98,8 @@ def test_the_execution_self_check_passes_without_calling_head_green() -> None:
     _needs_history()
     result = ce.self_check(ROOT)
     assert result["passed"] is True, result["problems"]
-    assert result["n_base_temporary_rows"] == 49
-    assert result["n_red_fetch_rows"] == 49
+    assert result["n_base_temporary_rows"] == 59
+    assert result["n_red_fetch_rows"] == 59
     assert result["uses_synthetic_green_run_id"] == 99999999999
     assert result["pending_rows_in_committed_input"] == 0
     assert "synthetic descendant" in result["what"]
@@ -114,9 +114,9 @@ def test_the_execution_plan_names_every_exact_row_and_preserves_cancellation() -
         synthetic_green_ancestors=ce.merged_runs.ancestors(ROOT, "HEAD"),
     )
     assert plan["green_candidate"]["not_green_by_this_plan"] is True
-    assert plan["base_conversion_rows"]["n_rows"] == 49
-    assert plan["base_conversion_rows"]["n_exact_fetch_required"] == 49
-    assert plan["n_red_fetch_rows"] == 49
+    assert plan["base_conversion_rows"]["n_rows"] == 59
+    assert plan["base_conversion_rows"]["n_exact_fetch_required"] == 59
+    assert plan["n_red_fetch_rows"] == 59
     assert plan["execution_blocked_by_pending_rows"] == []
     command = plan["execution_command"]
     assert command is not None
@@ -139,9 +139,21 @@ def test_the_execution_plan_names_every_exact_row_and_preserves_cancellation() -
         47700441223,
         47706642379,
         47713778590,
+        47718474278,
+        47718810530,
+        47719236103,
+        47719728731,
+        47719807482,
+        47720801662,
+        47721819519,
+        47723682258,
+        47730124607,
+        47734792995,
     ):
         assert f":{run_id}" in command
     assert ":47684270508" not in command
+    for run_id in (47721237363, 47723097040, 47734172214):
+        assert f":{run_id}" not in command
     assert ("--green-evidence 2320a6dffd7be64e7a3c562e557034a5428a214c:47666025729") in command
     assert "--green-run-id 99999999999" in command
     wave13 = {row["run_id"]: row for row in plan["wave13_reconciled_rows"]}
