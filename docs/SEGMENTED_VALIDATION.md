@@ -86,6 +86,47 @@ The default location is outside the tracked tree under the repository common dir
 base directory for controlled tests. No run file is evidence until its own fields say what it is;
 in particular, `state: incomplete` is a truthful partial record and never a pass.
 
+## Completing a run on an interruption-prone shared machine
+
+This is the operator procedure for the failure mode the wave-14 verifier recorded: a validator
+interrupted by SIGTERM with lint passed and pytest incomplete, where the partial stream is
+evidence of neither outcome. It decides nothing; in particular it does not decide the open
+operator questions of ISSUES.md (hosted timeout, segmentation in CI, reattempt and displacement
+rules), and it does not change what the push gate or the exit condition accept.
+
+1. Start once: `make segmented-validate COMMIT=<commit>` (scratch mode is the default target
+   form). The runner prints the run directory only at the end of an invocation; if the
+   invocation dies before printing, the run directory is the newest
+   `<stamp>-<id>` under `contabench/segmented_validate_runs/<commit>/` of the repository common
+   directory, or the `--run-dir` the caller passed to the script directly.
+2. After any interruption, inspect before acting: `make segmented-validate-status
+   RUN_DIR=<dir>`. Two honest shapes exist. A receipt already marked `incomplete` with an
+   interruption reason means the runner caught the signal itself and recorded the interrupted
+   attempt; resume directly. A receipt still marked `running` beside a lock that evidences no
+   live runner means the runner died unobserved (SIGKILL, machine stop); run
+   `make segmented-validate-harvest RUN_DIR=<dir>` first, which starts no validation process and
+   marks the dead attempt interrupted with the signal explicitly unknown.
+3. Continue with `make segmented-validate-resume RUN_DIR=<dir>`, repeating after each further
+   interruption. Every resume re-collects the suite and refuses to blend a changed collection or
+   changed tool versions into the run. Passing segments are never rerun; failed segments are
+   terminal inside the run and are never retried there; only interrupted or pending work is
+   attempted again. An interruption therefore costs at most the one segment in flight plus one
+   collection.
+4. Stop only at a terminal state. `passed` with `proof_of_no_failure: true` is the strongest
+   state this machinery produces, and it is still only the supplementary evidence defined above:
+   never a `make validate` receipt, never push-gate evidence. `failed` is validation-failure
+   evidence of the same weight a failed validate step would carry. Anything else is incomplete
+   and is evidence of neither outcome.
+5. Never delete a run directory to hide a failed or interrupted run, never edit `run.json` or a
+   segment state by hand, and never read a partial log stream as a pass. `make
+   segmented-validate-audit RUN_DIR=<dir>` cross-checks the durable files before any use of the
+   run as evidence.
+
+The wave-15 worker exercise of this procedure on the integrated tree is recorded in DECISIONS.md
+D241: a real run on this tree was driven through start, SIGTERM mid-segment, hard kill, harvest
+and resume, and every state transition was the honest one. That exercise is a machinery control,
+not a validation of the tree.
+
 ## Controls
 
 `tests/test_segmented_validate.py` plants passing, failing, interrupted, resumed, moved-HEAD,
