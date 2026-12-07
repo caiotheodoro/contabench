@@ -39,9 +39,12 @@ nothing, so an unfinished run can be inspected without being turned into evidenc
 6. **Fetch every due red run and the green answer together.** Once a descendant's exact hosted
    run has completed green, `python scripts/ci_conversion_execution.py plan --green-sha
    <green> --green-run-id <run>` is the offline recursive-CI execution planner: it classifies
-   the committed conversion rows, exact ancestor green evidence, the reconciled wave-13 rows and
-   the concluded wave-14 rows, keeps a pending row out of red input, and prints the exact batch
-   command without evidence only when no unresolved pending ancestor would be omitted. The executable batch form is
+   the committed conversion rows, exact ancestor green evidence, the reconciled wave-13 rows,
+   the concluded wave-14 rows and the wave-15 integration-chain input, keeps a pending row out
+   of red input, and prints the exact batch command without evidence only when no unresolved
+   pending ancestor would be omitted. When the committed wave-15 input still carries an
+   unresolved row, the correct output is therefore blocked rather than an executable command.
+   The executable batch form is
    `python scripts/ci_receipt.py conversion-fetch --red <red-commit>:<red-run> [--red <red-commit>:<red-run> ...] [--green-evidence <ancestor-green-commit>:<green-run> ...] --green-sha <green> --green-run-id <run>`
    with `HEAD` exactly at the green commit and a clean tree. It requires the exact green run id,
    reads every red run record/job/log in ascending run-id order, then every ancestor green evidence

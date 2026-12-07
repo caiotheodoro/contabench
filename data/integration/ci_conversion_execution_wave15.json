@@ -1,0 +1,23 @@
+{
+  "schema": "contabench.ci_conversion_execution_wave15_spec.v1",
+  "what": "Exact reconciliation rows for planning the wave-15 recursive CI conversion after a completed green descendant exists. This file is an execution input, not hosted evidence: the exact API records and logs fetched in the recording commit control every conclusion. It records the wave-15 integration-chain rows that were outside the committed ledger when the integrated head was written. The pending-row mechanism remains controlled for future unresolved rows, but this wave-15 input currently has none.",
+  "wave15_reconciled_rows": [
+    {
+      "run_id": 47734172214,
+      "head_sha": "6a7a99e6a86fed0992cd0364f3990d3316d35175",
+      "reported_conclusion": "cancelled",
+      "kind": "temporary",
+      "basis": "Read-only hosted inspection for this wave-15 input: the first pushed integrated-head run completed cancelled, and both matrix jobs were listed as completed cancelled. No failed test is inferred, no job log is committed, and this typed row is never exact evidence. It is temporary recording-order debt because no committed ledger row or permanent cancellation justification controls it here.",
+      "conversion_handling": "When a completed green observed descendant answers this commit, exact-fetch the run in the same controlled conversion unless exact evidence or a permanent cancellation kind already controls it. A cancelled run remains cancelled and is never rewritten as a failure or success."
+    },
+    {
+      "run_id": 47734792995,
+      "head_sha": "54b0094a19412bd0d530a838b23f97907b4a1d1e",
+      "reported_conclusion": "failure",
+      "kind": "temporary",
+      "basis": "Read-only hosted inspection for this wave-15 input: the final integrated-head run completed failure. Its Python 3.15 job completed failure and the read-only job log names the post-merge CI ledger-freshness test as the failed test; its Python 3.12 job was later cancelled after the last printed pytest progress had reached 94 percent, with no failed test named and no cause inferred. No job log is committed, failure and cancellation remain distinct, and this typed row is never exact evidence. It is temporary recording-order debt because no committed ledger row or permanent cancellation justification controls it here.",
+      "conversion_handling": "When a completed green observed descendant answers this commit, exact-fetch the run in the same controlled conversion unless exact evidence already controls it. Failure remains failure and the cancelled sibling job remains cancelled; neither is rewritten as success."
+    }
+  ],
+  "pending_rows": []
+}
