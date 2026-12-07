@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Integration-ready execution plan for the wave-13 recursive CI conversion debt.
+"""Integration-ready execution plan for recursive CI conversion debt.
 
 The planner is offline. It reads the committed ledger, receipt, prose claims, temporary
-justification rows, git ancestry, and `data/integration/ci_conversion_execution_wave13.json`.
-It does not inspect a hosted run, fetch evidence, write evidence, or validate anything. Its
-`plan` becomes executable only after the exact descendant content commit has a faithful local
-validation receipt, has been pushed, and its exact hosted run has completed successfully.
+justification rows, git ancestry, `data/integration/ci_conversion_execution_wave13.json`, and
+`data/integration/ci_conversion_execution_wave14.json`. It does not inspect a hosted run,
+fetch evidence, write evidence, or validate anything. Its `plan` becomes executable only after
+the exact descendant content commit has a faithful local validation receipt, has been pushed,
+and its exact hosted run has completed successfully.
 
     python scripts/ci_conversion_execution.py plan --green-sha <commit> --green-run-id <run>
     python scripts/ci_conversion_execution.py check
 
-`check` uses a synthetic, never-resolved descendant shape over HEAD's ancestry. It does not call
-HEAD green and is not evidence about HEAD.
+`check` uses a synthetic descendant shape over HEAD's ancestry. A pending row, if a future
+input carries one, is only an offline candidate or blocking shape. Neither shape calls a commit
+green and neither is evidence.
 """
 
 from __future__ import annotations
@@ -28,7 +30,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import ci_merged_runs as merged_runs  # noqa: E402
 
-SPEC = "data/integration/ci_conversion_execution_wave13.json"
+WAVE13_SPEC = "data/integration/ci_conversion_execution_wave13.json"
+WAVE14_SPEC = "data/integration/ci_conversion_execution_wave14.json"
+# Kept for compatibility with callers that imported the original wave-13 input path.
+SPEC = WAVE13_SPEC
 WAVE12_GREEN_RUN_ID = 47666025729
 WAVE13_FIRST_PUSH_RUN_ID = 47684270508
 WAVE13_FINAL_RUN_ID = 47684497671
@@ -39,6 +44,7 @@ _SYNTHETIC_GREEN_SHA = "f" * 40
 _SHA = re.compile(r"^[0-9a-f]{40}$")
 _REPORTED = {"cancelled_unconfirmed", "unknown", "cancelled", "failure"}
 _KINDS = {"temporary", "permanent_cancellation"}
+_PENDING_STATUSES = {"queued", "in_progress"}
 
 
 class PlanError(RuntimeError):
@@ -52,36 +58,89 @@ def _load(root: Path, rel: str) -> Any:
         raise PlanError(f"{rel}: {exc}") from exc
 
 
-def load_spec(root: Path) -> dict[str, Any]:
-    """Read the exact wave-13 input rows, refusing shape drift before any plan is printed."""
-    spec = _load(root, SPEC)
-    if spec.get("schema") != "contabench.ci_conversion_execution_spec.v2":
-        raise PlanError(f"{SPEC}: schema is not contabench.ci_conversion_execution_spec.v2")
-    rows = spec.get("wave13_reconciled_rows")
+def _validate_concluded_rows(rows: Any, *, rel: str, label: str, seen: set[int]) -> None:
     if not isinstance(rows, list) or not rows:
-        raise PlanError(f"{SPEC}: wave13_reconciled_rows is empty or not a list")
-    seen: set[int] = set()
+        raise PlanError(f"{rel}: {label} is empty or not a list")
     for row in rows:
         if not isinstance(row, dict):
-            raise PlanError(f"{SPEC}: a wave-13 row is not an object")
+            raise PlanError(f"{rel}: a {label} row is not an object")
         run_id = row.get("run_id")
         sha = row.get("head_sha")
         if type(run_id) is not int or run_id <= 0:
-            raise PlanError(f"{SPEC}: a row has no positive integer run_id")
+            raise PlanError(f"{rel}: a {label} row has no positive integer run_id")
         if run_id in seen:
-            raise PlanError(f"{SPEC}: run {run_id} is repeated")
+            raise PlanError(f"{rel}: run {run_id} is repeated")
         seen.add(run_id)
         if not isinstance(sha, str) or not _SHA.match(sha):
-            raise PlanError(f"{SPEC}: run {run_id} has no full lowercase commit id")
+            raise PlanError(f"{rel}: run {run_id} has no full lowercase commit id")
         if row.get("reported_conclusion") not in _REPORTED:
-            raise PlanError(f"{SPEC}: run {run_id} has an uncontrolled reported_conclusion")
+            raise PlanError(f"{rel}: run {run_id} has an uncontrolled reported_conclusion")
         if row.get("kind") not in _KINDS:
-            raise PlanError(f"{SPEC}: run {run_id} has an uncontrolled kind")
+            raise PlanError(f"{rel}: run {run_id} has an uncontrolled kind")
         if row.get("reported_conclusion") == "unknown" and "No conclusion is claimed" not in str(
             row.get("basis")
         ):
-            raise PlanError(f"{SPEC}: run {run_id} is unknown but its basis does not say so")
-    return spec
+            raise PlanError(f"{rel}: run {run_id} is unknown but its basis does not say so")
+
+
+def _validate_pending_rows(rows: Any, *, rel: str, seen: set[int]) -> None:
+    if not isinstance(rows, list):
+        raise PlanError(f"{rel}: pending_rows is not a list")
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {
+            "run_id",
+            "head_sha",
+            "reported_status",
+            "basis",
+        }:
+            raise PlanError(f"{rel}: a pending row does not have exactly its controlled keys")
+        run_id = row.get("run_id")
+        sha = row.get("head_sha")
+        if type(run_id) is not int or run_id <= 0:
+            raise PlanError(f"{rel}: a pending row has no positive integer run_id")
+        if run_id in seen:
+            raise PlanError(f"{rel}: pending run {run_id} repeats a conversion row")
+        seen.add(run_id)
+        if not isinstance(sha, str) or not _SHA.match(sha):
+            raise PlanError(f"{rel}: pending run {run_id} has no full lowercase commit id")
+        if row.get("reported_status") not in _PENDING_STATUSES:
+            raise PlanError(f"{rel}: pending run {run_id} has an uncontrolled reported_status")
+        if "No conclusion is claimed" not in str(row.get("basis")):
+            raise PlanError(f"{rel}: pending run {run_id} does not say that no conclusion is claimed")
+
+
+def load_spec(root: Path) -> dict[str, Any]:
+    """Read the exact wave-13 and wave-14 inputs, refusing shape drift before planning."""
+    spec13 = _load(root, WAVE13_SPEC)
+    if spec13.get("schema") != "contabench.ci_conversion_execution_spec.v2":
+        raise PlanError(f"{WAVE13_SPEC}: schema is not contabench.ci_conversion_execution_spec.v2")
+    spec14 = _load(root, WAVE14_SPEC)
+    if spec14.get("schema") != "contabench.ci_conversion_execution_wave14_spec.v1":
+        raise PlanError(
+            f"{WAVE14_SPEC}: schema is not contabench.ci_conversion_execution_wave14_spec.v1"
+        )
+    seen: set[int] = set()
+    _validate_concluded_rows(
+        spec13.get("wave13_reconciled_rows"),
+        rel=WAVE13_SPEC,
+        label="wave13_reconciled_rows",
+        seen=seen,
+    )
+    _validate_concluded_rows(
+        spec14.get("wave14_reconciled_rows"),
+        rel=WAVE14_SPEC,
+        label="wave14_reconciled_rows",
+        seen=seen,
+    )
+    _validate_pending_rows(spec14.get("pending_rows"), rel=WAVE14_SPEC, seen=seen)
+    return {
+        **spec13,
+        "schema": "contabench.ci_conversion_execution_combined_spec.v1",
+        "wave14_reconciled_rows": spec14["wave14_reconciled_rows"],
+        "pending_rows": spec14["pending_rows"],
+        "input_files": [WAVE13_SPEC, WAVE14_SPEC],
+        "wave14_what": spec14["what"],
+    }
 
 
 def _ancestry_cache(root: Path):
@@ -146,8 +205,7 @@ def build_execution_plan(
                 "handling": "exact_fetch_required",
             }
 
-    wave13_rows: list[dict[str, Any]] = []
-    for item in spec["wave13_reconciled_rows"]:
+    def reconcile(item: dict[str, Any], source: str) -> dict[str, Any]:
         run_id = item["run_id"]
         sha = item["head_sha"]
         row: dict[str, Any] = {
@@ -179,7 +237,7 @@ def build_execution_plan(
         elif run_id in exact_red:
             row.update(
                 state="exact_fetch_required",
-                handling="already covered by the committed temporary conversion rows; exact fetch required without duplication",
+                handling="already covered by the committed conversion rows; exact fetch required without duplication",
             )
         else:
             row.update(
@@ -189,11 +247,70 @@ def build_execution_plan(
             exact_red[run_id] = {
                 "run_id": run_id,
                 "head_sha": sha,
-                "source": "wave13_reconciled_execution_input",
+                "source": source,
                 "reported_conclusion": item["reported_conclusion"],
                 "handling": item["conversion_handling"],
             }
-        wave13_rows.append(row)
+        return row
+
+    wave13_rows = [
+        reconcile(item, "wave13_reconciled_execution_input")
+        for item in spec["wave13_reconciled_rows"]
+    ]
+    wave14_rows = [
+        reconcile(item, "wave14_reconciled_execution_input")
+        for item in spec["wave14_reconciled_rows"]
+    ]
+
+    pending_rows: list[dict[str, Any]] = []
+    blocking_pending: list[dict[str, Any]] = []
+    for item in spec["pending_rows"]:
+        run_id = item["run_id"]
+        sha = item["head_sha"]
+        row: dict[str, Any] = {
+            "run_id": run_id,
+            "head_sha": sha,
+            "reported_status": item["reported_status"],
+            "basis": item["basis"],
+        }
+        blocks = False
+        if sha == green and run_id == green_run_id:
+            row.update(
+                state="answering_green_candidate",
+                handling=(
+                    "the pending row names the exact green candidate; it is never red fetch input. "
+                    "Completed success is an external precondition this offline plan does not inspect"
+                ),
+            )
+        elif sha not in green_ancestors:
+            row.update(
+                state="not_answered_by_this_green_descendant",
+                handling="do not fetch it in this conversion",
+            )
+        elif sha == green:
+            row.update(
+                state="pending_same_commit_not_the_candidate",
+                handling=(
+                    "another pending run of the green commit is unresolved; resolve or supersede it "
+                    "before conversion so no red debt is omitted"
+                ),
+            )
+            blocks = True
+        else:
+            row.update(
+                state="resolution_required_before_execution",
+                handling=(
+                    "the run had no conclusion when typed; do not fetch it as red debt now, and do "
+                    "not execute a conversion that would omit it if it later completed red"
+                ),
+            )
+            blocks = True
+        row["blocks_execution_command"] = blocks
+        pending_rows.append(row)
+        if blocks:
+            blocking_pending.append(
+                {"run_id": run_id, "head_sha": sha, "state": row["state"]}
+            )
 
     green_evidence_rows = [
         {
@@ -212,7 +329,7 @@ def build_execution_plan(
     red_fetch_rows = sorted(exact_red.values(), key=lambda row: row["run_id"])
     green_fetch_rows.sort(key=lambda row: row["run_id"])
     command = None
-    if red_fetch_rows:
+    if red_fetch_rows and not blocking_pending:
         command = (
             "python scripts/ci_receipt.py conversion-fetch "
             + " ".join(f"--red {row['head_sha']}:{row['run_id']}" for row in red_fetch_rows)
@@ -227,11 +344,12 @@ def build_execution_plan(
             + f" --green-sha {green} --green-run-id {green_run_id}"
         )
     return {
-        "schema": "contabench.ci_conversion_execution_plan.v1",
+        "schema": "contabench.ci_conversion_execution_plan.v2",
         "what": (
-            "Offline exact execution plan for the wave-13 recursive CI conversion debt. "
-            "It is not evidence, validation, a hosted inspection, or permission to fetch."
+            "Offline exact execution plan for recursive CI conversion debt. It is not evidence, "
+            "validation, a hosted inspection, or permission to fetch."
         ),
+        "input_files": spec["input_files"],
         "green_candidate": {
             "sha": green,
             "run_id": green_run_id,
@@ -252,6 +370,9 @@ def build_execution_plan(
             "same_commit_groups": base["same_commit_groups"],
         },
         "wave13_reconciled_rows": wave13_rows,
+        "wave14_reconciled_rows": wave14_rows,
+        "pending_rows": pending_rows,
+        "execution_blocked_by_pending_rows": blocking_pending,
         "red_fetch_rows": red_fetch_rows,
         "n_red_fetch_rows": len(red_fetch_rows),
         "ancestor_green_evidence_rows": green_evidence_rows,
@@ -266,18 +387,18 @@ def build_execution_plan(
         ],
         "preservation_rule": (
             "The exact API record and job logs control every conclusion. A cancelled run or job "
-            "remains cancelled, a failure remains a failure, an unknown completion is not typed "
-            "as either, and a successful run is never passed as red debt."
+            "remains cancelled, a failure remains a failure, an in-progress or otherwise unknown "
+            "completion is not typed as either, and a successful run is never passed as red debt."
         ),
         "blocked_today_because": (
-            "no completed green observed descendant of the integrated wave-13 content exists in "
+            "no completed green observed descendant of the integrated wave-14 content exists in "
             "the committed receipt; this plan only makes the later recording step exact"
         ),
     }
 
 
 def self_check(root: Path) -> dict[str, Any]:
-    """Structural check over a synthetic descendant shape; no git object or evidence is written."""
+    """Structural check over a synthetic descendant shape; no evidence is written."""
     head_ancestors = merged_runs.ancestors(root, "HEAD")
     plan = build_execution_plan(
         root,
@@ -296,6 +417,8 @@ def self_check(root: Path) -> dict[str, Any]:
             "base exact-fetch rows are "
             f"{plan['base_conversion_rows']['n_exact_fetch_required']}, not 49"
         )
+    if plan["n_red_fetch_rows"] != 49:
+        problems.append(f"red fetch rows are {plan['n_red_fetch_rows']}, not 49")
     green_ids = {row["run_id"] for row in plan["ancestor_green_fetch_rows"]}
     if WAVE12_GREEN_RUN_ID not in green_ids:
         problems.append("wave-12 green candidate 47666025729 is not exact ancestor green evidence")
@@ -313,6 +436,19 @@ def self_check(root: Path) -> dict[str, Any]:
         problems.append("wave-13 run 47684497671 is not exact_fetch_required in the plan")
     if f":{WAVE13_FINAL_RUN_ID}" not in command:
         problems.append("wave-13 run 47684497671 is absent from the execution command")
+    wave14 = {row["run_id"]: row for row in plan["wave14_reconciled_rows"]}
+    for run_id in (47706642379, 47713778590):
+        if wave14.get(run_id, {}).get("state") != "exact_fetch_required":
+            problems.append(f"wave-14 temporary run {run_id} is not exact_fetch_required in the plan")
+        if f":{run_id}" not in command:
+            problems.append(f"wave-14 temporary run {run_id} is absent from the execution command")
+    for run_id in (47711141770, 47712690157):
+        if wave14.get(run_id, {}).get("state") != "permanent_cancellation_kind_committed":
+            problems.append(f"wave-14 whole-cancelled run {run_id} is not kept as a permanent cancellation")
+        if f":{run_id}" in command:
+            problems.append(f"wave-14 whole-cancelled run {run_id} is wrongly in the red execution command")
+    if plan["pending_rows"] != []:
+        problems.append("the resolved wave-14 input still carries a pending row")
     for run_id in (47641496560, 47656872124):
         if f":{run_id}" not in command:
             problems.append(f"red run {run_id} is absent from the execution command")
@@ -323,12 +459,14 @@ def self_check(root: Path) -> dict[str, Any]:
         problems.append("the wave-12 green exact-evidence argument is absent or inexact")
     if "cancelled run or job" not in plan["preservation_rule"]:
         problems.append("the preservation rule does not keep cancellation distinct")
+    if "in-progress" not in plan["preservation_rule"]:
+        problems.append("the preservation rule does not keep unfinished state distinct")
     if any(row["head_sha"] == _SYNTHETIC_GREEN_SHA for row in plan["red_fetch_rows"]):
         problems.append("a red row is the synthetic answering green commit itself")
     if plan["green_candidate"]["sha"] != _SYNTHETIC_GREEN_SHA:
         problems.append("the synthetic green candidate shape is not the one checked")
     return {
-        "schema": "contabench.ci_conversion_execution_check.v1",
+        "schema": "contabench.ci_conversion_execution_check.v3",
         "what": (
             "Offline structural self-check of the conversion execution machinery over a "
             "synthetic descendant shape; nothing here calls HEAD green or validated."
@@ -338,6 +476,7 @@ def self_check(root: Path) -> dict[str, Any]:
         "n_red_fetch_rows": plan["n_red_fetch_rows"],
         "n_base_temporary_rows": plan["base_conversion_rows"]["n_rows"],
         "uses_synthetic_green_run_id": _SYNTHETIC_GREEN_RUN_ID,
+        "pending_rows_in_committed_input": len(plan["pending_rows"]),
     }
 
 
