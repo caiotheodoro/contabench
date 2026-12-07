@@ -16,7 +16,7 @@
     {
       "path": "data/manifests/operator_decision_register.json",
       "role": "owner/operator decision inventory",
-      "sha256": "6c7f2f65925f5e8ad25c3d63f88fba968e5e8aabb1646fe1564602ad386bcd04",
+      "sha256": "1a40e6f7d1f2c008973dfde192af7d72bf42f67fd67e0256268dd2ecdd846255",
       "bytes": 90905
     },
     {
@@ -28,8 +28,8 @@
     {
       "path": "data/manifests/closure_matrix.json",
       "role": "open gates and action refusals",
-      "sha256": "f2cf2079f399c4351b97a05612aa4b0fc55eefc4ab3ea7d729f91d174ca8b024",
-      "bytes": 415786
+      "sha256": "9fc3035dd360c792a894e82d99d383cad6f91ecd400b1366b64d3f72dfde1bca",
+      "bytes": 416572
     },
     {
       "path": "data/manifests/freeze_readiness.json",
@@ -158,6 +158,12 @@
       "bytes": 34071
     },
     {
+      "path": "data/manifests/operator_evidence_execution_matrix.json",
+      "role": "actor-level operator/professional evidence execution matrix",
+      "sha256": "bbcff22a68919ebefbf8f1485db623a5b7b59b469c75739f886a0a766bfe4f2f",
+      "bytes": 361394
+    },
+    {
       "path": "data/manifests/loss_profile_derivation.json",
       "role": "loss-profile derivation",
       "sha256": "6ce180c93be9866af9686de612ba4783fc8f3ebbe8f4f9173d69efa3766140ce",
@@ -220,8 +226,8 @@
     {
       "path": "scripts/operator_execution_runbook.py",
       "role": "this generator",
-      "sha256": "b1dfe4edb21dfbede5e909755252d0b3c4f8f891e2ac87c6e1572f87c1fe1442",
-      "bytes": 99128
+      "sha256": "d412181443e7b32bc9ec7f8704cfac9db720104f913a6003efa83dba56caf689",
+      "bytes": 100010
     },
     {
       "path": "data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json",
@@ -746,6 +752,46 @@
       "scripted_completion_controls": 16,
       "production_evidence": false,
       "unknown_not_in_tree_blocks_completion": true
+    },
+    "operator_evidence_execution": {
+      "complete": false,
+      "open_state_matrix": true,
+      "n_open_asks": 104,
+      "counts_by_track": {
+        "h4_reading_signoff": {
+          "asks": 7,
+          "missing_predicates": 5,
+          "operator_decisions": 5,
+          "professional_or_source_evidence": 0
+        },
+        "legal_l234_sources_and_answers": {
+          "asks": 70,
+          "missing_predicates": 4,
+          "operator_decisions": 4,
+          "professional_or_source_evidence": 66
+        },
+        "loss_profile_choices": {
+          "asks": 8,
+          "missing_predicates": 1,
+          "operator_decisions": 7,
+          "professional_or_source_evidence": 0
+        },
+        "professional_review_minimum_blind": {
+          "asks": 13,
+          "missing_predicates": 5,
+          "operator_decisions": 10,
+          "professional_or_source_evidence": 3
+        },
+        "strict_parsing_unwalked_pairs_and_signoff": {
+          "asks": 6,
+          "missing_predicates": 5,
+          "operator_decisions": 4,
+          "professional_or_source_evidence": 0
+        }
+      },
+      "production_evidence": false,
+      "decides_nothing": true,
+      "authorizes_nothing": true
     },
     "push_gate_merge_chain": {
       "register_rows": [

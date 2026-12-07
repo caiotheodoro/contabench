@@ -66,6 +66,10 @@ INPUTS = [
         "data/manifests/evidence_completion_matrix.json",
         "cross-domain conservative evidence-completion matrix",
     ),
+    (
+        "data/manifests/operator_evidence_execution_matrix.json",
+        "actor-level operator/professional evidence execution matrix",
+    ),
     ("data/manifests/loss_profile_derivation.json", "loss-profile derivation"),
     ("data/manifests/loss_profile_sensitivity.json", "loss-profile sensitivity packet"),
     ("data/manifests/loss_profile_decision_deepening.json", "loss-profile adoption consequences"),
@@ -271,6 +275,9 @@ def build_manifest(root: Path) -> dict[str, Any]:
     h4_key = load_json(root, "data/manifests/h4_operator_key.json")
     h4_rehearsal = load_json(root, "data/manifests/h4_signoff_rehearsal.json")
     evidence_completion = load_json(root, "data/manifests/evidence_completion_matrix.json")
+    operator_evidence_execution = load_json(
+        root, "data/manifests/operator_evidence_execution_matrix.json"
+    )
     loss_deep = load_json(root, "data/manifests/loss_profile_decision_deepening.json")
     paper_values = load_json(root, "data/paper/paper_values.json")
     mutants_freshness = load_json(root, "data/manifests/statute_mutants_freshness.json")
@@ -407,13 +414,20 @@ def build_manifest(root: Path) -> dict[str, Any]:
             "scripted_completion_controls_held": evidence_completion[
                 "n_scripted_completion_controls_held"
             ],
-            "scripted_completion_controls": evidence_completion[
-                "n_scripted_completion_controls"
-            ],
+            "scripted_completion_controls": evidence_completion["n_scripted_completion_controls"],
             "production_evidence": evidence_completion["production_evidence"],
             "unknown_not_in_tree_blocks_completion": evidence_completion[
                 "unknown_not_in_tree_blocks_completion"
             ],
+        },
+        "operator_evidence_execution": {
+            "complete": operator_evidence_execution["overall"]["complete"],
+            "open_state_matrix": operator_evidence_execution["overall"]["open_state_matrix"],
+            "n_open_asks": operator_evidence_execution["overall"]["n_asks"],
+            "counts_by_track": operator_evidence_execution["overall"]["counts_by_track"],
+            "production_evidence": operator_evidence_execution["production_evidence"],
+            "decides_nothing": operator_evidence_execution["decides_nothing"],
+            "authorizes_nothing": operator_evidence_execution["authorizes_nothing"],
         },
         "push_gate_merge_chain": {
             "register_rows": push_merge_rows,

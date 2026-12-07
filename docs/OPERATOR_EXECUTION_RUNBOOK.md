@@ -177,9 +177,9 @@ Only unresolved work appears as an active path. Completed packets, rehearsals an
 
 | Input | Role | SHA-256 | Bytes |
 |---|---|---|---|
-| data/manifests/operator_decision_register.json | owner/operator decision inventory | `6c7f2f65925f5e8ad25c3d63f88fba968e5e8aabb1646fe1564602ad386bcd04` | 90905 |
+| data/manifests/operator_decision_register.json | owner/operator decision inventory | `1a40e6f7d1f2c008973dfde192af7d72bf42f67fd67e0256268dd2ecdd846255` | 90905 |
 | data/manifests/operator_decision_agenda.json | mechanically minimum decision subsets | `1db281ad20756936e915dc7c11888f18387516dc65e2fca063f5fbe29aee3233` | 309695 |
-| data/manifests/closure_matrix.json | open gates and action refusals | `f2cf2079f399c4351b97a05612aa4b0fc55eefc4ab3ea7d729f91d174ca8b024` | 415786 |
+| data/manifests/closure_matrix.json | open gates and action refusals | `9fc3035dd360c792a894e82d99d383cad6f91ecd400b1366b64d3f72dfde1bca` | 416572 |
 | data/manifests/freeze_readiness.json | freeze and paper readiness items | `9b61b90d8822b2ccd4a2f4be67853f583627c6be77fa9c74e3529e4af8c73998` | 7781 |
 | data/manifests/review_operator_packet.json | professional-review operator packet | `663e75b167e93a490fa30035ae962b52d86ada698b98653e7942f40187a842e2` | 60093 |
 | data/manifests/review_production_path.json | professional-review refusal state | `cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd` | 41907 |
@@ -201,6 +201,7 @@ Only unresolved work appears as an active path. Completed packets, rehearsals an
 | data/manifests/h4_signoff_packet.json | H4 evidence packet | `dff81a25606277453014c1ab7bd521aa003a38bc720d067a62fbe24e80f8edce` | 75933 |
 | data/manifests/h4_signoff_rehearsal.json | H4 rehearsal and forgery controls | `179ed4ce4b31276b5d812a87f0998a8f51b12e69e4169a24812298d999446151` | 97275 |
 | data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `6fe239a523e5b7622bd5401e39734a47a4462f8d68f4131196694f8ed9da262d` | 34071 |
+| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `bbcff22a68919ebefbf8f1485db623a5b7b59b469c75739f886a0a766bfe4f2f` | 361394 |
 | data/manifests/loss_profile_derivation.json | loss-profile derivation | `6ce180c93be9866af9686de612ba4783fc8f3ebbe8f4f9173d69efa3766140ce` | 32486 |
 | data/manifests/loss_profile_sensitivity.json | loss-profile sensitivity packet | `5a398025a84d906328460e6dee500be37533615f482275442430c04349c48d24` | 524359 |
 | data/manifests/loss_profile_decision_deepening.json | loss-profile adoption consequences | `c739b6cfaa2462ffb26e0d5d5e2c0e653461980956ccc2a6da02a59d44f88b95` | 420801 |
@@ -211,7 +212,7 @@ Only unresolved work appears as an active path. Completed packets, rehearsals an
 | data/manifests/named_defects_report.json | old named-defect report state | `0bf9ebc1be2f3989735c9165303432ff5230b7aebfcbfd66d353736af410a099` | 45162 |
 | data/manifests/gb_renewal_record.json | G-b renewal decision state | `342a4f7c6cd947cd66b7d82f31dc91a819b6ce17a517eb621d39515732aea973` | 646 |
 | data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `8d772112ea7a46a1efd61c47192f14541d079e557cb3e22146f8cf846b58f16c` | 48861 |
-| scripts/operator_execution_runbook.py | this generator | `b1dfe4edb21dfbede5e909755252d0b3c4f8f891e2ac87c6e1572f87c1fe1442` | 99128 |
+| scripts/operator_execution_runbook.py | this generator | `d412181443e7b32bc9ec7f8704cfac9db720104f913a6003efa83dba56caf689` | 100010 |
 | data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json | commit-scoped local validation receipt inventory | `16ee0f2524d15b69d1c4cf1659d4fb63edb1b7848f28b5a908e86dc40605f490` | 1317 |
 | data/integration/validate_receipts/293159ff7b1adf522d77c892d0d94e5b5759b7d6.json | commit-scoped local validation receipt inventory | `c03d7508147b605bf69be87b0d9f930b305a6e1c0b9cab8719410cdfdef3e780` | 1709 |
 | data/integration/validate_receipts/5d918c3496899aa0d475a1f4fc57a1747353a204.json | commit-scoped local validation receipt inventory | `c24c3984f5493a7abbedd998623a3e838a44a5a96ee4d9b24d4fe665857e04bf` | 1208 |
