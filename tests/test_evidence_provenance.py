@@ -39,6 +39,8 @@ COPIED = (
     EP.NAMED_INCOMPLETE_REL,
     EP.REVIEWER_LEDGER_REL,
     EP.NAMED_RESUMED_JOURNAL_REL,
+    EP.NAMED_W15_BASELINE_JOURNAL_REL,
+    EP.NAMED_W15_BASELINE_LOG_REL,
     "src/contabench/validators/review_score.py",
     "src/contabench/validators/review_workflow.py",
     "tests/test_review_pack.py",
@@ -506,3 +508,46 @@ def test_the_targets_and_the_entry_exist() -> None:
     assert "scripts/evidence_provenance.py" in decisions
     doc = (ROOT / EP.DOC_REL).read_text(encoding="utf-8")
     assert doc.count(EP.BEGIN) == 1 and doc.count(EP.END) == 1
+
+
+def test_the_wave15_baseline_failure_is_labelled_lane_tree_evidence_only() -> None:
+    record = MANIFEST["records"]["named_defect_wave15_baseline_failure"]
+    facts = record["facts"]
+    assert record["class"] == "baseline_failure_run_journal"
+    assert record["labelled_files"] == [
+        EP.NAMED_W15_BASELINE_JOURNAL_REL,
+        EP.NAMED_W15_BASELINE_LOG_REL,
+    ]
+    assert record["production_evidence"] is False
+    assert (
+        facts["journal_sha256"]
+        == hashlib.sha256((ROOT / EP.NAMED_W15_BASELINE_JOURNAL_REL).read_bytes()).hexdigest()
+    )
+    assert (
+        facts["log_sha256"]
+        == hashlib.sha256((ROOT / EP.NAMED_W15_BASELINE_LOG_REL).read_bytes()).hexdigest()
+    )
+    assert facts["header_identity"]["clone_head"] == ["8bf0f56a6d0c558184679cbdb9839abe13d25389"]
+    assert facts["copies_with_a_row"] == ["unmodified"]
+    assert facts["copies_started_without_a_row"] == []
+    assert facts["reused_rows"] == []
+    assert facts["end_event"]["rc"] == 1
+    assert facts["log_rc_lines"] == ["rc=1"]
+    assert len(facts["baseline_prior_suite_failing_tests"]) == 10
+    assert facts["baseline_new_tests_fail"] is False
+    assert any(
+        "never a matrix" in item or "neutral-control matrix" in item
+        for item in record["not_evidence_of"]
+    )
+    code, line = EP.require_production(EP.NAMED_W15_BASELINE_JOURNAL_REL)
+    assert code == 2 and "baseline_failure_run_journal" in line
+
+
+def test_the_wave15_baseline_label_refuses_a_row_beyond_the_baseline(tree: Path) -> None:
+    with (tree / EP.NAMED_W15_BASELINE_JOURNAL_REL).open("a", encoding="utf-8") as handle:
+        handle.write(
+            '{"at":"2099-01-01T00:00:00Z","event":"row","id":"N-loss","seconds":1,'
+            '"result":{"prior_suite_fails":false,"prior_suite_failing_tests":[],'
+            '"new_tests_fail":false,"new_failing_tests":[]}}\n'
+        )
+    assert "rows beyond the unmodified copy" in _problems(tree)

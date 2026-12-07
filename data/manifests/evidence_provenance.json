@@ -11,9 +11,10 @@
   "offline_check": "a comparison of committed files with each other; what it would compare with a file that git ignores is not compared in a clean checkout",
   "live_recheck": "public sources fetched on one machine and compared with recorded hashes; a record of the moments in its log and of no other",
   "incomplete_run_journal": "durable rows written before a run ended or was lost; evidence about which copies started or returned, never a completed matrix, report, verdict or adoption",
-  "completed_run_journal": "durable rows of a run that ended, joined across the processes of one journal; evidence about which copies ran or were reused and what each returned, of the clone head named in its headers only, never this tree's matrix, report, verdict, count or adoption"
+  "completed_run_journal": "durable rows of a run that ended, joined across the processes of one journal; evidence about which copies ran or were reused and what each returned, of the clone head named in its headers only, never this tree's matrix, report, verdict, count or adoption",
+  "baseline_failure_run_journal": "the durable baseline row and end record of a named-defect run that stopped before any neutral or defect copy; evidence about the unmodified copy of the clone head named in its header only, never a matrix, report, verdict, count, adoption or current-tree failure"
  },
- "n_records": 9,
+ "n_records": 10,
  "n_records_that_are_production_evidence": 0,
  "records": {
   "regeneration_only_exercise": {
@@ -533,6 +534,121 @@
     "one uninterrupted process: the journal joins rows of every pid in its headers, and a reused row is a row an earlier process wrote",
     "what else ran on the machine, or what the clone held while the run was going",
     "the truth of any row: a row is what one pytest invocation of one copy returned"
+   ],
+   "problems": []
+  },
+  "named_defect_wave15_baseline_failure": {
+   "class": "baseline_failure_run_journal",
+   "labelled_files": [
+    "data/manifests/named_defects_8bf0f56_wave15_baseline_exit1.journal.jsonl",
+    "data/manifests/named_defects_8bf0f56_wave15_baseline_exit1.log"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": "data/manifests/named_defects_run.json",
+    "command": "after exact validation repair and explicit heavyweight authorization, rerun the focused gate-check on the current tree; when it exits 0 unchanged, start a fresh journaled full matrix under docs/NAMED_DEFECTS_RERUN.md in a new journal, then record, compare and adopt it only through make named-defects-record/harvest/adopt as applicable",
+    "in_the_tree": false,
+    "can_exist_when": "a full run of the then-current tree has ended and its rows, script, commit, exit code and gate lists have passed the record or harvest controls"
+   },
+   "facts": {
+    "journal_sha256": "76b23edb723f92152c62e5a208f29429b73964c1dbc055375f64b06444197a4e",
+    "log_sha256": "e9649e5732b6089946757d1b2356e03545c3e02b253455fb98dad9dae1a4cbf4",
+    "journal_bytes": 2140,
+    "log_bytes": 1193,
+    "lines": 4,
+    "whole_json_rows": 4,
+    "malformed_lines": [],
+    "headers": 1,
+    "header_identity": {
+     "script_sha256": [
+      "714ab2b443d6c356e7f203e0a7dcb7d413999dbb389deb19c49aac951d7d5a49"
+     ],
+     "clone_head": [
+      "8bf0f56a6d0c558184679cbdb9839abe13d25389"
+     ],
+     "python": [
+      "3.12.16"
+     ],
+     "launcher_sha256": [
+      "3067d575f45b052f8125d8233ce2c895850c12f404f5598d7e8aff02b660291d"
+     ]
+    },
+    "workers": [
+     3
+    ],
+    "pids_in_the_headers": [
+     2719705
+    ],
+    "process_liveness": "not read; this label reads committed bytes only",
+    "copies_of_a_full_run": 29,
+    "copies_with_a_row": [
+     "unmodified"
+    ],
+    "copies_started_without_a_row": [],
+    "copies_not_started": [
+     "N-loss",
+     "N-selective",
+     "N-api_runner",
+     "N-contamination",
+     "N-suite",
+     "S01",
+     "S02",
+     "S03",
+     "S04",
+     "S05",
+     "S06",
+     "S07",
+     "S08",
+     "S09",
+     "S10",
+     "S11",
+     "S12",
+     "P01",
+     "P02",
+     "P03",
+     "P04",
+     "P05",
+     "L01",
+     "L02",
+     "L03",
+     "L04",
+     "G01",
+     "G02"
+    ],
+    "reused_rows": [],
+    "end_event": {
+     "at": "2026-12-07T02:28:11Z",
+     "event": "end",
+     "rc": 1
+    },
+    "first_event_at": "2026-12-07T01:36:52Z",
+    "last_event_at": "2026-12-07T02:28:11Z",
+    "baseline_prior_suite_failing_tests": [
+     "tests/test_final_validation_chain.py::test_chain_status_is_offline_facts_not_validation_and_keeps_typed_claims_separate",
+     "tests/test_final_validation_chain.py::test_local_receipt_reader_refuses_a_tree_mismatch",
+     "tests/test_generated_staleness.py::test_the_retirement_control_is_strict_and_the_records_reader_passes_only_through_it",
+     "tests/test_generated_staleness.py::test_the_retirement_control_refuses_a_silent_change_of_scope",
+     "tests/test_generated_staleness.py::test_the_retirement_spec_is_required_and_explicitly_not_coverage",
+     "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current",
+     "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives",
+     "tests/test_review_operator_packet.py::test_operator_file_hashes_are_exactly_the_committed_bytes",
+     "tests/test_review_operator_packet.py::test_record_and_document_are_what_this_tree_gives",
+     "tests/test_statute_mutants_report.py::test_committed_mutant_row_carries_machine_checked_adoption_provenance"
+    ],
+    "baseline_new_tests_fail": false,
+    "unmodified_copy_seconds": 3080,
+    "log_rc_lines": [
+     "rc=1"
+    ],
+    "run_adoption_record_in_the_tree": false
+   },
+   "not_evidence_of": [
+    "this tree or the integrated head: the only row is of the lane clone head named in the journal header",
+    "a named-defect matrix, neutral-control matrix, report, verdict, count or adoption of any tree",
+    "a current-tree baseline failure or validation failure; no neutral or defect copy started",
+    "the behaviour of any planted defect or neutral edit",
+    "exact validation, hosted validation, or the cause of the lane tree's baseline failures beyond what the row records",
+    "resumable rows for a later tree: the unmodified row is always rerun, the clone identity differs, and no other copy returned"
    ],
    "problems": []
   }
