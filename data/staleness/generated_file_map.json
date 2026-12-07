@@ -1249,6 +1249,10 @@
    "reason": "holds the Guard G-b evidence to its access record; rebuilds nothing, and the evidence is stale by the tree's own account (issue 22)"
   },
   {
+   "target": "reproducibility-boundary-check",
+   "reason": "the same byte equality is held by tests/test_reproducibility_boundary.py inside make test; this target exposes the static control checker directly, rebuilds nothing and runs neither measurement"
+  },
+  {
    "target": "named-defects-check",
    "reason": "exits 2 on this tree: no full named-defect run is recorded (issue 25); a run takes hours"
   },
