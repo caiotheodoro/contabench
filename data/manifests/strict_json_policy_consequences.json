@@ -1603,6 +1603,7 @@
           "data/manifests/pilot_pending_amendments.json",
           "data/manifests/recollection_plan.json",
           "data/manifests/replay_receipt.json",
+          "data/manifests/reproducibility_boundary.json",
           "data/manifests/statute_mutant_rerun_readiness.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
@@ -1639,6 +1640,7 @@
           "data/manifests/recollection_inventory.json",
           "data/manifests/recollection_plan.json",
           "data/manifests/replay_receipt.json",
+          "data/manifests/reproducibility_boundary.json",
           "data/manifests/statute_mutant_rerun_readiness.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
@@ -1676,6 +1678,7 @@
           "data/manifests/recollection_inventory.json",
           "data/manifests/recollection_plan.json",
           "data/manifests/replay_receipt.json",
+          "data/manifests/reproducibility_boundary.json",
           "data/manifests/statute_mutant_rerun_readiness.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
@@ -1711,6 +1714,7 @@
           "data/manifests/pilot_pending_amendments.json",
           "data/manifests/recollection_plan.json",
           "data/manifests/replay_receipt.json",
+          "data/manifests/reproducibility_boundary.json",
           "data/manifests/statute_mutant_rerun_readiness.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
@@ -1746,6 +1750,7 @@
           "data/manifests/pilot_pending_amendments.json",
           "data/manifests/recollection_plan.json",
           "data/manifests/replay_receipt.json",
+          "data/manifests/reproducibility_boundary.json",
           "data/manifests/statute_mutant_rerun_readiness.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
@@ -1783,6 +1788,7 @@
           "data/manifests/recollection_inventory.json",
           "data/manifests/recollection_plan.json",
           "data/manifests/replay_receipt.json",
+          "data/manifests/reproducibility_boundary.json",
           "data/manifests/statute_mutant_rerun_readiness.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
@@ -1821,6 +1827,7 @@
           "data/manifests/recollection_inventory.json",
           "data/manifests/recollection_plan.json",
           "data/manifests/replay_receipt.json",
+          "data/manifests/reproducibility_boundary.json",
           "data/manifests/statute_mutant_rerun_readiness.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
@@ -1856,6 +1863,7 @@
           "data/manifests/pilot_pending_amendments.json",
           "data/manifests/recollection_plan.json",
           "data/manifests/replay_receipt.json",
+          "data/manifests/reproducibility_boundary.json",
           "data/manifests/statute_mutant_rerun_readiness.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
@@ -1891,6 +1899,7 @@
           "data/manifests/pilot_pending_amendments.json",
           "data/manifests/recollection_plan.json",
           "data/manifests/replay_receipt.json",
+          "data/manifests/reproducibility_boundary.json",
           "data/manifests/statute_mutant_rerun_readiness.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
@@ -1928,6 +1937,7 @@
           "data/manifests/recollection_inventory.json",
           "data/manifests/recollection_plan.json",
           "data/manifests/replay_receipt.json",
+          "data/manifests/reproducibility_boundary.json",
           "data/manifests/statute_mutant_rerun_readiness.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
@@ -1966,6 +1976,7 @@
           "data/manifests/recollection_inventory.json",
           "data/manifests/recollection_plan.json",
           "data/manifests/replay_receipt.json",
+          "data/manifests/reproducibility_boundary.json",
           "data/manifests/statute_mutant_rerun_readiness.json",
           "data/manifests/statute_mutants_freshness.json",
           "data/manifests/statute_mutants_report.json",
@@ -2151,10 +2162,12 @@
         "data/manifests/operator_execution_runbook.json": {
           "follows": [
             "amount_parser_file",
-            "envelope_parser_file"
+            "envelope_parser_file",
+            "t1_real_rows",
+            "t1_real_summaries"
           ],
           "through": "the hash of a file that holds it",
-          "level": 3,
+          "level": 2,
           "written_by": "make operator-execution-runbook"
         },
         "data/manifests/pilot_pending_amendments.json": {
@@ -2190,6 +2203,16 @@
           "through": "the hash itself",
           "level": 1,
           "written_by": "make manifests"
+        },
+        "data/manifests/reproducibility_boundary.json": {
+          "follows": [
+            "amount_parser_file",
+            "engine_fingerprint",
+            "envelope_parser_file"
+          ],
+          "through": "the hash of a file that holds it",
+          "level": 2,
+          "written_by": "PYTHONPATH=src .venv/bin/python scripts/reproducibility_boundary.py --write"
         },
         "data/manifests/statute_mutant_rerun_readiness.json": {
           "follows": [
@@ -2288,10 +2311,12 @@
         "docs/OPERATOR_EXECUTION_RUNBOOK.md": {
           "follows": [
             "amount_parser_file",
-            "envelope_parser_file"
+            "envelope_parser_file",
+            "t1_real_rows",
+            "t1_real_summaries"
           ],
           "through": "the hash of a file that holds it",
-          "level": 3,
+          "level": 2,
           "written_by": "make operator-execution-runbook"
         },
         "paper/generated/tab-provenance.tex": {

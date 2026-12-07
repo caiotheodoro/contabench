@@ -23,21 +23,21 @@ These are the committed bytes this packet reads. `send_class` says whether the f
 | `data/manifests/review_pack/kits.json` | `ab392ca345291ad6af3d0f176af62d741fb0c4c2523627fcdfdc4d3eb68c9f8d` | 2019 | committed checksums of every kit member and archive | `never_sent` |
 | `docs/review/INSTRUCOES_REVISOR.md` | `326503c4d7cfa6dee8d5c82020e7c62f52066faba6f17a694302a0c7b60bee14` | 7043 | the reviewer instructions, copied into each kit | `inside_kit` |
 | `docs/REVIEW_PROTOCOL.md` | `6ce7c0c05f7021964af6cc1f9ccb794b61c6accc201ca05ce08862cb7264d841` | 25926 | the protocol the operator follows | `operator_only` |
-| `DECISIONS.md` | `0a7b7c95f9d5eebdb73ff97af474656239504595e08055839866967c74501e9b` | 1272713 | the decision log in which operator answers, resolution citations and intake lines stand | `never_sent` |
-| `data/closure/closure_spec.json` | `e5480c341cad994e32e6d1ea3b75af8add4cf80e7c4e4bea760318214d4086ab` | 128114 | closure gates for the open review decisions | `operator_only` |
+| `DECISIONS.md` | `1d20be21619f87d8d35adef24a8cd93f363c9534aa24ac33189f9d8fc3103af7` | 1320015 | the decision log in which operator answers, resolution citations and intake lines stand | `never_sent` |
+| `data/closure/closure_spec.json` | `df39c76aa8aca0b3344122fe387adf0e99d3c0cc3d279f7ac560d025002cf456` | 133290 | closure gates for the open review decisions | `operator_only` |
 | `data/operator/decision_register.json` | `2ffe85847dcb1d7c843cda3f114d1ea84d68a92262ec3b134772f5a79eaa4492` | 53100 | hand-kept register of operator questions, all undecided unless the operator acts | `operator_only` |
 | `docs/OPERATOR_DECISION_REGISTER.md` | `27d2c55667d19f4af3dc08231c35f107f1291522317ac9ecb0a9dbea8751c5b4` | 53076 | rendered operator-decision register used before engagement | `operator_only` |
-| `docs/REVIEW_BLIND_MINIMUM_PACKET.md` | `c7b0a2782d5ac9db1c0cf5457d7d4acb13be3757990d27523133c9d577e6670f` | 19916 | the undecided blind-minimum policy packet | `operator_only` |
-| `data/manifests/review_blind_minimum.json` | `644ced1a2fc70ac29c6a76654f4d61622f4f076a8664c8ea4790f3fbc339a858` | 65081 | scripted candidate-rule readings behind that packet | `operator_only` |
+| `docs/REVIEW_BLIND_MINIMUM_PACKET.md` | `2af05fcfe87cccb0de1ce6cfae4fda00fd961c1b47412ecf886c93789798df5f` | 22150 | the undecided blind-minimum policy packet | `operator_only` |
+| `data/manifests/review_blind_minimum.json` | `88f186ef30630bd7708ff9c1de33bf4ea940428f23d901c018b0ef616b17eb55` | 166232 | scripted candidate-rule readings behind that packet | `operator_only` |
 | `docs/REVIEW_PRODUCTION_PATH.md` | `c19a74c318454e85d1071cd73ab0331656810053d724c8993f5f028948704a57` | 25228 | the production-evidence path and refusal table | `operator_only` |
 | `data/manifests/review_production_path.json` | `cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd` | 41907 | machine-readable record of the production path and controls | `operator_only` |
 | `src/contabench/validators/review_pack.py` | `8bd598de872240f78a4d1c74212f5218718b0bf295c51a6ffa85c15973ba9494` | 47540 | pack, order, blinding and deterministic zip implementation | `operator_only` |
 | `src/contabench/validators/review_score.py` | `96e592d40e28eec6e0f916ee7078c67974a3df76080ebec31531dfb7fef60643` | 49090 | strict parser, worksheet, scorer and registered gate | `operator_only` |
 | `src/contabench/validators/review_workflow.py` | `ae22978c6e57e220a9f5ba4fa90642a05104c135ff6afdb4744b40c862239210` | 13026 | format check, import receipt, status and round archive implementation | `operator_only` |
 | `scripts/review_production_path.py` | `514ae5b2aa8629ff56d450dda7ec36b2b5f37bb55c48022d3eb757aaaaeeb90e` | 75314 | intake-line reader, production-path evaluator and status command | `operator_only` |
-| `scripts/review_blind_minimum.py` | `f0f8d8f3fe1029e02a038c1375f10c8437db4f32ffeab87cf86dc4f99e279564` | 53650 | candidate blind-minimum rules and scripted scenarios | `operator_only` |
-| `scripts/review_operator_packet.py` | `b38ab53778a7551b6732f727cbbd4f10cfac795042d3e806a8fa210d987d76a1` | 43781 | the script that builds this operator packet | `operator_only` |
-| `Makefile` | `89ca9973a58ad90887c593945aea1109da93a3b9d8aa2494d5d966d54ab0e866` | 98764 | the target names used by this runbook | `operator_only` |
+| `scripts/review_blind_minimum.py` | `6993044180fb98ac5eac44292fb168e9aca2a563ef9bfeff86811d077c4f8c2e` | 89029 | candidate blind-minimum rules and scripted scenarios | `operator_only` |
+| `scripts/review_operator_packet.py` | `4db4fa948edeb128e01d3d4e75437aa2d19740fa9b600c8731328f90980146c8` | 44762 | the script that builds this operator packet | `operator_only` |
+| `Makefile` | `3b73a688db077c27d761fab9c6733a230af50012176d7de8d175f156b9107475` | 99585 | the target names used by this runbook | `operator_only` |
 
 ## Regeneration fixed point
 
@@ -273,7 +273,7 @@ Withdrawal: any line that starts with the withdrawal marker, in any context, let
 
 ## Blind-minimum controls and open choices
 
-These controls are the D148 scripted scenarios, reproduced here so the operator does not have to assemble the policy packet from two places. They decide nothing: `decided` is `null` and the evidence status is `no_review_scripted_scenarios_only`.
+These controls are the D148 scripted scenarios, reproduced here so the operator does not have to assemble the policy packet from two places. The exact owner/professional decision packet is not copied into this file: it is the JSON pointer `/owner_professional_decision_packet` of `data/manifests/review_blind_minimum.json`, schema `contabench.review_minimum_blind_decision_packet.v1`. They decide nothing: `decided` is `null` and the evidence status is `no_review_scripted_scenarios_only`.
 
 | Question | Options the tree lists | Contract rows an answer touches |
 |---|---|---|
