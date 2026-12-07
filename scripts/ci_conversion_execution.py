@@ -106,7 +106,9 @@ def _validate_pending_rows(rows: Any, *, rel: str, seen: set[int]) -> None:
         if row.get("reported_status") not in _PENDING_STATUSES:
             raise PlanError(f"{rel}: pending run {run_id} has an uncontrolled reported_status")
         if "No conclusion is claimed" not in str(row.get("basis")):
-            raise PlanError(f"{rel}: pending run {run_id} does not say that no conclusion is claimed")
+            raise PlanError(
+                f"{rel}: pending run {run_id} does not say that no conclusion is claimed"
+            )
 
 
 def load_spec(root: Path) -> dict[str, Any]:
@@ -308,9 +310,7 @@ def build_execution_plan(
         row["blocks_execution_command"] = blocks
         pending_rows.append(row)
         if blocks:
-            blocking_pending.append(
-                {"run_id": run_id, "head_sha": sha, "state": row["state"]}
-            )
+            blocking_pending.append({"run_id": run_id, "head_sha": sha, "state": row["state"]})
 
     green_evidence_rows = [
         {
@@ -408,17 +408,17 @@ def self_check(root: Path) -> dict[str, Any]:
     )
     command = plan["execution_command"] or ""
     problems: list[str] = []
-    if plan["base_conversion_rows"]["n_rows"] != 49:
+    if plan["base_conversion_rows"]["n_rows"] != 59:
         problems.append(
-            f"base conversion rows are {plan['base_conversion_rows']['n_rows']}, not 49"
+            f"base conversion rows are {plan['base_conversion_rows']['n_rows']}, not 59"
         )
-    if plan["base_conversion_rows"]["n_exact_fetch_required"] != 49:
+    if plan["base_conversion_rows"]["n_exact_fetch_required"] != 59:
         problems.append(
             "base exact-fetch rows are "
-            f"{plan['base_conversion_rows']['n_exact_fetch_required']}, not 49"
+            f"{plan['base_conversion_rows']['n_exact_fetch_required']}, not 59"
         )
-    if plan["n_red_fetch_rows"] != 49:
-        problems.append(f"red fetch rows are {plan['n_red_fetch_rows']}, not 49")
+    if plan["n_red_fetch_rows"] != 59:
+        problems.append(f"red fetch rows are {plan['n_red_fetch_rows']}, not 59")
     green_ids = {row["run_id"] for row in plan["ancestor_green_fetch_rows"]}
     if WAVE12_GREEN_RUN_ID not in green_ids:
         problems.append("wave-12 green candidate 47666025729 is not exact ancestor green evidence")
@@ -439,14 +439,39 @@ def self_check(root: Path) -> dict[str, Any]:
     wave14 = {row["run_id"]: row for row in plan["wave14_reconciled_rows"]}
     for run_id in (47706642379, 47713778590):
         if wave14.get(run_id, {}).get("state") != "exact_fetch_required":
-            problems.append(f"wave-14 temporary run {run_id} is not exact_fetch_required in the plan")
+            problems.append(
+                f"wave-14 temporary run {run_id} is not exact_fetch_required in the plan"
+            )
         if f":{run_id}" not in command:
             problems.append(f"wave-14 temporary run {run_id} is absent from the execution command")
     for run_id in (47711141770, 47712690157):
         if wave14.get(run_id, {}).get("state") != "permanent_cancellation_kind_committed":
-            problems.append(f"wave-14 whole-cancelled run {run_id} is not kept as a permanent cancellation")
+            problems.append(
+                f"wave-14 whole-cancelled run {run_id} is not kept as a permanent cancellation"
+            )
         if f":{run_id}" in command:
-            problems.append(f"wave-14 whole-cancelled run {run_id} is wrongly in the red execution command")
+            problems.append(
+                f"wave-14 whole-cancelled run {run_id} is wrongly in the red execution command"
+            )
+    for run_id in (
+        47718474278,
+        47718810530,
+        47719236103,
+        47719728731,
+        47719807482,
+        47720801662,
+        47721819519,
+        47723682258,
+        47730124607,
+        47734792995,
+    ):
+        if f":{run_id}" not in command:
+            problems.append(f"wave-15 temporary run {run_id} is absent from the execution command")
+    for run_id in (47721237363, 47723097040, 47734172214):
+        if f":{run_id}" in command:
+            problems.append(
+                f"wave-15 whole-cancelled run {run_id} is wrongly in the red execution command"
+            )
     if plan["pending_rows"] != []:
         problems.append("the resolved wave-14 input still carries a pending row")
     for run_id in (47641496560, 47656872124):
