@@ -71,6 +71,7 @@ NAMED_RESUMED_RECORD_REL = "data/manifests/named_defects_98fff1a_wave10_resumed_
 NAMED_RUN_RECORD_REL = "data/manifests/named_defects_run.json"
 REVIEWER_INTAKE_REL = "data/manifests/reviewer_answer_intake.json"
 REVIEWER_LEDGER_REL = "data/legal_archive/answer_ledger.json"
+EVIDENCE_COMPLETION_REL = "data/manifests/evidence_completion_matrix.json"
 
 CLASSES = {
     "stand_in_exercise": (
@@ -840,6 +841,91 @@ def named_defect_resumed_journal(root: Path) -> dict[str, Any]:
     }
 
 
+def evidence_completion_matrix(root: Path) -> dict[str, Any]:
+    """Label the cross-domain completion matrix without promoting its controls to evidence."""
+    artifact = _json(root, EVIDENCE_COMPLETION_REL)
+    overall = artifact.get("overall", {})
+    controls = artifact.get("scripted_completion_controls", [])
+    domains = artifact.get("domains", [])
+    facts = {
+        "sha256": _sha(root / EVIDENCE_COMPLETION_REL),
+        "the_artifact_says_it_is_not_production_evidence": artifact.get("production_evidence")
+        is False,
+        "the_artifact_says_no_professional_was_contacted": artifact.get(
+            "no_professional_contacted"
+        )
+        is True,
+        "the_artifact_says_no_legal_source_was_fetched": artifact.get("no_legal_source_fetched")
+        is True,
+        "the_artifact_says_nothing_was_signed": artifact.get("nothing_signed") is True,
+        "the_artifact_says_no_key_was_enrolled": artifact.get("no_key_enrolled") is True,
+        "unknown_not_in_tree_blocks_completion": artifact.get(
+            "unknown_not_in_tree_blocks_completion"
+        )
+        is True,
+        "overall_complete": overall.get("complete"),
+        "open_domains": overall.get("open_domains"),
+        "n_open_domains": overall.get("n_open_domains"),
+        "domains": sorted(row.get("id") for row in domains),
+        "every_domain_incomplete": bool(domains)
+        and all(row.get("complete") is False for row in domains),
+        "scripted_completion_controls": len(controls),
+        "scripted_completion_controls_held": sum(row.get("held") is True for row in controls),
+        "matrix_problems": artifact.get("problems"),
+    }
+    problems = []
+    for key in (
+        "the_artifact_says_it_is_not_production_evidence",
+        "the_artifact_says_no_professional_was_contacted",
+        "the_artifact_says_no_legal_source_was_fetched",
+        "the_artifact_says_nothing_was_signed",
+        "the_artifact_says_no_key_was_enrolled",
+        "unknown_not_in_tree_blocks_completion",
+    ):
+        if facts[key] is not True:
+            problems.append(f"{EVIDENCE_COMPLETION_REL}: {key} no longer holds")
+    if facts["overall_complete"] is not False or facts["every_domain_incomplete"] is not True:
+        problems.append(
+            f"{EVIDENCE_COMPLETION_REL}: the open-state label is stale because a domain is complete"
+        )
+    if facts["n_open_domains"] != 4:
+        problems.append(
+            f"{EVIDENCE_COMPLETION_REL}: the label expected four open domains, not {facts['n_open_domains']}"
+        )
+    if not facts["scripted_completion_controls"] or facts[
+        "scripted_completion_controls"
+    ] != facts["scripted_completion_controls_held"]:
+        problems.append(f"{EVIDENCE_COMPLETION_REL}: a scripted completion control is missing or unheld")
+    if artifact.get("problems"):
+        problems.append(f"{EVIDENCE_COMPLETION_REL}: the matrix itself reports problems")
+    return {
+        "class": "scripted_control",
+        "labelled_files": [EVIDENCE_COMPLETION_REL],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": "the domain-specific professional, legal, strict-parsing and H4 evidence records named by the matrix",
+            "command": (
+                "perform the operator/professional/outside-evidence steps named in each owning "
+                "packet and decision entry; the matrix itself can never become that evidence"
+            ),
+            "in_the_tree": False,
+            "can_exist_when": (
+                "the owning artifacts record real professional review, legal source/answer, "
+                "strict-parsing and H4 signature evidence; even then this matrix remains a reader"
+            ),
+        },
+        "facts": facts,
+        "not_evidence_of": [
+            "a professional review, a sent review kit, a blind answer, adjudication or gold-error bound",
+            "a fetched legal source, a professional legal answer or the legal correctness of an L2/L3/L4 policy",
+            "an unwalked strict-parsing pair rehearsal, pair selection or strict-parsing signature",
+            "H4 model evidence, operator-key enrollment, operator attestation or an H4 signature",
+            "validation, CI conversion, RFB agreement, Guard G-b renewal, statute-mutant measurement or a named-defect matrix",
+        ],
+        "problems": problems,
+    }
+
+
 RECORDS = {
     "regeneration_only_exercise": regeneration_only,
     "review_kind_plantings": review_kind,
@@ -849,6 +935,7 @@ RECORDS = {
     "closure_controls": closure_controls,
     "named_defect_wave9_incomplete_journal": named_defect_incomplete_journal,
     "reviewer_answer_intake": reviewer_answer_intake,
+    "evidence_completion_matrix": evidence_completion_matrix,
     "named_defect_wave10_resumed_journal": named_defect_resumed_journal,
 }
 

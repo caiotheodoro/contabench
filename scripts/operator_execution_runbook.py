@@ -62,6 +62,10 @@ INPUTS = [
     ("data/manifests/h4_operator_key.json", "H4 operator key state"),
     ("data/manifests/h4_signoff_packet.json", "H4 evidence packet"),
     ("data/manifests/h4_signoff_rehearsal.json", "H4 rehearsal and forgery controls"),
+    (
+        "data/manifests/evidence_completion_matrix.json",
+        "cross-domain conservative evidence-completion matrix",
+    ),
     ("data/manifests/loss_profile_derivation.json", "loss-profile derivation"),
     ("data/manifests/loss_profile_sensitivity.json", "loss-profile sensitivity packet"),
     ("data/manifests/loss_profile_decision_deepening.json", "loss-profile adoption consequences"),
@@ -266,6 +270,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
     h4 = load_json(root, "data/manifests/h4_signoff.json")
     h4_key = load_json(root, "data/manifests/h4_operator_key.json")
     h4_rehearsal = load_json(root, "data/manifests/h4_signoff_rehearsal.json")
+    evidence_completion = load_json(root, "data/manifests/evidence_completion_matrix.json")
     loss_deep = load_json(root, "data/manifests/loss_profile_decision_deepening.json")
     paper_values = load_json(root, "data/paper/paper_values.json")
     mutants_freshness = load_json(root, "data/manifests/statute_mutants_freshness.json")
@@ -392,6 +397,23 @@ def build_manifest(root: Path) -> dict[str, Any]:
             ],
             "gb_renewal_record_status": gb_record["status"],
             "validation_receipts": validation_state,
+        },
+        "evidence_completion": {
+            "complete": evidence_completion["overall"]["complete"],
+            "open_domains": evidence_completion["overall"]["open_domains"],
+            "blocked_predicates_by_domain": evidence_completion["overall"][
+                "blocked_predicates_by_domain"
+            ],
+            "scripted_completion_controls_held": evidence_completion[
+                "n_scripted_completion_controls_held"
+            ],
+            "scripted_completion_controls": evidence_completion[
+                "n_scripted_completion_controls"
+            ],
+            "production_evidence": evidence_completion["production_evidence"],
+            "unknown_not_in_tree_blocks_completion": evidence_completion[
+                "unknown_not_in_tree_blocks_completion"
+            ],
         },
         "push_gate_merge_chain": {
             "register_rows": push_merge_rows,
@@ -1418,6 +1440,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
             "strict_pairs": "docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md",
             "signing_readers": "docs/SIGNING_READER_PARITY.md",
             "h4": "docs/H4_SIGNOFF_PACKET.md and docs/H4_SIGNOFF_REHEARSAL.md",
+            "cross_domain_completion": "docs/EVIDENCE_COMPLETION_MATRIX.md",
             "loss_profiles": "docs/LOSS_PROFILE_DECISION_DEEPENING.md",
             "push_gate_merge_chain": "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md",
             "paper": "docs/PAPER.md",
@@ -1507,6 +1530,11 @@ def render_block(m: dict[str, Any]) -> str:
                     "downstream evidence",
                     f"mutant freshness `{c['downstream_evidence']['statute_mutants_freshness_state']}`; adoption `{c['downstream_evidence']['statute_report_adoption_class']}`; G-b `{c['downstream_evidence']['gb_renewal_record_status']}`",
                     "no completed current full named-defect matrix; no current authorized G-b renewal evidence",
+                ],
+                [
+                    "cross-domain evidence completion",
+                    f"complete `{c['evidence_completion']['complete']}`; controls {c['evidence_completion']['scripted_completion_controls_held']}/{c['evidence_completion']['scripted_completion_controls']} held",
+                    "; ".join(c["evidence_completion"]["open_domains"]),
                 ],
             ],
         )

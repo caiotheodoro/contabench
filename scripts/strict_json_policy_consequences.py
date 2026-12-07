@@ -439,6 +439,10 @@ WRITTEN_BY = {
     ),
     "data/manifests/operator_execution_runbook.json": "make operator-execution-runbook",
     "docs/OPERATOR_EXECUTION_RUNBOOK.md": "make operator-execution-runbook",
+    "data/manifests/evidence_completion_matrix.json": "make evidence-completion-matrix",
+    "docs/EVIDENCE_COMPLETION_MATRIX.md": "make evidence-completion-matrix",
+    "data/manifests/evidence_provenance.json": "make evidence-provenance",
+    "docs/EVIDENCE_PROVENANCE.md": "make evidence-provenance",
     "data/manifests/statute_report_adoption_history.json": (
         "make statute-report-adoption; it names the trees of past runs"
     ),

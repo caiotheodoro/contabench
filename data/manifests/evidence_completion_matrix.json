@@ -1,0 +1,803 @@
+{
+  "decision": "DECISIONS.md D252",
+  "domains": [
+    {
+      "complete": false,
+      "completion_predicates": {
+        "blind_pass_and_resolution_satisfy_the_registered_rule": {
+          "blocks_completion": true,
+          "evidence_now": "there is no production report; the scripted minimum-blind demonstration is not a production report",
+          "required_evidence": "a production scorer report showing the blind-answer/resolution rule the operator registered, not merely the loose registered gate",
+          "state": "unknown_not_in_tree"
+        },
+        "production_kit_bound_and_sent_after_those_answers": {
+          "blocks_completion": true,
+          "evidence_now": "the tree binds kit bytes, but no operator/production event says a kit was sent after the rule decisions",
+          "required_evidence": "the committed kit hash, the sent file set, the operator intake statement and the dated decision chain required by the production path",
+          "state": "unknown_not_in_tree"
+        },
+        "random_part_bound_and_all_disputed_conventions_close_the_gate": {
+          "blocks_completion": true,
+          "evidence_now": "there is no production scorer report or adjudication worksheet",
+          "required_evidence": "a scorer report whose registered random-part gate passes and whose resolution/convention requirements are satisfied from committed responses",
+          "state": "unknown_not_in_tree"
+        },
+        "review_rule_questions_answered_before_any_kit": {
+          "blocks_completion": true,
+          "evidence_now": "10 operator review-rule questions remain open in the production path",
+          "required_evidence": "a dated operator decision for every production-path review question, including the minimum-blind Q1-Q6; 'leave as registered' is an answer",
+          "state": "no"
+        },
+        "two_professional_responses_imported_without_repair": {
+          "blocks_completion": true,
+          "evidence_now": "data/review/responses holds no file",
+          "required_evidence": "at least the registered number of response files under data/review/responses, imported byte-identically by review-import",
+          "state": "no"
+        }
+      },
+      "execution_sequence_not_permission": [
+        {
+          "action": "answer the review-rule and minimum-blind questions in dated DECISIONS.md entries before any kit is sent",
+          "actor": "operator",
+          "machine_check": "make review-production-path-check && make review-operator-packet-check",
+          "step": 1
+        },
+        {
+          "action": "if an answer changes a rule, change CONTRACTS.md and the scorer in the same committed decision; otherwise leave them byte-identical",
+          "actor": "operator",
+          "machine_check": "make review-pack-check && make review-dry-run-check && make review-blind-minimum-check",
+          "step": 2
+        },
+        {
+          "action": "build and send the exact committed kits, receive independent blind answers, then import each file without repair",
+          "actor": "operator and two professionals",
+          "machine_check": "make review-kit REVIEWER=A OUT=<dir>; make review-kit REVIEWER=B OUT=<dir>; make review-import RESPONSE=<file>",
+          "step": 3
+        },
+        {
+          "action": "resolve open items only after both blind responses are fixed, with entry refs satisfying the registered rule",
+          "actor": "the adjudicator required by the operator's answer",
+          "machine_check": "make review-score RESPONSES=<a b> ADJUDICATION=<worksheet> and make review-production-status",
+          "step": 4
+        }
+      ],
+      "forbidden_substitutes": [
+        "the scripted no-blind-answer demonstration of the weakness",
+        "review dry-run negative controls or reviewer-kind plantings",
+        "a response file copied by hand rather than imported",
+        "an operator inference that a kit was sent or a person is professional"
+      ],
+      "id": "professional_review_minimum_blind",
+      "production_evidence_exists": false,
+      "state_now": {
+        "evidence_reasons_open": [
+          "data/review/responses holds no file"
+        ],
+        "minimum_blind_packet_status": "undecided_no_professional_answer_exists",
+        "operator_review_questions_open": [
+          "review-adjudicator",
+          "review-t7-bound",
+          "review-not-gated-report-rule",
+          "review-minimum-files-rule",
+          "blind-minimum-Q1",
+          "blind-minimum-Q2",
+          "blind-minimum-Q3",
+          "blind-minimum-Q4",
+          "blind-minimum-Q5",
+          "blind-minimum-Q6"
+        ],
+        "production_stage": "designed_not_run",
+        "production_verdict": "refused",
+        "registered_weakness": {
+          "exact_scripted_demonstration": "no_blind_answer_cleared_by_both_reviewers_with_a_well_formed_entry",
+          "not_professional_evidence": true,
+          "pack_items": 236,
+          "pack_items_cleared_by_resolution": 236,
+          "pack_items_not_concordant_blind": 236,
+          "random_items": 200,
+          "random_items_not_concordant_blind": 200,
+          "registered_gate_passed_in_demonstration": true,
+          "statement": "The registered gate can pass when zero items of the pack are concordant in the blind pass and every item is cleared only after the gold is visible.",
+          "well_formed_resolution_features": [
+            "both reviewers adjudicate",
+            "the cited entry is dated after the answers",
+            "the cited entry names every response hash",
+            "the cited entry names every item"
+          ]
+        },
+        "responses_present": []
+      },
+      "title": "Professional review and the minimum-blind weakness"
+    },
+    {
+      "complete": false,
+      "completion_predicates": {
+        "consequential_tree_and_receipts_refreshed_or_explicitly_not_required": {
+          "blocks_completion": true,
+          "evidence_now": "no policy is chosen, so whether engine, corpus, gold or the RFB receipt must move is not yet decidable",
+          "required_evidence": "for the chosen policy, regenerated corpus/gold/proof/review artifacts as applicable and the RFB receipt path whenever a receipt-bound file moves, or an explicit dated statement why none is required",
+          "state": "unknown_not_in_tree"
+        },
+        "l2_l3_l4_owner_policies_chosen_after_the_evidence": {
+          "blocks_completion": true,
+          "evidence_now": "the evidence packet decides nothing and the intake records no answer",
+          "required_evidence": "dated owner decisions choosing or explicitly scoping out each L2, L3 and L4 policy, with the professional/source evidence each relies on named",
+          "state": "unknown_not_in_tree"
+        },
+        "professional_answers_recorded_through_the_intake_schema": {
+          "blocks_completion": true,
+          "evidence_now": "the answer ledger has 0 records and the intake says an_answer_is_in_the_tree=False",
+          "required_evidence": "the professional's filled answer sheet transcribed into the answer ledger under a dated owner decision, with channel separation preserved",
+          "state": "no"
+        },
+        "required_sources_acquired_and_rechecked_on_distinct_days": {
+          "blocks_completion": true,
+          "evidence_now": "the acquisition ledger has 0 records; the plan counts 0 targets with records of two days",
+          "required_evidence": "ledger records satisfying the acquisition plan's provenance and distinct-UTC-day recheck rules for every source the chosen policy relies on",
+          "state": "no"
+        }
+      },
+      "execution_sequence_not_permission": [
+        {
+          "action": "decide whether and when public legal-source acquisition may start; the packet itself is not permission",
+          "actor": "operator",
+          "machine_check": "make legal-source-acquisition-check",
+          "step": 1
+        },
+        {
+          "action": "fetch only the public sources named by the packet, inspect before ingest, and perform the distinct-day recheck protocol",
+          "actor": "operator or delegated evidence gatherer under that decision",
+          "machine_check": "the exact offline inspect/ingest commands of docs/LEGAL_SOURCE_EXECUTION_PACKET.md, then make legal-source-acquisition-check",
+          "step": 2
+        },
+        {
+          "action": "answer the committed Portuguese question sheet, including outra where the offered options do not state their position",
+          "actor": "tax professional",
+          "machine_check": "make reviewer-answer-intake-check after a lawful answer-ledger transcription",
+          "step": 3
+        },
+        {
+          "action": "choose or consciously scope out each L2/L3/L4 policy and execute every consequential rebuild/receipt path",
+          "actor": "owner/operator",
+          "machine_check": "the decision's own named checks; never this matrix as a substitute",
+          "step": 4
+        }
+      ],
+      "forbidden_substitutes": [
+        "prototype patch behavior in scratch copies",
+        "questions written in Portuguese but never asked",
+        "an empty ledger read as absence of obligation",
+        "a model's legal reasoning or any text generated for it"
+      ],
+      "id": "legal_l234_sources_and_answers",
+      "production_evidence_exists": false,
+      "state_now": {
+        "acquisition_records": 0,
+        "acts_named_and_not_archived": 7,
+        "addresses_requested": 0,
+        "answer_intake_says_no_answer": true,
+        "answer_records": 0,
+        "prototype_tests_are_full_suite": false,
+        "targets_with_records_of_two_days": 0
+      },
+      "title": "Legal L2/L3/L4 source acquisition, professional answers and owner policies"
+    },
+    {
+      "complete": false,
+      "completion_predicates": {
+        "both_strict_choices_signed_together_with_binding_line": {
+          "blocks_completion": true,
+          "evidence_now": "strict_json_signoff status is unsigned",
+          "required_evidence": "the filled signoff record and the operator-written SIGNS-STRICT-JSON line naming both choices, consequences, binding and decision",
+          "state": "no"
+        },
+        "four_run_matrix_archived_and_compared": {
+          "blocks_completion": true,
+          "evidence_now": "every pair remains not_run in the design manifest",
+          "required_evidence": "the two-interpreter/two-environment or two-machine matrix required by D169/D180, archived durably and compared under its evidence rules",
+          "state": "no"
+        },
+        "operator_selects_a_pair_without_adopting_its_policies": {
+          "blocks_completion": true,
+          "evidence_now": "every readiness-matrix selection is undecided",
+          "required_evidence": "a dated operator selection of the pair whose evidence is to be produced, expressly not adopting either policy",
+          "state": "no"
+        },
+        "the_needed_composition_scenario_exists_in_the_harness": {
+          "blocks_completion": true,
+          "evidence_now": "the committed harness lacks 6 proposed scenarios",
+          "required_evidence": "a committed harness change adding the selected pair's composition scenario, with the protocol's hash and rollback obligations",
+          "state": "no"
+        },
+        "walked_pair_evidence_accepted_for_the_exact_pair": {
+          "blocks_completion": true,
+          "evidence_now": "7 signature-gate pairs have walked_as null",
+          "required_evidence": "walked evidence for the exact strict-parsing pair being signed, or rejection of that pair as a candidate",
+          "state": "no"
+        }
+      },
+      "execution_sequence_not_permission": [
+        {
+          "action": "select the pair to walk, without treating evidence production as policy adoption",
+          "actor": "operator",
+          "machine_check": "make strict-json-unwalked-pair-readiness-check",
+          "step": 1
+        },
+        {
+          "action": "add only the required rehearsal scenario and controls, preserving rollback copies",
+          "actor": "operator/session under that selection",
+          "machine_check": "the preflight command block of the readiness package",
+          "step": 2
+        },
+        {
+          "action": "run and archive the prescribed matrix on the controlled interpreters/machines, then compare trees",
+          "actor": "operator/session",
+          "machine_check": "scripts/strict_json_unwalked_pair_run_control.py exactly as the readiness package prints it",
+          "step": 3
+        },
+        {
+          "action": "only after accepted pair evidence, fill and sign both strict choices together",
+          "actor": "operator",
+          "machine_check": "make strict-json-signoff-check",
+          "step": 4
+        }
+      ],
+      "forbidden_substitutes": [
+        "single-axis scenarios composed by implication",
+        "the migration rehearsal of other pairs",
+        "a successful scratch run with no durable four-run matrix",
+        "signing one strict choice before the other"
+      ],
+      "id": "strict_parsing_unwalked_pairs_and_signoff",
+      "production_evidence_exists": false,
+      "state_now": {
+        "blockers": [
+          "operator pair selection is undecided",
+          "the committed rehearsal harness lacks the proposed scenarios",
+          "the strict-parsing signoff record is unsigned",
+          "the second machine and the status of a hosted runner are not settled",
+          "the harness keeps no per-run output name and finished copies are removed",
+          "no run of the four-run matrix exists"
+        ],
+        "missing_composition_scenarios": [
+          "envelope_one_bare_object",
+          "number_plain_and_object_first_then_text",
+          "number_plain_and_one_bare_object",
+          "number_plain_and_one_object_bare_or_fenced",
+          "string_only_and_object_first_then_text",
+          "string_only_and_one_bare_object"
+        ],
+        "readiness_state": "blocked",
+        "ready_to_execute": false,
+        "signoff_decision": null,
+        "signoff_status": "unsigned",
+        "unwalked_signature_gate_pairs": [
+          "number_any + first_to_last_brace",
+          "number_any + one_bare_object",
+          "number_plain + object_first_then_text",
+          "number_plain + one_object_bare_or_fenced",
+          "number_plain + one_bare_object",
+          "string_only + object_first_then_text",
+          "string_only + one_bare_object"
+        ]
+      },
+      "title": "Strict parsing: unwalked pair evidence and unsigned joint signoff"
+    },
+    {
+      "complete": false,
+      "completion_predicates": {
+        "conservative_h4_reading_explicitly_chosen": {
+          "blocks_completion": true,
+          "evidence_now": "the packet chooses nothing and the signoff record is unsigned",
+          "required_evidence": "the operator's filled H4 record choosing the matrix cell and confidence-control disposition, with consequences stated",
+          "state": "unknown_not_in_tree"
+        },
+        "implementation_and_draft_support_the_chosen_levels": {
+          "blocks_completion": true,
+          "evidence_now": "the rehearsal records unimplemented levels and levels with no sentence in the draft for parts of the matrix",
+          "required_evidence": "either a conservative implemented/worded path or the explicit pre-registration/engineering changes the decision names before signature",
+          "state": "no"
+        },
+        "model_selective_prediction_evidence_exists_for_that_reading": {
+          "blocks_completion": true,
+          "evidence_now": "the rehearsal artifact says no model has a selective-prediction figure",
+          "required_evidence": "the model-run evidence the H4 reading interprets; scripted matrix rows are not model evidence",
+          "state": "no"
+        },
+        "operator_key_enrolled_and_anchor_checked": {
+          "blocks_completion": true,
+          "evidence_now": "h4_operator_key status is not_enrolled",
+          "required_evidence": "the operator-enrolled key in h4_operator_key.json and a successful anchor check against the operator-controlled account",
+          "state": "no"
+        },
+        "record_signed_by_operator_key_with_decision_line": {
+          "blocks_completion": true,
+          "evidence_now": "h4_signoff status is unsigned and attestation is None",
+          "required_evidence": "the exact payload signed by the enrolled operator key and the operator-written signing line in the dated decision entry",
+          "state": "no"
+        }
+      },
+      "execution_sequence_not_permission": [
+        {
+          "action": "read the packet and decide the exact matrix cell/control disposition; no recommendation in the packet is a choice",
+          "actor": "operator",
+          "machine_check": "make h4-signoff-check",
+          "step": 1
+        },
+        {
+          "action": "enroll the operator key and check its public anchor; no agent performs this step",
+          "actor": "operator",
+          "machine_check": "make h4-signoff-anchor-check",
+          "step": 2
+        },
+        {
+          "action": "fill the record, inspect the exact payload, sign it with the enrolled key and write the decision line",
+          "actor": "operator",
+          "machine_check": "make h4-signoff-payload, then make h4-signoff-check",
+          "step": 3
+        },
+        {
+          "action": "perform any pre-registration or h4-reading implementation change first and regenerate dependent artifacts",
+          "actor": "operator/session only as the decision directs",
+          "machine_check": "the checks named in that decision, not this matrix",
+          "step": 4
+        }
+      ],
+      "forbidden_substitutes": [
+        "the public rehearsal key printed in the rehearsal tool",
+        "a rehearsal path that reaches the operator-key step",
+        "mock matrix rows or scripted scenario draws",
+        "an unsigned record plus a correct-looking decision entry"
+      ],
+      "id": "h4_reading_signoff",
+      "production_evidence_exists": false,
+      "state_now": {
+        "levels_with_no_sentence_in_the_draft": {
+          "nev_inclusion": [
+            "low_end",
+            "identified_only"
+          ],
+          "recalibrated_scope": [
+            "majority",
+            "at_least_one"
+          ],
+          "reference_endpoint": [
+            "high"
+          ],
+          "zero_shot_rule": [
+            "chow_unscaled"
+          ]
+        },
+        "operator_key_status": "not_enrolled",
+        "packet_every_row_is_mock": true,
+        "rehearsal_summary": {
+          "of_those_complete_up_to_the_operators_key": 36,
+          "paths": 72,
+          "paths_against_the_matrix_that_complete": 0,
+          "paths_whose_disposition_the_matrix_reads": 36,
+          "rehearsed_records_the_freeze_item_passes": 0,
+          "reversals_rehearsed": 36,
+          "reversals_where_every_step_reads_as_stated": 36,
+          "unclassified_problems": []
+        },
+        "signoff_status": "unsigned",
+        "unimplemented_levels": {
+          "nev_inclusion": [
+            "low_end",
+            "identified_only"
+          ],
+          "recalibrated_scope": [
+            "majority",
+            "at_least_one"
+          ],
+          "reference_endpoint": [
+            "high"
+          ],
+          "zero_shot_rule": [
+            "chow_unscaled"
+          ]
+        }
+      },
+      "title": "H4 reading, operator key and unsigned attestation"
+    }
+  ],
+  "generated_by": "scripts/evidence_completion_matrix.py",
+  "inputs": {
+    "h4_operator_key": {
+      "path": "data/manifests/h4_operator_key.json",
+      "sha256": "072dede09f200e051480dd69c463b13354e9b4b438274825c73669ae5abbf71a"
+    },
+    "h4_signoff": {
+      "path": "data/manifests/h4_signoff.json",
+      "sha256": "1b02029bea3b4a096f12e40d50a7f93d550af323f9a5f88df7ae4831f3bd6b23"
+    },
+    "h4_signoff_packet": {
+      "path": "data/manifests/h4_signoff_packet.json",
+      "sha256": "dff81a25606277453014c1ab7bd521aa003a38bc720d067a62fbe24e80f8edce"
+    },
+    "h4_signoff_rehearsal": {
+      "path": "data/manifests/h4_signoff_rehearsal.json",
+      "sha256": "179ed4ce4b31276b5d812a87f0998a8f51b12e69e4169a24812298d999446151"
+    },
+    "legal_acquisition_ledger": {
+      "path": "data/legal_archive/acquisition_ledger.json",
+      "sha256": "3a8e0c90b720cb1696acec0e141c2e4d33f054b473ba9eb3b39d2fd9e10f622a"
+    },
+    "legal_acquisition_plan": {
+      "path": "data/legal_archive/acquisition_plan.json",
+      "sha256": "0495e64f0898de785b556081e8539fd7974f7e7e4d2f2665b505a74b73725d32"
+    },
+    "legal_answer_intake": {
+      "path": "data/manifests/reviewer_answer_intake.json",
+      "sha256": "1104ab03fe159143a0380bad790411d2869bb278d36022959d08a6f78029b6c2"
+    },
+    "legal_answer_ledger": {
+      "path": "data/legal_archive/answer_ledger.json",
+      "sha256": "d0c5fb717a37003f6d3f687bf4c8f9dcee2953d2609503a7f1afd575496b6776"
+    },
+    "legal_prototype_tests": {
+      "path": "data/manifests/legal_l234_prototype_tests.json",
+      "sha256": "9e7285d6880d527e6a315cc5e8793954236824310598297ea94bcf6b89130ee5"
+    },
+    "review_blind_minimum": {
+      "path": "data/manifests/review_blind_minimum.json",
+      "sha256": "88f186ef30630bd7708ff9c1de33bf4ea940428f23d901c018b0ef616b17eb55"
+    },
+    "review_operator_packet": {
+      "path": "data/manifests/review_operator_packet.json",
+      "sha256": "ab59568012833a71a3596ef91712b4ed989c4bffe92efcceccab340535951114"
+    },
+    "review_production_path": {
+      "path": "data/manifests/review_production_path.json",
+      "sha256": "cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd"
+    },
+    "strict_decision_evidence": {
+      "path": "data/manifests/strict_json_decision_evidence.json",
+      "sha256": "12f4b14471ff91611ea5d3b518bc0313e1b884bf81b3b49dc1802a9aa3f5db94"
+    },
+    "strict_migration_rehearsal": {
+      "path": "data/manifests/strict_json_migration_rehearsal.json",
+      "sha256": "6034e8134c787321ee4959b844551de177163af94609f34cbfc187e2c4eb17ef"
+    },
+    "strict_pair_readiness": {
+      "path": "data/manifests/strict_json_unwalked_pair_execution_readiness.json",
+      "sha256": "004b280fd2f0e087864b6370070cee9ebc3013c31b2b9bd913e58af081da6591"
+    },
+    "strict_signoff": {
+      "path": "data/manifests/strict_json_signoff.json",
+      "sha256": "417581c5487f304066cd2c6b2b0de8b854e51a5fee10c9f371736dc22bd91d37"
+    }
+  },
+  "limits": [
+    "This matrix is deliberately conservative: it does not infer outside events and it does not know whether an operator privately contacted anyone.",
+    "A yes in a future committed artifact is still not substantive correctness; the owning gate or decision entry must interpret it.",
+    "The scripted completion controls test only this file's all-required tri-state logic, never the underlying evidence systems.",
+    "The execution sequences are not permission. Several steps are operator-only or professional-only and must not be performed by an agent.",
+    "No domain closing here closes validation, CI conversion, RFB refresh, Guard G-b, statute mutants, named defects or paper readiness."
+  ],
+  "n_scripted_completion_controls": 16,
+  "n_scripted_completion_controls_held": 16,
+  "no_key_enrolled": true,
+  "no_legal_source_fetched": true,
+  "no_model_call": true,
+  "no_pair_selected": true,
+  "no_professional_contacted": true,
+  "no_test_frozen_item": true,
+  "nothing_signed": true,
+  "overall": {
+    "blocked_predicates_by_domain": {
+      "h4_reading_signoff": [
+        "conservative_h4_reading_explicitly_chosen",
+        "implementation_and_draft_support_the_chosen_levels",
+        "model_selective_prediction_evidence_exists_for_that_reading",
+        "operator_key_enrolled_and_anchor_checked",
+        "record_signed_by_operator_key_with_decision_line"
+      ],
+      "legal_l234_sources_and_answers": [
+        "consequential_tree_and_receipts_refreshed_or_explicitly_not_required",
+        "l2_l3_l4_owner_policies_chosen_after_the_evidence",
+        "professional_answers_recorded_through_the_intake_schema",
+        "required_sources_acquired_and_rechecked_on_distinct_days"
+      ],
+      "professional_review_minimum_blind": [
+        "blind_pass_and_resolution_satisfy_the_registered_rule",
+        "production_kit_bound_and_sent_after_those_answers",
+        "random_part_bound_and_all_disputed_conventions_close_the_gate",
+        "review_rule_questions_answered_before_any_kit",
+        "two_professional_responses_imported_without_repair"
+      ],
+      "strict_parsing_unwalked_pairs_and_signoff": [
+        "both_strict_choices_signed_together_with_binding_line",
+        "four_run_matrix_archived_and_compared",
+        "operator_selects_a_pair_without_adopting_its_policies",
+        "the_needed_composition_scenario_exists_in_the_harness",
+        "walked_pair_evidence_accepted_for_the_exact_pair"
+      ]
+    },
+    "complete": false,
+    "conservative_rule": "a domain completes only when every predicate is yes; no and unknown_not_in_tree both block",
+    "n_domains": 4,
+    "n_open_domains": 4,
+    "open_domains": [
+      "h4_reading_signoff",
+      "legal_l234_sources_and_answers",
+      "professional_review_minimum_blind",
+      "strict_parsing_unwalked_pairs_and_signoff"
+    ]
+  },
+  "problems": [],
+  "production_evidence": false,
+  "rehearsal_evidence_map": [
+    {
+      "artifact": "data/manifests/review_blind_minimum.json",
+      "does_not_supply": "professional review answers, a production report, or an operator choice",
+      "rehearsed_or_controlled": "candidate minimum-blind rules on scripted responses, including the zero-blind-concordance weakness"
+    },
+    {
+      "artifact": "data/manifests/review_production_path.json",
+      "does_not_supply": "a sent kit, a returned response, adjudication or gate passage",
+      "rehearsed_or_controlled": "production-path refusal controls in temporary repositories"
+    },
+    {
+      "artifact": "data/manifests/legal_l234_prototype_tests.json",
+      "does_not_supply": "the full suite, legal correctness, source acquisition or professional answers",
+      "rehearsed_or_controlled": "fixed focused tests against source-editing prototype patches in scratch copies"
+    },
+    {
+      "artifact": "data/manifests/strict_json_migration_rehearsal.json",
+      "does_not_supply": "the unwalked-pair evidence or authority to sign",
+      "rehearsed_or_controlled": "strict-parsing migration scenarios for pairs other than the unwalked compositions"
+    },
+    {
+      "artifact": "data/manifests/strict_json_unwalked_pair_execution_readiness.json",
+      "does_not_supply": "pair selection, harness scenarios, a four-run matrix or execution readiness",
+      "rehearsed_or_controlled": "command layout, durable-log design, controls and refusal accounting for a future unwalked-pair run"
+    },
+    {
+      "artifact": "data/manifests/h4_signoff_rehearsal.json",
+      "does_not_supply": "operator key enrollment, operator attestation, a passing freeze item or model evidence",
+      "rehearsed_or_controlled": "every H4 matrix cell and reversal path signed only with a public rehearsal key in scratch"
+    }
+  ],
+  "schema": "contabench.evidence_completion_matrix.v1",
+  "scripted_completion_controls": [
+    {
+      "control": "none",
+      "domain": "professional",
+      "expected_complete": true,
+      "held": true,
+      "matrix_logic_complete": true,
+      "means": "positive control: every required predicate yes completes the logic",
+      "scripted_facts": {
+        "blind_rule": true,
+        "gate": true,
+        "kit": true,
+        "responses": true,
+        "rules": true
+      }
+    },
+    {
+      "control": "rules",
+      "domain": "professional",
+      "expected_complete": false,
+      "held": true,
+      "matrix_logic_complete": false,
+      "means": "a production review cannot complete while the operator rule questions are open",
+      "scripted_facts": {
+        "blind_rule": true,
+        "gate": true,
+        "kit": true,
+        "responses": true,
+        "rules": false
+      }
+    },
+    {
+      "control": "responses",
+      "domain": "professional",
+      "expected_complete": false,
+      "held": true,
+      "matrix_logic_complete": false,
+      "means": "decided rules alone are not professional evidence",
+      "scripted_facts": {
+        "blind_rule": true,
+        "gate": true,
+        "kit": true,
+        "responses": false,
+        "rules": true
+      }
+    },
+    {
+      "control": "blind_rule",
+      "domain": "professional",
+      "expected_complete": false,
+      "held": true,
+      "matrix_logic_complete": false,
+      "means": "a passed loose gate cannot substitute for the registered blind-minimum rule",
+      "scripted_facts": {
+        "blind_rule": false,
+        "gate": true,
+        "kit": true,
+        "responses": true,
+        "rules": true
+      }
+    },
+    {
+      "control": "none",
+      "domain": "legal",
+      "expected_complete": true,
+      "held": true,
+      "matrix_logic_complete": true,
+      "means": "positive control: every required predicate yes completes the logic",
+      "scripted_facts": {
+        "answers": true,
+        "policies": true,
+        "receipts": true,
+        "sources": true
+      }
+    },
+    {
+      "control": "sources",
+      "domain": "legal",
+      "expected_complete": false,
+      "held": true,
+      "matrix_logic_complete": false,
+      "means": "professional answers do not supply missing source acquisition",
+      "scripted_facts": {
+        "answers": true,
+        "policies": true,
+        "receipts": true,
+        "sources": false
+      }
+    },
+    {
+      "control": "answers",
+      "domain": "legal",
+      "expected_complete": false,
+      "held": true,
+      "matrix_logic_complete": false,
+      "means": "source acquisition does not invent professional answers",
+      "scripted_facts": {
+        "answers": false,
+        "policies": true,
+        "receipts": true,
+        "sources": true
+      }
+    },
+    {
+      "control": "policies",
+      "domain": "legal",
+      "expected_complete": false,
+      "held": true,
+      "matrix_logic_complete": false,
+      "means": "evidence intake does not choose the owner policy",
+      "scripted_facts": {
+        "answers": true,
+        "policies": false,
+        "receipts": true,
+        "sources": true
+      }
+    },
+    {
+      "control": "none",
+      "domain": "strict",
+      "expected_complete": true,
+      "held": true,
+      "matrix_logic_complete": true,
+      "means": "positive control: every required predicate yes completes the logic",
+      "scripted_facts": {
+        "accepted": true,
+        "matrix": true,
+        "scenario": true,
+        "selection": true,
+        "signed": true
+      }
+    },
+    {
+      "control": "matrix",
+      "domain": "strict",
+      "expected_complete": false,
+      "held": true,
+      "matrix_logic_complete": false,
+      "means": "a selected pair and harness scenario are not the four-run evidence matrix",
+      "scripted_facts": {
+        "accepted": true,
+        "matrix": false,
+        "scenario": true,
+        "selection": true,
+        "signed": true
+      }
+    },
+    {
+      "control": "signed",
+      "domain": "strict",
+      "expected_complete": false,
+      "held": true,
+      "matrix_logic_complete": false,
+      "means": "pair evidence alone does not sign the strict choices",
+      "scripted_facts": {
+        "accepted": true,
+        "matrix": true,
+        "scenario": true,
+        "selection": true,
+        "signed": false
+      }
+    },
+    {
+      "control": "accepted",
+      "domain": "strict",
+      "expected_complete": false,
+      "held": true,
+      "matrix_logic_complete": false,
+      "means": "a signature cannot supply unwalked-pair evidence",
+      "scripted_facts": {
+        "accepted": false,
+        "matrix": true,
+        "scenario": true,
+        "selection": true,
+        "signed": true
+      }
+    },
+    {
+      "control": "none",
+      "domain": "h4",
+      "expected_complete": true,
+      "held": true,
+      "matrix_logic_complete": true,
+      "means": "positive control: every required predicate yes completes the logic",
+      "scripted_facts": {
+        "choice": true,
+        "implementation": true,
+        "key": true,
+        "model_evidence": true,
+        "signature": true
+      }
+    },
+    {
+      "control": "key",
+      "domain": "h4",
+      "expected_complete": false,
+      "held": true,
+      "matrix_logic_complete": false,
+      "means": "a signed-looking record without the enrolled operator key is incomplete",
+      "scripted_facts": {
+        "choice": true,
+        "implementation": true,
+        "key": false,
+        "model_evidence": true,
+        "signature": true
+      }
+    },
+    {
+      "control": "signature",
+      "domain": "h4",
+      "expected_complete": false,
+      "held": true,
+      "matrix_logic_complete": false,
+      "means": "key enrollment without the attested signature is incomplete",
+      "scripted_facts": {
+        "choice": true,
+        "implementation": true,
+        "key": true,
+        "model_evidence": true,
+        "signature": false
+      }
+    },
+    {
+      "control": "model_evidence",
+      "domain": "h4",
+      "expected_complete": false,
+      "held": true,
+      "matrix_logic_complete": false,
+      "means": "matrix rehearsal rows are not model selective-prediction evidence",
+      "scripted_facts": {
+        "choice": true,
+        "implementation": true,
+        "key": true,
+        "model_evidence": false,
+        "signature": true
+      }
+    }
+  ],
+  "unknown_not_in_tree_blocks_completion": true,
+  "what_this_is": "A conservative machine-readable completion matrix and execution rehearsal map for the open professional-review/minimum-blind, legal-evidence, strict-parsing and H4 evidence paths. It reads committed artifacts and controls only its own logic in memory. It chooses nothing, signs nothing and is not production evidence."
+}
