@@ -7,34 +7,34 @@
  "inputs": {
   "report": {
    "path": "data/manifests/statute_mutants_report.json",
-   "sha256": "77f9a605959522667e10e495fbb1b7f10971a9970c0ce86f42cabc3ddb42be26",
+   "sha256": "5f9694b9ce929edf4ce95c61f4422c23b9e05a6a5546bcb74b9c8426bda5709b",
    "run_on": {
-    "commit": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+    "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
     "tracked_files_changed": []
    },
    "python": "3.12.16",
    "pytest_processes_at_a_time": 1,
    "n_mutants": 51,
    "survivors": [],
-   "n_control_failures_not_counted_as_kills": 13,
+   "n_control_failures_not_counted_as_kills": 25,
    "mutant_list_is_the_scripts": true
   },
   "freshness": {
    "path": "data/manifests/statute_mutants_freshness.json",
-   "state": "behind",
-   "n_differ_and_make_the_report_stale": 18,
+   "state": "current_but_for_files_never_run_on_a_mutant",
+   "n_differ_and_make_the_report_stale": 0,
    "n_differ_and_are_never_run_on_a_mutant": 1
   },
   "adoption": {
    "path": "data/manifests/statute_report_adoption.json",
-   "hash_state": "behind",
-   "evidence_class": "kills_supported",
+   "hash_state": "current_but_for_files_never_run_on_a_mutant",
+   "evidence_class": "identical_but_for_files_never_run",
    "counts": {
     "kills_supported": 51,
     "kills_not_supported": 0,
     "survivors_holding": 0,
     "survivors_not_reverified": 0,
-    "differing_files": 19
+    "differing_files": 1
    }
   }
  },
@@ -57,175 +57,19 @@
   "required_rendering": "never render kills_supported as identical or as a full run of this tree; identical or the D105 byte-fresh exception may be rendered only when the adoption record itself carries that stronger class"
  },
  "state_on_this_tree": {
-  "hash_state": "behind",
-  "evidence_class": "kills_supported",
+  "hash_state": "current_but_for_files_never_run_on_a_mutant",
+  "evidence_class": "identical_but_for_files_never_run",
   "exact_report_byte_identity": false,
   "all_killed_rows_have_standing_tests": true,
   "survivors_in_the_committed_report": [],
   "survivors_not_reverified_on_this_tree": [],
   "files_that_differ": [
    {
-    "path": "tests/test_ci_conversion_execution.py",
-    "how": "added",
-    "role": "test_module",
-    "effect": "survivors",
-    "why": "its tests were run on no mutant"
-   },
-   {
-    "path": "tests/test_ci_merged_runs.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_ci_observation_recording.py",
-    "how": "added",
-    "role": "test_module",
-    "effect": "survivors",
-    "why": "its tests were run on no mutant"
-   },
-   {
-    "path": "tests/test_ci_recording_order.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_final_validation_chain.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_freeze_tools.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_generated_staleness.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_named_defect_gates.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_named_defect_harvest.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_named_defect_run.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_number_channel_loss_sensitivity.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_operator_decision_agenda.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_operator_execution_runbook.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_reproducibility_boundary.py",
-    "how": "added",
-    "role": "test_module",
-    "effect": "survivors",
-    "why": "its tests were run on no mutant"
-   },
-   {
-    "path": "tests/test_review_blind_minimum.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_review_operator_packet.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_segmented_validate.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
     "path": "tests/test_statute_mutants_report.py",
     "how": "changed",
     "role": "test_module",
     "effect": "none",
     "why": "no test of the file is run on a mutant (D105)"
-   },
-   {
-    "path": "tests/test_wave4_residual_audit.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
    }
   ]
  },
@@ -244,8 +88,8 @@
    "strength_order_strongest_first": 2,
    "meaning": "the only files that differ are test files the run left out as a whole (D105)",
    "byte_freshness_meaning": "byte-fresh only under the never-run-file exception of D105",
-   "is_the_exact_class_on_this_tree": false,
-   "the_class_on_this_tree_is_at_least_this": false,
+   "is_the_exact_class_on_this_tree": true,
+   "the_class_on_this_tree_is_at_least_this": true,
    "is_an_owner_acceptance_choice": false
   },
   {
@@ -254,7 +98,7 @@
    "meaning": "every other file that differs has the syntax tree the run had, and every mutant of a mutated file gives the same syntax tree planted in either: no row is expected to move",
    "byte_freshness_meaning": "not byte identity",
    "is_the_exact_class_on_this_tree": false,
-   "the_class_on_this_tree_is_at_least_this": false,
+   "the_class_on_this_tree_is_at_least_this": true,
    "is_an_owner_acceptance_choice": false
   },
   {
@@ -262,7 +106,7 @@
    "strength_order_strongest_first": 4,
    "meaning": "no engine or shared test file moved in behaviour; every killed row names a test of a file that did not move and reads no file that moved; survivors are not reverified when a test file was added or changed",
    "byte_freshness_meaning": "not byte identity",
-   "is_the_exact_class_on_this_tree": true,
+   "is_the_exact_class_on_this_tree": false,
    "the_class_on_this_tree_is_at_least_this": true,
    "is_an_owner_acceptance_choice": false
   },
@@ -320,13 +164,13 @@
  },
  "integration_quotation_before_fresh_full_run": {
   "applies_until": "a fresh full control-plus-every-mutant run of the integration or owner target commit is completed, committed, refreshed and read under the post-run protocol",
-  "operative_on_this_tree": true,
-  "why_operative_on_this_tree": "operative on this tree because the adoption record is not byte-fresh",
+  "operative_on_this_tree": false,
+  "why_operative_on_this_tree": "not operative as a before-fresh-run limitation on this tree because the adoption class is `identical_but_for_files_never_run`; the owner-policy and unhashed-input limits remain",
   "status": "conservative semantic boundary; not an owner acceptance policy",
   "artifact_backed_state_integration_may_quote": [
    {
     "key": "committed_report_scope",
-    "statement": "The committed statute-mutant report records one control measurement plus one run of each of the 51 planted statutory mutants on commit 2320a6dffd7be64e7a3c562e557034a5428a214c; it lists 0 survivors and 13 control failures not counted as kills.",
+    "statement": "The committed statute-mutant report records one control measurement plus one run of each of the 51 planted statutory mutants on commit 09504a5c420927b59f2000d2eb93161a2885635e; it lists 0 survivors and 25 control failures not counted as kills.",
     "must_cite": [
      "data/manifests/statute_mutants_report.json"
     ],
@@ -335,7 +179,7 @@
    },
    {
     "key": "current_currency_state",
-    "statement": "On the tree this artifact describes, the hash state is `behind` and the adoption class is `kills_supported`; `kills_supported` is a content reading, not a mutant run of this tree.",
+    "statement": "On the tree this artifact describes, the hash state is `current_but_for_files_never_run_on_a_mutant` and the adoption class is `identical_but_for_files_never_run`; that class is byte-fresh under the D105 exception: the only differing hashed files are test files the run deselected as a whole. It is still an adoption reading of the committed report bytes, not a new mutant run, pytest process or owner acceptance decision.",
     "must_cite": [
      "data/manifests/statute_mutants_freshness.json",
      "data/manifests/statute_report_adoption.json"
@@ -345,31 +189,31 @@
    },
    {
     "key": "content_support",
-    "statement": "Every row classified as supported still names at least one behaviour test in a file that did not move; this is weaker than byte identity and does not reverify survivors or the control list.",
+    "statement": "Every row classified as supported still names at least one behaviour test in a file that did not move, and the byte-fresh adoption class is stronger than the weaker kills_supported content reading. It does not decide owner acceptance and does not compare scripts, data files or documents outside the report hash.",
     "must_cite": [
      "data/manifests/statute_report_adoption.json"
     ],
-    "may_carry": "a bounded content reading of killed rows while the exact class is kills_supported",
+    "may_carry": "the byte-fresh adoption reading and its exact hash scope",
     "must_not_imply": "owner acceptance, current-tree mutation coverage or stability of controls"
    },
    {
     "key": "differing_suite_files",
-    "statement": "The adoption record lists 19 hashed suite files that differ from the run; scripts, data files and documents tests read remain outside that hash scope.",
+    "statement": "The adoption record lists 1 hashed suite files that differ from the run, all under the never-run-file exception it records; scripts, data files and documents tests read remain outside that hash scope.",
     "must_cite": [
      "data/manifests/statute_report_adoption.json"
     ],
-    "may_carry": "the size and boundary of the freshness gap",
+    "may_carry": "the exact D105 exception and the boundary of the hash scope",
     "must_not_imply": "that the unhashed inputs were compared or are unchanged"
    },
    {
     "key": "open_residual",
-    "statement": "Statute-mutant evidence remains behind byte identity, the owner's adoption policy is open, and a fresh full control-plus-every-mutant run is still missing.",
+    "statement": "A fresh full control-plus-every-mutant report exists on the commit named in the report and the hashed suite is byte-fresh under the class the adoption record names; the owner's adoption policy remains open, and scripts, data files, documents and later suite changes remain outside or ahead of that byte reading.",
     "must_cite": [
      "data/manifests/statute_mutants_freshness.json",
      "data/manifests/statute_report_adoption.json",
      "docs/CLOSURE_MATRIX.md"
     ],
-    "may_carry": "the honest integration residual",
+    "may_carry": "the artifact-backed freshness state and the open owner-policy residual",
     "must_not_imply": "closure of issue 21 or of verifier-statute-report-fresh"
    }
   ],
@@ -678,7 +522,7 @@
     "require": "equivalent",
     "means": "a difference of comments and layout also counts",
     "owes": "nothing is owed for a formatting change; a test added still owes a full run",
-    "met_on_this_tree": false
+    "met_on_this_tree": true
    },
    {
     "require": "kills_supported",
@@ -712,7 +556,7 @@
  ],
  "rerun_required": {
   "to_restore_identical_byte_identity": {
-   "full_report_run_required": true,
+   "full_report_run_required": false,
    "selective_scope_can_suffice": false,
    "because": "the report hashes the whole tracked source-and-test suite at the start of one run; a later partial mode does not rewrite those suite hashes"
   },
@@ -721,7 +565,7 @@
    "because": "every killed row still names at least one behaviour test in a file that did not move"
   },
   "to_reverify_survivors_and_the_control_list": {
-   "full_report_run_required": true,
+   "full_report_run_required": false,
    "because": "an added or changed test can fail on a survivor and can enter the control list; the content reading does not run it"
   }
  },
@@ -849,7 +693,7 @@
   {
    "check": "mutant_list_matches_committed_report",
    "proves": "the committed report rows and this script name the same mutant list",
-   "does_not_prove": "that the report is current; on this tree the report is not byte-fresh"
+   "does_not_prove": "that the report is current; the report is byte-fresh under the adoption class on this tree"
   },
   {
    "check": "no_live_statute_mutant_runner",
