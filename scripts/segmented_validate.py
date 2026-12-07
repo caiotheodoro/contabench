@@ -556,7 +556,7 @@ def harvest_interrupted_run(run_dir: Path) -> tuple[dict[str, Any], bool]:
     itself recorded one before dying.
     """
     receipt = load_receipt(run_dir)
-    if receipt.get("finished") or receipt.get("state") != "running":
+    if receipt.get("finished"):
         return receipt, False
     lock_state = runner_lock_state(run_dir)
     if lock_state == "active":
@@ -583,12 +583,27 @@ def harvest_interrupted_run(run_dir: Path) -> tuple[dict[str, Any], bool]:
         nodeids = collection.get("nodeids", [])
         size = int(receipt["segmentation"]["segment_size"])
         segments = [nodeids[i : i + size] for i in range(0, len(nodeids), size)]
-        states = mark_interrupted_segments(run_dir, segments, reason)
+        states, segments_marked = mark_interrupted_segments(run_dir, segments, reason)
+        changed = changed or segments_marked
         refresh_progress(receipt, states)
+    # Dead running rows must be harvested whether the receipt still says `running` (the runner
+    # died unobserved) or already says `incomplete` (an earlier interruption was recorded and a
+    # later resumed runner died unobserved). Only when neither is the case is there nothing to
+    # harvest.
+    if not changed and receipt.get("state") != "running":
+        return receipt, False
+    changed = True
     receipt["state"] = "incomplete"
     receipt["finished"] = False
     receipt["run_complete"] = False
     receipt["proof_of_no_failure"] = False
+    prior: dict[str, Any] = {}
+    for key in ("incomplete_reason", "interrupted_by", "timeout", "harvested_interruption"):
+        if key in receipt:
+            prior[key] = receipt.pop(key)
+    if prior:
+        prior["superseded_by_harvest_utc"] = _now()
+        receipt.setdefault("interruption_events", []).append(prior)
     receipt["incomplete_reason"] = "unobserved interruption harvested before validation completed"
     receipt["harvested_interruption"] = {
         "harvested_utc": _now(),
@@ -850,7 +865,7 @@ def refresh_progress(receipt: dict[str, Any], segment_states: list[dict[str, Any
 
 def mark_interrupted_segments(
     run_dir: Path, segments: list[list[str]], reason: str
-) -> list[dict[str, Any]]:
+) -> tuple[list[dict[str, Any]], bool]:
     states = []
     changed = False
     for index, nodeids in enumerate(segments):
@@ -869,7 +884,7 @@ def mark_interrupted_segments(
     if changed:
         for state in states:
             write_segment_state(run_dir, int(state["segment"]), state)
-    return states
+    return states, changed
 
 
 def passing_segment_attempt(rc: int | None, analysis: dict[str, Any]) -> bool:
@@ -893,7 +908,7 @@ def run_test_segments(
     echo: bool,
     timeout_seconds: int | None = None,
 ) -> tuple[str, list[dict[str, Any]]]:
-    states = mark_interrupted_segments(run_dir, segments, "resume found the segment marked running")
+    states, _marked = mark_interrupted_segments(run_dir, segments, "resume found the segment marked running")
     ran_this_invocation = 0
     current_index: int | None = None
     try:
@@ -1098,6 +1113,21 @@ def execute_run(
                     "the tool versions of this run differ; refusing to blend environments: "
                     + json.dumps(env_mismatch, sort_keys=True)
                 )
+            if receipt.get("state") != "running":
+                # A runner is active again. The receipt must say so while work is in flight:
+                # otherwise an unobserved death of a resumed run is indistinguishable from a
+                # recorded interruption, and harvest cannot tell dead running work is present.
+                # The interrupted attempts themselves stay durable in the step and segment
+                # rows; the superseded receipt-level exit summary is moved, never erased.
+                prior: dict[str, Any] = {}
+                for key in ("incomplete_reason", "interrupted_by", "timeout", "harvested_interruption"):
+                    if key in receipt:
+                        prior[key] = receipt.pop(key)
+                if prior:
+                    prior["superseded_by_resume_utc"] = _now()
+                    receipt.setdefault("interruption_events", []).append(prior)
+                receipt["state"] = "running"
+                save_receipt(run_dir, receipt)
             cwd = repo
             if scratch_mode:
                 scratch = Scratch(repo, run_dir / "workspace", receipt["commit"])

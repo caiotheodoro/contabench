@@ -380,3 +380,78 @@ def test_harvest_marks_a_dead_running_attempt_interrupted_without_rerunning(tmp_
     resumed = sv.resume_run(run_dir, tools(), None, False)
     assert resumed["state"] == "passed"
     assert [len(segment_state(run_dir, i)["attempts"]) for i in range(3)] == [1, 2, 1]
+
+
+@needs_git
+def test_resume_restores_running_state_and_preserves_the_prior_exit_summary(tmp_path: Path) -> None:
+    # D241: a resumed runner is active work again. If it then dies unobserved, the receipt must
+    # not still read as the earlier recorded interruption, or harvest cannot see the death.
+    toy = ToyRepo(tmp_path, count=3)
+    partial, run_dir = start(toy, tmp_path / "run", segment_size=1, max_segments=1, echo=False)
+    assert partial["state"] == "incomplete"
+    assert "diagnostic segment limit" in partial["incomplete_reason"]
+
+    resumed = sv.resume_run(run_dir, tools(), 1, False)
+    # The prior receipt-level exit summary was moved into interruption events, never erased,
+    # when the resume transitioned the receipt back to running.
+    events = resumed.get("interruption_events", [])
+    assert any(
+        "diagnostic segment limit" in str(event.get("incomplete_reason")) for event in events
+    )
+    assert all("superseded_by_resume_utc" in event for event in events)
+
+    finished = sv.resume_run(run_dir, tools(), None, False)
+    assert finished["state"] == "passed"
+    assert finished["proof_of_no_failure"] is True
+    assert sv.check_run(run_dir) == []
+
+
+@needs_git
+def test_harvest_recovers_dead_work_when_an_earlier_interruption_was_already_recorded(
+    tmp_path: Path,
+) -> None:
+    # D241: the wave-14 shared-machine failure mode is repeated interruption. After a first
+    # interruption is recorded the receipt says `incomplete`, so a hard-killed resumed runner
+    # leaves dead running rows beside a receipt that is not `running`. Harvest must still mark
+    # them; before the repair it returned `nothing to harvest` and left the segment `running`
+    # forever.
+    toy = ToyRepo(tmp_path, count=3)
+    partial, run_dir = start(toy, tmp_path / "run", segment_size=1, max_segments=1, echo=False)
+    assert partial["state"] == "incomplete"
+
+    receipt = sv.load_receipt(run_dir)
+    assert receipt["state"] == "incomplete"
+    assert receipt.get("incomplete_reason")
+    lock = run_dir / "runner.lock"
+    lock.unlink(missing_ok=True)
+    nodes = json.loads((run_dir / "collection.json").read_text(encoding="utf-8"))["nodeids"]
+    second = sv.load_segment_state(run_dir, 1, [nodes[1]])
+    second["state"] = "running"
+    second["attempts"] = [{"attempt": 1, "state": "running", "started_utc": "2026-01-01T00:00:00Z"}]
+    sv.write_segment_state(run_dir, 1, second)
+
+    harvested, changed = sv.harvest_interrupted_run(run_dir)
+    assert changed is True
+    assert harvested["state"] == "incomplete"
+    assert harvested["proof_of_no_failure"] is False
+    assert harvested["harvested_interruption"]["signal"] is None
+    assert harvested["harvested_interruption"]["validation_failure"] is False
+    # The earlier recorded interruption is preserved in the events, never erased.
+    assert any(
+        "diagnostic segment limit" in str(event.get("incomplete_reason"))
+        for event in harvested.get("interruption_events", [])
+    )
+    state = segment_state(run_dir, 1)
+    assert state["state"] == "pending"
+    assert state["attempts"][0]["state"] == "interrupted"
+    assert "exact signal" in state["attempts"][0]["interruption"]
+    assert sv.check_run(run_dir) == []
+
+    # A second harvest has nothing left to mark and says so honestly.
+    again, changed_again = sv.harvest_interrupted_run(run_dir)
+    assert changed_again is False
+    assert again["state"] == "incomplete"
+
+    resumed = sv.resume_run(run_dir, tools(), None, False)
+    assert resumed["state"] == "passed"
+    assert [len(segment_state(run_dir, i)["attempts"]) for i in range(3)] == [1, 2, 1]
