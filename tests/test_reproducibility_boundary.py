@@ -8,6 +8,7 @@ classification on copied receipt-bound sources only.
 from __future__ import annotations
 
 import importlib.util
+import json
 import shutil
 from pathlib import Path
 
@@ -122,6 +123,42 @@ def test_a_receipt_bound_file_move_is_classified_as_receipt_invalidating(tmp_pat
     assert moved == ["src/contabench/rules/transition.py"]
 
 
+def _write_json(path: Path, value: dict) -> None:
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def test_an_upstream_pin_move_is_classified_as_receipt_invalidating(tmp_path: Path) -> None:
+    copied = _copy_rfb_boundary_inputs(tmp_path)
+    repos = json.loads((copied / rb.RFB_REPOS_REL).read_text(encoding="utf-8"))
+    repos["repos"]["calculadora-rtc-regime-regular"]["commit_sha"] = "0" * 40
+    _write_json(copied / rb.RFB_REPOS_REL, repos)
+    after = rb.rfb_boundary(copied)
+    assert after["upstream_pin"]["matches"] is False
+    assert after["evidence_class"] == "not_a_current_valid_rfb_receipt"
+
+
+def test_a_failing_receipt_verdict_is_not_promoted_by_matching_files(tmp_path: Path) -> None:
+    copied = _copy_rfb_boundary_inputs(tmp_path)
+    receipt = json.loads((copied / rb.RFB_RECEIPT_REL).read_text(encoding="utf-8"))
+    receipt["passed"] = False
+    _write_json(copied / rb.RFB_RECEIPT_REL, receipt)
+    after = rb.rfb_boundary(copied)
+    assert after["file_binding"]["matches"] is True
+    assert after["upstream_pin"]["matches"] is True
+    assert after["evidence_class"] == "not_a_current_valid_rfb_receipt"
+
+
+def test_an_uncaught_negative_control_is_receipt_invalidating(tmp_path: Path) -> None:
+    copied = _copy_rfb_boundary_inputs(tmp_path)
+    receipt = json.loads((copied / rb.RFB_RECEIPT_REL).read_text(encoding="utf-8"))
+    receipt["negative_control"]["discrepancies"] = 0
+    _write_json(copied / rb.RFB_RECEIPT_REL, receipt)
+    after = rb.rfb_boundary(copied)
+    assert after["file_binding"]["matches"] is True
+    assert after["upstream_pin"]["matches"] is True
+    assert after["evidence_class"] == "not_a_current_valid_rfb_receipt"
+
+
 def test_runbooks_are_exact_boundaries_not_permissions(boundary: dict) -> None:
     rfb_steps = boundary["rfb_guard_g_a"]["operator_runbook"]["steps"]
     gb_steps = boundary["leak_guard_g_b"]["operator_runbook"]["steps"]
@@ -181,6 +218,69 @@ def test_measurement_steps_carry_exact_operator_only_controls(boundary: dict) ->
     assert all(set(step["control"]) == rb.CONTROL_KEYS for step in rfb_steps + gb_steps)
 
 
+def test_rfb_refresh_packet_is_a_static_operator_only_lifecycle(boundary: dict) -> None:
+    packet = boundary["rfb_guard_g_a"]["operator_refresh_packet"]
+    assert packet["schema"] == "contabench.rfb_refresh_packet.v1"
+    assert packet["status"] == "static_rehearsal_package_not_executed"
+    assert packet["generation"] == {
+        "executes_no_runbook_command": True,
+        "contacts_no_network_or_docker": True,
+        "writes_no_measurement_evidence": True,
+        "substitutes_for_no_operator_decision": True,
+    }
+    assert packet["authority"]["end_to_end_refresh_actor"] == "operator_only"
+    assert set(packet["provenance_minimum"]) == {
+        "before_live_measurement",
+        "at_live_measurement",
+        "after_live_measurement",
+    }
+    failure_artifact = packet["failure_artifact_convention"]
+    assert failure_artifact["path_pattern"] == (
+        "data/manifests/rfb_refresh_failures/<operator-attempt-label>.receipt.json"
+    )
+    assert failure_artifact["required_content"].startswith("the byte-for-byte receipt bytes")
+    assert (
+        "does not prove whether endpoint failure happened before or after vector comparisons"
+        in (failure_artifact["does_not_license"])
+    )
+    outcome_ids = {row["id"] for row in packet["outcome_classes"]}
+    assert outcome_ids == rb.RFB_OUTCOME_IDS
+    by_id = {row["id"]: row for row in packet["outcome_classes"]}
+    assert by_id["live_interrupted_before_receipt_write"]["measurement_status"] == (
+        "incomplete_not_a_measurement"
+    )
+    assert (
+        "never rolled back into a passing receipt"
+        in (by_id["live_completed_measurement_failure"]["rollback"])
+    )
+    assert "no same-input rollback" in by_id["live_operational_failure_written"]["rollback"]
+    assert set(packet["copied_input_rehearsal"]["cases"]) == rb.RFB_REHEARSED_INVALIDATION_IDS
+    assert packet["copied_input_rehearsal"]["executed_by_this_artifact"] is False
+    for step in boundary["rfb_guard_g_a"]["operator_runbook"]["steps"]:
+        assert rb.RFB_RUNTIME_KEYS <= set(step)
+        assert step["provenance_capture"]
+        assert step["failure_capture"]
+        assert step["rollback"]
+    live_step = boundary["rfb_guard_g_a"]["operator_runbook"]["steps"][4]
+    assert "the receipt SHA-256 immediately before the command" in live_step["provenance_capture"]
+    assert "shell exit status" in " ".join(live_step["provenance_capture"])
+    assert "backfilling and is forbidden" in live_step["rollback"]
+
+
+def test_rfb_attempt_classifier_rehearsal_is_in_memory_and_exact() -> None:
+    rehearsal = rb.rehearse_rfb_attempt_classifier()
+    assert rehearsal["not_measurement_evidence"] is True
+    assert rehearsal["all_held"] is True
+    rows = {row["case"]: row for row in rehearsal["rows"]}
+    assert rows["interrupted_before_write"]["got"] == "live_interrupted_before_receipt_write"
+    assert rows["failed_before_write"]["got"] == "live_failed_before_receipt_write"
+    assert rows["operational_error_written"]["got"] == "live_operational_failure_written"
+    assert "no same-input rollback" in rows["operational_error_written"]["rollback_boundary"]
+    assert rows["measured_failure_written"]["got"] == "live_completed_measurement_failure"
+    assert rows["pass_written"]["got"] == "live_completed_pass"
+    assert rows["hash_moved_receipt_missing"]["got"] == "capture_inconsistent_or_incomplete"
+
+
 def test_static_control_validation_passes_on_this_tree(boundary: dict) -> None:
     validation = boundary["static_control_validation"]
     assert validation["schema"] == rb.CONTROL_VALIDATION_SCHEMA
@@ -191,6 +291,14 @@ def test_static_control_validation_passes_on_this_tree(boundary: dict) -> None:
         "rfb_exactly_one_live_receipt_step",
         "rfb_live_step_is_operator_controlled",
         "rfb_runbook_has_no_probe_or_frozen_step",
+        "rfb_steps_carry_provenance_failure_rollback",
+        "rfb_refresh_packet_is_static_not_measurement",
+        "rfb_refresh_provenance_covers_before_at_after_live",
+        "rfb_failure_artifact_convention_is_exact",
+        "rfb_failure_classes_cover_the_refresh_lifecycle",
+        "rfb_attempt_classifier_rehearsal_holds",
+        "rfb_invalidation_rehearsal_covers_static_classes",
+        "rfb_rollback_forbids_passing_receipt_backfill",
         "gb_exactly_one_probe_step",
         "gb_probe_step_is_grant_and_operator_controlled",
         "gb_operator_decision_precedes_probe",
@@ -285,6 +393,9 @@ def test_document_states_the_hard_boundaries() -> None:
         "An agent must never write that grant",
         "staleness does not license an agent",
         "does not close issue 22",
+        "no same-input rollback",
+        "classify_rfb_attempt",
+        "capture defect, not evidence",
     ):
         assert needle in normalized
     generated = doc[doc.index(rb.BEGIN) : doc.index(rb.END) + len(rb.END)]

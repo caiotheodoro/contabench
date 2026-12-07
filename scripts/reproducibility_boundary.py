@@ -239,6 +239,515 @@ def _gb_controls() -> dict[str, dict[str, Any]]:
     )
 
 
+def _rfb_step_runtime() -> dict[str, dict[str, Any]]:
+    """Provenance, failure-capture and rollback requirements attached to each runbook step.
+
+    These fields are instructions for a future operator-run attempt. Generating the boundary
+    captures none of the runtime values and rehearses no command.
+    """
+
+    def row(provenance: list[str], failure_capture: str, rollback: str) -> dict[str, Any]:
+        return {
+            "provenance_capture": provenance,
+            "failure_capture": failure_capture,
+            "rollback": rollback,
+        }
+
+    return {
+        "1": row(
+            [
+                "the operator's reason or decision reference for spending a live comparison",
+                "the static checker output that justified or refused continuation",
+            ],
+            "A static refusal is not an RFB measurement failure; preserve it as the stop reason.",
+            "Nothing has been prepared and no tracked measurement file may be touched.",
+        ),
+        "2": row(
+            [
+                "the clone origin URL and whether the clone was created or reused",
+                "the external clone path and its pre-step HEAD when reused",
+            ],
+            "Preserve the clone or fetch error verbatim in the operator log; it is preparation failure, not disagreement evidence.",
+            "Repair or remove only the external clone; tracked manifests and the receipt stay byte-identical.",
+        ),
+        "3": row(
+            [
+                "the expected pinned commit",
+                "the external clone HEAD after checkout",
+                "the external clone dirty status after checkout",
+            ],
+            "Preserve the checkout error or HEAD mismatch; a missing pinned object never licenses moving the manifest pin to what is present.",
+            "Fetch the pinned object or replace the external clone; do not edit the tracked pin or receipt.",
+        ),
+        "4": row(
+            [
+                "the start command's exit status",
+                "the container name, id when present, and final status",
+                "the readiness result and the external build/database paths used",
+            ],
+            "Preserve the build, Docker or readiness error and any container log the operator can capture before cleanup.",
+            "Stop or remove the container if it exists; because no comparison has started, the receipt remains untouched.",
+        ),
+        "5": row(
+            [
+                "the receipt SHA-256 immediately before the command",
+                "the command's shell exit status",
+                "the receipt SHA-256 immediately after the process ends",
+                "the resulting receipt's passed, error, n_compared, negative_control, seed and vector_stream_sha256 fields when present",
+                "the operator-log path, start time and end time of the attempt",
+            ],
+            (
+                "Preserve stdout/stderr capture, the shell exit status and the exact resulting receipt bytes. "
+                "Classify an interrupted pre-write attempt, an operational failure, a measured disagreement "
+                "and a negative-control failure separately before deciding what may be committed or rolled back."
+            ),
+            (
+                "There is no rollback to a passing receipt after a completed measurement. An interrupted attempt "
+                "that never wrote the receipt is incomplete evidence and leaves the prior bytes untouched; "
+                "restoring bytes after any completed comparison or negative-control outcome is backfilling and is forbidden."
+            ),
+        ),
+        "6": row(
+            [
+                "the cleanup command's exit status",
+                "whether the named container is absent afterwards",
+            ],
+            "Preserve the Docker error; cleanup failure does not change the measurement outcome either way.",
+            "Repeat or repair cleanup only; never use a cleanup failure as a reason to discard or rewrite the receipt.",
+        ),
+        "7": row(
+            [
+                "the regeneration commands' exit statuses",
+                "the before/after SHA-256 of each regenerated manifest the operator inspects",
+            ],
+            "Preserve the first failing generated target or byte mismatch exactly rather than hand-editing a follower into equality.",
+            "Inspect and repair the input or generator; never force byte equality by editing the receipt or a generated follower by hand.",
+        ),
+        "8": row(
+            [
+                "the final git status and diff file list",
+                "the dated decision entry id that records the attempt",
+                "the exact validation receipt, or the explicit statement that validation was interrupted or not run",
+            ],
+            "Preserve the exact inspection or validation failure; a completed non-zero validation is red evidence and an interrupted one is incomplete evidence.",
+            (
+                "Before the live step, abandoning preparation touches no tracked evidence. After the live step, "
+                "rollback is a disclosed operator decision about operational artifacts only; it never erases or replaces a completed measurement outcome."
+            ),
+        ),
+    }
+
+
+def _rfb_refresh_packet() -> dict[str, Any]:
+    """Static rehearsal package for the operator-only RFB refresh lifecycle.
+
+    The package is generated without executing any of its cases. Its outcome classes are the
+    classification rules an operator must apply to runtime provenance; they are not evidence that
+    any such runtime outcome occurred.
+    """
+    return {
+        "schema": "contabench.rfb_refresh_packet.v1",
+        "status": "static_rehearsal_package_not_executed",
+        "generation": {
+            "executes_no_runbook_command": True,
+            "contacts_no_network_or_docker": True,
+            "writes_no_measurement_evidence": True,
+            "substitutes_for_no_operator_decision": True,
+        },
+        "authority": {
+            "end_to_end_refresh_actor": "operator_only",
+            "agent_role": (
+                "static inspection, copied-input invalidation tests and honest reporting only; "
+                "never clone, build, start, measure, cleanup, rewrite or rollback as a refresh"
+            ),
+            "decision_capture": (
+                "the operator's reason or decision reference is required before the live step, "
+                "and the dated decision entry committed with the result must state the outcome class"
+            ),
+        },
+        "failure_artifact_convention": {
+            "path_pattern": "data/manifests/rfb_refresh_failures/<operator-attempt-label>.receipt.json",
+            "required_when": (
+                "a failing receipt produced by the live command would be overwritten, removed or followed "
+                "by another live run on changed inputs"
+            ),
+            "required_content": (
+                "the byte-for-byte receipt bytes as the live command left them; never a corrected, "
+                "summarized or hand-written reconstruction"
+            ),
+            "decision_entry_must_carry": [
+                "the outcome class",
+                "the shell exit status",
+                "the before and after receipt SHA-256 values",
+                "whether any vector comparison or negative-control outcome exists",
+                "the reason the failing bytes were committed, preserved or overwritten on changed inputs",
+            ],
+            "does_not_license": (
+                "same-input rollback to a prior passing receipt after a write: the current error-receipt "
+                "schema does not prove whether endpoint failure happened before or after vector comparisons"
+            ),
+        },
+        "provenance_minimum": {
+            "before_live_measurement": [
+                "local HEAD commit and worktree status",
+                "receipt SHA-256 before the live command",
+                "RFB clone origin URL, expected pin, actual HEAD and dirty status",
+                "operator reason or decision reference",
+                "start time, machine-local operator-log path and command exit statuses",
+            ],
+            "at_live_measurement": [
+                "shell exit status of make diff-fuzz-live",
+                "receipt SHA-256 after the process ends",
+                "receipt passed, error, n_compared, discrepancies and negative_control fields when present",
+                "RFB commit and database version recorded inside the receipt when present",
+                "interruption marker when the process did not complete",
+            ],
+            "after_live_measurement": [
+                "cleanup exit status and container absence",
+                "regeneration exit statuses and inspected generated hashes",
+                "final git status and diff file list",
+                "dated decision entry id and exact validation or non-validation statement",
+            ],
+        },
+        "outcome_classes": [
+            {
+                "id": "static_refusal_or_operator_stop_before_preparation",
+                "measurement_status": "no_attempt",
+                "receipt_hash_expectation": "unchanged",
+                "failure_capture": "static output and stop reason",
+                "rollback": "none: no external service or tracked evidence was touched",
+            },
+            {
+                "id": "clone_or_pin_preparation_failure",
+                "measurement_status": "no_attempt",
+                "receipt_hash_expectation": "unchanged",
+                "failure_capture": "clone, fetch, checkout, HEAD or dirty-status error",
+                "rollback": "repair or remove only the external clone; never move the tracked pin to fit it",
+            },
+            {
+                "id": "service_start_failure_before_measurement",
+                "measurement_status": "no_attempt",
+                "receipt_hash_expectation": "unchanged",
+                "failure_capture": "build, Docker, readiness or container-log error",
+                "rollback": "stop or remove the container if present; the historical receipt remains untouched",
+            },
+            {
+                "id": "live_interrupted_before_receipt_write",
+                "measurement_status": "incomplete_not_a_measurement",
+                "receipt_hash_expectation": "unchanged",
+                "failure_capture": "shell status, interruption marker and absence of a receipt-hash move",
+                "rollback": (
+                    "the prior committed receipt bytes are already the bytes present; do not call the "
+                    "attempt a run, and do not retry merely to seek a preferred outcome"
+                ),
+            },
+            {
+                "id": "live_failed_before_receipt_write",
+                "measurement_status": "operational_failure_before_receipt_write_not_agreement_evidence",
+                "receipt_hash_expectation": "unchanged",
+                "failure_capture": "shell status, stderr/stdout capture and unchanged receipt hash",
+                "rollback": (
+                    "none to measurement bytes because they never moved; disclose the failed attempt and "
+                    "do not retry automatically or merely to seek a preferred outcome"
+                ),
+            },
+            {
+                "id": "live_operational_failure_written",
+                "measurement_status": "completed_operational_failure_not_agreement_evidence",
+                "receipt_hash_expectation": "changed_to_a_failing_receipt",
+                "failure_capture": "exact failing receipt bytes, shell status and error field",
+                "rollback": (
+                    "no same-input rollback to prior passing bytes: the error receipt does not prove whether "
+                    "the endpoint failed before or after vector comparisons. Preserve the exact failing bytes "
+                    "under data/manifests/rfb_refresh_failures/ before any later overwrite, then either commit "
+                    "the failing state or measure changed inputs under a disclosed decision"
+                ),
+            },
+            {
+                "id": "live_completed_measurement_failure",
+                "measurement_status": "completed_measurement_failure",
+                "receipt_hash_expectation": "changed_to_a_failing_receipt",
+                "failure_capture": "exact failing receipt bytes, discrepancy or negative-control fields and shell status",
+                "rollback": "none: a completed disagreement or negative-control failure is evidence and is never rolled back into a passing receipt",
+            },
+            {
+                "id": "live_completed_pass",
+                "measurement_status": "completed_measurement_pass",
+                "receipt_hash_expectation": "changed_to_a_passing_receipt",
+                "failure_capture": "not applicable; provenance and receipt are still captured",
+                "rollback": "none as evidence; any later source or pin move invalidates it forward rather than rewriting it",
+            },
+            {
+                "id": "post_measurement_regeneration_or_validation_failure",
+                "measurement_status": "measurement_already_decided_by_receipt",
+                "receipt_hash_expectation": "whatever the completed live step wrote",
+                "failure_capture": "first failing generated target, validation receipt or interruption state",
+                "rollback": "repair generated followers or record red/incomplete validation; never edit measurement evidence to make the follow-on state look clean",
+            },
+            {
+                "id": "capture_inconsistent_or_incomplete",
+                "measurement_status": "capture_defect_not_evidence",
+                "receipt_hash_expectation": "inconsistent with the recorded process state, or the receipt cannot be read",
+                "failure_capture": "every hash, shell status, log and byte artifact that does exist, plus the missing field named as missing",
+                "rollback": "no automatic rollback: inconsistent capture is an operator incident to disclose and repair, not evidence to erase",
+            },
+        ],
+        "invalidation_classes": [
+            {
+                "id": "receipt_bound_file_move",
+                "trigger": "one of the four engine files no longer hashes into the receipt fingerprint",
+                "effect": "the receipt is not current valid evidence for the tree",
+                "copied_input_rehearsal": "append a comment in a copied receipt-bound source and observe the class change",
+            },
+            {
+                "id": "upstream_pin_mismatch",
+                "trigger": "the pinned calculator commit in the repository manifest is not the receipt commit",
+                "effect": "the receipt is not evidence for the pin now in force",
+                "copied_input_rehearsal": "change the copied pin manifest and observe the class change",
+            },
+            {
+                "id": "verdict_not_passing",
+                "trigger": "the receipt mode, passed flag or discrepancy count is not the registered passing shape",
+                "effect": "the file is a failing or non-receipt record, not current valid Guard G-a evidence",
+                "copied_input_rehearsal": "set passed false in a copied receipt and observe the class change",
+            },
+            {
+                "id": "negative_control_not_caught",
+                "trigger": "the negative control records zero discrepancies or is absent",
+                "effect": "the live comparison has no demonstrated ability to catch the planted rounding defect",
+                "copied_input_rehearsal": "set the copied negative-control discrepancy count to zero and observe the class change",
+            },
+            {
+                "id": "time_or_upstream_movement_unknown",
+                "trigger": "time passes or upstream may move while the pinned receipt still matches local files",
+                "effect": "no invalidation by itself and no freshness either; the state remains file-bound historical evidence",
+                "copied_input_rehearsal": "not executable as a file mutation; represented only as a boundary rule",
+            },
+        ],
+        "rollback_rules": [
+            "rollback before the live step removes or repairs external preparation only and writes no tracked measurement file",
+            "an interrupted pre-write live attempt is incomplete evidence, not a failed measurement and not a pass",
+            "an operational failure written over the receipt has no same-input rollback to prior passing bytes because the current error schema cannot prove whether any vector comparison occurred; preserve the exact failure bytes under data/manifests/rfb_refresh_failures/ before any later overwrite",
+            "a completed comparison or negative-control outcome is never rolled back into a passing receipt",
+            "cleanup, regeneration or validation failure never licenses editing the receipt or a generated follower by hand",
+        ],
+        "attempt_classifier": {
+            "function": "scripts/reproducibility_boundary.py::classify_rfb_attempt",
+            "input_required": [
+                "process_completed",
+                "receipt_hash_before",
+                "receipt_hash_after",
+                "receipt object when the hash moved",
+            ],
+            "in_memory_rehearsal": (
+                "static validation applies the function to fixed synthetic outcome rows; "
+                "the rows are not measurements and no command is run"
+            ),
+            "conservative_rule": (
+                "after a receipt-hash move, an error receipt without comparison fields is still "
+                "not rolled back on the same input because the schema cannot prove when the endpoint failed"
+            ),
+        },
+        "copied_input_rehearsal": {
+            "executed_by_this_artifact": False,
+            "exercised_by": "tests/test_reproducibility_boundary.py on copies under pytest temporary directories",
+            "cases": [
+                "receipt_bound_file_move",
+                "upstream_pin_mismatch",
+                "verdict_not_passing",
+                "negative_control_not_caught",
+            ],
+            "proves": "the static classifier notices those exact invalidating moves in copied inputs",
+            "does_not_prove": "that a live comparison ran, would pass, or may be executed by an agent",
+        },
+    }
+
+
+def classify_rfb_attempt(
+    *,
+    process_completed: bool,
+    receipt_hash_before: str | None,
+    receipt_hash_after: str | None,
+    receipt: dict[str, Any] | None,
+) -> dict[str, str]:
+    """Classify one already-captured live-step outcome without rerunning or repairing it.
+
+    This function consumes only provenance values supplied by the operator transcript. It never
+    inspects whether a live command *should* have been run and never executes one. Its conservative
+    rule is deliberate: once the receipt hash moved, the current error schema cannot prove that an
+    endpoint failure happened before the first vector comparison, so there is no same-input rollback.
+    """
+    hashes_known = bool(receipt_hash_before) and bool(receipt_hash_after)
+    unchanged = hashes_known and receipt_hash_before == receipt_hash_after
+    changed = hashes_known and receipt_hash_before != receipt_hash_after
+
+    def row(outcome_id: str, reason: str, rollback_boundary: str) -> dict[str, str]:
+        return {
+            "outcome_id": outcome_id,
+            "reason": reason,
+            "rollback_boundary": rollback_boundary,
+        }
+
+    if not process_completed:
+        if unchanged:
+            return row(
+                "live_interrupted_before_receipt_write",
+                "the process did not complete and the receipt hash never moved",
+                "the prior bytes are already present; the attempt is incomplete evidence",
+            )
+        return row(
+            "capture_inconsistent_or_incomplete",
+            "the process is marked incomplete but the receipt hash moved or a hash is missing",
+            "no automatic rollback; preserve every captured byte and disclose the incident",
+        )
+    if unchanged:
+        return row(
+            "live_failed_before_receipt_write",
+            "the process completed without moving the receipt hash",
+            "nothing is rolled back because measurement bytes never moved",
+        )
+    if not changed or not isinstance(receipt, dict):
+        return row(
+            "capture_inconsistent_or_incomplete",
+            "the receipt hash moved but the before/after hashes or receipt object are missing",
+            "no automatic rollback; preserve every captured byte and disclose the incident",
+        )
+
+    negative = receipt.get("negative_control")
+    if (
+        receipt.get("passed") is True
+        and receipt.get("discrepancies") == 0
+        and isinstance(negative, dict)
+        and negative.get("discrepancies", 0) > 0
+    ):
+        return row(
+            "live_completed_pass",
+            "the receipt has the registered passing shape and a caught negative control",
+            "no rollback as evidence; later input movement invalidates forward",
+        )
+    measurement_markers = {
+        "n_compared",
+        "compared_by_stratum",
+        "discrepancies",
+        "sample_failures",
+        "negative_control",
+        "vector_stream_sha256",
+    }
+    if any(key in receipt for key in measurement_markers):
+        return row(
+            "live_completed_measurement_failure",
+            "the written receipt carries comparison or negative-control fields but not the passing shape",
+            "a completed measurement failure is never rolled back into a passing receipt",
+        )
+    if receipt.get("error"):
+        return row(
+            "live_operational_failure_written",
+            "the written receipt is an operational error record without comparison fields",
+            "no same-input rollback: the schema cannot prove whether comparisons occurred before the error",
+        )
+    return row(
+        "capture_inconsistent_or_incomplete",
+        "the written receipt has neither the passing shape, measurement fields nor an error field",
+        "no automatic rollback; preserve every captured byte and disclose the incident",
+    )
+
+
+def rehearse_rfb_attempt_classifier() -> dict[str, Any]:
+    """Run fixed in-memory classifier controls; these rows are not measurement outcomes."""
+    before = "0" * 64
+    after = "1" * 64
+    cases = [
+        (
+            "interrupted_before_write",
+            {
+                "process_completed": False,
+                "receipt_hash_before": before,
+                "receipt_hash_after": before,
+                "receipt": None,
+            },
+            "live_interrupted_before_receipt_write",
+        ),
+        (
+            "failed_before_write",
+            {
+                "process_completed": True,
+                "receipt_hash_before": before,
+                "receipt_hash_after": before,
+                "receipt": None,
+            },
+            "live_failed_before_receipt_write",
+        ),
+        (
+            "operational_error_written",
+            {
+                "process_completed": True,
+                "receipt_hash_before": before,
+                "receipt_hash_after": after,
+                "receipt": {"mode": "live_rfb", "passed": False, "error": "endpoint unreachable"},
+            },
+            "live_operational_failure_written",
+        ),
+        (
+            "measured_failure_written",
+            {
+                "process_completed": True,
+                "receipt_hash_before": before,
+                "receipt_hash_after": after,
+                "receipt": {
+                    "mode": "live_rfb",
+                    "passed": False,
+                    "n_compared": 1,
+                    "discrepancies": 1,
+                },
+            },
+            "live_completed_measurement_failure",
+        ),
+        (
+            "pass_written",
+            {
+                "process_completed": True,
+                "receipt_hash_before": before,
+                "receipt_hash_after": after,
+                "receipt": {
+                    "mode": "live_rfb",
+                    "passed": True,
+                    "n_compared": 1,
+                    "discrepancies": 0,
+                    "negative_control": {"discrepancies": 1},
+                },
+            },
+            "live_completed_pass",
+        ),
+        (
+            "hash_moved_receipt_missing",
+            {
+                "process_completed": True,
+                "receipt_hash_before": before,
+                "receipt_hash_after": after,
+                "receipt": None,
+            },
+            "capture_inconsistent_or_incomplete",
+        ),
+    ]
+    rows = []
+    for name, kwargs, expected in cases:
+        got = classify_rfb_attempt(**kwargs)
+        rows.append(
+            {
+                "case": name,
+                "expected": expected,
+                "got": got["outcome_id"],
+                "held": got["outcome_id"] == expected,
+                "rollback_boundary": got["rollback_boundary"],
+            }
+        )
+    return {
+        "all_held": all(row["held"] for row in rows),
+        "rows": rows,
+        "not_measurement_evidence": True,
+    }
+
+
 def _rfb_runbook(pinned_sha: str) -> list[dict[str, Any]]:
     clone = "external/rfb-calculators/calculadora-rtc-regime-regular"
     steps = [
@@ -323,7 +832,11 @@ def _rfb_runbook(pinned_sha: str) -> list[dict[str, Any]]:
             ),
         },
     ]
-    return _with_controls(steps, _rfb_controls())
+    controlled = _with_controls(steps, _rfb_controls())
+    runtime = _rfb_step_runtime()
+    if sorted(runtime, key=int) != [str(n) for n in range(1, len(controlled) + 1)]:
+        raise ValueError("RFB runtime metadata does not cover every step exactly once")
+    return [{**step, **runtime[step["step"]]} for step in controlled]
 
 
 def rfb_boundary(root: Path) -> dict[str, Any]:
@@ -411,6 +924,7 @@ def rfb_boundary(root: Path) -> dict[str, Any]:
             "correctness of legacy ICMS, ISS, PIS, COFINS, IPI, Simples Nacional DAS, credit appropriation, the art. 348 cash waiver, or ISS situs and withholding",
             "agreement with any RFB commit other than the pinned commit named in the receipt",
         ],
+        "operator_refresh_packet": _rfb_refresh_packet(),
         "operator_runbook": {
             "lawful_trigger": (
                 "a deliberate change to a receipt-bound file or pinned calculator, or an "
@@ -595,6 +1109,25 @@ CONTROL_KEYS = {
     "operator_decision_step",
 }
 CONTROL_VALIDATION_SCHEMA = "contabench.reproducibility_boundary_controls.v1"
+RFB_RUNTIME_KEYS = {"provenance_capture", "failure_capture", "rollback"}
+RFB_OUTCOME_IDS = {
+    "static_refusal_or_operator_stop_before_preparation",
+    "clone_or_pin_preparation_failure",
+    "service_start_failure_before_measurement",
+    "live_interrupted_before_receipt_write",
+    "live_failed_before_receipt_write",
+    "live_operational_failure_written",
+    "live_completed_measurement_failure",
+    "live_completed_pass",
+    "post_measurement_regeneration_or_validation_failure",
+    "capture_inconsistent_or_incomplete",
+}
+RFB_REHEARSED_INVALIDATION_IDS = {
+    "receipt_bound_file_move",
+    "upstream_pin_mismatch",
+    "verdict_not_passing",
+    "negative_control_not_caught",
+}
 
 
 def _target_block(makefile_text: str, target: str) -> list[str]:
@@ -717,6 +1250,128 @@ def validate_static_controls(root: Path, boundary: dict[str, Any]) -> dict[str, 
             for step in rfb_steps
         ),
         "no RFB refresh step invokes the leak probe or builds test_frozen",
+    )
+
+    runtime_problems = []
+    for step in rfb_steps:
+        missing = sorted(key for key in RFB_RUNTIME_KEYS if key not in step)
+        empty = sorted(key for key in RFB_RUNTIME_KEYS if key in step and not step[key])
+        if missing or empty:
+            runtime_problems.append(
+                f"step {step.get('step')}: missing {missing or 'none'}, empty {empty or 'none'}"
+            )
+    add(
+        "rfb_steps_carry_provenance_failure_rollback",
+        not runtime_problems,
+        "; ".join(runtime_problems)
+        or "every RFB runbook step carries provenance capture, failure capture and rollback instructions",
+    )
+
+    packet = boundary["rfb_guard_g_a"].get("operator_refresh_packet", {})
+    packet_generation = packet.get("generation", {})
+    add(
+        "rfb_refresh_packet_is_static_not_measurement",
+        packet.get("schema") == "contabench.rfb_refresh_packet.v1"
+        and packet.get("status") == "static_rehearsal_package_not_executed"
+        and packet_generation.get("executes_no_runbook_command") is True
+        and packet_generation.get("contacts_no_network_or_docker") is True
+        and packet_generation.get("writes_no_measurement_evidence") is True
+        and packet_generation.get("substitutes_for_no_operator_decision") is True,
+        "the RFB refresh packet is explicitly static, non-executing and no substitute for operator authority",
+    )
+    provenance = packet.get("provenance_minimum", {})
+    provenance_passed = all(
+        isinstance(provenance.get(group), list)
+        and provenance[group]
+        and any(needle in " ".join(provenance[group]) for needle in needles)
+        for group, needles in {
+            "before_live_measurement": ("HEAD", "receipt SHA-256", "operator"),
+            "at_live_measurement": ("shell exit status", "receipt SHA-256", "negative_control"),
+            "after_live_measurement": ("cleanup", "git status", "validation"),
+        }.items()
+    )
+    add(
+        "rfb_refresh_provenance_covers_before_at_after_live",
+        provenance_passed,
+        "the packet names minimum provenance before, during and after the live measurement",
+    )
+    failure_artifact = packet.get("failure_artifact_convention", {})
+    add(
+        "rfb_failure_artifact_convention_is_exact",
+        failure_artifact.get("path_pattern", "").startswith("data/manifests/rfb_refresh_failures/")
+        and failure_artifact.get("required_content", "").startswith(
+            "the byte-for-byte receipt bytes"
+        )
+        and {
+            "the outcome class",
+            "the shell exit status",
+            "the before and after receipt SHA-256 values",
+            "whether any vector comparison or negative-control outcome exists",
+            "the reason the failing bytes were committed, preserved or overwritten on changed inputs",
+        }
+        <= set(failure_artifact.get("decision_entry_must_carry", []))
+        and "does not prove whether endpoint failure happened before or after vector comparisons"
+        in failure_artifact.get("does_not_license", ""),
+        "overwriting a failing receipt requires byte-exact failure capture and decision-entry provenance; same-input rollback is not licensed",
+    )
+
+    outcomes = packet.get("outcome_classes", [])
+    outcome_ids = {row.get("id") for row in outcomes if isinstance(row, dict)}
+    outcome_shape = all(
+        isinstance(row, dict)
+        and {"id", "measurement_status", "receipt_hash_expectation", "failure_capture", "rollback"}
+        <= set(row)
+        for row in outcomes
+    )
+    add(
+        "rfb_failure_classes_cover_the_refresh_lifecycle",
+        outcome_ids == RFB_OUTCOME_IDS and outcome_shape,
+        "the packet distinguishes preparation failure, interruption, operational failure, measured failure, pass, post-measurement failure and capture defects",
+    )
+    classifier_rehearsal = rehearse_rfb_attempt_classifier()
+    add(
+        "rfb_attempt_classifier_rehearsal_holds",
+        classifier_rehearsal["all_held"] is True
+        and classifier_rehearsal["not_measurement_evidence"] is True
+        and {row["case"] for row in classifier_rehearsal["rows"]}
+        == {
+            "interrupted_before_write",
+            "failed_before_write",
+            "operational_error_written",
+            "measured_failure_written",
+            "pass_written",
+            "hash_moved_receipt_missing",
+        },
+        "fixed in-memory rows classify interruption, pre-write failure, operational failure, measured failure, pass and capture defect exactly",
+    )
+    rehearsal = packet.get("copied_input_rehearsal", {})
+    invalidation_ids = {
+        row.get("id") for row in packet.get("invalidation_classes", []) if isinstance(row, dict)
+    }
+    rehearsal_cases = set(rehearsal.get("cases", []))
+    add(
+        "rfb_invalidation_rehearsal_covers_static_classes",
+        rehearsal.get("executed_by_this_artifact") is False
+        and rehearsal_cases == RFB_REHEARSED_INVALIDATION_IDS
+        and RFB_REHEARSED_INVALIDATION_IDS <= invalidation_ids
+        and "does_not_prove" in rehearsal,
+        "copied-input rehearsals cover file, pin, verdict and negative-control invalidation without executing a measurement",
+    )
+    rollback_text = (
+        json.dumps(packet.get("rollback_rules", []), ensure_ascii=False)
+        + "\n"
+        + "\n".join(str(row.get("rollback", "")) for row in outcomes)
+        + "\n"
+        + "\n".join(str(step.get("rollback", "")) for step in rfb_steps)
+    )
+    add(
+        "rfb_rollback_forbids_passing_receipt_backfill",
+        "never rolled back into a passing receipt" in rollback_text
+        and "restoring bytes after any completed comparison or negative-control outcome is backfilling"
+        in rollback_text
+        and "never edit" in rollback_text
+        and "incomplete evidence" in rollback_text,
+        "rollback rules separate pre-measurement cleanup from incomplete attempts and forbid backfilling a passing receipt",
     )
 
     gb_probe_steps = [
