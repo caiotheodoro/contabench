@@ -25856,16 +25856,13 @@
     },
     "ledger_rows_only": {
       "what": "Runs the ledger lists that are not observations: the conclusion the API listed at fetched_at, with no job record or log stored. A run created after fetched_at is not in the ledger at all.",
-      "n": 180,
-      "n_not_success": 72
+      "n": 185,
+      "n_not_success": 76
     },
     "prose_only": {
       "what": "Runs a document of this repository speaks of that are in neither the observations nor the ledger.",
-      "n": 2,
-      "run_ids": [
-        47706642379,
-        47711141770
-      ]
+      "n": 0,
+      "run_ids": []
     },
     "the_commit_that_holds_this_receipt": {
       "what": "Never an observation here: evidence of a run names its commit, and adding the evidence makes another commit. `scripts/ci_receipt.py head-status` reads git and reports the observed commit HEAD descends from and whether anything outside recording_paths changed since. That is a difference of trees, not a run.",
@@ -25878,17 +25875,18 @@
   },
   "ledger": {
     "path": "data/manifests/ci_evidence/runs_ledger.json",
-    "sha256": "3ab54f16aef21efd95aae0a8d113f60eb8f1a711fe5752e0b9d9e4c8fa21e972",
-    "fetched_at": "2026-12-06T21:45:45Z",
-    "n_runs": 244,
+    "sha256": "792a304276220e23abe59370061efc5a667bb121431dfcce0a7852840f3c8e82",
+    "fetched_at": "2026-12-06T23:56:11Z",
+    "n_runs": 249,
     "n_runs_by_conclusion": {
-      "cancelled": 28,
-      "failure": 85,
+      "cancelled": 31,
+      "failure": 86,
+      "in_progress": 1,
       "success": 131
     },
     "n_runs_observed": 64,
-    "n_runs_ledger_only": 180,
-    "n_runs_without_a_conclusion": 0,
+    "n_runs_ledger_only": 185,
+    "n_runs_without_a_conclusion": 1,
     "runs_not_success": [
       {
         "run_id": 46592546183,
@@ -33450,6 +33448,117 @@
             ]
           }
         ]
+      },
+      {
+        "run_id": 47706642379,
+        "head_branch": "contabench-wave14-integrated",
+        "head_sha": "aadeeee9aa342be125540ff5e3b042f0f8c71706",
+        "created_at": "2026-12-06T21:53:14Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives",
+              "tests/test_statute_mutants_report.py::test_m15_prose_distinguishes_superseded_survivor_reports_from_the_committed_report",
+              "tests/test_wave4_residual_audit.py::test_what_d102_says_of_d095_and_d101_holds_on_this_tree"
+            ]
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives",
+              "tests/test_statute_mutants_report.py::test_m15_prose_distinguishes_superseded_survivor_reports_from_the_committed_report",
+              "tests/test_wave4_residual_audit.py::test_what_d102_says_of_d095_and_d101_holds_on_this_tree"
+            ]
+          }
+        ]
+      },
+      {
+        "run_id": 47711141770,
+        "head_branch": "contabench-wave14-integrated",
+        "head_sha": "7f31c489fd79b9d126affe2240fa9790232a950e",
+        "created_at": "2026-12-06T22:36:34Z",
+        "conclusion": "cancelled",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 47712690157,
+        "head_branch": "contabench-wave14-integrated",
+        "head_sha": "0c9986f856a2845966bca1be930ed223bc525fe9",
+        "created_at": "2026-12-06T22:52:04Z",
+        "conclusion": "cancelled",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 47713778590,
+        "head_branch": "contabench-wave14-integrated",
+        "head_sha": "3619555ef9e5d2508b655d48f6c4734f181ecadf",
+        "created_at": "2026-12-06T23:02:58Z",
+        "conclusion": "cancelled",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.15)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          }
+        ]
       }
     ],
     "checks": {
@@ -33464,7 +33573,7 @@
   },
   "prose_claims": {
     "path": "data/manifests/ci_evidence/prose_claims.json",
-    "sha256": "adcd4a5e02ad2a8a61ea40a79ebf60d8881d4ce6f0d2905565d082b3af6392d8",
+    "sha256": "02d85acead8ccaf42e887e4f20b97f0b5c1ba733778a1b7deedd94701284925e",
     "what": "Statements about a hosted run typed into a document of this repository, compared with the record. A claim in state not_recorded rests on the sentence named in claimed_in and on nothing in the tree.",
     "claims": [
       {
@@ -34552,21 +34661,51 @@
         "claimed_in": "DECISIONS.md D239",
         "head_sha": "aadeeee9aa342be125540ff5e3b042f0f8c71706",
         "run_id": 47706642379,
-        "state": "not_recorded",
-        "recorded": null,
-        "contradicted": null
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "aadeeee9aa342be125540ff5e3b042f0f8c71706",
+          "conclusion": "failure"
+        },
+        "contradicted": false
       },
       {
         "claimed_conclusion": "cancelled",
         "claimed_in": "DECISIONS.md D239",
         "head_sha": "7f31c489fd79b9d126affe2240fa9790232a950e",
         "run_id": 47711141770,
-        "state": "not_recorded",
-        "recorded": null,
-        "contradicted": null
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "7f31c489fd79b9d126affe2240fa9790232a950e",
+          "conclusion": "cancelled"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "cancelled",
+        "claimed_in": "DECISIONS.md D243",
+        "head_sha": "0c9986f856a2845966bca1be930ed223bc525fe9",
+        "run_id": 47712690157,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "0c9986f856a2845966bca1be930ed223bc525fe9",
+          "conclusion": "cancelled"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "cancelled",
+        "claimed_in": "DECISIONS.md D243",
+        "head_sha": "3619555ef9e5d2508b655d48f6c4734f181ecadf",
+        "run_id": 47713778590,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "3619555ef9e5d2508b655d48f6c4734f181ecadf",
+          "conclusion": "cancelled"
+        },
+        "contradicted": false
       }
     ],
-    "n_not_recorded": 2,
+    "n_not_recorded": 0,
     "n_contradicted": 0
   }
 }
