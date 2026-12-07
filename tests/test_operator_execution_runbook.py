@@ -61,6 +61,10 @@ def test_input_hashes_are_exact_and_cover_the_wave9_packages():
         "data/manifests/loss_profile_decision_deepening.json",
         "data/paper/paper_values.json",
         "data/manifests/operator_decision_agenda.json",
+        "data/manifests/review_blind_minimum.json",
+        "data/manifests/reviewer_answer_intake.json",
+        "data/legal_archive/answer_ledger.json",
+        "data/manifests/strict_json_migration_rehearsal.json",
         "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
     }
     assert required <= set(rows)
@@ -201,6 +205,12 @@ def test_document_contains_the_dependency_and_hash_sections():
     text = (ROOT / "docs/OPERATOR_EXECUTION_RUNBOOK.md").read_text(encoding="utf-8")
     for needle in (
         "## Current blockers at a glance",
+        "## Owner-readable attestation paths",
+        "### Completed or machinery-only items not carried forward as work",
+        "#### `professional-review-attestation`",
+        "#### `legal-source-and-professional-answer-attestation`",
+        "#### `strict-parsing-pair-and-signoff-attestation`",
+        "#### `loss-h4-attestation`",
         "## Dependency order",
         "## Input artifact hashes",
         "### `p05-professional-review-production`",
@@ -225,3 +235,79 @@ def test_actor_labels_do_not_claim_an_owner_or_operator_decision():
         labels.extend(row["actor"] for row in phase["commands"])
     assert labels
     assert [label for label in labels if decisions.implies_a_decision(label)] == []
+
+
+def test_attestation_paths_are_exact_current_agenda_and_not_stale_completed_work():
+    _, m = _built()
+    attestation = m["attestation_paths"]
+    assert [x["id"] for x in attestation["active_paths"]] == [
+        "professional-review-attestation",
+        "legal-source-and-professional-answer-attestation",
+        "strict-parsing-pair-and-signoff-attestation",
+        "loss-h4-attestation",
+    ]
+    serialized = json.dumps(m)
+    assert (
+        "the tree has no import path that turns a professional answer into evidence"
+        not in serialized
+    )
+    assert "whatever intake format a dated entry establishes" not in serialized
+    assert "even though the integration head has green evidence" not in serialized
+
+    phases = {p["id"]: p for p in m["phases"]}
+    legal = phases["p04-legal-professional-questions-and-policy"]
+    assert any(
+        "answer-intake path exists but its ledger is empty" in item for item in legal["blockers"]
+    )
+    downstream = phases["p10-downstream-validation-probe-freeze-confirmatory"]
+    assert any(
+        "exact final-head validation cannot come from a receipt inside the commit it certifies"
+        in item
+        for item in downstream["blockers"]
+    )
+    validation = m["current_state"]["downstream_evidence"]["validation_receipts"]
+    assert "exact final-head validation" in validation["reading"]
+    assert validation["green_receipt_commits"]
+    assert validation["non_green_receipt_commits"]
+
+    review = next(
+        x for x in attestation["active_paths"] if x["id"] == "professional-review-attestation"
+    )
+    mb = review["minimum_blind_weakness"]
+    assert mb["scenario"] == "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry"
+    assert mb["registered_gate_passed"] is True
+    assert mb["random_cleared_by_resolution"] == mb["random_items"]
+    assert mb["candidate_rules_are_unregistered"] is True
+    assert "data/review/responses/A.json" in {x["path"] for x in review["attestation_surface"]}
+    assert "DECISIONS.md REVIEW-INTAKE lines" in {x["path"] for x in review["attestation_surface"]}
+
+    legal_path = next(
+        x
+        for x in attestation["active_paths"]
+        if x["id"] == "legal-source-and-professional-answer-attestation"
+    )
+    assert legal_path["current_state"]["answer_ledger_records"] == 0
+    assert legal_path["current_state"]["correction_protocol_open"] is True
+    assert (
+        "the unrowed correction protocol for a recorded professional answer"
+        in legal_path["unresolved_decisions"]
+    )
+
+    strict_path = next(
+        x
+        for x in attestation["active_paths"]
+        if x["id"] == "strict-parsing-pair-and-signoff-attestation"
+    )
+    rehearsal = json.loads(
+        (ROOT / "data/manifests/strict_json_migration_rehearsal.json").read_text()
+    )
+    base = strict_path["current_state"]["base_rehearsal"]
+    assert base["scenarios_recorded"] == len(rehearsal["scenarios"])
+    assert base["scenarios_held"] == len(rehearsal["scenarios"])
+    assert base["bound_file_hashes_match_tree"] is True
+    assert base["covers_no_unwalked_pair_by_itself"] is True
+
+    not_reopened = {x["item"] for x in attestation["not_reopened"]}
+    assert "legal professional answer intake machinery" in not_reopened
+    assert "base strict-json migration rehearsal" in not_reopened
+    assert "H4 rehearsal and forgery controls" in not_reopened

@@ -36,8 +36,14 @@ INPUTS = [
     ("data/manifests/freeze_readiness.json", "freeze and paper readiness items"),
     ("data/manifests/review_operator_packet.json", "professional-review operator packet"),
     ("data/manifests/review_production_path.json", "professional-review refusal state"),
+    (
+        "data/manifests/review_blind_minimum.json",
+        "minimum-blind scripted controls and unregistered candidate rules",
+    ),
     ("data/legal_archive/execution_packet.json", "legal-source acquisition execution packet"),
     ("data/legal_archive/acquisition_ledger.json", "legal-source acquisition ledger"),
+    ("data/manifests/reviewer_answer_intake.json", "legal professional answer intake machinery"),
+    ("data/legal_archive/answer_ledger.json", "legal professional answer ledger"),
     ("data/manifests/legal_l234_review_evidence.json", "L2/L3/L4 evidence gaps and questions"),
     ("data/manifests/legal_l234_prototype_tests.json", "prototype patch test record"),
     ("data/manifests/selective_pair_decision_packages.json", "L2/L3 policy consequences"),
@@ -47,6 +53,10 @@ INPUTS = [
     ),
     ("data/manifests/strict_json_signoff.json", "strict-parsing signoff state"),
     ("data/manifests/strict_json_decision_evidence.json", "strict-pair signature evidence gate"),
+    (
+        "data/manifests/strict_json_migration_rehearsal.json",
+        "completed strict migration rehearsal state",
+    ),
     ("data/signing_readers/reader_parity.json", "signing-reader hazard and repair package"),
     ("data/manifests/h4_signoff.json", "H4 signoff state"),
     ("data/manifests/h4_operator_key.json", "H4 operator key state"),
@@ -86,6 +96,10 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def validation_receipt_paths(root: Path) -> list[Path]:
+    return sorted((root / "data/integration/validate_receipts").glob("*.json"))
+
+
 def input_rows(root: Path) -> list[dict[str, Any]]:
     rows = []
     for rel, role in INPUTS:
@@ -98,6 +112,18 @@ def input_rows(root: Path) -> list[dict[str, Any]]:
                 "bytes": path.stat().st_size,
             }
         )
+    static = {rel for rel, _ in INPUTS}
+    for path in validation_receipt_paths(root):
+        rel = path.relative_to(root).as_posix()
+        if rel not in static:
+            rows.append(
+                {
+                    "path": rel,
+                    "role": "commit-scoped local validation receipt inventory",
+                    "sha256": sha256_file(path),
+                    "bytes": path.stat().st_size,
+                }
+            )
     return rows
 
 
@@ -130,20 +156,112 @@ def command_rows(commands: list[str], *, actor: str, expected: str) -> list[dict
     return [{"actor": actor, "command": c, "expected_result": expected} for c in commands]
 
 
+def strict_rehearsal_state(root: Path, rehearsal: dict[str, Any]) -> dict[str, Any]:
+    """The completed base rehearsal, with its file binding evaluated against this tree.
+
+    This is not the unwalked-pair matrix. It exists so the owner-readable agenda does not ask
+    again for the completed rehearsal while still refusing to treat it as evidence for a pair
+    no scenario walks.
+    """
+    file_matches = []
+    for rel, expected in rehearsal["bound_to"]["files"].items():
+        path = root / rel
+        file_matches.append(path.exists() and sha256_file(path) == expected)
+    t1_matches = []
+    for rel, expected in rehearsal["bound_to"]["t1_real_files"].items():
+        path = root / rel
+        t1_matches.append(path.exists() and sha256_file(path) == expected)
+    scenarios = rehearsal["scenarios"]
+    held = sum(
+        bool(s["parser_equals_the_packet_policy"]["equal"])
+        and bool(s["edited_source_is_lint_clean"])
+        and bool(s["reversal"]["tree_restored_byte_for_byte"])
+        and not s["reversal"]["files_not_restored"]
+        for s in scenarios
+    )
+    return {
+        "artifact": "data/manifests/strict_json_migration_rehearsal.json",
+        "scenarios_recorded": len(scenarios),
+        "scenarios_held": held,
+        "bound_file_hashes_match_tree": all(file_matches),
+        "bound_t1_real_file_hashes_match_tree": all(t1_matches),
+        "not_rehearsed": sorted(rehearsal["not_rehearsed"]),
+        "covers_no_unwalked_pair_by_itself": True,
+    }
+
+
+def minimum_blind_state(blind: dict[str, Any]) -> dict[str, Any]:
+    scenario = next(
+        s
+        for s in blind["scenarios"]
+        if s["scenario"]
+        == "no_blind_answer_cleared_by_an_outside_adjudicator_citing_the_oldest_entry"
+        or s["scenario"] == "no_blind_answer_cleared_by_an_outsider_citing_the_oldest_entry"
+    )
+    random = scenario["readings"]["random"]
+    pack = scenario["readings"]["pack"]
+    return {
+        "scenario": scenario["scenario"],
+        "registered_gate_passed": scenario["registered"]["gate_passed"],
+        "registered_evidence_status": scenario["registered"]["evidence_status"],
+        "random_items": random["items"],
+        "random_cleared_by_resolution": random["cleared_by_resolution"],
+        "pack_items": pack["items"],
+        "pack_cleared_by_resolution": pack["cleared_by_resolution"],
+        "decided": blind["decided"],
+        "registered": blind.get("registered", False),
+        "candidate_rules_are_unregistered": blind["decided"] is None
+        and not blind.get("registered", False),
+    }
+
+
+def validation_receipt_state(root: Path) -> dict[str, Any]:
+    """Committed validation receipts as commit-scoped evidence, stable across this commit.
+
+    The generator deliberately does not resolve `HEAD`: a generated file that embeds the
+    pre-commit HEAD would be stale the moment its own commit exists. A receipt file is named
+    for the commit it measured; descendants may carry evidence about an ancestor, and the
+    absence of a receipt for the wave-14 final integration head remains a downstream evidence
+    item rather than a green claim.
+    """
+    rows = []
+    for path in validation_receipt_paths(root):
+        receipt = json.loads(path.read_text())
+        rows.append(
+            {
+                "commit": receipt.get("head", path.stem),
+                "path": path.relative_to(root).as_posix(),
+                "rc": receipt.get("rc"),
+                "green": receipt.get("rc") == 0,
+            }
+        )
+    return {
+        "committed_receipts": rows,
+        "green_receipt_commits": [r["commit"] for r in rows if r["green"]],
+        "non_green_receipt_commits": [r["commit"] for r in rows if not r["green"]],
+        "receipts_are_commit_scoped_not_blanket_integration_evidence": True,
+        "reading": "a receipt inside a commit cannot certify that same commit; exact final-head validation is evidence a descendant or hosted path must record",
+    }
+
+
 def build_manifest(root: Path) -> dict[str, Any]:
     register = load_json(root, "data/manifests/operator_decision_register.json")
     agenda = load_json(root, "data/manifests/operator_decision_agenda.json")
     freeze = load_json(root, "data/manifests/freeze_readiness.json")
     review = load_json(root, "data/manifests/review_operator_packet.json")
-    load_json(root, "data/manifests/review_production_path.json")
+    review_path = load_json(root, "data/manifests/review_production_path.json")
+    blind_minimum = load_json(root, "data/manifests/review_blind_minimum.json")
     legal_packet = load_json(root, "data/legal_archive/execution_packet.json")
     legal_ledger = load_json(root, "data/legal_archive/acquisition_ledger.json")
+    answer_intake = load_json(root, "data/manifests/reviewer_answer_intake.json")
+    answer_ledger = load_json(root, "data/legal_archive/answer_ledger.json")
     legal_tests = load_json(root, "data/manifests/legal_l234_prototype_tests.json")
     strict_ready = load_json(
         root, "data/manifests/strict_json_unwalked_pair_execution_readiness.json"
     )
     strict_signoff = load_json(root, "data/manifests/strict_json_signoff.json")
     strict_evidence = load_json(root, "data/manifests/strict_json_decision_evidence.json")
+    strict_rehearsal = load_json(root, "data/manifests/strict_json_migration_rehearsal.json")
     parity = load_json(root, "data/signing_readers/reader_parity.json")
     h4 = load_json(root, "data/manifests/h4_signoff.json")
     h4_key = load_json(root, "data/manifests/h4_operator_key.json")
@@ -179,6 +297,13 @@ def build_manifest(root: Path) -> dict[str, Any]:
         for i in freeze["items"]
         if i["status"] != "pass"
     ]
+    base_strict_rehearsal = strict_rehearsal_state(root, strict_rehearsal)
+    minimum_blind = minimum_blind_state(blind_minimum)
+    validation_state = validation_receipt_state(root)
+    correction_protocol_open = any(
+        "correction of a recorded answer has no protocol" in x
+        for x in answer_intake["known_limits"]
+    )
 
     current_state = {
         "operator_register": {
@@ -199,10 +324,17 @@ def build_manifest(root: Path) -> dict[str, Any]:
                 x["id"] for x in review["tree_today"]["operator_decisions_open"]
             ],
             "evidence_status": review["evidence_status"],
+            "minimum_blind_weakness": minimum_blind,
         },
         "legal_sources": {
             "ledger_records": len(legal_ledger["records"]),
             "ledger_schema_version": legal_packet["ledger"]["schema_version"],
+            "answer_ledger_records": len(answer_ledger["records"]),
+            "answer_intake_questions": answer_intake["index"]["n_questions"],
+            "answer_intake_merit_questions": answer_intake["index"]["n_merit"],
+            "answer_intake_source_questions": answer_intake["index"]["n_source"],
+            "answer_intake_path_present": True,
+            "answer_correction_protocol_open": correction_protocol_open,
             "counts": legal_packet["counts"],
             "first_pass_targets": [r["target"] for r in legal_targets],
             "recheck_states": {r["target"]: r["state"] for r in legal_rechecks},
@@ -216,6 +348,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
             "signoff_status": strict_signoff["status"],
             "blockers": strict_ready["blockers"],
             "pairs": simplified_strict_pairs(strict_ready),
+            "base_rehearsal": base_strict_rehearsal,
         },
         "signing_readers": {
             "repairs_applied": sorted(parity["repairs_applied"]),
@@ -258,6 +391,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
                 "gate_list_held_by_neutral_edits"
             ],
             "gb_renewal_record_status": gb_record["status"],
+            "validation_receipts": validation_state,
         },
         "push_gate_merge_chain": {
             "register_rows": push_merge_rows,
@@ -283,6 +417,251 @@ def build_manifest(root: Path) -> dict[str, Any]:
                 "supplementary_records_are_validation"
             ],
         },
+    }
+
+    review_state_paths = [
+        {
+            "path": row["path"],
+            "role": row["role"],
+            "exists_today": row["exists_today"],
+        }
+        for row in review["file_set"]["review_state_paths"]
+    ]
+    legal_record_patterns = list(dict.fromkeys(r["record_path_pattern"] for r in legal_targets))
+    strict_unrun_pairs = [
+        row["pair"]
+        for row in strict_ready["pair_selection_matrix"]
+        if row["evidence_state_today"] == "not_run"
+    ]
+    h4_missing = h4_rehearsal["what_a_signature_would_rest_on_that_the_tree_does_not_hold"]
+    attestation_paths = {
+        "reading_rule": (
+            "Only unresolved work appears as an active path. Completed packets, rehearsals and intake machinery "
+            "are named under not_reopened so a stale request for them is not repeated; none of those completed "
+            "controls is production evidence, a professional answer, a legal conclusion or a signature."
+        ),
+        "not_reopened": [
+            {
+                "item": "professional-review packet machinery",
+                "state": review["evidence_status"],
+                "evidence": "data/manifests/review_operator_packet.json",
+                "why_not_an_open_work_item": "the executable packet and scripted controls exist; the missing part is the operator decisions and the blind review itself",
+            },
+            {
+                "item": "legal professional answer intake machinery",
+                "state": "present with an empty answer ledger",
+                "evidence": "data/manifests/reviewer_answer_intake.json and data/legal_archive/answer_ledger.json",
+                "why_not_an_open_work_item": "the schema, channel-separation refusals, consequence engine and answer sheet exist; the missing part is professional evidence and the correction-protocol decision",
+            },
+            {
+                "item": "base strict-json migration rehearsal",
+                "state": f"{base_strict_rehearsal['scenarios_held']} of {base_strict_rehearsal['scenarios_recorded']} recorded scenarios held; bound file hashes match the tree: {base_strict_rehearsal['bound_file_hashes_match_tree']}",
+                "evidence": base_strict_rehearsal["artifact"],
+                "why_not_an_open_work_item": "the completed rehearsal is not repeated as a stale item; it does not cover the unwalked-pair matrix or sign any policy",
+            },
+            {
+                "item": "H4 rehearsal and forgery controls",
+                "state": f"expectations held: {h4_rehearsal['every_expectation_holds']}",
+                "evidence": "data/manifests/h4_signoff_rehearsal.json",
+                "why_not_an_open_work_item": "the rehearsal uses a key the gate refuses by name; the missing part is the operator key, choice, line and attestation",
+            },
+            {
+                "item": "H4 signing-reader repair",
+                "state": "applied in DECISIONS.md D181",
+                "evidence": "data/signing_readers/reader_parity.json",
+                "why_not_an_open_work_item": "the applied H4 repair is not reopened; the separate strict and authorization prototype patches remain unapplied decisions",
+            },
+        ],
+        "active_paths": [
+            {
+                "id": "professional-review-attestation",
+                "owner": "operator and two blind independent professionals",
+                "current_state": {
+                    "stage": review["tree_today"]["review_stage"],
+                    "production_verdict": review["tree_today"]["production_verdict"],
+                    "evidence_status": review["evidence_status"],
+                    "responses_present": review["tree_today"]["responses_present"],
+                },
+                "unresolved_decisions": [x["id"] for x in review_path["operator_decisions_open"]],
+                "minimum_blind_weakness": minimum_blind,
+                "missing_evidence_now": [
+                    "operator answers to every listed review-rule question, including the minimum-blind weakness",
+                    "two byte-identical blind response files imported before gold is shown",
+                    "the operator's external record of who was engaged and two REVIEW-INTAKE lines written by the operator",
+                    "the unblinded adjudication worksheet and the scorer-built report",
+                ],
+                "attestation_surface": review_state_paths
+                + [
+                    {
+                        "path": "DECISIONS.md REVIEW-INTAKE lines",
+                        "role": "operator-written binding of response bytes, kit archive and sending commit; a wrong line is withdrawn and replaced, never edited",
+                        "exists_today": False,
+                    },
+                    {
+                        "path": "outside-repository engagement record",
+                        "role": "the operator's evidence of who each professional is; checked by nothing in the tree",
+                        "exists_today": False,
+                    },
+                ],
+                "does_not_count": [
+                    "review dry-runs, plantings, blind-minimum scripted scenarios or packet fixed points",
+                    "a passing registered gate by itself when unblinded resolution supplied the clearance",
+                    "a pseudonym or response-file self-declaration as proof of professional identity",
+                ],
+            },
+            {
+                "id": "legal-source-and-professional-answer-attestation",
+                "owner": "owner/operator, the acquisition operator under S2, and the tax professional",
+                "current_state": {
+                    "acquisition_ledger_records": len(legal_ledger["records"]),
+                    "answer_ledger_records": len(answer_ledger["records"]),
+                    "answer_intake_questions": answer_intake["index"]["n_questions"],
+                    "legal_register_rows_undecided": legal_rows,
+                    "correction_protocol_open": correction_protocol_open,
+                },
+                "unresolved_decisions": legal_rows
+                + ["the unrowed correction protocol for a recorded professional answer"],
+                "missing_evidence_now": [
+                    "a dated S2 acquisition entry before any fetch",
+                    "first-pass and distinct-day recheck records for the committed targets that the chosen policy relies on",
+                    "professional answers transcribed into the answer ledger under a dated intake entry",
+                    "owner/operator L2, L3 and L4 policy entries with their closure signing lines and any engine/corpus/proof consequences",
+                ],
+                "attestation_surface": [
+                    {
+                        "path": "data/legal_archive/acquisition_ledger.json",
+                        "role": "schema-versioned provenance records; raw response bodies are never committed",
+                        "exists_today": True,
+                    },
+                    {
+                        "path": "data/legal_archive/answer_ledger.json",
+                        "role": "one strict record per professional answer, written by the operator from the filled sheet; never the decision itself",
+                        "exists_today": True,
+                    },
+                    {
+                        "path": "DECISIONS.md legal-policy entries and closure signing lines",
+                        "role": "the owner/operator decision that evidence can inform but never becomes by itself",
+                        "exists_today": False,
+                    },
+                ]
+                + [
+                    {
+                        "path": pattern,
+                        "role": "committed token-stripped xz page named by an acquisition-ledger record",
+                        "exists_today": False,
+                    }
+                    for pattern in legal_record_patterns
+                ],
+                "does_not_count": [
+                    "a question sheet, prototype patch or consequence matrix as a professional answer",
+                    "a fetched page as corpus text, legal advice or a chosen policy",
+                    "an answer record that names the blind review channel",
+                ],
+            },
+            {
+                "id": "strict-parsing-pair-and-signoff-attestation",
+                "owner": "operator, with session execution only after the entries the protocol requires",
+                "current_state": {
+                    "signoff_status": strict_signoff["status"],
+                    "readiness_state": strict_ready["readiness_state"],
+                    "ready_to_execute": strict_ready["ready_to_execute"],
+                    "base_rehearsal": base_strict_rehearsal,
+                    "unrun_pair_rows": strict_unrun_pairs,
+                },
+                "unresolved_decisions": strict_rows
+                + [
+                    "which pair is selected for evidence production",
+                    "whether and how the harness is migrated for missing scenarios",
+                    "the operator's second-machine ruling",
+                ],
+                "missing_evidence_now": [
+                    "explicit operator answers to both strict-parsing choice rows",
+                    "for a chosen pair without adequate walked evidence, the harness migration and the four durable runs of the unwalked-pair protocol",
+                    "cross-run collection, restoration byte comparison and evaluation of every protocol condition",
+                    "strict_json_signoff.json filled by its own tool and the operator's SIGNS-STRICT-JSON line",
+                ],
+                "attestation_surface": [
+                    {
+                        "path": strict_ready["durable_log_layout"]["root"],
+                        "role": "durable context, preflight, dry-run, rehearsal, archive and matrix records outside the repository",
+                        "exists_today": False,
+                    },
+                    {
+                        "path": strict_ready["durable_log_layout"]["matrix_files"][1],
+                        "role": "collected evidence assessment; it reports unevaluated conditions and never marks a pair signable by itself",
+                        "exists_today": False,
+                    },
+                    {
+                        "path": "data/manifests/strict_json_signoff.json",
+                        "role": "the strict-parsing signoff record held to parsers, packet, rehearsal and signing line",
+                        "exists_today": True,
+                    },
+                    {
+                        "path": "DECISIONS.md SIGNS-STRICT-JSON line",
+                        "role": "the operator's own signing line for both strict choices together",
+                        "exists_today": False,
+                    },
+                ],
+                "does_not_count": [
+                    "the completed base rehearsal as evidence for a pair no scenario walks",
+                    "walking a pair as adoption of either policy",
+                    "archived harness facts alone when protocol conditions remain unevaluated",
+                ],
+            },
+            {
+                "id": "loss-h4-attestation",
+                "owner": "operator only for the key, line, attestation and choices",
+                "current_state": {
+                    "loss_register_rows_undecided": loss_rows,
+                    "h4_signoff_status": h4["status"],
+                    "h4_operator_key_status": h4_key["status"],
+                    "matrix_rows_are_scripted": h4_missing[
+                        "every_row_of_the_matrix_and_the_packet_is_scripted"
+                    ],
+                    "model_selective_prediction_figure_exists": h4_missing[
+                        "a_model_has_a_selective_prediction_figure"
+                    ],
+                },
+                "unresolved_decisions": loss_rows
+                + [
+                    "the four H4 reading levels and the confidence-control disposition",
+                    "the unrowed engineering gate that a command writes the H4 reading from committed rows with a replay rule",
+                ],
+                "missing_evidence_now": [
+                    "a dated operator entry answering every loss-profile row, with source or convention wording and follower rebuilds",
+                    "an enrolled ssh-ed25519 operator key whose fingerprint is printed in a dated entry",
+                    "a signed H4 record bound to matrix, packet and pre-registration wording, plus the operator's SIGNS-H4-READING line",
+                    "the operator's OpenSSH attestation of the record payload and the person-run anchor check at the tag",
+                ],
+                "attestation_surface": [
+                    {
+                        "path": "data/manifests/h4_operator_key.json",
+                        "role": "the operator-key enrollment record; currently committed not_enrolled",
+                        "exists_today": True,
+                    },
+                    {
+                        "path": "data/manifests/h4_signoff.json",
+                        "role": "the H4 signoff record that would carry choices, consequences, binding hashes and attestation; currently unsigned",
+                        "exists_today": True,
+                    },
+                    {
+                        "path": "DECISIONS.md SIGNS-H4-READING line and key-enrollment fingerprint entry",
+                        "role": "the operator's own dated attestation path on the rendered page",
+                        "exists_today": False,
+                    },
+                    {
+                        "path": "attestation.signature inside data/manifests/h4_signoff.json",
+                        "role": "OpenSSH signature of the canonical record payload under the enrolled key",
+                        "exists_today": False,
+                    },
+                ],
+                "does_not_count": [
+                    "the rehearsal key or any rehearsed scratch signature",
+                    "scripted matrix rows as model evidence",
+                    "the offline gate as proof of whose key it is without the separate anchor check",
+                ],
+            },
+        ],
     }
 
     phases = [
@@ -553,7 +932,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
             ],
             "blockers": [
                 "no professional answer is in the tree",
-                "the tree has no import path that turns a professional answer into evidence",
+                "the answer-intake path exists but its ledger is empty and its correction protocol is an open operator question",
                 "every L2/L3/L4 register row remains undecided",
                 "prototype patches are evidence about consequences, not applied law",
             ],
@@ -587,7 +966,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
                 for path, row in legal_tests["prototypes"].items()
             },
             "evidence_produced": [
-                "committed professional answers in whatever intake format a dated entry establishes",
+                "committed answer-ledger records in the schema of data/legal_archive/answer_ledger.json, transcribed by the operator under a dated entry",
                 "a dated entry and closure signing line for each chosen policy",
                 "engine/corpus/proof edits only when the chosen policy requires them",
             ],
@@ -908,7 +1287,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
                 "the adoption class is weaker than byte-identical on this tree",
                 "no completed full named-defect matrix on the integration head is committed",
                 "the G-b renewal record is not decided and no new authorized probe evidence exists",
-                "intermediate merge heads are only partially validated even though the integration head has green evidence",
+                "the committed validation receipts are commit-scoped ancestor evidence; exact final-head validation cannot come from a receipt inside the commit it certifies and remains downstream evidence",
             ],
             "commands": command_rows(
                 [
@@ -1019,6 +1398,7 @@ def build_manifest(root: Path) -> dict[str, Any]:
         "writes_no_intake_signing_authorization_or_paper_choice_line": True,
         "inputs": input_rows(root),
         "current_state": current_state,
+        "attestation_paths": attestation_paths,
         "execution_order_reading": [
             "p00 is first.",
             "p01, p02 and the evidence-oriented tracks are parallel only where their dependencies say so.",
@@ -1131,6 +1511,78 @@ def render_block(m: dict[str, Any]) -> str:
             ],
         )
     )
+    lines.append("")
+    lines.append("## Owner-readable attestation paths")
+    lines.append("")
+    lines.append(m["attestation_paths"]["reading_rule"])
+    lines.append("")
+    lines.append("### Completed or machinery-only items not carried forward as work")
+    lines.append("")
+    lines.extend(
+        _table(
+            ["Item", "Current state", "Evidence", "Why it is not reopened"],
+            [
+                [x["item"], x["state"], f"`{x['evidence']}`", x["why_not_an_open_work_item"]]
+                for x in m["attestation_paths"]["not_reopened"]
+            ],
+        )
+    )
+    lines.append("")
+    lines.append("### Active unresolved paths")
+    lines.append("")
+    lines.extend(
+        _table(
+            [
+                "Path",
+                "Owner",
+                "Unresolved decisions",
+                "Evidence still missing",
+                "Attestation surface",
+            ],
+            [
+                [
+                    f"`{x['id']}`",
+                    x["owner"],
+                    "<br>".join(x["unresolved_decisions"]),
+                    "<br>".join(x["missing_evidence_now"]),
+                    "<br>".join(f"`{r['path']}`" for r in x["attestation_surface"]),
+                ]
+                for x in m["attestation_paths"]["active_paths"]
+            ],
+        )
+    )
+    for x in m["attestation_paths"]["active_paths"]:
+        lines.append("")
+        lines.append(f"#### `{x['id']}`")
+        lines.append("")
+        lines.append("- Current state:")
+        for key, value in x["current_state"].items():
+            if isinstance(value, (list, dict)):
+                rendered = json.dumps(value, ensure_ascii=False, sort_keys=True)
+            else:
+                rendered = str(value)
+            lines.append(f"  - {key}: `{rendered}`")
+        if x.get("minimum_blind_weakness"):
+            mb = x["minimum_blind_weakness"]
+            lines.append(
+                "- Minimum-blind weakness: scenario "
+                f"`{mb['scenario']}` has registered gate_passed `{mb['registered_gate_passed']}`; "
+                f"random items cleared by resolution `{mb['random_cleared_by_resolution']}` of `{mb['random_items']}`. "
+                "Candidate rules are controls only and no rule is registered or decided."
+            )
+        lines.append("- Does not count:")
+        for item in x["does_not_count"]:
+            lines.append(f"  - {item}")
+        lines.append("- Attestation/evidence paths:")
+        lines.extend(
+            _table(
+                ["Path or line", "Role", "Exists today"],
+                [
+                    [f"`{r['path']}`", r["role"], str(r["exists_today"]).lower()]
+                    for r in x["attestation_surface"]
+                ],
+            )
+        )
     lines.append("")
     lines.append("## Dependency order")
     lines.append("")
