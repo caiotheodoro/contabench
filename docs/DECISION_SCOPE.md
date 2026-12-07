@@ -309,4 +309,4 @@ Engine fingerprints are the first twelve hex digits of `engine.sha256`. "Moved" 
 | D249 | lane `legal-operator-evidence-agenda-deepening` | `3619555` | `4f7d348` | `07dc758` | D251 | `1b14cc1394c9`, `1b14cc1394c9`, `1b14cc1394c9` | none | none |  |
 | D250 | lane `rfb-leakprobe-reproducibility-boundary-hardening` | `3619555` | `3babd27` | `01d7ddb` | D251 | `1b14cc1394c9`, `1b14cc1394c9`, `1b14cc1394c9` | none | none |  |
 | D251 | the line | | | | | | | |  |
-| D252 | the line | | | | | | | |  |
+| D253 | the line | | | | | | | |  |

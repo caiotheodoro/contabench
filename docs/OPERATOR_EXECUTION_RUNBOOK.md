@@ -176,11 +176,11 @@ Only unresolved work appears as an active path. Completed packets, rehearsals an
 
 | Input | Role | SHA-256 | Bytes |
 |---|---|---|---|
-| data/manifests/operator_decision_register.json | owner/operator decision inventory | `2a216d3c6b055c917264d9f20164251b98221d154fa9aa0379c54fee0a76d3c3` | 90905 |
+| data/manifests/operator_decision_register.json | owner/operator decision inventory | `b0a50eecb265b72eff1b0ee7529bc62174cf927687b2242fc1c3d879a1c7209d` | 90905 |
 | data/manifests/operator_decision_agenda.json | mechanically minimum decision subsets | `1db281ad20756936e915dc7c11888f18387516dc65e2fca063f5fbe29aee3233` | 309695 |
-| data/manifests/closure_matrix.json | open gates and action refusals | `66ae975b79c32cb86bcddf1f32399fe743128089e0717a80675c7593e1703b1c` | 410851 |
+| data/manifests/closure_matrix.json | open gates and action refusals | `b1aefde1c93e481c517c05f9572d9166575f609251376c1d99c3b31972413a56` | 410980 |
 | data/manifests/freeze_readiness.json | freeze and paper readiness items | `9b61b90d8822b2ccd4a2f4be67853f583627c6be77fa9c74e3529e4af8c73998` | 7781 |
-| data/manifests/review_operator_packet.json | professional-review operator packet | `6e978a75c87b531ebd7790dec71d70d69c7af6be64be2bce30c5926afe17f1de` | 60092 |
+| data/manifests/review_operator_packet.json | professional-review operator packet | `7c27ed60ac10cc03ab0d1cb32c6f0d27fca664e136dbd2887b712bd17e958e57` | 60093 |
 | data/manifests/review_production_path.json | professional-review refusal state | `cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd` | 41907 |
 | data/manifests/review_blind_minimum.json | minimum-blind scripted controls and unregistered candidate rules | `88f186ef30630bd7708ff9c1de33bf4ea940428f23d901c018b0ef616b17eb55` | 166232 |
 | data/legal_archive/execution_packet.json | legal-source acquisition execution packet | `e561de877855551954f4240f824ec874998d0b2d39cc690912ff79b6ba9b8bae` | 35171 |
@@ -208,7 +208,7 @@ Only unresolved work appears as an active path. Completed packets, rehearsals an
 | data/manifests/statute_report_adoption.json | statute-mutant adoption state | `a9894c768d7d6143b7ef496c4cc2b2100a14fed954288539432f2e1ef22ee3e5` | 10346 |
 | data/manifests/named_defects_report.json | old named-defect report state | `0bf9ebc1be2f3989735c9165303432ff5230b7aebfcbfd66d353736af410a099` | 45162 |
 | data/manifests/gb_renewal_record.json | G-b renewal decision state | `342a4f7c6cd947cd66b7d82f31dc91a819b6ce17a517eb621d39515732aea973` | 646 |
-| data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `26907c569c335fcb5ac5d78ccc4b49b6766b8c601a7f080b19f5784b11d29898` | 48681 |
+| data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `138c338155473ca585e68dcd8003c9469f84bac03b9408c47eb9e618312bc906` | 48681 |
 | scripts/operator_execution_runbook.py | this generator | `d16258c9123c1502b106136e1fee3255aa6ef8d517d406e66361c44c1a161c16` | 97628 |
 | data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json | commit-scoped local validation receipt inventory | `16ee0f2524d15b69d1c4cf1659d4fb63edb1b7848f28b5a908e86dc40605f490` | 1317 |
 | data/integration/validate_receipts/5d918c3496899aa0d475a1f4fc57a1747353a204.json | commit-scoped local validation receipt inventory | `c24c3984f5493a7abbedd998623a3e838a44a5a96ee4d9b24d4fe665857e04bf` | 1208 |

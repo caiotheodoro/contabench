@@ -479,7 +479,7 @@ planalto-tipi-hashes-live: ## Fetch those pages twice and compare with their man
 planalto-text-interpreters: ## Hash the cached pages of both manifests under each interpreter in PYTHONS="path path ..."; writes data/manifests/planalto_text_hash_interpreters.json. Needs both raw caches; not part of validate.
 	$(PYTHON) scripts/planalto_source_hashes.py --interpreters $(PYTHONS)
 
-.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-ledger-refresh ci-prose-claim-record ci-red-green-pair-plan ci-red-green-pair-rehearsal ci-red-green-pair-fetch ci-red-green-conversion-candidates ci-red-green-conversion-plan ci-red-green-conversion-rehearsal ci-red-green-conversion-fetch ci-conversion-execution-plan ci-conversion-execution-check ci-conversion-rewrite ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
+.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-ledger-refresh ci-prose-claim-record ci-red-green-pair-plan ci-red-green-pair-rehearsal ci-red-green-pair-fetch ci-red-green-conversion-candidates ci-red-green-conversion-plan ci-red-green-conversion-rehearsal ci-red-green-conversion-fetch ci-conversion-execution-plan ci-conversion-execution-check ci-wave15-run-classification ci-wave15-run-classification-check ci-wave15-write-justifications ci-conversion-rewrite ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
 ci-receipt: ## Rebuild data/manifests/ci_receipt.json and docs/CI_OBSERVATIONS.md from the committed CI evidence (offline; make test checks both are current).
 	$(PYTHON) scripts/ci_receipt.py build
 
@@ -528,6 +528,15 @@ ci-conversion-execution-plan: ## Print the offline recursive-CI exact conversion
 
 ci-conversion-execution-check: ## Offline structural self-check of the recursive-CI conversion execution machinery; synthetic/offline descendant shapes are used only by the check, never as green evidence.
 	$(PYTHON) scripts/ci_conversion_execution.py check
+
+ci-wave15-run-classification: ## Print the offline wave-15 lane-run recording classification and exact preparation rows; writes nothing, never evidence.
+	$(PYTHON) scripts/ci_wave15_run_classification.py report
+
+ci-wave15-run-classification-check: ## Fail on contradiction or actionable ledgered wave-15 recording debt; waiting-for-refresh rows are not failures. Offline; not part of validate.
+	$(PYTHON) scripts/ci_wave15_run_classification.py check
+
+ci-wave15-write-justifications: ## Dry-run controlled wave-15 justification appends. With WRITE=1 appends only rows whose exact ledger row and controlled prose claim already exist; never records claims or refreshes the ledger.
+	$(PYTHON) scripts/ci_wave15_run_classification.py write-justifications $(if $(WRITE),--write,)
 
 ci-conversion-rewrite: ## After the receipt is rebuilt: remove only exact-observed temporary rows and convert only rows whose permanent cancellation condition holds. With WRITE=1 writes data/manifests/ci_merged_run_justifications.json; otherwise prints the controlled rewrite. Offline; not part of validate.
 	$(PYTHON) scripts/ci_merged_runs.py conversion-rewrite $(if $(WRITE),--write,)
