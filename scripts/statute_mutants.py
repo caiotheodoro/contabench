@@ -24,7 +24,10 @@ content of the tracked files, so a run that is stopped resumes where it was as l
 tracked file changed. Lifecycle entries before and after each pytest process make a timeout or
 killed process visible even when no measurement row completed; the same bytes are mirrored under
 the machine's durable contabench journal directory, and a live-process lock refuses a parallel
-runner of the same content key. `--fresh` starts a new measurement by moving an old same-key
+runner of the same content key. The controlled full-run path additionally requires an exact green
+`make validate` receipt of HEAD and an explicit heavyweight-authorization environment value naming
+that same commit; either refusal happens before a measurement pytest process starts. Those are
+operational execution controls, not owner acceptance of an outcome. `--fresh` starts a new measurement by moving an old same-key
 journal aside, never by deleting it. A pytest timeout is interruption evidence, never a mutant
 verdict or completion. The bound is `--pytest-timeout-seconds` (default 3600) and a completed
 report records the bound it used.
@@ -116,6 +119,7 @@ import argparse
 import ast
 import datetime
 import hashlib
+import importlib.util
 import json
 import os
 import platform
@@ -288,6 +292,10 @@ LAST_INTERRUPTION_KEY = "_last_interruption"
 JOURNAL_META_SCHEMA = "contabench.statute_mutant_run_journal_meta.v1"
 JOURNAL_ATTEMPT_SCHEMA = "contabench.statute_mutant_pytest_attempt.v1"
 MIRROR_ENV = "CONTABENCH_STATUTE_MUTANT_JOURNAL_MIRROR_DIR"
+# A full control-plus-every-mutant measurement is a heavyweight use of a shared machine.  The
+# controlled execution blocks require this variable to name the exact HEAD commit.  That is an
+# operational authorization control only: it is not owner acceptance of any measurement outcome.
+HEAVY_ENV = "CONTABENCH_STATUTE_MUTANTS_HEAVY_COMMIT"
 
 
 class PytestTimeout(TimeoutError):
@@ -339,6 +347,69 @@ def anchors_apply(root: Path = ROOT) -> list[str]:
         if text.count(anchor) != 1 or anchor == repl:
             bad.append(mid)
     return bad
+
+
+def execution_precondition_problems(
+    head: str,
+    heavy_value: str | None,
+    validation_refusal: str | None,
+    *,
+    require_validation: bool,
+    require_heavy: bool,
+    tracked_lines: list[str] | None = None,
+) -> list[str]:
+    """Why controlled execution preconditions refuse, before any pytest process starts."""
+    problems = []
+    if tracked_lines:
+        problems.append(
+            "the tracked tree is not clean before the measurement; exact validation evidence names the clean commit, not these changes"
+        )
+    if require_validation and validation_refusal is not None:
+        problems.append(f"exact validation receipt of this commit is not green evidence: {validation_refusal}")
+    if require_heavy:
+        if not heavy_value:
+            problems.append(
+                f"heavyweight authorization is absent: set {HEAVY_ENV} to the exact target commit only in an explicitly authorized heavy lane"
+            )
+        elif heavy_value != head:
+            problems.append(
+                f"heavyweight authorization names another commit than HEAD ({head})"
+            )
+    return problems
+
+
+def head_commit(root: Path = ROOT) -> str:
+    return subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+def validation_receipt_refusal(head: str, root: Path = ROOT) -> str | None:
+    """Why the local exact validate receipt does not green-light this commit, or None."""
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "integration_gate_for_statute_precondition", root / "scripts/integration_gate.py"
+        )
+        if spec is None or spec.loader is None:
+            return "the validation receipt machinery could not be loaded"
+        integration_gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(integration_gate)
+        cfg = integration_gate.gate_config(root)
+        return integration_gate.receipt_refusal(
+            root, head, integration_gate.receipts_dir(root), cfg["required_command"]
+        )
+    except (OSError, ValueError, KeyError, ImportError) as exc:
+        return f"the validation receipt could not be read: {exc}"
+
+
+def tracked_status_lines(root: Path = ROOT) -> list[str]:
+    return subprocess.run(
+        ["git", "status", "--porcelain", "--untracked-files=no"],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
 
 
 def _tracked_files(root: Path = ROOT) -> list[str]:
@@ -1204,6 +1275,16 @@ def main() -> int:
         default=PYTEST_TIMEOUT_S,
         help="resource bound for one pytest process; hitting it is interruption, never a verdict",
     )
+    parser.add_argument(
+        "--require-validation-receipt",
+        action="store_true",
+        help="before a full measurement, require a green exact make-validate receipt of HEAD",
+    )
+    parser.add_argument(
+        "--require-heavy-authorization",
+        action="store_true",
+        help=f"before a full measurement, require {HEAVY_ENV} to name HEAD exactly",
+    )
     args = parser.parse_args()
 
     if args.pytest_timeout_seconds < 1:
@@ -1289,6 +1370,24 @@ def main() -> int:
                     flush=True,
                 )
         return 0
+
+    if args.require_validation_receipt or args.require_heavy_authorization:
+        head = head_commit()
+        validation_refusal = (
+            validation_receipt_refusal(head) if args.require_validation_receipt else None
+        )
+        precondition_problems = execution_precondition_problems(
+            head,
+            os.environ.get(HEAVY_ENV),
+            validation_refusal,
+            require_validation=args.require_validation_receipt,
+            require_heavy=args.require_heavy_authorization,
+            tracked_lines=tracked_status_lines(),
+        )
+        if precondition_problems:
+            for problem in precondition_problems:
+                print(f"execution precondition refused: {problem}", file=sys.stderr)
+            return 2
 
     started_on = _git_state()
     suite_at_start = suite_file_sha256()

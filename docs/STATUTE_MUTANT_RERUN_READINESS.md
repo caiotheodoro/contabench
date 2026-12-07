@@ -13,6 +13,8 @@ The command blocks are written down so a later operator or integration lane does
 
 The runner writes lifecycle entries beside measurement rows in the same content-keyed journal, mirrors those bytes outside `/tmp`, and holds a same-content live-process lock. Those controls preserve and discriminate interrupted state; they do not create partial mutant rows, make a timeout a verdict, or prove that no improvised runner bypassed the lock. The controlled resume command carries `--require-journal`, so absence of same-content journal state is a refusal rather than a silent new measurement.
 
+Two further execution preconditions are deliberately not satisfied or assigned by the command blocks. First, a faithful green `make validate` receipt of the exact target commit and tree must already exist in the local validation-receipt store. Second, after explicit heavyweight authorization for that target, the operator or authorized lane must set `CONTABENCH_STATUTE_MUTANTS_HEAVY_COMMIT` to the target's full commit SHA outside the generated blocks. The runner checks both before the first measurement pytest process. The variable is not a secret, not scientific evidence and not owner acceptance; setting it without the external heavyweight authorization is misuse of the control, not authorization supplied by this document.
+
 Before a fresh full control-plus-every-mutant run exists on the integration target, the quotation boundary below is deliberately conservative: integration may cite the historical report and the current `behind`/`kills_supported` artifacts as provenance and limitation, but may not turn them into current-tree mutation evidence, byte identity, validation, closure or owner acceptance. The owner-policy section prices decision axes without recommending or selecting any option.
 
 The generated measurements below are rebuilt by `make statute-mutant-rerun-readiness` and compared by `make statute-mutant-rerun-readiness-check`.
@@ -96,7 +98,7 @@ env PYTHONPATH=src .venv/bin/python scripts/statute_mutant_rerun_readiness.py pr
 # its exit code is evidence and is preserved before the shell stops.
 attempt="$STATUTE_MUTANT_LOG_ROOT/$(date -u +%Y%m%dT%H%M%SZ)-full-run-fresh"
 set +e
-env PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py --fresh --jobs 1 --pytest-timeout-seconds 14400 2>&1 | tee "$attempt.console.log"
+env PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py --fresh --jobs 1 --pytest-timeout-seconds 14400 --require-validation-receipt --require-heavy-authorization 2>&1 | tee "$attempt.console.log"
 rc="${PIPESTATUS[0]}"
 printf '%s\n' "$rc" | tee "$attempt.exit-code"
 set -e
@@ -111,7 +113,7 @@ test "$rc" -eq 0
 # its exit code is evidence and is preserved before the shell stops.
 attempt="$STATUTE_MUTANT_LOG_ROOT/$(date -u +%Y%m%dT%H%M%SZ)-full-run-resume"
 set +e
-env PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py --jobs 1 --pytest-timeout-seconds 14400 --require-journal 2>&1 | tee "$attempt.console.log"
+env PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py --jobs 1 --pytest-timeout-seconds 14400 --require-validation-receipt --require-heavy-authorization --require-journal 2>&1 | tee "$attempt.console.log"
 rc="${PIPESTATUS[0]}"
 printf '%s\n' "$rc" | tee "$attempt.exit-code"
 set -e
@@ -154,6 +156,8 @@ git diff -- data/manifests/statute_mutants_report.json data/manifests/statute_mu
 | `mutant_anchors_apply` | every planted replacement can be placed exactly once on this tree | that any mutant is killed or survives |
 | `mutant_list_matches_committed_report` | the committed report rows and this script name the same mutant list | that the report is current; on this tree the report is not byte-fresh |
 | `no_live_statute_mutant_runner` | no live process holds this content key's statute-mutant journal lock in the configured mirror location | that no independently improvised runner exists outside the lock discipline, or that a dead process finished a row |
+| `exact_validation_receipt_green` | a faithful local receipt records exit status zero for the required validation command of this exact commit and tree | that validation of another commit or tree covers this measurement, or that validation is mutation evidence |
+| `heavy_authorization_matches_head` | the operational heavyweight-authorization variable CONTABENCH_STATUTE_MUTANTS_HEAVY_COMMIT names this exact HEAD commit | that external heavyweight authorization was actually granted, owner acceptance, scientific adequacy, or permission to bypass validation or the journal controls |
 
 ### 7. Measurement, adoption and owner acceptance are different questions
 
@@ -304,6 +308,7 @@ Post-run word boundary: after such a run, integration may call it a full control
 - do not copy a journal across trees; a journal resumes only the content-keyed run that wrote it, and an interrupted run is resumed rather than restarted or hidden
 - do not start a parallel runner of the same content key while its live-process lock is held, and do not delete a journal or mirror to make a timeout disappear
 - do not use the resume block without --require-journal or treat its refusal as a measurement outcome; refusal means no lawful same-content resume state was found
+- do not start the controlled measurement without a green exact validation receipt and explicit heavyweight authorization of the same commit; a precondition refusal is not a measurement outcome
 - do not delete or rerun away a survivor or control failure because it is unflattering
 - do not quote kills_supported with wording reserved for identical byte identity
 - do not run the long block in a dirty tracked tree or before the preflight passes
@@ -313,6 +318,7 @@ Post-run word boundary: after such a run, integration may call it a full control
 - a readiness package only: no mutant was planted and no pytest process was started for it
 - the exact commands are fixed for Python 3.12, one mutant worker and a 14400-second resource bound for each pytest process; they are not a claim that other environments are invalid
 - a pytest timeout remains interruption evidence rather than a verdict; lifecycle journal entries and mirrors make it visible but do not create partial mutant rows
+- validation and heavyweight-authorization preconditions are operational execution controls; they neither validate the mutant outcome nor decide owner acceptance
 - scripts, data files and documents tests read remain outside the report hash, as the adoption record already states
 - the target commit is deliberately not hardcoded: choosing it is integration or owner context
 - a completed full run supersedes this package's state rows but does not decide the owner's adoption policy

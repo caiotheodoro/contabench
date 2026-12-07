@@ -1288,6 +1288,8 @@ def test_rerun_readiness_commands_parse_and_only_the_full_block_plants_mutants()
     assert full["alternative_group"] == "exactly-one-measurement-path"
     assert "initial measurement attempt" in full["execution_role"]
     assert "scripts/statute_mutants.py --fresh --jobs 1" in full["command"]
+    assert "--require-validation-receipt" in full["command"]
+    assert "--require-heavy-authorization" in full["command"]
     resume = commands["full-mutant-run-resume"]
     assert resume["alternative_group"] == "exactly-one-measurement-path"
     assert "conditional continuation" in resume["execution_role"]
@@ -1295,6 +1297,8 @@ def test_rerun_readiness_commands_parse_and_only_the_full_block_plants_mutants()
     assert "scripts/statute_mutants.py --jobs 1" in resume["command"]
     assert "scripts/statute_mutants.py --fresh" not in resume["command"]
     assert "--require-journal" in resume["command"]
+    assert "--require-validation-receipt" in resume["command"]
+    assert "--require-heavy-authorization" in resume["command"]
     assert "--require-journal" not in full["command"]
     assert "--pytest-timeout-seconds 14400" in resume["command"]
     assert "--pytest-timeout-seconds 14400" in full["command"]
@@ -1318,8 +1322,12 @@ def test_rerun_preflight_is_a_control_not_a_run_or_decision() -> None:
         "anchors_bad": [],
         "mutant_list_matches": True,
         "live_statute_mutant_runner": False,
+        "validation_receipt_refusal": None,
+        "heavy_authorization": "matches_head",
     }
-    assert readiness.evaluate_preflight(good)["ready"] is True
+    good_report = readiness.evaluate_preflight(good)
+    assert good_report["schema"] == "contabench.statute_mutant_rerun_preflight.v2"
+    assert good_report["ready"] is True
     for key, value in (
         ("inside_work_tree", False),
         ("tracked_status_lines", 1),
@@ -1327,6 +1335,9 @@ def test_rerun_preflight_is_a_control_not_a_run_or_decision() -> None:
         ("anchors_bad", ["M01"]),
         ("mutant_list_matches", False),
         ("live_statute_mutant_runner", True),
+        ("validation_receipt_refusal", "no receipt of this commit"),
+        ("heavy_authorization", "absent"),
+        ("heavy_authorization", "names_another_commit"),
     ):
         hostile = dict(good, **{key: value})
         report = readiness.evaluate_preflight(hostile)
@@ -1590,6 +1601,94 @@ def test_journal_lock_liveness_is_conservative_and_not_a_measurement(tmp_path: P
     assert script._pid_is_live_runner(proc.pid) is False
 
 
+def test_execution_preconditions_are_exact_operational_controls() -> None:
+    script = _script()
+    head = "a" * 40
+    assert (
+        script.execution_precondition_problems(
+            head,
+            head,
+            None,
+            require_validation=True,
+            require_heavy=True,
+        )
+        == []
+    )
+    missing = script.execution_precondition_problems(
+        head,
+        None,
+        "no receipt of this commit",
+        require_validation=True,
+        require_heavy=True,
+    )
+    assert any("validation receipt" in row and "no receipt" in row for row in missing)
+    assert any("heavyweight authorization is absent" in row for row in missing)
+    mismatch = script.execution_precondition_problems(
+        head,
+        "b" * 40,
+        None,
+        require_validation=True,
+        require_heavy=True,
+    )
+    assert mismatch == [f"heavyweight authorization names another commit than HEAD ({head})"]
+    dirty = script.execution_precondition_problems(
+        head,
+        head,
+        None,
+        require_validation=True,
+        require_heavy=True,
+        tracked_lines=[" M tests/test_statute_mutants_report.py"],
+    )
+    assert dirty == [
+        "the tracked tree is not clean before the measurement; exact validation evidence names the clean commit, not these changes"
+    ]
+    assert (
+        script.execution_precondition_problems(
+            head,
+            None,
+            "no receipt of this commit",
+            require_validation=False,
+            require_heavy=False,
+        )
+        == []
+    )
+
+
+def test_controlled_full_run_refuses_before_pytest_without_validation_and_heavy_authorization(
+    tmp_path: Path,
+) -> None:
+    env = {
+        "PATH": os.environ.get("PATH", ""),
+        "HOME": str(tmp_path / "home"),
+        "TMPDIR": str(tmp_path / "tmp"),
+        "PYTHONPATH": "src",
+        "CONTABENCH_STATUTE_MUTANT_JOURNAL_MIRROR_DIR": str(tmp_path / "mirrors"),
+        "CONTABENCH_VALIDATE_RECEIPTS": str(tmp_path / "receipts"),
+    }
+    env.pop("CONTABENCH_STATUTE_MUTANTS_HEAVY_COMMIT", None)
+    (tmp_path / "tmp").mkdir()
+    (tmp_path / "receipts").mkdir()
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "scripts/statute_mutants.py",
+            "--fresh",
+            "--require-validation-receipt",
+            "--require-heavy-authorization",
+        ],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert proc.returncode == 2
+    assert "execution precondition refused" in proc.stderr
+    assert "validation receipt" in proc.stderr
+    assert "heavyweight authorization is absent" in proc.stderr
+    assert "control:" not in proc.stdout
+
+
 def test_controlled_resume_refuses_when_no_same_content_journal_exists(tmp_path: Path) -> None:
     env = {
         "PATH": os.environ.get("PATH", ""),
@@ -1628,3 +1727,14 @@ def test_readiness_resume_controls_are_generated_and_preflight_rejects_a_live_lo
     assert any("live-process lock" in row for row in built["refusal_rules"])
     checks = {row["check"] for row in built["preflight_checks"]}
     assert "no_live_statute_mutant_runner" in checks
+    assert "exact_validation_receipt_green" in checks
+    assert "heavy_authorization_matches_head" in checks
+    heavy = next(
+        row
+        for row in built["preflight_checks"]
+        if row["check"] == "heavy_authorization_matches_head"
+    )
+    assert "external heavyweight authorization was actually granted" in heavy["does_not_prove"]
+    document = (ROOT / "docs/STATUTE_MUTANT_RERUN_READINESS.md").read_text(encoding="utf-8")
+    assert "deliberately not satisfied or assigned by the command blocks" in document
+    assert "setting it without the external heavyweight authorization is misuse" in document

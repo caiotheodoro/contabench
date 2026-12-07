@@ -1012,11 +1012,11 @@ Who: work a session may do under AGENTS.md without a new authorization.
 ### `verifier-statute-report-fresh`
 
 - **Question or task:** The committed statute-mutants report is of the tree it sits in.
-- **Recorded in:** ISSUES.md issue 21; wave-4 verifier report, finding 1; D089; D105; D118; D139; D166.
+- **Recorded in:** ISSUES.md issue 21; wave-4 verifier report, finding 1; D089; D105; D118; D139; D166; D252.
 - **Stage:** unstaged; no committed text sets one, so the tag preflight refuses on it until it is closed, signed, waived or staged.
 - **Next step:** wait: 23 open gates come first (issue-13-regimes-rule, issue-17-t1-chain-level, issue-18-h4-command, issue-19-frame, and 19 more).
 - **Waits on:** `issue-13-regimes-rule`, `issue-17-t1-chain-level`, `issue-18-h4-command`, `issue-19-frame`, `issue-21-iss-readings`, `issue-21-t5-design`, `issue-23-schema-comment`, `issue-24-struck-ordinal-sign`, `issue-25-amount-type`, `issue-25-strict-provenance`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-27-fields-contract`, `issue-29-simples-edges`, `issue-31-loss-profiles`, `issue-32-l1-struck-notes`, `issue-32-l4-personal-consumption-credit`, `issue-32-l5-registry-wording`, `issue-32-legal-scope`, `issue-4-simples-refusals`, `issue-5-cigarette-ipi-field`, `issue-6-tipi-acts`, `issue-7-cst-questions`. **Unblocks:** nothing.
-- **Evidence still missing:** a full make statute-mutants run on the tree to be tagged, committed; make statute-mutants-check exiting zero.
+- **Evidence still missing:** a controlled full control-plus-every-mutant run on the tree to be tagged, after exact validation and explicit heavyweight authorization of that target, committed; make statute-mutants-check exiting zero.
 - **Closes when its probe passes:** read on a clone by status and preflight; the committed file records it open.
 
 ### `freeze:replay-admits-frozen-split`

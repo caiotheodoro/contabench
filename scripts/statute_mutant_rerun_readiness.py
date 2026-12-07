@@ -699,6 +699,7 @@ def command_rows() -> list[dict[str, Any]]:
                 "env PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py"
                 + flag
                 + ' --jobs 1 --pytest-timeout-seconds 14400'
+                + ' --require-validation-receipt --require-heavy-authorization'
                 + ("" if fresh else " --require-journal")
                 + ' 2>&1 | tee "$attempt.console.log"',
                 'rc="${PIPESTATUS[0]}"',
@@ -973,6 +974,8 @@ def build() -> dict[str, Any]:
                 "the tracked tree is clean before the run",
                 "the locked environment is installed under Python 3.12 in these commands",
                 "every mutant anchor occurs exactly once",
+                "a green exact validation receipt of the target commit exists before the measurement starts",
+                f"{sm.HEAVY_ENV} names the target commit exactly as an operational heavyweight authorization",
                 "no tracked file changes while the run is in progress",
                 "the report is committed as the run wrote it; rows are never edited by hand",
                 "survivors and control failures are reported even when unflattering",
@@ -1010,6 +1013,16 @@ def build() -> dict[str, Any]:
                 "proves": "no live process holds this content key's statute-mutant journal lock in the configured mirror location",
                 "does_not_prove": "that no independently improvised runner exists outside the lock discipline, or that a dead process finished a row",
             },
+            {
+                "check": "exact_validation_receipt_green",
+                "proves": "a faithful local receipt records exit status zero for the required validation command of this exact commit and tree",
+                "does_not_prove": "that validation of another commit or tree covers this measurement, or that validation is mutation evidence",
+            },
+            {
+                "check": "heavy_authorization_matches_head",
+                "proves": f"the operational heavyweight-authorization variable {sm.HEAVY_ENV} names this exact HEAD commit",
+                "does_not_prove": "that external heavyweight authorization was actually granted, owner acceptance, scientific adequacy, or permission to bypass validation or the journal controls",
+            },
         ],
         "refusal_rules": [
             "do not use --only, --recheck, --regeneration-only or --summarise as a freshness substitute",
@@ -1017,6 +1030,7 @@ def build() -> dict[str, Any]:
             "do not copy a journal across trees; a journal resumes only the content-keyed run that wrote it, and an interrupted run is resumed rather than restarted or hidden",
             "do not start a parallel runner of the same content key while its live-process lock is held, and do not delete a journal or mirror to make a timeout disappear",
             "do not use the resume block without --require-journal or treat its refusal as a measurement outcome; refusal means no lawful same-content resume state was found",
+            "do not start the controlled measurement without a green exact validation receipt and explicit heavyweight authorization of the same commit; a precondition refusal is not a measurement outcome",
             "do not delete or rerun away a survivor or control failure because it is unflattering",
             "do not quote kills_supported with wording reserved for identical byte identity",
             "do not run the long block in a dirty tracked tree or before the preflight passes",
@@ -1025,6 +1039,7 @@ def build() -> dict[str, Any]:
             "a readiness package only: no mutant was planted and no pytest process was started for it",
             "the exact commands are fixed for Python 3.12, one mutant worker and a 14400-second resource bound for each pytest process; they are not a claim that other environments are invalid",
             "a pytest timeout remains interruption evidence rather than a verdict; lifecycle journal entries and mirrors make it visible but do not create partial mutant rows",
+            "validation and heavyweight-authorization preconditions are operational execution controls; they neither validate the mutant outcome nor decide owner acceptance",
             "scripts, data files and documents tests read remain outside the report hash, as the adoption record already states",
             "the target commit is deliberately not hardcoded: choosing it is integration or owner context",
             "a completed full run supersedes this package's state rows but does not decide the owner's adoption policy",
@@ -1293,6 +1308,8 @@ def evaluate_preflight(observed: dict[str, Any]) -> dict[str, Any]:
         "mutant_anchors_apply": observed.get("anchors_bad") == [],
         "mutant_list_matches_committed_report": bool(observed.get("mutant_list_matches")),
         "no_live_statute_mutant_runner": not bool(observed.get("live_statute_mutant_runner")),
+        "exact_validation_receipt_green": observed.get("validation_receipt_refusal") is None,
+        "heavy_authorization_matches_head": observed.get("heavy_authorization") == "matches_head",
     }
     rows = [
         {"check": name, "held": held, "observed": observed.get(observed_key)}
@@ -1305,18 +1322,22 @@ def evaluate_preflight(observed: dict[str, Any]) -> dict[str, Any]:
                 "anchors_bad",
                 "mutant_list_matches",
                 "live_statute_mutant_runner",
+                "validation_receipt_refusal",
+                "heavy_authorization",
             ],
             strict=True,
         )
     ]
     return {
-        "schema": "contabench.statute_mutant_rerun_preflight.v1",
+        "schema": "contabench.statute_mutant_rerun_preflight.v2",
         "ready": all(checks.values()),
         "checks": rows,
         "does_not_prove": [
             "that this checkout is the owner- or integration-chosen target commit",
             "that no file can change during the long run",
             "that any mutant is killed or survives",
+            "that validation is mutation evidence or that a measurement outcome is owner-accepted",
+            "that the heavyweight-authorization variable proves the external authorization was granted",
             "that the owner accepts identical or any other adoption class",
         ],
     }
@@ -1356,9 +1377,22 @@ def observe_preflight(root: Path = ROOT) -> dict[str, Any]:
         live_lock = sm._live_lock(lock_path)
     except (OSError, ValueError):
         live_lock = {"error": "the journal lock could not be read"}
+    head = _git(root, "rev-parse", "HEAD").stdout.strip() or None
+    heavy_value = os.environ.get(sm.HEAVY_ENV)
+    if not heavy_value:
+        heavy_state = "absent"
+    elif head is not None and heavy_value == head:
+        heavy_state = "matches_head"
+    else:
+        heavy_state = "names_another_commit"
+    validation_refusal = None
+    if head is not None:
+        validation_refusal = sm.validation_receipt_refusal(head, root=root)
+    else:
+        validation_refusal = "HEAD could not be read"
     return {
         "inside_work_tree": inside.returncode == 0 and inside.stdout.strip() == "true",
-        "head": (_git(root, "rev-parse", "HEAD").stdout.strip() or None),
+        "head": head,
         "tracked_status_lines": len(status.stdout.splitlines()) if status.returncode == 0 else None,
         "venv_python_version": version,
         "venv_python_3_12": venv_ok,
@@ -1366,6 +1400,9 @@ def observe_preflight(root: Path = ROOT) -> dict[str, Any]:
         "mutant_list_matches": mutant_list_matches,
         "live_statute_mutant_runner": live_lock is not None,
         "live_statute_mutant_lock": live_lock,
+        "validation_receipt_refusal": validation_refusal,
+        "heavy_authorization": heavy_state,
+        "heavy_authorization_variable": sm.HEAVY_ENV,
         "python_running_preflight": platform.python_version(),
         "pid": os.getpid(),
     }
