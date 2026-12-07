@@ -181,14 +181,32 @@ def _c_replay(root: Path) -> tuple[bool, str]:
 
 def _c_rfb(root: Path) -> tuple[bool, str]:
     receipt = _json(root, "data/manifests/rfb_diff_fuzz_receipt.json")
+    repos = _json(root, "data/manifests/rfb_repos_manifest.json")
+    from contabench.validators.rfb_diff_fuzz import ENGINE_FILES
+
+    # Parameterized copy of the digest in validators.rfb_diff_fuzz.engine_fingerprint: the
+    # freeze check must evaluate the root it was handed, including an exported copy. A test
+    # compares this value with the authoritative function on this checkout.
+    digest = hashlib.sha256()
+    for rel in ENGINE_FILES:
+        digest.update(rel.encode("utf-8"))
+        digest.update((root / "src" / "contabench" / rel).read_bytes())
+    current_engine = digest.hexdigest()
+    binding = current_engine == receipt["engine_sha256"]
+    pinned = repos["repos"]["calculadora-rtc-regime-regular"]["commit_sha"]
+    pin_matches = pinned == receipt["rfb_commit_sha"]
     ok = (
         receipt["passed"] is True
         and receipt["discrepancies"] == 0
         and receipt["negative_control"]["discrepancies"] > 0
+        and binding
+        and pin_matches
     )
     return ok, (
         f"passed={receipt['passed']}, discrepancies={receipt['discrepancies']}, "
-        f"negative control discrepancies={receipt['negative_control']['discrepancies']}"
+        f"negative control discrepancies={receipt['negative_control']['discrepancies']}, "
+        f"receipt-bound files={'unmoved' if binding else 'moved'}, "
+        f"pin={'matches' if pin_matches else 'differs'}, fresh_live_comparison_run=false"
     )
 
 
