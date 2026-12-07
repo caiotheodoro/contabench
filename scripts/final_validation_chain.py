@@ -204,8 +204,9 @@ def recursive_order(timeout_minutes: int | None) -> list[dict[str, Any]]:
             "rule": (
                 "A not-green run is exact-fetched only in a recording commit that also carries "
                 "a completed green run of the descendant answering it; after that commit the green descendant is observed, and otherwise ci-receipt-check must fail. "
-                "The wave-13 execution planner also carries exact ancestor green evidence and "
-                "the unledgered wave-13 rows. The controlled conversion command reads every red run's job records and logs, then every ancestor green run's, then the answering green run's, and then the ledger before writing any evidence directory."
+                "The recursive execution planner also carries exact ancestor green evidence, "
+                "the unledgered wave-13 rows, and the wave-14 overlay; a pending row blocks "
+                "execution rather than becoming red debt. The controlled conversion command reads every red run's job records and logs, then every ancestor green run's, then the answering green run's, and then the ledger before writing any evidence directory."
             ),
         },
         {

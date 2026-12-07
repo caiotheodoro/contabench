@@ -635,7 +635,7 @@ def test_the_wave12_green_candidate_conversion_plan_covers_every_temporary_row_e
         green,
         47666025729,
     )
-    assert result["n_rows"] == 49
+    assert result["n_rows"] == 51
     assert result["n_exact_fetch_required"] == 33
     assert result["n_permanent_cancellation_kind_available"] == 0
     later_not_answered = {
@@ -655,6 +655,8 @@ def test_the_wave12_green_candidate_conversion_plan_covers_every_temporary_row_e
         47700441223,
         47706642379,
         47711141770,
+        47712690157,
+        47713778590,
     }
     states_by_id = {row["run_id"]: row["state"] for row in result["rows"]}
     assert {run_id: states_by_id[run_id] for run_id in sorted(later_not_answered)} == {

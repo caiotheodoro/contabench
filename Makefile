@@ -515,11 +515,11 @@ ci-red-green-conversion-fetch: ## Acquire every exact REDS="sha:run ..." [GREEN_
 	@if [ -z "$(REDS)" ] || [ -z "$(GREEN_SHA)" ] || [ -z "$(GREEN_RUN_ID)" ]; then echo "ci-red-green-conversion-fetch needs REDS='<sha>:<run> ...' GREEN_SHA=<commit> GREEN_RUN_ID=<run>" >&2; exit 2; fi
 	$(PYTHON) scripts/ci_receipt.py conversion-fetch $(foreach spec,$(REDS),--red $(spec)) $(foreach spec,$(GREEN_EVIDENCE),--green-evidence $(spec)) --green-sha $(GREEN_SHA) --green-run-id $(GREEN_RUN_ID)
 
-ci-conversion-execution-plan: ## Print the offline wave-13 exact conversion execution plan for GREEN_SHA+GREEN_RUN_ID, including ancestor green evidence and reconciled wave-13 rows; writes nothing, never evidence.
+ci-conversion-execution-plan: ## Print the offline recursive-CI exact conversion execution plan for GREEN_SHA+GREEN_RUN_ID, including ancestor green evidence, reconciled wave-13/wave-14 rows and pending-row blocking; writes nothing, never evidence.
 	@if [ -z "$(GREEN_SHA)" ] || [ -z "$(GREEN_RUN_ID)" ]; then echo "ci-conversion-execution-plan needs GREEN_SHA=<commit> GREEN_RUN_ID=<run>" >&2; exit 2; fi
 	$(PYTHON) scripts/ci_conversion_execution.py plan --green-sha $(GREEN_SHA) --green-run-id $(GREEN_RUN_ID)
 
-ci-conversion-execution-check: ## Offline structural self-check of the wave-13 conversion execution machinery; a synthetic never-resolved descendant shape is used only by the check, never as green evidence.
+ci-conversion-execution-check: ## Offline structural self-check of the recursive-CI conversion execution machinery; synthetic/offline descendant shapes are used only by the check, never as green evidence.
 	$(PYTHON) scripts/ci_conversion_execution.py check
 
 ci-conversion-rewrite: ## After the receipt is rebuilt: remove only exact-observed temporary rows and convert only rows whose permanent cancellation condition holds. With WRITE=1 writes data/manifests/ci_merged_run_justifications.json; otherwise prints the controlled rewrite. Offline; not part of validate.
