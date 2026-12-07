@@ -413,18 +413,14 @@ def test_planting_edits_one_file_of_the_copy(tmp_path: Path) -> None:
 DEEPENING_BYTE_GATE = "tests/test_loss_profile_decision_deepening.py::test_committed_manifest_and_document_are_what_the_tree_builds"
 
 
-def test_the_gate_check_is_of_the_current_lists_and_records_the_measured_rc3_outcome() -> None:
-    """`make named-defects-gate-check` writes it; on this tree the run exited 3 (D235).
+def test_the_gate_check_is_of_the_current_lists_and_records_the_measured_rc0_outcome() -> None:
+    """`make named-defects-gate-check` writes it; on this repaired tree the run exited 0 (D241).
 
-    The wave-14 run of the corrected lists is negative evidence and is pinned here as measured,
-    not as the outcome the correction hoped for. Every listed gate of both kinds failed exactly
-    where listed on every neutral edit of every defect file, and no other test failed on any
-    neutral edit, with one exception: the deepening byte-comparison gate of `eval/loss.py`
-    failed on every copy, including the unmodified one, because the integrated tree's committed
-    deepening artifacts are stale against what the tree builds (the wave-13 generated-staleness
-    debt the verifier counted). That failure is a tree-consistency defect of the base the lane
-    started from, not evidence against the corrected lists; it is also what a repair of the
-    staleness debt must re-measure, and this test then changes with the new artifact.
+    The wave-14 rc=3 artifact was inherited generated-follower staleness, not evidence against
+    the corrected lists. The repaired-tree re-measurement is pinned as measured: no listed gate
+    failed on the unmodified copy; every listed byte-change gate failed exactly on neutral edits
+    of its own files; the one line-shift gate failed on an added line and not on an inline
+    comment. This remains a focused gate-list check, not the full neutral-control matrix.
     """
     assert DEEPENING_BYTE_GATE in nd.FILE_BYTE_CHANGE_GATES["src/contabench/eval/loss.py"]
     assert GATE_CHECK["byte_change_gates"] == list(nd.BYTE_CHANGE_GATES)
@@ -437,14 +433,11 @@ def test_the_gate_check_is_of_the_current_lists_and_records_the_measured_rc3_out
     assert GATE_CHECK["neutral_edit"] == nd.NEUTRAL_EDIT
     assert GATE_CHECK["inline_neutral_edit"] == nd.INLINE_NEUTRAL_EDIT
     assert list(GATE_CHECK["files"]) == list(nd.DEFECT_FILES)
-    assert GATE_CHECK["failed_on_the_unmodified_copy"] == [DEEPENING_BYTE_GATE]
+    assert GATE_CHECK["failed_on_the_unmodified_copy"] == []
     for rel, row in GATE_CHECK["files"].items():
         assert row["listed_gates_that_failed"] == sorted(nd.gates_for(rel)), rel
         assert row["listed_gates_that_did_not_fail"] == [], rel
-        # The deepening gate is listed for `eval/loss.py` alone. On the other files it failed
-        # as a gate of another file, which it only did because it fails on the unmodified copy.
-        expected_other = [] if rel == "src/contabench/eval/loss.py" else [DEEPENING_BYTE_GATE]
-        assert row["gates_of_another_file_that_failed"] == expected_other, rel
+        assert row["gates_of_another_file_that_failed"] == [], rel
         # D140: a line-shift gate fails on the added line and passes on the comment that adds
         # none, where every byte-change gate of the file still fails.
         assert row["line_shift_gates_that_failed"] == sorted(nd.line_shift_gates_for(rel)), rel
@@ -453,14 +446,13 @@ def test_the_gate_check_is_of_the_current_lists_and_records_the_measured_rc3_out
         assert inline["listed_gates_that_failed"] == sorted(nd.gates_for(rel)), rel
         assert inline["listed_gates_that_did_not_fail"] == [], rel
         assert inline["line_shift_gates_that_failed"] == [], rel
-        assert inline["gates_of_another_file_that_failed"] == expected_other, rel
-    assert GATE_CHECK["every_listed_gate_fails_on_its_files_and_only_there"] is False
+        assert inline["gates_of_another_file_that_failed"] == [], rel
+    assert GATE_CHECK["every_listed_gate_fails_on_its_files_and_only_there"] is True
     assert (
         GATE_CHECK["every_line_shift_gate_fails_on_an_added_line_and_not_on_an_inline_comment"]
-        is False
+        is True
     )
-    # The negative outcome is pinned, not hidden: the check does not hold on this tree.
-    assert not nd.gate_check_holds(GATE_CHECK)
+    assert nd.gate_check_holds(GATE_CHECK)
     by_file = {
         rel: [
             *row["listed_gates_that_failed"],
