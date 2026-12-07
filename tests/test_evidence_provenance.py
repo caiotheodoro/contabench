@@ -141,6 +141,78 @@ def test_the_facts_are_read_from_the_labelled_files_and_not_typed() -> None:
     assert intake["answer_ledger_records"] == len(ledger["records"])
 
 
+def test_guard_gb_evidence_and_control_records_are_labelled_without_promotion() -> None:
+    records = MANIFEST["records"]
+    adopted = records["guard_gb_adopted_evidence"]
+    assert adopted["class"] == "adopted_unreproduced_measurement_claim"
+    assert adopted["labelled_files"] == [EP.LEAK_EVIDENCE_REL, EP.LEAK_ACCESS_REL]
+    assert adopted["facts"]["last_access"]["kind"] == "adopted"
+    assert adopted["facts"]["last_access"]["authorized_by"] is None
+    assert adopted["facts"]["last_access"]["reproduced_since"] is False
+    assert adopted["facts"]["evidence_sha256_matches_the_record"] is True
+    assert adopted["production_evidence"] is False
+    code, line = EP.require_production(EP.LEAK_EVIDENCE_REL)
+    assert code == 2 and "adopted_unreproduced_measurement_claim" in line
+    assert "operator-authorized" in line
+
+    rehearsal = records["guard_gb_probe_rehearsal"]
+    assert rehearsal["class"] == "stand_in_exercise"
+    assert rehearsal["facts"]["test_frozen_built"] is False
+    assert rehearsal["facts"]["stand_in_says_about_test_frozen"] == "nothing"
+    assert (
+        rehearsal["facts"]["authorization_cases"] == rehearsal["facts"]["authorization_cases_held"]
+    )
+
+    design = records["guard_gb_renewal_design"]
+    assert design["class"] == "stand_in_exercise"
+    assert design["facts"]["statement"]["measures_guard_gb"] is False
+    assert design["facts"]["usable_at_freeze"] is False
+
+    guards = records["frozen_guard_controls"]
+    assert guards["class"] == "scripted_control"
+    assert guards["facts"]["all_held"] is True
+    assert guards["facts"]["accesses_issued_from_the_tree"] == 0
+
+    boundary = records["reproducibility_boundary_controls"]
+    assert boundary["class"] == "offline_check"
+    assert boundary["facts"]["gb_evidence_class"] == "adopted_stale_unusable_at_freeze"
+    assert boundary["facts"]["static_controls_all_passed"] is True
+
+
+def test_the_adopted_guard_gb_label_goes_stale_if_authorization_or_reproduction_appears(
+    tree: Path,
+) -> None:
+    def authorized(log: dict) -> None:
+        log["accesses"][-1]["kind"] = "authorized"
+
+    _edit(tree, EP.LEAK_ACCESS_REL, authorized)
+    assert "no longer the adopted pre-D058 record" in _problems(tree)
+
+    def reproduced(log: dict) -> None:
+        log["accesses"][-1]["reproduced_since"] = True
+
+    _edit(tree, EP.LEAK_ACCESS_REL, reproduced)
+    assert "reproduction of the adopted evidence is claimed" in _problems(tree)
+
+
+def test_paper_scaffold_may_cite_the_stale_leak_evidence_only_as_a_negative_status() -> None:
+    rows = [
+        row
+        for row in MANIFEST["paper_files_that_name_a_labelled_file"]
+        if row["reads"] == EP.LEAK_EVIDENCE_REL
+    ]
+    assert len(rows) == 2
+    assert all(row["status_citation_only"] is True for row in rows)
+
+
+def test_removing_the_stale_stigma_makes_a_paper_reference_a_refusal(tree: Path) -> None:
+    def unstale(values: dict) -> None:
+        values["artifact_kinds"][EP.LEAK_EVIDENCE_REL] = "overlap evidence"
+
+    _edit(tree, "data/paper/paper_values.json", unstale)
+    assert "data/paper/paper_values.json names data/manifests/leak_probe.json" in _problems(tree)
+
+
 def test_the_committed_mutation_report_is_not_the_report_of_a_scratch_copy() -> None:
     report = json.loads((ROOT / EP.REPORT_REL).read_text(encoding="utf-8"))
     assert "stand_in" not in report

@@ -85,8 +85,8 @@ Receipt-bound files, with the hashes this boundary reads now:
 | `validate_excludes_test_frozen_probe` | true | make validate has leak-probe-check but no probe invocation |
 | `probe_target_requires_decision` | true | the leak-probe target refuses without DECISION and passes that decision to the guard |
 | `static_boundary_targets_are_separate` | true | the boundary writer and checker are separate Makefile targets and neither invokes a measurement |
-| `no_composite_rfb_refresh_target` | true | no Makefile recipe chains calculator startup directly into the live fuzz |
-| `no_composite_probe_renewal_target` | true | no Makefile recipe chains preflight directly into the probe |
+| `no_composite_rfb_refresh_target` | true | no Makefile recipe chains calculator startup into the live fuzz, on one line, across recipe lines or through target dependencies |
+| `no_composite_probe_renewal_target` | true | no Makefile recipe chains preflight into the probe, on one line, across recipe lines or through target dependencies |
 | `script_has_no_measurement_execution_path` | true | the static boundary script has no AST-visible subprocess, network, probe, split-generation or fuzz call |
 | `boundary_writes_are_allowlisted` | true | generation is declared to write only the boundary manifest and document |
 
@@ -317,3 +317,6 @@ entry and a new access.
   separates the validation check from the freeze item, and this lane does not change that contract.
 - It does not close issue 22, authorize an access, change the freeze seed, alter the RFB pin, or
   choose any legal, professional-review, strict-parsing, signing, H4, loss-profile or paper policy.
+- Its Makefile scan is a negative control over simple target text only. It now catches a
+  composite refresh chain split across recipe lines or simple target dependencies, but Make
+  variables, included files and shell indirection remain outside what it can prove.

@@ -20,9 +20,9 @@
     "data/manifests/leak_probe.json": "1ab5aabfb8e790e23c5a8c94a240764bffdce2d370140f2a0d80a18e4b16a2dd",
     "data/manifests/leak_probe_access.json": "569b5960b440359c67769d2768095670db25b52e3fdc7e381f048f89d9194e16",
     "data/manifests/gold_hashes.json": "bba3069516c79f2f3bff28ed86a376aa6072fc3e5f0d224ff3da356e7d591e13",
-    "DECISIONS.md": "a5bf61fd3cc2cf7635e4aa1fd7659ae06f045d6288761bc77f432f14d70e548f",
+    "DECISIONS.md": "f47997f89ddda448081cfc475409a8420e211310c4cdf357785f7ccf74b85251",
     "Makefile": "5d8f2d06dcb9fdcc7419ade7164405b12297773e41bc19c2f92229ffbf29ca9a",
-    "scripts/reproducibility_boundary.py": "120944e3978bb95d62bf833a6be86dee3a9a68a9e9acc5d33c42744ae08ebe96"
+    "scripts/reproducibility_boundary.py": "dbe21c94212667da1da7cc080411fedb52739a6b09f9effeac2236c5e6e470d7"
   },
   "rfb_guard_g_a": {
     "receipt_path": "data/manifests/rfb_diff_fuzz_receipt.json",
@@ -488,7 +488,8 @@
     "offline differential fuzzing is an internal invariant check and is never agreement with RFB",
     "dev-against-val_cal leakage counts are a public-split control and are never a test_frozen measurement",
     "staleness does not license an agent to run a live RFB comparison or a test_frozen probe",
-    "an operator runbook step that writes evidence must be followed by an honest commit of failure as well as success"
+    "an operator runbook step that writes evidence must be followed by an honest commit of failure as well as success",
+    "the Makefile scan is a negative control over simple targets only: variables, included files and shell indirection remain outside what it can prove"
   ],
   "static_control_validation": {
     "schema": "contabench.reproducibility_boundary_controls.v1",
@@ -558,12 +559,12 @@
       {
         "id": "no_composite_rfb_refresh_target",
         "passed": true,
-        "detail": "no Makefile recipe chains calculator startup directly into the live fuzz"
+        "detail": "no Makefile recipe chains calculator startup into the live fuzz, on one line, across recipe lines or through target dependencies"
       },
       {
         "id": "no_composite_probe_renewal_target",
         "passed": true,
-        "detail": "no Makefile recipe chains preflight directly into the probe"
+        "detail": "no Makefile recipe chains preflight into the probe, on one line, across recipe lines or through target dependencies"
       },
       {
         "id": "script_has_no_measurement_execution_path",

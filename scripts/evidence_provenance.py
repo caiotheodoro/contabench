@@ -76,6 +76,12 @@ NAMED_RUN_RECORD_REL = "data/manifests/named_defects_run.json"
 REVIEWER_INTAKE_REL = "data/manifests/reviewer_answer_intake.json"
 REVIEWER_LEDGER_REL = "data/legal_archive/answer_ledger.json"
 EVIDENCE_COMPLETION_REL = "data/manifests/evidence_completion_matrix.json"
+LEAK_EVIDENCE_REL = "data/manifests/leak_probe.json"
+LEAK_ACCESS_REL = "data/manifests/leak_probe_access.json"
+GB_RENEWAL_REL = "data/manifests/gb_renewal_design.json"
+LEAK_REHEARSAL_REL = "data/manifests/leak_probe_rehearsal.json"
+FROZEN_GUARD_REL = "data/manifests/frozen_guard_controls.json"
+REPRO_BOUNDARY_REL = "data/manifests/reproducibility_boundary.json"
 
 CLASSES = {
     "stand_in_exercise": (
@@ -114,6 +120,11 @@ CLASSES = {
         "named in its header only, never a matrix, report, verdict, count, adoption or "
         "current-tree failure"
     ),
+    "adopted_unreproduced_measurement_claim": (
+        "a measurement file carried forward from before the access protocol, bound to an "
+        "engine and inputs that are not this tree's and never reproduced since; it preserves "
+        "what was claimed, never a current authorized measurement"
+    ),
 }
 PRODUCTION_MEANS = (
     "an observation the named command made on the tracked tree and its committed input, with "
@@ -127,8 +138,27 @@ GATES_ALLOWED = {
             "the gate asks which tests fail on the plantings, which is what the record holds; "
             "it asks nothing about a review"
         )
-    }
+    },
+    FROZEN_GUARD_REL: {
+        "verifier-auth-context-residuals": (
+            "the gate asks whether the scripted authorization and guard controls hold, which "
+            "is exactly what the record holds; it asks nothing about test_frozen itself"
+        )
+    },
 }
+# A paper scaffold may name a non-production artifact only where the text explicitly uses it
+# as a negative status citation. The scan holds the exact stigma phrases; any other naming is
+# still refused.
+PAPER_ALLOWED_STATUS_CITATIONS = {
+    ("data/paper/paper_values.json", LEAK_EVIDENCE_REL): (
+        '"data/manifests/leak_probe.json": "overlap evidence, stale"',
+    ),
+    ("data/paper/paper_roadmap.json", LEAK_EVIDENCE_REL): (
+        '"artifact": "data/manifests/leak_probe.json"',
+        "The engine of this tree: the measurement is older than it",
+    ),
+}
+
 MARKERS = (
     "stand-in",
     "scratch",
@@ -861,9 +891,7 @@ def evidence_completion_matrix(root: Path) -> dict[str, Any]:
         "sha256": _sha(root / EVIDENCE_COMPLETION_REL),
         "the_artifact_says_it_is_not_production_evidence": artifact.get("production_evidence")
         is False,
-        "the_artifact_says_no_professional_was_contacted": artifact.get(
-            "no_professional_contacted"
-        )
+        "the_artifact_says_no_professional_was_contacted": artifact.get("no_professional_contacted")
         is True,
         "the_artifact_says_no_legal_source_was_fetched": artifact.get("no_legal_source_fetched")
         is True,
@@ -902,10 +930,13 @@ def evidence_completion_matrix(root: Path) -> dict[str, Any]:
         problems.append(
             f"{EVIDENCE_COMPLETION_REL}: the label expected four open domains, not {facts['n_open_domains']}"
         )
-    if not facts["scripted_completion_controls"] or facts[
-        "scripted_completion_controls"
-    ] != facts["scripted_completion_controls_held"]:
-        problems.append(f"{EVIDENCE_COMPLETION_REL}: a scripted completion control is missing or unheld")
+    if (
+        not facts["scripted_completion_controls"]
+        or facts["scripted_completion_controls"] != facts["scripted_completion_controls_held"]
+    ):
+        problems.append(
+            f"{EVIDENCE_COMPLETION_REL}: a scripted completion control is missing or unheld"
+        )
     if artifact.get("problems"):
         problems.append(f"{EVIDENCE_COMPLETION_REL}: the matrix itself reports problems")
     return {
@@ -1095,6 +1126,295 @@ def named_defect_wave15_baseline_failure(root: Path) -> dict[str, Any]:
     }
 
 
+# --- Guard G-b evidence, renewal controls and strict-access boundaries ---------------------
+
+
+def _gb_counterpart() -> dict[str, Any]:
+    return {
+        "path": f"{LEAK_EVIDENCE_REL} and {LEAK_ACCESS_REL}, rewritten together",
+        "command": (
+            "one operator-authorized `make leak-probe DECISION=D0NN` on the engine to be "
+            "tagged, after the renewal record and preflight pass"
+        ),
+        "in_the_tree": False,
+        "can_exist_when": (
+            "the operator has decided the renewal record and written a standing grant in a "
+            "dated entry; even then the rehearsal, design and boundary artifacts remain controls"
+        ),
+    }
+
+
+def guard_gb_adopted_evidence(root: Path) -> dict[str, Any]:
+    evidence = _json(root, LEAK_EVIDENCE_REL)
+    ledger = _json(root, LEAK_ACCESS_REL)
+    accesses = ledger.get("accesses") or []
+    last = accesses[-1] if accesses else {}
+    evidence_sha = _sha(root / LEAK_EVIDENCE_REL)
+    binding = last.get("binding") if isinstance(last.get("binding"), dict) else {}
+    facts = {
+        "n_accesses_recorded": len(accesses),
+        "last_access": {
+            key: last.get(key)
+            for key in (
+                "n",
+                "kind",
+                "purpose",
+                "authorized_by",
+                "asserted_by",
+                "recorded_by",
+                "evidence_commit",
+                "reproduced_since",
+            )
+        },
+        "evidence_sha256": evidence_sha,
+        "evidence_sha256_matches_the_record": evidence_sha == last.get("evidence_sha256"),
+        "gate": {
+            key: evidence.get(key)
+            for key in ("exact_sha256_overlap", "decision_tuple_overlap", "passed")
+        },
+        "binding_keys": sorted(binding),
+        "before_protocol_accesses_counted": ledger.get("before_protocol", {}).get(
+            "accesses_counted"
+        ),
+        "commits_that_wrote_the_evidence_file": len(
+            ledger.get("before_protocol", {}).get("commits_that_wrote_the_evidence_file", [])
+        ),
+    }
+    problems = []
+    if last.get("kind") != "adopted":
+        problems.append(
+            f"{LEAK_ACCESS_REL}: the last access is no longer the adopted pre-D058 record"
+        )
+    if last.get("authorized_by") is not None:
+        problems.append(f"{LEAK_ACCESS_REL}: the adopted record now names an authorizing entry")
+    if last.get("reproduced_since") is not False:
+        problems.append(f"{LEAK_ACCESS_REL}: reproduction of the adopted evidence is claimed")
+    if not facts["evidence_sha256_matches_the_record"]:
+        problems.append(f"{LEAK_EVIDENCE_REL}: bytes do not match the access record")
+    if sorted(binding) != ["engine_sha256", "probe_sources", "reference_items"]:
+        problems.append(
+            f"{LEAK_ACCESS_REL}: the adopted record no longer binds engine, sources and reference items"
+        )
+    if ledger.get("before_protocol", {}).get("accesses_counted") is not False:
+        problems.append(f"{LEAK_ACCESS_REL}: unlogged pre-protocol accesses are now counted")
+    return {
+        "class": "adopted_unreproduced_measurement_claim",
+        "labelled_files": [LEAK_EVIDENCE_REL, LEAK_ACCESS_REL],
+        "production_evidence": False,
+        "production_counterpart": _gb_counterpart(),
+        "facts": facts,
+        "not_evidence_of": [
+            "a measurement of this tree's engine or reference items",
+            "an access authorized by any DECISIONS.md entry",
+            "reproduction of the adopted pre-protocol counts",
+            "usability at the freeze, even though the recorded gate fields passed on the old tree",
+            "the number of unlogged pre-protocol accesses, which the ledger itself says cannot be counted",
+        ],
+        "problems": problems,
+    }
+
+
+def guard_gb_renewal_design(root: Path) -> dict[str, Any]:
+    design = _json(root, GB_RENEWAL_REL)
+    statement = design.get("statement", {})
+    instrument = design.get("instrument_controls", {})
+    records = design.get("decision_record", {}).get("controls", {})
+    facts = {
+        "statement": statement,
+        "evidence_state": design.get("staleness", {}).get("state"),
+        "usable_at_freeze": design.get("staleness", {}).get("usable_at_freeze"),
+        "standing_leak_probe_grants": len(
+            design.get("staleness", {}).get("standing_leak_probe_grants", [])
+        ),
+        "stand_in_seeds": design.get("stand_ins", {}).get("seeds"),
+        "instrument_controls": instrument.get("n_rows"),
+        "instrument_controls_as_expected": instrument.get("n_as_expected"),
+        "record_controls": records.get("n_rows"),
+        "record_controls_as_expected": records.get("n_as_expected"),
+        "frozen_seed_used_by_seed_equivalence": design.get("seed_equivalence", {}).get(
+            "frozen_seed_used_here"
+        ),
+        "planted_stand_in_refusals_held": design.get("planted_stand_in", {}).get("refusals_held"),
+    }
+    problems = []
+    expected_statement = {
+        "test_frozen_built": False,
+        "frozen_seed_used": False,
+        "probe_run": False,
+        "model_calls": 0,
+        "measures_guard_gb": False,
+    }
+    if statement != expected_statement:
+        problems.append(f"{GB_RENEWAL_REL}: its non-measurement statement changed")
+    if instrument.get("n_rows") != instrument.get("n_as_expected"):
+        problems.append(f"{GB_RENEWAL_REL}: an instrument control is not as expected")
+    if records.get("n_rows") != records.get("n_as_expected"):
+        problems.append(f"{GB_RENEWAL_REL}: a scripted renewal-record control is not as expected")
+    if facts["frozen_seed_used_by_seed_equivalence"] is not False:
+        problems.append(f"{GB_RENEWAL_REL}: the frozen seed is marked as used")
+    return {
+        "class": "stand_in_exercise",
+        "labelled_files": [GB_RENEWAL_REL],
+        "production_evidence": False,
+        "production_counterpart": _gb_counterpart(),
+        "facts": facts,
+        "not_evidence_of": [
+            "test_frozen, whose seed and generator are never used for the stand-in counts",
+            "an authorized probe or a renewal measurement",
+            "the operator's renewal decision, which remains undecided",
+            "safety of building the split: the guard stops accidents, not intent",
+        ],
+        "problems": problems,
+    }
+
+
+def guard_gb_probe_rehearsal(root: Path) -> dict[str, Any]:
+    rehearsal = _json(root, LEAK_REHEARSAL_REL)
+    auth = rehearsal.get("authorization_cases", [])
+    refusals = rehearsal.get("refusals_before_the_split_is_built", [])
+    facts = {
+        "test_frozen_built": rehearsal.get("test_frozen_built"),
+        "model_calls": rehearsal.get("model_calls"),
+        "all_held": rehearsal.get("all_held"),
+        "stand_in_says_about_test_frozen": rehearsal.get("stand_in", {}).get(
+            "says_about_test_frozen"
+        ),
+        "real_generator_was_asked_for": rehearsal.get("real_generator_was_asked_for"),
+        "authorization_cases": len(auth),
+        "authorization_cases_held": sum(row.get("held") is True for row in auth),
+        "refusals_before_the_split_is_built": len(refusals),
+        "refusals_held": sum(row.get("held") is True for row in refusals),
+        "stand_in_builds": rehearsal.get("stand_in_builds"),
+    }
+    problems = []
+    if rehearsal.get("test_frozen_built") is not False:
+        problems.append(f"{LEAK_REHEARSAL_REL}: it no longer says test_frozen was not built")
+    if rehearsal.get("stand_in", {}).get("says_about_test_frozen") != "nothing":
+        problems.append(f"{LEAK_REHEARSAL_REL}: its stand-in boundary changed")
+    if rehearsal.get("all_held") is not True:
+        problems.append(f"{LEAK_REHEARSAL_REL}: an expectation of the rehearsal is not held")
+    if len(auth) != facts["authorization_cases_held"]:
+        problems.append(f"{LEAK_REHEARSAL_REL}: an authorization case is not held")
+    if len(refusals) != facts["refusals_held"]:
+        problems.append(f"{LEAK_REHEARSAL_REL}: a pre-build refusal is not held")
+    return {
+        "class": "stand_in_exercise",
+        "labelled_files": [LEAK_REHEARSAL_REL],
+        "production_evidence": False,
+        "production_counterpart": _gb_counterpart(),
+        "facts": facts,
+        "not_evidence_of": [
+            "test_frozen counts, timing, gate outcome or item content",
+            "an authorized access to the real split",
+            "proof that the committed evidence is current or reproducible",
+            "protection against intentional evasion of the guard",
+        ],
+        "problems": problems,
+    }
+
+
+def frozen_guard_controls(root: Path) -> dict[str, Any]:
+    controls = _json(root, FROZEN_GUARD_REL)
+    facts = {
+        "test_frozen_built": controls.get("test_frozen_built"),
+        "says_about_test_frozen": controls.get("says_about_test_frozen"),
+        "accesses_issued_from_the_tree": controls.get("accesses_issued_from_the_tree"),
+        "controls": controls.get("n_controls"),
+        "controls_held": controls.get("n_held"),
+        "all_held": controls.get("all_held"),
+        "not_covered": controls.get("not_covered"),
+    }
+    problems = []
+    if controls.get("test_frozen_built") is not False:
+        problems.append(f"{FROZEN_GUARD_REL}: it no longer says test_frozen was not built")
+    if controls.get("all_held") is not True or controls.get("n_controls") != controls.get("n_held"):
+        problems.append(f"{FROZEN_GUARD_REL}: a negative guard control is not held")
+    if controls.get("accesses_issued_from_the_tree") != 0:
+        problems.append(
+            f"{FROZEN_GUARD_REL}: an access was issued from the tree during the controls"
+        )
+    return {
+        "class": "scripted_control",
+        "labelled_files": [FROZEN_GUARD_REL],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": "DECISIONS.md",
+            "command": (
+                "the operator writes a standing grant in a dated entry after deciding the "
+                "renewal record; no control artifact can write or substitute for it"
+            ),
+            "in_the_tree": False,
+            "can_exist_when": "the operator alone writes the grant; even then these controls remain negative tests",
+        },
+        "facts": facts,
+        "not_evidence_of": [
+            "any item or count of test_frozen",
+            "a standing operator authorization",
+            "security against a caller that patches the guard, a limit the artifact itself states",
+            "the authorized probe path on the real split, which has never run",
+        ],
+        "problems": problems,
+    }
+
+
+def reproducibility_boundary_controls(root: Path) -> dict[str, Any]:
+    boundary = _json(root, REPRO_BOUNDARY_REL)
+    generation = boundary.get("generation", {})
+    gb = boundary.get("leak_guard_g_b", {})
+    rfb = boundary.get("rfb_guard_g_a", {})
+    validation = boundary.get("static_control_validation", {})
+    facts = {
+        "generation": generation,
+        "gb_evidence_class": gb.get("evidence_class"),
+        "gb_freshness_state": gb.get("freshness", {}).get("state"),
+        "gb_usable_at_freeze": gb.get("freshness", {}).get("usable_at_freeze"),
+        "gb_standing_grants": gb.get("standing_leak_probe_grants"),
+        "rfb_evidence_class": rfb.get("evidence_class"),
+        "static_controls": len(validation.get("checks", [])),
+        "static_controls_all_passed": validation.get("all_passed"),
+    }
+    problems = []
+    for key in (
+        "live_rfb_comparison_run",
+        "leak_probe_run",
+        "test_frozen_items_built",
+        "model_calls",
+    ):
+        if generation.get(key) is not False:
+            problems.append(f"{REPRO_BOUNDARY_REL}: generation no longer denies {key}")
+    if validation.get("all_passed") is not True:
+        problems.append(f"{REPRO_BOUNDARY_REL}: a static non-automation control does not pass")
+    if gb.get("evidence_class") != "adopted_stale_unusable_at_freeze":
+        problems.append(f"{REPRO_BOUNDARY_REL}: the Guard G-b evidence class changed")
+    if gb.get("standing_leak_probe_grants") != []:
+        problems.append(f"{REPRO_BOUNDARY_REL}: a standing leak-probe grant is visible")
+    return {
+        "class": "offline_check",
+        "labelled_files": [REPRO_BOUNDARY_REL],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": "data/manifests/rfb_diff_fuzz_receipt.json and the Guard G-b evidence pair",
+            "command": (
+                "the separate operator-controlled RFB receipt runbook and the operator-authorized "
+                "Guard G-b probe runbook; this static boundary executes neither"
+            ),
+            "in_the_tree": False,
+            "can_exist_when": (
+                "each owning measurement is lawfully run and committed under its own operator "
+                "authority; even then this artifact remains a boundary reader"
+            ),
+        },
+        "facts": facts,
+        "not_evidence_of": [
+            "a live RFB comparison run during generation",
+            "a leak probe, a test_frozen build, or a current Guard G-b measurement",
+            "operator permission: a passing static control is only a non-automation boundary",
+            "freedom from automation hidden in Make variables or included files, which the conservative scan cannot parse",
+        ],
+        "problems": problems,
+    }
+
+
 RECORDS = {
     "regeneration_only_exercise": regeneration_only,
     "review_kind_plantings": review_kind,
@@ -1107,6 +1427,11 @@ RECORDS = {
     "evidence_completion_matrix": evidence_completion_matrix,
     "named_defect_wave10_resumed_journal": named_defect_resumed_journal,
     "named_defect_wave15_baseline_failure": named_defect_wave15_baseline_failure,
+    "guard_gb_adopted_evidence": guard_gb_adopted_evidence,
+    "guard_gb_renewal_design": guard_gb_renewal_design,
+    "guard_gb_probe_rehearsal": guard_gb_probe_rehearsal,
+    "frozen_guard_controls": frozen_guard_controls,
+    "reproducibility_boundary_controls": reproducibility_boundary_controls,
 }
 
 
@@ -1154,11 +1479,21 @@ def paper_reading(root: Path, labelled: dict[str, str]) -> tuple[list[dict], lis
     for rel in PAPER_FILES:
         text = (root / rel).read_text(encoding="utf-8")
         for path in sorted(p for p in labelled if p in text):
-            rows.append({"file": rel, "reads": path, "record": labelled[path]})
-            problems.append(
-                f"{rel} names {path}, which is labelled {labelled[path]} and is not "
-                "production evidence; a paper value is not read from it"
+            stigma = PAPER_ALLOWED_STATUS_CITATIONS.get((rel, path), ())
+            allowed = bool(stigma) and all(phrase in text for phrase in stigma)
+            rows.append(
+                {
+                    "file": rel,
+                    "reads": path,
+                    "record": labelled[path],
+                    "status_citation_only": allowed,
+                }
             )
+            if not allowed:
+                problems.append(
+                    f"{rel} names {path}, which is labelled {labelled[path]} and is not "
+                    "production evidence; a paper value is not read from it"
+                )
     return rows, problems
 
 
@@ -1366,7 +1701,12 @@ def doc_block(manifest: dict[str, Any]) -> str:
         lines.append("- none")
     lines += ["", "Paper files that name a labelled file:", ""]
     for row in manifest["paper_files_that_name_a_labelled_file"]:
-        lines.append(f"- `{row['file']}` names `{row['reads']}`: REFUSED")
+        disposition = (
+            "negative status citation only, not a value source"
+            if row.get("status_citation_only")
+            else "REFUSED"
+        )
+        lines.append(f"- `{row['file']}` names `{row['reads']}`: {disposition}")
     if not manifest["paper_files_that_name_a_labelled_file"]:
         lines.append("- none")
     lines += ["", "Records that carry a marker word and are not labelled here (a list only):", ""]
