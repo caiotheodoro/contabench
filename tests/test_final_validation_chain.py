@@ -101,6 +101,7 @@ def test_the_recursive_order_names_the_red_evidence_and_follower_fixed_point() -
     assert "--green-sha <green-descendant>" in red["command"]
     assert "ci-receipt-check must fail" in red["rule"]
     assert "before writing any evidence directory" in red["rule"]
+    assert "faithful green local validate receipt" in red["rule"]
     assert "unledgered wave-13 rows" in red["rule"]
     batch = by_id["multi_red_conversion_preserves_same_commit_runs"]
     assert "--red <sha>:<run>" in batch["command"]
