@@ -76,8 +76,27 @@ def test_the_production_pass_rebuilds_the_receipt_before_the_paper(
         lambda root, receipt: calls.append("write receipt"),
     )
     monkeypatch.setattr(followers.paper, "build", lambda root: calls.append("paper"))
+    monkeypatch.setattr(
+        followers.reproducibility_boundary,
+        "write_outputs",
+        lambda root: calls.append("reproducibility boundary"),
+    )
     followers.regenerate_once(tmp_path)
-    assert calls == ["build receipt", "write receipt", "paper"]
+    assert calls == ["build receipt", "write receipt", "paper", "reproducibility boundary"]
+
+
+def test_the_fixed_point_owns_the_reproducibility_boundary_outputs() -> None:
+    outputs = followers.follower_outputs(ROOT)
+    assert followers.reproducibility_boundary.MANIFEST_REL in outputs
+    assert followers.reproducibility_boundary.DOC_REL in outputs
+
+
+def test_the_boundary_step_runs_no_measurement() -> None:
+    generation = followers.reproducibility_boundary.build_boundary(ROOT)["generation"]
+    assert generation["live_rfb_comparison_run"] is False
+    assert generation["leak_probe_run"] is False
+    assert generation["test_frozen_items_built"] is False
+    assert generation["model_calls"] is False
 
 
 def test_the_makefile_and_the_protocol_wire_the_fixed_point_target() -> None:
