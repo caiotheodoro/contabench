@@ -405,28 +405,32 @@ def _packages(
     }
 
     ci_rows = sorted(
-        rid for rid in rows if rid.startswith("ci-") and rid != "ci-recording-and-derived-state"
+        rid for rid, r in rows.items() if rid.startswith("ci-") and r.get("closure_gates")
+    )
+    ci_ungated_rows = sorted(
+        rid for rid, r in rows.items() if rid.startswith("ci-") and not r.get("closure_gates")
     )
     ci_package = {
         "id": "ci-recording-rules",
-        "title": "Settle the three CI closure rules; keep the derived-state question visibly separate",
+        "title": "Settle the three CI closure rules; keep the ungated CI questions visibly separate",
         "register_rows": ci_rows,
-        "adjacent_ungated_register_rows": ["ci-recording-and-derived-state"],
+        "adjacent_ungated_register_rows": ci_ungated_rows,
         "unrowed_decision_gates": [],
         "basis": [
             {
                 "artifact": MATRIX_REL,
                 "pointer": "/gates",
-                "means": "three rows watch closure decision gates; the derived-state row has no gate",
+                "means": "three rows watch closure decision gates; the derived-state and displacement rows have no gate",
             }
         ],
         "exact_evidence_needed": [
             "a dated entry and SIGNS-CLOSURE-GATE line for each of the three gated rules",
-            "for the adjacent ungated question, a dated entry in words if the operator takes it up",
+            "for an adjacent ungated question, a dated entry in words if the operator takes it up",
         ],
         "consequence_of_no_decision": [
             "issue-16-tag-commit-rule stays open and blocks action:tag directly",
             "the temporary wave-8 recording-order debt has no permanent operator rule",
+            "the exact wave-16 green observation remains displaced under the rule in force and make ci-receipt-check stays red",
         ],
         "prerequisite_input": [],
     }

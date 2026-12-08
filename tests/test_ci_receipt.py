@@ -29,6 +29,9 @@ RED_HEAD = "1c7a66dad4015b0e71352b87115941a2df26ab1f"
 RED_RUN = 46973804236
 # The commit of D087, which repaired it and was observed green.
 REPAIR_HEAD = "d929806ebb10a781f1799f63fdb3f5179aeae43e"
+LATEST_RUN_CHECK = (
+    "every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something"
+)
 
 
 def _load(name: str):
@@ -509,9 +512,11 @@ def test_committed_table_is_what_the_receipt_renders_and_marks_the_red_run() -> 
         assert f"`{obs['run']['id']}`" in row
 
 
-def test_committed_ledger_is_consistent_with_every_observation() -> None:
-    assert _ledger_failures(RECEIPT) == set()
-    assert RECEIPT["ledger"]["consistent_with_the_observations"] is True
+def test_committed_ledger_is_consistent_but_for_the_open_displacement_policy_case() -> None:
+    """The receipt states the wave-16 displacement blocker exactly. Every other ledger check
+    still passes; the red bit is the undecided policy case, not a repaired or erased row."""
+    assert _ledger_failures(RECEIPT) == {LATEST_RUN_CHECK}
+    assert RECEIPT["ledger"]["consistent_with_the_observations"] is False
     ledger = RECEIPT["ledger"]
     assert ledger["n_runs_observed"] == len(RUN_OBSERVATIONS)
     assert ledger["n_runs_observed"] + ledger["n_runs_ledger_only"] == ledger["n_runs"]
@@ -552,7 +557,10 @@ def test_a_ledger_that_calls_the_red_run_a_success_disagrees_with_the_stored_run
     row["conclusion"] = "success"
     _write_ledger(root, ledger)
     receipt = ci.build_receipt(root)
-    assert _ledger_failures(receipt) == {"every_listed_row_agrees_with_the_observed_run"}
+    assert _ledger_failures(receipt) == {
+        "every_listed_row_agrees_with_the_observed_run",
+        LATEST_RUN_CHECK,
+    }
     obs = _observation(receipt, RED_HEAD)
     assert obs["ledger_row"]["fields_that_disagree"] == ["conclusion"]
     # The observation is read from the stored run and its logs, not from the ledger.
@@ -608,7 +616,8 @@ def test_a_ledger_fetched_before_an_observed_run_ended_is_reported(tmp_path: Pat
         ledger["fetched_at"] = stamp
         _write_ledger(root, ledger)
         assert _ledger_failures(ci.build_receipt(root)) == {
-            "fetched_no_earlier_than_every_observed_run_ended"
+            "fetched_no_earlier_than_every_observed_run_ended",
+            LATEST_RUN_CHECK,
         }
 
 
@@ -824,10 +833,16 @@ def _rebuild(root: Path) -> None:
     (root / ci.OBSERVATIONS_DOC).write_text(ci.render_observations_doc(receipt), encoding="utf-8")
 
 
-def test_check_passes_on_a_copy_of_the_committed_state(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_check_on_a_copy_of_the_committed_state_is_red_only_on_open_displacement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert _check(monkeypatch, _built_copy(tmp_path)) == 0
+    assert _check(monkeypatch, _built_copy(tmp_path)) == 1
+    err = capsys.readouterr().err
+    assert (
+        "every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something" in err
+    )
+    assert "is not what the evidence gives" not in err
+    assert "is observed not green and no commit that descends from it is observed green" not in err
 
 
 def test_check_fails_on_a_red_observation_that_no_green_descendant_answers(
@@ -838,20 +853,28 @@ def test_check_fails_on_a_red_observation_that_no_green_descendant_answers(
 
 
 def test_check_fails_on_a_stale_table_and_on_a_stale_receipt(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     root = _built_copy(tmp_path)
     doc = root / ci.OBSERVATIONS_DOC
     doc.write_text(doc.read_text(encoding="utf-8").replace("**not green**", "green"), "utf-8")
     assert _check(monkeypatch, root) == 1
+    assert f"{ci.OBSERVATIONS_DOC} is not what the evidence gives" in capsys.readouterr().err
     _rebuild(root)
-    assert _check(monkeypatch, root) == 0
+    assert _check(monkeypatch, root) == 1
+    err = capsys.readouterr().err
+    assert "is not what the evidence gives" not in err
+    assert (
+        "every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something" in err
+    )
     receipt = root / ci.RECEIPT
     text = receipt.read_text(encoding="utf-8")
     planted = text.replace('"all_observations_green": false', '"all_observations_green": true')
     assert planted != text
     receipt.write_text(planted, encoding="utf-8")
+    capsys.readouterr()
     assert _check(monkeypatch, root) == 1
+    assert f"{ci.RECEIPT} is not what the evidence gives" in capsys.readouterr().err
 
 
 def test_check_fails_on_a_rebuilt_receipt_whose_ledger_or_claim_disagrees(

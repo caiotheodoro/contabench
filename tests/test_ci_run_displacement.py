@@ -33,9 +33,11 @@ else:
 
 STATE = derived.STATE
 PACKET = "docs/CI_HEAD_NEXT_STEP.md"
-WHOLE = "cancelled_before_any_job_failed"
-PARTLY = "cancelled_after_a_job_failed"
+WHOLE = "cancelled_in_every_job_with_no_failed_evidence_read"
+PARTLY = "cancelled_with_failed_or_unknown_evidence_read"
+PARTIAL_SUCCESS = "cancelled_with_a_job_success_and_no_failed_evidence_read"
 NOT_WHOLE = "latest_run_that_was_not_cancelled_whole"
+MATRIX_OR_FAILED = "latest_concluded_run_unless_inconclusive_cancellation"
 SAME_BRANCH = "latest_run_on_the_observed_branch"
 OLD = "latest_listed_run"  # in force from D103 and D122 until D161
 
@@ -66,6 +68,9 @@ def _later(kind: str, *, branch: str = "line") -> dict:
         row["conclusion"] = None
     elif kind == PARTLY:
         row["jobs"][0]["conclusion"] = "failure"
+    elif kind == PARTIAL_SUCCESS:
+        row["jobs"][0]["conclusion"] = "success"
+        row["jobs"][1]["conclusion"] = "cancelled"
     elif kind == "other_conclusion":
         row["conclusion"] = "timed_out"
     elif kind != WHOLE:
@@ -99,8 +104,13 @@ def test_a_cancelled_run_is_whole_only_when_every_job_is_cancelled_and_names_no_
     one_passed["jobs"][0]["conclusion"] = "success"
     no_jobs = {**_later(WHOLE), "jobs": []}
     jobs_missing = {k: v for k, v in _later(WHOLE).items() if k != "jobs"}
-    for row in (one_failed, names_a_test, one_passed, no_jobs, jobs_missing):
+    for row in (one_failed, names_a_test, no_jobs, jobs_missing):
         assert disp.kind_of(row) == PARTLY
+    assert disp.kind_of(one_passed) == PARTIAL_SUCCESS
+    facts = disp.matrix_facts(one_passed)
+    assert facts["a_job_concluded_success"] is True
+    assert facts["a_job_concluded_failure"] is False
+    assert facts["no_failed_evidence_is_read"] is True
     # The sub-target that was running when a job was cancelled is not a failure (the ledger
     # says so of `failed_subtarget`), and does not change the kind.
     running = _later(WHOLE)
@@ -118,10 +128,12 @@ def test_a_cancelled_run_is_whole_only_when_every_job_is_cancelled_and_names_no_
 # kind of the later run, whether the observed run's branch started it -> rules that displace.
 # One later run and no run after it on its branch: the case D161 spares is not planted in this
 # table, so the rule in force and the rule before it say the same of every row.
-EVERY = {disp.IN_FORCE, OLD, NOT_WHOLE, SAME_BRANCH}
+EVERY = {disp.IN_FORCE, OLD, NOT_WHOLE, MATRIX_OR_FAILED, SAME_BRANCH}
+MATRIX_OR_FAILED_KINDS = {PARTLY, "failure", "success", "other_conclusion"}
 EXPECTED = {
     (kind, same): {disp.IN_FORCE, OLD}
     | ({NOT_WHOLE} if kind != WHOLE else set())
+    | ({MATRIX_OR_FAILED} if kind in MATRIX_OR_FAILED_KINDS else set())
     | ({SAME_BRANCH} if same else set())
     for kind in disp.KINDS
     for same in (True, False)
@@ -131,9 +143,10 @@ EXPECTED = {
 def test_the_table_of_rules_is_the_one_written_here() -> None:
     assert set(disp.RULES) == EVERY
     assert EXPECTED[(WHOLE, False)] == {disp.IN_FORCE, OLD}
-    assert EXPECTED[("failure", False)] == {disp.IN_FORCE, OLD, NOT_WHOLE}
+    assert EXPECTED[("failure", False)] == {disp.IN_FORCE, OLD, NOT_WHOLE, MATRIX_OR_FAILED}
     assert EXPECTED[(WHOLE, True)] == {disp.IN_FORCE, OLD, SAME_BRANCH}
-    assert all(EXPECTED[(kind, True)] == EVERY for kind in disp.KINDS if kind != WHOLE)
+    assert EXPECTED[(PARTIAL_SUCCESS, False)] == {disp.IN_FORCE, OLD, NOT_WHOLE}
+    assert MATRIX_OR_FAILED not in EXPECTED[("not_concluded", False)]
     for spec in disp.RULES.values():
         assert spec["what"] and spec["costs"]
 
@@ -189,6 +202,7 @@ def test_a_failure_on_another_branch_stands_under_the_branch_rule_and_the_cost_s
         disp.IN_FORCE: True,
         OLD: True,
         NOT_WHOLE: True,
+        MATRIX_OR_FAILED: True,
         SAME_BRANCH: False,
     }
     assert "evidence about the commit" in disp.RULES[SAME_BRANCH]["costs"]
@@ -243,6 +257,9 @@ D144_COMMIT = "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a"
 D144_CANCELLED_RUN = 47183427616
 W7_GREEN_COMMIT = "756faac4811a7f50c4f8a530f607fba6e2d7526e"
 W7_CANCELLED_RUN = 47322406022
+W16_GREEN_COMMIT = "09504a5c420927b59f2000d2eb93161a2885635e"
+W16_GREEN_RUN = 47754479990
+W16_CANCELLED_RUN = 47768197942
 
 
 def _cancel_whole(root: Path, run_id: int, branch: str) -> None:
@@ -254,13 +271,15 @@ def _cancel_whole(root: Path, run_id: int, branch: str) -> None:
     base._write_ledger(root, ledger)
 
 
-def test_the_committed_ledger_lists_the_run_of_d144_and_the_rule_in_force_spares_it() -> None:
-    """The ledger fetched again by D161 lists the cancelled run D144 described. It displaces
-    the observation under the rule before D161 and under no other; the receipt's check and
-    this reader's default agree that the observation stands."""
+def test_the_committed_ledger_lists_d144_wave7_and_the_exact_wave16_displacement_case() -> None:
+    """The two whole cancellations of D144 and wave 7 are spared by D161. The wave-16 green
+    observation is different: the later cancelled run had one successful matrix job and one
+    cancelled job. No failed job or test is read, but the run is outside D161's narrow spare
+    case, so the rule in force displaces the exact green observation. That open policy case is
+    stated exactly; it is not decided here."""
     result = disp.read(base._ledger(ROOT), base.RECEIPT)
     rows = result["observations_with_a_later_listed_run"]
-    assert {r["commit"] for r in rows} == {D144_COMMIT, W7_GREEN_COMMIT}
+    assert {r["commit"] for r in rows} == {D144_COMMIT, W7_GREEN_COMMIT, W16_GREEN_COMMIT}
     by_commit = {r["commit"]: r for r in rows}
     for commit, cancelled in (
         (D144_COMMIT, D144_CANCELLED_RUN),
@@ -270,16 +289,41 @@ def test_the_committed_ledger_lists_the_run_of_d144_and_the_rule_in_force_spares
         assert row["observed_green"] is True
         (later,) = row["later_listed_runs"]
         assert (later["run_id"], later["kind"]) == (cancelled, WHOLE)
+        assert later["started_by_the_observed_branch"] is False
+        assert later["a_later_run_on_its_branch_is_listed"] is True
+        assert row["displaced_under"] == {
+            disp.IN_FORCE: False,
+            OLD: True,
+            NOT_WHOLE: False,
+            MATRIX_OR_FAILED: False,
+            SAME_BRANCH: False,
+        }
+    row = by_commit[W16_GREEN_COMMIT]
+    assert row["observed_run_id"] == W16_GREEN_RUN
+    assert row["observed_green"] is True
+    (later,) = row["later_listed_runs"]
+    assert (later["run_id"], later["kind"]) == (W16_CANCELLED_RUN, PARTIAL_SUCCESS)
     assert later["started_by_the_observed_branch"] is False
-    assert later["a_later_run_on_its_branch_is_listed"] is True
+    assert later["a_later_run_on_its_branch_is_listed"] is False
+    assert later["matrix_facts"] == {
+        "n_jobs": 2,
+        "job_conclusions": ["cancelled", "success"],
+        "a_job_concluded_success": True,
+        "a_job_concluded_failure": False,
+        "a_failed_test_is_read": False,
+        "every_job_concluded_cancelled": False,
+        "every_job_concluded_success_or_cancelled": True,
+        "no_failed_evidence_is_read": True,
+    }
     assert row["displaced_under"] == {
-        disp.IN_FORCE: False,
+        disp.IN_FORCE: True,
         OLD: True,
-        NOT_WHOLE: False,
+        NOT_WHOLE: True,
+        MATRIX_OR_FAILED: False,
         SAME_BRANCH: False,
     }
-    assert base.RECEIPT["ledger"]["checks"][LATEST] is True
-    assert disp.main(["check"]) == 0
+    assert base.RECEIPT["ledger"]["checks"][LATEST] is False
+    assert disp.main(["check"]) == 1
     assert disp.main(["check", "--rule", OLD]) == 1
 
 
@@ -298,7 +342,12 @@ def test_a_run_cancelled_whole_on_another_branch_fails_the_receipt_as_the_rule_i
     assert base._ledger_failures(receipt) == {LATEST}
     rows = disp.read(base._ledger(root), receipt)["observations_with_a_later_listed_run"]
     # The committed ledger's own row of D144 is the other one, and it is spared.
-    assert {r["commit"] for r in rows} == {base.WAVE1_HEAD, D144_COMMIT, W7_GREEN_COMMIT}
+    assert {r["commit"] for r in rows} == {
+        base.WAVE1_HEAD,
+        D144_COMMIT,
+        W7_GREEN_COMMIT,
+        W16_GREEN_COMMIT,
+    }
     (row,) = [r for r in rows if r["commit"] == base.WAVE1_HEAD]
     assert row["observed_green"] is True
     (later,) = row["later_listed_runs"]
@@ -307,6 +356,7 @@ def test_a_run_cancelled_whole_on_another_branch_fails_the_receipt_as_the_rule_i
         disp.IN_FORCE: True,
         OLD: True,
         NOT_WHOLE: False,
+        MATRIX_OR_FAILED: False,
         SAME_BRANCH: False,
     }
     # The table names the cancelled run beside the verdict, whatever rule is chosen later.
@@ -321,6 +371,11 @@ def test_under_the_rule_in_force_the_reader_and_the_receipt_agree_on_the_committ
 ) -> None:
     for earlier in (True, False):
         root = base._copy(tmp_path / str(earlier))
+        # Take the committed wave-16 open case out of this copy so the planted wave-1 run is
+        # the only possible displacement; the committed red case itself is asserted above.
+        ledger = base._ledger(root)
+        ledger["runs"] = [r for r in ledger["runs"] if r["id"] != W16_CANCELLED_RUN]
+        base._write_ledger(root, ledger)
         chrono._add_run_of_wave1(root, earlier=earlier, conclusion=conclusion)
         receipt = ci.build_receipt(root)
         rows = disp.read(base._ledger(root), receipt)["observations_with_a_later_listed_run"]
@@ -368,7 +423,11 @@ def test_check_exits_by_the_rule_named_and_a_rule_not_in_force_says_so(
     capsys.readouterr()
     assert disp.main(["check", "--ledger", ledger, "--rule", OLD]) == 1
     assert "not the rule in force, and no gate reads this" in capsys.readouterr().out
-    for rule in (NOT_WHOLE, SAME_BRANCH):
+    # The wave-16 partial-success cancellation still displaces under NOT_WHOLE; only the
+    # branch rule and the new exact-evidence candidate spare it. Neither is applied.
+    assert disp.main(["check", "--ledger", ledger, "--rule", NOT_WHOLE]) == 1
+    assert "not the rule in force, and no gate reads this" in capsys.readouterr().out
+    for rule in (MATRIX_OR_FAILED, SAME_BRANCH):
         assert disp.main(["check", "--ledger", ledger, "--rule", rule]) == 0
         assert "not the rule in force, and no gate reads this" in capsys.readouterr().out
     assert disp.main(["check", "--ledger", str(tmp_path / "absent.json")]) == 2
@@ -376,8 +435,17 @@ def test_check_exits_by_the_rule_named_and_a_rule_not_in_force_says_so(
     report = json.loads(capsys.readouterr().out)
     assert report["rule_in_force"] == disp.IN_FORCE
     assert set(report["rules"]) == EVERY
-    # Under the rule before D161 the committed ledger's rows of D144 and wave 7 are displaced as well.
-    assert report["n_displaced_under"] == {disp.IN_FORCE: 1, OLD: 3, NOT_WHOLE: 0, SAME_BRANCH: 0}
+    # Under the rule before D161 every committed row is displaced. In force, only the
+    # wave-16 exact case and this planted unsuperseded cancellation are. The wave-16 partial
+    # success is not whole-cancelled, so NOT_WHOLE also displaces it; the exact-evidence
+    # candidate does not, because no failed job or test is read.
+    assert report["n_displaced_under"] == {
+        disp.IN_FORCE: 2,
+        OLD: 4,
+        NOT_WHOLE: 1,
+        MATRIX_OR_FAILED: 0,
+        SAME_BRANCH: 0,
+    }
 
 
 # ---------------------------------------------------------------------------------------------
@@ -427,6 +495,7 @@ def test_the_stronger_state_rests_on_a_displaced_observation_in_the_same_way(rep
         disp.IN_FORCE: True,
         OLD: True,
         NOT_WHOLE: False,
+        MATRIX_OR_FAILED: False,
         SAME_BRANCH: True,
     }
 
@@ -506,6 +575,69 @@ def test_the_packet_names_every_rule_kind_and_state_and_chooses_none() -> None:
     assert disp.IN_FORCE == "latest_listed_run_that_concluded_something"
     assert disp.BEFORE_D161 == OLD
     assert f"`{disp.IN_FORCE}` is the rule in force" in packet
+
+
+def test_the_machine_readable_operator_packet_is_current_exact_and_undecided() -> None:
+    path = ROOT / disp.OPERATOR_PACKET
+    committed = json.loads(path.read_text(encoding="utf-8"))
+    rebuilt = disp.operator_packet(base._ledger(ROOT), base.RECEIPT)
+    assert committed == rebuilt
+    assert committed["schema_version"] == "contabench.ci_run_displacement_operator_packet.v1"
+    assert committed["decision"] is None
+    assert committed["decides"] == []
+    assert committed["recommends"] == []
+    assert committed["calls_no_model"] is True
+    assert committed["fetches_nothing"] is True
+    assert committed["builds_no_test_frozen_item"] is True
+    assert committed["in_force_semantics"]["committed_receipt_red_checks"] == [LATEST]
+    (blocking,) = committed["exact_evidence_preserved"]["green_observations_in_blocking_rows"]
+    assert blocking == {
+        "commit": W16_GREEN_COMMIT,
+        "observed_run_id": W16_GREEN_RUN,
+        "observed_green": True,
+    }
+    by_id = {o["id"]: o for o in committed["options"]}
+    assert set(by_id) == EVERY
+    assert by_id[disp.IN_FORCE]["in_force"] is True
+    assert sum(o["in_force"] for o in by_id.values()) == 1
+    wave16 = {}
+    for option in committed["options"]:
+        (priced,) = [r for r in option["committed_rows_priced"] if r["commit"] == W16_GREEN_COMMIT]
+        assert priced["observed_run_id"] == W16_GREEN_RUN
+        assert priced["later_run_ids"] == [W16_CANCELLED_RUN]
+        wave16[option["id"]] = priced["displaces"]
+    assert wave16 == {
+        disp.IN_FORCE: True,
+        OLD: True,
+        NOT_WHOLE: True,
+        MATRIX_OR_FAILED: False,
+        SAME_BRANCH: False,
+    }
+    assert "No candidate rule is put in force" in committed["non_deciding_repair"]["not_made"]
+
+
+def test_the_packet_check_rewrites_only_the_packet_and_refuses_a_stale_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = base._copy(tmp_path)
+    for rel in (
+        disp.LEDGER,
+        base.ci.RECEIPT,
+        disp.OPERATOR_PACKET,
+        "scripts/ci_run_displacement.py",
+        "scripts/ci_receipt.py",
+    ):
+        target = root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text((ROOT / rel).read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(disp, "ROOT", root)
+    assert disp.main(["packet"]) == 0
+    before = (root / disp.OPERATOR_PACKET).read_text(encoding="utf-8")
+    (root / disp.OPERATOR_PACKET).write_text(before.replace("null", "false", 1), encoding="utf-8")
+    assert disp.main(["packet"]) == 1
+    assert "not what the evidence gives" in capsys.readouterr().err
+    assert disp.main(["packet", "--write"]) == 0
+    assert (root / disp.OPERATOR_PACKET).read_text(encoding="utf-8") == before
 
 
 def test_issue_16_and_the_protocol_point_at_the_packet_and_leave_the_questions_open() -> None:

@@ -5,8 +5,8 @@
  "builds_no_test_frozen_item": true,
  "decides": [],
  "recommends": [],
- "n_rows": 36,
- "n_undecided": 36,
+ "n_rows": 37,
+ "n_undecided": 37,
  "n_decided": 0,
  "refused": false,
  "refusals": [],
@@ -2028,6 +2028,68 @@
    "packet": "docs/CI_RECEIPT.md"
   },
   {
+   "id": "ci-run-displacement-policy",
+   "group": "Hosted CI and the tag (issue 16)",
+   "issue": 16,
+   "entries": [
+    "D161",
+    "D163",
+    "D270",
+    "D271"
+   ],
+   "question": "Which kinds of run listed after an exact stored observation of the same commit displace that observation, especially a cancelled run with partial success and no failed evidence read?",
+   "owner": "operator",
+   "question_list": null,
+   "question_key": null,
+   "needs_input_from": [],
+   "decision": null,
+   "decided_by": null,
+   "options": [
+    "latest_listed_run_that_concluded_something",
+    "latest_listed_run",
+    "latest_run_that_was_not_cancelled_whole",
+    "latest_concluded_run_unless_inconclusive_cancellation",
+    "latest_run_on_the_observed_branch"
+   ],
+   "options_read_from": {
+    "artifact": "data/integration/ci_run_displacement_operator_packet.json",
+    "pointer": "/options",
+    "take": "field:id"
+   },
+   "null_states": [
+    {
+     "artifact": "data/integration/ci_run_displacement_operator_packet.json",
+     "pointer": "/decision",
+     "open_value": null,
+     "observed": null,
+     "open": true
+    }
+   ],
+   "closure_gates": [],
+   "no_gate_because": "D163 leaves the displacement rule to the operator and this register does not add a closure gate; the red receipt check remains the mechanical blocker until a dated decision or lawful new evidence changes the facts",
+   "comes_after": [],
+   "layer": 0,
+   "consequences": [
+    {
+     "what": "the exact job facts and the effect of every candidate rule on every committed row",
+     "path": "data/integration/ci_run_displacement_operator_packet.json",
+     "pointer": "/committed_rows"
+    },
+    {
+     "what": "the rule in force in the receipt ledger check",
+     "path": "scripts/ci_receipt.py",
+     "quote": "every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something"
+    },
+    {
+     "what": "the candidate rules and exact cancellation kinds",
+     "path": "scripts/ci_run_displacement.py",
+     "quote": "RULES: dict[str, dict[str, Any]]"
+    }
+   ],
+   "recorded_by": "decision_entry",
+   "packet": "docs/CI_HEAD_NEXT_STEP.md"
+  },
+  {
    "id": "mutants-report-policy",
    "group": "Statute-mutant report (issue 21)",
    "issue": 21,
@@ -2459,6 +2521,7 @@
     "ci-ci-head-check-rule",
     "ci-reattempt-rule",
     "ci-recording-and-derived-state",
+    "ci-run-displacement-policy",
     "ci-tag-commit-rule",
     "defects-adversarial-only-catch",
     "gb-accesses-before-d058",
