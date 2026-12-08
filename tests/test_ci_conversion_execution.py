@@ -250,8 +250,25 @@ def test_the_wave16_conversion_record_is_exactly_answered_by_committed_evidence(
         (ROOT / "data/manifests/ci_merged_run_justifications.json").read_text(encoding="utf-8")
     )["justifications"]
     assert not {row["run_id"] for row in red} & {row["run_id"] for row in justifications}
+
+    # Temporal scope of the conversion claim. A `disclosed_until_first_green_descendant`
+    # row expires exactly when the receipt holds a green observation of a strict descendant
+    # of the row's commit (`docs/CI_RECEIPT.md`; DECISIONS.md D270: a run of the green
+    # commit itself never answers that same commit). The conversion executed here answers
+    # the rows of strict ancestors of the wave-16 green commit. Wave-17 later recorded nine
+    # new temporary rows of the green commit itself and of its descendants — debt the
+    # wave-16 green run cannot answer — so a flat prohibition on temporary rows is the
+    # wrong scope: it treats honest, unexpired, disclosed debt as a conversion regression.
+    # What must not exist is a leftover temporary row that the wave-16 green evidence
+    # already answers; that is the regression this test guards.
+    green_sha = report["green"]["sha"]
+    green_ancestors = ce.merged_runs.ancestors(ROOT, green_sha)
     assert not [
-        row for row in justifications if row["kind"] == "disclosed_until_first_green_descendant"
+        row
+        for row in justifications
+        if row["kind"] == "disclosed_until_first_green_descendant"
+        and row["head_sha"] != green_sha
+        and row["head_sha"] in green_ancestors
     ]
 
     before_text = subprocess.run(
@@ -270,6 +287,77 @@ def test_the_wave16_conversion_record_is_exactly_answered_by_committed_evidence(
         (ROOT / "data/manifests/ci_evidence/prose_claims.json").read_text(encoding="utf-8")
     )["claims"]
     assert all(claim in now_claims for claim in before_claims)
+
+
+def test_the_nine_wave17_temporary_rows_are_visible_unexpired_disclosed_debt() -> None:
+    """The flat prohibition the wave-16 conversion test once carried is replaced by exact
+    visibility: these nine rows are the temporary debt wave-17 recorded under D270, and
+    they remain because no green observed strict descendant of their commits exists. This
+    test pins them so the debt is neither erased nor silently converted, and so it cannot
+    grow or shrink without a deliberate edit here. It asserts three things exactly: the
+    rows are the only `disclosed_until_first_green_descendant` rows in the ledger
+    justifications; each is disclosed as a typed prose claim of the same run, commit and
+    conclusion; and none is expired — for no green observation in the receipt does the
+    row's commit strictly reach the observation's commit (`docs/CI_RECEIPT.md`,
+    DECISIONS.md D270: equality never answers). Nothing here converts a row, calls a row
+    green, or treats a typed claim as evidence."""
+    _needs_history()
+    expected = {
+        47768197942: ("09504a5c420927b59f2000d2eb93161a2885635e", "cancelled"),
+        47772365625: ("b823061c0995a65e5860593df0f47c6a1d4e9068", "failure"),
+        47772389881: ("19052b1aaf351467dbc36d7133398a5d530bf760", "failure"),
+        47772756079: ("7026222be07df14c4c2c2214796690e6edd64a3b", "failure"),
+        47773681228: ("da1e422615ab8f6c5e7f8fdfdf6851314d2aca30", "failure"),
+        47774200532: ("ee5ad6029c195b00841db51e9b30ba8f8b7b3397", "failure"),
+        47774715290: ("b7f6c79b4e37315640c36b79d67511d68c2e0423", "failure"),
+        47784041335: ("044a3bdc9c753d64544e8a9a2488402a9a3d8eac", "failure"),
+        47794311386: ("f3f516f4fae46f27c58b8e001d75f4ed30144d12", "cancelled"),
+    }
+    justifications = json.loads(
+        (ROOT / "data/manifests/ci_merged_run_justifications.json").read_text(encoding="utf-8")
+    )["justifications"]
+    temporary = {
+        row["run_id"]: row
+        for row in justifications
+        if row["kind"] == "disclosed_until_first_green_descendant"
+    }
+    assert set(temporary) == set(expected)
+    for run_id, (head_sha, conclusion) in expected.items():
+        row = temporary[run_id]
+        assert (row["head_sha"], row["conclusion"]) == (head_sha, conclusion)
+        assert "DECISIONS.md D270" in row["stated_in"]
+
+    claims = json.loads(
+        (ROOT / "data/manifests/ci_evidence/prose_claims.json").read_text(encoding="utf-8")
+    )["claims"]
+    for run_id, (head_sha, conclusion) in expected.items():
+        assert any(
+            claim.get("run_id") == run_id
+            and claim.get("head_sha") == head_sha
+            and claim.get("claimed_conclusion") == conclusion
+            for claim in claims
+        ), f"run {run_id} is not disclosed as a typed prose claim"
+
+    receipt = json.loads((ROOT / "data/manifests/ci_receipt.json").read_text(encoding="utf-8"))
+    observations = _receipt_run_rows(receipt)
+    assert not {run_id for run_id in expected} & {row["run"]["id"] for row in observations}, (
+        "a temporary row is already an exact observation: convert it, do not carry it as debt"
+    )
+    green_commits = sorted(
+        {row["commit"] for row in observations if row["green_on_every_matrix_interpreter"]}
+    )
+    ancestors_of_green = {
+        commit: ce.merged_runs.ancestors(ROOT, commit) for commit in green_commits
+    }
+    for run_id, (head_sha, _conclusion) in expected.items():
+        assert not [
+            commit
+            for commit in green_commits
+            if head_sha != commit and head_sha in ancestors_of_green[commit]
+        ], (
+            f"run {run_id} of {head_sha[:12]} has a green observed strict descendant: "
+            "the row is expired and must be observed or converted, not carried as debt"
+        )
 
 
 def test_a_pending_row_blocks_another_descendant_but_not_the_exact_candidate_shape(
