@@ -50,6 +50,10 @@ def test_the_workflow_timeout_is_read_not_transcribed_and_cancellation_is_not_a_
     disclosure = chain.cancellation_disclosure(timeout)
     assert disclosure["declared_timeout_minutes"] == timeout
     assert "not proof of its cause" in disclosure["timeout_meaning"]
+    assert (
+        "direct platform-visible timeout-cancellation evidence"
+        in disclosure["platform_annotation_meaning"]
+    )
     classified = chain.classify_run(
         {"id": 7, "status": "completed", "conclusion": "cancelled"},
         [
@@ -65,8 +69,43 @@ def test_the_workflow_timeout_is_read_not_transcribed_and_cancellation_is_not_a_
     assert classified["can_answer_a_not_green_observation"] is False
     assert classified["may_exact_fetch_without_a_green_descendant"] is False
     assert classified["is_green_hosted_observation"] is False
+    assert classified["platform_annotated_timeout_cancelled_jobs"] == []
+    assert classified["jobs"][0]["cancellation_classification"] == (
+        "cancelled_without_timeout_annotation_read_cause_not_inferred"
+    )
     assert "typed claim" in classified["safe_next_action"]
     assert "same recording commit" in classified["safe_next_action"]
+
+
+def test_a_platform_timeout_annotation_is_exact_timeout_cancellation_not_a_test_failure() -> None:
+    annotated = chain.classify_run(
+        {"id": 10, "status": "completed", "conclusion": "cancelled"},
+        [
+            {
+                "name": "validate (3.15)",
+                "status": "completed",
+                "conclusion": "cancelled",
+                "steps": [{"name": "make validate", "conclusion": "cancelled"}],
+                "annotations": [
+                    {
+                        "annotation_level": "warning",
+                        "title": "Job cancelled",
+                        "path": ".github/workflows/validate.yml",
+                        "message": "The job has exceeded the maximum execution time of 45m0s.",
+                    }
+                ],
+            }
+        ],
+    )
+    assert annotated["classification"] == "completed_cancelled_not_green"
+    assert annotated["platform_annotated_timeout_cancelled_jobs"] == ["validate (3.15)"]
+    job = annotated["jobs"][0]
+    assert job["cancellation_classification"] == (
+        "platform_annotated_timeout_cancellation_not_a_test_failure"
+    )
+    assert job["timeout_annotations"][0]["message"].endswith("45m0s.")
+    assert annotated["is_green_hosted_observation"] is False
+    assert annotated["can_answer_a_not_green_observation"] is False
 
 
 def test_in_progress_and_success_have_the_conservative_recording_meanings() -> None:

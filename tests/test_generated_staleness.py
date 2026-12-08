@@ -249,6 +249,27 @@ def test_no_entry_names_a_target_that_reaches_the_held_out_split_or_the_network(
     assert "h4-signoff-anchor-check" in aside
 
 
+def test_reproducibility_boundary_setaside_names_the_real_post_endpoint_gap() -> None:
+    """D272 added a direct check target; the remaining staleness gap is endpoint/map coverage,
+    not absence of that target. The map must not reintroduce that wording defect."""
+    gmap = _map()
+    assert "reproducibility-boundary-check" in gs.makefile_targets(_makefile())
+    check = next(
+        row
+        for row in gmap["checks_not_mapped"]
+        if row["target"] == "reproducibility-boundary-check"
+    )
+    output = next(
+        row
+        for row in gmap["outputs_not_mapped"]
+        if row["pattern"] == "data/manifests/reproducibility_boundary.json"
+    )
+    for reason in (check["reason"], output["reason"]):
+        assert "coverage gap" in reason
+        assert "no Makefile check target" not in reason
+        assert "traced endpoint" in reason
+
+
 # ---------------------------------------------------------------- the committed records
 
 

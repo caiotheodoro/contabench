@@ -1,8 +1,8 @@
 {
   "schema": "contabench.integration_gate_controls.v1",
   "what": "Planted cases on a scripted repository under a temporary directory, with a copy of scripts/integration_gate.py and data/integration/push_gate.json. Not a reading of this repository: no commit of it is read and no check of it is run.",
-  "cases": 47,
-  "held": 47,
+  "cases": 48,
+  "held": 48,
   "rows": [
     {
       "name": "a lane tip that does not collect is named before it is merged",
@@ -187,12 +187,12 @@
     {
       "name": "the exact-merge receipts name the merge commits, not the checkout's HEAD",
       "expected": [
-        "4bf6cb1757413a6b13d75f94fc8eefb966a87b30",
-        "c6bae23f04fb07de1e8722c7c8b080ce8f99e50c"
+        "db3bf5a017d4bb7dd53d297603474ebb2e50a6d7",
+        "8b5b3ec01365b37e2149b0f999077c2be854cd12"
       ],
       "got": [
-        "4bf6cb1757413a6b13d75f94fc8eefb966a87b30",
-        "c6bae23f04fb07de1e8722c7c8b080ce8f99e50c"
+        "db3bf5a017d4bb7dd53d297603474ebb2e50a6d7",
+        "8b5b3ec01365b37e2149b0f999077c2be854cd12"
       ],
       "held": true
     },
@@ -347,6 +347,24 @@
         "state": "interrupted",
         "kind": "unobserved_interruption",
         "receipt": false
+      },
+      "held": true
+    },
+    {
+      "name": "a later exact attempt never overwrites the log named by an earlier timeout row",
+      "expected": {
+        "rc": 0,
+        "attempts": 2,
+        "distinct_logs": true,
+        "logs_exist": 2,
+        "receipt_rc": 0
+      },
+      "got": {
+        "rc": 0,
+        "attempts": 2,
+        "distinct_logs": true,
+        "logs_exist": 2,
+        "receipt_rc": 0
       },
       "held": true
     },

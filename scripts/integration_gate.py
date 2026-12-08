@@ -845,6 +845,18 @@ def validate_progress_path(out_dir: Path, sha: str) -> Path:
     return out_dir / "progress" / f"{sha}.json"
 
 
+def validate_log_path(out_dir: Path, sha: str, attempt_number: int) -> Path:
+    """The immutable log path of one exact validate attempt.
+
+    Attempt rows are durable evidence. A later attempt must never overwrite the log named by an
+    earlier timeout or interruption row, so the commit-only `<sha>.log` shape is intentionally
+    not used.
+    """
+    if attempt_number < 1:
+        raise RuntimeError("validate attempt numbers start at 1")
+    return out_dir / f"{sha}.attempt-{attempt_number}.log"
+
+
 def initial_validate_progress(repo: Path, sha: str, tree: str, command: str) -> dict:
     return {
         "schema": PROGRESS_SCHEMA,
@@ -1155,22 +1167,28 @@ def record_validate(
             "set aside the changes, or use --scratch to read the commit alone"
         )
     out_dir.mkdir(parents=True, exist_ok=True)
-    log_path = out_dir / f"{sha}.log"
     argv = command.split()
     scratch = None
     cwd = repo
     env = dict(_git_env())
     mode = "scratch_clone" if scratch_mode else "in_place"
-    if scratch_mode:
-        assert tools is not None
-        scratch = Scratch(repo)
-        scratch.checkout(sha)
-        cwd = scratch.tree
-        argv += [f"PYTHON={tools.python}", f"PYTEST={tools.pytest}", f"RUFF={tools.ruff}"]
-        clean_before = True
     progress_doc, progress_file, attempt_number = begin_validate_progress(
         repo, out_dir, sha, tree, command, mode
     )
+    log_path = validate_log_path(out_dir, sha, attempt_number)
+    if log_path.exists():
+        finish_validate_progress(
+            progress_file,
+            progress_doc,
+            attempt_number,
+            "interrupted",
+            interruption={
+                "kind": "runner_error",
+                "error_type": "LogPathCollision",
+                "validation_failure": False,
+            },
+        )
+        raise RuntimeError(f"validate log path already exists: {log_path}")
     started = _now()
 
     def term_handler(signum, frame) -> None:  # noqa: ARG001
@@ -1179,6 +1197,13 @@ def record_validate(
     old_term = signal.signal(signal.SIGTERM, term_handler)
     try:
         try:
+            if scratch_mode:
+                assert tools is not None
+                scratch = Scratch(repo)
+                scratch.checkout(sha)
+                cwd = scratch.tree
+                argv += [f"PYTHON={tools.python}", f"PYTEST={tools.pytest}", f"RUFF={tools.ruff}"]
+                clean_before = True
             proc = subprocess.Popen(
                 argv,
                 cwd=cwd,
@@ -1782,7 +1807,7 @@ def controls() -> dict:
               "push": decide(final)})
 
         # timeout and interruption evidence is durable without being a validation outcome.
-        toy.write("validate.sh", "sleep 5\nexit 0\n")
+        toy.write("validate.sh", "sleep 2\nexit 0\n")
         slow = toy.commit("validate sleeps past an explicit runner bound")
         done = toy.gate("record-validate", "--validate-timeout", "1")
         slow_progress_path = validate_progress_path(toy.receipts, slow)
@@ -1817,6 +1842,18 @@ def controls() -> dict:
               "state": harvested.get("state"),
               "kind": harvested["attempts"][-1].get("interruption", {}).get("kind"),
               "receipt": (toy.receipts / f"{slow}.json").exists()})
+
+        done = toy.gate("record-validate")
+        two_attempts = json.loads(slow_progress_path.read_text(encoding="utf-8"))
+        attempt_logs = [Path(a.get("log", "")) for a in two_attempts.get("attempts", [])]
+        case("a later exact attempt never overwrites the log named by an earlier timeout row",
+             {"rc": 0, "attempts": 2, "distinct_logs": True, "logs_exist": 2, "receipt_rc": 0},
+             {"rc": done.returncode,
+              "attempts": len(two_attempts.get("attempts", [])),
+              "distinct_logs": len(set(attempt_logs)) == len(attempt_logs),
+              "logs_exist": sum(path.exists() for path in attempt_logs),
+              "receipt_rc": json.loads((toy.receipts / f"{slow}.json").read_text())["rc"]
+              if (toy.receipts / f"{slow}.json").exists() else None})
 
         # the hook, through git itself
         case("the hook is not installed in a new clone", "not_installed", hook_state(toy.repo))

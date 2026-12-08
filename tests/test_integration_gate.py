@@ -152,6 +152,18 @@ def test_the_hook_text_calls_the_script_of_the_tree_checked_out() -> None:
     assert ig.HOOK_TEXT.startswith("#!/bin/sh\n")
 
 
+def test_validate_log_paths_are_attempt_specific_and_never_commit_only() -> None:
+    sha = "a" * 40
+    first = ig.validate_log_path(ROOT, sha, 1)
+    second = ig.validate_log_path(ROOT, sha, 2)
+    assert first != second
+    assert first.name == f"{sha}.attempt-1.log"
+    assert second.name == f"{sha}.attempt-2.log"
+    assert first.name != f"{sha}.log"
+    with pytest.raises(RuntimeError, match="start at 1"):
+        ig.validate_log_path(ROOT, sha, 0)
+
+
 def test_validate_progress_harvest_preserves_later_completion_and_marks_only_dead_running(
     tmp_path: Path,
 ) -> None:
