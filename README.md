@@ -1,4 +1,33 @@
-# contabench
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caiotheodoro/contabench/main/docs/assets/mark-dark.svg">
+    <img src="https://raw.githubusercontent.com/caiotheodoro/contabench/main/docs/assets/mark-light.svg" alt="" width="108" height="72" align="absmiddle">
+  </picture>
+  &nbsp;contabench
+</h1>
+
+<p align="center"><strong>The same transaction, taxed under the law in force on five dates across Brazil's tax reform.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/caiotheodoro/contabench/blob/main/pyproject.toml"><img src="https://img.shields.io/badge/python-3.12%2B-666660?style=flat-square&amp;labelColor=111111" alt="python 3.12 or newer"></a>
+  <a href="https://github.com/caiotheodoro/contabench/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-666660?style=flat-square&amp;labelColor=111111" alt="license Apache-2.0"></a>
+  <a href="#remaining-pre-freeze-gates-before-tagging-prereg-v1--scoring-seed-999"><img src="https://img.shields.io/badge/test__frozen-not%20scored-666660?style=flat-square&amp;labelColor=111111" alt="test_frozen split: not scored by any model"></a>
+</p>
+
+<p align="center"><a href="#quick-verification-offline-no-api-key"><strong>Quickstart</strong></a> · <a href="#verified-dev-floors-splitdev-seed42-n850-items-50-5-date-trajectories">Results</a> · <a href="#dev-and-val-cal-pilot-three-models--not-a-result">Pilot</a> · <a href="#live-differential-fuzz-against-receita-federals-calculator">RFB check</a> · <a href="#remaining-pre-freeze-gates-before-tagging-prereg-v1--scoring-seed-999">Limits</a></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caiotheodoro/contabench/main/docs/assets/hero-dark.svg">
+    <img src="https://raw.githubusercontent.com/caiotheodoro/contabench/main/docs/assets/hero-light.svg" alt="A descending staircase of eight uneven treads, one per tax regime from before the reform to after it. A filled square stands on five of the treads: the same transaction at five dates. A dotted line carries the first tread straight on, with hollow squares on it: the answer the stale law gives. One tread is sky blue." width="880">
+  </picture>
+</p>
+
+<p align="center"><sub>One transaction at the five trajectory dates, standing on the regime in force at each. Hollow squares are where the <code>stale_law</code> floor leaves it. Riser heights are drawn, not data.</sub></p>
+
+contabench is a benchmark of Brazilian tax questions with a date attached. The consumption-tax reform phases in year by year, so the same transaction can owe a different amount depending on when it happens, and one task family asks it at five dates in a row. A deterministic engine computes the gold answer and cites the rule behind each step.
+
+An answer is scored by what its error would cost under the statutory penalty, not only by whether it matches. The held-out split has not been scored by any model, and the model runs below are a pilot, not a result.
 
 **Bi-temporal executable Brazilian tax benchmark & deterministic engine:** law-as-code oracles (`as_of` 2025–2033) whose CBS/IBS/Imposto Seletivo arithmetic is differential-fuzzed against Receita Federal's MIT-licensed `calculadora-rtc-regime-regular`, scored under statutory asymmetric fiscal penalties (Lei 9.430/1996 art. 44) and value-aware selective prediction.
 
@@ -6,19 +35,27 @@
 - **Companion open-access research preprint (SPED ECD/EFD-Contribuições under Lei 8.218/1991, exploratory, outside Hack Brasil submitted code):** https://doi.org/10.5281/zenodo.24697525 (*Priced, not passed*, CC-BY-4.0)
 - **Quick offline audit:** `make validate` runs `ruff`, `pytest`, `leak-probe`, `diff-fuzz-offline`, `privacy-gate`, and `check-no-tbd` with zero API keys.
 
----
-
-## Core Scientific Contributions
+<details>
+<summary><strong>Core scientific contributions</strong></summary>
 
 1. **Temporal Statutory Shift (`as_of` 2025–2033):** Evaluates identical underlying transactions across five statutory eras (`2025` pre-reform, `2026` test-year highlight vs art. 348 waiver, `2027` CBS full + PIS/COFINS extinction, `2029–2032` mixed *por dentro*/*por fora* step-downs, `2033` full dual VAT) paired with null-flip invariance controls for a 4-way temporal failure decomposition (`SLP`, `RFL`, `FFO`, `SEF`).
 2. **Bi-Temporal Law-as-Code Oracle & Citation Proof-DAGs:** Pure `Decimal` statutory engine (`LC 123/2006`, `LC 116/2003`, `EC 132/2023`, `LC 214/2025`, `NT 2025.002`) emitting deterministic `ProofStep` DAGs, with provisional post-2026 Senate reference rates explicitly separated into versioned & counterfactual `RateSchedule` blocks (never hardcoded as law).
 3. **The Fiscal Newsvendor Frontier:** Scores tax errors under statutory asymmetric penalty profiles (`audit_strict` $\gamma = 1.75$ from Lei 9.430/1996 art. 44 75% *multa de ofício*, plus `audit_strict_selic`, `self_correction`, `risk_adjusted`, and `symmetric_l1`), reporting scale-normalized $\text{EFL}_{\text{bps}}$, cluster-robust bootstrap CIs with Design Effect (`DEFF`), Murphy-decomposed Brier/BSS, and value-aware Chow CPA escalation against trivial floors.
 
----
+</details>
 
 ## Verified Dev Floors (`split=dev`, `seed=42`, `n=850` items, `50` 5-date trajectories)
 
 All numbers below come directly from [MEASUREMENT_CARD.json](MEASUREMENT_CARD.json) (built from `results/dev_baselines.json`, enforced by `tests/test_claims.py`). `test_frozen` (`seed 999`) has **not** been scored by any model.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caiotheodoro/contabench/main/docs/assets/fig-floors-dark.svg">
+    <img src="https://raw.githubusercontent.com/caiotheodoro/contabench/main/docs/assets/fig-floors-light.svg" alt="Dot and interval chart of audit_strict EFL in basis points for the six arms of the measurement card, lowest loss first. The table below carries the same numbers." width="880">
+  </picture>
+</p>
+
+<p align="center"><sub><code>audit_strict</code> EFL in basis points of transaction value, mean and 95% cluster bootstrap interval, for every arm in <code>MEASUREMENT_CARD.json</code>. Regenerate with <code>python scripts/make_readme_figure.py</code>.</sub></p>
 
 | Arm | Exact Acc | Citation-DAG F1 | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | DEFF | T7 SLP Rate | T7 FFO Rate |
 |---|---:|---:|---:|---|---:|---:|---:|
@@ -31,11 +68,22 @@ All numbers below come directly from [MEASUREMENT_CARD.json](MEASUREMENT_CARD.js
 
 Note the cluster Design Effect (`DEFF = 2.677` to `5.709`): naive item-level i.i.d. bootstraps would understate standard errors by more than $2\times$.
 
----
+## Quick Verification (Offline, No API Key)
+
+Install once with `make install`, which runs `uv sync --extra dev`.
+
+```bash
+make validate      # lint + pytest (incl. RFB receipt check) + cross-split decision-content leak-probe + offline invariants + privacy-gate
+make baselines     # regenerate results/dev_baselines.json and MEASUREMENT_CARD.json
+make cpa-pack      # export blinded 200-item stratified packet for CRC CPA audit
+```
 
 ## Dev and Val-Cal Pilot (Three Models — Not a Result)
 
 A pipeline shakedown run before the pre-registration is frozen: `opencode-go/deepseek-v4.1-flash` on both splits, with three seeds on `val_cal`, and `opencode-go/glm-5.3-flash` and `opencode-go/qwen3.8-flash` on `val_cal` once. Every run takes the first 10 items per family plus the first 10 T7 trajectories (`110` items), one prompt variant, at temperature 0. Numbers are read from `results/llm_runs/*_summary.json`. The `dev` prompts were revised after reading this model's answers (`DECISIONS.md` D009, D012, D013, D015). `val_cal` was first run after those revisions; three more fixes then came from reading it (D015), and the T3 items were rebuilt and answered again after D017, so neither split is untouched. `test_frozen` is.
+
+<details>
+<summary>Every pilot run, one row per run, and the answers cut short by the token budget</summary>
 
 | Model | Arm | Split | Seed | Prompt variant | Unparseable | Accuracy (±R$ 0.05) | Accuracy (±R$ 0.01) | `fields` accuracy (50 items) | `audit_strict` EFL (bps) | 95% Cluster CI (bps) | Citation-DAG F1 | Abstain rate | Adaptive ECE | T7 accuracy | T7 SLP count |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|
@@ -56,10 +104,6 @@ A pipeline shakedown run before the pre-registration is frozen: `opencode-go/dee
 | `opencode-go/qwen3.8-flash` | `arm0_parametric` | `val_cal` | `0` | `0` | `0` | `0.3455` | `0.3455` | `0.7000` | `629.95` | `[411.86, 836.99]` | `n/a` | `0.0000` | `0.4251` | `0.3400` | `0` |
 | `opencode-go/qwen3.8-flash` | `arm1b_oracle_statute` | `val_cal` | `0` | `0` | `0` | `0.7364` | `0.7091` | `0.8560` | `87.36` | `[49.21, 136.43]` | `0.6364` | `0.0000` | `0.1616` | `0.7000` | `0` |
 
-Across the three seeds of `deepseek-v4.1-flash` on `val_cal` (prompt variant 0), accuracy ranged `0.4727`–`0.4818` closed-book and `0.8818`–`0.9091` with statute text; EFL ranged `231.83`–`285.34` and `38.17`–`64.35` bps. At temperature 0 the seeds measure the provider's run-to-run variation on the same items, not sampling spread and not item variance, so no margin is claimed from them.
-
-Across the three prompt paraphrases (seed 0, `val_cal`), closed-book accuracy ranged `0.4727`–`0.5000` and EFL `208.95`–`267.51` bps; with statute text accuracy ranged `0.8818`–`0.9000` and EFL `59.32`–`64.35` bps. One run per paraphrase, so this is a range, not an interval.
-
 `opencode-go/deepseek-v4.1-flash` `arm0_parametric` (dev, seed 0, variant 0): `3` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`3` unparseable in all).
 
 `opencode-go/deepseek-v4.1-flash` `arm0_parametric` (val_cal, seed 0, variant 1): `1` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`1` unparseable in all).
@@ -69,6 +113,12 @@ Across the three prompt paraphrases (seed 0, `val_cal`), closed-book accuracy ra
 `opencode-go/glm-5.3-flash` `arm0_parametric` (val_cal, seed 0, variant 0): `50` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`51` unparseable in all). That row measures the budget as much as the model.
 
 `opencode-go/glm-5.3-flash` `arm1b_oracle_statute` (val_cal, seed 0, variant 0): `22` of `110` answers ran out of the `32000`-token budget while reasoning and are scored as unparseable (`26` unparseable in all). That row measures the budget as much as the model.
+
+</details>
+
+Across the three seeds of `deepseek-v4.1-flash` on `val_cal` (prompt variant 0), accuracy ranged `0.4727`–`0.4818` closed-book and `0.8818`–`0.9091` with statute text; EFL ranged `231.83`–`285.34` and `38.17`–`64.35` bps. At temperature 0 the seeds measure the provider's run-to-run variation on the same items, not sampling spread and not item variance, so no margin is claimed from them.
+
+Across the three prompt paraphrases (seed 0, `val_cal`), closed-book accuracy ranged `0.4727`–`0.5000` and EFL `208.95`–`267.51` bps; with statute text accuracy ranged `0.8818`–`0.9000` and EFL `59.32`–`64.35` bps. One run per paraphrase, so this is a range, not an interval.
 
 What the pilot showed about the benchmark, not the model:
 
@@ -86,6 +136,9 @@ What the pilot showed about the benchmark, not the model:
 
 Closed-book NCM classification of rulings from RFB's Ceclam compendium, `dev` third, 60 rulings per stratum, read from `results/t1_real/*_summary.json`. Each cell is the share of answers agreeing with the ruling at that many digits, with a cluster-bootstrap 95% interval. The 2025 rulings (`post_cutoff_real`) predate these models' training, so the strata are not a contamination test (`DECISIONS.md` D016).
 
+<details>
+<summary>T1-Real agreement at each digit level, by model and stratum</summary>
+
 | Model | Split | Stratum | Items | Unparseable | 2 digits | 4 digits | 6 digits | 8 digits |
 |---|---|---|---:|---:|---|---|---|---|
 | `opencode-go/deepseek-v4.1-flash` | `dev` | `all` | `120` | `0` | `0.8750` [0.82, 0.93] | `0.7417` [0.66, 0.82] | `0.6167` [0.53, 0.71] | `0.3250` [0.24, 0.41] |
@@ -98,15 +151,7 @@ Closed-book NCM classification of rulings from RFB's Ceclam compendium, `dev` th
 | `opencode-go/qwen3.8-flash` | `dev` | `public_pre_cutoff` | `60` | `0` | `0.9000` [0.82, 0.97] | `0.7333` [0.62, 0.83] | `0.5500` [0.42, 0.67] | `0.2500` [0.15, 0.37] |
 | `opencode-go/qwen3.8-flash` | `dev` | `post_cutoff_real` | `60` | `0` | `0.8333` [0.73, 0.92] | `0.7333` [0.62, 0.83] | `0.4500` [0.32, 0.57] | `0.1500` [0.07, 0.25] |
 
----
-
-## Quick Verification (Offline, No API Key)
-
-```bash
-make validate      # lint + pytest (incl. RFB receipt check) + cross-split decision-content leak-probe + offline invariants + privacy-gate
-make baselines     # regenerate results/dev_baselines.json and MEASUREMENT_CARD.json
-make cpa-pack      # export blinded 200-item stratified packet for CRC CPA audit
-```
+</details>
 
 ## Sovereign RFB Table Verification (Pinned)
 
@@ -139,3 +184,7 @@ Open:
 3. **The 2027 start-of-activity rule is provisional.** T3 models the 2027 revenue window from the statute and the start-of-activity rule from RFB's Q&A and an RFB course slide (D017, D025). Resolução CGSN 190/2026 amended Resolução CGSN 140 for 2027, but its text was not read, so both rules stay `provisional`; the engine refuses Fator R in other start-of-activity months and revenue segregation from 2027 (D024).
 4. **Unverified inputs remain:** several T2 codes rest on a 2014 RFB Q&A (D015); T5 exposure weights are this benchmark's convention; the cigarette IPI rate is a stated assumption, the one code of `16` that does not match RFB's compiled TIPI (`data/manifests/tipi_ipi_check.json`, D018).
 5. **The third model's runs are cut short by the token budget.** `opencode-go/glm-5.3-flash` hit the 32,000-token budget on 50 of 110 closed-book answers, 22 of 110 with statute text and 37 of 120 T1-Real rulings, so its rows are not comparable with the other models' (D022, D023, D025, `ISSUES.md`). Seeds at temperature 0 measure run-to-run variation only, and nothing varies the sampled items. Then tag `prereg-v1`, and only then run `contabench eval-llm` on `seed 999`.
+
+## License
+
+Apache-2.0. See [LICENSE](https://github.com/caiotheodoro/contabench/blob/main/LICENSE).
