@@ -12,6 +12,14 @@ cannot understand. Every non-test step is run in the recipe's order. The single 
 through the same `test` recipe, but pytest is given contiguous segments of one collected node-id
 list rather than the whole collection in one process.
 
+When that `test` recipe is the unsegmented exact-coverage form, the runner recognizes only the
+exact audited shell shape; another wrapper is refused rather than reinterpreted. For that one
+shape it overrides the pytest executable as before and passes `PYTEST_EXACT_AUDIT=0` so the outer
+whole-suite audit does not run against a segment. This is not a weakened accounting mode: the
+passive reporter records every node of each segment, and the runner refuses completion unless
+the allocated node multiset, per-segment reports, exits and repeated collection agree. The outer
+audit remains active in the unsegmented `make test`/`make validate` path.
+
 `make segmented-validate-resume RUN_DIR=<directory>` continues the same run. Passing segments
 are not replayed. A failed segment is terminal inside that run and is never retried there. A
 segment or non-test step found marked `running` by a later resume is first recorded as an

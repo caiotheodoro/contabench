@@ -37,7 +37,7 @@ These are the committed bytes this packet reads. `send_class` says whether the f
 | `scripts/review_production_path.py` | `514ae5b2aa8629ff56d450dda7ec36b2b5f37bb55c48022d3eb757aaaaeeb90e` | 75314 | intake-line reader, production-path evaluator and status command | `operator_only` |
 | `scripts/review_blind_minimum.py` | `6993044180fb98ac5eac44292fb168e9aca2a563ef9bfeff86811d077c4f8c2e` | 89029 | candidate blind-minimum rules and scripted scenarios | `operator_only` |
 | `scripts/review_operator_packet.py` | `4db4fa948edeb128e01d3d4e75437aa2d19740fa9b600c8731328f90980146c8` | 44762 | the script that builds this operator packet | `operator_only` |
-| `Makefile` | `ff0231bb0016b7c4de63368b4fdbc194ad74afa445404c1c30adda02eca5f323` | 108077 | the target names used by this runbook | `operator_only` |
+| `Makefile` | `68391cc6498400da9b6db57da92a96d566055897b70faa7332ba2ef184e553f9` | 108875 | the target names used by this runbook | `operator_only` |
 
 ## Regeneration fixed point
 

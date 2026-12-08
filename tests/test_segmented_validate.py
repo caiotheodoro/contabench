@@ -312,7 +312,17 @@ def test_an_unsupported_validate_recipe_is_refused_instead_of_reinterpreted(tmp_
 @needs_git
 def test_step_timeout_is_incomplete_resumable_evidence_not_a_test_failure(tmp_path: Path) -> None:
     toy = ToyRepo(tmp_path, count=1)
-    toy.write("tests/test_slow.py", "import time\n\n\ndef test_slow():\n    time.sleep(2)\n")
+    first_attempt = tmp_path / "slow-first-attempt"
+    toy.write(
+        "tests/test_slow.py",
+        "import time\n"
+        "from pathlib import Path\n\n\n"
+        "def test_slow():\n"
+        f"    first_attempt = Path({str(first_attempt)!r})\n"
+        "    if not first_attempt.exists():\n"
+        "        first_attempt.write_text('started', encoding='utf-8')\n"
+        "        time.sleep(10)\n",
+    )
     toy.commit("add a slow test")
     receipt, run_dir = start(
         toy,
@@ -320,7 +330,7 @@ def test_step_timeout_is_incomplete_resumable_evidence_not_a_test_failure(tmp_pa
         segment_size=1,
         max_segments=None,
         echo=False,
-        timeout_seconds=1,
+        timeout_seconds=4,
     )
 
     assert receipt["state"] == "incomplete"
@@ -338,7 +348,7 @@ def test_step_timeout_is_incomplete_resumable_evidence_not_a_test_failure(tmp_pa
         if attempt["state"] == "interrupted"
     ]
     assert interrupted_attempts
-    assert any("timeout after 1 seconds" in a["interruption"] for a in interrupted_attempts)
+    assert any("timeout after 4 seconds" in a["interruption"] for a in interrupted_attempts)
 
     resumed = sv.resume_run(run_dir, tools(), None, False)
     assert resumed["state"] == "passed"

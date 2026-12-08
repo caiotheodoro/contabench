@@ -15,8 +15,22 @@ lint: ## Ruff lint and format check over src and tests.
 	$(RUFF) check src tests
 	$(RUFF) format --check src tests
 
-test: ## Run full pytest suite.
-	PYTHONPATH=src $(PYTEST) -q
+PYTEST_WORKERS ?= 1
+PYTEST_EXACT_AUDIT ?= 1
+PYTEST_PARALLEL_ARGS = $(if $(filter-out 1,$(PYTEST_WORKERS)),-n $(PYTEST_WORKERS) --dist loadfile,)
+
+test: ## Run full pytest suite and audit that its JUnit report covers every collected node exactly once.
+	@echo "pytest-execution: workers=$(PYTEST_WORKERS) dist=$(if $(filter-out 1,$(PYTEST_WORKERS)),loadfile,serial) exact_coverage_audit=$(PYTEST_EXACT_AUDIT)"; \
+	xml_file="$$(mktemp)"; \
+	pytest_rc=0; \
+	PYTHONPATH=src $(PYTEST) -q $(PYTEST_PARALLEL_ARGS) --junitxml="$$xml_file" || pytest_rc=$$?; \
+	audit_rc=0; \
+	if [ "$$pytest_rc" -eq 0 ] && [ "$(PYTEST_EXACT_AUDIT)" = "1" ]; then \
+		$(PYTHON) scripts/pytest_exact_coverage.py audit --pytest "$(PYTEST)" --junit "$$xml_file" || audit_rc=$$?; \
+	fi; \
+	rm -f "$$xml_file"; \
+	if [ "$$pytest_rc" -ne 0 ]; then exit "$$pytest_rc"; fi; \
+	exit "$$audit_rc"
 
 leak-probe-check: ## Guard G-b without building test_frozen: the committed evidence is the recorded one and passed, its state (current or stale) is printed, and dev against val_cal has no decision-content overlap. Writes nothing.
 	PYTHONPATH=src $(PYTHON) -m typer contabench.cli run leak-probe-check
