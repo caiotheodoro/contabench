@@ -2452,13 +2452,13 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/strict_json_signoff.json | strict-parsing signoff state | `417581c5487f304066cd2c6b2b0de8b854e51a5fee10c9f371736dc22bd91d37` | 517 |
 | data/manifests/strict_json_decision_evidence.json | strict-pair signature evidence gate | `734cd474d42c7a59aebbea44cc360403352ff933fb9893a9987211aa6fca07ed` | 94923 |
 | data/manifests/strict_json_migration_rehearsal.json | completed strict migration rehearsal state | `6034e8134c787321ee4959b844551de177163af94609f34cbfc187e2c4eb17ef` | 44917 |
-| data/signing_readers/reader_parity.json | signing-reader hazard and repair package | `f4fd6be70ba3d61639e95bc5e74c61bc5b1e24ad2adb2e7e7869344bf276a1cd` | 38862 |
+| data/signing_readers/reader_parity.json | signing-reader hazard and repair package | `948b2c72c561dd0a644158ad9136dd6fcfd5546225271d791cda1ddcb24422d4` | 39724 |
 | data/manifests/h4_signoff.json | H4 signoff state | `1b02029bea3b4a096f12e40d50a7f93d550af323f9a5f88df7ae4831f3bd6b23` | 703 |
 | data/manifests/h4_operator_key.json | H4 operator key state | `072dede09f200e051480dd69c463b13354e9b4b438274825c73669ae5abbf71a` | 585 |
 | data/manifests/h4_signoff_packet.json | H4 evidence packet | `dff81a25606277453014c1ab7bd521aa003a38bc720d067a62fbe24e80f8edce` | 75933 |
 | data/manifests/h4_signoff_rehearsal.json | H4 rehearsal and forgery controls | `179ed4ce4b31276b5d812a87f0998a8f51b12e69e4169a24812298d999446151` | 97275 |
-| data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `29df5f3bff844380f1087ac86824bb1fe04ad11c4ee187fe859773269686fda8` | 34071 |
-| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `98dda068a67c25edaf6d9bf380aa493831fe4da3ea481e85b0d49ca4463dcc77` | 361394 |
+| data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `c887118ceb437fc92550a16e9a3763fec147f4c7c440193cda649ee1f47d4aa4` | 34071 |
+| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `b43eb4cb43858da4717a8ca62183bddbcdea4994a1887b4cc6ac1cbf84ab9536` | 361394 |
 | data/manifests/loss_profile_derivation.json | loss-profile derivation | `3bc5bbd3ead52052ba806cd05db3c689d213d25aa3f4cc7ee8588ea2b6ec2f17` | 32672 |
 | data/manifests/loss_profile_sensitivity.json | loss-profile sensitivity packet | `74a7b47660105be6557a8a0e384c8cf9c4c7eeac4988af658dc5f00d12a30c2e` | 524359 |
 | data/manifests/loss_profile_decision_deepening.json | loss-profile adoption consequences | `a2834cd066a82d5ccaae575c32721ee940b5031893208cb3bcdbe2783b09a019` | 421831 |
