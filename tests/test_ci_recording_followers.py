@@ -75,9 +75,14 @@ def test_the_production_pass_rebuilds_the_receipt_before_the_paper(
         "write_build",
         lambda root, receipt: calls.append("write receipt"),
     )
+    monkeypatch.setattr(
+        followers.reproducibility_boundary,
+        "write_outputs",
+        lambda root: calls.append("boundary"),
+    )
     monkeypatch.setattr(followers.paper, "build", lambda root: calls.append("paper"))
     followers.regenerate_once(tmp_path)
-    assert calls == ["build receipt", "write receipt", "paper"]
+    assert calls == ["build receipt", "write receipt", "boundary", "paper"]
 
 
 def test_the_makefile_and_the_protocol_wire_the_fixed_point_target() -> None:
@@ -89,3 +94,17 @@ def test_the_makefile_and_the_protocol_wire_the_fixed_point_target() -> None:
     paper_target = makefile.split("\npaper:", 1)[1].split("\n\n", 1)[0]
     assert "scripts/ci_recording_followers.py build" in paper_target
     assert "scripts/paper.py build" not in paper_target
+
+
+def test_the_fixed_point_owns_the_decisions_coupled_boundary_outputs() -> None:
+    """Regression control of D271: the wave-17 final recording commit moved DECISIONS.md
+    without regenerating the boundary. The boundary binds the SHA-256 of DECISIONS.md, so
+    the recording fixed point must rebuild it through its owning builder."""
+    outputs = followers.follower_outputs(ROOT)
+    assert followers.reproducibility_boundary.MANIFEST_REL in outputs
+    assert followers.reproducibility_boundary.DOC_REL in outputs
+    boundary_inputs = followers.reproducibility_boundary.build_boundary(ROOT)["input_sha256"]
+    assert "DECISIONS.md" in boundary_inputs
+    source = (ROOT / "scripts" / "ci_recording_followers.py").read_text(encoding="utf-8")
+    regen = source.split("def regenerate_once", 1)[1].split("def follower_outputs", 1)[0]
+    assert regen.index("write_build") < regen.index("write_outputs") < regen.index("paper.build")
