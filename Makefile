@@ -510,7 +510,7 @@ planalto-tipi-hashes-live: ## Fetch those pages twice and compare with their man
 planalto-text-interpreters: ## Hash the cached pages of both manifests under each interpreter in PYTHONS="path path ..."; writes data/manifests/planalto_text_hash_interpreters.json. Needs both raw caches; not part of validate.
 	$(PYTHON) scripts/planalto_source_hashes.py --interpreters $(PYTHONS)
 
-.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-ledger-refresh ci-prose-claim-record ci-red-green-pair-plan ci-red-green-pair-rehearsal ci-red-green-pair-fetch ci-red-green-conversion-candidates ci-red-green-conversion-plan ci-red-green-conversion-rehearsal ci-red-green-conversion-fetch ci-conversion-execution-plan ci-conversion-execution-check ci-wave15-run-classification ci-wave15-run-classification-check ci-wave15-write-justifications ci-conversion-rewrite ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
+.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-ledger-refresh ci-prose-claim-record ci-red-green-pair-plan ci-red-green-pair-rehearsal ci-red-green-pair-fetch ci-red-green-conversion-candidates ci-red-green-conversion-plan ci-red-green-conversion-rehearsal ci-red-green-conversion-fetch ci-conversion-execution-plan ci-conversion-execution-check ci-recursive-conversion-readiness ci-recursive-conversion-readiness-check ci-recursive-conversion-candidate ci-wave15-run-classification ci-wave15-run-classification-check ci-wave15-write-justifications ci-conversion-rewrite ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
 ci-receipt: ## Rebuild data/manifests/ci_receipt.json and docs/CI_OBSERVATIONS.md from the committed CI evidence (offline; make test checks both are current).
 	$(PYTHON) scripts/ci_receipt.py build
 
@@ -559,6 +559,16 @@ ci-conversion-execution-plan: ## Print the offline recursive-CI exact conversion
 
 ci-conversion-execution-check: ## Offline structural self-check of the recursive-CI conversion execution machinery; synthetic/offline descendant shapes are used only by the check, never as green evidence.
 	$(PYTHON) scripts/ci_conversion_execution.py check
+
+ci-recursive-conversion-readiness: ## Rewrite the exact offline inventory/readiness artifact for current temporary recursive-CI rows; no hosted inspection, evidence write, validation or conversion.
+	$(PYTHON) scripts/ci_recursive_conversion_readiness.py build --write
+
+ci-recursive-conversion-readiness-check: ## The committed recursive-CI conversion inventory/readiness artifact is what the committed CI inputs give. Offline; not evidence.
+	$(PYTHON) scripts/ci_recursive_conversion_readiness.py check
+
+ci-recursive-conversion-candidate: ## Print offline candidate conversion rows for GREEN_SHA+GREEN_RUN_ID without calling either green; writes nothing, never evidence or permission.
+	@if [ -z "$(GREEN_SHA)" ] || [ -z "$(GREEN_RUN_ID)" ]; then echo "ci-recursive-conversion-candidate needs GREEN_SHA=<commit> GREEN_RUN_ID=<run>" >&2; exit 2; fi
+	$(PYTHON) scripts/ci_recursive_conversion_readiness.py candidate --green-sha $(GREEN_SHA) --green-run-id $(GREEN_RUN_ID)
 
 ci-wave15-run-classification: ## Print the offline wave-15 lane-run recording classification and exact preparation rows; writes nothing, never evidence.
 	$(PYTHON) scripts/ci_wave15_run_classification.py report
