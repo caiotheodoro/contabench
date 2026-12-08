@@ -675,7 +675,7 @@ def test_operator_evidence_endgame_is_labelled_as_an_offline_check_not_evidence(
     assert facts["complete"] is False
     assert facts["endgame_ready"] is False
     assert facts["open_state_reader"] is True
-    assert facts["counts"]["operator_register_rows_undecided"] == 36
+    assert facts["counts"]["operator_register_rows_undecided"] == 37
     assert facts["counts"]["open_closure_gates_needed_before_tag"] == 50
     assert set(facts["current_absence_or_open_states"]) == {
         "before_tag_gates_open",

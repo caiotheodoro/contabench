@@ -347,7 +347,7 @@ generated block below, each with its reason.
 
 #### `ci-run-displacement-policy`
 
-- **Question:** Which kinds of run listed after an exact stored observation of the same commit displace that observation, especially a cancelled run with partial success and no failed evidence read? (issue 16; D161, D163, D270, D271)
+- **Question:** Which kinds of run listed after an exact stored observation of the same commit displace that observation, especially a cancelled run with partial success and no failed evidence read? (issue 16; D161, D163, D270, D273)
 - **Decision:** `null`; decided by `null`. Whose: operator.
 - **Options the tree lists:** `latest_listed_run_that_concluded_something`, `latest_listed_run`, `latest_run_that_was_not_cancelled_whole`, `latest_concluded_run_unless_inconclusive_cancellation`, `latest_run_on_the_observed_branch`
 - **What says it is undecided:** `data/integration/ci_run_displacement_operator_packet.json` `/decision` is `null`

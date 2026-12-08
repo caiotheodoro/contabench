@@ -32,7 +32,7 @@ OUT_REL = "data/manifests/operator_evidence_endgame.json"
 DOC_REL = "docs/OPERATOR_EVIDENCE_ENDGAME.md"
 BEGIN = "<!-- BEGIN GENERATED: operator-evidence-endgame -->"
 END = "<!-- END GENERATED: operator-evidence-endgame -->"
-DECISION = "DECISIONS.md D271"
+DECISION = "DECISIONS.md D276"
 SCHEMA = "contabench.operator_evidence_endgame.v1"
 
 INPUTS = {
@@ -428,7 +428,8 @@ def build(root: Path = ROOT) -> dict[str, Any]:
         "what_this_is": (
             "a machine-verifiable endgame reader that binds the committed professional-review, "
             "legal, strict-parsing, loss-profile and H4 evidence packets to the current absence "
-            "states, the 36 undecided operator rows and the open before-tag closure consequences"
+            f"states, the {register_counts['n_undecided']} undecided operator rows and the open "
+            "before-tag closure consequences"
         ),
         "inputs": input_bindings,
         "production_evidence": False,

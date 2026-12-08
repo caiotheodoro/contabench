@@ -840,6 +840,12 @@
             "engine_fingerprint"
           ]
         },
+        "data/manifests/evidence_provenance.json": {
+          "level": 5,
+          "through": [
+            "data/manifests/operator_evidence_endgame.json"
+          ]
+        },
         "data/manifests/gold_hashes.json": {
           "level": 1,
           "through": [
@@ -851,6 +857,12 @@
           "level": 1,
           "through": [
             "src/contabench/frozen.py"
+          ]
+        },
+        "data/manifests/operator_evidence_endgame.json": {
+          "level": 4,
+          "through": [
+            "data/manifests/operator_execution_runbook.json"
           ]
         },
         "data/manifests/operator_execution_runbook.json": {
@@ -882,6 +894,12 @@
           "level": 2,
           "through": [
             "data/manifests/gold_hashes.json"
+          ]
+        },
+        "data/manifests/statute_freshness_endgame.json": {
+          "level": 2,
+          "through": [
+            "data/manifests/statute_mutants_report.json"
           ]
         },
         "data/manifests/statute_mutant_rerun_readiness.json": {
@@ -964,6 +982,12 @@
             "engine_fingerprint"
           ]
         },
+        "data/manifests/evidence_provenance.json": {
+          "level": 5,
+          "through": [
+            "data/manifests/operator_evidence_endgame.json"
+          ]
+        },
         "data/manifests/gold_hashes.json": {
           "level": 1,
           "through": [
@@ -975,6 +999,12 @@
           "level": 1,
           "through": [
             "src/contabench/frozen.py"
+          ]
+        },
+        "data/manifests/operator_evidence_endgame.json": {
+          "level": 4,
+          "through": [
+            "data/manifests/operator_execution_runbook.json"
           ]
         },
         "data/manifests/operator_execution_runbook.json": {
@@ -1006,6 +1036,12 @@
           "level": 2,
           "through": [
             "data/manifests/gold_hashes.json"
+          ]
+        },
+        "data/manifests/statute_freshness_endgame.json": {
+          "level": 2,
+          "through": [
+            "data/manifests/statute_mutants_report.json"
           ]
         },
         "data/manifests/statute_mutant_rerun_readiness.json": {
@@ -1093,6 +1129,14 @@
             "data/manifests/operator_evidence_execution_matrix.json"
           ]
         },
+        "data/manifests/operator_evidence_endgame.json": {
+          "level": 3,
+          "through": [
+            "data/manifests/evidence_completion_matrix.json",
+            "data/manifests/operator_evidence_execution_matrix.json",
+            "data/manifests/operator_execution_runbook.json"
+          ]
+        },
         "data/manifests/operator_evidence_execution_matrix.json": {
           "level": 2,
           "through": [
@@ -1164,6 +1208,14 @@
           "through": [
             "data/manifests/evidence_completion_matrix.json",
             "data/manifests/operator_evidence_execution_matrix.json"
+          ]
+        },
+        "data/manifests/operator_evidence_endgame.json": {
+          "level": 3,
+          "through": [
+            "data/manifests/evidence_completion_matrix.json",
+            "data/manifests/operator_evidence_execution_matrix.json",
+            "data/manifests/operator_execution_runbook.json"
           ]
         },
         "data/manifests/operator_evidence_execution_matrix.json": {

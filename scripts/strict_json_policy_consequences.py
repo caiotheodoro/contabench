@@ -431,6 +431,8 @@ WRITTEN_BY = {
     "data/manifests/regeneration_only_exercise.json": "make regeneration-only-exercise (about ten minutes)",
     "data/manifests/statute_report_adoption.json": "make statute-report-adoption",
     "data/manifests/statute_mutant_rerun_readiness.json": "make statute-mutant-rerun-readiness",
+    "data/manifests/statute_freshness_endgame.json": "make statute-freshness-endgame",
+    "data/manifests/operator_evidence_endgame.json": "make operator-evidence-endgame",
     "data/manifests/reproducibility_boundary.json": (
         "PYTHONPATH=src .venv/bin/python scripts/reproducibility_boundary.py --write"
     ),

@@ -1,4 +1,4 @@
-"""The operator/professional evidence endgame reader (DECISIONS.md D271)."""
+"""The operator/professional evidence endgame reader (DECISIONS.md D276)."""
 
 from __future__ import annotations
 
@@ -93,8 +93,8 @@ def test_the_lane_facts_are_exactly_machine_visible_and_not_recategorized():
     assert legal["acquisition_order_targets"] == 8
     assert legal["professional_questions"] == 58
 
-    assert states["operator_rows_undecided"]["rows"] == 36
-    assert states["operator_rows_undecided"]["undecided"] == 36
+    assert states["operator_rows_undecided"]["rows"] == 37
+    assert states["operator_rows_undecided"]["undecided"] == 37
     assert states["operator_rows_undecided"]["decided"] == 0
     assert states["before_tag_gates_open"]["open_needed_before_tag"] == 50
 
@@ -125,9 +125,9 @@ def test_packet_rollup_covers_the_five_tracks_without_promoting_rehearsals():
     assert manifest()["overall"]["counts"]["execution_matrix_asks"] == 104
 
 
-def test_all_36_operator_decision_rows_carry_consequences_and_none_is_decided():
+def test_all_37_operator_decision_rows_carry_consequences_and_none_is_decided():
     rows = manifest()["operator_decision_consequences"]
-    assert len(rows) == 36
+    assert len(rows) == 37
     assert {row["state"] for row in rows} == {"undecided"}
     assert all(row["decision"] is None and row["decided_by"] is None for row in rows)
     assert all(row["options"] for row in rows)
@@ -138,7 +138,7 @@ def test_all_36_operator_decision_rows_carry_consequences_and_none_is_decided():
     by_owner = {}
     for row in rows:
         by_owner[row["owner"]] = by_owner.get(row["owner"], 0) + 1
-    assert by_owner == {"operator": 33, "owner": 3}
+    assert by_owner == {"operator": 34, "owner": 3}
 
 
 def test_all_50_before_tag_gates_are_joined_to_exact_machine_consequences():

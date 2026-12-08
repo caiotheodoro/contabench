@@ -18,7 +18,7 @@ This is a machine-verifiable evidence and consequence reader, not permission and
 | Unwalked-pair execution blocked | `true` | {"pairs": 6, "readiness_state": "blocked", "ready_to_execute": false} |
 | H4 unsigned/unattested | `true` | {"attestation_present": false, "operator_key_status": "not_enrolled", "packet_every_row_is_mock": true, "signoff_status": "unsigned"} |
 | Legal ledgers empty | `true` | {"acquisition_order_targets": 8, "acquisition_records": 0, "answer_records": 0, "professional_questions": 58} |
-| Operator rows undecided | `true` | {"decided": 0, "rows": 36, "undecided": 36} |
+| Operator rows undecided | `true` | {"decided": 0, "rows": 37, "undecided": 37} |
 | Before-tag gates open | `true` | {"open_closure_gates": 79, "open_needed_before_tag": 50, "runbook_open_needed_before_tag": 50} |
 
 ## Packet rollup
@@ -33,7 +33,7 @@ This is a machine-verifiable evidence and consequence reader, not permission and
 
 ## Decision and closure consequences
 
-- Operator register rows: **36**, undecided **36**, decided **0**.
+- Operator register rows: **37**, undecided **37**, decided **0**.
 - Open closure gates: **79**; open gates needed before the tag: **50**.
 - Unified rows needed before the tag or in the tag decision subset: **72**.
 - Every before-tag row below is joined to the unified runbook row carrying its exact evidence and deferral consequence; the join itself closes nothing.

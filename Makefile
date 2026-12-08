@@ -990,7 +990,7 @@ operator-execution-runbook-status: ## Print the consolidated runbook's current b
 	PYTHONPATH=src $(PYTHON) scripts/operator_execution_runbook.py status
 
 .PHONY: operator-evidence-endgame operator-evidence-endgame-check operator-evidence-endgame-status
-operator-evidence-endgame: ## Endgame machine-verifiable reader joining the professional-review, legal, strict-parsing, loss-profile and H4 evidence packets to current absence states, the 36 undecided operator rows and the 50 open before-tag gate consequences; writes data/manifests/operator_evidence_endgame.json and the generated block of docs/OPERATOR_EVIDENCE_ENDGAME.md (DECISIONS.md D271). Reads committed files; executes, contacts, fetches, signs, enrolls and decides nothing.
+operator-evidence-endgame: ## Endgame machine-verifiable reader joining the professional-review, legal, strict-parsing, loss-profile and H4 evidence packets to current absence states, the 37 undecided operator rows and the 50 open before-tag gate consequences; writes data/manifests/operator_evidence_endgame.json and the generated block of docs/OPERATOR_EVIDENCE_ENDGAME.md (DECISIONS.md D276). Reads committed files; executes, contacts, fetches, signs, enrolls and decides nothing.
 	PYTHONPATH=src $(PYTHON) scripts/operator_evidence_endgame.py build --write
 
 operator-evidence-endgame-check: ## The operator evidence endgame reader is what this tree gives: input hashes, absence states, decision consequences and before-tag gate joins are current, with no open state recolored as evidence (also a test). Writes nothing.

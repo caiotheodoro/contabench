@@ -84,6 +84,10 @@ CHANGED_ON_RECORD: dict[str, tuple[str, ...]] = {
     # D223 corrects the D214 heading date to the 2026-12-06 lane and merge
     # timestamps; the body of D214 is unchanged.
     "D214": ("heading",),
+    # D277 records why the integrated D276 body moves from the lane-base 36
+    # undecided operator rows to the integrated tree's 37 rows after D273 adds
+    # the run-displacement policy row.
+    "D276": ("body",),
 }
 
 HAZARD_TITLE_GOLD = "title_says_no_gold_moved_and_gold_hashes_moved_before_the_next_line_entry"

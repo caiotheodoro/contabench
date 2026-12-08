@@ -1,1618 +1,1626 @@
 {
- "schema": "contabench.generated_file_map.v1",
- "what_this_is": "Which Makefile target says whether which generated files are what the tree gives, and which tracked files that target reads. Kept by hand. The input patterns were first taken from a traced run of each check on 5986e38 and widened to directories; `make generated-staleness-trace` names a read they miss. An entry whose check opened more than sixty distinct patterns reads the tree at large and has the single input `**`: it is run at every commit. `long` entries take minutes and are run only with --long; `run_record` entries record a run their check cannot repeat; `reads_history` entries are run at every commit.",
- "generated_directories": [
-  "data/manifests/**",
-  "paper/generated/**"
- ],
- "record_retirement": {
-  "schema": "contabench.generated_record_retirement_spec.v1",
-  "what_this_is": "The explicit, immutable scope of generated-file map entries whose post-wave-7 commit-chain history coverage is openly retired unread by D233. Trace coverage is not retired: it must exist as a controlled supplementary endpoint trace. This object is not evidence that any entry was current, failing or repaired inside the retired interval. A new missing entry is outside this scope and remains a strict failure until a dated decision changes the scope; no entry can join silently.",
-  "entries": [
-   "number-channel-loss-sensitivity",
-   "signing-reader-parity",
-   "integration-gate-controls",
-   "integration-chain",
-   "integration-merge-validation",
-   "m15-offset-cap",
-   "statute-report-adoption",
-   "statute-mutant-rerun-readiness",
-   "review-production-path",
-   "review-operator-packet",
-   "strict-json-unwalked-pair-design",
-   "strict-json-unwalked-pair-readiness",
-   "legal-source-acquisition",
-   "operator-decisions",
-   "operator-decision-agenda",
-   "merge-validation-backfill",
-   "merge-validation-structural-barrier",
-   "operator-execution-runbook",
-   "reviewer-answer-intake"
+  "schema": "contabench.generated_file_map.v1",
+  "what_this_is": "Which Makefile target says whether which generated files are what the tree gives, and which tracked files that target reads. Kept by hand. The input patterns were first taken from a traced run of each check on 5986e38 and widened to directories; `make generated-staleness-trace` names a read they miss. An entry whose check opened more than sixty distinct patterns reads the tree at large and has the single input `**`: it is run at every commit. `long` entries take minutes and are run only with --long; `run_record` entries record a run their check cannot repeat; `reads_history` entries are run at every commit.",
+  "generated_directories": [
+    "data/manifests/**",
+    "paper/generated/**"
   ],
-  "history_interval": {
-   "schema": "contabench.generated_record_retirement_interval_spec.v1",
-   "start": "ffc66244056cf470ba1011d9996c5dd34693532b",
-   "end": "363b93d6e7a4d7b2abe6421dba21df3982e12ee7",
-   "basis": "the public wave-13 integrated branch head at which the supplementary endpoint trace was read; an immutable retirement endpoint only, never a validation claim",
-   "not_coverage": true
-  },
-  "workload_interval_end": "2320a6dffd7be64e7a3c562e557034a5428a214c",
-  "workload_interval_basis": "the public wave-12 integrated branch head used by D225 for the immutable git-only workload measurement; an immutable measurement endpoint only, never a validation claim",
-  "supplementary_trace": {
-   "path": "data/manifests/generated_file_trace_supplementary_wave14.json",
-   "commit": "363b93d6e7a4d7b2abe6421dba21df3982e12ee7",
-   "not_history": true
-  },
-  "missing_history_is_coverage": false,
-  "reason": "a complete commit-chain reconstruction would require hundreds of audit-key executions on a shared machine; D233 preserves the interval as openly unread, supplies real endpoint trace coverage with exact scope, endpoint, read, write and state controls plus the primary trace discipline of disclosed one-byte output-control measurements, and keeps the per-merge audit in integration-step rather than erasing or laundering the missing history"
- },
- "entries": [
-  {
-   "id": "review-pack",
-   "check": "review-pack-check",
-   "build": "review-pack",
-   "outputs": [
-    "data/manifests/review_pack/COVERAGE.md",
-    "data/manifests/review_pack/items.jsonl",
-    "data/manifests/review_pack/key.jsonl",
-    "data/manifests/review_pack/kits.json",
-    "data/manifests/review_pack/manifest.json",
-    "data/manifests/review_pack/randomization_audit.json"
-   ],
-   "inputs": [
-    "data/manifests/review_pack/**",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "docs/review/INSTRUCOES_REVISOR.md",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "review-dry-run",
-   "check": "review-dry-run-check",
-   "build": "review-dry-run",
-   "outputs": [
-    "data/manifests/review_dry_run.json"
-   ],
-   "inputs": [
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "docs/review/INSTRUCOES_REVISOR.md",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "review-kind-plantings",
-   "check": "review-kind-plantings-check",
-   "build": "review-kind-plantings",
-   "outputs": [
-    "data/manifests/review_kind_plantings.json"
-   ],
-   "inputs": [
-    "scripts/review_kind_plantings.py",
-    "src/contabench/**",
-    "tests/test_review_hardening.py",
-    "tests/test_review_negative_controls.py",
-    "tests/test_review_pack.py",
-    "tests/test_review_reviewer_kind.py"
-   ],
-   "run_record": true
-  },
-  {
-   "id": "review-evidence-gaps",
-   "check": "review-evidence-gaps-check",
-   "build": "review-evidence-gaps",
-   "outputs": [
-    "data/manifests/review_evidence_gaps.json",
-    "docs/REVIEW_EVIDENCE_GAPS.md"
-   ],
-   "inputs": [
-    "DECISIONS.md",
-    "data/manifests/recollection_plan.json",
-    "data/manifests/review_pack/**",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "docs/review/INSTRUCOES_REVISOR.md",
-    "scripts/review_evidence_gaps.py",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "number-only-floor",
-   "check": "number-only-floor-check",
-   "build": "number-only-floor",
-   "outputs": [
-    "results/number_only_floor.json"
-   ],
-   "inputs": [
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "number-channel-redesign",
-   "check": "number-channel-redesign-check",
-   "build": "number-channel-redesign",
-   "outputs": [
-    "data/manifests/number_channel_redesign.json",
-    "docs/NUMBER_CHANNEL_REDESIGN.md"
-   ],
-   "inputs": [
-    "data/manifests/gold_hashes.json",
-    "data/manifests/index_leak_audit.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "results/**",
-    "scripts/number_channel_redesign.py",
-    "scripts/number_only_positioning.py",
-    "scripts/prompt_frame_shadow.py",
-    "src/contabench/**"
-   ],
-   "long": true
-  },
-  {
-   "id": "number-channel-loss-sensitivity",
-   "check": "number-channel-loss-sensitivity-check",
-   "build": "number-channel-loss-sensitivity",
-   "outputs": [
-    "data/manifests/number_channel_loss_sensitivity.json",
-    "docs/NUMBER_CHANNEL_LOSS_SENSITIVITY.md"
-   ],
-   "inputs": [
-    "data/manifests/gold_hashes.json",
-    "data/manifests/loss_profile_derivation.json",
-    "data/manifests/number_channel_redesign.json",
-    "data/statutes/corpus.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "results/number_only_floor.json",
-    "scripts/loss_profile_sensitivity.py",
-    "scripts/number_channel_loss_sensitivity.py",
-    "scripts/number_channel_redesign.py",
-    "scripts/number_only_positioning.py",
-    "scripts/prompt_frame_shadow.py",
-    "src/contabench/**"
-   ],
-   "long": true
-  },
-  {
-   "id": "number-only-positioning",
-   "check": "number-only-positioning-check",
-   "build": "number-only-positioning",
-   "outputs": [
-    "data/manifests/number_only_positioning.json",
-    "docs/NUMBER_ONLY_POSITIONING.md"
-   ],
-   "inputs": [
-    "data/manifests/gold_hashes.json",
-    "data/manifests/index_leak_audit.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "results/**",
-    "scripts/index_leak_audit.py",
-    "scripts/number_only_positioning.py",
-    "src/contabench/**"
-   ],
-   "long": true
-  },
-  {
-   "id": "gold-hashes",
-   "check": "gold-check",
-   "build": "manifests",
-   "outputs": [
-    "data/manifests/gold_hashes.json"
-   ],
-   "inputs": [
-    "data/cosit/ceclam_rulings.jsonl",
-    "data/statutes/corpus.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "src/contabench/**",
-    "uv.lock"
-   ]
-  },
-  {
-   "id": "h4-sensitivity",
-   "check": "h4-sensitivity-check",
-   "build": "h4-sensitivity",
-   "outputs": [
-    "data/manifests/h4_sensitivity_matrix.json"
-   ],
-   "inputs": [
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "scripts/h4_sensitivity.py",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "h4-signoff-packet",
-   "check": "h4-signoff-check",
-   "build": "h4-signoff-packet",
-   "outputs": [
-    "data/manifests/h4_signoff_packet.json",
-    "docs/H4_SIGNOFF_PACKET.md"
-   ],
-   "inputs": [
-    "DECISIONS.md",
-    "PRE-REGISTRATION.md",
-    "data/manifests/h4_operator_key.json",
-    "data/manifests/h4_sensitivity_matrix.json",
-    "data/manifests/h4_signoff.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "scripts/h4_attestation.py",
-    "scripts/h4_sensitivity.py",
-    "scripts/h4_signoff.py",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "h4-signoff-rehearsal",
-   "check": "h4-signoff-rehearsal-check",
-   "build": "h4-signoff-rehearsal",
-   "outputs": [
-    "data/manifests/h4_signoff_rehearsal.json",
-    "docs/H4_SIGNOFF_REHEARSAL.md"
-   ],
-   "inputs": [
-    "DECISIONS.md",
-    "PRE-REGISTRATION.md",
-    "data/manifests/h4_operator_key.json",
-    "data/manifests/h4_sensitivity_matrix.json",
-    "data/manifests/h4_signoff.json",
-    "data/manifests/h4_signoff_packet.json",
-    "scripts/freeze_tools.py",
-    "scripts/h4_attestation.py",
-    "scripts/h4_sensitivity.py",
-    "scripts/h4_signoff.py",
-    "scripts/h4_signoff_rehearsal.py",
-    "src/contabench/**"
-   ],
-   "long": true
-  },
-  {
-   "id": "recollection-plan",
-   "check": "recollection-plan-check",
-   "build": "recollection-plan",
-   "outputs": [
-    "data/manifests/recollection_plan.json",
-    "docs/RECOLLECTION.md"
-   ],
-   "inputs": [
-    "DECISIONS.md",
-    "MEASUREMENT_CARD.json",
-    "data/cosit/ceclam_rulings.jsonl",
-    "data/manifests/l5_citation_gold_diff.json",
-    "data/manifests/pilot_pending_amendments.json",
-    "data/manifests/pilot_withdrawal.json",
-    "data/manifests/recollection_inventory.json",
-    "data/recollection/deepseek/BLOCKED.md",
-    "data/recollection/deepseek/collect_family.py",
-    "data/recollection/deepseek/execution.log",
-    "data/recollection/deepseek/manifest.json",
-    "data/recollection/deepseek/provider_429.json",
-    "data/recollection/gold-is-icms-base.patch",
-    "data/recollection/gold-t2-stepdown.patch",
-    "data/recollection/logs/glm/01_dry_run.log",
-    "data/recollection/logs/glm/02_execute.log",
-    "data/recollection/logs/glm/03_provider_probe.log",
-    "data/recollection/logs/glm/BLOCKED.md",
-    "data/recollection/logs/glm/collect_glm.py",
-    "data/recollection/qwen/STATUS.md",
-    "data/recollection/qwen/dry_run.log",
-    "data/recollection/qwen/execute_attempt1.log",
-    "data/recollection/qwen/provider_probe_429.txt",
-    "data/statutes/corpus.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "data/withdrawn/**",
-    "results/**",
-    "scripts/pilot_withdrawal.py",
-    "scripts/recollection.py",
-    "scripts/recollection_plan.py",
-    "src/contabench/**",
-    "uv.lock"
-   ],
-   "long": true
-  },
-  {
-   "id": "paper-generated",
-   "check": "paper-check",
-   "build": "paper",
-   "outputs": [
-    "paper/generated/references.tex",
-    "paper/generated/status.tex",
-    "paper/generated/tab-argument.tex",
-    "paper/generated/tab-closure-open.tex",
-    "paper/generated/tab-evidence-matrix.tex",
-    "paper/generated/tab-floors-selective.tex",
-    "paper/generated/tab-floors-temporal.tex",
-    "paper/generated/tab-floors.tex",
-    "paper/generated/tab-freeze-open.tex",
-    "paper/generated/tab-gates.tex",
-    "paper/generated/tab-missing-experiments.tex",
-    "paper/generated/tab-negative-results.tex",
-    "paper/generated/tab-number-channel-dev.tex",
-    "paper/generated/tab-number-channel-valcal.tex",
-    "paper/generated/tab-open-claims.tex",
-    "paper/generated/tab-operator-open.tex",
-    "paper/generated/tab-provenance.tex",
-    "paper/generated/tab-reproducibility.tex",
-    "paper/generated/tab-retired-claims.tex",
-    "paper/generated/tab-scope.tex",
-    "paper/generated/values.tex"
-   ],
-   "inputs": [
-    "**"
-   ],
-   "git_calls_seen": [
-    "ls-files"
-   ]
-  },
-  {
-   "id": "wave2-plan",
-   "check": "wave2-plan-check",
-   "build": "wave2-plan",
-   "outputs": [
-    "data/manifests/wave2_rehearsal_plan.json"
-   ],
-   "inputs": [
-    "data/rehearsal/wave2_config.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "data/withdrawn/**",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "statute-mutants-report",
-   "check": "statute-mutants-check",
-   "build": "statute-mutants",
-   "outputs": [
-    "data/manifests/statute_mutants_report.json"
-   ],
-   "inputs": [
-    "**"
-   ],
-   "run_record": true,
-   "git_calls_seen": [
-    "ls-files"
-   ]
-  },
-  {
-   "id": "regeneration-only-exercise",
-   "check": "regeneration-only-exercise-check",
-   "build": "regeneration-only-exercise",
-   "outputs": [
-    "data/manifests/regeneration_only_exercise.json"
-   ],
-   "inputs": [
-    "data/manifests/statute_mutants_report.json",
-    "scripts/regeneration_only_exercise.py",
-    "scripts/statute_mutants.py",
-    "src/contabench/**",
-    "tests/test_adversarial_validation.py",
-    "tests/test_conventions_and_agents.py",
-    "tests/test_is_in_icms_base.py",
-    "tests/test_loss_and_calibration.py",
-    "tests/test_prompt_contract.py",
-    "tests/test_rate_consistency.py",
-    "tests/test_regeneration_only_mutants.py",
-    "tests/test_rfb_alignment.py",
-    "tests/test_rfb_receipt.py",
-    "tests/test_rules_and_invariants.py",
-    "tests/test_simples_official_examples.py",
-    "tests/test_statute_corpus.py",
-    "tests/test_statute_mutants.py",
-    "tests/test_t2_stepdown.py",
-    "tests/test_tipi_ipi_check.py",
-    "tests/test_transition_components.py"
-   ],
-   "run_record": true
-  },
-  {
-   "id": "statute-legal-audit",
-   "check": "statute-legal-audit-check",
-   "build": "statute-legal-audit",
-   "outputs": [
-    "data/manifests/statute_legal_audit.json"
-   ],
-   "inputs": [
-    "data/planalto_archive/**",
-    "data/statutes/corpus.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "scripts/citation_coverage.py",
-    "scripts/statute_legal_audit.py",
-    "scripts/statute_text.py",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "l4-credit-evidence",
-   "check": "l4-credit-evidence-check",
-   "build": "l4-credit-evidence",
-   "outputs": [
-    "data/manifests/l4_credit_evidence.json",
-    "docs/L4_REVIEW_PACKET.md"
-   ],
-   "inputs": [
-    "CONTRACTS.md",
-    "data/manifests/review_pack/**",
-    "data/planalto_archive/**",
-    "data/statutes/corpus.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "scripts/l4_credit_evidence.py",
-    "scripts/statute_text.py",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "planalto-hashes",
-   "check": "planalto-hash-check",
-   "build": "planalto-hashes",
-   "outputs": [
-    "data/manifests/planalto_source_hashes.json",
-    "data/manifests/planalto_tipi_source_hashes.json"
-   ],
-   "inputs": [
-    "data/manifests/planalto_archive.json",
-    "data/planalto_archive/**",
-    "data/statutes/corpus.json",
-    "data/tipi/**",
-    "scripts/build_statute_corpus.py",
-    "scripts/planalto_archive.py",
-    "scripts/planalto_source_hashes.py",
-    "scripts/statute_text.py",
-    "scripts/verify_ipi_tipi.py",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "planalto-archive",
-   "check": "planalto-archive-check",
-   "build": "planalto-archive",
-   "outputs": [
-    "data/manifests/planalto_archive.json"
-   ],
-   "inputs": [
-    "data/manifests/planalto_source_hashes.json",
-    "data/manifests/planalto_tipi_source_hashes.json",
-    "data/planalto_archive/**",
-    "data/statutes/corpus.json",
-    "data/tipi/**",
-    "scripts/build_statute_corpus.py",
-    "scripts/planalto_archive.py",
-    "scripts/statute_text.py",
-    "scripts/verify_ipi_tipi.py",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "source-archive",
-   "check": "source-archive-check",
-   "build": "source-archive",
-   "outputs": [
-    "data/manifests/source_archive.json"
-   ],
-   "inputs": [
-    "data/manifests/planalto_archive.json",
-    "data/manifests/planalto_source_hashes.json",
-    "data/manifests/planalto_tipi_source_hashes.json",
-    "data/manifests/tipi_ipi_check.json",
-    "data/planalto_archive/**",
-    "data/source_archive/**",
-    "data/statutes/corpus.json",
-    "data/tables/rfb_cclasstrib_verified.json",
-    "data/tipi/**",
-    "scripts/build_statute_corpus.py",
-    "scripts/planalto_archive.py",
-    "scripts/source_archive.py",
-    "scripts/statute_text.py",
-    "scripts/verify_ipi_tipi.py",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "ci-receipt",
-   "check": "ci-receipt-check",
-   "build": "ci-receipt",
-   "outputs": [
-    "data/manifests/ci_receipt.json",
-    "docs/CI_OBSERVATIONS.md"
-   ],
-   "inputs": [
-    "data/manifests/ci_evidence/**",
-    "scripts/ci_receipt.py"
-   ],
-   "reads_history": true,
-   "git_calls_seen": [
-    "merge-base"
-   ]
-  },
-  {
-   "id": "wave2-synthetic",
-   "check": "wave2-synthetic-check",
-   "build": "wave2-synthetic",
-   "outputs": [
-    "data/manifests/wave2_synthetic_rehearsal.json"
-   ],
-   "inputs": [
-    "data/rehearsal/wave2_config.mock.json",
-    "data/statutes/corpus.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "data/withdrawn/**",
-    "src/contabench/**"
-   ],
-   "long": true
-  },
-  {
-   "id": "leak-probe-rehearsal",
-   "check": "leak-probe-rehearsal-check",
-   "build": "leak-probe-rehearsal",
-   "outputs": [
-    "data/manifests/leak_probe_rehearsal.json",
-    "docs/LEAK_PROBE_OPERATOR_PACKET.md"
-   ],
-   "inputs": [
-    "DECISIONS.md",
-    "data/cosit/ceclam_rulings.jsonl",
-    "data/manifests/gold_hashes.json",
-    "data/manifests/leak_probe.json",
-    "data/manifests/leak_probe_access.json",
-    "data/statutes/corpus.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "scripts/freeze_tools.py",
-    "scripts/leak_probe_rehearsal.py",
-    "src/contabench/**",
-    "uv.lock"
-   ],
-   "long": true
-  },
-  {
-   "id": "frozen-guard-controls",
-   "check": "frozen-guard-controls-check",
-   "build": "frozen-guard-controls",
-   "outputs": [
-    "data/manifests/frozen_guard_controls.json"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "selective-pair-packages",
-   "check": "selective-pair-packages-check",
-   "build": "selective-pair-packages",
-   "outputs": [
-    "data/manifests/selective_pair_decision_packages.json",
-    "docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md"
-   ],
-   "inputs": [
-    "data/planalto_archive/**",
-    "data/statutes/corpus.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "scripts/selective_pair_decision_packages.py",
-    "scripts/statute_text.py",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "strict-json-packages",
-   "check": "strict-json-packages-check",
-   "build": "strict-json-packages",
-   "outputs": [
-    "data/manifests/strict_json_decision_packages.json",
-    "docs/STRICT_JSON_OPERATOR_PACKET.md"
-   ],
-   "inputs": [
-    "data/cosit/ceclam_rulings.jsonl",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "data/withdrawn/**",
-    "results/**",
-    "scripts/strict_json_decision_packages.py",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "prompt-frame-shadow",
-   "check": "prompt-frame-shadow-check",
-   "build": "prompt-frame-shadow",
-   "outputs": [
-    "data/manifests/prompt_frame_shadow.json",
-    "docs/PROMPT_FRAME_SHADOW.md"
-   ],
-   "inputs": [
-    "data/manifests/ci_evidence/**",
-    "data/manifests/gold_hashes.json",
-    "data/manifests/heldout_dev_val_cal.json",
-    "data/manifests/l5_citation_gold_diff.json",
-    "data/manifests/leak_probe_access.json",
-    "data/manifests/pilot_pending_amendments.json",
-    "data/manifests/pilot_withdrawal.json",
-    "data/manifests/prompt_frame_lane_reference.json",
-    "data/manifests/review_pack/**",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "data/withdrawn/**",
-    "scripts/prompt_frame_shadow.py",
-    "src/contabench/**"
-   ],
-   "long": true
-  },
-  {
-   "id": "loss-profile-derivation",
-   "check": "loss-profile-derivation-check",
-   "build": "loss-profile-derivation",
-   "outputs": [
-    "data/manifests/loss_profile_derivation.json",
-    "docs/LOSS_PROFILES.md"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "loss-profile-sensitivity",
-   "check": "loss-profile-sensitivity-check",
-   "build": "loss-profile-sensitivity",
-   "outputs": [
-    "data/manifests/loss_profile_sensitivity.json",
-    "docs/LOSS_PROFILE_DECISION_PACKET.md"
-   ],
-   "inputs": [
-    "data/manifests/loss_profile_derivation.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "results/**",
-    "scripts/h4_sensitivity.py",
-    "scripts/loss_profile_sensitivity.py",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "strict-json-consequences",
-   "check": "strict-json-consequences-check",
-   "build": "strict-json-consequences",
-   "outputs": [
-    "data/manifests/strict_json_policy_consequences.json",
-    "docs/STRICT_JSON_POLICY_CONSEQUENCES.md"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "strict-json-rehearsal-dry-run",
-   "check": "strict-json-rehearsal-dry-run-check",
-   "build": "strict-json-rehearsal-dry-run",
-   "outputs": [
-    "data/manifests/strict_json_rehearsal_dry_run.json"
-   ],
-   "inputs": [
-    "**"
-   ],
-   "git_calls_seen": [
-    "ls-files"
-   ]
-  },
-  {
-   "id": "strict-json-rehearsal",
-   "check": "strict-json-rehearsal-check",
-   "build": "strict-json-rehearsal",
-   "outputs": [
-    "data/manifests/strict_json_migration_rehearsal.json",
-    "docs/STRICT_JSON_MIGRATION.md"
-   ],
-   "inputs": [
-    "README.md",
-    "data/manifests/pilot_pending_amendments.json",
-    "data/manifests/strict_json_decision_packages.json",
-    "data/manifests/strict_json_migration_rehearsal_progress.jsonl",
-    "data/manifests/strict_json_migration_rehearsal_run.json",
-    "results/**",
-    "scripts/strict_json_decision_packages.py",
-    "scripts/strict_json_migration.py",
-    "src/contabench/**",
-    "tests/test_adversarial_validation.py",
-    "tests/test_claims.py",
-    "tests/test_contracts_wording.py",
-    "tests/test_loss_and_calibration.py",
-    "tests/test_pilot_disclosure.py",
-    "tests/test_provenance.py",
-    "tests/test_raw_row_provenance.py",
-    "tests/test_readme_figures.py",
-    "tests/test_strict_json_decision_packages.py",
-    "tests/test_strict_json_migration.py",
-    "tests/test_strict_json_residuals.py",
-    "tests/test_t1_real.py"
-   ],
-   "run_record": true
-  },
-  {
-   "id": "closure-matrix",
-   "check": "closure-matrix-check",
-   "build": "closure-matrix",
-   "outputs": [
-    "data/manifests/closure_matrix.json",
-    "docs/CLOSURE_MATRIX.md",
-    "docs/CLOSURE_SIGNOFF_PACKETS.md"
-   ],
-   "inputs": [
-    "CONTRACTS.md",
-    "DECISIONS.md",
-    "ISSUES.md",
-    "PRE-REGISTRATION.md",
-    "data/claims/claims.json",
-    "data/closure/**",
-    "data/cosit/ceclam_rulings.jsonl",
-    "data/loss_evidence/**",
-    "data/manifests/ci_evidence/**",
-    "data/manifests/ci_receipt.json",
-    "data/manifests/claims_gate_mutation.json",
-    "data/manifests/confirmatory_planted_effects.json",
-    "data/manifests/frozen_guard_controls.json",
-    "data/manifests/gold_hashes.json",
-    "data/manifests/h4_operator_key.json",
-    "data/manifests/h4_sensitivity_matrix.json",
-    "data/manifests/h4_signoff.json",
-    "data/manifests/h4_signoff_packet.json",
-    "data/manifests/leak_probe_access.json",
-    "data/manifests/named_defects_report.json",
-    "data/manifests/replay_receipt.json",
-    "data/manifests/review_kind_plantings.json",
-    "data/manifests/review_pack/**",
-    "data/manifests/rfb_diff_fuzz_receipt.json",
-    "data/manifests/source_archive.json",
-    "data/manifests/statute_legal_audit.json",
-    "data/manifests/strict_json_signoff.json",
-    "data/manifests/tipi_ipi_check.json",
-    "data/paper/**",
-    "data/planalto_archive/**",
-    "data/prior_art/**",
-    "data/source_archive/**",
-    "data/statutes/corpus.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "data/withdrawn/**",
-    "docs/FREEZE.md",
-    "paper/**",
-    "results/**",
-    "scripts/closure_matrix.py",
-    "scripts/freeze_tools.py",
-    "scripts/h4_attestation.py",
-    "scripts/h4_sensitivity.py",
-    "scripts/h4_signoff.py",
-    "scripts/named_defects.py",
-    "scripts/statute_mutants.py",
-    "src/contabench/**",
-    "tests/test_frozen_authorization_inline_context.py",
-    "uv.lock"
-   ]
-  },
-  {
-   "id": "closure-controls",
-   "check": "closure-controls-check",
-   "build": "closure-controls",
-   "outputs": [
-    "data/manifests/closure_controls.json"
-   ],
-   "inputs": [
-    "CONTRACTS.md",
-    "DECISIONS.md",
-    "ISSUES.md",
-    "PRE-REGISTRATION.md",
-    "data/claims/claims.json",
-    "data/closure/**",
-    "data/cosit/ceclam_rulings.jsonl",
-    "data/loss_evidence/**",
-    "data/manifests/ci_evidence/**",
-    "data/manifests/ci_receipt.json",
-    "data/manifests/claims_gate_mutation.json",
-    "data/manifests/closure_matrix.json",
-    "data/manifests/confirmatory_planted_effects.json",
-    "data/manifests/frozen_guard_controls.json",
-    "data/manifests/gold_hashes.json",
-    "data/manifests/h4_operator_key.json",
-    "data/manifests/h4_sensitivity_matrix.json",
-    "data/manifests/h4_signoff.json",
-    "data/manifests/h4_signoff_packet.json",
-    "data/manifests/leak_probe_access.json",
-    "data/manifests/named_defects_report.json",
-    "data/manifests/replay_receipt.json",
-    "data/manifests/review_kind_plantings.json",
-    "data/manifests/review_pack/**",
-    "data/manifests/rfb_diff_fuzz_receipt.json",
-    "data/manifests/source_archive.json",
-    "data/manifests/statute_legal_audit.json",
-    "data/manifests/strict_json_signoff.json",
-    "data/manifests/tipi_ipi_check.json",
-    "data/paper/**",
-    "data/planalto_archive/**",
-    "data/prior_art/**",
-    "data/source_archive/**",
-    "data/statutes/corpus.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "data/withdrawn/**",
-    "docs/FREEZE.md",
-    "paper/**",
-    "results/**",
-    "scripts/closure_matrix.py",
-    "scripts/freeze_tools.py",
-    "scripts/h4_attestation.py",
-    "scripts/h4_sensitivity.py",
-    "scripts/h4_signoff.py",
-    "scripts/named_defects.py",
-    "scripts/statute_mutants.py",
-    "src/contabench/**",
-    "tests/test_frozen_authorization_inline_context.py",
-    "uv.lock"
-   ]
-  },
-  {
-   "id": "generated-staleness-controls",
-   "check": "generated-staleness-controls-check",
-   "build": "generated-staleness-controls",
-   "outputs": [
-    "data/manifests/generated_staleness_controls.json"
-   ],
-   "inputs": [
-    "scripts/generated_staleness.py"
-   ]
-  },
-  {
-   "id": "decision-scope",
-   "check": "decision-scope-check",
-   "build": "decision-scope",
-   "outputs": [
-    "data/manifests/decision_scope.json",
-    "docs/DECISION_SCOPE.md"
-   ],
-   "inputs": [
-    "**"
-   ],
-   "reads_history": true
-  },
-  {
-   "id": "evidence-provenance",
-   "check": "evidence-provenance-check",
-   "build": "evidence-provenance",
-   "outputs": [
-    "data/manifests/evidence_provenance.json",
-    "docs/EVIDENCE_PROVENANCE.md"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "gb-renewal-design",
-   "check": "gb-renewal-design-check",
-   "build": "gb-renewal-design",
-   "outputs": [
-    "data/manifests/gb_renewal_design.json",
-    "docs/GB_RENEWAL_PROTOCOL.md"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "legal-l234-evidence",
-   "check": "legal-l234-evidence-check",
-   "build": "legal-l234-evidence",
-   "outputs": [
-    "data/manifests/legal_l234_review_evidence.json",
-    "docs/LEGAL_L234_REVIEW_EVIDENCE.md"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "loss-profile-deepening",
-   "check": "loss-profile-deepening-check",
-   "build": "loss-profile-deepening",
-   "outputs": [
-    "data/manifests/loss_profile_decision_deepening.json",
-    "docs/LOSS_PROFILE_DECISION_DEEPENING.md"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "review-blind-minimum",
-   "check": "review-blind-minimum-check",
-   "build": "review-blind-minimum",
-   "outputs": [
-    "data/manifests/review_blind_minimum.json",
-    "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "strict-json-evidence",
-   "check": "strict-json-evidence-check",
-   "build": "strict-json-evidence",
-   "outputs": [
-    "data/manifests/strict_json_decision_evidence.json",
-    "docs/STRICT_JSON_DECISION_EVIDENCE.md"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "signing-reader-parity",
-   "check": "signing-reader-parity-check",
-   "build": "signing-reader-parity",
-   "outputs": [
-    "data/signing_readers/reader_parity.json",
-    "docs/SIGNING_READER_PARITY.md"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "integration-gate-controls",
-   "check": "integration-gate-controls-check",
-   "build": "integration-gate-controls",
-   "outputs": [
-    "data/integration/controls.json"
-   ],
-   "inputs": [
-    "data/integration/push_gate.json",
-    "scripts/integration_gate.py"
-   ]
-  },
-  {
-   "id": "integration-chain",
-   "check": "integration-chain-check",
-   "build": "integration-chain",
-   "outputs": [
-    "data/integration/chains/wave7-integrated.json",
-    "docs/INTEGRATION_ORDER.md"
-   ],
-   "inputs": [
-    "data/integration/**",
-    "docs/INTEGRATION_ORDER.md",
-    "scripts/integration_gate.py"
-   ],
-   "reads_history": true
-  },
-  {
-   "id": "integration-merge-validation",
-   "check": "integration-merge-validation-check",
-   "build": "integration-merge-validation",
-   "outputs": [
-    "data/integration/merge_validation/wave8-integrated.json"
-   ],
-   "inputs": [
-    "data/integration/**",
-    "docs/INTEGRATION_ORDER.md",
-    "scripts/integration_gate.py"
-   ],
-   "reads_history": true
-  },
-  {
-   "id": "m15-offset-cap",
-   "check": "m15-offset-cap-check",
-   "build": "m15-offset-cap",
-   "outputs": [
-    "data/manifests/m15_offset_cap.json",
-    "docs/M15_OFFSET_CAP_PACKET.md"
-   ],
-   "inputs": [
-    "src/**",
-    "data/statutes/corpus.json",
-    "data/m15_prototypes/**",
-    "data/manifests/statute_mutants_report.json",
-    "data/manifests/statute_mutants_freshness.json",
-    "data/manifests/statute_report_adoption.json",
-    "data/tables/simples_annexes_2027.json",
-    "data/tipi/**",
-    "scripts/m15_offset_cap.py"
-   ]
-  },
-  {
-   "id": "statute-report-adoption",
-   "check": "statute-report-adoption-check",
-   "build": "statute-report-adoption",
-   "outputs": [
-    "data/manifests/statute_report_adoption.json",
-    "data/manifests/statute_report_adoption_history.json"
-   ],
-   "inputs": [
-    "**"
-   ],
-   "reads_history": true
-  },
-  {
-   "id": "statute-mutant-rerun-readiness",
-   "check": "statute-mutant-rerun-readiness-check",
-   "build": "statute-mutant-rerun-readiness",
-   "outputs": [
-    "data/manifests/statute_mutant_rerun_readiness.json",
-    "docs/STATUTE_MUTANT_RERUN_READINESS.md"
-   ],
-   "inputs": [
-    "data/manifests/statute_mutants_report.json",
-    "data/manifests/statute_mutants_freshness.json",
-    "data/manifests/statute_report_adoption.json",
-    "scripts/statute_mutant_rerun_readiness.py",
-    "scripts/statute_mutants.py",
-    "scripts/statute_report_adoption.py"
-   ]
-  },
-  {
-   "id": "review-production-path",
-   "check": "review-production-path-check",
-   "build": "review-production-path",
-   "outputs": [
-    "data/manifests/review_production_path.json",
-    "docs/REVIEW_PRODUCTION_PATH.md"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "review-operator-packet",
-   "check": "review-operator-packet-check",
-   "build": "review-operator-packet",
-   "outputs": [
-    "data/manifests/review_operator_packet.json",
-    "docs/REVIEW_OPERATOR_PACKET.md"
-   ],
-   "inputs": [
-    "DECISIONS.md",
-    "Makefile",
-    "data/closure/closure_spec.json",
-    "data/manifests/review_blind_minimum.json",
-    "data/manifests/review_pack/**",
-    "data/manifests/review_production_path.json",
-    "data/operator/decision_register.json",
-    "docs/OPERATOR_DECISION_REGISTER.md",
-    "docs/REVIEW_BLIND_MINIMUM_PACKET.md",
-    "docs/REVIEW_PRODUCTION_PATH.md",
-    "docs/REVIEW_PROTOCOL.md",
-    "docs/review/INSTRUCOES_REVISOR.md",
-    "scripts/review_blind_minimum.py",
-    "scripts/review_evidence_gaps.py",
-    "scripts/review_operator_packet.py",
-    "scripts/review_production_path.py",
-    "src/contabench/**"
-   ]
-  },
-  {
-   "id": "strict-json-unwalked-pair-design",
-   "check": "strict-json-unwalked-pair-design-check",
-   "build": "strict-json-unwalked-pair-design",
-   "outputs": [
-    "data/manifests/strict_json_unwalked_pair_design.json",
-    "docs/STRICT_JSON_UNWALKED_PAIR_PROTOCOL.md"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "strict-json-unwalked-pair-readiness",
-   "check": "strict-json-unwalked-pair-readiness-check",
-   "build": "strict-json-unwalked-pair-readiness",
-   "outputs": [
-    "data/manifests/strict_json_unwalked_pair_execution_readiness.json",
-    "docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "legal-source-acquisition",
-   "check": "legal-source-acquisition-check",
-   "build": "legal-source-acquisition",
-   "outputs": [
-    "data/legal_archive/acquisition_plan.json",
-    "data/legal_archive/execution_packet.json",
-    "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md",
-    "docs/LEGAL_L234_SOURCE_ACQUISITION_PLAN.md",
-    "docs/LEGAL_SOURCE_EXECUTION_PACKET.md"
-   ],
-   "inputs": [
-    "DECISIONS.md",
-    "data/legal_archive/**",
-    "data/manifests/l4_credit_evidence.json",
-    "data/manifests/legal_l234_review_evidence.json",
-    "data/manifests/planalto_archive.json",
-    "data/manifests/selective_pair_decision_packages.json",
-    "data/planalto_archive/**",
-    "scripts/legal_source_acquisition.py",
-    "scripts/planalto_source_hashes.py",
-    "scripts/statute_text.py"
-   ]
-  },
-  {
-   "id": "operator-decisions",
-   "check": "operator-decisions-check",
-   "build": "operator-decisions",
-   "outputs": [
-    "data/manifests/operator_decision_register.json",
-    "docs/OPERATOR_DECISION_REGISTER.md"
-   ],
-   "inputs": [
-    "**"
-   ],
-   "git_calls_seen": [
-    "ls-files"
-   ]
-  },
-  {
-   "id": "operator-decision-agenda",
-   "check": "operator-decision-agenda-check",
-   "build": "operator-decision-agenda",
-   "outputs": [
-    "data/manifests/operator_decision_agenda.json",
-    "docs/OPERATOR_DECISION_AGENDA.md"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "merge-validation-backfill",
-   "check": "merge-validation-backfill-check",
-   "build": "merge-validation-backfill",
-   "outputs": [
-    "data/integration/merge_validation_backfill/wave9-integrated.json",
-    "docs/MERGE_VALIDATION_BACKFILL.md"
-   ],
-   "inputs": [
-    "data/integration/merge_validation/**",
-    "data/manifests/ci_evidence/**",
-    "docs/MERGE_VALIDATION_BACKFILL.md",
-    "scripts/merge_validation_backfill.py"
-   ],
-   "reads_history": true
-  },
-  {
-   "id": "merge-validation-structural-barrier",
-   "check": "merge-validation-structural-barrier-check",
-   "build": "merge-validation-structural-barrier",
-   "outputs": [
-    "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
-    "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md"
-   ],
-   "inputs": [
-    "DECISIONS.md",
-    "Makefile",
-    "data/integration/controls.json",
-    "data/integration/merge_validation/**",
-    "data/integration/merge_validation_backfill/**",
-    "data/integration/push_gate.json",
-    "data/integration/push_gate_merge_chain_policy_state.json",
-    "data/integration/validate_receipts/**",
-    "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md",
-    "scripts/decision_scope.py",
-    "scripts/integration_gate.py",
-    "scripts/merge_validation_backfill.py",
-    "scripts/merge_validation_structural_barrier.py",
-    "tests/test_decision_scope.py"
-   ]
-  },
-  {
-   "id": "operator-execution-runbook",
-   "check": "operator-execution-runbook-check",
-   "build": "operator-execution-runbook",
-   "outputs": [
-    "data/manifests/operator_execution_runbook.json",
-    "docs/OPERATOR_EXECUTION_RUNBOOK.md"
-   ],
-   "inputs": [
-    "**"
-   ]
-  },
-  {
-   "id": "reviewer-answer-intake",
-   "check": "reviewer-answer-intake-check",
-   "build": "reviewer-answer-intake",
-   "outputs": [
-    "data/manifests/reviewer_answer_intake.json",
-    "docs/LEGAL_L234_FOLHA_DE_RESPOSTAS.md",
-    "docs/REVIEWER_ANSWER_INTAKE.md"
-   ],
-   "inputs": [
-    "data/legal_archive/acquisition_plan.json",
-    "data/legal_archive/answer_ledger.json",
-    "data/manifests/legal_l234_review_evidence.json",
-    "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md",
-    "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md",
-    "scripts/reviewer_answer_intake.py"
-   ]
-  }
- ],
- "checks_not_mapped": [
-  {
-   "target": "leak-probe-check",
-   "reason": "holds the Guard G-b evidence to its access record; rebuilds nothing, and the evidence is stale by the tree's own account (issue 22)"
-  },
-  {
-   "target": "reproducibility-boundary-check",
-   "reason": "the same byte equality is held by tests/test_reproducibility_boundary.py inside make test; this target exposes the static control checker directly, rebuilds nothing and runs neither measurement"
-  },
-  {
-   "target": "statute-freshness-endgame-check",
-   "reason": "the same byte equality is held by the endgame tests of tests/test_statute_mutants_report.py inside make test; the pair is not a generated-file-map entry because an entry added after the open retirement endpoint cannot be covered by the fixed-endpoint supplementary trace, and whether post-retirement entries join the map at all is open (D271)"
-  },
-  {
-   "target": "named-defects-check",
-   "reason": "exits 2 on this tree: no full named-defect run is recorded (issue 25); a run takes hours"
-  },
-  {
-   "target": "named-defects-gate-check",
-   "reason": "writes its manifest instead of comparing it, and runs tests for minutes"
-  },
-  {
-   "target": "recollection-check",
-   "reason": "counts rows a model run would send; compares no generated file"
-  },
-  {
-   "target": "withdrawal-check",
-   "reason": "compares the withdrawn pilot with rows in git history; no generator writes what it holds"
-  },
-  {
-   "target": "freeze-check",
-   "reason": "asks the remote for tags (network) and reads the state of the clone, which a scratch clone does not share"
-  },
-  {
-   "target": "paper-submission-check",
-   "reason": "fails today as it is built to (DECISIONS.md D100); it is a gate of stages, not a comparison of a generated file"
-  },
-  {
-   "target": "paper-choice-check",
-   "reason": "reads what DECISIONS.md records about the operator's choice; no generated file"
-  },
-  {
-   "target": "h4-signoff-anchor-check",
-   "reason": "network: asks the operator's GitHub account for a key; never run by this audit"
-  },
-  {
-   "target": "rfb-sqlite-check",
-   "reason": "needs the pinned RFB repositories under external/, which a scratch clone does not have"
-  },
-  {
-   "target": "ci-head-check",
-   "reason": "a gate on HEAD against the observed commits (DECISIONS.md D138); it fails by design between recordings and compares no generated file"
-  },
-  {
-   "target": "strict-json-signoff-check",
-   "reason": "holds the operator's unsigned record to the parsers and the packet; the record is not generated"
-  },
-  {
-   "target": "generated-map-check",
-   "reason": "the check of the map itself; it runs no generator"
-  },
-  {
-   "target": "merge-staleness-check",
-   "reason": "this audit, on one commit"
-  },
-  {
-   "target": "head-staleness-check",
-   "reason": "this audit, on one commit"
-  },
-  {
-   "target": "generated-staleness-records-check",
-   "reason": "says whether the audit's own records were read with the map as it is; rebuilds nothing"
-  },
-  {
-   "target": "generated-staleness-retirement-check",
-   "reason": "the machine control of the audit’s open retired-unread history scope and supplementary endpoint trace; adding it to the records it scopes would be self-referential, and it compares no generated output of another entry"
-  },
-  {
-   "target": "generated-staleness-coverage-boundary-check",
-   "reason": "the machine control of the D264 scoped prose-byte surveillance boundary and permanent unread-history limitation; it is part of the audit's own boundary machinery, self-referential if made an ordinary generated-output entry, and compares no generated output of another entry"
-  },
-  {
-   "target": "evidence-completion-matrix-check",
-   "reason": "added at the wave-16 integration without a traced endpoint record: the byte equality is held by tests/test_evidence_completion_matrix.py inside make test; this audit does not run tests, so the generated-staleness map explicitly sets the check aside as a coverage gap rather than inventing retired history coverage"
-  },
-  {
-   "target": "ci-wave15-run-classification-check",
-   "reason": "an offline contradiction/actionability check over hand-written wave-15 typed boundaries, the ledger, prose claims, justifications and git ancestry; it rebuilds nothing and writes no generated output"
-  },
-  {
-   "target": "ci-merged-runs-check",
-   "reason": "added at the wave-7 integration (D155) without a traced run: holds the hand-kept justification rows to the run ledger and the history of HEAD; rebuilds nothing"
-  },
-  {
-   "target": "ci-conversion-execution-check",
-   "reason": "added at the wave-14 integration (D238) without a traced run: an offline structural self-check of conversion planning over a synthetic descendant; it writes no generated output"
-  },
-  {
-   "target": "gb-renewal-record-check",
-   "reason": "added at the wave-7 integration (D155) without a traced run: holds the hand-kept, undecided renewal record to DECISIONS.md and the design manifest; rebuilds nothing"
-  },
-  {
-   "target": "legal-l234-prototype-tests-check",
-   "reason": "added at the wave-7 integration (D155) without a traced run: holds the record of one run of the prototype patches to the patches and its document; it does not repeat the run and prints stale with exit 0"
-  },
-  {
-   "target": "named-defects-harvest-check",
-   "reason": "added at the wave-7 integration (D155) without a traced run: holds each archived named-defect run to its file, its log and the gate lists; the archive is a run record no check repeats"
-  },
-  {
-   "target": "review-check",
-   "reason": "operator action added by D179: format-checks one returned reviewer file named at invocation; compares no generated file and refuses without RESPONSE"
-  },
-  {
-   "target": "operator-evidence-execution-matrix-check",
-   "reason": "added in wave 17 without a traced endpoint record: the byte equality is held by tests/test_operator_evidence_execution_matrix.py inside make test; this audit does not run tests, so the generated-staleness map explicitly sets the check aside as a coverage gap rather than inventing retired history coverage"
-  },
-  {
-   "target": "operator-evidence-endgame-check",
-   "reason": "added in wave 18 without a traced endpoint record: the byte equality is held by tests/test_operator_evidence_endgame.py inside make test; this audit does not run tests, so the generated-staleness map explicitly sets the check aside as a coverage gap rather than inventing retired history coverage"
-  }
- ],
- "outputs_not_mapped": [
-  {
-   "pattern": "data/manifests/ci_evidence/**",
-   "reason": "run records of hosted CI fetched from the network by `make ci-receipt-fetch`; an input of the entry ci-receipt"
-  },
-  {
-   "pattern": "data/manifests/gold_diff_d039.json",
-   "reason": "a comparison of two trees made once for a decision entry; one side is a past commit and no check target rebuilds it"
-  },
-  {
-   "pattern": "data/manifests/gold_diff_d055.json",
-   "reason": "a comparison of two trees made once for a decision entry; one side is a past commit and no check target rebuilds it"
-  },
-  {
-   "pattern": "data/manifests/t1_citation_gold_diff.json",
-   "reason": "a comparison of two trees made once for a decision entry; one side is a past commit and no check target rebuilds it"
-  },
-  {
-   "pattern": "data/manifests/t2_stepdown_gold_diff.json",
-   "reason": "a comparison of two trees made once for a decision entry; one side is a past commit and no check target rebuilds it"
-  },
-  {
-   "pattern": "data/manifests/l5_citation_gold_diff.json",
-   "reason": "a comparison of two trees made once for a decision entry; one side is a past commit and no check target rebuilds it"
-  },
-  {
-   "pattern": "data/manifests/named_defects_*",
-   "reason": "a record or a log of a named-defect run; `make named-defects-check` exits 2 on this tree (no full run recorded) and a run takes hours"
-  },
-  {
-   "pattern": "data/manifests/leak_probe.json",
-   "reason": "the Guard G-b evidence and its access log; only an authorized probe writes them (DECISIONS.md D058) and this audit never runs one"
-  },
-  {
-   "pattern": "data/manifests/leak_probe_access.json",
-   "reason": "the Guard G-b evidence and its access log; only an authorized probe writes them (DECISIONS.md D058) and this audit never runs one"
-  },
-  {
-   "pattern": "data/manifests/h4_operator_key.json",
-   "reason": "an operator's record, written by a person or a signature; not the output of a generator"
-  },
-  {
-   "pattern": "data/manifests/h4_signoff.json",
-   "reason": "an operator's record, written by a person or a signature; not the output of a generator"
-  },
-  {
-   "pattern": "data/manifests/strict_json_signoff.json",
-   "reason": "an operator's record, written by a person or a signature; not the output of a generator"
-  },
-  {
-   "pattern": "data/manifests/pilot_withdrawal.json",
-   "reason": "held by `withdrawal-check` and `recollection-check`, which compare with rows in git history and are set aside under checks_not_mapped"
-  },
-  {
-   "pattern": "data/manifests/pilot_pending_amendments.json",
-   "reason": "held by `withdrawal-check` and `recollection-check`, which compare with rows in git history and are set aside under checks_not_mapped"
-  },
-  {
-   "pattern": "data/manifests/recollection_inventory.json",
-   "reason": "held by `withdrawal-check` and `recollection-check`, which compare with rows in git history and are set aside under checks_not_mapped"
-  },
-  {
-   "pattern": "data/manifests/planalto_live_log.json",
-   "reason": "the record of a network fetch; nothing offline rebuilds it"
-  },
-  {
-   "pattern": "data/manifests/planalto_live_recheck.json",
-   "reason": "the record of a network fetch; nothing offline rebuilds it"
-  },
-  {
-   "pattern": "data/manifests/planalto_tipi_live_recheck.json",
-   "reason": "the record of a network fetch; nothing offline rebuilds it"
-  },
-  {
-   "pattern": "data/manifests/source_archive_live_log.json",
-   "reason": "the record of a network fetch; nothing offline rebuilds it"
-  },
-  {
-   "pattern": "data/manifests/source_archive_live_recheck.json",
-   "reason": "the record of a network fetch; nothing offline rebuilds it"
-  },
-  {
-   "pattern": "data/manifests/authorization_render_evidence.json",
-   "reason": "the record of a network fetch; nothing offline rebuilds it"
-  },
-  {
-   "pattern": "data/manifests/planalto_text_hash_interpreters.json",
-   "reason": "needs a raw cache, a second interpreter, the pinned RFB repositories or the live RFB calculator, none of which a scratch clone has"
-  },
-  {
-   "pattern": "data/manifests/rfb_repos_manifest.json",
-   "reason": "needs a raw cache, a second interpreter, the pinned RFB repositories or the live RFB calculator, none of which a scratch clone has"
-  },
-  {
-   "pattern": "data/manifests/rfb_sqlite_manifest.json",
-   "reason": "needs a raw cache, a second interpreter, the pinned RFB repositories or the live RFB calculator, none of which a scratch clone has"
-  },
-  {
-   "pattern": "data/manifests/rfb_diff_fuzz_receipt.json",
-   "reason": "needs a raw cache, a second interpreter, the pinned RFB repositories or the live RFB calculator, none of which a scratch clone has"
-  },
-  {
-   "pattern": "data/manifests/reproducibility_boundary.json",
-   "reason": "a known coverage gap of this map: a static derived artifact regenerated by scripts/reproducibility_boundary.py --write, with tests/test_reproducibility_boundary.py inside make test holding it byte-for-byte; this audit does not run tests, and no Makefile check target/map entry or traced endpoint record covers it yet"
-  },
-  {
-   "pattern": "data/manifests/statute_mutants_freshness.json",
-   "reason": "a status or progress record written beside a long run; its run's own entry is statute-mutants-report or strict-json-rehearsal"
-  },
-  {
-   "pattern": "data/manifests/strict_json_migration_rehearsal_run.json",
-   "reason": "a status or progress record written beside a long run; its run's own entry is statute-mutants-report or strict-json-rehearsal"
-  },
-  {
-   "pattern": "data/manifests/strict_json_migration_rehearsal_progress.jsonl",
-   "reason": "a status or progress record written beside a long run; its run's own entry is statute-mutants-report or strict-json-rehearsal"
-  },
-  {
-   "pattern": "data/manifests/generated_file_trace.json",
-   "reason": "the records of this audit; `make generated-staleness-records-check` says whether they were read with the map as it is, and rebuilding them is the audit itself"
-  },
-  {
-   "pattern": "data/manifests/generated_staleness_history.json",
-   "reason": "the records of this audit; `make generated-staleness-records-check` says whether they were read with the map as it is, and rebuilding them is the audit itself"
-  },
-  {
-   "pattern": "data/manifests/generated_file_trace_supplementary_wave14.json",
-   "reason": "a supplementary record of this audit at one fixed endpoint; the strict records reader holds its scope, endpoint, traced reads and output controls, and rerunning it is the audit itself"
-  },
-  {
-   "pattern": "data/manifests/generated_staleness_retirement.json",
-   "reason": "the open retirement disclosure of unread history coverage; make generated-staleness-retirement-check holds it exactly, and making it an entry of the records it scopes would be self-referential"
-  },
-  {
-   "pattern": "data/manifests/generated_staleness_targeted_block_controls.json",
-   "reason": "a scoped measured follow-up record of this audit at one fixed endpoint; the strict retirement reader holds its exact scope, endpoint, traced-read boundaries and noticed generated-content alterations, and rerunning it is measurement rather than a generated-output check"
-  },
-  {
-   "pattern": "data/manifests/generated_staleness_coverage_boundary.json",
-   "reason": "the D264 scoped coverage boundary of this audit: a byte-identity tripwire over hand-written prose segments plus a machine-explicit permanent unread-history limitation; the strict retirement reader holds it exactly, and making it an entry of the records it bounds would be self-referential"
-  },
-  {
-   "pattern": "data/manifests/adversarial_statute_audit.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/arm_harness.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/calc_grammar_comparison.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/ceclam_rulings.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/claims_gate_mutation.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/confirmatory_planted_effects.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/cst_pis_cofins_audit.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/freeze_readiness.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/heldout_dev_val_cal.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/index_leak_audit.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/item_subsets.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/raw_row_provenance_audit.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/replay_receipt.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/selective_figures.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/selective_planted_effects.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/t7_balanced_design.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/tipi_ipi_check.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/transition_components.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/prompt_frame_lane_reference.json",
-   "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
-  },
-  {
-   "pattern": "data/manifests/ci_merged_run_justifications.json",
-   "reason": "added at the wave-7 integration (D155) without a traced run: kept by hand; `make ci-merged-runs-check` holds it"
-  },
-  {
-   "pattern": "data/manifests/gb_renewal_record.json",
-   "reason": "added at the wave-7 integration (D155) without a traced run: kept by hand and undecided; `make gb-renewal-record-check` holds it"
-  },
-  {
-   "pattern": "data/manifests/legal_l234_prototype_tests.json",
-   "reason": "added at the wave-7 integration (D155) without a traced run: the record of one run; `make legal-l234-prototype-tests-check` holds it and does not repeat the run"
-  },
-  {
-   "pattern": "data/manifests/review_kind_plantings_repeat.json",
-   "reason": "added at the wave-7 integration (D155) without a traced run: the record of one repeat of the reviewer-kind plantings (D153); no check target rebuilds it"
-  },
-  {
-   "pattern": "data/manifests/evidence_completion_matrix.json",
-   "reason": "a known coverage gap of this map: a conservative derived artifact regenerated by scripts/evidence_completion_matrix.py build --write, with tests/test_evidence_completion_matrix.py inside make test holding it byte-for-byte; this audit does not run tests, and no traced endpoint record covers an entry added after the fixed endpoint"
-  },
-  {
-   "pattern": "data/manifests/operator_evidence_execution_matrix.json",
-   "reason": "a known coverage gap of this map: a conservative derived artifact regenerated by scripts/operator_evidence_execution_matrix.py build --write, with tests/test_operator_evidence_execution_matrix.py inside make test holding it byte-for-byte; this audit does not run tests, and no traced endpoint record covers an entry added after the fixed endpoint"
-  },
-  {
-   "pattern": "data/manifests/statute_freshness_endgame.json",
-   "reason": "a known coverage gap of this map: a conservative derived artifact regenerated by scripts/statute_freshness_endgame.py --write, with the endgame tests of tests/test_statute_mutants_report.py inside make test holding it byte-for-byte; this audit does not run tests, and no traced endpoint record covers an entry added after the fixed endpoint"
-  },
-  {
-   "pattern": "data/manifests/operator_evidence_endgame.json",
-   "reason": "a known coverage gap of this map: a conservative derived artifact regenerated by scripts/operator_evidence_endgame.py build --write, with tests/test_operator_evidence_endgame.py inside make test holding it byte-for-byte; this audit does not run tests, and no traced endpoint record covers an entry added after the fixed endpoint"
-  }
- ]
+  "record_retirement": {
+    "schema": "contabench.generated_record_retirement_spec.v1",
+    "what_this_is": "The explicit, immutable scope of generated-file map entries whose post-wave-7 commit-chain history coverage is openly retired unread by D233. Trace coverage is not retired: it must exist as a controlled supplementary endpoint trace. This object is not evidence that any entry was current, failing or repaired inside the retired interval. A new missing entry is outside this scope and remains a strict failure until a dated decision changes the scope; no entry can join silently.",
+    "entries": [
+      "number-channel-loss-sensitivity",
+      "signing-reader-parity",
+      "integration-gate-controls",
+      "integration-chain",
+      "integration-merge-validation",
+      "m15-offset-cap",
+      "statute-report-adoption",
+      "statute-mutant-rerun-readiness",
+      "review-production-path",
+      "review-operator-packet",
+      "strict-json-unwalked-pair-design",
+      "strict-json-unwalked-pair-readiness",
+      "legal-source-acquisition",
+      "operator-decisions",
+      "operator-decision-agenda",
+      "merge-validation-backfill",
+      "merge-validation-structural-barrier",
+      "operator-execution-runbook",
+      "reviewer-answer-intake"
+    ],
+    "history_interval": {
+      "schema": "contabench.generated_record_retirement_interval_spec.v1",
+      "start": "ffc66244056cf470ba1011d9996c5dd34693532b",
+      "end": "363b93d6e7a4d7b2abe6421dba21df3982e12ee7",
+      "basis": "the public wave-13 integrated branch head at which the supplementary endpoint trace was read; an immutable retirement endpoint only, never a validation claim",
+      "not_coverage": true
+    },
+    "workload_interval_end": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+    "workload_interval_basis": "the public wave-12 integrated branch head used by D225 for the immutable git-only workload measurement; an immutable measurement endpoint only, never a validation claim",
+    "supplementary_trace": {
+      "path": "data/manifests/generated_file_trace_supplementary_wave14.json",
+      "commit": "363b93d6e7a4d7b2abe6421dba21df3982e12ee7",
+      "not_history": true
+    },
+    "missing_history_is_coverage": false,
+    "reason": "a complete commit-chain reconstruction would require hundreds of audit-key executions on a shared machine; D233 preserves the interval as openly unread, supplies real endpoint trace coverage with exact scope, endpoint, read, write and state controls plus the primary trace discipline of disclosed one-byte output-control measurements, and keeps the per-merge audit in integration-step rather than erasing or laundering the missing history"
+  },
+  "entries": [
+    {
+      "id": "review-pack",
+      "check": "review-pack-check",
+      "build": "review-pack",
+      "outputs": [
+        "data/manifests/review_pack/COVERAGE.md",
+        "data/manifests/review_pack/items.jsonl",
+        "data/manifests/review_pack/key.jsonl",
+        "data/manifests/review_pack/kits.json",
+        "data/manifests/review_pack/manifest.json",
+        "data/manifests/review_pack/randomization_audit.json"
+      ],
+      "inputs": [
+        "data/manifests/review_pack/**",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "docs/review/INSTRUCOES_REVISOR.md",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "review-dry-run",
+      "check": "review-dry-run-check",
+      "build": "review-dry-run",
+      "outputs": [
+        "data/manifests/review_dry_run.json"
+      ],
+      "inputs": [
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "docs/review/INSTRUCOES_REVISOR.md",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "review-kind-plantings",
+      "check": "review-kind-plantings-check",
+      "build": "review-kind-plantings",
+      "outputs": [
+        "data/manifests/review_kind_plantings.json"
+      ],
+      "inputs": [
+        "scripts/review_kind_plantings.py",
+        "src/contabench/**",
+        "tests/test_review_hardening.py",
+        "tests/test_review_negative_controls.py",
+        "tests/test_review_pack.py",
+        "tests/test_review_reviewer_kind.py"
+      ],
+      "run_record": true
+    },
+    {
+      "id": "review-evidence-gaps",
+      "check": "review-evidence-gaps-check",
+      "build": "review-evidence-gaps",
+      "outputs": [
+        "data/manifests/review_evidence_gaps.json",
+        "docs/REVIEW_EVIDENCE_GAPS.md"
+      ],
+      "inputs": [
+        "DECISIONS.md",
+        "data/manifests/recollection_plan.json",
+        "data/manifests/review_pack/**",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "docs/review/INSTRUCOES_REVISOR.md",
+        "scripts/review_evidence_gaps.py",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "number-only-floor",
+      "check": "number-only-floor-check",
+      "build": "number-only-floor",
+      "outputs": [
+        "results/number_only_floor.json"
+      ],
+      "inputs": [
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "number-channel-redesign",
+      "check": "number-channel-redesign-check",
+      "build": "number-channel-redesign",
+      "outputs": [
+        "data/manifests/number_channel_redesign.json",
+        "docs/NUMBER_CHANNEL_REDESIGN.md"
+      ],
+      "inputs": [
+        "data/manifests/gold_hashes.json",
+        "data/manifests/index_leak_audit.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "results/**",
+        "scripts/number_channel_redesign.py",
+        "scripts/number_only_positioning.py",
+        "scripts/prompt_frame_shadow.py",
+        "src/contabench/**"
+      ],
+      "long": true
+    },
+    {
+      "id": "number-channel-loss-sensitivity",
+      "check": "number-channel-loss-sensitivity-check",
+      "build": "number-channel-loss-sensitivity",
+      "outputs": [
+        "data/manifests/number_channel_loss_sensitivity.json",
+        "docs/NUMBER_CHANNEL_LOSS_SENSITIVITY.md"
+      ],
+      "inputs": [
+        "data/manifests/gold_hashes.json",
+        "data/manifests/loss_profile_derivation.json",
+        "data/manifests/number_channel_redesign.json",
+        "data/statutes/corpus.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "results/number_only_floor.json",
+        "scripts/loss_profile_sensitivity.py",
+        "scripts/number_channel_loss_sensitivity.py",
+        "scripts/number_channel_redesign.py",
+        "scripts/number_only_positioning.py",
+        "scripts/prompt_frame_shadow.py",
+        "src/contabench/**"
+      ],
+      "long": true
+    },
+    {
+      "id": "number-only-positioning",
+      "check": "number-only-positioning-check",
+      "build": "number-only-positioning",
+      "outputs": [
+        "data/manifests/number_only_positioning.json",
+        "docs/NUMBER_ONLY_POSITIONING.md"
+      ],
+      "inputs": [
+        "data/manifests/gold_hashes.json",
+        "data/manifests/index_leak_audit.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "results/**",
+        "scripts/index_leak_audit.py",
+        "scripts/number_only_positioning.py",
+        "src/contabench/**"
+      ],
+      "long": true
+    },
+    {
+      "id": "gold-hashes",
+      "check": "gold-check",
+      "build": "manifests",
+      "outputs": [
+        "data/manifests/gold_hashes.json"
+      ],
+      "inputs": [
+        "data/cosit/ceclam_rulings.jsonl",
+        "data/statutes/corpus.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "src/contabench/**",
+        "uv.lock"
+      ]
+    },
+    {
+      "id": "h4-sensitivity",
+      "check": "h4-sensitivity-check",
+      "build": "h4-sensitivity",
+      "outputs": [
+        "data/manifests/h4_sensitivity_matrix.json"
+      ],
+      "inputs": [
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "scripts/h4_sensitivity.py",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "h4-signoff-packet",
+      "check": "h4-signoff-check",
+      "build": "h4-signoff-packet",
+      "outputs": [
+        "data/manifests/h4_signoff_packet.json",
+        "docs/H4_SIGNOFF_PACKET.md"
+      ],
+      "inputs": [
+        "DECISIONS.md",
+        "PRE-REGISTRATION.md",
+        "data/manifests/h4_operator_key.json",
+        "data/manifests/h4_sensitivity_matrix.json",
+        "data/manifests/h4_signoff.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "scripts/h4_attestation.py",
+        "scripts/h4_sensitivity.py",
+        "scripts/h4_signoff.py",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "h4-signoff-rehearsal",
+      "check": "h4-signoff-rehearsal-check",
+      "build": "h4-signoff-rehearsal",
+      "outputs": [
+        "data/manifests/h4_signoff_rehearsal.json",
+        "docs/H4_SIGNOFF_REHEARSAL.md"
+      ],
+      "inputs": [
+        "DECISIONS.md",
+        "PRE-REGISTRATION.md",
+        "data/manifests/h4_operator_key.json",
+        "data/manifests/h4_sensitivity_matrix.json",
+        "data/manifests/h4_signoff.json",
+        "data/manifests/h4_signoff_packet.json",
+        "scripts/freeze_tools.py",
+        "scripts/h4_attestation.py",
+        "scripts/h4_sensitivity.py",
+        "scripts/h4_signoff.py",
+        "scripts/h4_signoff_rehearsal.py",
+        "src/contabench/**"
+      ],
+      "long": true
+    },
+    {
+      "id": "recollection-plan",
+      "check": "recollection-plan-check",
+      "build": "recollection-plan",
+      "outputs": [
+        "data/manifests/recollection_plan.json",
+        "docs/RECOLLECTION.md"
+      ],
+      "inputs": [
+        "DECISIONS.md",
+        "MEASUREMENT_CARD.json",
+        "data/cosit/ceclam_rulings.jsonl",
+        "data/manifests/l5_citation_gold_diff.json",
+        "data/manifests/pilot_pending_amendments.json",
+        "data/manifests/pilot_withdrawal.json",
+        "data/manifests/recollection_inventory.json",
+        "data/recollection/deepseek/BLOCKED.md",
+        "data/recollection/deepseek/collect_family.py",
+        "data/recollection/deepseek/execution.log",
+        "data/recollection/deepseek/manifest.json",
+        "data/recollection/deepseek/provider_429.json",
+        "data/recollection/gold-is-icms-base.patch",
+        "data/recollection/gold-t2-stepdown.patch",
+        "data/recollection/logs/glm/01_dry_run.log",
+        "data/recollection/logs/glm/02_execute.log",
+        "data/recollection/logs/glm/03_provider_probe.log",
+        "data/recollection/logs/glm/BLOCKED.md",
+        "data/recollection/logs/glm/collect_glm.py",
+        "data/recollection/qwen/STATUS.md",
+        "data/recollection/qwen/dry_run.log",
+        "data/recollection/qwen/execute_attempt1.log",
+        "data/recollection/qwen/provider_probe_429.txt",
+        "data/statutes/corpus.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "data/withdrawn/**",
+        "results/**",
+        "scripts/pilot_withdrawal.py",
+        "scripts/recollection.py",
+        "scripts/recollection_plan.py",
+        "src/contabench/**",
+        "uv.lock"
+      ],
+      "long": true
+    },
+    {
+      "id": "paper-generated",
+      "check": "paper-check",
+      "build": "paper",
+      "outputs": [
+        "paper/generated/references.tex",
+        "paper/generated/status.tex",
+        "paper/generated/tab-argument.tex",
+        "paper/generated/tab-closure-open.tex",
+        "paper/generated/tab-evidence-matrix.tex",
+        "paper/generated/tab-floors-selective.tex",
+        "paper/generated/tab-floors-temporal.tex",
+        "paper/generated/tab-floors.tex",
+        "paper/generated/tab-freeze-open.tex",
+        "paper/generated/tab-gates.tex",
+        "paper/generated/tab-missing-experiments.tex",
+        "paper/generated/tab-negative-results.tex",
+        "paper/generated/tab-number-channel-dev.tex",
+        "paper/generated/tab-number-channel-valcal.tex",
+        "paper/generated/tab-open-claims.tex",
+        "paper/generated/tab-operator-open.tex",
+        "paper/generated/tab-provenance.tex",
+        "paper/generated/tab-reproducibility.tex",
+        "paper/generated/tab-retired-claims.tex",
+        "paper/generated/tab-scope.tex",
+        "paper/generated/values.tex"
+      ],
+      "inputs": [
+        "**"
+      ],
+      "git_calls_seen": [
+        "ls-files"
+      ]
+    },
+    {
+      "id": "wave2-plan",
+      "check": "wave2-plan-check",
+      "build": "wave2-plan",
+      "outputs": [
+        "data/manifests/wave2_rehearsal_plan.json"
+      ],
+      "inputs": [
+        "data/rehearsal/wave2_config.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "data/withdrawn/**",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "statute-mutants-report",
+      "check": "statute-mutants-check",
+      "build": "statute-mutants",
+      "outputs": [
+        "data/manifests/statute_mutants_report.json"
+      ],
+      "inputs": [
+        "**"
+      ],
+      "run_record": true,
+      "git_calls_seen": [
+        "ls-files"
+      ]
+    },
+    {
+      "id": "regeneration-only-exercise",
+      "check": "regeneration-only-exercise-check",
+      "build": "regeneration-only-exercise",
+      "outputs": [
+        "data/manifests/regeneration_only_exercise.json"
+      ],
+      "inputs": [
+        "data/manifests/statute_mutants_report.json",
+        "scripts/regeneration_only_exercise.py",
+        "scripts/statute_mutants.py",
+        "src/contabench/**",
+        "tests/test_adversarial_validation.py",
+        "tests/test_conventions_and_agents.py",
+        "tests/test_is_in_icms_base.py",
+        "tests/test_loss_and_calibration.py",
+        "tests/test_prompt_contract.py",
+        "tests/test_rate_consistency.py",
+        "tests/test_regeneration_only_mutants.py",
+        "tests/test_rfb_alignment.py",
+        "tests/test_rfb_receipt.py",
+        "tests/test_rules_and_invariants.py",
+        "tests/test_simples_official_examples.py",
+        "tests/test_statute_corpus.py",
+        "tests/test_statute_mutants.py",
+        "tests/test_t2_stepdown.py",
+        "tests/test_tipi_ipi_check.py",
+        "tests/test_transition_components.py"
+      ],
+      "run_record": true
+    },
+    {
+      "id": "statute-legal-audit",
+      "check": "statute-legal-audit-check",
+      "build": "statute-legal-audit",
+      "outputs": [
+        "data/manifests/statute_legal_audit.json"
+      ],
+      "inputs": [
+        "data/planalto_archive/**",
+        "data/statutes/corpus.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "scripts/citation_coverage.py",
+        "scripts/statute_legal_audit.py",
+        "scripts/statute_text.py",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "l4-credit-evidence",
+      "check": "l4-credit-evidence-check",
+      "build": "l4-credit-evidence",
+      "outputs": [
+        "data/manifests/l4_credit_evidence.json",
+        "docs/L4_REVIEW_PACKET.md"
+      ],
+      "inputs": [
+        "CONTRACTS.md",
+        "data/manifests/review_pack/**",
+        "data/planalto_archive/**",
+        "data/statutes/corpus.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "scripts/l4_credit_evidence.py",
+        "scripts/statute_text.py",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "planalto-hashes",
+      "check": "planalto-hash-check",
+      "build": "planalto-hashes",
+      "outputs": [
+        "data/manifests/planalto_source_hashes.json",
+        "data/manifests/planalto_tipi_source_hashes.json"
+      ],
+      "inputs": [
+        "data/manifests/planalto_archive.json",
+        "data/planalto_archive/**",
+        "data/statutes/corpus.json",
+        "data/tipi/**",
+        "scripts/build_statute_corpus.py",
+        "scripts/planalto_archive.py",
+        "scripts/planalto_source_hashes.py",
+        "scripts/statute_text.py",
+        "scripts/verify_ipi_tipi.py",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "planalto-archive",
+      "check": "planalto-archive-check",
+      "build": "planalto-archive",
+      "outputs": [
+        "data/manifests/planalto_archive.json"
+      ],
+      "inputs": [
+        "data/manifests/planalto_source_hashes.json",
+        "data/manifests/planalto_tipi_source_hashes.json",
+        "data/planalto_archive/**",
+        "data/statutes/corpus.json",
+        "data/tipi/**",
+        "scripts/build_statute_corpus.py",
+        "scripts/planalto_archive.py",
+        "scripts/statute_text.py",
+        "scripts/verify_ipi_tipi.py",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "source-archive",
+      "check": "source-archive-check",
+      "build": "source-archive",
+      "outputs": [
+        "data/manifests/source_archive.json"
+      ],
+      "inputs": [
+        "data/manifests/planalto_archive.json",
+        "data/manifests/planalto_source_hashes.json",
+        "data/manifests/planalto_tipi_source_hashes.json",
+        "data/manifests/tipi_ipi_check.json",
+        "data/planalto_archive/**",
+        "data/source_archive/**",
+        "data/statutes/corpus.json",
+        "data/tables/rfb_cclasstrib_verified.json",
+        "data/tipi/**",
+        "scripts/build_statute_corpus.py",
+        "scripts/planalto_archive.py",
+        "scripts/source_archive.py",
+        "scripts/statute_text.py",
+        "scripts/verify_ipi_tipi.py",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "ci-receipt",
+      "check": "ci-receipt-check",
+      "build": "ci-receipt",
+      "outputs": [
+        "data/manifests/ci_receipt.json",
+        "docs/CI_OBSERVATIONS.md"
+      ],
+      "inputs": [
+        "data/manifests/ci_evidence/**",
+        "scripts/ci_receipt.py"
+      ],
+      "reads_history": true,
+      "git_calls_seen": [
+        "merge-base"
+      ]
+    },
+    {
+      "id": "wave2-synthetic",
+      "check": "wave2-synthetic-check",
+      "build": "wave2-synthetic",
+      "outputs": [
+        "data/manifests/wave2_synthetic_rehearsal.json"
+      ],
+      "inputs": [
+        "data/rehearsal/wave2_config.mock.json",
+        "data/statutes/corpus.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "data/withdrawn/**",
+        "src/contabench/**"
+      ],
+      "long": true
+    },
+    {
+      "id": "leak-probe-rehearsal",
+      "check": "leak-probe-rehearsal-check",
+      "build": "leak-probe-rehearsal",
+      "outputs": [
+        "data/manifests/leak_probe_rehearsal.json",
+        "docs/LEAK_PROBE_OPERATOR_PACKET.md"
+      ],
+      "inputs": [
+        "DECISIONS.md",
+        "data/cosit/ceclam_rulings.jsonl",
+        "data/manifests/gold_hashes.json",
+        "data/manifests/leak_probe.json",
+        "data/manifests/leak_probe_access.json",
+        "data/statutes/corpus.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "scripts/freeze_tools.py",
+        "scripts/leak_probe_rehearsal.py",
+        "src/contabench/**",
+        "uv.lock"
+      ],
+      "long": true
+    },
+    {
+      "id": "frozen-guard-controls",
+      "check": "frozen-guard-controls-check",
+      "build": "frozen-guard-controls",
+      "outputs": [
+        "data/manifests/frozen_guard_controls.json"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "selective-pair-packages",
+      "check": "selective-pair-packages-check",
+      "build": "selective-pair-packages",
+      "outputs": [
+        "data/manifests/selective_pair_decision_packages.json",
+        "docs/SELECTIVE_PAIRS_OPERATOR_PACKET.md"
+      ],
+      "inputs": [
+        "data/planalto_archive/**",
+        "data/statutes/corpus.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "scripts/selective_pair_decision_packages.py",
+        "scripts/statute_text.py",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "strict-json-packages",
+      "check": "strict-json-packages-check",
+      "build": "strict-json-packages",
+      "outputs": [
+        "data/manifests/strict_json_decision_packages.json",
+        "docs/STRICT_JSON_OPERATOR_PACKET.md"
+      ],
+      "inputs": [
+        "data/cosit/ceclam_rulings.jsonl",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "data/withdrawn/**",
+        "results/**",
+        "scripts/strict_json_decision_packages.py",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "prompt-frame-shadow",
+      "check": "prompt-frame-shadow-check",
+      "build": "prompt-frame-shadow",
+      "outputs": [
+        "data/manifests/prompt_frame_shadow.json",
+        "docs/PROMPT_FRAME_SHADOW.md"
+      ],
+      "inputs": [
+        "data/manifests/ci_evidence/**",
+        "data/manifests/gold_hashes.json",
+        "data/manifests/heldout_dev_val_cal.json",
+        "data/manifests/l5_citation_gold_diff.json",
+        "data/manifests/leak_probe_access.json",
+        "data/manifests/pilot_pending_amendments.json",
+        "data/manifests/pilot_withdrawal.json",
+        "data/manifests/prompt_frame_lane_reference.json",
+        "data/manifests/review_pack/**",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "data/withdrawn/**",
+        "scripts/prompt_frame_shadow.py",
+        "src/contabench/**"
+      ],
+      "long": true
+    },
+    {
+      "id": "loss-profile-derivation",
+      "check": "loss-profile-derivation-check",
+      "build": "loss-profile-derivation",
+      "outputs": [
+        "data/manifests/loss_profile_derivation.json",
+        "docs/LOSS_PROFILES.md"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "loss-profile-sensitivity",
+      "check": "loss-profile-sensitivity-check",
+      "build": "loss-profile-sensitivity",
+      "outputs": [
+        "data/manifests/loss_profile_sensitivity.json",
+        "docs/LOSS_PROFILE_DECISION_PACKET.md"
+      ],
+      "inputs": [
+        "data/manifests/loss_profile_derivation.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "results/**",
+        "scripts/h4_sensitivity.py",
+        "scripts/loss_profile_sensitivity.py",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "strict-json-consequences",
+      "check": "strict-json-consequences-check",
+      "build": "strict-json-consequences",
+      "outputs": [
+        "data/manifests/strict_json_policy_consequences.json",
+        "docs/STRICT_JSON_POLICY_CONSEQUENCES.md"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "strict-json-rehearsal-dry-run",
+      "check": "strict-json-rehearsal-dry-run-check",
+      "build": "strict-json-rehearsal-dry-run",
+      "outputs": [
+        "data/manifests/strict_json_rehearsal_dry_run.json"
+      ],
+      "inputs": [
+        "**"
+      ],
+      "git_calls_seen": [
+        "ls-files"
+      ]
+    },
+    {
+      "id": "strict-json-rehearsal",
+      "check": "strict-json-rehearsal-check",
+      "build": "strict-json-rehearsal",
+      "outputs": [
+        "data/manifests/strict_json_migration_rehearsal.json",
+        "docs/STRICT_JSON_MIGRATION.md"
+      ],
+      "inputs": [
+        "README.md",
+        "data/manifests/pilot_pending_amendments.json",
+        "data/manifests/strict_json_decision_packages.json",
+        "data/manifests/strict_json_migration_rehearsal_progress.jsonl",
+        "data/manifests/strict_json_migration_rehearsal_run.json",
+        "results/**",
+        "scripts/strict_json_decision_packages.py",
+        "scripts/strict_json_migration.py",
+        "src/contabench/**",
+        "tests/test_adversarial_validation.py",
+        "tests/test_claims.py",
+        "tests/test_contracts_wording.py",
+        "tests/test_loss_and_calibration.py",
+        "tests/test_pilot_disclosure.py",
+        "tests/test_provenance.py",
+        "tests/test_raw_row_provenance.py",
+        "tests/test_readme_figures.py",
+        "tests/test_strict_json_decision_packages.py",
+        "tests/test_strict_json_migration.py",
+        "tests/test_strict_json_residuals.py",
+        "tests/test_t1_real.py"
+      ],
+      "run_record": true
+    },
+    {
+      "id": "closure-matrix",
+      "check": "closure-matrix-check",
+      "build": "closure-matrix",
+      "outputs": [
+        "data/manifests/closure_matrix.json",
+        "docs/CLOSURE_MATRIX.md",
+        "docs/CLOSURE_SIGNOFF_PACKETS.md"
+      ],
+      "inputs": [
+        "CONTRACTS.md",
+        "DECISIONS.md",
+        "ISSUES.md",
+        "PRE-REGISTRATION.md",
+        "data/claims/claims.json",
+        "data/closure/**",
+        "data/cosit/ceclam_rulings.jsonl",
+        "data/loss_evidence/**",
+        "data/manifests/ci_evidence/**",
+        "data/manifests/ci_receipt.json",
+        "data/manifests/claims_gate_mutation.json",
+        "data/manifests/confirmatory_planted_effects.json",
+        "data/manifests/frozen_guard_controls.json",
+        "data/manifests/gold_hashes.json",
+        "data/manifests/h4_operator_key.json",
+        "data/manifests/h4_sensitivity_matrix.json",
+        "data/manifests/h4_signoff.json",
+        "data/manifests/h4_signoff_packet.json",
+        "data/manifests/leak_probe_access.json",
+        "data/manifests/named_defects_report.json",
+        "data/manifests/replay_receipt.json",
+        "data/manifests/review_kind_plantings.json",
+        "data/manifests/review_pack/**",
+        "data/manifests/rfb_diff_fuzz_receipt.json",
+        "data/manifests/source_archive.json",
+        "data/manifests/statute_legal_audit.json",
+        "data/manifests/strict_json_signoff.json",
+        "data/manifests/tipi_ipi_check.json",
+        "data/paper/**",
+        "data/planalto_archive/**",
+        "data/prior_art/**",
+        "data/source_archive/**",
+        "data/statutes/corpus.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "data/withdrawn/**",
+        "docs/FREEZE.md",
+        "paper/**",
+        "results/**",
+        "scripts/closure_matrix.py",
+        "scripts/freeze_tools.py",
+        "scripts/h4_attestation.py",
+        "scripts/h4_sensitivity.py",
+        "scripts/h4_signoff.py",
+        "scripts/named_defects.py",
+        "scripts/statute_mutants.py",
+        "src/contabench/**",
+        "tests/test_frozen_authorization_inline_context.py",
+        "uv.lock"
+      ]
+    },
+    {
+      "id": "closure-controls",
+      "check": "closure-controls-check",
+      "build": "closure-controls",
+      "outputs": [
+        "data/manifests/closure_controls.json"
+      ],
+      "inputs": [
+        "CONTRACTS.md",
+        "DECISIONS.md",
+        "ISSUES.md",
+        "PRE-REGISTRATION.md",
+        "data/claims/claims.json",
+        "data/closure/**",
+        "data/cosit/ceclam_rulings.jsonl",
+        "data/loss_evidence/**",
+        "data/manifests/ci_evidence/**",
+        "data/manifests/ci_receipt.json",
+        "data/manifests/claims_gate_mutation.json",
+        "data/manifests/closure_matrix.json",
+        "data/manifests/confirmatory_planted_effects.json",
+        "data/manifests/frozen_guard_controls.json",
+        "data/manifests/gold_hashes.json",
+        "data/manifests/h4_operator_key.json",
+        "data/manifests/h4_sensitivity_matrix.json",
+        "data/manifests/h4_signoff.json",
+        "data/manifests/h4_signoff_packet.json",
+        "data/manifests/leak_probe_access.json",
+        "data/manifests/named_defects_report.json",
+        "data/manifests/replay_receipt.json",
+        "data/manifests/review_kind_plantings.json",
+        "data/manifests/review_pack/**",
+        "data/manifests/rfb_diff_fuzz_receipt.json",
+        "data/manifests/source_archive.json",
+        "data/manifests/statute_legal_audit.json",
+        "data/manifests/strict_json_signoff.json",
+        "data/manifests/tipi_ipi_check.json",
+        "data/paper/**",
+        "data/planalto_archive/**",
+        "data/prior_art/**",
+        "data/source_archive/**",
+        "data/statutes/corpus.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "data/withdrawn/**",
+        "docs/FREEZE.md",
+        "paper/**",
+        "results/**",
+        "scripts/closure_matrix.py",
+        "scripts/freeze_tools.py",
+        "scripts/h4_attestation.py",
+        "scripts/h4_sensitivity.py",
+        "scripts/h4_signoff.py",
+        "scripts/named_defects.py",
+        "scripts/statute_mutants.py",
+        "src/contabench/**",
+        "tests/test_frozen_authorization_inline_context.py",
+        "uv.lock"
+      ]
+    },
+    {
+      "id": "generated-staleness-controls",
+      "check": "generated-staleness-controls-check",
+      "build": "generated-staleness-controls",
+      "outputs": [
+        "data/manifests/generated_staleness_controls.json"
+      ],
+      "inputs": [
+        "scripts/generated_staleness.py"
+      ]
+    },
+    {
+      "id": "decision-scope",
+      "check": "decision-scope-check",
+      "build": "decision-scope",
+      "outputs": [
+        "data/manifests/decision_scope.json",
+        "docs/DECISION_SCOPE.md"
+      ],
+      "inputs": [
+        "**"
+      ],
+      "reads_history": true
+    },
+    {
+      "id": "evidence-provenance",
+      "check": "evidence-provenance-check",
+      "build": "evidence-provenance",
+      "outputs": [
+        "data/manifests/evidence_provenance.json",
+        "docs/EVIDENCE_PROVENANCE.md"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "gb-renewal-design",
+      "check": "gb-renewal-design-check",
+      "build": "gb-renewal-design",
+      "outputs": [
+        "data/manifests/gb_renewal_design.json",
+        "docs/GB_RENEWAL_PROTOCOL.md"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "legal-l234-evidence",
+      "check": "legal-l234-evidence-check",
+      "build": "legal-l234-evidence",
+      "outputs": [
+        "data/manifests/legal_l234_review_evidence.json",
+        "docs/LEGAL_L234_REVIEW_EVIDENCE.md"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "loss-profile-deepening",
+      "check": "loss-profile-deepening-check",
+      "build": "loss-profile-deepening",
+      "outputs": [
+        "data/manifests/loss_profile_decision_deepening.json",
+        "docs/LOSS_PROFILE_DECISION_DEEPENING.md"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "review-blind-minimum",
+      "check": "review-blind-minimum-check",
+      "build": "review-blind-minimum",
+      "outputs": [
+        "data/manifests/review_blind_minimum.json",
+        "docs/REVIEW_BLIND_MINIMUM_PACKET.md"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "strict-json-evidence",
+      "check": "strict-json-evidence-check",
+      "build": "strict-json-evidence",
+      "outputs": [
+        "data/manifests/strict_json_decision_evidence.json",
+        "docs/STRICT_JSON_DECISION_EVIDENCE.md"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "signing-reader-parity",
+      "check": "signing-reader-parity-check",
+      "build": "signing-reader-parity",
+      "outputs": [
+        "data/signing_readers/reader_parity.json",
+        "docs/SIGNING_READER_PARITY.md"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "integration-gate-controls",
+      "check": "integration-gate-controls-check",
+      "build": "integration-gate-controls",
+      "outputs": [
+        "data/integration/controls.json"
+      ],
+      "inputs": [
+        "data/integration/push_gate.json",
+        "scripts/integration_gate.py"
+      ]
+    },
+    {
+      "id": "integration-chain",
+      "check": "integration-chain-check",
+      "build": "integration-chain",
+      "outputs": [
+        "data/integration/chains/wave7-integrated.json",
+        "docs/INTEGRATION_ORDER.md"
+      ],
+      "inputs": [
+        "data/integration/**",
+        "docs/INTEGRATION_ORDER.md",
+        "scripts/integration_gate.py"
+      ],
+      "reads_history": true
+    },
+    {
+      "id": "integration-merge-validation",
+      "check": "integration-merge-validation-check",
+      "build": "integration-merge-validation",
+      "outputs": [
+        "data/integration/merge_validation/wave8-integrated.json"
+      ],
+      "inputs": [
+        "data/integration/**",
+        "docs/INTEGRATION_ORDER.md",
+        "scripts/integration_gate.py"
+      ],
+      "reads_history": true
+    },
+    {
+      "id": "m15-offset-cap",
+      "check": "m15-offset-cap-check",
+      "build": "m15-offset-cap",
+      "outputs": [
+        "data/manifests/m15_offset_cap.json",
+        "docs/M15_OFFSET_CAP_PACKET.md"
+      ],
+      "inputs": [
+        "src/**",
+        "data/statutes/corpus.json",
+        "data/m15_prototypes/**",
+        "data/manifests/statute_mutants_report.json",
+        "data/manifests/statute_mutants_freshness.json",
+        "data/manifests/statute_report_adoption.json",
+        "data/tables/simples_annexes_2027.json",
+        "data/tipi/**",
+        "scripts/m15_offset_cap.py"
+      ]
+    },
+    {
+      "id": "statute-report-adoption",
+      "check": "statute-report-adoption-check",
+      "build": "statute-report-adoption",
+      "outputs": [
+        "data/manifests/statute_report_adoption.json",
+        "data/manifests/statute_report_adoption_history.json"
+      ],
+      "inputs": [
+        "**"
+      ],
+      "reads_history": true
+    },
+    {
+      "id": "statute-mutant-rerun-readiness",
+      "check": "statute-mutant-rerun-readiness-check",
+      "build": "statute-mutant-rerun-readiness",
+      "outputs": [
+        "data/manifests/statute_mutant_rerun_readiness.json",
+        "docs/STATUTE_MUTANT_RERUN_READINESS.md"
+      ],
+      "inputs": [
+        "data/manifests/statute_mutants_report.json",
+        "data/manifests/statute_mutants_freshness.json",
+        "data/manifests/statute_report_adoption.json",
+        "scripts/statute_mutant_rerun_readiness.py",
+        "scripts/statute_mutants.py",
+        "scripts/statute_report_adoption.py"
+      ]
+    },
+    {
+      "id": "review-production-path",
+      "check": "review-production-path-check",
+      "build": "review-production-path",
+      "outputs": [
+        "data/manifests/review_production_path.json",
+        "docs/REVIEW_PRODUCTION_PATH.md"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "review-operator-packet",
+      "check": "review-operator-packet-check",
+      "build": "review-operator-packet",
+      "outputs": [
+        "data/manifests/review_operator_packet.json",
+        "docs/REVIEW_OPERATOR_PACKET.md"
+      ],
+      "inputs": [
+        "DECISIONS.md",
+        "Makefile",
+        "data/closure/closure_spec.json",
+        "data/manifests/review_blind_minimum.json",
+        "data/manifests/review_pack/**",
+        "data/manifests/review_production_path.json",
+        "data/operator/decision_register.json",
+        "docs/OPERATOR_DECISION_REGISTER.md",
+        "docs/REVIEW_BLIND_MINIMUM_PACKET.md",
+        "docs/REVIEW_PRODUCTION_PATH.md",
+        "docs/REVIEW_PROTOCOL.md",
+        "docs/review/INSTRUCOES_REVISOR.md",
+        "scripts/review_blind_minimum.py",
+        "scripts/review_evidence_gaps.py",
+        "scripts/review_operator_packet.py",
+        "scripts/review_production_path.py",
+        "src/contabench/**"
+      ]
+    },
+    {
+      "id": "strict-json-unwalked-pair-design",
+      "check": "strict-json-unwalked-pair-design-check",
+      "build": "strict-json-unwalked-pair-design",
+      "outputs": [
+        "data/manifests/strict_json_unwalked_pair_design.json",
+        "docs/STRICT_JSON_UNWALKED_PAIR_PROTOCOL.md"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "strict-json-unwalked-pair-readiness",
+      "check": "strict-json-unwalked-pair-readiness-check",
+      "build": "strict-json-unwalked-pair-readiness",
+      "outputs": [
+        "data/manifests/strict_json_unwalked_pair_execution_readiness.json",
+        "docs/STRICT_JSON_UNWALKED_PAIR_EXECUTION_READINESS.md"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "legal-source-acquisition",
+      "check": "legal-source-acquisition-check",
+      "build": "legal-source-acquisition",
+      "outputs": [
+        "data/legal_archive/acquisition_plan.json",
+        "data/legal_archive/execution_packet.json",
+        "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md",
+        "docs/LEGAL_L234_SOURCE_ACQUISITION_PLAN.md",
+        "docs/LEGAL_SOURCE_EXECUTION_PACKET.md"
+      ],
+      "inputs": [
+        "DECISIONS.md",
+        "data/legal_archive/**",
+        "data/manifests/l4_credit_evidence.json",
+        "data/manifests/legal_l234_review_evidence.json",
+        "data/manifests/planalto_archive.json",
+        "data/manifests/selective_pair_decision_packages.json",
+        "data/planalto_archive/**",
+        "scripts/legal_source_acquisition.py",
+        "scripts/planalto_source_hashes.py",
+        "scripts/statute_text.py"
+      ]
+    },
+    {
+      "id": "operator-decisions",
+      "check": "operator-decisions-check",
+      "build": "operator-decisions",
+      "outputs": [
+        "data/manifests/operator_decision_register.json",
+        "docs/OPERATOR_DECISION_REGISTER.md"
+      ],
+      "inputs": [
+        "**"
+      ],
+      "git_calls_seen": [
+        "ls-files"
+      ]
+    },
+    {
+      "id": "operator-decision-agenda",
+      "check": "operator-decision-agenda-check",
+      "build": "operator-decision-agenda",
+      "outputs": [
+        "data/manifests/operator_decision_agenda.json",
+        "docs/OPERATOR_DECISION_AGENDA.md"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "merge-validation-backfill",
+      "check": "merge-validation-backfill-check",
+      "build": "merge-validation-backfill",
+      "outputs": [
+        "data/integration/merge_validation_backfill/wave9-integrated.json",
+        "docs/MERGE_VALIDATION_BACKFILL.md"
+      ],
+      "inputs": [
+        "data/integration/merge_validation/**",
+        "data/manifests/ci_evidence/**",
+        "docs/MERGE_VALIDATION_BACKFILL.md",
+        "scripts/merge_validation_backfill.py"
+      ],
+      "reads_history": true
+    },
+    {
+      "id": "merge-validation-structural-barrier",
+      "check": "merge-validation-structural-barrier-check",
+      "build": "merge-validation-structural-barrier",
+      "outputs": [
+        "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
+        "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md"
+      ],
+      "inputs": [
+        "DECISIONS.md",
+        "Makefile",
+        "data/integration/controls.json",
+        "data/integration/merge_validation/**",
+        "data/integration/merge_validation_backfill/**",
+        "data/integration/push_gate.json",
+        "data/integration/push_gate_merge_chain_policy_state.json",
+        "data/integration/validate_receipts/**",
+        "docs/MERGE_VALIDATION_STRUCTURAL_BARRIER.md",
+        "scripts/decision_scope.py",
+        "scripts/integration_gate.py",
+        "scripts/merge_validation_backfill.py",
+        "scripts/merge_validation_structural_barrier.py",
+        "tests/test_decision_scope.py"
+      ]
+    },
+    {
+      "id": "operator-execution-runbook",
+      "check": "operator-execution-runbook-check",
+      "build": "operator-execution-runbook",
+      "outputs": [
+        "data/manifests/operator_execution_runbook.json",
+        "docs/OPERATOR_EXECUTION_RUNBOOK.md"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "reviewer-answer-intake",
+      "check": "reviewer-answer-intake-check",
+      "build": "reviewer-answer-intake",
+      "outputs": [
+        "data/manifests/reviewer_answer_intake.json",
+        "docs/LEGAL_L234_FOLHA_DE_RESPOSTAS.md",
+        "docs/REVIEWER_ANSWER_INTAKE.md"
+      ],
+      "inputs": [
+        "data/legal_archive/acquisition_plan.json",
+        "data/legal_archive/answer_ledger.json",
+        "data/manifests/legal_l234_review_evidence.json",
+        "docs/LEGAL_L234_PERGUNTAS_AO_REVISOR.md",
+        "docs/LEGAL_L234_PERGUNTAS_SOBRE_FONTES.md",
+        "scripts/reviewer_answer_intake.py"
+      ]
+    }
+  ],
+  "checks_not_mapped": [
+    {
+      "target": "leak-probe-check",
+      "reason": "holds the Guard G-b evidence to its access record; rebuilds nothing, and the evidence is stale by the tree's own account (issue 22)"
+    },
+    {
+      "target": "reproducibility-boundary-check",
+      "reason": "the same byte equality is held by tests/test_reproducibility_boundary.py inside make test; this target exposes the static control checker directly, rebuilds nothing and runs neither measurement"
+    },
+    {
+      "target": "statute-freshness-endgame-check",
+      "reason": "the same byte equality is held by the endgame tests of tests/test_statute_mutants_report.py inside make test; the pair is not a generated-file-map entry because an entry added after the open retirement endpoint cannot be covered by the fixed-endpoint supplementary trace, and whether post-retirement entries join the map at all is open (D275)"
+    },
+    {
+      "target": "named-defects-check",
+      "reason": "exits 2 on this tree: no full named-defect run is recorded (issue 25); a run takes hours"
+    },
+    {
+      "target": "named-defects-gate-check",
+      "reason": "writes its manifest instead of comparing it, and runs tests for minutes"
+    },
+    {
+      "target": "recollection-check",
+      "reason": "counts rows a model run would send; compares no generated file"
+    },
+    {
+      "target": "withdrawal-check",
+      "reason": "compares the withdrawn pilot with rows in git history; no generator writes what it holds"
+    },
+    {
+      "target": "freeze-check",
+      "reason": "asks the remote for tags (network) and reads the state of the clone, which a scratch clone does not share"
+    },
+    {
+      "target": "paper-submission-check",
+      "reason": "fails today as it is built to (DECISIONS.md D100); it is a gate of stages, not a comparison of a generated file"
+    },
+    {
+      "target": "paper-choice-check",
+      "reason": "reads what DECISIONS.md records about the operator's choice; no generated file"
+    },
+    {
+      "target": "h4-signoff-anchor-check",
+      "reason": "network: asks the operator's GitHub account for a key; never run by this audit"
+    },
+    {
+      "target": "rfb-sqlite-check",
+      "reason": "needs the pinned RFB repositories under external/, which a scratch clone does not have"
+    },
+    {
+      "target": "ci-head-check",
+      "reason": "a gate on HEAD against the observed commits (DECISIONS.md D138); it fails by design between recordings and compares no generated file"
+    },
+    {
+      "target": "strict-json-signoff-check",
+      "reason": "holds the operator's unsigned record to the parsers and the packet; the record is not generated"
+    },
+    {
+      "target": "generated-map-check",
+      "reason": "the check of the map itself; it runs no generator"
+    },
+    {
+      "target": "merge-staleness-check",
+      "reason": "this audit, on one commit"
+    },
+    {
+      "target": "head-staleness-check",
+      "reason": "this audit, on one commit"
+    },
+    {
+      "target": "generated-staleness-records-check",
+      "reason": "says whether the audit's own records were read with the map as it is; rebuilds nothing"
+    },
+    {
+      "target": "generated-staleness-retirement-check",
+      "reason": "the machine control of the audit’s open retired-unread history scope and supplementary endpoint trace; adding it to the records it scopes would be self-referential, and it compares no generated output of another entry"
+    },
+    {
+      "target": "generated-staleness-coverage-boundary-check",
+      "reason": "the machine control of the D264 scoped prose-byte surveillance boundary and permanent unread-history limitation; it is part of the audit's own boundary machinery, self-referential if made an ordinary generated-output entry, and compares no generated output of another entry"
+    },
+    {
+      "target": "evidence-completion-matrix-check",
+      "reason": "added at the wave-16 integration without a traced endpoint record: the byte equality is held by tests/test_evidence_completion_matrix.py inside make test; this audit does not run tests, so the generated-staleness map explicitly sets the check aside as a coverage gap rather than inventing retired history coverage"
+    },
+    {
+      "target": "ci-wave15-run-classification-check",
+      "reason": "an offline contradiction/actionability check over hand-written wave-15 typed boundaries, the ledger, prose claims, justifications and git ancestry; it rebuilds nothing and writes no generated output"
+    },
+    {
+      "target": "ci-merged-runs-check",
+      "reason": "added at the wave-7 integration (D155) without a traced run: holds the hand-kept justification rows to the run ledger and the history of HEAD; rebuilds nothing"
+    },
+    {
+      "target": "ci-conversion-execution-check",
+      "reason": "added at the wave-14 integration (D238) without a traced run: an offline structural self-check of conversion planning over a synthetic descendant; it writes no generated output"
+    },
+    {
+      "target": "gb-renewal-record-check",
+      "reason": "added at the wave-7 integration (D155) without a traced run: holds the hand-kept, undecided renewal record to DECISIONS.md and the design manifest; rebuilds nothing"
+    },
+    {
+      "target": "legal-l234-prototype-tests-check",
+      "reason": "added at the wave-7 integration (D155) without a traced run: holds the record of one run of the prototype patches to the patches and its document; it does not repeat the run and prints stale with exit 0"
+    },
+    {
+      "target": "named-defects-harvest-check",
+      "reason": "added at the wave-7 integration (D155) without a traced run: holds each archived named-defect run to its file, its log and the gate lists; the archive is a run record no check repeats"
+    },
+    {
+      "target": "review-check",
+      "reason": "operator action added by D179: format-checks one returned reviewer file named at invocation; compares no generated file and refuses without RESPONSE"
+    },
+    {
+      "target": "operator-evidence-execution-matrix-check",
+      "reason": "added in wave 17 without a traced endpoint record: the byte equality is held by tests/test_operator_evidence_execution_matrix.py inside make test; this audit does not run tests, so the generated-staleness map explicitly sets the check aside as a coverage gap rather than inventing retired history coverage"
+    },
+    {
+      "target": "operator-evidence-endgame-check",
+      "reason": "added in wave 18 without a traced endpoint record: the byte equality is held by tests/test_operator_evidence_endgame.py inside make test; this audit does not run tests, so the generated-staleness map explicitly sets the check aside as a coverage gap rather than inventing retired history coverage"
+    },
+    {
+      "target": "ci-run-displacement-packet-check",
+      "reason": "added in wave 18 without a traced endpoint record: the byte equality is held by tests/test_ci_run_displacement.py inside make test; this audit does not run tests, so the generated-staleness map explicitly sets the check aside as a coverage gap rather than inventing retired history coverage"
+    }
+  ],
+  "outputs_not_mapped": [
+    {
+      "pattern": "data/manifests/ci_evidence/**",
+      "reason": "run records of hosted CI fetched from the network by `make ci-receipt-fetch`; an input of the entry ci-receipt"
+    },
+    {
+      "pattern": "data/manifests/gold_diff_d039.json",
+      "reason": "a comparison of two trees made once for a decision entry; one side is a past commit and no check target rebuilds it"
+    },
+    {
+      "pattern": "data/manifests/gold_diff_d055.json",
+      "reason": "a comparison of two trees made once for a decision entry; one side is a past commit and no check target rebuilds it"
+    },
+    {
+      "pattern": "data/manifests/t1_citation_gold_diff.json",
+      "reason": "a comparison of two trees made once for a decision entry; one side is a past commit and no check target rebuilds it"
+    },
+    {
+      "pattern": "data/manifests/t2_stepdown_gold_diff.json",
+      "reason": "a comparison of two trees made once for a decision entry; one side is a past commit and no check target rebuilds it"
+    },
+    {
+      "pattern": "data/manifests/l5_citation_gold_diff.json",
+      "reason": "a comparison of two trees made once for a decision entry; one side is a past commit and no check target rebuilds it"
+    },
+    {
+      "pattern": "data/manifests/named_defects_*",
+      "reason": "a record or a log of a named-defect run; `make named-defects-check` exits 2 on this tree (no full run recorded) and a run takes hours"
+    },
+    {
+      "pattern": "data/manifests/leak_probe.json",
+      "reason": "the Guard G-b evidence and its access log; only an authorized probe writes them (DECISIONS.md D058) and this audit never runs one"
+    },
+    {
+      "pattern": "data/manifests/leak_probe_access.json",
+      "reason": "the Guard G-b evidence and its access log; only an authorized probe writes them (DECISIONS.md D058) and this audit never runs one"
+    },
+    {
+      "pattern": "data/manifests/h4_operator_key.json",
+      "reason": "an operator's record, written by a person or a signature; not the output of a generator"
+    },
+    {
+      "pattern": "data/manifests/h4_signoff.json",
+      "reason": "an operator's record, written by a person or a signature; not the output of a generator"
+    },
+    {
+      "pattern": "data/manifests/strict_json_signoff.json",
+      "reason": "an operator's record, written by a person or a signature; not the output of a generator"
+    },
+    {
+      "pattern": "data/manifests/pilot_withdrawal.json",
+      "reason": "held by `withdrawal-check` and `recollection-check`, which compare with rows in git history and are set aside under checks_not_mapped"
+    },
+    {
+      "pattern": "data/manifests/pilot_pending_amendments.json",
+      "reason": "held by `withdrawal-check` and `recollection-check`, which compare with rows in git history and are set aside under checks_not_mapped"
+    },
+    {
+      "pattern": "data/manifests/recollection_inventory.json",
+      "reason": "held by `withdrawal-check` and `recollection-check`, which compare with rows in git history and are set aside under checks_not_mapped"
+    },
+    {
+      "pattern": "data/manifests/planalto_live_log.json",
+      "reason": "the record of a network fetch; nothing offline rebuilds it"
+    },
+    {
+      "pattern": "data/manifests/planalto_live_recheck.json",
+      "reason": "the record of a network fetch; nothing offline rebuilds it"
+    },
+    {
+      "pattern": "data/manifests/planalto_tipi_live_recheck.json",
+      "reason": "the record of a network fetch; nothing offline rebuilds it"
+    },
+    {
+      "pattern": "data/manifests/source_archive_live_log.json",
+      "reason": "the record of a network fetch; nothing offline rebuilds it"
+    },
+    {
+      "pattern": "data/manifests/source_archive_live_recheck.json",
+      "reason": "the record of a network fetch; nothing offline rebuilds it"
+    },
+    {
+      "pattern": "data/manifests/authorization_render_evidence.json",
+      "reason": "the record of a network fetch; nothing offline rebuilds it"
+    },
+    {
+      "pattern": "data/manifests/planalto_text_hash_interpreters.json",
+      "reason": "needs a raw cache, a second interpreter, the pinned RFB repositories or the live RFB calculator, none of which a scratch clone has"
+    },
+    {
+      "pattern": "data/manifests/rfb_repos_manifest.json",
+      "reason": "needs a raw cache, a second interpreter, the pinned RFB repositories or the live RFB calculator, none of which a scratch clone has"
+    },
+    {
+      "pattern": "data/manifests/rfb_sqlite_manifest.json",
+      "reason": "needs a raw cache, a second interpreter, the pinned RFB repositories or the live RFB calculator, none of which a scratch clone has"
+    },
+    {
+      "pattern": "data/manifests/rfb_diff_fuzz_receipt.json",
+      "reason": "needs a raw cache, a second interpreter, the pinned RFB repositories or the live RFB calculator, none of which a scratch clone has"
+    },
+    {
+      "pattern": "data/manifests/reproducibility_boundary.json",
+      "reason": "a known coverage gap of this map: a static derived artifact regenerated by scripts/reproducibility_boundary.py --write, with tests/test_reproducibility_boundary.py inside make test holding it byte-for-byte; this audit does not run tests, and no Makefile check target/map entry or traced endpoint record covers it yet"
+    },
+    {
+      "pattern": "data/manifests/statute_mutants_freshness.json",
+      "reason": "a status or progress record written beside a long run; its run's own entry is statute-mutants-report or strict-json-rehearsal"
+    },
+    {
+      "pattern": "data/manifests/strict_json_migration_rehearsal_run.json",
+      "reason": "a status or progress record written beside a long run; its run's own entry is statute-mutants-report or strict-json-rehearsal"
+    },
+    {
+      "pattern": "data/manifests/strict_json_migration_rehearsal_progress.jsonl",
+      "reason": "a status or progress record written beside a long run; its run's own entry is statute-mutants-report or strict-json-rehearsal"
+    },
+    {
+      "pattern": "data/manifests/generated_file_trace.json",
+      "reason": "the records of this audit; `make generated-staleness-records-check` says whether they were read with the map as it is, and rebuilding them is the audit itself"
+    },
+    {
+      "pattern": "data/manifests/generated_staleness_history.json",
+      "reason": "the records of this audit; `make generated-staleness-records-check` says whether they were read with the map as it is, and rebuilding them is the audit itself"
+    },
+    {
+      "pattern": "data/manifests/generated_file_trace_supplementary_wave14.json",
+      "reason": "a supplementary record of this audit at one fixed endpoint; the strict records reader holds its scope, endpoint, traced reads and output controls, and rerunning it is the audit itself"
+    },
+    {
+      "pattern": "data/manifests/generated_staleness_retirement.json",
+      "reason": "the open retirement disclosure of unread history coverage; make generated-staleness-retirement-check holds it exactly, and making it an entry of the records it scopes would be self-referential"
+    },
+    {
+      "pattern": "data/manifests/generated_staleness_targeted_block_controls.json",
+      "reason": "a scoped measured follow-up record of this audit at one fixed endpoint; the strict retirement reader holds its exact scope, endpoint, traced-read boundaries and noticed generated-content alterations, and rerunning it is measurement rather than a generated-output check"
+    },
+    {
+      "pattern": "data/manifests/generated_staleness_coverage_boundary.json",
+      "reason": "the D264 scoped coverage boundary of this audit: a byte-identity tripwire over hand-written prose segments plus a machine-explicit permanent unread-history limitation; the strict retirement reader holds it exactly, and making it an entry of the records it bounds would be self-referential"
+    },
+    {
+      "pattern": "data/manifests/adversarial_statute_audit.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/arm_harness.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/calc_grammar_comparison.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/ceclam_rulings.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/claims_gate_mutation.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/confirmatory_planted_effects.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/cst_pis_cofins_audit.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/freeze_readiness.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/heldout_dev_val_cal.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/index_leak_audit.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/item_subsets.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/raw_row_provenance_audit.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/replay_receipt.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/selective_figures.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/selective_planted_effects.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/t7_balanced_design.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/tipi_ipi_check.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/transition_components.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/prompt_frame_lane_reference.json",
+      "reason": "no Makefile target ending in -check holds it; where it is held, a test inside `make test` or `make replay` does, and this audit runs neither. A gap of the map, not a finding"
+    },
+    {
+      "pattern": "data/manifests/ci_merged_run_justifications.json",
+      "reason": "added at the wave-7 integration (D155) without a traced run: kept by hand; `make ci-merged-runs-check` holds it"
+    },
+    {
+      "pattern": "data/manifests/gb_renewal_record.json",
+      "reason": "added at the wave-7 integration (D155) without a traced run: kept by hand and undecided; `make gb-renewal-record-check` holds it"
+    },
+    {
+      "pattern": "data/manifests/legal_l234_prototype_tests.json",
+      "reason": "added at the wave-7 integration (D155) without a traced run: the record of one run; `make legal-l234-prototype-tests-check` holds it and does not repeat the run"
+    },
+    {
+      "pattern": "data/manifests/review_kind_plantings_repeat.json",
+      "reason": "added at the wave-7 integration (D155) without a traced run: the record of one repeat of the reviewer-kind plantings (D153); no check target rebuilds it"
+    },
+    {
+      "pattern": "data/manifests/evidence_completion_matrix.json",
+      "reason": "a known coverage gap of this map: a conservative derived artifact regenerated by scripts/evidence_completion_matrix.py build --write, with tests/test_evidence_completion_matrix.py inside make test holding it byte-for-byte; this audit does not run tests, and no traced endpoint record covers an entry added after the fixed endpoint"
+    },
+    {
+      "pattern": "data/manifests/operator_evidence_execution_matrix.json",
+      "reason": "a known coverage gap of this map: a conservative derived artifact regenerated by scripts/operator_evidence_execution_matrix.py build --write, with tests/test_operator_evidence_execution_matrix.py inside make test holding it byte-for-byte; this audit does not run tests, and no traced endpoint record covers an entry added after the fixed endpoint"
+    },
+    {
+      "pattern": "data/manifests/statute_freshness_endgame.json",
+      "reason": "a known coverage gap of this map: a conservative derived artifact regenerated by scripts/statute_freshness_endgame.py --write, with the endgame tests of tests/test_statute_mutants_report.py inside make test holding it byte-for-byte; this audit does not run tests, and no traced endpoint record covers an entry added after the fixed endpoint"
+    },
+    {
+      "pattern": "data/manifests/operator_evidence_endgame.json",
+      "reason": "a known coverage gap of this map: a conservative derived artifact regenerated by scripts/operator_evidence_endgame.py build --write, with tests/test_operator_evidence_endgame.py inside make test holding it byte-for-byte; this audit does not run tests, and no traced endpoint record covers an entry added after the fixed endpoint"
+    },
+    {
+      "pattern": "data/integration/ci_run_displacement_operator_packet.json",
+      "reason": "a known coverage gap of this map: a conservative derived artifact regenerated by scripts/ci_run_displacement.py packet --write, with tests/test_ci_run_displacement.py inside make test holding it byte-for-byte; this audit does not run tests, and no traced endpoint record covers an entry added after the fixed endpoint"
+    }
+  ]
 }
