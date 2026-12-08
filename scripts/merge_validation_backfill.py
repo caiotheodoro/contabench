@@ -296,7 +296,9 @@ def merge_rows(repo: Path, base: str, head: str, name: str) -> list[dict[str, An
                     }.get(receipt.get("kind"), "exact_receipt_absent"),
                     "exact_command": f"make validate-receipt SCRATCH=1 COMMIT={sha}",
                     "local_receipt_json": f"<receipts-dir>/{sha}.json",
-                    "local_receipt_log": f"<receipts-dir>/{sha}.log",
+                    "local_receipt_log": f"<receipts-dir>/{sha}.attempt<attempt>.log",
+                    "local_portable_companion": f"<receipts-dir>/{sha}.portable.json",
+                    "local_compressed_log": f"<receipts-dir>/{sha}.attempt<attempt>.log.gz",
                     "committed_receipt_json_after_adoption": f"{RECEIPT_DIR_REL}/{sha}.json",
                 },
             }
@@ -380,7 +382,7 @@ def build_backfill(repo: Path, base: str, head: str, name: str) -> dict[str, Any
             "exact_validate_receipt": {
                 "command_template": "make validate-receipt SCRATCH=1 COMMIT=<merge-commit>",
                 "implementation": "scripts/integration_gate.py record-validate --scratch --commit <merge-commit>",
-                "writes_outside_tree": ".git/contabench/validate_receipts/<merge-commit>.json and .log",
+                "writes_outside_tree": ".git/contabench/validate_receipts/<merge-commit>.json, <merge-commit>.portable.json and attempt-specific .log/.log.gz files",
                 "ordering": "sequential, one validation process at a time",
                 "failure_rule": (
                     "a non-zero receipt is exact evidence of failure and is never edited, "
@@ -388,7 +390,7 @@ def build_backfill(repo: Path, base: str, head: str, name: str) -> dict[str, Any
                     "receipt exists is not validation evidence"
                 ),
                 "adoption_rule": (
-                    "a descendant may copy ancestor receipts with make integration-adopt-receipts; "
+                    "a descendant may copy ancestor receipts and exact portable companions with make integration-adopt-receipts; "
                     "a commit never carries a receipt of itself"
                 ),
             },

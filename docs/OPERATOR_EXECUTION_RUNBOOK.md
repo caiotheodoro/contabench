@@ -2434,9 +2434,9 @@ Relation to the package phases below: these rows are the canonical row-level own
 
 | Input | Role | SHA-256 | Bytes |
 |---|---|---|---|
-| data/manifests/operator_decision_register.json | owner/operator decision inventory | `16f7a87367acac36ca0e5480a5e62256edf9ebba8e16ae184992a4b9d9859fe4` | 93090 |
+| data/manifests/operator_decision_register.json | owner/operator decision inventory | `695803e579275f12c387236db46c864e35301633ce44ab1ae6f3b7810e79330a` | 93090 |
 | data/manifests/operator_decision_agenda.json | mechanically minimum decision subsets | `f7f39a74b1bf87ebe88aa5a9d8d651ae41a9749f9ca630ba46194731b36cd524` | 312689 |
-| data/manifests/closure_matrix.json | open gates and action refusals | `bc1c7f5104f9ea179e43f325cfa7d09202fd2f52a1034ed3643afbaa466365cb` | 423656 |
+| data/manifests/closure_matrix.json | open gates and action refusals | `ef5e497e1785538cefa8d03d7e8078b3741c0deba6d242b779071e13da7c0508` | 424087 |
 | data/manifests/freeze_readiness.json | freeze and paper readiness items | `9b61b90d8822b2ccd4a2f4be67853f583627c6be77fa9c74e3529e4af8c73998` | 7781 |
 | data/manifests/review_operator_packet.json | professional-review operator packet | `1b1d279d9a6e495e403aec9e48b992920bd36d3e9c981a89c2df54d8329b5724` | 60093 |
 | data/manifests/review_production_path.json | professional-review refusal state | `cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd` | 41907 |
@@ -2468,7 +2468,7 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/statute_report_adoption.json | statute-mutant adoption state | `34a8ec125b63ac6531131ce165c0b54dc4829a0f6f734c28d9d3c1afc492effa` | 10251 |
 | data/manifests/named_defects_report.json | old named-defect report state | `0bf9ebc1be2f3989735c9165303432ff5230b7aebfcbfd66d353736af410a099` | 45162 |
 | data/manifests/gb_renewal_record.json | G-b renewal decision state | `342a4f7c6cd947cd66b7d82f31dc91a819b6ce17a517eb621d39515732aea973` | 646 |
-| data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `e40cbf262c072cc89d510dab60f4711af4bfee9de0a7c93e7f7076b88e9faf81` | 97184 |
+| data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `6252b8e160b3706bd0c1394d72b988d843473290e9561206fe12bfcbf75f6013` | 97184 |
 | scripts/operator_execution_runbook.py | this generator | `eb650e4a4d34e0197a5431879c87cb80f17c82d0342caea3fe6d5a3a1afa2fd8` | 125822 |
 | data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json | commit-scoped local validation receipt inventory | `16ee0f2524d15b69d1c4cf1659d4fb63edb1b7848f28b5a908e86dc40605f490` | 1317 |
 | data/integration/validate_receipts/293159ff7b1adf522d77c892d0d94e5b5759b7d6.json | commit-scoped local validation receipt inventory | `c03d7508147b605bf69be87b0d9f930b305a6e1c0b9cab8719410cdfdef3e780` | 1709 |

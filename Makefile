@@ -864,7 +864,7 @@ gb-renewal-design-check: ## The committed renewal design and its document block 
 gb-renewal-record-check: ## data/manifests/gb_renewal_record.json against DECISIONS.md, the engine, the design manifest and the ledger. Passes on the undecided record; grants nothing. Not part of validate.
 	PYTHONPATH=src $(PYTHON) scripts/gb_renewal_design.py --record-check
 
-.PHONY: integration-lanes integration-step integration-chain integration-chain-check integration-chain-report integration-skip-list validate-receipt validate-receipt-harvest validate-receipt-status integration-adopt-receipts push-gate-install push-gate-status integration-gate-controls integration-gate-controls-check merge-validation-backfill merge-validation-backfill-check merge-validation-backfill-collect merge-validation-backfill-status merge-validation-structural-barrier merge-validation-structural-barrier-check
+.PHONY: integration-lanes integration-step integration-chain integration-chain-check integration-chain-report integration-skip-list validate-receipt validate-receipt-harvest validate-receipt-status integration-adopt-receipts push-gate-install push-gate-status integration-gate-controls integration-gate-controls-check merge-validation-backfill merge-validation-backfill-check merge-validation-backfill-collect merge-validation-backfill-status merge-validation-structural-barrier merge-validation-structural-barrier-check validation-receipt-portability validation-receipt-portability-check validation-receipt-portability-verify
 INTEGRATION_GATE = $(PYTHON) scripts/integration_gate.py --pytest $(PYTEST) --ruff $(RUFF)
 integration-lanes: ## Before merging: does each lane tip in REFS="a b ..." collect its tests and pass lint, read in a scratch clone with the tip's own Makefile? Exits 2 naming the tips that do not (DECISIONS.md D160). Writes nothing.
 	@if [ -z "$(REFS)" ]; then echo "integration-lanes needs REFS=\"<lane ref> ...\"" >&2; exit 2; fi
@@ -914,7 +914,7 @@ integration-chain-report: ## Beside each recorded commit: testable or not, a val
 integration-skip-list: ## The commits the chain records name as not testable, one per line, for git bisect skip.
 	@$(INTEGRATION_GATE) skip-list
 
-validate-receipt: ## Run make validate on COMMIT (default HEAD) of a clean tree (SCRATCH=1: exact historic commits too, without moving this checkout) and write its receipt outside the tree; the push gate reads it. Exit 1 when validate failed or left the tree changed, 2 when the tree is not the commit (D160). Durable progress is written before the command starts; VALIDATE_TIMEOUT=seconds is an explicit runner bound whose expiry is incomplete evidence, never a validation failure.
+validate-receipt: ## Run make validate on COMMIT (default HEAD) of a clean tree (SCRATCH=1: exact historic commits too, without moving this checkout) and write its receipt outside the tree; the push gate reads it. Exit 1 when validate failed or left the tree changed, 2 when the tree is not the commit (D160). Revision-2 receipts also carry controlled-environment capture and a portable companion with a compressed complete log; scratch remains non-sterile recorder-tool evidence. Durable progress is written before the command starts, with attempt-specific logs; VALIDATE_TIMEOUT=seconds is an explicit runner bound whose expiry is incomplete evidence, never a validation failure.
 	$(INTEGRATION_GATE) record-validate $(if $(SCRATCH),--scratch,) --commit $(or $(COMMIT),HEAD) $(if $(VALIDATE_TIMEOUT),--validate-timeout $(VALIDATE_TIMEOUT),)
 
 validate-receipt-harvest: ## Harvest durable validate-progress state of COMMIT (default HEAD) without rerunning validation: a dead running attempt becomes an unobserved interruption, never a failure or pass.
@@ -923,8 +923,18 @@ validate-receipt-harvest: ## Harvest durable validate-progress state of COMMIT (
 validate-receipt-status: ## Would the push gate let COMMIT (default HEAD) through? Reads the local receipt; runs nothing. If none exists, prints durable interrupted/timeout progress state when present.
 	$(INTEGRATION_GATE) receipt-status --commit $(or $(COMMIT),HEAD)
 
-integration-adopt-receipts: ## Copy the local validate receipts of ancestors of HEAD (never of HEAD) into data/integration/validate_receipts/ and rebuild the document block.
+integration-adopt-receipts: ## Copy the local validate receipts of ancestors of HEAD (never of HEAD), plus their schema-valid portable companions and digest-valid compressed complete logs, into data/integration/validate_receipts/ and rebuild the document block.
 	$(INTEGRATION_GATE) adopt-receipts
+
+validation-receipt-portability: ## Rebuild the committed validation-receipt portability manifest from committed raw receipts, portable companions and compressed logs. Offline; reruns no validation (D278).
+	$(PYTHON) scripts/validation_receipt_portability.py build --write
+
+validation-receipt-portability-check: ## The committed validation-receipt portability manifest is what this tree gives. Offline; reruns no validation (also a test).
+	$(PYTHON) scripts/validation_receipt_portability.py build
+
+validation-receipt-portability-verify: ## Independent-verifier consumption check of one portable package: make validation-receipt-portability-verify PACKAGE=<file>. Artifact integrity only, never a validation verdict or sterile/hosted evidence.
+	@if [ -z "$(PACKAGE)" ]; then echo "validation-receipt-portability-verify needs PACKAGE=<portable receipt package>" >&2; exit 2; fi
+	$(PYTHON) scripts/validation_receipt_portability.py verify-file "$(PACKAGE)"
 
 push-gate-install: ## Install the pre-push hook of this clone: a push to a ref named in data/integration/push_gate.json is refused without a validate receipt of the commit pushed. Local only; git push --no-verify goes past it. Leaves another hook as it is.
 	$(INTEGRATION_GATE) install-hook

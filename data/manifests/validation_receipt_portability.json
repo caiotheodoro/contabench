@@ -1,0 +1,136 @@
+{
+  "schema": "contabench.validation_receipt_portability.v1",
+  "what": "A committed portability manifest for local validate receipts. It binds raw receipts, portable companions and compressed complete logs by digest and states exactly how an independent verifier may consume them. It is evidence bookkeeping, not validation.",
+  "decision": "DECISIONS.md D278",
+  "generated_by": "scripts/validation_receipt_portability.py build --write",
+  "receipt_count": 4,
+  "portable_receipt_count": 0,
+  "legacy_limited_receipt_count": 4,
+  "receipts": [
+    {
+      "commit": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+      "raw_receipt": {
+        "path": "data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json",
+        "sha256": "16ee0f2524d15b69d1c4cf1659d4fb63edb1b7848f28b5a908e86dc40605f490",
+        "bytes": 1317
+      },
+      "rc": 0,
+      "mode": "in_place",
+      "receipt_format_revision": 1,
+      "environment_capture_present": false,
+      "portable_package": null,
+      "compressed_complete_log_present": false,
+      "artifact_integrity": "legacy_raw_receipt_only",
+      "evidence_class": "legacy_committed_receipt_limited",
+      "limitations": [
+        "legacy revision-1 receipt: no schema-bound environment capture",
+        "no portable complete-log companion is committed",
+        "the progress path inside the raw receipt is machine-local and not portable",
+        "the evidence remains one local noncryptographic run, never hosted or sterile evidence",
+        "in-place mode is weaker than exact scratch-source checkout because ignored files can remain in the worktree"
+      ]
+    },
+    {
+      "commit": "293159ff7b1adf522d77c892d0d94e5b5759b7d6",
+      "raw_receipt": {
+        "path": "data/integration/validate_receipts/293159ff7b1adf522d77c892d0d94e5b5759b7d6.json",
+        "sha256": "c03d7508147b605bf69be87b0d9f930b305a6e1c0b9cab8719410cdfdef3e780",
+        "bytes": 1709
+      },
+      "rc": 2,
+      "mode": "scratch_clone",
+      "receipt_format_revision": 1,
+      "environment_capture_present": false,
+      "portable_package": null,
+      "compressed_complete_log_present": false,
+      "artifact_integrity": "legacy_raw_receipt_only",
+      "evidence_class": "legacy_committed_receipt_limited",
+      "limitations": [
+        "legacy revision-1 receipt: no schema-bound environment capture",
+        "no portable complete-log companion is committed",
+        "the progress path inside the raw receipt is machine-local and not portable",
+        "the evidence remains one local noncryptographic run, never hosted or sterile evidence"
+      ]
+    },
+    {
+      "commit": "5d918c3496899aa0d475a1f4fc57a1747353a204",
+      "raw_receipt": {
+        "path": "data/integration/validate_receipts/5d918c3496899aa0d475a1f4fc57a1747353a204.json",
+        "sha256": "c24c3984f5493a7abbedd998623a3e838a44a5a96ee4d9b24d4fe665857e04bf",
+        "bytes": 1208
+      },
+      "rc": 2,
+      "mode": "scratch_clone",
+      "receipt_format_revision": 1,
+      "environment_capture_present": false,
+      "portable_package": null,
+      "compressed_complete_log_present": false,
+      "artifact_integrity": "legacy_raw_receipt_only",
+      "evidence_class": "legacy_committed_receipt_limited",
+      "limitations": [
+        "legacy revision-1 receipt: no schema-bound environment capture",
+        "no portable complete-log companion is committed",
+        "the progress path inside the raw receipt is machine-local and not portable",
+        "the evidence remains one local noncryptographic run, never hosted or sterile evidence"
+      ]
+    },
+    {
+      "commit": "98fff1a9e2720afa936178eb85386b2e40c16b3e",
+      "raw_receipt": {
+        "path": "data/integration/validate_receipts/98fff1a9e2720afa936178eb85386b2e40c16b3e.json",
+        "sha256": "628a7c46365e83857674c7eece149a6b45dc89e57d59843f52eb0771e6f69912",
+        "bytes": 1012
+      },
+      "rc": 0,
+      "mode": "scratch_clone",
+      "receipt_format_revision": 1,
+      "environment_capture_present": false,
+      "portable_package": null,
+      "compressed_complete_log_present": false,
+      "artifact_integrity": "legacy_raw_receipt_only",
+      "evidence_class": "legacy_committed_receipt_limited",
+      "limitations": [
+        "legacy revision-1 receipt: no schema-bound environment capture",
+        "no portable complete-log companion is committed",
+        "the progress path inside the raw receipt is machine-local and not portable",
+        "the evidence remains one local noncryptographic run, never hosted or sterile evidence"
+      ]
+    }
+  ],
+  "consumer_controls": {
+    "fresh_clone_rule": "a receipt left only under .git/contabench/validate_receipts is absent from a fresh clone; that absence is a portability limitation, not evidence that the local run did not happen",
+    "scratch_sterile_rule": "scratch_clone means the exact git source tree was checked out outside the recording tree. It does not mean sterile: recorder/host Python, pytest, ruff and installed distributions were used",
+    "controlled_environment_rule": "revision-2 receipts use a controlled environment allowlist and record no inherited values; this reduces hidden environment influence but remains non-sterile local evidence",
+    "independent_verifier_must": [
+      "use verify-file or equivalent digest checks before consuming a portable package",
+      "bind commit and tree through git objects, not filenames",
+      "decompress the complete log and compare all digests and counts",
+      "refuse compressed-log names that are paths or do not bind the exact commit and attempt",
+      "separate artifact integrity from validation outcome by reading validation_rc explicitly",
+      "classify legacy raw receipts as limited rather than treating missing environment capture as sterility or contamination evidence"
+    ],
+    "never_accepted_as": [
+      "hosted CI matrix evidence",
+      "cryptographic authenticity, signature or non-repudiation",
+      "sterile/clean-room evidence",
+      "evidence for any commit other than the exact commit/tree named",
+      "evidence that an interrupted or timed-out attempt passed or failed validation"
+    ]
+  },
+  "input_hashes": {
+    "data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json": "16ee0f2524d15b69d1c4cf1659d4fb63edb1b7848f28b5a908e86dc40605f490",
+    "data/integration/validate_receipts/293159ff7b1adf522d77c892d0d94e5b5759b7d6.json": "c03d7508147b605bf69be87b0d9f930b305a6e1c0b9cab8719410cdfdef3e780",
+    "data/integration/validate_receipts/5d918c3496899aa0d475a1f4fc57a1747353a204.json": "c24c3984f5493a7abbedd998623a3e838a44a5a96ee4d9b24d4fe665857e04bf",
+    "data/integration/validate_receipts/98fff1a9e2720afa936178eb85386b2e40c16b3e.json": "628a7c46365e83857674c7eece149a6b45dc89e57d59843f52eb0771e6f69912",
+    "scripts/integration_gate.py": "ed922047a25e281d6672cd58ceee7fc4739d7b49b50363572d54d2700a2efe28",
+    "scripts/validation_receipt_portability.py": "f80f62f65bee07ecac2e795ae5a2c8b248f0fd3a42f78f277082356b5e1c67dc"
+  },
+  "problems": [],
+  "limits": [
+    "the manifest cannot recover a receipt that was never adopted or committed",
+    "a valid digest chain is tamper-evidence for committed bytes, not cryptographic proof of who ran validation",
+    "the complete log can contain machine-local paths inside output text even when package metadata avoids them; it is evidence, not a claim of sterility",
+    "the progress digest is local corroboration only: adoption does not copy progress state, so a fresh clone cannot recompute that digest unless the progress file is independently supplied",
+    "absence of a portable companion on a legacy receipt is a limitation of that evidence, not proof of contamination or fabrication"
+  ]
+}
