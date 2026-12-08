@@ -441,6 +441,8 @@ WRITTEN_BY = {
     "docs/OPERATOR_EXECUTION_RUNBOOK.md": "make operator-execution-runbook",
     "data/manifests/evidence_completion_matrix.json": "make evidence-completion-matrix",
     "docs/EVIDENCE_COMPLETION_MATRIX.md": "make evidence-completion-matrix",
+    "data/manifests/operator_evidence_execution_matrix.json": "make operator-evidence-execution-matrix",
+    "docs/OPERATOR_EVIDENCE_EXECUTION_MATRIX.md": "make operator-evidence-execution-matrix",
     "data/manifests/evidence_provenance.json": "make evidence-provenance",
     "docs/EVIDENCE_PROVENANCE.md": "make evidence-provenance",
     "data/manifests/statute_report_adoption_history.json": (

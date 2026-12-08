@@ -145,7 +145,7 @@ A run whose job records and logs are in the tree. One row per commit.
 
 ## Ledger rows that are not observations
 
-`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-07T10:05:31Z and lists `284` runs of the workflow; `133` are the observations above and `151` are rows only, of which `44` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
+`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-08T06:06:45Z and lists `285` runs of the workflow; `133` are the observations above and `152` are rows only, of which `45` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
 
 | Run | Branch | Commit | Created | Conclusion | Sub-target running | Observed |
 |---|---|---|---|---|---|---|
@@ -301,6 +301,7 @@ A run whose job records and logs are in the tree. One row per commit.
 | `47784041335` | `contabench-wave17/statute-fresh-currenttree-measurement` | `044a3bdc9c753d64544e8a9a2488402a9a3d8eac` | 2026-12-07T08:50:07Z | failure | `test` | no |
 | `47786888699` | `contabench-wave17-integrated` | `9890fb031f07f6f32338388c09207be756421f6d` | 2026-12-07T09:08:06Z | cancelled | `test` | no |
 | `47794311386` | `contabench-wave17-integrated` | `f3f516f4fae46f27c58b8e001d75f4ed30144d12` | 2026-12-07T09:51:58Z | cancelled | `test` | no |
+| `47798101625` | `contabench-wave17-integrated` | `f3262dd7d06087a5678e30de25e1827ba643b545` | 2026-12-07T10:14:21Z | failure | `test` | no |
 
 Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_creation` holds; `every_observed_run_is_listed_once` holds; `every_listed_row_agrees_with_the_observed_run` holds; `every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something` **does not hold**; `fetched_no_earlier_than_every_observed_run_ended` holds.
 
@@ -435,6 +436,7 @@ Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_c
 | `47784041335` | `044a3bdc9c753d64544e8a9a2488402a9a3d8eac` | failure | DECISIONS.md D270; ISSUES.md issue 16 | `ledger_row_only` | no |
 | `47786888699` | `9890fb031f07f6f32338388c09207be756421f6d` | cancelled | DECISIONS.md D270; ISSUES.md issue 16 | `ledger_row_only` | no |
 | `47794311386` | `f3f516f4fae46f27c58b8e001d75f4ed30144d12` | cancelled | DECISIONS.md D270; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `47798101625` | `f3262dd7d06087a5678e30de25e1827ba643b545` | failure | DECISIONS.md D271; ISSUES.md issue 16 | `ledger_row_only` | no |
 
 ## The commit that holds this file
 
