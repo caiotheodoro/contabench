@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget and failed_tests are read from the log of a job that did not succeed, which is not stored; for a cancelled job failed_subtarget is the sub-target that was running when the job was cancelled, not one that failed.",
-  "fetched_at": "2026-12-07T10:05:31Z",
+  "fetched_at": "2026-12-08T06:06:45Z",
   "runs": [
     {
       "id": 46576852079,
@@ -15785,6 +15785,68 @@
           ],
           "failed_subtarget": "test",
           "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 47798101625,
+      "run_number": 285,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave17-integrated",
+      "head_sha": "f3262dd7d06087a5678e30de25e1827ba643b545",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-07T10:14:21Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47798101625",
+      "jobs": [
+        {
+          "id": 146556881256,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": []
+        },
+        {
+          "id": 146556880832,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_chronology.py::test_an_earlier_failed_run_of_a_commit_observed_green_is_named_beside_the_verdict",
+            "tests/test_ci_conversion_execution.py::test_the_wave16_conversion_record_is_exactly_answered_by_committed_evidence",
+            "tests/test_ci_receipt.py::test_a_ledger_fetched_before_an_observed_run_ended_is_reported",
+            "tests/test_ci_receipt.py::test_a_ledger_that_calls_the_red_run_a_success_disagrees_with_the_stored_run",
+            "tests/test_ci_receipt.py::test_check_fails_on_a_stale_table_and_on_a_stale_receipt",
+            "tests/test_ci_receipt.py::test_check_passes_on_a_copy_of_the_committed_state",
+            "tests/test_ci_receipt.py::test_committed_ledger_is_consistent_with_every_observation",
+            "tests/test_ci_run_displacement.py::test_a_run_cancelled_whole_on_another_branch_fails_the_receipt_as_the_rule_in_force_says",
+            "tests/test_ci_run_displacement.py::test_check_exits_by_the_rule_named_and_a_rule_not_in_force_says_so",
+            "tests/test_ci_run_displacement.py::test_the_committed_ledger_lists_the_run_of_d144_and_the_rule_in_force_spares_it",
+            "tests/test_ci_run_displacement.py::test_under_the_rule_in_force_the_reader_and_the_receipt_agree_on_the_committed_evidence[cancelled]",
+            "tests/test_ci_run_displacement.py::test_under_the_rule_in_force_the_reader_and_the_receipt_agree_on_the_committed_evidence[failure]",
+            "tests/test_ci_run_displacement.py::test_under_the_rule_in_force_the_reader_and_the_receipt_agree_on_the_committed_evidence[success]",
+            "tests/test_evidence_completion_matrix.py::test_committed_outputs_are_what_the_tree_gives",
+            "tests/test_loss_profile_decision_deepening.py::test_committed_manifest_and_document_are_what_the_tree_builds",
+            "tests/test_loss_profile_derivation.py::test_the_committed_manifest_and_document_are_what_the_tree_gives",
+            "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current",
+            "tests/test_operator_decisions.py::test_committed_register_and_document_are_what_the_tree_gives",
+            "tests/test_reproducibility_boundary.py::test_committed_manifest_and_document_block_are_what_the_tree_gives",
+            "tests/test_review_operator_packet.py::test_operator_file_hashes_are_exactly_the_committed_bytes",
+            "tests/test_review_operator_packet.py::test_record_and_document_are_what_this_tree_gives",
+            "tests/test_signing_reader_parity.py::test_the_committed_manifest_and_block_are_what_the_tree_gives",
+            "tests/test_strict_json_decision_evidence.py::test_committed_manifest_and_document_block_are_what_the_tree_produces",
+            "tests/test_strict_json_decision_evidence.py::test_the_working_tree_parsers_are_not_touched_by_a_build",
+            "tests/test_strict_json_policy_consequences.py::test_manifest_and_document_are_what_the_tree_produces"
+          ]
         }
       ]
     }

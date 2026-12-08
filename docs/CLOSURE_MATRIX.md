@@ -219,7 +219,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
 | N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 0 of 1 |
 
-### Entries D103 to D270 and the gates that carry what each left open
+### Entries D103 to D271 and the gates that carry what each left open
 
 | Entry | Gates | Open among them |
 |---|---|---|
@@ -391,4 +391,5 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | D268 | none: the unified closure/operator execution agenda only re-reads and joins the existing closure matrix, operator register and operator decision agenda as machine-checked scheduling rows; it decides, signs, waives, stages or closes no gate, creates no professional, legal, strict, H4, loss-profile, paper, validation, CI, probe, frozen-split, statute, named-defect or RFB evidence, and every owner/operator and outside-evidence question remains open | 0 of 0 |
 | D269 | none: the wave-17 integration rekeys parallel lane-local D261 collisions, integrates eight content lanes, rejects only a redundant narrower hardening lane, preserves the named-defect watchdog refusal as incomplete evidence and validates nothing by itself; the recursive conversion and statute measurement remain exactly scoped, no professional, legal, strict, signing, H4, loss-profile, paper-choice, statute-adoption, named-defect, push-gate, merge-chain, timeout, reattempt, displacement, probe-authorization or other owner/operator question is decided, and no closure gate is signed, waived, staged or closed | 0 of 0 |
 | D270 | none: the entry discloses hosted wave-17 run states and recording boundaries exactly; it converts no evidence, closes no gate and decides nothing | 0 of 0 |
+| D271 | none: the entry records the completed wave-17 final hosted failure only as typed temporary debt, converts exactly one superseded whole cancellation to the pre-existing permanent-cancellation kind when its ledger condition holds, corrects stale conversion prose, an overbroad regression assertion and the strict reversal hash-owner bookkeeping, preserves the displacement blocker, converts no failure or partial cancellation into evidence, closes no gate and decides nothing | 0 of 0 |
 <!-- END GENERATED: closure-matrix -->

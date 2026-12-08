@@ -250,8 +250,16 @@ def test_the_wave16_conversion_record_is_exactly_answered_by_committed_evidence(
         (ROOT / "data/manifests/ci_merged_run_justifications.json").read_text(encoding="utf-8")
     )["justifications"]
     assert not {row["run_id"] for row in red} & {row["run_id"] for row in justifications}
+    # The regression protected here is conversion of the fixed 67-row pre-wave-17 input.
+    # `disclosed_until_first_green_descendant` is also the designed mechanism for newly
+    # disclosed later debt, so a blanket no-temporary-rows assertion would contradict the
+    # recording protocol. What must not happen is a converted commit remaining temporary.
+    converted_commits = {row["sha"] for row in red}
     assert not [
-        row for row in justifications if row["kind"] == "disclosed_until_first_green_descendant"
+        row
+        for row in justifications
+        if row["kind"] == "disclosed_until_first_green_descendant"
+        and row["head_sha"] in converted_commits
     ]
 
     before_text = subprocess.run(
