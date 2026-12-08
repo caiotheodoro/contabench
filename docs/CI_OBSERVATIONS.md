@@ -435,6 +435,7 @@ Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_c
 | `47784041335` | `044a3bdc9c753d64544e8a9a2488402a9a3d8eac` | failure | DECISIONS.md D270; ISSUES.md issue 16 | `ledger_row_only` | no |
 | `47786888699` | `9890fb031f07f6f32338388c09207be756421f6d` | cancelled | DECISIONS.md D270; ISSUES.md issue 16 | `ledger_row_only` | no |
 | `47794311386` | `f3f516f4fae46f27c58b8e001d75f4ed30144d12` | cancelled | DECISIONS.md D270; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `47798101625` | `f3262dd7d06087a5678e30de25e1827ba643b545` | failure | DECISIONS.md D271; ISSUES.md issue 16 | `not_recorded` | no record to compare |
 
 ## The commit that holds this file
 

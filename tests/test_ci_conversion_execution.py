@@ -249,10 +249,25 @@ def test_the_wave16_conversion_record_is_exactly_answered_by_committed_evidence(
     justifications = json.loads(
         (ROOT / "data/manifests/ci_merged_run_justifications.json").read_text(encoding="utf-8")
     )["justifications"]
-    assert not {row["run_id"] for row in red} & {row["run_id"] for row in justifications}
-    assert not [
-        row for row in justifications if row["kind"] == "disclosed_until_first_green_descendant"
-    ]
+    red_ids = {row["run_id"] for row in red}
+    assert not red_ids & {row["run_id"] for row in justifications}
+
+    # The regression is scoped to the immutable pre-conversion input. Wave-17 recording
+    # legitimately added later temporary rows after that input was converted; those rows are
+    # separate debt and must not make the executed wave-16 conversion look unexecuted.
+    pre_conversion = ce.wave16_pre_conversion_state(ROOT)
+    pre_conversion_temporary = {
+        row["run_id"]
+        for row in pre_conversion["justifications"]["justifications"]
+        if row["kind"] == "disclosed_until_first_green_descendant"
+    }
+    assert red_ids == pre_conversion_temporary
+    current_temporary = {
+        row["run_id"]
+        for row in justifications
+        if row["kind"] == "disclosed_until_first_green_descendant"
+    }
+    assert not current_temporary & pre_conversion_temporary
 
     before_text = subprocess.run(
         [
