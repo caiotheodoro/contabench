@@ -27,7 +27,7 @@
   },
   "readiness": {
    "path": "data/manifests/statute_mutant_rerun_readiness.json",
-   "sha256": "cdcb0033999a8ff9868ede695c1b17d4f84255ddc390a9db317f26f960b4c1fc"
+   "sha256": "ec374762f018954b58af81cf968a0be49892ce129e4180a137d3af3b03d86e54"
   },
   "closure_matrix": {
    "path": "data/manifests/closure_matrix.json"
@@ -253,6 +253,18 @@
     "consequence": "executes on mutants but no row and no control failure of the report rests on it; its movement breaks byte identity and can move a future control list, which is why byte identity cannot be restored without a fresh full run, yet no standing kill is unsupported by it"
    },
    {
+    "path": "tests/test_pytest_exact_coverage.py",
+    "how": "added",
+    "role": "test_module",
+    "classification": "executing_not_row_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": false,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "executes on mutants but no row and no control failure of the report rests on it; its movement breaks byte identity and can move a future control list, which is why byte identity cannot be restored without a fresh full run, yet no standing kill is unsupported by it"
+   },
+   {
     "path": "tests/test_reproducibility_boundary.py",
     "how": "changed",
     "role": "test_module",
@@ -263,6 +275,18 @@
     "would_execute_on_a_mutant": true,
     "test_files_importing_or_naming_it": [],
     "consequence": "control-bearing: the report's control failures name tests of this file; its movement can move the control list of a future run but no killed row rests on it"
+   },
+   {
+    "path": "tests/test_segmented_validate.py",
+    "how": "changed",
+    "role": "test_module",
+    "classification": "executing_not_row_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": false,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "executes on mutants but no row and no control failure of the report rests on it; its movement breaks byte identity and can move a future control list, which is why byte identity cannot be restored without a fresh full run, yet no standing kill is unsupported by it"
    },
    {
     "path": "tests/test_statute_mutants_report.py",
@@ -278,11 +302,11 @@
    }
   ],
   "totals": {
-   "differing": 19,
+   "differing": 21,
    "row_bearing": 0,
    "control_bearing": 3,
    "never_run_on_a_mutant": 1,
-   "would_execute_on_a_mutant": 18
+   "would_execute_on_a_mutant": 20
   },
   "why_the_class_is_what_it_is": "0 differing files are row-bearing and the adoption record lists 0 kills not supported: no moved file carries a standing kill, so every killed row still rests on tests that did not move, while the files that did move would execute on a mutant and therefore break byte identity. That combination is exactly kills_supported: weaker than byte identity, stronger than partly_supported, and never an owner decision."
  },

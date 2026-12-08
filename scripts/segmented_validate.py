@@ -232,6 +232,20 @@ def target_recipe_text(makefile_text: str, target: str) -> list[str]:
 def target_recipe(makefile: Path, target: str) -> list[str]:
     return target_recipe_text(makefile.read_text(encoding="utf-8", errors="replace"), target)
 
+EXACT_COVERAGE_TEST_RECIPE = [
+    '@echo "pytest-execution: workers=$(PYTEST_WORKERS) dist=$(if $(filter-out 1,$(PYTEST_WORKERS)),loadfile,serial) exact_coverage_audit=$(PYTEST_EXACT_AUDIT)"; \\',
+    'xml_file="$$(mktemp)"; \\',
+    'pytest_rc=0; \\',
+    'PYTHONPATH=src $(PYTEST) -q $(PYTEST_PARALLEL_ARGS) --junitxml="$$xml_file" || pytest_rc=$$?; \\',
+    'audit_rc=0; \\',
+    'if [ "$$pytest_rc" -eq 0 ] && [ "$(PYTEST_EXACT_AUDIT)" = "1" ]; then \\',
+    '$(PYTHON) scripts/pytest_exact_coverage.py audit --pytest "$(PYTEST)" --junit "$$xml_file" || audit_rc=$$?; \\',
+    'fi; \\',
+    'rm -f "$$xml_file"; \\',
+    'if [ "$$pytest_rc" -ne 0 ]; then exit "$$pytest_rc"; fi; \\',
+    'exit "$$audit_rc"',
+]
+
 
 def validate_plan(repo: Path, commit: str | None = None) -> dict[str, Any]:
     """The validate recipe of the recorded commit, refusing a shape this runner cannot reproduce."""
@@ -256,15 +270,24 @@ def validate_plan(repo: Path, commit: str | None = None) -> dict[str, Any]:
     if steps.count("test") != 1:
         raise SegmentedError("the validate recipe does not contain exactly one `$(MAKE) test` step")
     test_recipe = target_recipe_text(text, "test")
-    if test_recipe != ["PYTHONPATH=src $(PYTEST) -q"]:
+    if test_recipe == ["PYTHONPATH=src $(PYTEST) -q"]:
+        canonical_test_recipe = test_recipe[0]
+    elif test_recipe == EXACT_COVERAGE_TEST_RECIPE:
+        # The hosted-throughput recipe wraps the same overridable pytest invocation in JUnit
+        # exact-coverage accounting. The segmented runner disables that outer audit because
+        # its passive reporter performs stricter per-segment node accounting already. The
+        # comparison is exact: another shell shape is refused rather than reinterpreted.
+        canonical_test_recipe = "PYTHONPATH=src $(PYTEST) -q"
+    else:
         raise SegmentedError(
-            "the test recipe is not exactly `PYTHONPATH=src $(PYTEST) -q`; "
-            "segmentation would not be the same invocation with an overridden pytest"
+            "the test recipe is neither exactly `PYTHONPATH=src $(PYTEST) -q` nor the "
+            "recognized exact-coverage wrapper; segmentation would not be the same invocation "
+            "with an overridden pytest"
         )
     return {
         "steps": steps,
         "test_index": steps.index("test"),
-        "test_recipe": test_recipe[0],
+        "test_recipe": canonical_test_recipe,
         "makefile_sha256": sha256_text(text),
     }
 
@@ -366,13 +389,19 @@ def run_logged(
 
 def make_cmd(target: str, tools: Tools, extra_pytest: str | None = None) -> list[str]:
     pytest_value = extra_pytest if extra_pytest is not None else tools.pytest
-    return [
+    cmd = [
         "make",
         target,
         f"PYTHON={tools.python}",
         f"PYTEST={pytest_value}",
         f"RUFF={tools.ruff}",
     ]
+    if extra_pytest is not None:
+        # A segmented pytest report covers only that segment by design. The outer JUnit audit
+        # would wrongly compare it with the whole collection; the segment reporter performs
+        # the exact per-segment accounting instead.
+        cmd.append("PYTEST_EXACT_AUDIT=0")
+    return cmd
 
 
 def write_collector_wrapper(path: Path, python: str, nodes_path: Path) -> None:

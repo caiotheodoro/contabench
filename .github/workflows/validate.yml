@@ -25,6 +25,10 @@ jobs:
         python: ["3.12", "3.15"]
     env:
       UV_PYTHON: ${{ matrix.python }}
+      # One logical pytest invocation still runs the complete suite in the single matrix job;
+      # xdist only schedules whole test files of that collection across the runner's cores.
+      # The test target audits the JUnit node multiset against collection before validate passes.
+      PYTEST_WORKERS: auto
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
