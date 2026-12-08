@@ -19,11 +19,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caiotheodoro/contabench/main/docs/assets/hero-dark.svg">
-    <img src="https://raw.githubusercontent.com/caiotheodoro/contabench/main/docs/assets/hero-light.svg" alt="A descending staircase of eight uneven treads, one per tax regime from before the reform to after it. A filled square stands on five of the treads: the same transaction at five dates. A dotted line carries the first tread straight on, with hollow squares on it: the answer the stale law gives. One tread is sky blue." width="880">
+    <img src="https://raw.githubusercontent.com/caiotheodoro/contabench/main/docs/assets/hero-light.svg" alt="A staircase of eight uneven treads stepping down from left to right, one per tax regime from 2025 to 2033, labelled law in force. A sky blue square stands on five of the treads: the same transaction at five dates. A dashed line labelled stale law carries the first tread straight on, with grey squares on it at the four later dates: where an answer under the old law leaves the transaction." width="880">
   </picture>
 </p>
 
-<p align="center"><sub>One transaction at the five trajectory dates, standing on the regime in force at each. Hollow squares are where the <code>stale_law</code> floor leaves it. Riser heights are drawn, not data.</sub></p>
+<p align="center"><sub>One transaction at the five trajectory dates, standing on the regime in force at each. Grey squares are where the <code>stale_law</code> floor leaves it. Riser heights are drawn, not data.</sub></p>
 
 contabench is a benchmark of Brazilian tax questions with a date attached. The consumption-tax reform phases in year by year, so the same transaction can owe a different amount depending on when it happens, and one task family asks it at five dates in a row. A deterministic engine computes the gold answer and cites the rule behind each step.
 
