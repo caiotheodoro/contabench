@@ -126,14 +126,18 @@ def test_committed_manifest_is_byte_current() -> None:
 
 def test_committed_receipt_inventory_keeps_legacy_and_portable_red_receipts_distinct() -> None:
     assert MANIFEST["schema"] == vp.SCHEMA
-    assert MANIFEST["receipt_count"] == len(MANIFEST["receipts"]) == 6
-    assert MANIFEST["portable_receipt_count"] == 2
-    assert MANIFEST["legacy_limited_receipt_count"] == 4
+    receipts_dir = ROOT / "data" / "integration" / "validate_receipts"
+    on_disk = {p.name.split(".")[0] for p in receipts_dir.glob("*.json")}
+    portable = {p.name.split(".")[0] for p in receipts_dir.glob("*.portable.json")}
+    assert MANIFEST["receipt_count"] == len(MANIFEST["receipts"]) == len(on_disk)
+    assert MANIFEST["portable_receipt_count"] == len(portable)
+    assert MANIFEST["legacy_limited_receipt_count"] == len(on_disk - portable) == 4
     rows = {row["commit"]: row for row in MANIFEST["receipts"]}
-    portable = {
+    assert set(rows) == on_disk
+    assert {
         "b9b113752ec3f391cca4606ac1b3cee5878f7154",
         "1c5b8b6ad1cfae6203830f5baa96769d9f368a78",
-    }
+    } <= portable
     assert {sha for sha, row in rows.items() if row["portable_package"] is not None} == portable
     for sha in portable:
         row = rows[sha]

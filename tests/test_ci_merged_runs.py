@@ -147,8 +147,12 @@ def test_the_failed_runs_of_wave_6_are_observations_answered_by_a_green_descenda
         assert any(
             _git("merge-base", "--is-ancestor", sha, other).returncode == 0 for other in green
         ), f"{sha[:7]} has no green observed descendant"
+    # D288 read failure progress markers in the cancelled logs, so the permanent kind no
+    # longer holds; D289 observed both runs exactly. They are observations that are not green.
     for sha in CANCELLED_IN_WAVE6_HISTORY:
-        assert sha not in observed
+        assert sha in observed
+        assert observed[sha]["green_on_every_matrix_interpreter"] is False
+        assert observed[sha]["run"]["conclusion"] == "cancelled"
     assert receipt["all_observations_green"] is False
 
 

@@ -134,7 +134,8 @@ def test_the_current_committed_post_refresh_justifications_are_read_exactly() ->
         47734172214,
         47734792995,
     }
-    permanent = {47721237363, 47723097040, 47734172214}
+    # D289: 47734172214 lost the permanent kind under D288 and is now an exact observation.
+    permanent = {47721237363, 47723097040}
     exact = integrated - permanent
     assert {
         run_id

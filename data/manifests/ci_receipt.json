@@ -8791,6 +8791,346 @@
       }
     },
     {
+      "commit": "feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4",
+      "commit_tree": {
+        "sha": "feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4",
+        "git_tree": "4aa05f75793568c8ffb31d1245a9bc8fc0e679f1",
+        "makefile_git_blob": "8dc726d1606fb2674f69fdefde6dc05872531e5e",
+        "workflow_git_blob": "8825bacfabe3f2186ea09cee53b92f7c26ab91b9",
+        "validate_targets": [
+          "lint",
+          "test",
+          "leak-probe-check",
+          "gold-check",
+          "review-pack-check",
+          "replay",
+          "diff-fuzz-offline",
+          "privacy-gate",
+          "check-no-tbd"
+        ],
+        "matrix_python": [
+          "3.12",
+          "3.15"
+        ]
+      },
+      "run": {
+        "id": 47088772294,
+        "run_number": 116,
+        "run_attempt": 1,
+        "event": "push",
+        "head_branch": "contabench-wave6/legal-l5-citation-narrowing",
+        "workflow_path": ".github/workflows/validate.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "created_at": "2026-12-03T10:42:46Z",
+        "updated_at": "2026-12-03T10:54:24Z",
+        "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47088772294"
+      },
+      "jobs": [
+        {
+          "job_id": 144191835381,
+          "name": "validate (3.12)",
+          "matrix_python": "3.12",
+          "interpreter": "3.12.3",
+          "interpreter_line": "Python 3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+          "run_attempt": 1,
+          "runner_labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-03T10:42:49Z",
+          "completed_at": "2026-12-03T10:54:23Z",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47088772294/job/144191835381",
+          "conclusion": "cancelled",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 3,
+              "name": "Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "success"
+            },
+            {
+              "number": 4,
+              "name": "Install from the lock, refusing to update it",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Interpreter under test",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "make validate",
+              "conclusion": "cancelled"
+            },
+            {
+              "number": 7,
+              "name": "validate left the tree as committed",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 13,
+              "name": "Post Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 14,
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 15,
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "log": {
+            "checked_out_commit": "feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4",
+            "validate": {
+              "subtargets_entered": [
+                "lint",
+                "test"
+              ],
+              "subtargets_left": [
+                "lint"
+              ],
+              "pytest_progress": {
+                ".": 1570,
+                "s": 11,
+                "F": 3,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              },
+              "make_error_lines": [
+                "##[error]The operation was canceled."
+              ],
+              "gold_check_line": null,
+              "replay_line": null,
+              "review_pack_line": null,
+              "leak_probe": null,
+              "diff_fuzz_offline": null
+            },
+            "git_status_porcelain_lines": null
+          },
+          "failure": {
+            "failed_subtarget": "test",
+            "failed_tests": [],
+            "pytest_progress": {
+              ".": 1570,
+              "s": 11,
+              "F": 3,
+              "E": 0,
+              "x": 0,
+              "X": 0
+            }
+          },
+          "checks": {
+            "job_concluded_success": false,
+            "job_is_of_the_observed_commit": true,
+            "every_step_concluded_success": false,
+            "required_steps_present": true,
+            "log_checked_out_the_observed_commit": true,
+            "log_interpreter_is_the_matrix_entry": true,
+            "log_validate_ran_every_subtarget_of_the_commit_in_order": false,
+            "log_has_no_make_error": false,
+            "log_pytest_progress_has_no_failure_or_error": false,
+            "log_tree_clean_after_validate": false,
+            "log_leak_probe_passed": false,
+            "log_gold_check_matched": false,
+            "log_replay_reproduced": false,
+            "log_diff_fuzz_offline_passed": false
+          },
+          "green": false
+        },
+        {
+          "job_id": 144191835067,
+          "name": "validate (3.15)",
+          "matrix_python": "3.15",
+          "interpreter": "3.15.2",
+          "interpreter_line": "Python 3.15.2 (main, Nov 24 2026, 17:00:04) [Clang 23.1.3 ]",
+          "run_attempt": 1,
+          "runner_labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-03T10:42:50Z",
+          "completed_at": "2026-12-03T10:54:23Z",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47088772294/job/144191835067",
+          "conclusion": "cancelled",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 3,
+              "name": "Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "success"
+            },
+            {
+              "number": 4,
+              "name": "Install from the lock, refusing to update it",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Interpreter under test",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "make validate",
+              "conclusion": "cancelled"
+            },
+            {
+              "number": 7,
+              "name": "validate left the tree as committed",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 13,
+              "name": "Post Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 14,
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 15,
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "log": {
+            "checked_out_commit": "feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4",
+            "validate": {
+              "subtargets_entered": [
+                "lint",
+                "test"
+              ],
+              "subtargets_left": [
+                "lint"
+              ],
+              "pytest_progress": {
+                ".": 2281,
+                "s": 18,
+                "F": 5,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              },
+              "make_error_lines": [
+                "##[error]The operation was canceled."
+              ],
+              "gold_check_line": null,
+              "replay_line": null,
+              "review_pack_line": null,
+              "leak_probe": null,
+              "diff_fuzz_offline": null
+            },
+            "git_status_porcelain_lines": null
+          },
+          "failure": {
+            "failed_subtarget": "test",
+            "failed_tests": [],
+            "pytest_progress": {
+              ".": 2281,
+              "s": 18,
+              "F": 5,
+              "E": 0,
+              "x": 0,
+              "X": 0
+            }
+          },
+          "checks": {
+            "job_concluded_success": false,
+            "job_is_of_the_observed_commit": true,
+            "every_step_concluded_success": false,
+            "required_steps_present": true,
+            "log_checked_out_the_observed_commit": true,
+            "log_interpreter_is_the_matrix_entry": true,
+            "log_validate_ran_every_subtarget_of_the_commit_in_order": false,
+            "log_has_no_make_error": false,
+            "log_pytest_progress_has_no_failure_or_error": false,
+            "log_tree_clean_after_validate": false,
+            "log_leak_probe_passed": false,
+            "log_gold_check_matched": false,
+            "log_replay_reproduced": false,
+            "log_diff_fuzz_offline_passed": false
+          },
+          "green": false
+        }
+      ],
+      "checks": {
+        "run_is_of_the_observed_commit": true,
+        "run_tree_is_the_commit_tree": true,
+        "run_was_created_no_earlier_than_the_commit": true,
+        "run_is_of_this_repository": true,
+        "run_is_the_validate_workflow": true,
+        "run_concluded_success": false,
+        "one_job_per_matrix_interpreter": true,
+        "every_matrix_job_green": false,
+        "gold_check_and_replay_lines_equal_across_interpreters": false
+      },
+      "green_on_every_matrix_interpreter": false,
+      "checks_not_passed": [
+        "every_matrix_job_green",
+        "gold_check_and_replay_lines_equal_across_interpreters",
+        "run_concluded_success",
+        "validate (3.12): every_step_concluded_success",
+        "validate (3.12): job_concluded_success",
+        "validate (3.12): log_diff_fuzz_offline_passed",
+        "validate (3.12): log_gold_check_matched",
+        "validate (3.12): log_has_no_make_error",
+        "validate (3.12): log_leak_probe_passed",
+        "validate (3.12): log_pytest_progress_has_no_failure_or_error",
+        "validate (3.12): log_replay_reproduced",
+        "validate (3.12): log_tree_clean_after_validate",
+        "validate (3.12): log_validate_ran_every_subtarget_of_the_commit_in_order",
+        "validate (3.15): every_step_concluded_success",
+        "validate (3.15): job_concluded_success",
+        "validate (3.15): log_diff_fuzz_offline_passed",
+        "validate (3.15): log_gold_check_matched",
+        "validate (3.15): log_has_no_make_error",
+        "validate (3.15): log_leak_probe_passed",
+        "validate (3.15): log_pytest_progress_has_no_failure_or_error",
+        "validate (3.15): log_replay_reproduced",
+        "validate (3.15): log_tree_clean_after_validate",
+        "validate (3.15): log_validate_ran_every_subtarget_of_the_commit_in_order"
+      ],
+      "evidence_sha256": {
+        "data/manifests/ci_evidence/feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4/job_144191835067.log": "eed98bf0b2431cb3f185b74fb2f5365d646dab62e671c44118abb1dc997d0002",
+        "data/manifests/ci_evidence/feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4/job_144191835381.log": "84008159dc756a44a69de894ee726172b91ba727afae4abac526e07b45a8e179",
+        "data/manifests/ci_evidence/feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4/jobs.json": "0467f9cccf9675d5fbfbe9362a828fa3448523ab4239ab06b483bd30bfa9a0ef",
+        "data/manifests/ci_evidence/feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4/run.json": "c3981a9c8f565aef5fed18fca4b48160b046dbbb453380fe8217c2cf4c4b1284",
+        "data/manifests/ci_evidence/feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4/tree.json": "029a29eee635fc21c5da3906369d956e0c247e52858648c554f974296f76ec6b"
+      },
+      "ledger_row": {
+        "n_rows_with_this_run_id": 1,
+        "n_rows_of_this_commit": 1,
+        "fields_that_disagree": [],
+        "is_the_latest_listed_run_of_this_commit": true,
+        "every_later_listed_run_of_this_commit_concluded_nothing_on_another_branch": true
+      }
+    },
+    {
       "commit": "2bb1537a2052b6ac1e834b201e628b3fee695cc7",
       "commit_tree": {
         "sha": "2bb1537a2052b6ac1e834b201e628b3fee695cc7",
@@ -9639,6 +9979,345 @@
         "data/manifests/ci_evidence/ceb923ca8605576b509e3aca500e06e582cc9ccb/jobs.json": "eb12cb9749a546d5f19cead6a18cc0d5f38907cacea41a596b82da81faf4adb6",
         "data/manifests/ci_evidence/ceb923ca8605576b509e3aca500e06e582cc9ccb/run.json": "c4b03980091350e48c6b99958b8101991587de033ac71d3e7023709401519961",
         "data/manifests/ci_evidence/ceb923ca8605576b509e3aca500e06e582cc9ccb/tree.json": "cddb224eec5df79b94c92ae9eb577ce8bb42fd60e673b019e5558984a5711ee9"
+      },
+      "ledger_row": {
+        "n_rows_with_this_run_id": 1,
+        "n_rows_of_this_commit": 1,
+        "fields_that_disagree": [],
+        "is_the_latest_listed_run_of_this_commit": true,
+        "every_later_listed_run_of_this_commit_concluded_nothing_on_another_branch": true
+      }
+    },
+    {
+      "commit": "2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232",
+      "commit_tree": {
+        "sha": "2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232",
+        "git_tree": "853ec72166305bd688f19b2ca756372a2143fba8",
+        "makefile_git_blob": "a1fee62cee088e362c925811cda0bb3250c335ef",
+        "workflow_git_blob": "8825bacfabe3f2186ea09cee53b92f7c26ab91b9",
+        "validate_targets": [
+          "lint",
+          "test",
+          "leak-probe-check",
+          "gold-check",
+          "review-pack-check",
+          "replay",
+          "diff-fuzz-offline",
+          "privacy-gate",
+          "check-no-tbd"
+        ],
+        "matrix_python": [
+          "3.12",
+          "3.15"
+        ]
+      },
+      "run": {
+        "id": 47108317480,
+        "run_number": 120,
+        "run_attempt": 1,
+        "event": "push",
+        "head_branch": "contabench-wave6-integrated",
+        "workflow_path": ".github/workflows/validate.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "created_at": "2026-12-03T12:42:50Z",
+        "updated_at": "2026-12-03T12:55:16Z",
+        "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47108317480"
+      },
+      "jobs": [
+        {
+          "job_id": 144259961634,
+          "name": "validate (3.12)",
+          "matrix_python": "3.12",
+          "interpreter": "3.12.3",
+          "interpreter_line": "Python 3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+          "run_attempt": 1,
+          "runner_labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-03T12:42:54Z",
+          "completed_at": "2026-12-03T12:55:13Z",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47108317480/job/144259961634",
+          "conclusion": "cancelled",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 3,
+              "name": "Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "success"
+            },
+            {
+              "number": 4,
+              "name": "Install from the lock, refusing to update it",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Interpreter under test",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "make validate",
+              "conclusion": "cancelled"
+            },
+            {
+              "number": 7,
+              "name": "validate left the tree as committed",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 13,
+              "name": "Post Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 14,
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 15,
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "log": {
+            "checked_out_commit": "2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232",
+            "validate": {
+              "subtargets_entered": [
+                "lint",
+                "test"
+              ],
+              "subtargets_left": [
+                "lint"
+              ],
+              "pytest_progress": {
+                ".": 1367,
+                "s": 1,
+                "F": 0,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              },
+              "make_error_lines": [
+                "##[error]The operation was canceled."
+              ],
+              "gold_check_line": null,
+              "replay_line": null,
+              "review_pack_line": null,
+              "leak_probe": null,
+              "diff_fuzz_offline": null
+            },
+            "git_status_porcelain_lines": null
+          },
+          "failure": {
+            "failed_subtarget": "test",
+            "failed_tests": [],
+            "pytest_progress": {
+              ".": 1367,
+              "s": 1,
+              "F": 0,
+              "E": 0,
+              "x": 0,
+              "X": 0
+            }
+          },
+          "checks": {
+            "job_concluded_success": false,
+            "job_is_of_the_observed_commit": true,
+            "every_step_concluded_success": false,
+            "required_steps_present": true,
+            "log_checked_out_the_observed_commit": true,
+            "log_interpreter_is_the_matrix_entry": true,
+            "log_validate_ran_every_subtarget_of_the_commit_in_order": false,
+            "log_has_no_make_error": false,
+            "log_pytest_progress_has_no_failure_or_error": true,
+            "log_tree_clean_after_validate": false,
+            "log_leak_probe_passed": false,
+            "log_gold_check_matched": false,
+            "log_replay_reproduced": false,
+            "log_diff_fuzz_offline_passed": false
+          },
+          "green": false
+        },
+        {
+          "job_id": 144259961059,
+          "name": "validate (3.15)",
+          "matrix_python": "3.15",
+          "interpreter": "3.15.2",
+          "interpreter_line": "Python 3.15.2 (main, Nov 24 2026, 17:00:04) [Clang 23.1.3 ]",
+          "run_attempt": 1,
+          "runner_labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-03T12:42:54Z",
+          "completed_at": "2026-12-03T12:55:15Z",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47108317480/job/144259961059",
+          "conclusion": "cancelled",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 3,
+              "name": "Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "success"
+            },
+            {
+              "number": 4,
+              "name": "Install from the lock, refusing to update it",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Interpreter under test",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "make validate",
+              "conclusion": "cancelled"
+            },
+            {
+              "number": 7,
+              "name": "validate left the tree as committed",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 13,
+              "name": "Post Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 14,
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 15,
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "log": {
+            "checked_out_commit": "2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232",
+            "validate": {
+              "subtargets_entered": [
+                "lint",
+                "test"
+              ],
+              "subtargets_left": [
+                "lint"
+              ],
+              "pytest_progress": {
+                ".": 1719,
+                "s": 8,
+                "F": 1,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              },
+              "make_error_lines": [
+                "##[error]The operation was canceled."
+              ],
+              "gold_check_line": null,
+              "replay_line": null,
+              "review_pack_line": null,
+              "leak_probe": null,
+              "diff_fuzz_offline": null
+            },
+            "git_status_porcelain_lines": null
+          },
+          "failure": {
+            "failed_subtarget": "test",
+            "failed_tests": [],
+            "pytest_progress": {
+              ".": 1719,
+              "s": 8,
+              "F": 1,
+              "E": 0,
+              "x": 0,
+              "X": 0
+            }
+          },
+          "checks": {
+            "job_concluded_success": false,
+            "job_is_of_the_observed_commit": true,
+            "every_step_concluded_success": false,
+            "required_steps_present": true,
+            "log_checked_out_the_observed_commit": true,
+            "log_interpreter_is_the_matrix_entry": true,
+            "log_validate_ran_every_subtarget_of_the_commit_in_order": false,
+            "log_has_no_make_error": false,
+            "log_pytest_progress_has_no_failure_or_error": false,
+            "log_tree_clean_after_validate": false,
+            "log_leak_probe_passed": false,
+            "log_gold_check_matched": false,
+            "log_replay_reproduced": false,
+            "log_diff_fuzz_offline_passed": false
+          },
+          "green": false
+        }
+      ],
+      "checks": {
+        "run_is_of_the_observed_commit": true,
+        "run_tree_is_the_commit_tree": true,
+        "run_was_created_no_earlier_than_the_commit": true,
+        "run_is_of_this_repository": true,
+        "run_is_the_validate_workflow": true,
+        "run_concluded_success": false,
+        "one_job_per_matrix_interpreter": true,
+        "every_matrix_job_green": false,
+        "gold_check_and_replay_lines_equal_across_interpreters": false
+      },
+      "green_on_every_matrix_interpreter": false,
+      "checks_not_passed": [
+        "every_matrix_job_green",
+        "gold_check_and_replay_lines_equal_across_interpreters",
+        "run_concluded_success",
+        "validate (3.12): every_step_concluded_success",
+        "validate (3.12): job_concluded_success",
+        "validate (3.12): log_diff_fuzz_offline_passed",
+        "validate (3.12): log_gold_check_matched",
+        "validate (3.12): log_has_no_make_error",
+        "validate (3.12): log_leak_probe_passed",
+        "validate (3.12): log_replay_reproduced",
+        "validate (3.12): log_tree_clean_after_validate",
+        "validate (3.12): log_validate_ran_every_subtarget_of_the_commit_in_order",
+        "validate (3.15): every_step_concluded_success",
+        "validate (3.15): job_concluded_success",
+        "validate (3.15): log_diff_fuzz_offline_passed",
+        "validate (3.15): log_gold_check_matched",
+        "validate (3.15): log_has_no_make_error",
+        "validate (3.15): log_leak_probe_passed",
+        "validate (3.15): log_pytest_progress_has_no_failure_or_error",
+        "validate (3.15): log_replay_reproduced",
+        "validate (3.15): log_tree_clean_after_validate",
+        "validate (3.15): log_validate_ran_every_subtarget_of_the_commit_in_order"
+      ],
+      "evidence_sha256": {
+        "data/manifests/ci_evidence/2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232/job_144259961059.log": "6116b52410155a912838cf3a6b97053c9c6456a1f3b6af7a13218a162d291b2f",
+        "data/manifests/ci_evidence/2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232/job_144259961634.log": "966d608718387bbffbc0b1a3252185c8d98d69488e37c32fb24b3a3f441729c3",
+        "data/manifests/ci_evidence/2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232/jobs.json": "6977117fe706b1e96087d6337dab39302c5b09b75853061e2c0771342b8e3ff3",
+        "data/manifests/ci_evidence/2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232/run.json": "23966371e9fa14ecb24d2c8f2d905aa32195d9db13377960777142a810c1aeea",
+        "data/manifests/ci_evidence/2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232/tree.json": "b2934183a11c7575b1542e7c66db13934e51811a2ba78384627f7e1e5c730657"
       },
       "ledger_row": {
         "n_rows_with_this_run_id": 1,
@@ -25936,6 +26615,346 @@
       }
     },
     {
+      "commit": "f3295e27e25da16140404dcee3a11d2c519edadf",
+      "commit_tree": {
+        "sha": "f3295e27e25da16140404dcee3a11d2c519edadf",
+        "git_tree": "da107672ff2be80b11d44d66e6b906216de46205",
+        "makefile_git_blob": "f9c7a814cb0a4bdd6e5a10f2f1b6d5c0b0f60cec",
+        "workflow_git_blob": "8825bacfabe3f2186ea09cee53b92f7c26ab91b9",
+        "validate_targets": [
+          "lint",
+          "test",
+          "leak-probe-check",
+          "gold-check",
+          "review-pack-check",
+          "replay",
+          "diff-fuzz-offline",
+          "privacy-gate",
+          "check-no-tbd"
+        ],
+        "matrix_python": [
+          "3.12",
+          "3.15"
+        ]
+      },
+      "run": {
+        "id": 47614804551,
+        "run_number": 192,
+        "run_attempt": 1,
+        "event": "push",
+        "head_branch": "contabench-wave10/legal-professional-strict-operator-execution-consolidation",
+        "workflow_path": ".github/workflows/validate.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "created_at": "2026-12-06T05:48:12Z",
+        "updated_at": "2026-12-06T06:10:30Z",
+        "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47614804551"
+      },
+      "jobs": [
+        {
+          "job_id": 145972406305,
+          "name": "validate (3.12)",
+          "matrix_python": "3.12",
+          "interpreter": "3.12.3",
+          "interpreter_line": "Python 3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+          "run_attempt": 1,
+          "runner_labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-06T05:48:17Z",
+          "completed_at": "2026-12-06T06:10:29Z",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47614804551/job/145972406305",
+          "conclusion": "cancelled",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 3,
+              "name": "Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "success"
+            },
+            {
+              "number": 4,
+              "name": "Install from the lock, refusing to update it",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Interpreter under test",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "make validate",
+              "conclusion": "cancelled"
+            },
+            {
+              "number": 7,
+              "name": "validate left the tree as committed",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 13,
+              "name": "Post Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 14,
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 15,
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "log": {
+            "checked_out_commit": "f3295e27e25da16140404dcee3a11d2c519edadf",
+            "validate": {
+              "subtargets_entered": [
+                "lint",
+                "test"
+              ],
+              "subtargets_left": [
+                "lint"
+              ],
+              "pytest_progress": {
+                ".": 2281,
+                "s": 8,
+                "F": 5,
+                "E": 80,
+                "x": 2,
+                "X": 0
+              },
+              "make_error_lines": [
+                "##[error]The operation was canceled."
+              ],
+              "gold_check_line": null,
+              "replay_line": null,
+              "review_pack_line": null,
+              "leak_probe": null,
+              "diff_fuzz_offline": null
+            },
+            "git_status_porcelain_lines": null
+          },
+          "failure": {
+            "failed_subtarget": "test",
+            "failed_tests": [],
+            "pytest_progress": {
+              ".": 2281,
+              "s": 8,
+              "F": 5,
+              "E": 80,
+              "x": 2,
+              "X": 0
+            }
+          },
+          "checks": {
+            "job_concluded_success": false,
+            "job_is_of_the_observed_commit": true,
+            "every_step_concluded_success": false,
+            "required_steps_present": true,
+            "log_checked_out_the_observed_commit": true,
+            "log_interpreter_is_the_matrix_entry": true,
+            "log_validate_ran_every_subtarget_of_the_commit_in_order": false,
+            "log_has_no_make_error": false,
+            "log_pytest_progress_has_no_failure_or_error": false,
+            "log_tree_clean_after_validate": false,
+            "log_leak_probe_passed": false,
+            "log_gold_check_matched": false,
+            "log_replay_reproduced": false,
+            "log_diff_fuzz_offline_passed": false
+          },
+          "green": false
+        },
+        {
+          "job_id": 145972406829,
+          "name": "validate (3.15)",
+          "matrix_python": "3.15",
+          "interpreter": "3.15.2",
+          "interpreter_line": "Python 3.15.2 (main, Nov 24 2026, 17:00:04) [Clang 23.1.3 ]",
+          "run_attempt": 1,
+          "runner_labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-06T05:48:17Z",
+          "completed_at": "2026-12-06T06:10:29Z",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47614804551/job/145972406829",
+          "conclusion": "cancelled",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 3,
+              "name": "Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "success"
+            },
+            {
+              "number": 4,
+              "name": "Install from the lock, refusing to update it",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Interpreter under test",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "make validate",
+              "conclusion": "cancelled"
+            },
+            {
+              "number": 7,
+              "name": "validate left the tree as committed",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 13,
+              "name": "Post Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 14,
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 15,
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "log": {
+            "checked_out_commit": "f3295e27e25da16140404dcee3a11d2c519edadf",
+            "validate": {
+              "subtargets_entered": [
+                "lint",
+                "test"
+              ],
+              "subtargets_left": [
+                "lint"
+              ],
+              "pytest_progress": {
+                ".": 3068,
+                "s": 9,
+                "F": 6,
+                "E": 83,
+                "x": 2,
+                "X": 0
+              },
+              "make_error_lines": [
+                "##[error]The operation was canceled."
+              ],
+              "gold_check_line": null,
+              "replay_line": null,
+              "review_pack_line": null,
+              "leak_probe": null,
+              "diff_fuzz_offline": null
+            },
+            "git_status_porcelain_lines": null
+          },
+          "failure": {
+            "failed_subtarget": "test",
+            "failed_tests": [],
+            "pytest_progress": {
+              ".": 3068,
+              "s": 9,
+              "F": 6,
+              "E": 83,
+              "x": 2,
+              "X": 0
+            }
+          },
+          "checks": {
+            "job_concluded_success": false,
+            "job_is_of_the_observed_commit": true,
+            "every_step_concluded_success": false,
+            "required_steps_present": true,
+            "log_checked_out_the_observed_commit": true,
+            "log_interpreter_is_the_matrix_entry": true,
+            "log_validate_ran_every_subtarget_of_the_commit_in_order": false,
+            "log_has_no_make_error": false,
+            "log_pytest_progress_has_no_failure_or_error": false,
+            "log_tree_clean_after_validate": false,
+            "log_leak_probe_passed": false,
+            "log_gold_check_matched": false,
+            "log_replay_reproduced": false,
+            "log_diff_fuzz_offline_passed": false
+          },
+          "green": false
+        }
+      ],
+      "checks": {
+        "run_is_of_the_observed_commit": true,
+        "run_tree_is_the_commit_tree": true,
+        "run_was_created_no_earlier_than_the_commit": true,
+        "run_is_of_this_repository": true,
+        "run_is_the_validate_workflow": true,
+        "run_concluded_success": false,
+        "one_job_per_matrix_interpreter": true,
+        "every_matrix_job_green": false,
+        "gold_check_and_replay_lines_equal_across_interpreters": false
+      },
+      "green_on_every_matrix_interpreter": false,
+      "checks_not_passed": [
+        "every_matrix_job_green",
+        "gold_check_and_replay_lines_equal_across_interpreters",
+        "run_concluded_success",
+        "validate (3.12): every_step_concluded_success",
+        "validate (3.12): job_concluded_success",
+        "validate (3.12): log_diff_fuzz_offline_passed",
+        "validate (3.12): log_gold_check_matched",
+        "validate (3.12): log_has_no_make_error",
+        "validate (3.12): log_leak_probe_passed",
+        "validate (3.12): log_pytest_progress_has_no_failure_or_error",
+        "validate (3.12): log_replay_reproduced",
+        "validate (3.12): log_tree_clean_after_validate",
+        "validate (3.12): log_validate_ran_every_subtarget_of_the_commit_in_order",
+        "validate (3.15): every_step_concluded_success",
+        "validate (3.15): job_concluded_success",
+        "validate (3.15): log_diff_fuzz_offline_passed",
+        "validate (3.15): log_gold_check_matched",
+        "validate (3.15): log_has_no_make_error",
+        "validate (3.15): log_leak_probe_passed",
+        "validate (3.15): log_pytest_progress_has_no_failure_or_error",
+        "validate (3.15): log_replay_reproduced",
+        "validate (3.15): log_tree_clean_after_validate",
+        "validate (3.15): log_validate_ran_every_subtarget_of_the_commit_in_order"
+      ],
+      "evidence_sha256": {
+        "data/manifests/ci_evidence/f3295e27e25da16140404dcee3a11d2c519edadf/job_145972406305.log": "0e623696c016114af27b59dd89406a988fe5be22c89d7d929c57486d8bb297cb",
+        "data/manifests/ci_evidence/f3295e27e25da16140404dcee3a11d2c519edadf/job_145972406829.log": "5216662e951a745d29a18773e85f904e123baee28dbcf1470ea46d060d865894",
+        "data/manifests/ci_evidence/f3295e27e25da16140404dcee3a11d2c519edadf/jobs.json": "0c5c95b626ac97c623efd528203d53d17e381fb4c73be52f52f4254043e05ac6",
+        "data/manifests/ci_evidence/f3295e27e25da16140404dcee3a11d2c519edadf/run.json": "fdd5294c4c71471ebc7b98304a2bcb26332c3ed0f720fad6572a3a18d67d477a",
+        "data/manifests/ci_evidence/f3295e27e25da16140404dcee3a11d2c519edadf/tree.json": "3ec6921bf75a26acf020e420944a6db0cabe20e07e2964c1fc460909c37df54b"
+      },
+      "ledger_row": {
+        "n_rows_with_this_run_id": 1,
+        "n_rows_of_this_commit": 1,
+        "fields_that_disagree": [],
+        "is_the_latest_listed_run_of_this_commit": true,
+        "every_later_listed_run_of_this_commit_concluded_nothing_on_another_branch": true
+      }
+    },
+    {
       "commit": "04ffeb282c8cb0b540a7ad280bfcb175449928ad",
       "commit_tree": {
         "sha": "04ffeb282c8cb0b540a7ad280bfcb175449928ad",
@@ -32268,6 +33287,346 @@
         "data/manifests/ci_evidence/6c2e8aa287f17ade56b9a5e1ac3c417acd34b3d7/jobs.json": "ef3ad4c0991408812fb9cebf615d7b555b72b8c43238c086ce78673d82b5c27f",
         "data/manifests/ci_evidence/6c2e8aa287f17ade56b9a5e1ac3c417acd34b3d7/run.json": "e32a41a911dc3044571f3e65b103a88144865133367c403c8042c1b4849624c8",
         "data/manifests/ci_evidence/6c2e8aa287f17ade56b9a5e1ac3c417acd34b3d7/tree.json": "5192f7a3b966eca98b64afa3056f21f4f056b534c5a12e17f19c1a386cf8da9b"
+      },
+      "ledger_row": {
+        "n_rows_with_this_run_id": 1,
+        "n_rows_of_this_commit": 1,
+        "fields_that_disagree": [],
+        "is_the_latest_listed_run_of_this_commit": true,
+        "every_later_listed_run_of_this_commit_concluded_nothing_on_another_branch": true
+      }
+    },
+    {
+      "commit": "d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7",
+      "commit_tree": {
+        "sha": "d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7",
+        "git_tree": "992762c9631d95190612bbd82a3f811bb10a32c5",
+        "makefile_git_blob": "81a50fd9af026e3c47588e23514c6d2ad981e1a9",
+        "workflow_git_blob": "b572ea101c420ac54f7fb0577ac03b48e8ba40ba",
+        "validate_targets": [
+          "lint",
+          "test",
+          "leak-probe-check",
+          "gold-check",
+          "review-pack-check",
+          "replay",
+          "diff-fuzz-offline",
+          "privacy-gate",
+          "check-no-tbd"
+        ],
+        "matrix_python": [
+          "3.12",
+          "3.15"
+        ]
+      },
+      "run": {
+        "id": 47630458400,
+        "run_number": 208,
+        "run_attempt": 1,
+        "event": "push",
+        "head_branch": "contabench-wave11/professional-legal-external-evidence-packet-deepening",
+        "workflow_path": ".github/workflows/validate.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "created_at": "2026-12-06T08:56:27Z",
+        "updated_at": "2026-12-06T09:10:53Z",
+        "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47630458400"
+      },
+      "jobs": [
+        {
+          "job_id": 146021564226,
+          "name": "validate (3.12)",
+          "matrix_python": "3.12",
+          "interpreter": "3.12.3",
+          "interpreter_line": "Python 3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+          "run_attempt": 1,
+          "runner_labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-06T08:56:31Z",
+          "completed_at": "2026-12-06T09:10:52Z",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47630458400/job/146021564226",
+          "conclusion": "cancelled",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 3,
+              "name": "Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "success"
+            },
+            {
+              "number": 4,
+              "name": "Install from the lock, refusing to update it",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Interpreter under test",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "make validate",
+              "conclusion": "cancelled"
+            },
+            {
+              "number": 7,
+              "name": "validate left the tree as committed",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 13,
+              "name": "Post Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 14,
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 15,
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "log": {
+            "checked_out_commit": "d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7",
+            "validate": {
+              "subtargets_entered": [
+                "lint",
+                "test"
+              ],
+              "subtargets_left": [
+                "lint"
+              ],
+              "pytest_progress": {
+                ".": 1437,
+                "s": 0,
+                "F": 3,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              },
+              "make_error_lines": [
+                "##[error]The operation was canceled."
+              ],
+              "gold_check_line": null,
+              "replay_line": null,
+              "review_pack_line": null,
+              "leak_probe": null,
+              "diff_fuzz_offline": null
+            },
+            "git_status_porcelain_lines": null
+          },
+          "failure": {
+            "failed_subtarget": "test",
+            "failed_tests": [],
+            "pytest_progress": {
+              ".": 1437,
+              "s": 0,
+              "F": 3,
+              "E": 0,
+              "x": 0,
+              "X": 0
+            }
+          },
+          "checks": {
+            "job_concluded_success": false,
+            "job_is_of_the_observed_commit": true,
+            "every_step_concluded_success": false,
+            "required_steps_present": true,
+            "log_checked_out_the_observed_commit": true,
+            "log_interpreter_is_the_matrix_entry": true,
+            "log_validate_ran_every_subtarget_of_the_commit_in_order": false,
+            "log_has_no_make_error": false,
+            "log_pytest_progress_has_no_failure_or_error": false,
+            "log_tree_clean_after_validate": false,
+            "log_leak_probe_passed": false,
+            "log_gold_check_matched": false,
+            "log_replay_reproduced": false,
+            "log_diff_fuzz_offline_passed": false
+          },
+          "green": false
+        },
+        {
+          "job_id": 146021564006,
+          "name": "validate (3.15)",
+          "matrix_python": "3.15",
+          "interpreter": "3.15.2",
+          "interpreter_line": "Python 3.15.2 (main, Nov 24 2026, 17:00:04) [Clang 23.1.3 ]",
+          "run_attempt": 1,
+          "runner_labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-06T08:56:30Z",
+          "completed_at": "2026-12-06T09:10:51Z",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47630458400/job/146021564006",
+          "conclusion": "cancelled",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 3,
+              "name": "Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "success"
+            },
+            {
+              "number": 4,
+              "name": "Install from the lock, refusing to update it",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Interpreter under test",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "make validate",
+              "conclusion": "cancelled"
+            },
+            {
+              "number": 7,
+              "name": "validate left the tree as committed",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 13,
+              "name": "Post Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 14,
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 15,
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "log": {
+            "checked_out_commit": "d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7",
+            "validate": {
+              "subtargets_entered": [
+                "lint",
+                "test"
+              ],
+              "subtargets_left": [
+                "lint"
+              ],
+              "pytest_progress": {
+                ".": 1437,
+                "s": 0,
+                "F": 3,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              },
+              "make_error_lines": [
+                "##[error]The operation was canceled."
+              ],
+              "gold_check_line": null,
+              "replay_line": null,
+              "review_pack_line": null,
+              "leak_probe": null,
+              "diff_fuzz_offline": null
+            },
+            "git_status_porcelain_lines": null
+          },
+          "failure": {
+            "failed_subtarget": "test",
+            "failed_tests": [],
+            "pytest_progress": {
+              ".": 1437,
+              "s": 0,
+              "F": 3,
+              "E": 0,
+              "x": 0,
+              "X": 0
+            }
+          },
+          "checks": {
+            "job_concluded_success": false,
+            "job_is_of_the_observed_commit": true,
+            "every_step_concluded_success": false,
+            "required_steps_present": true,
+            "log_checked_out_the_observed_commit": true,
+            "log_interpreter_is_the_matrix_entry": true,
+            "log_validate_ran_every_subtarget_of_the_commit_in_order": false,
+            "log_has_no_make_error": false,
+            "log_pytest_progress_has_no_failure_or_error": false,
+            "log_tree_clean_after_validate": false,
+            "log_leak_probe_passed": false,
+            "log_gold_check_matched": false,
+            "log_replay_reproduced": false,
+            "log_diff_fuzz_offline_passed": false
+          },
+          "green": false
+        }
+      ],
+      "checks": {
+        "run_is_of_the_observed_commit": true,
+        "run_tree_is_the_commit_tree": true,
+        "run_was_created_no_earlier_than_the_commit": true,
+        "run_is_of_this_repository": true,
+        "run_is_the_validate_workflow": true,
+        "run_concluded_success": false,
+        "one_job_per_matrix_interpreter": true,
+        "every_matrix_job_green": false,
+        "gold_check_and_replay_lines_equal_across_interpreters": false
+      },
+      "green_on_every_matrix_interpreter": false,
+      "checks_not_passed": [
+        "every_matrix_job_green",
+        "gold_check_and_replay_lines_equal_across_interpreters",
+        "run_concluded_success",
+        "validate (3.12): every_step_concluded_success",
+        "validate (3.12): job_concluded_success",
+        "validate (3.12): log_diff_fuzz_offline_passed",
+        "validate (3.12): log_gold_check_matched",
+        "validate (3.12): log_has_no_make_error",
+        "validate (3.12): log_leak_probe_passed",
+        "validate (3.12): log_pytest_progress_has_no_failure_or_error",
+        "validate (3.12): log_replay_reproduced",
+        "validate (3.12): log_tree_clean_after_validate",
+        "validate (3.12): log_validate_ran_every_subtarget_of_the_commit_in_order",
+        "validate (3.15): every_step_concluded_success",
+        "validate (3.15): job_concluded_success",
+        "validate (3.15): log_diff_fuzz_offline_passed",
+        "validate (3.15): log_gold_check_matched",
+        "validate (3.15): log_has_no_make_error",
+        "validate (3.15): log_leak_probe_passed",
+        "validate (3.15): log_pytest_progress_has_no_failure_or_error",
+        "validate (3.15): log_replay_reproduced",
+        "validate (3.15): log_tree_clean_after_validate",
+        "validate (3.15): log_validate_ran_every_subtarget_of_the_commit_in_order"
+      ],
+      "evidence_sha256": {
+        "data/manifests/ci_evidence/d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7/job_146021564006.log": "453cc4c56554c32ec3d011dc1ae8e83cfcc5b6fa7fcbcdbfd15cebfc9589305d",
+        "data/manifests/ci_evidence/d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7/job_146021564226.log": "7d4ab2529cba0e6eae9c93f4d1bc19d8725150738cbf26098ebaa2cede45e82f",
+        "data/manifests/ci_evidence/d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7/jobs.json": "279e9af2815fac00f7ba1e1d285b7b8ed8ec73ad636bbfe52d453f5415a0f9ee",
+        "data/manifests/ci_evidence/d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7/run.json": "5ddaea939197276400466382fdb5aa2cb57771fa3637305983cd2a3b4de27d4d",
+        "data/manifests/ci_evidence/d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7/tree.json": "df8da8a95ac41ba8a4c9a5350601639c227f8dd526d80ed0c34affa7ae7f8f63"
       },
       "ledger_row": {
         "n_rows_with_this_run_id": 1,
@@ -43323,6 +44682,346 @@
       }
     },
     {
+      "commit": "0c9986f856a2845966bca1be930ed223bc525fe9",
+      "commit_tree": {
+        "sha": "0c9986f856a2845966bca1be930ed223bc525fe9",
+        "git_tree": "a4c3af7dd36b95b0fedf9e43dc645864f036c364",
+        "makefile_git_blob": "f393b8f4954184e01770069bf29437d8551edf91",
+        "workflow_git_blob": "b572ea101c420ac54f7fb0577ac03b48e8ba40ba",
+        "validate_targets": [
+          "lint",
+          "test",
+          "leak-probe-check",
+          "gold-check",
+          "review-pack-check",
+          "replay",
+          "diff-fuzz-offline",
+          "privacy-gate",
+          "check-no-tbd"
+        ],
+        "matrix_python": [
+          "3.12",
+          "3.15"
+        ]
+      },
+      "run": {
+        "id": 47712690157,
+        "run_number": 247,
+        "run_attempt": 1,
+        "event": "push",
+        "head_branch": "contabench-wave14-integrated",
+        "workflow_path": ".github/workflows/validate.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "created_at": "2026-12-06T22:52:04Z",
+        "updated_at": "2026-12-06T23:03:14Z",
+        "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47712690157"
+      },
+      "jobs": [
+        {
+          "job_id": 146281890748,
+          "name": "validate (3.12)",
+          "matrix_python": "3.12",
+          "interpreter": "3.12.3",
+          "interpreter_line": "Python 3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+          "run_attempt": 1,
+          "runner_labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-06T22:52:23Z",
+          "completed_at": "2026-12-06T23:03:13Z",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47712690157/job/146281890748",
+          "conclusion": "cancelled",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 3,
+              "name": "Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "success"
+            },
+            {
+              "number": 4,
+              "name": "Install from the lock, refusing to update it",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Interpreter under test",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "make validate",
+              "conclusion": "cancelled"
+            },
+            {
+              "number": 7,
+              "name": "validate left the tree as committed",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 13,
+              "name": "Post Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 14,
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 15,
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "log": {
+            "checked_out_commit": "0c9986f856a2845966bca1be930ed223bc525fe9",
+            "validate": {
+              "subtargets_entered": [
+                "lint",
+                "test"
+              ],
+              "subtargets_left": [
+                "lint"
+              ],
+              "pytest_progress": {
+                ".": 935,
+                "s": 0,
+                "F": 1,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              },
+              "make_error_lines": [
+                "##[error]The operation was canceled."
+              ],
+              "gold_check_line": null,
+              "replay_line": null,
+              "review_pack_line": null,
+              "leak_probe": null,
+              "diff_fuzz_offline": null
+            },
+            "git_status_porcelain_lines": null
+          },
+          "failure": {
+            "failed_subtarget": "test",
+            "failed_tests": [],
+            "pytest_progress": {
+              ".": 935,
+              "s": 0,
+              "F": 1,
+              "E": 0,
+              "x": 0,
+              "X": 0
+            }
+          },
+          "checks": {
+            "job_concluded_success": false,
+            "job_is_of_the_observed_commit": true,
+            "every_step_concluded_success": false,
+            "required_steps_present": true,
+            "log_checked_out_the_observed_commit": true,
+            "log_interpreter_is_the_matrix_entry": true,
+            "log_validate_ran_every_subtarget_of_the_commit_in_order": false,
+            "log_has_no_make_error": false,
+            "log_pytest_progress_has_no_failure_or_error": false,
+            "log_tree_clean_after_validate": false,
+            "log_leak_probe_passed": false,
+            "log_gold_check_matched": false,
+            "log_replay_reproduced": false,
+            "log_diff_fuzz_offline_passed": false
+          },
+          "green": false
+        },
+        {
+          "job_id": 146281891107,
+          "name": "validate (3.15)",
+          "matrix_python": "3.15",
+          "interpreter": "3.15.2",
+          "interpreter_line": "Python 3.15.2 (main, Nov 24 2026, 17:00:04) [Clang 23.1.3 ]",
+          "run_attempt": 1,
+          "runner_labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-06T22:52:23Z",
+          "completed_at": "2026-12-06T23:03:13Z",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47712690157/job/146281891107",
+          "conclusion": "cancelled",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 3,
+              "name": "Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "success"
+            },
+            {
+              "number": 4,
+              "name": "Install from the lock, refusing to update it",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Interpreter under test",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "make validate",
+              "conclusion": "cancelled"
+            },
+            {
+              "number": 7,
+              "name": "validate left the tree as committed",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 13,
+              "name": "Post Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 14,
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 15,
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "log": {
+            "checked_out_commit": "0c9986f856a2845966bca1be930ed223bc525fe9",
+            "validate": {
+              "subtargets_entered": [
+                "lint",
+                "test"
+              ],
+              "subtargets_left": [
+                "lint"
+              ],
+              "pytest_progress": {
+                ".": 935,
+                "s": 0,
+                "F": 1,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              },
+              "make_error_lines": [
+                "##[error]The operation was canceled."
+              ],
+              "gold_check_line": null,
+              "replay_line": null,
+              "review_pack_line": null,
+              "leak_probe": null,
+              "diff_fuzz_offline": null
+            },
+            "git_status_porcelain_lines": null
+          },
+          "failure": {
+            "failed_subtarget": "test",
+            "failed_tests": [],
+            "pytest_progress": {
+              ".": 935,
+              "s": 0,
+              "F": 1,
+              "E": 0,
+              "x": 0,
+              "X": 0
+            }
+          },
+          "checks": {
+            "job_concluded_success": false,
+            "job_is_of_the_observed_commit": true,
+            "every_step_concluded_success": false,
+            "required_steps_present": true,
+            "log_checked_out_the_observed_commit": true,
+            "log_interpreter_is_the_matrix_entry": true,
+            "log_validate_ran_every_subtarget_of_the_commit_in_order": false,
+            "log_has_no_make_error": false,
+            "log_pytest_progress_has_no_failure_or_error": false,
+            "log_tree_clean_after_validate": false,
+            "log_leak_probe_passed": false,
+            "log_gold_check_matched": false,
+            "log_replay_reproduced": false,
+            "log_diff_fuzz_offline_passed": false
+          },
+          "green": false
+        }
+      ],
+      "checks": {
+        "run_is_of_the_observed_commit": true,
+        "run_tree_is_the_commit_tree": true,
+        "run_was_created_no_earlier_than_the_commit": true,
+        "run_is_of_this_repository": true,
+        "run_is_the_validate_workflow": true,
+        "run_concluded_success": false,
+        "one_job_per_matrix_interpreter": true,
+        "every_matrix_job_green": false,
+        "gold_check_and_replay_lines_equal_across_interpreters": false
+      },
+      "green_on_every_matrix_interpreter": false,
+      "checks_not_passed": [
+        "every_matrix_job_green",
+        "gold_check_and_replay_lines_equal_across_interpreters",
+        "run_concluded_success",
+        "validate (3.12): every_step_concluded_success",
+        "validate (3.12): job_concluded_success",
+        "validate (3.12): log_diff_fuzz_offline_passed",
+        "validate (3.12): log_gold_check_matched",
+        "validate (3.12): log_has_no_make_error",
+        "validate (3.12): log_leak_probe_passed",
+        "validate (3.12): log_pytest_progress_has_no_failure_or_error",
+        "validate (3.12): log_replay_reproduced",
+        "validate (3.12): log_tree_clean_after_validate",
+        "validate (3.12): log_validate_ran_every_subtarget_of_the_commit_in_order",
+        "validate (3.15): every_step_concluded_success",
+        "validate (3.15): job_concluded_success",
+        "validate (3.15): log_diff_fuzz_offline_passed",
+        "validate (3.15): log_gold_check_matched",
+        "validate (3.15): log_has_no_make_error",
+        "validate (3.15): log_leak_probe_passed",
+        "validate (3.15): log_pytest_progress_has_no_failure_or_error",
+        "validate (3.15): log_replay_reproduced",
+        "validate (3.15): log_tree_clean_after_validate",
+        "validate (3.15): log_validate_ran_every_subtarget_of_the_commit_in_order"
+      ],
+      "evidence_sha256": {
+        "data/manifests/ci_evidence/0c9986f856a2845966bca1be930ed223bc525fe9/job_146281890748.log": "60e6e7306c1b1141c9fc87c6b09f94ff8d874e87ec53b178b14f800fe0c07754",
+        "data/manifests/ci_evidence/0c9986f856a2845966bca1be930ed223bc525fe9/job_146281891107.log": "edca9db160d9c7f651b28325ae83db868a0fe0575e8295e58e21a67083b308fb",
+        "data/manifests/ci_evidence/0c9986f856a2845966bca1be930ed223bc525fe9/jobs.json": "2af3f4b99af44fbf21fcdb0db8086b97348e81027d7f73da8ccb2db75ee7695f",
+        "data/manifests/ci_evidence/0c9986f856a2845966bca1be930ed223bc525fe9/run.json": "c488096d890574e297b2d1e3c37297672abcbbc95c77d2e281c93a127e792c33",
+        "data/manifests/ci_evidence/0c9986f856a2845966bca1be930ed223bc525fe9/tree.json": "a76a7671051db1c73744621e7a4679aab53198e1280d543131a930caed43cb0b"
+      },
+      "ledger_row": {
+        "n_rows_with_this_run_id": 1,
+        "n_rows_of_this_commit": 1,
+        "fields_that_disagree": [],
+        "is_the_latest_listed_run_of_this_commit": true,
+        "every_later_listed_run_of_this_commit_concluded_nothing_on_another_branch": true
+      }
+    },
+    {
       "commit": "3619555ef9e5d2508b655d48f6c4734f181ecadf",
       "commit_tree": {
         "sha": "3619555ef9e5d2508b655d48f6c4734f181ecadf",
@@ -47151,6 +48850,346 @@
       }
     },
     {
+      "commit": "6a7a99e6a86fed0992cd0364f3990d3316d35175",
+      "commit_tree": {
+        "sha": "6a7a99e6a86fed0992cd0364f3990d3316d35175",
+        "git_tree": "afef5169ef181ab6497cb76124bb34fe50894681",
+        "makefile_git_blob": "61aaba9c7f747b75cafa5b3651f4fd2c0ce431df",
+        "workflow_git_blob": "b572ea101c420ac54f7fb0577ac03b48e8ba40ba",
+        "validate_targets": [
+          "lint",
+          "test",
+          "leak-probe-check",
+          "gold-check",
+          "review-pack-check",
+          "replay",
+          "diff-fuzz-offline",
+          "privacy-gate",
+          "check-no-tbd"
+        ],
+        "matrix_python": [
+          "3.12",
+          "3.15"
+        ]
+      },
+      "run": {
+        "id": 47734172214,
+        "run_number": 262,
+        "run_attempt": 1,
+        "event": "push",
+        "head_branch": "contabench-wave15-integrated",
+        "workflow_path": ".github/workflows/validate.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "created_at": "2026-12-07T02:13:51Z",
+        "updated_at": "2026-12-07T02:19:31Z",
+        "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47734172214"
+      },
+      "jobs": [
+        {
+          "job_id": 146350214416,
+          "name": "validate (3.12)",
+          "matrix_python": "3.12",
+          "interpreter": "3.12.3",
+          "interpreter_line": "Python 3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+          "run_attempt": 1,
+          "runner_labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-07T02:13:55Z",
+          "completed_at": "2026-12-07T02:19:30Z",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47734172214/job/146350214416",
+          "conclusion": "cancelled",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 3,
+              "name": "Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "success"
+            },
+            {
+              "number": 4,
+              "name": "Install from the lock, refusing to update it",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Interpreter under test",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "make validate",
+              "conclusion": "cancelled"
+            },
+            {
+              "number": 7,
+              "name": "validate left the tree as committed",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 13,
+              "name": "Post Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 14,
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 15,
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "log": {
+            "checked_out_commit": "6a7a99e6a86fed0992cd0364f3990d3316d35175",
+            "validate": {
+              "subtargets_entered": [
+                "lint",
+                "test"
+              ],
+              "subtargets_left": [
+                "lint"
+              ],
+              "pytest_progress": {
+                ".": 503,
+                "s": 0,
+                "F": 1,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              },
+              "make_error_lines": [
+                "##[error]The operation was canceled."
+              ],
+              "gold_check_line": null,
+              "replay_line": null,
+              "review_pack_line": null,
+              "leak_probe": null,
+              "diff_fuzz_offline": null
+            },
+            "git_status_porcelain_lines": null
+          },
+          "failure": {
+            "failed_subtarget": "test",
+            "failed_tests": [],
+            "pytest_progress": {
+              ".": 503,
+              "s": 0,
+              "F": 1,
+              "E": 0,
+              "x": 0,
+              "X": 0
+            }
+          },
+          "checks": {
+            "job_concluded_success": false,
+            "job_is_of_the_observed_commit": true,
+            "every_step_concluded_success": false,
+            "required_steps_present": true,
+            "log_checked_out_the_observed_commit": true,
+            "log_interpreter_is_the_matrix_entry": true,
+            "log_validate_ran_every_subtarget_of_the_commit_in_order": false,
+            "log_has_no_make_error": false,
+            "log_pytest_progress_has_no_failure_or_error": false,
+            "log_tree_clean_after_validate": false,
+            "log_leak_probe_passed": false,
+            "log_gold_check_matched": false,
+            "log_replay_reproduced": false,
+            "log_diff_fuzz_offline_passed": false
+          },
+          "green": false
+        },
+        {
+          "job_id": 146350214725,
+          "name": "validate (3.15)",
+          "matrix_python": "3.15",
+          "interpreter": "3.15.2",
+          "interpreter_line": "Python 3.15.2 (main, Nov 24 2026, 17:00:04) [Clang 23.1.3 ]",
+          "run_attempt": 1,
+          "runner_labels": [
+            "ubuntu-24.04"
+          ],
+          "started_at": "2026-12-07T02:13:54Z",
+          "completed_at": "2026-12-07T02:19:30Z",
+          "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/47734172214/job/146350214725",
+          "conclusion": "cancelled",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 3,
+              "name": "Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "success"
+            },
+            {
+              "number": 4,
+              "name": "Install from the lock, refusing to update it",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Interpreter under test",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "make validate",
+              "conclusion": "cancelled"
+            },
+            {
+              "number": 7,
+              "name": "validate left the tree as committed",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 13,
+              "name": "Post Run astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "conclusion": "skipped"
+            },
+            {
+              "number": 14,
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "number": 15,
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "log": {
+            "checked_out_commit": "6a7a99e6a86fed0992cd0364f3990d3316d35175",
+            "validate": {
+              "subtargets_entered": [
+                "lint",
+                "test"
+              ],
+              "subtargets_left": [
+                "lint"
+              ],
+              "pytest_progress": {
+                ".": 503,
+                "s": 0,
+                "F": 1,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              },
+              "make_error_lines": [
+                "##[error]The operation was canceled."
+              ],
+              "gold_check_line": null,
+              "replay_line": null,
+              "review_pack_line": null,
+              "leak_probe": null,
+              "diff_fuzz_offline": null
+            },
+            "git_status_porcelain_lines": null
+          },
+          "failure": {
+            "failed_subtarget": "test",
+            "failed_tests": [],
+            "pytest_progress": {
+              ".": 503,
+              "s": 0,
+              "F": 1,
+              "E": 0,
+              "x": 0,
+              "X": 0
+            }
+          },
+          "checks": {
+            "job_concluded_success": false,
+            "job_is_of_the_observed_commit": true,
+            "every_step_concluded_success": false,
+            "required_steps_present": true,
+            "log_checked_out_the_observed_commit": true,
+            "log_interpreter_is_the_matrix_entry": true,
+            "log_validate_ran_every_subtarget_of_the_commit_in_order": false,
+            "log_has_no_make_error": false,
+            "log_pytest_progress_has_no_failure_or_error": false,
+            "log_tree_clean_after_validate": false,
+            "log_leak_probe_passed": false,
+            "log_gold_check_matched": false,
+            "log_replay_reproduced": false,
+            "log_diff_fuzz_offline_passed": false
+          },
+          "green": false
+        }
+      ],
+      "checks": {
+        "run_is_of_the_observed_commit": true,
+        "run_tree_is_the_commit_tree": true,
+        "run_was_created_no_earlier_than_the_commit": true,
+        "run_is_of_this_repository": true,
+        "run_is_the_validate_workflow": true,
+        "run_concluded_success": false,
+        "one_job_per_matrix_interpreter": true,
+        "every_matrix_job_green": false,
+        "gold_check_and_replay_lines_equal_across_interpreters": false
+      },
+      "green_on_every_matrix_interpreter": false,
+      "checks_not_passed": [
+        "every_matrix_job_green",
+        "gold_check_and_replay_lines_equal_across_interpreters",
+        "run_concluded_success",
+        "validate (3.12): every_step_concluded_success",
+        "validate (3.12): job_concluded_success",
+        "validate (3.12): log_diff_fuzz_offline_passed",
+        "validate (3.12): log_gold_check_matched",
+        "validate (3.12): log_has_no_make_error",
+        "validate (3.12): log_leak_probe_passed",
+        "validate (3.12): log_pytest_progress_has_no_failure_or_error",
+        "validate (3.12): log_replay_reproduced",
+        "validate (3.12): log_tree_clean_after_validate",
+        "validate (3.12): log_validate_ran_every_subtarget_of_the_commit_in_order",
+        "validate (3.15): every_step_concluded_success",
+        "validate (3.15): job_concluded_success",
+        "validate (3.15): log_diff_fuzz_offline_passed",
+        "validate (3.15): log_gold_check_matched",
+        "validate (3.15): log_has_no_make_error",
+        "validate (3.15): log_leak_probe_passed",
+        "validate (3.15): log_pytest_progress_has_no_failure_or_error",
+        "validate (3.15): log_replay_reproduced",
+        "validate (3.15): log_tree_clean_after_validate",
+        "validate (3.15): log_validate_ran_every_subtarget_of_the_commit_in_order"
+      ],
+      "evidence_sha256": {
+        "data/manifests/ci_evidence/6a7a99e6a86fed0992cd0364f3990d3316d35175/job_146350214416.log": "4c6cc407545f0e4e119a17d6742c32feeb9e062e7895174791ac12363f970759",
+        "data/manifests/ci_evidence/6a7a99e6a86fed0992cd0364f3990d3316d35175/job_146350214725.log": "bdfccf8c720aaf45cb698567ae72fc515624be35af6a7642a12c99d11bae5fa0",
+        "data/manifests/ci_evidence/6a7a99e6a86fed0992cd0364f3990d3316d35175/jobs.json": "dc5057fe4d07ecd790c622eae6bfaa3ed3b7fd25a5fb376077f46ad502260887",
+        "data/manifests/ci_evidence/6a7a99e6a86fed0992cd0364f3990d3316d35175/run.json": "5e82493937a1991d3fb3c53dfdb819fc7ed4b3e4ff8baf3d3bdbbba6ab75a23f",
+        "data/manifests/ci_evidence/6a7a99e6a86fed0992cd0364f3990d3316d35175/tree.json": "50fae4042025756e67d2f45aa95b070101cfd7c455a4b1f019e25a1bc0836ee7"
+      },
+      "ledger_row": {
+        "n_rows_with_this_run_id": 1,
+        "n_rows_of_this_commit": 1,
+        "fields_that_disagree": [],
+        "is_the_latest_listed_run_of_this_commit": true,
+        "every_later_listed_run_of_this_commit_concluded_nothing_on_another_branch": true
+      }
+    },
+    {
       "commit": "54b0094a19412bd0d530a838b23f97907b4a1d1e",
       "commit_tree": {
         "sha": "54b0094a19412bd0d530a838b23f97907b4a1d1e",
@@ -50780,9 +52819,9 @@
   "coverage": {
     "observations": {
       "what": "Runs whose job records and logs are in the tree. all_observations_green is about these and nothing else.",
-      "n": 133,
+      "n": 139,
       "n_green": 25,
-      "n_not_green": 108,
+      "n_not_green": 114,
       "not_green": [
         {
           "commit": "1c7a66dad4015b0e71352b87115941a2df26ab1f",
@@ -51266,6 +53305,41 @@
           ]
         },
         {
+          "commit": "feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4",
+          "run_id": 47088772294,
+          "created_at": "2026-12-03T10:42:46Z",
+          "green": false,
+          "run_conclusion": "cancelled",
+          "failed": [
+            {
+              "job": "validate (3.12)",
+              "failed_subtarget": "test",
+              "failed_tests": [],
+              "pytest_progress": {
+                ".": 1570,
+                "s": 11,
+                "F": 3,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              }
+            },
+            {
+              "job": "validate (3.15)",
+              "failed_subtarget": "test",
+              "failed_tests": [],
+              "pytest_progress": {
+                ".": 2281,
+                "s": 18,
+                "F": 5,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              }
+            }
+          ]
+        },
+        {
           "commit": "2bb1537a2052b6ac1e834b201e628b3fee695cc7",
           "run_id": 47088886793,
           "created_at": "2026-12-03T10:43:28Z",
@@ -51494,6 +53568,41 @@
                 ".": 2371,
                 "s": 18,
                 "F": 4,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232",
+          "run_id": 47108317480,
+          "created_at": "2026-12-03T12:42:50Z",
+          "green": false,
+          "run_conclusion": "cancelled",
+          "failed": [
+            {
+              "job": "validate (3.12)",
+              "failed_subtarget": "test",
+              "failed_tests": [],
+              "pytest_progress": {
+                ".": 1367,
+                "s": 1,
+                "F": 0,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              }
+            },
+            {
+              "job": "validate (3.15)",
+              "failed_subtarget": "test",
+              "failed_tests": [],
+              "pytest_progress": {
+                ".": 1719,
+                "s": 8,
+                "F": 1,
                 "E": 0,
                 "x": 0,
                 "X": 0
@@ -54144,6 +56253,41 @@
           ]
         },
         {
+          "commit": "f3295e27e25da16140404dcee3a11d2c519edadf",
+          "run_id": 47614804551,
+          "created_at": "2026-12-06T05:48:12Z",
+          "green": false,
+          "run_conclusion": "cancelled",
+          "failed": [
+            {
+              "job": "validate (3.12)",
+              "failed_subtarget": "test",
+              "failed_tests": [],
+              "pytest_progress": {
+                ".": 2281,
+                "s": 8,
+                "F": 5,
+                "E": 80,
+                "x": 2,
+                "X": 0
+              }
+            },
+            {
+              "job": "validate (3.15)",
+              "failed_subtarget": "test",
+              "failed_tests": [],
+              "pytest_progress": {
+                ".": 3068,
+                "s": 9,
+                "F": 6,
+                "E": 83,
+                "x": 2,
+                "X": 0
+              }
+            }
+          ]
+        },
+        {
           "commit": "04ffeb282c8cb0b540a7ad280bfcb175449928ad",
           "run_id": 47615772106,
           "created_at": "2026-12-06T06:00:44Z",
@@ -56445,6 +58589,41 @@
           ]
         },
         {
+          "commit": "d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7",
+          "run_id": 47630458400,
+          "created_at": "2026-12-06T08:56:27Z",
+          "green": false,
+          "run_conclusion": "cancelled",
+          "failed": [
+            {
+              "job": "validate (3.12)",
+              "failed_subtarget": "test",
+              "failed_tests": [],
+              "pytest_progress": {
+                ".": 1437,
+                "s": 0,
+                "F": 3,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              }
+            },
+            {
+              "job": "validate (3.15)",
+              "failed_subtarget": "test",
+              "failed_tests": [],
+              "pytest_progress": {
+                ".": 1437,
+                "s": 0,
+                "F": 3,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              }
+            }
+          ]
+        },
+        {
           "commit": "2ef5c322f5498d06c305dbfc7f3f922367dc3de0",
           "run_id": 47630573358,
           "created_at": "2026-12-06T08:57:53Z",
@@ -58139,6 +60318,41 @@
           ]
         },
         {
+          "commit": "0c9986f856a2845966bca1be930ed223bc525fe9",
+          "run_id": 47712690157,
+          "created_at": "2026-12-06T22:52:04Z",
+          "green": false,
+          "run_conclusion": "cancelled",
+          "failed": [
+            {
+              "job": "validate (3.12)",
+              "failed_subtarget": "test",
+              "failed_tests": [],
+              "pytest_progress": {
+                ".": 935,
+                "s": 0,
+                "F": 1,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              }
+            },
+            {
+              "job": "validate (3.15)",
+              "failed_subtarget": "test",
+              "failed_tests": [],
+              "pytest_progress": {
+                ".": 935,
+                "s": 0,
+                "F": 1,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              }
+            }
+          ]
+        },
+        {
           "commit": "3619555ef9e5d2508b655d48f6c4734f181ecadf",
           "run_id": 47713778590,
           "created_at": "2026-12-06T23:02:58Z",
@@ -58831,6 +61045,41 @@
           ]
         },
         {
+          "commit": "6a7a99e6a86fed0992cd0364f3990d3316d35175",
+          "run_id": 47734172214,
+          "created_at": "2026-12-07T02:13:51Z",
+          "green": false,
+          "run_conclusion": "cancelled",
+          "failed": [
+            {
+              "job": "validate (3.12)",
+              "failed_subtarget": "test",
+              "failed_tests": [],
+              "pytest_progress": {
+                ".": 503,
+                "s": 0,
+                "F": 1,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              }
+            },
+            {
+              "job": "validate (3.15)",
+              "failed_subtarget": "test",
+              "failed_tests": [],
+              "pytest_progress": {
+                ".": 503,
+                "s": 0,
+                "F": 1,
+                "E": 0,
+                "x": 0,
+                "X": 0
+              }
+            }
+          ]
+        },
+        {
           "commit": "54b0094a19412bd0d530a838b23f97907b4a1d1e",
           "run_id": 47734792995,
           "created_at": "2026-12-07T02:19:14Z",
@@ -59346,8 +61595,8 @@
     },
     "ledger_rows_only": {
       "what": "Runs the ledger lists that are not observations: the conclusion the API listed at fetched_at, with no job record or log stored. A run created after fetched_at is not in the ledger at all.",
-      "n": 195,
-      "n_not_success": 85
+      "n": 191,
+      "n_not_success": 81
     },
     "prose_only": {
       "what": "Runs a document of this repository speaks of that are in neither the observations nor the ledger.",
@@ -59365,16 +61614,16 @@
   },
   "ledger": {
     "path": "data/manifests/ci_evidence/runs_ledger.json",
-    "sha256": "fb4120c4ff275bc65ed37e70b64eb682165a5fecae4a7bc71169f8393814f081",
-    "fetched_at": "2026-12-08T20:55:11Z",
-    "n_runs": 328,
+    "sha256": "b73578cbfcaf1aef4c782e898f1a42562897dc94a1f43fce7792bec512d7c3a2",
+    "fetched_at": "2026-12-08T22:50:00Z",
+    "n_runs": 330,
     "n_runs_by_conclusion": {
-      "cancelled": 50,
-      "failure": 143,
+      "cancelled": 51,
+      "failure": 144,
       "success": 135
     },
-    "n_runs_observed": 133,
-    "n_runs_ledger_only": 195,
+    "n_runs_observed": 139,
+    "n_runs_ledger_only": 191,
     "n_runs_without_a_conclusion": 0,
     "runs_not_success": [
       {
@@ -60230,7 +62479,7 @@
         "head_sha": "feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4",
         "created_at": "2026-12-03T10:42:46Z",
         "conclusion": "cancelled",
-        "observed": false,
+        "observed": true,
         "jobs": [
           {
             "name": "validate (3.12)",
@@ -60480,7 +62729,7 @@
         "head_sha": "2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232",
         "created_at": "2026-12-03T12:42:50Z",
         "conclusion": "cancelled",
-        "observed": false,
+        "observed": true,
         "jobs": [
           {
             "name": "validate (3.12)",
@@ -63035,7 +65284,7 @@
         "head_sha": "f3295e27e25da16140404dcee3a11d2c519edadf",
         "created_at": "2026-12-06T05:48:12Z",
         "conclusion": "cancelled",
-        "observed": false,
+        "observed": true,
         "jobs": [
           {
             "name": "validate (3.12)",
@@ -65305,7 +67554,7 @@
         "head_sha": "d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7",
         "created_at": "2026-12-06T08:56:27Z",
         "conclusion": "cancelled",
-        "observed": false,
+        "observed": true,
         "jobs": [
           {
             "name": "validate (3.12)",
@@ -67008,7 +69257,7 @@
         "head_sha": "0c9986f856a2845966bca1be930ed223bc525fe9",
         "created_at": "2026-12-06T22:52:04Z",
         "conclusion": "cancelled",
-        "observed": false,
+        "observed": true,
         "jobs": [
           {
             "name": "validate (3.12)",
@@ -67861,7 +70110,7 @@
         "head_sha": "6a7a99e6a86fed0992cd0364f3990d3316d35175",
         "created_at": "2026-12-07T02:13:51Z",
         "conclusion": "cancelled",
-        "observed": false,
+        "observed": true,
         "jobs": [
           {
             "name": "validate (3.12)",
@@ -71683,6 +73932,82 @@
             ]
           }
         ]
+      },
+      {
+        "run_id": 48168782883,
+        "head_branch": "contabench-wave19-integrated",
+        "head_sha": "91dcd9145fc1f0172c21a99a7e7eaa7d18d502aa",
+        "created_at": "2026-12-08T21:45:29Z",
+        "conclusion": "cancelled",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 48170814487,
+        "head_branch": "contabench-wave19-integrated",
+        "head_sha": "ec19f092daad77404c046808b6bacb921fe9e880",
+        "created_at": "2026-12-08T21:56:31Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_ci_merged_runs.py::test_every_run_in_the_history_of_head_that_did_not_pass_is_observed_or_justified",
+              "tests/test_ci_wave15_run_classification.py::test_the_current_committed_post_refresh_justifications_are_read_exactly",
+              "tests/test_operator_evidence_endgame.py::test_committed_outputs_are_what_the_tree_gives",
+              "tests/test_owner_operator_prerequisites.py::test_committed_outputs_are_what_the_tree_gives",
+              "tests/test_signing_reader_parity.py::test_the_committed_manifest_and_block_are_what_the_tree_gives",
+              "tests/test_statute_mutants_report.py::test_statute_freshness_endgame_manifest_and_document_are_current",
+              "tests/test_strict_json_decision_evidence.py::test_committed_manifest_and_document_block_are_what_the_tree_produces",
+              "tests/test_strict_json_policy_consequences.py::test_manifest_and_document_are_what_the_tree_produces",
+              "tests/test_validation_receipt_portability.py::test_committed_receipt_inventory_keeps_legacy_and_portable_red_receipts_distinct"
+            ]
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_ci_merged_runs.py::test_every_run_in_the_history_of_head_that_did_not_pass_is_observed_or_justified",
+              "tests/test_ci_wave15_run_classification.py::test_the_current_committed_post_refresh_justifications_are_read_exactly",
+              "tests/test_operator_evidence_endgame.py::test_committed_outputs_are_what_the_tree_gives",
+              "tests/test_owner_operator_prerequisites.py::test_committed_outputs_are_what_the_tree_gives",
+              "tests/test_signing_reader_parity.py::test_the_committed_manifest_and_block_are_what_the_tree_gives",
+              "tests/test_statute_mutants_report.py::test_statute_freshness_endgame_manifest_and_document_are_current",
+              "tests/test_strict_json_decision_evidence.py::test_committed_manifest_and_document_block_are_what_the_tree_produces",
+              "tests/test_strict_json_policy_consequences.py::test_manifest_and_document_are_what_the_tree_produces",
+              "tests/test_validation_receipt_portability.py::test_committed_receipt_inventory_keeps_legacy_and_portable_red_receipts_distinct"
+            ]
+          }
+        ]
       }
     ],
     "checks": {
@@ -71697,7 +74022,7 @@
   },
   "prose_claims": {
     "path": "data/manifests/ci_evidence/prose_claims.json",
-    "sha256": "6775417afec31d195190db4b2f140cfad18468ef695d685ee33bf1b56503f997",
+    "sha256": "97b23395be209931f7846708d3beabfab799ff320228363f9c887b6061e64aee",
     "what": "Statements about a hosted run typed into a document of this repository, compared with the record. A claim in state not_recorded rests on the sentence named in claimed_in and on nothing in the tree.",
     "claims": [
       {
@@ -71729,7 +74054,7 @@
         "claimed_in": "DECISIONS.md D288",
         "head_sha": "feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4",
         "run_id": 47088772294,
-        "state": "ledger_row_only",
+        "state": "recorded_as_observation",
         "recorded": {
           "head_sha": "feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4",
           "conclusion": "cancelled"
@@ -71741,7 +74066,7 @@
         "claimed_in": "DECISIONS.md D136",
         "head_sha": "2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232",
         "run_id": 47108317480,
-        "state": "ledger_row_only",
+        "state": "recorded_as_observation",
         "recorded": {
           "head_sha": "2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232",
           "conclusion": "cancelled"
@@ -72245,7 +74570,7 @@
         "claimed_in": "DECISIONS.md D211",
         "head_sha": "f3295e27e25da16140404dcee3a11d2c519edadf",
         "run_id": 47614804551,
-        "state": "ledger_row_only",
+        "state": "recorded_as_observation",
         "recorded": {
           "head_sha": "f3295e27e25da16140404dcee3a11d2c519edadf",
           "conclusion": "cancelled"
@@ -72425,7 +74750,7 @@
         "claimed_in": "DECISIONS.md D211",
         "head_sha": "d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7",
         "run_id": 47630458400,
-        "state": "ledger_row_only",
+        "state": "recorded_as_observation",
         "recorded": {
           "head_sha": "d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7",
           "conclusion": "cancelled"
@@ -72821,7 +75146,7 @@
         "claimed_in": "DECISIONS.md D243",
         "head_sha": "0c9986f856a2845966bca1be930ed223bc525fe9",
         "run_id": 47712690157,
-        "state": "ledger_row_only",
+        "state": "recorded_as_observation",
         "recorded": {
           "head_sha": "0c9986f856a2845966bca1be930ed223bc525fe9",
           "conclusion": "cancelled"
@@ -72977,7 +75302,7 @@
         "claimed_in": "DECISIONS.md D254",
         "head_sha": "6a7a99e6a86fed0992cd0364f3990d3316d35175",
         "run_id": 47734172214,
-        "state": "ledger_row_only",
+        "state": "recorded_as_observation",
         "recorded": {
           "head_sha": "6a7a99e6a86fed0992cd0364f3990d3316d35175",
           "conclusion": "cancelled"
@@ -73700,6 +76025,30 @@
         "state": "ledger_row_only",
         "recorded": {
           "head_sha": "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "cancelled",
+        "claimed_in": "DECISIONS.md D289",
+        "head_sha": "91dcd9145fc1f0172c21a99a7e7eaa7d18d502aa",
+        "run_id": 48168782883,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "91dcd9145fc1f0172c21a99a7e7eaa7d18d502aa",
+          "conclusion": "cancelled"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D289",
+        "head_sha": "ec19f092daad77404c046808b6bacb921fe9e880",
+        "run_id": 48170814487,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "ec19f092daad77404c046808b6bacb921fe9e880",
           "conclusion": "failure"
         },
         "contradicted": false

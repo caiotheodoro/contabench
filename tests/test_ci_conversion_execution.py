@@ -287,12 +287,6 @@ def test_the_wave16_conversion_record_is_exactly_answered_by_committed_evidence(
 
 
 CORRECTED_CANCELLATION_TEMPORARY_ROWS = {
-    47088772294: ("feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4", "cancelled", "DECISIONS.md D288"),
-    47108317480: ("2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232", "cancelled", "DECISIONS.md D288"),
-    47614804551: ("f3295e27e25da16140404dcee3a11d2c519edadf", "cancelled", "DECISIONS.md D288"),
-    47630458400: ("d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7", "cancelled", "DECISIONS.md D288"),
-    47712690157: ("0c9986f856a2845966bca1be930ed223bc525fe9", "cancelled", "DECISIONS.md D288"),
-    47734172214: ("6a7a99e6a86fed0992cd0364f3990d3316d35175", "cancelled", "DECISIONS.md D288"),
     47786888699: ("9890fb031f07f6f32338388c09207be756421f6d", "cancelled", "DECISIONS.md D288"),
     47794311386: ("f3f516f4fae46f27c58b8e001d75f4ed30144d12", "cancelled", "DECISIONS.md D288"),
     48015976002: ("c74554d60d4df33f8adfea694a6a18be92756769", "cancelled", "DECISIONS.md D288"),
@@ -351,6 +345,8 @@ WAVE19_TEMPORARY_ROWS = {
     48132347640: ("1c5b8b6ad1cfae6203830f5baa96769d9f368a78", "failure", "DECISIONS.md D287"),
     48146286596: ("118c4c4e82fbcc4c0bfa4da0d38a85f01c3cb86e", "cancelled", "DECISIONS.md D288"),
     48149000013: ("6bffc9105af64c696a1cf4166eca6e1a1bc82f2a", "failure", "DECISIONS.md D288"),
+    48168782883: ("91dcd9145fc1f0172c21a99a7e7eaa7d18d502aa", "cancelled", "DECISIONS.md D289"),
+    48170814487: ("ec19f092daad77404c046808b6bacb921fe9e880", "failure", "DECISIONS.md D289"),
 }
 
 
@@ -360,11 +356,11 @@ def test_the_current_temporary_rows_are_visible_disclosed_debt_with_exact_expiry
     The wave-17 rows remain because no green observed strict descendant of their commits
     exists. Wave-18 adds exactly the six merged lane-tip failures and intermediate integrated
     failure 48019151562 under D277, plus final successor-run cancellation 48039728855 under
-    D279. Wave-19 adds exactly twenty-one lane/integration rows under D285 and one post-integration validation failure row under D286 and one post-repair validation failure row under D287, plus one superseded cancellation row and one follower-repair validation failure row under D288. D288 also corrects eleven whole-cancelled rows formerly carried under the permanent-cancellation kind back into temporary debt because pytest failure/error progress markers were read in their immutable logs; they are pinned separately so the correction cannot disappear. This test pins the rows so debt is neither erased nor silently
+    D279. Wave-19 adds exactly twenty-one lane/integration rows under D285 and one post-integration validation failure row under D286 and one post-repair validation failure row under D287, plus one superseded cancellation row and one follower-repair validation failure row under D288. D288 also corrects eleven whole-cancelled rows formerly carried under the permanent-cancellation kind back into temporary debt because pytest failure/error progress markers were read in their immutable logs; they are pinned separately so the correction cannot disappear. D289 then observes exactly the six of those eleven that already had a green observed strict descendant (they are observations that are not green, no longer temporary rows) and adds one superseded cancellation row and one completed failure row of the two D288 recording commits. This test pins the rows so debt is neither erased nor silently
     converted, and so it cannot grow or shrink without a deliberate edit. It asserts three
     things exactly: these are the only
     `disclosed_until_first_green_descendant` rows in the ledger justifications; each is
-    disclosed as a typed prose claim of the same run, commit and conclusion; and the rows already having an exact green strict descendant are exactly the six rows exposed by the D288 cancellation-classification correction. Nothing here converts a row, calls a row green, treats a typed claim as evidence, or hides that those six rows require lawful exact conversion rather than permanent-cancellation disposal."""
+    disclosed as a typed prose claim of the same run, commit and conclusion; and no remaining temporary row has a green observed strict descendant. Nothing here converts a row, calls a row green or treats a typed claim as evidence."""
     _needs_history()
     expected = {
         **CORRECTED_CANCELLATION_TEMPORARY_ROWS,
@@ -408,14 +404,7 @@ def test_the_current_temporary_rows_are_visible_disclosed_debt_with_exact_expiry
     ancestors_of_green = {
         commit: ce.merged_runs.ancestors(ROOT, commit) for commit in green_commits
     }
-    expired_by_d288_correction = {
-        47088772294,
-        47108317480,
-        47614804551,
-        47630458400,
-        47712690157,
-        47734172214,
-    }
+    expired_by_d288_correction: set[int] = set()  # D289 observed the six exactly
     for run_id, (head_sha, _conclusion, _stated_in) in expected.items():
         descendants = [
             commit

@@ -234,6 +234,8 @@ Still refused or open:
 
 - **Cancelled-log reader correction increases disclosed debt rather than hiding it (D288).** Exact rereading of immutable cancelled-job logs now preserves pytest failure/error progress markers even when cancellation prevents the final failed-test summary. Eleven rows previously classified under `cancelled_before_any_job_failed` do not meet that kind and are corrected to temporary debt: `47088772294`, `47108317480`, `47614804551`, `47630458400`, `47712690157`, `47734172214`, `47786888699`, `47794311386`, `48015976002`, `48026109057` and `48067992869`. Nine permanent rows remain only where the repaired condition still holds. Six corrected rows already have exact green strict descendants and are expired temporary debt requiring controlled exact conversion; no conversion is executed here. This correction is not a conversion, not exact hosted evidence, and not a rewrite of cancellation into failure; it is a conservative classification repair.
 
+- **The D288 recording head was red on its own correction and on stale followers; the six expired rows are now exact not-green observations (D289).** Hosted run `48168782883` of `91dcd9145fc1f0172c21a99a7e7eaa7d18d502aa` completed `cancelled` (both jobs cancelled inside `make validate`, one pytest `F` progress marker each, timeout unknown and not inferred) and hosted run `48170814487` of `ec19f092daad77404c046808b6bacb921fe9e880` completed `failure` on both interpreters with the same nine generated/cascade tests named in D289. Both are typed prose claims and temporary `disclosed_until_first_green_descendant` rows, not observations, because neither has a green observed descendant. The six corrected cancellation rows that already had a green observed strict descendant — `47088772294`, `47108317480`, `47614804551`, `47630458400`, `47712690157`, `47734172214` — were fetched exactly and are observations that are not green; their temporary rows were removed by the controlled rewrite only. Forty-nine temporary rows remain (thirty-six failures, thirteen cancellations), none with a green observed strict descendant. Nothing here is a pass, a conversion to green, or a validation claim for the recording commit.
+
 - **Every exact not-green observation is named.** The generated observations table remains the authoritative receipt rendering; the rows below name the same observations in this issue because the recording protocol requires it. A supplementary same-commit row is named by its own run id. Failure remains failure, cancellation remains cancellation, and no row below is recolored or treated as validation evidence.
 
 | Commit | Run | Hosted conclusion | Recorded verdict |
@@ -346,6 +348,12 @@ Still refused or open:
 | `ad7577eb290b9a1e1e4192af147d3affbf53557e` | `47742979919` | `failure` | exact observation recorded not green |
 | `31621bc7fcee6dce76661e0eabab9afa8650c9e0` | `47743655282` | `failure` | exact observation recorded not green |
 | `9245413ff4204be69e48b49b082c70c8e332d276` | `47746173541` | `failure` | exact observation recorded not green |
+| `feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4` | `47088772294` | `cancelled` | exact observation recorded not green |
+| `2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232` | `47108317480` | `cancelled` | exact observation recorded not green |
+| `f3295e27e25da16140404dcee3a11d2c519edadf` | `47614804551` | `cancelled` | exact observation recorded not green |
+| `d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7` | `47630458400` | `cancelled` | exact observation recorded not green |
+| `0c9986f856a2845966bca1be930ed223bc525fe9` | `47712690157` | `cancelled` | exact observation recorded not green |
+| `6a7a99e6a86fed0992cd0364f3990d3316d35175` | `47734172214` | `cancelled` | exact observation recorded not green |
 
 ## 18. Two sets of selective-prediction figures (D050, D068, D081, D099, D109, D227) (not filed on GitHub)
 

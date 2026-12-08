@@ -108,6 +108,7 @@ Hosted observations of the later integration recording/repair line, preserved as
 | `3f92a44` | 47613945779 | cancelled | `contabench-wave10/generated-staleness-trace-debt-repair` |
 | `21461c7` | 47614393313 | cancelled | `contabench-wave10/merge-validation-backfill-bisectability` |
 | `a5104af` | 47614525247 | cancelled | `contabench-wave10/final-recording-ci-observation-chain` |
+| `f3295e2` | 47614804551 | cancelled | `contabench-wave10/legal-professional-strict-operator-execution-consolidation` |
 | `04ffeb2` | 47615772106 | failure | `contabench-wave10/harvest-resume-named-defect-matrix` |
 | `93aa319` | 47616563230 | failure | `contabench-wave10/legal-professional-strict-operator-execution-consolidation` |
 | `e8362bf` | 47617777742 | cancelled | `contabench-wave10/adversarial-wave9-verifier-integration-audit` |
@@ -120,6 +121,7 @@ Hosted observations of the later integration recording/repair line, preserved as
 | `140991a` | 47629607907 | failure | `contabench-wave11/final-validation-ci-observation-chain` |
 | `c7c6421` | 47629764812 | failure | `contabench-wave11/merge-validation-structural-barrier-policy` |
 | `6c2e8aa` | 47630030417 | failure | `contabench-wave11/adversarial-wave10-verifier-integration-audit` |
+| `d9770b8` | 47630458400 | cancelled | `contabench-wave11/professional-legal-external-evidence-packet-deepening` |
 | `2ef5c32` | 47630573358 | failure | `contabench-wave11/paper-ci-derived-artifact-refresh-cascade` |
 | `bd96d9b` | 47631699145 | failure | `contabench-wave11/professional-legal-external-evidence-packet-deepening` |
 | `e84abfd` | 47633676368 | failure | `contabench-wave11-integrated` |
@@ -150,6 +152,7 @@ Hosted observations of the later integration recording/repair line, preserved as
 | `8d27040` | 47692152008 | cancelled | `contabench-wave14/ci-ledger-freshness-postmerge-repair` |
 | `8824fd9` | 47700441223 | failure | `contabench-wave14/named-defect-current-tree-matrix-completion` |
 | `aadeeee` | 47706642379 | failure | `contabench-wave14-integrated` |
+| `0c9986f` | 47712690157 | cancelled | `contabench-wave14-integrated` |
 | `3619555` | 47713778590 | cancelled | `contabench-wave14-integrated` |
 | `9dcd953` | 47718474278 | failure | `contabench-wave15/professional-review-minblind-decision-packet` |
 | `eaa42b9` | 47718810530 | cancelled | `contabench-wave15/generated-staleness-history-controlgap-completion` |
@@ -160,6 +163,7 @@ Hosted observations of the later integration recording/repair line, preserved as
 | `3babd27` | 47721819519 | failure | `contabench-wave15/rfb-leakprobe-reproducibility-boundary-hardening` |
 | `5fccb12` | 47723682258 | cancelled | `contabench-wave15/validation-interruption-resilience-receipt-completion` |
 | `8bf0f56` | 47730124607 | failure | `contabench-wave15/nameddefect-gatecheck-remeasure-fullmatrix` |
+| `6a7a99e` | 47734172214 | cancelled | `contabench-wave15-integrated` |
 | `54b0094` | 47734792995 | failure | `contabench-wave15-integrated` |
 | `faeb972` | 47742091503 | failure | `contabench-wave16/hosted-lane-redcancel-justification-ledger` |
 | `3961ef3` | 47742445436 | cancelled | `contabench-wave16/nameddefect-currenttree-fullmatrix-completion` |
