@@ -1875,6 +1875,10 @@ def test_endgame_precondition_chain_is_ordered_and_never_self_evident() -> None:
     assert "cannot hold a receipt of itself" in receipt_link["state"]
     reading = receipt_link["machine_reading"]
     assert isinstance(reading["committed_validate_receipts_of_commits"], list)
+    assert all(
+        not commit.endswith(".portable")
+        for commit in reading["committed_validate_receipts_of_commits"]
+    )
     heavy = chain["links"][2]
     assert "operator-local" in heavy["state"] or "never committed" in heavy["state"]
     owner = chain["links"][6]

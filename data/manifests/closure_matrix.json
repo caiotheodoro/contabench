@@ -181,7 +181,7 @@
   },
   "decisions_ingested": {
     "from": "D103",
-    "through": "D286",
+    "through": "D287",
     "own_entries": [],
     "entries": {
       "D103": {
@@ -1061,7 +1061,11 @@
       },
       "D286": {
         "gates": [],
-        "nothing_open_because": "the post-integration repair declares and audits an already-present receipt-digest follower, keeps the interrupted local validation attempt and unfinished hosted run distinct from pass/failure/evidence, executes no conversion or measurement, creates no validation or human/legal/model/probe evidence, closes no gate and decides nothing"
+        "nothing_open_because": "the post-integration repair declares and audits an already-present receipt-digest follower, keeps the interrupted local validation attempt and completed hosted failure distinct from pass/failure/evidence, executes no conversion or measurement, creates no validation or human/legal/model/probe evidence, closes no gate and decides nothing"
+      },
+      "D287": {
+        "gates": [],
+        "nothing_open_because": "the recording entry preserves interrupted and completed-red validation states, records one completed hosted failure as temporary typed debt, adopts only ancestor receipt artifacts under their noncryptographic local boundary, repairs downstream raw-receipt readers, executes no conversion or measurement, creates no validation, human, legal, model or probe evidence, closes no gate and decides nothing"
       }
     }
   },

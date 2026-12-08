@@ -124,12 +124,29 @@ def test_committed_manifest_is_byte_current() -> None:
     assert (ROOT / vp.OUT_REL).read_text(encoding="utf-8") == vp.render_json(vp.build(ROOT))
 
 
-def test_committed_receipts_are_legacy_limited_and_never_promoted() -> None:
+def test_committed_receipt_inventory_keeps_legacy_and_portable_red_receipts_distinct() -> None:
     assert MANIFEST["schema"] == vp.SCHEMA
-    assert MANIFEST["receipt_count"] == len(MANIFEST["receipts"])
-    assert MANIFEST["portable_receipt_count"] == 0
-    assert MANIFEST["legacy_limited_receipt_count"] == MANIFEST["receipt_count"]
-    for row in MANIFEST["receipts"]:
+    assert MANIFEST["receipt_count"] == len(MANIFEST["receipts"]) == 6
+    assert MANIFEST["portable_receipt_count"] == 2
+    assert MANIFEST["legacy_limited_receipt_count"] == 4
+    rows = {row["commit"]: row for row in MANIFEST["receipts"]}
+    portable = {
+        "b9b113752ec3f391cca4606ac1b3cee5878f7154",
+        "1c5b8b6ad1cfae6203830f5baa96769d9f368a78",
+    }
+    assert {sha for sha, row in rows.items() if row["portable_package"] is not None} == portable
+    for sha in portable:
+        row = rows[sha]
+        assert row["rc"] == 2
+        assert row["receipt_format_revision"] == 2
+        assert row["environment_capture_present"] is True
+        assert row["compressed_complete_log_present"] is True
+        assert row["artifact_integrity"] == "valid"
+        assert row["evidence_class"] == "portable_committed_local_receipt_noncryptographic"
+        assert any("noncryptographic" in item for item in row["limitations"])
+    for sha, row in rows.items():
+        if sha in portable:
+            continue
         assert row["evidence_class"] == "legacy_committed_receipt_limited"
         assert row["environment_capture_present"] is False
         assert row["compressed_complete_log_present"] is False

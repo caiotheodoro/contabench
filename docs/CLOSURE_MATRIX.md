@@ -219,7 +219,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
 | N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 0 of 1 |
 
-### Entries D103 to D286 and the gates that carry what each left open
+### Entries D103 to D287 and the gates that carry what each left open
 
 | Entry | Gates | Open among them |
 |---|---|---|
@@ -406,5 +406,6 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | D283 | none: the owner/operator prerequisite binder only hashes and copies committed execution phases, reproducibility-boundary runbooks, absence/open states, operator rows and closure consequences; it executes no prerequisite, creates no professional, legal, strict, H4, validation, probe, frozen-split, statute, named-defect, RFB or paper evidence, signs or chooses nothing, and closes no gate | 0 of 0 |
 | D284 | none: the lane records an exact fail-closed statute-mutant preflight refusal, starts no measurement, creates no mutation, validation, adoption or closure evidence, and leaves the missing exact receipt bytes and owner adoption policy open | 0 of 0 |
 | D285 | none: the wave-19 integration rekeys and consolidates non-deciding repair/endgame lanes, preserves and discloses red/cancelled/interrupted/unknown states, repairs bookkeeping machinery, observes hosted runs read-only before prose, rebuilds followers through owning builders, executes no conversion or measurement, creates no validation or human/legal/model/probe evidence, closes no gate and decides nothing | 0 of 0 |
-| D286 | none: the post-integration repair declares and audits an already-present receipt-digest follower, keeps the interrupted local validation attempt and unfinished hosted run distinct from pass/failure/evidence, executes no conversion or measurement, creates no validation or human/legal/model/probe evidence, closes no gate and decides nothing | 0 of 0 |
+| D286 | none: the post-integration repair declares and audits an already-present receipt-digest follower, keeps the interrupted local validation attempt and completed hosted failure distinct from pass/failure/evidence, executes no conversion or measurement, creates no validation or human/legal/model/probe evidence, closes no gate and decides nothing | 0 of 0 |
+| D287 | none: the recording entry preserves interrupted and completed-red validation states, records one completed hosted failure as temporary typed debt, adopts only ancestor receipt artifacts under their noncryptographic local boundary, repairs downstream raw-receipt readers, executes no conversion or measurement, creates no validation, human, legal, model or probe evidence, closes no gate and decides nothing | 0 of 0 |
 <!-- END GENERATED: closure-matrix -->

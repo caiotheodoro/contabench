@@ -2434,9 +2434,9 @@ Relation to the package phases below: these rows are the canonical row-level own
 
 | Input | Role | SHA-256 | Bytes |
 |---|---|---|---|
-| data/manifests/operator_decision_register.json | owner/operator decision inventory | `1f24b13d061657bee88a6d0d6d0bdc38c5cfb5d8eb87e5dfa470dbebccc75caa` | 93090 |
+| data/manifests/operator_decision_register.json | owner/operator decision inventory | `038e4a3a200c3fd1eb7089b2dcb5d96e70d29d3401a4d26b743cf17ab5c24fef` | 93090 |
 | data/manifests/operator_decision_agenda.json | mechanically minimum decision subsets | `f7f39a74b1bf87ebe88aa5a9d8d651ae41a9749f9ca630ba46194731b36cd524` | 312689 |
-| data/manifests/closure_matrix.json | open gates and action refusals | `9123b9f84d8ce02586095c2c4aabaffac27a2f093f41bfced5a5525d3d75a26d` | 427493 |
+| data/manifests/closure_matrix.json | open gates and action refusals | `be33932f84028b8549f00ae7549b821386b6224592349bbc0971ade834a0e3b7` | 427977 |
 | data/manifests/freeze_readiness.json | freeze and paper readiness items | `9b61b90d8822b2ccd4a2f4be67853f583627c6be77fa9c74e3529e4af8c73998` | 7781 |
 | data/manifests/review_operator_packet.json | professional-review operator packet | `5f7ac3a4a4dd817c3ae12ac82920b5848db613f46d9513dfbfed5ebff77e564f` | 60093 |
 | data/manifests/review_production_path.json | professional-review refusal state | `cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd` | 41907 |
@@ -2452,13 +2452,13 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/strict_json_signoff.json | strict-parsing signoff state | `417581c5487f304066cd2c6b2b0de8b854e51a5fee10c9f371736dc22bd91d37` | 517 |
 | data/manifests/strict_json_decision_evidence.json | strict-pair signature evidence gate | `2ff4f4045e3bdb47d467a2a4d8673ceb12a28df6762b3b7a9dd6fc55ce5be320` | 98928 |
 | data/manifests/strict_json_migration_rehearsal.json | completed strict migration rehearsal state | `6034e8134c787321ee4959b844551de177163af94609f34cbfc187e2c4eb17ef` | 44917 |
-| data/signing_readers/reader_parity.json | signing-reader hazard and repair package | `e7073bf09063beb0218b95dd76a5fff464bbad755ca59fb3ee0a35febbb5a5b1` | 41062 |
+| data/signing_readers/reader_parity.json | signing-reader hazard and repair package | `193b2924c8c4dbaf0a2c3b4cfa4def5ce3535f807ed46a310b47968f28a26045` | 40782 |
 | data/manifests/h4_signoff.json | H4 signoff state | `1b02029bea3b4a096f12e40d50a7f93d550af323f9a5f88df7ae4831f3bd6b23` | 703 |
 | data/manifests/h4_operator_key.json | H4 operator key state | `072dede09f200e051480dd69c463b13354e9b4b438274825c73669ae5abbf71a` | 585 |
 | data/manifests/h4_signoff_packet.json | H4 evidence packet | `dff81a25606277453014c1ab7bd521aa003a38bc720d067a62fbe24e80f8edce` | 75933 |
 | data/manifests/h4_signoff_rehearsal.json | H4 rehearsal and forgery controls | `179ed4ce4b31276b5d812a87f0998a8f51b12e69e4169a24812298d999446151` | 97275 |
 | data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `ee38e81dccdcb043bd1cfeb96fb5f2883268793cadf8c86d3a6f475bd8e7dda3` | 34071 |
-| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `f66950a7e3621af842cac608f139b2755fe36d8b64c841b6fe87eddd491a74a0` | 361394 |
+| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `54927ca76f231237fa2ea11b04f8de2eb96be9a5df26e64c29e7979e26db53ae` | 361394 |
 | data/manifests/loss_profile_derivation.json | loss-profile derivation | `3bc5bbd3ead52052ba806cd05db3c689d213d25aa3f4cc7ee8588ea2b6ec2f17` | 32672 |
 | data/manifests/loss_profile_sensitivity.json | loss-profile sensitivity packet | `74a7b47660105be6557a8a0e384c8cf9c4c7eeac4988af658dc5f00d12a30c2e` | 524359 |
 | data/manifests/loss_profile_decision_deepening.json | loss-profile adoption consequences | `62e7eaa8bf8149256efa344a06a96016e52c2af148e6d07492818d134ae7d00d` | 422002 |
@@ -2469,11 +2469,13 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/named_defects_report.json | old named-defect report state | `0bf9ebc1be2f3989735c9165303432ff5230b7aebfcbfd66d353736af410a099` | 45162 |
 | data/manifests/gb_renewal_record.json | G-b renewal decision state | `342a4f7c6cd947cd66b7d82f31dc91a819b6ce17a517eb621d39515732aea973` | 646 |
 | data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `20072ff607ffd92ae2f7498e30129aef858b69ad1338f274aafa8baf21a0f5d4` | 97184 |
-| scripts/operator_execution_runbook.py | this generator | `eb650e4a4d34e0197a5431879c87cb80f17c82d0342caea3fe6d5a3a1afa2fd8` | 125822 |
+| scripts/operator_execution_runbook.py | this generator | `a5d71c97d464fd610cf8dabdad20f8cb95523563a2ff0f24beacb2287b145cb4` | 126007 |
+| data/integration/validate_receipts/1c5b8b6ad1cfae6203830f5baa96769d9f368a78.json | commit-scoped local validation receipt inventory | `519391e61a9ba12be3604f526d3eeb3f3c97659ae7a8d60ff6d69e8138ab9e86` | 5482 |
 | data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json | commit-scoped local validation receipt inventory | `16ee0f2524d15b69d1c4cf1659d4fb63edb1b7848f28b5a908e86dc40605f490` | 1317 |
 | data/integration/validate_receipts/293159ff7b1adf522d77c892d0d94e5b5759b7d6.json | commit-scoped local validation receipt inventory | `c03d7508147b605bf69be87b0d9f930b305a6e1c0b9cab8719410cdfdef3e780` | 1709 |
 | data/integration/validate_receipts/5d918c3496899aa0d475a1f4fc57a1747353a204.json | commit-scoped local validation receipt inventory | `c24c3984f5493a7abbedd998623a3e838a44a5a96ee4d9b24d4fe665857e04bf` | 1208 |
 | data/integration/validate_receipts/98fff1a9e2720afa936178eb85386b2e40c16b3e.json | commit-scoped local validation receipt inventory | `628a7c46365e83857674c7eece149a6b45dc89e57d59843f52eb0771e6f69912` | 1012 |
+| data/integration/validate_receipts/b9b113752ec3f391cca4606ac1b3cee5878f7154.json | commit-scoped local validation receipt inventory | `c6e60581facb75e6027dfcd9802b41a83f975467b6f7bfb2c1368554db53a838` | 5438 |
 
 ## Execution phases
 

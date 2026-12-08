@@ -16,7 +16,7 @@
     {
       "path": "data/manifests/operator_decision_register.json",
       "role": "owner/operator decision inventory",
-      "sha256": "1f24b13d061657bee88a6d0d6d0bdc38c5cfb5d8eb87e5dfa470dbebccc75caa",
+      "sha256": "038e4a3a200c3fd1eb7089b2dcb5d96e70d29d3401a4d26b743cf17ab5c24fef",
       "bytes": 93090
     },
     {
@@ -28,8 +28,8 @@
     {
       "path": "data/manifests/closure_matrix.json",
       "role": "open gates and action refusals",
-      "sha256": "9123b9f84d8ce02586095c2c4aabaffac27a2f093f41bfced5a5525d3d75a26d",
-      "bytes": 427493
+      "sha256": "be33932f84028b8549f00ae7549b821386b6224592349bbc0971ade834a0e3b7",
+      "bytes": 427977
     },
     {
       "path": "data/manifests/freeze_readiness.json",
@@ -124,8 +124,8 @@
     {
       "path": "data/signing_readers/reader_parity.json",
       "role": "signing-reader hazard and repair package",
-      "sha256": "e7073bf09063beb0218b95dd76a5fff464bbad755ca59fb3ee0a35febbb5a5b1",
-      "bytes": 41062
+      "sha256": "193b2924c8c4dbaf0a2c3b4cfa4def5ce3535f807ed46a310b47968f28a26045",
+      "bytes": 40782
     },
     {
       "path": "data/manifests/h4_signoff.json",
@@ -160,7 +160,7 @@
     {
       "path": "data/manifests/operator_evidence_execution_matrix.json",
       "role": "actor-level operator/professional evidence execution matrix",
-      "sha256": "f66950a7e3621af842cac608f139b2755fe36d8b64c841b6fe87eddd491a74a0",
+      "sha256": "54927ca76f231237fa2ea11b04f8de2eb96be9a5df26e64c29e7979e26db53ae",
       "bytes": 361394
     },
     {
@@ -226,8 +226,14 @@
     {
       "path": "scripts/operator_execution_runbook.py",
       "role": "this generator",
-      "sha256": "eb650e4a4d34e0197a5431879c87cb80f17c82d0342caea3fe6d5a3a1afa2fd8",
-      "bytes": 125822
+      "sha256": "a5d71c97d464fd610cf8dabdad20f8cb95523563a2ff0f24beacb2287b145cb4",
+      "bytes": 126007
+    },
+    {
+      "path": "data/integration/validate_receipts/1c5b8b6ad1cfae6203830f5baa96769d9f368a78.json",
+      "role": "commit-scoped local validation receipt inventory",
+      "sha256": "519391e61a9ba12be3604f526d3eeb3f3c97659ae7a8d60ff6d69e8138ab9e86",
+      "bytes": 5482
     },
     {
       "path": "data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json",
@@ -252,6 +258,12 @@
       "role": "commit-scoped local validation receipt inventory",
       "sha256": "628a7c46365e83857674c7eece149a6b45dc89e57d59843f52eb0771e6f69912",
       "bytes": 1012
+    },
+    {
+      "path": "data/integration/validate_receipts/b9b113752ec3f391cca4606ac1b3cee5878f7154.json",
+      "role": "commit-scoped local validation receipt inventory",
+      "sha256": "c6e60581facb75e6027dfcd9802b41a83f975467b6f7bfb2c1368554db53a838",
+      "bytes": 5438
     }
   ],
   "current_state": {
@@ -675,6 +687,12 @@
       "validation_receipts": {
         "committed_receipts": [
           {
+            "commit": "1c5b8b6ad1cfae6203830f5baa96769d9f368a78",
+            "path": "data/integration/validate_receipts/1c5b8b6ad1cfae6203830f5baa96769d9f368a78.json",
+            "rc": 2,
+            "green": false
+          },
+          {
             "commit": "2320a6dffd7be64e7a3c562e557034a5428a214c",
             "path": "data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json",
             "rc": 0,
@@ -697,6 +715,12 @@
             "path": "data/integration/validate_receipts/98fff1a9e2720afa936178eb85386b2e40c16b3e.json",
             "rc": 0,
             "green": true
+          },
+          {
+            "commit": "b9b113752ec3f391cca4606ac1b3cee5878f7154",
+            "path": "data/integration/validate_receipts/b9b113752ec3f391cca4606ac1b3cee5878f7154.json",
+            "rc": 2,
+            "green": false
           }
         ],
         "green_receipt_commits": [
@@ -704,8 +728,10 @@
           "98fff1a9e2720afa936178eb85386b2e40c16b3e"
         ],
         "non_green_receipt_commits": [
+          "1c5b8b6ad1cfae6203830f5baa96769d9f368a78",
           "293159ff7b1adf522d77c892d0d94e5b5759b7d6",
-          "5d918c3496899aa0d475a1f4fc57a1747353a204"
+          "5d918c3496899aa0d475a1f4fc57a1747353a204",
+          "b9b113752ec3f391cca4606ac1b3cee5878f7154"
         ],
         "receipts_are_commit_scoped_not_blanket_integration_evidence": true,
         "reading": "a receipt inside a commit cannot certify that same commit; exact final-head validation is evidence a descendant or hosted path must record"

@@ -106,7 +106,12 @@ def sha256_file(path: Path) -> str:
 
 
 def validation_receipt_paths(root: Path) -> list[Path]:
-    return sorted((root / "data/integration/validate_receipts").glob("*.json"))
+    """Raw validate receipts only; portable companions are packaging, not second receipts."""
+    return sorted(
+        path
+        for path in (root / "data/integration/validate_receipts").glob("*.json")
+        if not path.name.endswith(".portable.json")
+    )
 
 
 def input_rows(root: Path) -> list[dict[str, Any]]:

@@ -314,7 +314,11 @@ def precondition_chain(report: dict[str, Any], adoption: dict[str, Any]) -> dict
     statute control, in the validation-receipt link, and no statute-lane action can repair that.
     """
     receipts_dir = ROOT / RECEIPTS_DIR_REL
-    committed = sorted(p.stem for p in receipts_dir.glob("*.json")) if receipts_dir.is_dir() else []
+    committed = (
+        sorted(p.stem for p in receipts_dir.glob("*.json") if not p.name.endswith(".portable.json"))
+        if receipts_dir.is_dir()
+        else []
+    )
     head = report.get("run_on", {}).get("commit")
     links = [
         {

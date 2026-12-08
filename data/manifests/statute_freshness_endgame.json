@@ -749,10 +749,12 @@
     "state": "blocked upstream: the wave-17 final head carries no receipt, its focused red blockers are disclosed in DECISIONS.md D270 and the verifier report, and a commit cannot hold a receipt of itself — the receipt is local evidence adopted into the tree only for ancestors",
     "machine_reading": {
      "committed_validate_receipts_of_commits": [
+      "1c5b8b6ad1cfae6203830f5baa96769d9f368a78",
       "2320a6dffd7be64e7a3c562e557034a5428a214c",
       "293159ff7b1adf522d77c892d0d94e5b5759b7d6",
       "5d918c3496899aa0d475a1f4fc57a1747353a204",
-      "98fff1a9e2720afa936178eb85386b2e40c16b3e"
+      "98fff1a9e2720afa936178eb85386b2e40c16b3e",
+      "b9b113752ec3f391cca4606ac1b3cee5878f7154"
      ],
      "report_run_commit_has_a_committed_receipt": false,
      "note": "committed receipts exist only for ancestors by design; the local receipt store that a preflight actually reads is operator-held and is not a committed artifact, so this chain link cannot be evidenced inside the tree that needs it"

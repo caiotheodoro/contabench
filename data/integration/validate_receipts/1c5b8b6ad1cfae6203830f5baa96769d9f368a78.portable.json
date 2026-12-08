@@ -1,0 +1,300 @@
+{
+  "schema": "contabench.validate_receipt_portable.v1",
+  "what": "Portable provenance for one local validate receipt: byte digests, a compressed complete log artifact, environment capture and consumption controls. It is not hosted, cryptographic or sterile-environment evidence.",
+  "created_utc": "2026-12-08T19:10:55Z",
+  "commit": "1c5b8b6ad1cfae6203830f5baa96769d9f368a78",
+  "tree": "d5abda7f74d280a27dc36630851f61aa5284771d",
+  "command": "make validate",
+  "rc": 2,
+  "mode": "in_place",
+  "writer": {
+    "script": "scripts/integration_gate.py",
+    "script_sha256": "503bdc2075cdd228f2c38ea0f5f6be3c36567c874ba197faeb5355e50f025f9b",
+    "receipt_format_revision": 2
+  },
+  "raw_receipt": {
+    "file_name": "1c5b8b6ad1cfae6203830f5baa96769d9f368a78.json",
+    "sha256": "519391e61a9ba12be3604f526d3eeb3f3c97659ae7a8d60ff6d69e8138ab9e86",
+    "bytes": 5482,
+    "sanitized_copy": {
+      "schema": "contabench.validate_receipt.v1",
+      "what": "One local run of the exit condition on one commit, written by scripts/integration_gate.py record-validate. Not a hosted run and not an observation of one; one machine, one interpreter.",
+      "receipt_format_revision": 2,
+      "evidence_class": "local_noncryptographic_controlled_environment",
+      "hosted_evidence": false,
+      "cryptographic_authenticity": false,
+      "sterile_environment": false,
+      "commit": "1c5b8b6ad1cfae6203830f5baa96769d9f368a78",
+      "tree": "d5abda7f74d280a27dc36630851f61aa5284771d",
+      "command": "make validate",
+      "rc": 2,
+      "mode": "in_place",
+      "clean_before": true,
+      "clean_after": true,
+      "python": "Python 3.12.16",
+      "environment": {
+        "schema": "contabench.validate_receipt_environment.v1",
+        "captured_utc": "2026-12-08T18:37:24Z",
+        "host": {
+          "system": "Linux",
+          "release": "6.8.0-1060-aws",
+          "machine": "x86_64",
+          "python_implementation": "CPython",
+          "hostname_recorded": false,
+          "username_recorded": false
+        },
+        "tools": {
+          "python": {
+            "name": "python",
+            "version_output_first_line": "Python 3.12.16",
+            "executable_location_class": "outside_recorder_checkout",
+            "executable_path_recorded": false,
+            "executable_sha256": "584e018b4a228c47708e5cd25a415b6192746faa5e31ae7f108cb0cfe7a4716c",
+            "executable_bytes": 31059872,
+            "executable_digest_error": null
+          },
+          "pytest": {
+            "name": "pytest",
+            "version_output_first_line": "pytest 9.2.0",
+            "executable_location_class": "recorder_tree_virtualenv",
+            "executable_path_recorded": false,
+            "executable_sha256": "6cabbcf63f1d5f0037e6837f1cbd69921aa153881a0f59d3cce5aa96b0eb737e",
+            "executable_bytes": 367,
+            "executable_digest_error": null
+          },
+          "ruff": {
+            "name": "ruff",
+            "version_output_first_line": "ruff 0.17.6",
+            "executable_location_class": "recorder_tree_virtualenv",
+            "executable_path_recorded": false,
+            "executable_sha256": "8fb6a01bcc4c3e610aeb445642d4dbd928889bb0aee66aad50bbf9606414757d",
+            "executable_bytes": 24536896,
+            "executable_digest_error": null
+          }
+        },
+        "python_distributions": {
+          "sha256": "bc7ad12fb10b1c82e036c1bbeccb733d52d0e01ce0446040a2427b7e43bf8500",
+          "distribution_count": 20,
+          "error": null
+        },
+        "environment_control": {
+          "kind": "controlled_allowlist_not_sterile",
+          "passed_variable_names": [
+            "HOME",
+            "LANG",
+            "LC_ALL",
+            "LOGNAME",
+            "PATH",
+            "PYTEST_WORKERS",
+            "PYTHONDONTWRITEBYTECODE",
+            "PYTHONHASHSEED",
+            "PYTHONNOUSERSITE",
+            "SHELL",
+            "USER"
+          ],
+          "fixed_values": {
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONHASHSEED": "0",
+            "PYTHONNOUSERSITE": "1",
+            "LC_ALL": "C.UTF-8",
+            "PYTEST_WORKERS": "auto"
+          },
+          "values_recorded": false,
+          "inherited_variable_count": 37,
+          "inherited_variables_passed_count": 6,
+          "dropped_variable_count": 31,
+          "sensitive_named_dropped_count": 1,
+          "agent_or_test_prefixed_dropped_count": 3,
+          "dropped_variable_names_recorded": false,
+          "meaning": "the validate process received only the named operational variables plus fixed Python/locale/test-scheduling settings; inherited values, including any secret values, are not evidence content"
+        },
+        "boundary": {
+          "source": {
+            "class": "in_place_clean_worktree",
+            "exact_git_tree": true,
+            "working_tree_might_contain_ignored_files": true
+          },
+          "toolchain": {
+            "class": "recorder_or_tree_tools_in_place",
+            "fresh_environment_constructed": false,
+            "integrator_tool_environment_used": true
+          },
+          "scratch_is_not_sterile": true,
+          "sterile_environment": false,
+          "not_sterile_because": [
+            "the compiler/interpreter, pytest, ruff and installed distributions are host or recorder tools, not freshly constructed inside the scratch clone",
+            "a controlled environment allowlist is not a clean-room operating system, container, hosted runner or cryptographic witness",
+            "in-place mode can also be influenced by ignored files even when git porcelain is clean"
+          ]
+        }
+      },
+      "started_utc": "2026-12-08T18:37:25Z",
+      "ended_utc": "2026-12-08T19:10:55Z",
+      "tail": [
+        "E         Skipping 4130 identical leading characters in diff, use -v to show",
+        "E         Skipping 356557 identical trailing characters in diff, use -v to show",
+        "E         - sha256\": \"5bf61b0665edfa861d6f1de66eeb7d445f57b865840c59cf6a3b94dee24d17b2\"",
+        "E         + sha256\": \"b14a2d6ab6e0b6971fbd08c06c8bf4a3a50aad9445ea0d5f529a4ec4eccab72a\"",
+        "E               },",
+        "",
+        "tests/test_operator_evidence_execution_matrix.py:40: AssertionError",
+        "=========================== short test summary info ============================",
+        "FAILED tests/test_operator_evidence_execution_matrix.py::test_committed_outputs_are_what_the_tree_gives",
+        "make[1]: *** [Makefile:23: test] Error 1",
+        "make[1]: Leaving directory '<tree>'",
+        "make: *** [Makefile:303: validate] Error 2"
+      ],
+      "progress": {
+        "file": "progress/1c5b8b6ad1cfae6203830f5baa96769d9f368a78.json",
+        "machine_local_path_recorded": false,
+        "attempt": 1,
+        "schema": "contabench.validate_receipt_progress.v1",
+        "interrupted_attempts_before_this_one": 0
+      }
+    },
+    "redactions": [
+      "the receipt stores the progress file as a receipt-directory-relative symbolic path, so no machine-local path needs redaction",
+      "the tail is an excerpt only; the compressed log artifact is the complete output evidence"
+    ]
+  },
+  "log": {
+    "attempt": 1,
+    "uncompressed_file_name": "1c5b8b6ad1cfae6203830f5baa96769d9f368a78.attempt-1.log",
+    "portable_file_name": "1c5b8b6ad1cfae6203830f5baa96769d9f368a78.attempt-1.log.gz",
+    "compression": "canonical gzip: no filename, compresslevel=9, mtime=0",
+    "uncompressed_sha256": "634279202ed4191640c09a90fe11c2fa849e15c1af3dc8ad67e0f4d01d6e945d",
+    "uncompressed_bytes": 5991,
+    "uncompressed_lines": 87,
+    "compressed_sha256": "db1b06f8d8a34a573b232c8c122130ae947c6953ecbbd80194496252d10139b5",
+    "compressed_bytes": 967,
+    "complete_output": true
+  },
+  "progress": {
+    "schema": "contabench.validate_receipt_progress.v1",
+    "file_sha256": "515fb0aada00f7eae000c9d4f224b920df6f0c82ed5e1623710c51278ee7f335",
+    "attempt": 1,
+    "interrupted_attempts_before_this_one": 0,
+    "machine_local_path_recorded": false
+  },
+  "environment": {
+    "schema": "contabench.validate_receipt_environment.v1",
+    "captured_utc": "2026-12-08T18:37:24Z",
+    "host": {
+      "system": "Linux",
+      "release": "6.8.0-1060-aws",
+      "machine": "x86_64",
+      "python_implementation": "CPython",
+      "hostname_recorded": false,
+      "username_recorded": false
+    },
+    "tools": {
+      "python": {
+        "name": "python",
+        "version_output_first_line": "Python 3.12.16",
+        "executable_location_class": "outside_recorder_checkout",
+        "executable_path_recorded": false,
+        "executable_sha256": "584e018b4a228c47708e5cd25a415b6192746faa5e31ae7f108cb0cfe7a4716c",
+        "executable_bytes": 31059872,
+        "executable_digest_error": null
+      },
+      "pytest": {
+        "name": "pytest",
+        "version_output_first_line": "pytest 9.2.0",
+        "executable_location_class": "recorder_tree_virtualenv",
+        "executable_path_recorded": false,
+        "executable_sha256": "6cabbcf63f1d5f0037e6837f1cbd69921aa153881a0f59d3cce5aa96b0eb737e",
+        "executable_bytes": 367,
+        "executable_digest_error": null
+      },
+      "ruff": {
+        "name": "ruff",
+        "version_output_first_line": "ruff 0.17.6",
+        "executable_location_class": "recorder_tree_virtualenv",
+        "executable_path_recorded": false,
+        "executable_sha256": "8fb6a01bcc4c3e610aeb445642d4dbd928889bb0aee66aad50bbf9606414757d",
+        "executable_bytes": 24536896,
+        "executable_digest_error": null
+      }
+    },
+    "python_distributions": {
+      "sha256": "bc7ad12fb10b1c82e036c1bbeccb733d52d0e01ce0446040a2427b7e43bf8500",
+      "distribution_count": 20,
+      "error": null
+    },
+    "environment_control": {
+      "kind": "controlled_allowlist_not_sterile",
+      "passed_variable_names": [
+        "HOME",
+        "LANG",
+        "LC_ALL",
+        "LOGNAME",
+        "PATH",
+        "PYTEST_WORKERS",
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONHASHSEED",
+        "PYTHONNOUSERSITE",
+        "SHELL",
+        "USER"
+      ],
+      "fixed_values": {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONHASHSEED": "0",
+        "PYTHONNOUSERSITE": "1",
+        "LC_ALL": "C.UTF-8",
+        "PYTEST_WORKERS": "auto"
+      },
+      "values_recorded": false,
+      "inherited_variable_count": 37,
+      "inherited_variables_passed_count": 6,
+      "dropped_variable_count": 31,
+      "sensitive_named_dropped_count": 1,
+      "agent_or_test_prefixed_dropped_count": 3,
+      "dropped_variable_names_recorded": false,
+      "meaning": "the validate process received only the named operational variables plus fixed Python/locale/test-scheduling settings; inherited values, including any secret values, are not evidence content"
+    },
+    "boundary": {
+      "source": {
+        "class": "in_place_clean_worktree",
+        "exact_git_tree": true,
+        "working_tree_might_contain_ignored_files": true
+      },
+      "toolchain": {
+        "class": "recorder_or_tree_tools_in_place",
+        "fresh_environment_constructed": false,
+        "integrator_tool_environment_used": true
+      },
+      "scratch_is_not_sterile": true,
+      "sterile_environment": false,
+      "not_sterile_because": [
+        "the compiler/interpreter, pytest, ruff and installed distributions are host or recorder tools, not freshly constructed inside the scratch clone",
+        "a controlled environment allowlist is not a clean-room operating system, container, hosted runner or cryptographic witness",
+        "in-place mode can also be influenced by ignored files even when git porcelain is clean"
+      ]
+    }
+  },
+  "usage_controls": {
+    "evidence_class": "local_noncryptographic_controlled_environment",
+    "may_be_used_for": [
+      "corroborating that one local controlled-environment process completed the exact command on the exact commit/tree named",
+      "a local preflight precondition when the raw receipt hash, commit, tree, command, clean flags and exit code are independently checked"
+    ],
+    "may_not_be_used_for": [
+      "hosted validation or any interpreter-matrix claim",
+      "cryptographic authenticity or non-repudiation",
+      "a sterile, clean-room, fresh-uv or independent-toolchain claim",
+      "validation of a descendant, ancestor other than the commit named, or current HEAD merely because HEAD is nearby",
+      "turning an interrupted or timed-out earlier attempt into either a pass or a completed validation failure"
+    ],
+    "independent_verifier_required_checks": [
+      "recompute the raw receipt and compressed-log digests from the bytes consumed",
+      "decompress the portable log and compare its uncompressed digest, byte count and line count",
+      "require the compressed-log artifact to use the flat <commit>.attempt-<N>.log.gz name and never a path",
+      "bind commit and tree with git rather than trusting filenames or prose",
+      "read scratch_clone as exact source-tree checkout plus recorder tools, never as a sterile environment",
+      "treat absence of a portable package in a fresh clone as absence of portable evidence, not as proof that no local run happened"
+    ]
+  },
+  "noncryptographic": true,
+  "hosted_evidence": false,
+  "sterile_environment": false
+}

@@ -281,6 +281,10 @@ def test_attestation_paths_are_exact_current_agenda_and_not_stale_completed_work
     assert "exact final-head validation" in validation["reading"]
     assert validation["green_receipt_commits"]
     assert validation["non_green_receipt_commits"]
+    assert all(
+        not row["path"].endswith(".portable.json") for row in validation["committed_receipts"]
+    )
+    assert all(len(row["commit"]) == 40 for row in validation["committed_receipts"])
 
     review = next(
         x for x in attestation["active_paths"] if x["id"] == "professional-review-attestation"

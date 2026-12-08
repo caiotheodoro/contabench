@@ -762,7 +762,11 @@ def chains_block(repo: Path) -> str:
 
 def receipts_block(repo: Path) -> str:
     d = repo / RECEIPT_DIR_REL
-    paths = sorted(d.glob("*.json")) if d.is_dir() else []
+    paths = (
+        sorted(p for p in d.glob("*.json") if not p.name.endswith(".portable.json"))
+        if d.is_dir()
+        else []
+    )
     if not paths:
         return (
             "No receipt of `make validate` is in the tree. No run made before this harness left "
