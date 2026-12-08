@@ -43,7 +43,28 @@ EXPECTED_ROWS = {
     48006515439: ("58f799f0af87c18b384f54e1d93d7e3fa47287a1", "failure"),
     48007450330: ("659868a146f83dd1759a5f92d6cdda4c4d25d739", "failure"),
     48019151562: ("b2dd9d173181e9900c98f48b54b14379d1a1fc51", "failure"),
-    48026109057: ("1152e49812b95cd1b975dc381764b83f4c8f17e4", "cancelled"),
+    48039728855: ("5ad5fa00af7d79d63f162390068572f82b9f7c35", "cancelled"),
+    48060896030: ("40440f911fe26a7f45fb3648df416ca06960b183", "failure"),
+    48061312655: ("24afd4756def0ebaa4b0461925c3ca78d204b6b8", "failure"),
+    48067762369: ("3fb434809b284b95be9f49facf9b429435997f32", "failure"),
+    48067814899: ("e749b8afb71cb688bea936065f51a222fcb259a7", "cancelled"),
+    48067867921: ("1756929c02544308eb48984427b1e61ba8fa5e9f", "failure"),
+    48067948843: ("1dace1f490460072a34f42e06c1688da1d13e10e", "cancelled"),
+    48068579966: ("9033c4e448722b9296f43fa0a8d5daca10d29049", "failure"),
+    48068598098: ("e47b12b8e0bf8ba41279e1d05d107609b373bf02", "failure"),
+    48070070787: ("6a795114b277fd88fc220a3911d0f271c59bbe98", "failure"),
+    48073394752: ("a69dcb034a031a8dc5d32bfe52c6cf50db73e9b9", "failure"),
+    48075445570: ("421405b8facb2676c80ecf2cdc606d243aafc4bf", "cancelled"),
+    48075836438: ("242d1dab8462d1793cc673dc62e7a0d052c52125", "failure"),
+    48076868261: ("498f8c976aa099a77dd7f0ec076d5fbc8e64fdbe", "cancelled"),
+    48088280740: ("ee237d18fc750aa0bee08e01acfef1e51a730094", "failure"),
+    48091237572: ("2452a084fc7de9507f48a5accbe1707dcd39fb84", "failure"),
+    48092043043: ("fbf0a5e8f9110cc535636aa56d39d55e76a2e577", "failure"),
+    48093080803: ("c47b05de4b3e70b5af6138bce037598c52c96f3c", "failure"),
+    48093702241: ("2fbb4c5f7f2e9a2f3c489f77a12cf4bc7769585f", "failure"),
+    48094263279: ("9c7b4df0bacaf3c39feb0b8a22a61d0b6f571a04", "failure"),
+    48095337051: ("55b496b1f6b9f21812058158799411508888879f", "failure"),
+    48096148211: ("364bf666ae8072594c1a3fa4e5c9dd620c4ebe21", "failure"),
 }
 
 
@@ -54,9 +75,9 @@ def test_the_committed_readiness_artifact_is_byte_current() -> None:
     assert artifact["schema"] == "contabench.ci_recursive_conversion_readiness.v1"
 
 
-def test_the_inventory_is_exactly_the_seventeen_unexpired_temporary_rows() -> None:
+def test_the_inventory_is_exactly_the_38_unexpired_temporary_rows() -> None:
     data = rr.inventory(ROOT)
-    assert data["inventory"]["n_temporary_rows"] == 17
+    assert data["inventory"]["n_temporary_rows"] == 38
     rows = {row["run_id"]: row for row in data["inventory"]["rows"]}
     assert set(rows) == set(EXPECTED_ROWS)
     for run_id, (sha, conclusion) in EXPECTED_ROWS.items():
@@ -67,31 +88,33 @@ def test_the_inventory_is_exactly_the_seventeen_unexpired_temporary_rows() -> No
         assert row["exact_observation_present"] is False
         assert row["green_strict_descendants_in_committed_receipt"] == []
         assert row["readiness_state"] == "blocked_no_green_strict_descendant_in_committed_receipt"
-    assert data["inventory"]["counts_by_conclusion"] == {"cancelled": 2, "failure": 15}
+    assert data["inventory"]["counts_by_conclusion"] == {"cancelled": 6, "failure": 32}
     assert data["overall_readiness"] == {
         "state": "blocked_no_green_strict_descendant_in_committed_receipt",
-        "n_rows_blocked": 17,
+        "n_rows_blocked": 38,
         "n_rows_with_green_strict_descendant": 0,
         "conversion_executed_by_this_reader": False,
         "ledger_boundary": data["overall_readiness"]["ledger_boundary"],
     }
-    assert "2026-12-08T09:53:45Z" in data["overall_readiness"]["ledger_boundary"]
+    assert "2026-12-08T16:22:30Z" in data["overall_readiness"]["ledger_boundary"]
 
 
-def test_the_successor_claim_is_conversion_scope_but_not_inventory_or_evidence() -> None:
+def test_the_successor_is_inventory_and_conversion_scope_but_not_evidence() -> None:
     data = rr.inventory(ROOT)
     boundary = data["recording_boundary_rows"]
-    assert boundary["n_claimed_outside_ledger_rows"] == 1
+    assert boundary["n_claimed_outside_ledger_rows"] == 0
+    assert boundary["claimed_outside_ledger_rows"] == []
     assert boundary["n_unjustified_ledger_rows"] == 0
-    assert boundary["n_rows_in_offline_conversion_scope"] == 18
-    (successor,) = boundary["claimed_outside_ledger_rows"]
-    assert successor["run_id"] == 48039728855
+    assert boundary["unjustified_ledger_rows"] == []
+    assert boundary["n_rows_in_offline_conversion_scope"] == 38
+    rows = {row["run_id"]: row for row in data["inventory"]["rows"]}
+    successor = rows[48039728855]
     assert successor["head_sha"] == "5ad5fa00af7d79d63f162390068572f82b9f7c35"
     assert successor["conclusion"] == "cancelled"
-    assert successor["claimed_in"] == "DECISIONS.md D278"
-    assert successor["state"] == "waiting_for_a_green_observed_descendant_and_ledger_refresh"
-    assert successor["recording_state"] == "waiting_for_lawful_ledger_refresh_and_justification_row"
-    assert successor["ledger_projection"]["matrix_shape"] == "unknown_no_ledger_row_yet"
+    assert successor["stated_in"] == "DECISIONS.md D279; ISSUES.md issue 16"
+    assert successor["readiness_state"] == "blocked_no_green_strict_descendant_in_committed_receipt"
+    assert successor["exact_observation_present"] is False
+    assert successor["ledger_projection"]["matrix_shape"] == "one_job_cancelled_one_job_success"
     assert successor["ledger_projection"]["timeout_state"].startswith("unknown_not_inferred")
     assert successor["ledger_projection"]["projection_not_evidence"] is True
     assert "unfinished run is not claimable" in boundary["boundary_rule"]
@@ -103,10 +126,12 @@ def test_cancellation_failure_timeout_and_unknown_stay_distinct() -> None:
         "one_job_cancelled_one_job_success"
     )
     assert rows[47768197942]["conclusion"] == "cancelled"
-    assert rows[48026109057]["ledger_projection"]["matrix_shape"] == "all_jobs_cancelled"
-    assert rows[48026109057]["permanent_cancellation_kind"]["holds_now"] is False
-    assert rows[48026109057]["permanent_cancellation_kind"]["why_not_or_not_applicable"] == (
-        "the ledger lists no later run on the same branch"
+    assert rows[48039728855]["ledger_projection"]["matrix_shape"] == (
+        "one_job_cancelled_one_job_success"
+    )
+    assert rows[48039728855]["permanent_cancellation_kind"]["holds_now"] is False
+    assert rows[48039728855]["permanent_cancellation_kind"]["why_not_or_not_applicable"] == (
+        "job validate (3.12) concluded success or names a failed test"
     )
     assert rows[47798101625]["conclusion"] == "failure"
     assert rows[47798101625]["ledger_projection"]["matrix_shape"] == (
@@ -135,13 +160,13 @@ def test_the_offline_candidate_shape_names_all_rows_without_calling_the_candidat
     assert candidate["schema"] == "contabench.ci_recursive_conversion_candidate_readiness.v1"
     assert candidate["candidate_not_green_by_this_reader"] is True
     assert candidate["conversion_executed_by_this_reader"] is False
-    assert candidate["n_rows"] == 18
-    assert candidate["n_exact_fetch_required"] == 18
-    assert {row["run_id"] for row in candidate["rows"]} == {*EXPECTED_ROWS, 48039728855}
+    assert candidate["n_rows"] == 38
+    assert candidate["n_exact_fetch_required"] == 38
+    assert {row["run_id"] for row in candidate["rows"]} == set(EXPECTED_ROWS)
     assert {row["state"] for row in candidate["rows"]} == {"exact_fetch_required"}
     command = candidate["fetch_command"]
     assert command is not None
-    for run_id in (*EXPECTED_ROWS, 48039728855):
+    for run_id in EXPECTED_ROWS:
         assert f":{run_id}" in command
     assert f"--green-sha {synthetic_sha}" in command
     assert "--green-run-id 99999999999" in command

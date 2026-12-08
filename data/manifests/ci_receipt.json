@@ -56130,8 +56130,8 @@
     },
     "ledger_rows_only": {
       "what": "Runs the ledger lists that are not observations: the conclusion the API listed at fetched_at, with no job record or log stored. A run created after fetched_at is not in the ledger at all.",
-      "n": 166,
-      "n_not_success": 59
+      "n": 191,
+      "n_not_success": 81
     },
     "prose_only": {
       "what": "Runs a document of this repository speaks of that are in neither the observations nor the ledger.",
@@ -56149,16 +56149,16 @@
   },
   "ledger": {
     "path": "data/manifests/ci_evidence/runs_ledger.json",
-    "sha256": "47e7fcc86ef8ca6148dfeb54bc3d224b32d23e11787ba3cca0edb6fa4bce3c22",
-    "fetched_at": "2026-12-08T12:18:03Z",
-    "n_runs": 299,
+    "sha256": "4565b7da3e1d3727928cab1fbc7488d47085b1d7ce45c5a2a641b2ea1cc91e14",
+    "fetched_at": "2026-12-08T16:22:30Z",
+    "n_runs": 324,
     "n_runs_by_conclusion": {
-      "cancelled": 44,
-      "failure": 123,
-      "success": 132
+      "cancelled": 49,
+      "failure": 140,
+      "success": 135
     },
     "n_runs_observed": 133,
-    "n_runs_ledger_only": 166,
+    "n_runs_ledger_only": 191,
     "n_runs_without_a_conclusion": 0,
     "runs_not_success": [
       {
@@ -67677,6 +67677,670 @@
             "failed_tests": []
           }
         ]
+      },
+      {
+        "run_id": 48060896030,
+        "head_branch": "contabench-wave19/validationlog-immutable-attemptpaths-repair",
+        "head_sha": "40440f911fe26a7f45fb3648df416ca06960b183",
+        "created_at": "2026-12-08T12:33:41Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_generated_staleness.py::test_the_coverage_boundary_is_exact_scoped_byte_surveillance_and_no_semantic_or_retroactive_closure",
+              "tests/test_generated_staleness.py::test_the_retirement_control_is_strict_and_the_records_reader_passes_only_through_it",
+              "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives"
+            ]
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_generated_staleness.py::test_the_coverage_boundary_is_exact_scoped_byte_surveillance_and_no_semantic_or_retroactive_closure",
+              "tests/test_generated_staleness.py::test_the_retirement_control_is_strict_and_the_records_reader_passes_only_through_it",
+              "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives"
+            ]
+          }
+        ]
+      },
+      {
+        "run_id": 48061312655,
+        "head_branch": "contabench-wave19/HEAVY_ALLOWED-statute-currenttree-fresh-measurement",
+        "head_sha": "24afd4756def0ebaa4b0461925c3ca78d204b6b8",
+        "created_at": "2026-12-08T12:36:06Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current"
+            ]
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current"
+            ]
+          }
+        ]
+      },
+      {
+        "run_id": 48067762369,
+        "head_branch": "contabench-wave19/receipt-portability-sterile-environment-hardening",
+        "head_sha": "3fb434809b284b95be9f49facf9b429435997f32",
+        "created_at": "2026-12-08T13:13:11Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 48067814899,
+        "head_branch": "contabench-wave19/successorrun-48039728855-ledger-recording",
+        "head_sha": "e749b8afb71cb688bea936065f51a222fcb259a7",
+        "created_at": "2026-12-08T13:13:28Z",
+        "conclusion": "cancelled",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_signing_reader_parity.py::test_the_committed_manifest_and_block_are_what_the_tree_gives"
+            ]
+          }
+        ]
+      },
+      {
+        "run_id": 48067867921,
+        "head_branch": "contabench-wave19/hostedvalidation-throughput-timeout-green-endgame",
+        "head_sha": "1756929c02544308eb48984427b1e61ba8fa5e9f",
+        "created_at": "2026-12-08T13:13:46Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_ci_recording_derived.py::test_the_consequences_manifest_follows_the_receipt_through_a_log_line_and_not_a_digest",
+              "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives",
+              "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+              "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces",
+              "tests/test_review_operator_packet.py::test_operator_file_hashes_are_exactly_the_committed_bytes",
+              "tests/test_review_operator_packet.py::test_record_and_document_are_what_this_tree_gives",
+              "tests/test_signing_reader_parity.py::test_operator_runbook_is_a_hash_follower_of_frozen_reader_repairs",
+              "tests/test_signing_reader_parity.py::test_the_committed_manifest_and_block_are_what_the_tree_gives",
+              "tests/test_strict_json_decision_evidence.py::test_committed_manifest_and_document_block_are_what_the_tree_produces",
+              "tests/test_strict_json_policy_consequences.py::test_manifest_and_document_are_what_the_tree_produces",
+              "tests/test_wave6_integration_audit.py::test_the_consequences_manifest_holds_no_hash_of_the_receipt"
+            ]
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_ci_recording_derived.py::test_the_consequences_manifest_follows_the_receipt_through_a_log_line_and_not_a_digest",
+              "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives",
+              "tests/test_pilot_withdrawal.py::test_amendments_add_only_rows_the_manifest_does_not_name_and_match_the_tree",
+              "tests/test_recollection_plan.py::test_committed_plan_and_doc_block_are_what_the_tree_produces",
+              "tests/test_review_operator_packet.py::test_operator_file_hashes_are_exactly_the_committed_bytes",
+              "tests/test_review_operator_packet.py::test_record_and_document_are_what_this_tree_gives",
+              "tests/test_signing_reader_parity.py::test_operator_runbook_is_a_hash_follower_of_frozen_reader_repairs",
+              "tests/test_signing_reader_parity.py::test_the_committed_manifest_and_block_are_what_the_tree_gives",
+              "tests/test_strict_json_decision_evidence.py::test_committed_manifest_and_document_block_are_what_the_tree_produces",
+              "tests/test_strict_json_policy_consequences.py::test_manifest_and_document_are_what_the_tree_produces",
+              "tests/test_wave6_integration_audit.py::test_the_consequences_manifest_holds_no_hash_of_the_receipt"
+            ]
+          }
+        ]
+      },
+      {
+        "run_id": 48067948843,
+        "head_branch": "contabench-wave19/recursive-ci-17temporaryrows-conversion-endgame",
+        "head_sha": "1dace1f490460072a34f42e06c1688da1d13e10e",
+        "created_at": "2026-12-08T13:14:13Z",
+        "conclusion": "cancelled",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 48067992869,
+        "head_branch": "contabench-wave19/rfb-gbleak-strict-h4-professional-operator-endgame",
+        "head_sha": "d94314b4fe75aae3da63510a455f71f4295504c6",
+        "created_at": "2026-12-08T13:14:29Z",
+        "conclusion": "cancelled",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 48068579966,
+        "head_branch": "contabench-wave19/receipt-portability-sterile-environment-hardening",
+        "head_sha": "9033c4e448722b9296f43fa0a8d5daca10d29049",
+        "created_at": "2026-12-08T13:17:42Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 48068598098,
+        "head_branch": "contabench-wave19/rejectedrun-lanemetadata-mispair-control",
+        "head_sha": "e47b12b8e0bf8ba41279e1d05d107609b373bf02",
+        "created_at": "2026-12-08T13:17:49Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_ci_receipt.py::test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim",
+              "tests/test_generated_staleness.py::test_the_retirement_control_is_strict_and_the_records_reader_passes_only_through_it",
+              "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current",
+              "tests/test_operator_evidence_execution_matrix.py::test_committed_outputs_are_what_the_tree_gives"
+            ]
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_ci_receipt.py::test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim",
+              "tests/test_generated_staleness.py::test_the_retirement_control_is_strict_and_the_records_reader_passes_only_through_it",
+              "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current",
+              "tests/test_operator_evidence_execution_matrix.py::test_committed_outputs_are_what_the_tree_gives"
+            ]
+          }
+        ]
+      },
+      {
+        "run_id": 48070070787,
+        "head_branch": "contabench-wave19/receipt-portability-sterile-environment-hardening",
+        "head_sha": "6a795114b277fd88fc220a3911d0f271c59bbe98",
+        "created_at": "2026-12-08T13:25:55Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 48073394752,
+        "head_branch": "contabench-wave19/rfb-gbleak-strict-h4-professional-operator-endgame",
+        "head_sha": "a69dcb034a031a8dc5d32bfe52c6cf50db73e9b9",
+        "created_at": "2026-12-08T13:44:12Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_generated_staleness.py::test_the_retirement_control_is_strict_and_the_records_reader_passes_only_through_it"
+            ]
+          }
+        ]
+      },
+      {
+        "run_id": 48075445570,
+        "head_branch": "contabench-wave19/successorrun-48039728855-ledger-recording",
+        "head_sha": "421405b8facb2676c80ecf2cdc606d243aafc4bf",
+        "created_at": "2026-12-08T13:55:25Z",
+        "conclusion": "cancelled",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.15)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 48075836438,
+        "head_branch": "contabench-wave19/rejectedrun-lanemetadata-mispair-control",
+        "head_sha": "242d1dab8462d1793cc673dc62e7a0d052c52125",
+        "created_at": "2026-12-08T13:57:35Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_ci_receipt.py::test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim",
+              "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current"
+            ]
+          }
+        ]
+      },
+      {
+        "run_id": 48076868261,
+        "head_branch": "contabench-wave19/hostedvalidation-throughput-timeout-green-endgame",
+        "head_sha": "498f8c976aa099a77dd7f0ec076d5fbc8e64fdbe",
+        "created_at": "2026-12-08T14:03:03Z",
+        "conclusion": "cancelled",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_evidence_completion_matrix.py::test_committed_outputs_are_what_the_tree_gives",
+              "tests/test_operator_evidence_endgame.py::test_committed_outputs_are_what_the_tree_gives",
+              "tests/test_operator_evidence_execution_matrix.py::test_committed_outputs_are_what_the_tree_gives"
+            ]
+          }
+        ]
+      },
+      {
+        "run_id": 48088280740,
+        "head_branch": "contabench-wave19-integrated",
+        "head_sha": "ee237d18fc750aa0bee08e01acfef1e51a730094",
+        "created_at": "2026-12-08T15:00:49Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 48091237572,
+        "head_branch": "contabench-wave19-integrated",
+        "head_sha": "2452a084fc7de9507f48a5accbe1707dcd39fb84",
+        "created_at": "2026-12-08T15:15:10Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 48092043043,
+        "head_branch": "contabench-wave19-integrated",
+        "head_sha": "fbf0a5e8f9110cc535636aa56d39d55e76a2e577",
+        "created_at": "2026-12-08T15:19:04Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 48093080803,
+        "head_branch": "contabench-wave19-integrated",
+        "head_sha": "c47b05de4b3e70b5af6138bce037598c52c96f3c",
+        "created_at": "2026-12-08T15:24:05Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 48093702241,
+        "head_branch": "contabench-wave19-integrated",
+        "head_sha": "2fbb4c5f7f2e9a2f3c489f77a12cf4bc7769585f",
+        "created_at": "2026-12-08T15:27:04Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 48094263279,
+        "head_branch": "contabench-wave19-integrated",
+        "head_sha": "9c7b4df0bacaf3c39feb0b8a22a61d0b6f571a04",
+        "created_at": "2026-12-08T15:29:55Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 48095337051,
+        "head_branch": "contabench-wave19-integrated",
+        "head_sha": "55b496b1f6b9f21812058158799411508888879f",
+        "created_at": "2026-12-08T15:35:03Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          }
+        ]
+      },
+      {
+        "run_id": 48096148211,
+        "head_branch": "contabench-wave19-integrated",
+        "head_sha": "364bf666ae8072594c1a3fa4e5c9dd620c4ebe21",
+        "created_at": "2026-12-08T15:39:01Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "lint",
+            "failed_tests": []
+          }
+        ]
       }
     ],
     "checks": {
@@ -67691,7 +68355,7 @@
   },
   "prose_claims": {
     "path": "data/manifests/ci_evidence/prose_claims.json",
-    "sha256": "c13e207d00b8f4c306a033d19c4d8bdfeb2bab3736094d89dae84da2d803ab6c",
+    "sha256": "90d9f7c77b06a480a4876bf5cf1a26e700ca035f9b683246bde2e4c04366e3f0",
     "what": "Statements about a hosted run typed into a document of this repository, compared with the record. A claim in state not_recorded rests on the sentence named in claimed_in and on nothing in the tree.",
     "claims": [
       {
@@ -69364,13 +70028,277 @@
       },
       {
         "claimed_conclusion": "cancelled",
-        "claimed_in": "DECISIONS.md D278",
+        "claimed_in": "DECISIONS.md D279; ISSUES.md issue 16",
         "head_sha": "5ad5fa00af7d79d63f162390068572f82b9f7c35",
         "run_id": 48039728855,
         "state": "ledger_row_only",
         "recorded": {
           "head_sha": "5ad5fa00af7d79d63f162390068572f82b9f7c35",
           "conclusion": "cancelled"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "40440f911fe26a7f45fb3648df416ca06960b183",
+        "run_id": 48060896030,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "40440f911fe26a7f45fb3648df416ca06960b183",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "24afd4756def0ebaa4b0461925c3ca78d204b6b8",
+        "run_id": 48061312655,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "24afd4756def0ebaa4b0461925c3ca78d204b6b8",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "3fb434809b284b95be9f49facf9b429435997f32",
+        "run_id": 48067762369,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "3fb434809b284b95be9f49facf9b429435997f32",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "cancelled",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "e749b8afb71cb688bea936065f51a222fcb259a7",
+        "run_id": 48067814899,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "e749b8afb71cb688bea936065f51a222fcb259a7",
+          "conclusion": "cancelled"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "1756929c02544308eb48984427b1e61ba8fa5e9f",
+        "run_id": 48067867921,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "1756929c02544308eb48984427b1e61ba8fa5e9f",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "cancelled",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "1dace1f490460072a34f42e06c1688da1d13e10e",
+        "run_id": 48067948843,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "1dace1f490460072a34f42e06c1688da1d13e10e",
+          "conclusion": "cancelled"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "cancelled",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "d94314b4fe75aae3da63510a455f71f4295504c6",
+        "run_id": 48067992869,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "d94314b4fe75aae3da63510a455f71f4295504c6",
+          "conclusion": "cancelled"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "9033c4e448722b9296f43fa0a8d5daca10d29049",
+        "run_id": 48068579966,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "9033c4e448722b9296f43fa0a8d5daca10d29049",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "e47b12b8e0bf8ba41279e1d05d107609b373bf02",
+        "run_id": 48068598098,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "e47b12b8e0bf8ba41279e1d05d107609b373bf02",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "6a795114b277fd88fc220a3911d0f271c59bbe98",
+        "run_id": 48070070787,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "6a795114b277fd88fc220a3911d0f271c59bbe98",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "a69dcb034a031a8dc5d32bfe52c6cf50db73e9b9",
+        "run_id": 48073394752,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "a69dcb034a031a8dc5d32bfe52c6cf50db73e9b9",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "cancelled",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "421405b8facb2676c80ecf2cdc606d243aafc4bf",
+        "run_id": 48075445570,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "421405b8facb2676c80ecf2cdc606d243aafc4bf",
+          "conclusion": "cancelled"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "242d1dab8462d1793cc673dc62e7a0d052c52125",
+        "run_id": 48075836438,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "242d1dab8462d1793cc673dc62e7a0d052c52125",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "cancelled",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "498f8c976aa099a77dd7f0ec076d5fbc8e64fdbe",
+        "run_id": 48076868261,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "498f8c976aa099a77dd7f0ec076d5fbc8e64fdbe",
+          "conclusion": "cancelled"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "ee237d18fc750aa0bee08e01acfef1e51a730094",
+        "run_id": 48088280740,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "ee237d18fc750aa0bee08e01acfef1e51a730094",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "2452a084fc7de9507f48a5accbe1707dcd39fb84",
+        "run_id": 48091237572,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "2452a084fc7de9507f48a5accbe1707dcd39fb84",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "fbf0a5e8f9110cc535636aa56d39d55e76a2e577",
+        "run_id": 48092043043,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "fbf0a5e8f9110cc535636aa56d39d55e76a2e577",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "c47b05de4b3e70b5af6138bce037598c52c96f3c",
+        "run_id": 48093080803,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "c47b05de4b3e70b5af6138bce037598c52c96f3c",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "2fbb4c5f7f2e9a2f3c489f77a12cf4bc7769585f",
+        "run_id": 48093702241,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "2fbb4c5f7f2e9a2f3c489f77a12cf4bc7769585f",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "9c7b4df0bacaf3c39feb0b8a22a61d0b6f571a04",
+        "run_id": 48094263279,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "9c7b4df0bacaf3c39feb0b8a22a61d0b6f571a04",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "55b496b1f6b9f21812058158799411508888879f",
+        "run_id": 48095337051,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "55b496b1f6b9f21812058158799411508888879f",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D285; ISSUES.md issue 16",
+        "head_sha": "364bf666ae8072594c1a3fa4e5c9dd620c4ebe21",
+        "run_id": 48096148211,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "364bf666ae8072594c1a3fa4e5c9dd620c4ebe21",
+          "conclusion": "failure"
         },
         "contradicted": false
       }

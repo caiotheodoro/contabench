@@ -145,7 +145,7 @@ A run whose job records and logs are in the tree. One row per commit.
 
 ## Ledger rows that are not observations
 
-`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-08T12:18:03Z and lists `299` runs of the workflow; `133` are the observations above and `166` are rows only, of which `59` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
+`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-08T16:22:30Z and lists `324` runs of the workflow; `133` are the observations above and `191` are rows only, of which `81` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
 
 | Run | Branch | Commit | Created | Conclusion | Sub-target running | Observed |
 |---|---|---|---|---|---|---|
@@ -316,6 +316,28 @@ A run whose job records and logs are in the tree. One row per commit.
 | `48019151562` | `contabench-wave18-integrated` | `b2dd9d173181e9900c98f48b54b14379d1a1fc51` | 2026-12-08T08:23:42Z | failure | `test` | no |
 | `48026109057` | `contabench-wave18-integrated` | `1152e49812b95cd1b975dc381764b83f4c8f17e4` | 2026-12-08T09:07:07Z | cancelled | `test` | no |
 | `48039728855` | `contabench-wave18-integrated` | `5ad5fa00af7d79d63f162390068572f82b9f7c35` | 2026-12-08T10:26:32Z | cancelled | `test` | no |
+| `48060896030` | `contabench-wave19/validationlog-immutable-attemptpaths-repair` | `40440f911fe26a7f45fb3648df416ca06960b183` | 2026-12-08T12:33:41Z | failure | `test` | no |
+| `48061312655` | `contabench-wave19/HEAVY_ALLOWED-statute-currenttree-fresh-measurement` | `24afd4756def0ebaa4b0461925c3ca78d204b6b8` | 2026-12-08T12:36:06Z | failure | `test` | no |
+| `48067762369` | `contabench-wave19/receipt-portability-sterile-environment-hardening` | `3fb434809b284b95be9f49facf9b429435997f32` | 2026-12-08T13:13:11Z | failure | `lint` | no |
+| `48067814899` | `contabench-wave19/successorrun-48039728855-ledger-recording` | `e749b8afb71cb688bea936065f51a222fcb259a7` | 2026-12-08T13:13:28Z | cancelled | `test` | no |
+| `48067867921` | `contabench-wave19/hostedvalidation-throughput-timeout-green-endgame` | `1756929c02544308eb48984427b1e61ba8fa5e9f` | 2026-12-08T13:13:46Z | failure | `test` | no |
+| `48067948843` | `contabench-wave19/recursive-ci-17temporaryrows-conversion-endgame` | `1dace1f490460072a34f42e06c1688da1d13e10e` | 2026-12-08T13:14:13Z | cancelled | `test` | no |
+| `48067992869` | `contabench-wave19/rfb-gbleak-strict-h4-professional-operator-endgame` | `d94314b4fe75aae3da63510a455f71f4295504c6` | 2026-12-08T13:14:29Z | cancelled | `test` | no |
+| `48068579966` | `contabench-wave19/receipt-portability-sterile-environment-hardening` | `9033c4e448722b9296f43fa0a8d5daca10d29049` | 2026-12-08T13:17:42Z | failure | `lint` | no |
+| `48068598098` | `contabench-wave19/rejectedrun-lanemetadata-mispair-control` | `e47b12b8e0bf8ba41279e1d05d107609b373bf02` | 2026-12-08T13:17:49Z | failure | `test` | no |
+| `48070070787` | `contabench-wave19/receipt-portability-sterile-environment-hardening` | `6a795114b277fd88fc220a3911d0f271c59bbe98` | 2026-12-08T13:25:55Z | failure | `lint` | no |
+| `48073394752` | `contabench-wave19/rfb-gbleak-strict-h4-professional-operator-endgame` | `a69dcb034a031a8dc5d32bfe52c6cf50db73e9b9` | 2026-12-08T13:44:12Z | failure | `test` | no |
+| `48075445570` | `contabench-wave19/successorrun-48039728855-ledger-recording` | `421405b8facb2676c80ecf2cdc606d243aafc4bf` | 2026-12-08T13:55:25Z | cancelled | `test` | no |
+| `48075836438` | `contabench-wave19/rejectedrun-lanemetadata-mispair-control` | `242d1dab8462d1793cc673dc62e7a0d052c52125` | 2026-12-08T13:57:35Z | failure | `test` | no |
+| `48076868261` | `contabench-wave19/hostedvalidation-throughput-timeout-green-endgame` | `498f8c976aa099a77dd7f0ec076d5fbc8e64fdbe` | 2026-12-08T14:03:03Z | cancelled | `test` | no |
+| `48088280740` | `contabench-wave19-integrated` | `ee237d18fc750aa0bee08e01acfef1e51a730094` | 2026-12-08T15:00:49Z | failure | `lint` | no |
+| `48091237572` | `contabench-wave19-integrated` | `2452a084fc7de9507f48a5accbe1707dcd39fb84` | 2026-12-08T15:15:10Z | failure | `lint` | no |
+| `48092043043` | `contabench-wave19-integrated` | `fbf0a5e8f9110cc535636aa56d39d55e76a2e577` | 2026-12-08T15:19:04Z | failure | `lint` | no |
+| `48093080803` | `contabench-wave19-integrated` | `c47b05de4b3e70b5af6138bce037598c52c96f3c` | 2026-12-08T15:24:05Z | failure | `lint` | no |
+| `48093702241` | `contabench-wave19-integrated` | `2fbb4c5f7f2e9a2f3c489f77a12cf4bc7769585f` | 2026-12-08T15:27:04Z | failure | `lint` | no |
+| `48094263279` | `contabench-wave19-integrated` | `9c7b4df0bacaf3c39feb0b8a22a61d0b6f571a04` | 2026-12-08T15:29:55Z | failure | `lint` | no |
+| `48095337051` | `contabench-wave19-integrated` | `55b496b1f6b9f21812058158799411508888879f` | 2026-12-08T15:35:03Z | failure | `lint` | no |
+| `48096148211` | `contabench-wave19-integrated` | `364bf666ae8072594c1a3fa4e5c9dd620c4ebe21` | 2026-12-08T15:39:01Z | failure | `lint` | no |
 
 Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_creation` holds; `every_observed_run_is_listed_once` holds; `every_listed_row_agrees_with_the_observed_run` holds; `every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something` **does not hold**; `fetched_no_earlier_than_every_observed_run_ended` holds.
 
@@ -464,7 +486,29 @@ Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_c
 | `48015976002` | `c74554d60d4df33f8adfea694a6a18be92756769` | cancelled | DECISIONS.md D277; ISSUES.md issue 16 | `ledger_row_only` | no |
 | `48019151562` | `b2dd9d173181e9900c98f48b54b14379d1a1fc51` | failure | DECISIONS.md D277; ISSUES.md issue 16 | `ledger_row_only` | no |
 | `48026109057` | `1152e49812b95cd1b975dc381764b83f4c8f17e4` | cancelled | DECISIONS.md D277; ISSUES.md issue 16 | `ledger_row_only` | no |
-| `48039728855` | `5ad5fa00af7d79d63f162390068572f82b9f7c35` | cancelled | DECISIONS.md D279 | `ledger_row_only` | no |
+| `48039728855` | `5ad5fa00af7d79d63f162390068572f82b9f7c35` | cancelled | DECISIONS.md D279; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48060896030` | `40440f911fe26a7f45fb3648df416ca06960b183` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48061312655` | `24afd4756def0ebaa4b0461925c3ca78d204b6b8` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48067762369` | `3fb434809b284b95be9f49facf9b429435997f32` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48067814899` | `e749b8afb71cb688bea936065f51a222fcb259a7` | cancelled | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48067867921` | `1756929c02544308eb48984427b1e61ba8fa5e9f` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48067948843` | `1dace1f490460072a34f42e06c1688da1d13e10e` | cancelled | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48067992869` | `d94314b4fe75aae3da63510a455f71f4295504c6` | cancelled | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48068579966` | `9033c4e448722b9296f43fa0a8d5daca10d29049` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48068598098` | `e47b12b8e0bf8ba41279e1d05d107609b373bf02` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48070070787` | `6a795114b277fd88fc220a3911d0f271c59bbe98` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48073394752` | `a69dcb034a031a8dc5d32bfe52c6cf50db73e9b9` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48075445570` | `421405b8facb2676c80ecf2cdc606d243aafc4bf` | cancelled | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48075836438` | `242d1dab8462d1793cc673dc62e7a0d052c52125` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48076868261` | `498f8c976aa099a77dd7f0ec076d5fbc8e64fdbe` | cancelled | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48088280740` | `ee237d18fc750aa0bee08e01acfef1e51a730094` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48091237572` | `2452a084fc7de9507f48a5accbe1707dcd39fb84` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48092043043` | `fbf0a5e8f9110cc535636aa56d39d55e76a2e577` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48093080803` | `c47b05de4b3e70b5af6138bce037598c52c96f3c` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48093702241` | `2fbb4c5f7f2e9a2f3c489f77a12cf4bc7769585f` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48094263279` | `9c7b4df0bacaf3c39feb0b8a22a61d0b6f571a04` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48095337051` | `55b496b1f6b9f21812058158799411508888879f` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48096148211` | `364bf666ae8072594c1a3fa4e5c9dd620c4ebe21` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
 
 ## The commit that holds this file
 

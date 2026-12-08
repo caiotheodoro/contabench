@@ -22,7 +22,7 @@
   "freshness": {
    "path": "data/manifests/statute_mutants_freshness.json",
    "state": "behind",
-   "n_differ_and_make_the_report_stale": 20,
+   "n_differ_and_make_the_report_stale": 25,
    "n_differ_and_are_never_run_on_a_mutant": 1
   },
   "adoption": {
@@ -34,7 +34,7 @@
     "kills_not_supported": 0,
     "survivors_holding": 0,
     "survivors_not_reverified": 0,
-    "differing_files": 21
+    "differing_files": 26
    }
   }
  },
@@ -128,6 +128,13 @@
     "why": "its tests are not the ones the run had"
    },
    {
+    "path": "tests/test_ci_recursive_conversion_readiness.py",
+    "how": "added",
+    "role": "test_module",
+    "effect": "survivors",
+    "why": "its tests were run on no mutant"
+   },
+   {
     "path": "tests/test_ci_run_displacement.py",
     "how": "changed",
     "role": "test_module",
@@ -180,6 +187,22 @@
     "why": "its tests are not the ones the run had"
    },
    {
+    "path": "tests/test_integration_gate.py",
+    "how": "changed",
+    "role": "test_module",
+    "bytes_of_the_run": "at hand, hash as recorded",
+    "syntax_tree": "differs",
+    "effect": "rows_resting_on_it_and_survivors",
+    "why": "its tests are not the ones the run had"
+   },
+   {
+    "path": "tests/test_integration_lane_run_provenance.py",
+    "how": "added",
+    "role": "test_module",
+    "effect": "survivors",
+    "why": "its tests were run on no mutant"
+   },
+   {
     "path": "tests/test_named_defect_logged_run.py",
     "how": "changed",
     "role": "test_module",
@@ -212,6 +235,13 @@
     "why": "its tests are not the ones the run had"
    },
    {
+    "path": "tests/test_owner_operator_prerequisites.py",
+    "how": "added",
+    "role": "test_module",
+    "effect": "survivors",
+    "why": "its tests were run on no mutant"
+   },
+   {
     "path": "tests/test_pytest_exact_coverage.py",
     "how": "added",
     "role": "test_module",
@@ -242,6 +272,13 @@
     "role": "test_module",
     "effect": "none",
     "why": "no test of the file is run on a mutant (D105)"
+   },
+   {
+    "path": "tests/test_validation_receipt_portability.py",
+    "how": "added",
+    "role": "test_module",
+    "effect": "survivors",
+    "why": "its tests were run on no mutant"
    }
   ]
  },
@@ -370,7 +407,7 @@
    },
    {
     "key": "differing_suite_files",
-    "statement": "The adoption record lists 21 hashed suite files that differ from the run; scripts, data files and documents tests read remain outside that hash scope.",
+    "statement": "The adoption record lists 26 hashed suite files that differ from the run; scripts, data files and documents tests read remain outside that hash scope.",
     "must_cite": [
      "data/manifests/statute_report_adoption.json"
     ],

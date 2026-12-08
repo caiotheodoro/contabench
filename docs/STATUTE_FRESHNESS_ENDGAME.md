@@ -46,7 +46,7 @@ run, a test run, an owner policy or permission to execute.
 | killed rows still supported | 51 |
 | killed rows not supported | 0 |
 | survivors in report | 0 |
-| differing files | 21 |
+| differing files | 26 |
 | differing row-bearing files | 0 |
 
 ### 2. Exact gap decomposition, file by file
@@ -60,20 +60,25 @@ run, a test run, an owner policy or permission to execute.
 | `tests/test_ci_recording_derived.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_recording_followers.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_recording_order.py` | changed | executing_not_row_bearing | True | — | False |
+| `tests/test_ci_recursive_conversion_readiness.py` | added | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_run_displacement.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_wave15_run_classification.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_evidence_provenance.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_final_validation_chain.py` | changed | control_bearing | True | — | True |
 | `tests/test_gb_grant_strict_boundaries.py` | added | executing_not_row_bearing | True | — | False |
 | `tests/test_generated_staleness.py` | changed | control_bearing | True | — | True |
+| `tests/test_integration_gate.py` | changed | executing_not_row_bearing | True | — | False |
+| `tests/test_integration_lane_run_provenance.py` | added | executing_not_row_bearing | True | — | False |
 | `tests/test_named_defect_logged_run.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_operator_evidence_endgame.py` | added | executing_not_row_bearing | True | — | False |
 | `tests/test_operator_evidence_execution_matrix.py` | added | executing_not_row_bearing | True | — | False |
 | `tests/test_operator_execution_runbook.py` | changed | executing_not_row_bearing | True | — | False |
+| `tests/test_owner_operator_prerequisites.py` | added | executing_not_row_bearing | True | — | False |
 | `tests/test_pytest_exact_coverage.py` | added | executing_not_row_bearing | True | — | False |
 | `tests/test_reproducibility_boundary.py` | changed | control_bearing | True | — | True |
 | `tests/test_segmented_validate.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_statute_mutants_report.py` | changed | never_run_on_a_mutant | False | — | False |
+| `tests/test_validation_receipt_portability.py` | added | executing_not_row_bearing | True | — | False |
 
 0 differing files are row-bearing and the adoption record lists 0 kills not supported: no moved file carries a standing kill, so every killed row still rests on tests that did not move, while the files that did move would execute on a mutant and therefore break byte identity. That combination is exactly kills_supported: weaker than byte identity, stronger than partly_supported, and never an owner decision.
 

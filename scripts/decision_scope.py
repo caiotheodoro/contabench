@@ -92,6 +92,11 @@ CHANGED_ON_RECORD: dict[str, tuple[str, ...]] = {
     # integration to record the displacement-packet digest-holder repair found
     # by the receipt-derived tests.
     "D277": ("body",),
+    # D285 records the wave-19 integration edits: D278's attempt-log example is
+    # corrected to the hyphenated create-only namespace, and lane-local recursive
+    # readiness entry D278 is rekeyed to D281 with its citation rekeyed to D279.
+    "D278": ("body",),
+    "D281": ("body",),
 }
 
 HAZARD_TITLE_GOLD = "title_says_no_gold_moved_and_gold_hashes_moved_before_the_next_line_entry"

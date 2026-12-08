@@ -310,13 +310,38 @@ WAVE18_TEMPORARY_ROWS = {
 }
 
 
+WAVE19_TEMPORARY_ROWS = {
+    48060896030: ("40440f911fe26a7f45fb3648df416ca06960b183", "failure", "DECISIONS.md D285"),
+    48061312655: ("24afd4756def0ebaa4b0461925c3ca78d204b6b8", "failure", "DECISIONS.md D285"),
+    48067762369: ("3fb434809b284b95be9f49facf9b429435997f32", "failure", "DECISIONS.md D285"),
+    48067814899: ("e749b8afb71cb688bea936065f51a222fcb259a7", "cancelled", "DECISIONS.md D285"),
+    48067867921: ("1756929c02544308eb48984427b1e61ba8fa5e9f", "failure", "DECISIONS.md D285"),
+    48067948843: ("1dace1f490460072a34f42e06c1688da1d13e10e", "cancelled", "DECISIONS.md D285"),
+    48068579966: ("9033c4e448722b9296f43fa0a8d5daca10d29049", "failure", "DECISIONS.md D285"),
+    48068598098: ("e47b12b8e0bf8ba41279e1d05d107609b373bf02", "failure", "DECISIONS.md D285"),
+    48070070787: ("6a795114b277fd88fc220a3911d0f271c59bbe98", "failure", "DECISIONS.md D285"),
+    48073394752: ("a69dcb034a031a8dc5d32bfe52c6cf50db73e9b9", "failure", "DECISIONS.md D285"),
+    48075445570: ("421405b8facb2676c80ecf2cdc606d243aafc4bf", "cancelled", "DECISIONS.md D285"),
+    48075836438: ("242d1dab8462d1793cc673dc62e7a0d052c52125", "failure", "DECISIONS.md D285"),
+    48076868261: ("498f8c976aa099a77dd7f0ec076d5fbc8e64fdbe", "cancelled", "DECISIONS.md D285"),
+    48088280740: ("ee237d18fc750aa0bee08e01acfef1e51a730094", "failure", "DECISIONS.md D285"),
+    48091237572: ("2452a084fc7de9507f48a5accbe1707dcd39fb84", "failure", "DECISIONS.md D285"),
+    48092043043: ("fbf0a5e8f9110cc535636aa56d39d55e76a2e577", "failure", "DECISIONS.md D285"),
+    48093080803: ("c47b05de4b3e70b5af6138bce037598c52c96f3c", "failure", "DECISIONS.md D285"),
+    48093702241: ("2fbb4c5f7f2e9a2f3c489f77a12cf4bc7769585f", "failure", "DECISIONS.md D285"),
+    48094263279: ("9c7b4df0bacaf3c39feb0b8a22a61d0b6f571a04", "failure", "DECISIONS.md D285"),
+    48095337051: ("55b496b1f6b9f21812058158799411508888879f", "failure", "DECISIONS.md D285"),
+    48096148211: ("364bf666ae8072594c1a3fa4e5c9dd620c4ebe21", "failure", "DECISIONS.md D285"),
+}
+
+
 def test_the_current_temporary_rows_are_visible_unexpired_disclosed_debt() -> None:
     """Pin the current temporary CI debt exactly, with the wave-17 nine a named subset.
 
     The wave-17 rows remain because no green observed strict descendant of their commits
     exists. Wave-18 adds exactly the six merged lane-tip failures and intermediate integrated
     failure 48019151562 under D277, plus final successor-run cancellation 48039728855 under
-    D279. Pre-repair integrated cancellation 48026109057 is deliberately absent here: once
+    D279. Wave-19 adds exactly twenty-one lane/integration rows under D285; whole-cancelled lane run 48067992869 is deliberately absent because later same-branch run 48073394752 makes the pre-existing permanent-cancellation kind hold. Pre-repair integrated cancellation 48026109057 is deliberately absent here: once
     the refreshed ledger listed later same-branch run 48039728855, it satisfied the
     pre-existing permanent-cancellation kind. Whole-cancelled runs 47794311386, 48015976002
     and 48026109057 are deliberately absent here: each is
@@ -329,7 +354,7 @@ def test_the_current_temporary_rows_are_visible_unexpired_disclosed_debt() -> No
     expired (`docs/CI_RECEIPT.md`, D270: equality never answers). Nothing here converts a
     row, calls a row green, or treats a typed claim as evidence."""
     _needs_history()
-    expected = {**WAVE17_TEMPORARY_ROWS, **WAVE18_TEMPORARY_ROWS}
+    expected = {**WAVE17_TEMPORARY_ROWS, **WAVE18_TEMPORARY_ROWS, **WAVE19_TEMPORARY_ROWS}
     justifications = json.loads(
         (ROOT / "data/manifests/ci_merged_run_justifications.json").read_text(encoding="utf-8")
     )["justifications"]
@@ -400,6 +425,11 @@ def test_the_wave18_whole_cancelled_integrated_run_is_permanent_cancellation_not
     assert pre_repair["conclusion"] == "cancelled"
     assert pre_repair["kind"] == "cancelled_before_any_job_failed"
     assert 48026109057 not in WAVE18_TEMPORARY_ROWS
+    wave19_permanent = by_id[48067992869]
+    assert wave19_permanent["head_sha"] == "d94314b4fe75aae3da63510a455f71f4295504c6"
+    assert wave19_permanent["conclusion"] == "cancelled"
+    assert wave19_permanent["kind"] == "cancelled_before_any_job_failed"
+    assert 48067992869 not in WAVE19_TEMPORARY_ROWS
 
 
 def test_a_pending_row_blocks_another_descendant_but_not_the_exact_candidate_shape(

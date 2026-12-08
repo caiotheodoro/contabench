@@ -718,10 +718,15 @@ def test_validation_receipt_portability_is_labelled_as_an_offline_check_not_evid
     assert facts["fresh_clone_rule_present"] is True
     assert facts["classes"] == ["legacy_committed_receipt_limited"]
     assert "hosted CI matrix evidence" in record["not_evidence_of"]
-    assert "a sterile, clean-room or independently reconstructed toolchain" in record["not_evidence_of"]
+    assert (
+        "a sterile, clean-room or independently reconstructed toolchain"
+        in record["not_evidence_of"]
+    )
 
 
-def test_validation_receipt_portability_label_refuses_a_promoted_or_problem_recording(tree: Path) -> None:
+def test_validation_receipt_portability_label_refuses_a_promoted_or_problem_recording(
+    tree: Path,
+) -> None:
     def promote(data):
         data["receipts"][0]["evidence_class"] = "sterile_environment_evidence"
 
