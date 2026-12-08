@@ -201,6 +201,144 @@ def test_what_is_refused_before_anything_is_run(clone, tmp_path, monkeypatch):  
     assert journal.read_bytes() == before and _calls(clone) == []
 
 
+def test_controlled_preconditions_refuse_before_a_journal_or_copy(clone, tmp_path, monkeypatch):  # noqa: ANN001
+    """A refused controlled launch writes no journal header and starts no copy.
+
+    The refusals are execution controls only. In particular the validation receipt belongs to
+    `scripts/integration_gate.py`; this test substitutes fixed refusals so no validation or
+    matrix measurement is run here.
+    """
+    head = "a" * 40
+    monkeypatch.chdir(clone)
+    monkeypatch.setattr(lr, "head_commit", lambda _clone: head)
+    monkeypatch.setattr(lr, "worktree_status_lines", lambda _clone: [" M scripts/x.py"])
+    monkeypatch.setattr(lr, "validation_receipt_refusal", lambda _clone, _head: "no receipt")
+    monkeypatch.setattr(lr, "gate_check_refusal", lambda _nd, _clone: "not held")
+    monkeypatch.delenv(lr.HEAVY_ENV, raising=False)
+    journal = tmp_path / "refused.jsonl"
+    args = argparse.Namespace(
+        script=str(clone / "scripts/named_defects.py"),
+        journal=str(journal),
+        workers=2,
+        resume=False,
+        require_clean_tree=True,
+        require_validation_receipt=True,
+        require_heavy_authorization=True,
+        require_current_gate_check=True,
+    )
+    assert lr.run(args) == 2
+    assert not journal.exists()
+    assert _calls(clone) == []
+
+    problems = lr.execution_precondition_problems(
+        head=head,
+        heavy_value=None,
+        validation_refusal="no receipt",
+        gate_refusal="not held",
+        require_clean_tree=True,
+        require_validation=True,
+        require_heavy=True,
+        require_gate_check=True,
+        status_lines=[" M scripts/x.py"],
+    )
+    assert len(problems) == 4
+    assert any("not clean" in problem for problem in problems)
+    assert any("no receipt" in problem for problem in problems)
+    assert any("authorization is absent" in problem for problem in problems)
+    assert any("not held" in problem for problem in problems)
+    assert (
+        lr.execution_precondition_problems(
+            head=head,
+            heavy_value=head,
+            validation_refusal=None,
+            gate_refusal=None,
+            require_clean_tree=True,
+            require_validation=True,
+            require_heavy=True,
+            require_gate_check=True,
+            status_lines=[],
+        )
+        == []
+    )
+    assert any(
+        "names another commit" in problem
+        for problem in lr.execution_precondition_problems(
+            head=head,
+            heavy_value="b" * 40,
+            validation_refusal=None,
+            gate_refusal=None,
+            require_clean_tree=True,
+            require_validation=True,
+            require_heavy=True,
+            require_gate_check=True,
+            status_lines=[],
+        )
+    )
+
+
+def test_preflight_prints_the_controlling_facts_and_writes_nothing(
+    clone, tmp_path, monkeypatch, capsys
+):  # noqa: ANN001
+    head = "c" * 40
+    monkeypatch.chdir(clone)
+    monkeypatch.setattr(lr, "head_commit", lambda _clone: head)
+    monkeypatch.setattr(lr, "worktree_status_lines", lambda _clone: [])
+    monkeypatch.setattr(lr, "validation_receipt_refusal", lambda _clone, _head: None)
+    monkeypatch.setattr(lr, "gate_check_refusal", lambda _nd, _clone: None)
+    monkeypatch.setenv(lr.HEAVY_ENV, head)
+    journal = tmp_path / "preflight.jsonl"
+    args = argparse.Namespace(
+        script=str(clone / "scripts/named_defects.py"),
+        journal=str(journal),
+        workers=2,
+        resume=False,
+        require_clean_tree=True,
+        require_validation_receipt=True,
+        require_heavy_authorization=True,
+        require_current_gate_check=True,
+    )
+    assert lr.preflight(args) == 0
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["head"] == head
+    assert printed["problems"] == []
+    assert printed["matrix_started"] is False
+    assert printed["controls"] == {
+        "clean_tree": True,
+        "validation_receipt": True,
+        "heavy_authorization": True,
+        "current_gate_check": True,
+    }
+    assert not journal.exists() and _calls(clone) == []
+
+
+def test_the_committed_gate_check_artifact_is_internally_current_and_held() -> None:
+    """The mechanical gate-check precondition accepts the artifact pinned by D245.
+
+    This compares the artifact with the script's lists and control fields only. It does not
+    prove when the focused check was last rerun and is not the full neutral-control matrix.
+    """
+    nd = _load("_named_defects_for_gate_preflight", ROOT / "scripts/named_defects.py")
+    assert lr.gate_check_refusal(nd, ROOT) is None
+
+
+def test_the_gate_check_precondition_refuses_a_stale_or_unheld_artifact(tmp_path):  # noqa: ANN001
+    nd = _load("_named_defects_for_gate_preflight_negative", ROOT / "scripts/named_defects.py")
+    clone = tmp_path / "clone"
+    manifest = clone / lr.GATE_CHECK_REL
+    manifest.parent.mkdir(parents=True)
+    assert lr.gate_check_refusal(nd, clone) == f"{lr.GATE_CHECK_REL} is absent"
+    report = json.loads((ROOT / lr.GATE_CHECK_REL).read_text(encoding="utf-8"))
+    report["byte_change_gates"] = report["byte_change_gates"][1:]
+    manifest.write_text(json.dumps(report), encoding="utf-8")
+    refusal = lr.gate_check_refusal(nd, clone)
+    assert refusal is not None and "byte-change gate list" in refusal
+    report = json.loads((ROOT / lr.GATE_CHECK_REL).read_text(encoding="utf-8"))
+    report["every_listed_gate_fails_on_its_files_and_only_there"] = False
+    manifest.write_text(json.dumps(report), encoding="utf-8")
+    refusal = lr.gate_check_refusal(nd, clone)
+    assert refusal is not None and "not held" in refusal
+
+
 def test_a_stopped_run_leaves_its_rows_and_resume_runs_only_the_rest(clone, tmp_path, monkeypatch):  # noqa: ANN001
     journal = tmp_path / "journal.jsonl"
     monkeypatch.setenv("STAND_IN_RAISES", "S02")
