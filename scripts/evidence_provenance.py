@@ -83,6 +83,7 @@ LEAK_REHEARSAL_REL = "data/manifests/leak_probe_rehearsal.json"
 FROZEN_GUARD_REL = "data/manifests/frozen_guard_controls.json"
 REPRO_BOUNDARY_REL = "data/manifests/reproducibility_boundary.json"
 OPERATOR_EVIDENCE_EXECUTION_REL = "data/manifests/operator_evidence_execution_matrix.json"
+OPERATOR_EVIDENCE_ENDGAME_REL = "data/manifests/operator_evidence_endgame.json"
 
 CLASSES = {
     "stand_in_exercise": (
@@ -1047,6 +1048,104 @@ def operator_evidence_execution_matrix(root: Path) -> dict[str, Any]:
     }
 
 
+def operator_evidence_endgame(root: Path) -> dict[str, Any]:
+    """Label the downstream endgame reader without promoting its joins to evidence."""
+    artifact = _json(root, OPERATOR_EVIDENCE_ENDGAME_REL)
+    overall = artifact.get("overall", {})
+    states = artifact.get("current_states", {})
+    counts = overall.get("counts", {})
+    facts = {
+        "sha256": _sha(root / OPERATOR_EVIDENCE_ENDGAME_REL),
+        "the_artifact_says_it_is_not_production_evidence": artifact.get("production_evidence")
+        is False,
+        "the_artifact_says_it_decides_nothing": artifact.get("decides_nothing") is True,
+        "the_artifact_says_it_authorizes_nothing": artifact.get("authorizes_nothing") is True,
+        "the_artifact_says_it_executes_no_packet": artifact.get("executes_no_packet") is True,
+        "the_artifact_says_no_professional_was_contacted": artifact.get("no_professional_contacted")
+        is True,
+        "the_artifact_says_no_legal_source_was_fetched": artifact.get("no_legal_source_fetched")
+        is True,
+        "the_artifact_says_nothing_was_signed": artifact.get("nothing_signed") is True,
+        "the_artifact_says_no_key_was_enrolled": artifact.get("no_key_enrolled") is True,
+        "complete": overall.get("complete"),
+        "endgame_ready": overall.get("endgame_ready"),
+        "open_state_reader": overall.get("open_state_reader"),
+        "counts": counts,
+        "current_absence_or_open_states": {
+            key: row.get("value") for key, row in sorted(states.items())
+        },
+        "input_count": len(artifact.get("inputs", {})),
+        "artifact_problems": artifact.get("problems"),
+    }
+    problems = []
+    for key in (
+        "the_artifact_says_it_is_not_production_evidence",
+        "the_artifact_says_it_decides_nothing",
+        "the_artifact_says_it_authorizes_nothing",
+        "the_artifact_says_it_executes_no_packet",
+        "the_artifact_says_no_professional_was_contacted",
+        "the_artifact_says_no_legal_source_was_fetched",
+        "the_artifact_says_nothing_was_signed",
+        "the_artifact_says_no_key_was_enrolled",
+    ):
+        if facts[key] is not True:
+            problems.append(f"{OPERATOR_EVIDENCE_ENDGAME_REL}: {key} no longer holds")
+    if facts["complete"] is not False or facts["endgame_ready"] is not False:
+        problems.append(
+            f"{OPERATOR_EVIDENCE_ENDGAME_REL}: the open-state label is stale because the endgame is complete or ready"
+        )
+    if facts["open_state_reader"] is not True:
+        problems.append(
+            f"{OPERATOR_EVIDENCE_ENDGAME_REL}: no longer labels itself an open-state reader"
+        )
+    expected_states = {
+        "before_tag_gates_open",
+        "h4_unsigned_unattested",
+        "legal_ledgers_empty",
+        "operator_rows_undecided",
+        "professional_review_absent",
+        "strict_parsing_unsigned",
+        "unwalked_pair_execution_blocked",
+    }
+    if set(facts["current_absence_or_open_states"]) != expected_states:
+        problems.append(f"{OPERATOR_EVIDENCE_ENDGAME_REL}: the current-state key set changed")
+    elif not all(facts["current_absence_or_open_states"].values()):
+        problems.append(
+            f"{OPERATOR_EVIDENCE_ENDGAME_REL}: an absence/open state moved; this label must be revisited rather than promoted"
+        )
+    if artifact.get("problems"):
+        problems.append(
+            f"{OPERATOR_EVIDENCE_ENDGAME_REL}: the endgame reader itself reports problems"
+        )
+    return {
+        "class": "offline_check",
+        "labelled_files": [OPERATOR_EVIDENCE_ENDGAME_REL],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": "the operator decisions and outside professional/legal/strict/H4 evidence records named by the joined packets",
+            "command": (
+                "perform only the actor-specific operator, professional or evidence steps named "
+                "in the owning packet and decision entry; this endgame reader can never become that evidence"
+            ),
+            "in_the_tree": False,
+            "can_exist_when": (
+                "the owning artifacts record real decisions, professional review, legal source/answer, "
+                "strict-parsing and H4 signature evidence; even then this reader remains a reader"
+            ),
+        },
+        "facts": facts,
+        "not_evidence_of": [
+            "a professional review, sent kit, blind answer, adjudication or gold-error bound",
+            "a fetched legal source, professional legal answer or legal correctness of an L2/L3/L4 policy",
+            "a strict-parsing pair selection, rehearsal matrix, execution failure or strict-parsing signature",
+            "a loss-profile choice, source derivation, follower rebuild or registration wording",
+            "H4 model evidence, operator-key enrollment, operator attestation or an H4 signature",
+            "validation, CI conversion, RFB agreement, Guard G-b renewal, statute-mutant measurement or a named-defect matrix",
+        ],
+        "problems": problems,
+    }
+
+
 def named_defect_wave15_baseline_failure(root: Path) -> dict[str, Any]:
     """Label the wave-15 journal/log that ended at the unmodified copy, without promotion."""
     journal_path = root / NAMED_W15_BASELINE_JOURNAL_REL
@@ -1506,6 +1605,7 @@ RECORDS = {
     "reviewer_answer_intake": reviewer_answer_intake,
     "evidence_completion_matrix": evidence_completion_matrix,
     "operator_evidence_execution_matrix": operator_evidence_execution_matrix,
+    "operator_evidence_endgame": operator_evidence_endgame,
     "named_defect_wave10_resumed_journal": named_defect_resumed_journal,
     "named_defect_wave15_baseline_failure": named_defect_wave15_baseline_failure,
     "guard_gb_adopted_evidence": guard_gb_adopted_evidence,
