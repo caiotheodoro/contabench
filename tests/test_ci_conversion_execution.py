@@ -286,30 +286,47 @@ def test_the_wave16_conversion_record_is_exactly_answered_by_committed_evidence(
     assert all(claim in now_claims for claim in before_claims)
 
 
-def test_the_nine_current_temporary_rows_are_visible_unexpired_disclosed_debt() -> None:
-    """Pin the current temporary CI debt exactly: eight rows recorded under D270 and the
-    final wave-17 failure recorded under D271 remain because no green observed strict
-    descendant of their commits exists. Whole-cancelled run 47794311386 is deliberately
-    absent here: D271 moved only that row to the pre-existing permanent-cancellation kind
-    when its ledger condition held. This test pins the rows so debt is neither erased nor
-    silently converted, and so it cannot grow or shrink without a deliberate edit. It
-    asserts three things exactly: these are the only
+WAVE17_TEMPORARY_ROWS = {
+    47768197942: ("09504a5c420927b59f2000d2eb93161a2885635e", "cancelled", "DECISIONS.md D270"),
+    47772365625: ("b823061c0995a65e5860593df0f47c6a1d4e9068", "failure", "DECISIONS.md D270"),
+    47772389881: ("19052b1aaf351467dbc36d7133398a5d530bf760", "failure", "DECISIONS.md D270"),
+    47772756079: ("7026222be07df14c4c2c2214796690e6edd64a3b", "failure", "DECISIONS.md D270"),
+    47773681228: ("da1e422615ab8f6c5e7f8fdfdf6851314d2aca30", "failure", "DECISIONS.md D270"),
+    47774200532: ("ee5ad6029c195b00841db51e9b30ba8f8b7b3397", "failure", "DECISIONS.md D270"),
+    47774715290: ("b7f6c79b4e37315640c36b79d67511d68c2e0423", "failure", "DECISIONS.md D270"),
+    47784041335: ("044a3bdc9c753d64544e8a9a2488402a9a3d8eac", "failure", "DECISIONS.md D270"),
+    47798101625: ("f3262dd7d06087a5678e30de25e1827ba643b545", "failure", "DECISIONS.md D271"),
+}
+
+WAVE18_TEMPORARY_ROWS = {
+    48002921515: ("9766066f84628340ca166e34bd2fb433528c31f4", "failure", "DECISIONS.md D277"),
+    48003034027: ("3c8382c8bcaf727a2ae5f82203905ef1ebad8365", "failure", "DECISIONS.md D277"),
+    48003573518: ("0bf19557478e3eb8a7eac3ca93247d75632c2ade", "failure", "DECISIONS.md D277"),
+    48004477179: ("9c7894bcc3e24d695b8e6cd9fd30b4b2c1ec6eac", "failure", "DECISIONS.md D277"),
+    48006515439: ("58f799f0af87c18b384f54e1d93d7e3fa47287a1", "failure", "DECISIONS.md D277"),
+    48007450330: ("659868a146f83dd1759a5f92d6cdda4c4d25d739", "failure", "DECISIONS.md D277"),
+    48019151562: ("b2dd9d173181e9900c98f48b54b14379d1a1fc51", "failure", "DECISIONS.md D277"),
+    48026109057: ("1152e49812b95cd1b975dc381764b83f4c8f17e4", "cancelled", "DECISIONS.md D277"),
+}
+
+
+def test_the_current_temporary_rows_are_visible_unexpired_disclosed_debt() -> None:
+    """Pin the current temporary CI debt exactly, with the wave-17 nine a named subset.
+
+    The wave-17 rows remain because no green observed strict descendant of their commits
+    exists. Wave-18 adds exactly the six merged lane-tip failures, intermediate integrated
+    failure 48019151562 and pre-repair integrated cancellation 48026109057 under D277.
+    Whole-cancelled runs 47794311386 and 48015976002 are deliberately absent here: each is
+    carried under the pre-existing permanent-cancellation kind only while its ledger
+    condition holds. This test pins the rows so debt is neither erased nor silently
+    converted, and so it cannot grow or shrink without a deliberate edit. It asserts three
+    things exactly: these are the only
     `disclosed_until_first_green_descendant` rows in the ledger justifications; each is
     disclosed as a typed prose claim of the same run, commit and conclusion; and none is
     expired (`docs/CI_RECEIPT.md`, D270: equality never answers). Nothing here converts a
     row, calls a row green, or treats a typed claim as evidence."""
     _needs_history()
-    expected = {
-        47768197942: ("09504a5c420927b59f2000d2eb93161a2885635e", "cancelled", "DECISIONS.md D270"),
-        47772365625: ("b823061c0995a65e5860593df0f47c6a1d4e9068", "failure", "DECISIONS.md D270"),
-        47772389881: ("19052b1aaf351467dbc36d7133398a5d530bf760", "failure", "DECISIONS.md D270"),
-        47772756079: ("7026222be07df14c4c2c2214796690e6edd64a3b", "failure", "DECISIONS.md D270"),
-        47773681228: ("da1e422615ab8f6c5e7f8fdfdf6851314d2aca30", "failure", "DECISIONS.md D270"),
-        47774200532: ("ee5ad6029c195b00841db51e9b30ba8f8b7b3397", "failure", "DECISIONS.md D270"),
-        47774715290: ("b7f6c79b4e37315640c36b79d67511d68c2e0423", "failure", "DECISIONS.md D270"),
-        47784041335: ("044a3bdc9c753d64544e8a9a2488402a9a3d8eac", "failure", "DECISIONS.md D270"),
-        47798101625: ("f3262dd7d06087a5678e30de25e1827ba643b545", "failure", "DECISIONS.md D271"),
-    }
+    expected = {**WAVE17_TEMPORARY_ROWS, **WAVE18_TEMPORARY_ROWS}
     justifications = json.loads(
         (ROOT / "data/manifests/ci_merged_run_justifications.json").read_text(encoding="utf-8")
     )["justifications"]
@@ -355,6 +372,26 @@ def test_the_nine_current_temporary_rows_are_visible_unexpired_disclosed_debt() 
             f"run {run_id} of {head_sha[:12]} has a green observed strict descendant: "
             "the row is expired and must be observed or converted, not carried as debt"
         )
+
+
+def test_the_wave18_whole_cancelled_integrated_run_is_permanent_cancellation_not_temporary() -> (
+    None
+):
+    """Keep run 48015976002 distinct from temporary red/green conversion debt.
+
+    Both matrix jobs of that run were cancelled before any failed test was read, and the
+    ledger lists the later same-branch push. The row is therefore the narrow pre-existing
+    permanent-cancellation kind. That is not validation evidence and not a conversion.
+    """
+    rows = json.loads(
+        (ROOT / "data/manifests/ci_merged_run_justifications.json").read_text(encoding="utf-8")
+    )["justifications"]
+    by_id = {row["run_id"]: row for row in rows}
+    row = by_id[48015976002]
+    assert row["head_sha"] == "c74554d60d4df33f8adfea694a6a18be92756769"
+    assert row["conclusion"] == "cancelled"
+    assert row["kind"] == "cancelled_before_any_job_failed"
+    assert 48015976002 not in WAVE18_TEMPORARY_ROWS
 
 
 def test_a_pending_row_blocks_another_descendant_but_not_the_exact_candidate_shape(

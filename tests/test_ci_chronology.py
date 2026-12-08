@@ -489,13 +489,31 @@ def _add_run_of_wave1(root: Path, *, earlier: bool, conclusion: str) -> int:
     return other["id"]
 
 
+def _remove_the_committed_wave16_displacement_row(root: Path) -> None:
+    """Isolate one planted chronology case from the committed open wave-16 displacement.
+
+    The real ledger's later partially cancelled run `47768197942` of the wave-16 green commit
+    lawfully makes the latest-run check red in the committed receipt; the displacement tests pin
+    that exact state. These chronology cases are about one planted rerun of the wave-1 commit,
+    so their copies leave that unrelated open row out rather than letting it mask or duplicate
+    the planted case.
+    """
+    ledger = base._ledger(root)
+    n_rows = len(ledger["runs"])
+    ledger["runs"] = [r for r in ledger["runs"] if r["id"] != 47768197942]
+    assert len(ledger["runs"]) == n_rows - 1
+    base._write_ledger(root, ledger)
+
+
 def test_an_earlier_failed_run_of_a_commit_observed_green_is_named_beside_the_verdict(
     tmp_path: Path,
 ) -> None:
     """Red first, then a green run of the same commit under another run id. The green run is
-    the latest and is the observation; every ledger check holds; the table still says the
-    commit failed once."""
+    the latest and is the observation; apart from the unrelated committed displacement row
+    isolated out of this copy, every ledger check holds; the table still says the commit
+    failed once."""
     root = base._copy(tmp_path)
+    _remove_the_committed_wave16_displacement_row(root)
     run_id = _add_run_of_wave1(root, earlier=True, conclusion="failure")
     receipt = ci.build_receipt(root)
     obs = base._observation(receipt, WAVE1_HEAD)
@@ -521,6 +539,7 @@ def test_a_later_failed_run_of_a_commit_observed_green_fails_the_ledger_and_is_n
     """Green first, then red on the same commit: the stored green run is no longer the last
     word on the commit, and the receipt does not let it be."""
     root = base._copy(tmp_path)
+    _remove_the_committed_wave16_displacement_row(root)
     run_id = _add_run_of_wave1(root, earlier=False, conclusion="failure")
     receipt = ci.build_receipt(root)
     assert base._ledger_failures(receipt) == {

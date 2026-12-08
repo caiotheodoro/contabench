@@ -46,13 +46,14 @@ run, a test run, an owner policy or permission to execute.
 | killed rows still supported | 51 |
 | killed rows not supported | 0 |
 | survivors in report | 0 |
-| differing files | 18 |
+| differing files | 19 |
 | differing row-bearing files | 0 |
 
 ### 2. Exact gap decomposition, file by file
 
 | File | How | Class | Executes on a mutant | Rows resting on it | In control failures |
 |---|---|---|---|---|---|
+| `tests/test_ci_chronology.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_conversion_execution.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_merged_runs.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_receipt.py` | changed | executing_not_row_bearing | True | — | False |

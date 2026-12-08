@@ -2438,7 +2438,7 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/operator_decision_agenda.json | mechanically minimum decision subsets | `f7f39a74b1bf87ebe88aa5a9d8d651ae41a9749f9ca630ba46194731b36cd524` | 312689 |
 | data/manifests/closure_matrix.json | open gates and action refusals | `bc1c7f5104f9ea179e43f325cfa7d09202fd2f52a1034ed3643afbaa466365cb` | 423656 |
 | data/manifests/freeze_readiness.json | freeze and paper readiness items | `9b61b90d8822b2ccd4a2f4be67853f583627c6be77fa9c74e3529e4af8c73998` | 7781 |
-| data/manifests/review_operator_packet.json | professional-review operator packet | `460d9ba2634fd7ee116136d7b74f69760cffd731faad2be733fac05dac0e7389` | 60093 |
+| data/manifests/review_operator_packet.json | professional-review operator packet | `1b1d279d9a6e495e403aec9e48b992920bd36d3e9c981a89c2df54d8329b5724` | 60093 |
 | data/manifests/review_production_path.json | professional-review refusal state | `cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd` | 41907 |
 | data/manifests/review_blind_minimum.json | minimum-blind scripted controls and unregistered candidate rules | `88f186ef30630bd7708ff9c1de33bf4ea940428f23d901c018b0ef616b17eb55` | 166232 |
 | data/legal_archive/execution_packet.json | legal-source acquisition execution packet | `e561de877855551954f4240f824ec874998d0b2d39cc690912ff79b6ba9b8bae` | 35171 |
@@ -2457,18 +2457,18 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/h4_operator_key.json | H4 operator key state | `072dede09f200e051480dd69c463b13354e9b4b438274825c73669ae5abbf71a` | 585 |
 | data/manifests/h4_signoff_packet.json | H4 evidence packet | `dff81a25606277453014c1ab7bd521aa003a38bc720d067a62fbe24e80f8edce` | 75933 |
 | data/manifests/h4_signoff_rehearsal.json | H4 rehearsal and forgery controls | `179ed4ce4b31276b5d812a87f0998a8f51b12e69e4169a24812298d999446151` | 97275 |
-| data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `eeaf654ac2a7ab36ac9fae086ffe7271e35e0fd3599d1cfdb982769c4a0390d8` | 34071 |
-| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `a4afc489edcf07583f9dd55faba4cf108f5c9b7d843c1de5c2f465fbf3e0996c` | 361394 |
+| data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `29df5f3bff844380f1087ac86824bb1fe04ad11c4ee187fe859773269686fda8` | 34071 |
+| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `98dda068a67c25edaf6d9bf380aa493831fe4da3ea481e85b0d49ca4463dcc77` | 361394 |
 | data/manifests/loss_profile_derivation.json | loss-profile derivation | `3bc5bbd3ead52052ba806cd05db3c689d213d25aa3f4cc7ee8588ea2b6ec2f17` | 32672 |
 | data/manifests/loss_profile_sensitivity.json | loss-profile sensitivity packet | `74a7b47660105be6557a8a0e384c8cf9c4c7eeac4988af658dc5f00d12a30c2e` | 524359 |
 | data/manifests/loss_profile_decision_deepening.json | loss-profile adoption consequences | `a2834cd066a82d5ccaae575c32721ee940b5031893208cb3bcdbe2783b09a019` | 421831 |
 | data/paper/paper_values.json | paper choice and value specification | `e791fa251a5b818be1c960ae9a9ec9833296d0aff2d1749e199122ffb2cbc38d` | 16433 |
 | data/paper/paper_roadmap.json | paper roadmap state | `c03ef4939ee93c744e7998eb53a344ea5170b1231ebe54ecfd41a3340163c403` | 20634 |
-| data/manifests/statute_mutants_freshness.json | statute-mutant freshness state | `9ccb83febe1c13cdd00c6572bcfb3787d373c63db07ba7afca0116d09db0cfbb` | 2199 |
-| data/manifests/statute_report_adoption.json | statute-mutant adoption state | `4584a000792242a68df81466e370e0d579dc4d88d702d4fe0921ff5a0172598f` | 10059 |
+| data/manifests/statute_mutants_freshness.json | statute-mutant freshness state | `05d32454ea3e635b5f066f4360337603046649b2d3f5677456df4114a4922562` | 2242 |
+| data/manifests/statute_report_adoption.json | statute-mutant adoption state | `34a8ec125b63ac6531131ce165c0b54dc4829a0f6f734c28d9d3c1afc492effa` | 10251 |
 | data/manifests/named_defects_report.json | old named-defect report state | `0bf9ebc1be2f3989735c9165303432ff5230b7aebfcbfd66d353736af410a099` | 45162 |
 | data/manifests/gb_renewal_record.json | G-b renewal decision state | `342a4f7c6cd947cd66b7d82f31dc91a819b6ce17a517eb621d39515732aea973` | 646 |
-| data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `f2e07db51110a9202bfe07a8c7879fe2bd10430b0f76284746a2c2506b94b8b2` | 97184 |
+| data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `e40cbf262c072cc89d510dab60f4711af4bfee9de0a7c93e7f7076b88e9faf81` | 97184 |
 | scripts/operator_execution_runbook.py | this generator | `eb650e4a4d34e0197a5431879c87cb80f17c82d0342caea3fe6d5a3a1afa2fd8` | 125822 |
 | data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json | commit-scoped local validation receipt inventory | `16ee0f2524d15b69d1c4cf1659d4fb63edb1b7848f28b5a908e86dc40605f490` | 1317 |
 | data/integration/validate_receipts/293159ff7b1adf522d77c892d0d94e5b5759b7d6.json | commit-scoped local validation receipt inventory | `c03d7508147b605bf69be87b0d9f930b305a6e1c0b9cab8719410cdfdef3e780` | 1709 |

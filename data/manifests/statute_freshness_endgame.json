@@ -27,7 +27,7 @@
   },
   "readiness": {
    "path": "data/manifests/statute_mutant_rerun_readiness.json",
-   "sha256": "fafb36a68d51ca658e3b3f261f6461d4881b33226a7a0205d2d80ca25e4b4dd0"
+   "sha256": "cdcb0033999a8ff9868ede695c1b17d4f84255ddc390a9db317f26f960b4c1fc"
   },
   "closure_matrix": {
    "path": "data/manifests/closure_matrix.json"
@@ -46,6 +46,18 @@
  },
  "exact_gap_decomposition": {
   "files": [
+   {
+    "path": "tests/test_ci_chronology.py",
+    "how": "changed",
+    "role": "test_module",
+    "classification": "executing_not_row_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": false,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "executes on mutants but no row and no control failure of the report rests on it; its movement breaks byte identity and can move a future control list, which is why byte identity cannot be restored without a fresh full run, yet no standing kill is unsupported by it"
+   },
    {
     "path": "tests/test_ci_conversion_execution.py",
     "how": "changed",
@@ -79,9 +91,7 @@
     "rows_touching_it_only_through_byte_gates": [],
     "in_the_report_control_failure_list": false,
     "would_execute_on_a_mutant": true,
-    "test_files_importing_or_naming_it": [
-     "tests/test_ci_chronology.py"
-    ],
+    "test_files_importing_or_naming_it": [],
     "consequence": "executes on mutants but no row and no control failure of the report rests on it; its movement breaks byte identity and can move a future control list, which is why byte identity cannot be restored without a fresh full run, yet no standing kill is unsupported by it"
    },
    {
@@ -268,11 +278,11 @@
    }
   ],
   "totals": {
-   "differing": 18,
+   "differing": 19,
    "row_bearing": 0,
    "control_bearing": 3,
    "never_run_on_a_mutant": 1,
-   "would_execute_on_a_mutant": 17
+   "would_execute_on_a_mutant": 18
   },
   "why_the_class_is_what_it_is": "0 differing files are row-bearing and the adoption record lists 0 kills not supported: no moved file carries a standing kill, so every killed row still rests on tests that did not move, while the files that did move would execute on a mutant and therefore break byte identity. That combination is exactly kills_supported: weaker than byte identity, stronger than partly_supported, and never an owner decision."
  },
