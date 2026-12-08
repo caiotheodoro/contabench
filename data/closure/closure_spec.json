@@ -2613,7 +2613,7 @@
   },
   "decisions_ingested": {
     "from": "D103",
-    "through": "D277",
+    "through": "D278",
     "own_entries": [],
     "entries": {
       "D103": {
@@ -3458,6 +3458,10 @@
       "D277": {
         "gates": [],
         "nothing_open_because": "the integration rekeys lane-local decision numbers, merges non-deciding repair/endgame lanes, consolidates regression controls, preserves the displaced-run and temporary-debt blockers exactly, rebuilds followers only through owning builders, converts no evidence and decides nothing"
+      },
+      "D278": {
+        "gates": [],
+        "nothing_open_because": "the entry records the completed wave-18 final hosted cancellation only as typed temporary debt, converts exactly one superseded whole cancellation to the pre-existing permanent-cancellation kind when its ledger condition holds, preserves the displacement blocker and every open question, converts no cancellation or failure into evidence, closes no gate and decides nothing"
       }
     }
   }
