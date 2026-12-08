@@ -17,13 +17,13 @@ commits are pushed and stay as they are. This script does not rewrite one. It do
    `skip-list` prints them for `git bisect skip`, and `bisect-run` is a wrapper for
    `git bisect run` that answers 125 (cannot be tested) at such a commit.
 3. `record-validate` runs `make validate` on a clean tree and writes a receipt outside the tree:
-   commit, tree, exit code, whether the tree was clean before and after. Durable progress is
-   written before the command starts; an interrupted or explicitly timed-out runner is incomplete
-   evidence, never a validation failure. Every attempt writes its own create-only
-   `<sha>.attempt-N.log`; a pre-repair `<sha>.log` is never truncated or folded into a new
-   attempt and remains historical evidence. `harvest-validate-progress` marks a dead running
-   attempt interrupted without rerunning anything. A commit cannot hold a receipt of itself;
-   `adopt-receipts` copies the receipts of ancestors into the tree later.
+   commit, tree, exit code, whether the tree was clean before and after, controlled-environment
+   capture, and a portable companion binding the receipt and compressed complete log by digest.
+   Durable progress is written before the command starts; every attempt has its own immutable log
+   name. An interrupted or explicitly timed-out runner is incomplete evidence, never a validation
+   failure. `harvest-validate-progress` marks a dead running attempt interrupted without rerunning
+   anything. A commit cannot hold a receipt of itself; `adopt-receipts` copies the receipts of
+   ancestors, their schema-valid portable companions and compressed logs into the tree later.
 4. `pre-push` is a git hook (`install-hook`). A push that updates a ref matching
    `data/integration/push_gate.json` is refused unless a receipt with exit code 0 is of the
    commit pushed. Lane branches are not gated.
@@ -57,8 +57,12 @@ from __future__ import annotations
 import argparse
 import datetime
 import fnmatch
+import gzip
+import hashlib
+import io
 import json
 import os
+import platform
 import queue
 import re
 import shutil
@@ -83,8 +87,11 @@ END = "<!-- END GENERATED: integration_gate {name} -->"
 CHAIN_SCHEMA = "contabench.integration_chain.v1"
 RECEIPT_SCHEMA = "contabench.validate_receipt.v1"
 PROGRESS_SCHEMA = "contabench.validate_receipt_progress.v1"
+ENVIRONMENT_SCHEMA = "contabench.validate_receipt_environment.v1"
+PORTABLE_SCHEMA = "contabench.validate_receipt_portable.v1"
 MERGE_VALIDATION_SCHEMA = "contabench.merge_validation.v1"
 RECEIPTS_ENV = "CONTABENCH_VALIDATE_RECEIPTS"
+RECEIPT_FORMAT_REVISION = 2
 ZERO = "0" * 40
 TAIL_LINES = 12
 DEFAULT_TIMEOUT = 1800
@@ -133,7 +140,7 @@ def render_json(doc) -> str:
 
 
 def _now() -> str:
-    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _tool(given: str | None, name: str, python: str | None = None) -> str:
@@ -819,6 +826,343 @@ def write_json_atomic(path: Path, doc: dict) -> None:
             os.unlink(tmp)
 
 
+# ----------------------------- receipt environment and portable provenance
+
+
+CONTROLLED_ENV_NAMES = {
+    "PATH",
+    "HOME",
+    "TMPDIR",
+    "TEMP",
+    "TMP",
+    "LANG",
+    "LC_ALL",
+    "LC_CTYPE",
+    "TZ",
+    "USER",
+    "LOGNAME",
+    "SHELL",
+    "TERM",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "SYSTEMROOT",
+    "COMSPEC",
+    "PATHEXT",
+    "WINDIR",
+}
+CONTROLLED_ENV_FIXED = {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "0",
+    "PYTHONNOUSERSITE": "1",
+    "LC_ALL": "C.UTF-8",
+}
+SENSITIVE_ENV_MARKERS = ("KEY", "TOKEN", "SECRET", "PASSWORD", "CREDENTIAL", "AUTH")
+AGENT_ENV_PREFIXES = ("CONTABENCH_", "OPENCODE_", "PYTEST_", "GIT_")
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    return sha256_bytes(path.read_bytes())
+
+
+def controlled_validate_environment(base_env: dict[str, str]) -> tuple[dict[str, str], dict]:
+    """The bounded process environment a receipt may describe without copying secrets.
+
+    Only operational variables are passed. Values are never written to the receipt. This is a
+    controlled boundary, not a sterile one: the executable and installed-package environment
+    still come from the machine that recorded the receipt.
+    """
+    env = {name: base_env[name] for name in sorted(CONTROLLED_ENV_NAMES) if name in base_env}
+    env["PATH"] = base_env.get("PATH") or os.defpath
+    env.update(CONTROLLED_ENV_FIXED)
+    inherited_names = set(base_env)
+    passed_inherited = inherited_names & set(env)
+    dropped = inherited_names - passed_inherited
+    sensitive_dropped = sum(
+        any(marker in name.upper() for marker in SENSITIVE_ENV_MARKERS) for name in dropped
+    )
+    agent_dropped = sum(
+        name.startswith(AGENT_ENV_PREFIXES) for name in dropped
+    )
+    control = {
+        "kind": "controlled_allowlist_not_sterile",
+        "passed_variable_names": sorted(env),
+        "fixed_values": dict(CONTROLLED_ENV_FIXED),
+        "values_recorded": False,
+        "inherited_variable_count": len(inherited_names),
+        "inherited_variables_passed_count": len(passed_inherited),
+        "dropped_variable_count": len(dropped),
+        "sensitive_named_dropped_count": sensitive_dropped,
+        "agent_or_test_prefixed_dropped_count": agent_dropped,
+        "dropped_variable_names_recorded": False,
+        "meaning": (
+            "the validate process received only the named operational variables plus fixed "
+            "Python/locale settings; inherited values, including any secret values, are not evidence content"
+        ),
+    }
+    return env, control
+
+
+def _path_is_under(path: Path, base: Path) -> bool:
+    try:
+        path.relative_to(base)
+        return True
+    except ValueError:
+        return False
+
+
+def tool_location_class(executable: str, repo: Path) -> str:
+    try:
+        path = Path(executable).resolve()
+        root = repo.resolve()
+    except OSError:
+        return "unresolved"
+    if _path_is_under(path, root / ".venv"):
+        return "recorder_tree_virtualenv"
+    if _path_is_under(path, root):
+        return "recorder_checkout"
+    if str(path).startswith(("/usr/", "/bin/", "/opt/homebrew/", "/Library/")):
+        return "system_tool"
+    return "outside_recorder_checkout"
+
+
+def executable_digest(executable: str) -> dict:
+    try:
+        data = Path(executable).read_bytes()
+    except OSError as exc:
+        return {"sha256": None, "bytes": None, "error": exc.__class__.__name__}
+    return {"sha256": sha256_bytes(data), "bytes": len(data), "error": None}
+
+
+def python_distribution_fingerprint(python: str) -> dict:
+    code = (
+        "import hashlib,importlib.metadata as m,json;"
+        "rows=sorted((str(d.metadata.get('Name') or '').lower(),str(d.version or '')) "
+        "for d in m.distributions());"
+        "text=json.dumps(rows,separators=(',',':'),ensure_ascii=True);"
+        "print(hashlib.sha256(text.encode()).hexdigest(),len(rows))"
+    )
+    try:
+        done = subprocess.run(
+            [python, "-c", code], capture_output=True, text=True, timeout=15, check=False
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"sha256": None, "distribution_count": None, "error": exc.__class__.__name__}
+    parts = done.stdout.strip().split()
+    if done.returncode != 0 or len(parts) != 2:
+        return {"sha256": None, "distribution_count": None, "error": "not runnable"}
+    return {"sha256": parts[0], "distribution_count": int(parts[1]), "error": None}
+
+
+def tool_detail(name: str, executable: str, version: str, repo: Path) -> dict:
+    digest = executable_digest(executable)
+    return {
+        "name": name,
+        "version_output_first_line": version,
+        "executable_location_class": tool_location_class(executable, repo),
+        "executable_path_recorded": False,
+        "executable_sha256": digest["sha256"],
+        "executable_bytes": digest["bytes"],
+        "executable_digest_error": digest["error"],
+    }
+
+
+def validate_environment_capture(
+    repo: Path, tools: Tools, mode: str, env: dict[str, str], env_control: dict
+) -> dict:
+    versions = tools.versions()
+    source = (
+        {
+            "class": "scratch_clone_exact_git_tree",
+            "exact_git_tree": True,
+            "working_tree_might_contain_ignored_files": False,
+        }
+        if mode == "scratch_clone"
+        else {
+            "class": "in_place_clean_worktree",
+            "exact_git_tree": True,
+            "working_tree_might_contain_ignored_files": True,
+        }
+    )
+    toolchain = (
+        {
+            "class": "recorder_tools_injected_into_scratch_clone",
+            "fresh_environment_constructed": False,
+            "integrator_tool_environment_used": True,
+        }
+        if mode == "scratch_clone"
+        else {
+            "class": "recorder_or_tree_tools_in_place",
+            "fresh_environment_constructed": False,
+            "integrator_tool_environment_used": True,
+        }
+    )
+    return {
+        "schema": ENVIRONMENT_SCHEMA,
+        "captured_utc": _now(),
+        "host": {
+            "system": platform.system(),
+            "release": platform.release(),
+            "machine": platform.machine(),
+            "python_implementation": platform.python_implementation(),
+            "hostname_recorded": False,
+            "username_recorded": False,
+        },
+        "tools": {
+            "python": tool_detail("python", tools.python, versions["python"], repo),
+            "pytest": tool_detail("pytest", tools.pytest, versions["pytest"], repo),
+            "ruff": tool_detail("ruff", tools.ruff, versions["ruff"], repo),
+        },
+        "python_distributions": python_distribution_fingerprint(tools.python),
+        "environment_control": env_control,
+        "boundary": {
+            "source": source,
+            "toolchain": toolchain,
+            "scratch_is_not_sterile": True,
+            "sterile_environment": False,
+            "not_sterile_because": [
+                "the compiler/interpreter, pytest, ruff and installed distributions are host or recorder tools, not freshly constructed inside the scratch clone",
+                "a controlled environment allowlist is not a clean-room operating system, container, hosted runner or cryptographic witness",
+                "in-place mode can also be influenced by ignored files even when git porcelain is clean",
+            ],
+        },
+    }
+
+
+def validate_log_path(out_dir: Path, sha: str, attempt_number: int) -> Path:
+    """The create-only log path of one exact validate attempt.
+
+    Attempt numbers are allocated monotonically in the progress document, so a later attempt
+    never reuses the path an earlier timeout or interruption row names. A pre-repair
+    `<sha>.log` left by wave-18 is outside this namespace and remains untouched as historical
+    evidence.
+    """
+    if int(attempt_number) < 1:
+        raise RuntimeError("validate attempt numbers start at 1")
+    return out_dir / f"{sha}.attempt-{int(attempt_number)}.log"
+
+
+def compressed_validate_log_path(out_dir: Path, sha: str, attempt: int) -> Path:
+    if int(attempt) < 1:
+        raise RuntimeError("validate attempt numbers start at 1")
+    return out_dir / f"{sha}.attempt-{int(attempt)}.log.gz"
+
+
+def portable_usage_controls() -> dict:
+    return {
+        "evidence_class": "local_noncryptographic_controlled_environment",
+        "may_be_used_for": [
+            "corroborating that one local controlled-environment process completed the exact command on the exact commit/tree named",
+            "a local preflight precondition when the raw receipt hash, commit, tree, command, clean flags and exit code are independently checked",
+        ],
+        "may_not_be_used_for": [
+            "hosted validation or any interpreter-matrix claim",
+            "cryptographic authenticity or non-repudiation",
+            "a sterile, clean-room, fresh-uv or independent-toolchain claim",
+            "validation of a descendant, ancestor other than the commit named, or current HEAD merely because HEAD is nearby",
+            "turning an interrupted or timed-out earlier attempt into either a pass or a completed validation failure",
+        ],
+        "independent_verifier_required_checks": [
+            "recompute the raw receipt and compressed-log digests from the bytes consumed",
+            "decompress the portable log and compare its uncompressed digest, byte count and line count",
+            "require the compressed-log artifact to use the flat <commit>.attempt-<N>.log.gz name and never a path",
+            "bind commit and tree with git rather than trusting filenames or prose",
+            "read scratch_clone as exact source-tree checkout plus recorder tools, never as a sterile environment",
+            "treat absence of a portable package in a fresh clone as absence of portable evidence, not as proof that no local run happened",
+        ],
+    }
+
+
+def deterministic_gzip(data: bytes) -> bytes:
+    """Canonical gzip bytes for a portable artifact: no name, zero mtime, fixed header."""
+    out = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=out, compresslevel=9, mtime=0) as gz:
+        gz.write(data)
+    return out.getvalue()
+
+
+def write_portable_validate_receipt(
+    out_dir: Path,
+    receipt_path: Path,
+    receipt: dict,
+    log_path: Path,
+    progress_file: Path,
+) -> Path:
+    """Write the portable provenance companion of one local receipt.
+
+    The companion is still not cryptographic evidence. It makes the byte bindings, environment
+    boundary and consumption rules portable so a descendant or verifier does not have to infer
+    them from a machine-local `.git` file name.
+    """
+    log_bytes = log_path.read_bytes()
+    compressed = deterministic_gzip(log_bytes)
+    attempt = int(receipt["progress"]["attempt"])
+    compressed_path = compressed_validate_log_path(out_dir, receipt["commit"], attempt)
+    compressed_path.write_bytes(compressed)
+    sanitized = json.loads(json.dumps(receipt))
+    raw = receipt_path.read_bytes()
+    package = {
+        "schema": PORTABLE_SCHEMA,
+        "what": (
+            "Portable provenance for one local validate receipt: byte digests, a compressed "
+            "complete log artifact, environment capture and consumption controls. It is not "
+            "hosted, cryptographic or sterile-environment evidence."
+        ),
+        "created_utc": _now(),
+        "commit": receipt["commit"],
+        "tree": receipt["tree"],
+        "command": receipt["command"],
+        "rc": receipt["rc"],
+        "mode": receipt["mode"],
+        "writer": {
+            "script": SCRIPT_REL,
+            "script_sha256": sha256_file(Path(__file__).resolve()),
+            "receipt_format_revision": receipt.get("receipt_format_revision", 1),
+        },
+        "raw_receipt": {
+            "file_name": f"{receipt['commit']}.json",
+            "sha256": sha256_bytes(raw),
+            "bytes": len(raw),
+            "sanitized_copy": sanitized,
+            "redactions": [
+                "the receipt stores the progress file as a receipt-directory-relative symbolic path, so no machine-local path needs redaction",
+                "the tail is an excerpt only; the compressed log artifact is the complete output evidence",
+            ],
+        },
+        "log": {
+            "attempt": attempt,
+            "uncompressed_file_name": log_path.name,
+            "portable_file_name": compressed_path.name,
+            "compression": "canonical gzip: no filename, compresslevel=9, mtime=0",
+            "uncompressed_sha256": sha256_bytes(log_bytes),
+            "uncompressed_bytes": len(log_bytes),
+            "uncompressed_lines": len(log_bytes.splitlines()),
+            "compressed_sha256": sha256_bytes(compressed),
+            "compressed_bytes": len(compressed),
+            "complete_output": True,
+        },
+        "progress": {
+            "schema": PROGRESS_SCHEMA,
+            "file_sha256": sha256_file(progress_file),
+            "attempt": attempt,
+            "interrupted_attempts_before_this_one": receipt["progress"]["interrupted_attempts_before_this_one"],
+            "machine_local_path_recorded": False,
+        },
+        "environment": receipt.get("environment"),
+        "usage_controls": portable_usage_controls(),
+        "noncryptographic": True,
+        "hosted_evidence": False,
+        "sterile_environment": False,
+    }
+    path = out_dir / f"{receipt['commit']}.portable.json"
+    write_json_atomic(path, package)
+    return path
+
+
 def pid_start_time(pid: int) -> str | None:
     try:
         stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
@@ -845,19 +1189,6 @@ def validate_progress_path(out_dir: Path, sha: str) -> Path:
     # Keep progress outside the flat receipt glob: `<sha>.json` remains exclusively a completed
     # validate receipt, never a partial artifact.
     return out_dir / "progress" / f"{sha}.json"
-
-
-def validate_log_path(out_dir: Path, sha: str, attempt_number: int) -> Path:
-    """The create-only log path of one exact validate attempt.
-
-    Attempt numbers are allocated monotonically in the progress document, so a later attempt
-    never reuses the path an earlier timeout or interruption row names. A pre-repair
-    `<sha>.log` left by wave-18 is outside this namespace and remains untouched as historical
-    evidence.
-    """
-    if int(attempt_number) < 1:
-        raise RuntimeError("validate attempt numbers start at 1")
-    return out_dir / f"{sha}.attempt-{int(attempt_number)}.log"
 
 
 def initial_validate_progress(repo: Path, sha: str, tree: str, command: str) -> dict:
@@ -1180,7 +1511,7 @@ def record_validate(
     argv = command.split()
     scratch = None
     cwd = repo
-    env = dict(_git_env())
+    env, env_control = controlled_validate_environment(_git_env())
     mode = "scratch_clone" if scratch_mode else "in_place"
     if scratch_mode:
         assert tools is not None
@@ -1193,6 +1524,8 @@ def record_validate(
         repo, out_dir, sha, tree, command, mode
     )
     log_path = Path(current_validate_attempt(progress_doc, attempt_number)["log"])
+    capture_tools = tools or Tools(None, None, None)
+    environment = validate_environment_capture(repo, capture_tools, mode, env, env_control)
     started = _now()
 
     def term_handler(signum, frame) -> None:  # noqa: ARG001
@@ -1303,6 +1636,11 @@ def record_validate(
             "scripts/integration_gate.py record-validate. Not a hosted run and not an "
             "observation of one; one machine, one interpreter."
         ),
+        "receipt_format_revision": RECEIPT_FORMAT_REVISION,
+        "evidence_class": "local_noncryptographic_controlled_environment",
+        "hosted_evidence": False,
+        "cryptographic_authenticity": False,
+        "sterile_environment": False,
         "commit": sha,
         "tree": tree,
         "command": command,
@@ -1310,12 +1648,14 @@ def record_validate(
         "mode": mode,
         "clean_before": clean_before,
         "clean_after": clean_after and head_after == sha,
-        "python": (tools or Tools(None, None, None)).versions()["python"] if scratch_mode else _make_python(repo),
+        "python": capture_tools.versions()["python"] if scratch_mode else _make_python(repo),
+        "environment": environment,
         "started_utc": started,
         "ended_utc": _now(),
         "tail": tail,
         "progress": {
-            "file": str(progress_file),
+            "file": f"progress/{sha}.json",
+            "machine_local_path_recorded": False,
             "attempt": attempt_number,
             "schema": PROGRESS_SCHEMA,
             "interrupted_attempts_before_this_one": len(
@@ -1327,7 +1667,9 @@ def record_validate(
             ),
         },
     }
-    (out_dir / f"{sha}.json").write_text(render_json(receipt), encoding="utf-8")
+    receipt_path = out_dir / f"{sha}.json"
+    write_json_atomic(receipt_path, receipt)
+    write_portable_validate_receipt(out_dir, receipt_path, receipt, log_path, progress_file)
     return receipt
 
 
@@ -1342,12 +1684,53 @@ def _make_python(repo: Path) -> str:
         return "not runnable"
 
 
+def receipt_overclaim_refusal(r: dict) -> str | None:
+    """Why a receipt's own evidence-class fields make it unsafe to consume.
+
+    Legacy revision-1 receipts carry none of these fields and remain consumable for exactly
+    their old narrow meaning. When the fields are present they may never promote the file to
+    hosted, cryptographic or sterile evidence.
+    """
+    revision = r.get("receipt_format_revision", 1)
+    if not isinstance(revision, int) or revision < 1:
+        return "the receipt format revision is not a positive integer"
+    if revision > RECEIPT_FORMAT_REVISION:
+        return "the receipt format revision is newer than this reader"
+    if r.get("hosted_evidence") is True:
+        return "the receipt claims to be hosted evidence"
+    if r.get("cryptographic_authenticity") is True:
+        return "the receipt claims cryptographic authenticity"
+    if r.get("sterile_environment") is True:
+        return "the receipt claims a sterile environment"
+    if "evidence_class" in r and r.get("evidence_class") != "local_noncryptographic_controlled_environment":
+        return "the receipt names an evidence class outside the local noncryptographic one"
+    if revision >= 2:
+        if r.get("hosted_evidence") is not False or r.get("cryptographic_authenticity") is not False or r.get("sterile_environment") is not False:
+            return "a revision-2 receipt does not explicitly keep hosted, cryptographic and sterile claims false"
+        if r.get("evidence_class") != "local_noncryptographic_controlled_environment":
+            return "a revision-2 receipt does not name the local noncryptographic controlled-environment class"
+        if not isinstance(r.get("environment"), dict):
+            return "a revision-2 receipt has no controlled-environment capture"
+    env = r.get("environment")
+    if env is not None:
+        if not isinstance(env, dict) or env.get("schema") != ENVIRONMENT_SCHEMA:
+            return "the environment capture is not a validate-receipt environment capture"
+        if env.get("environment_control", {}).get("values_recorded") is not False:
+            return "the environment capture records inherited environment values"
+        if env.get("boundary", {}).get("sterile_environment") is not False:
+            return "the environment capture does not keep scratch distinct from sterile"
+    return None
+
+
 def receipt_document_refusal(
     repo: Path, sha: str, r: dict, command: str, require_green: bool = True
 ) -> str | None:
     """Why one validate-receipt document is not faithful evidence of this commit."""
     if not isinstance(r, dict) or r.get("schema") != RECEIPT_SCHEMA:
         return "the receipt is not a validate receipt"
+    overclaim = receipt_overclaim_refusal(r)
+    if overclaim is not None:
+        return overclaim
     if r.get("commit") != sha:
         return "the receipt names another commit"
     if r.get("tree") != _git(repo, "rev-parse", f"{sha}^{{tree}}").strip():
@@ -1520,6 +1903,8 @@ def adopt_receipts(repo: Path, out_dir: Path) -> list[str]:
         return adopted
     dest = repo / RECEIPT_DIR_REL
     for path in sorted(out_dir.glob("*.json")):
+        if path.name.endswith(".portable.json"):
+            continue
         sha = path.stem
         if sha == head or not has_history(repo, sha):
             continue
@@ -1533,28 +1918,209 @@ def adopt_receipts(repo: Path, out_dir: Path) -> list[str]:
         r = json.loads(path.read_text(encoding="utf-8"))
         if r.get("schema") != RECEIPT_SCHEMA or r.get("commit") != sha or r.get("command") != cfg["required_command"]:
             continue
+        if receipt_overclaim_refusal(r) is not None:
+            continue
         dest.mkdir(parents=True, exist_ok=True)
         text = render_json(r)
         if not (dest / path.name).exists() or (dest / path.name).read_text("utf-8") != text:
             (dest / path.name).write_text(text, encoding="utf-8")
             adopted.append(sha)
+
+    # Portable companions are evidence packaging, not receipts accepted by the push gate. Copy
+    # one only beside the exact raw receipt it binds; a mismatch is left outside rather than
+    # silently blended into the tree.
+    for package_path in sorted(out_dir.glob("*.portable.json")):
+        sha = package_path.name[: -len(".portable.json")]
+        if sha == head or not has_history(repo, sha):
+            continue
+        anc = subprocess.run(
+            ["git", "-C", str(repo), "merge-base", "--is-ancestor", sha, head],
+            check=False, env=_git_env(),
+        )
+        if anc.returncode != 0:
+            continue
+        raw_path = out_dir / f"{sha}.json"
+        if not raw_path.exists() or not (dest / f"{sha}.json").exists():
+            continue
+        try:
+            package = json.loads(package_path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if package.get("schema") != PORTABLE_SCHEMA or package.get("commit") != sha:
+            continue
+        raw_info = package.get("raw_receipt", {})
+        if raw_info.get("sha256") != sha256_file(raw_path):
+            continue
+        try:
+            raw_receipt = json.loads(raw_path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if not portable_package_matches_raw(package, raw_receipt):
+            continue
+        log = package.get("log", {})
+        log_name = log.get("portable_file_name")
+        if not portable_log_name_valid(sha, log):
+            continue
+        compressed = out_dir / str(log_name)
+        if not compressed.exists() or not portable_compressed_log_valid(log, compressed.read_bytes()):
+            continue
+        if not portable_package_boundary_valid(package):
+            continue
+        dest.mkdir(parents=True, exist_ok=True)
+        text = render_json(package)
+        if not (dest / package_path.name).exists() or (dest / package_path.name).read_text("utf-8") != text:
+            (dest / package_path.name).write_text(text, encoding="utf-8")
+        data = compressed.read_bytes()
+        if not (dest / str(log_name)).exists() or (dest / str(log_name)).read_bytes() != data:
+            (dest / str(log_name)).write_bytes(data)
     return adopted
+
+
+def portable_compressed_log_valid(log: dict, compressed: bytes) -> bool:
+    """Whether compressed bytes are exactly the complete-log artifact the package names."""
+    if sha256_bytes(compressed) != log.get("compressed_sha256"):
+        return False
+    if len(compressed) != log.get("compressed_bytes"):
+        return False
+    try:
+        uncompressed = gzip.decompress(compressed)
+    except OSError:
+        return False
+    return (
+        sha256_bytes(uncompressed) == log.get("uncompressed_sha256")
+        and len(uncompressed) == log.get("uncompressed_bytes")
+        and len(uncompressed.splitlines()) == log.get("uncompressed_lines")
+        and log.get("complete_output") is True
+    )
+
+
+def portable_package_boundary_valid(package: dict) -> bool:
+    """The non-overclaiming boundary a companion must keep before adoption copies it."""
+    env = package.get("environment")
+    control = env.get("environment_control", {}) if isinstance(env, dict) else {}
+    boundary = env.get("boundary", {}) if isinstance(env, dict) else {}
+    return (
+        package.get("noncryptographic") is True
+        and package.get("hosted_evidence") is not True
+        and package.get("sterile_environment") is not True
+        and package.get("usage_controls", {}).get("evidence_class")
+        == "local_noncryptographic_controlled_environment"
+        and isinstance(env, dict)
+        and env.get("schema") == ENVIRONMENT_SCHEMA
+        and control.get("kind") == "controlled_allowlist_not_sterile"
+        and control.get("values_recorded") is False
+        and control.get("dropped_variable_names_recorded") is False
+        and boundary.get("sterile_environment") is False
+        and boundary.get("scratch_is_not_sterile") is True
+    )
+
+
+def portable_package_matches_raw(package: dict, raw: dict) -> bool:
+    """Whether the companion restates exactly the revision-2 raw receipt it binds."""
+    if raw.get("receipt_format_revision") != RECEIPT_FORMAT_REVISION:
+        return False
+    for key in ("commit", "tree", "command", "rc", "mode"):
+        if package.get(key) != raw.get(key):
+            return False
+    progress = raw.get("progress", {})
+    sanitized = json.loads(json.dumps(raw))
+    return (
+        package.get("raw_receipt", {}).get("sanitized_copy") == sanitized
+        and package.get("environment") == raw.get("environment")
+        and package.get("log", {}).get("attempt") == progress.get("attempt")
+        and package.get("progress", {}).get("attempt") == progress.get("attempt")
+        and package.get("writer", {}).get("receipt_format_revision") == raw.get("receipt_format_revision")
+    )
+
+
+def portable_log_name_valid(sha: str, log: dict) -> bool:
+    """The one safe companion-log name a portable package may name.
+
+    The name is a flat artifact beside the package, never a path: this keeps committed-tree and
+    independent-verifier reads inside the receipt directory and binds it to the recorded attempt.
+    """
+    name = log.get("portable_file_name")
+    if not isinstance(name, str):
+        return False
+    match = re.fullmatch(r"([0-9a-f]{40})\.attempt-([1-9][0-9]*)\.log\.gz", name)
+    if match is None or match.group(1) != sha:
+        return False
+    return int(match.group(2)) == log.get("attempt")
 
 
 def receipt_tree_problems(repo: Path) -> list[str]:
     problems = []
     d = repo / RECEIPT_DIR_REL
-    for path in sorted(d.glob("*.json")) if d.is_dir() else []:
+    paths = sorted(d.glob("*.json")) if d.is_dir() else []
+    for path in paths:
+        if path.name.endswith(".portable.json"):
+            continue
         rel = f"{RECEIPT_DIR_REL}/{path.name}"
         r = json.loads(path.read_text(encoding="utf-8"))
         if r.get("schema") != RECEIPT_SCHEMA or r.get("commit") != path.stem:
             problems.append(f"{rel}: not a receipt of the commit it is named for")
             continue
+        overclaim = receipt_overclaim_refusal(r)
+        if overclaim is not None:
+            problems.append(f"{rel}: {overclaim}")
         if has_history(repo, path.stem):
             if _git(repo, "rev-parse", f"{path.stem}^{{tree}}").strip() != r.get("tree"):
                 problems.append(f"{rel}: the tree is not that of the commit")
             if _git(repo, "rev-parse", "HEAD").strip() == path.stem:
                 problems.append(f"{rel}: a commit cannot hold a receipt of itself")
+
+    for package_path in paths:
+        if not package_path.name.endswith(".portable.json"):
+            continue
+        rel = f"{RECEIPT_DIR_REL}/{package_path.name}"
+        sha = package_path.name[: -len(".portable.json")]
+        try:
+            package = json.loads(package_path.read_text(encoding="utf-8"))
+        except ValueError:
+            problems.append(f"{rel}: not readable")
+            continue
+        if package.get("schema") != PORTABLE_SCHEMA or package.get("commit") != sha:
+            problems.append(f"{rel}: not a portable receipt package of the commit it is named for")
+            continue
+        raw_path = d / f"{sha}.json"
+        if not raw_path.exists():
+            problems.append(f"{rel}: the raw receipt it binds is absent")
+        else:
+            if package.get("raw_receipt", {}).get("sha256") != sha256_file(raw_path):
+                problems.append(f"{rel}: the raw-receipt digest does not match the committed receipt")
+            try:
+                raw_receipt = json.loads(raw_path.read_text(encoding="utf-8"))
+            except ValueError:
+                raw_receipt = None
+            if raw_receipt is None or not portable_package_matches_raw(package, raw_receipt):
+                problems.append(f"{rel}: the package does not exactly restate the revision-2 raw receipt")
+        if package.get("noncryptographic") is not True or package.get("hosted_evidence") is not False or package.get("sterile_environment") is not False:
+            problems.append(f"{rel}: the package overstates or omits its evidence boundary")
+        if package.get("usage_controls", {}).get("evidence_class") != "local_noncryptographic_controlled_environment":
+            problems.append(f"{rel}: the consumption controls are absent or another class")
+        if has_history(repo, sha) and _git(repo, "rev-parse", f"{sha}^{{tree}}").strip() != package.get("tree"):
+            problems.append(f"{rel}: the tree is not that of the commit")
+        log = package.get("log", {})
+        log_name = log.get("portable_file_name")
+        if not portable_log_name_valid(sha, log):
+            problems.append(f"{rel}: the compressed-log name does not safely bind the commit and attempt")
+            continue
+        compressed_path = d / str(log_name)
+        if not compressed_path.exists():
+            problems.append(f"{rel}: the compressed complete-log artifact is absent")
+        else:
+            compressed = compressed_path.read_bytes()
+            if sha256_bytes(compressed) != log.get("compressed_sha256"):
+                problems.append(f"{rel}: the compressed-log digest does not match")
+            try:
+                uncompressed = gzip.decompress(compressed)
+            except OSError:
+                problems.append(f"{rel}: the compressed-log artifact does not decompress")
+            else:
+                if sha256_bytes(uncompressed) != log.get("uncompressed_sha256"):
+                    problems.append(f"{rel}: the uncompressed-log digest does not match")
+                if len(uncompressed) != log.get("uncompressed_bytes"):
+                    problems.append(f"{rel}: the uncompressed-log byte count does not match")
     return problems
 
 
@@ -1759,6 +2325,27 @@ def controls() -> dict:
              {"rc": done.returncode,
               "receipt_rc": json.loads((toy.receipts / f"{tip}.json").read_text())["rc"]
               if (toy.receipts / f"{tip}.json").exists() else None})
+        first_receipt = json.loads((toy.receipts / f"{tip}.json").read_text())
+        first_portable_path = toy.receipts / f"{tip}.portable.json"
+        first_portable = json.loads(first_portable_path.read_text()) if first_portable_path.exists() else {}
+        first_log_gz = toy.receipts / first_portable.get("log", {}).get("portable_file_name", "absent")
+        case("a revision-2 receipt carries controlled environment capture without a sterile claim",
+             {"revision": 2, "schema": True, "values": False, "sterile": False, "scratch_not_sterile": True},
+             {"revision": first_receipt.get("receipt_format_revision"),
+              "schema": first_receipt.get("environment", {}).get("schema") == ENVIRONMENT_SCHEMA,
+              "values": first_receipt.get("environment", {}).get("environment_control", {}).get("values_recorded"),
+              "sterile": first_receipt.get("environment", {}).get("boundary", {}).get("sterile_environment"),
+              "scratch_not_sterile": first_receipt.get("environment", {}).get("boundary", {}).get("scratch_is_not_sterile")})
+        case("record-validate writes a portable package binding the raw receipt and compressed complete log",
+             {"schema": True, "raw_digest": True, "log_gz": True, "noncryptographic": True},
+             {"schema": first_portable.get("schema") == PORTABLE_SCHEMA,
+              "raw_digest": first_portable.get("raw_receipt", {}).get("sha256") == sha256_file(toy.receipts / f"{tip}.json"),
+              "log_gz": first_log_gz.exists(),
+              "noncryptographic": first_portable.get("noncryptographic")})
+        case("the validate log path is attempt-specific rather than the overwritten per-commit path",
+             {"attempt_named": True, "legacy_absent": True},
+             {"attempt_named": (toy.receipts / f"{tip}.attempt-1.log").exists(),
+              "legacy_absent": not (toy.receipts / f"{tip}.log").exists()})
         case("a validated head is still refused while a merge of its chain has no receipt",
              1, decide(tip))
 
@@ -1789,6 +2376,10 @@ def controls() -> dict:
             ("a receipt whose run left the tree changed is refused", {"clean_after": False}),
             ("a receipt with a non-zero exit code is refused", {"rc": 2}),
             ("a receipt of another schema is refused", {"schema": "something.else"}),
+            ("a receipt claiming a sterile environment is refused", {"sterile_environment": True}),
+            ("a receipt claiming hosted evidence is refused", {"hosted_evidence": True}),
+            ("a revision-2 receipt without controlled-environment capture is refused", {"environment": None}),
+            ("a receipt format revision newer than the reader is refused", {"receipt_format_revision": 999}),
         ):
             receipt_path.write_text(render_json({**json.loads(good), **edit}), encoding="utf-8")
             case(name, 1, decide(tip))
@@ -1840,6 +2431,14 @@ def controls() -> dict:
               "receipt": (toy.receipts / f"{slow}.json").exists(),
               "state": slow_progress.get("state"),
               "attempt_state": slow_progress["attempts"][-1].get("state")})
+        done = toy.gate("record-validate", "--validate-timeout", "1")
+        slow_progress = json.loads(slow_progress_path.read_text(encoding="utf-8"))
+        case("a repeated timeout uses a new immutable attempt log and preserves the first one",
+             {"rc": 124, "attempts": 2, "both_logs": True, "distinct_logs": True},
+             {"rc": done.returncode,
+              "attempts": len(slow_progress.get("attempts", [])),
+              "both_logs": all((toy.receipts / f"{slow}.attempt-{n}.log").exists() for n in (1, 2)),
+              "distinct_logs": slow_progress["attempts"][0].get("log") != slow_progress["attempts"][1].get("log")})
         done = toy.gate("receipt-status")
         case("receipt-status distinguishes the timeout from failure and absence of evidence",
              {"rc": 1, "says_timeout": True},
@@ -1892,6 +2491,36 @@ def controls() -> dict:
         case("adopt-receipts copies the receipts of ancestors and not that of HEAD",
              {"head_adopted": False, "ancestor_adopted": True},
              {"head_adopted": unvalidated in adopted, "ancestor_adopted": tip in adopted})
+        adopted_portable = toy.repo / RECEIPT_DIR_REL / f"{tip}.portable.json"
+        adopted_package = json.loads(adopted_portable.read_text()) if adopted_portable.exists() else {}
+        adopted_log = toy.repo / RECEIPT_DIR_REL / adopted_package.get("log", {}).get("portable_file_name", "absent")
+        case("adopt-receipts copies portable companions and compressed logs only beside the raw ancestor receipt",
+             {"portable": True, "log": True, "head_portable": False},
+             {"portable": adopted_portable.exists(),
+              "log": adopted_log.exists(),
+              "head_portable": (toy.repo / RECEIPT_DIR_REL / f"{unvalidated}.portable.json").exists()})
+        source_log_name = adopted_package.get("log", {}).get("portable_file_name", "")
+        source_compressed = toy.receipts / source_log_name
+        original_compressed = source_compressed.read_bytes() if source_compressed.exists() else b""
+        original_adopted_compressed = adopted_log.read_bytes() if adopted_log.exists() else b""
+        source_compressed.write_bytes(gzip.compress(b"substituted\n", compresslevel=9, mtime=0))
+        adopt_receipts(toy.repo, toy.receipts)
+        unchanged_after_bad_log = (
+            adopted_log.read_bytes() == original_adopted_compressed if adopted_log.exists() else False
+        )
+        source_compressed.write_bytes(original_compressed)
+        case("adopt-receipts does not copy a compressed log whose bytes fail the package digests",
+             True,
+             unchanged_after_bad_log)
+        portable_text = adopted_portable.read_text(encoding="utf-8")
+        unsafe_package = json.loads(portable_text)
+        unsafe_package["log"]["portable_file_name"] = "../escape.log.gz"
+        adopted_portable.write_text(render_json(unsafe_package), encoding="utf-8")
+        unsafe_problems = receipt_tree_problems(toy.repo)
+        adopted_portable.write_text(portable_text, encoding="utf-8")
+        case("a portable package whose compressed-log name escapes the flat artifact naming rule is refused",
+             True,
+             any("safely bind the commit and attempt" in problem for problem in unsafe_problems))
         case("the receipts in the tree hold against the history", [], receipt_tree_problems(toy.repo))
 
         # Once the receipts are committed in a descendant, a clone no longer needs the local

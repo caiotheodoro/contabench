@@ -703,3 +703,33 @@ def test_operator_evidence_endgame_label_refuses_a_completed_or_promoted_recordi
 
     _edit(tree, EP.OPERATOR_EVIDENCE_ENDGAME_REL, promote)
     assert "the_artifact_says_it_is_not_production_evidence no longer holds" in _problems(tree)
+
+
+def test_validation_receipt_portability_is_labelled_as_an_offline_check_not_evidence() -> None:
+    record = MANIFEST["records"]["validation_receipt_portability"]
+    assert record["class"] == "offline_check"
+    assert record["labelled_files"] == [EP.VALIDATION_RECEIPT_PORTABILITY_REL]
+    assert record["production_evidence"] is False
+    assert record["problems"] == []
+    facts = record["facts"]
+    assert facts["schema_bound"] is True
+    assert facts["consumer_controls_present"] is True
+    assert facts["scratch_sterile_rule_present"] is True
+    assert facts["fresh_clone_rule_present"] is True
+    assert facts["classes"] == ["legacy_committed_receipt_limited"]
+    assert "hosted CI matrix evidence" in record["not_evidence_of"]
+    assert "a sterile, clean-room or independently reconstructed toolchain" in record["not_evidence_of"]
+
+
+def test_validation_receipt_portability_label_refuses_a_promoted_or_problem_recording(tree: Path) -> None:
+    def promote(data):
+        data["receipts"][0]["evidence_class"] = "sterile_environment_evidence"
+
+    _edit(tree, EP.VALIDATION_RECEIPT_PORTABILITY_REL, promote)
+    assert "overstates the evidence" in _problems(tree)
+
+    def broken(data):
+        data["consumer_controls"]["scratch_sterile_rule"] = "scratch is sterile"
+
+    _edit(tree, EP.VALIDATION_RECEIPT_PORTABILITY_REL, broken)
+    assert "scratch_sterile_rule_present no longer holds" in _problems(tree)

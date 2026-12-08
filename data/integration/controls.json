@@ -1,8 +1,8 @@
 {
   "schema": "contabench.integration_gate_controls.v1",
   "what": "Planted cases on a scripted repository under a temporary directory, with a copy of scripts/integration_gate.py and data/integration/push_gate.json. Not a reading of this repository: no commit of it is read and no check of it is run.",
-  "cases": 47,
-  "held": 47,
+  "cases": 58,
+  "held": 58,
   "rows": [
     {
       "name": "a lane tip that does not collect is named before it is merged",
@@ -167,6 +167,52 @@
       "held": true
     },
     {
+      "name": "a revision-2 receipt carries controlled environment capture without a sterile claim",
+      "expected": {
+        "revision": 2,
+        "schema": true,
+        "values": false,
+        "sterile": false,
+        "scratch_not_sterile": true
+      },
+      "got": {
+        "revision": 2,
+        "schema": true,
+        "values": false,
+        "sterile": false,
+        "scratch_not_sterile": true
+      },
+      "held": true
+    },
+    {
+      "name": "record-validate writes a portable package binding the raw receipt and compressed complete log",
+      "expected": {
+        "schema": true,
+        "raw_digest": true,
+        "log_gz": true,
+        "noncryptographic": true
+      },
+      "got": {
+        "schema": true,
+        "raw_digest": true,
+        "log_gz": true,
+        "noncryptographic": true
+      },
+      "held": true
+    },
+    {
+      "name": "the validate log path is attempt-specific rather than the overwritten per-commit path",
+      "expected": {
+        "attempt_named": true,
+        "legacy_absent": true
+      },
+      "got": {
+        "attempt_named": true,
+        "legacy_absent": true
+      },
+      "held": true
+    },
+    {
       "name": "a validated head is still refused while a merge of its chain has no receipt",
       "expected": 1,
       "got": 1,
@@ -187,12 +233,12 @@
     {
       "name": "the exact-merge receipts name the merge commits, not the checkout's HEAD",
       "expected": [
-        "c0a2e9a14c2a816c7e3a17be097a1458d37da16b",
-        "e4d7898a06bc1568769b5e075b11017d7a20bbeb"
+        "e93af53e2b0a74af12cb2059d52d4025fc1a6bd0",
+        "bb5041a57963ca1ce0987de6c84d8ff442c454d4"
       ],
       "got": [
-        "c0a2e9a14c2a816c7e3a17be097a1458d37da16b",
-        "e4d7898a06bc1568769b5e075b11017d7a20bbeb"
+        "e93af53e2b0a74af12cb2059d52d4025fc1a6bd0",
+        "bb5041a57963ca1ce0987de6c84d8ff442c454d4"
       ],
       "held": true
     },
@@ -240,6 +286,30 @@
     },
     {
       "name": "a receipt of another schema is refused",
+      "expected": 1,
+      "got": 1,
+      "held": true
+    },
+    {
+      "name": "a receipt claiming a sterile environment is refused",
+      "expected": 1,
+      "got": 1,
+      "held": true
+    },
+    {
+      "name": "a receipt claiming hosted evidence is refused",
+      "expected": 1,
+      "got": 1,
+      "held": true
+    },
+    {
+      "name": "a revision-2 receipt without controlled-environment capture is refused",
+      "expected": 1,
+      "got": 1,
+      "held": true
+    },
+    {
+      "name": "a receipt format revision newer than the reader is refused",
       "expected": 1,
       "got": 1,
       "held": true
@@ -305,6 +375,22 @@
         "receipt": false,
         "state": "timeout",
         "attempt_state": "timeout"
+      },
+      "held": true
+    },
+    {
+      "name": "a repeated timeout uses a new immutable attempt log and preserves the first one",
+      "expected": {
+        "rc": 124,
+        "attempts": 2,
+        "both_logs": true,
+        "distinct_logs": true
+      },
+      "got": {
+        "rc": 124,
+        "attempts": 2,
+        "both_logs": true,
+        "distinct_logs": true
       },
       "held": true
     },
@@ -408,6 +494,32 @@
         "head_adopted": false,
         "ancestor_adopted": true
       },
+      "held": true
+    },
+    {
+      "name": "adopt-receipts copies portable companions and compressed logs only beside the raw ancestor receipt",
+      "expected": {
+        "portable": true,
+        "log": true,
+        "head_portable": false
+      },
+      "got": {
+        "portable": true,
+        "log": true,
+        "head_portable": false
+      },
+      "held": true
+    },
+    {
+      "name": "adopt-receipts does not copy a compressed log whose bytes fail the package digests",
+      "expected": true,
+      "got": true,
+      "held": true
+    },
+    {
+      "name": "a portable package whose compressed-log name escapes the flat artifact naming rule is refused",
+      "expected": true,
+      "got": true,
       "held": true
     },
     {

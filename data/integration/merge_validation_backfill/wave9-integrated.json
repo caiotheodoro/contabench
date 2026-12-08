@@ -23,11 +23,11 @@
     "exact_validate_receipt": {
       "command_template": "make validate-receipt SCRATCH=1 COMMIT=<merge-commit>",
       "implementation": "scripts/integration_gate.py record-validate --scratch --commit <merge-commit>",
-      "writes_outside_tree": ".git/contabench/validate_receipts/<merge-commit>.json and <merge-commit>.attempt-N.log",
-      "attempt_log_rule": "N is the exact validate attempt number allocated in the progress document; the runner opens that path create-only, and a pre-repair <merge-commit>.log is historical evidence it never truncates",
+      "writes_outside_tree": ".git/contabench/validate_receipts/<merge-commit>.json, <merge-commit>.portable.json and create-only attempt-specific .log/.log.gz files",
+      "attempt_log_rule": "the exact validate attempt number is allocated in the progress document; the runner opens that path create-only, and a pre-repair <merge-commit>.log is historical evidence it never truncates",
       "ordering": "sequential, one validation process at a time",
       "failure_rule": "a non-zero receipt is exact evidence of failure and is never edited, deleted or retried into the same file; an operational refusal before a receipt exists is not validation evidence",
-      "adoption_rule": "a descendant may copy ancestor receipts with make integration-adopt-receipts; a commit never carries a receipt of itself"
+      "adoption_rule": "a descendant may copy ancestor receipts and exact portable companions with make integration-adopt-receipts; a commit never carries a receipt of itself"
     },
     "segmented_supplement": {
       "command_template": "make segmented-validate COMMIT=<merge-commit>",
@@ -121,7 +121,9 @@
         "state_in_committed_tree": "exact_receipt_absent",
         "exact_command": "make validate-receipt SCRATCH=1 COMMIT=702467a3da77df33a5f12faa2d6174a81d08df7b",
         "local_receipt_json": "<receipts-dir>/702467a3da77df33a5f12faa2d6174a81d08df7b.json",
-        "local_receipt_log": "<receipts-dir>/702467a3da77df33a5f12faa2d6174a81d08df7b.attempt-N.log",
+        "local_receipt_log": "<receipts-dir>/702467a3da77df33a5f12faa2d6174a81d08df7b.attempt-<attempt>.log",
+        "local_portable_companion": "<receipts-dir>/702467a3da77df33a5f12faa2d6174a81d08df7b.portable.json",
+        "local_compressed_log": "<receipts-dir>/702467a3da77df33a5f12faa2d6174a81d08df7b.attempt-<attempt>.log.gz",
         "committed_receipt_json_after_adoption": "data/integration/validate_receipts/702467a3da77df33a5f12faa2d6174a81d08df7b.json"
       }
     },
@@ -205,7 +207,9 @@
         "state_in_committed_tree": "exact_receipt_absent",
         "exact_command": "make validate-receipt SCRATCH=1 COMMIT=810513756134b28dba88b113e54634bdb12598ce",
         "local_receipt_json": "<receipts-dir>/810513756134b28dba88b113e54634bdb12598ce.json",
-        "local_receipt_log": "<receipts-dir>/810513756134b28dba88b113e54634bdb12598ce.attempt-N.log",
+        "local_receipt_log": "<receipts-dir>/810513756134b28dba88b113e54634bdb12598ce.attempt-<attempt>.log",
+        "local_portable_companion": "<receipts-dir>/810513756134b28dba88b113e54634bdb12598ce.portable.json",
+        "local_compressed_log": "<receipts-dir>/810513756134b28dba88b113e54634bdb12598ce.attempt-<attempt>.log.gz",
         "committed_receipt_json_after_adoption": "data/integration/validate_receipts/810513756134b28dba88b113e54634bdb12598ce.json"
       }
     },
@@ -289,7 +293,9 @@
         "state_in_committed_tree": "exact_receipt_absent",
         "exact_command": "make validate-receipt SCRATCH=1 COMMIT=383a442183d09ab5bc2091cd787814e3678c5f59",
         "local_receipt_json": "<receipts-dir>/383a442183d09ab5bc2091cd787814e3678c5f59.json",
-        "local_receipt_log": "<receipts-dir>/383a442183d09ab5bc2091cd787814e3678c5f59.attempt-N.log",
+        "local_receipt_log": "<receipts-dir>/383a442183d09ab5bc2091cd787814e3678c5f59.attempt-<attempt>.log",
+        "local_portable_companion": "<receipts-dir>/383a442183d09ab5bc2091cd787814e3678c5f59.portable.json",
+        "local_compressed_log": "<receipts-dir>/383a442183d09ab5bc2091cd787814e3678c5f59.attempt-<attempt>.log.gz",
         "committed_receipt_json_after_adoption": "data/integration/validate_receipts/383a442183d09ab5bc2091cd787814e3678c5f59.json"
       }
     },
@@ -373,7 +379,9 @@
         "state_in_committed_tree": "exact_receipt_absent",
         "exact_command": "make validate-receipt SCRATCH=1 COMMIT=06b89bd0ad944d212b05bdcbf0a91440902e8244",
         "local_receipt_json": "<receipts-dir>/06b89bd0ad944d212b05bdcbf0a91440902e8244.json",
-        "local_receipt_log": "<receipts-dir>/06b89bd0ad944d212b05bdcbf0a91440902e8244.attempt-N.log",
+        "local_receipt_log": "<receipts-dir>/06b89bd0ad944d212b05bdcbf0a91440902e8244.attempt-<attempt>.log",
+        "local_portable_companion": "<receipts-dir>/06b89bd0ad944d212b05bdcbf0a91440902e8244.portable.json",
+        "local_compressed_log": "<receipts-dir>/06b89bd0ad944d212b05bdcbf0a91440902e8244.attempt-<attempt>.log.gz",
         "committed_receipt_json_after_adoption": "data/integration/validate_receipts/06b89bd0ad944d212b05bdcbf0a91440902e8244.json"
       }
     },
@@ -457,7 +465,9 @@
         "state_in_committed_tree": "exact_receipt_absent",
         "exact_command": "make validate-receipt SCRATCH=1 COMMIT=dd8686d32506018ead89aec77868c9c534281b87",
         "local_receipt_json": "<receipts-dir>/dd8686d32506018ead89aec77868c9c534281b87.json",
-        "local_receipt_log": "<receipts-dir>/dd8686d32506018ead89aec77868c9c534281b87.attempt-N.log",
+        "local_receipt_log": "<receipts-dir>/dd8686d32506018ead89aec77868c9c534281b87.attempt-<attempt>.log",
+        "local_portable_companion": "<receipts-dir>/dd8686d32506018ead89aec77868c9c534281b87.portable.json",
+        "local_compressed_log": "<receipts-dir>/dd8686d32506018ead89aec77868c9c534281b87.attempt-<attempt>.log.gz",
         "committed_receipt_json_after_adoption": "data/integration/validate_receipts/dd8686d32506018ead89aec77868c9c534281b87.json"
       }
     },
@@ -541,7 +551,9 @@
         "state_in_committed_tree": "exact_receipt_absent",
         "exact_command": "make validate-receipt SCRATCH=1 COMMIT=7be874ff3779912ef0b6f1ea24faeb33f92e1b75",
         "local_receipt_json": "<receipts-dir>/7be874ff3779912ef0b6f1ea24faeb33f92e1b75.json",
-        "local_receipt_log": "<receipts-dir>/7be874ff3779912ef0b6f1ea24faeb33f92e1b75.attempt-N.log",
+        "local_receipt_log": "<receipts-dir>/7be874ff3779912ef0b6f1ea24faeb33f92e1b75.attempt-<attempt>.log",
+        "local_portable_companion": "<receipts-dir>/7be874ff3779912ef0b6f1ea24faeb33f92e1b75.portable.json",
+        "local_compressed_log": "<receipts-dir>/7be874ff3779912ef0b6f1ea24faeb33f92e1b75.attempt-<attempt>.log.gz",
         "committed_receipt_json_after_adoption": "data/integration/validate_receipts/7be874ff3779912ef0b6f1ea24faeb33f92e1b75.json"
       }
     },
@@ -625,7 +637,9 @@
         "state_in_committed_tree": "exact_receipt_absent",
         "exact_command": "make validate-receipt SCRATCH=1 COMMIT=c6ac5678e385b927aa439a6124722fc222df1f72",
         "local_receipt_json": "<receipts-dir>/c6ac5678e385b927aa439a6124722fc222df1f72.json",
-        "local_receipt_log": "<receipts-dir>/c6ac5678e385b927aa439a6124722fc222df1f72.attempt-N.log",
+        "local_receipt_log": "<receipts-dir>/c6ac5678e385b927aa439a6124722fc222df1f72.attempt-<attempt>.log",
+        "local_portable_companion": "<receipts-dir>/c6ac5678e385b927aa439a6124722fc222df1f72.portable.json",
+        "local_compressed_log": "<receipts-dir>/c6ac5678e385b927aa439a6124722fc222df1f72.attempt-<attempt>.log.gz",
         "committed_receipt_json_after_adoption": "data/integration/validate_receipts/c6ac5678e385b927aa439a6124722fc222df1f72.json"
       }
     },
@@ -696,7 +710,9 @@
         "state_in_committed_tree": "exact_receipt_absent",
         "exact_command": "make validate-receipt SCRATCH=1 COMMIT=c2374a6e8f8395dee82c8d44a64bb65807ba818e",
         "local_receipt_json": "<receipts-dir>/c2374a6e8f8395dee82c8d44a64bb65807ba818e.json",
-        "local_receipt_log": "<receipts-dir>/c2374a6e8f8395dee82c8d44a64bb65807ba818e.attempt-N.log",
+        "local_receipt_log": "<receipts-dir>/c2374a6e8f8395dee82c8d44a64bb65807ba818e.attempt-<attempt>.log",
+        "local_portable_companion": "<receipts-dir>/c2374a6e8f8395dee82c8d44a64bb65807ba818e.portable.json",
+        "local_compressed_log": "<receipts-dir>/c2374a6e8f8395dee82c8d44a64bb65807ba818e.attempt-<attempt>.log.gz",
         "committed_receipt_json_after_adoption": "data/integration/validate_receipts/c2374a6e8f8395dee82c8d44a64bb65807ba818e.json"
       }
     },
@@ -780,7 +796,9 @@
         "state_in_committed_tree": "exact_receipt_absent",
         "exact_command": "make validate-receipt SCRATCH=1 COMMIT=7903925cd73de313da3f9d5ac5cd7eb2922e0d32",
         "local_receipt_json": "<receipts-dir>/7903925cd73de313da3f9d5ac5cd7eb2922e0d32.json",
-        "local_receipt_log": "<receipts-dir>/7903925cd73de313da3f9d5ac5cd7eb2922e0d32.attempt-N.log",
+        "local_receipt_log": "<receipts-dir>/7903925cd73de313da3f9d5ac5cd7eb2922e0d32.attempt-<attempt>.log",
+        "local_portable_companion": "<receipts-dir>/7903925cd73de313da3f9d5ac5cd7eb2922e0d32.portable.json",
+        "local_compressed_log": "<receipts-dir>/7903925cd73de313da3f9d5ac5cd7eb2922e0d32.attempt-<attempt>.log.gz",
         "committed_receipt_json_after_adoption": "data/integration/validate_receipts/7903925cd73de313da3f9d5ac5cd7eb2922e0d32.json"
       }
     },
@@ -864,7 +882,9 @@
         "state_in_committed_tree": "exact_receipt_absent",
         "exact_command": "make validate-receipt SCRATCH=1 COMMIT=4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be",
         "local_receipt_json": "<receipts-dir>/4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be.json",
-        "local_receipt_log": "<receipts-dir>/4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be.attempt-N.log",
+        "local_receipt_log": "<receipts-dir>/4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be.attempt-<attempt>.log",
+        "local_portable_companion": "<receipts-dir>/4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be.portable.json",
+        "local_compressed_log": "<receipts-dir>/4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be.attempt-<attempt>.log.gz",
         "committed_receipt_json_after_adoption": "data/integration/validate_receipts/4b385f6ed1421b3c5d5be1cd3bfbb0d8be55f3be.json"
       }
     },
@@ -942,7 +962,9 @@
         "state_in_committed_tree": "exact_receipt_absent",
         "exact_command": "make validate-receipt SCRATCH=1 COMMIT=527a8990e856154bbdb9d73b44f1c194c3632369",
         "local_receipt_json": "<receipts-dir>/527a8990e856154bbdb9d73b44f1c194c3632369.json",
-        "local_receipt_log": "<receipts-dir>/527a8990e856154bbdb9d73b44f1c194c3632369.attempt-N.log",
+        "local_receipt_log": "<receipts-dir>/527a8990e856154bbdb9d73b44f1c194c3632369.attempt-<attempt>.log",
+        "local_portable_companion": "<receipts-dir>/527a8990e856154bbdb9d73b44f1c194c3632369.portable.json",
+        "local_compressed_log": "<receipts-dir>/527a8990e856154bbdb9d73b44f1c194c3632369.attempt-<attempt>.log.gz",
         "committed_receipt_json_after_adoption": "data/integration/validate_receipts/527a8990e856154bbdb9d73b44f1c194c3632369.json"
       }
     }

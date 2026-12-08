@@ -296,7 +296,9 @@ def merge_rows(repo: Path, base: str, head: str, name: str) -> list[dict[str, An
                     }.get(receipt.get("kind"), "exact_receipt_absent"),
                     "exact_command": f"make validate-receipt SCRATCH=1 COMMIT={sha}",
                     "local_receipt_json": f"<receipts-dir>/{sha}.json",
-                    "local_receipt_log": f"<receipts-dir>/{sha}.attempt-N.log",
+                    "local_receipt_log": f"<receipts-dir>/{sha}.attempt-<attempt>.log",
+                    "local_portable_companion": f"<receipts-dir>/{sha}.portable.json",
+                    "local_compressed_log": f"<receipts-dir>/{sha}.attempt-<attempt>.log.gz",
                     "committed_receipt_json_after_adoption": f"{RECEIPT_DIR_REL}/{sha}.json",
                 },
             }
@@ -381,11 +383,12 @@ def build_backfill(repo: Path, base: str, head: str, name: str) -> dict[str, Any
                 "command_template": "make validate-receipt SCRATCH=1 COMMIT=<merge-commit>",
                 "implementation": "scripts/integration_gate.py record-validate --scratch --commit <merge-commit>",
                 "writes_outside_tree": (
-                    ".git/contabench/validate_receipts/<merge-commit>.json and "
-                    "<merge-commit>.attempt-N.log"
+                    ".git/contabench/validate_receipts/<merge-commit>.json, "
+                    "<merge-commit>.portable.json and create-only attempt-specific "
+                    ".log/.log.gz files"
                 ),
                 "attempt_log_rule": (
-                    "N is the exact validate attempt number allocated in the progress document; "
+                    "the exact validate attempt number is allocated in the progress document; "
                     "the runner opens that path create-only, and a pre-repair <merge-commit>.log "
                     "is historical evidence it never truncates"
                 ),
@@ -396,7 +399,7 @@ def build_backfill(repo: Path, base: str, head: str, name: str) -> dict[str, Any
                     "receipt exists is not validation evidence"
                 ),
                 "adoption_rule": (
-                    "a descendant may copy ancestor receipts with make integration-adopt-receipts; "
+                    "a descendant may copy ancestor receipts and exact portable companions with make integration-adopt-receipts; "
                     "a commit never carries a receipt of itself"
                 ),
             },

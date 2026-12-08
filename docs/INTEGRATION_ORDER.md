@@ -30,7 +30,10 @@ history stays as it is, and the record below says which of its commits cannot be
    anything and marks a dead attempt still marked running as an unobserved interruption; it does
    not infer the signal, cancellation source or machine stop. The exact unsegmented command cannot
    resume inside its one pytest process, so a later exact attempt starts again while the interrupted
-   attempt remains recorded. The resumable mechanism is the segmented runner of D183, supplementary
+   attempt remains recorded. Revision-2 receipts also carry controlled-environment capture and are
+   accompanied by a portable package and compressed complete log; scratch-source checkout is exact
+   source provenance but remains non-sterile recorder-tool evidence (D278,
+   `docs/VALIDATION_RECEIPT_PORTABILITY.md`). The resumable mechanism is the segmented runner of D183, supplementary
    only. With the hook installed (`make push-gate-install`), a push
    that updates a ref named in `data/integration/push_gate.json` is refused unless a receipt of
    that commit, of its tree, with exit code 0, from a clean tree left clean, is there. A receipt
@@ -44,7 +47,8 @@ history stays as it is, and the record below says which of its commits cannot be
    not collect, or fails a named test file, is a row of the record, not a sentence in a merge
    message. `make integration-chain-check` holds the record to the history it names.
    `make integration-adopt-receipts` copies the local receipts of ancestors into the tree; a
-   commit never holds a receipt of itself. Then
+   commit never holds a receipt of itself. Schema-valid portable companions and digest-valid
+   compressed complete logs are copied beside their exact raw receipts, never as a substitute for them. Then
    `make integration-merge-validation BASE=<base> HEAD=<head> NAME=<name>` derives
    the merge-head validation record from the committed receipts and chain records;
    it reruns nothing.
@@ -67,7 +71,9 @@ record says how long each run is.
   it and leaves no record (a planted case below shows it). It is an order the integrator keeps,
   with a refusal when it is forgotten, not a proof that it was kept.
 - A receipt is a file a person can write by hand. The tree checks that a receipt it holds names
-  its commit's tree; it cannot check that the run took place. Progress state has the same limit,
+  its commit's tree; it cannot check that the run took place. The portable package is digest
+  provenance, not cryptographic authenticity, and the controlled environment is not sterile.
+  Progress state has the same limit,
   and additionally records only what the local runner observed; it is never a receipt, a pass or
   a failure.
 - Collection says the suite can start at a commit, not that it passes. A chain record runs

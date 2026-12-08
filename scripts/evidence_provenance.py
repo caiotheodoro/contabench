@@ -84,6 +84,7 @@ FROZEN_GUARD_REL = "data/manifests/frozen_guard_controls.json"
 REPRO_BOUNDARY_REL = "data/manifests/reproducibility_boundary.json"
 OPERATOR_EVIDENCE_EXECUTION_REL = "data/manifests/operator_evidence_execution_matrix.json"
 OPERATOR_EVIDENCE_ENDGAME_REL = "data/manifests/operator_evidence_endgame.json"
+VALIDATION_RECEIPT_PORTABILITY_REL = "data/manifests/validation_receipt_portability.json"
 
 CLASSES = {
     "stand_in_exercise": (
@@ -1146,6 +1147,68 @@ def operator_evidence_endgame(root: Path) -> dict[str, Any]:
     }
 
 
+def validation_receipt_portability(root: Path) -> dict[str, Any]:
+    """Label the validation-receipt portability manifest as provenance bookkeeping only."""
+    artifact = _json(root, VALIDATION_RECEIPT_PORTABILITY_REL)
+    rows = artifact.get("receipts", [])
+    facts = {
+        "sha256": _sha(root / VALIDATION_RECEIPT_PORTABILITY_REL),
+        "schema_bound": artifact.get("schema") == "contabench.validation_receipt_portability.v1",
+        "receipt_count": artifact.get("receipt_count"),
+        "portable_receipt_count": artifact.get("portable_receipt_count"),
+        "legacy_limited_receipt_count": artifact.get("legacy_limited_receipt_count"),
+        "classes": sorted({row.get("evidence_class") for row in rows}),
+        "consumer_controls_present": isinstance(artifact.get("consumer_controls"), dict),
+        "scratch_sterile_rule_present": "does not mean sterile" in artifact.get("consumer_controls", {}).get("scratch_sterile_rule", ""),
+        "fresh_clone_rule_present": "fresh clone" in artifact.get("consumer_controls", {}).get("fresh_clone_rule", ""),
+        "artifact_problems": artifact.get("problems"),
+    }
+    problems = []
+    for key in (
+        "schema_bound",
+        "consumer_controls_present",
+        "scratch_sterile_rule_present",
+        "fresh_clone_rule_present",
+    ):
+        if facts[key] is not True:
+            problems.append(f"{VALIDATION_RECEIPT_PORTABILITY_REL}: {key} no longer holds")
+    if artifact.get("problems"):
+        problems.append(f"{VALIDATION_RECEIPT_PORTABILITY_REL}: the portability manifest itself reports problems")
+    forbidden_classes = {
+        "hosted_evidence",
+        "cryptographic_evidence",
+        "sterile_environment_evidence",
+        "clean_room_evidence",
+    }
+    if forbidden_classes & set(facts["classes"]):
+        problems.append(f"{VALIDATION_RECEIPT_PORTABILITY_REL}: a receipt class overstates the evidence")
+    return {
+        "class": "offline_check",
+        "labelled_files": [VALIDATION_RECEIPT_PORTABILITY_REL],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": "a future exact validate receipt and, for hosted claims, the separate committed CI evidence chain",
+            "command": (
+                "run make validate-receipt lawfully on the exact commit and adopt the resulting artifact in a descendant; "
+                "hosted evidence still requires the separate CI observation recording path"
+            ),
+            "in_the_tree": False,
+            "can_exist_when": (
+                "the exact local run exists and is committed by a descendant; even then it remains local noncryptographic evidence"
+            ),
+        },
+        "facts": facts,
+        "not_evidence_of": [
+            "a validation run, validation pass or validation failure itself",
+            "hosted CI matrix evidence",
+            "cryptographic authenticity or non-repudiation",
+            "a sterile, clean-room or independently reconstructed toolchain",
+            "evidence that a missing local receipt never existed or was fabricated",
+        ],
+        "problems": problems,
+    }
+
+
 def named_defect_wave15_baseline_failure(root: Path) -> dict[str, Any]:
     """Label the wave-15 journal/log that ended at the unmodified copy, without promotion."""
     journal_path = root / NAMED_W15_BASELINE_JOURNAL_REL
@@ -1606,6 +1669,7 @@ RECORDS = {
     "evidence_completion_matrix": evidence_completion_matrix,
     "operator_evidence_execution_matrix": operator_evidence_execution_matrix,
     "operator_evidence_endgame": operator_evidence_endgame,
+    "validation_receipt_portability": validation_receipt_portability,
     "named_defect_wave10_resumed_journal": named_defect_resumed_journal,
     "named_defect_wave15_baseline_failure": named_defect_wave15_baseline_failure,
     "guard_gb_adopted_evidence": guard_gb_adopted_evidence,

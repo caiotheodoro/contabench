@@ -64,11 +64,12 @@ def _toy_validate_repo(tmp_path: Path) -> Path:
     git("config", "user.email", "test@example.invalid")
     git("config", "user.name", "Test")
     toy = repo / "validate-toy"
+    state = tmp_path / "toy-state"
     toy.write_text(
         "#!/bin/sh\n"
-        'if [ ! -f "$VALIDATE_TOY_STATE" ]; then\n'
+        f'if [ ! -f "{state}" ]; then\n'
         "  echo first-attempt-start\n"
-        '  touch "$VALIDATE_TOY_STATE"\n'
+        f'  touch "{state}"\n'
         "  sleep 30\n"
         "else\n"
         "  echo second-attempt-success\n"
@@ -224,7 +225,6 @@ def test_validate_attempt_logs_are_attempt_specific_and_preserved(
     attempt overwrite the durable log named by an earlier timeout/interruption row."""
     repo = _toy_validate_repo(tmp_path)
     monkeypatch.setattr(ig, "gate_config", lambda _repo: {"required_command": "./validate-toy"})
-    monkeypatch.setenv("VALIDATE_TOY_STATE", str(tmp_path / "toy-state"))
     out_dir = tmp_path / "receipts"
 
     with pytest.raises(ig.ValidateRunTimeout):
@@ -284,7 +284,6 @@ def test_a_validate_log_collision_starts_no_process_and_is_not_a_validation_fail
     repo = _toy_validate_repo(tmp_path)
     monkeypatch.setattr(ig, "gate_config", lambda _repo: {"required_command": "./validate-toy"})
     state = tmp_path / "toy-state"
-    monkeypatch.setenv("VALIDATE_TOY_STATE", str(state))
     sha = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
     out_dir = tmp_path / "receipts"
     out_dir.mkdir()
