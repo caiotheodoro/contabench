@@ -219,7 +219,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
 | N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 0 of 1 |
 
-### Entries D103 to D277 and the gates that carry what each left open
+### Entries D103 to D278 and the gates that carry what each left open
 
 | Entry | Gates | Open among them |
 |---|---|---|
@@ -398,4 +398,5 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | D275 | none: the endgame package decomposes the behind/kills_supported state exactly, prices the regeneration-vacuity readings and the endgame paths, and maps the precondition chain blocked upstream in the validation-receipt link; it plants no mutant, runs no test, refreshes no evidence, selects no adoption floor, path or reading, and closes no gate, while issue-21-mutant-report-policy, verifier-statute-report-fresh, verifier-regeneration-only-selfreference, verifier5-n8-regeneration-only-real-run and every other owner/operator question remain open | 0 of 0 |
 | D276 | none: the operator/professional evidence endgame reader only binds and joins existing evidence packets, absence states, operator decision rows and closure consequences; it executes no packet, creates no professional, legal, strict, H4, validation, probe, frozen-split, statute, named-defect or RFB evidence, signs or chooses nothing, and closes no gate | 0 of 0 |
 | D277 | none: the integration rekeys lane-local decision numbers, merges non-deciding repair/endgame lanes, consolidates regression controls, preserves the displaced-run and temporary-debt blockers exactly, rebuilds followers only through owning builders, converts no evidence and decides nothing | 0 of 0 |
+| D278 | none: the owner/operator prerequisite binder only hashes and copies committed execution phases, reproducibility-boundary runbooks, absence/open states, operator rows and closure consequences; it executes no prerequisite, creates no professional, legal, strict, H4, validation, probe, frozen-split, statute, named-defect, RFB or paper evidence, signs or chooses nothing, and closes no gate | 0 of 0 |
 <!-- END GENERATED: closure-matrix -->
