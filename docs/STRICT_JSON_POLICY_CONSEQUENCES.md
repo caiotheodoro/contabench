@@ -296,7 +296,7 @@ Files that hold a hash a parser change moves (searched: `*.md`, `*.json`, `data/
 | `data/manifests/operator_evidence_endgame.json` | `amount_parser_file`, `envelope_parser_file`, `t1_real_rows`, `t1_real_summaries` | the hash of a file that holds it | make operator-evidence-endgame |
 | `data/manifests/operator_evidence_execution_matrix.json` | `amount_parser_file`, `envelope_parser_file`, `t1_real_rows`, `t1_real_summaries` | the hash of a file that holds it | make operator-evidence-execution-matrix |
 | `data/manifests/operator_execution_runbook.json` | `amount_parser_file`, `envelope_parser_file`, `t1_real_rows`, `t1_real_summaries` | the hash of a file that holds it | make operator-execution-runbook |
-| `data/manifests/owner_operator_prerequisites.json` | `amount_parser_file`, `envelope_parser_file`, `t1_real_rows`, `t1_real_summaries` | the hash of a file that holds it | make owner-operator-prerequisites |
+| `data/manifests/owner_operator_prerequisites.json` | `amount_parser_file`, `engine_fingerprint`, `envelope_parser_file`, `t1_real_rows`, `t1_real_summaries` | the hash of a file that holds it | make owner-operator-prerequisites |
 | `data/manifests/pilot_pending_amendments.json` | `engine_fingerprint` | the hash itself | scripts/recollection.py amend, per decision |
 | `data/manifests/recollection_inventory.json` | `t1_real_rows` | the hash itself | make recollection-inventory |
 | `data/manifests/recollection_plan.json` | `engine_fingerprint` | the hash itself | make recollection-plan |
