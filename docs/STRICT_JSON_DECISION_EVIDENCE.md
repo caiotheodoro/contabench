@@ -117,35 +117,33 @@ Rehearsal: 5 of 5 scenarios held, in 1 invocation of commit `054b546` (0 paths d
 | Policy | Walked alone | Walked in a pair | T1-Real rows predicted to move | README rows predicted to change | Withdrawn pilot rows read differently | Files predicted stale | Files the walk moved | Focused tests failing after the walk | Sentences that stop being true | Hostile probes the tree reads / of them refused | Walk restored every byte | Gate refuses a signature of it alone today |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `number_any` | the tree | none | 0 | 0 | 0 | 0 | not walked | not walked | 0 | 14 / 0 | not walked | no |
-| `number_plain` | yes | none | 0 | 0 | 0 | 24 | 6 | 7 | 3 | 14 / 2 | yes | no |
-| `string_only` | yes | `string_only_and_one_object_bare_or_fenced` | 0 | 0 | 0 | 24 | 6 | 9 | 3 | 14 / 3 | yes | no |
+| `number_plain` | yes | none | 0 | 0 | 0 | 21 | 6 | 7 | 3 | 14 / 2 | yes | no |
+| `string_only` | yes | `string_only_and_one_object_bare_or_fenced` | 0 | 0 | 0 | 21 | 6 | 9 | 3 | 14 / 3 | yes | no |
 
 `t1_real_envelope`:
 
 | Policy | Walked alone | Walked in a pair | T1-Real rows predicted to move | README rows predicted to change | Withdrawn pilot rows read differently | Files predicted stale | Files the walk moved | Focused tests failing after the walk | Sentences that stop being true | Hostile probes the tree reads / of them refused | Walk restored every byte | Gate refuses a signature of it alone today |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `first_to_last_brace` | the tree | none | 0 | 0 | 0 | 0 | not walked | not walked | 0 | 11 / 0 | not walked | no |
-| `object_first_then_text` | yes | none | 0 | 0 | 0 | 24 | 6 | 3 | 3 | 11 / 3 | yes | no |
-| `one_object_bare_or_fenced` | yes | `string_only_and_one_object_bare_or_fenced` | 31 | 3 | 0 | 27 | 9 | 5 | 4 | 11 / 4 | yes | no |
-| `one_bare_object` | no | none | 82 | 3 | 0 | 27 | not walked | not walked | 4 | 11 / 4 | not walked | yes |
+| `object_first_then_text` | yes | none | 0 | 0 | 0 | 21 | 6 | 3 | 3 | 11 / 3 | yes | no |
+| `one_object_bare_or_fenced` | yes | `string_only_and_one_object_bare_or_fenced` | 31 | 3 | 0 | 24 | 9 | 5 | 4 | 11 / 4 | yes | no |
+| `one_bare_object` | no | none | 82 | 3 | 0 | 24 | not walked | not walked | 4 | 11 / 4 | not walked | yes |
 
 ### 3. Prediction against walk
 
 | Scenario | Files predicted stale | Files the walk moved | In both | T1-Real rows predicted / walked | Summary values predicted / walked | README rows predicted / lines the walk added | Predicted README rows are the copy's rows |
 |---|---|---|---|---|---|---|---|
-| `amount_number_plain` | 24 | 6 | 4 | 0 / 0 | 0 / 0 | 0 / 0 | yes |
-| `amount_string_only` | 24 | 6 | 4 | 0 / 0 | 0 / 0 | 0 / 0 | yes |
-| `envelope_object_first_then_text` | 24 | 6 | 4 | 0 / 0 | 0 / 0 | 0 / 0 | yes |
-| `envelope_one_object_bare_or_fenced` | 27 | 9 | 4 | 31 / 31 | 39 / 39 | 3 / 3 | yes |
-| `string_only_and_one_object_bare_or_fenced` | 27 | 11 | 5 | 31 / 31 | 39 / 39 | 3 / 3 | yes |
+| `amount_number_plain` | 21 | 6 | 4 | 0 / 0 | 0 / 0 | 0 / 0 | yes |
+| `amount_string_only` | 21 | 6 | 4 | 0 / 0 | 0 / 0 | 0 / 0 | yes |
+| `envelope_object_first_then_text` | 21 | 6 | 4 | 0 / 0 | 0 / 0 | 0 / 0 | yes |
+| `envelope_one_object_bare_or_fenced` | 24 | 9 | 4 | 31 / 31 | 39 / 39 | 3 / 3 | yes |
+| `string_only_and_one_object_bare_or_fenced` | 24 | 11 | 5 | 31 / 31 | 39 / 39 | 3 / 3 | yes |
 
 Predicted stale and not moved by a walk (stale after a signature until its target runs):
 
 | File | Written by | Scenarios that left it | Named by the rehearsal as not rebuilt |
 |---|---|---|---|
-| `data/manifests/ci_receipt.json` | a record of hosted runs; not rebuilt, it names past trees | 5 of 5 | no |
 | `data/manifests/claims_gate_mutation.json` | make claims-mutation | 2 of 5 | no |
-| `data/manifests/decision_scope.json` | make decision-scope; it names the trees of past entries and follows the fingerprint when an entry is next written on the line | 5 of 5 | no |
 | `data/manifests/evidence_completion_matrix.json` | make evidence-completion-matrix | 5 of 5 | no |
 | `data/manifests/evidence_provenance.json` | make evidence-provenance | 5 of 5 | no |
 | `data/manifests/operator_evidence_endgame.json` | make operator-evidence-endgame | 5 of 5 | no |
@@ -164,7 +162,6 @@ Predicted stale and not moved by a walk (stale after a signature until its targe
 | `data/manifests/strict_json_migration_rehearsal.json` | make strict-json-rehearsal (one long process) | 5 of 5 | no |
 | `data/manifests/strict_json_migration_rehearsal_run.json` | make strict-json-rehearsal (one long process) | 5 of 5 | no |
 | `data/manifests/strict_json_rehearsal_dry_run.json` | make strict-json-rehearsal-dry-run | 5 of 5 | no |
-| `docs/DECISION_SCOPE.md` | make decision-scope; it names the trees of past entries and follows the fingerprint when an entry is next written on the line | 5 of 5 | no |
 | `docs/OPERATOR_EXECUTION_RUNBOOK.md` | make operator-execution-runbook | 5 of 5 | no |
 
 Moved by a walk and not in the predicted list:
