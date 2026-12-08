@@ -56130,8 +56130,8 @@
     },
     "ledger_rows_only": {
       "what": "Runs the ledger lists that are not observations: the conclusion the API listed at fetched_at, with no job record or log stored. A run created after fetched_at is not in the ledger at all.",
-      "n": 165,
-      "n_not_success": 58
+      "n": 166,
+      "n_not_success": 59
     },
     "prose_only": {
       "what": "Runs a document of this repository speaks of that are in neither the observations nor the ledger.",
@@ -56149,16 +56149,16 @@
   },
   "ledger": {
     "path": "data/manifests/ci_evidence/runs_ledger.json",
-    "sha256": "ecd7b850e0181680cf8b36dbc54cff8dead228230c6f4e523fa0380ad17bf772",
-    "fetched_at": "2026-12-08T09:53:45Z",
-    "n_runs": 298,
+    "sha256": "47e7fcc86ef8ca6148dfeb54bc3d224b32d23e11787ba3cca0edb6fa4bce3c22",
+    "fetched_at": "2026-12-08T12:18:03Z",
+    "n_runs": 299,
     "n_runs_by_conclusion": {
-      "cancelled": 43,
+      "cancelled": 44,
       "failure": 123,
       "success": 132
     },
     "n_runs_observed": 133,
-    "n_runs_ledger_only": 165,
+    "n_runs_ledger_only": 166,
     "n_runs_without_a_conclusion": 0,
     "runs_not_success": [
       {
@@ -67658,6 +67658,25 @@
             "failed_tests": []
           }
         ]
+      },
+      {
+        "run_id": 48039728855,
+        "head_branch": "contabench-wave18-integrated",
+        "head_sha": "5ad5fa00af7d79d63f162390068572f82b9f7c35",
+        "created_at": "2026-12-08T10:26:32Z",
+        "conclusion": "cancelled",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.15)",
+            "conclusion": "cancelled",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": []
+          }
+        ]
       }
     ],
     "checks": {
@@ -67672,7 +67691,7 @@
   },
   "prose_claims": {
     "path": "data/manifests/ci_evidence/prose_claims.json",
-    "sha256": "b68032199335412e005f73194cc3e608d44b798cdc6e82a0b00e1f15b999ff61",
+    "sha256": "c13e207d00b8f4c306a033d19c4d8bdfeb2bab3736094d89dae84da2d803ab6c",
     "what": "Statements about a hosted run typed into a document of this repository, compared with the record. A claim in state not_recorded rests on the sentence named in claimed_in and on nothing in the tree.",
     "claims": [
       {
@@ -69339,6 +69358,18 @@
         "state": "ledger_row_only",
         "recorded": {
           "head_sha": "1152e49812b95cd1b975dc381764b83f4c8f17e4",
+          "conclusion": "cancelled"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "cancelled",
+        "claimed_in": "DECISIONS.md D278",
+        "head_sha": "5ad5fa00af7d79d63f162390068572f82b9f7c35",
+        "run_id": 48039728855,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "5ad5fa00af7d79d63f162390068572f82b9f7c35",
           "conclusion": "cancelled"
         },
         "contradicted": false

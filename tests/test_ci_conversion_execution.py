@@ -306,7 +306,7 @@ WAVE18_TEMPORARY_ROWS = {
     48006515439: ("58f799f0af87c18b384f54e1d93d7e3fa47287a1", "failure", "DECISIONS.md D277"),
     48007450330: ("659868a146f83dd1759a5f92d6cdda4c4d25d739", "failure", "DECISIONS.md D277"),
     48019151562: ("b2dd9d173181e9900c98f48b54b14379d1a1fc51", "failure", "DECISIONS.md D277"),
-    48026109057: ("1152e49812b95cd1b975dc381764b83f4c8f17e4", "cancelled", "DECISIONS.md D277"),
+    48039728855: ("5ad5fa00af7d79d63f162390068572f82b9f7c35", "cancelled", "DECISIONS.md D279"),
 }
 
 
@@ -314,9 +314,12 @@ def test_the_current_temporary_rows_are_visible_unexpired_disclosed_debt() -> No
     """Pin the current temporary CI debt exactly, with the wave-17 nine a named subset.
 
     The wave-17 rows remain because no green observed strict descendant of their commits
-    exists. Wave-18 adds exactly the six merged lane-tip failures, intermediate integrated
-    failure 48019151562 and pre-repair integrated cancellation 48026109057 under D277.
-    Whole-cancelled runs 47794311386 and 48015976002 are deliberately absent here: each is
+    exists. Wave-18 adds exactly the six merged lane-tip failures and intermediate integrated
+    failure 48019151562 under D277, plus final successor-run cancellation 48039728855 under
+    D279. Pre-repair integrated cancellation 48026109057 is deliberately absent here: once
+    the refreshed ledger listed later same-branch run 48039728855, it satisfied the
+    pre-existing permanent-cancellation kind. Whole-cancelled runs 47794311386, 48015976002
+    and 48026109057 are deliberately absent here: each is
     carried under the pre-existing permanent-cancellation kind only while its ledger
     condition holds. This test pins the rows so debt is neither erased nor silently
     converted, and so it cannot grow or shrink without a deliberate edit. It asserts three
@@ -392,6 +395,11 @@ def test_the_wave18_whole_cancelled_integrated_run_is_permanent_cancellation_not
     assert row["conclusion"] == "cancelled"
     assert row["kind"] == "cancelled_before_any_job_failed"
     assert 48015976002 not in WAVE18_TEMPORARY_ROWS
+    pre_repair = by_id[48026109057]
+    assert pre_repair["head_sha"] == "1152e49812b95cd1b975dc381764b83f4c8f17e4"
+    assert pre_repair["conclusion"] == "cancelled"
+    assert pre_repair["kind"] == "cancelled_before_any_job_failed"
+    assert 48026109057 not in WAVE18_TEMPORARY_ROWS
 
 
 def test_a_pending_row_blocks_another_descendant_but_not_the_exact_candidate_shape(
