@@ -2411,7 +2411,7 @@ Relation to the package phases below: these rows are the canonical row-level own
 |---|---|---|---|
 | data/manifests/operator_decision_register.json | owner/operator decision inventory | `86259d139e3192e61b470ee1d412c24ac98fe31d2413841317d7c092caa55291` | 90905 |
 | data/manifests/operator_decision_agenda.json | mechanically minimum decision subsets | `1db281ad20756936e915dc7c11888f18387516dc65e2fca063f5fbe29aee3233` | 309695 |
-| data/manifests/closure_matrix.json | open gates and action refusals | `f175d439e864a8236770173aa17212fec03236a7bbcb2420e299aad2b80aa8bd` | 420915 |
+| data/manifests/closure_matrix.json | open gates and action refusals | `7e17d918f6657b9be08abec57c708c70acddef5616928f830470f1d17f39b7b9` | 421537 |
 | data/manifests/freeze_readiness.json | freeze and paper readiness items | `9b61b90d8822b2ccd4a2f4be67853f583627c6be77fa9c74e3529e4af8c73998` | 7781 |
 | data/manifests/review_operator_packet.json | professional-review operator packet | `bd76c8a0dfc8d7e5be5ae534837877c105bd3eeaadcac54d6dc36b2f3923044d` | 60093 |
 | data/manifests/review_production_path.json | professional-review refusal state | `cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd` | 41907 |
@@ -2432,7 +2432,7 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/h4_operator_key.json | H4 operator key state | `072dede09f200e051480dd69c463b13354e9b4b438274825c73669ae5abbf71a` | 585 |
 | data/manifests/h4_signoff_packet.json | H4 evidence packet | `dff81a25606277453014c1ab7bd521aa003a38bc720d067a62fbe24e80f8edce` | 75933 |
 | data/manifests/h4_signoff_rehearsal.json | H4 rehearsal and forgery controls | `179ed4ce4b31276b5d812a87f0998a8f51b12e69e4169a24812298d999446151` | 97275 |
-| data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `176f46dd8bba5220990cb09f05fee8427a5df04daeb7324a8c8cad2cb01f4817` | 34071 |
+| data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `290c346a197bbd47206e6c6af933aad47d41fd22f8d181c0c1fd6b441fb1b36a` | 34071 |
 | data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `85bbea1a57551a0dba20a41e098d62fdc8716cb6740fbcb4c724ec7785aca25e` | 361394 |
 | data/manifests/loss_profile_derivation.json | loss-profile derivation | `6ce180c93be9866af9686de612ba4783fc8f3ebbe8f4f9173d69efa3766140ce` | 32486 |
 | data/manifests/loss_profile_sensitivity.json | loss-profile sensitivity packet | `5a398025a84d906328460e6dee500be37533615f482275442430c04349c48d24` | 524359 |

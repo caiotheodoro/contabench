@@ -1759,3 +1759,206 @@ def test_readiness_resume_controls_are_generated_and_preflight_rejects_a_live_lo
     document = (ROOT / "docs/STATUTE_MUTANT_RERUN_READINESS.md").read_text(encoding="utf-8")
     assert "deliberately not satisfied or assigned by the command blocks" in document
     assert "setting it without the external heavyweight authorization is misuse" in document
+
+
+def _freshness_endgame_script():
+    spec = importlib.util.spec_from_file_location(
+        "statute_freshness_endgame",
+        ROOT / "scripts/statute_freshness_endgame.py",
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_statute_freshness_endgame_manifest_and_document_are_current() -> None:
+    endgame = _freshness_endgame_script()
+    assert endgame.compare_outputs() == []
+    built = endgame.build()
+    assert built["schema"] == "contabench.statute_freshness_endgame.v1"
+    adoption = json.loads(
+        (ROOT / "data/manifests/statute_report_adoption.json").read_text(encoding="utf-8")
+    )
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    state = built["state_on_this_tree"]
+    assert state["hash_state"] == adoption["hash_state"]
+    assert state["evidence_class"] == adoption["evidence_class"]
+    assert state["n_kills_supported"] == len(adoption["rows"]["kills_supported"])
+    assert state["n_kills_not_supported"] == len(adoption["rows"]["kills_not_supported"])
+    assert state["n_survivors_in_report"] == len(report["survivors"])
+    assert built["inputs"]["report"]["sha256"] == hashlib.sha256(REPORT.read_bytes()).hexdigest()
+
+
+def test_endgame_gap_decomposition_is_exactly_derived_from_committed_inputs() -> None:
+    endgame = _freshness_endgame_script()
+    built = endgame.build()
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    adoption = json.loads(
+        (ROOT / "data/manifests/statute_report_adoption.json").read_text(encoding="utf-8")
+    )
+    gap = built["exact_gap_decomposition"]
+    differing = {entry["path"] for entry in adoption["files_that_differ"]}
+    assert {entry["path"] for entry in gap["files"]} == differing
+    # Row-bearing is a machine property, not a typed claim: recompute it from the rows.
+    row_files = set()
+    for row in report["rows"]:
+        for test in row.get("behaviour_tests_failing", []) + row.get("byte_gates_failing", []):
+            row_files.add(test.split("::")[0])
+    for entry in gap["files"]:
+        if entry["classification"] == "row_bearing":
+            assert entry["path"] in row_files
+        else:
+            assert not entry["rows_of_the_report_naming_its_tests"]
+    assert gap["totals"]["differing"] == len(differing)
+    assert gap["totals"]["row_bearing"] == sum(
+        1 for entry in gap["files"] if entry["classification"] == "row_bearing"
+    )
+    # On this tree no moved file is row-bearing, which is exactly why the class is
+    # kills_supported rather than partly_supported; a future tree may differ, and then
+    # the adoption record's own rows decide, never this table.
+    if adoption["evidence_class"] == "kills_supported":
+        assert gap["totals"]["row_bearing"] == 0
+    never_run = [e for e in gap["files"] if e["classification"] == "never_run_on_a_mutant"]
+    for entry in never_run:
+        assert entry["would_execute_on_a_mutant"] is False
+
+
+def test_endgame_blast_radius_counts_rows_not_predictions() -> None:
+    endgame = _freshness_endgame_script()
+    built = endgame.build()
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    expect: dict[str, set[str]] = {}
+    for row in report["rows"]:
+        for test in row.get("behaviour_tests_failing", []):
+            expect.setdefault(test.split("::")[0], set()).add(row["id"])
+    radius = {e["test_file"]: e for e in built["support_blast_radius"]["files"]}
+    for rel, ids in expect.items():
+        assert radius[rel]["n_killed_rows_resting_on_its_behaviour_tests"] == len(ids)
+        assert set(radius[rel]["rows"]) == ids
+    total = sum(e["n_killed_rows_resting_on_its_behaviour_tests"] for e in radius.values())
+    assert total >= report["n_mutants"]  # rows rest on more than one file
+
+
+def test_endgame_regeneration_boundary_matches_the_report() -> None:
+    endgame = _freshness_endgame_script()
+    built = endgame.build()
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    regen = built["regeneration_boundary"]
+    assert regen["n_regeneration_gates"] == len(report["regeneration_gates"])
+    assert (
+        regen["rows_killed_only_by_a_regeneration_gate"]
+        == report["killed_only_by_regeneration_gate"]
+    )
+    expect_alongside = sum(
+        1
+        for row in report["rows"]
+        if row.get("byte_gates_failing") and row.get("killed_by_behaviour_test")
+    )
+    assert regen["n_rows_killed_by_behaviour_with_byte_gates_also_failing"] == expect_alongside
+    assert regen["decided"] is None
+    assert len(regen["owner_readings_none_decided"]) == 3
+    assert {r["reading"] for r in regen["owner_readings_none_decided"]} == {
+        "vacuous satisfaction",
+        "standing obligation",
+        "defer to the first non-empty report",
+    }
+
+
+def test_endgame_precondition_chain_is_ordered_and_never_self_evident() -> None:
+    endgame = _freshness_endgame_script()
+    built = endgame.build()
+    chain = built["precondition_chain_to_byte_identity"]
+    assert [link["n"] for link in chain["links"]] == [1, 2, 3, 4, 5, 6, 7]
+    receipt_link = chain["links"][1]
+    assert "validation receipt" in receipt_link["link"]
+    assert "blocked upstream" in receipt_link["state"]
+    assert "cannot hold a receipt of itself" in receipt_link["state"]
+    reading = receipt_link["machine_reading"]
+    assert isinstance(reading["committed_validate_receipts_of_commits"], list)
+    heavy = chain["links"][2]
+    assert "operator-local" in heavy["state"] or "never committed" in heavy["state"]
+    owner = chain["links"][6]
+    assert "issue-21-mutant-report-policy" in owner["state"]
+    assert "cannot be closed inside statute machinery" in chain["endgame_fact"]
+    assert "goes behind the moment" in chain["recurrence_is_structural"]
+
+
+def test_endgame_never_treats_kills_supported_as_adoption_or_closure() -> None:
+    endgame = _freshness_endgame_script()
+    built = endgame.build()
+    text = json.dumps(built)
+    assert '"decided": true' not in text and '"decided":true' not in text
+    assert "kills_supported is never owner adoption or closure" in built["decides_nothing"]
+    nevers = built["owner_facing_consequences"]["never_owner_adoption_or_closure"]
+    joined = " ".join(nevers)
+    for forbidden in (
+        "not a measurement of this tree",
+        "not owner adoption",
+        "not closure",
+        "not validation",
+        "does not reverify survivors",
+    ):
+        assert forbidden in joined
+    # No endgame path is marked chosen or recommended anywhere.
+    for path in built["endgame_paths_priced_none_chosen"]:
+        assert "chosen" not in path and "recommended" not in path
+    document = (ROOT / "docs/STATUTE_FRESHNESS_ENDGAME.md").read_text(encoding="utf-8")
+    assert "never owner adoption or closure" in document
+    assert "cannot refresh the report until that chain exists" in document
+
+
+def test_endgame_consumer_surfaces_are_the_committed_ones() -> None:
+    endgame = _freshness_endgame_script()
+    built = endgame.build()
+    closure = json.loads((ROOT / "data/manifests/closure_matrix.json").read_text(encoding="utf-8"))
+    gates = {g["id"] for g in closure["gates"]}
+    surfaces = built["owner_facing_consequences"]["surfaces"]
+    gate_surfaces = [s for s in surfaces if s["surface"].startswith("closure gate")]
+    for surface in gate_surfaces:
+        gate_id = surface["surface"].removeprefix("closure gate ")
+        assert gate_id in gates
+        assert gate_id in endgame.MUTANT_GATES
+    assert len(gate_surfaces) == len(endgame.MUTANT_GATES)
+    assert any("mutant-survivor" in s["surface"] for s in surfaces)
+    assert any("mutant-report-of-the-tagged-tree" in s["surface"] for s in surfaces)
+    for surface in surfaces:
+        assert surface["may_never_say_while_kills_supported"]
+        assert surface["deferral_consequence"]
+
+
+def test_endgame_gap_classification_logic_on_small_inputs() -> None:
+    endgame = _freshness_endgame_script()
+    report = {
+        "rows": [
+            {
+                "id": "M01",
+                "behaviour_tests_failing": ["tests/test_engine.py::test_rule"],
+                "byte_gates_failing": ["tests/test_gates.py::test_manifest"],
+            }
+        ],
+        "control_failures_not_counted_as_kills": ["tests/test_meta.py::test_follower"],
+    }
+    freshness = {"never_run_on_a_mutant": {"tests/test_report.py": "never run"}}
+    adoption = {
+        "files_that_differ": [
+            {"path": "tests/test_engine.py", "how": "changed", "role": "test_module"},
+            {"path": "tests/test_meta.py", "how": "changed", "role": "test_module"},
+            {"path": "tests/test_idle.py", "how": "was added", "role": "test_module"},
+            {"path": "tests/test_report.py", "how": "changed", "role": "test_module"},
+        ],
+        "test_files_reading_a_file_that_moved": {},
+        "rows": {"kills_not_supported": ["M01"]},
+    }
+    gap = endgame.gap_decomposition(report, freshness, adoption)
+    by_path = {e["path"]: e for e in gap["files"]}
+    assert by_path["tests/test_engine.py"]["classification"] == "row_bearing"
+    assert by_path["tests/test_engine.py"]["rows_of_the_report_naming_its_tests"] == ["M01"]
+    assert by_path["tests/test_meta.py"]["classification"] == "control_bearing"
+    assert by_path["tests/test_idle.py"]["classification"] == "executing_not_row_bearing"
+    assert by_path["tests/test_report.py"]["classification"] == "never_run_on_a_mutant"
+    assert by_path["tests/test_report.py"]["would_execute_on_a_mutant"] is False
+    assert "read the rows of the adoption record" in gap["why_the_class_is_what_it_is"]
+    radius = endgame.support_blast_radius(report, adoption)
+    engine = next(f for f in radius["files"] if f["test_file"] == "tests/test_engine.py")
+    assert engine["n_killed_rows_resting_on_its_behaviour_tests"] == 1
+    assert engine["has_moved_since_the_run"] is True
