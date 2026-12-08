@@ -2448,20 +2448,20 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/legal_l234_review_evidence.json | L2/L3/L4 evidence gaps and questions | `baba46b7f57ba201253d9c80cca309426fcb6ba64d553a097b7700ae95fd550c` | 71874 |
 | data/manifests/legal_l234_prototype_tests.json | prototype patch test record | `9e7285d6880d527e6a315cc5e8793954236824310598297ea94bcf6b89130ee5` | 16220 |
 | data/manifests/selective_pair_decision_packages.json | L2/L3 policy consequences | `462216df87bccc6be14088d4eb689a34418f2f33ada9e36fa81840eb45080ab6` | 45262 |
-| data/manifests/strict_json_unwalked_pair_execution_readiness.json | strict-pair execution readiness | `7cef66aa4ec78b4809e31995b70d2ed62c3a80df63c973a952ae56303518ec2b` | 30643 |
+| data/manifests/strict_json_unwalked_pair_execution_readiness.json | strict-pair execution readiness | `c2602071bcb5870e2b501aae553ad1e683fbdc43acbeb57fb609b64c718c7506` | 30643 |
 | data/manifests/strict_json_signoff.json | strict-parsing signoff state | `417581c5487f304066cd2c6b2b0de8b854e51a5fee10c9f371736dc22bd91d37` | 517 |
-| data/manifests/strict_json_decision_evidence.json | strict-pair signature evidence gate | `d35ae2f91c5dbe3edf907c705a358ada10693c829122c41176cf64706fce468d` | 98958 |
+| data/manifests/strict_json_decision_evidence.json | strict-pair signature evidence gate | `301349902948f1415bea2db6fe32cf9d78a566d45d295bcc27201338988fe73c` | 100053 |
 | data/manifests/strict_json_migration_rehearsal.json | completed strict migration rehearsal state | `6034e8134c787321ee4959b844551de177163af94609f34cbfc187e2c4eb17ef` | 44917 |
-| data/signing_readers/reader_parity.json | signing-reader hazard and repair package | `68549444d68313a641576fed205c14ab5369cedd946f213a02365ab950e28d08` | 40620 |
+| data/signing_readers/reader_parity.json | signing-reader hazard and repair package | `b1e65f24da41d84e7e8edf0a63e9bd2154afc31ea7afd9ff51de6657684e1fb6` | 41386 |
 | data/manifests/h4_signoff.json | H4 signoff state | `1b02029bea3b4a096f12e40d50a7f93d550af323f9a5f88df7ae4831f3bd6b23` | 703 |
 | data/manifests/h4_operator_key.json | H4 operator key state | `072dede09f200e051480dd69c463b13354e9b4b438274825c73669ae5abbf71a` | 585 |
 | data/manifests/h4_signoff_packet.json | H4 evidence packet | `dff81a25606277453014c1ab7bd521aa003a38bc720d067a62fbe24e80f8edce` | 75933 |
 | data/manifests/h4_signoff_rehearsal.json | H4 rehearsal and forgery controls | `179ed4ce4b31276b5d812a87f0998a8f51b12e69e4169a24812298d999446151` | 97275 |
-| data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `a6827f228fccdcee01653681d3562825e70e31ce73b16e612e37cf9db4b1abfd` | 34071 |
-| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `776fb6f26ac79811d8978a27833960c4ec1197930b0acaebde018a05a6f6a688` | 361394 |
+| data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `cd8a0da6cf559f2787b891075cf324cde6e953ad786f2dfb472882c775a8330c` | 34071 |
+| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `0b8ef2ab88c79e3ae93d0e1c07925573cd6e2bffa394221e604898f5d83bb7b6` | 361394 |
 | data/manifests/loss_profile_derivation.json | loss-profile derivation | `3bc5bbd3ead52052ba806cd05db3c689d213d25aa3f4cc7ee8588ea2b6ec2f17` | 32672 |
 | data/manifests/loss_profile_sensitivity.json | loss-profile sensitivity packet | `74a7b47660105be6557a8a0e384c8cf9c4c7eeac4988af658dc5f00d12a30c2e` | 524359 |
-| data/manifests/loss_profile_decision_deepening.json | loss-profile adoption consequences | `a2834cd066a82d5ccaae575c32721ee940b5031893208cb3bcdbe2783b09a019` | 421831 |
+| data/manifests/loss_profile_decision_deepening.json | loss-profile adoption consequences | `62e7eaa8bf8149256efa344a06a96016e52c2af148e6d07492818d134ae7d00d` | 422002 |
 | data/paper/paper_values.json | paper choice and value specification | `e791fa251a5b818be1c960ae9a9ec9833296d0aff2d1749e199122ffb2cbc38d` | 16433 |
 | data/paper/paper_roadmap.json | paper roadmap state | `c03ef4939ee93c744e7998eb53a344ea5170b1231ebe54ecfd41a3340163c403` | 20634 |
 | data/manifests/statute_mutants_freshness.json | statute-mutant freshness state | `05d32454ea3e635b5f066f4360337603046649b2d3f5677456df4114a4922562` | 2242 |
