@@ -716,7 +716,10 @@ def test_validation_receipt_portability_is_labelled_as_an_offline_check_not_evid
     assert facts["consumer_controls_present"] is True
     assert facts["scratch_sterile_rule_present"] is True
     assert facts["fresh_clone_rule_present"] is True
-    assert facts["classes"] == ["legacy_committed_receipt_limited"]
+    assert facts["classes"] == [
+        "legacy_committed_receipt_limited",
+        "portable_committed_local_receipt_noncryptographic",
+    ]
     assert "hosted CI matrix evidence" in record["not_evidence_of"]
     assert (
         "a sterile, clean-room or independently reconstructed toolchain"
