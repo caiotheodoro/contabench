@@ -733,3 +733,54 @@ def test_validation_receipt_portability_label_refuses_a_promoted_or_problem_reco
 
     _edit(tree, EP.VALIDATION_RECEIPT_PORTABILITY_REL, broken)
     assert "scratch_sterile_rule_present no longer holds" in _problems(tree)
+
+
+def test_owner_operator_prerequisites_is_labelled_as_an_offline_check_not_evidence() -> None:
+    record = MANIFEST["records"]["owner_operator_prerequisites"]
+    assert record["class"] == "offline_check"
+    assert record["labelled_files"] == [EP.OWNER_OPERATOR_PREREQUISITES_REL]
+    assert record["production_evidence"] is False
+    assert record["problems"] == []
+    facts = record["facts"]
+    assert facts["the_artifact_says_it_decides_nothing"] is True
+    assert facts["the_artifact_says_it_authorizes_nothing"] is True
+    assert facts["the_artifact_says_it_executes_no_packet"] is True
+    assert facts["the_artifact_says_it_runs_no_live_rfb_comparison"] is True
+    assert facts["the_artifact_says_it_runs_no_probe"] is True
+    assert facts["complete"] is False
+    assert facts["ready_for_evidence_execution"] is False
+    assert facts["open_state_consolidation"] is True
+    assert facts["counts"]["operator_register_rows_undecided"] == 37
+    assert facts["counts"]["open_closure_gates_needed_before_tag"] == 50
+    assert facts["measurement_evidence_steps"] == {
+        "guard_gb_leak": ["6"],
+        "rfb_guard_g_a": ["5"],
+    }
+    assert set(facts["current_absence_or_open_states"]) == {
+        "before_tag_gates_open",
+        "guard_gb_adopted_stale_unusable",
+        "h4_unsigned_unattested_key_not_enrolled",
+        "legal_ledgers_empty",
+        "operator_rows_undecided",
+        "paper_choice_absent",
+        "professional_review_absent",
+        "rfb_receipt_file_bound_historical",
+        "strict_parsing_unsigned_and_blocked",
+    }
+    assert all(facts["current_absence_or_open_states"].values())
+
+
+def test_owner_operator_prerequisites_label_refuses_ready_or_promoted_recording(
+    tree: Path,
+) -> None:
+    def ready(data):
+        data["overall"]["ready_for_evidence_execution"] = True
+
+    _edit(tree, EP.OWNER_OPERATOR_PREREQUISITES_REL, ready)
+    assert "open-state label is stale" in _problems(tree)
+
+    def promote(data):
+        data["production_evidence"] = True
+
+    _edit(tree, EP.OWNER_OPERATOR_PREREQUISITES_REL, promote)
+    assert "the_artifact_says_it_is_not_production_evidence no longer holds" in _problems(tree)

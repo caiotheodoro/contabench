@@ -1042,3 +1042,13 @@ operator-evidence-endgame-check: ## The operator evidence endgame reader is what
 
 operator-evidence-endgame-status: ## Print the endgame absence/open blockers; exits 2 while evidence and decisions remain open. Performs nothing and authorizes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/operator_evidence_endgame.py status
+
+.PHONY: owner-operator-prerequisites owner-operator-prerequisites-check owner-operator-prerequisites-status
+owner-operator-prerequisites: ## Consolidated machine-verifiable owner/operator evidence packets and executable prerequisites across RFB/Guard G-b, professional, legal, strict, H4, loss, paper-choice, operator rows and before-tag gates; writes data/manifests/owner_operator_prerequisites.json and docs/OWNER_OPERATOR_PREREQUISITES.md (DECISIONS.md D283). Reads committed files; executes, contacts, fetches, signs, enrolls, authorizes and decides nothing.
+	PYTHONPATH=src $(PYTHON) scripts/owner_operator_prerequisites.py build --write
+
+owner-operator-prerequisites-check: ## The consolidated owner/operator prerequisite binder is what this tree gives: input hashes, copied runbook/boundary commands, absence states and gate consequences current, with no prerequisite recolored as permission or evidence (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/owner_operator_prerequisites.py build
+
+owner-operator-prerequisites-status: ## Print the consolidated owner/operator evidence blockers; exits 2 while evidence and decisions remain open. Performs nothing and authorizes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/owner_operator_prerequisites.py status

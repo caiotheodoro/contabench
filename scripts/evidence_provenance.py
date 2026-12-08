@@ -85,6 +85,7 @@ REPRO_BOUNDARY_REL = "data/manifests/reproducibility_boundary.json"
 OPERATOR_EVIDENCE_EXECUTION_REL = "data/manifests/operator_evidence_execution_matrix.json"
 OPERATOR_EVIDENCE_ENDGAME_REL = "data/manifests/operator_evidence_endgame.json"
 VALIDATION_RECEIPT_PORTABILITY_REL = "data/manifests/validation_receipt_portability.json"
+OWNER_OPERATOR_PREREQUISITES_REL = "data/manifests/owner_operator_prerequisites.json"
 
 CLASSES = {
     "stand_in_exercise": (
@@ -1209,6 +1210,121 @@ def validation_receipt_portability(root: Path) -> dict[str, Any]:
     }
 
 
+def owner_operator_prerequisites(root: Path) -> dict[str, Any]:
+    """Label the wave-19 prerequisite binder without promoting copied commands or open states."""
+    artifact = _json(root, OWNER_OPERATOR_PREREQUISITES_REL)
+    overall = artifact.get("overall", {})
+    states = artifact.get("current_states", {})
+    counts = overall.get("counts", {})
+    books = artifact.get("measurement_runbooks", {})
+    facts = {
+        "sha256": _sha(root / OWNER_OPERATOR_PREREQUISITES_REL),
+        "the_artifact_says_it_is_not_production_evidence": artifact.get("production_evidence")
+        is False,
+        "the_artifact_says_it_decides_nothing": artifact.get("decides_nothing") is True,
+        "the_artifact_says_it_authorizes_nothing": artifact.get("authorizes_nothing") is True,
+        "the_artifact_says_it_executes_no_packet": artifact.get("executes_no_packet") is True,
+        "the_artifact_says_it_runs_no_live_rfb_comparison": artifact.get(
+            "runs_no_live_rfb_comparison"
+        )
+        is True,
+        "the_artifact_says_it_runs_no_probe": artifact.get("runs_no_probe") is True,
+        "the_artifact_says_it_contacts_no_professional": artifact.get("contacts_no_professional")
+        is True,
+        "the_artifact_says_it_fetches_no_legal_source": artifact.get("fetches_no_legal_source")
+        is True,
+        "the_artifact_says_it_signs_nothing": artifact.get("signs_nothing") is True,
+        "complete": overall.get("complete"),
+        "ready_for_evidence_execution": overall.get("ready_for_evidence_execution"),
+        "open_state_consolidation": overall.get("open_state_consolidation"),
+        "counts": counts,
+        "current_absence_or_open_states": {
+            key: row.get("value") for key, row in sorted(states.items())
+        },
+        "measurement_evidence_steps": {
+            key: row.get("evidence_writing_steps") for key, row in sorted(books.items())
+        },
+        "input_count": len(artifact.get("inputs", {})),
+        "artifact_problems": artifact.get("problems"),
+    }
+    problems = []
+    for key in (
+        "the_artifact_says_it_is_not_production_evidence",
+        "the_artifact_says_it_decides_nothing",
+        "the_artifact_says_it_authorizes_nothing",
+        "the_artifact_says_it_executes_no_packet",
+        "the_artifact_says_it_runs_no_live_rfb_comparison",
+        "the_artifact_says_it_runs_no_probe",
+        "the_artifact_says_it_contacts_no_professional",
+        "the_artifact_says_it_fetches_no_legal_source",
+        "the_artifact_says_it_signs_nothing",
+    ):
+        if facts[key] is not True:
+            problems.append(f"{OWNER_OPERATOR_PREREQUISITES_REL}: {key} no longer holds")
+    if facts["complete"] is not False or facts["ready_for_evidence_execution"] is not False:
+        problems.append(
+            f"{OWNER_OPERATOR_PREREQUISITES_REL}: the open-state label is stale because execution is complete or ready"
+        )
+    if facts["open_state_consolidation"] is not True:
+        problems.append(
+            f"{OWNER_OPERATOR_PREREQUISITES_REL}: no longer labels itself an open-state consolidation"
+        )
+    expected_states = {
+        "before_tag_gates_open",
+        "guard_gb_adopted_stale_unusable",
+        "h4_unsigned_unattested_key_not_enrolled",
+        "legal_ledgers_empty",
+        "operator_rows_undecided",
+        "paper_choice_absent",
+        "professional_review_absent",
+        "rfb_receipt_file_bound_historical",
+        "strict_parsing_unsigned_and_blocked",
+    }
+    if set(facts["current_absence_or_open_states"]) != expected_states:
+        problems.append(f"{OWNER_OPERATOR_PREREQUISITES_REL}: the current-state key set changed")
+    elif not all(facts["current_absence_or_open_states"].values()):
+        problems.append(
+            f"{OWNER_OPERATOR_PREREQUISITES_REL}: an absence/open state moved; this label must be revisited rather than promoted"
+        )
+    if facts["measurement_evidence_steps"] != {"guard_gb_leak": ["6"], "rfb_guard_g_a": ["5"]}:
+        problems.append(
+            f"{OWNER_OPERATOR_PREREQUISITES_REL}: the evidence-writing measurement step inventory changed"
+        )
+    if artifact.get("problems"):
+        problems.append(
+            f"{OWNER_OPERATOR_PREREQUISITES_REL}: the prerequisite binder itself reports problems"
+        )
+    return {
+        "class": "offline_check",
+        "labelled_files": [OWNER_OPERATOR_PREREQUISITES_REL],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": "the operator decisions and outside professional/legal/strict/H4/RFB/Guard G-b evidence records named by the owning packets",
+            "command": (
+                "perform only the actor-specific operator, professional or evidence steps named "
+                "in the owning packet and decision entry; this prerequisite binder can never become that evidence"
+            ),
+            "in_the_tree": False,
+            "can_exist_when": (
+                "the owning artifacts record real operator decisions, professional review, legal source/answer, "
+                "strict-parsing and H4 signature evidence, a fresh live RFB measurement or an authorized Guard G-b probe; "
+                "even then this binder remains a reader"
+            ),
+        },
+        "facts": facts,
+        "not_evidence_of": [
+            "a live RFB comparison, current upstream availability, or agreement with any unpinned RFB commit",
+            "a Guard G-b probe, a test_frozen build, a renewal grant or current leak evidence",
+            "a professional review, sent kit, blind answer, adjudication or gold-error bound",
+            "a fetched legal source, professional legal answer or legal correctness of an L2/L3/L4 policy",
+            "a strict-parsing pair selection, rehearsal matrix or strict-parsing signature",
+            "H4 model evidence, operator-key enrollment, operator attestation or an H4 signature",
+            "an owner/operator decision, hook installation, paper choice, validation run or closure-gate waiver",
+        ],
+        "problems": problems,
+    }
+
+
 def named_defect_wave15_baseline_failure(root: Path) -> dict[str, Any]:
     """Label the wave-15 journal/log that ended at the unmodified copy, without promotion."""
     journal_path = root / NAMED_W15_BASELINE_JOURNAL_REL
@@ -1670,6 +1786,7 @@ RECORDS = {
     "operator_evidence_execution_matrix": operator_evidence_execution_matrix,
     "operator_evidence_endgame": operator_evidence_endgame,
     "validation_receipt_portability": validation_receipt_portability,
+    "owner_operator_prerequisites": owner_operator_prerequisites,
     "named_defect_wave10_resumed_journal": named_defect_resumed_journal,
     "named_defect_wave15_baseline_failure": named_defect_wave15_baseline_failure,
     "guard_gb_adopted_evidence": guard_gb_adopted_evidence,
