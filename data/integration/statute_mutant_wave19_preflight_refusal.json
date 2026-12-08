@@ -1,0 +1,70 @@
+{
+ "schema": "contabench.statute_mutant_rerun_preflight.v2",
+ "ready": false,
+ "checks": [
+  {
+   "check": "git_work_tree_present",
+   "held": true,
+   "observed": true
+  },
+  {
+   "check": "tracked_tree_is_clean",
+   "held": true,
+   "observed": 0
+  },
+  {
+   "check": "locked_environment_python_3_12",
+   "held": true,
+   "observed": "3.12"
+  },
+  {
+   "check": "mutant_anchors_apply",
+   "held": true,
+   "observed": []
+  },
+  {
+   "check": "mutant_list_matches_committed_report",
+   "held": true,
+   "observed": true
+  },
+  {
+   "check": "no_live_statute_mutant_runner",
+   "held": true,
+   "observed": false
+  },
+  {
+   "check": "exact_validation_receipt_green",
+   "held": false,
+   "observed": "no receipt of this commit"
+  },
+  {
+   "check": "heavy_authorization_matches_head",
+   "held": true,
+   "observed": "matches_head"
+  }
+ ],
+ "does_not_prove": [
+  "that this checkout is the owner- or integration-chosen target commit",
+  "that no file can change during the long run",
+  "that any mutant is killed or survives",
+  "that validation is mutation evidence or that a measurement outcome is owner-accepted",
+  "that the heavyweight-authorization variable proves the external authorization was granted",
+  "that the owner accepts identical or any other adoption class"
+ ],
+ "observed": {
+  "inside_work_tree": true,
+  "head": "5ad5fa00af7d79d63f162390068572f82b9f7c35",
+  "tracked_status_lines": 0,
+  "venv_python_version": "3.12",
+  "venv_python_3_12": true,
+  "anchors_bad": [],
+  "mutant_list_matches": true,
+  "live_statute_mutant_runner": false,
+  "live_statute_mutant_lock": null,
+  "validation_receipt_refusal": "no receipt of this commit",
+  "heavy_authorization": "matches_head",
+  "heavy_authorization_variable": "CONTABENCH_STATUTE_MUTANTS_HEAVY_COMMIT",
+  "python_running_preflight": "3.12.16",
+  "pid": 2302286
+ }
+}
