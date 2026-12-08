@@ -18,6 +18,7 @@ import fnmatch
 import importlib.util
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -45,6 +46,39 @@ WAVE7 = ROOT / ig.CHAIN_DIR_REL / "wave7-integrated.json"
 
 def _wave7() -> dict:
     return json.loads(WAVE7.read_text(encoding="utf-8"))
+
+
+def _toy_validate_repo(tmp_path: Path) -> Path:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+
+    def git(*args: str) -> None:
+        subprocess.run(
+            ["git", "-C", str(repo), *args],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    git("config", "user.email", "test@example.invalid")
+    git("config", "user.name", "Test")
+    toy = repo / "validate-toy"
+    toy.write_text(
+        "#!/bin/sh\n"
+        'if [ ! -f "$VALIDATE_TOY_STATE" ]; then\n'
+        "  echo first-attempt-start\n"
+        '  touch "$VALIDATE_TOY_STATE"\n'
+        "  sleep 30\n"
+        "else\n"
+        "  echo second-attempt-success\n"
+        "fi\n",
+        encoding="utf-8",
+    )
+    toy.chmod(0o755)
+    git("add", "validate-toy")
+    git("commit", "-q", "-m", "toy validate command")
+    return repo
 
 
 # ---------------------------------------------------------------- planted cases
@@ -180,3 +214,92 @@ def test_validate_progress_harvest_preserves_later_completion_and_marks_only_dea
     assert changed is True
     assert harvested["attempts"][-1]["interruption"]["kind"] == "unobserved_interruption"
     assert harvested["attempts"][1]["state"] == "finished"
+
+
+@needs_git
+def test_validate_attempt_logs_are_attempt_specific_and_preserved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Regression for the wave-18 verifier defect: one per-commit log path let a later exact
+    attempt overwrite the durable log named by an earlier timeout/interruption row."""
+    repo = _toy_validate_repo(tmp_path)
+    monkeypatch.setattr(ig, "gate_config", lambda _repo: {"required_command": "./validate-toy"})
+    monkeypatch.setenv("VALIDATE_TOY_STATE", str(tmp_path / "toy-state"))
+    out_dir = tmp_path / "receipts"
+
+    with pytest.raises(ig.ValidateRunTimeout):
+        ig.record_validate(repo, None, False, out_dir, validate_timeout=1)
+    receipt = ig.record_validate(repo, None, False, out_dir)
+
+    progress = ig.load_validate_progress(ig.validate_progress_path(out_dir, receipt["commit"]))
+    assert progress is not None
+    first, second = progress["attempts"]
+    assert first["state"] == "timeout"
+    assert second["state"] == "finished"
+    first_log = Path(first["log"])
+    second_log = Path(second["log"])
+    assert first_log != second_log
+    assert first_log.name != f"{receipt['commit']}.log"
+    assert second_log.name != f"{receipt['commit']}.log"
+    assert "first-attempt-start" in first_log.read_text(encoding="utf-8")
+    assert "second-attempt-success" in second_log.read_text(encoding="utf-8")
+    assert "first-attempt-start" not in second_log.read_text(encoding="utf-8")
+
+
+def test_a_pre_repair_shared_log_row_and_file_are_preserved(tmp_path: Path) -> None:
+    sha = "1" * 40
+    out_dir = tmp_path / "receipts"
+    legacy_log = out_dir / f"{sha}.log"
+    out_dir.mkdir()
+    legacy_log.write_text("wave-18 interrupted attempt\n", encoding="utf-8")
+    doc = ig.initial_validate_progress(tmp_path, sha, "2" * 40, "make validate")
+    doc["attempts"] = [{"attempt": 1, "state": "timeout", "log": str(legacy_log)}]
+    ig.write_json_atomic(ig.validate_progress_path(out_dir, sha), doc)
+
+    begun, _, number = ig.begin_validate_progress(
+        tmp_path, out_dir, sha, "2" * 40, "make validate", "in_place"
+    )
+
+    assert number == 2
+    new_log = Path(ig.current_validate_attempt(begun, number)["log"])
+    assert new_log != legacy_log
+    assert legacy_log.read_text(encoding="utf-8") == "wave-18 interrupted attempt\n"
+    assert begun["attempts"][0] == doc["attempts"][0]
+
+
+def test_an_existing_validate_attempt_log_is_never_truncated(tmp_path: Path) -> None:
+    sha = "1" * 40
+    log_path = ig.validate_log_path(tmp_path, sha, 1)
+    log_path.write_text("historical log\n", encoding="utf-8")
+    with pytest.raises(FileExistsError):
+        ig.open_validate_log(log_path)
+
+    assert log_path.read_text(encoding="utf-8") == "historical log\n"
+
+
+@needs_git
+def test_a_validate_log_collision_starts_no_process_and_is_not_a_validation_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = _toy_validate_repo(tmp_path)
+    monkeypatch.setattr(ig, "gate_config", lambda _repo: {"required_command": "./validate-toy"})
+    state = tmp_path / "toy-state"
+    monkeypatch.setenv("VALIDATE_TOY_STATE", str(state))
+    sha = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+    out_dir = tmp_path / "receipts"
+    out_dir.mkdir()
+    log_path = ig.validate_log_path(out_dir, sha, 1)
+    log_path.write_text("foreign bytes\n", encoding="utf-8")
+
+    with pytest.raises(FileExistsError):
+        ig.record_validate(repo, None, False, out_dir)
+
+    assert not state.exists()
+    assert log_path.read_text(encoding="utf-8") == "foreign bytes\n"
+    progress = ig.load_validate_progress(ig.validate_progress_path(out_dir, sha))
+    assert progress is not None
+    (attempt,) = progress["attempts"]
+    assert attempt["state"] == "interrupted"
+    assert attempt["interruption"]["kind"] == "log_path_collision"
+    assert attempt["interruption"]["validation_failure"] is False
+    assert attempt["log_written"] is False
