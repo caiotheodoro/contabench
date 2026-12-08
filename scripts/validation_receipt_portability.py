@@ -169,37 +169,60 @@ def verify_package(
                 problems.append(f"the package and raw receipt disagree on {key}")
         sanitized_copy = package.get("raw_receipt", {}).get("sanitized_copy", {})
         progress = raw.get("progress", {})
-        if progress.get("file") != f"progress/{raw.get('commit')}.json" or progress.get("machine_local_path_recorded") is not False:
-            problems.append("the raw receipt does not use the portable receipt-directory-relative progress binding")
+        if (
+            progress.get("file") != f"progress/{raw.get('commit')}.json"
+            or progress.get("machine_local_path_recorded") is not False
+        ):
+            problems.append(
+                "the raw receipt does not use the portable receipt-directory-relative progress binding"
+            )
         if sanitized_copy != raw:
             problems.append("the sanitized copy is not exactly the machine-independent raw receipt")
         if raw.get("receipt_format_revision") != 2:
             problems.append("the raw receipt is not a revision-2 controlled-environment receipt")
         if raw.get("evidence_class") != EVIDENCE_CLASS:
-            problems.append("the raw receipt does not name the local noncryptographic controlled-environment class")
-        if raw.get("hosted_evidence") is not False or raw.get("cryptographic_authenticity") is not False or raw.get("sterile_environment") is not False:
-            problems.append("the raw revision-2 receipt does not explicitly keep hosted, cryptographic and sterile claims false")
+            problems.append(
+                "the raw receipt does not name the local noncryptographic controlled-environment class"
+            )
+        if (
+            raw.get("hosted_evidence") is not False
+            or raw.get("cryptographic_authenticity") is not False
+            or raw.get("sterile_environment") is not False
+        ):
+            problems.append(
+                "the raw revision-2 receipt does not explicitly keep hosted, cryptographic and sterile claims false"
+            )
         if package.get("environment") != raw.get("environment"):
-            problems.append("the package environment capture is not the raw receipt's environment capture")
+            problems.append(
+                "the package environment capture is not the raw receipt's environment capture"
+            )
         progress = raw.get("progress", {})
         if package.get("log", {}).get("attempt") != progress.get("attempt"):
             problems.append("the compressed-log attempt is not the raw receipt's progress attempt")
         if package.get("progress", {}).get("attempt") != progress.get("attempt"):
-            problems.append("the package progress binding is not the raw receipt's progress attempt")
-        if package.get("writer", {}).get("receipt_format_revision") != raw.get("receipt_format_revision"):
+            problems.append(
+                "the package progress binding is not the raw receipt's progress attempt"
+            )
+        if package.get("writer", {}).get("receipt_format_revision") != raw.get(
+            "receipt_format_revision"
+        ):
             problems.append("the package writer revision is not the raw receipt format revision")
     required_command = required_validate_command(repo)
     if required_command is None:
         problems.append("the repository's required validate command cannot be read")
     elif package.get("command") != required_command:
-        problems.append("the package is not an artifact of the repository's required validate command")
+        problems.append(
+            "the package is not an artifact of the repository's required validate command"
+        )
     tree = git_tree(repo, sha) if isinstance(sha, str) else None
     if tree is None:
         problems.append("the commit is not in this repository, so the git tree cannot be bound")
     elif tree != package.get("tree"):
         problems.append("the package tree is not the git tree of the commit")
     if package.get("usage_controls", {}).get("evidence_class") != EVIDENCE_CLASS:
-        problems.append("the consumption controls do not keep the package in the local noncryptographic class")
+        problems.append(
+            "the consumption controls do not keep the package in the local noncryptographic class"
+        )
     overclaims = _forbidden_true_paths(package)
     if overclaims:
         problems.append("the package contains an evidence self-promotion: " + ", ".join(overclaims))
@@ -272,7 +295,9 @@ def _legacy_limitations(raw: dict[str, Any]) -> list[str]:
         "the evidence remains one local noncryptographic run, never hosted or sterile evidence",
     ]
     if raw.get("mode") == "in_place":
-        out.append("in-place mode is weaker than exact scratch-source checkout because ignored files can remain in the worktree")
+        out.append(
+            "in-place mode is weaker than exact scratch-source checkout because ignored files can remain in the worktree"
+        )
     return out
 
 
@@ -331,7 +356,10 @@ def inventory(repo: Path = ROOT) -> tuple[list[dict[str, Any]], list[str]]:
 
 
 def input_hashes(repo: Path, rows: list[dict[str, Any]]) -> dict[str, str]:
-    paths = [repo / "scripts/validation_receipt_portability.py", repo / "scripts/integration_gate.py"]
+    paths = [
+        repo / "scripts/validation_receipt_portability.py",
+        repo / "scripts/integration_gate.py",
+    ]
     for row in rows:
         paths.append(repo / row["raw_receipt"]["path"])
         if row.get("portable_package"):

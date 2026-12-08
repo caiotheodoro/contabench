@@ -172,7 +172,11 @@ class Tools:
                 out = subprocess.run(cmd, capture_output=True, text=True, check=False)
             except OSError as exc:
                 return f"not runnable: {exc.__class__.__name__}"
-            return (out.stdout + out.stderr).strip().splitlines()[0] if out.stdout or out.stderr else ""
+            return (
+                (out.stdout + out.stderr).strip().splitlines()[0]
+                if out.stdout or out.stderr
+                else ""
+            )
 
         return {
             "python": first_line([self.python, "-V"]),
@@ -240,7 +244,10 @@ def _has_target(scratch: Scratch, target: str) -> bool:
     mk = scratch.tree / "Makefile"
     if not mk.exists():
         return False
-    return re.search(rf"^{re.escape(target)}:(?!=)", mk.read_text("utf-8", "replace"), re.M) is not None
+    return (
+        re.search(rf"^{re.escape(target)}:(?!=)", mk.read_text("utf-8", "replace"), re.M)
+        is not None
+    )
 
 
 def read_collect(scratch: Scratch, tools: Tools, timeout: int) -> dict:
@@ -248,7 +255,14 @@ def read_collect(scratch: Scratch, tools: Tools, timeout: int) -> dict:
     if not _has_target(scratch, "test"):
         return {"state": "no_test_target", "collected": None, "error_files": [], "error_lines": []}
     rc, text = scratch.make(
-        "test", {"PYTEST": f"{tools.pytest} --collect-only -p no:cacheprovider"}, timeout
+        "test",
+        {
+            "PYTEST": f"{tools.pytest} --collect-only -p no:cacheprovider",
+            # A collection probe is not a validate execution and writes no testcase rows;
+            # the exact JUnit/collection audit would misclassify that expected shape.
+            "PYTEST_EXACT_AUDIT": "0",
+        },
+        timeout,
     )
     lines = text.splitlines()
     error_files = sorted({m.group(1) for ln in lines if (m := re.match(r"^ERROR (\S+)", ln))})
@@ -258,7 +272,9 @@ def read_collect(scratch: Scratch, tools: Tools, timeout: int) -> dict:
             error_lines.append(ln.strip())
     collected = None
     for ln in lines:
-        m = re.search(r"\b(\d+) tests? collected\b", ln) or re.search(r"\bcollected (\d+) items?\b", ln)
+        m = re.search(r"\b(\d+) tests? collected\b", ln) or re.search(
+            r"\bcollected (\d+) items?\b", ln
+        )
         if m:
             collected = int(m.group(1))
     if collected is None:
@@ -301,8 +317,9 @@ def read_probe(scratch: Scratch, tools: Tools, rel: str, timeout: int) -> dict:
     return row
 
 
-def read_commit(scratch: Scratch, tools: Tools, repo: Path, commit: str, probes: list[str],
-                timeout: int) -> dict:
+def read_commit(
+    scratch: Scratch, tools: Tools, repo: Path, commit: str, probes: list[str], timeout: int
+) -> dict:
     sha = _git(repo, "rev-parse", f"{commit}^{{commit}}").strip()
     parents = _git(repo, "rev-list", "--parents", "-n", "1", sha).split()[1:]
     scratch.checkout(sha)
@@ -341,8 +358,16 @@ def row_problems(row: dict) -> list[str]:
 # ---------------------------------------------------------------- a first-parent chain
 
 
-def chain(repo: Path, base: str, head: str, name: str, probes: list[str], tools: Tools,
-          timeout: int, log=None) -> dict:
+def chain(
+    repo: Path,
+    base: str,
+    head: str,
+    name: str,
+    probes: list[str],
+    tools: Tools,
+    timeout: int,
+    log=None,
+) -> dict:
     base_sha = _git(repo, "rev-parse", f"{base}^{{commit}}").strip()
     head_sha = _git(repo, "rev-parse", f"{head}^{{commit}}").strip()
     shas = _git(repo, "rev-list", "--first-parent", "--reverse", f"{base_sha}..{head_sha}").split()
@@ -391,7 +416,10 @@ def chain_summary(doc: dict) -> dict:
     probes = []
     for rel in doc["probes"]:
         failing = [
-            r["commit"] for r in rows for p in r["probes"] if p["path"] == rel and p["state"] == "fails"
+            r["commit"]
+            for r in rows
+            for p in r["probes"]
+            if p["path"] == rel and p["state"] == "fails"
         ]
         probes.append({"path": rel, "commits_failing": len(failing), "failing": failing})
     runs = []
@@ -400,17 +428,31 @@ def chain_summary(doc: dict) -> dict:
         if not r["testable"] and start is None:
             start = i
         if r["testable"] and start is not None:
-            runs.append({"first": rows[start]["commit"], "last": rows[i - 1]["commit"],
-                         "commits": i - start, "testable_again_at": r["commit"]})
+            runs.append(
+                {
+                    "first": rows[start]["commit"],
+                    "last": rows[i - 1]["commit"],
+                    "commits": i - start,
+                    "testable_again_at": r["commit"],
+                }
+            )
             start = None
     if start is not None:
-        runs.append({"first": rows[start]["commit"], "last": rows[-1]["commit"],
-                     "commits": len(rows) - start, "testable_again_at": None})
+        runs.append(
+            {
+                "first": rows[start]["commit"],
+                "last": rows[-1]["commit"],
+                "commits": len(rows) - start,
+                "testable_again_at": None,
+            }
+        )
     return {
         "commits": len(rows),
         "merges": len([r for r in rows if r["merge"]]),
         "not_collecting": not_collecting,
-        "merges_not_collecting": len([r for r in rows if r["merge"] and r["commit"] in not_collecting]),
+        "merges_not_collecting": len(
+            [r for r in rows if r["merge"] and r["commit"] in not_collecting]
+        ),
         "lint_failing": [r["commit"] for r in rows if r["lint"]["state"] == "fails"],
         "probes": probes,
         "not_testable": not_testable,
@@ -440,7 +482,9 @@ def skip_list(repo: Path) -> list[str]:
 def has_history(repo: Path, sha: str) -> bool:
     out = subprocess.run(
         ["git", "-C", str(repo), "cat-file", "-e", f"{sha}^{{commit}}"],
-        capture_output=True, check=False, env=_git_env(),
+        capture_output=True,
+        check=False,
+        env=_git_env(),
     )
     return out.returncode == 0
 
@@ -466,7 +510,9 @@ def chain_record_problems(repo: Path, doc: dict, rel: str) -> tuple[list[str], b
             problems.append(f"{rel}: {r['commit'][:12]} merge flag is not what its parents give")
     for a, b in zip(rows, rows[1:], strict=False):
         if not b["parents"] or b["parents"][0] != a["commit"]:
-            problems.append(f"{rel}: {b['commit'][:12]} is not a first-parent child of the row before")
+            problems.append(
+                f"{rel}: {b['commit'][:12]} is not a first-parent child of the row before"
+            )
     if doc["summary"] != chain_summary(doc):
         problems.append(f"{rel}: the summary is not what the rows give")
     with_history = bool(rows) and all(has_history(repo, r["commit"]) for r in rows)
@@ -523,8 +569,18 @@ def committed_receipt_classification(repo: Path, sha: str, command: str) -> dict
     if receipt_refusal(repo, sha, repo / RECEIPT_DIR_REL, command) is None:
         return {"kind": "green", "receipt": rel, "rc": rc, "detail": "exit code 0"}
     if receipt_attempt_refusal(repo, sha, repo / RECEIPT_DIR_REL, command) is None:
-        return {"kind": "failed", "receipt": rel, "rc": rc, "detail": "the run is recorded and did not pass"}
-    return {"kind": "receipt_invalid", "receipt": rel, "rc": rc, "detail": "not a receipt of this commit and tree"}
+        return {
+            "kind": "failed",
+            "receipt": rel,
+            "rc": rc,
+            "detail": "the run is recorded and did not pass",
+        }
+    return {
+        "kind": "receipt_invalid",
+        "receipt": rel,
+        "rc": rc,
+        "detail": "not a receipt of this commit and tree",
+    }
 
 
 def merge_head_state(receipt: dict, collection: str) -> str:
@@ -551,23 +607,26 @@ def merge_validation(repo: Path, base: str, head: str, name: str) -> dict:
     command = gate_config(repo)["required_command"]
     base_sha = _git(repo, "rev-parse", f"{base}^{{commit}}").strip()
     head_sha = _git(repo, "rev-parse", f"{head}^{{commit}}").strip()
-    shas = _git(repo, "rev-list", "--first-parent", "--merges", "--reverse",
-                f"{base_sha}..{head_sha}").split()
+    shas = _git(
+        repo, "rev-list", "--first-parent", "--merges", "--reverse", f"{base_sha}..{head_sha}"
+    ).split()
     collections = collection_states(repo)
     rows = []
     for sha in shas:
         parents = _git(repo, "rev-list", "--parents", "-n", "1", sha).split()[1:]
         receipt = committed_receipt_classification(repo, sha, command)
         collection = collections.get(sha, "not_recorded")
-        rows.append({
-            "commit": sha,
-            "tree": _git(repo, "rev-parse", f"{sha}^{{tree}}").strip(),
-            "parents": parents,
-            "subject": _git(repo, "log", "-1", "--format=%s", sha).rstrip("\n"),
-            "collection": collection,
-            "receipt": receipt,
-            "state": merge_head_state(receipt, collection),
-        })
+        rows.append(
+            {
+                "commit": sha,
+                "tree": _git(repo, "rev-parse", f"{sha}^{{tree}}").strip(),
+                "parents": parents,
+                "subject": _git(repo, "log", "-1", "--format=%s", sha).rstrip("\n"),
+                "collection": collection,
+                "receipt": receipt,
+                "state": merge_head_state(receipt, collection),
+            }
+        )
     counts: dict[str, int] = {}
     for row in rows:
         counts[row["state"]] = counts.get(row["state"], 0) + 1
@@ -607,7 +666,8 @@ def merge_validation_record_problems(repo: Path, doc: dict, rel: str) -> tuple[l
         return [f"{rel}: schema is not {MERGE_VALIDATION_SCHEMA}"], False
     rows = doc.get("rows", [])
     with_history = bool(doc.get("base") and doc.get("head")) and all(
-        has_history(repo, x) for x in [doc["base"], doc["head"], *[r.get("commit", "") for r in rows]]
+        has_history(repo, x)
+        for x in [doc["base"], doc["head"], *[r.get("commit", "") for r in rows]]
     )
     if not with_history:
         return problems, False
@@ -649,15 +709,22 @@ def chain_block(doc: dict) -> str:
             f"testable again at {_short(run['testable_again_at'])}"
         )
     lines.append(f"- the head is testable: {'yes' if s['head_testable'] else 'no'}")
-    lines += ["", "| commit | merge | collection | lint | named files | subject |", "|---|---|---|---|---|---|"]
+    lines += [
+        "",
+        "| commit | merge | collection | lint | named files | subject |",
+        "|---|---|---|---|---|---|",
+    ]
     for r in doc["rows"]:
         c = r["collect"]
         if c["state"] == "collects":
             col = f"collects ({c['collected']})"
         else:
-            col = c["state"] + (": " + ", ".join(f"`{f}`" for f in c["error_files"]) if c["error_files"] else "")
+            col = c["state"] + (
+                ": " + ", ".join(f"`{f}`" for f in c["error_files"]) if c["error_files"] else ""
+            )
         named = "; ".join(
-            f"`{Path(p['path']).name}` {p['state']}" + (f" ({len(p['failed'])})" if p["failed"] else "")
+            f"`{Path(p['path']).name}` {p['state']}"
+            + (f" ({len(p['failed'])})" if p["failed"] else "")
             for p in r["probes"]
         )
         subject = r["subject"] if len(r["subject"]) <= 90 else r["subject"][:87] + "..."
@@ -701,7 +768,10 @@ def receipts_block(repo: Path) -> str:
             "No receipt of `make validate` is in the tree. No run made before this harness left "
             "one, and a commit cannot hold a receipt of itself."
         )
-    lines = ["| commit | exit code | clean before | clean after | mode | ended |", "|---|---|---|---|---|---|"]
+    lines = [
+        "| commit | exit code | clean before | clean after | mode | ended |",
+        "|---|---|---|---|---|---|",
+    ]
     for p in paths:
         r = json.loads(p.read_text(encoding="utf-8"))
         lines.append(
@@ -779,17 +849,24 @@ def hosted_rows(repo: Path, doc: dict) -> list[dict]:
         ]
         seen = {x["run_id"] for x in runs}
         runs += [
-            {"run_id": c["run_id"], "conclusion": c["claimed_conclusion"],
-             "kind": "typed_claim", "claimed_in": c["claimed_in"]}
-            for c in claims.get(sha, []) if c["run_id"] not in seen
+            {
+                "run_id": c["run_id"],
+                "conclusion": c["claimed_conclusion"],
+                "kind": "typed_claim",
+                "claimed_in": c["claimed_in"],
+            }
+            for c in claims.get(sha, [])
+            if c["run_id"] not in seen
         ]
         receipt = repo / RECEIPT_DIR_REL / f"{sha}.json"
-        out.append({
-            "commit": sha,
-            "testable": r["testable"],
-            "hosted_runs": runs,
-            "validate_receipt_in_tree": receipt.exists(),
-        })
+        out.append(
+            {
+                "commit": sha,
+                "testable": r["testable"],
+                "hosted_runs": runs,
+                "validate_receipt_in_tree": receipt.exists(),
+            }
+        )
     return out
 
 
@@ -885,9 +962,7 @@ def controlled_validate_environment(base_env: dict[str, str]) -> tuple[dict[str,
     sensitive_dropped = sum(
         any(marker in name.upper() for marker in SENSITIVE_ENV_MARKERS) for name in dropped
     )
-    agent_dropped = sum(
-        name.startswith(AGENT_ENV_PREFIXES) for name in dropped
-    )
+    agent_dropped = sum(name.startswith(AGENT_ENV_PREFIXES) for name in dropped)
     control = {
         "kind": "controlled_allowlist_not_sterile",
         "passed_variable_names": sorted(env),
@@ -1149,7 +1224,9 @@ def write_portable_validate_receipt(
             "schema": PROGRESS_SCHEMA,
             "file_sha256": sha256_file(progress_file),
             "attempt": attempt,
-            "interrupted_attempts_before_this_one": receipt["progress"]["interrupted_attempts_before_this_one"],
+            "interrupted_attempts_before_this_one": receipt["progress"][
+                "interrupted_attempts_before_this_one"
+            ],
             "machine_local_path_recorded": False,
         },
         "environment": receipt.get("environment"),
@@ -1411,7 +1488,9 @@ def stream_validate_process(
 
     threading.Thread(target=pump, daemon=True).start()
     deadline = (
-        time.monotonic() + timeout_seconds if timeout_seconds is not None and timeout_seconds > 0 else None
+        time.monotonic() + timeout_seconds
+        if timeout_seconds is not None and timeout_seconds > 0
+        else None
     )
     last_write = 0.0
     attempt = current_validate_attempt(progress_doc, attempt_number)
@@ -1702,10 +1781,17 @@ def receipt_overclaim_refusal(r: dict) -> str | None:
         return "the receipt claims cryptographic authenticity"
     if r.get("sterile_environment") is True:
         return "the receipt claims a sterile environment"
-    if "evidence_class" in r and r.get("evidence_class") != "local_noncryptographic_controlled_environment":
+    if (
+        "evidence_class" in r
+        and r.get("evidence_class") != "local_noncryptographic_controlled_environment"
+    ):
         return "the receipt names an evidence class outside the local noncryptographic one"
     if revision >= 2:
-        if r.get("hosted_evidence") is not False or r.get("cryptographic_authenticity") is not False or r.get("sterile_environment") is not False:
+        if (
+            r.get("hosted_evidence") is not False
+            or r.get("cryptographic_authenticity") is not False
+            or r.get("sterile_environment") is not False
+        ):
             return "a revision-2 receipt does not explicitly keep hosted, cryptographic and sterile claims false"
         if r.get("evidence_class") != "local_noncryptographic_controlled_environment":
             return "a revision-2 receipt does not name the local noncryptographic controlled-environment class"
@@ -1782,7 +1868,10 @@ def committed_receipt_attempt_refusal(repo: Path, head: str, sha: str, command: 
     rel = f"{RECEIPT_DIR_REL}/{sha}.json"
     out = subprocess.run(
         ["git", "-C", str(repo), "show", f"{head}:{rel}"],
-        capture_output=True, text=True, check=False, env=_git_env(),
+        capture_output=True,
+        text=True,
+        check=False,
+        env=_git_env(),
     )
     if out.returncode != 0:
         return "no committed receipt of this merge in the commit pushed"
@@ -1793,7 +1882,9 @@ def committed_receipt_attempt_refusal(repo: Path, head: str, sha: str, command: 
     return receipt_document_refusal(repo, sha, r, command, require_green=False)
 
 
-def merge_chain_push_problems(repo: Path, sha: str, remote_ref: str, cfg: dict, out_dir: Path) -> list[str]:
+def merge_chain_push_problems(
+    repo: Path, sha: str, remote_ref: str, cfg: dict, out_dir: Path
+) -> list[str]:
     """Unvalidated first-parent merge heads a push would publish, under the configured policy.
 
     The policy starts at a recorded integration base. It asks for a faithful receipt of every
@@ -1811,7 +1902,8 @@ def merge_chain_push_problems(repo: Path, sha: str, remote_ref: str, cfg: dict, 
         return [f"the merge-validation base {since[:12]} is not in this clone"]
     base_inside = subprocess.run(
         ["git", "-C", str(repo), "merge-base", "--is-ancestor", since, sha],
-        check=False, env=_git_env(),
+        check=False,
+        env=_git_env(),
     )
     if base_inside.returncode != 0:
         return [f"the merge-validation base {since[:12]} is not an ancestor of {sha[:12]}"]
@@ -1837,7 +1929,11 @@ def pre_push(repo: Path, lines: list[str], out_dir: Path) -> tuple[int, list[str
             continue
         _local_ref, local_sha, remote_ref, _remote_sha = parts
         pattern = next(
-            (g["pattern"] for g in cfg["gated_refs"] if fnmatch.fnmatchcase(remote_ref, g["pattern"])),
+            (
+                g["pattern"]
+                for g in cfg["gated_refs"]
+                if fnmatch.fnmatchcase(remote_ref, g["pattern"])
+            ),
             None,
         )
         if pattern is None:
@@ -1850,7 +1946,9 @@ def pre_push(repo: Path, lines: list[str], out_dir: Path) -> tuple[int, list[str
         why = receipt_refusal(repo, sha, out_dir, cfg["required_command"])
         merge_problems = merge_chain_push_problems(repo, sha, remote_ref, cfg, out_dir)
         if why is None and not merge_problems:
-            messages.append(f"push gate: {remote_ref} at {sha[:12]}: `{cfg['required_command']}` passed on it")
+            messages.append(
+                f"push gate: {remote_ref} at {sha[:12]}: `{cfg['required_command']}` passed on it"
+            )
         else:
             refused = True
             if why is not None:
@@ -1886,7 +1984,7 @@ def install_hook(repo: Path) -> str:
     if state == "another_hook":
         raise RuntimeError(
             f"{hook_path(repo)} exists and is not this hook; it is left as it is. Call "
-            f"`python3 scripts/integration_gate.py pre-push \"$@\"` from it by hand."
+            f'`python3 scripts/integration_gate.py pre-push "$@"` from it by hand.'
         )
     path = hook_path(repo)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -1910,13 +2008,18 @@ def adopt_receipts(repo: Path, out_dir: Path) -> list[str]:
             continue
         anc = subprocess.run(
             ["git", "-C", str(repo), "merge-base", "--is-ancestor", sha, head],
-            check=False, env=_git_env(),
+            check=False,
+            env=_git_env(),
         )
         if anc.returncode != 0:
             continue
         cfg = gate_config(repo)
         r = json.loads(path.read_text(encoding="utf-8"))
-        if r.get("schema") != RECEIPT_SCHEMA or r.get("commit") != sha or r.get("command") != cfg["required_command"]:
+        if (
+            r.get("schema") != RECEIPT_SCHEMA
+            or r.get("commit") != sha
+            or r.get("command") != cfg["required_command"]
+        ):
             continue
         if receipt_overclaim_refusal(r) is not None:
             continue
@@ -1935,7 +2038,8 @@ def adopt_receipts(repo: Path, out_dir: Path) -> list[str]:
             continue
         anc = subprocess.run(
             ["git", "-C", str(repo), "merge-base", "--is-ancestor", sha, head],
-            check=False, env=_git_env(),
+            check=False,
+            env=_git_env(),
         )
         if anc.returncode != 0:
             continue
@@ -1962,13 +2066,18 @@ def adopt_receipts(repo: Path, out_dir: Path) -> list[str]:
         if not portable_log_name_valid(sha, log):
             continue
         compressed = out_dir / str(log_name)
-        if not compressed.exists() or not portable_compressed_log_valid(log, compressed.read_bytes()):
+        if not compressed.exists() or not portable_compressed_log_valid(
+            log, compressed.read_bytes()
+        ):
             continue
         if not portable_package_boundary_valid(package):
             continue
         dest.mkdir(parents=True, exist_ok=True)
         text = render_json(package)
-        if not (dest / package_path.name).exists() or (dest / package_path.name).read_text("utf-8") != text:
+        if (
+            not (dest / package_path.name).exists()
+            or (dest / package_path.name).read_text("utf-8") != text
+        ):
             (dest / package_path.name).write_text(text, encoding="utf-8")
         data = compressed.read_bytes()
         if not (dest / str(log_name)).exists() or (dest / str(log_name)).read_bytes() != data:
@@ -2029,7 +2138,8 @@ def portable_package_matches_raw(package: dict, raw: dict) -> bool:
         and package.get("environment") == raw.get("environment")
         and package.get("log", {}).get("attempt") == progress.get("attempt")
         and package.get("progress", {}).get("attempt") == progress.get("attempt")
-        and package.get("writer", {}).get("receipt_format_revision") == raw.get("receipt_format_revision")
+        and package.get("writer", {}).get("receipt_format_revision")
+        == raw.get("receipt_format_revision")
     )
 
 
@@ -2087,23 +2197,38 @@ def receipt_tree_problems(repo: Path) -> list[str]:
             problems.append(f"{rel}: the raw receipt it binds is absent")
         else:
             if package.get("raw_receipt", {}).get("sha256") != sha256_file(raw_path):
-                problems.append(f"{rel}: the raw-receipt digest does not match the committed receipt")
+                problems.append(
+                    f"{rel}: the raw-receipt digest does not match the committed receipt"
+                )
             try:
                 raw_receipt = json.loads(raw_path.read_text(encoding="utf-8"))
             except ValueError:
                 raw_receipt = None
             if raw_receipt is None or not portable_package_matches_raw(package, raw_receipt):
-                problems.append(f"{rel}: the package does not exactly restate the revision-2 raw receipt")
-        if package.get("noncryptographic") is not True or package.get("hosted_evidence") is not False or package.get("sterile_environment") is not False:
+                problems.append(
+                    f"{rel}: the package does not exactly restate the revision-2 raw receipt"
+                )
+        if (
+            package.get("noncryptographic") is not True
+            or package.get("hosted_evidence") is not False
+            or package.get("sterile_environment") is not False
+        ):
             problems.append(f"{rel}: the package overstates or omits its evidence boundary")
-        if package.get("usage_controls", {}).get("evidence_class") != "local_noncryptographic_controlled_environment":
+        if (
+            package.get("usage_controls", {}).get("evidence_class")
+            != "local_noncryptographic_controlled_environment"
+        ):
             problems.append(f"{rel}: the consumption controls are absent or another class")
-        if has_history(repo, sha) and _git(repo, "rev-parse", f"{sha}^{{tree}}").strip() != package.get("tree"):
+        if has_history(repo, sha) and _git(
+            repo, "rev-parse", f"{sha}^{{tree}}"
+        ).strip() != package.get("tree"):
             problems.append(f"{rel}: the tree is not that of the commit")
         log = package.get("log", {})
         log_name = log.get("portable_file_name")
         if not portable_log_name_valid(sha, log):
-            problems.append(f"{rel}: the compressed-log name does not safely bind the commit and attempt")
+            problems.append(
+                f"{rel}: the compressed-log name does not safely bind the commit and attempt"
+            )
             continue
         compressed_path = d / str(log_name)
         if not compressed_path.exists():
@@ -2132,10 +2257,14 @@ class Toy:
     `validate`, a copy of this script and of the gate file, lanes and merges."""
 
     ENV = {
-        "GIT_AUTHOR_NAME": "toy", "GIT_AUTHOR_EMAIL": "toy@example.invalid",
-        "GIT_COMMITTER_NAME": "toy", "GIT_COMMITTER_EMAIL": "toy@example.invalid",
-        "GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z", "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z",
-        "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull,
+        "GIT_AUTHOR_NAME": "toy",
+        "GIT_AUTHOR_EMAIL": "toy@example.invalid",
+        "GIT_COMMITTER_NAME": "toy",
+        "GIT_COMMITTER_EMAIL": "toy@example.invalid",
+        "GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z",
+        "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z",
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_SYSTEM": os.devnull,
     }
     MAKEFILE = (
         "PYTEST ?= pytest\nRUFF ?= true\n"
@@ -2172,11 +2301,21 @@ class Toy:
         self.write(GATE_REL, render_json(cfg))
         self.commit("the toy merge-validation base is named")
 
-    def run(self, argv: list[str], cwd: Path | None = None, stdin: str | None = None,
-            extra_env: dict | None = None) -> subprocess.CompletedProcess:
+    def run(
+        self,
+        argv: list[str],
+        cwd: Path | None = None,
+        stdin: str | None = None,
+        extra_env: dict | None = None,
+    ) -> subprocess.CompletedProcess:
         env = {**self.env, RECEIPTS_ENV: str(self.receipts), **(extra_env or {})}
         return subprocess.run(
-            argv, cwd=cwd or self.repo, env=env, input=stdin, capture_output=True, text=True,
+            argv,
+            cwd=cwd or self.repo,
+            env=env,
+            input=stdin,
+            capture_output=True,
+            text=True,
             check=False,
         )
 
@@ -2218,7 +2357,10 @@ def controls() -> dict:
         toy.write("tests/test_one.py", "def test_one():\n    assert True\n")
         toy.commit("lane one")
         toy.git("checkout", "-q", "-b", "lane-two", base)
-        toy.write("tests/test_two.py", "import module_that_is_nowhere\n\n\ndef test_two():\n    assert True\n")
+        toy.write(
+            "tests/test_two.py",
+            "import module_that_is_nowhere\n\n\ndef test_two():\n    assert True\n",
+        )
         toy.write("validate.sh", "exit 3\n")
         toy.commit("lane two")
         toy.git("checkout", "-q", "main")
@@ -2232,32 +2374,59 @@ def controls() -> dict:
         toy.write("tests/test_two.py", "def test_two():\n    assert True\n")
         toy.write("validate.sh", "exit 0\n")
         repaired = toy.commit("repair the import")
-        toy.write("tests/test_value.py", "def test_value():\n    assert open('value.txt').read() == 'good\\n'\n")
+        toy.write(
+            "tests/test_value.py",
+            "def test_value():\n    assert open('value.txt').read() == 'good\\n'\n",
+        )
         head = toy.commit("a test of the value, which fails")
 
         tools = Tools(None, None, None)
         done = toy.gate("lanes", "lane-one", "lane-two")
-        case("a lane tip that does not collect is named before it is merged",
-             {"rc": 2, "named": ["lane-two"]},
-             {"rc": done.returncode,
-              "named": [ln.split()[1] for ln in done.stdout.splitlines() if ln.startswith("collection_fails")]})
+        case(
+            "a lane tip that does not collect is named before it is merged",
+            {"rc": 2, "named": ["lane-two"]},
+            {
+                "rc": done.returncode,
+                "named": [
+                    ln.split()[1]
+                    for ln in done.stdout.splitlines()
+                    if ln.startswith("collection_fails")
+                ],
+            },
+        )
 
         doc = chain(toy.repo, base, head, "toy", ["tests/test_value.py"], tools, 600)
-        short = {base: "base", bad_merge: "merge_two", planted: "planted", repaired: "repaired", head: "head"}
-        case("the chain names the merge that does not collect and the commit that repairs it",
-             ["merge_two", "planted"],
-             [short.get(s, "other") for s in doc["summary"]["not_collecting"]])
-        case("the collection error names the file",
-             ["tests/test_two.py"],
-             next(r for r in doc["rows"] if r["commit"] == bad_merge)["collect"]["error_files"])
-        case("a named test file that is absent is absent, and fails where it fails",
-             ["absent", "absent", "absent", "absent", "absent", "fails"],
-             [r["probes"][0]["state"] for r in doc["rows"]])
-        case("a head that fails a named file is not testable",
-             False, doc["summary"]["head_testable"])
+        short = {
+            base: "base",
+            bad_merge: "merge_two",
+            planted: "planted",
+            repaired: "repaired",
+            head: "head",
+        }
+        case(
+            "the chain names the merge that does not collect and the commit that repairs it",
+            ["merge_two", "planted"],
+            [short.get(s, "other") for s in doc["summary"]["not_collecting"]],
+        )
+        case(
+            "the collection error names the file",
+            ["tests/test_two.py"],
+            next(r for r in doc["rows"] if r["commit"] == bad_merge)["collect"]["error_files"],
+        )
+        case(
+            "a named test file that is absent is absent, and fails where it fails",
+            ["absent", "absent", "absent", "absent", "absent", "fails"],
+            [r["probes"][0]["state"] for r in doc["rows"]],
+        )
+        case(
+            "a head that fails a named file is not testable", False, doc["summary"]["head_testable"]
+        )
         problems, with_history = chain_record_problems(toy.repo, doc, "toy")
-        case("the record of the chain holds against the history", {"problems": [], "history": True},
-             {"problems": problems, "history": with_history})
+        case(
+            "the record of the chain holds against the history",
+            {"problems": [], "history": True},
+            {"problems": problems, "history": with_history},
+        )
         forged = json.loads(json.dumps(doc))
         forged["rows"][2]["collect"]["state"] = "collects"
         problems, _ = chain_record_problems(toy.repo, forged, "toy")
@@ -2275,8 +2444,11 @@ def controls() -> dict:
         toy.write("check_value.sh", "grep -q good value.txt\n")
         tip = toy.commit("record of the chain")
         done = toy.gate("skip-list")
-        case("skip-list prints the commits that do not collect",
-             ["merge_two", "planted"], [short.get(s, "other") for s in done.stdout.split()])
+        case(
+            "skip-list prints the commits that do not collect",
+            ["merge_two", "planted"],
+            [short.get(s, "other") for s in done.stdout.split()],
+        )
         # the wrapper, the check and the record are read from outside the tree: the commits
         # being bisected do not hold the record
         shutil.copy(ROOT / SCRIPT_REL, toy.base / "gate.py")
@@ -2284,17 +2456,34 @@ def controls() -> dict:
         (toy.base / "chains").mkdir()
         shutil.copy(toy.repo / CHAIN_DIR_REL / "toy.json", toy.base / "chains" / "toy.json")
         toy.git("bisect", "start", tip, base)
-        done = toy.run(["git", "bisect", "run", sys.executable, str(toy.base / "gate.py"),
-                        "bisect-run", "--chains", str(toy.base / "chains"), "--",
-                        "sh", str(toy.base / "check_value.sh")])
+        done = toy.run(
+            [
+                "git",
+                "bisect",
+                "run",
+                sys.executable,
+                str(toy.base / "gate.py"),
+                "bisect-run",
+                "--chains",
+                str(toy.base / "chains"),
+                "--",
+                "sh",
+                str(toy.base / "check_value.sh"),
+            ]
+        )
         out = done.stdout
         toy.git("bisect", "reset")
-        case("git bisect run with the wrapper skips the commits that cannot be tested and says "
-             "the defect is among them and the first testable bad commit",
-             {"only_skipped_left": True, "planted_named": True, "repair_named": True},
-             {"only_skipped_left": "only 'skip'ped commits left to test" in out.lower()
-              or "only skipped commits left to test" in out.lower(),
-              "planted_named": planted in out, "repair_named": repaired in out})
+        case(
+            "git bisect run with the wrapper skips the commits that cannot be tested and says "
+            "the defect is among them and the first testable bad commit",
+            {"only_skipped_left": True, "planted_named": True, "repair_named": True},
+            {
+                "only_skipped_left": "only 'skip'ped commits left to test" in out.lower()
+                or "only skipped commits left to test" in out.lower(),
+                "planted_named": planted in out,
+                "repair_named": repaired in out,
+            },
+        )
 
         # the push gate
         gated = "refs/heads/contabench-wave9-integrated"
@@ -2303,70 +2492,127 @@ def controls() -> dict:
             return f"refs/heads/main {sha} {ref} {ZERO}\n"
 
         def decide(sha: str, ref: str = gated) -> int:
-            return toy.gate("pre-push", "origin", str(toy.remote), stdin=push_line(sha, ref)).returncode
+            return toy.gate(
+                "pre-push", "origin", str(toy.remote), stdin=push_line(sha, ref)
+            ).returncode
 
         case("a gated ref with no receipt is refused", 1, decide(tip))
         case("a lane branch is not gated", 0, decide(tip, "refs/heads/contabench-wave9/some-lane"))
         case("a tag is gated", 1, decide(tip, "refs/tags/prereg-v1"))
-        done = toy.gate("pre-push", "origin", str(toy.remote),
-                        stdin=f"(delete) {ZERO} {gated} {tip}\n")
+        done = toy.gate(
+            "pre-push", "origin", str(toy.remote), stdin=f"(delete) {ZERO} {gated} {tip}\n"
+        )
         case("deleting a gated ref is not a push of a commit", 0, done.returncode)
 
         toy.write("untracked.txt", "x\n")
         done = toy.gate("record-validate")
-        case("record-validate refuses a tree that is not the commit, and writes no receipt",
-             {"rc": 2, "receipt": False},
-             {"rc": done.returncode, "receipt": (toy.receipts / f"{tip}.json").exists()})
+        case(
+            "record-validate refuses a tree that is not the commit, and writes no receipt",
+            {"rc": 2, "receipt": False},
+            {"rc": done.returncode, "receipt": (toy.receipts / f"{tip}.json").exists()},
+        )
         (toy.repo / "untracked.txt").unlink()
 
         done = toy.gate("record-validate")
-        case("record-validate on a clean tree writes a receipt with exit code 0",
-             {"rc": 0, "receipt_rc": 0},
-             {"rc": done.returncode,
-              "receipt_rc": json.loads((toy.receipts / f"{tip}.json").read_text())["rc"]
-              if (toy.receipts / f"{tip}.json").exists() else None})
+        case(
+            "record-validate on a clean tree writes a receipt with exit code 0",
+            {"rc": 0, "receipt_rc": 0},
+            {
+                "rc": done.returncode,
+                "receipt_rc": json.loads((toy.receipts / f"{tip}.json").read_text())["rc"]
+                if (toy.receipts / f"{tip}.json").exists()
+                else None,
+            },
+        )
         first_receipt = json.loads((toy.receipts / f"{tip}.json").read_text())
         first_portable_path = toy.receipts / f"{tip}.portable.json"
-        first_portable = json.loads(first_portable_path.read_text()) if first_portable_path.exists() else {}
-        first_log_gz = toy.receipts / first_portable.get("log", {}).get("portable_file_name", "absent")
-        case("a revision-2 receipt carries controlled environment capture without a sterile claim",
-             {"revision": 2, "schema": True, "values": False, "sterile": False, "scratch_not_sterile": True},
-             {"revision": first_receipt.get("receipt_format_revision"),
-              "schema": first_receipt.get("environment", {}).get("schema") == ENVIRONMENT_SCHEMA,
-              "values": first_receipt.get("environment", {}).get("environment_control", {}).get("values_recorded"),
-              "sterile": first_receipt.get("environment", {}).get("boundary", {}).get("sterile_environment"),
-              "scratch_not_sterile": first_receipt.get("environment", {}).get("boundary", {}).get("scratch_is_not_sterile")})
-        case("record-validate writes a portable package binding the raw receipt and compressed complete log",
-             {"schema": True, "raw_digest": True, "log_gz": True, "noncryptographic": True},
-             {"schema": first_portable.get("schema") == PORTABLE_SCHEMA,
-              "raw_digest": first_portable.get("raw_receipt", {}).get("sha256") == sha256_file(toy.receipts / f"{tip}.json"),
-              "log_gz": first_log_gz.exists(),
-              "noncryptographic": first_portable.get("noncryptographic")})
-        case("the validate log path is attempt-specific rather than the overwritten per-commit path",
-             {"attempt_named": True, "legacy_absent": True},
-             {"attempt_named": (toy.receipts / f"{tip}.attempt-1.log").exists(),
-              "legacy_absent": not (toy.receipts / f"{tip}.log").exists()})
-        case("a validated head is still refused while a merge of its chain has no receipt",
-             1, decide(tip))
+        first_portable = (
+            json.loads(first_portable_path.read_text()) if first_portable_path.exists() else {}
+        )
+        first_log_gz = toy.receipts / first_portable.get("log", {}).get(
+            "portable_file_name", "absent"
+        )
+        case(
+            "a revision-2 receipt carries controlled environment capture without a sterile claim",
+            {
+                "revision": 2,
+                "schema": True,
+                "values": False,
+                "sterile": False,
+                "scratch_not_sterile": True,
+            },
+            {
+                "revision": first_receipt.get("receipt_format_revision"),
+                "schema": first_receipt.get("environment", {}).get("schema") == ENVIRONMENT_SCHEMA,
+                "values": first_receipt.get("environment", {})
+                .get("environment_control", {})
+                .get("values_recorded"),
+                "sterile": first_receipt.get("environment", {})
+                .get("boundary", {})
+                .get("sterile_environment"),
+                "scratch_not_sterile": first_receipt.get("environment", {})
+                .get("boundary", {})
+                .get("scratch_is_not_sterile"),
+            },
+        )
+        case(
+            "record-validate writes a portable package binding the raw receipt and compressed complete log",
+            {"schema": True, "raw_digest": True, "log_gz": True, "noncryptographic": True},
+            {
+                "schema": first_portable.get("schema") == PORTABLE_SCHEMA,
+                "raw_digest": first_portable.get("raw_receipt", {}).get("sha256")
+                == sha256_file(toy.receipts / f"{tip}.json"),
+                "log_gz": first_log_gz.exists(),
+                "noncryptographic": first_portable.get("noncryptographic"),
+            },
+        )
+        case(
+            "the validate log path is attempt-specific rather than the overwritten per-commit path",
+            {"attempt_named": True, "legacy_absent": True},
+            {
+                "attempt_named": (toy.receipts / f"{tip}.attempt-1.log").exists(),
+                "legacy_absent": not (toy.receipts / f"{tip}.log").exists(),
+            },
+        )
+        case(
+            "a validated head is still refused while a merge of its chain has no receipt",
+            1,
+            decide(tip),
+        )
 
         def validate_merge(sha: str) -> int:
             return toy.gate("record-validate", "--scratch", "--commit", sha).returncode
 
         merge_rcs = sorted({validate_merge(good_merge), validate_merge(bad_merge)})
-        case("a validation receipt is written for each exact merge head, green or failing, without moving HEAD",
-             [0, 1], merge_rcs)
-        case("the exact-merge receipts name the merge commits, not the checkout's HEAD",
-             [good_merge, bad_merge],
-             [json.loads((toy.receipts / f"{sha}.json").read_text())["commit"]
-              for sha in (good_merge, bad_merge)])
+        case(
+            "a validation receipt is written for each exact merge head, green or failing, without moving HEAD",
+            [0, 1],
+            merge_rcs,
+        )
+        case(
+            "the exact-merge receipts name the merge commits, not the checkout's HEAD",
+            [good_merge, bad_merge],
+            [
+                json.loads((toy.receipts / f"{sha}.json").read_text())["commit"]
+                for sha in (good_merge, bad_merge)
+            ],
+        )
         receipt_names_before = sorted(p.name for p in toy.receipts.glob("*.json"))
         done = toy.gate("record-validate", "--commit", good_merge)
         receipt_names_after = sorted(p.name for p in toy.receipts.glob("*.json"))
-        case("an in-place receipt of a commit other than HEAD is refused and writes nothing",
-             {"rc": 2, "receipts_before_after_same": True},
-             {"rc": done.returncode,
-              "receipts_before_after_same": receipt_names_before == receipt_names_after})
-        case("the gated ref is let through once the head and every merge have receipts", 0, decide(tip))
+        case(
+            "an in-place receipt of a commit other than HEAD is refused and writes nothing",
+            {"rc": 2, "receipts_before_after_same": True},
+            {
+                "rc": done.returncode,
+                "receipts_before_after_same": receipt_names_before == receipt_names_after,
+            },
+        )
+        case(
+            "the gated ref is let through once the head and every merge have receipts",
+            0,
+            decide(tip),
+        )
 
         receipt_path = toy.receipts / f"{tip}.json"
         good = receipt_path.read_text(encoding="utf-8")
@@ -2378,8 +2624,14 @@ def controls() -> dict:
             ("a receipt of another schema is refused", {"schema": "something.else"}),
             ("a receipt claiming a sterile environment is refused", {"sterile_environment": True}),
             ("a receipt claiming hosted evidence is refused", {"hosted_evidence": True}),
-            ("a revision-2 receipt without controlled-environment capture is refused", {"environment": None}),
-            ("a receipt format revision newer than the reader is refused", {"receipt_format_revision": 999}),
+            (
+                "a revision-2 receipt without controlled-environment capture is refused",
+                {"environment": None},
+            ),
+            (
+                "a receipt format revision newer than the reader is refused",
+                {"receipt_format_revision": 999},
+            ),
         ):
             receipt_path.write_text(render_json({**json.loads(good), **edit}), encoding="utf-8")
             case(name, 1, decide(tip))
@@ -2392,32 +2644,47 @@ def controls() -> dict:
         toy.write("validate.sh", "exit 3\n")
         failing = toy.commit("validate fails here")
         done = toy.gate("record-validate")
-        case("a failing run is recorded with the exit code of make (2 when a recipe fails) and "
-             "the push is refused",
-             {"rc": 1, "receipt_rc": 2, "push": 1},
-             {"rc": done.returncode,
-              "receipt_rc": json.loads((toy.receipts / f"{failing}.json").read_text())["rc"],
-              "push": decide(failing)})
+        case(
+            "a failing run is recorded with the exit code of make (2 when a recipe fails) and "
+            "the push is refused",
+            {"rc": 1, "receipt_rc": 2, "push": 1},
+            {
+                "rc": done.returncode,
+                "receipt_rc": json.loads((toy.receipts / f"{failing}.json").read_text())["rc"],
+                "push": decide(failing),
+            },
+        )
 
         toy.write("validate.sh", "echo changed >> value.txt\nexit 0\n")
         dirtying = toy.commit("validate passes and changes a tracked file")
         done = toy.gate("record-validate")
-        case("a run that passes and leaves the tree changed is refused",
-             {"rc": 1, "clean_after": False, "push": 1},
-             {"rc": done.returncode,
-              "clean_after": json.loads((toy.receipts / f"{dirtying}.json").read_text())["clean_after"],
-              "push": decide(dirtying)})
+        case(
+            "a run that passes and leaves the tree changed is refused",
+            {"rc": 1, "clean_after": False, "push": 1},
+            {
+                "rc": done.returncode,
+                "clean_after": json.loads((toy.receipts / f"{dirtying}.json").read_text())[
+                    "clean_after"
+                ],
+                "push": decide(dirtying),
+            },
+        )
         toy.git("checkout", "-q", "--", "value.txt")
 
         toy.write("validate.sh", "exit 0\n")
         final = toy.commit("validate passes again")
         done = toy.gate("record-validate", "--scratch")
-        case("record-validate --scratch reads the commit in a clone and writes its receipt",
-             {"rc": 0, "mode": "scratch_clone", "push": 0},
-             {"rc": done.returncode,
-              "mode": json.loads((toy.receipts / f"{final}.json").read_text())["mode"]
-              if (toy.receipts / f"{final}.json").exists() else None,
-              "push": decide(final)})
+        case(
+            "record-validate --scratch reads the commit in a clone and writes its receipt",
+            {"rc": 0, "mode": "scratch_clone", "push": 0},
+            {
+                "rc": done.returncode,
+                "mode": json.loads((toy.receipts / f"{final}.json").read_text())["mode"]
+                if (toy.receipts / f"{final}.json").exists()
+                else None,
+                "push": decide(final),
+            },
+        )
 
         # timeout and interruption evidence is durable without being a validation outcome.
         toy.write("validate.sh", "sleep 5\nexit 0\n")
@@ -2425,30 +2692,47 @@ def controls() -> dict:
         done = toy.gate("record-validate", "--validate-timeout", "1")
         slow_progress_path = validate_progress_path(toy.receipts, slow)
         slow_progress = json.loads(slow_progress_path.read_text(encoding="utf-8"))
-        case("an explicit validate timeout is incomplete evidence, never a failure receipt",
-             {"rc": 124, "receipt": False, "state": "timeout", "attempt_state": "timeout"},
-             {"rc": done.returncode,
-              "receipt": (toy.receipts / f"{slow}.json").exists(),
-              "state": slow_progress.get("state"),
-              "attempt_state": slow_progress["attempts"][-1].get("state")})
+        case(
+            "an explicit validate timeout is incomplete evidence, never a failure receipt",
+            {"rc": 124, "receipt": False, "state": "timeout", "attempt_state": "timeout"},
+            {
+                "rc": done.returncode,
+                "receipt": (toy.receipts / f"{slow}.json").exists(),
+                "state": slow_progress.get("state"),
+                "attempt_state": slow_progress["attempts"][-1].get("state"),
+            },
+        )
         done = toy.gate("record-validate", "--validate-timeout", "1")
         slow_progress = json.loads(slow_progress_path.read_text(encoding="utf-8"))
-        case("a repeated timeout uses a new immutable attempt log and preserves the first one",
-             {"rc": 124, "attempts": 2, "both_logs": True, "distinct_logs": True},
-             {"rc": done.returncode,
-              "attempts": len(slow_progress.get("attempts", [])),
-              "both_logs": all((toy.receipts / f"{slow}.attempt-{n}.log").exists() for n in (1, 2)),
-              "distinct_logs": slow_progress["attempts"][0].get("log") != slow_progress["attempts"][1].get("log")})
+        case(
+            "a repeated timeout uses a new immutable attempt log and preserves the first one",
+            {"rc": 124, "attempts": 2, "both_logs": True, "distinct_logs": True},
+            {
+                "rc": done.returncode,
+                "attempts": len(slow_progress.get("attempts", [])),
+                "both_logs": all(
+                    (toy.receipts / f"{slow}.attempt-{n}.log").exists() for n in (1, 2)
+                ),
+                "distinct_logs": slow_progress["attempts"][0].get("log")
+                != slow_progress["attempts"][1].get("log"),
+            },
+        )
         done = toy.gate("receipt-status")
-        case("receipt-status distinguishes the timeout from failure and absence of evidence",
-             {"rc": 1, "says_timeout": True},
-             {"rc": done.returncode, "says_timeout": "state is timeout" in done.stdout})
+        case(
+            "receipt-status distinguishes the timeout from failure and absence of evidence",
+            {"rc": 1, "says_timeout": True},
+            {"rc": done.returncode, "says_timeout": "state is timeout" in done.stdout},
+        )
         done = toy.gate("harvest-validate-progress")
-        case("harvesting a timeout writes no receipt and reruns nothing",
-             {"rc": 0, "receipt": False, "says_timeout": True},
-             {"rc": done.returncode,
-              "receipt": (toy.receipts / f"{slow}.json").exists(),
-              "says_timeout": "state timeout" in done.stdout})
+        case(
+            "harvesting a timeout writes no receipt and reruns nothing",
+            {"rc": 0, "receipt": False, "says_timeout": True},
+            {
+                "rc": done.returncode,
+                "receipt": (toy.receipts / f"{slow}.json").exists(),
+                "says_timeout": "state timeout" in done.stdout,
+            },
+        )
         planted_progress = json.loads(json.dumps(slow_progress))
         planted_progress["state"] = "running"
         planted_progress["attempts"][-1]["state"] = "running"
@@ -2457,12 +2741,16 @@ def controls() -> dict:
         slow_progress_path.write_text(render_json(planted_progress), encoding="utf-8")
         done = toy.gate("harvest-validate-progress")
         harvested = json.loads(slow_progress_path.read_text(encoding="utf-8"))
-        case("a dead running attempt is harvested as an unobserved interruption, not a failure",
-             {"rc": 0, "state": "interrupted", "kind": "unobserved_interruption", "receipt": False},
-             {"rc": done.returncode,
-              "state": harvested.get("state"),
-              "kind": harvested["attempts"][-1].get("interruption", {}).get("kind"),
-              "receipt": (toy.receipts / f"{slow}.json").exists()})
+        case(
+            "a dead running attempt is harvested as an unobserved interruption, not a failure",
+            {"rc": 0, "state": "interrupted", "kind": "unobserved_interruption", "receipt": False},
+            {
+                "rc": done.returncode,
+                "state": harvested.get("state"),
+                "kind": harvested["attempts"][-1].get("interruption", {}).get("kind"),
+                "receipt": (toy.receipts / f"{slow}.json").exists(),
+            },
+        )
 
         # the hook, through git itself
         case("the hook is not installed in a new clone", "not_installed", hook_state(toy.repo))
@@ -2471,34 +2759,62 @@ def controls() -> dict:
         toy.write("notes.txt", "a head nobody validated\n")
         unvalidated = toy.commit("a head nobody validated")
         done = toy.run(["git", "push", "-q", "origin", f"main:{gated}"])
-        remote_has = toy.run(["git", "--git-dir", str(toy.remote), "rev-parse", "--verify", "-q", gated])
-        case("git push of an unvalidated head to a gated ref is refused by the hook",
-             {"pushed": False, "refused_in_message": True},
-             {"pushed": done.returncode == 0 and remote_has.returncode == 0,
-              "refused_in_message": "REFUSED" in done.stderr})
-        done = toy.run(["git", "push", "-q", "origin", "main:refs/heads/contabench-wave9/some-lane"])
+        remote_has = toy.run(
+            ["git", "--git-dir", str(toy.remote), "rev-parse", "--verify", "-q", gated]
+        )
+        case(
+            "git push of an unvalidated head to a gated ref is refused by the hook",
+            {"pushed": False, "refused_in_message": True},
+            {
+                "pushed": done.returncode == 0 and remote_has.returncode == 0,
+                "refused_in_message": "REFUSED" in done.stderr,
+            },
+        )
+        done = toy.run(
+            ["git", "push", "-q", "origin", "main:refs/heads/contabench-wave9/some-lane"]
+        )
         case("git push of the same head to a lane branch goes through", 0, done.returncode)
         toy.gate("record-validate")
         done = toy.run(["git", "push", "-q", "origin", f"main:{gated}"])
-        remote_at = toy.run(["git", "--git-dir", str(toy.remote), "rev-parse", "--verify", "-q", gated])
-        case("git push goes through once the head has its receipt",
-             {"rc": 0, "remote_is_head": True},
-             {"rc": done.returncode, "remote_is_head": remote_at.stdout.strip() == unvalidated})
-        done = toy.run(["git", "push", "-q", "--no-verify", "origin", f"{child}:{gated}", "--force"])
+        remote_at = toy.run(
+            ["git", "--git-dir", str(toy.remote), "rev-parse", "--verify", "-q", gated]
+        )
+        case(
+            "git push goes through once the head has its receipt",
+            {"rc": 0, "remote_is_head": True},
+            {"rc": done.returncode, "remote_is_head": remote_at.stdout.strip() == unvalidated},
+        )
+        done = toy.run(
+            ["git", "push", "-q", "--no-verify", "origin", f"{child}:{gated}", "--force"]
+        )
         case("git push --no-verify goes past the hook (a limit, kept in view)", 0, done.returncode)
 
         adopted = adopt_receipts(toy.repo, toy.receipts)
-        case("adopt-receipts copies the receipts of ancestors and not that of HEAD",
-             {"head_adopted": False, "ancestor_adopted": True},
-             {"head_adopted": unvalidated in adopted, "ancestor_adopted": tip in adopted})
+        case(
+            "adopt-receipts copies the receipts of ancestors and not that of HEAD",
+            {"head_adopted": False, "ancestor_adopted": True},
+            {"head_adopted": unvalidated in adopted, "ancestor_adopted": tip in adopted},
+        )
         adopted_portable = toy.repo / RECEIPT_DIR_REL / f"{tip}.portable.json"
-        adopted_package = json.loads(adopted_portable.read_text()) if adopted_portable.exists() else {}
-        adopted_log = toy.repo / RECEIPT_DIR_REL / adopted_package.get("log", {}).get("portable_file_name", "absent")
-        case("adopt-receipts copies portable companions and compressed logs only beside the raw ancestor receipt",
-             {"portable": True, "log": True, "head_portable": False},
-             {"portable": adopted_portable.exists(),
-              "log": adopted_log.exists(),
-              "head_portable": (toy.repo / RECEIPT_DIR_REL / f"{unvalidated}.portable.json").exists()})
+        adopted_package = (
+            json.loads(adopted_portable.read_text()) if adopted_portable.exists() else {}
+        )
+        adopted_log = (
+            toy.repo
+            / RECEIPT_DIR_REL
+            / adopted_package.get("log", {}).get("portable_file_name", "absent")
+        )
+        case(
+            "adopt-receipts copies portable companions and compressed logs only beside the raw ancestor receipt",
+            {"portable": True, "log": True, "head_portable": False},
+            {
+                "portable": adopted_portable.exists(),
+                "log": adopted_log.exists(),
+                "head_portable": (
+                    toy.repo / RECEIPT_DIR_REL / f"{unvalidated}.portable.json"
+                ).exists(),
+            },
+        )
         source_log_name = adopted_package.get("log", {}).get("portable_file_name", "")
         source_compressed = toy.receipts / source_log_name
         original_compressed = source_compressed.read_bytes() if source_compressed.exists() else b""
@@ -2506,22 +2822,30 @@ def controls() -> dict:
         source_compressed.write_bytes(gzip.compress(b"substituted\n", compresslevel=9, mtime=0))
         adopt_receipts(toy.repo, toy.receipts)
         unchanged_after_bad_log = (
-            adopted_log.read_bytes() == original_adopted_compressed if adopted_log.exists() else False
+            adopted_log.read_bytes() == original_adopted_compressed
+            if adopted_log.exists()
+            else False
         )
         source_compressed.write_bytes(original_compressed)
-        case("adopt-receipts does not copy a compressed log whose bytes fail the package digests",
-             True,
-             unchanged_after_bad_log)
+        case(
+            "adopt-receipts does not copy a compressed log whose bytes fail the package digests",
+            True,
+            unchanged_after_bad_log,
+        )
         portable_text = adopted_portable.read_text(encoding="utf-8")
         unsafe_package = json.loads(portable_text)
         unsafe_package["log"]["portable_file_name"] = "../escape.log.gz"
         adopted_portable.write_text(render_json(unsafe_package), encoding="utf-8")
         unsafe_problems = receipt_tree_problems(toy.repo)
         adopted_portable.write_text(portable_text, encoding="utf-8")
-        case("a portable package whose compressed-log name escapes the flat artifact naming rule is refused",
-             True,
-             any("safely bind the commit and attempt" in problem for problem in unsafe_problems))
-        case("the receipts in the tree hold against the history", [], receipt_tree_problems(toy.repo))
+        case(
+            "a portable package whose compressed-log name escapes the flat artifact naming rule is refused",
+            True,
+            any("safely bind the commit and attempt" in problem for problem in unsafe_problems),
+        )
+        case(
+            "the receipts in the tree hold against the history", [], receipt_tree_problems(toy.repo)
+        )
 
         # Once the receipts are committed in a descendant, a clone no longer needs the local
         # receipt files of the merges themselves. The pushed head still needs its own green one.
@@ -2530,31 +2854,45 @@ def controls() -> dict:
         for merge in (good_merge, bad_merge):
             (toy.receipts / f"{merge}.json").unlink()
         done = toy.gate("record-validate")
-        case("a committed merge receipt is read when its local receipt file is absent",
-             {"record_rc": 0, "push": 0},
-             {"record_rc": done.returncode, "push": decide(adopted_tip)})
+        case(
+            "a committed merge receipt is read when its local receipt file is absent",
+            {"record_rc": 0, "push": 0},
+            {"record_rc": done.returncode, "push": decide(adopted_tip)},
+        )
 
         merge_doc = merge_validation(toy.repo, base, unvalidated, "toy")
         merge_rows = {r["commit"]: r for r in merge_doc["rows"]}
-        case("the merge-validation record marks a green exact-head merge receipt validated",
-             "validated", merge_rows[good_merge]["state"])
-        case("a merge whose suite does not collect is a collection failure even when its validate receipt failed",
-             {"state": "collection_failure", "receipt_kind": "failed"},
-             {"state": merge_rows[bad_merge]["state"],
-              "receipt_kind": merge_rows[bad_merge]["receipt"]["kind"]})
+        case(
+            "the merge-validation record marks a green exact-head merge receipt validated",
+            "validated",
+            merge_rows[good_merge]["state"],
+        )
+        case(
+            "a merge whose suite does not collect is a collection failure even when its validate receipt failed",
+            {"state": "collection_failure", "receipt_kind": "failed"},
+            {
+                "state": merge_rows[bad_merge]["state"],
+                "receipt_kind": merge_rows[bad_merge]["receipt"]["kind"],
+            },
+        )
         forged_mv = json.loads(json.dumps(merge_doc))
         forged_mv["rows"][0]["state"] = (
             "not_validated" if forged_mv["rows"][0]["state"] == "validated" else "validated"
         )
         problems_mv, history_mv = merge_validation_record_problems(toy.repo, forged_mv, "toy")
-        case("a hand-edited merge-validation state is refused", {"problems": True, "history": True},
-             {"problems": bool(problems_mv), "history": history_mv})
+        case(
+            "a hand-edited merge-validation state is refused",
+            {"problems": True, "history": True},
+            {"problems": bool(problems_mv), "history": history_mv},
+        )
 
         hook_path(toy.repo).write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
         done = toy.gate("install-hook")
-        case("install-hook leaves another hook as it is",
-             {"rc": 2, "state": "another_hook"},
-             {"rc": done.returncode, "state": hook_state(toy.repo)})
+        case(
+            "install-hook leaves another hook as it is",
+            {"rc": 2, "state": "another_hook"},
+            {"rc": done.returncode, "state": hook_state(toy.repo)},
+        )
     finally:
         toy.close()
     return {
@@ -2618,8 +2956,10 @@ def cmd_lanes(args) -> int:
             bad += bool(row_problems(row))
     finally:
         scratch.close()
-    print(f"{bad} of {len(args.refs)} lane tips do not collect or fail lint; repair on the lane "
-          f"or in the merge, before the merge is followed by another")
+    print(
+        f"{bad} of {len(args.refs)} lane tips do not collect or fail lint; repair on the lane "
+        f"or in the merge, before the merge is followed by another"
+    )
     return 2 if bad else 0
 
 
@@ -2633,8 +2973,13 @@ def cmd_step(args) -> int:
     problems = row_problems(row)
     if (ROOT / "scripts/generated_staleness.py").exists():
         since = row["parents"][0] if row["parents"] else None
-        cmd = [sys.executable if not args.python else _tools(args).python,
-               str(ROOT / "scripts/generated_staleness.py"), "audit", "--commit", row["commit"]]
+        cmd = [
+            sys.executable if not args.python else _tools(args).python,
+            str(ROOT / "scripts/generated_staleness.py"),
+            "audit",
+            "--commit",
+            row["commit"],
+        ]
         if since:
             cmd += ["--since", since]
         done = subprocess.run(cmd, cwd=ROOT, check=False)
@@ -2644,16 +2989,20 @@ def cmd_step(args) -> int:
         print(f"step: {p}")
     print(
         f"{row['commit'][:12]}: "
-        + ("nothing fails; the next merge can be made" if not problems else
-           "repair this commit before the next merge (it is not pushed: amend it or add a commit), "
-           "or go on and let the chain record say it failed")
+        + (
+            "nothing fails; the next merge can be made"
+            if not problems
+            else "repair this commit before the next merge (it is not pushed: amend it or add a commit), "
+            "or go on and let the chain record say it failed"
+        )
     )
     return 2 if problems else 0
 
 
 def cmd_chain(args) -> int:
-    doc = chain(ROOT, args.base, args.head, args.name, args.probe or [], _tools(args),
-                args.timeout, _log)
+    doc = chain(
+        ROOT, args.base, args.head, args.name, args.probe or [], _tools(args), args.timeout, _log
+    )
     if args.write:
         path = ROOT / CHAIN_DIR_REL / f"{args.name}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -2720,8 +3069,10 @@ def cmd_chain_check(args) -> int:
     for p in problems:
         print(p)
     if not problems:
-        print("the chain records are of the history they name, the receipts in the tree are of "
-              "their commits and the document blocks are what they give; nothing was run again")
+        print(
+            "the chain records are of the history they name, the receipts in the tree are of "
+            "their commits and the document blocks are what they give; nothing was run again"
+        )
     return 1 if problems else 0
 
 
@@ -2729,7 +3080,9 @@ def cmd_chain_report(args) -> int:
     for doc in load_chains(ROOT):
         print(f"chain {doc['name']}: {doc['base'][:12]}..{doc['head'][:12]}")
         for h in hosted_rows(ROOT, doc):
-            runs = ", ".join(f"{r['run_id']} {r['conclusion']} ({r['kind']})" for r in h["hosted_runs"])
+            runs = ", ".join(
+                f"{r['run_id']} {r['conclusion']} ({r['kind']})" for r in h["hosted_runs"]
+            )
             print(
                 f"  {h['commit'][:12]} {'testable    ' if h['testable'] else 'not testable'} "
                 f"receipt: {'in tree' if h['validate_receipt_in_tree'] else 'none'}; "
@@ -2825,7 +3178,9 @@ def cmd_receipt_status(args) -> int:
     sha = _git(ROOT, "rev-parse", f"{args.commit}^{{commit}}").strip()
     why = receipt_refusal(ROOT, sha, receipts_dir(ROOT), gate_config(ROOT)["required_command"])
     if why is None:
-        print(f"{sha[:12]}: a receipt of `{gate_config(ROOT)['required_command']}` with exit code 0 is of this commit")
+        print(
+            f"{sha[:12]}: a receipt of `{gate_config(ROOT)['required_command']}` with exit code 0 is of this commit"
+        )
         return 0
     progress = load_validate_progress(validate_progress_path(receipts_dir(ROOT), sha))
     if progress is not None:
@@ -2891,7 +3246,9 @@ def cmd_controls(args) -> int:
     if not path.exists() or path.read_text(encoding="utf-8") != text:
         print(f"{CONTROLS_REL} is not what the script gives; make integration-gate-controls")
         return 1
-    print(f"{CONTROLS_REL}: {doc['held']} of {doc['cases']} planted cases held, and the record is current")
+    print(
+        f"{CONTROLS_REL}: {doc['held']} of {doc['cases']} planted cases held, and the record is current"
+    )
     return 0 if doc["held"] == doc["cases"] else 2
 
 

@@ -71,7 +71,11 @@ def _write_synthetic_package(tmp_path: Path, *, rc: int = 0) -> Path:
         "clean_before": True,
         "clean_after": True,
         "environment": environment,
-        "progress": {"file": f"progress/{sha}.json", "machine_local_path_recorded": False, "attempt": 1},
+        "progress": {
+            "file": f"progress/{sha}.json",
+            "machine_local_path_recorded": False,
+            "attempt": 1,
+        },
     }
     raw_text = json.dumps(raw, indent=2) + "\n"
     raw_path = tmp_path / f"{sha}.json"
@@ -136,7 +140,9 @@ def test_committed_receipts_are_legacy_limited_and_never_promoted() -> None:
     assert "hosted CI matrix evidence" in controls["never_accepted_as"]
 
 
-def test_verify_file_validates_artifact_integrity_without_turning_it_into_a_pass(tmp_path: Path) -> None:
+def test_verify_file_validates_artifact_integrity_without_turning_it_into_a_pass(
+    tmp_path: Path,
+) -> None:
     package = _write_synthetic_package(tmp_path, rc=2)
     verdict = vp.verify_package(package, repo=ROOT)
     assert verdict["valid"] is True
@@ -170,7 +176,10 @@ def test_verify_file_refuses_command_or_environment_substitution(tmp_path: Path)
     package.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     verdict = vp.verify_package(package, repo=ROOT)
     assert verdict["valid"] is False
-    assert any("required validate command" in problem or "disagree on command" in problem for problem in verdict["problems"])
+    assert any(
+        "required validate command" in problem or "disagree on command" in problem
+        for problem in verdict["problems"]
+    )
 
     package = _write_synthetic_package(tmp_path)
     doc = json.loads(package.read_text(encoding="utf-8"))
@@ -180,7 +189,9 @@ def test_verify_file_refuses_command_or_environment_substitution(tmp_path: Path)
     package.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     verdict = vp.verify_package(package, repo=ROOT)
     assert verdict["valid"] is False
-    assert any("not the raw receipt's environment capture" in problem for problem in verdict["problems"])
+    assert any(
+        "not the raw receipt's environment capture" in problem for problem in verdict["problems"]
+    )
 
 
 def test_verify_file_refuses_an_unbound_or_pathlike_compressed_log_name(tmp_path: Path) -> None:
@@ -206,7 +217,9 @@ def test_verify_file_refuses_digest_or_git_binding_substitution(tmp_path: Path) 
     package.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     verdict = vp.verify_package(package, repo=ROOT)
     assert verdict["valid"] is False
-    assert any("git tree" in problem or "disagree on tree" in problem for problem in verdict["problems"])
+    assert any(
+        "git tree" in problem or "disagree on tree" in problem for problem in verdict["problems"]
+    )
 
     package = _write_synthetic_package(tmp_path)
     doc = json.loads(package.read_text(encoding="utf-8"))
@@ -214,7 +227,10 @@ def test_verify_file_refuses_digest_or_git_binding_substitution(tmp_path: Path) 
     package.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     verdict = vp.verify_package(package, repo=ROOT)
     assert verdict["valid"] is False
-    assert any("not exactly the machine-independent raw receipt" in problem for problem in verdict["problems"])
+    assert any(
+        "not exactly the machine-independent raw receipt" in problem
+        for problem in verdict["problems"]
+    )
 
     package = _write_synthetic_package(tmp_path)
     compressed_name = json.loads(package.read_text(encoding="utf-8"))["log"]["portable_file_name"]
