@@ -77,7 +77,9 @@ The workflow currently declares a 45-minute job timeout. That number is read fro
 updating both. The timeout is a configured bound. If a job is cancelled at or near the bound,
 the disclosure may say that the cancellation occurred under that configuration and may quote the
 runner's own annotation when one exists. It may not say the timeout caused the cancellation
-unless the hosted record itself says so.
+unless the hosted record itself says so. When the record does carry that annotation,
+`run-status` classifies the job as a platform-annotated timeout cancellation; that class is
+exactly not green evidence and not a failed-test classification.
 
 A completed failure is different from a cancellation. If both matrix jobs complete `failure`,
 the timeout did not prevent completion of that run; the validation result is red on its own

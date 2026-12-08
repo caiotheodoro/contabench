@@ -80,20 +80,67 @@ def workflow_timeout_minutes(text: str) -> int | None:
 
 
 def cancellation_disclosure(timeout_minutes: int | None) -> dict[str, Any]:
-    """How a cancelled job is described. The timeout explains a bound, never a cause."""
+    """How a cancelled job is described. A bare timeout is a bound, never a cause."""
     return {
         "rule": (
             "A cancelled conclusion is neither a green validation nor a failed test. Report "
             "the run, job, attempt, commit, timestamps, what the log had completed, and the "
             "workflow's declared timeout separately. Do not infer why the hosted runner "
-            "cancelled the job."
+            "cancelled the job. When the platform's own annotation explicitly says the job "
+            "exceeded its maximum execution time, quote that as a platform-stated timeout "
+            "cancellation; that annotation is still not a pytest failure or green evidence."
         ),
         "declared_timeout_minutes": timeout_minutes,
         "timeout_meaning": (
             "The maximum the commit declares for one hosted job. A cancellation at or near "
             "that duration is consistent with the bound but is not proof of its cause."
         ),
+        "platform_annotation_meaning": (
+            "A platform annotation explicitly stating that the maximum execution time was "
+            "exceeded is direct platform-visible timeout-cancellation evidence, not an "
+            "inference from elapsed time; it still says nothing about test correctness."
+        ),
     }
+
+
+_TIMEOUT_ANNOTATION_RE = re.compile(r"maximum execution time", flags=re.I)
+
+
+def platform_timeout_annotations(job: dict[str, Any]) -> list[dict[str, Any]]:
+    """Timeout annotations explicitly present on one hosted job record.
+
+    Elapsed time alone is never upgraded to a cause. This reader only recognizes the platform's
+    own annotation text when the record carries it, and copies the annotation fields relevant to
+    disclosure without treating them as test evidence.
+    """
+    rows = []
+    annotations = job.get("annotations")
+    if not isinstance(annotations, list):
+        return rows
+    for annotation in annotations:
+        if not isinstance(annotation, dict):
+            continue
+        message = annotation.get("message")
+        if not isinstance(message, str) or _TIMEOUT_ANNOTATION_RE.search(message) is None:
+            continue
+        rows.append(
+            {
+                "message": message,
+                "annotation_level": annotation.get("annotation_level"),
+                "title": annotation.get("title"),
+                "path": annotation.get("path"),
+            }
+        )
+    return rows
+
+
+def cancelled_job_classification(job: dict[str, Any]) -> str | None:
+    """The exact cancellation class of one job, limited to what the record itself carries."""
+    if job.get("conclusion") != "cancelled":
+        return None
+    if platform_timeout_annotations(job):
+        return "platform_annotated_timeout_cancellation_not_a_test_failure"
+    return "cancelled_without_timeout_annotation_read_cause_not_inferred"
 
 
 def classify_run(run: dict[str, Any], jobs: list[dict[str, Any]] | None = None) -> dict[str, Any]:
@@ -119,6 +166,8 @@ def classify_run(run: dict[str, Any], jobs: list[dict[str, Any]] | None = None) 
                 for step in job.get("steps") or []
                 if step.get("conclusion") not in ("success", "skipped", None)
             ],
+            "cancellation_classification": cancelled_job_classification(job),
+            "timeout_annotations": platform_timeout_annotations(job),
         }
         for job in sorted(jobs, key=lambda row: str(row.get("name")))
     ]
@@ -160,6 +209,12 @@ def classify_run(run: dict[str, Any], jobs: list[dict[str, Any]] | None = None) 
         and conclusion == "success",
         "can_answer_a_not_green_observation": status == "completed" and conclusion == "success",
         "safe_next_action": action,
+        "platform_annotated_timeout_cancelled_jobs": [
+            row["name"]
+            for row in job_rows
+            if row["cancellation_classification"]
+            == "platform_annotated_timeout_cancellation_not_a_test_failure"
+        ],
         "jobs": job_rows,
     }
 
@@ -496,7 +551,16 @@ def run_status(root: Path, sha: str, run_id: int | None = None) -> dict[str, Any
     jobs = _gh_json(
         f"repos/{ci_receipt.REPOSITORY}/actions/runs/{run['id']}/jobs?filter=all&per_page=100"
     )["jobs"]
-    classified = classify_run(detailed, jobs)
+    annotated_jobs = []
+    for job in jobs:
+        row = dict(job)
+        job_id = row.get("id")
+        if isinstance(job_id, int):
+            row["annotations"] = _gh_json(
+                f"repos/{ci_receipt.REPOSITORY}/check-runs/{job_id}/annotations"
+            )
+        annotated_jobs.append(row)
+    classified = classify_run(detailed, annotated_jobs)
     text = workflow_text(root, sha)
     timeout = workflow_timeout_minutes(text)
     return {
