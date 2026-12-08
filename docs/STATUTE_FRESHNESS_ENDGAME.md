@@ -46,7 +46,7 @@ run, a test run, an owner policy or permission to execute.
 | killed rows still supported | 51 |
 | killed rows not supported | 0 |
 | survivors in report | 0 |
-| differing files | 13 |
+| differing files | 17 |
 | differing row-bearing files | 0 |
 
 ### 2. Exact gap decomposition, file by file
@@ -56,12 +56,16 @@ run, a test run, an owner policy or permission to execute.
 | `tests/test_ci_conversion_execution.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_merged_runs.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_receipt.py` | changed | executing_not_row_bearing | True | — | False |
+| `tests/test_ci_recording_followers.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_recording_order.py` | changed | executing_not_row_bearing | True | — | False |
+| `tests/test_ci_run_displacement.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_wave15_run_classification.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_evidence_provenance.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_final_validation_chain.py` | changed | control_bearing | True | — | True |
 | `tests/test_gb_grant_strict_boundaries.py` | added | executing_not_row_bearing | True | — | False |
 | `tests/test_generated_staleness.py` | changed | control_bearing | True | — | True |
+| `tests/test_named_defect_logged_run.py` | changed | executing_not_row_bearing | True | — | False |
+| `tests/test_operator_evidence_endgame.py` | added | executing_not_row_bearing | True | — | False |
 | `tests/test_operator_evidence_execution_matrix.py` | added | executing_not_row_bearing | True | — | False |
 | `tests/test_operator_execution_runbook.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_reproducibility_boundary.py` | changed | control_bearing | True | — | True |

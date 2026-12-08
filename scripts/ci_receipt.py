@@ -63,10 +63,14 @@ OBSERVATIONS_DOC = "docs/CI_OBSERVATIONS.md"
 RECORDING_PATHS = (f"{EVIDENCE}/", RECEIPT, OBSERVATIONS_DOC)
 # DECISIONS.md D144. Files outside the recording paths that print a digest of the receipt, so
 # that a recording moves them: the paper's provenance table lists every file a generated part
-# is read from with the first characters of its SHA-256, and the receipt is one of them. They
+# is read from with the first characters of its SHA-256, and the receipt is one of them; the
+# run-displacement operator packet also carries the digest of the receipt it reads. They
 # are not recording paths. A change to one of them is told apart from any other change only
 # by `receipt_digest_only`, which reads both trees.
-RECEIPT_DIGEST_HOLDERS = ("paper/generated/tab-provenance.tex",)
+RECEIPT_DIGEST_HOLDERS = (
+    "data/integration/ci_run_displacement_operator_packet.json",
+    "paper/generated/tab-provenance.tex",
+)
 DIGEST_LENGTH = 12
 REPOSITORY = "caiotheodoro/contabench"
 WORKFLOW_PATH = ".github/workflows/validate.yml"
