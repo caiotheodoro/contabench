@@ -296,7 +296,7 @@ def merge_rows(repo: Path, base: str, head: str, name: str) -> list[dict[str, An
                     }.get(receipt.get("kind"), "exact_receipt_absent"),
                     "exact_command": f"make validate-receipt SCRATCH=1 COMMIT={sha}",
                     "local_receipt_json": f"<receipts-dir>/{sha}.json",
-                    "local_receipt_log": f"<receipts-dir>/{sha}.log",
+                    "local_receipt_log": f"<receipts-dir>/{sha}.attempt-N.log",
                     "committed_receipt_json_after_adoption": f"{RECEIPT_DIR_REL}/{sha}.json",
                 },
             }
@@ -380,7 +380,15 @@ def build_backfill(repo: Path, base: str, head: str, name: str) -> dict[str, Any
             "exact_validate_receipt": {
                 "command_template": "make validate-receipt SCRATCH=1 COMMIT=<merge-commit>",
                 "implementation": "scripts/integration_gate.py record-validate --scratch --commit <merge-commit>",
-                "writes_outside_tree": ".git/contabench/validate_receipts/<merge-commit>.json and .log",
+                "writes_outside_tree": (
+                    ".git/contabench/validate_receipts/<merge-commit>.json and "
+                    "<merge-commit>.attempt-N.log"
+                ),
+                "attempt_log_rule": (
+                    "N is the exact validate attempt number allocated in the progress document; "
+                    "the runner opens that path create-only, and a pre-repair <merge-commit>.log "
+                    "is historical evidence it never truncates"
+                ),
                 "ordering": "sequential, one validation process at a time",
                 "failure_rule": (
                     "a non-zero receipt is exact evidence of failure and is never edited, "

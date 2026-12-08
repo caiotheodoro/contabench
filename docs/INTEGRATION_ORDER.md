@@ -23,7 +23,9 @@ history stays as it is, and the record below says which of its commits cannot be
    `$CONTABENCH_VALIDATE_RECEIPTS`). Before the command starts it also writes durable progress
    under `progress/` beside the receipts: attempt, process identity, output-log counters, last
    observed output line and whether the attempt finished, was interrupted or reached an explicit
-   runner bound (`VALIDATE_TIMEOUT=seconds`). A timeout or interruption is incomplete evidence,
+   runner bound (`VALIDATE_TIMEOUT=seconds`). Each attempt writes its own create-only
+   `<sha>.attempt-N.log`; a pre-repair `<sha>.log` is never truncated or folded into a new
+   attempt and remains historical evidence. A timeout or interruption is incomplete evidence,
    never a validation failure. `make validate-receipt-harvest` reads that state without rerunning
    anything and marks a dead attempt still marked running as an unobserved interruption; it does
    not infer the signal, cancellation source or machine stop. The exact unsegmented command cannot

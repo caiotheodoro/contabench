@@ -19,8 +19,10 @@ commits are pushed and stay as they are. This script does not rewrite one. It do
 3. `record-validate` runs `make validate` on a clean tree and writes a receipt outside the tree:
    commit, tree, exit code, whether the tree was clean before and after. Durable progress is
    written before the command starts; an interrupted or explicitly timed-out runner is incomplete
-   evidence, never a validation failure. `harvest-validate-progress` marks a dead running attempt
-   interrupted without rerunning anything. A commit cannot hold a receipt of itself;
+   evidence, never a validation failure. Every attempt writes its own create-only
+   `<sha>.attempt-N.log`; a pre-repair `<sha>.log` is never truncated or folded into a new
+   attempt and remains historical evidence. `harvest-validate-progress` marks a dead running
+   attempt interrupted without rerunning anything. A commit cannot hold a receipt of itself;
    `adopt-receipts` copies the receipts of ancestors into the tree later.
 4. `pre-push` is a git hook (`install-hook`). A push that updates a ref matching
    `data/integration/push_gate.json` is refused unless a receipt with exit code 0 is of the
@@ -845,6 +847,19 @@ def validate_progress_path(out_dir: Path, sha: str) -> Path:
     return out_dir / "progress" / f"{sha}.json"
 
 
+def validate_log_path(out_dir: Path, sha: str, attempt_number: int) -> Path:
+    """The create-only log path of one exact validate attempt.
+
+    Attempt numbers are allocated monotonically in the progress document, so a later attempt
+    never reuses the path an earlier timeout or interruption row names. A pre-repair
+    `<sha>.log` left by wave-18 is outside this namespace and remains untouched as historical
+    evidence.
+    """
+    if int(attempt_number) < 1:
+        raise RuntimeError("validate attempt numbers start at 1")
+    return out_dir / f"{sha}.attempt-{int(attempt_number)}.log"
+
+
 def initial_validate_progress(repo: Path, sha: str, tree: str, command: str) -> dict:
     return {
         "schema": PROGRESS_SCHEMA,
@@ -876,6 +891,7 @@ def initial_validate_progress(repo: Path, sha: str, tree: str, command: str) -> 
         "limits": [
             "a running row with a dead recorded process is harvested as an unobserved interruption; the exact signal or killer is not inferred",
             "output progress is the validate output observed by this runner, not independent proof of pytest internals",
+            "attempt logs are durable create-only files, but the directory is operator-writable and not cryptographic authenticity",
             "the file is provenance a person can edit, not cryptographic authenticity",
         ],
     }
@@ -975,6 +991,7 @@ def begin_validate_progress(
         "state": "running",
         "mode": mode,
         "started_utc": _now(),
+        "log": str(validate_log_path(out_dir, sha, number)),
         "pid": os.getpid(),
         "pid_start_time": pid_start_time(os.getpid()),
         "progress": {
@@ -1035,9 +1052,14 @@ def terminate_process_tree(proc: subprocess.Popen) -> None:
         proc.wait()
 
 
+def open_validate_log(log_path: Path):
+    """Open one validate log create-only, before the validate process is allowed to start."""
+    return open(log_path, "x", encoding="utf-8", buffering=1)
+
+
 def stream_validate_process(
     proc: subprocess.Popen,
-    log_path: Path,
+    log,
     progress_doc: dict,
     progress_path: Path,
     attempt_number: int,
@@ -1064,7 +1086,7 @@ def stream_validate_process(
     attempt = current_validate_attempt(progress_doc, attempt_number)
     saw_end = False
     try:
-        with open(log_path, "w", encoding="utf-8", buffering=1) as log:
+        with log:
             while not saw_end:
                 try:
                     kind, value = lines.get(timeout=0.1)
@@ -1155,7 +1177,6 @@ def record_validate(
             "set aside the changes, or use --scratch to read the commit alone"
         )
     out_dir.mkdir(parents=True, exist_ok=True)
-    log_path = out_dir / f"{sha}.log"
     argv = command.split()
     scratch = None
     cwd = repo
@@ -1171,14 +1192,20 @@ def record_validate(
     progress_doc, progress_file, attempt_number = begin_validate_progress(
         repo, out_dir, sha, tree, command, mode
     )
+    log_path = Path(current_validate_attempt(progress_doc, attempt_number)["log"])
     started = _now()
 
     def term_handler(signum, frame) -> None:  # noqa: ARG001
         raise ValidateRunInterrupted(signal.Signals(signum).name)
 
     old_term = signal.signal(signal.SIGTERM, term_handler)
+    log = None
     try:
         try:
+            # Reserve the immutable attempt log before validation can start. If this create-only
+            # open fails, no validate process runs and the pre-existing bytes are left exactly as
+            # they were.
+            log = open_validate_log(log_path)
             proc = subprocess.Popen(
                 argv,
                 cwd=cwd,
@@ -1190,7 +1217,7 @@ def record_validate(
                 start_new_session=True,
             )
             rc = stream_validate_process(
-                proc, log_path, progress_doc, progress_file, attempt_number, validate_timeout
+                proc, log, progress_doc, progress_file, attempt_number, validate_timeout
             )
         except ValidateRunTimeout as exc:
             finish_validate_progress(
@@ -1215,7 +1242,27 @@ def record_validate(
                 log=str(log_path),
             )
             raise
+        except FileExistsError:
+            finish_validate_progress(
+                progress_file,
+                progress_doc,
+                attempt_number,
+                "interrupted",
+                interruption={
+                    "kind": "log_path_collision",
+                    "detail": (
+                        "the create-only immutable validate log path already existed; "
+                        "no validate process was started and the existing bytes were not opened"
+                    ),
+                    "validation_failure": False,
+                },
+                log=str(log_path),
+                log_written=False,
+            )
+            raise
         except Exception as exc:
+            if log is not None and not log.closed:
+                log.close()
             finish_validate_progress(
                 progress_file,
                 progress_doc,
