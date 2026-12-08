@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Rebuild the CI receipt, the paper files that print it and the reproducibility boundary, in dependency order.
+"""Rebuild the CI receipt, the exact CI input-provenance followers, the paper files and the reproducibility boundary, in dependency order.
 
 `paper/generated/tab-provenance.tex` pins the digest of `data/manifests/ci_receipt.json`.
-After CI evidence is fetched, the receipt must therefore be rebuilt before the paper files.
+`data/integration/ci_run_displacement_operator_packet.json` pins the receipt and ledger hashes
+it reads. After CI evidence is fetched, the receipt must therefore be rebuilt before either
+follower.
 A CI-recording commit also carries a dated `DECISIONS.md` entry, and
 `data/manifests/reproducibility_boundary.json` pins the hash of `DECISIONS.md` among its inputs:
 the wave-17 final recording commit left that boundary stale because this fixed point did not own
@@ -18,7 +20,9 @@ and observations table, `scripts/paper.py` for `paper/generated`, and
 nothing, calls no model, builds no split, runs no live RFB comparison and no probe, and decides
 nothing about whether a recording state is acceptable (DECISIONS.md D144). Entries of
 `DECISIONS.md` written outside a CI-recording commit can still stale the boundary; the fixed
-point does not remove that obligation, it makes the recording path unable to forget it.
+point does not remove that obligation, it makes the recording path unable to forget it. The
+displacement packet remains an undecided operator packet: rebuilding it records no run and
+chooses no displacement policy.
 """
 
 from __future__ import annotations
@@ -35,6 +39,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "src"))
 
 import ci_receipt  # noqa: E402
+import ci_run_displacement  # noqa: E402
 import reproducibility_boundary  # noqa: E402
 
 import paper  # noqa: E402
@@ -83,8 +88,9 @@ def run_to_fixed_point(
 
 
 def regenerate_once(root: Path) -> None:
-    """One complete pass in dependency order: receipt first, paper files second, boundary last."""
+    """One complete pass in dependency order: receipt, CI input followers, paper, boundary."""
     ci_receipt.write_build(root, ci_receipt.build_receipt(root))
+    ci_run_displacement.write_packet(root)
     paper.build(root)
     reproducibility_boundary.write_outputs(root)
 
@@ -97,6 +103,7 @@ def follower_outputs(root: Path) -> list[str]:
         {
             ci_receipt.RECEIPT,
             ci_receipt.OBSERVATIONS_DOC,
+            ci_run_displacement.OPERATOR_PACKET,
             reproducibility_boundary.MANIFEST_REL,
             reproducibility_boundary.DOC_REL,
             *paper_outputs,
@@ -128,7 +135,8 @@ def main() -> int:
     print(
         f"ci-recording-followers: fixed point after {report['passes']} complete pass"
         f"{'es' if report['passes'] != 1 else ''}; {len(report['outputs'])} outputs "
-        "are byte-stable (receipt first, paper second, reproducibility boundary last); paper gate clean"
+        "are byte-stable (receipt first, displacement packet second, paper third, "
+        "reproducibility boundary last); paper gate clean"
     )
     return 0
 

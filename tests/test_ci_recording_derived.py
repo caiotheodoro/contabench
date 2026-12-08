@@ -5,7 +5,8 @@ SHA-256 of every file a generated part is read from, the CI receipt among them, 
 records a run and leaves that table alone fails the gate that rebuilds it, and one that rebuilds
 it differs from the green commit outside the recording paths (D138). `head_status` now reads
 such a file in both trees. When the receipt's digest on the line that names the receipt is all
-that moved, and it is the digest of the receipt the commit holds, the state is
+that moved in the paper table, or the receipt and ledger input digests are all that moved in the
+run-displacement packet, each the digest of the input file the commit holds, the state is
 `recording_and_derived_since_green`. It is a state of its own, weaker than
 `recording_only_since_green`, and the gate does not accept it unless told to.
 
@@ -124,7 +125,7 @@ def test_a_recording_that_rebuilds_the_table_has_a_state_of_its_own(repo: Path) 
     assert since["n_paths_changed_outside_recording_paths"] == 1
     assert since["n_paths_changed_that_are_neither"] == 0
     assert since["receipt_digest_holders_changed"] == [
-        {"path": HOLDER, "only_the_receipt_digest_moved": True, "why_not": None}
+        {"path": HOLDER, "only_recording_input_digests_moved": True, "why_not": None}
     ]
     # Still no observation of the commit, and the report says so in the same words.
     assert status["has_an_observation_in_this_receipt"] is False
@@ -137,6 +138,85 @@ def test_a_recording_that_rebuilds_the_table_has_a_state_of_its_own(repo: Path) 
             "prints_the_digest_of_this_commits_receipt": True,
         }
     ]
+
+
+def _full_digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _displacement_packet(
+    receipt_text: str, ledger_text: str, *, script_digest: str = "0" * 64
+) -> str:
+    """A small input-provenance packet in the shape D273 writes: one input and digest a line."""
+    return (
+        "{\n"
+        '  "inputs": {\n'
+        f'    "ledger": "{ci.LEDGER}#sha256:{_full_digest(ledger_text)}",\n'
+        f'    "receipt": "{ci.RECEIPT}#sha256:{_full_digest(receipt_text)}",\n'
+        f'    "script": "scripts/ci_run_displacement.py#sha256:{script_digest}"\n'
+        "  }\n"
+        "}\n"
+    )
+
+
+def test_the_displacement_packet_may_move_only_the_receipt_and_ledger_input_digests(
+    repo: Path,
+) -> None:
+    """D273's packet is an exact input-provenance follower. A recording may move its receipt
+    and ledger hashes together; a change to any other input line is content."""
+    receipt_0 = ci.dump({"observations": []})
+    ledger_0 = '{"runs": []}\n'
+    c = _commit(
+        repo,
+        {
+            "src/a.py": "1\n",
+            ci.RECEIPT: receipt_0,
+            ci.LEDGER: ledger_0,
+            ci.RUN_DISPLACEMENT_OPERATOR_PACKET: _displacement_packet(receipt_0, ledger_0),
+        },
+        "content",
+    )
+    receipt_1 = {"observations": [_obs(c, True, 1)]}
+    receipt_text = ci.dump(receipt_1)
+    ledger_1 = '{"runs": [{"id": 1}]}\n'
+    files = {
+        ci.RECEIPT: receipt_text,
+        ci.LEDGER: ledger_1,
+        f"{ci.EVIDENCE}/{c}/run.json": "{}\n",
+        ci.RUN_DISPLACEMENT_OPERATOR_PACKET: _displacement_packet(receipt_text, ledger_1),
+    }
+    r = _commit(repo, files, "record; the packet input hashes follow")
+    status = ci.head_status(repo, receipt_1, r)
+    assert status["state"] == STATE
+    holders = status["since_the_observed_ancestor"]["receipt_digest_holders_changed"]
+    assert holders == [
+        {
+            "path": ci.RUN_DISPLACEMENT_OPERATOR_PACKET,
+            "only_recording_input_digests_moved": True,
+            "why_not": None,
+        }
+    ]
+
+    c2 = _commit(repo, {"src/a.py": "2\n"}, "more content")
+    receipt_2 = {"observations": [*receipt_1["observations"], _obs(c2, True, 2)]}
+    receipt_text_2 = ci.dump(receipt_2)
+    ledger_2 = '{"runs": [{"id": 1}, {"id": 2}]}\n'
+    bad_packet = _displacement_packet(receipt_text_2, ledger_2, script_digest="1" + "0" * 63)
+    r2 = _commit(
+        repo,
+        {
+            ci.RECEIPT: receipt_text_2,
+            ci.LEDGER: ledger_2,
+            f"{ci.EVIDENCE}/{c2}/run.json": "{}\n",
+            ci.RUN_DISPLACEMENT_OPERATOR_PACKET: bad_packet,
+        },
+        "record; the script input moved too",
+    )
+    status = ci.head_status(repo, receipt_2, r2)
+    assert status["state"] == "content_since_green"
+    holder = status["since_the_observed_ancestor"]["receipt_digest_holders_changed"][0]
+    assert holder["only_recording_input_digests_moved"] is False
+    assert "neither the receipt nor the run ledger" in holder["why_not"]
 
 
 def test_the_state_is_not_accepted_unless_the_gate_is_told_to() -> None:
@@ -207,7 +287,7 @@ def _refused(status: dict, why: str) -> None:
     since = status["since_the_observed_ancestor"]
     assert since["n_paths_changed_that_are_neither"] >= 1
     (holder,) = since["receipt_digest_holders_changed"]
-    assert holder["only_the_receipt_digest_moved"] is False
+    assert holder["only_recording_input_digests_moved"] is False
     assert why in holder["why_not"], holder["why_not"]
 
 
@@ -274,7 +354,7 @@ def test_a_right_table_beside_any_other_change_is_content(repo: Path) -> None:
     status = ci.head_status(repo, receipt, r)
     assert status["state"] == "content_since_green"
     since = status["since_the_observed_ancestor"]
-    assert since["receipt_digest_holders_changed"][0]["only_the_receipt_digest_moved"] is True
+    assert since["receipt_digest_holders_changed"][0]["only_recording_input_digests_moved"] is True
     assert since["n_paths_changed_that_are_neither"] == 1
 
 
@@ -415,10 +495,13 @@ def test_the_listed_files_are_the_only_ones_that_print_the_receipts_digest() -> 
     assert found == set(ci.RECEIPT_DIGEST_HOLDERS), sorted(found)
     row = _receipt_row()
     assert row.count(digest[: ci.DIGEST_LENGTH]) == 1
-    # No file prints a digest of the table or of the ledger, so nothing follows at one remove.
+    # No file prints a digest of the table or of a listed holder. The displacement packet is
+    # the one deliberate follower at one remove: it prints the ledger digest as an input hash,
+    # and the scan above holds it as a receipt-digest holder. Nothing else does.
     for rel in (ci.OBSERVATIONS_DOC, ci.LEDGER, *ci.RECEIPT_DIGEST_HOLDERS):
         other = ci.sha256_bytes((ROOT / rel).read_bytes())[: ci.DIGEST_LENGTH]
-        assert _files_printing(other) == set(), rel
+        expected = {ci.RUN_DISPLACEMENT_OPERATOR_PACKET} if rel == ci.LEDGER else set()
+        assert _files_printing(other) == expected, rel
 
 
 def _in_this_clone(sha: str) -> None:
@@ -464,7 +547,7 @@ def test_the_commit_of_d138_is_content_under_the_rule_too() -> None:
     since = status["since_the_observed_ancestor"]
     (holder,) = since["receipt_digest_holders_changed"]
     assert holder["path"] == HOLDER
-    assert holder["only_the_receipt_digest_moved"] is False
+    assert holder["only_recording_input_digests_moved"] is False
     assert "lines differ" in holder["why_not"]
     assert CONSEQUENCES in since["paths_changed_outside_recording_paths"]
     assert "DECISIONS.md" in since["paths_changed_outside_recording_paths"]

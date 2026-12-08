@@ -64,13 +64,21 @@ RECORDING_PATHS = (f"{EVIDENCE}/", RECEIPT, OBSERVATIONS_DOC)
 # DECISIONS.md D144. Files outside the recording paths that print a digest of the receipt, so
 # that a recording moves them: the paper's provenance table lists every file a generated part
 # is read from with the first characters of its SHA-256, and the receipt is one of them; the
-# run-displacement operator packet also carries the digest of the receipt it reads. They
-# are not recording paths. A change to one of them is told apart from any other change only
-# by `receipt_digest_only`, which reads both trees.
+# run-displacement operator packet also carries exact input digests of the receipt and ledger.
+# They are not recording paths. A change to one of them is told apart from any other change
+# only by `receipt_digest_only`, which reads both trees.
+RUN_DISPLACEMENT_OPERATOR_PACKET = "data/integration/ci_run_displacement_operator_packet.json"
 RECEIPT_DIGEST_HOLDERS = (
-    "data/integration/ci_run_displacement_operator_packet.json",
+    RUN_DISPLACEMENT_OPERATOR_PACKET,
     "paper/generated/tab-provenance.tex",
 )
+# The displacement packet is an exact input-provenance follower of the recording evidence: a
+# recording moves both its receipt and ledger input digests. The paper provenance table may
+# move only the receipt line. Anything else in either file remains content.
+RECORDING_INPUT_DIGESTS_ALLOWED = {
+    RUN_DISPLACEMENT_OPERATOR_PACKET: (LEDGER, RECEIPT),
+    "paper/generated/tab-provenance.tex": (RECEIPT,),
+}
 DIGEST_LENGTH = 12
 REPOSITORY = "caiotheodoro/contabench"
 WORKFLOW_PATH = ".github/workflows/validate.yml"
@@ -1115,18 +1123,24 @@ def _names_the_receipt(line: str) -> bool:
     return RECEIPT in plain
 
 
-def receipt_digest_only(root: Path, base: str, sha: str, rel: str) -> dict[str, Any]:
-    """Whether `rel` at `sha` is `rel` at `base` with one thing moved: the receipt's digest.
+def _plain_digest_line(line: str) -> str:
+    return line.replace("\\allowbreak{}", "").replace("\\_", "_")
 
-    Holds when both trees have the file and a receipt, the two files have the same number of
-    lines and differ in one, that line names the receipt, and it is the line of `base` with
-    the digest of the receipt of `base` replaced by the digest of the receipt of `sha`. Read
-    from git objects; nothing is rendered, so it is a comparison of bytes and not a rebuild:
-    it says the file moved as a recording moves it, given that it was current at `base`.
+
+def receipt_digest_only(root: Path, base: str, sha: str, rel: str) -> dict[str, Any]:
+    """Whether `rel` at `sha` is `rel` at `base` with only recording-input digests moved.
+
+    For the paper provenance table this is the one line that names the receipt, exactly as
+    D144 required. The run-displacement operator packet is a machine-readable provenance
+    follower of the recording evidence, so its receipt and ledger input lines may move
+    together; each moved digest must be the digest of the file named on that line in the
+    tree it is read from. Read git objects only. Nothing is rendered or rebuilt here: the
+    comparison says the file moved as a recording moves it, given that it was current at
+    `base`; it never says the file's own check passes.
     """
 
     def no(why: str) -> dict[str, Any]:
-        return {"path": rel, "only_the_receipt_digest_moved": False, "why_not": why}
+        return {"path": rel, "only_recording_input_digests_moved": False, "why_not": why}
 
     old_file, new_file = _blob(root, base, rel), _blob(root, sha, rel)
     if old_file is None or new_file is None:
@@ -1134,27 +1148,70 @@ def receipt_digest_only(root: Path, base: str, sha: str, rel: str) -> dict[str, 
     old_receipt, new_receipt = _blob(root, base, RECEIPT), _blob(root, sha, RECEIPT)
     if old_receipt is None or new_receipt is None:
         return no("one of the two trees holds no receipt")
-    old_digest = sha256_bytes(old_receipt)[:DIGEST_LENGTH]
-    new_digest = sha256_bytes(new_receipt)[:DIGEST_LENGTH]
-    if old_digest == new_digest:
+    old_receipt_digest = sha256_bytes(old_receipt)[:DIGEST_LENGTH]
+    new_receipt_digest = sha256_bytes(new_receipt)[:DIGEST_LENGTH]
+    if old_receipt_digest == new_receipt_digest:
         return no("the receipt did not move, so nothing printed from it did")
     old_lines, new_lines = old_file.split(b"\n"), new_file.split(b"\n")
     if len(old_lines) != len(new_lines):
         return no("a line was added or removed")
     differing = [n for n, (a, b) in enumerate(zip(old_lines, new_lines, strict=True)) if a != b]
-    if len(differing) != 1:
+    if not differing:
+        return no("the file did not move with the receipt")
+    allowed = RECORDING_INPUT_DIGESTS_ALLOWED.get(rel, (RECEIPT,))
+    if rel not in RECORDING_INPUT_DIGESTS_ALLOWED and len(differing) != 1:
         return no(f"{len(differing)} lines differ, not one")
-    try:
-        was, now = (lines[differing[0]].decode("utf-8") for lines in (old_lines, new_lines))
-    except UnicodeDecodeError:
-        return no("the line that differs is not text")
-    if not _names_the_receipt(was) or not _names_the_receipt(now):
-        return no("the line that differs does not name the receipt")
-    if was.count(old_digest) != 1:
-        return no("the line did not print the digest of the earlier receipt once")
-    if was.replace(old_digest, new_digest) != now:
-        return no("the line differs in more than the digest, or prints another digest")
-    return {"path": rel, "only_the_receipt_digest_moved": True, "why_not": None}
+    if rel == "paper/generated/tab-provenance.tex" and len(differing) != 1:
+        return no(f"{len(differing)} lines differ, not one")
+    saw_receipt = False
+    for line_no in differing:
+        try:
+            was = old_lines[line_no].decode("utf-8")
+            now = new_lines[line_no].decode("utf-8")
+        except UnicodeDecodeError:
+            return no("the line that differs is not text")
+        was_plain, now_plain = _plain_digest_line(was), _plain_digest_line(now)
+        targets = [path for path in allowed if path in was_plain and path in now_plain]
+        if not targets:
+            if len(differing) == 1 and RECEIPT not in allowed:
+                return no("the line that differs does not name the receipt")
+            if len(differing) == 1 and RECEIPT not in was_plain:
+                return no("the line that differs does not name the receipt")
+            return no("a differing line names neither the receipt nor the run ledger")
+        target = targets[0]
+        old_blob = old_receipt if target == RECEIPT else _blob(root, base, target)
+        new_blob = new_receipt if target == RECEIPT else _blob(root, sha, target)
+        if old_blob is None or new_blob is None:
+            return no(f"one of the two trees holds no {target}")
+        old_full = sha256_bytes(old_blob)
+        new_full = sha256_bytes(new_blob)
+        old_digest = old_full[:DIGEST_LENGTH]
+        new_digest = new_full[:DIGEST_LENGTH]
+        # The packet prints full hashes; the paper table prints only DIGEST_LENGTH characters.
+        # Compare at the precision the line actually prints.
+        if old_full in was or new_full in now:
+            if old_full == new_full:
+                return no(f"{target} did not move, so nothing printed from it did")
+        elif old_digest == new_digest:
+            return no(f"{target} did not move, so nothing printed from it did")
+        if was.count(old_full) == 1:
+            replacement = was.replace(old_full, new_full)
+        elif was.count(old_digest) == 1:
+            replacement = was.replace(old_digest, new_digest)
+        else:
+            if target == RECEIPT:
+                return no("the line did not print the digest of the earlier receipt once")
+            return no(f"the line did not print the digest of the earlier {target} once")
+        if replacement != now:
+            if target == RECEIPT:
+                return no("the line differs in more than the digest, or prints another digest")
+            return no(
+                f"the line differs in more than the digest of {target}, or prints another digest"
+            )
+        saw_receipt = saw_receipt or target == RECEIPT
+    if not saw_receipt:
+        return no("no differing line moves the digest of the receipt")
+    return {"path": rel, "only_recording_input_digests_moved": True, "why_not": None}
 
 
 def receipt_digest_printed(root: Path, sha: str) -> list[dict[str, Any]]:
@@ -1347,7 +1404,7 @@ def head_status(root: Path, receipt: dict[str, Any], rev: str = "HEAD") -> dict[
         holders = [
             receipt_digest_only(root, base, sha, p) for p in outside if p in RECEIPT_DIGEST_HOLDERS
         ]
-        explained = {h["path"] for h in holders if h["only_the_receipt_digest_moved"]}
+        explained = {h["path"] for h in holders if h["only_recording_input_digests_moved"]}
         since = {
             "observed_commit": base,
             "n_commits_since": len(commits),

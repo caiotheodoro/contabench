@@ -14,6 +14,7 @@ Everything is offline. No test calls the GitHub API; `fetch` is run against a ta
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -582,13 +583,20 @@ def test_the_machine_readable_operator_packet_is_current_exact_and_undecided() -
     committed = json.loads(path.read_text(encoding="utf-8"))
     rebuilt = disp.operator_packet(base._ledger(ROOT), base.RECEIPT)
     assert committed == rebuilt
-    assert committed["schema_version"] == "contabench.ci_run_displacement_operator_packet.v1"
+    assert committed["schema_version"] == "contabench.ci_run_displacement_operator_packet.v2"
     assert committed["decision"] is None
     assert committed["decides"] == []
     assert committed["recommends"] == []
     assert committed["calls_no_model"] is True
     assert committed["fetches_nothing"] is True
     assert committed["builds_no_test_frozen_item"] is True
+    assert committed["inputs"]["receipt"] == (
+        f"{base.ci.RECEIPT}#sha256:"
+        + hashlib.sha256((ROOT / base.ci.RECEIPT).read_bytes()).hexdigest()
+    )
+    assert committed["inputs"]["ledger"] == (
+        f"{disp.LEDGER}#sha256:" + hashlib.sha256((ROOT / disp.LEDGER).read_bytes()).hexdigest()
+    )
     assert committed["in_force_semantics"]["committed_receipt_red_checks"] == [LATEST]
     (blocking,) = committed["exact_evidence_preserved"]["green_observations_in_blocking_rows"]
     assert blocking == {

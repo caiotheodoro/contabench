@@ -1,4 +1,4 @@
-"""Fixed-point regeneration of the CI receipt and the paper files that print its digest."""
+"""Fixed-point regeneration of the CI receipt, its exact input-provenance followers and the paper files."""
 
 from __future__ import annotations
 
@@ -75,6 +75,11 @@ def test_the_production_pass_rebuilds_the_receipt_before_the_paper(
         "write_build",
         lambda root, receipt: calls.append("write receipt"),
     )
+    monkeypatch.setattr(
+        followers.ci_run_displacement,
+        "write_packet",
+        lambda root: calls.append("displacement packet"),
+    )
     monkeypatch.setattr(followers.paper, "build", lambda root: calls.append("paper"))
     monkeypatch.setattr(
         followers.reproducibility_boundary,
@@ -82,11 +87,20 @@ def test_the_production_pass_rebuilds_the_receipt_before_the_paper(
         lambda root: calls.append("reproducibility boundary"),
     )
     followers.regenerate_once(tmp_path)
-    assert calls == ["build receipt", "write receipt", "paper", "reproducibility boundary"]
+    assert calls == [
+        "build receipt",
+        "write receipt",
+        "displacement packet",
+        "paper",
+        "reproducibility boundary",
+    ]
 
 
-def test_the_fixed_point_owns_the_reproducibility_boundary_outputs() -> None:
+def test_the_fixed_point_owns_the_displacement_packet_and_reproducibility_boundary_outputs() -> (
+    None
+):
     outputs = followers.follower_outputs(ROOT)
+    assert followers.ci_run_displacement.OPERATOR_PACKET in outputs
     assert followers.reproducibility_boundary.MANIFEST_REL in outputs
     assert followers.reproducibility_boundary.DOC_REL in outputs
 

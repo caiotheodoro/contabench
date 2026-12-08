@@ -88,6 +88,10 @@ CHANGED_ON_RECORD: dict[str, tuple[str, ...]] = {
     # undecided operator rows to the integrated tree's 37 rows after D273 adds
     # the run-displacement policy row.
     "D276": ("body",),
+    # D277's own generated-follower bullet was broadened during final-head
+    # integration to record the displacement-packet digest-holder repair found
+    # by the receipt-derived tests.
+    "D277": ("body",),
 }
 
 HAZARD_TITLE_GOLD = "title_says_no_gold_moved_and_gold_hashes_moved_before_the_next_line_entry"

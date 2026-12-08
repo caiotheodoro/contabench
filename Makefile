@@ -500,7 +500,7 @@ planalto-text-interpreters: ## Hash the cached pages of both manifests under eac
 ci-receipt: ## Rebuild data/manifests/ci_receipt.json and docs/CI_OBSERVATIONS.md from the committed CI evidence (offline; make test checks both are current).
 	$(PYTHON) scripts/ci_receipt.py build
 
-ci-recording-followers: ## After CI evidence moves: rebuild the receipt first, then the generated paper files, then the reproducibility boundary (a recording commit's DECISIONS entry stales it), repeating the complete pass until no output byte moves; then run the paper gate (offline).
+ci-recording-followers: ## After CI evidence moves: rebuild the receipt first, then the undecided displacement input packet and generated paper files, then the reproducibility boundary (a recording commit's DECISIONS entry stales it), repeating the complete pass until no output byte moves; then run the paper gate (offline).
 	PYTHONPATH=src $(PYTHON) scripts/ci_recording_followers.py build
 
 ci-receipt-fetch: ## Record the GitHub Actions run of one pushed commit, green or not: make ci-receipt-fetch SHA=<commit> [RUN_ID=<run>] [NO_LEDGER=1]. Read-only `gh api`; needs network. Not part of validate.

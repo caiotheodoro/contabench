@@ -348,16 +348,20 @@ def head(root: Path, receipt: dict[str, Any], result: dict[str, Any], rev: str) 
     }
 
 
-def _sha256(rel: str) -> str:
-    return hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+def _sha256(rel: str, root: Path | None = None) -> str:
+    root = ROOT if root is None else root
+    return hashlib.sha256((root / rel).read_bytes()).hexdigest()
 
 
-def operator_packet(ledger: dict[str, Any], receipt: dict[str, Any]) -> dict[str, Any]:
+def operator_packet(
+    ledger: dict[str, Any], receipt: dict[str, Any], root: Path | None = None
+) -> dict[str, Any]:
     """The machine-readable operator packet for the displacement question.
 
     It is derived from the committed ledger and receipt. `decision` is null by construction:
     the packet prices what each candidate rule would do and neither recommends nor applies it.
     """
+    root = ROOT if root is None else root
     result = read(ledger, receipt)
     rows = result["observations_with_a_later_listed_run"]
     blocked = [r for r in rows if r["displaced_under"][IN_FORCE]]
@@ -365,7 +369,7 @@ def operator_packet(ledger: dict[str, Any], receipt: dict[str, Any]) -> dict[str
         name for name, ok in receipt["ledger"]["checks"].items() if not ok
     )
     return {
-        "schema_version": "contabench.ci_run_displacement_operator_packet.v1",
+        "schema_version": "contabench.ci_run_displacement_operator_packet.v2",
         "what": (
             "Machine-readable decision packet for whether a later hosted run displaces an "
             "exact stored observation of the same commit. It names exact job facts, policy "
@@ -456,16 +460,16 @@ def operator_packet(ledger: dict[str, Any], receipt: dict[str, Any]) -> dict[str
             ),
         },
         "inputs": {
-            "ledger": {"path": LEDGER, "sha256": _sha256(LEDGER)},
-            "receipt": {"path": RECEIPT, "sha256": _sha256(RECEIPT)},
-            "script": {
-                "path": "scripts/ci_run_displacement.py",
-                "sha256": _sha256("scripts/ci_run_displacement.py"),
-            },
-            "receipt_script": {
-                "path": "scripts/ci_receipt.py",
-                "sha256": _sha256("scripts/ci_receipt.py"),
-            },
+            # One line an input: the recording reader can tell a digest that moved with the
+            # evidence from any other edit, and the receipt-digest scan can see which file the
+            # digest belongs to.
+            "ledger": f"{LEDGER}#sha256:{_sha256(LEDGER, root)}",
+            "receipt": f"{RECEIPT}#sha256:{_sha256(RECEIPT, root)}",
+            "script": (
+                "scripts/ci_run_displacement.py#sha256:"
+                + _sha256("scripts/ci_run_displacement.py", root)
+            ),
+            "receipt_script": "scripts/ci_receipt.py#sha256:" + _sha256("scripts/ci_receipt.py", root),
         },
         "calls_no_model": True,
         "fetches_nothing": True,
@@ -473,8 +477,20 @@ def operator_packet(ledger: dict[str, Any], receipt: dict[str, Any]) -> dict[str
     }
 
 
-def packet_text(ledger: dict[str, Any], receipt: dict[str, Any]) -> str:
-    return json.dumps(operator_packet(ledger, receipt), indent=2, ensure_ascii=False) + "\n"
+def packet_text(
+    ledger: dict[str, Any], receipt: dict[str, Any], root: Path | None = None
+) -> str:
+    return json.dumps(operator_packet(ledger, receipt, root), indent=2, ensure_ascii=False) + "\n"
+
+
+def write_packet(root: Path | None = None) -> None:
+    """Write the operator packet of `root` through the owning builder."""
+    root = ROOT if root is None else root
+    ledger = _load(root / LEDGER)
+    receipt = _load(root / RECEIPT)
+    path = root / OPERATOR_PACKET
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(packet_text(ledger, receipt, root), encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -510,8 +526,7 @@ def main(argv: list[str] | None = None) -> int:
             text = packet_text(ledger, receipt)
             path = ROOT / OPERATOR_PACKET
             if args.write:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, encoding="utf-8")
+                write_packet(ROOT)
                 print(f"ci-run-displacement: wrote {OPERATOR_PACKET}")
                 return 0
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
