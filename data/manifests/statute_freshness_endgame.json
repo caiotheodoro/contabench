@@ -1,0 +1,762 @@
+{
+ "schema": "contabench.statute_freshness_endgame.v1",
+ "what": "the exact freshness/adoption/regeneration endgame of the committed statute-mutant report: per-file gap decomposition, blast radius of the support rows rest on, the regeneration boundary of an empty regeneration-only row list, the precondition chain to byte identity and where it is blocked, owner-facing consequences and priced endgame paths",
+ "written_by": "scripts/statute_freshness_endgame.py --write; no mutant planted, no test run",
+ "holds_for": "the tree this file is committed with; the check compares it byte for byte",
+ "decides_nothing": "every gate stays exactly as open as its own artifact says; issue-21-mutant-report-policy is open; no endgame path, vacuity reading, adoption floor or cadence is recommended, selected or in force; kills_supported is never owner adoption or closure",
+ "inputs": {
+  "report": {
+   "path": "data/manifests/statute_mutants_report.json",
+   "sha256": "5f9694b9ce929edf4ce95c61f4422c23b9e05a6a5546bcb74b9c8426bda5709b",
+   "run_on": {
+    "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+    "tracked_files_changed": []
+   },
+   "n_mutants": 51,
+   "survivors": [],
+   "n_control_failures": 25
+  },
+  "freshness": {
+   "path": "data/manifests/statute_mutants_freshness.json",
+   "state": "behind"
+  },
+  "adoption": {
+   "path": "data/manifests/statute_report_adoption.json",
+   "hash_state": "behind",
+   "evidence_class": "kills_supported"
+  },
+  "readiness": {
+   "path": "data/manifests/statute_mutant_rerun_readiness.json",
+   "sha256": "27f40ffa21a520e97ad29f37009e578f1846c261cb761d8f47d7b9f543872acd"
+  },
+  "closure_matrix": {
+   "path": "data/manifests/closure_matrix.json"
+  },
+  "paper_roadmap": {
+   "path": "data/paper/paper_roadmap.json"
+  }
+ },
+ "state_on_this_tree": {
+  "hash_state": "behind",
+  "evidence_class": "kills_supported",
+  "n_kills_supported": 51,
+  "n_kills_not_supported": 0,
+  "n_survivors_in_report": 0,
+  "survivors_not_reverified": []
+ },
+ "exact_gap_decomposition": {
+  "files": [
+   {
+    "path": "tests/test_ci_conversion_execution.py",
+    "how": "changed",
+    "role": "test_module",
+    "classification": "executing_not_row_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": false,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "executes on mutants but no row and no control failure of the report rests on it; its movement breaks byte identity and can move a future control list, which is why byte identity cannot be restored without a fresh full run, yet no standing kill is unsupported by it"
+   },
+   {
+    "path": "tests/test_ci_merged_runs.py",
+    "how": "changed",
+    "role": "test_module",
+    "classification": "executing_not_row_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": false,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "executes on mutants but no row and no control failure of the report rests on it; its movement breaks byte identity and can move a future control list, which is why byte identity cannot be restored without a fresh full run, yet no standing kill is unsupported by it"
+   },
+   {
+    "path": "tests/test_ci_receipt.py",
+    "how": "changed",
+    "role": "test_module",
+    "classification": "executing_not_row_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": false,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [
+     "tests/test_ci_chronology.py",
+     "tests/test_ci_recording_derived.py",
+     "tests/test_ci_run_displacement.py"
+    ],
+    "consequence": "executes on mutants but no row and no control failure of the report rests on it; its movement breaks byte identity and can move a future control list, which is why byte identity cannot be restored without a fresh full run, yet no standing kill is unsupported by it"
+   },
+   {
+    "path": "tests/test_ci_recording_order.py",
+    "how": "changed",
+    "role": "test_module",
+    "classification": "executing_not_row_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": false,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "executes on mutants but no row and no control failure of the report rests on it; its movement breaks byte identity and can move a future control list, which is why byte identity cannot be restored without a fresh full run, yet no standing kill is unsupported by it"
+   },
+   {
+    "path": "tests/test_ci_wave15_run_classification.py",
+    "how": "changed",
+    "role": "test_module",
+    "classification": "executing_not_row_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": false,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "executes on mutants but no row and no control failure of the report rests on it; its movement breaks byte identity and can move a future control list, which is why byte identity cannot be restored without a fresh full run, yet no standing kill is unsupported by it"
+   },
+   {
+    "path": "tests/test_evidence_provenance.py",
+    "how": "changed",
+    "role": "test_module",
+    "classification": "executing_not_row_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": false,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "executes on mutants but no row and no control failure of the report rests on it; its movement breaks byte identity and can move a future control list, which is why byte identity cannot be restored without a fresh full run, yet no standing kill is unsupported by it"
+   },
+   {
+    "path": "tests/test_final_validation_chain.py",
+    "how": "changed",
+    "role": "test_module",
+    "classification": "control_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": true,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "control-bearing: the report's control failures name tests of this file; its movement can move the control list of a future run but no killed row rests on it"
+   },
+   {
+    "path": "tests/test_gb_grant_strict_boundaries.py",
+    "how": "added",
+    "role": "test_module",
+    "classification": "executing_not_row_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": false,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "executes on mutants but no row and no control failure of the report rests on it; its movement breaks byte identity and can move a future control list, which is why byte identity cannot be restored without a fresh full run, yet no standing kill is unsupported by it"
+   },
+   {
+    "path": "tests/test_generated_staleness.py",
+    "how": "changed",
+    "role": "test_module",
+    "classification": "control_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": true,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [
+     "tests/test_integration_gate.py"
+    ],
+    "consequence": "control-bearing: the report's control failures name tests of this file; its movement can move the control list of a future run but no killed row rests on it"
+   },
+   {
+    "path": "tests/test_operator_evidence_execution_matrix.py",
+    "how": "added",
+    "role": "test_module",
+    "classification": "executing_not_row_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": false,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "executes on mutants but no row and no control failure of the report rests on it; its movement breaks byte identity and can move a future control list, which is why byte identity cannot be restored without a fresh full run, yet no standing kill is unsupported by it"
+   },
+   {
+    "path": "tests/test_operator_execution_runbook.py",
+    "how": "changed",
+    "role": "test_module",
+    "classification": "executing_not_row_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": false,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "executes on mutants but no row and no control failure of the report rests on it; its movement breaks byte identity and can move a future control list, which is why byte identity cannot be restored without a fresh full run, yet no standing kill is unsupported by it"
+   },
+   {
+    "path": "tests/test_reproducibility_boundary.py",
+    "how": "changed",
+    "role": "test_module",
+    "classification": "control_bearing",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": true,
+    "would_execute_on_a_mutant": true,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "control-bearing: the report's control failures name tests of this file; its movement can move the control list of a future run but no killed row rests on it"
+   },
+   {
+    "path": "tests/test_statute_mutants_report.py",
+    "how": "changed",
+    "role": "test_module",
+    "classification": "never_run_on_a_mutant",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": false,
+    "would_execute_on_a_mutant": false,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "cannot move a row: the run deselected the file as a whole (D105); it still has to parse, and its movement is exactly the never-run exception, not a row movement"
+   }
+  ],
+  "totals": {
+   "differing": 13,
+   "row_bearing": 0,
+   "control_bearing": 3,
+   "never_run_on_a_mutant": 1,
+   "would_execute_on_a_mutant": 12
+  },
+  "why_the_class_is_what_it_is": "0 differing files are row-bearing and the adoption record lists 0 kills not supported: no moved file carries a standing kill, so every killed row still rests on tests that did not move, while the files that did move would execute on a mutant and therefore break byte identity. That combination is exactly kills_supported: weaker than byte identity, stronger than partly_supported, and never an owner decision."
+ },
+ "support_blast_radius": {
+  "files": [
+   {
+    "test_file": "tests/test_transition_components.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 29,
+    "rows": [
+     "M01",
+     "M02",
+     "M03",
+     "M04",
+     "M05",
+     "M06",
+     "M07",
+     "M08",
+     "M09",
+     "M10",
+     "M11",
+     "M12",
+     "M14",
+     "M16",
+     "M17",
+     "M18",
+     "M19",
+     "M22",
+     "M23",
+     "M24",
+     "M25",
+     "M29",
+     "M34",
+     "M36",
+     "M37",
+     "M38",
+     "M39",
+     "M41",
+     "M48"
+    ],
+    "rows_touching_it_only_through_byte_gates": [],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   },
+   {
+    "test_file": "tests/test_statute_mutants.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 26,
+    "rows": [
+     "M01",
+     "M02",
+     "M09",
+     "M10",
+     "M11",
+     "M12",
+     "M13",
+     "M15",
+     "M16",
+     "M17",
+     "M18",
+     "M20",
+     "M22",
+     "M24",
+     "M31",
+     "M32",
+     "M35",
+     "M38",
+     "M39",
+     "M40",
+     "M43",
+     "M47",
+     "M48",
+     "M49",
+     "M50",
+     "M51"
+    ],
+    "rows_touching_it_only_through_byte_gates": [],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   },
+   {
+    "test_file": "tests/test_regeneration_only_mutants.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 16,
+    "rows": [
+     "M01",
+     "M02",
+     "M09",
+     "M14",
+     "M16",
+     "M18",
+     "M19",
+     "M22",
+     "M24",
+     "M31",
+     "M36",
+     "M37",
+     "M38",
+     "M40",
+     "M41",
+     "M48"
+    ],
+    "rows_touching_it_only_through_byte_gates": [],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   },
+   {
+    "test_file": "tests/test_rate_consistency.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 15,
+    "rows": [
+     "M02",
+     "M03",
+     "M04",
+     "M05",
+     "M06",
+     "M08",
+     "M09",
+     "M10",
+     "M11",
+     "M12",
+     "M16",
+     "M17",
+     "M21",
+     "M42",
+     "M44"
+    ],
+    "rows_touching_it_only_through_byte_gates": [],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   },
+   {
+    "test_file": "tests/test_statute_corpus.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 10,
+    "rows": [
+     "M09",
+     "M10",
+     "M11",
+     "M17",
+     "M25",
+     "M26",
+     "M27",
+     "M28",
+     "M45",
+     "M46"
+    ],
+    "rows_touching_it_only_through_byte_gates": [],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   },
+   {
+    "test_file": "tests/test_rules_and_invariants.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 8,
+    "rows": [
+     "M02",
+     "M12",
+     "M23",
+     "M24",
+     "M29",
+     "M30",
+     "M34",
+     "M39"
+    ],
+    "rows_touching_it_only_through_byte_gates": [],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   },
+   {
+    "test_file": "tests/test_t2_stepdown.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 8,
+    "rows": [
+     "M05",
+     "M06",
+     "M08",
+     "M09",
+     "M10",
+     "M11",
+     "M17",
+     "M21"
+    ],
+    "rows_touching_it_only_through_byte_gates": [],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   },
+   {
+    "test_file": "tests/test_is_in_icms_base.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 7,
+    "rows": [
+     "M05",
+     "M06",
+     "M08",
+     "M09",
+     "M10",
+     "M11",
+     "M17"
+    ],
+    "rows_touching_it_only_through_byte_gates": [],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   },
+   {
+    "test_file": "tests/test_simples_official_examples.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 7,
+    "rows": [
+     "M09",
+     "M10",
+     "M11",
+     "M17",
+     "M29",
+     "M30",
+     "M33"
+    ],
+    "rows_touching_it_only_through_byte_gates": [],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   },
+   {
+    "test_file": "tests/test_adversarial_validation.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 4,
+    "rows": [
+     "M09",
+     "M10",
+     "M11",
+     "M17"
+    ],
+    "rows_touching_it_only_through_byte_gates": [],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   },
+   {
+    "test_file": "tests/test_prompt_contract.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 4,
+    "rows": [
+     "M09",
+     "M10",
+     "M11",
+     "M17"
+    ],
+    "rows_touching_it_only_through_byte_gates": [],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   },
+   {
+    "test_file": "tests/test_rfb_receipt.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 4,
+    "rows": [
+     "M02",
+     "M03",
+     "M04",
+     "M18"
+    ],
+    "rows_touching_it_only_through_byte_gates": [
+     "M01",
+     "M05",
+     "M06",
+     "M07",
+     "M08",
+     "M09",
+     "M10",
+     "M11",
+     "M12",
+     "M13",
+     "M14",
+     "M15",
+     "M16",
+     "M17",
+     "M19",
+     "M25",
+     "M26",
+     "M27",
+     "M28",
+     "M38",
+     "M39",
+     "M40",
+     "M41"
+    ],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   },
+   {
+    "test_file": "tests/test_loss_and_calibration.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 3,
+    "rows": [
+     "M09",
+     "M10",
+     "M17"
+    ],
+    "rows_touching_it_only_through_byte_gates": [],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   },
+   {
+    "test_file": "tests/test_rfb_alignment.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 2,
+    "rows": [
+     "M09",
+     "M17"
+    ],
+    "rows_touching_it_only_through_byte_gates": [],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   },
+   {
+    "test_file": "tests/test_conventions_and_agents.py",
+    "n_killed_rows_resting_on_its_behaviour_tests": 1,
+    "rows": [
+     "M07"
+    ],
+    "rows_touching_it_only_through_byte_gates": [],
+    "has_moved_since_the_run": false,
+    "if_it_moves": "the rows resting on it lose their still-standing behaviour tests and the class falls toward partly_supported; survivors are not reverified either way"
+   }
+  ],
+  "reading": "the largest single-file blast radius is tests/test_transition_components.py carrying 29 of the standing killed rows; ordinary engine-test development is exactly what erodes the content class, and no artifact edit can restore what such a movement costs"
+ },
+ "regeneration_boundary": {
+  "regeneration_gates_in_the_report": [
+   "tests/test_transition_components.py::test_committed_manifest_is_what_dev_and_val_cal_regenerate_to",
+   "tests/test_statute_mutants.py::test_adversarial_audit_manifest_is_what_dev_and_val_cal_recount_to",
+   "tests/test_arm_harnesses.py::test_committed_manifest_is_what_this_tree_computes",
+   "tests/test_heldout.py::test_committed_manifest_is_current_and_holds_no_item_content",
+   "tests/test_index_leak_audit.py::test_the_manifest_is_what_the_script_counts_on_this_tree",
+   "tests/test_item_subsets.py::test_committed_manifest_is_current_and_holds_no_item_content",
+   "tests/test_item_subsets.py::test_manifest_subsets_are_the_ones_the_sampler_returns",
+   "tests/test_replay.py::test_a_planted_wrong_number_in_a_summary_fails",
+   "tests/test_replay.py::test_untouched_copy_reproduces_every_artifact",
+   "tests/test_review_hardening.py::test_every_negative_control_holds_and_the_committed_file_is_current",
+   "tests/test_review_hardening.py::test_kit_checksums_archive_and_committed_block_agree",
+   "tests/test_review_hardening.py::test_registered_orders_pass_the_audit_and_the_audit_is_committed",
+   "tests/test_review_pack.py::test_committed_pack_is_what_this_tree_builds",
+   "tests/test_review_pack.py::test_population_is_the_hashed_dev_split",
+   "tests/test_t7_nulls_and_sampler.py::test_committed_design_manifest_is_current_and_readme_quotes_it"
+  ],
+  "n_regeneration_gates": 15,
+  "n_rows_killed_by_behaviour_with_byte_gates_also_failing": 27,
+  "rows_killed_only_by_a_regeneration_gate": [],
+  "why_a_gate_only_kill_would_be_weaker": "a regeneration gate compares a generated artifact with what the tree regenerates; the artifact's inputs include data files, scripts and documents outside the report hash, so a gate-only kill can be moved by bytes the hash never recorded, while a behaviour kill states a rule of the engine itself",
+  "the_mode_has_never_run_for_real": "make statute-mutants-regeneration-only plants again only the rows the report lists as killed only by a regeneration gate; the list is empty, so the hardened mode has never run on a real mutant (verifier5-n8-regeneration-only-real-run, open)",
+  "open_gates_of_this_edge": {
+   "verifier5-n8-regeneration-only-real-run": {
+    "kind": "evidence",
+    "stage": "unstaged",
+    "title": "The hardened regeneration-only mode has never run on a real mutant"
+   },
+   "verifier-regeneration-only-selfreference": {
+    "kind": "engineering",
+    "stage": "unstaged",
+    "title": "The regeneration-only mode can name its own test as the rule-stating test of a mutant"
+   }
+  },
+  "owner_readings_none_decided": [
+   {
+    "reading": "vacuous satisfaction",
+    "means": "with zero regeneration-only rows there is nothing the mode could plant, so the evidence obligation is empty for this report",
+    "cost_or_consequence": "the gate closes with no measurement, but a future report listing such rows reopens the question with no practiced path",
+    "leaves_open": "whether closure of an evidence gate by emptiness is acceptable to the owner at all"
+   },
+   {
+    "reading": "standing obligation",
+    "means": "the mode must run for real at least once before the tag regardless of the empty list, even though it plants nothing",
+    "cost_or_consequence": "minutes of measurement cost for a run whose only outcome is that zero rows exist; proves the harness rather than any mutant",
+    "leaves_open": "what a zero-row real run is evidence of"
+   },
+   {
+    "reading": "defer to the first non-empty report",
+    "means": "the obligation binds only when a future report lists a regeneration-only row",
+    "cost_or_consequence": "the gate stays open as recurring engineering debt tied to the mutation report's state",
+    "leaves_open": "who watches the row list and when the obligation triggers"
+   }
+  ],
+  "decided": null
+ },
+ "precondition_chain_to_byte_identity": {
+  "links": [
+   {
+    "n": 1,
+    "link": "target commit selection",
+    "actor": "integration or owner context",
+    "state": "open: no target for a fresh measurement is chosen anywhere in the committed tree",
+    "machine_reading": "no committed artifact names a measurement target; the readiness package deliberately hardcodes none"
+   },
+   {
+    "n": 2,
+    "link": "faithful green exact validation receipt of the target commit",
+    "actor": "operator or authorized lane, outside statute machinery",
+    "state": "blocked upstream: the wave-17 final head carries no receipt, its focused red blockers are disclosed in DECISIONS.md D270 and the verifier report, and a commit cannot hold a receipt of itself — the receipt is local evidence adopted into the tree only for ancestors",
+    "machine_reading": {
+     "committed_validate_receipts_of_commits": [
+      "2320a6dffd7be64e7a3c562e557034a5428a214c",
+      "293159ff7b1adf522d77c892d0d94e5b5759b7d6",
+      "5d918c3496899aa0d475a1f4fc57a1747353a204",
+      "98fff1a9e2720afa936178eb85386b2e40c16b3e"
+     ],
+     "report_run_commit_has_a_committed_receipt": false,
+     "note": "committed receipts exist only for ancestors by design; the local receipt store that a preflight actually reads is operator-held and is not a committed artifact, so this chain link cannot be evidenced inside the tree that needs it"
+    }
+   },
+   {
+    "n": 3,
+    "link": "explicit heavyweight authorization naming the same commit (CONTABENCH_STATUTE_MUTANTS_HEAVY_COMMIT)",
+    "actor": "operator only",
+    "state": "not present anywhere by design: the variable is operator-local, is never committed and is not evidence",
+    "machine_reading": "no committed artifact may carry it; its absence from the tree is correct, not a gap to repair"
+   },
+   {
+    "n": 4,
+    "link": "clean-tree preflight: environment, anchors, mutant list, live lock, journal state",
+    "actor": "the controlled runner",
+    "state": "machinery committed (make statute-mutant-rerun-preflight); passing it is a precondition of a run, not evidence",
+    "machine_reading": "the readiness package carries the exact blocks; nothing here ran them"
+   },
+   {
+    "n": 5,
+    "link": "one full control-plus-every-mutant measurement of the target",
+    "actor": "the controlled runner, over an hour, one pytest process at a time",
+    "state": "not started on any post-wave-16 tree; the committed report measures 09504a5c420927b59f2000d2eb93161a2885635e exactly and no descendant",
+    "machine_reading": "the report's run_on commit is the exact measurement scope; quoting it for a later tree is forbidden by the readiness boundary"
+   },
+   {
+    "n": 6,
+    "link": "post-run reading order: completion, outcome, regenerated freshness/adoption, comparison checks",
+    "actor": "the operator or lane that ran the measurement",
+    "state": "machinery committed; nothing to read before a run exists",
+    "machine_reading": "the readiness package fixes the order; it is not applied retroactively to the present report"
+   },
+   {
+    "n": 7,
+    "link": "owner adoption decision",
+    "actor": "the owner",
+    "state": "open gate issue-21-mutant-report-policy; a byte-fresh report would not close it, because acceptance is a policy, not a measurement",
+    "machine_reading": "the adoption record decides nothing and no class is accepted or refused by it"
+   }
+  ],
+  "endgame_fact": "the statute freshness gap cannot be closed inside statute machinery: link 2 is a validation-receipt obligation of the exact target commit, the wave-17 head is disclosed red and unreceipted, and validation repair is upstream of every statute control. Even a perfectly executed statute lane cannot refresh the report until that chain exists, and treating kills_supported as a substitute for the chain is exactly the adoption/closure confusion this package refuses.",
+  "recurrence_is_structural": "even a byte-fresh full run goes behind the moment any ordinary hashed test file moves; the adoption floor, cadence and enforcement are therefore a policy question (issue-21-mutant-report-policy), not a one-off repair, and deferring the policy does not freeze the decay"
+ },
+ "owner_facing_consequences": {
+  "surfaces": [
+   {
+    "surface": "closure gate verifier-statute-report-fresh",
+    "kind": "evidence",
+    "stage": "unstaged",
+    "may_say_now": "the gate is open, the report is behind byte identity with the exact class the adoption record carries, and no owner policy is selected",
+    "may_never_say_while_kills_supported": "that the gate is satisfied, closed or signed; that the evidence is of this tree; that any class was accepted",
+    "deferral_consequence": "the gate stays open and unstaged; nothing machine-checked degrades, but no closure path that needs it can complete"
+   },
+   {
+    "surface": "closure gate issue-21-mutant-report-policy",
+    "kind": "decision",
+    "stage": "unstaged",
+    "may_say_now": "the gate is open, the report is behind byte identity with the exact class the adoption record carries, and no owner policy is selected",
+    "may_never_say_while_kills_supported": "that the gate is satisfied, closed or signed; that the evidence is of this tree; that any class was accepted",
+    "deferral_consequence": "the gate stays open and unstaged; nothing machine-checked degrades, but no closure path that needs it can complete"
+   },
+   {
+    "surface": "closure gate verifier-regeneration-only-selfreference",
+    "kind": "engineering",
+    "stage": "unstaged",
+    "may_say_now": "the gate is open, the report is behind byte identity with the exact class the adoption record carries, and no owner policy is selected",
+    "may_never_say_while_kills_supported": "that the gate is satisfied, closed or signed; that the evidence is of this tree; that any class was accepted",
+    "deferral_consequence": "the gate stays open and unstaged; nothing machine-checked degrades, but no closure path that needs it can complete"
+   },
+   {
+    "surface": "closure gate verifier5-n8-regeneration-only-real-run",
+    "kind": "evidence",
+    "stage": "unstaged",
+    "may_say_now": "the gate is open, the report is behind byte identity with the exact class the adoption record carries, and no owner policy is selected",
+    "may_never_say_while_kills_supported": "that the gate is satisfied, closed or signed; that the evidence is of this tree; that any class was accepted",
+    "deferral_consequence": "the gate stays open and unstaged; nothing machine-checked degrades, but no closure path that needs it can complete"
+   },
+   {
+    "surface": "paper roadmap negative-results row mutant-survivor",
+    "kind": "superseded",
+    "stage": "paper scaffold, not a paper",
+    "may_say_now": "the superseded survivor row exactly as scoped: the empty survivor list is scoped evidence of the planted rows of the named report, downgraded to the adoption class the artifact carries",
+    "may_never_say_while_kills_supported": "unscoped current mutation robustness, byte identity, or owner approval; the provenance schema itself refuses a kills_supported row as byte identity",
+    "deferral_consequence": "the paper scaffold carries the weaker provenance class forever; the negative result remains honest but bounded"
+   },
+   {
+    "surface": "paper roadmap experiment mutant-report-of-the-tagged-tree",
+    "kind": "missing experiment",
+    "stage": "neither",
+    "may_say_now": "the experiment is missing and needs a long local run of the tagged tree",
+    "may_never_say_while_kills_supported": "that the committed report substitutes for a report of the tree to be tagged",
+    "deferral_consequence": "the tag target cannot be evidenced by the present report even under the most permissive floor, because the tag tree does not exist yet"
+   }
+  ],
+  "never_owner_adoption_or_closure": [
+   "kills_supported is a content reading, not a measurement of this tree: no mutant was planted and no pytest process ran for it",
+   "kills_supported is not owner adoption: the adoption record itself decides nothing and names the open gate",
+   "kills_supported is not closure: no closure gate is satisfied by a reading of artifacts",
+   "kills_supported is not validation: the mutation measurement is outside make validate in both directions",
+   "kills_supported does not reverify survivors or the control list: an added or changed test can move both and the reading does not run it",
+   "kills_supported does not cover scripts, data files or documents: those inputs are outside the report hash by design"
+  ]
+ },
+ "endgame_paths_priced_none_chosen": [
+  {
+   "path": "full_chain_to_byte_identity",
+   "means": "repair validation, receipt the exact target, authorize the heavyweight run, measure, read post-run",
+   "cost": "validation repair upstream, an hour-plus locked measurement, operator authorization, and recurrence after every later engine-test movement",
+   "buys": "byte identity of a new report on one exact target commit, until the next hashed movement",
+   "can_never_buy": "owner acceptance, coverage of scripts/data/documents, or freedom from recurrence"
+  },
+  {
+   "path": "adopt_a_weaker_floor_for_named_uses",
+   "means": "the owner selects a floor such as kills_supported for a named use under issue-21-mutant-report-policy",
+   "cost": "survivor drift, control-list drift and added-test drift are accepted as disclosed risk for that use",
+   "buys": "cheaper bounded quotation without any run",
+   "can_never_buy": "byte identity, survivor reverification, or closure of the evidence gates the floor does not cover"
+  },
+  {
+   "path": "limitations_only_permanently",
+   "means": "integration and the paper quote only the historical report and the gap, forever",
+   "cost": "a permanent prominent evidence gap beside every mutant claim",
+   "buys": "the least risk of overclaiming at zero measurement cost",
+   "can_never_buy": "any positive current-tree mutation evidence"
+  },
+  {
+   "path": "redesign_incremental_measurement",
+   "means": "a cheaper or incremental mutation measurement design is evaluated before any cadence is chosen",
+   "cost": "the correctness of the design is unproven, comparability with the committed report is invalidated, and the policy gate stays open meanwhile",
+   "buys": "possibly a sustainable cadence the full matrix cannot afford",
+   "can_never_buy": "retroactive evidence: no design makes the present behind report fresh"
+  },
+  {
+   "path": "decide_the_regeneration_vacuity_reading",
+   "means": "the owner picks one reading of the empty regeneration-only row list",
+   "cost": "whichever reading is not picked remains a disclosed road-not-taken",
+   "buys": "a disposition of verifier5-n8-regeneration-only-real-run",
+   "can_never_buy": "any mutant evidence: the reading is about an empty set of rows"
+  }
+ ],
+ "refusals": [
+  "do not quote kills_supported as adoption, closure, validation, byte identity or a measurement of this tree",
+  "do not edit the report, freshness, adoption, readiness or this artifact to change what the tree gives",
+  "do not treat the empty regeneration-only row list as a decided closure of the real-run gate",
+  "do not treat any priced endgame path as chosen; the owner decides or the gate stays open",
+  "do not start the full measurement without the whole precondition chain of the same commit",
+  "do not read a machine-checked artifact as proof the owner's question is answered"
+ ],
+ "limits": [
+  "a reading of committed artifacts only: no mutant was planted, no test ran, no network was used",
+  "scripts, data files and documents are outside the report hash and outside every class here",
+  "the local validation-receipt store is operator-held; this artifact reads only what is committed",
+  "blast radius is a static count of rows resting on a file, not a prediction of any test outcome",
+  "a fresh full run supersedes the state rows here and decides no owner policy either"
+ ]
+}

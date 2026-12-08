@@ -418,6 +418,13 @@ statute-mutant-rerun-readiness-check: ## Are the readiness manifest and document
 statute-mutant-rerun-preflight: ## Cheap local controls before a future full statute-mutant run; starts no pytest process and plants no mutant. Writes no tree file unless OUT=path is given.
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutant_rerun_readiness.py preflight $(if $(OUT),--out $(OUT),)
 
+.PHONY: statute-freshness-endgame statute-freshness-endgame-check
+statute-freshness-endgame: ## Write the exact freshness/adoption/regeneration endgame package: per-file gap decomposition, blast radius of the support rows rest on, the regeneration boundary of an empty regeneration-only row list, the precondition chain to byte identity and where it is blocked, owner-facing consequences and priced endgame paths. No mutant planted, no test run, no owner policy decided (seconds; not part of validate).
+	PYTHONPATH=src $(PYTHON) scripts/statute_freshness_endgame.py --write
+
+statute-freshness-endgame-check: ## Are the endgame manifest and document what this tree gives? No mutant planted, no test run; compares bytes only and decides nothing. Not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/statute_freshness_endgame.py
+
 regeneration-only-exercise: ## Start the regeneration-only mode as a command in scratch copies of the tree that hold a stand-in report listing mutants, with an old recheck file, a reader, a pytest exit, a collection error and forged outcome lines planted there; writes data/manifests/regeneration_only_exercise.json (minutes, one pytest process at a time; dev and val_cal only; the committed report is not changed and no recheck file is put in the tree; not part of validate; D124).
 	PYTHONPATH=src $(PYTHON) scripts/regeneration_only_exercise.py
 
