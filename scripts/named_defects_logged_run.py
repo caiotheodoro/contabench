@@ -20,6 +20,15 @@ interpreter without running them again, and runs the rest. A report made that wa
 from more than one process and says so in the journal (`reused` lines); it is a departure from
 the commit's own run and is told as one when the run is recorded.
 
+The controlled `make named-defects-logged` path refuses before writing a journal or starting a
+copy unless the journal path and launch directory are the ones requested, the checkout is clean,
+an exact green `make validate` receipt of HEAD exists, the heavyweight-authorization environment
+value names that same HEAD, and the focused gate-check artifact is internally current and held.
+`--preflight` prints those controlling facts and starts nothing. These are operational execution
+controls, not evidence about a matrix outcome; artifact consistency cannot prove when the focused
+gate-check was last rerun, so the launch procedure still requires that rerun immediately before
+the matrix.
+
 `check` holds a finished journal to the report the script wrote: one row a copy, in the order of
 the script, equal to the report's rows field for field. With `--launcher` it also holds the
 launcher bytes named in the journal's last header to a file kept beside it. Without `--report`
@@ -47,6 +56,11 @@ from pathlib import Path
 
 ROW_KEYS = ("prior_suite_fails", "prior_suite_failing_tests", "new_tests_fail", "new_failing_tests")
 UNMODIFIED = "unmodified"
+GATE_CHECK_REL = "data/manifests/named_defects_gate_check.json"
+# A full current-tree matrix is a heavyweight use of a shared machine. The controlled make
+# target requires this variable to name the exact HEAD commit. The variable is an operational
+# authorization control only: it is not evidence about the matrix outcome.
+HEAVY_ENV = "CONTABENCH_NAMED_DEFECTS_HEAVY_COMMIT"
 
 
 def _now() -> str:
@@ -166,26 +180,209 @@ def _git(clone: Path, *args: str) -> str:
     ).stdout.strip()
 
 
+def head_commit(clone: Path) -> str:
+    """HEAD of the clone, or the empty string when git cannot read one."""
+    return _git(clone, "rev-parse", "HEAD")
+
+
+def worktree_status_lines(clone: Path) -> list[str]:
+    """`git status --porcelain` of a clone. A scratch stand-in without git has no tracked tree.
+
+    A real matrix clone is a git working tree. Untracked files matter because the matrix copies
+    every non-ignored file into its planted trees. If git itself cannot answer, the one synthetic
+    line makes a controlling caller fail closed instead of treating silence as clean.
+    """
+    if not (clone / ".git").exists():
+        return []
+    out = subprocess.run(
+        ["git", "status", "--porcelain", "--untracked-files=all"],
+        cwd=clone,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if out.returncode != 0:
+        return ["<git status could not be read>"]
+    return out.stdout.splitlines()
+
+
+def validation_receipt_refusal(clone: Path, head: str) -> str | None:
+    """Why the local exact green `make validate` receipt does not cover `head`, or None."""
+    if not head:
+        return "HEAD commit could not be read"
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "integration_gate_for_named_defects_precondition",
+            clone / "scripts/integration_gate.py",
+        )
+        if spec is None or spec.loader is None:
+            return "the validation receipt machinery could not be loaded"
+        integration_gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(integration_gate)
+        cfg = integration_gate.gate_config(clone)
+        return integration_gate.receipt_refusal(
+            clone, head, integration_gate.receipts_dir(clone), cfg["required_command"]
+        )
+    except (OSError, ValueError, KeyError, ImportError, RuntimeError) as exc:
+        return f"the validation receipt could not be read: {exc}"
+
+
+def gate_check_refusal(nd, clone: Path) -> str | None:  # noqa: ANN001
+    """Why the committed focused gate-check artifact is not current and held, or None.
+
+    This is an internal consistency control. It cannot prove when an operator last reran the
+    focused check; that ordering remains part of the launch procedure documented for the matrix.
+    """
+    path = clone / GATE_CHECK_REL
+    if not path.is_file():
+        return f"{GATE_CHECK_REL} is absent"
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return f"{GATE_CHECK_REL} is not readable: {exc}"
+    problems = []
+    if report.get("byte_change_gates") != list(nd.BYTE_CHANGE_GATES):
+        problems.append("its byte-change gate list is not the script's")
+    if report.get("file_byte_change_gates") != {
+        rel: list(v) for rel, v in nd.FILE_BYTE_CHANGE_GATES.items()
+    }:
+        problems.append("its per-file byte-change gate lists are not the script's")
+    if report.get("line_shift_gates") != {rel: list(v) for rel, v in nd.LINE_SHIFT_GATES.items()}:
+        problems.append("its line-shift gate lists are not the script's")
+    if report.get("neutral_edit") != nd.NEUTRAL_EDIT:
+        problems.append("its added-line neutral edit is not the script's")
+    if report.get("inline_neutral_edit") != nd.INLINE_NEUTRAL_EDIT:
+        problems.append("its inline neutral edit is not the script's")
+    if list(report.get("files", {})) != list(nd.DEFECT_FILES):
+        problems.append("its files are not the defect files of the script")
+    try:
+        holds = nd.gate_check_holds(report)
+    except (KeyError, TypeError):
+        holds = False
+    if not holds:
+        problems.append("the listed-gate controls are not held in it")
+    return "; ".join(problems) if problems else None
+
+
+def execution_precondition_problems(
+    *,
+    head: str,
+    heavy_value: str | None,
+    validation_refusal: str | None,
+    gate_refusal: str | None,
+    require_clean_tree: bool,
+    require_validation: bool,
+    require_heavy: bool,
+    require_gate_check: bool,
+    status_lines: list[str],
+) -> list[str]:
+    """Why controlled matrix execution refuses before any copy or pytest process starts."""
+    problems = []
+    if require_clean_tree and status_lines:
+        problems.append(
+            "the checkout is not clean; planted copies are of the working tree, "
+            "so rows made now would not be rows of HEAD alone"
+        )
+    if require_validation and validation_refusal is not None:
+        problems.append(
+            "exact validation receipt of this commit is not green evidence: " + validation_refusal
+        )
+    if require_heavy:
+        if not heavy_value:
+            problems.append(
+                "heavyweight authorization is absent: set "
+                f"{HEAVY_ENV} to the exact target commit only in an explicitly authorized heavy lane"
+            )
+        elif heavy_value != head:
+            problems.append(f"heavyweight authorization names another commit than HEAD ({head})")
+    if require_gate_check and gate_refusal is not None:
+        problems.append("the focused gate-check artifact is not current and held: " + gate_refusal)
+    return problems
+
+
+def launch_io_problems(args: argparse.Namespace, clone: Path) -> list[str]:
+    """Why the journal path or working directory alone would refuse a launch."""
+    journal = Path(args.journal).resolve()
+    problems = []
+    if journal.is_relative_to(clone) and ".git" not in journal.relative_to(clone).parts:
+        problems.append("the journal must be outside the clone's working tree")
+    if Path.cwd().resolve() != clone:
+        problems.append(f"start it with the clone as the directory: cd {clone}")
+    if journal.exists() and not args.resume:
+        problems.append(f"{journal} exists; a new run needs a new journal, or --resume")
+    return problems
+
+
+def controlled_preflight(args: argparse.Namespace, nd, clone: Path) -> dict:  # noqa: ANN001
+    """The controlling facts and refusals of one would-be matrix launch. Runs no test."""
+    head = head_commit(clone)
+    require_validation = bool(getattr(args, "require_validation_receipt", False))
+    require_heavy = bool(getattr(args, "require_heavy_authorization", False))
+    require_gate_check = bool(getattr(args, "require_current_gate_check", False))
+    require_clean = bool(getattr(args, "require_clean_tree", False))
+    validation = validation_receipt_refusal(clone, head) if require_validation else None
+    gate = gate_check_refusal(nd, clone) if require_gate_check else None
+    status = worktree_status_lines(clone) if require_clean else []
+    problems = launch_io_problems(args, clone) + execution_precondition_problems(
+        head=head,
+        heavy_value=os.environ.get(HEAVY_ENV),
+        validation_refusal=validation,
+        gate_refusal=gate,
+        require_clean_tree=require_clean,
+        require_validation=require_validation,
+        require_heavy=require_heavy,
+        require_gate_check=require_gate_check,
+        status_lines=status,
+    )
+    return {
+        "head": head,
+        "controls": {
+            "clean_tree": require_clean,
+            "validation_receipt": require_validation,
+            "heavy_authorization": require_heavy,
+            "current_gate_check": require_gate_check,
+        },
+        "heavy_authorization_env": HEAVY_ENV,
+        "validation_receipt_refusal": validation,
+        "gate_check_refusal": gate,
+        "status_lines": status,
+        "problems": problems,
+        "matrix_started": False,
+    }
+
+
+def preflight(args: argparse.Namespace) -> int:
+    """Print the controlled launch preflight without writing a journal or starting a copy."""
+    script = Path(args.script).resolve()
+    clone = script.parents[1]
+    nd = load_script(script)
+    result = controlled_preflight(args, nd, clone)
+    result["journal"] = str(Path(args.journal).resolve())
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 2 if result["problems"] else 0
+
+
 def run(args: argparse.Namespace) -> int:
     script = Path(args.script).resolve()
     clone = script.parents[1]
     journal = Path(args.journal).resolve()
-    if journal.is_relative_to(clone) and ".git" not in journal.relative_to(clone).parts:
-        print("the journal must be outside the clone's working tree", file=sys.stderr)
-        return 2
-    if Path.cwd().resolve() != clone:
-        print(f"start it with the clone as the directory: cd {clone}", file=sys.stderr)
-        return 2
     nd = load_script(script)
+    preflight_result = controlled_preflight(args, nd, clone)
+    if preflight_result["problems"]:
+        print(
+            "controlled matrix preflight refuses; no journal, copy or pytest process started",
+            file=sys.stderr,
+        )
+        for problem in preflight_result["problems"]:
+            print(f"- {problem}", file=sys.stderr)
+        return 2
+    head = head_commit(clone)
     identity = {
         "script_sha256": _sha256(script),
-        "clone_head": _git(clone, "rev-parse", "HEAD"),
+        "clone_head": head,
         "python": platform.python_version(),
     }
     earlier = read_journal(journal)
-    if earlier and not args.resume:
-        print(f"{journal} exists; a new run needs a new journal, or --resume", file=sys.stderr)
-        return 2
     reusable = rows_of(earlier, identity) if args.resume else {}
     reusable.pop(UNMODIFIED, None)  # the unmodified copy is always run by the process that reports
 
@@ -278,11 +475,22 @@ def main() -> int:
     parser.add_argument("--journal")
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--preflight",
+        action="store_true",
+        help="print the controlled launch preflight; write no journal and start no copy",
+    )
+    parser.add_argument("--require-clean-tree", action="store_true")
+    parser.add_argument("--require-validation-receipt", action="store_true")
+    parser.add_argument("--require-heavy-authorization", action="store_true")
+    parser.add_argument("--require-current-gate-check", action="store_true")
     args = parser.parse_args()
     if args.command == "check":
         return check(args)
     if not args.script or not args.journal:
         parser.error("--script and --journal are needed")
+    if args.preflight:
+        return preflight(args)
     return run(args)
 
 
