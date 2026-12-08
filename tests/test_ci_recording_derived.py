@@ -495,12 +495,17 @@ def test_the_listed_files_are_the_only_ones_that_print_the_receipts_digest() -> 
     assert found == set(ci.RECEIPT_DIGEST_HOLDERS), sorted(found)
     row = _receipt_row()
     assert row.count(digest[: ci.DIGEST_LENGTH]) == 1
-    # No file prints a digest of the table or of a listed holder. The displacement packet is
-    # the one deliberate follower at one remove: it prints the ledger digest as an input hash,
-    # and the scan above holds it as a receipt-digest holder. Nothing else does.
+    # No file prints a digest of the table or of a listed holder. The displacement packet and
+    # the recursive readiness inventory are the deliberate followers at one remove: each prints
+    # the ledger digest as an input hash, and the scan above holds each as a receipt-digest
+    # holder. Nothing else does.
     for rel in (ci.OBSERVATIONS_DOC, ci.LEDGER, *ci.RECEIPT_DIGEST_HOLDERS):
         other = ci.sha256_bytes((ROOT / rel).read_bytes())[: ci.DIGEST_LENGTH]
-        expected = {ci.RUN_DISPLACEMENT_OPERATOR_PACKET} if rel == ci.LEDGER else set()
+        expected = (
+            {ci.RUN_DISPLACEMENT_OPERATOR_PACKET, ci.RECURSIVE_CONVERSION_READINESS}
+            if rel == ci.LEDGER
+            else set()
+        )
         assert _files_printing(other) == expected, rel
 
 

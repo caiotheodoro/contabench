@@ -237,29 +237,27 @@ def inventory(root: Path = ROOT) -> dict[str, Any]:
         counts_by_conclusion[row["conclusion"]] = counts_by_conclusion.get(row["conclusion"], 0) + 1
         shape = row["ledger_projection"]["matrix_shape"]
         counts_by_matrix_shape[shape] = counts_by_matrix_shape.get(shape, 0) + 1
+
+    def input_ref(rel: str) -> str:
+        return f"{rel}#sha256:{_sha256(root, rel)}"
+
     return {
-        "schema": "contabench.ci_recursive_conversion_readiness.v1",
+        "schema": "contabench.ci_recursive_conversion_readiness.v2",
         "what": (
             "Exact offline inventory and fail-closed readiness state of the committed temporary "
             "recursive-CI rows. It is not hosted evidence, exact evidence, validation, permission "
-            "to fetch, or a conversion."
+            "to fetch, or a conversion. Input references use the one-line path#sha256 form so the "
+            "CI receipt digest-holder reader can audit which recording inputs the artifact prints."
         ),
         "input_files": {
-            "ledger": {
-                "path": merged_runs.LEDGER,
-                "sha256": _sha256(root, merged_runs.LEDGER),
-                "fetched_at": ledger["fetched_at"],
-                "n_runs": len(ledger["runs"]),
-            },
-            "receipt": {"path": merged_runs.RECEIPT, "sha256": _sha256(root, merged_runs.RECEIPT)},
-            "justifications": {
-                "path": merged_runs.JUSTIFICATIONS,
-                "sha256": _sha256(root, merged_runs.JUSTIFICATIONS),
-            },
-            "prose_claims": {
-                "path": merged_runs.PROSE_CLAIMS,
-                "sha256": _sha256(root, merged_runs.PROSE_CLAIMS),
-            },
+            "ledger": input_ref(merged_runs.LEDGER),
+            "receipt": input_ref(merged_runs.RECEIPT),
+            "justifications": input_ref(merged_runs.JUSTIFICATIONS),
+            "prose_claims": input_ref(merged_runs.PROSE_CLAIMS),
+        },
+        "ledger_input_state": {
+            "fetched_at": ledger["fetched_at"],
+            "n_runs": len(ledger["runs"]),
         },
         "inventory": {
             "n_temporary_rows": len(rows),
@@ -284,10 +282,13 @@ def inventory(root: Path = ROOT) -> dict[str, Any]:
         "overall_readiness": {
             "state": (
                 "blocked_no_green_strict_descendant_in_committed_receipt"
-                if rows and not any(row["green_strict_descendants_in_committed_receipt"] for row in rows)
+                if rows
+                and not any(row["green_strict_descendants_in_committed_receipt"] for row in rows)
                 else "at_least_one_row_needs_controlled_conversion_or_rewrite"
             ),
-            "n_rows_blocked": sum(not row["green_strict_descendants_in_committed_receipt"] for row in rows),
+            "n_rows_blocked": sum(
+                not row["green_strict_descendants_in_committed_receipt"] for row in rows
+            ),
             "n_rows_with_green_strict_descendant": sum(
                 bool(row["green_strict_descendants_in_committed_receipt"]) for row in rows
             ),

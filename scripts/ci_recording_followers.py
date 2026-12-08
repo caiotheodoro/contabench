@@ -3,8 +3,9 @@
 
 `paper/generated/tab-provenance.tex` pins the digest of `data/manifests/ci_receipt.json`.
 `data/integration/ci_run_displacement_operator_packet.json` pins the receipt and ledger hashes
-it reads. After CI evidence is fetched, the receipt must therefore be rebuilt before either
-follower.
+it reads, and `data/integration/ci_recursive_conversion_readiness.json` pins its four CI
+recording inputs in one-line references. After CI evidence is fetched, the receipt must
+therefore be rebuilt before either follower.
 A CI-recording commit also carries a dated `DECISIONS.md` entry, and
 `data/manifests/reproducibility_boundary.json` pins the hash of `DECISIONS.md` among its inputs:
 the wave-17 final recording commit left that boundary stale because this fixed point did not own
@@ -39,6 +40,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "src"))
 
 import ci_receipt  # noqa: E402
+import ci_recursive_conversion_readiness  # noqa: E402
 import ci_run_displacement  # noqa: E402
 import reproducibility_boundary  # noqa: E402
 
@@ -91,6 +93,7 @@ def regenerate_once(root: Path) -> None:
     """One complete pass in dependency order: receipt, CI input followers, paper, boundary."""
     ci_receipt.write_build(root, ci_receipt.build_receipt(root))
     ci_run_displacement.write_packet(root)
+    ci_recursive_conversion_readiness.write_inventory(root)
     paper.build(root)
     reproducibility_boundary.write_outputs(root)
 
@@ -104,6 +107,7 @@ def follower_outputs(root: Path) -> list[str]:
             ci_receipt.RECEIPT,
             ci_receipt.OBSERVATIONS_DOC,
             ci_run_displacement.OPERATOR_PACKET,
+            ci_recursive_conversion_readiness.OUT,
             reproducibility_boundary.MANIFEST_REL,
             reproducibility_boundary.DOC_REL,
             *paper_outputs,
@@ -135,7 +139,7 @@ def main() -> int:
     print(
         f"ci-recording-followers: fixed point after {report['passes']} complete pass"
         f"{'es' if report['passes'] != 1 else ''}; {len(report['outputs'])} outputs "
-        "are byte-stable (receipt first, displacement packet second, paper third, "
+        "are byte-stable (receipt first, CI input-digest followers second, paper third, "
         "reproducibility boundary last); paper gate clean"
     )
     return 0

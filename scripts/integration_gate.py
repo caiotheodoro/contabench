@@ -933,6 +933,12 @@ CONTROLLED_ENV_FIXED = {
     "PYTHONHASHSEED": "0",
     "PYTHONNOUSERSITE": "1",
     "LC_ALL": "C.UTF-8",
+    # The hosted workflow validates with PYTEST_WORKERS=auto. Fixing the same
+    # test-scheduling value here keeps a local receipt feasible on the shared
+    # machine while the exact JUnit/collection audit still requires every node
+    # exactly once. The value is disclosed in fixed_values and cannot be
+    # silently varied by the agent environment.
+    "PYTEST_WORKERS": "auto",
 }
 SENSITIVE_ENV_MARKERS = ("KEY", "TOKEN", "SECRET", "PASSWORD", "CREDENTIAL", "AUTH")
 AGENT_ENV_PREFIXES = ("CONTABENCH_", "OPENCODE_", "PYTEST_", "GIT_")
@@ -976,7 +982,7 @@ def controlled_validate_environment(base_env: dict[str, str]) -> tuple[dict[str,
         "dropped_variable_names_recorded": False,
         "meaning": (
             "the validate process received only the named operational variables plus fixed "
-            "Python/locale settings; inherited values, including any secret values, are not evidence content"
+            "Python/locale/test-scheduling settings; inherited values, including any secret values, are not evidence content"
         ),
     }
     return env, control

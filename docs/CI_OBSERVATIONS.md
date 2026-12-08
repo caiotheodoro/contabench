@@ -145,7 +145,7 @@ A run whose job records and logs are in the tree. One row per commit.
 
 ## Ledger rows that are not observations
 
-`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-08T16:22:30Z and lists `324` runs of the workflow; `133` are the observations above and `191` are rows only, of which `81` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
+`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-08T17:30:39Z and lists `325` runs of the workflow; `133` are the observations above and `192` are rows only, of which `82` did not conclude `success` and `0` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
 
 | Run | Branch | Commit | Created | Conclusion | Sub-target running | Observed |
 |---|---|---|---|---|---|---|
@@ -338,6 +338,7 @@ A run whose job records and logs are in the tree. One row per commit.
 | `48094263279` | `contabench-wave19-integrated` | `9c7b4df0bacaf3c39feb0b8a22a61d0b6f571a04` | 2026-12-08T15:29:55Z | failure | `lint` | no |
 | `48095337051` | `contabench-wave19-integrated` | `55b496b1f6b9f21812058158799411508888879f` | 2026-12-08T15:35:03Z | failure | `lint` | no |
 | `48096148211` | `contabench-wave19-integrated` | `364bf666ae8072594c1a3fa4e5c9dd620c4ebe21` | 2026-12-08T15:39:01Z | failure | `lint` | no |
+| `48111084213` | `contabench-wave19-integrated` | `d37dceee096e0c1ac1a8d0dc905a24d153812b6a` | 2026-12-08T16:51:15Z | failure | `test` | no |
 
 Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_creation` holds; `every_observed_run_is_listed_once` holds; `every_listed_row_agrees_with_the_observed_run` holds; `every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something` **does not hold**; `fetched_no_earlier_than_every_observed_run_ended` holds.
 
@@ -509,6 +510,7 @@ Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_c
 | `48094263279` | `9c7b4df0bacaf3c39feb0b8a22a61d0b6f571a04` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
 | `48095337051` | `55b496b1f6b9f21812058158799411508888879f` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
 | `48096148211` | `364bf666ae8072594c1a3fa4e5c9dd620c4ebe21` | failure | DECISIONS.md D285; ISSUES.md issue 16 | `ledger_row_only` | no |
+| `48111084213` | `d37dceee096e0c1ac1a8d0dc905a24d153812b6a` | failure | DECISIONS.md D286; ISSUES.md issue 16 | `ledger_row_only` | no |
 
 ## The commit that holds this file
 

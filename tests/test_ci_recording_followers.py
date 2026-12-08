@@ -80,6 +80,11 @@ def test_the_production_pass_rebuilds_the_receipt_before_the_paper(
         "write_packet",
         lambda root: calls.append("displacement packet"),
     )
+    monkeypatch.setattr(
+        followers.ci_recursive_conversion_readiness,
+        "write_inventory",
+        lambda root: calls.append("recursive readiness"),
+    )
     monkeypatch.setattr(followers.paper, "build", lambda root: calls.append("paper"))
     monkeypatch.setattr(
         followers.reproducibility_boundary,
@@ -91,6 +96,7 @@ def test_the_production_pass_rebuilds_the_receipt_before_the_paper(
         "build receipt",
         "write receipt",
         "displacement packet",
+        "recursive readiness",
         "paper",
         "reproducibility boundary",
     ]
@@ -101,6 +107,7 @@ def test_the_fixed_point_owns_the_displacement_packet_and_reproducibility_bounda
 ):
     outputs = followers.follower_outputs(ROOT)
     assert followers.ci_run_displacement.OPERATOR_PACKET in outputs
+    assert followers.ci_recursive_conversion_readiness.OUT in outputs
     assert followers.reproducibility_boundary.MANIFEST_REL in outputs
     assert followers.reproducibility_boundary.DOC_REL in outputs
 

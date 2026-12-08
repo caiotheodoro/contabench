@@ -64,19 +64,32 @@ RECORDING_PATHS = (f"{EVIDENCE}/", RECEIPT, OBSERVATIONS_DOC)
 # DECISIONS.md D144. Files outside the recording paths that print a digest of the receipt, so
 # that a recording moves them: the paper's provenance table lists every file a generated part
 # is read from with the first characters of its SHA-256, and the receipt is one of them; the
-# run-displacement operator packet also carries exact input digests of the receipt and ledger.
-# They are not recording paths. A change to one of them is told apart from any other change
-# only by `receipt_digest_only`, which reads both trees.
+# run-displacement operator packet also carries exact input digests of the receipt and ledger;
+# the recursive-conversion readiness inventory carries one-line exact references to its
+# receipt, ledger, justification and typed-claim inputs. They are not recording paths. A
+# change to one of them is told apart from any other change only by `receipt_digest_only`,
+# which reads both trees.
 RUN_DISPLACEMENT_OPERATOR_PACKET = "data/integration/ci_run_displacement_operator_packet.json"
+RECURSIVE_CONVERSION_READINESS = "data/integration/ci_recursive_conversion_readiness.json"
+MERGED_RUN_JUSTIFICATIONS = "data/manifests/ci_merged_run_justifications.json"
 RECEIPT_DIGEST_HOLDERS = (
     RUN_DISPLACEMENT_OPERATOR_PACKET,
+    RECURSIVE_CONVERSION_READINESS,
     "paper/generated/tab-provenance.tex",
 )
 # The displacement packet is an exact input-provenance follower of the recording evidence: a
-# recording moves both its receipt and ledger input digests. The paper provenance table may
-# move only the receipt line. Anything else in either file remains content.
+# recording moves both its receipt and ledger input digests. The recursive readiness inventory
+# may move only the exact input-reference lines of the four CI recording inputs and still be a
+# digest-only move; any inventory or readiness-content difference remains content. The paper
+# provenance table may move only the receipt line. Anything else in either file remains content.
 RECORDING_INPUT_DIGESTS_ALLOWED = {
     RUN_DISPLACEMENT_OPERATOR_PACKET: (LEDGER, RECEIPT),
+    RECURSIVE_CONVERSION_READINESS: (
+        LEDGER,
+        RECEIPT,
+        MERGED_RUN_JUSTIFICATIONS,
+        PROSE_CLAIMS,
+    ),
     "paper/generated/tab-provenance.tex": (RECEIPT,),
 }
 DIGEST_LENGTH = 12
@@ -1255,9 +1268,7 @@ def _commit_exists(root: Path, commit: str) -> bool:
 
 
 def _cannot_compare(root: Path, older: str, newer: str, detail: str) -> EvidenceError:
-    return EvidenceError(
-        f"git cannot compare {older[:12]} and {newer[:12]}: {detail}"
-    )
+    return EvidenceError(f"git cannot compare {older[:12]} and {newer[:12]}: {detail}")
 
 
 def _is_ancestor(root: Path, older: str, newer: str) -> bool:
@@ -2587,13 +2598,13 @@ def fetch_conversion(
         root, red_specs, green_sha, green_evidence_specs
     )
     if green_run_id in {run_id for _sha, run_id in rows + green_rows}:
-        raise EvidenceError("the answering green run id is repeated as ancestor evidence: nothing written")
+        raise EvidenceError(
+            "the answering green run id is repeated as ancestor evidence: nothing written"
+        )
     rows = sorted(rows, key=lambda row: row[1])
     green_rows = sorted(green_rows, key=lambda row: row[1])
     red_bundles = [collect_run(root, sha, run_id=run_id) for sha, run_id in rows]
-    green_evidence_bundles = [
-        collect_run(root, sha, run_id=run_id) for sha, run_id in green_rows
-    ]
+    green_evidence_bundles = [collect_run(root, sha, run_id=run_id) for sha, run_id in green_rows]
     green = collect_run(root, green_sha, run_id=green_run_id)
     for red in red_bundles:
         _check_pair_conclusions(red, green)
@@ -2637,7 +2648,9 @@ def fetch_conversion(
                 "sha": evidence["sha"],
                 "run_id": evidence["run_id"],
                 "conclusion": evidence["run"].get("conclusion"),
-                "storage": "supplementary_same_commit" if modes[evidence["run_id"]] else "canonical",
+                "storage": "supplementary_same_commit"
+                if modes[evidence["run_id"]]
+                else "canonical",
                 "job_conclusions": {
                     str(j.get("name")): j.get("conclusion")
                     for j in sorted(evidence["jobs"], key=lambda row: str(row.get("name")))

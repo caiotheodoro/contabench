@@ -332,6 +332,7 @@ WAVE19_TEMPORARY_ROWS = {
     48094263279: ("9c7b4df0bacaf3c39feb0b8a22a61d0b6f571a04", "failure", "DECISIONS.md D285"),
     48095337051: ("55b496b1f6b9f21812058158799411508888879f", "failure", "DECISIONS.md D285"),
     48096148211: ("364bf666ae8072594c1a3fa4e5c9dd620c4ebe21", "failure", "DECISIONS.md D285"),
+    48111084213: ("d37dceee096e0c1ac1a8d0dc905a24d153812b6a", "failure", "DECISIONS.md D286"),
 }
 
 
@@ -341,7 +342,7 @@ def test_the_current_temporary_rows_are_visible_unexpired_disclosed_debt() -> No
     The wave-17 rows remain because no green observed strict descendant of their commits
     exists. Wave-18 adds exactly the six merged lane-tip failures and intermediate integrated
     failure 48019151562 under D277, plus final successor-run cancellation 48039728855 under
-    D279. Wave-19 adds exactly twenty-one lane/integration rows under D285; whole-cancelled lane run 48067992869 is deliberately absent because later same-branch run 48073394752 makes the pre-existing permanent-cancellation kind hold. Pre-repair integrated cancellation 48026109057 is deliberately absent here: once
+    D279. Wave-19 adds exactly twenty-one lane/integration rows under D285 and one post-integration validation failure row under D286; whole-cancelled lane run 48067992869 is deliberately absent because later same-branch run 48073394752 makes the pre-existing permanent-cancellation kind hold. Pre-repair integrated cancellation 48026109057 is deliberately absent here: once
     the refreshed ledger listed later same-branch run 48039728855, it satisfied the
     pre-existing permanent-cancellation kind. Whole-cancelled runs 47794311386, 48015976002
     and 48026109057 are deliberately absent here: each is
