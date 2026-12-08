@@ -510,7 +510,7 @@ planalto-tipi-hashes-live: ## Fetch those pages twice and compare with their man
 planalto-text-interpreters: ## Hash the cached pages of both manifests under each interpreter in PYTHONS="path path ..."; writes data/manifests/planalto_text_hash_interpreters.json. Needs both raw caches; not part of validate.
 	$(PYTHON) scripts/planalto_source_hashes.py --interpreters $(PYTHONS)
 
-.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-ledger-refresh ci-prose-claim-record ci-red-green-pair-plan ci-red-green-pair-rehearsal ci-red-green-pair-fetch ci-red-green-conversion-candidates ci-red-green-conversion-plan ci-red-green-conversion-rehearsal ci-red-green-conversion-fetch ci-conversion-execution-plan ci-conversion-execution-check ci-recursive-conversion-readiness ci-recursive-conversion-readiness-check ci-recursive-conversion-candidate ci-wave15-run-classification ci-wave15-run-classification-check ci-wave15-write-justifications ci-conversion-rewrite ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
+.PHONY: ci-receipt ci-recording-followers ci-receipt-fetch ci-ledger-refresh ci-prose-claim-record ci-red-green-pair-plan ci-red-green-pair-rehearsal ci-red-green-pair-fetch ci-red-green-conversion-candidates ci-red-green-conversion-plan ci-red-green-conversion-rehearsal ci-red-green-conversion-fetch ci-conversion-execution-plan ci-conversion-execution-check ci-recursive-conversion-readiness ci-recursive-conversion-readiness-check ci-recursive-conversion-candidate ci-wave15-run-classification ci-wave15-run-classification-check ci-wave15-write-justifications ci-conversion-rewrite integration-lane-provenance integration-lane-provenance-check integration-lane-provenance-verify ci-receipt-check ci-head-status ci-head-check ci-merged-runs-check
 ci-receipt: ## Rebuild data/manifests/ci_receipt.json and docs/CI_OBSERVATIONS.md from the committed CI evidence (offline; make test checks both are current).
 	$(PYTHON) scripts/ci_receipt.py build
 
@@ -578,6 +578,16 @@ ci-wave15-run-classification-check: ## Fail on contradiction or actionable ledge
 
 ci-wave15-write-justifications: ## Dry-run controlled wave-15 justification appends. With WRITE=1 appends only rows whose exact ledger row and controlled prose claim already exist; never records claims or refreshes the ledger.
 	$(PYTHON) scripts/ci_wave15_run_classification.py write-justifications $(if $(WRITE),--write,)
+
+integration-lane-provenance: ## Rewrite data/integration/ci_wave18_lane_run_provenance.json (WAVE=<wave> for another): machine-derived run-id-to-lane-commit pairing and the only correct prose lines for downstream narratives. Offline; reads the committed ledger and git ancestry (D282).
+	$(PYTHON) scripts/integration_lane_run_provenance.py build --wave $(if $(WAVE),$(WAVE),wave18)
+
+integration-lane-provenance-check: ## The committed lane/run provenance is what this tree derives, the typed input carries no run id, ancestry and prose claims agree, and every lane-branch ledger run is accounted (also a test). Writes nothing; never evidence.
+	$(PYTHON) scripts/integration_lane_run_provenance.py check --wave $(if $(WAVE),$(WAVE),wave18)
+
+integration-lane-provenance-verify: ## Fail (exit 2) when FILE pairs a known wave lane run id with the wrong lane commit: the downstream integration-result control. TEXT=1 scans prose lines instead of JSON structure. Offline; writes nothing.
+	@if [ -z "$(FILE)" ]; then echo "integration-lane-provenance-verify needs FILE=<path>" >&2; exit 2; fi
+	$(PYTHON) scripts/integration_lane_run_provenance.py verify-pairing "$(FILE)" --wave $(if $(WAVE),$(WAVE),wave18) $(if $(TEXT),--text,)
 
 ci-conversion-rewrite: ## After the receipt is rebuilt: remove only exact-observed temporary rows and convert only rows whose permanent cancellation condition holds. With WRITE=1 writes data/manifests/ci_merged_run_justifications.json; otherwise prints the controlled rewrite. Offline; not part of validate.
 	$(PYTHON) scripts/ci_merged_runs.py conversion-rewrite $(if $(WRITE),--write,)

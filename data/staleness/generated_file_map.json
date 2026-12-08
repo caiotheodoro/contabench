@@ -1375,6 +1375,10 @@
     {
       "target": "ci-recursive-conversion-readiness-check",
       "reason": "added in wave 19 without a traced endpoint record: the byte equality is held by tests/test_ci_recursive_conversion_readiness.py inside make test and by the offline target itself; this audit does not run tests, so the generated-staleness map explicitly sets the check aside as a coverage gap rather than inventing retired history coverage"
+    },
+    {
+      "target": "integration-lane-provenance-check",
+      "reason": "added in wave 19 without a traced endpoint record: the byte equality of data/integration/ci_wave18_lane_run_provenance.json is held by tests/test_integration_lane_run_provenance.py inside make test; this audit does not run tests, so the generated-staleness map explicitly sets the check aside as a coverage gap rather than inventing retired history coverage"
     }
   ],
   "outputs_not_mapped": [
