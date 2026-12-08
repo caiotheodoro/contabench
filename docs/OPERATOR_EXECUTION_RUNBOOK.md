@@ -2468,12 +2468,13 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/statute_report_adoption.json | statute-mutant adoption state | `832e57b1cdbaff27dd68107123f8437f3b4c09f61106328f7878ff5ffa7a51ca` | 11603 |
 | data/manifests/named_defects_report.json | old named-defect report state | `0bf9ebc1be2f3989735c9165303432ff5230b7aebfcbfd66d353736af410a099` | 45162 |
 | data/manifests/gb_renewal_record.json | G-b renewal decision state | `342a4f7c6cd947cd66b7d82f31dc91a819b6ce17a517eb621d39515732aea973` | 646 |
-| data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `5c13211ff4c7fc87a589086624f672180c83d47764286e618ec65ff158b7fb94` | 97922 |
+| data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `9977f99277919e9f81d399164a64948d6246ac8a698233acaf5e6fc35d622237` | 98291 |
 | scripts/operator_execution_runbook.py | this generator | `a5d71c97d464fd610cf8dabdad20f8cb95523563a2ff0f24beacb2287b145cb4` | 126007 |
 | data/integration/validate_receipts/1c5b8b6ad1cfae6203830f5baa96769d9f368a78.json | commit-scoped local validation receipt inventory | `519391e61a9ba12be3604f526d3eeb3f3c97659ae7a8d60ff6d69e8138ab9e86` | 5482 |
 | data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json | commit-scoped local validation receipt inventory | `16ee0f2524d15b69d1c4cf1659d4fb63edb1b7848f28b5a908e86dc40605f490` | 1317 |
 | data/integration/validate_receipts/293159ff7b1adf522d77c892d0d94e5b5759b7d6.json | commit-scoped local validation receipt inventory | `c03d7508147b605bf69be87b0d9f930b305a6e1c0b9cab8719410cdfdef3e780` | 1709 |
 | data/integration/validate_receipts/5d918c3496899aa0d475a1f4fc57a1747353a204.json | commit-scoped local validation receipt inventory | `c24c3984f5493a7abbedd998623a3e838a44a5a96ee4d9b24d4fe665857e04bf` | 1208 |
+| data/integration/validate_receipts/6bffc9105af64c696a1cf4166eca6e1a1bc82f2a.json | commit-scoped local validation receipt inventory | `64c759949d02a791ad1942a67614f770b59bbb8ae197987466ce96c0cfd0fd20` | 5483 |
 | data/integration/validate_receipts/98fff1a9e2720afa936178eb85386b2e40c16b3e.json | commit-scoped local validation receipt inventory | `628a7c46365e83857674c7eece149a6b45dc89e57d59843f52eb0771e6f69912` | 1012 |
 | data/integration/validate_receipts/b9b113752ec3f391cca4606ac1b3cee5878f7154.json | commit-scoped local validation receipt inventory | `c6e60581facb75e6027dfcd9802b41a83f975467b6f7bfb2c1368554db53a838` | 5438 |
 

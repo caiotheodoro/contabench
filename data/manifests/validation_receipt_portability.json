@@ -3,8 +3,8 @@
   "what": "A committed portability manifest for local validate receipts. It binds raw receipts, portable companions and compressed complete logs by digest and states exactly how an independent verifier may consume them. It is evidence bookkeeping, not validation.",
   "decision": "DECISIONS.md D278",
   "generated_by": "scripts/validation_receipt_portability.py build --write",
-  "receipt_count": 6,
-  "portable_receipt_count": 2,
+  "receipt_count": 7,
+  "portable_receipt_count": 3,
   "legacy_limited_receipt_count": 4,
   "receipts": [
     {
@@ -100,6 +100,31 @@
       ]
     },
     {
+      "commit": "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a",
+      "raw_receipt": {
+        "path": "data/integration/validate_receipts/6bffc9105af64c696a1cf4166eca6e1a1bc82f2a.json",
+        "sha256": "64c759949d02a791ad1942a67614f770b59bbb8ae197987466ce96c0cfd0fd20",
+        "bytes": 5483
+      },
+      "rc": 2,
+      "mode": "in_place",
+      "receipt_format_revision": 2,
+      "environment_capture_present": true,
+      "portable_package": {
+        "path": "data/integration/validate_receipts/6bffc9105af64c696a1cf4166eca6e1a1bc82f2a.portable.json",
+        "sha256": "68355005fdc5e0946d1027b5ba3508fd6349dc7396aeb06f88e24a0c24066452",
+        "bytes": 13277
+      },
+      "compressed_complete_log_present": true,
+      "artifact_integrity": "valid",
+      "evidence_class": "portable_committed_local_receipt_noncryptographic",
+      "limitations": [
+        "one local controlled-environment run only",
+        "recorder/host tools are captured, not sterile or independently reconstructed",
+        "noncryptographic provenance a person can edit"
+      ]
+    },
+    {
       "commit": "98fff1a9e2720afa936178eb85386b2e40c16b3e",
       "raw_receipt": {
         "path": "data/integration/validate_receipts/98fff1a9e2720afa936178eb85386b2e40c16b3e.json",
@@ -174,6 +199,9 @@
     "data/integration/validate_receipts/2320a6dffd7be64e7a3c562e557034a5428a214c.json": "16ee0f2524d15b69d1c4cf1659d4fb63edb1b7848f28b5a908e86dc40605f490",
     "data/integration/validate_receipts/293159ff7b1adf522d77c892d0d94e5b5759b7d6.json": "c03d7508147b605bf69be87b0d9f930b305a6e1c0b9cab8719410cdfdef3e780",
     "data/integration/validate_receipts/5d918c3496899aa0d475a1f4fc57a1747353a204.json": "c24c3984f5493a7abbedd998623a3e838a44a5a96ee4d9b24d4fe665857e04bf",
+    "data/integration/validate_receipts/6bffc9105af64c696a1cf4166eca6e1a1bc82f2a.attempt-1.log.gz": "51f96703b84f753207d698cde8c3e35735c69cd276a439e319fcc717f7703c8d",
+    "data/integration/validate_receipts/6bffc9105af64c696a1cf4166eca6e1a1bc82f2a.json": "64c759949d02a791ad1942a67614f770b59bbb8ae197987466ce96c0cfd0fd20",
+    "data/integration/validate_receipts/6bffc9105af64c696a1cf4166eca6e1a1bc82f2a.portable.json": "68355005fdc5e0946d1027b5ba3508fd6349dc7396aeb06f88e24a0c24066452",
     "data/integration/validate_receipts/98fff1a9e2720afa936178eb85386b2e40c16b3e.json": "628a7c46365e83857674c7eece149a6b45dc89e57d59843f52eb0771e6f69912",
     "data/integration/validate_receipts/b9b113752ec3f391cca4606ac1b3cee5878f7154.attempt-2.log.gz": "678b5190601408457e2b9a099a74dbab10f91f054b884c768acce303f9425992",
     "data/integration/validate_receipts/b9b113752ec3f391cca4606ac1b3cee5878f7154.json": "c6e60581facb75e6027dfcd9802b41a83f975467b6f7bfb2c1368554db53a838",

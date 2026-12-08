@@ -184,6 +184,7 @@ Merge-validation record `wave9-integrated`: `98fff1a` to `5d14dc3`. Strongly bis
 | `2320a6d` | 0 | yes | yes | in_place | 2026-12-06T16:47:00Z |
 | `293159f` | 2 | yes | yes | scratch_clone | 2026-12-07T04:36:48Z |
 | `5d918c3` | 2 | yes | yes | scratch_clone | 2026-12-05T19:23:41Z |
+| `6bffc91` | 2 | yes | yes | in_place | 2026-12-08T20:19:19Z |
 | `98fff1a` | 0 | yes | yes | scratch_clone | 2026-12-05T20:14:52Z |
 | `b9b1137` | 2 | yes | yes | in_place | 2026-12-08T18:22:17Z |
 <!-- END GENERATED: integration_gate receipts -->
