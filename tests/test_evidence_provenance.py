@@ -660,3 +660,46 @@ def test_operator_execution_matrix_label_refuses_a_completed_or_promoted_recordi
 
     _edit(tree, EP.OPERATOR_EVIDENCE_EXECUTION_REL, promote)
     assert "the_artifact_says_it_is_not_production_evidence no longer holds" in _problems(tree)
+
+
+def test_operator_evidence_endgame_is_labelled_as_an_offline_check_not_evidence() -> None:
+    record = MANIFEST["records"]["operator_evidence_endgame"]
+    assert record["class"] == "offline_check"
+    assert record["labelled_files"] == [EP.OPERATOR_EVIDENCE_ENDGAME_REL]
+    assert record["production_evidence"] is False
+    assert record["problems"] == []
+    facts = record["facts"]
+    assert facts["the_artifact_says_it_decides_nothing"] is True
+    assert facts["the_artifact_says_it_authorizes_nothing"] is True
+    assert facts["the_artifact_says_it_executes_no_packet"] is True
+    assert facts["complete"] is False
+    assert facts["endgame_ready"] is False
+    assert facts["open_state_reader"] is True
+    assert facts["counts"]["operator_register_rows_undecided"] == 36
+    assert facts["counts"]["open_closure_gates_needed_before_tag"] == 50
+    assert set(facts["current_absence_or_open_states"]) == {
+        "before_tag_gates_open",
+        "h4_unsigned_unattested",
+        "legal_ledgers_empty",
+        "operator_rows_undecided",
+        "professional_review_absent",
+        "strict_parsing_unsigned",
+        "unwalked_pair_execution_blocked",
+    }
+    assert all(facts["current_absence_or_open_states"].values())
+
+
+def test_operator_evidence_endgame_label_refuses_a_completed_or_promoted_recording(
+    tree: Path,
+) -> None:
+    def complete(data):
+        data["overall"]["endgame_ready"] = True
+
+    _edit(tree, EP.OPERATOR_EVIDENCE_ENDGAME_REL, complete)
+    assert "open-state label is stale" in _problems(tree)
+
+    def promote(data):
+        data["production_evidence"] = True
+
+    _edit(tree, EP.OPERATOR_EVIDENCE_ENDGAME_REL, promote)
+    assert "the_artifact_says_it_is_not_production_evidence no longer holds" in _problems(tree)
