@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
-"""Rebuild the CI receipt and the paper files that print it, in dependency order.
+"""Rebuild the CI receipt, the paper files that print it and the reproducibility boundary, in dependency order.
 
 `paper/generated/tab-provenance.tex` pins the digest of `data/manifests/ci_receipt.json`.
 After CI evidence is fetched, the receipt must therefore be rebuilt before the paper files.
-This runner makes that order executable and then repeats the complete regeneration pass until
+A CI-recording commit also carries a dated `DECISIONS.md` entry, and
+`data/manifests/reproducibility_boundary.json` pins the hash of `DECISIONS.md` among its inputs:
+the wave-17 final recording commit left that boundary stale because this fixed point did not own
+it. The boundary reads neither the receipt nor the paper files, so it is rebuilt last in the same
+pass. This runner makes that order executable and then repeats the complete regeneration pass until
 the bytes of every output stop moving. One pass is enough on the present acyclic dependency
 graph; the second pass is the proof that the fixed point was reached. If a later change makes
 the outputs oscillate, the command fails instead of calling the last write a fixed point.
 
-The runner writes only through the two owning builders: `scripts/ci_receipt.py` for the receipt
-and observations table, and `scripts/paper.py` for `paper/generated`. It fetches nothing, calls
-no model, builds no split, and decides nothing about whether a recording state is acceptable
-(DECISIONS.md D144).
+The runner writes only through the owning builders: `scripts/ci_receipt.py` for the receipt
+and observations table, `scripts/paper.py` for `paper/generated`, and
+`scripts/reproducibility_boundary.py` for the boundary manifest and document block. It fetches
+nothing, calls no model, builds no split, runs no live RFB comparison and no probe, and decides
+nothing about whether a recording state is acceptable (DECISIONS.md D144). Entries of
+`DECISIONS.md` written outside a CI-recording commit can still stale the boundary; the fixed
+point does not remove that obligation, it makes the recording path unable to forget it.
 """
 
 from __future__ import annotations
@@ -28,6 +35,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "src"))
 
 import ci_receipt  # noqa: E402
+import reproducibility_boundary  # noqa: E402
 
 import paper  # noqa: E402
 
@@ -75,16 +83,25 @@ def run_to_fixed_point(
 
 
 def regenerate_once(root: Path) -> None:
-    """One complete pass in dependency order: receipt first, paper files second."""
+    """One complete pass in dependency order: receipt first, paper files second, boundary last."""
     ci_receipt.write_build(root, ci_receipt.build_receipt(root))
     paper.build(root)
+    reproducibility_boundary.write_outputs(root)
 
 
 def follower_outputs(root: Path) -> list[str]:
     """Every file the complete pass owns, whether or not it exists yet."""
     paper_outputs = {p.relative_to(root).as_posix() for p in (root / paper.GENERATED).glob("*.tex")}
     paper_outputs |= set(paper.render_all(root))
-    return sorted({ci_receipt.RECEIPT, ci_receipt.OBSERVATIONS_DOC, *paper_outputs})
+    return sorted(
+        {
+            ci_receipt.RECEIPT,
+            ci_receipt.OBSERVATIONS_DOC,
+            reproducibility_boundary.MANIFEST_REL,
+            reproducibility_boundary.DOC_REL,
+            *paper_outputs,
+        }
+    )
 
 
 def build(root: Path = ROOT) -> dict[str, Any]:
@@ -111,7 +128,7 @@ def main() -> int:
     print(
         f"ci-recording-followers: fixed point after {report['passes']} complete pass"
         f"{'es' if report['passes'] != 1 else ''}; {len(report['outputs'])} outputs "
-        "are byte-stable (receipt first, paper second); paper gate clean"
+        "are byte-stable (receipt first, paper second, reproducibility boundary last); paper gate clean"
     )
     return 0
 
