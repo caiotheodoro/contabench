@@ -1,0 +1,393 @@
+{
+  "schema_version": "contabench.ci_run_displacement_operator_packet.v1",
+  "what": "Machine-readable decision packet for whether a later hosted run displaces an exact stored observation of the same commit. It names exact job facts, policy options and consequences. It is not evidence of a new run, not a receipt, not a validation result and not a decision.",
+  "decision": null,
+  "decides": [],
+  "recommends": [],
+  "question": {
+    "id": "ci-run-displacement-policy",
+    "owner": "operator",
+    "text": "When a hosted run of a commit is listed after an exact stored observation of that commit, which kinds of later run displace the stored observation?",
+    "recording_surface": "a dated DECISIONS.md entry plus the code/test change it names"
+  },
+  "exact_evidence_preserved": {
+    "stored_observations_are_not_erased": true,
+    "the_packet_writes_no_observation": true,
+    "green_observations_in_blocking_rows": [
+      {
+        "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+        "observed_run_id": 47754479990,
+        "observed_green": true
+      }
+    ]
+  },
+  "in_force_semantics": {
+    "rule": "latest_listed_run_that_concluded_something",
+    "receipt_check": "every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something",
+    "exact_reading": "A later listed run displaces unless it is the narrow D161 case: cancelled, every job cancelled with no failed test read, started by another branch, and superseded by a later run of that branch. A cancelled run with one successful job and one cancelled job is outside that spare case even though no failed test or failed job is read.",
+    "committed_receipt_red_checks": [
+      "every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something"
+    ]
+  },
+  "job_fact_semantics": {
+    "failed_steps_is_not_test_failure": true,
+    "failed_subtarget_is_not_test_failure": true,
+    "a_successful_job_is_not_a_completed_matrix": true,
+    "a_successful_job_is_not_a_failed_job": true
+  },
+  "options": [
+    {
+      "id": "latest_listed_run_that_concluded_something",
+      "in_force": true,
+      "what": "Any later listed run of the commit displaces the stored one, but one that concluded `cancelled` in every job with no failed test read, on another branch than the stored run, with a later run of that branch listed. The rule in force in the ledger check since D161; `fetch` does not apply it.",
+      "displaces_kinds": [
+        "not_concluded",
+        "cancelled_in_every_job_with_no_failed_evidence_read",
+        "cancelled_with_failed_or_unknown_evidence_read",
+        "cancelled_with_a_job_success_and_no_failed_evidence_read",
+        "failure",
+        "success",
+        "other_conclusion"
+      ],
+      "also_requires_same_branch": false,
+      "spares_a_run_that_concluded_nothing_on_another_branch": true,
+      "costs": "The stored run stands on the word of a ledger row for the spared run, whose logs are not stored; a fetch of the commit still replaces the stored run with the spared one. It was put in force by an entry (D161) written beside the entry that left the rule to the operator (D163); whether it stays is the operator's.",
+      "n_committed_observations_displaced": 1,
+      "committed_rows_priced": [
+        {
+          "commit": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+          "observed_run_id": 47157399177,
+          "later_run_ids": [
+            47183427616
+          ],
+          "displaces": false
+        },
+        {
+          "commit": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+          "observed_run_id": 47303811854,
+          "later_run_ids": [
+            47322406022
+          ],
+          "displaces": false
+        },
+        {
+          "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+          "observed_run_id": 47754479990,
+          "later_run_ids": [
+            47768197942
+          ],
+          "displaces": true
+        }
+      ]
+    },
+    {
+      "id": "latest_listed_run",
+      "in_force": false,
+      "what": "Any later listed run of the commit displaces the stored one, whatever it concluded and whichever branch started it. The rule in force from D103 and D122 until D161.",
+      "displaces_kinds": [
+        "not_concluded",
+        "cancelled_in_every_job_with_no_failed_evidence_read",
+        "cancelled_with_failed_or_unknown_evidence_read",
+        "cancelled_with_a_job_success_and_no_failed_evidence_read",
+        "failure",
+        "success",
+        "other_conclusion"
+      ],
+      "also_requires_same_branch": false,
+      "spares_a_run_that_concluded_nothing_on_another_branch": false,
+      "costs": "A branch pushed with an observed commit as its head, and pushed again, turns `make ci-receipt-check` red for every later recording until the commit is fetched again, and that fetch replaces a stored green run with one that concluded nothing (D144).",
+      "n_committed_observations_displaced": 3,
+      "committed_rows_priced": [
+        {
+          "commit": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+          "observed_run_id": 47157399177,
+          "later_run_ids": [
+            47183427616
+          ],
+          "displaces": true
+        },
+        {
+          "commit": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+          "observed_run_id": 47303811854,
+          "later_run_ids": [
+            47322406022
+          ],
+          "displaces": true
+        },
+        {
+          "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+          "observed_run_id": 47754479990,
+          "later_run_ids": [
+            47768197942
+          ],
+          "displaces": true
+        }
+      ]
+    },
+    {
+      "id": "latest_run_that_was_not_cancelled_whole",
+      "in_force": false,
+      "what": "A later run of kind `cancelled_in_every_job_with_no_failed_evidence_read` displaces nothing; every other later run displaces the stored one.",
+      "displaces_kinds": [
+        "not_concluded",
+        "cancelled_with_failed_or_unknown_evidence_read",
+        "cancelled_with_a_job_success_and_no_failed_evidence_read",
+        "failure",
+        "success",
+        "other_conclusion"
+      ],
+      "also_requires_same_branch": false,
+      "spares_a_run_that_concluded_nothing_on_another_branch": false,
+      "costs": "The stored run stands on the word of a ledger row: the cancelled run's logs are not stored, and a job cancelled after a test had failed and before pytest printed its name is read as this kind. `fetch` and the ledger check would have to choose the run by its jobs and not by its date.",
+      "n_committed_observations_displaced": 1,
+      "committed_rows_priced": [
+        {
+          "commit": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+          "observed_run_id": 47157399177,
+          "later_run_ids": [
+            47183427616
+          ],
+          "displaces": false
+        },
+        {
+          "commit": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+          "observed_run_id": 47303811854,
+          "later_run_ids": [
+            47322406022
+          ],
+          "displaces": false
+        },
+        {
+          "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+          "observed_run_id": 47754479990,
+          "later_run_ids": [
+            47768197942
+          ],
+          "displaces": true
+        }
+      ]
+    },
+    {
+      "id": "latest_concluded_run_unless_inconclusive_cancellation",
+      "in_force": false,
+      "what": "A later concluded run displaces the stored one unless it is an inconclusive cancellation: cancelled in every job with no failed evidence read, or cancelled after a job succeeded with no failed evidence read. A cancelled run with failed or unknown evidence displaces; a run not yet concluded displaces nothing.",
+      "displaces_kinds": [
+        "cancelled_with_failed_or_unknown_evidence_read",
+        "failure",
+        "success",
+        "other_conclusion"
+      ],
+      "also_requires_same_branch": false,
+      "spares_a_run_that_concluded_nothing_on_another_branch": false,
+      "costs": "A cancellation can hide a failure before pytest prints a test name, and the ledger row is thinner than the logs. A successful job in a cancelled run is not a completed matrix outcome, while treating it as displacement evidence also treats no adverse evidence as adverse. `fetch` and the ledger check would have to apply this job-evidence reading rather than date alone.",
+      "n_committed_observations_displaced": 0,
+      "committed_rows_priced": [
+        {
+          "commit": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+          "observed_run_id": 47157399177,
+          "later_run_ids": [
+            47183427616
+          ],
+          "displaces": false
+        },
+        {
+          "commit": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+          "observed_run_id": 47303811854,
+          "later_run_ids": [
+            47322406022
+          ],
+          "displaces": false
+        },
+        {
+          "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+          "observed_run_id": 47754479990,
+          "later_run_ids": [
+            47768197942
+          ],
+          "displaces": false
+        }
+      ]
+    },
+    {
+      "id": "latest_run_on_the_observed_branch",
+      "in_force": false,
+      "what": "Only a later run started by the branch of the stored run displaces it; a run of the same commit started by another branch is named and displaces nothing.",
+      "displaces_kinds": [
+        "not_concluded",
+        "cancelled_in_every_job_with_no_failed_evidence_read",
+        "cancelled_with_failed_or_unknown_evidence_read",
+        "cancelled_with_a_job_success_and_no_failed_evidence_read",
+        "failure",
+        "success",
+        "other_conclusion"
+      ],
+      "also_requires_same_branch": true,
+      "spares_a_run_that_concluded_nothing_on_another_branch": false,
+      "costs": "A later run of the same commit that failed on another branch would not displace a stored green run. The commit and its tree are the same on both branches, so that failure is evidence about the commit, and this rule sets it aside.",
+      "n_committed_observations_displaced": 0,
+      "committed_rows_priced": [
+        {
+          "commit": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+          "observed_run_id": 47157399177,
+          "later_run_ids": [
+            47183427616
+          ],
+          "displaces": false
+        },
+        {
+          "commit": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+          "observed_run_id": 47303811854,
+          "later_run_ids": [
+            47322406022
+          ],
+          "displaces": false
+        },
+        {
+          "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+          "observed_run_id": 47754479990,
+          "later_run_ids": [
+            47768197942
+          ],
+          "displaces": false
+        }
+      ]
+    }
+  ],
+  "committed_rows": [
+    {
+      "commit": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+      "observed_run_id": 47157399177,
+      "observed_run_branch": "contabench-wave6-integrated",
+      "observed_green": true,
+      "later_listed_runs": [
+        {
+          "run_id": 47183427616,
+          "created_at": "2026-12-03T19:17:54Z",
+          "head_branch": "contabench-wave7/wave6-red-lane-run-observations",
+          "started_by_the_observed_branch": false,
+          "conclusion": "cancelled",
+          "kind": "cancelled_in_every_job_with_no_failed_evidence_read",
+          "matrix_facts": {
+            "n_jobs": 2,
+            "job_conclusions": [
+              "cancelled"
+            ],
+            "a_job_concluded_success": false,
+            "a_job_concluded_failure": false,
+            "a_failed_test_is_read": false,
+            "every_job_concluded_cancelled": true,
+            "every_job_concluded_success_or_cancelled": true,
+            "no_failed_evidence_is_read": true
+          },
+          "a_later_run_on_its_branch_is_listed": true
+        }
+      ],
+      "displaced_under": {
+        "latest_listed_run_that_concluded_something": false,
+        "latest_listed_run": true,
+        "latest_run_that_was_not_cancelled_whole": false,
+        "latest_concluded_run_unless_inconclusive_cancellation": false,
+        "latest_run_on_the_observed_branch": false
+      }
+    },
+    {
+      "commit": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+      "observed_run_id": 47303811854,
+      "observed_run_branch": "contabench-wave7-integrated",
+      "observed_green": true,
+      "later_listed_runs": [
+        {
+          "run_id": 47322406022,
+          "created_at": "2026-12-04T11:08:09Z",
+          "head_branch": "contabench-wave8/signing-reader-residual-harmonization-design",
+          "started_by_the_observed_branch": false,
+          "conclusion": "cancelled",
+          "kind": "cancelled_in_every_job_with_no_failed_evidence_read",
+          "matrix_facts": {
+            "n_jobs": 2,
+            "job_conclusions": [
+              "cancelled"
+            ],
+            "a_job_concluded_success": false,
+            "a_job_concluded_failure": false,
+            "a_failed_test_is_read": false,
+            "every_job_concluded_cancelled": true,
+            "every_job_concluded_success_or_cancelled": true,
+            "no_failed_evidence_is_read": true
+          },
+          "a_later_run_on_its_branch_is_listed": true
+        }
+      ],
+      "displaced_under": {
+        "latest_listed_run_that_concluded_something": false,
+        "latest_listed_run": true,
+        "latest_run_that_was_not_cancelled_whole": false,
+        "latest_concluded_run_unless_inconclusive_cancellation": false,
+        "latest_run_on_the_observed_branch": false
+      }
+    },
+    {
+      "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+      "observed_run_id": 47754479990,
+      "observed_run_branch": "contabench-wave16-integrated",
+      "observed_green": true,
+      "later_listed_runs": [
+        {
+          "run_id": 47768197942,
+          "created_at": "2026-12-07T06:59:36Z",
+          "head_branch": "contabench-wave17/nameddefect-currenttree-fullmatrix-execution",
+          "started_by_the_observed_branch": false,
+          "conclusion": "cancelled",
+          "kind": "cancelled_with_a_job_success_and_no_failed_evidence_read",
+          "matrix_facts": {
+            "n_jobs": 2,
+            "job_conclusions": [
+              "cancelled",
+              "success"
+            ],
+            "a_job_concluded_success": true,
+            "a_job_concluded_failure": false,
+            "a_failed_test_is_read": false,
+            "every_job_concluded_cancelled": false,
+            "every_job_concluded_success_or_cancelled": true,
+            "no_failed_evidence_is_read": true
+          },
+          "a_later_run_on_its_branch_is_listed": false
+        }
+      ],
+      "displaced_under": {
+        "latest_listed_run_that_concluded_something": true,
+        "latest_listed_run": true,
+        "latest_run_that_was_not_cancelled_whole": true,
+        "latest_concluded_run_unless_inconclusive_cancellation": false,
+        "latest_run_on_the_observed_branch": false
+      }
+    }
+  ],
+  "not_established": "What a cancelled run would have concluded; that a run cancelled whole had no failed test; anything about a run created after ledger_fetched_at. No rule but latest_listed_run_that_concluded_something is applied by make ci-receipt-check, and fetch stores the latest listed run whatever it concluded.",
+  "non_deciding_repair": {
+    "made": "The reader separates a cancellation with a successful job and no failed evidence read from a cancellation with failed or unknown evidence; tests state the committed red receipt exactly instead of asserting the undecided policy away.",
+    "not_made": "No candidate rule is put in force, fetch is unchanged, the stored green observation and its files are unchanged, and make ci-receipt-check is not declared green."
+  },
+  "inputs": {
+    "ledger": {
+      "path": "data/manifests/ci_evidence/runs_ledger.json",
+      "sha256": "4a2ebe71afa903161b7f75a24eaa3bfc841212f357564e1c1fde4f70b15a3280"
+    },
+    "receipt": {
+      "path": "data/manifests/ci_receipt.json",
+      "sha256": "50065596336b086a9ac039847a040329540ae1085d4922f41f5c2f56f52400e3"
+    },
+    "script": {
+      "path": "scripts/ci_run_displacement.py",
+      "sha256": "c737e0fb05d9c757a31ee282b3dd9ea9acbab5f26ddde57b0c17d5799cdb50e7"
+    },
+    "receipt_script": {
+      "path": "scripts/ci_receipt.py",
+      "sha256": "ad7e5d9935248f9cdee4afae1d667e33d3ad6c76857a54668bebabeeb58a5807"
+    }
+  },
+  "calls_no_model": true,
+  "fetches_nothing": true,
+  "builds_no_test_frozen_item": true
+}

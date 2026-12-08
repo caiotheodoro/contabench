@@ -27,7 +27,7 @@ unless it is listed under `prose_waivers` with a reason. The entries of that lis
 generated block below, each with its reason.
 
 <!-- BEGIN GENERATED: operator-decision-register -->
-**36 questions, 36 undecided, 0 decided.** Nothing is refused on this tree.
+**37 questions, 37 undecided, 0 decided.** Nothing is refused on this tree.
 
 
 ### Professional review rules (D148, issue 1)
@@ -345,6 +345,16 @@ generated block below, each with its reason.
 - **What an answer touches:** the table of options and their costs (`docs/CI_RECEIPT.md`)
 - **Recorded by:** a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry. Packet: `docs/CI_RECEIPT.md`.
 
+#### `ci-run-displacement-policy`
+
+- **Question:** Which kinds of run listed after an exact stored observation of the same commit displace that observation, especially a cancelled run with partial success and no failed evidence read? (issue 16; D161, D163, D270, D271)
+- **Decision:** `null`; decided by `null`. Whose: operator.
+- **Options the tree lists:** `latest_listed_run_that_concluded_something`, `latest_listed_run`, `latest_run_that_was_not_cancelled_whole`, `latest_concluded_run_unless_inconclusive_cancellation`, `latest_run_on_the_observed_branch`
+- **What says it is undecided:** `data/integration/ci_run_displacement_operator_packet.json` `/decision` is `null`
+- **No closure gate:** D163 leaves the displacement rule to the operator and this register does not add a closure gate; the red receipt check remains the mechanical blocker until a dated decision or lawful new evidence changes the facts
+- **What an answer touches:** the exact job facts and the effect of every candidate rule on every committed row (`data/integration/ci_run_displacement_operator_packet.json` `/committed_rows`); the rule in force in the receipt ledger check (`scripts/ci_receipt.py`); the candidate rules and exact cancellation kinds (`scripts/ci_run_displacement.py`)
+- **Recorded by:** a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry. Packet: `docs/CI_HEAD_NEXT_STEP.md`.
+
 
 ### Statute-mutant report (issue 21)
 
@@ -423,7 +433,7 @@ generated block below, each with its reason.
 
 ### Order
 
-- Layer 0: `ci-ci-head-check-rule`, `ci-reattempt-rule`, `ci-recording-and-derived-state`, `ci-tag-commit-rule`, `defects-adversarial-only-catch`, `gb-accesses-before-d058`, `gb-commit-and-clean-tree-in-the-record`, `gb-frozen-seed-call`, `gb-generator-changes-before-the-tag`, `gb-grant-label-rules`, `gb-if-the-probe-fails`, `gb-one-entry-one-probe`, `gb-seed`, `legal-l2`, `legal-l3`, `legal-l4`, `loss-c-over-friction`, `loss-h5-lists-risk-adjusted`, `loss-h5-wording`, `loss-principal`, `loss-risk-adjusted-c-under`, `loss-self-correction-charge`, `loss-selic-interest`, `merge-chain-validation-policy`, `mutants-report-policy`, `push-gate-installation-policy`, `review-q1`, `review-q2`, `review-q3`, `review-q4`, `review-q5`, `review-q6`, `strict-amount-type`, `strict-flagged-token-rule`, `strict-t1-real-envelope`
+- Layer 0: `ci-ci-head-check-rule`, `ci-reattempt-rule`, `ci-recording-and-derived-state`, `ci-run-displacement-policy`, `ci-tag-commit-rule`, `defects-adversarial-only-catch`, `gb-accesses-before-d058`, `gb-commit-and-clean-tree-in-the-record`, `gb-frozen-seed-call`, `gb-generator-changes-before-the-tag`, `gb-grant-label-rules`, `gb-if-the-probe-fails`, `gb-one-entry-one-probe`, `gb-seed`, `legal-l2`, `legal-l3`, `legal-l4`, `loss-c-over-friction`, `loss-h5-lists-risk-adjusted`, `loss-h5-wording`, `loss-principal`, `loss-risk-adjusted-c-under`, `loss-self-correction-charge`, `loss-selic-interest`, `merge-chain-validation-policy`, `mutants-report-policy`, `push-gate-installation-policy`, `review-q1`, `review-q2`, `review-q3`, `review-q4`, `review-q5`, `review-q6`, `strict-amount-type`, `strict-flagged-token-rule`, `strict-t1-real-envelope`
 - Layer 1: `gb-probe-authorization`
 
 ### What the committed lists of questions hold, and the row for each

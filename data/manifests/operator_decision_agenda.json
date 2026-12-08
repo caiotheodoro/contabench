@@ -20,11 +20,11 @@
   "merge_validation_structural_barrier": "data/integration/merge_validation_structural_barrier/wave9-integrated.json"
  },
  "counts": {
-  "register_rows": 36,
-  "register_rows_undecided": 36,
+  "register_rows": 37,
+  "register_rows_undecided": 37,
   "register_rows_decided": 0,
   "register_rows_by_owner": {
-   "operator": 33,
+   "operator": 34,
    "owner": 3
   },
   "register_rows_needing_input": 3,
@@ -274,30 +274,32 @@
   },
   {
    "id": "ci-recording-rules",
-   "title": "Settle the three CI closure rules; keep the derived-state question visibly separate",
+   "title": "Settle the three CI closure rules; keep the ungated CI questions visibly separate",
    "register_rows": [
     "ci-ci-head-check-rule",
     "ci-reattempt-rule",
     "ci-tag-commit-rule"
    ],
    "adjacent_ungated_register_rows": [
-    "ci-recording-and-derived-state"
+    "ci-recording-and-derived-state",
+    "ci-run-displacement-policy"
    ],
    "unrowed_decision_gates": [],
    "basis": [
     {
      "artifact": "data/manifests/closure_matrix.json",
      "pointer": "/gates",
-     "means": "three rows watch closure decision gates; the derived-state row has no gate"
+     "means": "three rows watch closure decision gates; the derived-state and displacement rows have no gate"
     }
    ],
    "exact_evidence_needed": [
     "a dated entry and SIGNS-CLOSURE-GATE line for each of the three gated rules",
-    "for the adjacent ungated question, a dated entry in words if the operator takes it up"
+    "for an adjacent ungated question, a dated entry in words if the operator takes it up"
    ],
    "consequence_of_no_decision": [
     "issue-16-tag-commit-rule stays open and blocks action:tag directly",
-    "the temporary wave-8 recording-order debt has no permanent operator rule"
+    "the temporary wave-8 recording-order debt has no permanent operator rule",
+    "the exact wave-16 green observation remains displaced under the rule in force and make ci-receipt-check stays red"
    ],
    "prerequisite_input": []
   },
@@ -3755,6 +3757,88 @@
    "workable_now": true
   },
   {
+   "id": "ci-run-displacement-policy",
+   "kind": "register_row",
+   "question": "Which kinds of run listed after an exact stored observation of the same commit displace that observation, especially a cancelled run with partial success and no failed evidence read?",
+   "owner": "operator",
+   "needs_input_from": [],
+   "issue": 16,
+   "entries": [
+    "D161",
+    "D163",
+    "D270",
+    "D271"
+   ],
+   "decision": null,
+   "decided_by": null,
+   "layer": 0,
+   "closure_gates": [],
+   "comes_after_register_rows": [],
+   "prerequisite_gates": [],
+   "packages": [
+    "ci-recording-rules"
+   ],
+   "options": [
+    "latest_listed_run_that_concluded_something",
+    "latest_listed_run",
+    "latest_run_that_was_not_cancelled_whole",
+    "latest_concluded_run_unless_inconclusive_cancellation",
+    "latest_run_on_the_observed_branch"
+   ],
+   "exact_evidence_needed": [
+    {
+     "kind": "recording_rule",
+     "exact": "a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry",
+     "recorded_by_key": "decision_entry",
+     "read_from": "data/operator/decision_register.json"
+    },
+    {
+     "kind": "states_that_say_open",
+     "exact": [
+      {
+       "artifact": "data/integration/ci_run_displacement_operator_packet.json",
+       "pointer": "/decision",
+       "open_value": null,
+       "observed": null,
+       "open": true
+      }
+     ],
+     "read_from": "data/manifests/operator_decision_register.json"
+    },
+    {
+     "kind": "packet",
+     "exact": "docs/CI_HEAD_NEXT_STEP.md",
+     "read_from": "docs/CI_HEAD_NEXT_STEP.md"
+    }
+   ],
+   "consequences_of_no_decision": {
+    "machine_visible": [
+     {
+      "kind": "no_closure_gate",
+      "exact": "D163 leaves the displacement rule to the operator and this register does not add a closure gate; the red receipt check remains the mechanical blocker until a dated decision or lawful new evidence changes the facts"
+     }
+    ],
+    "artifact_consequences": [
+     {
+      "what": "the exact job facts and the effect of every candidate rule on every committed row",
+      "path": "data/integration/ci_run_displacement_operator_packet.json",
+      "pointer": "/committed_rows"
+     },
+     {
+      "what": "the rule in force in the receipt ledger check",
+      "path": "scripts/ci_receipt.py",
+      "quote": "every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something"
+     },
+     {
+      "what": "the candidate rules and exact cancellation kinds",
+      "path": "scripts/ci_run_displacement.py",
+      "quote": "RULES: dict[str, dict[str, Any]]"
+     }
+    ]
+   },
+   "workable_now": true
+  },
+  {
    "id": "mutants-report-policy",
    "kind": "register_row",
    "question": "What keeps the mutation report from falling behind the suite",
@@ -5633,6 +5717,7 @@
    ],
    "register_rows_not_in_subset": [
     "ci-recording-and-derived-state",
+    "ci-run-displacement-policy",
     "gb-frozen-seed-call",
     "merge-chain-validation-policy",
     "push-gate-installation-policy"
@@ -6227,6 +6312,7 @@
     "ci-ci-head-check-rule",
     "ci-reattempt-rule",
     "ci-recording-and-derived-state",
+    "ci-run-displacement-policy",
     "ci-tag-commit-rule",
     "defects-adversarial-only-catch",
     "gb-frozen-seed-call",
@@ -6535,6 +6621,7 @@
    ],
    "register_rows_not_in_subset": [
     "ci-recording-and-derived-state",
+    "ci-run-displacement-policy",
     "gb-frozen-seed-call",
     "merge-chain-validation-policy",
     "push-gate-installation-policy"
@@ -7153,6 +7240,7 @@
    ],
    "register_rows_not_in_subset": [
     "ci-recording-and-derived-state",
+    "ci-run-displacement-policy",
     "gb-frozen-seed-call",
     "merge-chain-validation-policy",
     "push-gate-installation-policy"
@@ -7828,6 +7916,7 @@
    ],
    "register_rows_not_in_subset": [
     "ci-recording-and-derived-state",
+    "ci-run-displacement-policy",
     "gb-frozen-seed-call",
     "merge-chain-validation-policy",
     "push-gate-installation-policy"

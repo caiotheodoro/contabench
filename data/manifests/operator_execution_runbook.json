@@ -16,20 +16,20 @@
     {
       "path": "data/manifests/operator_decision_register.json",
       "role": "owner/operator decision inventory",
-      "sha256": "86259d139e3192e61b470ee1d412c24ac98fe31d2413841317d7c092caa55291",
-      "bytes": 90905
+      "sha256": "ddc936f9d4ccff09751433f24984309a7122df8480320c9babc1495bb70dc0e7",
+      "bytes": 93090
     },
     {
       "path": "data/manifests/operator_decision_agenda.json",
       "role": "mechanically minimum decision subsets",
-      "sha256": "1db281ad20756936e915dc7c11888f18387516dc65e2fca063f5fbe29aee3233",
-      "bytes": 309695
+      "sha256": "e894c63d2b36dcda6d9789cc92bd439adee696ff579457e3d35df57aa6c9708e",
+      "bytes": 312689
     },
     {
       "path": "data/manifests/closure_matrix.json",
       "role": "open gates and action refusals",
-      "sha256": "f175d439e864a8236770173aa17212fec03236a7bbcb2420e299aad2b80aa8bd",
-      "bytes": 420915
+      "sha256": "53b08db6a4e3663f80268cbe018f2a1e65128e4a088c4af2165871ea5a36ba05",
+      "bytes": 421247
     },
     {
       "path": "data/manifests/freeze_readiness.json",
@@ -256,10 +256,10 @@
   ],
   "current_state": {
     "operator_register": {
-      "rows": 36,
-      "undecided": 36,
+      "rows": 37,
+      "undecided": 37,
       "decided": 0,
-      "agenda_rows_undecided": 36,
+      "agenda_rows_undecided": 37,
       "unrowed_open_owner_operator_decision_gates": 20
     },
     "professional_review": {
@@ -1158,11 +1158,11 @@
     "counts": {
       "open_closure_gates": 79,
       "open_closure_gates_needed_before_tag": 50,
-      "undecided_register_rows": 36,
+      "undecided_register_rows": 37,
       "unrowed_open_owner_operator_decision_gates": 20,
-      "unified_rows": 91,
+      "unified_rows": 92,
       "unified_rows_needed_before_tag_or_in_tag_decision_subset": 72,
-      "represented_register_rows": 36,
+      "represented_register_rows": 37,
       "rows_without_exact_evidence": 0,
       "rows_without_deferral_consequence": 0,
       "rows_without_machine_check": 0
@@ -1225,6 +1225,7 @@
           "gate:verifier5-n4-zero-base-on-frozen",
           "gate:verifier5-n8-regeneration-only-real-run",
           "row:ci-recording-and-derived-state",
+          "row:ci-run-displacement-policy",
           "row:gb-commit-and-clean-tree-in-the-record",
           "row:gb-frozen-seed-call",
           "row:gb-generator-changes-before-the-tag",
@@ -2241,7 +2242,7 @@
         "package_evidence_context": {
           "ci-recording-rules": [
             "a dated entry and SIGNS-CLOSURE-GATE line for each of the three gated rules",
-            "for the adjacent ungated question, a dated entry in words if the operator takes it up"
+            "for an adjacent ungated question, a dated entry in words if the operator takes it up"
           ]
         },
         "evidence_required_summary": [
@@ -2446,7 +2447,7 @@
         "package_evidence_context": {
           "ci-recording-rules": [
             "a dated entry and SIGNS-CLOSURE-GATE line for each of the three gated rules",
-            "for the adjacent ungated question, a dated entry in words if the operator takes it up"
+            "for an adjacent ungated question, a dated entry in words if the operator takes it up"
           ]
         },
         "evidence_required_summary": [
@@ -2655,7 +2656,7 @@
         "package_evidence_context": {
           "ci-recording-rules": [
             "a dated entry and SIGNS-CLOSURE-GATE line for each of the three gated rules",
-            "for the adjacent ungated question, a dated entry in words if the operator takes it up"
+            "for an adjacent ungated question, a dated entry in words if the operator takes it up"
           ]
         },
         "evidence_required_summary": [
@@ -10495,7 +10496,7 @@
         "package_evidence_context": {
           "ci-recording-rules": [
             "a dated entry and SIGNS-CLOSURE-GATE line for each of the three gated rules",
-            "for the adjacent ungated question, a dated entry in words if the operator takes it up"
+            "for an adjacent ungated question, a dated entry in words if the operator takes it up"
           ]
         },
         "evidence_required_summary": [
@@ -10572,8 +10573,155 @@
         "no_gate_because": "the closure gate issue-16-ci-head-check-rule names recording_only_since_green only; D144 asks this of a third state, and the register adds no gate"
       },
       {
-        "id": "row:gb-commit-and-clean-tree-in-the-record",
+        "id": "row:ci-run-displacement-policy",
         "sequence": 55,
+        "layer": 0,
+        "closure_gate": null,
+        "register_rows": [
+          "ci-run-displacement-policy"
+        ],
+        "unrowed_decision_gate": false,
+        "packages": [
+          "ci-recording-rules"
+        ],
+        "package_dependencies": [],
+        "dependency_overlays": [],
+        "depends_on_closure_gates": [],
+        "depends_on_register_rows": [],
+        "depends_on": [],
+        "options": [
+          "latest_listed_run_that_concluded_something",
+          "latest_listed_run",
+          "latest_run_that_was_not_cancelled_whole",
+          "latest_concluded_run_unless_inconclusive_cancellation",
+          "latest_run_on_the_observed_branch"
+        ],
+        "exact_evidence_required": {
+          "closure_gate_evidence_missing": [],
+          "register_row_evidence": {
+            "ci-run-displacement-policy": [
+              {
+                "kind": "recording_rule",
+                "exact": "a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry",
+                "recorded_by_key": "decision_entry",
+                "read_from": "data/operator/decision_register.json"
+              },
+              {
+                "kind": "states_that_say_open",
+                "exact": [
+                  {
+                    "artifact": "data/integration/ci_run_displacement_operator_packet.json",
+                    "pointer": "/decision",
+                    "open_value": null,
+                    "observed": null,
+                    "open": true
+                  }
+                ],
+                "read_from": "data/manifests/operator_decision_register.json"
+              },
+              {
+                "kind": "packet",
+                "exact": "docs/CI_HEAD_NEXT_STEP.md",
+                "read_from": "docs/CI_HEAD_NEXT_STEP.md"
+              }
+            ]
+          },
+          "unrowed_gate_exact_evidence": []
+        },
+        "package_evidence_context": {
+          "ci-recording-rules": [
+            "a dated entry and SIGNS-CLOSURE-GATE line for each of the three gated rules",
+            "for an adjacent ungated question, a dated entry in words if the operator takes it up"
+          ]
+        },
+        "evidence_required_summary": [
+          "ci-run-displacement-policy: a dated entry of DECISIONS.md that states the answer in words, with the edit it names made under that entry",
+          "ci-run-displacement-policy: open states move: data/integration/ci_run_displacement_operator_packet.json /decision is None",
+          "ci-run-displacement-policy: docs/CI_HEAD_NEXT_STEP.md"
+        ],
+        "consequence_of_deferral": {
+          "register_rows_stay_undecided": [
+            "ci-run-displacement-policy"
+          ],
+          "closure": {},
+          "register_row_consequences": {
+            "ci-run-displacement-policy": {
+              "machine_visible": [
+                {
+                  "kind": "no_closure_gate",
+                  "exact": "D163 leaves the displacement rule to the operator and this register does not add a closure gate; the red receipt check remains the mechanical blocker until a dated decision or lawful new evidence changes the facts"
+                }
+              ],
+              "artifact_consequences": [
+                {
+                  "what": "the exact job facts and the effect of every candidate rule on every committed row",
+                  "path": "data/integration/ci_run_displacement_operator_packet.json",
+                  "pointer": "/committed_rows"
+                },
+                {
+                  "what": "the rule in force in the receipt ledger check",
+                  "path": "scripts/ci_receipt.py",
+                  "quote": "every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something"
+                },
+                {
+                  "what": "the candidate rules and exact cancellation kinds",
+                  "path": "scripts/ci_run_displacement.py",
+                  "quote": "RULES: dict[str, dict[str, Any]]"
+                }
+              ]
+            }
+          },
+          "unrowed_gate_consequences": {},
+          "minimum_sufficient_tag_subset_membership": {
+            "register_rows": [],
+            "unrowed_gate": false
+          }
+        },
+        "consequence_of_deferral_summary": [
+          "register rows remain undecided: ci-run-displacement-policy",
+          "ci-run-displacement-policy: D163 leaves the displacement rule to the operator and this register does not add a closure gate; the red receipt check remains the mechanical blocker until a dated decision or lawful new evidence changes the facts",
+          "ci-run-displacement-policy: the exact job facts and the effect of every candidate rule on every committed row (data/integration/ci_run_displacement_operator_packet.json /committed_rows)",
+          "ci-run-displacement-policy: the rule in force in the receipt ledger check (scripts/ci_receipt.py)",
+          "ci-run-displacement-policy: the candidate rules and exact cancellation kinds (scripts/ci_run_displacement.py)"
+        ],
+        "machine_checks": [
+          {
+            "surface": "operator_decision_register",
+            "artifact": "data/manifests/operator_decision_register.json",
+            "selector": "rows[id=ci-run-displacement-policy].decision",
+            "observed": null,
+            "check_command": "make operator-decisions-check",
+            "after_execution_reading": "a non-null decision is valid only with the moved state the register check enforces"
+          },
+          {
+            "surface": "operator_execution_runbook",
+            "artifact": "data/manifests/operator_execution_runbook.json",
+            "selector": "closure_operator_agenda.rows[id=row:ci-run-displacement-policy]",
+            "observed": "present",
+            "check_command": "make operator-execution-runbook-check",
+            "after_execution_reading": "the row is regenerated from the moved inputs rather than edited by hand"
+          }
+        ],
+        "ordering_is_dependency_only_not_a_recommendation": true,
+        "kind": "register_decision_without_open_closure_gate",
+        "title": "Which kinds of run listed after an exact stored observation of the same commit displace that observation, especially a cancelled run with partial success and no failed evidence read?",
+        "owner": "operator",
+        "actor": "operator",
+        "issue": 16,
+        "state": "undecided",
+        "binding_stage": "not_closure_staged",
+        "effective_stage": "not_closure_staged",
+        "needed_before_tag": false,
+        "workable_now": true,
+        "next_step": "write the dated owner/operator decision the row's recording rule requires",
+        "open_dependencies": [],
+        "blocks": [],
+        "tag_decision_subset": false,
+        "no_gate_because": "D163 leaves the displacement rule to the operator and this register does not add a closure gate; the red receipt check remains the mechanical blocker until a dated decision or lawful new evidence changes the facts"
+      },
+      {
+        "id": "row:gb-commit-and-clean-tree-in-the-record",
+        "sequence": 56,
         "layer": 0,
         "closure_gate": null,
         "register_rows": [
@@ -10731,7 +10879,7 @@
       },
       {
         "id": "row:gb-frozen-seed-call",
-        "sequence": 56,
+        "sequence": 57,
         "layer": 0,
         "closure_gate": null,
         "register_rows": [
@@ -10853,7 +11001,7 @@
       },
       {
         "id": "row:gb-generator-changes-before-the-tag",
-        "sequence": 57,
+        "sequence": 58,
         "layer": 0,
         "closure_gate": null,
         "register_rows": [
@@ -11011,7 +11159,7 @@
       },
       {
         "id": "row:gb-one-entry-one-probe",
-        "sequence": 58,
+        "sequence": 59,
         "layer": 0,
         "closure_gate": null,
         "register_rows": [
@@ -11169,7 +11317,7 @@
       },
       {
         "id": "row:merge-chain-validation-policy",
-        "sequence": 59,
+        "sequence": 60,
         "layer": 0,
         "closure_gate": null,
         "register_rows": [
@@ -11323,7 +11471,7 @@
       },
       {
         "id": "row:push-gate-installation-policy",
-        "sequence": 60,
+        "sequence": 61,
         "layer": 0,
         "closure_gate": null,
         "register_rows": [
@@ -11475,7 +11623,7 @@
       },
       {
         "id": "row:review-q1",
-        "sequence": 61,
+        "sequence": 62,
         "layer": 0,
         "closure_gate": null,
         "register_rows": [
@@ -11627,7 +11775,7 @@
       },
       {
         "id": "row:review-q2",
-        "sequence": 62,
+        "sequence": 63,
         "layer": 0,
         "closure_gate": null,
         "register_rows": [
@@ -11780,7 +11928,7 @@
       },
       {
         "id": "row:review-q3",
-        "sequence": 63,
+        "sequence": 64,
         "layer": 0,
         "closure_gate": null,
         "register_rows": [
@@ -11933,7 +12081,7 @@
       },
       {
         "id": "row:review-q5",
-        "sequence": 64,
+        "sequence": 65,
         "layer": 0,
         "closure_gate": null,
         "register_rows": [
@@ -12087,7 +12235,7 @@
       },
       {
         "id": "row:review-q6",
-        "sequence": 65,
+        "sequence": 66,
         "layer": 0,
         "closure_gate": null,
         "register_rows": [
@@ -12239,7 +12387,7 @@
       },
       {
         "id": "gate:freeze:h4-reading-signed",
-        "sequence": 66,
+        "sequence": 67,
         "layer": 1,
         "closure_gate": "freeze:h4-reading-signed",
         "register_rows": [],
@@ -12363,7 +12511,7 @@
       },
       {
         "id": "gate:freeze:model-arm-summary-on-current-gold",
-        "sequence": 67,
+        "sequence": 68,
         "layer": 1,
         "closure_gate": "freeze:model-arm-summary-on-current-gold",
         "register_rows": [],
@@ -12476,7 +12624,7 @@
       },
       {
         "id": "gate:freeze:prereg-one-claim-both-outcomes",
-        "sequence": 68,
+        "sequence": 69,
         "layer": 1,
         "closure_gate": "freeze:prereg-one-claim-both-outcomes",
         "register_rows": [],
@@ -12589,7 +12737,7 @@
       },
       {
         "id": "gate:freeze:seed-commitment",
-        "sequence": 69,
+        "sequence": 70,
         "layer": 1,
         "closure_gate": "freeze:seed-commitment",
         "register_rows": [],
@@ -12700,7 +12848,7 @@
       },
       {
         "id": "gate:issue-22-probe-authorization",
-        "sequence": 70,
+        "sequence": 71,
         "layer": 1,
         "closure_gate": "issue-22-probe-authorization",
         "register_rows": [
@@ -13012,7 +13160,7 @@
       },
       {
         "id": "gate:issue-25-amount-type",
-        "sequence": 71,
+        "sequence": 72,
         "layer": 1,
         "closure_gate": "issue-25-amount-type",
         "register_rows": [
@@ -13286,7 +13434,7 @@
       },
       {
         "id": "gate:issue-25-t1real-envelope",
-        "sequence": 72,
+        "sequence": 73,
         "layer": 1,
         "closure_gate": "issue-25-t1real-envelope",
         "register_rows": [
@@ -13554,7 +13702,7 @@
       },
       {
         "id": "gate:issue-26-floor-registration",
-        "sequence": 73,
+        "sequence": 74,
         "layer": 1,
         "closure_gate": "issue-26-floor-registration",
         "register_rows": [],
@@ -13696,7 +13844,7 @@
       },
       {
         "id": "gate:review-reviewers-engaged",
-        "sequence": 74,
+        "sequence": 75,
         "layer": 1,
         "closure_gate": "review-reviewers-engaged",
         "register_rows": [],
@@ -13846,7 +13994,7 @@
       },
       {
         "id": "gate:verifier-ci-head-recorded",
-        "sequence": 75,
+        "sequence": 76,
         "layer": 1,
         "closure_gate": "verifier-ci-head-recorded",
         "register_rows": [],
@@ -13954,7 +14102,7 @@
       },
       {
         "id": "gate:freeze:gold-review-bound",
-        "sequence": 76,
+        "sequence": 77,
         "layer": 2,
         "closure_gate": "freeze:gold-review-bound",
         "register_rows": [],
@@ -14073,7 +14221,7 @@
       },
       {
         "id": "gate:freeze:prereg-not-a-draft",
-        "sequence": 77,
+        "sequence": 78,
         "layer": 2,
         "closure_gate": "freeze:prereg-not-a-draft",
         "register_rows": [],
@@ -14205,7 +14353,7 @@
       },
       {
         "id": "gate:freeze:rehearsal-decision",
-        "sequence": 78,
+        "sequence": 79,
         "layer": 2,
         "closure_gate": "freeze:rehearsal-decision",
         "register_rows": [],
@@ -14323,7 +14471,7 @@
       },
       {
         "id": "gate:issue-15-t2-post-d040",
-        "sequence": 79,
+        "sequence": 80,
         "layer": 2,
         "closure_gate": "issue-15-t2-post-d040",
         "register_rows": [],
@@ -14434,7 +14582,7 @@
       },
       {
         "id": "gate:issue-18-h4-command",
-        "sequence": 80,
+        "sequence": 81,
         "layer": 2,
         "closure_gate": "issue-18-h4-command",
         "register_rows": [],
@@ -14558,7 +14706,7 @@
       },
       {
         "id": "gate:issue-21-iss-readings",
-        "sequence": 81,
+        "sequence": 82,
         "layer": 2,
         "closure_gate": "issue-21-iss-readings",
         "register_rows": [],
@@ -14680,7 +14828,7 @@
       },
       {
         "id": "gate:issue-7-cst-questions",
-        "sequence": 82,
+        "sequence": 83,
         "layer": 2,
         "closure_gate": "issue-7-cst-questions",
         "register_rows": [],
@@ -14804,7 +14952,7 @@
       },
       {
         "id": "gate:freeze:leak-evidence-current",
-        "sequence": 83,
+        "sequence": 84,
         "layer": 3,
         "closure_gate": "freeze:leak-evidence-current",
         "register_rows": [],
@@ -14984,7 +15132,7 @@
       },
       {
         "id": "gate:issue-10-pilot-width",
-        "sequence": 84,
+        "sequence": 85,
         "layer": 3,
         "closure_gate": "issue-10-pilot-width",
         "register_rows": [],
@@ -15094,7 +15242,7 @@
       },
       {
         "id": "gate:issue-25-named-defects-full-run",
-        "sequence": 85,
+        "sequence": 86,
         "layer": 3,
         "closure_gate": "issue-25-named-defects-full-run",
         "register_rows": [],
@@ -15279,7 +15427,7 @@
       },
       {
         "id": "gate:verifier-statute-report-fresh",
-        "sequence": 86,
+        "sequence": 87,
         "layer": 3,
         "closure_gate": "verifier-statute-report-fresh",
         "register_rows": [],
@@ -15451,7 +15599,7 @@
       },
       {
         "id": "gate:action:tag",
-        "sequence": 87,
+        "sequence": 88,
         "layer": 4,
         "closure_gate": "action:tag",
         "register_rows": [],
@@ -15607,7 +15755,7 @@
       },
       {
         "id": "gate:freeze:frozen-split-hashed",
-        "sequence": 88,
+        "sequence": 89,
         "layer": 5,
         "closure_gate": "freeze:frozen-split-hashed",
         "register_rows": [],
@@ -15706,7 +15854,7 @@
       },
       {
         "id": "gate:freeze:replay-admits-frozen-split",
-        "sequence": 89,
+        "sequence": 90,
         "layer": 5,
         "closure_gate": "freeze:replay-admits-frozen-split",
         "register_rows": [],
@@ -15803,7 +15951,7 @@
       },
       {
         "id": "gate:freeze:outside-reproduction",
-        "sequence": 90,
+        "sequence": 91,
         "layer": 6,
         "closure_gate": "freeze:outside-reproduction",
         "register_rows": [],
@@ -15895,7 +16043,7 @@
       },
       {
         "id": "gate:issue-30-paper-sections",
-        "sequence": 91,
+        "sequence": 92,
         "layer": 7,
         "closure_gate": "issue-30-paper-sections",
         "register_rows": [],
@@ -16198,7 +16346,8 @@
           "ci-tag-commit-rule",
           "ci-ci-head-check-rule",
           "ci-reattempt-rule",
-          "ci-recording-and-derived-state"
+          "ci-recording-and-derived-state",
+          "ci-run-displacement-policy"
         ],
         "gb": [
           "gb-accesses-before-d058",

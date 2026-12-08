@@ -548,7 +548,14 @@ ci-wave15-write-justifications: ## Dry-run controlled wave-15 justification appe
 ci-conversion-rewrite: ## After the receipt is rebuilt: remove only exact-observed temporary rows and convert only rows whose permanent cancellation condition holds. With WRITE=1 writes data/manifests/ci_merged_run_justifications.json; otherwise prints the controlled rewrite. Offline; not part of validate.
 	$(PYTHON) scripts/ci_merged_runs.py conversion-rewrite $(if $(WRITE),--write,)
 
-ci-receipt-check: ## The committed CI receipt and table are what the evidence gives, the ledger agrees with the stored runs, no typed claim is contradicted, and every run observed not green has a green observed descendant (offline; reads git).
+.PHONY: ci-run-displacement-packet ci-run-displacement-packet-check
+ci-run-displacement-packet: ## Rewrite the machine-readable undecided run-displacement operator packet from committed CI evidence. Offline; decides and fetches nothing.
+	$(PYTHON) scripts/ci_run_displacement.py packet --write
+
+ci-run-displacement-packet-check: ## The machine-readable run-displacement operator packet is what committed CI evidence gives; still undecided. Offline.
+	$(PYTHON) scripts/ci_run_displacement.py packet
+
+ci-receipt-check: ## The committed CI receipt/table are what the evidence gives, the ledger agrees with stored runs and latest listed runs, no typed claim is contradicted, and every red observation has a green observed descendant (offline; reads git).
 	$(PYTHON) scripts/ci_receipt.py check
 
 ci-head-status: ## Where HEAD stands against the observed commits (docs/CI_RECEIPT.md). Reads git and the receipt; writes nothing; never an observation of HEAD.
