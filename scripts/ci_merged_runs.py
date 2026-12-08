@@ -50,8 +50,9 @@ DECISIONS = "DECISIONS.md"
 KINDS = {
     "cancelled_before_any_job_failed": (
         "The run concluded `cancelled`, every job of it concluded `cancelled` with no failed "
-        "test read from its log, and the ledger lists a later run on the same branch: the "
-        "push that superseded it. Such a run concluded nothing about its commit."
+        "test or pytest failure/error progress marker read from its log, and the ledger lists "
+        "a later run on the same branch: the push that superseded it. Such a run concluded "
+        "nothing about its commit."
     ),
     "before_the_first_observation": (
         "The run was created before the run of the earliest observation of the receipt, that "
@@ -122,6 +123,12 @@ def _strictly_reaches(red_sha: str, green_sha: str, merged_into: Any) -> bool:
     return red_sha != green_sha and red_sha in merged_into(green_sha)
 
 
+def job_failure_signal_read(job: dict[str, Any]) -> bool:
+    """A named failed test or a pytest failure/error progress marker was read from the job log."""
+    progress = job.get("pytest_progress") or {}
+    return bool(job.get("failed_tests")) or bool(progress.get("F") or progress.get("E"))
+
+
 def _kind_holds(
     kind: str,
     run: dict[str, Any],
@@ -135,8 +142,11 @@ def _kind_holds(
         if run["conclusion"] != "cancelled":
             return f"the run concluded {run['conclusion']}, not cancelled"
         for job in run["jobs"]:
-            if job["conclusion"] != "cancelled" or job["failed_tests"]:
-                return f"job {job['name']} concluded {job['conclusion']} or names a failed test"
+            if job["conclusion"] != "cancelled" or job_failure_signal_read(job):
+                return (
+                    f"job {job['name']} concluded {job['conclusion']} or a failed test/failure "
+                    "progress marker was read"
+                )
         later = [
             r
             for r in ledger_runs
@@ -684,8 +694,7 @@ def conversion_candidates(
                 if not ancestor_fetch_rows
                 else " "
                 + " ".join(
-                    f"--green-evidence {row['sha']}:{row['run_id']}"
-                    for row in ancestor_fetch_rows
+                    f"--green-evidence {row['sha']}:{row['run_id']}" for row in ancestor_fetch_rows
                 )
             )
             + f" --green-sha {green_sha} --green-run-id {green_run_id}"

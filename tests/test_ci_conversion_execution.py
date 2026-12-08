@@ -286,6 +286,21 @@ def test_the_wave16_conversion_record_is_exactly_answered_by_committed_evidence(
     assert all(claim in now_claims for claim in before_claims)
 
 
+CORRECTED_CANCELLATION_TEMPORARY_ROWS = {
+    47088772294: ("feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4", "cancelled", "DECISIONS.md D288"),
+    47108317480: ("2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232", "cancelled", "DECISIONS.md D288"),
+    47614804551: ("f3295e27e25da16140404dcee3a11d2c519edadf", "cancelled", "DECISIONS.md D288"),
+    47630458400: ("d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7", "cancelled", "DECISIONS.md D288"),
+    47712690157: ("0c9986f856a2845966bca1be930ed223bc525fe9", "cancelled", "DECISIONS.md D288"),
+    47734172214: ("6a7a99e6a86fed0992cd0364f3990d3316d35175", "cancelled", "DECISIONS.md D288"),
+    47786888699: ("9890fb031f07f6f32338388c09207be756421f6d", "cancelled", "DECISIONS.md D288"),
+    47794311386: ("f3f516f4fae46f27c58b8e001d75f4ed30144d12", "cancelled", "DECISIONS.md D288"),
+    48015976002: ("c74554d60d4df33f8adfea694a6a18be92756769", "cancelled", "DECISIONS.md D288"),
+    48026109057: ("1152e49812b95cd1b975dc381764b83f4c8f17e4", "cancelled", "DECISIONS.md D288"),
+    48067992869: ("d94314b4fe75aae3da63510a455f71f4295504c6", "cancelled", "DECISIONS.md D288"),
+}
+
+
 WAVE17_TEMPORARY_ROWS = {
     47768197942: ("09504a5c420927b59f2000d2eb93161a2885635e", "cancelled", "DECISIONS.md D270"),
     47772365625: ("b823061c0995a65e5860593df0f47c6a1d4e9068", "failure", "DECISIONS.md D270"),
@@ -334,29 +349,29 @@ WAVE19_TEMPORARY_ROWS = {
     48096148211: ("364bf666ae8072594c1a3fa4e5c9dd620c4ebe21", "failure", "DECISIONS.md D285"),
     48111084213: ("d37dceee096e0c1ac1a8d0dc905a24d153812b6a", "failure", "DECISIONS.md D286"),
     48132347640: ("1c5b8b6ad1cfae6203830f5baa96769d9f368a78", "failure", "DECISIONS.md D287"),
+    48146286596: ("118c4c4e82fbcc4c0bfa4da0d38a85f01c3cb86e", "cancelled", "DECISIONS.md D288"),
+    48149000013: ("6bffc9105af64c696a1cf4166eca6e1a1bc82f2a", "failure", "DECISIONS.md D288"),
 }
 
 
-def test_the_current_temporary_rows_are_visible_unexpired_disclosed_debt() -> None:
+def test_the_current_temporary_rows_are_visible_disclosed_debt_with_exact_expiry_state() -> None:
     """Pin the current temporary CI debt exactly, with the wave-17 nine a named subset.
 
     The wave-17 rows remain because no green observed strict descendant of their commits
     exists. Wave-18 adds exactly the six merged lane-tip failures and intermediate integrated
     failure 48019151562 under D277, plus final successor-run cancellation 48039728855 under
-    D279. Wave-19 adds exactly twenty-one lane/integration rows under D285 and one post-integration validation failure row under D286 and one post-repair validation failure row under D287; whole-cancelled lane run 48067992869 is deliberately absent because later same-branch run 48073394752 makes the pre-existing permanent-cancellation kind hold. Pre-repair integrated cancellation 48026109057 is deliberately absent here: once
-    the refreshed ledger listed later same-branch run 48039728855, it satisfied the
-    pre-existing permanent-cancellation kind. Whole-cancelled runs 47794311386, 48015976002
-    and 48026109057 are deliberately absent here: each is
-    carried under the pre-existing permanent-cancellation kind only while its ledger
-    condition holds. This test pins the rows so debt is neither erased nor silently
+    D279. Wave-19 adds exactly twenty-one lane/integration rows under D285 and one post-integration validation failure row under D286 and one post-repair validation failure row under D287, plus one superseded cancellation row and one follower-repair validation failure row under D288. D288 also corrects eleven whole-cancelled rows formerly carried under the permanent-cancellation kind back into temporary debt because pytest failure/error progress markers were read in their immutable logs; they are pinned separately so the correction cannot disappear. This test pins the rows so debt is neither erased nor silently
     converted, and so it cannot grow or shrink without a deliberate edit. It asserts three
     things exactly: these are the only
     `disclosed_until_first_green_descendant` rows in the ledger justifications; each is
-    disclosed as a typed prose claim of the same run, commit and conclusion; and none is
-    expired (`docs/CI_RECEIPT.md`, D270: equality never answers). Nothing here converts a
-    row, calls a row green, or treats a typed claim as evidence."""
+    disclosed as a typed prose claim of the same run, commit and conclusion; and the rows already having an exact green strict descendant are exactly the six rows exposed by the D288 cancellation-classification correction. Nothing here converts a row, calls a row green, treats a typed claim as evidence, or hides that those six rows require lawful exact conversion rather than permanent-cancellation disposal."""
     _needs_history()
-    expected = {**WAVE17_TEMPORARY_ROWS, **WAVE18_TEMPORARY_ROWS, **WAVE19_TEMPORARY_ROWS}
+    expected = {
+        **CORRECTED_CANCELLATION_TEMPORARY_ROWS,
+        **WAVE17_TEMPORARY_ROWS,
+        **WAVE18_TEMPORARY_ROWS,
+        **WAVE19_TEMPORARY_ROWS,
+    }
     justifications = json.loads(
         (ROOT / "data/manifests/ci_merged_run_justifications.json").read_text(encoding="utf-8")
     )["justifications"]
@@ -393,45 +408,50 @@ def test_the_current_temporary_rows_are_visible_unexpired_disclosed_debt() -> No
     ancestors_of_green = {
         commit: ce.merged_runs.ancestors(ROOT, commit) for commit in green_commits
     }
+    expired_by_d288_correction = {
+        47088772294,
+        47108317480,
+        47614804551,
+        47630458400,
+        47712690157,
+        47734172214,
+    }
     for run_id, (head_sha, _conclusion, _stated_in) in expected.items():
-        assert not [
+        descendants = [
             commit
             for commit in green_commits
             if head_sha != commit and head_sha in ancestors_of_green[commit]
-        ], (
-            f"run {run_id} of {head_sha[:12]} has a green observed strict descendant: "
-            "the row is expired and must be observed or converted, not carried as debt"
-        )
+        ]
+        if run_id in expired_by_d288_correction:
+            assert descendants, (
+                f"run {run_id} of {head_sha[:12]} lost the green strict descendant that makes "
+                "its correction state exact"
+            )
+        else:
+            assert not descendants, (
+                f"run {run_id} of {head_sha[:12]} has a green observed strict descendant: "
+                "the row is expired and must be observed or converted, not carried as debt"
+            )
 
 
-def test_the_wave18_whole_cancelled_integrated_run_is_permanent_cancellation_not_temporary() -> (
-    None
-):
-    """Keep run 48015976002 distinct from temporary red/green conversion debt.
-
-    Both matrix jobs of that run were cancelled before any failed test was read, and the
-    ledger lists the later same-branch push. The row is therefore the narrow pre-existing
-    permanent-cancellation kind. That is not validation evidence and not a conversion.
-    """
+def test_corrected_whole_cancelled_rows_are_temporary_not_permanent() -> None:
+    """Keep failure-progress cancellations distinct from the narrow clean-cancellation kind."""
     rows = json.loads(
         (ROOT / "data/manifests/ci_merged_run_justifications.json").read_text(encoding="utf-8")
     )["justifications"]
     by_id = {row["run_id"]: row for row in rows}
-    row = by_id[48015976002]
-    assert row["head_sha"] == "c74554d60d4df33f8adfea694a6a18be92756769"
-    assert row["conclusion"] == "cancelled"
-    assert row["kind"] == "cancelled_before_any_job_failed"
-    assert 48015976002 not in WAVE18_TEMPORARY_ROWS
-    pre_repair = by_id[48026109057]
-    assert pre_repair["head_sha"] == "1152e49812b95cd1b975dc381764b83f4c8f17e4"
-    assert pre_repair["conclusion"] == "cancelled"
-    assert pre_repair["kind"] == "cancelled_before_any_job_failed"
-    assert 48026109057 not in WAVE18_TEMPORARY_ROWS
-    wave19_permanent = by_id[48067992869]
-    assert wave19_permanent["head_sha"] == "d94314b4fe75aae3da63510a455f71f4295504c6"
-    assert wave19_permanent["conclusion"] == "cancelled"
-    assert wave19_permanent["kind"] == "cancelled_before_any_job_failed"
-    assert 48067992869 not in WAVE19_TEMPORARY_ROWS
+    for run_id in (48015976002, 48026109057, 48067992869):
+        row = by_id[run_id]
+        assert row["conclusion"] == "cancelled"
+        assert row["kind"] == "disclosed_until_first_green_descendant"
+        assert "correcting the permanent-cancellation row" in row["stated_in"]
+    assert 48015976002 in CORRECTED_CANCELLATION_TEMPORARY_ROWS
+    assert 48026109057 in CORRECTED_CANCELLATION_TEMPORARY_ROWS
+    assert 48067992869 in CORRECTED_CANCELLATION_TEMPORARY_ROWS
+    superseded = by_id[48146286596]
+    assert superseded["conclusion"] == "cancelled"
+    assert superseded["kind"] == "disclosed_until_first_green_descendant"
+    assert 48146286596 in WAVE19_TEMPORARY_ROWS
 
 
 def test_a_pending_row_blocks_another_descendant_but_not_the_exact_candidate_shape(

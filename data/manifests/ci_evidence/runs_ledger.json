@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget and failed_tests are read from the log of a job that did not succeed, which is not stored; for a cancelled job failed_subtarget is the sub-target that was running when the job was cancelled, not one that failed.",
-  "fetched_at": "2026-12-08T19:17:33Z",
+  "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget, failed_tests and pytest_progress are read from the log of a job that did not succeed, which is not stored; for a cancelled job failed_subtarget is the sub-target that was running when the job was cancelled, not one that failed, and pytest failure/error progress markers are failure signals even when no final failed-test summary was reached.",
+  "fetched_at": "2026-12-08T20:55:11Z",
   "runs": [
     {
       "id": 46576852079,
@@ -1098,7 +1098,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 72,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 143510411442,
@@ -1109,7 +1117,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 144,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -1390,7 +1406,15 @@
             "validate left the tree as committed"
           ],
           "failed_subtarget": "check-no-tbd",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 920,
+            "s": 4,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 143530434291,
@@ -1401,7 +1425,15 @@
             "validate left the tree as committed"
           ],
           "failed_subtarget": "check-no-tbd",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 920,
+            "s": 4,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -3922,7 +3954,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1489,
+            "s": 11,
+            "F": 4,
+            "E": 80,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 144183527490,
@@ -4102,7 +4142,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1570,
+            "s": 11,
+            "F": 3,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 144191835067,
@@ -4113,7 +4161,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2281,
+            "s": 18,
+            "F": 5,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -4408,7 +4464,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1367,
+            "s": 1,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 144259961059,
@@ -4419,7 +4483,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1719,
+            "s": 8,
+            "F": 1,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -4802,7 +4874,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 144,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 144528664926,
@@ -4813,7 +4893,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 72,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -4870,7 +4958,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1151,
+            "s": 0,
+            "F": 1,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 144535781001,
@@ -4881,7 +4977,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1151,
+            "s": 0,
+            "F": 1,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -5728,7 +5832,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2579,
+            "s": 9,
+            "F": 2,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 144785943757,
@@ -5831,7 +5943,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 360,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 144992970554,
@@ -5842,7 +5962,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 360,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -6137,7 +6265,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2581,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145004882598,
@@ -6203,7 +6339,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 72,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 145004939824,
@@ -6214,7 +6358,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 72,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -6239,7 +6391,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2581,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145004951953,
@@ -6549,7 +6709,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2581,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145005172151,
@@ -6647,7 +6815,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2854,
+            "s": 9,
+            "F": 7,
+            "E": 80,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145024728867,
@@ -7268,7 +7444,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2796,
+            "s": 9,
+            "F": 1,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145838259882,
@@ -7306,7 +7490,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2077,
+            "s": 8,
+            "F": 1,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145838379916,
@@ -7344,7 +7536,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 864,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 145839058495,
@@ -7355,7 +7555,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 792,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -7380,7 +7588,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2929,
+            "s": 9,
+            "F": 4,
+            "E": 80,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145840837119,
@@ -7528,7 +7744,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2713,
+            "s": 9,
+            "F": 4,
+            "E": 80,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145841236194,
@@ -7645,7 +7869,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1935,
+            "s": 8,
+            "F": 1,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 145841295094,
@@ -7683,7 +7915,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3085,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145841667656,
@@ -7989,7 +8229,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 145897179559,
@@ -8000,7 +8248,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -8025,7 +8281,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1510,
+            "s": 0,
+            "F": 2,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 145904416611,
@@ -8099,7 +8363,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1936,
+            "s": 8,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 145953049601,
@@ -8137,7 +8409,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3157,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145967440048,
@@ -8171,7 +8451,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1512,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 145968130355,
@@ -8211,7 +8499,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3157,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145969684073,
@@ -8245,7 +8541,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1583,
+            "s": 1,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 145971105775,
@@ -8256,7 +8560,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1655,
+            "s": 1,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -8281,7 +8593,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3157,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145979893058,
@@ -8315,7 +8635,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2281,
+            "s": 8,
+            "F": 5,
+            "E": 80,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145972406829,
@@ -8326,7 +8654,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3068,
+            "s": 9,
+            "F": 6,
+            "E": 83,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -8351,7 +8687,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3156,
+            "s": 9,
+            "F": 1,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145975438362,
@@ -8483,7 +8827,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3142,
+            "s": 9,
+            "F": 4,
+            "E": 83,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -8508,7 +8860,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3157,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145981744758,
@@ -8519,7 +8879,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1583,
+            "s": 1,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -8544,7 +8912,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3157,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 145993977655,
@@ -10198,7 +10574,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 144,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146019029784,
@@ -10209,7 +10593,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 144,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -10744,7 +11136,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1437,
+            "s": 0,
+            "F": 3,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146021564006,
@@ -10755,7 +11155,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1437,
+            "s": 0,
+            "F": 3,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -10832,7 +11240,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3154,
+            "s": 9,
+            "F": 3,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146025575868,
@@ -11162,7 +11578,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2797,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146056685471,
@@ -11202,7 +11626,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2796,
+            "s": 9,
+            "F": 1,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146076326044,
@@ -11243,7 +11675,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2793,
+            "s": 9,
+            "F": 4,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146077913890,
@@ -11287,7 +11727,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2796,
+            "s": 9,
+            "F": 1,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146080427602,
@@ -11413,7 +11861,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2795,
+            "s": 9,
+            "F": 2,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146081899932,
@@ -11455,7 +11911,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146082039547,
@@ -11466,7 +11930,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -11904,7 +12376,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3301,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -12042,7 +12522,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3373,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -12107,7 +12595,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 144,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146192149289,
@@ -12118,7 +12614,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 144,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -12157,7 +12661,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3299,
+            "s": 9,
+            "F": 2,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -12386,7 +12898,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146209737444,
@@ -12397,7 +12917,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -12422,7 +12950,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146211902964,
@@ -12433,7 +12969,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -12458,7 +13002,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2288,
+            "s": 8,
+            "F": 6,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146213578694,
@@ -12633,7 +13185,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3301,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146216845151,
@@ -12667,7 +13227,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 648,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146220044825,
@@ -12678,7 +13246,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 504,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -12703,7 +13279,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2366,
+            "s": 8,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146222967975,
@@ -12737,7 +13321,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2362,
+            "s": 8,
+            "F": 4,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146243025553,
@@ -12823,7 +13415,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 864,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146276834130,
@@ -12834,7 +13434,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 936,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -12859,7 +13467,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 935,
+            "s": 0,
+            "F": 1,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146281891107,
@@ -12870,7 +13486,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 935,
+            "s": 0,
+            "F": 1,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -12904,7 +13528,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3301,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -12929,7 +13561,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3212,
+            "s": 9,
+            "F": 9,
+            "E": 80,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146297477981,
@@ -13246,7 +13886,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2152,
+            "s": 8,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146301332391,
@@ -13612,7 +14260,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1512,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146309137606,
@@ -13623,7 +14279,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1152,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -13648,7 +14312,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146309299631,
@@ -13659,7 +14331,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -13730,7 +14410,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 432,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146315135878,
@@ -13741,7 +14429,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 432,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -13766,7 +14462,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3301,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146317017413,
@@ -13775,7 +14479,15 @@
           "conclusion": "cancelled",
           "failed_steps": [],
           "failed_subtarget": "check-no-tbd",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3464,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -13846,7 +14558,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 503,
+            "s": 0,
+            "F": 1,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146350214725,
@@ -13857,7 +14577,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 503,
+            "s": 0,
+            "F": 1,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -13882,7 +14610,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3300,
+            "s": 9,
+            "F": 1,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146352297914,
@@ -13920,7 +14656,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2851,
+            "s": 9,
+            "F": 10,
+            "E": 80,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146372030505,
@@ -14042,7 +14786,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146375377368,
@@ -14053,7 +14805,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -14078,7 +14838,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3299,
+            "s": 9,
+            "F": 2,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146376528331,
@@ -14089,7 +14857,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3299,
+            "s": 9,
+            "F": 2,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -14114,7 +14890,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3299,
+            "s": 9,
+            "F": 2,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146377054506,
@@ -14125,7 +14909,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3299,
+            "s": 9,
+            "F": 2,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -14438,7 +15230,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146380392356,
@@ -14449,7 +15249,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -14474,7 +15282,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3299,
+            "s": 9,
+            "F": 2,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146388381677,
@@ -14554,7 +15370,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3085,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -15455,7 +16279,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146477464542,
@@ -15466,7 +16298,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -15737,7 +16577,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1648,
+            "s": 0,
+            "F": 8,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146519198389,
@@ -15748,7 +16596,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1648,
+            "s": 0,
+            "F": 8,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -15773,7 +16629,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 431,
+            "s": 0,
+            "F": 1,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 146544262794,
@@ -15784,7 +16648,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 503,
+            "s": 0,
+            "F": 1,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -15809,7 +16681,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3348,
+            "s": 9,
+            "F": 22,
+            "E": 3,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 146556880832,
@@ -15871,7 +16751,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3349,
+            "s": 9,
+            "F": 21,
+            "E": 3,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 147254615109,
@@ -15932,7 +16820,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3349,
+            "s": 9,
+            "F": 21,
+            "E": 3,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 147256458806,
@@ -15993,7 +16889,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3342,
+            "s": 9,
+            "F": 20,
+            "E": 83,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 147262132816,
@@ -16128,7 +17032,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3348,
+            "s": 9,
+            "F": 22,
+            "E": 3,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 147262312525,
@@ -16266,7 +17178,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1851,
+            "s": 1,
+            "F": 20,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147262504911,
@@ -16795,7 +17715,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3422,
+            "s": 9,
+            "F": 20,
+            "E": 3,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 147273947588,
@@ -16855,7 +17783,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2211,
+            "s": 8,
+            "F": 13,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147276990925,
@@ -16905,7 +17841,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1650,
+            "s": 0,
+            "F": 6,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147305002992,
@@ -16916,7 +17860,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1722,
+            "s": 0,
+            "F": 6,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -17157,7 +18109,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3081,
+            "s": 9,
+            "F": 4,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 147339049188,
@@ -17168,7 +18128,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3441,
+            "s": 9,
+            "F": 4,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -17202,7 +18170,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3445,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -17343,7 +18319,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147482179983,
@@ -17354,7 +18338,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -17379,7 +18371,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1799,
+            "s": 1,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147482362133,
@@ -17477,7 +18477,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3438,
+            "s": 9,
+            "F": 7,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 147482832948,
@@ -17488,7 +18496,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3294,
+            "s": 9,
+            "F": 7,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -17513,7 +18529,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1654,
+            "s": 0,
+            "F": 2,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147482989307,
@@ -17524,7 +18548,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3081,
+            "s": 9,
+            "F": 4,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -17549,7 +18581,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147485032146,
@@ -17560,7 +18600,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -17663,7 +18711,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147490234606,
@@ -17674,7 +18730,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -17699,7 +18763,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 1870,
+            "s": 1,
+            "F": 1,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147502076567,
@@ -17746,7 +18818,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3445,
+            "s": 9,
+            "F": 0,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -17771,7 +18851,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3443,
+            "s": 9,
+            "F": 2,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 147510461961,
@@ -17810,7 +18898,15 @@
             "make validate"
           ],
           "failed_subtarget": "test",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3587,
+            "s": 8,
+            "F": 3,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 147514078314,
@@ -17882,7 +18978,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147554642347,
@@ -17893,7 +18997,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -17918,7 +19030,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147565137219,
@@ -17929,7 +19049,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -17954,7 +19082,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147567996044,
@@ -17965,7 +19101,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -17990,7 +19134,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147571728207,
@@ -18001,7 +19153,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -18026,7 +19186,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147573957736,
@@ -18037,7 +19205,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -18062,7 +19238,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147575995022,
@@ -18073,7 +19257,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -18098,7 +19290,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147579788231,
@@ -18109,7 +19309,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -18134,7 +19342,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         },
         {
           "id": 147582685190,
@@ -18145,7 +19361,15 @@
             "make validate"
           ],
           "failed_subtarget": "lint",
-          "failed_tests": []
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 0,
+            "s": 0,
+            "F": 0,
+            "E": 0,
+            "x": 0,
+            "X": 0
+          }
         }
       ]
     },
@@ -18225,6 +19449,100 @@
           "failed_subtarget": "test",
           "failed_tests": [
             "tests/test_operator_evidence_execution_matrix.py::test_committed_outputs_are_what_the_tree_gives"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 48146286596,
+      "run_number": 327,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave19-integrated",
+      "head_sha": "118c4c4e82fbcc4c0bfa4da0d38a85f01c3cb86e",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-08T19:47:54Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48146286596",
+      "jobs": [
+        {
+          "id": 147761035864,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 2943,
+            "s": 3,
+            "F": 4,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
+        },
+        {
+          "id": 147761036504,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [],
+          "pytest_progress": {
+            ".": 3651,
+            "s": 8,
+            "F": 11,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 48149000013,
+      "run_number": 328,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave19-integrated",
+      "head_sha": "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-08T20:01:55Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48149000013",
+      "jobs": [
+        {
+          "id": 147770872304,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_review_operator_packet.py::test_operator_file_hashes_are_exactly_the_committed_bytes",
+            "tests/test_review_operator_packet.py::test_record_and_document_are_what_this_tree_gives"
+          ]
+        },
+        {
+          "id": 147770872986,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_review_operator_packet.py::test_operator_file_hashes_are_exactly_the_committed_bytes",
+            "tests/test_review_operator_packet.py::test_record_and_document_are_what_this_tree_gives"
           ]
         }
       ]

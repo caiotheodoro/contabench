@@ -171,6 +171,11 @@ def inventory(root: Path = ROOT) -> dict[str, Any]:
                         job["name"]: job["conclusion"] for job in ledger_row.get("jobs", [])
                     },
                     "failed_test_projection": failed_test_projection,
+                    "pytest_failure_error_progress_markers": {
+                        job["name"]: (job.get("pytest_progress") or {}).get("F", 0)
+                        + (job.get("pytest_progress") or {}).get("E", 0)
+                        for job in ledger_row.get("jobs", [])
+                    },
                     "timeout_state": _timeout_state(job_conclusions),
                     "unread_detail_state": (
                         "unknown: neither a job log nor an annotation is exact committed evidence "
@@ -184,8 +189,8 @@ def inventory(root: Path = ROOT) -> dict[str, Any]:
                     "why_not_or_not_applicable": permanent_reason,
                     "conditional_boundary": (
                         "only a whole-cancelled run whose every job concluded cancelled with no "
-                        "failed test read and whose ledger lists a later same-branch run may use "
-                        "the permanent cancellation kind; a partial cancellation, mixed matrix, "
+                        "failed test or pytest failure/error progress marker read and whose ledger "
+                        "lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, "
                         "failure, timeout, unfinished run or unknown completion may not"
                     ),
                 },

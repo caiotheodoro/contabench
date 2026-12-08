@@ -280,6 +280,17 @@ def _a_job_of_the_cancelled_run_failed(ledger, receipt, given, history):
     )
 
 
+def _a_cancelled_job_has_failure_progress(ledger, receipt, given, history):
+    ledger["runs"][2]["jobs"][0]["pytest_progress"] = {
+        ".": 10,
+        "s": 0,
+        "F": 1,
+        "E": 0,
+        "x": 0,
+        "X": 0,
+    }
+
+
 def _the_cancelled_run_was_the_last_on_its_branch(ledger, receipt, given, history):
     ledger["runs"] = ledger["runs"][:3]
     receipt["observations"] = receipt["observations"][:1]
@@ -361,6 +372,7 @@ def _a_run_is_justified_twice(ledger, receipt, given, history):
         _justify_a_later_failure_as_early,
         _justify_a_failure_as_a_cancellation,
         _a_job_of_the_cancelled_run_failed,
+        _a_cancelled_job_has_failure_progress,
         _the_cancelled_run_was_the_last_on_its_branch,
         _the_first_observation_is_not_green,
         _the_first_observation_does_not_descend_from_the_run,
@@ -498,7 +510,7 @@ def test_the_committed_file_uses_no_permanent_kind_for_a_failed_run_after_the_fi
             assert run["created_at"] < first
         elif row["kind"] == "cancelled_before_any_job_failed":
             assert {job["conclusion"] for job in run["jobs"]} == {"cancelled"}
-            assert not any(job["failed_tests"] for job in run["jobs"])
+            assert not any(mr.job_failure_signal_read(job) for job in run["jobs"])
         else:
             assert row["kind"] == "disclosed_until_first_green_descendant"
             assert (row["run_id"], row["head_sha"], row["conclusion"]) in claims

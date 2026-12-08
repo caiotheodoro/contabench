@@ -156,6 +156,7 @@ def test_the_red_commit_is_observed_as_it_failed_and_its_repair_is_observed_gree
                 "tests/test_claims_mutation.py::"
                 "test_readme_scope_was_built_from_the_committed_readme_and_tests"
             ],
+            "pytest_progress": {".": 1558, "s": 7, "F": 1, "E": 0, "x": 0, "X": 0},
         }
         assert job["log"]["validate"]["pytest_progress"]["F"] == 1
     repair = OBSERVATIONS[REPAIR_HEAD]
@@ -228,6 +229,26 @@ def test_a_leak_probe_check_step_is_read_for_a_commit_that_declares_it() -> None
     assert read["subtargets_left"] == ["leak-probe-check"]
     assert read["leak_probe_check"] == block
     assert "leak_probe_check" not in ci.read_validate_body(["make lint"])
+
+
+def test_completed_run_reuse_refuses_an_outdated_job_diagnosis_schema() -> None:
+    api_run = {
+        "run_attempt": 1,
+        "head_sha": "a",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-01-01T00:00:00Z",
+    }
+    job = {
+        "status": "completed",
+        "conclusion": "failure",
+        "failed_subtarget": "test",
+        "failed_tests": [],
+    }
+    prior = dict(api_run, jobs=[job])
+    assert not ci.completed_run_ledger_rows_reusable(prior, api_run)
+    prior["jobs"][0]["pytest_progress"] = {".": 0, "s": 0, "F": 0, "E": 0, "x": 0, "X": 0}
+    assert ci.completed_run_ledger_rows_reusable(prior, api_run)
 
 
 def test_observed_commits_are_in_history_and_say_what_the_evidence_records() -> None:
@@ -401,12 +422,14 @@ def test_failed_log_diagnosis_names_the_subtarget_and_the_tests() -> None:
         b"2026-01-01T00:00:00.0000000Z make lint\n"
         b"2026-01-01T00:00:00.0000000Z make[1]: Leaving directory '/x'\n"
         b"2026-01-01T00:00:00.0000000Z make test\n"
+        b"2026-01-01T00:00:00.0000000Z F [  1%]\n"
         b"2026-01-01T00:00:00.0000000Z FAILED tests/test_a.py::test_b - assert 1 == 2\n"
         b"2026-01-01T00:00:00.0000000Z make[1]: *** [Makefile:19: test] Error 1\n"
     )
     assert ci.diagnose_failed_log(raw) == {
         "failed_subtarget": "test",
         "failed_tests": ["tests/test_a.py::test_b"],
+        "pytest_progress": {".": 0, "s": 0, "F": 1, "E": 0, "x": 0, "X": 0},
     }
 
 

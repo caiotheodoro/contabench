@@ -2,28 +2,342 @@
   "schema": "contabench.ci_recursive_conversion_readiness.v2",
   "what": "Exact offline inventory and fail-closed readiness state of the committed temporary recursive-CI rows. It is not hosted evidence, exact evidence, validation, permission to fetch, or a conversion. Input references use the one-line path#sha256 form so the CI receipt digest-holder reader can audit which recording inputs the artifact prints.",
   "input_files": {
-    "ledger": "data/manifests/ci_evidence/runs_ledger.json#sha256:2e24e04af54090adfeea9d2a4b32a2cf8b0df0217a4e2672ffae0fce64d31e63",
-    "receipt": "data/manifests/ci_receipt.json#sha256:81ddf117c0908e06444b2d5c5954fa1f7c61b6603b8f614eba2a3db95eb87226",
-    "justifications": "data/manifests/ci_merged_run_justifications.json#sha256:ad77c977b602d6d2bf84f931ec04fc5babce00d33e939cccad396d95110e4482",
-    "prose_claims": "data/manifests/ci_evidence/prose_claims.json#sha256:d9766f57cbe289697f4d88ba5be0e938c72ed12737d5b79117b18152f6379c67"
+    "ledger": "data/manifests/ci_evidence/runs_ledger.json#sha256:fb4120c4ff275bc65ed37e70b64eb682165a5fecae4a7bc71169f8393814f081",
+    "receipt": "data/manifests/ci_receipt.json#sha256:974e7efc7e45dfe61a5ae58e9f657f48241d5910a8a05cd1d3f2b354eef8d8d8",
+    "justifications": "data/manifests/ci_merged_run_justifications.json#sha256:c4ef570f71b83510cf0dbaeabff423d44d2a2a867027d0630ea86fc5dddda8f2",
+    "prose_claims": "data/manifests/ci_evidence/prose_claims.json#sha256:6775417afec31d195190db4b2f140cfad18468ef695d685ee33bf1b56503f997"
   },
   "ledger_input_state": {
-    "fetched_at": "2026-12-08T19:17:33Z",
-    "n_runs": 326
+    "fetched_at": "2026-12-08T20:55:11Z",
+    "n_runs": 328
   },
   "inventory": {
-    "n_temporary_rows": 40,
+    "n_temporary_rows": 53,
     "counts_by_conclusion": {
-      "cancelled": 6,
-      "failure": 34
+      "cancelled": 18,
+      "failure": 35
     },
     "counts_by_matrix_shape": {
-      "all_jobs_cancelled": 1,
-      "all_jobs_failure": 27,
+      "all_jobs_cancelled": 13,
+      "all_jobs_failure": 28,
       "one_job_cancelled_one_job_failure": 9,
       "one_job_cancelled_one_job_success": 3
     },
     "rows": [
+      {
+        "run_id": 47088772294,
+        "head_sha": "feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D143); ISSUES.md issue 16",
+        "head_branch": "contabench-wave6/legal-l5-citation-narrowing",
+        "created_at": "2026-12-03T10:42:46Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 3,
+            "validate (3.15)": 5
+          },
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [
+          {
+            "commit": "222641ceed47e0d7b85b2633e754fc0793f21937",
+            "run_id": 47145293775,
+            "conclusion": "success"
+          },
+          {
+            "commit": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+            "run_id": 47157399177,
+            "conclusion": "success"
+          },
+          {
+            "commit": "ffc66244056cf470ba1011d9996c5dd34693532b",
+            "run_id": 47272772920,
+            "conclusion": "success"
+          },
+          {
+            "commit": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+            "run_id": 47303811854,
+            "conclusion": "success"
+          },
+          {
+            "commit": "98fff1a9e2720afa936178eb85386b2e40c16b3e",
+            "run_id": 47570708230,
+            "conclusion": "success"
+          },
+          {
+            "commit": "283c4b886121021da4f0e6e84bcacd34258c4e68",
+            "run_id": 47600082415,
+            "conclusion": "success"
+          },
+          {
+            "commit": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+            "run_id": 47666025729,
+            "conclusion": "success"
+          },
+          {
+            "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+            "run_id": 47754479990,
+            "conclusion": "success"
+          }
+        ],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "expired_green_strict_descendant_exists",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47108317480,
+        "head_sha": "2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D136); ISSUES.md issue 16",
+        "head_branch": "contabench-wave6-integrated",
+        "created_at": "2026-12-03T12:42:50Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 1
+          },
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [
+          {
+            "commit": "222641ceed47e0d7b85b2633e754fc0793f21937",
+            "run_id": 47145293775,
+            "conclusion": "success"
+          },
+          {
+            "commit": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+            "run_id": 47157399177,
+            "conclusion": "success"
+          },
+          {
+            "commit": "ffc66244056cf470ba1011d9996c5dd34693532b",
+            "run_id": 47272772920,
+            "conclusion": "success"
+          },
+          {
+            "commit": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+            "run_id": 47303811854,
+            "conclusion": "success"
+          },
+          {
+            "commit": "98fff1a9e2720afa936178eb85386b2e40c16b3e",
+            "run_id": 47570708230,
+            "conclusion": "success"
+          },
+          {
+            "commit": "283c4b886121021da4f0e6e84bcacd34258c4e68",
+            "run_id": 47600082415,
+            "conclusion": "success"
+          },
+          {
+            "commit": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+            "run_id": 47666025729,
+            "conclusion": "success"
+          },
+          {
+            "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+            "run_id": 47754479990,
+            "conclusion": "success"
+          }
+        ],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.15) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "expired_green_strict_descendant_exists",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47614804551,
+        "head_sha": "f3295e27e25da16140404dcee3a11d2c519edadf",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D211; ISSUES.md issue 16); ISSUES.md issue 16",
+        "head_branch": "contabench-wave10/legal-professional-strict-operator-execution-consolidation",
+        "created_at": "2026-12-06T05:48:12Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 85,
+            "validate (3.15)": 89
+          },
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [
+          {
+            "commit": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+            "run_id": 47666025729,
+            "conclusion": "success"
+          },
+          {
+            "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+            "run_id": 47754479990,
+            "conclusion": "success"
+          }
+        ],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "expired_green_strict_descendant_exists",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47630458400,
+        "head_sha": "d9770b8d33dee81dfe6f8c77f8a8b7f450c65de7",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D211; ISSUES.md issue 16); ISSUES.md issue 16",
+        "head_branch": "contabench-wave11/professional-legal-external-evidence-packet-deepening",
+        "created_at": "2026-12-06T08:56:27Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 3,
+            "validate (3.15)": 3
+          },
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [
+          {
+            "commit": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+            "run_id": 47666025729,
+            "conclusion": "success"
+          },
+          {
+            "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+            "run_id": 47754479990,
+            "conclusion": "success"
+          }
+        ],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "expired_green_strict_descendant_exists",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47712690157,
+        "head_sha": "0c9986f856a2845966bca1be930ed223bc525fe9",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D243; ISSUES.md issue 16); ISSUES.md issue 16",
+        "head_branch": "contabench-wave14-integrated",
+        "created_at": "2026-12-06T22:52:04Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 1,
+            "validate (3.15)": 1
+          },
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [
+          {
+            "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+            "run_id": 47754479990,
+            "conclusion": "success"
+          }
+        ],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "expired_green_strict_descendant_exists",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47734172214,
+        "head_sha": "6a7a99e6a86fed0992cd0364f3990d3316d35175",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D254; ISSUES.md issue 16); ISSUES.md issue 16",
+        "head_branch": "contabench-wave15-integrated",
+        "created_at": "2026-12-07T02:13:51Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 1,
+            "validate (3.15)": 1
+          },
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [
+          {
+            "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+            "run_id": 47754479990,
+            "conclusion": "success"
+          }
+        ],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "expired_green_strict_descendant_exists",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
       {
         "run_id": 47768197942,
         "head_sha": "09504a5c420927b59f2000d2eb93161a2885635e",
@@ -40,6 +354,10 @@
             "validate (3.15)": "cancelled"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -47,8 +365,8 @@
         "green_strict_descendants_in_committed_receipt": [],
         "permanent_cancellation_kind": {
           "holds_now": false,
-          "why_not_or_not_applicable": "job validate (3.12) concluded success or names a failed test",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "why_not_or_not_applicable": "job validate (3.12) concluded success or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -69,6 +387,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -77,7 +399,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -98,6 +420,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -106,7 +432,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -127,6 +453,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -135,7 +465,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -156,6 +486,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -164,7 +498,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -185,6 +519,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -193,7 +531,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -214,6 +552,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -222,7 +564,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -243,6 +585,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -251,7 +597,73 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47786888699,
+        "head_sha": "9890fb031f07f6f32338388c09207be756421f6d",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D270; ISSUES.md issue 16); ISSUES.md issue 16",
+        "head_branch": "contabench-wave17-integrated",
+        "created_at": "2026-12-07T09:08:06Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 8,
+            "validate (3.15)": 8
+          },
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47794311386,
+        "head_sha": "f3f516f4fae46f27c58b8e001d75f4ed30144d12",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D270, D271; ISSUES.md issue 16); ISSUES.md issue 16",
+        "head_branch": "contabench-wave17-integrated",
+        "created_at": "2026-12-07T09:51:58Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 1,
+            "validate (3.15)": 1
+          },
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -272,6 +684,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 25,
+            "validate (3.15)": 0
+          },
           "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -280,7 +696,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -301,6 +717,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 103,
+            "validate (3.15)": 0
+          },
           "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -309,7 +729,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -330,6 +750,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 20,
+            "validate (3.15)": 0
+          },
           "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -338,7 +762,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -359,6 +783,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -367,7 +795,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -388,6 +816,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -396,7 +828,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -417,6 +849,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 23,
+            "validate (3.15)": 0
+          },
           "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -425,7 +861,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -446,6 +882,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 13,
+            "validate (3.15)": 0
+          },
           "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -454,7 +894,40 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48015976002,
+        "head_sha": "c74554d60d4df33f8adfea694a6a18be92756769",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D277; ISSUES.md issue 16); ISSUES.md issue 16",
+        "head_branch": "contabench-wave18-integrated",
+        "created_at": "2026-12-08T08:03:17Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 6,
+            "validate (3.15)": 6
+          },
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -475,6 +948,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -483,7 +960,40 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48026109057,
+        "head_sha": "1152e49812b95cd1b975dc381764b83f4c8f17e4",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D277; ISSUES.md issue 16); ISSUES.md issue 16",
+        "head_branch": "contabench-wave18-integrated",
+        "created_at": "2026-12-08T09:07:07Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 4,
+            "validate (3.15)": 4
+          },
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -504,6 +1014,10 @@
             "validate (3.15)": "cancelled"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -511,8 +1025,8 @@
         "green_strict_descendants_in_committed_receipt": [],
         "permanent_cancellation_kind": {
           "holds_now": false,
-          "why_not_or_not_applicable": "job validate (3.12) concluded success or names a failed test",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "why_not_or_not_applicable": "job validate (3.12) concluded success or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -533,6 +1047,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -541,7 +1059,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -562,6 +1080,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -570,7 +1092,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -591,6 +1113,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -599,7 +1125,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -620,6 +1146,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -627,8 +1157,8 @@
         "green_strict_descendants_in_committed_receipt": [],
         "permanent_cancellation_kind": {
           "holds_now": false,
-          "why_not_or_not_applicable": "job validate (3.15) concluded failure or names a failed test",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "why_not_or_not_applicable": "job validate (3.15) concluded failure or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -649,6 +1179,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -657,7 +1191,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -678,6 +1212,10 @@
             "validate (3.15)": "cancelled"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 7,
+            "validate (3.15)": 7
+          },
           "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -685,8 +1223,41 @@
         "green_strict_descendants_in_committed_receipt": [],
         "permanent_cancellation_kind": {
           "holds_now": false,
-          "why_not_or_not_applicable": "the ledger lists no later run on the same branch",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48067992869,
+        "head_sha": "d94314b4fe75aae3da63510a455f71f4295504c6",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D285; ISSUES.md issue 16); ISSUES.md issue 16",
+        "head_branch": "contabench-wave19/rfb-gbleak-strict-h4-professional-operator-endgame",
+        "created_at": "2026-12-08T13:14:29Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 2,
+            "validate (3.15)": 4
+          },
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -707,6 +1278,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -715,7 +1290,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -736,6 +1311,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -744,7 +1323,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -765,6 +1344,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -773,7 +1356,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -794,6 +1377,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 1,
+            "validate (3.15)": 0
+          },
           "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -802,7 +1389,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -823,6 +1410,10 @@
             "validate (3.15)": "cancelled"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -830,8 +1421,8 @@
         "green_strict_descendants_in_committed_receipt": [],
         "permanent_cancellation_kind": {
           "holds_now": false,
-          "why_not_or_not_applicable": "job validate (3.12) concluded success or names a failed test",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "why_not_or_not_applicable": "job validate (3.12) concluded success or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -852,6 +1443,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 2,
+            "validate (3.15)": 0
+          },
           "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -860,7 +1455,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -881,6 +1476,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 3,
+            "validate (3.15)": 0
+          },
           "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -888,8 +1487,8 @@
         "green_strict_descendants_in_committed_receipt": [],
         "permanent_cancellation_kind": {
           "holds_now": false,
-          "why_not_or_not_applicable": "job validate (3.15) concluded failure or names a failed test",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -910,6 +1509,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -918,7 +1521,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -939,6 +1542,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -947,7 +1554,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -968,6 +1575,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -976,7 +1587,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -997,6 +1608,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -1005,7 +1620,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -1026,6 +1641,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -1034,7 +1653,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -1055,6 +1674,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -1063,7 +1686,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -1084,6 +1707,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -1092,7 +1719,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -1113,6 +1740,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -1121,7 +1752,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -1142,6 +1773,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -1150,7 +1785,7 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -1171,6 +1806,10 @@
             "validate (3.15)": "failure"
           },
           "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
           "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
           "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
           "projection_not_evidence": true
@@ -1179,7 +1818,73 @@
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
-          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48146286596,
+        "head_sha": "118c4c4e82fbcc4c0bfa4da0d38a85f01c3cb86e",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D288; ISSUES.md issue 16",
+        "head_branch": "contabench-wave19-integrated",
+        "created_at": "2026-12-08T19:47:54Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 4,
+            "validate (3.15)": 11
+          },
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48149000013,
+        "head_sha": "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D288; ISSUES.md issue 16",
+        "head_branch": "contabench-wave19-integrated",
+        "created_at": "2026-12-08T20:01:55Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 0,
+            "validate (3.15)": 0
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
@@ -1191,15 +1896,15 @@
     "claimed_outside_ledger_rows": [],
     "n_unjustified_ledger_rows": 0,
     "unjustified_ledger_rows": [],
-    "n_rows_in_offline_conversion_scope": 40,
+    "n_rows_in_offline_conversion_scope": 53,
     "boundary_rule": "a typed claim outside the ledger and an unjustified ledger row are recording debt in the offline conversion scope, but neither is exact evidence; an unfinished run is not claimable and is not typed as a conclusion"
   },
   "overall_readiness": {
-    "state": "blocked_no_green_strict_descendant_in_committed_receipt",
-    "n_rows_blocked": 40,
-    "n_rows_with_green_strict_descendant": 0,
+    "state": "at_least_one_row_needs_controlled_conversion_or_rewrite",
+    "n_rows_blocked": 47,
+    "n_rows_with_green_strict_descendant": 6,
     "conversion_executed_by_this_reader": false,
-    "ledger_boundary": "the committed ledger was fetched at 2026-12-08T19:17:33Z; a later hosted run is outside this inventory until lawful recording, and that absence is neither success, failure, cancellation, timeout nor unknown justification evidence"
+    "ledger_boundary": "the committed ledger was fetched at 2026-12-08T20:55:11Z; a later hosted run is outside this inventory until lawful recording, and that absence is neither success, failure, cancellation, timeout nor unknown justification evidence"
   },
   "execution_preconditions": [
     {

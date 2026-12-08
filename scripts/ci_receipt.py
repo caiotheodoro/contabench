@@ -647,7 +647,7 @@ def concluded_nothing_on_another_branch(
         later.get("head_branch") != observed.get("head_branch")
         and later.get("conclusion") == "cancelled"
         and bool(jobs)
-        and all(j.get("conclusion") == "cancelled" and not j.get("failed_tests") for j in jobs)
+        and all(j.get("conclusion") == "cancelled" and not job_failure_signal_read(j) for j in jobs)
         and any(
             r.get("head_branch") == later.get("head_branch")
             and (r["created_at"], r["id"]) > (later["created_at"], later["id"])
@@ -1528,7 +1528,48 @@ def diagnose_failed_log(raw: bytes) -> dict[str, Any]:
     tests = sorted(
         {ln.split(" ", 2)[1] for ln in body if ln.startswith(("FAILED tests/", "ERROR tests/"))}
     )
-    return {"failed_subtarget": entered[-1] if entered else None, "failed_tests": tests}
+    progress = read_validate_body(body)["pytest_progress"]
+    return {
+        "failed_subtarget": entered[-1] if entered else None,
+        "failed_tests": tests,
+        "pytest_progress": progress,
+    }
+
+
+def job_failure_signal_read(job: dict[str, Any]) -> bool:
+    """A named failed test or a pytest failure/error progress marker was read from the job log."""
+    progress = job.get("pytest_progress") or {}
+    return bool(job.get("failed_tests")) or bool(progress.get("F") or progress.get("E"))
+
+
+def completed_job_diagnosis_schema_current(job: dict[str, Any]) -> bool:
+    """A completed non-success job carries enough log diagnosis for every cancellation rule.
+
+    A non-empty failed-test list is already a failure signal, so progress counters are not
+    needed to keep that row conservative. A row with no named failure needs the counters:
+    cancellation before the final summary is exactly the case they distinguish.
+    """
+    return (
+        job.get("status") != "completed"
+        or job.get("conclusion") in ("success", "skipped")
+        or bool(job.get("failed_tests"))
+        or "pytest_progress" in job
+        or "log_unavailable" in job
+    )
+
+
+def completed_run_ledger_rows_reusable(prior_run: dict[str, Any], api_run: dict[str, Any]) -> bool:
+    """A completed immutable run row may be reused only when its job diagnosis schema is current."""
+    return (
+        prior_run.get("run_attempt") == api_run.get("run_attempt")
+        and prior_run.get("head_sha") == api_run.get("head_sha")
+        and prior_run.get("status") == api_run.get("status")
+        and prior_run.get("conclusion") == api_run.get("conclusion")
+        and prior_run.get("created_at") == api_run.get("created_at")
+        and isinstance(prior_run.get("jobs"), list)
+        and bool(prior_run.get("jobs"))
+        and all(completed_job_diagnosis_schema_current(job) for job in prior_run["jobs"])
+    )
 
 
 def fetch_ledger(root: Path, log_cache: dict[int, bytes] | None = None) -> dict[str, Any]:
@@ -1565,16 +1606,7 @@ def fetch_ledger(root: Path, log_cache: dict[int, bytes] | None = None) -> dict[
         if r.get("path") != WORKFLOW_PATH:
             continue
         prior_run = prior_runs.get(r["id"])
-        reusable = (
-            prior_run is not None
-            and prior_run.get("run_attempt") == r.get("run_attempt")
-            and prior_run.get("head_sha") == r.get("head_sha")
-            and prior_run.get("status") == r.get("status")
-            and prior_run.get("conclusion") == r.get("conclusion")
-            and prior_run.get("created_at") == r.get("created_at")
-            and isinstance(prior_run.get("jobs"), list)
-            and bool(prior_run.get("jobs"))
-        )
+        reusable = prior_run is not None and completed_run_ledger_rows_reusable(prior_run, r)
         if reusable:
             # A completed run attempt is immutable. The current run-list row above is still
             # the freshness/conclusion read; this reuse avoids repeating one immutable jobs
@@ -1614,11 +1646,15 @@ def fetch_ledger(root: Path, log_cache: dict[int, bytes] | None = None) -> dict[
                             ),
                             None,
                         )
-                    if prior_job is not None and (
-                        "failed_subtarget" in prior_job or "log_unavailable" in prior_job
+                    if (
+                        prior_job is not None
+                        and ("failed_subtarget" in prior_job or "log_unavailable" in prior_job)
+                        and completed_job_diagnosis_schema_current(prior_job)
                     ):
                         row["failed_subtarget"] = prior_job.get("failed_subtarget")
                         row["failed_tests"] = prior_job.get("failed_tests", [])
+                        if "pytest_progress" in prior_job:
+                            row["pytest_progress"] = prior_job["pytest_progress"]
                         if "log_unavailable" in prior_job:
                             row["log_unavailable"] = prior_job["log_unavailable"]
                     else:
@@ -1650,10 +1686,12 @@ def fetch_ledger(root: Path, log_cache: dict[int, bytes] | None = None) -> dict[
         "what": (
             "Projection, written by scripts/ci_receipt.py fetch, of every run of "
             f"{WORKFLOW_PATH} the GitHub Actions API listed for {REPOSITORY} at fetched_at. "
-            "Not the raw API response: the fields kept are the ones below. failed_subtarget "
-            "and failed_tests are read from the log of a job that did not succeed, which is "
-            "not stored; for a cancelled job failed_subtarget is the sub-target that was "
-            "running when the job was cancelled, not one that failed."
+            "Not the raw API response: the fields kept are the ones below. failed_subtarget, "
+            "failed_tests and pytest_progress are read from the log of a job that did not "
+            "succeed, which is not stored; for a cancelled job failed_subtarget is the "
+            "sub-target that was running when the job was cancelled, not one that failed, "
+            "and pytest failure/error progress markers are failure signals even when no "
+            "final failed-test summary was reached."
         ),
         "fetched_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "runs": out,
