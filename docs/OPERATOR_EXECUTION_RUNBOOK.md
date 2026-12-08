@@ -2452,7 +2452,7 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/strict_json_signoff.json | strict-parsing signoff state | `417581c5487f304066cd2c6b2b0de8b854e51a5fee10c9f371736dc22bd91d37` | 517 |
 | data/manifests/strict_json_decision_evidence.json | strict-pair signature evidence gate | `d35ae2f91c5dbe3edf907c705a358ada10693c829122c41176cf64706fce468d` | 98958 |
 | data/manifests/strict_json_migration_rehearsal.json | completed strict migration rehearsal state | `6034e8134c787321ee4959b844551de177163af94609f34cbfc187e2c4eb17ef` | 44917 |
-| data/signing_readers/reader_parity.json | signing-reader hazard and repair package | `212dadab5983b4ea8391ca572701320991671b906f22b435d7bf5300519d948e` | 40258 |
+| data/signing_readers/reader_parity.json | signing-reader hazard and repair package | `68549444d68313a641576fed205c14ab5369cedd946f213a02365ab950e28d08` | 40620 |
 | data/manifests/h4_signoff.json | H4 signoff state | `1b02029bea3b4a096f12e40d50a7f93d550af323f9a5f88df7ae4831f3bd6b23` | 703 |
 | data/manifests/h4_operator_key.json | H4 operator key state | `072dede09f200e051480dd69c463b13354e9b4b438274825c73669ae5abbf71a` | 585 |
 | data/manifests/h4_signoff_packet.json | H4 evidence packet | `dff81a25606277453014c1ab7bd521aa003a38bc720d067a62fbe24e80f8edce` | 75933 |
