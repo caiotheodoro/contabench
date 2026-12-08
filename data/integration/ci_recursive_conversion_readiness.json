@@ -1,0 +1,597 @@
+{
+  "schema": "contabench.ci_recursive_conversion_readiness.v1",
+  "what": "Exact offline inventory and fail-closed readiness state of the committed temporary recursive-CI rows. It is not hosted evidence, exact evidence, validation, permission to fetch, or a conversion.",
+  "input_files": {
+    "ledger": {
+      "path": "data/manifests/ci_evidence/runs_ledger.json",
+      "sha256": "ecd7b850e0181680cf8b36dbc54cff8dead228230c6f4e523fa0380ad17bf772",
+      "fetched_at": "2026-12-08T09:53:45Z",
+      "n_runs": 298
+    },
+    "receipt": {
+      "path": "data/manifests/ci_receipt.json",
+      "sha256": "4f82f8bfb41fcdbe22406296a21040797089d5fb7a3ae216d404518a76f345cc"
+    },
+    "justifications": {
+      "path": "data/manifests/ci_merged_run_justifications.json",
+      "sha256": "1e2b4ea6fcc912a694119925d0141473c4b8af39d1069e1a8481db48404808f4"
+    },
+    "prose_claims": {
+      "path": "data/manifests/ci_evidence/prose_claims.json",
+      "sha256": "c13e207d00b8f4c306a033d19c4d8bdfeb2bab3736094d89dae84da2d803ab6c"
+    }
+  },
+  "inventory": {
+    "n_temporary_rows": 17,
+    "counts_by_conclusion": {
+      "cancelled": 2,
+      "failure": 15
+    },
+    "counts_by_matrix_shape": {
+      "all_jobs_cancelled": 1,
+      "all_jobs_failure": 10,
+      "one_job_cancelled_one_job_failure": 5,
+      "one_job_cancelled_one_job_success": 1
+    },
+    "rows": [
+      {
+        "run_id": 47768197942,
+        "head_sha": "09504a5c420927b59f2000d2eb93161a2885635e",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+        "head_branch": "contabench-wave17/nameddefect-currenttree-fullmatrix-execution",
+        "created_at": "2026-12-07T06:59:36Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "one_job_cancelled_one_job_success",
+          "job_conclusions": {
+            "validate (3.12)": "success",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.12) concluded success or names a failed test",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47772365625,
+        "head_sha": "b823061c0995a65e5860593df0f47c6a1d4e9068",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+        "head_branch": "contabench-wave17/closure-operator-agenda-decisionpacket-consolidation",
+        "created_at": "2026-12-07T07:30:35Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47772389881,
+        "head_sha": "19052b1aaf351467dbc36d7133398a5d530bf760",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+        "head_branch": "contabench-wave17/rfb-receipt-live-evidence-operator-boundary-deepening",
+        "created_at": "2026-12-07T07:30:44Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47772756079,
+        "head_sha": "7026222be07df14c4c2c2214796690e6edd64a3b",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+        "head_branch": "contabench-wave17/professional-legal-strict-h4-operatorpacket-completion",
+        "created_at": "2026-12-07T07:33:20Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47773681228,
+        "head_sha": "da1e422615ab8f6c5e7f8fdfdf6851314d2aca30",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+        "head_branch": "contabench-wave17/generated-staleness-broadprose-unreadgap-closure",
+        "created_at": "2026-12-07T07:40:06Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47774200532,
+        "head_sha": "ee5ad6029c195b00841db51e9b30ba8f8b7b3397",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+        "head_branch": "contabench-wave17/adversarial-wave16-verifier-integration-audit",
+        "created_at": "2026-12-07T07:43:52Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47774715290,
+        "head_sha": "b7f6c79b4e37315640c36b79d67511d68c2e0423",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+        "head_branch": "contabench-wave17/leakprobe-freeze-evidence-renewal-controls",
+        "created_at": "2026-12-07T07:47:33Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47784041335,
+        "head_sha": "044a3bdc9c753d64544e8a9a2488402a9a3d8eac",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+        "head_branch": "contabench-wave17/statute-fresh-currenttree-measurement",
+        "created_at": "2026-12-07T08:50:07Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 47798101625,
+        "head_sha": "f3262dd7d06087a5678e30de25e1827ba643b545",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D271; ISSUES.md issue 16",
+        "head_branch": "contabench-wave17-integrated",
+        "created_at": "2026-12-07T10:14:21Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "one_job_cancelled_one_job_failure",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48002921515,
+        "head_sha": "9766066f84628340ca166e34bd2fb433528c31f4",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+        "head_branch": "contabench-wave18/HEAVY_ALLOWED-currenttree-nameddefect-fullmatrix",
+        "created_at": "2026-12-08T06:31:22Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "one_job_cancelled_one_job_failure",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48003034027,
+        "head_sha": "3c8382c8bcaf727a2ae5f82203905ef1ebad8365",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+        "head_branch": "contabench-wave18/rfb-leakprobe-freshness-renewal-boundary",
+        "created_at": "2026-12-08T06:32:14Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "one_job_cancelled_one_job_failure",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48003573518,
+        "head_sha": "0bf19557478e3eb8a7eac3ca93247d75632c2ade",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+        "head_branch": "contabench-wave18/cancelledrun-displacement-exactevidence-policy",
+        "created_at": "2026-12-08T06:36:07Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48004477179,
+        "head_sha": "9c7894bcc3e24d695b8e6cd9fd30b4b2c1ec6eac",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+        "head_branch": "contabench-wave18/professional-legal-strict-h4-operator-evidence-endgame",
+        "created_at": "2026-12-08T06:42:46Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48006515439,
+        "head_sha": "58f799f0af87c18b384f54e1d93d7e3fa47287a1",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+        "head_branch": "contabench-wave18/statute-freshness-adoption-regeneration-endgame",
+        "created_at": "2026-12-08T06:57:30Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "one_job_cancelled_one_job_failure",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48007450330,
+        "head_sha": "659868a146f83dd1759a5f92d6cdda4c4d25d739",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+        "head_branch": "contabench-wave18/recursive-ci-residual-conversion-cancellation-endgame",
+        "created_at": "2026-12-08T07:04:14Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "one_job_cancelled_one_job_failure",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48019151562,
+        "head_sha": "b2dd9d173181e9900c98f48b54b14379d1a1fc51",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+        "head_branch": "contabench-wave18-integrated",
+        "created_at": "2026-12-08T08:23:42Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48026109057,
+        "head_sha": "1152e49812b95cd1b975dc381764b83f4c8f17e4",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+        "head_branch": "contabench-wave18-integrated",
+        "created_at": "2026-12-08T09:07:07Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the ledger lists no later run on the same branch",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      }
+    ]
+  },
+  "recording_boundary_rows": {
+    "n_claimed_outside_ledger_rows": 1,
+    "claimed_outside_ledger_rows": [
+      {
+        "run_id": 48039728855,
+        "head_sha": "5ad5fa00af7d79d63f162390068572f82b9f7c35",
+        "conclusion": "cancelled",
+        "claimed_in": "DECISIONS.md D278",
+        "state": "waiting_for_a_green_observed_descendant_and_ledger_refresh",
+        "action": "no conversion is possible yet; the typed claim is disclosure only, not a ledger row, log or observation",
+        "fetch_command": null,
+        "ledger_projection": {
+          "matrix_shape": "unknown_no_ledger_row_yet",
+          "timeout_state": "unknown_not_inferred: no ledger row or exact log is committed for this row",
+          "unread_detail_state": "unknown: the typed prose claim carries only the completed run-level conclusion",
+          "projection_not_evidence": true
+        },
+        "recording_state": "waiting_for_lawful_ledger_refresh_and_justification_row"
+      }
+    ],
+    "n_unjustified_ledger_rows": 0,
+    "unjustified_ledger_rows": [],
+    "n_rows_in_offline_conversion_scope": 18,
+    "boundary_rule": "a typed claim outside the ledger and an unjustified ledger row are recording debt in the offline conversion scope, but neither is exact evidence; an unfinished run is not claimable and is not typed as a conclusion"
+  },
+  "overall_readiness": {
+    "state": "blocked_no_green_strict_descendant_in_committed_receipt",
+    "n_rows_blocked": 17,
+    "n_rows_with_green_strict_descendant": 0,
+    "conversion_executed_by_this_reader": false,
+    "ledger_boundary": "the committed ledger was fetched at 2026-12-08T09:53:45Z; a later hosted run is outside this inventory until lawful recording, and that absence is neither success, failure, cancellation, timeout nor unknown justification evidence"
+  },
+  "execution_preconditions": [
+    {
+      "id": "strict_descendant",
+      "state": "unsatisfied_in_committed_receipt",
+      "requirement": "the answering green commit must be a strict git descendant of each red or cancelled commit it answers; equality never answers a row"
+    },
+    {
+      "id": "faithful_local_validation_receipt",
+      "state": "external_precondition_not_satisfied_by_this_reader",
+      "requirement": "the exact green content commit must have a faithful local make validate receipt with exit code zero before any network fetch"
+    },
+    {
+      "id": "exact_hosted_green_run",
+      "state": "external_precondition_not_satisfied_by_this_reader",
+      "requirement": "the exact hosted run id of that same content commit must be completed with run conclusion success and green matrix jobs; no partial success, cancelled sibling, timeout, failure, unknown state or substituted run qualifies"
+    },
+    {
+      "id": "recording_position",
+      "state": "execution_time_precondition",
+      "requirement": "HEAD must be exactly the green commit and the worktree must be clean"
+    },
+    {
+      "id": "latest_run_completeness",
+      "state": "execution_time_preflight",
+      "requirement": "for every red or cancelled commit, the latest listed run must be in the same conversion or already exact canonical evidence"
+    },
+    {
+      "id": "network_before_write",
+      "state": "execution_time_preflight",
+      "requirement": "every API read and log read must complete before any evidence or ledger write"
+    }
+  ],
+  "preservation_rule": "Failure remains failure, cancellation remains cancellation, partial success plus cancellation remains partial rather than green or failed, timeout is never inferred from cancellation, unknown or unfinished state is never typed as a conclusion, and a successful run is never passed as red debt."
+}

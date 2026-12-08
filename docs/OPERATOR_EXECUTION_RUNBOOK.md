@@ -2434,9 +2434,9 @@ Relation to the package phases below: these rows are the canonical row-level own
 
 | Input | Role | SHA-256 | Bytes |
 |---|---|---|---|
-| data/manifests/operator_decision_register.json | owner/operator decision inventory | `16f7a87367acac36ca0e5480a5e62256edf9ebba8e16ae184992a4b9d9859fe4` | 93090 |
+| data/manifests/operator_decision_register.json | owner/operator decision inventory | `695803e579275f12c387236db46c864e35301633ce44ab1ae6f3b7810e79330a` | 93090 |
 | data/manifests/operator_decision_agenda.json | mechanically minimum decision subsets | `f7f39a74b1bf87ebe88aa5a9d8d651ae41a9749f9ca630ba46194731b36cd524` | 312689 |
-| data/manifests/closure_matrix.json | open gates and action refusals | `bc1c7f5104f9ea179e43f325cfa7d09202fd2f52a1034ed3643afbaa466365cb` | 423656 |
+| data/manifests/closure_matrix.json | open gates and action refusals | `77c1b4563c78f18c57306ecc2091082e4787b7e0fde3396eb760eb9186930d76` | 424005 |
 | data/manifests/freeze_readiness.json | freeze and paper readiness items | `9b61b90d8822b2ccd4a2f4be67853f583627c6be77fa9c74e3529e4af8c73998` | 7781 |
 | data/manifests/review_operator_packet.json | professional-review operator packet | `1b1d279d9a6e495e403aec9e48b992920bd36d3e9c981a89c2df54d8329b5724` | 60093 |
 | data/manifests/review_production_path.json | professional-review refusal state | `cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd` | 41907 |
