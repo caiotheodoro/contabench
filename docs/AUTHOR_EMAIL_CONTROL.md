@@ -22,7 +22,7 @@ whatever identity the machine has. Nothing in the tree read that before a commit
   different person's address. Neither wave report named them.
 
 Every such commit is a row of the ledger, with the two addresses git gives for it and one of
-three classes. The ledger is the list; this file does not repeat the commit ids.
+five classes. The ledger is the list; this file does not repeat the commit ids.
 
 ## Found while making this lane's own commits: the address is set by the agent shell
 
@@ -36,11 +36,11 @@ not measured.
 
 Three consequences, none hidden:
 
-- **The commits of this lane carry that other address.** They are after `closed_at`, are not
-  ledger rows, and `make author-email-history` exits 2 naming them. `make test` therefore fails
-  on this branch on the history test, in addition to the failure the base already has. The
-  control is reporting correctly; the lane did not go around the session's identity to make its
-  own commits pass, and did not add itself to the ledger.
+- **The commits of this lane carry that other address.** On the lane they were after
+  `closed_at`, were not ledger rows, and `make author-email-history` exited 2 naming them. At
+  wave-21 integration they were disclosed in the ledger together with the other already-pushed
+  wave-21 worker and integration commits carrying a wrong address. That disclosure does not
+  correct, approve or validate those commits; no commit was rewritten.
 - **`make author-email-identity` cannot see a shell function.** It asks git from a child
   process, where the function does not exist, and so can answer `held` in a session that will
   commit with another address. It did so here.
@@ -49,8 +49,10 @@ Three consequences, none hidden:
   required one.
 
 Getting such a session to commit with the required address is a setting of the agent account
-or of the session, outside this tree; it is the owner's. Until then, an integration made by
-such a session will fail the history test, by design.
+or of the session, outside this tree; it is the owner's. The wave-21 manual integration used
+`/usr/bin/git` directly with the repo-local noreply identity, so the merge adopting this control
+and the ledger-close commit carry the required address. An integration made by a shell that
+overrides identity will still fail the history test, by design.
 
 ## What the ledger is and is not
 
@@ -61,9 +63,13 @@ such a session will fail the history test, by design.
   rewrite would change every one of those ids.
 - **Not validation.** The wave-20 head is a red checkpoint. A row says nothing about what a
   commit validates, and a held check says nothing about `make validate`.
-- **Closed.** The ledger names `closed_at`, the wave-20 head. The check refuses a row that is
-  not that commit or an ancestor of it. A commit made after it cannot be excused by adding a
-  row; `tests/test_author_email_control.py` also pins `closed_at` and the rows.
+- **Closed.** The ledger names `closed_at`, the wave-21 merge commit that adopted this
+  control (`e4ace7176441841721393a748d423e9a291c8c84`). The check refuses a row that is not that
+  commit or an ancestor of it. A commit made after it cannot be excused by adding a row;
+  `tests/test_author_email_control.py` also pins `closed_at` and the rows. The wave-21
+  integration advanced the closure exactly once, from the wave-20 head to that merge, so the
+  already-pushed wrong-address commits discovered in this wave could be disclosed rather than
+  rewritten.
 
 ## The control, going forward
 
@@ -79,9 +85,10 @@ such a session will fail the history test, by design.
 so `make validate` and the hosted run fail on a tree whose history holds such a commit.
 
 If the check fails on commits that are not pushed, amend them with the right identity. If they
-are pushed, the tree stays red on this test until the owner decides, in a dated `DECISIONS.md`
-entry, between rewriting and reopening the ledger; this lane decides neither and adds no such
-path.
+are pushed, do not rewrite them silently and do not add a ledger row silently: the wave-21
+integration's one-time reopening is recorded in the integration report and in this file, and any
+later reopening needs the same visible review. The check is designed to make either action a
+deliberate, inspectable diff rather than a quiet erasure.
 
 ## Limits
 

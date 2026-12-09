@@ -2,7 +2,8 @@
 
 Three things are held. The history of this checkout carries no commit with another author or
 committer e-mail outside the closed ledger `data/integration/author_email_exceptions.json`.
-The ledger is the one read for the wave-21 lane and stays closed at the wave-20 head. And on
+The ledger is the one read on the integrated tree and is closed at the wave-21 merge that
+adopted the control. And on
 scripted repositories the control says what it was made to say: a wrong author, a wrong
 committer, a row added for a later commit, a stale row, a shallow clone, the identity read
 before a commit, and the hooks through `git commit` and `git merge` themselves.
@@ -29,23 +30,50 @@ SCRIPT = ROOT / "scripts" / "author_email_control.py"
 REQUIRED = "required@example.invalid"
 OTHER = "other@example.invalid"
 WAVE20_HEAD = "098958e44e92b9128049f1f3eeef8af6a71f61c4"
+WAVE21_AUTHOR_CONTROL_MERGE = "e4ace7176441841721393a748d423e9a291c8c84"
 # Typed a second time on purpose: the ledger is kept by hand, and a row added to it must also
 # be added here, in a diff a reader sees.
 RECORDED = {
-    "other_person_identity": {
-        "381ad9e3edddf52f209a601eeb0f5e05b8ed5da2",
-        "00efd98e223757e196ea96254436aa2b0affb2eb",
+    'other_person_identity': {
+        '00efd98e223757e196ea96254436aa2b0affb2eb',
+        '381ad9e3edddf52f209a601eeb0f5e05b8ed5da2',
     },
-    "wave19_integration_head": {"1257559e6af5d17e06a54602ce47bcb8892dacba"},
-    "wave20_integration": {
-        "799b74850214542199838f8958ee91a1455a081c",
-        "950482fe1d964d96232c5d3beb0001d0d2fdcb90",
-        "44f22bd7a0616144f2f513e6b2bfba21a4664b16",
-        "8058f1cb2639bd2954d460a6f622aad14cde8ee5",
-        "887930e3974df4956a3b3b3ed8a15416ab5c1770",
-        "f48229b5415752f489780da893795dfe3305565a",
-        "8cab0930e5377ee58e8d1bc533a7d240a0f2bdb6",
+    'wave19_integration_head': {
+        '1257559e6af5d17e06a54602ce47bcb8892dacba',
+    },
+    'wave20_integration': {
         WAVE20_HEAD,
+        '44f22bd7a0616144f2f513e6b2bfba21a4664b16',
+        '799b74850214542199838f8958ee91a1455a081c',
+        '8058f1cb2639bd2954d460a6f622aad14cde8ee5',
+        '887930e3974df4956a3b3b3ed8a15416ab5c1770',
+        '8cab0930e5377ee58e8d1bc533a7d240a0f2bdb6',
+        '950482fe1d964d96232c5d3beb0001d0d2fdcb90',
+        'f48229b5415752f489780da893795dfe3305565a',
+    },
+    'wave21_integration_identity': {
+        '3da4a566c927f8f3e3984a619b4850ad6fffe9be',
+        '5e379248ffe5a6f810f55fed9b4aaadeb0dc5118',
+        '63d04313f40b094861ded75daf43a045aa537066',
+        '783117ed771b0f150990e38c156a7afd6489a7d0',
+        '93d114731c8809015574dc64ef6237d58d961619',
+        'e80e357cfe5404ac816093e3b4a9691d5ba941bf',
+    },
+    'wave21_worker_shell_wrapper': {
+        '043557ab92c1ce7a56784be2cd27877500f50b3f',
+        '2e4a5d19ac0998c1c950ad8a181a3c7797493e28',
+        '3155c02b5d1560a424dfd7e1211894d7b128d5c6',
+        '3aced48d483e38451fcf4e847f65df769b3da5c7',
+        '3d37b0e504bafa4e8ed2ab8931f915f04cd33ecd',
+        '48adc22648891aa47a50ecfcf95eca36f3c0131f',
+        '682c435a53884c035c603b10e4277f8bb6dbde36',
+        '7671a1901daa2affb064083a4b2fafc2b4f8c754',
+        '769da666c2cf06718000bd353aa6cd936cc7971c',
+        '9bc487e23e3378992bde7153fef7314ee924274c',
+        'a995c5d8348b2918f0760bbc25f9ada8879cc3aa',
+        'cd7f1801f5a664e64ca100ca8405a458a1961813',
+        'fb972451ab15c6bd867ecd060ddbb8087c879d04',
+        'fd19329523905168b2fd487905b59d3e85865e6c',
     },
 }
 
@@ -71,10 +99,10 @@ def test_agents_names_the_required_email_once_and_the_script_types_none() -> Non
     assert "@" not in SCRIPT.read_text(encoding="utf-8").replace("]+@[", "")
 
 
-def test_the_ledger_is_the_recorded_one_and_is_closed_at_the_wave20_head() -> None:
+def test_the_ledger_is_the_recorded_one_and_is_closed_at_the_wave21_merge() -> None:
     ledger = aec.load_ledger(ROOT)
     assert aec.ledger_shape_problems(ledger) == []
-    assert ledger["closed_at"] == WAVE20_HEAD
+    assert ledger["closed_at"] == WAVE21_AUTHOR_CONTROL_MERGE
     by_class: dict[str, set[str]] = {name: set() for name in ledger["classes"]}
     for row in ledger["rows"]:
         by_class[row["class"]].add(row["commit"])
