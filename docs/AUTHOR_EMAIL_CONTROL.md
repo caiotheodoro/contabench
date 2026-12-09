@@ -24,6 +24,34 @@ whatever identity the machine has. Nothing in the tree read that before a commit
 Every such commit is a row of the ledger, with the two addresses git gives for it and one of
 three classes. The ledger is the list; this file does not repeat the commit ids.
 
+## Found while making this lane's own commits: the address is set by the agent shell
+
+The lane's commits were made in a hosted agent session. There the interactive shell defines
+`git` as a function that, for every git command, exports `GIT_AUTHOR_EMAIL` and
+`GIT_COMMITTER_EMAIL` from a session file holding the requester's address. Environment
+variables outrank `user.email`, so neither a repo-local setting nor variables set on the
+command line change what such a session commits. That is one observed mechanism that produces
+the other address of the wave-19 and wave-20 rows; whether it is what produced those rows was
+not measured.
+
+Three consequences, none hidden:
+
+- **The commits of this lane carry that other address.** They are after `closed_at`, are not
+  ledger rows, and `make author-email-history` exits 2 naming them. `make test` therefore fails
+  on this branch on the history test, in addition to the failure the base already has. The
+  control is reporting correctly; the lane did not go around the session's identity to make its
+  own commits pass, and did not add itself to the ledger.
+- **`make author-email-identity` cannot see a shell function.** It asks git from a child
+  process, where the function does not exist, and so can answer `held` in a session that will
+  commit with another address. It did so here.
+- **The hooks do see it.** A hook runs inside the commit, with the variables the function set.
+  With the hooks installed, such a session cannot commit at all until its identity is the
+  required one.
+
+Getting such a session to commit with the required address is a setting of the agent account
+or of the session, outside this tree; it is the owner's. Until then, an integration made by
+such a session will fail the history test, by design.
+
 ## What the ledger is and is not
 
 - **A disclosure.** A row says that a pushed commit carries another address. It does not
@@ -43,7 +71,7 @@ three classes. The ledger is the list; this file does not repeat the commit ids.
 |---|---|---|
 | Once per clone | `git config --local user.email <the address of AGENTS.md rule 10>` | The setting the rule asks for. No script of the tree runs it. |
 | Once per clone | `make author-email-hooks-install` | Writes `pre-commit` and `pre-merge-commit` hooks that run the identity check. `git commit` and a `git merge` that makes a commit are refused before the commit exists. |
-| Before the first merge of an integration | `make author-email-identity` | Reads what git would write as author and committer now. Exit 2 names the address and the remedy. |
+| Before the first merge of an integration | `make author-email-identity` | Reads what git would write as author and committer now, as a child process sees it. Exit 2 names the address and the remedy. Blind to a shell function that wraps `git` (above). |
 | Before a push, and in `make test` | `make author-email-history` | Reads every commit reachable from HEAD. Exit 2 names each commit with another author or committer address that is not a ledger row. |
 
 `make test` runs the history check as
