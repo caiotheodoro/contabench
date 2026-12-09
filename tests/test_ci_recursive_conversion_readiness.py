@@ -93,6 +93,7 @@ EXPECTED_ROWS = {
     48237546041: ("8058f1cb2639bd2954d460a6f622aad14cde8ee5", "cancelled"),
     48237630373: ("f48229b5415752f489780da893795dfe3305565a", "failure"),
     48241849442: ("8cab0930e5377ee58e8d1bc533a7d240a0f2bdb6", "failure"),
+    48252709883: ("098958e44e92b9128049f1f3eeef8af6a71f61c4", "failure"),
 }
 
 
@@ -109,9 +110,9 @@ def test_the_committed_readiness_artifact_is_byte_current() -> None:
     assert len(artifact["input_files"]["receipt"].rsplit("#sha256:", 1)[1]) == 64
 
 
-def test_the_inventory_is_exactly_the_66_temporary_rows_with_exact_expiry_state() -> None:
+def test_the_inventory_is_exactly_the_67_temporary_rows_with_exact_expiry_state() -> None:
     data = rr.inventory(ROOT)
-    assert data["inventory"]["n_temporary_rows"] == 66
+    assert data["inventory"]["n_temporary_rows"] == 67
     rows = {row["run_id"]: row for row in data["inventory"]["rows"]}
     assert set(rows) == set(EXPECTED_ROWS)
     for run_id, (sha, conclusion) in EXPECTED_ROWS.items():
@@ -128,15 +129,15 @@ def test_the_inventory_is_exactly_the_66_temporary_rows_with_exact_expiry_state(
             assert (
                 row["readiness_state"] == "blocked_no_green_strict_descendant_in_committed_receipt"
             )
-    assert data["inventory"]["counts_by_conclusion"] == {"cancelled": 15, "failure": 51}
+    assert data["inventory"]["counts_by_conclusion"] == {"cancelled": 15, "failure": 52}
     assert data["overall_readiness"] == {
         "state": "blocked_no_green_strict_descendant_in_committed_receipt",
-        "n_rows_blocked": 66,
+        "n_rows_blocked": 67,
         "n_rows_with_green_strict_descendant": 0,
         "conversion_executed_by_this_reader": False,
         "ledger_boundary": data["overall_readiness"]["ledger_boundary"],
     }
-    assert "2026-12-09T07:07:47Z" in data["overall_readiness"]["ledger_boundary"]
+    assert "2026-12-09T08:53:56Z" in data["overall_readiness"]["ledger_boundary"]
 
 
 def test_the_successor_is_inventory_and_conversion_scope_but_not_evidence() -> None:
@@ -146,7 +147,7 @@ def test_the_successor_is_inventory_and_conversion_scope_but_not_evidence() -> N
     assert boundary["claimed_outside_ledger_rows"] == []
     assert boundary["n_unjustified_ledger_rows"] == 0
     assert boundary["unjustified_ledger_rows"] == []
-    assert boundary["n_rows_in_offline_conversion_scope"] == 66
+    assert boundary["n_rows_in_offline_conversion_scope"] == 67
     rows = {row["run_id"]: row for row in data["inventory"]["rows"]}
     successor = rows[48039728855]
     assert successor["head_sha"] == "5ad5fa00af7d79d63f162390068572f82b9f7c35"
@@ -166,10 +167,10 @@ def test_machine_storage_preflight_names_the_owner_blocker_and_latest_green_requ
     assert preflight["state"] == "blocked_owner_displacement_decision_null"
     assert preflight["counts_by_state"] == {
         "blocked_existing_canonical_observation_latest_row_in_conversion": 1,
-        "ordinary_storage_shape_under_current_rule": 64,
+        "ordinary_storage_shape_under_current_rule": 65,
         "requires_exact_green_evidence_of_latest_in_same_conversion": 1,
     }
-    assert preflight["n_rows_ordinary_storage_shape"] == 64
+    assert preflight["n_rows_ordinary_storage_shape"] == 65
     assert preflight["conversion_executed_by_this_reader"] is False
     assert preflight["network_or_write_performed_by_this_reader"] is False
 
@@ -305,8 +306,8 @@ def test_the_offline_candidate_shape_names_all_rows_without_calling_the_candidat
     assert candidate["schema"] == "contabench.ci_recursive_conversion_candidate_readiness.v1"
     assert candidate["candidate_not_green_by_this_reader"] is True
     assert candidate["conversion_executed_by_this_reader"] is False
-    assert candidate["n_rows"] == 66
-    assert candidate["n_exact_fetch_required"] == 66
+    assert candidate["n_rows"] == 67
+    assert candidate["n_exact_fetch_required"] == 67
     assert {row["run_id"] for row in candidate["rows"]} == set(EXPECTED_ROWS)
     assert {row["state"] for row in candidate["rows"]} == {"exact_fetch_required"}
     command = candidate["fetch_command"]

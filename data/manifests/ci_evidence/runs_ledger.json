@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget, failed_tests and pytest_progress are read from the log of a job that did not succeed, which is not stored; for a cancelled job failed_subtarget is the sub-target that was running when the job was cancelled, not one that failed, and pytest failure/error progress markers are failure signals even when no final failed-test summary was reached.",
-  "fetched_at": "2026-12-09T07:07:47Z",
+  "fetched_at": "2026-12-09T08:53:56Z",
   "runs": [
     {
       "id": 46576852079,
@@ -21308,6 +21308,62 @@
             ".": 3689,
             "s": 9,
             "F": 14,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 48252709883,
+      "run_number": 354,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave20-integrated",
+      "head_sha": "098958e44e92b9128049f1f3eeef8af6a71f61c4",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-09T07:31:22Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48252709883",
+      "jobs": [
+        {
+          "id": 148126776110,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_statute_mutants_report.py::test_committed_adoption_history_is_what_the_branch_gives_and_nothing_was_refuted"
+          ],
+          "pytest_progress": {
+            ".": 3702,
+            "s": 9,
+            "F": 1,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
+        },
+        {
+          "id": 148126775593,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_statute_mutants_report.py::test_committed_adoption_history_is_what_the_branch_gives_and_nothing_was_refuted"
+          ],
+          "pytest_progress": {
+            ".": 3702,
+            "s": 9,
+            "F": 1,
             "E": 0,
             "x": 2,
             "X": 0
