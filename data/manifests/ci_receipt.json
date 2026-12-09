@@ -61595,8 +61595,8 @@
     },
     "ledger_rows_only": {
       "what": "Runs the ledger lists that are not observations: the conclusion the API listed at fetched_at, with no job record or log stored. A run created after fetched_at is not in the ledger at all.",
-      "n": 236,
-      "n_not_success": 119
+      "n": 237,
+      "n_not_success": 120
     },
     "prose_only": {
       "what": "Runs a document of this repository speaks of that are in neither the observations nor the ledger.",
@@ -61614,16 +61614,16 @@
   },
   "ledger": {
     "path": "data/manifests/ci_evidence/runs_ledger.json",
-    "sha256": "6b15b0aa52dd854ee3ed2759e686f8899be43f8d4e8ff974c247c0b991a476c9",
-    "fetched_at": "2026-12-09T19:35:07Z",
-    "n_runs": 375,
+    "sha256": "14726dd3260c98c89aa259e60edbc4cfcfd340f071f64a03e7dc16d9ef642b67",
+    "fetched_at": "2026-12-09T20:40:54Z",
+    "n_runs": 376,
     "n_runs_by_conclusion": {
       "cancelled": 58,
-      "failure": 175,
+      "failure": 176,
       "success": 142
     },
     "n_runs_observed": 139,
-    "n_runs_ledger_only": 236,
+    "n_runs_ledger_only": 237,
     "n_runs_without_a_conclusion": 0,
     "runs_not_success": [
       {
@@ -76850,6 +76850,52 @@
             ]
           }
         ]
+      },
+      {
+        "run_id": 48392930364,
+        "head_branch": "contabench-wave21-integrated",
+        "head_sha": "4377c903138dfab49878b863aeb03e576907f7ce",
+        "created_at": "2026-12-09T20:02:17Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_ci_recursive_conversion_readiness.py::test_machine_storage_preflight_names_the_owner_blocker_and_latest_green_requirement",
+              "tests/test_ci_recursive_conversion_readiness.py::test_the_inventory_is_exactly_the_85_temporary_rows_with_exact_expiry_state",
+              "tests/test_ci_recursive_conversion_readiness.py::test_the_offline_candidate_shape_names_all_rows_without_calling_the_candidate_green",
+              "tests/test_ci_recursive_conversion_readiness.py::test_the_successor_is_inventory_and_conversion_scope_but_not_evidence",
+              "tests/test_ci_temporary_rows_decision_packet.py::test_committed_packet_and_document_are_what_the_builder_gives",
+              "tests/test_closure_matrix.py::test_committed_controls_are_what_the_tree_gives_and_all_held",
+              "tests/test_operator_evidence_reversal_atlas.py::test_dependency_edges_are_machine_checkable_and_every_local_artifact_exists",
+              "tests/test_operator_evidence_reversal_atlas.py::test_reversal_surfaces_are_exactly_rehearsals_or_hard_stops_not_evidence"
+            ]
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_ci_recursive_conversion_readiness.py::test_machine_storage_preflight_names_the_owner_blocker_and_latest_green_requirement",
+              "tests/test_ci_recursive_conversion_readiness.py::test_the_inventory_is_exactly_the_85_temporary_rows_with_exact_expiry_state",
+              "tests/test_ci_recursive_conversion_readiness.py::test_the_offline_candidate_shape_names_all_rows_without_calling_the_candidate_green",
+              "tests/test_ci_recursive_conversion_readiness.py::test_the_successor_is_inventory_and_conversion_scope_but_not_evidence",
+              "tests/test_ci_temporary_rows_decision_packet.py::test_committed_packet_and_document_are_what_the_builder_gives",
+              "tests/test_closure_matrix.py::test_committed_controls_are_what_the_tree_gives_and_all_held",
+              "tests/test_operator_evidence_reversal_atlas.py::test_dependency_edges_are_machine_checkable_and_every_local_artifact_exists",
+              "tests/test_operator_evidence_reversal_atlas.py::test_reversal_surfaces_are_exactly_rehearsals_or_hard_stops_not_evidence"
+            ]
+          }
+        ]
       }
     ],
     "checks": {
@@ -76864,7 +76910,7 @@
   },
   "prose_claims": {
     "path": "data/manifests/ci_evidence/prose_claims.json",
-    "sha256": "3add2dbbc9b31178b4e2c8aad9d1b1809c4bedaeea69f9fe375669848d2e0772",
+    "sha256": "b4206326ad523f7e9a66e6515be5a99752d3113e07ea267a8fd4845dc8eda452",
     "what": "Statements about a hosted run typed into a document of this repository, compared with the record. A claim in state not_recorded rests on the sentence named in claimed_in and on nothing in the tree.",
     "claims": [
       {
@@ -79347,6 +79393,18 @@
         "state": "ledger_row_only",
         "recorded": {
           "head_sha": "1b8371b0148d3f0c1ba7e700e48fc3a0401be4e4",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D306",
+        "head_sha": "4377c903138dfab49878b863aeb03e576907f7ce",
+        "run_id": 48392930364,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "4377c903138dfab49878b863aeb03e576907f7ce",
           "conclusion": "failure"
         },
         "contradicted": false

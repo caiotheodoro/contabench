@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget, failed_tests and pytest_progress are read from the log of a job that did not succeed, which is not stored; for a cancelled job failed_subtarget is the sub-target that was running when the job was cancelled, not one that failed, and pytest failure/error progress markers are failure signals even when no final failed-test summary was reached.",
-  "fetched_at": "2026-12-09T19:35:07Z",
+  "fetched_at": "2026-12-09T20:40:54Z",
   "runs": [
     {
       "id": 46576852079,
@@ -23642,6 +23642,76 @@
             ".": 3781,
             "s": 9,
             "F": 7,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 48392930364,
+      "run_number": 376,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave21-integrated",
+      "head_sha": "4377c903138dfab49878b863aeb03e576907f7ce",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-09T20:02:17Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48392930364",
+      "jobs": [
+        {
+          "id": 148621430343,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_recursive_conversion_readiness.py::test_machine_storage_preflight_names_the_owner_blocker_and_latest_green_requirement",
+            "tests/test_ci_recursive_conversion_readiness.py::test_the_inventory_is_exactly_the_85_temporary_rows_with_exact_expiry_state",
+            "tests/test_ci_recursive_conversion_readiness.py::test_the_offline_candidate_shape_names_all_rows_without_calling_the_candidate_green",
+            "tests/test_ci_recursive_conversion_readiness.py::test_the_successor_is_inventory_and_conversion_scope_but_not_evidence",
+            "tests/test_ci_temporary_rows_decision_packet.py::test_committed_packet_and_document_are_what_the_builder_gives",
+            "tests/test_closure_matrix.py::test_committed_controls_are_what_the_tree_gives_and_all_held",
+            "tests/test_operator_evidence_reversal_atlas.py::test_dependency_edges_are_machine_checkable_and_every_local_artifact_exists",
+            "tests/test_operator_evidence_reversal_atlas.py::test_reversal_surfaces_are_exactly_rehearsals_or_hard_stops_not_evidence"
+          ],
+          "pytest_progress": {
+            ".": 3780,
+            "s": 9,
+            "F": 8,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
+        },
+        {
+          "id": 148621429638,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_recursive_conversion_readiness.py::test_machine_storage_preflight_names_the_owner_blocker_and_latest_green_requirement",
+            "tests/test_ci_recursive_conversion_readiness.py::test_the_inventory_is_exactly_the_85_temporary_rows_with_exact_expiry_state",
+            "tests/test_ci_recursive_conversion_readiness.py::test_the_offline_candidate_shape_names_all_rows_without_calling_the_candidate_green",
+            "tests/test_ci_recursive_conversion_readiness.py::test_the_successor_is_inventory_and_conversion_scope_but_not_evidence",
+            "tests/test_ci_temporary_rows_decision_packet.py::test_committed_packet_and_document_are_what_the_builder_gives",
+            "tests/test_closure_matrix.py::test_committed_controls_are_what_the_tree_gives_and_all_held",
+            "tests/test_operator_evidence_reversal_atlas.py::test_dependency_edges_are_machine_checkable_and_every_local_artifact_exists",
+            "tests/test_operator_evidence_reversal_atlas.py::test_reversal_surfaces_are_exactly_rehearsals_or_hard_stops_not_evidence"
+          ],
+          "pytest_progress": {
+            ".": 3780,
+            "s": 9,
+            "F": 8,
             "E": 0,
             "x": 2,
             "X": 0

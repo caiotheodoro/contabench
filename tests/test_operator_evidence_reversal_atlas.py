@@ -187,7 +187,7 @@ def test_reversal_surfaces_are_exactly_rehearsals_or_hard_stops_not_evidence():
     assert all(row["n_reversal_steps_failed"] == 0 for row in strict_walks)
     assert all(row["every_byte_as_before"] is True for row in strict_walks)
     walkback = rows["strict-policy-walkback-consequences"]
-    assert len(walkback["hash_holder_files"]) == 28
+    assert len(walkback["hash_holder_files"]) == 29
     assert len(walkback["not_restored_by_a_walk_back"]) == 5
 
     h4 = rows["h4-signoff-withdrawal-rehearsal"]
@@ -204,8 +204,8 @@ def test_dependency_edges_are_machine_checkable_and_every_local_artifact_exists(
     doc = manifest()
     edges = doc["artifact_dependency_edges"]
     counts = doc["overall"]["counts"]
-    assert len(edges) == counts["artifact_dependency_edges"] == 527
-    assert counts["dependency_artifacts"] == counts["local_dependency_artifacts"] == 85
+    assert len(edges) == counts["artifact_dependency_edges"] == 528
+    assert counts["dependency_artifacts"] == counts["local_dependency_artifacts"] == 86
     assert all(edge["dependent"] and edge["artifact"] and edge["kind"] for edge in edges)
     assert all((ROOT / edge["artifact"]).exists() for edge in edges)
     assert any(
