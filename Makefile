@@ -593,10 +593,10 @@ ci-conversion-rewrite: ## After the receipt is rebuilt: remove only exact-observ
 	$(PYTHON) scripts/ci_merged_runs.py conversion-rewrite $(if $(WRITE),--write,)
 
 .PHONY: ci-run-displacement-packet ci-run-displacement-packet-check
-ci-run-displacement-packet: ## Rewrite the machine-readable undecided run-displacement operator packet from committed CI evidence. Offline; decides and fetches nothing.
+ci-run-displacement-packet: ## Rewrite the machine-readable undecided run-displacement owner/operator packet and its generated owner document from committed CI evidence. Offline; decides and fetches nothing.
 	$(PYTHON) scripts/ci_run_displacement.py packet --write
 
-ci-run-displacement-packet-check: ## The machine-readable run-displacement operator packet is what committed CI evidence gives; still undecided. Offline.
+ci-run-displacement-packet-check: ## The machine-readable run-displacement packet and owner document are what committed CI evidence gives; still undecided. Offline.
 	$(PYTHON) scripts/ci_run_displacement.py packet
 
 ci-receipt-check: ## The committed CI receipt/table are what the evidence gives, the ledger agrees with stored runs and latest listed runs, no typed claim is contradicted, and every red observation has a green observed descendant (offline; reads git).

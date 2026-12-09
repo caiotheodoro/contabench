@@ -107,6 +107,7 @@ def test_the_fixed_point_owns_the_displacement_packet_and_reproducibility_bounda
 ):
     outputs = followers.follower_outputs(ROOT)
     assert followers.ci_run_displacement.OPERATOR_PACKET in outputs
+    assert followers.ci_run_displacement.OWNER_PACKET_DOC in outputs
     assert followers.ci_recursive_conversion_readiness.OUT in outputs
     assert followers.reproducibility_boundary.MANIFEST_REL in outputs
     assert followers.reproducibility_boundary.DOC_REL in outputs

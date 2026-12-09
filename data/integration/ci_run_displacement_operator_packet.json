@@ -1,15 +1,115 @@
 {
-  "schema_version": "contabench.ci_run_displacement_operator_packet.v2",
-  "what": "Machine-readable decision packet for whether a later hosted run displaces an exact stored observation of the same commit. It names exact job facts, policy options and consequences. It is not evidence of a new run, not a receipt, not a validation result and not a decision.",
+  "schema_version": "contabench.ci_run_displacement_operator_packet.v3",
+  "what": "Machine-readable owner/operator decision packet for whether a later hosted run displaces an exact stored observation of the same commit. It names every affected run in the committed displacement scope, exact job facts, policy consequences, validation cascade, rollback semantics and machine checks. It is not evidence of a new run, not a receipt, not a validation result and not a decision.",
   "decision": null,
   "decides": [],
   "recommends": [],
   "question": {
     "id": "ci-run-displacement-policy",
     "owner": "operator",
+    "owner_packet": true,
     "text": "When a hosted run of a commit is listed after an exact stored observation of that commit, which kinds of later run displace the stored observation?",
     "recording_surface": "a dated DECISIONS.md entry plus the code/test change it names"
   },
+  "decision_recording_contract": {
+    "decision_surface": "/decision",
+    "current_value": null,
+    "authorized_actor": "the owner/operator named by the operator decision register, never this packet",
+    "allowed_rule_values": [
+      "latest_concluded_run_unless_inconclusive_cancellation",
+      "latest_listed_run",
+      "latest_listed_run_that_concluded_something",
+      "latest_run_on_the_observed_branch",
+      "latest_run_that_was_not_cancelled_whole"
+    ],
+    "non_rule_deferral_value": "leave_the_head_unrecorded",
+    "a_lawful_record_requires": [
+      "a dated DECISIONS.md entry naming `ci-run-displacement-policy` and the selected rule or deferral in words",
+      "an explicit answer to whether fetch continues date-order latest-run selection or is aligned with the selected displacement rule",
+      "implementation, tests, the operator-register row and this packet's undecided-state machinery changed coherently in the same commit so no artifact still asserts a decided question is open",
+      "a rollback clause naming the prior rule, the fetch semantics being restored, generated followers and validation cascade",
+      "no edit that merely suppresses the red receipt check or rewrites evidence to agree with it"
+    ],
+    "a_lawful_record_must_not": [
+      "choose a policy inside this generated packet before the dated entry exists",
+      "erase exact run records, logs, ledger rows, prose claims or green observations",
+      "treat cancellation, partial matrix success, interruption, timeout or missing evidence as a completed pass or failure",
+      "claim recursive-CI conversion eligibility without the independent green-descendant and exact-evidence preconditions"
+    ],
+    "deferral_disposition": {
+      "id": "leave_the_head_unrecorded",
+      "what": "leave the head unrecorded and the receipt red while lawful exact evidence or a later explicit policy changes the facts; no rule or fetch implementation moves",
+      "consequence": "the latest-run receipt check remains red on the wave-16 row under the rule in force; temporary recursive-CI debt remains unconverted; no evidence is erased",
+      "rollback": "remove the deferral record and return the question to undecided, or supersede it with a dated policy decision; because deferral changes no implementation, there is no code rollback beyond generated bookkeeping"
+    }
+  },
+  "affected_run_scope": {
+    "exhaustive_over": "every stored receipt observation whose commit has a later listed run in the committed ledger at ledger_fetched_at",
+    "n_observation_rows": 3,
+    "n_later_listed_runs": 3,
+    "excluded_and_why": {
+      "temporary_recursive_ci_rows": "not displacement rows unless the same commit also has a stored receipt observation with a later listed run; their conversion preconditions are separate",
+      "runs_of_unobserved_commits": "no stored observation exists for the policy to displace",
+      "runs_created_after_ledger_fetched_at": "outside the committed ledger snapshot"
+    }
+  },
+  "affected_runs": [
+    {
+      "commit": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+      "observed_run_id": 47157399177,
+      "observed_run_branch": "contabench-wave6-integrated",
+      "observed_green": true,
+      "later_run_id": 47183427616,
+      "later_run_created_at": "2026-12-03T19:17:54Z",
+      "later_run_branch": "contabench-wave7/wave6-red-lane-run-observations",
+      "started_by_the_observed_branch": false,
+      "conclusion": "cancelled",
+      "kind": "cancelled_in_every_job_with_no_failed_evidence_read",
+      "job_conclusions": [
+        "cancelled"
+      ],
+      "a_failed_test_is_read": false,
+      "a_later_run_on_its_branch_is_listed": true,
+      "displaces_under_rule_in_force": false
+    },
+    {
+      "commit": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+      "observed_run_id": 47303811854,
+      "observed_run_branch": "contabench-wave7-integrated",
+      "observed_green": true,
+      "later_run_id": 47322406022,
+      "later_run_created_at": "2026-12-04T11:08:09Z",
+      "later_run_branch": "contabench-wave8/signing-reader-residual-harmonization-design",
+      "started_by_the_observed_branch": false,
+      "conclusion": "cancelled",
+      "kind": "cancelled_in_every_job_with_no_failed_evidence_read",
+      "job_conclusions": [
+        "cancelled"
+      ],
+      "a_failed_test_is_read": false,
+      "a_later_run_on_its_branch_is_listed": true,
+      "displaces_under_rule_in_force": false
+    },
+    {
+      "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+      "observed_run_id": 47754479990,
+      "observed_run_branch": "contabench-wave16-integrated",
+      "observed_green": true,
+      "later_run_id": 47768197942,
+      "later_run_created_at": "2026-12-07T06:59:36Z",
+      "later_run_branch": "contabench-wave17/nameddefect-currenttree-fullmatrix-execution",
+      "started_by_the_observed_branch": false,
+      "conclusion": "cancelled",
+      "kind": "cancelled_with_a_job_success_and_no_failed_evidence_read",
+      "job_conclusions": [
+        "cancelled",
+        "success"
+      ],
+      "a_failed_test_is_read": false,
+      "a_later_run_on_its_branch_is_listed": false,
+      "displaces_under_rule_in_force": true
+    }
+  ],
   "exact_evidence_preserved": {
     "stored_observations_are_not_erased": true,
     "the_packet_writes_no_observation": true,
@@ -78,7 +178,36 @@
           ],
           "displaces": true
         }
-      ]
+      ],
+      "projected_receipt_effect": {
+        "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
+        "rows_failing_latest_run_check_on_current_committed_rows": [
+          {
+            "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+            "observed_run_id": 47754479990,
+            "later_run_ids": [
+              47768197942
+            ]
+          }
+        ],
+        "latest_run_check_would_pass_on_current_committed_rows": false,
+        "other_committed_receipt_red_checks": [],
+        "would_clear_the_only_committed_red_receipt_check_on_current_rows": false,
+        "does_not_make_the_receipt_green_before_implementation": true,
+        "does_not_convert_temporary_debt_or_create_exact_evidence": true,
+        "does_not_establish_what_a_cancelled_run_would_have_concluded": true
+      },
+      "implementation_surfaces": {
+        "rule_semantics": "No rule-code edit is needed to confirm the D161 ledger-check semantics already in `scripts/ci_receipt.py::ledger_row_of` and `ledger_checks`; the dated decision entry must still say that confirmation in words.",
+        "fetch_semantics": "`scripts/ci_receipt.py::fetch` still stores the latest listed run whatever it concluded. The same decision must say explicitly whether that mismatch remains or whether `_latest_listed_run`, `_check_latest_listed` and `fetch` are changed to the confirmed displacement reading.",
+        "tests": [
+          "tests/test_ci_run_displacement.py",
+          "tests/test_ci_receipt.py",
+          "tests/test_ci_recording_order.py"
+        ]
+      },
+      "rollback_semantics": "Rollback of a confirmation removes the confirmation entry and any fetch-alignment change made with it, restores the prior generated followers through their owning builders, and leaves D161's implementation as the unconfirmed rule in force. It does not erase public run history or turn the red receipt check green.",
+      "ci_conversion_closure_effect": "At most this removes or preserves the displacement blocker of the receipt latest-run check. It converts no temporary row, fetches no run, creates no green strict descendant and closes no recursive-CI or closure gate."
     },
     {
       "id": "latest_listed_run",
@@ -122,7 +251,50 @@
           ],
           "displaces": true
         }
-      ]
+      ],
+      "projected_receipt_effect": {
+        "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
+        "rows_failing_latest_run_check_on_current_committed_rows": [
+          {
+            "commit": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+            "observed_run_id": 47157399177,
+            "later_run_ids": [
+              47183427616
+            ]
+          },
+          {
+            "commit": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+            "observed_run_id": 47303811854,
+            "later_run_ids": [
+              47322406022
+            ]
+          },
+          {
+            "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+            "observed_run_id": 47754479990,
+            "later_run_ids": [
+              47768197942
+            ]
+          }
+        ],
+        "latest_run_check_would_pass_on_current_committed_rows": false,
+        "other_committed_receipt_red_checks": [],
+        "would_clear_the_only_committed_red_receipt_check_on_current_rows": false,
+        "does_not_make_the_receipt_green_before_implementation": true,
+        "does_not_convert_temporary_debt_or_create_exact_evidence": true,
+        "does_not_establish_what_a_cancelled_run_would_have_concluded": true
+      },
+      "implementation_surfaces": {
+        "rule_semantics": "Remove the narrow D161 spare case from `scripts/ci_receipt.py::ledger_row_of` and `ledger_checks`, or make those functions encode the pre-D161 latest-listed reading; the tests that pin D161 must change in the same decision commit.",
+        "fetch_semantics": "No fetch-policy widening is needed for consistency: `fetch` already stores the latest listed run whatever it concluded. Consequences for green observations that would be replaced by concluded-nothing runs must be named in the decision entry.",
+        "tests": [
+          "tests/test_ci_run_displacement.py",
+          "tests/test_ci_receipt.py",
+          "tests/test_ci_recording_order.py"
+        ]
+      },
+      "rollback_semantics": "Rollback restores the D161 spare-case implementation and its exact test expectations, regenerates the receipt, packet and downstream followers, and leaves any already committed observation files in place even when the restored rule again lets their stored runs stand or fall differently.",
+      "ci_conversion_closure_effect": "At most this removes or preserves the displacement blocker of the receipt latest-run check. It converts no temporary row, fetches no run, creates no green strict descendant and closes no recursive-CI or closure gate."
     },
     {
       "id": "latest_run_that_was_not_cancelled_whole",
@@ -165,7 +337,36 @@
           ],
           "displaces": true
         }
-      ]
+      ],
+      "projected_receipt_effect": {
+        "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
+        "rows_failing_latest_run_check_on_current_committed_rows": [
+          {
+            "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+            "observed_run_id": 47754479990,
+            "later_run_ids": [
+              47768197942
+            ]
+          }
+        ],
+        "latest_run_check_would_pass_on_current_committed_rows": false,
+        "other_committed_receipt_red_checks": [],
+        "would_clear_the_only_committed_red_receipt_check_on_current_rows": false,
+        "does_not_make_the_receipt_green_before_implementation": true,
+        "does_not_convert_temporary_debt_or_create_exact_evidence": true,
+        "does_not_establish_what_a_cancelled_run_would_have_concluded": true
+      },
+      "implementation_surfaces": {
+        "rule_semantics": "Change the ledger-check reading in `scripts/ci_receipt.py::ledger_row_of` and `ledger_checks` so exactly the whole-cancelled kind is spared, with no pytest progress marker, failed job or missing job evidence recolored.",
+        "fetch_semantics": "Change `_latest_listed_run`, `_check_latest_listed` and `fetch` together if fetch is to follow the rule; otherwise the decision must explicitly preserve the present date-order fetch/ledger-check mismatch.",
+        "tests": [
+          "tests/test_ci_run_displacement.py",
+          "tests/test_ci_receipt.py",
+          "tests/test_ci_recording_order.py"
+        ]
+      },
+      "rollback_semantics": "Rollback removes the whole-cancellation carve-out from both ledger check and any aligned fetch selection, restores the D161 spare case and date-order fetch semantics, and reruns the full validation cascade. It never rewrites cancelled jobs as successful, failed or timed out.",
+      "ci_conversion_closure_effect": "At most this removes or preserves the displacement blocker of the receipt latest-run check. It converts no temporary row, fetches no run, creates no green strict descendant and closes no recursive-CI or closure gate."
     },
     {
       "id": "latest_concluded_run_unless_inconclusive_cancellation",
@@ -206,7 +407,28 @@
           ],
           "displaces": false
         }
-      ]
+      ],
+      "projected_receipt_effect": {
+        "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
+        "rows_failing_latest_run_check_on_current_committed_rows": [],
+        "latest_run_check_would_pass_on_current_committed_rows": true,
+        "other_committed_receipt_red_checks": [],
+        "would_clear_the_only_committed_red_receipt_check_on_current_rows": true,
+        "does_not_make_the_receipt_green_before_implementation": true,
+        "does_not_convert_temporary_debt_or_create_exact_evidence": true,
+        "does_not_establish_what_a_cancelled_run_would_have_concluded": true
+      },
+      "implementation_surfaces": {
+        "rule_semantics": "Change `scripts/ci_receipt.py::ledger_row_of` and `ledger_checks` to distinguish inconclusive cancellation from failed/unknown cancellation exactly as the rule states; a successful job in an incomplete matrix must remain partial evidence only.",
+        "fetch_semantics": "Change `_latest_listed_run`, `_check_latest_listed` and `fetch` together if fetch is to choose by the same job-evidence reading; otherwise the decision must explicitly preserve the present date-order fetch/ledger-check mismatch.",
+        "tests": [
+          "tests/test_ci_run_displacement.py",
+          "tests/test_ci_receipt.py",
+          "tests/test_ci_recording_order.py"
+        ]
+      },
+      "rollback_semantics": "Rollback removes the job-evidence displacement reading from both ledger check and any aligned fetch selection, restores the prior rule and test pins, and preserves the distinction between partial matrix success, cancellation, failure and unknown state.",
+      "ci_conversion_closure_effect": "At most this removes or preserves the displacement blocker of the receipt latest-run check. It converts no temporary row, fetches no run, creates no green strict descendant and closes no recursive-CI or closure gate."
     },
     {
       "id": "latest_run_on_the_observed_branch",
@@ -250,7 +472,28 @@
           ],
           "displaces": false
         }
-      ]
+      ],
+      "projected_receipt_effect": {
+        "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
+        "rows_failing_latest_run_check_on_current_committed_rows": [],
+        "latest_run_check_would_pass_on_current_committed_rows": true,
+        "other_committed_receipt_red_checks": [],
+        "would_clear_the_only_committed_red_receipt_check_on_current_rows": true,
+        "does_not_make_the_receipt_green_before_implementation": true,
+        "does_not_convert_temporary_debt_or_create_exact_evidence": true,
+        "does_not_establish_what_a_cancelled_run_would_have_concluded": true
+      },
+      "implementation_surfaces": {
+        "rule_semantics": "Change `scripts/ci_receipt.py::ledger_row_of` and `ledger_checks` to compare each later run's branch with the stored observation's branch, and state in the decision entry that same-commit adverse evidence on another branch is set aside by this rule.",
+        "fetch_semantics": "A fetch implementation would need a branch-aware selection rule tied to the stored observation, not merely a date ordering; `_latest_listed_run`, `_check_latest_listed` and `fetch` must change together if fetch is aligned.",
+        "tests": [
+          "tests/test_ci_run_displacement.py",
+          "tests/test_ci_receipt.py",
+          "tests/test_ci_recording_order.py"
+        ]
+      },
+      "rollback_semantics": "Rollback removes branch-aware displacement and any branch-aware fetch selection, restores branch-independent evidence treatment and the prior test pins, and does not delete or demote same-commit evidence merely because it arrived on another branch.",
+      "ci_conversion_closure_effect": "At most this removes or preserves the displacement blocker of the receipt latest-run check. It converts no temporary row, fetches no run, creates no green strict descendant and closes no recursive-CI or closure gate."
     }
   ],
   "committed_rows": [
@@ -279,7 +522,14 @@
             "every_job_concluded_success_or_cancelled": true,
             "no_failed_evidence_is_read": true
           },
-          "a_later_run_on_its_branch_is_listed": true
+          "a_later_run_on_its_branch_is_listed": true,
+          "displaces_under": {
+            "latest_listed_run_that_concluded_something": false,
+            "latest_listed_run": true,
+            "latest_run_that_was_not_cancelled_whole": false,
+            "latest_concluded_run_unless_inconclusive_cancellation": false,
+            "latest_run_on_the_observed_branch": false
+          }
         }
       ],
       "displaced_under": {
@@ -315,7 +565,14 @@
             "every_job_concluded_success_or_cancelled": true,
             "no_failed_evidence_is_read": true
           },
-          "a_later_run_on_its_branch_is_listed": true
+          "a_later_run_on_its_branch_is_listed": true,
+          "displaces_under": {
+            "latest_listed_run_that_concluded_something": false,
+            "latest_listed_run": true,
+            "latest_run_that_was_not_cancelled_whole": false,
+            "latest_concluded_run_unless_inconclusive_cancellation": false,
+            "latest_run_on_the_observed_branch": false
+          }
         }
       ],
       "displaced_under": {
@@ -352,7 +609,14 @@
             "every_job_concluded_success_or_cancelled": true,
             "no_failed_evidence_is_read": true
           },
-          "a_later_run_on_its_branch_is_listed": false
+          "a_later_run_on_its_branch_is_listed": false,
+          "displaces_under": {
+            "latest_listed_run_that_concluded_something": true,
+            "latest_listed_run": true,
+            "latest_run_that_was_not_cancelled_whole": true,
+            "latest_concluded_run_unless_inconclusive_cancellation": false,
+            "latest_run_on_the_observed_branch": false
+          }
         }
       ],
       "displaced_under": {
@@ -364,6 +628,164 @@
       }
     }
   ],
+  "validation_cascade": [
+    {
+      "order": 1,
+      "stage": "pre-decision packet integrity",
+      "actor": "implementer",
+      "commands": [
+        "make ci-run-displacement-packet-check",
+        "uv run pytest tests/test_ci_run_displacement.py -q"
+      ],
+      "required_reading": "the packet and owner document are byte-current, `decision` is null, every affected run is priced under every candidate rule, and no semantic test asserts the undecided answer away"
+    },
+    {
+      "order": 2,
+      "stage": "record the owner/operator answer before implementation",
+      "actor": "owner/operator named by the register, not this packet",
+      "commands": [],
+      "required_reading": "one dated DECISIONS.md entry names the selected rule or the deferral disposition, explicitly answers the fetch-alignment subquestion, names rollback, and does not erase or recolour any run state; no command in this packet grants that authority"
+    },
+    {
+      "order": 3,
+      "stage": "implement exactly the recorded semantics",
+      "actor": "implementer",
+      "commands": [],
+      "required_reading": "rule semantics, fetch semantics, tests and generated followers move in one coherent decision commit; deferral moves no rule or fetch code; no red check is edited green by hand"
+    },
+    {
+      "order": 4,
+      "stage": "focused semantic checks",
+      "actor": "implementer",
+      "commands": [
+        "uv run pytest tests/test_ci_run_displacement.py tests/test_ci_receipt.py tests/test_ci_recording_order.py tests/test_ci_merged_runs.py -q"
+      ],
+      "required_reading": "displacement, receipt, recording-order and merged-history semantics agree; a focused pass is not a validate receipt"
+    },
+    {
+      "order": 5,
+      "stage": "generated-follower fixed point",
+      "actor": "implementer",
+      "commands": [
+        "make ci-run-displacement-packet",
+        "make ci-recording-followers",
+        "make operator-decisions",
+        "make operator-decision-agenda",
+        "make operator-execution-runbook",
+        "make operator-evidence-endgame",
+        "make owner-operator-prerequisites",
+        "make closure-matrix",
+        "make decision-scope"
+      ],
+      "required_reading": "each generated file is rewritten by its owning builder until no byte moves; hand-editing a generated output is failure, not repair"
+    },
+    {
+      "order": 6,
+      "stage": "CI receipt and conversion boundaries",
+      "actor": "implementer",
+      "commands": [
+        "make ci-receipt-check",
+        "make ci-merged-runs-check",
+        "make ci-conversion-execution-check",
+        "make ci-recursive-conversion-readiness-check"
+      ],
+      "required_reading": "the latest-run check projection is tested against real receipt bytes; currently red only on every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something; temporary debt remains unconverted unless its independent exact green-descendant/evidence preconditions hold"
+    },
+    {
+      "order": 7,
+      "stage": "full local validation",
+      "actor": "implementer",
+      "commands": [
+        "make validate"
+      ],
+      "required_reading": "a complete green validate is separate evidence about the implementation commit; focused passes and packet checks never substitute for it"
+    },
+    {
+      "order": 8,
+      "stage": "exact validation receipt where the integration discipline requires one",
+      "actor": "implementer",
+      "commands": [
+        "make validate-receipt",
+        "make validate-receipt-status"
+      ],
+      "required_reading": "the receipt must be of the exact commit and green; interrupted, timeout, red and missing receipt states remain distinct and are never completion evidence"
+    },
+    {
+      "order": 9,
+      "stage": "post-push hosted observation and recursive-CI consequence",
+      "actor": "separate later recording process",
+      "commands": [],
+      "required_reading": "a hosted run of the decision commit cannot be recorded by that commit itself; any later success, failure or cancellation is new run history, and no recursive conversion follows from the policy decision alone"
+    }
+  ],
+  "machine_checks": [
+    {
+      "id": "packet-byte-current",
+      "command": "make ci-run-displacement-packet-check",
+      "proves": "the JSON packet and owner document are exactly what committed evidence and this builder produce",
+      "does_not_prove": "that any candidate policy is correct or decided"
+    },
+    {
+      "id": "displacement-semantics",
+      "command": "uv run pytest tests/test_ci_run_displacement.py -q",
+      "proves": "run-kind classification, candidate-rule outcomes, packet currency, null decision state and non-erasure controls",
+      "does_not_prove": "hosted correctness of any run or what cancellation would have become"
+    },
+    {
+      "id": "receipt-consistency",
+      "command": "make ci-receipt-check",
+      "proves": "the committed receipt is byte-current and its ledger checks are applied as implemented",
+      "does_not_prove": "that the policy behind a green ledger check is the owner/operator's chosen policy",
+      "current_committed_red_checks": [
+        "every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something"
+      ]
+    },
+    {
+      "id": "merged-history-inventory",
+      "command": "make ci-merged-runs-check",
+      "proves": "non-success merged-history rows are observed or justified under their separate inventory rules",
+      "does_not_prove": "that any temporary row can be converted"
+    },
+    {
+      "id": "full-validation",
+      "command": "make validate",
+      "proves": "the full validation suite of the implementation commit when actually run green",
+      "does_not_prove": "anything before it is run; this packet neither runs nor claims it"
+    },
+    {
+      "id": "exact-validation-receipt",
+      "command": "make validate-receipt",
+      "proves": "a controlled exact-commit local validation receipt when it completes green",
+      "does_not_prove": "hosted matrix success, cryptographic provenance or correctness of an owner/operator policy"
+    }
+  ],
+  "rollback_semantics": {
+    "common_invariants": [
+      "never delete, rewrite or rebase exact run records, job records, logs, ledger rows, prose claims or stored observations as part of rollback",
+      "never recolour cancellation, failure, success, timeout, interruption or unknown state to make a rollback coherent",
+      "restore implementation and test pins together; never roll back only the gate or only its tests",
+      "rebuild generated followers through their owning builders and rerun the validation cascade after rollback",
+      "a rollback is a new recorded state, not proof that either the adopted or restored policy is correct"
+    ],
+    "by_rule": {
+      "latest_listed_run_that_concluded_something": "Rollback of a confirmation removes the confirmation entry and any fetch-alignment change made with it, restores the prior generated followers through their owning builders, and leaves D161's implementation as the unconfirmed rule in force. It does not erase public run history or turn the red receipt check green.",
+      "latest_listed_run": "Rollback restores the D161 spare-case implementation and its exact test expectations, regenerates the receipt, packet and downstream followers, and leaves any already committed observation files in place even when the restored rule again lets their stored runs stand or fall differently.",
+      "latest_run_that_was_not_cancelled_whole": "Rollback removes the whole-cancellation carve-out from both ledger check and any aligned fetch selection, restores the D161 spare case and date-order fetch semantics, and reruns the full validation cascade. It never rewrites cancelled jobs as successful, failed or timed out.",
+      "latest_concluded_run_unless_inconclusive_cancellation": "Rollback removes the job-evidence displacement reading from both ledger check and any aligned fetch selection, restores the prior rule and test pins, and preserves the distinction between partial matrix success, cancellation, failure and unknown state.",
+      "latest_run_on_the_observed_branch": "Rollback removes branch-aware displacement and any branch-aware fetch selection, restores branch-independent evidence treatment and the prior test pins, and does not delete or demote same-commit evidence merely because it arrived on another branch."
+    },
+    "deferral": "remove the deferral record and return the question to undecided, or supersede it with a dated policy decision; because deferral changes no implementation, there is no code rollback beyond generated bookkeeping"
+  },
+  "machine_self_checks": {
+    "decision_is_null": true,
+    "exactly_one_option_is_in_force": true,
+    "every_candidate_rule_prices_every_committed_row": true,
+    "flattened_affected_rows_match_committed_rows": true,
+    "per_later_displacement_rows_are_exact": true,
+    "committed_red_checks_are_carried_exactly": true,
+    "no_successful_job_is_called_a_completed_matrix": true,
+    "no_failed_step_is_called_a_failed_test": true
+  },
   "not_established": "What a cancelled run would have concluded; that a run cancelled whole had no failed test; anything about a run created after ledger_fetched_at. No rule but latest_listed_run_that_concluded_something is applied by make ci-receipt-check, and fetch stores the latest listed run whatever it concluded.",
   "non_deciding_repair": {
     "made": "The reader separates a cancellation with a successful job and no failed evidence read from a cancellation with failed or unknown evidence; tests state the committed red receipt exactly instead of asserting the undecided policy away.",
@@ -372,7 +794,7 @@
   "inputs": {
     "ledger": "data/manifests/ci_evidence/runs_ledger.json#sha256:b73578cbfcaf1aef4c782e898f1a42562897dc94a1f43fce7792bec512d7c3a2",
     "receipt": "data/manifests/ci_receipt.json#sha256:8be14c979a950f27a985e077ba85e4d0e2f01f8ccf9c035612946d503d61a4aa",
-    "script": "scripts/ci_run_displacement.py#sha256:fcc0d042b58d3a61eed6c373a57c847bff71eef9f5fcd83089ebd6355df047ec",
+    "script": "scripts/ci_run_displacement.py#sha256:7a46b62ba08208b887e363c764db700b546eeed83b74aa1f89cccdd23922e409",
     "receipt_script": "scripts/ci_receipt.py#sha256:f3d277425822011457ac36d71b44678f8696175974ecf4edb3f8aa492a8e76bf"
   },
   "calls_no_model": true,

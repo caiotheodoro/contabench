@@ -16,20 +16,20 @@
     {
       "path": "data/manifests/operator_decision_register.json",
       "role": "owner/operator decision inventory",
-      "sha256": "f409d5a365c48b1fdcd5a8d678c2b950836d1d6d385755e70bd358cbeaf275ef",
-      "bytes": 93090
+      "sha256": "563b2c7fa5c7c7b34d20a5653106caf45162e38a5b3850f6fd3ab5764e1c96e4",
+      "bytes": 93504
     },
     {
       "path": "data/manifests/operator_decision_agenda.json",
       "role": "mechanically minimum decision subsets",
-      "sha256": "f7f39a74b1bf87ebe88aa5a9d8d651ae41a9749f9ca630ba46194731b36cd524",
-      "bytes": 312689
+      "sha256": "1ff1180cd0615ee744943b2e71c7afad3323b00dd298520f85bda97b8c767d92",
+      "bytes": 313113
     },
     {
       "path": "data/manifests/closure_matrix.json",
       "role": "open gates and action refusals",
-      "sha256": "e8351acf8abe4b98a4f20ffb7d13ab90cb1ada35ba75db2064ded4d6123dad3b",
-      "bytes": 429120
+      "sha256": "2fe86f10a8226f0ed3caf54865c80708875e194fa7d6d8cfcbdcb6a512554e97",
+      "bytes": 429528
     },
     {
       "path": "data/manifests/freeze_readiness.json",
@@ -160,7 +160,7 @@
     {
       "path": "data/manifests/operator_evidence_execution_matrix.json",
       "role": "actor-level operator/professional evidence execution matrix",
-      "sha256": "c8ec3cfa9a6d55b005d211c4968fe9c95227cc9ac33e6fbb2c84f90f5e5a7f2d",
+      "sha256": "4e519c48fa62736e1ae462e0ab50b137fef427f176f929d7b69c384910e98fc4",
       "bytes": 361394
     },
     {
@@ -10706,6 +10706,16 @@
                   "what": "the candidate rules and exact cancellation kinds",
                   "path": "scripts/ci_run_displacement.py",
                   "quote": "RULES: dict[str, dict[str, Any]]"
+                },
+                {
+                  "what": "the validation cascade each adoption or rollback must survive",
+                  "path": "data/integration/ci_run_displacement_operator_packet.json",
+                  "pointer": "/validation_cascade"
+                },
+                {
+                  "what": "the rollback invariants and per-policy rollback semantics",
+                  "path": "data/integration/ci_run_displacement_operator_packet.json",
+                  "pointer": "/rollback_semantics"
                 }
               ]
             }
@@ -10721,7 +10731,9 @@
           "ci-run-displacement-policy: D163 leaves the displacement rule to the operator and this register does not add a closure gate; the red receipt check remains the mechanical blocker until a dated decision or lawful new evidence changes the facts",
           "ci-run-displacement-policy: the exact job facts and the effect of every candidate rule on every committed row (data/integration/ci_run_displacement_operator_packet.json /committed_rows)",
           "ci-run-displacement-policy: the rule in force in the receipt ledger check (scripts/ci_receipt.py)",
-          "ci-run-displacement-policy: the candidate rules and exact cancellation kinds (scripts/ci_run_displacement.py)"
+          "ci-run-displacement-policy: the candidate rules and exact cancellation kinds (scripts/ci_run_displacement.py)",
+          "ci-run-displacement-policy: the validation cascade each adoption or rollback must survive (data/integration/ci_run_displacement_operator_packet.json /validation_cascade)",
+          "ci-run-displacement-policy: the rollback invariants and per-policy rollback semantics (data/integration/ci_run_displacement_operator_packet.json /rollback_semantics)"
         ],
         "machine_checks": [
           {

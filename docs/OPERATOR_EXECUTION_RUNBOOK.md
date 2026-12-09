@@ -1573,6 +1573,8 @@ Relation to the package phases below: these rows are the canonical row-level own
   - ci-run-displacement-policy: the exact job facts and the effect of every candidate rule on every committed row (data/integration/ci_run_displacement_operator_packet.json /committed_rows)
   - ci-run-displacement-policy: the rule in force in the receipt ledger check (scripts/ci_receipt.py)
   - ci-run-displacement-policy: the candidate rules and exact cancellation kinds (scripts/ci_run_displacement.py)
+  - ci-run-displacement-policy: the validation cascade each adoption or rollback must survive (data/integration/ci_run_displacement_operator_packet.json /validation_cascade)
+  - ci-run-displacement-policy: the rollback invariants and per-policy rollback semantics (data/integration/ci_run_displacement_operator_packet.json /rollback_semantics)
 - Machine-checked rows/surfaces:
   - `data/manifests/operator_decision_register.json` selector `rows[id=ci-run-displacement-policy].decision`; check `make operator-decisions-check`; a non-null decision is valid only with the moved state the register check enforces
   - `data/manifests/operator_execution_runbook.json` selector `closure_operator_agenda.rows[id=row:ci-run-displacement-policy]`; check `make operator-execution-runbook-check`; the row is regenerated from the moved inputs rather than edited by hand
@@ -2434,9 +2436,9 @@ Relation to the package phases below: these rows are the canonical row-level own
 
 | Input | Role | SHA-256 | Bytes |
 |---|---|---|---|
-| data/manifests/operator_decision_register.json | owner/operator decision inventory | `f409d5a365c48b1fdcd5a8d678c2b950836d1d6d385755e70bd358cbeaf275ef` | 93090 |
-| data/manifests/operator_decision_agenda.json | mechanically minimum decision subsets | `f7f39a74b1bf87ebe88aa5a9d8d651ae41a9749f9ca630ba46194731b36cd524` | 312689 |
-| data/manifests/closure_matrix.json | open gates and action refusals | `e8351acf8abe4b98a4f20ffb7d13ab90cb1ada35ba75db2064ded4d6123dad3b` | 429120 |
+| data/manifests/operator_decision_register.json | owner/operator decision inventory | `563b2c7fa5c7c7b34d20a5653106caf45162e38a5b3850f6fd3ab5764e1c96e4` | 93504 |
+| data/manifests/operator_decision_agenda.json | mechanically minimum decision subsets | `1ff1180cd0615ee744943b2e71c7afad3323b00dd298520f85bda97b8c767d92` | 313113 |
+| data/manifests/closure_matrix.json | open gates and action refusals | `2fe86f10a8226f0ed3caf54865c80708875e194fa7d6d8cfcbdcb6a512554e97` | 429528 |
 | data/manifests/freeze_readiness.json | freeze and paper readiness items | `9b61b90d8822b2ccd4a2f4be67853f583627c6be77fa9c74e3529e4af8c73998` | 7781 |
 | data/manifests/review_operator_packet.json | professional-review operator packet | `9ae5a029818e432e5893c3445f63ba4593628787bbf037b70929a5ac16042908` | 60093 |
 | data/manifests/review_production_path.json | professional-review refusal state | `cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd` | 41907 |
@@ -2458,7 +2460,7 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/h4_signoff_packet.json | H4 evidence packet | `dff81a25606277453014c1ab7bd521aa003a38bc720d067a62fbe24e80f8edce` | 75933 |
 | data/manifests/h4_signoff_rehearsal.json | H4 rehearsal and forgery controls | `179ed4ce4b31276b5d812a87f0998a8f51b12e69e4169a24812298d999446151` | 97275 |
 | data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `389f708c64849881082e0fa5a631e05697ac4e060fcd4a725393e202f87f8c27` | 34071 |
-| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `c8ec3cfa9a6d55b005d211c4968fe9c95227cc9ac33e6fbb2c84f90f5e5a7f2d` | 361394 |
+| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `4e519c48fa62736e1ae462e0ab50b137fef427f176f929d7b69c384910e98fc4` | 361394 |
 | data/manifests/loss_profile_derivation.json | loss-profile derivation | `3bc5bbd3ead52052ba806cd05db3c689d213d25aa3f4cc7ee8588ea2b6ec2f17` | 32672 |
 | data/manifests/loss_profile_sensitivity.json | loss-profile sensitivity packet | `74a7b47660105be6557a8a0e384c8cf9c4c7eeac4988af658dc5f00d12a30c2e` | 524359 |
 | data/manifests/loss_profile_decision_deepening.json | loss-profile adoption consequences | `62e7eaa8bf8149256efa344a06a96016e52c2af148e6d07492818d134ae7d00d` | 422002 |

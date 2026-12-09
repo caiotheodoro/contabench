@@ -6518,14 +6518,14 @@
   "generated_by": "scripts/owner_operator_prerequisites.py",
   "inputs": {
     "closure_matrix": {
-      "bytes": 429120,
+      "bytes": 429528,
       "path": "data/manifests/closure_matrix.json",
-      "sha256": "e8351acf8abe4b98a4f20ffb7d13ab90cb1ada35ba75db2064ded4d6123dad3b"
+      "sha256": "2fe86f10a8226f0ed3caf54865c80708875e194fa7d6d8cfcbdcb6a512554e97"
     },
     "decisions": {
-      "bytes": 1563031,
+      "bytes": 1568241,
       "path": "DECISIONS.md",
-      "sha256": "53c6b6172aaf3476310b876c9c1cf69a305f5cd616b03831292d8e802854fcf8"
+      "sha256": "02b0912b1f2cbca9a9524ec966869b78c296ded65a3020dbd69f2d01ba695785"
     },
     "gb_renewal_record": {
       "bytes": 646,
@@ -6573,19 +6573,19 @@
       "sha256": "d0c5fb717a37003f6d3f687bf4c8f9dcee2953d2609503a7f1afd575496b6776"
     },
     "operator_decision_register": {
-      "bytes": 93090,
+      "bytes": 93504,
       "path": "data/manifests/operator_decision_register.json",
-      "sha256": "f409d5a365c48b1fdcd5a8d678c2b950836d1d6d385755e70bd358cbeaf275ef"
+      "sha256": "563b2c7fa5c7c7b34d20a5653106caf45162e38a5b3850f6fd3ab5764e1c96e4"
     },
     "operator_evidence_endgame": {
-      "bytes": 523346,
+      "bytes": 523810,
       "path": "data/manifests/operator_evidence_endgame.json",
-      "sha256": "e11aa4fa1f66c588052bdb2f63bfd317ff1a38effce6bbcc163a93a6bf6446ff"
+      "sha256": "41453d01583b45b5e08ef056cc9a987e4f32363cc8ef8ffaaf2d281ec273ff99"
     },
     "operator_execution_runbook": {
-      "bytes": 886661,
+      "bytes": 887551,
       "path": "data/manifests/operator_execution_runbook.json",
-      "sha256": "8e8852102cfe37ad3dfb000bcb3bcaf8d61074b84ba7036881c6d6a9fa861790"
+      "sha256": "34b19925c52f4d6e10bf389b97199c60d48b52db7c1535efb255f67a71339367"
     },
     "paper_values": {
       "bytes": 16433,
@@ -6595,7 +6595,7 @@
     "reproducibility_boundary": {
       "bytes": 45414,
       "path": "data/manifests/reproducibility_boundary.json",
-      "sha256": "34db986dd30c8ec4b27e3424ab4a0bd2ff0e4126e5ec4baa59bf79d8567cb4a9"
+      "sha256": "7f5dddcd2793b94964fcc6568c08d8242ce9389d3ff673902b74c8c3b6ad3dd7"
     },
     "review_operator_packet": {
       "bytes": 60093,
@@ -9993,6 +9993,16 @@
           "path": "scripts/ci_run_displacement.py",
           "quote": "RULES: dict[str, dict[str, Any]]",
           "what": "the candidate rules and exact cancellation kinds"
+        },
+        {
+          "path": "data/integration/ci_run_displacement_operator_packet.json",
+          "pointer": "/validation_cascade",
+          "what": "the validation cascade each adoption or rollback must survive"
+        },
+        {
+          "path": "data/integration/ci_run_displacement_operator_packet.json",
+          "pointer": "/rollback_semantics",
+          "what": "the rollback invariants and per-policy rollback semantics"
         }
       ],
       "closure_gates": [],
@@ -10000,7 +10010,8 @@
         "D161",
         "D163",
         "D270",
-        "D273"
+        "D273",
+        "D290"
       ],
       "exact_evidence_needed": [
         {
