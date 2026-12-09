@@ -97,6 +97,10 @@ CHANGED_ON_RECORD: dict[str, tuple[str, ...]] = {
     # readiness entry D278 is rekeyed to D281 with its citation rekeyed to D279.
     "D278": ("body",),
     "D281": ("body",),
+    # D301's body stopped spelling the SHA-256 of the restored statute-mutant report
+    # after its first lane commit: DECISIONS.md is hand-written and must not become a
+    # holder of a hash the strict-parsing consequence scan follows. D301 says so itself.
+    "D301": ("body",),
 }
 
 HAZARD_TITLE_GOLD = "title_says_no_gold_moved_and_gold_hashes_moved_before_the_next_line_entry"

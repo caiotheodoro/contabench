@@ -970,6 +970,180 @@ def test_committed_adoption_history_is_what_the_branch_gives_and_nothing_was_ref
     assert record["summary"]["refuted"] == []
     assert record["summary"]["tests_said_to_stand_and_on_a_later_control_list"] == 0
     assert record["summary"]["tests_said_to_stand_and_not_listed_by_the_later_run"] == 0
+    assert record["withdrawal_problems"] == []
+
+
+# ------------------------------------------------ a withdrawn report is kept, not accepted (D301)
+
+WITHDRAWN_DIR = ROOT / "data/withdrawn/statute_mutants_report_1257559"
+WITHDRAWAL = WITHDRAWN_DIR / "withdrawal.json"
+
+
+def _carried_or_skip(ad) -> list[dict]:
+    if not (ROOT / ".git").exists():
+        missing_history("no git history in this copy")
+    try:
+        return ad.carried_reports(ROOT)
+    except Exception as exc:  # noqa: BLE001 - a clone without the commits
+        missing_history(f"the commits of the reports are not in this clone: {exc}")
+
+
+def test_withdrawn_report_is_kept_byte_for_byte_and_is_not_the_report_of_the_tree() -> None:
+    doc = json.loads(WITHDRAWAL.read_text(encoding="utf-8"))
+    gone, back = doc["withdrawn_report"], doc["replaced_report"]
+    kept = ROOT / gone["preserved_at"]
+    assert kept.parent == WITHDRAWN_DIR
+    assert hashlib.sha256(kept.read_bytes()).hexdigest() == gone["sha256"]
+    assert json.loads(kept.read_text(encoding="utf-8"))["run_on"]["commit"] == gone["run_on_commit"]
+    tree = REPORT.read_bytes()
+    assert hashlib.sha256(tree).hexdigest() == back["sha256"] != gone["sha256"]
+    assert json.loads(tree)["run_on"]["commit"] == back["run_on_commit"]
+    assert doc["status"] == "withdrawn"
+    # No cause is proven, and the record must not come to carry one without a new entry.
+    assert doc["cause"] is None
+    ad = _adoption()
+    entry = ad._decision_entry(ROOT, doc["decision"])
+    assert entry is not None and gone["sha256"] in entry and "**Reversal clause:**" in entry
+    if not (ROOT / ".git").exists():
+        missing_history("no git history in this copy")
+    shown = subprocess.run(
+        ["git", "show", f"{gone['committed_in']}:data/manifests/statute_mutants_report.json"],
+        cwd=ROOT,
+        capture_output=True,
+    )
+    if shown.returncode != 0:
+        missing_history("the commit that carried the withdrawn report is not in this clone")
+    assert shown.stdout == kept.read_bytes(), "the preserved report is not what history holds"
+
+
+def test_withdrawn_run_is_out_of_the_chain_and_its_reading_is_still_in_the_history() -> None:
+    doc = json.loads(WITHDRAWAL.read_text(encoding="utf-8"))
+    sha = doc["withdrawn_report"]["sha256"]
+    record = json.loads(ADOPTION_HISTORY.read_text(encoding="utf-8"))
+    assert sha not in {r["report_sha256"] for r in record["runs"]}
+    for t in record["transitions"]:
+        assert sha not in (t["report_sha256"], t.get("later_report_sha256"))
+    assert record["runs"][-1]["report_sha256"] == doc["replaced_report"]["sha256"]
+    (row,) = record["withdrawn_runs"]
+    assert row["report_sha256"] == sha
+    assert row["withdrawal_record"] == WITHDRAWAL.relative_to(ROOT).as_posix()
+    assert row["withdrawal_record_sha256"] == hashlib.sha256(WITHDRAWAL.read_bytes()).hexdigest()
+    assert row["cause"] is None
+    # The negative evidence is kept: the reading that made the pin red is in the committed
+    # history, counted apart from the accepted chain, with the tests it named.
+    stood = row["as_read_while_it_stood"]
+    assert stood["read"] and stood["later_report_sha256"] == sha
+    assert stood["report_sha256"] == doc["replaced_report"]["sha256"]
+    listed = stood["the_later_run_found"]["tests_said_to_stand"]["on_the_later_control_list"]
+    assert len(listed) > 0
+    summary = record["summary"]["withdrawn"]
+    assert summary["reports"] == 1
+    assert summary["tests_said_to_stand_and_on_a_withdrawn_control_list"] == len(listed)
+
+
+def _withdrawal_copy(tmp_path: Path) -> Path:
+    root = tmp_path / "tree"
+    for rel in (
+        "DECISIONS.md",
+        "data/manifests/statute_mutants_report.json",
+        "data/withdrawn/statute_mutants_report_1257559/withdrawal.json",
+        "data/withdrawn/statute_mutants_report_1257559/statute_mutants_report.json",
+    ):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / rel, root / rel)
+    return root
+
+
+def test_a_withdrawal_record_that_does_not_hold_withdraws_nothing(tmp_path: Path) -> None:
+    ad = _adoption()
+    runs = _carried_or_skip(ad)
+    root = _withdrawal_copy(tmp_path)
+    record = root / "data/withdrawn/statute_mutants_report_1257559/withdrawal.json"
+    kept = record.with_name("statute_mutants_report.json")
+    good = json.loads(record.read_text(encoding="utf-8"))
+    held, problems = ad.withdrawals(root, runs)
+    assert problems == [] and [w["decision"] for w in held] == [good["decision"]]
+
+    def refused(change, *, restore=()) -> str:
+        doc = json.loads(json.dumps(good))
+        saved = {p: p.read_bytes() for p in restore}
+        try:
+            change(doc)
+            record.write_text(json.dumps(doc), encoding="utf-8")
+            held, problems = ad.withdrawals(root, runs)
+        finally:
+            for p, data in saved.items():
+                p.write_bytes(data)
+        assert held == [], "a record that does not hold withdrew a report"
+        (problem,) = problems
+        assert problem.endswith("nothing is withdrawn by it")
+        return problem
+
+    assert "schema" in refused(lambda d: d.update(schema="x"))
+    assert "status" in refused(lambda d: d.update(status="superseded"))
+    assert "withdrawn_report" in refused(lambda d: d.pop("withdrawn_report"))
+    assert "preserved_at" in refused(
+        lambda d: d["withdrawn_report"].update(
+            preserved_at="data/manifests/statute_mutants_report.json"
+        )
+    )
+    assert "SHA-256" in refused(lambda d: d["withdrawn_report"].update(sha256="0" * 64))
+    assert "preserved bytes" in refused(
+        lambda d: kept.write_bytes(kept.read_bytes() + b" "), restore=(kept,)
+    )
+    assert "run commit" in refused(lambda d: d["withdrawn_report"].update(run_on_commit="0" * 40))
+    assert "committed_in" in refused(lambda d: d["withdrawn_report"].update(committed_in="0" * 40))
+    assert "replaced_report" in refused(lambda d: d["replaced_report"].update(sha256="0" * 64))
+    assert "replaced_report" in refused(
+        lambda d: d["replaced_report"].update(
+            sha256=d["withdrawn_report"]["sha256"],
+            run_on_commit=d["withdrawn_report"]["run_on_commit"],
+        )
+    )
+    assert "DECISIONS.md" in refused(lambda d: d.update(decision="D999"))
+    assert "cause" in refused(lambda d: d.update(cause=["flaky"]))
+    tree_report = root / "data/manifests/statute_mutants_report.json"
+    assert "still the report of the tree" in refused(
+        lambda d: tree_report.write_bytes(kept.read_bytes()), restore=(tree_report,)
+    )
+    decisions = root / "DECISIONS.md"
+    assert "reversal clause" in refused(
+        lambda d: decisions.write_text(
+            decisions.read_text(encoding="utf-8").replace("**Reversal clause:**", "**Undo:**"),
+            encoding="utf-8",
+        ),
+        restore=(decisions,),
+    )
+    record.write_text("{", encoding="utf-8")
+    held, problems = ad.withdrawals(root, runs)
+    assert held == [] and "not JSON" in problems[0]
+
+
+def test_a_refused_withdrawal_leaves_the_report_in_the_chain_and_the_pin_red(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """Without a withdrawal that holds, the history is the red one: the pin is not weakened."""
+    ad = _adoption()
+    runs = _carried_or_skip(ad)
+    if not all(ad.CommitTree(ROOT, r["report"]["run_on"]["commit"]).available() for r in runs):
+        missing_history("a run commit of a committed report is not in this clone")
+    doc = json.loads(WITHDRAWAL.read_text(encoding="utf-8"))
+    monkeypatch.setattr(ad, "withdrawals", lambda root, carried: ([], ["refused for the test"]))
+    gives = ad.history(ROOT)
+    assert gives["withdrawn_runs"] == [] and gives["withdrawal_problems"]
+    assert doc["withdrawn_report"]["sha256"] in {r["report_sha256"] for r in gives["runs"]}
+    assert gives["summary"]["tests_said_to_stand_and_on_a_later_control_list"] > 0
+
+
+def test_adoption_check_fails_on_a_withdrawal_problem(monkeypatch, capsys) -> None:
+    ad = _adoption()
+    _carried_or_skip(ad)
+    committed = json.loads(ADOPTION_HISTORY.read_text(encoding="utf-8"))
+    monkeypatch.setattr(
+        ad, "history", lambda root=ROOT: {**committed, "withdrawal_problems": ["x: refused"]}
+    )
+    assert ad.check(ROOT) != 0
+    assert "withdrawal refused: x: refused" in capsys.readouterr().err
 
 
 # ------------------------------------------------ roadmap provenance of an adopted run (W8-N2)
